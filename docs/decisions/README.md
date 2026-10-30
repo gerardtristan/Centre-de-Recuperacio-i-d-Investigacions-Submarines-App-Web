@@ -9,7 +9,7 @@ Una decisió no s'edita per canviar-la: se'n crea una de nova que la substitueix
 | Núm. | Decisió | Estat |
 |---|---|---|
 | [001](001-construir-en-lloc-de-comprar.md) | Construir una plataforma pròpia en lloc de comprar | Acceptada (el cost de servidor l'actualitza la 016) |
-| [002](002-pila-tecnologica.md) | Pila tecnològica | Acceptada |
+| [002](002-pila-tecnologica.md) | Pila tecnològica | Acceptada (substituïda en part per 042 i 046) |
 | [003](003-autenticacio-doble-factor.md) | Autenticació i doble factor | Substituïda per 015 |
 | [004](004-correu.md) | Correu transaccional i butlletí amb Brevo | Acceptada |
 | [005](005-fitxers.md) | Fitxers a Scaleway Object Storage | Acceptada |
@@ -42,5 +42,25 @@ Una decisió no s'edita per canviar-la: se'n crea una de nova que la substitueix
 | [032](032-immersio-socis-i-centre.md) | Immersió al compte personal, logotip més gran i secció del Centre a la web pública | Acceptada (amplia la 030; bitàcola, carnet i textos del Centre [A validar]) · ampliada per 034 |
 | [033](033-migracio-nextjs-once-ui.md) | Migrar els wireframes a Next.js i Once UI Core | Descartada (es mantenen HTML i CSS plans; vegeu 034) |
 | [034](034-patrons-magic-portfolio.md) | Patrons de Magic Portfolio com a referència visual (sense codi): sortida destacada, memòries de projectes, notícies amb data, galeria i butlletí | Acceptada (amplia la 030, 031 i 032; contingut, fotos, butlletí i manteniment [A validar]) |
+| [035](035-dades-nomes-dins-ue.md) | Totes les dades personals es tracten només dins la UE | Acceptada (afecta 002, 004, 007, 011, 017, 022, 023, 024 i 025; vegeu 042) |
+| [036](036-fecdas-alia.md) | La FECDAS és un aliat, sense acord d'integració ni de finançament | Acceptada |
+| [037](037-pressupost-amb-web-installable.md) | Pressupost amb web instal·lable i proveïdors dins la UE (≈160 €/any sense IVA) | Proposada, pendent de la junta (amplia 016) |
+| [038](038-planificar-sense-dates.md) | Planificar per dependències i valor, sense dates | Acceptada |
+| [039](039-numeros-de-soci-no-es-reutilitzen.md) | Els números de soci no es reutilitzen | Acceptada de manera provisional |
+| [040](040-impagat-es-marca-a-ma.md) | L'impagat es marca a mà | Acceptada de manera provisional |
+| [041](041-web-installable-i-avisos-sense-push.md) | Web instal·lable i avisos dins l'app i per correu, sense push | Acceptada com a camí per defecte (botigues: pendent de la junta) |
+| [042](042-proveidors-substituits-pel-requisit-ue.md) | Proveïdors substituïts pel requisit UE: Cloudflare, Sentry, Brevo (condicional) i Stripe | Acceptada (substitueix en part 002, 007, 011, 017 i 023) |
+| [043](043-proveidor-de-pagaments-dins-la-ue.md) | Proveïdor de pagaments dins la UE i pagament sense sortir de l'app | Acceptat l'ordre de recomanació; proveïdor pendent de verificar (P-44, P-45) |
+| [044](044-domiciliacio-sepa-iban-i-mandat-xifrats.md) | Domiciliació SEPA pròpia: IBAN i mandat xifrats, només per a aquest ús | Acceptada com a camí per defecte, revisable si el banc o el proveïdor ofereixen custòdia de mandats (excepció a RN-70 de la spec 00) |
+| [045](045-correccio-transferencia-conciliada-per-error.md) | Corregir una transferència conciliada amb el càrrec equivocat (pagat → pendent) | Acceptada (amplia RN-67 de la spec 00) |
+| [046](046-interficie-django-htmx-servida-des-del-vps.md) | Interfície amb plantilles de Django i HTMX, servida des del VPS (HTMX sense CDN) | Acceptada (substitueix la part de frontend de la 002; resol la pila del frontend de la 030) |
+| [047](047-planning-font-unica-de-l-especificacio.md) | `docs/planning.md` és la font única de l'especificació de cada mòdul | Acceptada (amplia la 008) |
+| [048](048-reobrir-carrec-retornat.md) | Reobrir un càrrec retornat (retornat → pendent) en reintentar-lo o oferir l'alternativa | Acceptada (amplia RN-67 de la spec 00) |
+| [049](049-peces-noves-a-moduls-aprovats-per-al-02.md) | Dues peces noves a mòduls aprovats per al 02: lectura de la llicència (01) i esdeveniment «càrrec pagat» (05b) | Acceptada (amplia el M01 i el M05b sense canviar-ne les regles) |
+| [050](050-addenda-tresoreria-despeses-ingressos-i-periodes.md) | Addenda de la 04: despeses, altres ingressos, anul·lació i bloqueig de període tancat | Acceptada (addenda del M04 sense canviar-ne les regles) |
+| [051](051-abast-de-la-044-i-documents-de-justificacio.md) | Abast de la 044 i documents de justificació amb IBAN (còpia emmascarada) | Acceptada (aclareix la 044 sense modificar-la) |
+| [052](052-llicencia-font-unica-al-06.md) | La llicència té una sola font, el 06; el 01 en guarda una còpia de lectura | Acceptada (addenda del M01 sense canviar-ne les regles) |
+| [053](053-addenda-050-moviments-d-origen-extern-en-periode-tancat.md) | Addenda a la 050: el bloqueig de període tancat només afecta els moviments del 09; els d'origen extern entren al període obert | Acceptada (precisa RN-T28 sense canviar cap altra regla) |
+| [054](054-addenda-052-versio-dels-esdeveniments-i-comprovacio-diaria.md) | Addenda a la 052: versió dels esdeveniments de llicència i comprovació diària de la còpia del 01 | Acceptada (addenda del M01 sense canviar-ne les regles) |
 
 Contradiccions i decisions que ha de validar la junta: [pendents.md](pendents.md).
