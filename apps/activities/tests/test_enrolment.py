@@ -519,3 +519,21 @@ class TestConcurrentEnrolments(CommittedDataTestCase):
         assert rows.count(S.PENDING_PAYMENT) == 3 and rows.count(S.WAITLISTED) == 7
         positions = list(enrolment.waitlist(outing).values_list("waitlist_position", flat=True))
         assert positions == [1, 2, 3, 4, 5, 6, 7]
+
+
+# --- L-M02-03: no es poden reduir les places per sota de les ocupades ----------------------------
+
+
+def test_l_m02_03_places_cannot_go_below_the_occupied_ones(manager):
+    from apps.activities import services
+
+    outing = an_open_outing(manager, max_places=5)
+    fill(outing, 3)
+
+    with pytest.raises(ValidationError, match="3 places ocupades"):
+        services.update_activity(outing, by=manager, max_places=2)
+    outing.refresh_from_db()
+    assert outing.max_places == 5
+
+    assert services.update_activity(outing, by=manager, max_places=3) == ["max_places"]
+    assert enrolment.free_places(Activity.objects.get(pk=outing.pk)) == 0

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M02-08: detall públic d'una activitat (AC1; CA-M02-05). Pàgina pública declarada. Només dades de l'activitat: cap inscrit, cap instructor i cap responsable amb nom. La previsió marítima és només un enllaç (RN-M02-24): cap giny ni script d'un tercer. #}
+{# T-M02-08: detall públic d'una activitat (AC1; CA-M02-05). Pàgina pública declarada. Només dades de l'activitat: cap inscrit, cap instructor i cap responsable amb nom; de les places, només el número de lliures (T-M02-12). La previsió marítima és només un enllaç (RN-M02-24): cap giny ni script d'un tercer. #}
 {% block title %}{{ activity.title }} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Activitats" %}{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -14,6 +14,7 @@
     {% if activity.location %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.location }}</dd></div>{% endif %}
     {% if activity.meeting_point %}<div><dt>{% translate "Punt de trobada" %}</dt><dd>{{ activity.meeting_point }}</dd></div>{% endif %}
     <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
+    {% if activity.registration_open %}<div><dt>{% translate "Places lliures" %}</dt><dd>{{ activity.free_places }}</dd></div>{% endif %}
     <div><dt>{% translate "Preu per als socis" %}</dt><dd class="import">{{ activity.price_member }}</dd></div>
     {% if activity.open_to_non_members %}<div><dt>{% translate "Preu per als no socis" %}</dt><dd class="import">{{ activity.price_non_member }}</dd></div>{% else %}<div><dt>{% translate "Qui s'hi pot inscriure" %}</dt><dd>{% translate "Només socis del club" %}</dd></div>{% endif %}
     {% if activity.registration_open %}<div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>{% endif %}
@@ -24,6 +25,11 @@
     {% if activity.licence_required %}<div><dt>{% translate "Llicència" %}</dt><dd>{% translate "Cal llicència vigent" %}</dd></div>{% endif %}
     {% if activity.forecast_url %}<div><dt>{% translate "Previsió marítima" %}</dt><dd><a href="{{ activity.forecast_url }}" rel="noopener noreferrer">{% translate "Obre la previsió" %}</a></dd></div>{% endif %}
   </dl>
+  {% if activity.registration_open %}
+    {% if activity.free_places == 0 %}<p>{% translate "Ara no hi ha places lliures, però et pots apuntar a la llista d'espera." %}</p>{% endif %}
+    <div class="accions"><a class="boto boto-principal" href="{% url 'activities:enrol' activity.pk %}">{% if activity.free_places == 0 %}{% translate "Apunta'm a la llista d'espera" %}{% else %}{% translate "Inscriu-m'hi" %}{% endif %}</a></div>
+    <p class="ajuda">{% translate "Per inscriure-t'hi has d'entrar amb el teu compte." %}</p>
+  {% endif %}
 
   {% if activity.sessions %}
     <section aria-labelledby="sessions-titol">

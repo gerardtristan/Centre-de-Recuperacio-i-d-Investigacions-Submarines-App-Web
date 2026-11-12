@@ -140,5 +140,15 @@
     {% endif %}
     {% if steps.editable %}<div class="accions"><a class="boto" href="{% url 'administration:activity_programme' activity.pk %}">{% translate "Edita el programa" %}</a></div>{% endif %}
   </section>
+  {% if participants_link %}
+    <section aria-labelledby="participants-titol">
+      <h2 id="participants-titol">{% translate "Participants" %}</h2>
+      <dl class="dades-fitxa">
+        <div><dt>{% translate "Places ocupades" %}</dt><dd>{% blocktranslate with occupied=places.occupied total=activity.max_places %}{{ occupied }} de {{ total }}{% endblocktranslate %}</dd></div>
+        <div><dt>{% translate "En llista d'espera" %}</dt><dd>{{ places.waiting }}</dd></div>
+      </dl>
+      <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants i llista d'espera" %}</a></p>
+    </section>
+  {% endif %}
   <p class="enllacos"><a href="{% url 'administration:activities' %}">{% translate "Tornar a les activitats" %}</a></p>
 {% endblock %}

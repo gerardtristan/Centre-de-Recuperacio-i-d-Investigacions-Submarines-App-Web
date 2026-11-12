@@ -17,10 +17,11 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.models import Account
-from apps.activities import catalogue, sessions
+from apps.activities import catalogue, enrolment, sessions, states
 from apps.activities.models import (
     Activity,
     CertificationLevel,
+    Enrolment,
     EnvironmentalProject,
     EnvironmentalResult,
     EnvironmentalSubtype,
@@ -30,7 +31,7 @@ from apps.activities.models import (
     TrainingCatalogueEntry,
     TrainingCataloguePrice,
 )
-from apps.activities.permissions import PUBLIC, ROUTES
+from apps.activities.permissions import OUT_OF_SCOPE, OWN, PUBLIC, ROUTES, SCOPED_ROUTES
 from apps.core.models import AuditEntry, OutgoingEmail, Role
 from apps.core.permissions import has_perm
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -38,9 +39,12 @@ from apps.core.tests.test_access import _routes
 from conftest import PASSWORD
 
 from .helpers import (
+    BEFORE_DEADLINE,
+    PUBLISHED,
     REASON,
     a_course,
     a_done_environmental_outing,
+    a_member,
     a_person,
     an_entry,
     an_outing,
@@ -62,6 +66,7 @@ MODULE_ROUTES = {
 }
 NAMES = sorted(name for name, need in ROUTES.items() if isinstance(need, dict))
 PUBLIC_NAMES = {name for name, need in ROUTES.items() if need == PUBLIC}
+OWN_NAMES = {name for name, need in ROUTES.items() if need == OWN}
 
 # Quin objecte va al paràmetre `pk` de cada ruta; per defecte, l'activitat.
 OBJECT_FOR_ROUTE = {
@@ -74,6 +79,7 @@ OBJECT_FOR_ROUTE = {
     "administration:outing_subtype_active": "subtype",
     "administration:project_detail": "project",
     "administration:activity_results": "env_outing",
+    "administration:waitlist_entry": "full_outing",
 }
 
 
@@ -89,11 +95,28 @@ def world(make_admin):  # noqa: F811
         starts_at=at(2027, 6, 14, 9),
         ends_at=at(2027, 6, 14, 11),
     )
+    # Una sortida plena amb dues persones esperant (participants i llista d'espera).
+    full_outing = an_outing(issuer, title="Sortida plena inventada", max_places=1)
+    states.publish(full_outing, by=issuer, now=PUBLISHED)
+    rows = []
+    for _ in range(3):
+        member = a_member()
+        rows.append(
+            enrolment.enrol(
+                full_outing,
+                member.person,
+                channel="account",
+                actor=member,
+                now=BEFORE_DEADLINE,
+            )
+        )
     own = a_person("Propia")
     personal = Account.objects.create_personal(own, "propia@example.org", PASSWORD)
     personal.status = Account.Status.ACTIVE
     personal.save()
     return SimpleNamespace(
+        full_outing=full_outing,
+        waiting=rows[2],
         entry=entry,
         activity=course,
         session=session,
@@ -112,11 +135,12 @@ def world(make_admin):  # noqa: F811
 def url_for(name, world):
     kwargs = {}
     for param in MODULE_ROUTES[name]:
-        target = (
-            world.session
-            if param == "session_pk"
-            else getattr(world, OBJECT_FOR_ROUTE.get(name, "activity"))
-        )
+        if param == "session_pk":
+            target = world.session
+        elif param == "enrolment_pk":
+            target = world.waiting
+        else:
+            target = getattr(world, OBJECT_FOR_ROUTE.get(name, "activity"))
         kwargs[param] = target.pk
     return reverse(name, kwargs=kwargs)
 
@@ -142,9 +166,10 @@ def snapshot():
         list(Activity.objects.order_by("pk").values_list("pk", "status", "title")),
         list(Session.objects.order_by("pk").values_list("pk", "cancelled", "location")),
         ProgrammeBlock.objects.count(),
-        AuditEntry.objects.count(),
+        AuditEntry.objects.exclude(action=OUT_OF_SCOPE).count(),
         OutgoingEmail.objects.count(),
         EnvironmentalResult.objects.count(),
+        list(Enrolment.objects.order_by("pk").values_list("pk", "status", "waitlist_position")),
     )
 
 
@@ -173,6 +198,23 @@ def test_declared_public_routes_are_the_public_ones():
     assert not {name for name in PUBLIC_NAMES if name.startswith("administration:")}
 
 
+def test_own_routes_are_the_personal_area_ones():
+    """AC2 i AC3: amb el compte personal i només sobre el propi. Cap és de l'administració ni
+    pública (el middleware hi exigeix la sessió de l'àrea personal)."""
+    from apps.core.tests.test_access import PUBLIC_ROUTES
+
+    assert OWN_NAMES == {
+        "activities:enrol",
+        "activities:my_list",
+        "activities:my_detail",
+        "activities:my_offer",
+        "activities:my_calendar",
+    }
+    assert not OWN_NAMES & set(PUBLIC_ROUTES)
+    assert all(name.startswith("activities:") for name in OWN_NAMES)
+    assert set(ROUTES) == set(NAMES) | PUBLIC_NAMES | OWN_NAMES
+
+
 # --- CA-RP-13: ruta × rol, a partir de la matriu carregada ----------------------------------------
 
 
@@ -190,13 +232,18 @@ def test_ca_rp_13_route_cell(make_admin, world, name, who):  # noqa: F811
             assert is_login_redirect(response), (method, response.status_code)
             assert snapshot() == before
             continue
-        allowed = all(has_perm(account, code, write=w) for code, w in ROUTES[name][method])
+        # Les rutes amb abast per objecte també miren l'activitat de l'adreça.
+        scoped = world.activity if name in SCOPED_ROUTES else None
+        allowed = all(has_perm(account, code, scoped, write=w) for code, w in ROUTES[name][method])
         if allowed:
             assert response.status_code != 404, method
             assert not is_login_redirect(response), method
         else:
             assert response.status_code == 404, method
             assert snapshot() == before, method
+            # Amb el permís però fora de l'abast, l'intent queda al registre (CA-M02-16).
+            holds = all(has_perm(account, code, write=w) for code, w in ROUTES[name][method])
+            assert AuditEntry.objects.filter(action=OUT_OF_SCOPE).exists() == holds, method
 
 
 # --- Denegació amb dades vàlides: res no canvia ---------------------------------------------------
@@ -244,6 +291,7 @@ VALID_POSTS = {
     "administration:session_edit": {"kind": "pool", "location": "Un altre lloc", **WHEN},
     "administration:session_cancel": {"reason": REASON},
     "administration:activity_programme": {"starts_at_0": "08:00", "label_0": "Trobada"},
+    "administration:waitlist_entry": {"accio": "mou", "mou-position": "1", "mou-reason": REASON},
 }
 
 

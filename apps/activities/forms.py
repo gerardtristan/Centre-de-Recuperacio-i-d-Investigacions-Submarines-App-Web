@@ -465,6 +465,36 @@ class ReasonForm(forms.Form):
     )
 
 
+class WaitlistMoveForm(forms.Form):
+    position = forms.IntegerField(label=_("Posició nova"), min_value=1)
+    reason = forms.CharField(
+        label=_("Motiu"),
+        widget=_text(3),
+        max_length=1000,
+        help_text=_("Queda al registre d'activitat. Sense dades de salut."),
+        error_messages={"required": _("Cal escriure el motiu del canvi d'ordre.")},
+    )
+
+    def __init__(self, *args, last=1, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["position"].max_value = last
+        self.fields["position"].widget.attrs.update({"min": 1, "max": last})
+        self.fields["position"].help_text = _("Entre 1 i %(last)s.") % {"last": last}
+
+
+class WaitlistOfferForm(forms.Form):
+    reason = forms.CharField(
+        label=_("Motiu"),
+        required=False,
+        widget=_text(3),
+        max_length=1000,
+        help_text=_(
+            "Només cal si no és la primera de la llista. Queda al registre d'activitat. "
+            "Sense dades de salut."
+        ),
+    )
+
+
 class InstructorsField(forms.ModelMultipleChoiceField):
     def label_from_instance(self, person):
         return str(person)

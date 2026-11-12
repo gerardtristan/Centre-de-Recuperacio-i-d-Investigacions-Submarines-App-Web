@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# T-M02-11: «Inscriure'm» amb el compte personal (AC2; P-M02-C passos 1 a 5; CA-M02-06, 10, 12 i 13). Només el propi: la persona és la del compte de la sessió. El preu i els requisits es tornen a calcular al servidor en enviar; el que es veu aquí és informatiu. De les places només se'n diu si n'hi ha: cap nom d'inscrit. El pagament no es fa aquí (05b). #}
+{% block title %}{% translate "Inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block titol_zona %}{% translate "Activitats" %}{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{{ activity.kind_label }} · {{ activity.type_label }}</p>
+  <h1>{% translate "Inscripció" %}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  {% include "activities/_missatges.html" %}
+  {% if not open %}
+    <div class="avis avis-avis" role="status">{% translate "Aquesta activitat ja no té les inscripcions obertes." %}</div>
+  {% elif members_only %}
+    <div class="avis avis-avis" role="status">{{ members_only }}</div>
+    <p class="enllacos"><a href="{% url 'members:join' %}">{% translate "Com fer-se soci" %}</a></p>
+  {% else %}
+    <dl class="dades-fitxa">
+      <div><dt>{% translate "Preu que et correspon" %}</dt><dd class="import">{% if quote.free %}{% translate "Gratuïta" %}{% else %}{{ quote.price }}{% endif %} <span class="text-2">({% if quote.price_kind == "member" %}{% translate "preu de soci" %}{% else %}{% translate "preu de no soci" %}{% endif %})</span></dd></div>
+      <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
+    </dl>
+    {% if blocked %}
+      <div class="avis avis-error" role="alert">
+        <p>{% translate "No et pots inscriure a aquesta activitat perquè no consta que compleixis aquests requisits:" %}</p>
+        <ul>{% for check in blocked %}<li>{{ check.label }}{% if check.detail %}. {{ check.detail }}{% endif %}</li>{% endfor %}</ul>
+        <p>{% translate "Si creus que és un error, parla amb el club." %}</p>
+      </div>
+    {% else %}
+      {% if warnings %}
+        <div class="avis avis-avis" role="status">
+          <p>{% translate "Et pots inscriure, però el responsable de l'activitat revisarà aquests requisits:" %}</p>
+          <ul>{% for check in warnings %}<li>{{ check.label }}{% if check.detail %}. {{ check.detail }}{% endif %}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      {% if will_wait %}
+        <div class="avis avis-avis" role="status">{% translate "Ara mateix no hi ha places lliures. Si t'hi apuntes, entraràs a la llista d'espera i t'avisarem si se n'allibera una." %}</div>
+      {% elif not quote.free %}
+        <p>{% blocktranslate count hours=payment_hours %}Quan t'hi hagis inscrit tindràs {{ hours }} hora per pagar. Si no, la plaça passarà a una altra persona.{% plural %}Quan t'hi hagis inscrit tindràs {{ hours }} hores per pagar. Si no, la plaça passarà a una altra persona.{% endblocktranslate %}</p>
+      {% endif %}
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions">
+          <button class="boto boto-principal" type="submit">{% if will_wait %}{% translate "Apunta'm a la llista d'espera" %}{% else %}{% translate "Inscriu-m'hi" %}{% endif %}</button>
+          <a class="boto boto-text" href="{% url 'activities:detail' activity.pk %}">{% translate "Ara no" %}</a>
+        </div>
+      </form>
+    {% endif %}
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'activities:detail' activity.pk %}">{% translate "Tornar a l'activitat" %}</a></p>
+{% endblock %}

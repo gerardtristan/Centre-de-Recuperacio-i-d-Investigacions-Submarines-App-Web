@@ -203,3 +203,12 @@ def pay(charge):
     charges.mark_paid(charge, payment, origin="provider", by=audit.system("proves"))
     charge.refresh_from_db()
     return payment
+
+
+def states_publish(activity, by):
+    """Publica ara mateix (per a les proves de vistes, que miren l'hora real)."""
+    from apps.activities import states
+
+    states.publish(activity, by=by)
+    activity.refresh_from_db()
+    return activity

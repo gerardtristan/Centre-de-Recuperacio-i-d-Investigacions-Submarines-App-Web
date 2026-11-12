@@ -72,6 +72,12 @@ ROUTES: dict = {
     # --- Públiques (T-M02-08; AC1): activitats publicades, sense cap dada personal ---
     "activities:list": PUBLIC,
     "activities:detail": PUBLIC,
+    # --- Compte personal (T-M02-11 i T-M02-22; AC2 i AC3): només el propi ---
+    "activities:enrol": OWN,
+    "activities:my_list": OWN,
+    "activities:my_detail": OWN,
+    "activities:my_offer": OWN,
+    "activities:my_calendar": OWN,
     # --- Catàlegs (T-M02-05; AC6) ---
     "administration:catalogue_courses": _both((AC6, READ)),
     "administration:catalogue_specialities": _both((AC6, READ)),
@@ -105,7 +111,15 @@ ROUTES: dict = {
     "administration:session_add": _both((AC7, WRITE)),
     "administration:session_edit": _both((AC7, WRITE)),
     "administration:session_cancel": _both((AC7, WRITE)),
+    # --- Participants i llista d'espera (T-M02-12 i T-M02-13; AC8 i AC16) ---
+    # AC8 es comprova, a més, per objecte: amb l'abast «les seves sessions» només s'obren
+    # les activitats on es fa classe (`SCOPED_ROUTES`).
+    "administration:activity_participants": _both((AC8, READ)),
+    "administration:waitlist_entry": _both((AC16, WRITE)),
 }
+
+# Rutes que, a més del permís, miren l'abast sobre l'activitat de l'adreça.
+SCOPED_ROUTES = frozenset({"administration:activity_participants"})
 
 
 def teaches(account, obj) -> bool:

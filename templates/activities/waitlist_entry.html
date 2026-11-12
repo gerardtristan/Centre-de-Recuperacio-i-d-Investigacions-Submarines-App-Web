@@ -1,0 +1,43 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-13: una persona de la llista d'espera (AC16; RN-M02-09). Canviar-ne la posició demana un motiu; oferir-li una plaça saltant l'ordre, també. El servei torna a comprovar el permís, el motiu, que hi hagi una plaça lliure i que les inscripcions siguin obertes. De la persona només surt el nom. #}
+{% block title %}{% translate "Llista d'espera" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Llista d'espera" %}</p>
+  <h1>{{ row.person.first_name }} {{ row.person.last_name }}</h1>
+  <p>{{ activity.title }}</p>
+  <dl class="dades-fitxa">
+    <div><dt>{% translate "Posició" %}</dt><dd>{% blocktranslate with position=row.waitlist_position last=last %}{{ position }} de {{ last }}{% endblocktranslate %}</dd></div>
+    <div><dt>{% translate "Places lliures" %}</dt><dd>{{ free }}</dd></div>
+  </dl>
+
+  <section aria-labelledby="mou-titol">
+    <h2 id="mou-titol">{% translate "Canvia la posició" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="accio" value="mou">
+      {% if move.non_field_errors %}<div class="avis avis-error" role="alert">{{ move.non_field_errors }}</div>{% endif %}
+      {% for field in move %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la posició" %}</button></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="ofereix-titol">
+    <h2 id="ofereix-titol">{% translate "Ofereix-li una plaça" %}</h2>
+    {% if not registration_open %}
+      <p>{% translate "Amb les inscripcions tancades no es pot oferir cap plaça." %}</p>
+    {% elif free == 0 %}
+      <p>{% translate "Ara no hi ha cap plaça lliure per oferir." %}</p>
+    {% else %}
+      <p>{% translate "Tindrà un termini per acceptar-la. Mentrestant, la plaça queda reservada." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="ofereix">
+        {% if offer.non_field_errors %}<div class="avis avis-error" role="alert">{{ offer.non_field_errors }}</div>{% endif %}
+        {% for field in offer %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Ofereix la plaça" %}</button></div>
+      </form>
+    {% endif %}
+  </section>
+  <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Tornar als participants" %}</a></p>
+{% endblock %}

@@ -83,6 +83,7 @@ class PublicActivity:
     min_age: int | None
     licence_required: bool
     registration_open: bool
+    free_places: int | None
     registration_closes_at: datetime.datetime
     forecast_url: str
     sessions: tuple[PublicSession, ...] = field(default=())
@@ -91,6 +92,13 @@ class PublicActivity:
 
 def _public(today):
     return Activity.objects.filter(status__in=PUBLIC_STATUSES, ends_on__gte=today)
+
+
+def _free_places(activity) -> int:
+    """Només el número (P-M02-C pas 1): cap dada de qui hi ha inscrit."""
+    from . import enrolment
+
+    return enrolment.free_places(activity)
 
 
 def _data(activity, *, detail: bool) -> PublicActivity:
@@ -135,6 +143,7 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         min_age=activity.min_age,
         licence_required=activity.licence_required,
         registration_open=activity.status == S.OPEN,
+        free_places=_free_places(activity) if detail else None,
         registration_closes_at=activity.registration_closes_at,
         forecast_url=activity.forecast_url if activity.kind == Activity.Kind.OUTING else "",
         sessions=sessions,

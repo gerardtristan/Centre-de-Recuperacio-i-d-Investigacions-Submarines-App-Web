@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# T-M02-22: una inscripció pròpia (AC3; RN-M02-09 i RN-M02-25). Una d'una altra persona o inexistent dona «no trobat». De la llista d'espera només es veu la posició pròpia. El pagament no es dona mai per fet des del navegador: l'estat és el que ha confirmat el servidor; la pantalla de pagament és del 05b. #}
+{% block title %}{{ activity.title }} · {% translate "Les meves activitats" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Les meves activitats" %}</p>
+  <h1>{{ activity.title }}</h1>
+  {% include "activities/_missatges.html" %}
+  {% if activity.status == "cancelled" %}<div class="avis avis-avis" role="status">{% translate "El club ha cancel·lat aquesta activitat." %}</div>{% endif %}
+  <dl class="dades-fitxa">
+    <div><dt>{% translate "Inscripció" %}</dt><dd>{% include "activities/_enrolment_status.html" %}</dd></div>
+    <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
+    {% if activity.location %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.location }}</dd></div>{% endif %}
+    {% if activity.meeting_point %}<div><dt>{% translate "Punt de trobada" %}</dt><dd>{{ activity.meeting_point }}</dd></div>{% endif %}
+    <div><dt>{% translate "Preu" %}</dt><dd class="import">{% if free %}{% translate "Gratuïta" %}{% else %}{{ price }}{% endif %}</dd></div>
+    {% if enrolment.status == "pending_payment" and enrolment.payment_due_at %}<div><dt>{% translate "Cal pagar abans del" %}</dt><dd><time datetime="{{ enrolment.payment_due_at|date:'c' }}">{{ enrolment.payment_due_at|date:"d/m/Y H:i" }}</time></dd></div>{% endif %}
+    {% if enrolment.status == "waitlisted" %}<div><dt>{% translate "La teva posició a la llista d'espera" %}</dt><dd>{{ enrolment.waitlist_position }}</dd></div>{% endif %}
+    {% if enrolment.status == "cancelled" and enrolment.cancelled_reason %}<div><dt>{% translate "Motiu de la cancel·lació" %}</dt><dd>{{ enrolment.cancelled_reason }}</dd></div>{% endif %}
+  </dl>
+
+  {% if enrolment.status == "pending_payment" %}
+    <div class="avis avis-avis" role="status">{% translate "La plaça és teva fins al termini de pagament. Si no es paga a temps, la inscripció caduca i la plaça passa a una altra persona." %}</div>
+  {% endif %}
+
+  {% if enrolment.status == "offered" %}
+    <section aria-labelledby="oferta-titol">
+      <h2 id="oferta-titol">{% translate "S'ha alliberat una plaça" %}</h2>
+      {% if offer_open %}
+        <p>{% translate "Tens la plaça reservada fins al" %} <time datetime="{{ enrolment.offer_expires_at|date:'c' }}">{{ enrolment.offer_expires_at|date:"d/m/Y H:i" }}</time>.{% if not free %} {% translate "Si l'acceptes, hauràs de pagar la inscripció dins el termini." %}{% endif %}</p>
+        <div class="accions">
+          <form method="post" action="{% url 'activities:my_offer' enrolment.pk %}">{% csrf_token %}<input type="hidden" name="resposta" value="accepta"><button class="boto boto-principal" type="submit">{% translate "Accepto la plaça" %}</button></form>
+          <form method="post" action="{% url 'activities:my_offer' enrolment.pk %}">{% csrf_token %}<input type="hidden" name="resposta" value="rebutja"><button class="boto" type="submit">{% translate "No la vull" %}</button></form>
+        </div>
+      {% else %}
+        <p>{% translate "El termini per acceptar la plaça ja ha passat." %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if warning_lines and enrolment.status != "cancelled" and enrolment.status != "expired" %}
+    <section aria-labelledby="requisits-titol">
+      <h2 id="requisits-titol">{% translate "Requisits per revisar" %}</h2>
+      <p>{% translate "El responsable de l'activitat revisarà això amb tu:" %}</p>
+      <ul>{% for line in warning_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  {% if has_schedule %}
+    {% if sessions %}
+      <section aria-labelledby="sessions-titol">
+        <h2 id="sessions-titol">{% translate "Sessions" %}</h2>
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Sessions de l'activitat, per ordre" %}</caption>
+          <thead><tr><th scope="col">{% translate "Sessió" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col">{% translate "Lloc" %}</th></tr></thead>
+          <tbody>
+            {% for session in sessions %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ session.get_kind_display }}</th>
+                <td data-etiqueta="{% translate 'Horari' %}"><span><time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time> – {{ session.ends_at|date:"H:i" }}</span></td>
+                <td data-etiqueta="{% translate 'Lloc' %}">{{ session.location|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+    {% if blocks %}
+      <section aria-labelledby="programa-titol">
+        <h2 id="programa-titol">{% translate "Programa del dia" %}</h2>
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Programa del dia, per ordre" %}</caption>
+          <thead><tr><th scope="col">{% translate "Hora" %}</th><th scope="col">{% translate "Què s'hi fa" %}</th><th scope="col">{% translate "Lloc" %}</th></tr></thead>
+          <tbody>
+            {% for block in blocks %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ block.starts_at|time:"H:i" }}{% if block.ends_at %} – {{ block.ends_at|time:"H:i" }}{% endif %}</th>
+                <td data-etiqueta="{% translate "Què s'hi fa" %}">{{ block.label }}</td>
+                <td data-etiqueta="{% translate 'Lloc' %}">{{ block.location|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+    <p class="enllacos"><a href="{% url 'activities:my_calendar' enrolment.pk %}">{% translate "Descarrega l'horari per al calendari" %}</a></p>
+  {% endif %}
+
+  {% for section, data in sections %}
+    <section aria-labelledby="seccio-{{ section.key }}">
+      <h2 id="seccio-{{ section.key }}">{{ section.label }}</h2>
+      {% include section.template_name with data=data %}
+    </section>
+  {% endfor %}
+
+  {% if public %}<p class="enllacos"><a href="{% url 'activities:detail' activity.pk %}">{% translate "Pàgina de l'activitat" %}</a></p>{% endif %}
+  <p class="enllacos"><a href="{% url 'activities:my_list' %}">{% translate "Tornar a les meves activitats" %}</a></p>
+{% endblock %}

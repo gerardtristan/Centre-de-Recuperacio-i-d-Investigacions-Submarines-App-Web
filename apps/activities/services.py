@@ -29,9 +29,8 @@ CA-M02-01 a CA-M02-03 i CA-M02-26, la part de les dades).
 
 **Fora d'aquesta peça:** el centre de cost (04), l'**avís a l'app** del preu diferent (la safata
 d'avisos de la 00, `notices.post`, encara no existeix), els avisos als inscrits quan canvia el
-programa (T-M02-21), no baixar les places per sota de les ocupades (L-M02-03, T-M02-12), duplicar
-(T-M02-07) i els camps de l'addenda de la 058 (T-M02-29 i T-M02-32). Les pantalles són a
-`apps/activities/views/admin_activities.py` (T-M02-06).
+programa (T-M02-21), duplicar (T-M02-07) i els camps de l'addenda de la 058 (T-M02-29 i
+T-M02-32). Les pantalles són a `apps/activities/views/admin_activities.py` (T-M02-06).
 """
 
 import datetime
@@ -41,6 +40,7 @@ from django.core.validators import URLValidator
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.core import audit, business_settings, mail
 from apps.core.charges import euros
@@ -444,6 +444,21 @@ def update_activity(
         catalogue.check_outing_classification(
             merged["outing_type"], merged["subtype"], merged["project"]
         )
+    if merged["max_places"] < locked.max_places:
+        # L-M02-03: primer s'han de cancel·lar inscripcions. La fila de l'activitat ja és
+        # bloquejada: cap inscripció nova no pot entrar mentrestant (RN-M02-07).
+        from . import enrolment
+
+        taken = enrolment.occupied(locked)
+        if merged["max_places"] < taken:
+            raise ValidationError(
+                ngettext(
+                    "Hi ha %(taken)s plaça ocupada: no es poden deixar les places per sota.",
+                    "Hi ha %(taken)s places ocupades: no es poden deixar les places per sota.",
+                    taken,
+                )
+                % {"taken": taken}
+            )
     changes = {
         name: (_logged(name, getattr(locked, name)), _logged(name, value))
         for name, value in fields.items()

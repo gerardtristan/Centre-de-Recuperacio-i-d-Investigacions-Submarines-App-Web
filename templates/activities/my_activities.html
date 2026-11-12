@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# T-M02-22: «Les meves activitats» (AC3). Només les inscripcions de la persona del compte de la sessió. Cap dada d'altres inscrits. #}
+{% block title %}{% translate "Les meves activitats" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Les meves activitats" %}</h1>
+  {% include "activities/_missatges.html" %}
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Les teves inscripcions, de la més recent a la més antiga" %}</caption>
+      <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Inscripció" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Detall" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.activity.title }}</th>
+            <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ row.activity.starts_on|date:'Y-m-d' }}">{{ row.activity.starts_on|date:"d/m/Y" }}</time></td>
+            <td data-etiqueta="{% translate 'Inscripció' %}">{% include "activities/_enrolment_status.html" with enrolment=row.enrolment %}</td>
+            <td class="cel-accions"><a href="{% url 'activities:my_detail' row.enrolment.pk %}">{% translate "Detall" %}<span class="visualment-amagat"> · {{ row.activity.title }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "Encara no t'has inscrit a cap activitat." %}</p>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'activities:list' %}">{% translate "Veure les activitats obertes" %}</a></p>
+{% endblock %}

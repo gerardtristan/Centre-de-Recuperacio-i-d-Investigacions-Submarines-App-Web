@@ -238,6 +238,21 @@ MAP = {
         "apps/activities/views/*",
         "templates/activities/*",
     ),
+    # Inscripcions, «Les meves activitats», participants i llista d'espera (T-M02-11 a T-M02-13).
+    "test_inscripcions_m02.py": (
+        "apps/activities/enrolment.py",
+        "apps/activities/waitlist.py",
+        "apps/activities/participants.py",
+        "apps/activities/charges.py",
+        "apps/activities/views/personal.py",
+        "apps/activities/views/admin_participants.py",
+        "templates/activities/enrol.html",
+        "templates/activities/my_*.html",
+        "templates/activities/participants.html",
+        "templates/activities/waitlist_entry.html",
+        "templates/activities/public_detail.html",
+        "templates/members/_personal_nav.html",
+    ),
 }
 
 SECONDS = {
@@ -246,6 +261,7 @@ SECONDS = {
     "test_pwa_079.py": 45,
     "test_recorreguts_048.py": 20,
     "test_activitats_m02.py": 90,
+    "test_inscripcions_m02.py": 60,
 }
 DEFAULT_SECONDS = 25
 

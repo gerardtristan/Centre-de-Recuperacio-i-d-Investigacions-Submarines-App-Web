@@ -8,6 +8,7 @@ from .models import TrainingCatalogueEntry
 from .views import admin_activities as activities
 from .views import admin_catalogue as catalogue
 from .views import admin_environment as environment
+from .views import admin_participants as participants
 
 COURSE = {"kind": TrainingCatalogueEntry.Kind.COURSE}
 SPECIALITY = {"kind": TrainingCatalogueEntry.Kind.SPECIALITY}
@@ -97,6 +98,16 @@ urlpatterns = [
         "activitats/<int:pk>/programa/",
         activities.activity_programme_view,
         name="activity_programme",
+    ),
+    path(
+        "activitats/<int:pk>/participants/",
+        participants.participants_view,
+        name="activity_participants",
+    ),
+    path(
+        "activitats/<int:pk>/llista-espera/<int:enrolment_pk>/",
+        participants.waitlist_entry_view,
+        name="waitlist_entry",
     ),
     path("activitats/<int:pk>/sessions/nova/", activities.session_add_view, name="session_add"),
     path(

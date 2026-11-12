@@ -27,6 +27,7 @@ from apps.core.charges import euros
 from apps.core.permissions import permission_required
 
 from .. import catalogue, duplicate, environment, services, sessions, states
+from .. import enrolment as enrolments
 from ..forms import (
     ActivityForm,
     DuplicateForm,
@@ -36,7 +37,7 @@ from ..forms import (
     SessionForm,
 )
 from ..models import Activity, Session
-from ..permissions import ENVIRONMENT, MANAGE, can
+from ..permissions import ENVIRONMENT, MANAGE, PARTICIPANTS, can
 from . import run, see_other
 
 S = Activity.Status
@@ -205,6 +206,13 @@ def activity_detail_view(request, pk):
         "results_link": environment.is_environmental(activity)
         and can(request.user, ENVIRONMENT, write=False),
         "last_day": states.last_day(activity),
+        # Només recomptes; la llista és a la pantalla de participants (AC8).
+        "participants_link": activity.status != S.DRAFT
+        and can(request.user, PARTICIPANTS, write=False),
+        "places": {
+            "occupied": enrolments.occupied(activity),
+            "waiting": enrolments.waitlist(activity).count(),
+        },
     }
     return render(request, "activities/activity_detail.html", context)
 

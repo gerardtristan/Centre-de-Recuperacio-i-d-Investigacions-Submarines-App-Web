@@ -1,0 +1,102 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-12 i T-M02-13: participants d'una activitat (AC8) i llista d'espera (AC16). El que surt aquí ja ve retallat del servidor segons el permís (`participants.listing`): un instructor només hi veu els inscrits confirmats de les activitats on fa classe, amb nom, titulacions i llicència sí o no (C3); sense AC19 no es distingeix qui ha pagat ni es veu cap import. Cap correu, telèfon, document ni adreça. Amagar una columna no és el control: la dada no arriba a la plantilla. #}
+{% block title %}{% translate "Participants" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Participants" %}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time> · {% include "activities/_activity_status.html" %}</p>
+  {% include "activities/_missatges.html" %}
+
+  {% if listing.limited %}
+    {% if listing.inside %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Inscrits confirmats, per cognom" %}</caption>
+        <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Titulacions" %}</th><th scope="col">{% translate "Llicència vigent" %}</th></tr></thead>
+        <tbody>
+          {% for row in listing.inside %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ row.name }}</th>
+              <td data-etiqueta="{% translate 'Titulacions' %}">{{ row.certifications|join:", "|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Llicència vigent' %}">{% if row.licence_valid %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Sí" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No" %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "Encara no hi ha cap inscrit confirmat." %}</p>
+    {% endif %}
+  {% else %}
+    <dl class="dades-fitxa">
+      <div><dt>{% translate "Places" %}</dt><dd>{{ listing.max_places }}</dd></div>
+      <div><dt>{% translate "Ocupades" %}</dt><dd>{{ listing.occupied }}</dd></div>
+      <div><dt>{% translate "Lliures" %}</dt><dd>{{ listing.free }}</dd></div>
+      <div><dt>{% translate "En llista d'espera" %}</dt><dd>{{ listing.waiting|length }}</dd></div>
+    </dl>
+
+    <section aria-labelledby="inscrits-titol">
+      <h2 id="inscrits-titol">{% translate "Inscrits" %}</h2>
+      {% if listing.inside %}
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Persones amb plaça, per ordre d'inscripció" %}</caption>
+          <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Inscripció" %}</th>{% if listing.show_payment %}<th scope="col">{% translate "Preu" %}</th>{% endif %}<th scope="col">{% translate "Requisits per revisar" %}</th></tr></thead>
+          <tbody>
+            {% for row in listing.inside %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ row.name }}</th>
+                <td data-etiqueta="{% translate 'Inscripció' %}"><span>{{ row.status_label }}{% if row.payment_due_at %} <span class="text-2">({% translate "fins al" %} <time datetime="{{ row.payment_due_at|date:'c' }}">{{ row.payment_due_at|date:"d/m/Y H:i" }}</time>)</span>{% endif %}{% if row.offer_expires_at %} <span class="text-2">({% translate "fins al" %} <time datetime="{{ row.offer_expires_at|date:'c' }}">{{ row.offer_expires_at|date:"d/m/Y H:i" }}</time>)</span>{% endif %} <span class="text-2">· {{ row.channel }}</span></span></td>
+                {% if listing.show_payment %}<td data-etiqueta="{% translate 'Preu' %}"><span>{{ row.price }} <span class="text-2">({{ row.price_kind }})</span></span></td>{% endif %}
+                <td data-etiqueta="{% translate 'Requisits per revisar' %}">{% if row.warnings %}<ul>{% for check in row.warnings %}<li><span class="estat estat-avis"><span aria-hidden="true">!</span> {{ check.label }}</span>{% if check.detail %} <span class="text-2">{{ check.detail }}</span>{% endif %}</li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>{% translate "Encara no hi ha cap inscrit." %}</p>
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="espera-titol">
+      <h2 id="espera-titol">{% translate "Llista d'espera" %}</h2>
+      {% if listing.waiting %}
+        {% if not registration_open %}<div class="avis avis-avis" role="status">{% translate "Amb les inscripcions tancades no s'ofereix cap plaça. Si se n'allibera una i la vols oferir, primer reobre les inscripcions." %}</div>{% endif %}
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Llista d'espera, per ordre" %}</caption>
+          <thead><tr><th scope="col">{% translate "Posició" %}</th><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Requisits per revisar" %}</th>{% if can_waitlist %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
+          <tbody>
+            {% for row in listing.waiting %}
+              <tr>
+                <td data-etiqueta="{% translate 'Posició' %}">{{ row.waitlist_position }}</td>
+                <th scope="row" class="cel-nom">{{ row.name }}</th>
+                <td data-etiqueta="{% translate 'Requisits per revisar' %}">{% if row.warnings %}<ul>{% for check in row.warnings %}<li><span class="estat estat-avis"><span aria-hidden="true">!</span> {{ check.label }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+                {% if can_waitlist %}<td class="cel-accions"><a href="{% url 'administration:waitlist_entry' activity.pk row.enrolment_id %}">{% translate "Gestiona" %}<span class="visualment-amagat"> · {{ row.name }}</span></a></td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>{% translate "Ningú no espera plaça." %}</p>
+      {% endif %}
+    </section>
+
+    {% if listing.ended %}
+      <section aria-labelledby="acabades-titol">
+        <h2 id="acabades-titol">{% translate "Cancel·lades i caducades" %}</h2>
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Inscripcions que ja no ocupen plaça" %}</caption>
+          <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Motiu" %}</th></tr></thead>
+          <tbody>
+            {% for row in listing.ended %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ row.name }}</th>
+                <td data-etiqueta="{% translate 'Estat' %}">{{ row.status_label }}</td>
+                <td data-etiqueta="{% translate 'Motiu' %}">{{ row.ended_reason|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  {% endif %}
+  <p class="enllacos">{% if can_manage %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
+{% endblock %}
