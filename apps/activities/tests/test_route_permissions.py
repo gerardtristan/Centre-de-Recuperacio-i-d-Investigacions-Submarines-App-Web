@@ -20,11 +20,13 @@ from apps.accounts.models import Account
 from apps.activities import cancellation, catalogue, enrolment, sessions, states
 from apps.activities.models import (
     Activity,
+    Attendance,
     CertificationLevel,
     Enrolment,
     EnvironmentalProject,
     EnvironmentalResult,
     EnvironmentalSubtype,
+    Incident,
     OutingType,
     ProgrammeBlock,
     RefundProposal,
@@ -84,6 +86,8 @@ OBJECT_FOR_ROUTE = {
     "administration:waitlist_entry": "full_outing",
     "administration:activity_enrol": "full_outing",
     "administration:enrolment_cancel": "full_outing",
+    "administration:activity_roll": "full_outing",
+    "administration:attendance_mark": "full_outing",
     "administration:refund_proposal": "proposal",
 }
 
@@ -188,6 +192,8 @@ def snapshot():
         EnvironmentalResult.objects.count(),
         list(Enrolment.objects.order_by("pk").values_list("pk", "status", "waitlist_position")),
         list(RefundProposal.objects.order_by("pk").values_list("pk", "status")),
+        Attendance.objects.count(),
+        Incident.objects.count(),
     )
 
 
@@ -251,7 +257,9 @@ def test_ca_rp_13_route_cell(make_admin, world, name, who):  # noqa: F811
             assert snapshot() == before
             continue
         # Les rutes amb abast per objecte també miren l'activitat de l'adreça.
-        scoped = world.activity if name in SCOPED_ROUTES else None
+        scoped = None
+        if name in SCOPED_ROUTES:
+            scoped = getattr(world, OBJECT_FOR_ROUTE.get(name, "activity"))
         allowed = all(has_perm(account, code, scoped, write=w) for code, w in ROUTES[name][method])
         if allowed:
             assert response.status_code != 404, method
@@ -320,8 +328,19 @@ VALID_POSTS = {
         "last_name": "Inventada",
     },
     "administration:enrolment_cancel": {"reason": REASON},
+    "administration:activity_roll": {"kind": "delay", "description": "Text inventat."},
+    "administration:attendance_mark": {"inscripcio": "waiting", "present": "1"},
     "administration:refund_proposal": {"reason": REASON},
 }
+
+
+def post_data(name, world):
+    """Les dades del formulari, amb els identificadors que només se saben en executar."""
+    special = {"general": lambda: general().pk, "waiting": lambda: world.waiting.pk}
+    return {
+        key: (special[value]() if value in special else value)
+        for key, value in VALID_POSTS[name].items()
+    }
 
 
 @pytest.mark.parametrize("role", ["secretary", "instructor", "equipment_manager", "board"])
@@ -333,10 +352,7 @@ def test_a_post_with_valid_data_changes_nothing_without_the_permission(
     role,
 ):
     """Qui no té AC6 o AC7 no desa res encara que enviï el formulari sencer a l'adreça exacta."""
-    data = {
-        key: (general().pk if value == "general" else value)
-        for key, value in VALID_POSTS[name].items()
-    }
+    data = post_data(name, world)
     before = snapshot()
     response = client_for(make_admin(role)).post(url_for(name, world), data)
     assert response.status_code == 404
@@ -346,10 +362,7 @@ def test_a_post_with_valid_data_changes_nothing_without_the_permission(
 @pytest.mark.parametrize("name", sorted(VALID_POSTS))
 def test_the_same_post_is_accepted_with_the_permission(make_admin, world, name):  # noqa: F811
     """Control de la prova anterior: amb el permís, la mateixa petició no dona «no trobat»."""
-    data = {
-        key: (general().pk if value == "general" else value)
-        for key, value in VALID_POSTS[name].items()
-    }
+    data = post_data(name, world)
     role = ACCEPTED_BY.get(name, "courses_manager")
     response = client_for(make_admin(role)).post(url_for(name, world), data)
     assert response.status_code in (200, 303), response.status_code

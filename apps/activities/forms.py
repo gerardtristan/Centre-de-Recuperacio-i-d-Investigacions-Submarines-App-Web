@@ -23,6 +23,7 @@ from .models import (
     CertificationLevel,
     EnvironmentalProject,
     EnvironmentalSubtype,
+    Incident,
     OutingType,
     RequirementsMode,
     Session,
@@ -501,6 +502,22 @@ class DecisionReasonForm(ReasonForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["reason"].error_messages["required"] = _("Cal escriure el motiu.")
+
+
+class IncidentForm(forms.Form):
+    """Una incidència operativa (RN-M02-17). L'ajuda recorda: sense dades de salut."""
+
+    kind = forms.ChoiceField(label=_("Classe d'incidència"), choices=Incident.Kind.choices)
+    description = forms.CharField(
+        label=_("Què ha passat"),
+        widget=_text(3),
+        max_length=1000,
+        help_text=_(
+            "Només fets de l'activitat: retards, embarcació, material o meteorologia. Sense dades "
+            "de salut de ningú: un accident segueix el protocol del club, fora de la plataforma."
+        ),
+        error_messages={"required": _("Cal descriure la incidència.")},
+    )
 
 
 class GuestEnrolForm(forms.Form):

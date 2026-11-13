@@ -6,6 +6,7 @@ from django.urls import path
 
 from .models import TrainingCatalogueEntry
 from .views import admin_activities as activities
+from .views import admin_attendance as attendance
 from .views import admin_catalogue as catalogue
 from .views import admin_environment as environment
 from .views import admin_participants as participants
@@ -104,6 +105,10 @@ urlpatterns = [
         participants.participants_view,
         name="activity_participants",
     ),
+    # --- Passar llista i incidències (T-M02-16) ---
+    path("les-meves-sessions/", attendance.my_sessions_view, name="my_sessions"),
+    path("activitats/<int:pk>/llista/", attendance.roll_view, name="activity_roll"),
+    path("activitats/<int:pk>/llista/marca/", attendance.mark_view, name="attendance_mark"),
     path("activitats/<int:pk>/inscriu/", participants.desk_enrol_view, name="activity_enrol"),
     path(
         "activitats/<int:pk>/inscripcions/<int:enrolment_pk>/cancella/",

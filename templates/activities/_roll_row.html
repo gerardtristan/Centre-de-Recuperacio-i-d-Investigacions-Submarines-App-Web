@@ -1,0 +1,20 @@
+{% load i18n %}{# Una fila de la llista (T-M02-16). HTMX la torna a pintar després de cada marca; el resum de dalt s'actualitza fora de banda. El formulari també funciona sense JavaScript. #}
+<tr id="fila-{{ row.enrolment_id }}">
+  <th scope="row" class="cel-nom">{{ row.name }}</th>
+  <td data-etiqueta="{% translate 'Titulacions' %}">{{ row.certifications|join:", "|default:"—" }}</td>
+  <td data-etiqueta="{% translate 'Llicència vigent' %}">{% if row.licence_valid %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Sí" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No" %}</span>{% endif %}</td>
+  <td data-etiqueta="{% translate 'Assistència' %}">
+    <span data-estat-marca>{% if row.present is None %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Sense marcar" %}</span>{% elif row.present %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Hi és" %}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "No hi és" %}</span>{% endif %}</span>
+    {% if error %}<span class="estat estat-avis" role="alert"><span aria-hidden="true">!</span> {{ error }}</span>{% endif %}
+    {% if can_write and roll.can_record %}
+      <form class="accions" method="post" action="{% url 'administration:attendance_mark' activity.pk %}" hx-post="{% url 'administration:attendance_mark' activity.pk %}" hx-target="#fila-{{ row.enrolment_id }}" hx-swap="outerHTML" data-marca="{{ row.enrolment_id }}">
+        {% csrf_token %}
+        <input type="hidden" name="inscripcio" value="{{ row.enrolment_id }}">
+        {% if session %}<input type="hidden" name="sessio" value="{{ session.pk }}">{% endif %}
+        <button class="boto{% if row.present %} boto-principal{% endif %}" type="submit" name="present" value="1" aria-pressed="{% if row.present %}true{% else %}false{% endif %}">{% translate "Hi és" %}<span class="visualment-amagat"> · {{ row.name }}</span></button>
+        <button class="boto{% if row.present is False %} boto-principal{% endif %}" type="submit" name="present" value="0" aria-pressed="{% if row.present is False %}true{% else %}false{% endif %}">{% translate "No hi és" %}<span class="visualment-amagat"> · {{ row.name }}</span></button>
+      </form>
+    {% endif %}
+  </td>
+</tr>
+{% if request.headers.HX_Request %}<p id="llista-resum" role="status" hx-swap-oob="true">{% include "activities/_roll_summary.html" %}</p>{% endif %}

@@ -28,7 +28,8 @@ què és responsable. Cap dada d'altres persones.
    lligades a la persona anonimitzada: els recomptes de places no canvien (L-M02-07). De totes
    se n'esborra el text dels requisits per revisar.
 
-Quan existeixin assistència i avaluacions (T-M02-16 i següents), s'hi afegiran.
+L'**assistència** queda lligada a la inscripció i no porta cap dada personal més: es conserva
+(L-M02-07) i surt a l'exportació. Quan existeixin avaluacions (T-M02-17), s'hi afegiran.
 """
 
 from django.utils.translation import gettext as _
@@ -56,6 +57,12 @@ def _live_upcoming_enrolments(person):
     )
 
 
+def _attended(person):
+    from . import attendance
+
+    return attendance.attendance_for(person)
+
+
 def _live_responsibilities(person):
     return Activity.objects.filter(responsible=person, status__in=states.EDITABLE_STATUSES)
 
@@ -76,6 +83,10 @@ def export_personal_data(person) -> dict:
                 "motiu_de_la_cancellacio": e.cancelled_reason,
             }
             for e in _enrolments(person)
+        ],
+        "assistencia": [
+            {"activitat": item["activity"].title, "dies": item["dates"]}
+            for item in _attended(person)
         ],
         "titulacions": [
             {

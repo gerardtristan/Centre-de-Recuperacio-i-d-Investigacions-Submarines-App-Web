@@ -92,6 +92,7 @@ ENTRIES = (
         _("Catàleg d'especialitats"),
         ("administration:catalogue_speciality_add",),
     ),
+    ("administration:my_sessions", _("Les meves sessions"), ("administration:activity_roll",)),
     (
         "administration:refund_proposals",
         _("Propostes de devolució"),

@@ -37,7 +37,7 @@ from ..forms import (
     SessionForm,
 )
 from ..models import Activity, Session
-from ..permissions import ENVIRONMENT, MANAGE, PARTICIPANTS, can
+from ..permissions import ATTENDANCE, ENVIRONMENT, MANAGE, PARTICIPANTS, can
 from . import run, see_other
 
 S = Activity.Status
@@ -209,6 +209,8 @@ def activity_detail_view(request, pk):
         # Només recomptes; la llista és a la pantalla de participants (AC8).
         "participants_link": activity.status != S.DRAFT
         and can(request.user, PARTICIPANTS, write=False),
+        "roll_link": activity.status not in (S.DRAFT, S.CANCELLED)
+        and can(request.user, ATTENDANCE, write=False),
         "places": {
             "occupied": enrolments.occupied(activity),
             "waiting": enrolments.waitlist(activity).count(),

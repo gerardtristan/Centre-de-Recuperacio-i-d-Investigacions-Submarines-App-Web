@@ -1,0 +1,28 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-16: «Les meves sessions» (AC9): les sessions on fa classe qui mira, per passar-ne llista. Només les seves; les d'un altre instructor no hi surten, i si n'escriu l'adreça rep «no trobat». Cap dada dels alumnes en aquesta pantalla. #}
+{% block title %}{% translate "Les meves sessions" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Les meves sessions" %}</h1>
+  <p>{% translate "Les sessions on fas classe, de fa un mes endavant." %}</p>
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Les teves sessions, per ordre" %}</caption>
+      <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Sessió" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.activity.title }}</th>
+            <td data-etiqueta="{% translate 'Sessió' %}"><span>{{ row.session.get_kind_display }}{% if row.today %} <span class="estat estat-info"><span aria-hidden="true">◷</span> {% translate "Avui" %}</span>{% endif %}</span></td>
+            <td data-etiqueta="{% translate 'Horari' %}"><span><time datetime="{{ row.session.starts_at|date:'c' }}">{{ row.session.starts_at|date:"d/m/Y H:i" }}</time> – {{ row.session.ends_at|date:"H:i" }}</span></td>
+            <td class="cel-accions"><a href="{% url 'administration:activity_roll' row.activity.pk %}?sessio={{ row.session.pk }}">{% translate "Passa llista" %}<span class="visualment-amagat"> · {{ row.activity.title }}, {{ row.session.starts_at|date:"d/m/Y H:i" }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "No tens cap sessió assignada." %}</p>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a></p>
+{% endblock %}

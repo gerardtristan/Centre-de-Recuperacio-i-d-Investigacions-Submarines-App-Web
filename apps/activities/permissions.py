@@ -120,6 +120,10 @@ ROUTES: dict = {
     "administration:activity_participants": _both((AC8, READ)),
     "administration:waitlist_entry": _both((AC16, WRITE)),
     "administration:activity_enrol": _both((AC5, WRITE)),  # T-M02-14
+    # --- Passar llista i incidències (T-M02-16; AC9, també per objecte) ---
+    "administration:my_sessions": _both((AC9, READ)),
+    "administration:activity_roll": _read_then_write(AC9),
+    "administration:attendance_mark": _both((AC9, WRITE)),
     # --- Cancel·lacions i propostes de devolució (T-M02-15; AC17 i AC18) ---
     "administration:enrolment_cancel": _both((AC17, WRITE)),
     "administration:refund_proposals": _both((AC17, READ)),
@@ -128,7 +132,13 @@ ROUTES: dict = {
 }
 
 # Rutes que, a més del permís, miren l'abast sobre l'activitat de l'adreça.
-SCOPED_ROUTES = frozenset({"administration:activity_participants"})
+SCOPED_ROUTES = frozenset(
+    {
+        "administration:activity_participants",
+        "administration:activity_roll",
+        "administration:attendance_mark",
+    }
+)
 
 
 def teaches(account, obj) -> bool:

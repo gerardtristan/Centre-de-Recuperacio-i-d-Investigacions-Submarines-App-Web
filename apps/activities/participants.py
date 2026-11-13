@@ -68,18 +68,18 @@ class Listing:
     ended: tuple[Row, ...] = field(default=())
 
 
-def _name(person) -> str:
+def name_of(person) -> str:
     return f"{person.first_name} {person.last_name}".strip()
 
 
-def _licence_valid(person, day) -> bool:
+def licence_valid(person, day) -> bool:
     info = members.licence_record(person)
     if info is None or info.expiry_unknown:
         return False
     return info.issued_on <= day <= info.expires_on
 
 
-def _held_names(person) -> tuple[str, ...]:
+def held_names(person) -> tuple[str, ...]:
     names = []
     for row in certifications.of(person):
         name = row.level.name if row.level_id else row.speciality.name
@@ -95,11 +95,11 @@ def _limited_rows(activity) -> tuple[Row, ...]:
     return tuple(
         Row(
             enrolment_id=row.pk,
-            name=_name(row.person),
+            name=name_of(row.person),
             group="in",
             status_label=str(_("Inscrit")),
-            certifications=_held_names(row.person),
-            licence_valid=_licence_valid(row.person, activity.starts_on),
+            certifications=held_names(row.person),
+            licence_valid=licence_valid(row.person, activity.starts_on),
         )
         for row in rows
     )
@@ -117,7 +117,7 @@ def _full_row(row, activity, show_payment) -> Row:
         warnings = requirements.check(activity, row.person).warnings
     data = {
         "enrolment_id": row.pk,
-        "name": _name(row.person),
+        "name": name_of(row.person),
         "group": group,
         "status_label": str(row.get_status_display() if show_payment else label),
         "waitlist_position": row.waitlist_position,

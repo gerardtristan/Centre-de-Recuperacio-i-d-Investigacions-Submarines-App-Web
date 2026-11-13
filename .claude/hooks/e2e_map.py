@@ -239,6 +239,14 @@ MAP = {
         "templates/activities/*",
     ),
     # Inscripcions, «Les meves activitats», participants i llista d'espera (T-M02-11 a T-M02-13).
+    # Passar llista i incidències, també sense cobertura (T-M02-16).
+    "test_llista_m02.py": (
+        "apps/activities/attendance.py",
+        "apps/activities/views/admin_attendance.py",
+        "templates/activities/*roll*.html",
+        "templates/activities/my_sessions.html",
+        "static/js/passar-llista.js",
+    ),
     "test_inscripcions_m02.py": (
         "apps/activities/enrolment.py",
         "apps/activities/waitlist.py",
@@ -269,6 +277,7 @@ SECONDS = {
     "test_recorreguts_048.py": 20,
     "test_activitats_m02.py": 90,
     "test_inscripcions_m02.py": 240,
+    "test_llista_m02.py": 70,
 }
 DEFAULT_SECONDS = 25
 

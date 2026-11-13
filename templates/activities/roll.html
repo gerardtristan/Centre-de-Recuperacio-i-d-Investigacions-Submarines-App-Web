@@ -1,0 +1,58 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# T-M02-16: passar llista (AC9; C3; P-M02-E; CA-M02-16 i CA-M02-17). Pensada per al mòbil. El que surt ja ve retallat del servidor (`attendance.roll`): dels inscrits confirmats, nom, titulacions i llicència sí o no; cap correu, telèfon, document ni pagament. L'instructor només obre les sessions on fa classe i no veu qui no ha pagat. Cada marca és un POST idempotent: si no hi ha cobertura, `passar-llista.js` la deixa «pendent d'enviar» i la reenvia sola. Les incidències són operatives i només s'hi afegeixen: mai dades de salut (RN-M02-17). #}
+{% block title %}{% translate "Passar llista" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Passar llista" %}</p>
+  <h1>{{ activity.title }}</h1>
+  <p>{% if session %}{{ session.get_kind_display }} · <time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time>{% if session.location %} · {{ session.location }}{% endif %}{% else %}<time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.location %} · {{ activity.location }}{% endif %}{% endif %}</p>
+  {% include "activities/_missatges.html" %}
+  {% if not roll.can_record %}<div class="avis avis-avis" role="status">{% blocktranslate with day=day|date:"d/m/Y" %}Encara no es pot passar llista: es podrà a partir del {{ day }}.{% endblocktranslate %}</div>{% endif %}
+
+  <section aria-labelledby="llista-titol" data-passar-llista data-pendent="{% translate "Pendent d'enviar" %}">
+    <h2 id="llista-titol">{% translate "Inscrits" %}</h2>
+    {% if roll.rows %}
+      <p id="llista-resum" role="status">{% include "activities/_roll_summary.html" %}</p>
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Inscrits confirmats, per cognom" %}</caption>
+        <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Titulacions" %}</th><th scope="col">{% translate "Llicència vigent" %}</th><th scope="col">{% translate "Assistència" %}</th></tr></thead>
+        <tbody>
+          {% for row in roll.rows %}{% include "activities/_roll_row.html" %}{% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "Encara no hi ha cap inscrit confirmat." %}</p>
+    {% endif %}
+  </section>
+
+  {% if roll.unpaid %}
+    <section aria-labelledby="pendents-titol">
+      <h2 id="pendents-titol">{% translate "Pendents de pagament" %}</h2>
+      <div class="avis avis-avis" role="status">{% translate "Aquestes persones tenen la inscripció sense pagar. No es poden marcar fins que estigui confirmada: cal resoldre-ho abans." %}</div>
+      <ul>{% for row in roll.unpaid %}<li>{{ row.name }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="incidencies-titol">
+    <h2 id="incidencies-titol">{% translate "Incidències" %}</h2>
+    {% if incidents %}
+      <ul>
+        {% for incident in incidents %}<li><strong>{{ incident.get_kind_display }}</strong> · <time datetime="{{ incident.recorded_at|date:'c' }}">{{ incident.recorded_at|date:"d/m/Y H:i" }}</time><br>{{ incident.description|linebreaksbr }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "Cap incidència registrada." %}</p>
+    {% endif %}
+    {% if can_write %}
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% if session %}<input type="hidden" name="sessio" value="{{ session.pk }}">{% endif %}
+        {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Registra la incidència" %}</button></div>
+      </form>
+    {% endif %}
+  </section>
+  <p class="enllacos">{% if session %}<a href="{% url 'administration:activity_roll' activity.pk %}">{% translate "Totes les sessions" %}</a>{% elif back_to_sheet %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
+  {% if participants_link %}<p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}</a></p>{% endif %}
+  <script src="{% static 'js/passar-llista.js' %}" defer></script>
+{% endblock %}
