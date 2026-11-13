@@ -207,3 +207,63 @@ def test_a_guest_enrols_without_an_account_and_the_manager_enrols_someone_in_per
     assert Enrolment.objects.filter(channel=Enrolment.Channel.DESK).count() == 1
 
     assert not problems(accessibility), "; ".join(problems(accessibility))
+
+
+def test_a_member_cancels_and_the_treasurer_resolves_the_refund_proposal(
+    page, live_server, manager, builder, member, review
+):
+    """T-M02-15: la sòcia cancel·la una inscripció pagada (sense escriure cap motiu), en queda
+    una proposta de devolució i el tresorer la rebutja amb motiu. Cap diner es torna des d'aquí."""
+    from apps.activities import charges as activity_charges
+    from apps.activities.models import RefundProposal
+    from apps.activities.tests.helpers import pay
+
+    outing = an_open_outing(manager, title="Immersió inventada per cancel·lar")
+    account = builder.personal(member.person)
+    row = enrolment.enrol(outing, member.person, channel=Enrolment.Channel.ACCOUNT, actor=account)
+    pay(row.charge)
+    activity_charges.on_charge_paid({"charge_id": row.charge_id})
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    accessibility = {}
+
+    page.goto(f"{live_server.url}/entrar/")
+    page.get_by_label("Correu electrònic").fill(account.login)
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    press(page, "button", "Entrar")
+    press(page, "link", "Les meves activitats")
+    press(page, "link", "Detall", exact=False)
+    expect(page.get_by_text("Confirmada")).to_be_visible()
+    review("inscripcio-confirmada")
+    press(page, "link", "Cancel·la la inscripció…")
+    expect(page.get_by_role("heading", name="Cancel·la la inscripció")).to_be_visible()
+    review("cancella-la-meva")
+    audit(page, "cancella-la-meva", accessibility)
+    assert not RefundProposal.objects.exists()
+    press(page, "button", "Cancel·la la meva inscripció")
+    expect(page.get_by_text("Inscripció cancel·lada.", exact=False)).to_be_visible()
+    review("inscripcio-cancellada")
+    proposal = RefundProposal.objects.get()
+    assert proposal.amount_cents == 4500 and proposal.charge.status == "paid"
+    press(page, "button", "Surt")
+    expect(page.get_by_label("Correu electrònic")).to_be_visible()
+
+    login_admin(page, live_server.url, treasurer.login)
+    press(page, "link", "Propostes de devolució")
+    expect(page.get_by_role("heading", name="Propostes de devolució")).to_be_visible()
+    expect(page.get_by_role("rowheader", name="Pere Prova Inventat")).to_be_visible()
+    review("devolucions")
+    audit(page, "devolucions", accessibility)
+    press(page, "link", "Obre", exact=False)
+    expect(page.get_by_role("heading", name="Proposta de devolució")).to_be_visible()
+    press(page, "button", "Rebutja la proposta")
+    expect(page.get_by_text("Cal escriure el motiu", exact=False)).to_be_visible()
+    review("devolucio")
+    audit(page, "devolucio", accessibility)
+    page.get_by_label("Motiu").fill("Motiu inventat de proves.")
+    press(page, "button", "Rebutja la proposta")
+    expect(page.get_by_text("Proposta rebutjada.", exact=False)).to_be_visible()
+    review("devolucio-rebutjada")
+    proposal.refresh_from_db()
+    assert proposal.status == "rejected" and proposal.charge.status == "paid"
+
+    assert not problems(accessibility), "; ".join(problems(accessibility))

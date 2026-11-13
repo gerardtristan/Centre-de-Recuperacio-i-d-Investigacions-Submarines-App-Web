@@ -79,6 +79,7 @@ ROUTES: dict = {
     "activities:my_list": OWN,
     "activities:my_detail": OWN,
     "activities:my_offer": OWN,
+    "activities:my_cancel": OWN,  # AC4 (T-M02-15)
     "activities:my_calendar": OWN,
     # --- Catàlegs (T-M02-05; AC6) ---
     "administration:catalogue_courses": _both((AC6, READ)),
@@ -119,6 +120,11 @@ ROUTES: dict = {
     "administration:activity_participants": _both((AC8, READ)),
     "administration:waitlist_entry": _both((AC16, WRITE)),
     "administration:activity_enrol": _both((AC5, WRITE)),  # T-M02-14
+    # --- Cancel·lacions i propostes de devolució (T-M02-15; AC17 i AC18) ---
+    "administration:enrolment_cancel": _both((AC17, WRITE)),
+    "administration:refund_proposals": _both((AC17, READ)),
+    # Es veu amb AC17 i es resol amb AC18 (el tresorer).
+    "administration:refund_proposal": {"GET": ((AC17, READ),), "POST": ((AC18, WRITE),)},
 }
 
 # Rutes que, a més del permís, miren l'abast sobre l'activitat de l'adreça.

@@ -1,0 +1,47 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-15: propostes de devolució (AC17 per veure-les; AC18, el tresorer, per resoldre-les; S-M02-23). Surten de les cancel·lacions d'inscripcions pagades. Cap devolució es fa des d'aquesta pantalla: fer-la és del 05b. De la persona, només el nom. #}
+{% block title %}{% translate "Propostes de devolució" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Propostes de devolució" %}</h1>
+  {% include "activities/_missatges.html" %}
+  <p>{% translate "Quan es cancel·la una inscripció que ja estava pagada, aquí queda la proposta de tornar-ne l'import. El tresorer decideix què se'n fa." %}</p>
+  <form class="formulari" method="get" action="{% url 'administration:refund_proposals' %}" novalidate>
+    <fieldset class="filtres">
+      <legend>{% translate "Filtres" %}</legend>
+      <div class="camp">
+        <label for="filtre-estat">{% translate "Estat" %}</label>
+        <select id="filtre-estat" name="estat">{% for key, label in filters %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </div>
+    </fieldset>
+    <div class="accions"><button class="boto" type="submit">{% translate "Filtra" %}</button></div>
+  </form>
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Propostes de devolució, de la més nova a la més antiga" %}</caption>
+      <thead><tr><th scope="col">{% translate "Persona" %}</th><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Import" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Detall" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.name }}</th>
+            <td data-etiqueta="{% translate 'Activitat' %}">{{ row.activity.title }}</td>
+            <td data-etiqueta="{% translate 'Import' %}">{{ row.amount }}</td>
+            <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_proposal_status.html" with proposal=row.proposal %}</td>
+            <td class="cel-accions"><a href="{% url 'administration:refund_proposal' row.proposal.pk %}">{% translate "Obre" %}<span class="visualment-amagat"> · {{ row.name }}, {{ row.activity.title }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
+        {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
+        <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p>{% translate "No hi ha cap proposta de devolució en aquest estat." %}</p>
+  {% endif %}
+{% endblock %}

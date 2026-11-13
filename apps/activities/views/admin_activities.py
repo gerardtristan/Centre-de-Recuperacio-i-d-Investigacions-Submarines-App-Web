@@ -324,7 +324,11 @@ def activity_cancel_view(request, pk):
         request,
         activity,
         _("Cancel·la l'activitat"),
-        _("L'activitat queda cancel·lada i ja no es pot editar ni tornar a obrir."),
+        _(
+            "L'activitat queda cancel·lada i ja no es pot editar ni tornar a obrir. Totes les "
+            "inscripcions vives també es cancel·len: s'anul·len els càrrecs pendents, es "
+            "proposa la devolució dels pagats i tothom rep l'avís, també la llista d'espera."
+        ),
         _("Cancel·la l'activitat"),
         lambda reason: states.cancel(activity, by=request.user, reason=reason, request=request),
         _("Activitat cancel·lada. Queda al registre d'activitat amb el motiu."),

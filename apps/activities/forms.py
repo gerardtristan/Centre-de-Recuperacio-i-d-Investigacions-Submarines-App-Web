@@ -495,6 +495,14 @@ class WaitlistOfferForm(forms.Form):
     )
 
 
+class DecisionReasonForm(ReasonForm):
+    """El motiu d'una decisió que no és una cancel·lació (rebutjar una proposta de devolució)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].error_messages["required"] = _("Cal escriure el motiu.")
+
+
 class GuestEnrolForm(forms.Form):
     """Dades mínimes d'un convidat (RN-M02-11) i les dues caselles obligatòries: privacitat i
     «Soc major d'edat» (RN-M02-35). Cap data de naixement, cap document, cap telèfon."""

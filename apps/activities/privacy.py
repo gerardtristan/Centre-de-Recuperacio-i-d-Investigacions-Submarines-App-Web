@@ -4,12 +4,14 @@ importa mai el mòdul.
 
 Què guarda el 02 d'una persona, avui:
 
+- les seves **inscripcions** (`Enrolment`), amb el preu, l'estat i el que no complia dels
+  requisits; els càrrecs i els pagaments són de la 00 i no s'esborren mai (028);
 - les seves **titulacions** (`DiverCertification`);
 - les **sessions on fa classe** i les **activitats de què és responsable** (el vincle, no cap
   altra dada).
 
-**Exportació.** Les titulacions, les sessions on fa classe i les activitats de què és
-responsable. Cap dada d'altres persones.
+**Exportació.** Les inscripcions, les titulacions, les sessions on fa classe i les activitats de
+què és responsable. Cap dada d'altres persones.
 
 **Anonimització** (amb la persona ja anonimitzada, dins la transacció de la 00):
 
@@ -20,21 +22,38 @@ responsable. Cap dada d'altres persones.
 3. les activitats de què era responsable no es reassignen soles: el resum de qui aprova
    l'esborrat ho diu, perquè hi posi una altra persona.
 
-Quan existeixin inscripcions, assistència i avaluacions (T-M02-11 i següents), s'hi afegiran:
-L-M02-07 diu que s'anonimitzen i que els recomptes de places no canvien.
+4. les **inscripcions vives** en activitats que encara no s'han fet es cancel·len (la plaça
+   passa al següent de la llista) i el càrrec pendent s'anul·la; si ja era pagat, queda una
+   proposta de devolució per al tresorer. Les inscripcions d'activitats ja fetes es conserven,
+   lligades a la persona anonimitzada: els recomptes de places no canvien (L-M02-07). De totes
+   se n'esborra el text dels requisits per revisar.
+
+Quan existeixin assistència i avaluacions (T-M02-16 i següents), s'hi afegiran.
 """
 
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import sessions, states
-from .models import Activity, DiverCertification, Session
+from .models import Activity, DiverCertification, Enrolment, Session
 
 CERTIFICATION_ANONYMISED = "activities.certification.anonymised"
 
 
 def _certifications(person):
     return DiverCertification.objects.filter(person=person).select_related("level", "speciality")
+
+
+def _enrolments(person):
+    return Enrolment.objects.filter(person=person).select_related("activity").order_by("id")
+
+
+def _live_upcoming_enrolments(person):
+    from . import cancellation
+
+    return _enrolments(person).filter(
+        status__in=Enrolment.LIVE, activity__status__in=cancellation.BEFORE_IT_HAPPENS
+    )
 
 
 def _live_responsibilities(person):
@@ -44,6 +63,20 @@ def _live_responsibilities(person):
 def export_personal_data(person) -> dict:
     """Diccionari per a l'exportació RGPD (M02-8). Només dades de la persona."""
     return {
+        "inscripcions": [
+            {
+                "activitat": e.activity.title,
+                "data_d_inici": e.activity.starts_on,
+                "estat": e.get_status_display(),
+                "canal": e.get_channel_display(),
+                "preu_centims": e.price_cents,
+                "tipus_de_preu": e.get_price_kind_display(),
+                "feta_el": e.created_at,
+                "requisits_per_revisar": e.requirements_warning,
+                "motiu_de_la_cancellacio": e.cancelled_reason,
+            }
+            for e in _enrolments(person)
+        ],
         "titulacions": [
             {
                 "nivell": c.level.name if c.level_id else None,
@@ -72,8 +105,14 @@ def export_personal_data(person) -> dict:
 def audit_targets(person) -> dict:
     """Objectes no econòmics del 02 lligats a la persona: els valors de les seves entrades del
     registre d'activitat se substitueixen per la referència."""
+    targets = {}
     ids = [str(pk) for pk in _certifications(person).values_list("pk", flat=True)]
-    return {"activities.divercertification": ids} if ids else {}
+    if ids:
+        targets["activities.divercertification"] = ids
+    enrolment_ids = [str(pk) for pk in _enrolments(person).values_list("pk", flat=True)]
+    if enrolment_ids:
+        targets["activities.enrolment"] = enrolment_ids
+    return targets
 
 
 def describe(person) -> list[str]:
@@ -88,6 +127,18 @@ def describe(person) -> list[str]:
                 count,
             )
             % {"count": count}
+        )
+    live = _live_upcoming_enrolments(person).count()
+    if live:
+        lines.append(
+            ngettext(
+                "Té %(count)s inscripció viva en una activitat que encara no s'ha fet: es "
+                "cancel·larà.",
+                "Té %(count)s inscripcions vives en activitats que encara no s'han fet: es "
+                "cancel·laran.",
+                live,
+            )
+            % {"count": live}
         )
     teaching = sessions._future_sessions(_now()).filter(instructors=person).count()
     if teaching:
@@ -140,3 +191,9 @@ def anonymise(person, *, by, request=None) -> None:
         )
     # Una persona anonimitzada ja no pot fer classe: surt de les sessions futures.
     sessions.release_former_instructors(actor=by)
+    # Les inscripcions vives en activitats que encara no s'han fet es cancel·len (L-M02-07), i de
+    # totes se n'esborra el text dels requisits per revisar.
+    from . import cancellation
+
+    cancellation.cancel_for_erasure(person, request=request)
+    _enrolments(person).exclude(requirements_warning="").update(requirements_warning="")

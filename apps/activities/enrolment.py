@@ -322,7 +322,8 @@ def change_status(enrolment, new_status, *, actor, reason="", details=None, requ
 
 # RN-M02-03. Una inscripció confirmada no torna a pendent de pagament.
 # Concreció: acceptar una oferta d'una activitat gratuïta confirma directament, sense càrrec
-# (L-M02-06: «la llista d'espera funciona igual»).
+# (L-M02-06: «la llista d'espera funciona igual»), i qui té una plaça oferta també pot quedar
+# cancel·lat, perquè en cancel·lar l'activitat hi passen totes les inscripcions (P-M02-D pas 4).
 TRANSITIONS = {
     (S.PENDING_PAYMENT, S.CONFIRMED),
     (S.PENDING_PAYMENT, S.EXPIRED),
@@ -332,6 +333,7 @@ TRANSITIONS = {
     (S.WAITLISTED, S.EXPIRED),
     (S.OFFERED, S.PENDING_PAYMENT),
     (S.OFFERED, S.CONFIRMED),  # només una activitat gratuïta (L-M02-06)
+    (S.OFFERED, S.CANCELLED),  # cancel·lació de la inscripció o de l'activitat (P-M02-D)
     (S.OFFERED, S.EXPIRED),
     (S.CONFIRMED, S.CANCELLED),
 }

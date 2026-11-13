@@ -65,7 +65,7 @@ def offer_deadline(activity, now) -> datetime.datetime:
     return min(now + datetime.timedelta(hours=offer_hours()), activity.registration_closes_at)
 
 
-def _renumber(activity) -> None:
+def renumber(activity) -> None:
     for position, row in enumerate(enrolments.waitlist(activity), start=1):
         if row.waitlist_position != position:
             Enrolment.objects.filter(pk=row.pk).update(waitlist_position=position)
@@ -97,7 +97,7 @@ def offer_free_places(activity, *, actor, now) -> list[Enrolment]:
         _offer(row, activity, actor=actor, now=now)
         offered.append(row)
     if offered:
-        _renumber(activity)
+        renumber(activity)
     return offered
 
 
@@ -286,5 +286,5 @@ def offer_to(enrolment, *, by, reason="", now=None, request=None) -> Enrolment:
     if row.waitlist_position != 1 and not (reason or "").strip():
         raise ValidationError(_("Per oferir una plaça saltant l'ordre de la llista cal un motiu."))
     _offer(row, activity, actor=by, now=now, reason=(reason or "").strip(), request=request)
-    _renumber(activity)
+    renumber(activity)
     return row

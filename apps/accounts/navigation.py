@@ -92,6 +92,11 @@ ENTRIES = (
         _("Catàleg d'especialitats"),
         ("administration:catalogue_speciality_add",),
     ),
+    (
+        "administration:refund_proposals",
+        _("Propostes de devolució"),
+        ("administration:refund_proposal",),
+    ),
     ("administration:certification_levels", _("Nivells de titulació"), ()),
     ("administration:outing_types", _("Tipus de sortida"), ()),
     ("administration:projects", _("Projectes de medi ambient"), ()),

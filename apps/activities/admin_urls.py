@@ -106,6 +106,13 @@ urlpatterns = [
     ),
     path("activitats/<int:pk>/inscriu/", participants.desk_enrol_view, name="activity_enrol"),
     path(
+        "activitats/<int:pk>/inscripcions/<int:enrolment_pk>/cancella/",
+        participants.enrolment_cancel_view,
+        name="enrolment_cancel",
+    ),
+    path("devolucions/", participants.refund_proposals_view, name="refund_proposals"),
+    path("devolucions/<int:pk>/", participants.refund_proposal_view, name="refund_proposal"),
+    path(
         "activitats/<int:pk>/llista-espera/<int:enrolment_pk>/",
         participants.waitlist_entry_view,
         name="waitlist_entry",

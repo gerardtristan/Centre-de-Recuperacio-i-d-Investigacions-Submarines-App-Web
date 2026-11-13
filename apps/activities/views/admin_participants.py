@@ -6,25 +6,44 @@ T-M02-14; AC5, AC8 i AC16; C3; M02-4, «Per objecte»).
   l'activitat, i només veu els camps de C3. Fora de l'abast, «no trobat» i registre (CA-M02-16).
 - **Inscripció presencial** (AC5; T-M02-14): es busca la persona pel correu; de les trobades
   només se'n mostra el nom i si és sòcia.
+- **Cancel·lar una inscripció** (AC17), amb motiu, i **propostes de devolució** (T-M02-15):
+  es veuen amb AC17 i les resol el tresorer (AC18). Cap devolució es fa des d'aquí.
 - **Llista d'espera a mà** (AC16): canviar l'ordre, amb motiu, i oferir una plaça lliure. El servei
   torna a comprovar el permís, el motiu i les places.
 - Una inscripció només s'obre dins de la seva activitat: amb l'identificador d'una altra, «no
   trobat».
 """
 
+from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.core.permissions import permission_required
+from apps.core.charges import euros
+from apps.core.permissions import permission_required, require_perm
 
+from .. import cancellation, guests, participants, waitlist
 from .. import enrolment as enrolments
-from .. import guests, participants, waitlist
-from ..forms import DeskEnrolForm, DeskSearchForm, WaitlistMoveForm, WaitlistOfferForm
+from ..forms import (
+    DecisionReasonForm,
+    DeskEnrolForm,
+    DeskSearchForm,
+    ReasonForm,
+    WaitlistMoveForm,
+    WaitlistOfferForm,
+)
 from ..models import Activity, Enrolment
-from ..permissions import ENROL_IN_PERSON, MANAGE, PARTICIPANTS, WAITLIST, can
+from ..permissions import (
+    ENROL_IN_PERSON,
+    MANAGE,
+    PARTICIPANTS,
+    REFUND_EXECUTE,
+    REFUND_PROPOSE,
+    WAITLIST,
+    can,
+)
 from . import run, see_other
 
 S = Enrolment.Status
@@ -50,6 +69,7 @@ def participants_view(request, pk):
         "can_manage": can(request.user, MANAGE, write=False),
         "can_waitlist": not listing.limited and can(request.user, WAITLIST),
         "can_enrol": not listing.limited and can(request.user, ENROL_IN_PERSON),
+        "can_cancel": not listing.limited and can(request.user, REFUND_PROPOSE),
     }
     return render(request, "activities/participants.html", context)
 
@@ -156,3 +176,114 @@ def desk_enrol_view(request, pk):
     ]
     context.update(search=search, form=form, email=email, rows=rows, searched=True)
     return render(request, template, context)
+
+
+@never_cache
+@permission_required(REFUND_PROPOSE, write=True)
+@require_http_methods(["GET", "POST"])
+def enrolment_cancel_view(request, pk, enrolment_pk):
+    """El club cancel·la una inscripció viva, amb motiu (AC17). Si estava pagada, queda una
+    proposta de devolució per al tresorer."""
+    activity = _activity(pk)
+    row = get_object_or_404(
+        Enrolment.objects.select_related("person", "charge"),
+        pk=enrolment_pk,
+        activity=activity,
+        status__in=Enrolment.LIVE,
+    )
+    form = ReasonForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        done = run(
+            request,
+            form,
+            lambda: cancellation.cancel_enrolment(
+                row, actor=request.user, reason=form.cleaned_data["reason"], request=request
+            ),
+            lambda proposal: (
+                _("Inscripció cancel·lada. Hi ha una proposta de devolució.")
+                if proposal is not None
+                else _("Inscripció cancel·lada.")
+            ),
+        )
+        if done:
+            if can(request.user, PARTICIPANTS, activity, write=False):
+                return see_other("administration:activity_participants", activity.pk)
+            return see_other("administration:home")
+    context = {
+        "activity": activity,
+        "row": row,
+        "form": form,
+        "paid": row.charge is not None and row.charge.status == "paid",
+        "back": can(request.user, PARTICIPANTS, activity, write=False),
+    }
+    return render(request, "activities/enrolment_cancel.html", context)
+
+
+PROPOSAL_FILTERS = (
+    ("", _("Totes")),
+    ("proposed", _("Per resoldre")),
+    ("rejected", _("Rebutjades")),
+    ("done", _("Fetes")),
+)
+
+
+@never_cache
+@permission_required(REFUND_PROPOSE)
+@require_GET
+def refund_proposals_view(request):
+    """Propostes de devolució (AC17 per veure-les; AC18 per resoldre-les)."""
+    status = request.GET.get("estat", "proposed")
+    if status not in {key for key, _label in PROPOSAL_FILTERS}:
+        status = ""
+    rows = cancellation.proposals()
+    if status:
+        rows = rows.filter(status=status)
+    page = Paginator(rows, 25).get_page(request.GET.get("pagina"))
+    context = {
+        "page": page,
+        "rows": [_proposal_row(proposal) for proposal in page],
+        "status": status,
+        "filters": PROPOSAL_FILTERS,
+    }
+    return render(request, "activities/refund_proposals.html", context)
+
+
+def _proposal_row(proposal) -> dict:
+    person = proposal.enrolment.person
+    return {
+        "proposal": proposal,
+        "activity": proposal.enrolment.activity,
+        "name": f"{person.first_name} {person.last_name}".strip(),
+        "amount": euros(proposal.amount_cents),
+    }
+
+
+@never_cache
+def refund_proposal_view(request, pk):
+    """Una proposta: es veu amb AC17 i es rebutja, amb motiu, amb AC18 (el permís es comprova
+    abans que el mètode). Fer la devolució és del 05b."""
+    if request.method == "POST":
+        require_perm(request, REFUND_EXECUTE, write=True)
+    else:
+        require_perm(request, REFUND_PROPOSE)
+    if request.method not in ("GET", "POST"):
+        return HttpResponseNotAllowed(["GET", "POST"])
+    proposal = get_object_or_404(cancellation.proposals(), pk=pk)
+    form = DecisionReasonForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        done = run(
+            request,
+            form,
+            lambda: cancellation.reject_proposal(
+                proposal, by=request.user, reason=form.cleaned_data["reason"], request=request
+            ),
+            _("Proposta rebutjada. Queda al registre d'activitat amb el motiu."),
+        )
+        if done:
+            return see_other("administration:refund_proposal", proposal.pk)
+    context = {
+        **_proposal_row(proposal),
+        "form": form,
+        "can_decide": proposal.status == "proposed" and can(request.user, REFUND_EXECUTE),
+    }
+    return render(request, "activities/refund_proposal.html", context)

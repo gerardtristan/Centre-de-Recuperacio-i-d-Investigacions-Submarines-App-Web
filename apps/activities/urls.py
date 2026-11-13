@@ -15,6 +15,7 @@ urlpatterns = [
     path("socis/activitats/", personal.my_activities_view, name="my_list"),
     path("socis/activitats/<int:pk>/", personal.my_activity_view, name="my_detail"),
     path("socis/activitats/<int:pk>/oferta/", personal.my_offer_view, name="my_offer"),
+    path("socis/activitats/<int:pk>/cancella/", personal.my_cancel_view, name="my_cancel"),
     path(
         "socis/activitats/<int:pk>/calendari.ics",
         personal.my_calendar_view,

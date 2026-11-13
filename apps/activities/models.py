@@ -762,3 +762,73 @@ class Enrolment(models.Model):
     @property
     def occupies_place(self) -> bool:
         return self.status in self.OCCUPYING
+
+
+class RefundProposal(models.Model):
+    """Proposta de devolució d'una inscripció pagada que s'ha cancel·lat (T-M02-15; M02-6;
+    RN-M02-12 i RN-M02-13; S-M02-23). El 02 només proposa: la devolució la fa el tresorer amb el
+    05b, i fins llavors aquí només es pot rebutjar amb motiu. Quan existeixi el 05b s'hi afegirà
+    l'enllaç a la devolució."""
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposed", _("Proposada")
+        DONE = "done", _("Feta")
+        REJECTED = "rejected", _("Rebutjada")
+
+    enrolment = models.ForeignKey(
+        Enrolment,
+        on_delete=models.PROTECT,
+        related_name="refund_proposals",
+        verbose_name=_("inscripció"),
+    )
+    charge = models.ForeignKey(
+        "core.Charge", on_delete=models.PROTECT, related_name="+", verbose_name=_("càrrec")
+    )
+    # Mai més que l'import pagat (ho comprova el servei).
+    amount_cents = models.PositiveIntegerField(_("import a tornar (cèntims)"))
+    reason = models.TextField(_("motiu"))
+    # Buit = el sistema (cancel·lació del participant o de l'activitat).
+    proposed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("proposada per"),
+    )
+    status = models.CharField(
+        _("estat"), max_length=10, choices=Status.choices, default=Status.PROPOSED
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("resolta per"),
+    )
+    decided_at = models.DateTimeField(_("resolta el"), null=True, blank=True)
+    decision_reason = models.TextField(_("motiu de la resolució"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("proposta de devolució")
+        verbose_name_plural = _("propostes de devolució")
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(amount_cents__gt=0), name="refund_proposal_amount_positive"
+            ),
+            models.UniqueConstraint(
+                fields=["charge"],
+                condition=Q(status="proposed"),
+                name="refund_proposal_one_open_per_charge",
+            ),
+            models.CheckConstraint(
+                condition=~Q(status="rejected") | ~Q(decision_reason=""),
+                name="refund_proposal_rejected_needs_reason",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.enrolment} · {self.get_status_display()}"

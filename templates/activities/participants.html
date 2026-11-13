@@ -40,7 +40,7 @@
       {% if listing.inside %}
         <table class="taula">
           <caption class="visualment-amagat">{% translate "Persones amb plaça, per ordre d'inscripció" %}</caption>
-          <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Inscripció" %}</th>{% if listing.show_payment %}<th scope="col">{% translate "Preu" %}</th>{% endif %}<th scope="col">{% translate "Requisits per revisar" %}</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Inscripció" %}</th>{% if listing.show_payment %}<th scope="col">{% translate "Preu" %}</th>{% endif %}<th scope="col">{% translate "Requisits per revisar" %}</th>{% if can_cancel %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
           <tbody>
             {% for row in listing.inside %}
               <tr>
@@ -48,6 +48,7 @@
                 <td data-etiqueta="{% translate 'Inscripció' %}"><span>{{ row.status_label }}{% if row.payment_due_at %} <span class="text-2">({% translate "fins al" %} <time datetime="{{ row.payment_due_at|date:'c' }}">{{ row.payment_due_at|date:"d/m/Y H:i" }}</time>)</span>{% endif %}{% if row.offer_expires_at %} <span class="text-2">({% translate "fins al" %} <time datetime="{{ row.offer_expires_at|date:'c' }}">{{ row.offer_expires_at|date:"d/m/Y H:i" }}</time>)</span>{% endif %} <span class="text-2">· {{ row.channel }}</span></span></td>
                 {% if listing.show_payment %}<td data-etiqueta="{% translate 'Preu' %}"><span>{{ row.price }} <span class="text-2">({{ row.price_kind }})</span></span></td>{% endif %}
                 <td data-etiqueta="{% translate 'Requisits per revisar' %}">{% if row.warnings %}<ul>{% for check in row.warnings %}<li><span class="estat estat-avis"><span aria-hidden="true">!</span> {{ check.label }}</span>{% if check.detail %} <span class="text-2">{{ check.detail }}</span>{% endif %}</li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+                {% if can_cancel %}<td class="cel-accions"><a href="{% url 'administration:enrolment_cancel' activity.pk row.enrolment_id %}">{% translate "Cancel·la" %}<span class="visualment-amagat"> · {{ row.name }}</span></a></td>{% endif %}
               </tr>
             {% endfor %}
           </tbody>

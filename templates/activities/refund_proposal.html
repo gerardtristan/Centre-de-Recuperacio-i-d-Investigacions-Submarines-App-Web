@@ -1,0 +1,36 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-15: una proposta de devolució. Es veu amb AC17; rebutjar-la, amb motiu, demana AC18 (el tresorer), i el servei ho torna a comprovar. Cap devolució es fa des d'aquí: fer-la és del 05b, que encara no existeix. De la persona, només el nom. #}
+{% block title %}{% translate "Proposta de devolució" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Propostes de devolució" %}</p>
+  <h1>{% translate "Proposta de devolució" %}</h1>
+  {% include "activities/_missatges.html" %}
+  <dl class="dades-fitxa">
+    <div><dt>{% translate "Estat" %}</dt><dd>{% include "activities/_proposal_status.html" %}</dd></div>
+    <div><dt>{% translate "Persona" %}</dt><dd>{{ name }}</dd></div>
+    <div><dt>{% translate "Activitat" %}</dt><dd>{{ activity.title }}</dd></div>
+    <div><dt>{% translate "Import pagat que es proposa tornar" %}</dt><dd class="import">{{ amount }}</dd></div>
+    <div><dt>{% translate "Motiu de la cancel·lació" %}</dt><dd>{{ proposal.reason }}</dd></div>
+    <div><dt>{% translate "Proposada" %}</dt><dd><time datetime="{{ proposal.created_at|date:'c' }}">{{ proposal.created_at|date:"d/m/Y H:i" }}</time>{% if proposal.proposed_by %} · {{ proposal.proposed_by.person.first_name }} {{ proposal.proposed_by.person.last_name }}{% else %} · {% translate "el sistema" %}{% endif %}</dd></div>
+    {% if proposal.decided_at %}
+      <div><dt>{% translate "Resolta" %}</dt><dd><time datetime="{{ proposal.decided_at|date:'c' }}">{{ proposal.decided_at|date:"d/m/Y H:i" }}</time>{% if proposal.decided_by %} · {{ proposal.decided_by.person.first_name }} {{ proposal.decided_by.person.last_name }}{% endif %}</dd></div>
+      <div><dt>{% translate "Motiu de la resolució" %}</dt><dd>{{ proposal.decision_reason }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if proposal.status == "proposed" %}
+    <div class="avis avis-avis" role="status">{% translate "La devolució encara no es pot fer des de la plataforma: es farà amb el mòdul de cobraments. Mentrestant, la proposta queda per resoldre o es pot rebutjar amb motiu." %}</div>
+  {% endif %}
+  {% if can_decide %}
+    <section aria-labelledby="rebutja-titol">
+      <h2 id="rebutja-titol">{% translate "Rebutja la proposta" %}</h2>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Rebutja la proposta" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:refund_proposals' %}">{% translate "Tornar a les propostes" %}</a></p>
+{% endblock %}

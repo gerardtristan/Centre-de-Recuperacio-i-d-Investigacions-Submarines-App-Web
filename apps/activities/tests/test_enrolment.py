@@ -440,6 +440,7 @@ def test_rn_m02_03_only_the_listed_transitions_exist(manager):
         ("waitlisted", "expired"),
         ("offered", "pending_payment"),
         ("offered", "confirmed"),  # només una activitat gratuïta (L-M02-06)
+        ("offered", "cancelled"),  # cancel·lació (P-M02-D passos 3 i 4)
         ("offered", "expired"),
         ("confirmed", "cancelled"),
     }

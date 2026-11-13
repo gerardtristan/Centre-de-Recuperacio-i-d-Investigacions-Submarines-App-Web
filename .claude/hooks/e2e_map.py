@@ -245,12 +245,15 @@ MAP = {
         "apps/activities/participants.py",
         "apps/activities/charges.py",
         "apps/activities/guests.py",
+        "apps/activities/cancellation.py",
         "apps/activities/notifications.py",
         "apps/activities/views/personal.py",
         "apps/activities/views/admin_participants.py",
         "templates/activities/enrol.html",
         "templates/activities/enrol_guest.html",
         "templates/activities/desk_enrol.html",
+        "templates/activities/enrolment_cancel.html",
+        "templates/activities/refund_proposal*.html",
         "templates/activities/my_*.html",
         "templates/activities/participants.html",
         "templates/activities/waitlist_entry.html",
@@ -265,7 +268,7 @@ SECONDS = {
     "test_pwa_079.py": 45,
     "test_recorreguts_048.py": 20,
     "test_activitats_m02.py": 90,
-    "test_inscripcions_m02.py": 110,
+    "test_inscripcions_m02.py": 240,
 }
 DEFAULT_SECONDS = 25
 

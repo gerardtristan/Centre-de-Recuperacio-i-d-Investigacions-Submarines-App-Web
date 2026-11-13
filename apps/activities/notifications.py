@@ -122,3 +122,22 @@ def has_account(person, activity):
         "enrol_url": _url("activities:enrol", activity.pk),
     }
     return _send(HAS_ACCOUNT, person, context)
+
+
+def enrolment_cancelled(enrolment, *, by_club, refund):
+    """La inscripció s'ha cancel·lat: pel participant mateix o pel club (amb el motiu)."""
+    context = _context(enrolment)
+    context.update(
+        by_club=by_club,
+        reason=enrolment.cancelled_reason if by_club else "",
+        refund=refund,
+    )
+    return _send(ENROLMENT_CANCELLED, enrolment.person, context)
+
+
+def activity_cancelled(enrolment, *, reason, refund):
+    """El club ha cancel·lat l'activitat: ho sap tothom que hi tenia una inscripció viva, també
+    qui era a la llista d'espera (P-M02-D pas 4)."""
+    context = _context(enrolment)
+    context.update(reason=reason, refund=refund)
+    return _send(ACTIVITY_CANCELLED, enrolment.person, context)

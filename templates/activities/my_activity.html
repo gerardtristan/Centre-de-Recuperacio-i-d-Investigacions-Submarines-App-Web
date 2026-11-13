@@ -85,6 +85,12 @@
     <p class="enllacos"><a href="{% url 'activities:my_calendar' enrolment.pk %}">{% translate "Descarrega l'horari per al calendari" %}</a></p>
   {% endif %}
 
+  {% if can_cancel %}
+    <p class="enllacos"><a href="{% url 'activities:my_cancel' enrolment.pk %}">{% translate "Cancel·la la inscripció…" %}</a></p>
+  {% elif live and activity.status != "done" and activity.status != "closed" %}
+    <p class="ajuda">{% translate "La data límit per cancel·lar la inscripció des d'aquí ja ha passat. Si no hi pots anar, parla amb el club." %}</p>
+  {% endif %}
+
   {% for section, data in sections %}
     <section aria-labelledby="seccio-{{ section.key }}">
       <h2 id="seccio-{{ section.key }}">{{ section.label }}</h2>

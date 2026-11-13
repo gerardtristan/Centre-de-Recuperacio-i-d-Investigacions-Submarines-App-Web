@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# T-M02-15: cancel·lar la pròpia inscripció (AC4; RN-M02-12; CA-M02-14). Només abans de la data límit, i només la pròpia. No es demana cap motiu escrit (un text lliure podria portar dades de salut). Cap diner es torna des d'aquí: si estava pagada, es crea una proposta de devolució que decideix el tresorer. #}
+{% block title %}{% translate "Cancel·la la inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Les meves activitats" %}</p>
+  <h1>{% translate "Cancel·la la inscripció" %}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  <div class="avis avis-avis" role="status">
+    <p>{% translate "Si cancel·les la inscripció, la teva plaça passarà a una altra persona. No es pot desfer: si després hi vols tornar, t'hi hauràs d'inscriure de nou." %}</p>
+    {% if paid %}<p>{% translate "Ja has pagat aquesta inscripció. En cancel·lar-la s'obre una proposta de devolució, que revisarà el tresorer del club: la devolució no és automàtica." %}</p>{% endif %}
+  </div>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Cancel·la la meva inscripció" %}</button>
+      <a class="boto boto-text" href="{% url 'activities:my_detail' enrolment.pk %}">{% translate "No la cancel·lis" %}</a>
+    </div>
+  </form>
+  <p class="enllacos"><a href="{% url 'activities:my_detail' enrolment.pk %}">{% translate "Tornar a la inscripció" %}</a></p>
+{% endblock %}

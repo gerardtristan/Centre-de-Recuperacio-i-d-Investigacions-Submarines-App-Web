@@ -497,6 +497,7 @@ def test_the_export_has_only_the_data_of_the_person(manager, levels, make_admin)
     assert [a["activitat"] for a in data["activitats_de_que_es_responsable"]] == [course.title]
     assert "NUM-D-UNA-ALTRA" not in str(data)
     assert privacy.export_personal_data(a_person("Sense res")) == {
+        "inscripcions": [],  # T-M02-15 (L-M02-07)
         "titulacions": [],
         "sessions_on_fa_classe": [],
         "activitats_de_que_es_responsable": [],

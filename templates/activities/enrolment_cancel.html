@@ -1,0 +1,23 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-15: el club cancel·la una inscripció viva, amb motiu (AC17; RN-M02-13). No s'esborra res: queda cancel·lada amb el motiu al registre. Si estava pagada es crea una proposta de devolució per al tresorer; aquí no es torna cap diner. De la persona només surt el nom. El motiu no pot portar dades de salut. #}
+{% block title %}{% translate "Cancel·la la inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Participants" %}</p>
+  <h1>{% translate "Cancel·la la inscripció" %}</h1>
+  <p>{{ row.person.first_name }} {{ row.person.last_name }} · {{ activity.title }}</p>
+  <div class="avis avis-avis" role="status">
+    <p>{% translate "La inscripció queda cancel·lada, la persona rep l'avís amb el motiu i la plaça s'ofereix al primer de la llista d'espera." %}</p>
+    {% if paid %}<p>{% translate "Aquesta inscripció ja està pagada: es crearà una proposta de devolució de l'import pagat, que resoldrà el tresorer." %}</p>{% else %}<p>{% translate "Si té un càrrec pendent, s'anul·larà amb aquest motiu." %}</p>{% endif %}
+  </div>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Cancel·la la inscripció" %}</button>
+      {% if back %}<a class="boto boto-text" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "No ho facis" %}</a>{% endif %}
+    </div>
+  </form>
+  {% if back %}<p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Tornar als participants" %}</a></p>{% endif %}
+{% endblock %}

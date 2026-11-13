@@ -17,7 +17,7 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.models import Account
-from apps.activities import catalogue, enrolment, sessions, states
+from apps.activities import cancellation, catalogue, enrolment, sessions, states
 from apps.activities.models import (
     Activity,
     CertificationLevel,
@@ -27,6 +27,7 @@ from apps.activities.models import (
     EnvironmentalSubtype,
     OutingType,
     ProgrammeBlock,
+    RefundProposal,
     Session,
     TrainingCatalogueEntry,
     TrainingCataloguePrice,
@@ -52,6 +53,7 @@ from .helpers import (
     client_for,
     general,
     outing_type,
+    pay,
 )
 
 pytestmark = pytest.mark.django_db
@@ -81,6 +83,8 @@ OBJECT_FOR_ROUTE = {
     "administration:activity_results": "env_outing",
     "administration:waitlist_entry": "full_outing",
     "administration:activity_enrol": "full_outing",
+    "administration:enrolment_cancel": "full_outing",
+    "administration:refund_proposal": "proposal",
 }
 
 
@@ -111,12 +115,24 @@ def world(make_admin):  # noqa: F811
                 now=BEFORE_DEADLINE,
             )
         )
+    # Una inscripció pagada que el club ha cancel·lat: en queda una proposta de devolució.
+    paid_outing = an_outing(issuer, title="Sortida amb una devolució inventada")
+    states.publish(paid_outing, by=issuer, now=PUBLISHED)
+    payer = a_member()
+    paid_row = enrolment.enrol(
+        paid_outing, payer.person, channel="account", actor=payer, now=BEFORE_DEADLINE
+    )
+    pay(paid_row.charge)
+    proposal = cancellation.cancel_enrolment(
+        paid_row, actor=issuer, reason=REASON, now=BEFORE_DEADLINE
+    )
     own = a_person("Propia")
     personal = Account.objects.create_personal(own, "propia@example.org", PASSWORD)
     personal.status = Account.Status.ACTIVE
     personal.save()
     return SimpleNamespace(
         full_outing=full_outing,
+        proposal=proposal,
         waiting=rows[2],
         entry=entry,
         activity=course,
@@ -171,6 +187,7 @@ def snapshot():
         OutgoingEmail.objects.count(),
         EnvironmentalResult.objects.count(),
         list(Enrolment.objects.order_by("pk").values_list("pk", "status", "waitlist_position")),
+        list(RefundProposal.objects.order_by("pk").values_list("pk", "status")),
     )
 
 
@@ -208,6 +225,7 @@ def test_own_routes_are_the_personal_area_ones():
         "activities:my_list",
         "activities:my_detail",
         "activities:my_offer",
+        "activities:my_cancel",
         "activities:my_calendar",
     }
     assert not OWN_NAMES & set(PUBLIC_ROUTES)
@@ -248,6 +266,8 @@ def test_ca_rp_13_route_cell(make_admin, world, name, who):  # noqa: F811
 
 # --- Denegació amb dades vàlides: res no canvia ---------------------------------------------------
 
+# Qui té el permís d'edició de cada ruta, si no és el responsable de cursos i sortides.
+ACCEPTED_BY = {"administration:refund_proposal": "treasurer"}  # AC18
 WHEN = {"starts_at": "2027-06-15T09:00", "ends_at": "2027-06-15T11:00"}
 VALID_POSTS = {
     "administration:catalogue_course_add": {
@@ -299,6 +319,8 @@ VALID_POSTS = {
         "first_name": "Persona",
         "last_name": "Inventada",
     },
+    "administration:enrolment_cancel": {"reason": REASON},
+    "administration:refund_proposal": {"reason": REASON},
 }
 
 
@@ -328,7 +350,8 @@ def test_the_same_post_is_accepted_with_the_permission(make_admin, world, name):
         key: (general().pk if value == "general" else value)
         for key, value in VALID_POSTS[name].items()
     }
-    response = client_for(make_admin("courses_manager")).post(url_for(name, world), data)
+    role = ACCEPTED_BY.get(name, "courses_manager")
+    response = client_for(make_admin(role)).post(url_for(name, world), data)
     assert response.status_code in (200, 303), response.status_code
 
 

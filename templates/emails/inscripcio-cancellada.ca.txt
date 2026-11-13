@@ -1,0 +1,14 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% if by_club %}{% translate "El club ha cancel·lat la teva inscripció." %}{% else %}{% translate "Has cancel·lat la teva inscripció." %}{% endif %}
+
+{% translate "Activitat:" %} {{ title }}
+{% translate "Data:" %} {{ starts_on|date:"d/m/Y" }}{% if ends_on != starts_on %} – {{ ends_on|date:"d/m/Y" }}{% endif %}
+{% if reason %}{% translate "Motiu:" %} {{ reason }}
+{% endif %}{% if refund %}
+{% translate "Ja havies pagat la inscripció. El club ha obert una proposta de devolució, que revisarà el tresorer: t'escriurem quan estigui resolta." %}
+{% else %}
+{% translate "No has de pagar res per aquesta inscripció." %}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

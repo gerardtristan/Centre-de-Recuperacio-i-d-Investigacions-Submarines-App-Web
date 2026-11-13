@@ -36,8 +36,10 @@ al registre d'activitat amb l'estat anterior, el nou, qui l'ha fet i el motiu.
 **Omplir les places no tanca les inscripcions** (decisió 088): l'activitat continua `open` i qui
 arriba després va a la llista d'espera. El sistema només tanca per la data límit.
 
-**Fora d'aquesta peça:** l'efecte de cancel·lar sobre inscripcions i càrrecs (T-M02-15), els
-avisos als inscrits (T-M02-21) i els esdeveniments `activity.cancelled` (T-M02-35).
+**Cancel·lar** també cancel·la les inscripcions vives, anul·la els càrrecs pendents, proposa la
+devolució dels pagats i avisa tothom (`cancellation.on_activity_cancelled`, T-M02-15).
+
+**Fora d'aquesta peça:** l'esdeveniment `activity.cancelled` de la 049 (T-M02-35).
 """
 
 import datetime
@@ -263,14 +265,18 @@ def mark_done(activity, *, by, now=None, request=None) -> Activity:
 
 @transaction.atomic
 def cancel(activity, *, by, reason, now=None, request=None) -> Activity:
-    """Cancel·la una activitat que encara no s'ha fet, amb motiu obligatori. L'efecte sobre les
-    inscripcions i els càrrecs és de la T-M02-15."""
+    """Cancel·la una activitat que encara no s'ha fet, amb motiu obligatori. Les inscripcions
+    vives també queden cancel·lades (P-M02-D pas 4)."""
     permissions.require(by, permissions.MANAGE)
     reason = (reason or "").strip()
     if not reason:
         raise ValidationError(_("Cal escriure el motiu de la cancel·lació."))
     locked = _lock(activity)
     _apply(locked, S.CANCELLED, actor=by, now=now or timezone.now(), reason=reason, request=request)
+    # Les inscripcions vives passen a cancel·lades, amb els seus càrrecs i avisos (T-M02-15).
+    from . import cancellation
+
+    cancellation.on_activity_cancelled(locked, actor=by, reason=reason, request=request)
     return _refresh(activity, locked)
 
 

@@ -34,8 +34,8 @@ from apps.accounts.sessions import session_area_is_valid
 from apps.core import audit
 from apps.core.charges import euros
 
+from .. import cancellation, extensions, guests, ics, public, waitlist
 from .. import enrolment as enrolments
-from .. import extensions, guests, ics, public, waitlist
 from ..forms import GuestEnrolForm
 from ..models import Activity, Enrolment
 from . import see_other
@@ -250,6 +250,8 @@ def my_activity_view(request, pk):
             and enrolment.offer_expires_at > now
         ),
         "warning_lines": enrolment.requirements_warning.splitlines(),
+        "can_cancel": cancellation.can_cancel_own(enrolment, now),
+        "live": enrolment.status in Enrolment.LIVE,
         "sections": sections,
         "public": activity.status in public.PUBLIC_STATUSES,
     }
@@ -292,3 +294,40 @@ def my_calendar_view(request, pk):
     response = HttpResponse(body, content_type="text/calendar; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="activitat-{activity.pk}.ics"'
     return response
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def my_cancel_view(request, pk):
+    """Cancel·lar la pròpia inscripció (AC4; RN-M02-12): només abans de la data límit. No es
+    demana cap motiu escrit. Si ja estava pagada, el que es crea és una proposta de devolució:
+    aquí no es torna cap diner."""
+    enrolment = _own_enrolment(request, pk)
+    if not cancellation.can_cancel_own(enrolment):
+        messages.error(
+            request,
+            _("Aquesta inscripció ja no es pot cancel·lar des d'aquí. Parla amb el club."),
+        )
+        return see_other("activities:my_detail", enrolment.pk)
+    if request.method == "POST":
+        try:
+            proposal = cancellation.cancel_enrolment(enrolment, actor=request.user, request=request)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            if proposal is not None:
+                messages.success(
+                    request,
+                    _(
+                        "Inscripció cancel·lada. Hem obert una proposta de devolució, que "
+                        "revisarà el tresorer."
+                    ),
+                )
+            else:
+                messages.success(request, _("Inscripció cancel·lada."))
+        return see_other("activities:my_detail", enrolment.pk)
+    context = {
+        **_row(enrolment),
+        "paid": enrolment.charge is not None and enrolment.charge.status == "paid",
+    }
+    return render(request, "activities/my_cancel.html", context)
