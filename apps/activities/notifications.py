@@ -162,3 +162,40 @@ def reinforcement_confirmed(proposal, sessions):
 
 def certificate_issued(enrolment):
     return _send(CERTIFICATE, enrolment.person, _context(enrolment))
+
+
+# --- Canvis, recordatoris i missatge (RN-M02-18 i RN-M02-19) --------------------------------------
+
+NOTIFY_CHANGES = ("open", "registration_closed", "in_progress")
+
+
+def activity_changed(activity, what) -> int:
+    """Ha canviat el programa, una sessió, el lloc o l'hora d'una activitat publicada: ho saben
+    tots els inscrits vius amb plaça (confirmats, pendents de pagament i amb una plaça oferta;
+    RN-M02-18; CA-M02-20). Torna a quants s'ha escrit. En un esborrany no avisa ningú."""
+    if activity.status not in NOTIFY_CHANGES:
+        return 0
+    sent = 0
+    rows = Enrolment.objects.filter(
+        activity=activity, status__in=(S.CONFIRMED, S.PENDING_PAYMENT, S.OFFERED)
+    ).select_related("person", "activity")
+    for row in rows:
+        context = _context(row)
+        context["what"] = str(what)
+        if _send(ACTIVITY_CHANGED, row.person, context):
+            sent += 1
+    return sent
+
+
+def reminder(enrolment, *, when, location):
+    """Recordatori d'una sessió (`when`) o d'una sortida (sense hora)."""
+    context = _context(enrolment)
+    context.update(when=when, where=location or enrolment.activity.location)
+    return _send(REMINDER, enrolment.person, context)
+
+
+def message(enrolment, *, text):
+    """Un missatge del responsable als inscrits (AC15)."""
+    context = _context(enrolment)
+    context["text"] = text
+    return _send(MESSAGE, enrolment.person, context)

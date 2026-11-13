@@ -140,6 +140,16 @@
     {% endif %}
     {% if steps.editable %}<div class="accions"><a class="boto" href="{% url 'administration:activity_programme' activity.pk %}">{% translate "Edita el programa" %}</a></div>{% endif %}
   </section>
+  {% if closing_blockers is not None %}
+    <section aria-labelledby="tancar-titol">
+      <h2 id="tancar-titol">{% translate "Què falta per tancar" %}</h2>
+      {% if closing_blockers %}
+        <ul>{% for reason in closing_blockers %}<li>{{ reason }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>{% translate "No queda res pendent. El tancament econòmic es farà des de tresoreria." %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
   {% if participants_link %}
     <section aria-labelledby="participants-titol">
       <h2 id="participants-titol">{% translate "Participants" %}</h2>

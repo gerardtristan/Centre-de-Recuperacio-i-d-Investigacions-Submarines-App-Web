@@ -251,6 +251,7 @@ class Command(BaseCommand):
             manager=accounts[Role.Code.COURSES_MANAGER],
             instructor=accounts[Role.Code.INSTRUCTOR],
             department=activities,
+            participants=people[:4],
         )
         counts = {
             "people": len(people),

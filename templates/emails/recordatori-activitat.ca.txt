@@ -1,0 +1,14 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Et recordem que tens una activitat del club." %}
+
+{% translate "Activitat:" %} {{ title }}
+{% if when %}{% translate "Quan:" %} {{ when|date:"d/m/Y H:i" }}
+{% else %}{% translate "Quan:" %} {{ starts_on|date:"d/m/Y" }}
+{% endif %}{% if where %}{% translate "On:" %} {{ where }}
+{% endif %}{% if my_url %}
+{% translate "Tens l'horari al dia a «Les meves activitats»:" %}
+{{ my_url }}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

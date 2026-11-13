@@ -1,0 +1,24 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-21: missatge del responsable als inscrits (AC15; RN-M02-19). És d'un sol sentit i va per correu a tothom qui té plaça (confirmats, pendents de pagament i amb una plaça oferta). No es veu cap adreça ni cap nom: només a quanta gent arribarà. Al registre queda qui l'ha enviat i a quants, no el text. Sense dades de salut. #}
+{% block title %}{{ title }} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Participants" %}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  {% if recipients %}
+    <p>{% blocktranslate count total=recipients %}El rebrà {{ total }} persona, per correu.{% plural %}El rebran {{ total }} persones, per correu.{% endblocktranslate %} {% translate "Les respostes arriben al correu del club." %}</p>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% translate "Envia el missatge" %}</button>
+        {% if back %}<a class="boto boto-text" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "No l'enviïs" %}</a>{% endif %}
+      </div>
+    </form>
+  {% else %}
+    <p>{% translate "Ara mateix no hi ha ningú amb plaça en aquesta activitat: no hi ha a qui escriure." %}</p>
+  {% endif %}
+  <p class="enllacos">{% if back %}<a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Tornar als participants" %}</a>{% elif back_to_sheet %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "El responsable d'aquesta activitat t'envia aquest missatge:" %}
+
+{{ text }}
+
+{% translate "Activitat:" %} {{ title }}
+{% translate "Data:" %} {{ starts_on|date:"d/m/Y" }}{% if ends_on != starts_on %} – {{ ends_on|date:"d/m/Y" }}{% endif %}
+{% if location %}{% translate "Lloc:" %} {{ location }}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

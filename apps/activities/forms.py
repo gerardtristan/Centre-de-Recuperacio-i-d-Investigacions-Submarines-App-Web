@@ -522,6 +522,21 @@ class IncidentForm(forms.Form):
     )
 
 
+class MessageForm(forms.Form):
+    """El missatge del responsable als inscrits (AC15). Sense dades de salut."""
+
+    text = forms.CharField(
+        label=_("Missatge"),
+        widget=_text(6),
+        max_length=2000,
+        help_text=_(
+            "El rebran per correu, tal com l'escrius. Sense dades de salut ni dades d'altres "
+            "persones."
+        ),
+        error_messages={"required": _("Cal escriure el missatge.")},
+    )
+
+
 class GuestEnrolForm(forms.Form):
     """Dades mínimes d'un convidat (RN-M02-11) i les dues caselles obligatòries: privacitat i
     «Soc major d'edat» (RN-M02-35). Cap data de naixement, cap document, cap telèfon."""

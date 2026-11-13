@@ -11,6 +11,7 @@ from .views import admin_attendance as attendance
 from .views import admin_catalogue as catalogue
 from .views import admin_environment as environment
 from .views import admin_participants as participants
+from .views import admin_reports as reports
 
 COURSE = {"kind": TrainingCatalogueEntry.Kind.COURSE}
 SPECIALITY = {"kind": TrainingCatalogueEntry.Kind.SPECIALITY}
@@ -138,6 +139,15 @@ urlpatterns = [
     ),
     path("reforc/", assessment.reinforcement_list_view, name="reinforcement_proposals"),
     path("reforc/<int:pk>/", assessment.reinforcement_decide_view, name="reinforcement_decide"),
+    # --- Informes i missatge als inscrits (T-M02-24 i T-M02-21) ---
+    path(
+        "activitats/<int:pk>/informes/participants.csv",
+        reports.participants_csv_view,
+        name="report_participants",
+    ),
+    path("activitats/<int:pk>/informes/horari/", reports.schedule_view, name="report_schedule"),
+    path("informes/ocupacio/", reports.occupancy_view, name="report_occupancy"),
+    path("activitats/<int:pk>/missatge/", reports.message_view, name="activity_message"),
     path("activitats/<int:pk>/inscriu/", participants.desk_enrol_view, name="activity_enrol"),
     path(
         "activitats/<int:pk>/inscripcions/<int:enrolment_pk>/cancella/",

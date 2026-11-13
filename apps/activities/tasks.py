@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import sessions, states, waitlist
+from . import messaging, sessions, states, waitlist
 
 
 # Cada 10 minuts: tanca les inscripcions que han arribat a la data límit i posa «en curs» els
@@ -27,3 +27,11 @@ def release_former_instructors(timestamp: int) -> None:
 @app.task(name="activities.enrolment_deadlines", queue="maintenance")
 def enrolment_deadlines(timestamp: int) -> None:
     waitlist.run_deadlines()
+
+
+# Cada hora: envia els recordatoris de les sessions i les sortides que toquen (RN-M02-19). Un sol
+# recordatori per sessió o sortida: una segona passada no torna a enviar res.
+@app.periodic(cron="20 * * * *")
+@app.task(name="activities.send_reminders", queue="maintenance")
+def send_reminders(timestamp: int) -> None:
+    messaging.send_reminders()

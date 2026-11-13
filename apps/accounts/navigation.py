@@ -94,6 +94,11 @@ ENTRIES = (
     ),
     ("administration:my_sessions", _("Les meves sessions"), ("administration:activity_roll",)),
     (
+        "administration:report_occupancy",
+        _("Ocupació de les activitats"),
+        ("administration:report_schedule",),
+    ),
+    (
         "administration:reinforcement_proposals",
         _("Propostes de reforç"),
         ("administration:reinforcement_decide",),

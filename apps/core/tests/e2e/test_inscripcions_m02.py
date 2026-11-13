@@ -267,3 +267,51 @@ def test_a_member_cancels_and_the_treasurer_resolves_the_refund_proposal(
     assert proposal.status == "rejected" and proposal.charge.status == "paid"
 
     assert not problems(accessibility), "; ".join(problems(accessibility))
+
+
+def test_the_manager_messages_the_enrolled_and_opens_the_reports(
+    page, live_server, manager, builder, member, review
+):
+    """T-M02-21 i T-M02-24: el responsable escriu als inscrits i obre l'horari per imprimir i
+    l'ocupació. Cap d'aquestes pantalles ensenya correus ni dades d'altres persones."""
+    from apps.activities import sessions
+    from apps.core.models import OutgoingEmail
+
+    outing = an_open_outing(manager, title="Immersió inventada amb informes", max_places=4)
+    sessions.set_programme(
+        outing,
+        [
+            {"starts_at": datetime.time(8, 0), "label": "Trobada inventada"},
+            {"starts_at": datetime.time(9, 30), "label": "Immersió inventada"},
+        ],
+        by=manager,
+    )
+    account = builder.personal(member.person)
+    enrolment.enrol(outing, member.person, channel=Enrolment.Channel.ACCOUNT, actor=account)
+    OutgoingEmail.objects.all().delete()
+    accessibility = {}
+
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}/{ADMIN}/activitats/{outing.pk}/participants/")
+    press(page, "link", "Envia un missatge als inscrits")
+    expect(page.get_by_role("heading", name="Missatge als inscrits")).to_be_visible()
+    expect(page.get_by_text("El rebrà 1 persona, per correu.", exact=False)).to_be_visible()
+    page.get_by_label("Missatge").fill("Porteu roba d'abric: farà vent (missatge inventat).")
+    review("missatge")
+    audit(page, "missatge", accessibility)
+    press(page, "button", "Envia el missatge")
+    expect(page.get_by_text("Missatge enviat a 1 persona.")).to_be_visible()
+    review("participants-amb-informes")
+    assert OutgoingEmail.objects.filter(template="missatge-activitat").count() == 1
+
+    press(page, "link", "Horari per imprimir")
+    expect(page.get_by_role("rowheader", name="08:00")).to_be_visible()
+    review("horari")
+    audit(page, "horari", accessibility)
+
+    press(page, "link", "Ocupació de les activitats")
+    expect(page.get_by_role("rowheader", name="Immersió inventada amb informes")).to_be_visible()
+    review("ocupacio")
+    audit(page, "ocupacio", accessibility)
+
+    assert not problems(accessibility), "; ".join(problems(accessibility))

@@ -28,9 +28,10 @@ CA-M02-01 a CA-M02-03 i CA-M02-26, la part de les dades).
   porta cap dada personal més que el nom de qui ho ha desat.
 
 **Fora d'aquesta peça:** el centre de cost (04), l'**avís a l'app** del preu diferent (la safata
-d'avisos de la 00, `notices.post`, encara no existeix), els avisos als inscrits quan canvia el
-programa (T-M02-21), duplicar (T-M02-07) i els camps de l'addenda de la 058 (T-M02-29 i
-T-M02-32). Les pantalles són a `apps/activities/views/admin_activities.py` (T-M02-06).
+d'avisos de la 00, `notices.post`, encara no existeix), duplicar (T-M02-07) i els camps de
+l'addenda de la 058 (T-M02-29 i T-M02-32). Les pantalles són a
+`apps/activities/views/admin_activities.py` (T-M02-06). Un canvi de dates o de lloc d'una activitat
+publicada avisa els inscrits (RN-M02-18; `notifications.activity_changed`).
 """
 
 import datetime
@@ -47,7 +48,7 @@ from apps.core.charges import euros
 from apps.core.models import Department, Person, Setting
 from apps.core.permissions import accounts_with_perm
 
-from . import catalogue, permissions, states
+from . import catalogue, notifications, permissions, states
 from .models import (
     Activity,
     CertificationLevel,
@@ -76,6 +77,8 @@ _INITIAL_SETTINGS = {
 }
 
 PRICE_FIELDS = ("price_member_cents", "price_non_member_cents")
+# Canvis que s'han de fer saber als inscrits (RN-M02-18).
+WHEN_AND_WHERE = frozenset({"starts_on", "ends_on", "location", "meeting_point"})
 _TEXT_FIELDS = ("title", "description", "location", "meeting_point", "required_level")
 _COMMON_FIELDS = (
     *_TEXT_FIELDS,
@@ -504,4 +507,7 @@ def update_activity(
         changed = sorted([*changed, "required_specialities"])
     if notify is not None:
         _notify_price_override(locked, by=by, catalogue_price=notify)
+    if set(changed) & WHEN_AND_WHERE:
+        # RN-M02-18: canvi de dates o de lloc d'una activitat publicada.
+        notifications.activity_changed(locked, _("Han canviat les dates o el lloc."))
     return changed

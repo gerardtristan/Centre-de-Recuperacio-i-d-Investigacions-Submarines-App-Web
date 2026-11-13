@@ -38,9 +38,11 @@ from ..models import Activity, Enrolment
 from ..permissions import (
     ENROL_IN_PERSON,
     MANAGE,
+    MESSAGE,
     PARTICIPANTS,
     REFUND_EXECUTE,
     REFUND_PROPOSE,
+    REPORTS,
     WAITLIST,
     can,
 )
@@ -70,6 +72,9 @@ def participants_view(request, pk):
         "can_waitlist": not listing.limited and can(request.user, WAITLIST),
         "can_enrol": not listing.limited and can(request.user, ENROL_IN_PERSON),
         "can_cancel": not listing.limited and can(request.user, REFUND_PROPOSE),
+        "can_report": can(request.user, REPORTS, activity, write=False),
+        "can_message": can(request.user, MESSAGE, activity)
+        and activity.status not in ("draft", "cancelled"),
     }
     return render(request, "activities/participants.html", context)
 

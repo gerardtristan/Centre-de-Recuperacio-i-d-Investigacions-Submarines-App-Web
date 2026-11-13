@@ -372,6 +372,10 @@ class Activity(models.Model):
     )
     # Només un enllaç a la previsió marítima, mai un giny ni un script (RN-M02-24).
     forecast_url = models.URLField(_("enllaç a la previsió marítima"), blank=True)
+    # Quan ha sortit el recordatori d'una sortida (RN-M02-19): un de sol.
+    reminder_sent_at = models.DateTimeField(
+        _("recordatori enviat el"), null=True, blank=True, editable=False
+    )
     duplicated_from = models.ForeignKey(
         "self",
         on_delete=models.PROTECT,
@@ -479,6 +483,10 @@ class Session(models.Model):
     )
     cancelled = models.BooleanField(_("cancel·lada"), default=False)
     cancellation_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
+    # Quan ha sortit el recordatori d'aquesta sessió (RN-M02-19): un de sol.
+    reminder_sent_at = models.DateTimeField(
+        _("recordatori enviat el"), null=True, blank=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("sessió")

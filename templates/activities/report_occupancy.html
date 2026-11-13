@@ -1,0 +1,32 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-24: ocupació de les activitats (AC20). Només recomptes: places, ocupades, lliures i en llista d'espera. Cap dada de cap persona. L'instructor només hi veu les activitats on fa classe. #}
+{% block title %}{% translate "Ocupació de les activitats" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Informes" %}</p>
+  <h1>{% translate "Ocupació de les activitats" %}</h1>
+  {% if rows %}
+    <div class="accions"><a class="boto" href="{% url 'administration:report_occupancy' %}?format=csv">{% translate "Baixa-ho en CSV" %}</a></div>
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Activitats publicades, de la més recent a la més antiga" %}</caption>
+      <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Places" %}</th><th scope="col">{% translate "Ocupades" %}</th><th scope="col">{% translate "En espera" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Informes" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.activity.title }}</th>
+            <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ row.activity.starts_on|date:'Y-m-d' }}">{{ row.activity.starts_on|date:"d/m/Y" }}</time></td>
+            <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_activity_status.html" with activity=row.activity %}</td>
+            <td data-etiqueta="{% translate 'Places' %}">{{ row.activity.max_places }}</td>
+            <td data-etiqueta="{% translate 'Ocupades' %}"><span>{{ row.occupied }} <span class="text-2">({{ row.percent }} %)</span></span></td>
+            <td data-etiqueta="{% translate 'En espera' %}">{{ row.waiting }}</td>
+            <td class="cel-accions"><a href="{% url 'administration:report_schedule' row.activity.pk %}">{% translate "Horari" %}<span class="visualment-amagat"> · {{ row.activity.title }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "Encara no hi ha cap activitat publicada." %}</p>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a></p>
+{% endblock %}

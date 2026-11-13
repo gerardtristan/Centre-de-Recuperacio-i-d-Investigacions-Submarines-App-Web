@@ -134,6 +134,11 @@ ROUTES: dict = {
     "administration:reinforcement_proposals": _both((AC11, READ)),
     "administration:reinforcement_decide": _both((AC11, WRITE)),
     "administration:activity_certificates": _read_then_write(AC13),
+    # --- Informes (T-M02-24; AC20) i missatge als inscrits (T-M02-21; AC15) ---
+    "administration:report_participants": _both((AC20, READ)),
+    "administration:report_schedule": _both((AC20, READ)),
+    "administration:report_occupancy": _both((AC20, READ)),
+    "administration:activity_message": _both((AC15, WRITE)),
     # --- Cancel·lacions i propostes de devolució (T-M02-15; AC17 i AC18) ---
     "administration:enrolment_cancel": _both((AC17, WRITE)),
     "administration:refund_proposals": _both((AC17, READ)),
@@ -151,6 +156,9 @@ SCOPED_ROUTES = frozenset(
         "administration:assessment_student",
         "administration:reinforcement_propose",
         "administration:outcome_record",
+        "administration:report_participants",
+        "administration:report_schedule",
+        "administration:activity_message",
     }
 )
 

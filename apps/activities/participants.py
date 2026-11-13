@@ -138,11 +138,11 @@ def _full_row(row, activity, show_payment) -> Row:
     return Row(**data)
 
 
-def listing(activity, *, viewer, request=None) -> Listing:
-    """La llista de participants que `viewer` pot veure. «No trobat» sense AC8 o fora del seu
-    abast."""
-    permissions.require(viewer, permissions.PARTICIPANTS, activity, write=False, request=request)
-    limited = scope_for(viewer, permissions.PARTICIPANTS) == SCOPE_OWN_SESSIONS
+def listing(activity, *, viewer, request=None, code=permissions.PARTICIPANTS) -> Listing:
+    """La llista de participants que `viewer` pot veure. «No trobat» sense el permís o fora del
+    seu abast. `code`: AC8 (la pantalla) o AC20 (l'informe); la minimització és la mateixa."""
+    permissions.require(viewer, code, activity, write=False, request=request)
+    limited = scope_for(viewer, code) == SCOPE_OWN_SESSIONS
     if limited:
         if not permissions.can(viewer, permissions.STUDENT_FIELDS, activity, write=False):
             raise Http404

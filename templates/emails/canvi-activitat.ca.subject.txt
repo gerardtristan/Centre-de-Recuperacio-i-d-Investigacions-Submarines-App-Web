@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}Hi ha un canvi: {{ title }}{% endblocktranslate %}

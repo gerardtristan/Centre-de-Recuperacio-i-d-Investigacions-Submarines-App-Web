@@ -1,0 +1,44 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# T-M02-24: horari d'una activitat per imprimir (AC20). Les sessions del grup (curs) o el programa del dia (sortida), amb l'hora i el lloc. Cap nom de persona: ni inscrits ni instructors. S'imprimeix o es desa com a PDF des del navegador. #}
+{% block title %}{% translate "Horari" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio no-imprimeix">{% translate "Informes" %}</p>
+  <h1>{{ activity.title }}</h1>
+  <p><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}{% if activity.location %} · {{ activity.location }}{% endif %}{% if activity.meeting_point %} · {% translate "Punt de trobada:" %} {{ activity.meeting_point }}{% endif %}</p>
+  {% if sessions %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Sessions, per ordre" %}</caption>
+      <thead><tr><th scope="col">{% translate "Sessió" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col">{% translate "Lloc" %}</th></tr></thead>
+      <tbody>
+        {% for session in sessions %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ session.get_kind_display }}</th>
+            <td data-etiqueta="{% translate 'Horari' %}"><span><time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time> – {{ session.ends_at|date:"H:i" }}</span></td>
+            <td data-etiqueta="{% translate 'Lloc' %}">{{ session.location|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif blocks %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Programa del dia, per ordre" %}</caption>
+      <thead><tr><th scope="col">{% translate "Hora" %}</th><th scope="col">{% translate "Què s'hi fa" %}</th><th scope="col">{% translate "Lloc" %}</th><th scope="col">{% translate "Qui se n'encarrega" %}</th></tr></thead>
+      <tbody>
+        {% for block in blocks %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ block.starts_at|time:"H:i" }}{% if block.ends_at %} – {{ block.ends_at|time:"H:i" }}{% endif %}</th>
+            <td data-etiqueta="{% translate "Què s'hi fa" %}">{{ block.label }}</td>
+            <td data-etiqueta="{% translate 'Lloc' %}">{{ block.location|default:"—" }}</td>
+            <td data-etiqueta="{% translate "Qui se n'encarrega" %}">{{ block.responsible_label|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "Aquesta activitat encara no té horari." %}</p>
+  {% endif %}
+  <div class="accions no-imprimeix"><button class="boto" type="button" data-imprimeix hidden>{% translate "Imprimeix o desa com a PDF" %}</button></div>
+  <p class="enllacos no-imprimeix">{% if back %}<a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Tornar als participants" %}</a>{% else %}<a href="{% url 'administration:report_occupancy' %}">{% translate "Ocupació de les activitats" %}</a>{% endif %}</p>
+  <script src="{% static 'js/imprimeix.js' %}" defer></script>
+{% endblock %}

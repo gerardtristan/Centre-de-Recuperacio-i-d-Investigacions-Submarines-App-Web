@@ -34,7 +34,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit
 from apps.core.models import AccountRole, Person, Role
 
-from . import permissions, states
+from . import notifications, permissions, states
 from .models import Activity, ProgrammeBlock, Session
 
 SESSION_ADDED = "activities.session.added"
@@ -153,7 +153,12 @@ def add_session(
         },
         request=request,
     )
+    notifications.activity_changed(locked, _("S'ha afegit una sessió."))
     return session
+
+
+# Canvis d'una sessió que s'han de fer saber als inscrits (RN-M02-18; CA-M02-20).
+SESSION_NOTICE_FIELDS = frozenset({"kind", "starts_at", "ends_at", "location"})
 
 
 def _live(session) -> Session:
@@ -192,6 +197,10 @@ def update_session(session, *, by, request=None, **fields) -> list[str]:
         setattr(session, name, fields[name])
     locked.save(update_fields=list(changes))
     audit.record_changes(SESSION_UPDATED, actor=by, target=locked, changes=changes, request=request)
+    if locked.reinforcement_for_id is None and set(changes) & SESSION_NOTICE_FIELDS:
+        notifications.activity_changed(
+            locked.activity, _("Ha canviat l'hora o el lloc d'una sessió.")
+        )
     return sorted(changes)
 
 
@@ -232,6 +241,8 @@ def cancel_session(session, *, by, reason, request=None) -> Session:
     locked.save(update_fields=["cancelled", "cancellation_reason"])
     session.cancelled, session.cancellation_reason = True, reason
     audit.record(SESSION_CANCELLED, actor=by, target=locked, reason=reason, request=request)
+    if locked.reinforcement_for_id is None:
+        notifications.activity_changed(locked.activity, _("S'ha cancel·lat una sessió."))
     return session
 
 
@@ -344,4 +355,5 @@ def set_programme(activity, blocks, *, by, request=None) -> list[ProgrammeBlock]
         new=len(cleaned),
         request=request,
     )
+    notifications.activity_changed(locked, _("Ha canviat el programa del dia."))
     return created

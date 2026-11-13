@@ -100,5 +100,11 @@
       </section>
     {% endif %}
   {% endif %}
+  {% if can_report or can_message %}
+    <div class="accions">
+      {% if can_report %}<a class="boto" href="{% url 'administration:report_participants' activity.pk %}">{% translate "Baixa la llista en CSV" %}</a><a class="boto" href="{% url 'administration:report_schedule' activity.pk %}">{% translate "Horari per imprimir" %}</a>{% endif %}
+      {% if can_message %}<a class="boto" href="{% url 'administration:activity_message' activity.pk %}">{% translate "Envia un missatge als inscrits" %}</a>{% endif %}
+    </div>
+  {% endif %}
   <p class="enllacos">{% if can_manage %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
 {% endblock %}

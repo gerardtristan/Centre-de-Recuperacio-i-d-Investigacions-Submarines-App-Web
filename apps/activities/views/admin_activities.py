@@ -26,7 +26,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.core.charges import euros
 from apps.core.permissions import permission_required
 
-from .. import catalogue, duplicate, environment, services, sessions, states
+from .. import catalogue, closing, duplicate, environment, services, sessions, states
 from .. import enrolment as enrolments
 from ..forms import (
     ActivityForm,
@@ -214,6 +214,10 @@ def activity_detail_view(request, pk):
         "certificates_link": activity.kind == K.COURSE
         and activity.status not in (S.DRAFT, S.CANCELLED)
         and can(request.user, CERTIFICATE, write=False),
+        # «Què falta per tancar» (P-M02-H): només quan ja s'ha fet. Frases sense cap nom.
+        "closing_blockers": closing.closing_blockers(activity)
+        if activity.status == S.DONE
+        else None,
         "places": {
             "occupied": enrolments.occupied(activity),
             "waiting": enrolments.waitlist(activity).count(),
