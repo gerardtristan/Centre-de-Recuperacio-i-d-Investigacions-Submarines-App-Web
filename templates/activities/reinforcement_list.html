@@ -1,0 +1,28 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-18: propostes de reforç per resoldre (AC11). Les proposa qui fa classe; aquí es confirmen, amb les dates, o es rebutgen amb motiu. De l'alumne només surt el nom. #}
+{% block title %}{% translate "Propostes de reforç" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Propostes de reforç" %}</h1>
+  {% include "activities/_missatges.html" %}
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Propostes de reforç per resoldre, de la més antiga a la més nova" %}</caption>
+      <thead><tr><th scope="col">{% translate "Alumne" %}</th><th scope="col">{% translate "Curs" %}</th><th scope="col">{% translate "Classes" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Resol" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.name }}</th>
+            <td data-etiqueta="{% translate 'Curs' %}">{{ row.activity.title }}</td>
+            <td data-etiqueta="{% translate 'Classes' %}">{{ row.proposal.classes }}</td>
+            <td class="cel-accions"><a href="{% url 'administration:reinforcement_decide' row.proposal.pk %}">{% translate "Resol" %}<span class="visualment-amagat"> · {{ row.name }}, {{ row.activity.title }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "No hi ha cap proposta de reforç per resoldre." %}</p>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a></p>
+{% endblock %}

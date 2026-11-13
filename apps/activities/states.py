@@ -140,7 +140,9 @@ def _start_of(day: datetime.date) -> datetime.datetime:
 
 
 def _live_sessions(activity):
-    return activity.sessions.filter(cancelled=False)
+    """Les sessions del grup. Les classes de reforç d'un alumne no en formen part: un curs pot
+    passar a «fet» amb alumnes en reforç (RN-M02-14)."""
+    return activity.sessions.filter(cancelled=False, reinforcement_for=None)
 
 
 def _course_started(activity, now) -> bool:

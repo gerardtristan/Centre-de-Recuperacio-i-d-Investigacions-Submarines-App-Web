@@ -37,7 +37,7 @@ from ..forms import (
     SessionForm,
 )
 from ..models import Activity, Session
-from ..permissions import ATTENDANCE, ENVIRONMENT, MANAGE, PARTICIPANTS, can
+from ..permissions import ATTENDANCE, CERTIFICATE, ENVIRONMENT, MANAGE, PARTICIPANTS, can
 from . import run, see_other
 
 S = Activity.Status
@@ -211,6 +211,9 @@ def activity_detail_view(request, pk):
         and can(request.user, PARTICIPANTS, write=False),
         "roll_link": activity.status not in (S.DRAFT, S.CANCELLED)
         and can(request.user, ATTENDANCE, write=False),
+        "certificates_link": activity.kind == K.COURSE
+        and activity.status not in (S.DRAFT, S.CANCELLED)
+        and can(request.user, CERTIFICATE, write=False),
         "places": {
             "occupied": enrolments.occupied(activity),
             "waiting": enrolments.waitlist(activity).count(),

@@ -17,19 +17,30 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.models import Account
-from apps.activities import cancellation, catalogue, enrolment, sessions, states
+from apps.activities import (
+    cancellation,
+    catalogue,
+    enrolment,
+    reinforcement,
+    sessions,
+    states,
+)
+from apps.activities import charges as activity_charges
 from apps.activities.models import (
     Activity,
     Attendance,
     CertificationLevel,
+    CourseOutcome,
     Enrolment,
     EnvironmentalProject,
     EnvironmentalResult,
     EnvironmentalSubtype,
     Incident,
     OutingType,
+    PracticeAssessment,
     ProgrammeBlock,
     RefundProposal,
+    ReinforcementRequest,
     Session,
     TrainingCatalogueEntry,
     TrainingCataloguePrice,
@@ -72,6 +83,12 @@ NAMES = sorted(name for name, need in ROUTES.items() if isinstance(need, dict))
 PUBLIC_NAMES = {name for name, need in ROUTES.items() if need == PUBLIC}
 OWN_NAMES = {name for name, need in ROUTES.items() if need == OWN}
 
+# Rutes on la inscripció de l'adreça és la d'una alumna confirmada d'un curs.
+STUDENT_ROUTES = {
+    "administration:assessment_student",
+    "administration:reinforcement_propose",
+    "administration:outcome_record",
+}
 # Quin objecte va al paràmetre `pk` de cada ruta; per defecte, l'activitat.
 OBJECT_FOR_ROUTE = {
     "administration:catalogue_entry_edit": "entry",
@@ -88,6 +105,12 @@ OBJECT_FOR_ROUTE = {
     "administration:enrolment_cancel": "full_outing",
     "administration:activity_roll": "full_outing",
     "administration:attendance_mark": "full_outing",
+    "administration:activity_assessment": "taught_course",
+    "administration:assessment_student": "taught_course",
+    "administration:reinforcement_propose": "taught_course",
+    "administration:outcome_record": "taught_course",
+    "administration:activity_certificates": "taught_course",
+    "administration:reinforcement_decide": "reinforcement",
     "administration:refund_proposal": "proposal",
 }
 
@@ -130,6 +153,28 @@ def world(make_admin):  # noqa: F811
     proposal = cancellation.cancel_enrolment(
         paid_row, actor=issuer, reason=REASON, now=BEFORE_DEADLINE
     )
+    # Un curs obert amb una pràctica d'un instructor, una alumna confirmada i una proposta de
+    # reforç per resoldre.
+    teacher = make_admin("instructor")
+    taught_course = a_course(issuer, title="Curs inventat amb alumnes")
+    sessions.add_session(
+        taught_course,
+        by=issuer,
+        kind=Session.Kind.POOL,
+        starts_at=at(2027, 6, 14, 9),
+        ends_at=at(2027, 6, 14, 11),
+        is_practice=True,
+        instructors=[teacher.person],
+    )
+    states.publish(taught_course, by=issuer, now=PUBLISHED)
+    learner = a_member()
+    student = enrolment.enrol(
+        taught_course, learner.person, channel="account", actor=learner, now=BEFORE_DEADLINE
+    )
+    pay(student.charge)
+    activity_charges.on_charge_paid({"charge_id": student.charge_id})
+    student.refresh_from_db()
+    proposed = reinforcement.propose(student, by=teacher, classes=1, reason=REASON)
     own = a_person("Propia")
     personal = Account.objects.create_personal(own, "propia@example.org", PASSWORD)
     personal.status = Account.Status.ACTIVE
@@ -137,6 +182,9 @@ def world(make_admin):  # noqa: F811
     return SimpleNamespace(
         full_outing=full_outing,
         proposal=proposal,
+        taught_course=taught_course,
+        student=student,
+        reinforcement=proposed,
         waiting=rows[2],
         entry=entry,
         activity=course,
@@ -159,7 +207,7 @@ def url_for(name, world):
         if param == "session_pk":
             target = world.session
         elif param == "enrolment_pk":
-            target = world.waiting
+            target = world.student if name in STUDENT_ROUTES else world.waiting
         else:
             target = getattr(world, OBJECT_FOR_ROUTE.get(name, "activity"))
         kwargs[param] = target.pk
@@ -194,6 +242,9 @@ def snapshot():
         list(RefundProposal.objects.order_by("pk").values_list("pk", "status")),
         Attendance.objects.count(),
         Incident.objects.count(),
+        PracticeAssessment.objects.count(),
+        list(ReinforcementRequest.objects.order_by("pk").values_list("pk", "status")),
+        CourseOutcome.objects.count(),
     )
 
 
@@ -232,6 +283,7 @@ def test_own_routes_are_the_personal_area_ones():
         "activities:my_detail",
         "activities:my_offer",
         "activities:my_cancel",
+        "activities:my_certificate",
         "activities:my_calendar",
     }
     assert not OWN_NAMES & set(PUBLIC_ROUTES)
@@ -276,6 +328,12 @@ def test_ca_rp_13_route_cell(make_admin, world, name, who):  # noqa: F811
 
 # Qui té el permís d'edició de cada ruta, si no és el responsable de cursos i sortides.
 ACCEPTED_BY = {"administration:refund_proposal": "treasurer"}  # AC18
+# Rutes que només accepta qui fa classe a la sessió (RN-RP-04): cap rol sol hi entra, i el
+# cas acceptat es prova a `test_views_assessment.py` amb l'instructor de la sessió.
+ONLY_WHO_TEACHES = {
+    "administration:outcome_record",
+    "administration:reinforcement_propose",
+}
 WHEN = {"starts_at": "2027-06-15T09:00", "ends_at": "2027-06-15T11:00"}
 VALID_POSTS = {
     "administration:catalogue_course_add": {
@@ -330,13 +388,21 @@ VALID_POSTS = {
     "administration:enrolment_cancel": {"reason": REASON},
     "administration:activity_roll": {"kind": "delay", "description": "Text inventat."},
     "administration:attendance_mark": {"inscripcio": "waiting", "present": "1"},
+    "administration:reinforcement_decide": {"accio": "rebutja", "rebutja-reason": REASON},
+    "administration:activity_certificates": {"inscripcio": "student"},
+    "administration:outcome_record": {"resultat-result": "pass"},
+    "administration:reinforcement_propose": {"reforc-classes": "1", "reforc-reason": REASON},
     "administration:refund_proposal": {"reason": REASON},
 }
 
 
 def post_data(name, world):
     """Les dades del formulari, amb els identificadors que només se saben en executar."""
-    special = {"general": lambda: general().pk, "waiting": lambda: world.waiting.pk}
+    special = {
+        "general": lambda: general().pk,
+        "waiting": lambda: world.waiting.pk,
+        "student": lambda: world.student.pk,
+    }
     return {
         key: (special[value]() if value in special else value)
         for key, value in VALID_POSTS[name].items()
@@ -359,7 +425,7 @@ def test_a_post_with_valid_data_changes_nothing_without_the_permission(
     assert snapshot() == before
 
 
-@pytest.mark.parametrize("name", sorted(VALID_POSTS))
+@pytest.mark.parametrize("name", sorted(set(VALID_POSTS) - ONLY_WHO_TEACHES))
 def test_the_same_post_is_accepted_with_the_permission(make_admin, world, name):  # noqa: F811
     """Control de la prova anterior: amb el permís, la mateixa petició no dona «no trobat»."""
     data = post_data(name, world)

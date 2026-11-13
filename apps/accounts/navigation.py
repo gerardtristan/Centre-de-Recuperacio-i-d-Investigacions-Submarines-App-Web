@@ -94,6 +94,11 @@ ENTRIES = (
     ),
     ("administration:my_sessions", _("Les meves sessions"), ("administration:activity_roll",)),
     (
+        "administration:reinforcement_proposals",
+        _("Propostes de reforç"),
+        ("administration:reinforcement_decide",),
+    ),
+    (
         "administration:refund_proposals",
         _("Propostes de devolució"),
         ("administration:refund_proposal",),

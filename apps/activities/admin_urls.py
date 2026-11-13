@@ -6,6 +6,7 @@ from django.urls import path
 
 from .models import TrainingCatalogueEntry
 from .views import admin_activities as activities
+from .views import admin_assessment as assessment
 from .views import admin_attendance as attendance
 from .views import admin_catalogue as catalogue
 from .views import admin_environment as environment
@@ -109,6 +110,34 @@ urlpatterns = [
     path("les-meves-sessions/", attendance.my_sessions_view, name="my_sessions"),
     path("activitats/<int:pk>/llista/", attendance.roll_view, name="activity_roll"),
     path("activitats/<int:pk>/llista/marca/", attendance.mark_view, name="attendance_mark"),
+    # --- Avaluació, reforç, resultat i certificats (T-M02-17, T-M02-18 i T-M02-19) ---
+    path(
+        "activitats/<int:pk>/avaluacio/",
+        assessment.assessment_view,
+        name="activity_assessment",
+    ),
+    path(
+        "activitats/<int:pk>/alumnes/<int:enrolment_pk>/",
+        assessment.student_view,
+        name="assessment_student",
+    ),
+    path(
+        "activitats/<int:pk>/alumnes/<int:enrolment_pk>/reforc/",
+        assessment.reinforcement_propose_view,
+        name="reinforcement_propose",
+    ),
+    path(
+        "activitats/<int:pk>/alumnes/<int:enrolment_pk>/resultat/",
+        assessment.outcome_view,
+        name="outcome_record",
+    ),
+    path(
+        "activitats/<int:pk>/certificats/",
+        assessment.certificates_view,
+        name="activity_certificates",
+    ),
+    path("reforc/", assessment.reinforcement_list_view, name="reinforcement_proposals"),
+    path("reforc/<int:pk>/", assessment.reinforcement_decide_view, name="reinforcement_decide"),
     path("activitats/<int:pk>/inscriu/", participants.desk_enrol_view, name="activity_enrol"),
     path(
         "activitats/<int:pk>/inscripcions/<int:enrolment_pk>/cancella/",

@@ -34,7 +34,18 @@ from apps.accounts.sessions import session_area_is_valid
 from apps.core import audit
 from apps.core.charges import euros
 
-from .. import cancellation, extensions, guests, ics, public, waitlist
+from .. import (
+    assessment,
+    attendance,
+    cancellation,
+    certificates,
+    extensions,
+    guests,
+    ics,
+    public,
+    reinforcement,
+    waitlist,
+)
 from .. import enrolment as enrolments
 from ..forms import GuestEnrolForm
 from ..models import Activity, Enrolment
@@ -242,7 +253,9 @@ def my_activity_view(request, pk):
     )
     context = {
         **_row(enrolment),
-        "sessions": activity.sessions.filter(cancelled=False) if activity.kind == "course" else (),
+        "sessions": assessment.own_sessions(enrolment).filter(cancelled=False)
+        if activity.kind == "course"
+        else (),
         "blocks": activity.programme_blocks.all() if activity.kind == "outing" else (),
         "offer_open": (
             enrolment.status == S.OFFERED
@@ -251,6 +264,22 @@ def my_activity_view(request, pk):
         ),
         "warning_lines": enrolment.requirements_warning.splitlines(),
         "can_cancel": cancellation.can_cancel_own(enrolment, now),
+        # «El meu progrés» (HU-M02-14): només d'un curs i només el propi.
+        "progress": assessment.progress(enrolment) if activity.kind == "course" else (),
+        "reinforcements": [
+            {
+                "proposal": proposal,
+                "price": euros(proposal.price_cents or 0),
+                "sessions": enrolment.reinforcement_sessions.filter(cancelled=False),
+            }
+            for proposal in reinforcement.for_enrolment(enrolment).filter(status="confirmed")
+        ],
+        "outcome": certificates.outcome_of(enrolment),
+        "attended": [
+            item["dates"]
+            for item in attendance.attendance_for(request.user.person)
+            if item["activity"].pk == activity.pk
+        ],
         "live": enrolment.status in Enrolment.LIVE,
         "sections": sections,
         "public": activity.status in public.PUBLIC_STATUSES,
@@ -290,7 +319,7 @@ def my_calendar_view(request, pk):
     if enrolment.status not in WITH_SCHEDULE:
         raise Http404
     activity = enrolment.activity
-    body = ics.build(activity, activity.sessions.all())
+    body = ics.build(activity, assessment.own_sessions(enrolment))
     response = HttpResponse(body, content_type="text/calendar; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="activitat-{activity.pk}.ics"'
     return response
@@ -331,3 +360,17 @@ def my_cancel_view(request, pk):
         "paid": enrolment.charge is not None and enrolment.charge.status == "paid",
     }
     return render(request, "activities/my_cancel.html", context)
+
+
+@never_cache
+@require_GET
+def my_certificate_view(request, pk):
+    """El certificat del club d'un curs propi (AC3; RN-M02-16): una pàgina per imprimir o desar
+    com a PDF des del navegador. Sense certificat emès, «no trobat»."""
+    enrolment = _own_enrolment(request, pk)
+    data = certificates.certificate(enrolment)
+    if data is None:
+        raise Http404
+    return render(
+        request, "activities/my_certificate.html", {"certificate": data, "enrolment": enrolment}
+    )

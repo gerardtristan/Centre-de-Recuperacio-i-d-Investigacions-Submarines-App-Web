@@ -1,0 +1,59 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-18: resoldre una proposta de reforç (AC11; RN-M02-15; CA-M02-18). Confirmar-la crea les sessions, que són només d'aquell alumne, i un càrrec amb el preu de reforç de la fitxa del catàleg (un import per proposta; S-M02-08 [A validar: junta]). Rebutjar-la demana un motiu. El servei torna a comprovar el permís, el nombre de classes i el preu. De l'alumne només surt el nom. #}
+{% block title %}{% translate "Proposta de reforç" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Propostes de reforç" %}</p>
+  <h1>{{ name }}</h1>
+  <p>{{ activity.title }}</p>
+  {% include "activities/_missatges.html" %}
+  <dl class="dades-fitxa">
+    <div><dt>{% translate "Estat" %}</dt><dd>{{ proposal.get_status_display }}</dd></div>
+    <div><dt>{% translate "Classes proposades" %}</dt><dd>{{ proposal.classes }}</dd></div>
+    <div><dt>{% translate "Proposada per" %}</dt><dd>{{ proposal.proposed_by.person.first_name }} {{ proposal.proposed_by.person.last_name }}</dd></div>
+    <div><dt>{% translate "Motiu" %}</dt><dd>{{ proposal.reason }}</dd></div>
+    <div><dt>{% translate "Preu del reforç" %}</dt><dd class="import">{% if no_price %}{% translate "Sense preu al catàleg" %}{% else %}{{ price }}{% endif %}</dd></div>
+  </dl>
+  {% if is_open %}
+    {% if no_price %}<div class="avis avis-avis" role="status">{% translate "La fitxa d'aquest curs no té preu de reforç. Posa-n'hi un al catàleg (pot ser 0) abans de confirmar la proposta." %}</div>{% endif %}
+    <section aria-labelledby="confirma-titol">
+      <h2 id="confirma-titol">{% translate "Confirma i programa les classes" %}</h2>
+      <p>{% translate "Són classes només d'aquest alumne: l'horari del grup no canvia. L'alumne rebrà l'avís amb les dates i el preu." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="confirma">
+        {% for form in forms %}
+          {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <fieldset>
+            <legend>{% blocktranslate with number=forloop.counter %}Classe {{ number }}{% endblocktranslate %}</legend>
+            {% for field in form %}
+              {% if field.name == "instructors" %}
+                <fieldset>
+                  <legend>{{ field.label }}</legend>
+                  {% for box in field %}<label class="casella" for="{{ box.id_for_label }}">{{ box.tag }} <span>{{ box.choice_label }}</span></label>{% endfor %}
+                  {{ field.errors }}
+                </fieldset>
+              {% else %}
+                {% include "accounts/_camp.html" %}
+              {% endif %}
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Confirma el reforç" %}</button></div>
+      </form>
+    </section>
+    <section aria-labelledby="rebutja-titol">
+      <h2 id="rebutja-titol">{% translate "Rebutja la proposta" %}</h2>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="rebutja">
+        {% if reject.non_field_errors %}<div class="avis avis-error" role="alert">{{ reject.non_field_errors }}</div>{% endif %}
+        {% for field in reject %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Rebutja la proposta" %}</button></div>
+      </form>
+    </section>
+  {% elif proposal.decision_reason %}
+    <dl class="dades-fitxa"><div><dt>{% translate "Motiu de la resolució" %}</dt><dd>{{ proposal.decision_reason }}</dd></div></dl>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:reinforcement_proposals' %}">{% translate "Tornar a les propostes de reforç" %}</a></p>
+{% endblock %}

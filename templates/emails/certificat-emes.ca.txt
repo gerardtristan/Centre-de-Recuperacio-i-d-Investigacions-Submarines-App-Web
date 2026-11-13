@@ -1,0 +1,15 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Enhorabona: el club ha emès el teu certificat d'aquest curs." %}
+
+{% translate "Curs:" %} {{ title }}
+{% if my_url %}
+{% translate "El pots veure i desar des de «Les meves activitats»:" %}
+{{ my_url }}
+{% else %}
+{% translate "Demana'l al club." %}
+{% endif %}
+{% translate "És un certificat del club. La titulació oficial de la federació o de l'agència es tramita a part." %}
+
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

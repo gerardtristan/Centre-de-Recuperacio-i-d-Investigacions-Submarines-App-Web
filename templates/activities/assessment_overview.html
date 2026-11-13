@@ -1,0 +1,50 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-17 i T-M02-19: avaluació d'un curs per a qui hi fa classe (AC10a, AC10b i AC12, només sobre les sessions pròpies). Les pràctiques que pot avaluar i els alumnes confirmats. Dels alumnes només surt el nom i el resultat del curs: cap correu, telèfon, document ni pagament (C3). #}
+{% block title %}{% translate "Avaluació" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Avaluació" %}</p>
+  <h1>{{ activity.title }}</h1>
+  {% include "activities/_missatges.html" %}
+  <section aria-labelledby="practiques-titol">
+    <h2 id="practiques-titol">{% translate "Les teves pràctiques" %}</h2>
+    {% if practices %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Sessions pràctiques que pots avaluar, per ordre" %}</caption>
+        <thead><tr><th scope="col">{% translate "Pràctica" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Full" %}</span></th></tr></thead>
+        <tbody>
+          {% for session in practices %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ session.get_kind_display }}{% if session.reinforcement_for_id %} <span class="text-2">({% translate "reforç" %})</span>{% endif %}</th>
+              <td data-etiqueta="{% translate 'Horari' %}"><time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time></td>
+              <td class="cel-accions"><a href="{% url 'administration:activity_assessment' activity.pk %}?sessio={{ session.pk }}">{% translate "Avalua" %}<span class="visualment-amagat"> · {{ session.get_kind_display }}, {{ session.starts_at|date:"d/m/Y H:i" }}</span></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "No fas cap sessió pràctica en aquest curs." %}</p>
+    {% endif %}
+  </section>
+  <section aria-labelledby="alumnes-titol">
+    <h2 id="alumnes-titol">{% translate "Alumnes" %}</h2>
+    {% if students %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Alumnes confirmats, per cognom" %}</caption>
+        <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Resultat del curs" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Fitxa" %}</span></th></tr></thead>
+        <tbody>
+          {% for item in students %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ item.name }}</th>
+              <td data-etiqueta="{% translate 'Resultat del curs' %}">{% if item.outcome %}{{ item.outcome.get_result_display }}{% else %}—{% endif %}</td>
+              <td class="cel-accions"><a href="{% url 'administration:assessment_student' activity.pk item.enrolment.pk %}">{% translate "Progrés, reforç i resultat" %}<span class="visualment-amagat"> · {{ item.name }}</span></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "Encara no hi ha cap alumne confirmat." %}</p>
+    {% endif %}
+  </section>
+  <p class="enllacos"><a href="{% url 'administration:my_sessions' %}">{% translate "Les meves sessions" %}</a></p>
+{% endblock %}

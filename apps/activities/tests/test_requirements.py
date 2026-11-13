@@ -499,6 +499,9 @@ def test_the_export_has_only_the_data_of_the_person(manager, levels, make_admin)
     assert privacy.export_personal_data(a_person("Sense res")) == {
         "inscripcions": [],  # T-M02-15 (L-M02-07)
         "assistencia": [],  # T-M02-16
+        "avaluacions": [],  # T-M02-17
+        "classes_de_reforc": [],  # T-M02-18
+        "resultats_de_cursos": [],  # T-M02-19
         "titulacions": [],
         "sessions_on_fa_classe": [],
         "activitats_de_que_es_responsable": [],

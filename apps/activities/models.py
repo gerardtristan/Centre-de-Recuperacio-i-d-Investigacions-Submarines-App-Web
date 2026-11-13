@@ -15,10 +15,8 @@ Regles comunes:
   `apps.activities.services`, l'estat amb `apps.activities.states` i les sessions i el programa amb
   `apps.activities.sessions`.
 
-Encara no existeixen, i cap codi no els simula: `Activity.cost_centre` (el centre de cost és de la
-04), `Session.reinforcement_for` (la inscripció és de la T-M02-11),
-`DiverCertification.course_outcome` (el resultat del curs és de la T-M02-19) i la resta
-d'entitats (avaluacions, reforç i resultat del curs).
+Encara no existeix, i cap codi no el simula: `Activity.cost_centre` (el centre de cost és de la
+04).
 """
 
 from django.conf import settings
@@ -469,6 +467,16 @@ class Session(models.Model):
         Person, blank=True, related_name="taught_sessions", verbose_name=_("instructors")
     )
     is_practice = models.BooleanField(_("és una pràctica"), default=False)
+    # Si no és buit, és una classe de reforç només d'aquell alumne (T-M02-18; RN-M02-14): no
+    # forma part de l'horari del grup ni es copia en duplicar.
+    reinforcement_for = models.ForeignKey(
+        "activities.Enrolment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reinforcement_sessions",
+        verbose_name=_("reforç de"),
+    )
     cancelled = models.BooleanField(_("cancel·lada"), default=False)
     cancellation_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
 
@@ -588,6 +596,15 @@ class DiverCertification(models.Model):
         verbose_name=_("verificada per"),
     )
     verified_at = models.DateTimeField(_("verificada el"), null=True, blank=True)
+    # La titulació del club ve del resultat d'un curs (RN-M02-31).
+    course_outcome = models.ForeignKey(
+        "activities.CourseOutcome",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="certifications",
+        verbose_name=_("resultat del curs"),
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -921,3 +938,172 @@ class Incident(AppendOnlyModel):
 
     def __str__(self):
         return f"{self.get_kind_display()} · {self.activity}"
+
+
+class PracticeAssessment(models.Model):
+    """Avaluació d'un alumne en una sessió pràctica (T-M02-17; M02-6; P-M02-F pas 1). Es pot
+    corregir; cada canvi queda al registre. Sense dades de salut (RN-M02-17)."""
+
+    class Result(models.TextChoices):
+        ACHIEVED = "achieved", _("Assolit")
+        NOT_ACHIEVED = "not_achieved", _("No assolit")
+        NEEDS_REINFORCEMENT = "needs_reinforcement", _("Necessita reforç")
+
+    session = models.ForeignKey(
+        Session, on_delete=models.PROTECT, related_name="assessments", verbose_name=_("sessió")
+    )
+    enrolment = models.ForeignKey(
+        Enrolment,
+        on_delete=models.PROTECT,
+        related_name="assessments",
+        verbose_name=_("inscripció"),
+    )
+    result = models.CharField(_("resultat"), max_length=20, choices=Result.choices)
+    # Observació curta. Sense dades de salut (RN-M02-17).
+    notes = models.TextField(_("observació"), max_length=500, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("registrada per"),
+    )
+    recorded_at = models.DateTimeField(_("registrada el"))
+
+    class Meta:
+        verbose_name = _("avaluació d'una pràctica")
+        verbose_name_plural = _("avaluacions de pràctiques")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "enrolment"], name="assessment_one_per_session_and_student"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.enrolment_id} · {self.get_result_display()}"
+
+
+class ReinforcementRequest(models.Model):
+    """Proposta de classes de reforç per a un alumne (T-M02-18; M02-6; P-M02-F passos 2 a 4;
+    RN-M02-15). L'instructor la proposa i el responsable la confirma o la rebutja. El motiu és
+    pedagògic: sense dades de salut (RN-M02-17)."""
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposed", _("Proposada")
+        CONFIRMED = "confirmed", _("Confirmada")
+        REJECTED = "rejected", _("Rebutjada")
+
+    enrolment = models.ForeignKey(
+        Enrolment,
+        on_delete=models.PROTECT,
+        related_name="reinforcement_requests",
+        verbose_name=_("inscripció"),
+    )
+    proposed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("proposada per"),
+    )
+    classes = models.PositiveSmallIntegerField(_("classes proposades"))
+    reason = models.TextField(_("motiu"), max_length=500)
+    status = models.CharField(
+        _("estat"), max_length=10, choices=Status.choices, default=Status.PROPOSED
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("resolta per"),
+    )
+    decided_at = models.DateTimeField(_("resolta el"), null=True, blank=True)
+    decision_reason = models.TextField(_("motiu de la resolució"), blank=True)
+    # El preu de la proposta en confirmar-la (RN-M02-15) i el seu càrrec, si no és 0.
+    price_cents = models.PositiveIntegerField(_("preu (cèntims)"), null=True, blank=True)
+    charge = models.ForeignKey(
+        "core.Charge",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("càrrec"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("proposta de reforç")
+        verbose_name_plural = _("propostes de reforç")
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(classes__gte=1) & Q(classes__lte=10),
+                name="reinforcement_classes_1_to_10",
+            ),
+            models.UniqueConstraint(
+                fields=["enrolment"],
+                condition=Q(status="proposed"),
+                name="reinforcement_one_open_per_enrolment",
+            ),
+            models.CheckConstraint(
+                condition=~Q(status="rejected") | ~Q(decision_reason=""),
+                name="reinforcement_rejected_needs_reason",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.enrolment_id} · {self.get_status_display()}"
+
+
+class CourseOutcome(models.Model):
+    """Resultat final d'un alumne en un curs i, si és apte, el certificat del club (T-M02-19;
+    M02-6; RN-M02-16). El certificat no es desa com a fitxer: es genera a demanda."""
+
+    class Result(models.TextChoices):
+        PASS = "pass", _("Apte")
+        FAIL = "fail", _("No apte")
+
+    enrolment = models.OneToOneField(
+        Enrolment, on_delete=models.PROTECT, related_name="outcome", verbose_name=_("inscripció")
+    )
+    result = models.CharField(_("resultat"), max_length=10, choices=Result.choices)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("instructor que el posa"),
+    )
+    decided_at = models.DateTimeField(_("posat el"))
+    # Obligatori si és «no apte». Sense dades de salut (RN-M02-17).
+    reason = models.TextField(_("motiu"), max_length=500, blank=True)
+    # `C-AAAA-NNNN` (VC-26). Buit fins que s'emet.
+    certificate_number = models.CharField(_("número del certificat"), max_length=20, blank=True)
+    certificate_issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("certificat emès per"),
+    )
+    certificate_issued_at = models.DateTimeField(_("certificat emès el"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("resultat del curs")
+        verbose_name_plural = _("resultats dels cursos")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["certificate_number"],
+                condition=~Q(certificate_number=""),
+                name="outcome_certificate_number_unique",
+            ),
+            models.CheckConstraint(
+                condition=~Q(result="fail") | ~Q(reason=""), name="outcome_fail_needs_reason"
+            ),
+            models.CheckConstraint(
+                condition=Q(certificate_number="") | Q(result="pass"),
+                name="outcome_certificate_only_if_pass",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.enrolment_id} · {self.get_result_display()}"

@@ -80,6 +80,7 @@ ROUTES: dict = {
     "activities:my_detail": OWN,
     "activities:my_offer": OWN,
     "activities:my_cancel": OWN,  # AC4 (T-M02-15)
+    "activities:my_certificate": OWN,  # AC3 (T-M02-19)
     "activities:my_calendar": OWN,
     # --- Catàlegs (T-M02-05; AC6) ---
     "administration:catalogue_courses": _both((AC6, READ)),
@@ -124,6 +125,15 @@ ROUTES: dict = {
     "administration:my_sessions": _both((AC9, READ)),
     "administration:activity_roll": _read_then_write(AC9),
     "administration:attendance_mark": _both((AC9, WRITE)),
+    # --- Avaluació, reforç, resultat i certificats (T-M02-17 a T-M02-19) ---
+    # AC10a, AC10b i AC12 només valen sobre les sessions pròpies (RN-RP-04).
+    "administration:activity_assessment": _read_then_write(AC10A),
+    "administration:assessment_student": _both((AC10A, READ)),
+    "administration:reinforcement_propose": _both((AC10B, WRITE)),
+    "administration:outcome_record": _both((AC12, WRITE)),
+    "administration:reinforcement_proposals": _both((AC11, READ)),
+    "administration:reinforcement_decide": _both((AC11, WRITE)),
+    "administration:activity_certificates": _read_then_write(AC13),
     # --- Cancel·lacions i propostes de devolució (T-M02-15; AC17 i AC18) ---
     "administration:enrolment_cancel": _both((AC17, WRITE)),
     "administration:refund_proposals": _both((AC17, READ)),
@@ -137,6 +147,10 @@ SCOPED_ROUTES = frozenset(
         "administration:activity_participants",
         "administration:activity_roll",
         "administration:attendance_mark",
+        "administration:activity_assessment",
+        "administration:assessment_student",
+        "administration:reinforcement_propose",
+        "administration:outcome_record",
     }
 )
 

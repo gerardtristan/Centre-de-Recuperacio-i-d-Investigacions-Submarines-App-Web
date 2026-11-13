@@ -1,0 +1,43 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-19: resultats i certificats d'un curs (AC13; RN-M02-16 i RN-M02-31; CA-M02-19 i CA-M02-33). El resultat (apte o no apte) el posa qui fa classe; aquí només s'emet el certificat dels aptes, i el servei ho torna a comprovar. En emetre'l es crea la titulació del club de l'alumne. Dels alumnes només surt el nom. #}
+{% block title %}{% translate "Resultats i certificats" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Resultats i certificats" %}</h1>
+  <p>{{ activity.title }}</p>
+  {% include "activities/_missatges.html" %}
+  {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Alumnes confirmats, amb el resultat i el certificat" %}</caption>
+      <thead><tr><th scope="col">{% translate "Alumne" %}</th><th scope="col">{% translate "Resultat" %}</th><th scope="col">{% translate "Certificat" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.name }}</th>
+            <td data-etiqueta="{% translate 'Resultat' %}">{% if row.outcome %}{{ row.outcome.get_result_display }}{% else %}{% translate "Sense resultat" %}{% endif %}</td>
+            <td data-etiqueta="{% translate 'Certificat' %}">
+              {% if row.outcome.certificate_number %}
+                {{ row.outcome.certificate_number }}
+              {% elif row.outcome.result == "pass" and can_issue %}
+                <form class="formulari" method="post" novalidate>
+                  {% csrf_token %}
+                  <input type="hidden" name="inscripcio" value="{{ row.enrolment.pk }}">
+                  {% for field in form %}<div class="camp"><label for="{{ field.id_for_label }}-{{ row.enrolment.pk }}">{{ field.label }}<span class="visualment-amagat"> · {{ row.name }}</span></label><select name="{{ field.html_name }}" id="{{ field.id_for_label }}-{{ row.enrolment.pk }}">{% for value, label in field.field.choices %}<option value="{{ value }}"{% if value == field.value or value|stringformat:"s" == field.value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{{ field.errors }}</div>{% endfor %}
+                  <div class="accions"><button class="boto" type="submit">{% translate "Emet el certificat" %}<span class="visualment-amagat"> · {{ row.name }}</span></button></div>
+                </form>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "Encara no hi ha cap alumne confirmat." %}</p>
+  {% endif %}
+  <p class="ajuda">{% translate "És un certificat del club. La titulació oficial de la federació o de l'agència es tramita fora de la plataforma." %}</p>
+  <p class="enllacos">{% if back_to_sheet %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
+{% endblock %}

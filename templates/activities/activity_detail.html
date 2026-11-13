@@ -148,6 +148,7 @@
         <div><dt>{% translate "En llista d'espera" %}</dt><dd>{{ places.waiting }}</dd></div>
       </dl>
       <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants i llista d'espera" %}</a></p>
+      {% if certificates_link %}<p class="enllacos"><a href="{% url 'administration:activity_certificates' activity.pk %}">{% translate "Resultats i certificats" %}</a></p>{% endif %}
       {% if roll_link %}<p class="enllacos"><a href="{% url 'administration:activity_roll' activity.pk %}">{% translate "Passar llista i incidències" %}</a></p>{% endif %}
     </section>
   {% endif %}

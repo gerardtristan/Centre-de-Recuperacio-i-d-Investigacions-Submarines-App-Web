@@ -26,7 +26,8 @@
 - Els preus es copien de l'activitat, no del catàleg d'avui (RN-M02-21). Si ara són diferents del
   catàleg, s'avisa el tresorer com en qualsevol activitat amb un preu diferent (RN-M02-06) i la
   fitxa ho mostra.
-- El centre de cost (04) i les sessions de reforç (T-M02-18) encara no existeixen.
+- El centre de cost (04) encara no existeix. Les classes de reforç d'un alumne no es copien
+  (RN-M02-21).
 """
 
 import datetime
@@ -120,7 +121,8 @@ def duplicate(activity, new_start, *, by, today=None, request=None) -> Activity:
     )
     still_teaching = set(sessions.instructor_people().values_list("pk", flat=True))
     copied_sessions = 0
-    for session in original.sessions.filter(cancelled=False).prefetch_related("instructors"):
+    group = original.sessions.filter(cancelled=False, reinforcement_for=None)
+    for session in group.prefetch_related("instructors"):
         new = Session.objects.create(
             activity=copy,
             kind=session.kind,

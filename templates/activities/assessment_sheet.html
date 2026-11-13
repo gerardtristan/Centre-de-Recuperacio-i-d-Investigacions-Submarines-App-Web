@@ -1,0 +1,29 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-17: full d'avaluació d'una pràctica (AC10a; HU-M02-12). Només qui fa classe a la sessió; fora, «no trobat» i registre. Per cada alumne confirmat: assolit, no assolit o necessita reforç, i una observació curta sense dades de salut (RN-M02-17). El servei torna a comprovar el permís, l'abast, que sigui una pràctica i que ningú s'avaluï a si mateix. #}
+{% block title %}{% translate "Avaluació" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Avaluació" %}</p>
+  <h1>{{ activity.title }}</h1>
+  <p>{{ session.get_kind_display }}{% if session.reinforcement_for_id %} ({% translate "reforç" %}){% endif %} · <time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time></p>
+  {% include "activities/_missatges.html" %}
+  {% if not can_write %}<div class="avis avis-avis" role="status">{% translate "Aquesta pràctica encara no es pot avaluar: es podrà a partir del dia que es fa." %}</div>{% endif %}
+  {% if rows %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="sessio" value="{{ session.pk }}">
+      {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for item in rows %}
+        <fieldset>
+          <legend>{{ item.row.name }}</legend>
+          {% include "accounts/_camp.html" with field=item.result %}
+          {% include "accounts/_camp.html" with field=item.notes %}
+        </fieldset>
+      {% endfor %}
+      {% if can_write %}<div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa l'avaluació" %}</button></div>{% endif %}
+    </form>
+  {% else %}
+    <p>{% translate "Encara no hi ha cap alumne confirmat." %}</p>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:activity_assessment' activity.pk %}">{% translate "Totes les pràctiques i els alumnes" %}</a></p>
+{% endblock %}

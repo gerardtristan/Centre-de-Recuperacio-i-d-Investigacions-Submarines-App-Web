@@ -29,14 +29,27 @@ què és responsable. Cap dada d'altres persones.
    se n'esborra el text dels requisits per revisar.
 
 L'**assistència** queda lligada a la inscripció i no porta cap dada personal més: es conserva
-(L-M02-07) i surt a l'exportació. Quan existeixin avaluacions (T-M02-17), s'hi afegiran.
+(L-M02-07) i surt a l'exportació.
+
+Les **avaluacions**, les **propostes de reforç** i el **resultat del curs** surten a
+l'exportació. En esborrar la persona se n'esborren els textos lliures (observacions i
+motius), que són l'única part que parla d'ella; el resultat i el número del certificat es
+conserven, lligats a la persona anonimitzada.
 """
 
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import sessions, states
-from .models import Activity, DiverCertification, Enrolment, Session
+from .models import (
+    Activity,
+    CourseOutcome,
+    DiverCertification,
+    Enrolment,
+    PracticeAssessment,
+    ReinforcementRequest,
+    Session,
+)
 
 CERTIFICATION_ANONYMISED = "activities.certification.anonymised"
 
@@ -87,6 +100,40 @@ def export_personal_data(person) -> dict:
         "assistencia": [
             {"activitat": item["activity"].title, "dies": item["dates"]}
             for item in _attended(person)
+        ],
+        "avaluacions": [
+            {
+                "activitat": a.enrolment.activity.title,
+                "sessio": a.session.starts_at,
+                "resultat": a.get_result_display(),
+                "observacio": a.notes,
+            }
+            for a in PracticeAssessment.objects.filter(enrolment__person=person)
+            .select_related("enrolment__activity", "session")
+            .order_by("id")
+        ],
+        "classes_de_reforc": [
+            {
+                "activitat": r.enrolment.activity.title,
+                "classes": r.classes,
+                "estat": r.get_status_display(),
+                "motiu": r.reason,
+                "preu_centims": r.price_cents,
+            }
+            for r in ReinforcementRequest.objects.filter(enrolment__person=person)
+            .select_related("enrolment__activity")
+            .order_by("id")
+        ],
+        "resultats_de_cursos": [
+            {
+                "activitat": o.enrolment.activity.title,
+                "resultat": o.get_result_display(),
+                "motiu": o.reason,
+                "certificat": o.certificate_number,
+            }
+            for o in CourseOutcome.objects.filter(enrolment__person=person)
+            .select_related("enrolment__activity")
+            .order_by("id")
         ],
         "titulacions": [
             {
@@ -208,3 +255,8 @@ def anonymise(person, *, by, request=None) -> None:
 
     cancellation.cancel_for_erasure(person, request=request)
     _enrolments(person).exclude(requirements_warning="").update(requirements_warning="")
+    # Els textos lliures que parlen de la persona: observacions i motius.
+    erased = _("Esborrat RGPD de la persona.")
+    PracticeAssessment.objects.filter(enrolment__person=person).exclude(notes="").update(notes="")
+    ReinforcementRequest.objects.filter(enrolment__person=person).update(reason=erased)
+    CourseOutcome.objects.filter(enrolment__person=person).exclude(reason="").update(reason=erased)

@@ -21,10 +21,12 @@ from . import permissions, sessions
 from .models import (
     Activity,
     CertificationLevel,
+    CourseOutcome,
     EnvironmentalProject,
     EnvironmentalSubtype,
     Incident,
     OutingType,
+    PracticeAssessment,
     RequirementsMode,
     Session,
     TrainingCatalogueEntry,
@@ -637,6 +639,114 @@ class SessionForm(forms.Form):
         self.fields["instructors"].queryset = sessions.instructor_people().order_by(
             "first_name", "last_name", "pk"
         )
+
+
+# --- Avaluació, reforç i certificat (T-M02-17, T-M02-18 i T-M02-19) -------------------------------
+
+RESULT_CHOICES = [("", _("Sense avaluar")), *PracticeAssessment.Result.choices]
+
+
+class AssessmentSheetForm(forms.Form):
+    """El full d'avaluació d'una pràctica: un resultat i una observació per alumne. Les files
+    sense resultat no es desen."""
+
+    def __init__(self, data=None, *, rows=()):
+        super().__init__(data)
+        self._rows = rows
+        for row in rows:
+            self.fields[f"result_{row.enrolment_id}"] = forms.ChoiceField(
+                label=_("Resultat"),
+                choices=RESULT_CHOICES,
+                required=False,
+                initial=row.result or "",
+            )
+            self.fields[f"notes_{row.enrolment_id}"] = forms.CharField(
+                label=_("Observació"),
+                required=False,
+                max_length=500,
+                initial=row.notes,
+                widget=_text(2),
+                help_text=_("Curta i sobre la pràctica. Sense dades de salut."),
+            )
+
+    def rows(self):
+        """Cada alumne amb els seus dos camps, per pintar el full."""
+        return [
+            {
+                "row": row,
+                "result": self[f"result_{row.enrolment_id}"],
+                "notes": self[f"notes_{row.enrolment_id}"],
+            }
+            for row in self._rows
+        ]
+
+    def marks(self):
+        """(inscripció, resultat, observació) de les files que tenen resultat."""
+        for row in self._rows:
+            result = self.cleaned_data.get(f"result_{row.enrolment_id}")
+            if result:
+                yield row.enrolment_id, result, self.cleaned_data.get(f"notes_{row.enrolment_id}")
+
+
+class ReinforcementProposeForm(forms.Form):
+    classes = forms.IntegerField(
+        label=_("Quantes classes de reforç"), min_value=1, max_value=10, initial=1
+    )
+    reason = forms.CharField(
+        label=_("Motiu"),
+        widget=_text(3),
+        max_length=500,
+        help_text=_("Què li cal treballar. Sense dades de salut."),
+        error_messages={"required": _("Cal explicar el motiu del reforç.")},
+    )
+
+
+class OutcomeForm(forms.Form):
+    result = forms.ChoiceField(
+        label=_("Resultat del curs"), choices=CourseOutcome.Result.choices, widget=forms.RadioSelect
+    )
+    reason = forms.CharField(
+        label=_("Motiu"),
+        required=False,
+        widget=_text(3),
+        max_length=500,
+        help_text=_("Obligatori si és «no apte». Sense dades de salut."),
+    )
+
+    def __init__(self, *args, outcome=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if outcome is not None:
+            self.initial = {"result": outcome.result, "reason": outcome.reason}
+
+
+class ReinforcementSessionForm(SessionForm):
+    """Una classe de reforç: com una sessió, però sempre és pràctica i només d'un alumne."""
+
+    def __init__(self, data=None, *, prefix=None):
+        super().__init__(data)
+        self.prefix = prefix
+        del self.fields["is_practice"]
+
+
+class CertificateForm(forms.Form):
+    level = forms.ModelChoiceField(
+        label=_("Nivell que dona el curs"),
+        queryset=CertificationLevel.objects.none(),
+        required=False,
+        help_text=_("Queda a la titulació del club de l'alumne."),
+    )
+
+    def __init__(self, data=None, *, needs_level=False, default=None):
+        super().__init__(data)
+        if not needs_level:
+            del self.fields["level"]
+            return
+        self.fields["level"].queryset = CertificationLevel.objects.filter(active=True).order_by(
+            "rank"
+        )
+        self.fields["level"].required = True
+        if default is not None:
+            self.fields["level"].initial = default.pk
 
 
 class ProgrammeForm(forms.Form):

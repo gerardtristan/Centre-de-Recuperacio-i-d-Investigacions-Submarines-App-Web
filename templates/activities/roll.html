@@ -53,6 +53,7 @@
     {% endif %}
   </section>
   <p class="enllacos">{% if session %}<a href="{% url 'administration:activity_roll' activity.pk %}">{% translate "Totes les sessions" %}</a>{% elif back_to_sheet %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a la fitxa" %}</a>{% else %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}</p>
+  {% if assessment_link %}<p class="enllacos"><a href="{% url 'administration:activity_assessment' activity.pk %}">{% translate "Avaluació i alumnes" %}</a></p>{% endif %}
   {% if participants_link %}<p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}</a></p>{% endif %}
   <script src="{% static 'js/passar-llista.js' %}" defer></script>
 {% endblock %}

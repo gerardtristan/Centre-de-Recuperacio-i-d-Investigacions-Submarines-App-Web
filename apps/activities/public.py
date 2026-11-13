@@ -106,7 +106,8 @@ def _data(activity, *, detail: bool) -> PublicActivity:
     if detail:
         sessions = tuple(
             PublicSession(s.get_kind_display(), s.starts_at, s.ends_at, s.location)
-            for s in activity.sessions.filter(cancelled=False)
+            # Només l'horari del grup: les classes de reforç són d'un alumne (RN-M02-25).
+            for s in activity.sessions.filter(cancelled=False, reinforcement_for=None)
         )
         blocks = tuple(
             PublicBlock(b.starts_at, b.ends_at, b.label, b.location, b.responsible_label)

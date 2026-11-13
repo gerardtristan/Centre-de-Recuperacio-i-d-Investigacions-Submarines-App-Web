@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{# T-M02-19: el certificat del club d'un curs propi (AC3; RN-M02-16; CA-M02-19). Només el propi: un d'una altra persona, o un que encara no s'ha emès, dona «no trobat». El «PDF» és la impressió del navegador («Desa com a PDF»), com el carnet (decisió 079): no es desa cap fitxer. Només hi surten el nom de l'alumne, el curs, el que acredita, el número i la data. #}
+{% block title %}{% translate "Certificat" %} {{ certificate.number }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio no-imprimeix">{% translate "Les meves activitats" %}</p>
+  <h1>{% translate "Certificat" %}</h1>
+  <p>{% blocktranslate with issuer=certificate.issuer %}El {{ issuer }} certifica que{% endblocktranslate %}</p>
+  <p><strong>{{ certificate.name }}</strong></p>
+  <p>{% translate "ha superat el curs" %} <strong>{{ certificate.course }}</strong>{% if certificate.grants %} {% translate "i ha assolit" %} <strong>{{ certificate.grants }}</strong>{% endif %}.</p>
+  <dl class="dades-fitxa">
+    <div><dt>{% translate "Número del certificat" %}</dt><dd>{{ certificate.number }}</dd></div>
+    <div><dt>{% translate "Data" %}</dt><dd><time datetime="{{ certificate.issued_on|date:'Y-m-d' }}">{{ certificate.issued_on|date:"d/m/Y" }}</time></dd></div>
+    <div><dt>{% translate "Instructor" %}</dt><dd>{{ certificate.instructor }}</dd></div>
+    <div><dt>{% translate "Emès per" %}</dt><dd>{{ certificate.issued_by }}</dd></div>
+  </dl>
+  <p class="ajuda">{% translate "És un certificat del club. La titulació oficial de la federació o de l'agència es tramita a part." %}</p>
+  <div class="accions no-imprimeix"><button class="boto" type="button" data-imprimeix hidden>{% translate "Desa com a PDF" %}</button></div>
+  <p class="enllacos no-imprimeix"><a href="{% url 'activities:my_detail' enrolment.pk %}">{% translate "Tornar a la inscripció" %}</a></p>
+  <script src="{% static 'js/imprimeix.js' %}" defer></script>
+{% endblock %}

@@ -39,6 +39,8 @@ ACTIVITY_CANCELLED = "activitat-cancellada"
 ACTIVITY_CHANGED = "canvi-activitat"
 REMINDER = "recordatori-activitat"
 MESSAGE = "missatge-activitat"
+REINFORCEMENT = "reforc-confirmat"
+CERTIFICATE = "certificat-emes"
 
 UNPAID = "unpaid"
 OFFER_LAPSED = "offer"
@@ -141,3 +143,22 @@ def activity_cancelled(enrolment, *, reason, refund):
     context = _context(enrolment)
     context.update(reason=reason, refund=refund)
     return _send(ACTIVITY_CANCELLED, enrolment.person, context)
+
+
+def reinforcement_confirmed(proposal, sessions):
+    """El reforç s'ha confirmat: dates i preu (P-M02-F pas 4)."""
+    enrolment = proposal.enrolment
+    context = _context(enrolment)
+    context.update(
+        sessions=[
+            {"starts_at": s.starts_at, "location": s.location or enrolment.activity.location}
+            for s in sessions
+        ],
+        free=not proposal.price_cents,
+        amount=euros(proposal.price_cents or 0),
+    )
+    return _send(REINFORCEMENT, enrolment.person, context)
+
+
+def certificate_issued(enrolment):
+    return _send(CERTIFICATE, enrolment.person, _context(enrolment))

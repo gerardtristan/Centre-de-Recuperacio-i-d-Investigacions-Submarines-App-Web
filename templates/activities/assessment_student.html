@@ -1,0 +1,78 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-17, T-M02-18 i T-M02-19: fitxa d'un alumne per a qui li fa classe (AC10a per veure-la; AC10b per proposar reforç; AC12 per posar apte o no apte; tots tres només sobre les sessions pròpies). De l'alumne només surt el nom, el seu progrés i les seves propostes de reforç (C3): cap contacte ni pagament. Els motius no poden portar dades de salut (RN-M02-17). Ningú no es posa apte a si mateix: el servei ho rebutja i ho registra. #}
+{% block title %}{{ name }} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Avaluació" %}</p>
+  <h1>{{ name }}</h1>
+  <p>{{ activity.title }}</p>
+  {% include "activities/_missatges.html" %}
+
+  <section aria-labelledby="progres-titol">
+    <h2 id="progres-titol">{% translate "Pràctiques" %}</h2>
+    {% if progress %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Pràctiques de l'alumne i el seu resultat" %}</caption>
+        <thead><tr><th scope="col">{% translate "Pràctica" %}</th><th scope="col">{% translate "Dia" %}</th><th scope="col">{% translate "Resultat" %}</th><th scope="col">{% translate "Observació" %}</th></tr></thead>
+        <tbody>
+          {% for item in progress %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ item.session.get_kind_display }}{% if item.reinforcement %} <span class="text-2">({% translate "reforç" %})</span>{% endif %}</th>
+              <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ item.session.starts_at|date:'c' }}">{{ item.session.starts_at|date:"d/m/Y H:i" }}</time></td>
+              <td data-etiqueta="{% translate 'Resultat' %}">{{ item.result_label|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Observació' %}">{{ item.notes|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "Aquest curs no té cap sessió pràctica." %}</p>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="reforc-titol">
+    <h2 id="reforc-titol">{% translate "Classes de reforç" %}</h2>
+    {% if proposals %}
+      <ul>{% for proposal in proposals %}<li>{% blocktranslate count classes=proposal.classes %}{{ classes }} classe{% plural %}{{ classes }} classes{% endblocktranslate %} · {{ proposal.get_status_display }} · <time datetime="{{ proposal.created_at|date:'c' }}">{{ proposal.created_at|date:"d/m/Y" }}</time><br>{{ proposal.reason }}</li>{% endfor %}</ul>
+    {% else %}
+      <p>{% translate "Cap proposta de reforç." %}</p>
+    {% endif %}
+    {% if can_propose %}
+      <form class="formulari" method="post" action="{% url 'administration:reinforcement_propose' activity.pk row.pk %}" novalidate>
+        {% csrf_token %}
+        {% if propose.non_field_errors %}<div class="avis avis-error" role="alert">{{ propose.non_field_errors }}</div>{% endif %}
+        {% for field in propose %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Proposa el reforç" %}</button></div>
+      </form>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="resultat-titol">
+    <h2 id="resultat-titol">{% translate "Resultat del curs" %}</h2>
+    {% if outcome %}
+      <dl class="dades-fitxa">
+        <div><dt>{% translate "Resultat" %}</dt><dd>{{ outcome.get_result_display }}</dd></div>
+        {% if outcome.reason %}<div><dt>{% translate "Motiu" %}</dt><dd>{{ outcome.reason }}</dd></div>{% endif %}
+        {% if outcome.certificate_number %}<div><dt>{% translate "Certificat" %}</dt><dd>{{ outcome.certificate_number }}</dd></div>{% endif %}
+      </dl>
+    {% else %}
+      <p>{% translate "Encara no té resultat." %}</p>
+    {% endif %}
+    {% if can_decide_outcome %}
+      <form class="formulari" method="post" action="{% url 'administration:outcome_record' activity.pk row.pk %}" novalidate>
+        {% csrf_token %}
+        {% if outcome_form.non_field_errors %}<div class="avis avis-error" role="alert">{{ outcome_form.non_field_errors }}</div>{% endif %}
+        <fieldset>
+          <legend>{{ outcome_form.result.label }}</legend>
+          {% for radio in outcome_form.result %}<label class="casella" for="{{ radio.id_for_label }}">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>{% endfor %}
+          {{ outcome_form.result.errors }}
+        </fieldset>
+        {% include "accounts/_camp.html" with field=outcome_form.reason %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el resultat" %}</button></div>
+      </form>
+    {% elif outcome.certificate_number %}
+      <p class="ajuda">{% translate "El certificat ja s'ha emès: el resultat ja no es pot canviar." %}</p>
+    {% endif %}
+  </section>
+  <p class="enllacos"><a href="{% url 'administration:activity_assessment' activity.pk %}">{% translate "Totes les pràctiques i els alumnes" %}</a></p>
+{% endblock %}

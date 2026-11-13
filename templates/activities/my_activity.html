@@ -85,6 +85,42 @@
     <p class="enllacos"><a href="{% url 'activities:my_calendar' enrolment.pk %}">{% translate "Descarrega l'horari per al calendari" %}</a></p>
   {% endif %}
 
+  {% if progress or reinforcements or outcome %}
+    <section aria-labelledby="progres-titol">
+      <h2 id="progres-titol">{% translate "El meu progrés" %}</h2>
+      {% if progress %}
+        <table class="taula">
+          <caption class="visualment-amagat">{% translate "Les teves pràctiques i el seu resultat" %}</caption>
+          <thead><tr><th scope="col">{% translate "Pràctica" %}</th><th scope="col">{% translate "Dia" %}</th><th scope="col">{% translate "Resultat" %}</th><th scope="col">{% translate "Observació" %}</th></tr></thead>
+          <tbody>
+            {% for item in progress %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ item.session.get_kind_display }}{% if item.reinforcement %} <span class="text-2">({% translate "reforç" %})</span>{% endif %}</th>
+                <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ item.session.starts_at|date:'c' }}">{{ item.session.starts_at|date:"d/m/Y H:i" }}</time></td>
+                <td data-etiqueta="{% translate 'Resultat' %}">{{ item.result_label|default:"—" }}</td>
+                <td data-etiqueta="{% translate 'Observació' %}">{{ item.notes|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% for item in reinforcements %}
+        <h3>{% translate "Classes de reforç" %}</h3>
+        <p>{% translate "El teu instructor ha proposat classes de reforç només per a tu. L'horari del grup no canvia." %}</p>
+        <ul>{% for session in item.sessions %}<li><time datetime="{{ session.starts_at|date:'c' }}">{{ session.starts_at|date:"d/m/Y H:i" }}</time>{% if session.location %} · {{ session.location }}{% endif %}</li>{% endfor %}</ul>
+        <p>{% if item.proposal.charge %}{% translate "Preu del reforç:" %} <span class="import">{{ item.price }}</span> · {% if item.proposal.charge.status == "paid" %}{% translate "pagat" %}{% else %}{% translate "pendent de pagament" %}{% endif %}{% else %}{% translate "Aquestes classes no tenen cap cost." %}{% endif %}</p>
+      {% endfor %}
+      {% if outcome %}
+        <dl class="dades-fitxa">
+          <div><dt>{% translate "Resultat del curs" %}</dt><dd>{% if outcome.result == "pass" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ outcome.get_result_display }}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {{ outcome.get_result_display }}</span>{% endif %}</dd></div>
+          {% if outcome.result == "fail" %}<div><dt>{% translate "Motiu" %}</dt><dd>{{ outcome.reason }}</dd></div>{% endif %}
+          {% if outcome.certificate_number %}<div><dt>{% translate "Certificat" %}</dt><dd>{{ outcome.certificate_number }}</dd></div>{% endif %}
+        </dl>
+        {% if outcome.certificate_number %}<p class="enllacos"><a href="{% url 'activities:my_certificate' enrolment.pk %}">{% translate "Veure el certificat" %}</a></p>{% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+
   {% if can_cancel %}
     <p class="enllacos"><a href="{% url 'activities:my_cancel' enrolment.pk %}">{% translate "Cancel·la la inscripció…" %}</a></p>
   {% elif live and activity.status != "done" and activity.status != "closed" %}

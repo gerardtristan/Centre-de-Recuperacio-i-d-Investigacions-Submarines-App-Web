@@ -1,0 +1,13 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "El teu instructor ha proposat classes de reforç i el club les ha programat. Són només per a tu: l'horari del grup no canvia." %}
+
+{% translate "Curs:" %} {{ title }}
+{% for session in sessions %}{% translate "Classe:" %} {{ session.starts_at|date:"d/m/Y H:i" }}{% if session.location %} · {{ session.location }}{% endif %}
+{% endfor %}{% if free %}{% translate "Aquestes classes no tenen cap cost." %}{% else %}{% translate "Preu del reforç:" %} {{ amount }}{% endif %}
+{% if my_url %}
+{% translate "Ho pots veure a «Les meves activitats»:" %}
+{{ my_url }}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

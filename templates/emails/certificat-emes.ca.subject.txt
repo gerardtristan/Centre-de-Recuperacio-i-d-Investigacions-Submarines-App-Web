@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}Ja tens el certificat: {{ title }}{% endblocktranslate %}

@@ -22,7 +22,9 @@
 - Només es marca qui té la inscripció confirmada.
 - L'assistència d'una sortida de més d'un dia és una sola marca (M02-6: «el dia de la sortida»).
 
-**Fora d'aquesta peça:** les classes de reforç (T-M02-18), l'avaluació (T-M02-17) i el xat (10).
+En una classe de reforç (T-M02-18) només hi surt, i només es marca, l'alumne del reforç.
+
+**Fora d'aquesta peça:** l'avaluació (T-M02-17, `assessment.py`) i el xat (10).
 """
 
 from dataclasses import dataclass, field
@@ -90,6 +92,13 @@ def _check_session(activity, session) -> None:
         raise Http404
 
 
+def _of_session(session):
+    """En una classe de reforç només hi ha l'alumne del reforç (T-M02-18)."""
+    if session is not None and session.reinforcement_for_id:
+        return Enrolment.objects.filter(pk=session.reinforcement_for_id)
+    return Enrolment.objects.all()
+
+
 def day_of(activity, session):
     """El dia a partir del qual es pot passar llista."""
     if session is not None:
@@ -136,7 +145,8 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
         )
     )
     enrolled = (
-        Enrolment.objects.filter(activity=activity, status__in=(S.CONFIRMED, S.PENDING_PAYMENT))
+        _of_session(session)
+        .filter(activity=activity, status__in=(S.CONFIRMED, S.PENDING_PAYMENT))
         .select_related("person")
         .order_by("person__last_name", "person__first_name", "id")
     )
@@ -178,6 +188,8 @@ def mark(enrolment, session=None, *, present, by, today=None, request=None) -> A
         row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
         if row.status != S.CONFIRMED:
             raise ValidationError(_("Només es passa llista de qui té la inscripció confirmada."))
+        if session is not None and session.reinforcement_for_id not in (None, row.pk):
+            raise Http404
         current = Attendance.objects.filter(enrolment=row, session=session).first()
         if current is not None and current.present == present:
             return current

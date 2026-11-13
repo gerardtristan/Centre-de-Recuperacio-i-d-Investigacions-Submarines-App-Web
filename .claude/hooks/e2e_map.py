@@ -239,6 +239,17 @@ MAP = {
         "templates/activities/*",
     ),
     # Inscripcions, «Les meves activitats», participants i llista d'espera (T-M02-11 a T-M02-13).
+    # Avaluació, reforç, resultat i certificat (T-M02-17 a T-M02-19).
+    "test_avaluacio_m02.py": (
+        "apps/activities/assessment.py",
+        "apps/activities/reinforcement.py",
+        "apps/activities/certificates.py",
+        "apps/activities/views/admin_assessment.py",
+        "templates/activities/assessment_*.html",
+        "templates/activities/reinforcement_*.html",
+        "templates/activities/certificates.html",
+        "templates/activities/my_certificate.html",
+    ),
     # Passar llista i incidències, també sense cobertura (T-M02-16).
     "test_llista_m02.py": (
         "apps/activities/attendance.py",
@@ -278,6 +289,7 @@ SECONDS = {
     "test_activitats_m02.py": 90,
     "test_inscripcions_m02.py": 240,
     "test_llista_m02.py": 70,
+    "test_avaluacio_m02.py": 120,
 }
 DEFAULT_SECONDS = 25
 

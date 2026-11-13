@@ -29,7 +29,7 @@ from apps.core.permissions import permission_required
 from .. import attendance, permissions
 from ..forms import IncidentForm
 from ..models import Activity, Enrolment, Session
-from ..permissions import ATTENDANCE, MANAGE, PARTICIPANTS, can
+from ..permissions import ASSESSMENT, ATTENDANCE, MANAGE, PARTICIPANTS, can
 from . import see_other
 
 RECENT_DAYS = 30
@@ -114,6 +114,8 @@ def roll_view(request, pk):
         "can_write": can(request.user, ATTENDANCE, session if session else activity),
         "back_to_sheet": can(request.user, MANAGE, write=False),
         "participants_link": can(request.user, PARTICIPANTS, activity, write=False),
+        "assessment_link": activity.kind == Activity.Kind.COURSE
+        and can(request.user, ASSESSMENT, activity, write=False),
         "day": attendance.day_of(activity, session),
     }
     return render(request, "activities/roll.html", context)
