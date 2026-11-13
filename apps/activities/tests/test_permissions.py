@@ -23,11 +23,18 @@ from django.http import Http404
 
 from apps.accounts.models import Account
 from apps.activities import (
+    assessment,
+    attendance,
+    cancellation,
     catalogue,
+    certificates,
     duplicate,
     enrolment,
     environment,
+    guests,
+    messaging,
     permissions,
+    reinforcement,
     services,
     sessions,
     states,
@@ -510,3 +517,35 @@ def test_every_route_of_the_module_declares_its_permission():
         name for name, view, _kwargs in _routes() if view.__module__.startswith("apps.activities.")
     }
     assert module_routes == set(permissions.ROUTES)
+
+
+LATER_MODULES = (
+    assessment,
+    attendance,
+    cancellation,
+    certificates,
+    guests,
+    messaging,
+    reinforcement,
+)
+# Comprovacions que reben `by` però no són serveis: no desen res.
+NOT_A_SERVICE = {"assessment.reject_own", "cancellation.can_see_proposals"}
+
+
+@pytest.mark.parametrize("module", LATER_MODULES, ids=lambda m: m.__name__.rsplit(".", 1)[-1])
+def test_every_later_service_that_takes_by_checks_a_permission(module):
+    """Els serveis d'inscripcions, llista, avaluació, reforç, certificats, cancel·lacions i
+    missatges: tota funció pública que rep `by` comprova un permís abans de fer res. Les proves per
+    rol de cadascuna són al fitxer de proves del seu mòdul."""
+    short = module.__name__.rsplit(".", 1)[-1]
+    checked = 0
+    for name, function in inspect.getmembers(module, inspect.isfunction):
+        if function.__module__ != module.__name__ or name.startswith("_"):
+            continue
+        if "by" not in inspect.signature(function).parameters:
+            continue
+        if f"{short}.{name}" in NOT_A_SERVICE:
+            continue
+        assert "permissions.require(" in inspect.getsource(function), f"{short}.{name}"
+        checked += 1
+    assert checked, short
