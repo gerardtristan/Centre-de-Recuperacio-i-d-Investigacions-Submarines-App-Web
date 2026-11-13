@@ -23,12 +23,14 @@ RN-M02-04, RN-M02-07, RN-M02-10 i RN-M02-11; CA-M02-06, 08, 10, 12, 13 i 40; L-M
   plaça lliure: la plaça és per al primer de la llista (RN-M02-09), no per a qui arriba després.
 - Una persona anonimitzada no es pot inscriure.
 - El canal `account` exigeix que el compte sigui el personal de la mateixa persona; el canal
-  `desk`, el permís AC5 amb edició.
+  `desk`, el permís AC5 amb edició; el canal `guest` només el fa servir
+  `apps.activities.guests`, amb l'actor `GUEST_ACTOR`.
+- En acabar, la persona rep el correu que toca (`notifications.enrolled`).
 
 **Fora d'aquesta peça:** la pantalla de pagament i la confirmació quan arriba el pagament (05b;
 `apps.activities.charges.on_charge_paid` ja sap què fer quan el càrrec és pagat), terminis,
-ofertes i caducitat (T-M02-13), convidats i inscripció presencial des d'una pantalla (T-M02-14),
-cancel·lacions (T-M02-15) i avisos (T-M02-21).
+ofertes i caducitat (T-M02-13, `waitlist.py`), convidats i inscripció presencial (T-M02-14,
+`guests.py`) i cancel·lacions (T-M02-15).
 """
 
 import datetime
@@ -46,7 +48,7 @@ from apps.core import audit, charges
 from apps.core.models import Charge, Person
 from apps.members import services as members
 
-from . import extensions, permissions, requirements
+from . import extensions, notifications, permissions, requirements
 from .models import Activity, Enrolment
 
 S = Enrolment.Status
@@ -54,6 +56,9 @@ CHARGE_ORIGIN = "activities"
 ORIGIN = "activities.enrolment"
 
 CREATED = "activities.enrolment.created"
+# Qui actua quan s'inscriu un convidat des del formulari públic (T-M02-14): encara no té ni
+# compte ni enllaç. Només el fa servir `apps.activities.guests`.
+GUEST_ACTOR = audit.system("activities.guest_enrolment")
 STATUS_CHANGED = "activities.enrolment.status_changed"
 
 
@@ -172,13 +177,7 @@ def _check_actor(channel, actor, person) -> None:
     elif channel == Enrolment.Channel.DESK:
         permissions.require(actor, permissions.ENROL_IN_PERSON)
     elif channel == Enrolment.Channel.GUEST:
-        guest = (
-            isinstance(actor, audit.Actor)
-            and actor.kind == audit.AuditEntry.ActorKind.GUEST
-            and actor.person is not None
-            and actor.person.pk == person.pk
-        )
-        if not guest:
+        if actor != GUEST_ACTOR:
             raise Http404
     else:
         raise ValidationError(_("Canal d'inscripció desconegut."))
@@ -293,6 +292,7 @@ def enrol(activity, person, *, channel, actor, answers=None, now=None, request=N
         },
         request=request,
     )
+    notifications.enrolled(enrolment)
     if enrolment.status == S.CONFIRMED:
         extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=enrolment)
     return enrolment

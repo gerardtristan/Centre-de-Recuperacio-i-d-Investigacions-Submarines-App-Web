@@ -1,0 +1,19 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "S'ha alliberat una plaça i te l'hem reservat." %}
+
+{% translate "Activitat:" %} {{ title }}
+{% translate "Data:" %} {{ starts_on|date:"d/m/Y" }}{% if ends_on != starts_on %} – {{ ends_on|date:"d/m/Y" }}{% endif %}
+{% if location %}{% translate "Lloc:" %} {{ location }}
+{% endif %}{% translate "La pots acceptar fins al:" %} {{ expires_at|date:"d/m/Y H:i" }}
+{% if not free %}{% translate "Import:" %} {{ amount }}
+{% endif %}
+{% translate "Si no l'acceptes dins el termini, la plaça passarà a la persona següent." %}
+{% if my_url %}
+{% translate "Per acceptar-la o rebutjar-la:" %}
+{{ my_url }}
+{% else %}
+{% translate "Per acceptar-la o rebutjar-la, respon aquest correu o parla amb el club." %}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

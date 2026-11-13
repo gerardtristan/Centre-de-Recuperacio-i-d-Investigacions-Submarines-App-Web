@@ -167,7 +167,6 @@ def test_without_a_personal_session_the_enrolment_pages_ask_to_log_in(manager, c
     outing = an_outing_open_now(manager)
     row = enrol(outing)
     urls = [
-        reverse("activities:enrol", args=[outing.pk]),
         reverse("activities:my_list"),
         reverse("activities:my_detail", args=[row.pk]),
         reverse("activities:my_calendar", args=[row.pk]),

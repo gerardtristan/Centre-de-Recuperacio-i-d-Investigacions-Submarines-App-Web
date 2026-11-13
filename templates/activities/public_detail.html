@@ -28,7 +28,7 @@
   {% if activity.registration_open %}
     {% if activity.free_places == 0 %}<p>{% translate "Ara no hi ha places lliures, però et pots apuntar a la llista d'espera." %}</p>{% endif %}
     <div class="accions"><a class="boto boto-principal" href="{% url 'activities:enrol' activity.pk %}">{% if activity.free_places == 0 %}{% translate "Apunta'm a la llista d'espera" %}{% else %}{% translate "Inscriu-m'hi" %}{% endif %}</a></div>
-    <p class="ajuda">{% translate "Per inscriure-t'hi has d'entrar amb el teu compte." %}</p>
+    <p class="ajuda">{% if activity.open_to_non_members %}{% translate "Si ets soci, entra amb el teu compte per tenir el preu de soci. Si no ho ets, t'hi pots inscriure sense compte." %}{% else %}{% translate "Per inscriure-t'hi has d'entrar amb el teu compte de soci." %}{% endif %}</p>
   {% endif %}
 
   {% if activity.sessions %}

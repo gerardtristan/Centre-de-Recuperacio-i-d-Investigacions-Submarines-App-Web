@@ -1,0 +1,12 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Algú ha volgut fer una inscripció sense compte amb aquesta adreça, que ja té un compte al C.R.I.S." %}
+
+{% translate "No hem fet cap inscripció. Si eres tu, entra amb el teu compte i inscriu-t'hi des d'aquí:" %}
+
+{{ enrol_url }}
+
+{% translate "Si no eres tu, no cal que facis res." %}
+
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

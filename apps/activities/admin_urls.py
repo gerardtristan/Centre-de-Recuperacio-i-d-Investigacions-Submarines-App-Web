@@ -104,6 +104,7 @@ urlpatterns = [
         participants.participants_view,
         name="activity_participants",
     ),
+    path("activitats/<int:pk>/inscriu/", participants.desk_enrol_view, name="activity_enrol"),
     path(
         "activitats/<int:pk>/llista-espera/<int:enrolment_pk>/",
         participants.waitlist_entry_view,

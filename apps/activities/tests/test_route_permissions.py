@@ -80,6 +80,7 @@ OBJECT_FOR_ROUTE = {
     "administration:project_detail": "project",
     "administration:activity_results": "env_outing",
     "administration:waitlist_entry": "full_outing",
+    "administration:activity_enrol": "full_outing",
 }
 
 
@@ -193,7 +194,7 @@ def test_declared_public_routes_are_the_public_ones():
     from apps.core.tests.test_access import PUBLIC_ROUTES
 
     assert PUBLIC_NAMES == set(MODULE_ROUTES) & set(PUBLIC_ROUTES)
-    assert PUBLIC_NAMES == {"activities:list", "activities:detail"}
+    assert PUBLIC_NAMES == {"activities:list", "activities:detail", "activities:enrol"}
     # Cap ruta de l'administració no és pública.
     assert not {name for name in PUBLIC_NAMES if name.startswith("administration:")}
 
@@ -204,7 +205,6 @@ def test_own_routes_are_the_personal_area_ones():
     from apps.core.tests.test_access import PUBLIC_ROUTES
 
     assert OWN_NAMES == {
-        "activities:enrol",
         "activities:my_list",
         "activities:my_detail",
         "activities:my_offer",
@@ -292,6 +292,13 @@ VALID_POSTS = {
     "administration:session_cancel": {"reason": REASON},
     "administration:activity_programme": {"starts_at_0": "08:00", "label_0": "Trobada"},
     "administration:waitlist_entry": {"accio": "mou", "mou-position": "1", "mou-reason": REASON},
+    "administration:activity_enrol": {
+        "pas": "inscriu",
+        "email": "propia@example.org",
+        "person": "nova",
+        "first_name": "Persona",
+        "last_name": "Inventada",
+    },
 }
 
 

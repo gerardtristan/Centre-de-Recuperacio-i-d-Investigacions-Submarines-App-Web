@@ -1,7 +1,10 @@
 """Inscriure's i «Les meves activitats», amb el compte personal (T-M02-11 i T-M02-22; AC2 i AC3;
 P-M02-C passos 1 a 5; CA-M02-06, 10, 12 i 13; RN-M02-25).
 
-- **Només el propi.** Totes aquestes rutes demanen la sessió de l'àrea personal (el middleware) i
+- **Convidat** (T-M02-14): `/activitats/{id}/inscripcio/` és pública. Sense sessió personal hi
+  surt el formulari del convidat, amb límit de peticions per origen i una resposta que no
+  revela si l'adreça ja tenia compte o inscripció.
+- **Només el propi.** La resta de rutes demanen la sessió de l'àrea personal (el middleware) i
   treballen amb la persona del compte. Una inscripció d'una altra persona, o que no existeix,
   respon «no trobat» i en deixa l'intent al registre, sense dir quin dels dos casos és.
 - **Cap dada d'altres persones:** ni noms d'inscrits, ni quanta gent espera davant; de la llista
@@ -14,19 +17,26 @@ P-M02-C passos 1 a 5; CA-M02-06, 10, 12 i 13; RN-M02-25).
 
 from django import forms
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.accounts import limits
+from apps.accounts.security import AREA_PERSONAL, client_ip
+from apps.accounts.sessions import session_area_is_valid
 from apps.core import audit
 from apps.core.charges import euros
 
 from .. import enrolment as enrolments
-from .. import extensions, ics, public, waitlist
+from .. import extensions, guests, ics, public, waitlist
+from ..forms import GuestEnrolForm
 from ..models import Activity, Enrolment
 from . import see_other
 
@@ -47,7 +57,7 @@ def _section_form(activity, person, data=None):
     """Formulari amb les preguntes que hi afegeixen altres mòduls (el 03 hi posarà el material)."""
     fields, owners = {}, {}
     for section in extensions.enrolment_sections():
-        for name, field in section.fields(activity, person).items():
+        for name, field in section.fields(activity, person).items():  # person: None = convidat
             key = f"{section.key}-{name}"
             fields[key] = field
             owners[key] = (section.key, name)
@@ -63,12 +73,21 @@ def _answers(form) -> dict:
     return answers
 
 
+@login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
 def enrol_view(request, pk):
-    """«Inscriure'm» amb el compte personal: què et correspon i confirmar."""
+    """«Inscriure'm». Pàgina pública declarada: amb la sessió de l'àrea personal, la inscripció
+    és la del compte; sense, és la d'un convidat (si l'activitat admet no socis). Una sessió
+    d'administració no hi compta."""
     shown = _public_activity(pk)
     activity = Activity.objects.get(pk=pk)
+    if not session_area_is_valid(request, AREA_PERSONAL):
+        return _enrol_as_guest(request, shown, activity)
+    return _enrol_with_account(request, shown, activity)
+
+
+def _enrol_with_account(request, shown, activity):
     person = request.user.person
     existing = enrolments.live_enrolment(activity, person)
     if existing is not None:
@@ -113,6 +132,66 @@ def enrol_view(request, pk):
         payment_hours=activity.payment_window_hours,
     )
     return render(request, "activities/enrol.html", context)
+
+
+# --- Sense compte: el convidat (T-M02-14 i T-M02-34) --------------------------------------------
+
+SENT_KEY = "activities_guest_enrolment_sent"
+
+
+def _enrol_as_guest(request, shown, activity):
+    """Formulari públic del convidat. La resposta després d'enviar és sempre la mateixa: no diu
+    si l'adreça ja tenia un compte o una inscripció."""
+    login_url = f"{reverse('accounts:login')}?next={request.path}"
+    context = {"activity": shown, "open": enrolments.is_open(activity), "login_url": login_url}
+    template = "activities/enrol_guest.html"
+    if request.method == "GET" and request.session.get(SENT_KEY) == activity.pk:
+        del request.session[SENT_KEY]
+        return render(request, template, {**context, "sent": True})
+    if not context["open"]:
+        return render(request, template, context)
+    if not activity.open_to_non_members:
+        return render(request, template, {**context, "members_only": True})
+    texts = guests.current_texts()
+    if texts is None:
+        return render(request, template, {**context, "unavailable": True}, status=503)
+    sections = _section_form(activity, None, request.POST if request.method == "POST" else None)
+    form = GuestEnrolForm(request.POST if request.method == "POST" else None)
+    status = 200
+    if request.method == "POST" and form.is_valid() and sections.is_valid():
+        data = form.cleaned_data
+        with transaction.atomic():
+            if limits.start_guest_enrolment(client_ip(request)) is None:
+                form.add_error(
+                    None, _("S'han enviat massa inscripcions seguides. Torna-ho a provar més tard.")
+                )
+                status = 429
+            else:
+                try:
+                    guests.enrol_guest(
+                        activity,
+                        first_name=data["first_name"],
+                        last_name=data["last_name"],
+                        email=data["email"],
+                        accepts_privacy=data["accept_privacy"],
+                        is_adult=data["is_adult"],
+                        answers=_answers(sections),
+                        request=request,
+                    )
+                except ValidationError as error:
+                    form.add_error(None, error)
+        if not form.errors:
+            request.session[SENT_KEY] = activity.pk
+            return see_other("activities:enrol", activity.pk)
+    context.update(
+        form=form,
+        sections=sections,
+        privacy=texts[guests.PRIVACY_KIND],
+        free=activity.price_non_member_cents == 0,
+        price=euros(activity.price_non_member_cents),
+        will_wait=enrolments.free_places(activity) == 0 or enrolments.waitlist(activity).exists(),
+    )
+    return render(request, template, context, status=status)
 
 
 def _row(enrolment) -> dict:

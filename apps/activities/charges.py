@@ -24,7 +24,7 @@ from apps.core import audit
 from apps.core.models import Charge
 
 from . import enrolment as enrolments
-from . import extensions
+from . import extensions, notifications
 from .models import Enrolment
 
 S = Enrolment.Status
@@ -81,5 +81,6 @@ def confirm_paid(charge_id) -> Enrolment | None:
     )
     enrolment.payment_due_at = None
     enrolment.save(update_fields=["status", "payment_due_at", "updated_at"])
+    notifications.confirmed(enrolment)
     extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=enrolment)
     return enrolment

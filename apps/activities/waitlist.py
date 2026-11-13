@@ -26,8 +26,10 @@ Idempotent: una segona passada no troba res a fer.
 - Les posicions de la llista són sempre 1, 2, 3… sense forats.
 
 **Fora d'aquesta peça:** un pagament «en curs» allarga el termini (RN-M02-08): els intents de
-pagament són del 05b, que encara no existeix, i ara cap inscripció no en pot tenir. Els correus
-de l'oferta i del termini són de la T-M02-21.
+pagament són del 05b, que encara no existeix, i ara cap inscripció no en pot tenir.
+
+Cada pas avisa la persona per correu (`notifications`): l'oferta, la caducitat i el que li
+toca després d'acceptar una plaça.
 """
 
 import datetime
@@ -44,7 +46,7 @@ from apps.core.models import Charge
 
 from . import charges as activity_charges
 from . import enrolment as enrolments
-from . import permissions, services
+from . import notifications, permissions, services
 from .models import Activity, Enrolment
 
 S = Enrolment.Status
@@ -81,6 +83,7 @@ def _offer(row, activity, *, actor, now, reason="", request=None) -> None:
     row.waitlist_position = None
     row.offer_expires_at = offer_deadline(activity, now)
     row.save(update_fields=["status", "waitlist_position", "offer_expires_at", "updated_at"])
+    notifications.offered(row)
 
 
 def offer_free_places(activity, *, actor, now) -> list[Enrolment]:
@@ -146,7 +149,10 @@ def accept_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
     if row.status == S.CONFIRMED:
         from . import extensions
 
+        notifications.confirmed(row)
         extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=row)
+    else:
+        notifications.enrolled(row)
     return row
 
 
@@ -186,6 +192,7 @@ def _run_activity(activity_id, now) -> dict:
         row.save(update_fields=["status", "payment_due_at", "updated_at"])
         if row.charge_id and row.charge.status == Charge.Status.PENDING:
             charges.cancel(row.charge, UNPAID_REASON, by=system)
+        notifications.expired(row, notifications.UNPAID)
         done["expired_unpaid"] += 1
     for row in rows.filter(status=S.OFFERED, offer_expires_at__lte=now):
         enrolments.change_status(
@@ -193,6 +200,7 @@ def _run_activity(activity_id, now) -> dict:
         )
         row.offer_expires_at = None
         row.save(update_fields=["status", "offer_expires_at", "updated_at"])
+        notifications.expired(row, notifications.OFFER_LAPSED)
         done["expired_offers"] += 1
     done["offered"] = len(offer_free_places(activity, actor=system, now=now))
     return done

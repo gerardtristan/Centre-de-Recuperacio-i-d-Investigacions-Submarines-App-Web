@@ -287,6 +287,8 @@ class EmailLinkRequest(models.Model):
         CHANGE_EMAIL = "email", _("Canvi del correu d'entrada")
         GUEST_LINK_FAILED = "guestfail", _("Enllaç de convidat que no ha funcionat")
         GUEST_LINK_REQUEST = "guestnew", _("Petició d'un enllaç de convidat nou")
+        # Inscripció d'un convidat a una activitat (T-M02-14): formulari públic.
+        GUEST_ENROLMENT = "enrol", _("Inscripció d'un convidat a una activitat")
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     ip_address = models.GenericIPAddressField()

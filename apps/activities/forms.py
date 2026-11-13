@@ -495,6 +495,94 @@ class WaitlistOfferForm(forms.Form):
     )
 
 
+class GuestEnrolForm(forms.Form):
+    """Dades mínimes d'un convidat (RN-M02-11) i les dues caselles obligatòries: privacitat i
+    «Soc major d'edat» (RN-M02-35). Cap data de naixement, cap document, cap telèfon."""
+
+    first_name = forms.CharField(label=_("Nom"), max_length=100)
+    last_name = forms.CharField(label=_("Cognoms"), max_length=150)
+    email = forms.EmailField(
+        label=_("Correu electrònic"),
+        help_text=_("Hi rebràs la confirmació i, si cal pagar, l'enllaç per fer-ho."),
+    )
+    is_adult = forms.BooleanField(
+        label=_("Soc major d'edat"),
+        required=False,
+        help_text=_("De moment el club no admet inscripcions de menors d'edat per aquesta via."),
+    )
+    accept_privacy = forms.BooleanField(required=False)
+
+    def clean_is_adult(self):
+        if not self.cleaned_data.get("is_adult"):
+            raise forms.ValidationError(
+                _(
+                    "Per inscriure't has de ser major d'edat. De moment el club no admet "
+                    "inscripcions de menors per aquesta via: parla amb el club."
+                )
+            )
+        return True
+
+    def clean_accept_privacy(self):
+        if not self.cleaned_data.get("accept_privacy"):
+            raise forms.ValidationError(
+                _("Per inscriure't has d'acceptar la política de privacitat.")
+            )
+        return True
+
+
+class DeskSearchForm(forms.Form):
+    email = forms.EmailField(
+        label=_("Correu electrònic de la persona"),
+        help_text=_("Si ja és a la plataforma, la trobarem amb el correu."),
+    )
+
+
+class DeskEnrolForm(forms.Form):
+    """Segon pas de la inscripció presencial: triar una de les persones trobades o crear-ne una."""
+
+    NEW = "nova"
+
+    person = forms.ChoiceField(label=_("Persona"), widget=forms.RadioSelect)
+    first_name = forms.CharField(label=_("Nom"), max_length=100, required=False)
+    last_name = forms.CharField(label=_("Cognoms"), max_length=150, required=False)
+    is_adult = forms.BooleanField(
+        label=_("M'ha dit que és major d'edat"),
+        required=False,
+        help_text=_(
+            "Cal preguntar-ho a qui no és soci. El club no admet ara inscripcions de menors."
+        ),
+    )
+    accept_privacy = forms.BooleanField(
+        label=_("Ha acceptat la política de privacitat"),
+        required=False,
+        help_text=_("Només per a una persona nova: se li ha d'ensenyar el text abans."),
+    )
+
+    def __init__(self, *args, candidates=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.candidates = {str(person.pk): person for person in candidates}
+        choices = [
+            (key, f"{person.first_name} {person.last_name}".strip())
+            for key, person in self.candidates.items()
+        ]
+        choices.append((self.NEW, _("És una persona nova: crea-la")))
+        self.fields["person"].choices = choices
+        if not self.candidates:
+            self.fields["person"].initial = self.NEW
+
+    def chosen(self):
+        """La persona triada, o `None` si se n'ha de crear una."""
+        return self.candidates.get(self.cleaned_data["person"])
+
+    def clean(self):
+        data = super().clean()
+        if data.get("person") == self.NEW:
+            for name in ("first_name", "last_name"):
+                if not (data.get(name) or "").strip():
+                    self.add_error(name, _("Aquest camp és obligatori per a una persona nova."))
+        return data
+
+
 class InstructorsField(forms.ModelMultipleChoiceField):
     def label_from_instance(self, person):
         return str(person)

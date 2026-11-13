@@ -197,6 +197,22 @@ def guest_link_request_allowed(accepted: EmailLinkRequest, email: str) -> bool:
     return _recipient_allowed(accepted, email, RECIPIENT_WINDOWS)
 
 
+# --- Inscripció d'un convidat a una activitat (T-M02-14) ----------------------------------------
+# Formulari públic que crea una persona i envia un correu. Cap regla del 02 en fixa el límit:
+# s'hi aplica el dels enllaços de correu (10 des d'un mateix origen en 15 minuts), amb comptador
+# propi [A confirmar: responsable].
+GUEST_ENROLMENT = EmailLinkRequest.Purpose.GUEST_ENROLMENT
+
+
+def start_guest_enrolment(ip: str) -> EmailLinkRequest | None:
+    """Dins d'una transacció. Torna la petició acceptada, o None si l'origen està limitat
+    (aleshores no es desa res)."""
+    lock_origin(ip)
+    if origin_limited(ip, purposes=(GUEST_ENROLMENT,)):
+        return None
+    return EmailLinkRequest.objects.create(ip_address=ip, purpose=GUEST_ENROLMENT)
+
+
 def purge_old(now=None) -> int:
     now = now or timezone.now()
     deleted, _ = EmailLinkRequest.objects.filter(created_at__lte=now - RETENTION).delete()

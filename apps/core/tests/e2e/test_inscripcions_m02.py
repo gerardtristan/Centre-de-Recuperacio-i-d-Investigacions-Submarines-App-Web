@@ -78,8 +78,13 @@ def test_a_member_enrols_and_the_manager_handles_the_waiting_list(
     review("public-detall-amb-places")
     audit(page, "public-detall-amb-places", accessibility)
 
-    # «Inscriu-m'hi» demana entrar amb el compte i, després, torna a la inscripció.
+    # És només per a socis: «Inscriu-m'hi» ho diu, porta a l'entrada i després torna a la
+    # inscripció.
     press(page, "link", "Inscriu-m'hi")
+    expect(page.get_by_text("Aquesta activitat és només per a socis.", exact=False)).to_be_visible()
+    review("inscripcio-nomes-socis")
+    audit(page, "inscripcio-nomes-socis", accessibility)
+    press(page, "link", "Entra amb el teu compte")
     page.get_by_label("Correu electrònic").fill(account.login)
     page.get_by_label("Contrasenya").fill(PASSWORD)
     press(page, "button", "Entrar")
@@ -137,5 +142,68 @@ def test_a_member_enrols_and_the_manager_handles_the_waiting_list(
     expect(page.get_by_text("Cal escriure el motiu del canvi d'ordre.")).to_be_visible()
     review("llista-espera")
     audit(page, "llista-espera", accessibility)
+
+    assert not problems(accessibility), "; ".join(problems(accessibility))
+
+
+def test_a_guest_enrols_without_an_account_and_the_manager_enrols_someone_in_person(
+    page, live_server, manager, texts, review
+):
+    """T-M02-14 i T-M02-34: el formulari públic del convidat, amb les dues caselles obligatòries,
+    i la inscripció presencial, que busca la persona pel correu."""
+    from apps.activities import guests
+    from apps.core import consents
+
+    consents.publish_text(guests.ADULT_KIND, "Text de prova: soc major d'edat.", by=texts)
+    outing = an_open_outing(
+        manager, title="Immersió inventada oberta a tothom", open_to_non_members=True
+    )
+    accessibility = {}
+
+    page.goto(f"{live_server.url}/activitats/{outing.pk}/")
+    press(page, "link", "Inscriu-m'hi")
+    expect(page.get_by_role("heading", name="Inscripció sense compte")).to_be_visible()
+    review("convidat")
+    audit(page, "convidat", accessibility)
+
+    # Sense les caselles no s'envia: cada error surt al seu lloc.
+    page.get_by_label("Nom", exact=True).fill("Laia")
+    page.get_by_label("Cognoms").fill("Convidada Inventada")
+    page.get_by_label("Correu electrònic").fill("laia.convidada@example.org")
+    press(page, "button", "Inscriu-m'hi")
+    expect(
+        page.get_by_text("Per inscriure't has de ser major d'edat.", exact=False)
+    ).to_be_visible()
+    review("convidat-errors")
+    assert not Enrolment.objects.exists()
+
+    page.get_by_label("Soc major d'edat").check()
+    page.get_by_role("checkbox", name="He llegit i accepto", exact=False).check()
+    press(page, "button", "Inscriu-m'hi")
+    expect(page.get_by_text("Hem rebut la teva petició.", exact=False)).to_be_visible()
+    review("convidat-enviat")
+    audit(page, "convidat-enviat", accessibility)
+    row = Enrolment.objects.get()
+    assert (row.channel, row.status) == (Enrolment.Channel.GUEST, S.PENDING_PAYMENT)
+    assert row.person.contact_email == "laia.convidada@example.org"
+
+    # El responsable inscriu una persona nova presencialment.
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}/{ADMIN}/activitats/{outing.pk}/participants/")
+    press(page, "link", "Inscriu una persona")
+    expect(page.get_by_role("heading", name="Inscriu una persona")).to_be_visible()
+    page.get_by_label("Correu electrònic de la persona").fill("nova.persona@example.org")
+    press(page, "button", "Busca la persona")
+    expect(page.get_by_text("No hi ha ningú amb aquest correu.", exact=False)).to_be_visible()
+    review("presencial")
+    audit(page, "presencial", accessibility)
+    page.get_by_label("Nom", exact=True).fill("Nova")
+    page.get_by_label("Cognoms").fill("Persona Inventada")
+    page.get_by_label("Ha acceptat la política de privacitat").check()
+    page.get_by_label("M'ha dit que és major d'edat").check()
+    press(page, "button", "Inscriu-la")
+    expect(page.get_by_role("rowheader", name="Nova Persona Inventada")).to_be_visible()
+    review("participants-amb-presencial")
+    assert Enrolment.objects.filter(channel=Enrolment.Channel.DESK).count() == 1
 
     assert not problems(accessibility), "; ".join(problems(accessibility))

@@ -1,0 +1,16 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Ara mateix no hi ha places lliures i t'hem apuntat a la llista d'espera." %}
+
+{% translate "Activitat:" %} {{ title }}
+{% translate "Data:" %} {{ starts_on|date:"d/m/Y" }}{% if ends_on != starts_on %} – {{ ends_on|date:"d/m/Y" }}{% endif %}
+{% if location %}{% translate "Lloc:" %} {{ location }}
+{% endif %}{% translate "La teva posició a la llista:" %} {{ position }}
+
+{% translate "Si s'allibera una plaça, t'escriurem i tindràs un termini per acceptar-la." %}
+{% if my_url %}
+{% translate "Ho pots veure tot a «Les meves activitats»:" %}
+{{ my_url }}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

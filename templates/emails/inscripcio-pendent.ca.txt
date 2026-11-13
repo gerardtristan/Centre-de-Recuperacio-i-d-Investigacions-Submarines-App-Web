@@ -1,0 +1,17 @@
+{% load i18n %}{# T-M02-21: TEXT PROVISIONAL [A validar: junta i secretaria]. Només dades de l'activitat i de la mateixa inscripció. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Hem rebut la teva inscripció. La plaça és teva fins al termini de pagament." %}
+
+{% translate "Activitat:" %} {{ title }}
+{% translate "Data:" %} {{ starts_on|date:"d/m/Y" }}{% if ends_on != starts_on %} – {{ ends_on|date:"d/m/Y" }}{% endif %}
+{% if location %}{% translate "Lloc:" %} {{ location }}
+{% endif %}{% translate "Import:" %} {{ amount }}
+{% translate "Cal pagar abans del:" %} {{ due_at|date:"d/m/Y H:i" }}
+
+{% translate "Si no es paga dins el termini, la inscripció caduca i la plaça passa a una altra persona." %}
+{% if my_url %}
+{% translate "Ho pots veure tot a «Les meves activitats»:" %}
+{{ my_url }}
+{% endif %}
+{% translate "Si tens cap dubte, respon aquest correu." %}
+{% endautoescape %}

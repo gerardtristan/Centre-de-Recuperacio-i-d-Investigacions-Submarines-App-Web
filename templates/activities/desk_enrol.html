@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-14 i T-M02-34: inscripció presencial (AC5). Primer es busca la persona pel correu; de les trobades només se'n mostra el nom i si és sòcia (cap document, telèfon ni adreça). Per a qui no és soci cal haver preguntat si és major d'edat (RN-M02-35), i per a una persona nova, haver-li ensenyat la política de privacitat. El servei torna a comprovar el permís, les caselles, les places i els requisits. #}
+{% block title %}{% translate "Inscriu una persona" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Participants" %}</p>
+  <h1>{% translate "Inscriu una persona" %}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  {% if not registration_open %}
+    <div class="avis avis-avis" role="status">{% translate "Aquesta activitat no té les inscripcions obertes: no s'hi pot inscriure ningú." %}</div>
+  {% else %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="pas" value="cerca">
+      {% for field in search %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto{% if not searched %} boto-principal{% endif %}" type="submit">{% translate "Busca la persona" %}</button></div>
+    </form>
+    {% if searched %}
+      <section aria-labelledby="tria-titol">
+        <h2 id="tria-titol">{% translate "Qui s'hi inscriu" %}</h2>
+        {% if rows %}
+          <p>{% blocktranslate count total=rows|length %}Hem trobat {{ total }} persona amb aquest correu.{% plural %}Hem trobat {{ total }} persones amb aquest correu.{% endblocktranslate %}</p>
+          <ul>{% for row in rows %}<li>{{ row.person.first_name }} {{ row.person.last_name }} · {% if row.member %}{% translate "soci del club" %}{% else %}{% translate "no és soci" %}{% endif %}</li>{% endfor %}</ul>
+        {% else %}
+          <p>{% translate "No hi ha ningú amb aquest correu. Pots crear la persona amb les dades mínimes." %}</p>
+        {% endif %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="pas" value="inscriu">
+          <input type="hidden" name="email" value="{{ email }}">
+          {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <fieldset>
+            <legend>{{ form.person.label }}</legend>
+            {% for radio in form.person %}<label class="casella" for="{{ radio.id_for_label }}">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>{% endfor %}
+            {{ form.person.errors }}
+          </fieldset>
+          <fieldset>
+            <legend>{% translate "Només per a una persona nova" %}</legend>
+            {% include "accounts/_camp.html" with field=form.first_name %}
+            {% include "accounts/_camp.html" with field=form.last_name %}
+            {% include "accounts/_camp.html" with field=form.accept_privacy %}
+          </fieldset>
+          {% include "accounts/_camp.html" with field=form.is_adult %}
+          <div class="accions">
+            <button class="boto boto-principal" type="submit">{% translate "Inscriu-la" %}</button>
+            <a class="boto boto-text" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "No ho facis" %}</a>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Tornar als participants" %}</a></p>
+{% endblock %}

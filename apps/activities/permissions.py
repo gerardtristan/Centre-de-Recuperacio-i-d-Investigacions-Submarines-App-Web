@@ -72,8 +72,10 @@ ROUTES: dict = {
     # --- Públiques (T-M02-08; AC1): activitats publicades, sense cap dada personal ---
     "activities:list": PUBLIC,
     "activities:detail": PUBLIC,
+    # «Inscriure'm» (T-M02-11 i T-M02-14; AC2): amb la sessió personal, la del compte; sense,
+    # el formulari del convidat.
+    "activities:enrol": PUBLIC,
     # --- Compte personal (T-M02-11 i T-M02-22; AC2 i AC3): només el propi ---
-    "activities:enrol": OWN,
     "activities:my_list": OWN,
     "activities:my_detail": OWN,
     "activities:my_offer": OWN,
@@ -116,6 +118,7 @@ ROUTES: dict = {
     # les activitats on es fa classe (`SCOPED_ROUTES`).
     "administration:activity_participants": _both((AC8, READ)),
     "administration:waitlist_entry": _both((AC16, WRITE)),
+    "administration:activity_enrol": _both((AC5, WRITE)),  # T-M02-14
 }
 
 # Rutes que, a més del permís, miren l'abast sobre l'activitat de l'adreça.

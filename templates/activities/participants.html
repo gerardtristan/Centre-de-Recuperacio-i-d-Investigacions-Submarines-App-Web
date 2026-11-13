@@ -33,6 +33,7 @@
       <div><dt>{% translate "Lliures" %}</dt><dd>{{ listing.free }}</dd></div>
       <div><dt>{% translate "En llista d'espera" %}</dt><dd>{{ listing.waiting|length }}</dd></div>
     </dl>
+    {% if can_enrol and registration_open %}<div class="accions"><a class="boto" href="{% url 'administration:activity_enrol' activity.pk %}">{% translate "Inscriu una persona" %}</a></div>{% endif %}
 
     <section aria-labelledby="inscrits-titol">
       <h2 id="inscrits-titol">{% translate "Inscrits" %}</h2>

@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}La inscripció ha caducat: {{ title }}{% endblocktranslate %}

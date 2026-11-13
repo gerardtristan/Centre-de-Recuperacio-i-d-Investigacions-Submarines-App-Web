@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}S'ha alliberat una plaça: {{ title }}{% endblocktranslate %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{# T-M02-14 i T-M02-34: inscripció d'un convidat (AC2; RN-M02-11 i RN-M02-35; CA-M02-10, 11 i 37). Pàgina pública declarada, amb límit de peticions per origen. Només demana nom, cognoms i correu: cap data de naixement, document ni telèfon. Les dues caselles són obligatòries i el servidor les torna a comprovar. Després d'enviar, la resposta és sempre la mateixa: no diu si l'adreça ja tenia un compte o una inscripció. Cap dada d'altres persones. #}
+{% block title %}{% translate "Inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block titol_zona %}{% translate "Activitats" %}{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{{ activity.kind_label }} · {{ activity.type_label }}</p>
+  <h1>{% translate "Inscripció" %}</h1>
+  <p>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  {% if sent %}
+    <div class="avis avis-ok" role="status">
+      <p>{% translate "Hem rebut la teva petició. Si tot és correcte, d'aquí a uns minuts rebràs un correu amb els passos següents." %}</p>
+      <p>{% translate "Si no t'arriba, mira la carpeta de correu brossa o torna-ho a provar més tard." %}</p>
+    </div>
+  {% elif not open %}
+    <div class="avis avis-avis" role="status">{% translate "Aquesta activitat ja no té les inscripcions obertes." %}</div>
+  {% elif members_only %}
+    <div class="avis avis-avis" role="status">{% translate "Aquesta activitat és només per a socis. Si ja ho ets, entra amb el teu compte; si vols participar-hi, primer t'has de fer soci del club." %}</div>
+    <div class="accions"><a class="boto boto-principal" href="{{ login_url }}">{% translate "Entra amb el teu compte" %}</a><a class="boto" href="{% url 'members:join' %}">{% translate "Com fer-se soci" %}</a></div>
+  {% elif unavailable %}
+    <div class="avis avis-avis" role="status">{% translate "Ara mateix no es poden fer inscripcions sense compte. Torna-ho a provar més tard o parla amb el club." %}</div>
+    <div class="accions"><a class="boto boto-principal" href="{{ login_url }}">{% translate "Entra amb el teu compte" %}</a></div>
+  {% else %}
+    <div class="avis avis-avis" role="status">
+      <p>{% translate "Si ets soci o ja tens un compte, entra-hi: tindràs el preu que et correspon i veuràs la inscripció a «Les meves activitats»." %}</p>
+      <p><a href="{{ login_url }}">{% translate "Entra amb el teu compte" %}</a></p>
+    </div>
+    <h2>{% translate "Inscripció sense compte" %}</h2>
+    <dl class="dades-fitxa">
+      <div><dt>{% translate "Preu per als no socis" %}</dt><dd class="import">{% if free %}{% translate "Gratuïta" %}{% else %}{{ price }}{% endif %}</dd></div>
+      <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
+    </dl>
+    {% if will_wait %}<div class="avis avis-avis" role="status">{% translate "Ara mateix no hi ha places lliures. Si t'hi apuntes, entraràs a la llista d'espera i t'avisarem si se n'allibera una." %}</div>{% endif %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "accounts/_camp.html" with field=form.first_name %}
+      {% include "accounts/_camp.html" with field=form.last_name %}
+      {% include "accounts/_camp.html" with field=form.email %}
+      {% for field in sections %}{% include "accounts/_camp.html" %}{% endfor %}
+      {% include "accounts/_camp.html" with field=form.is_adult %}
+      <div>{% translate "He llegit i accepto la" as intro %}{% translate "política de privacitat" as label %}{% include "members/_acceptacio.html" with field=form.accept_privacy kind="privacy" text=privacy %}</div>
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% if will_wait %}{% translate "Apunta'm a la llista d'espera" %}{% else %}{% translate "Inscriu-m'hi" %}{% endif %}</button>
+        <a class="boto boto-text" href="{% url 'activities:detail' activity.pk %}">{% translate "Ara no" %}</a>
+      </div>
+    </form>
+    <section class="textos-legals" aria-labelledby="textos-legals-titol" data-textos-legals data-tanca="{% translate 'Tanca' %}">
+      <h2 id="textos-legals-titol">{% translate "Textos legals" %}</h2>
+      <article id="text-privacy" aria-labelledby="text-privacy-titol">
+        <h3 id="text-privacy-titol">{% translate "Política de privacitat" %} <span class="text-2">{% blocktranslate with version=privacy.version %}(versió {{ version }}){% endblocktranslate %}</span></h3>
+        <div class="text-legal-cos">{{ privacy.content|linebreaks }}</div>
+      </article>
+    </section>
+    <script src="{% static 'js/textos-legals.js' %}" defer></script>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'activities:detail' activity.pk %}">{% translate "Tornar a l'activitat" %}</a></p>
+{% endblock %}
