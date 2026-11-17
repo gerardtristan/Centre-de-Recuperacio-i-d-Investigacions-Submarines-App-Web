@@ -66,7 +66,7 @@ from apps.core import audit, charges, mail
 from apps.core.models import Charge
 from apps.core.permissions import has_perm
 
-from . import cards, fees, recipients
+from . import cards, fees, recipients, validity
 from .fee_rules import SUPPORTER, local_today
 from .models import AnnualFee, Member, MemberRequest, MembershipType
 from .services import (
@@ -404,8 +404,14 @@ def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
         AttemptStatus.SENT_TO_BANK,
         AttemptStatus.TO_REVIEW,
     )
+    # La quota de renovació és la que venç el «vàlid fins al» (la que fa `generate_due_fees`);
+    # una quota del període en curs sense pagar no es toca (073, punt 3).
+    renews_on = validity.valid_until(cards.load_member(member.pk))
     live = AnnualFee.objects.filter(
-        member=member, kind=AnnualFee.Kind.ANNUAL, charge__status=Charge.Status.PENDING
+        member=member,
+        kind=AnnualFee.Kind.ANNUAL,
+        charge__status=Charge.Status.PENDING,
+        due_on=renews_on,
     ).select_related("charge")
     for fee in live:
         in_process = fee.charge.attempts.filter(status__in=open_attempts).exists()
