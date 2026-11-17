@@ -13,7 +13,7 @@
       <h2 id="targeta-guardada-titol">{% translate "La teva targeta" %}</h2>
       <dl class="dades-soci">
         <div><dt>{% translate "Estat" %}</dt><dd><span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ card.get_status_display|capfirst }}</span></dd></div>
-        <div><dt>{% translate "Targeta" %}</dt><dd class="codi">•••• {{ card.last4 }}</dd></div>
+        <div><dt>{% translate "Targeta" %}</dt><dd class="codi">… {{ card.last4 }}</dd></div>
         {% if card.expiry_month %}<div><dt>{% translate "Caduca" %}</dt><dd>{{ card.expiry_month|stringformat:"02d" }}/{{ card.expiry_year }}</dd></div>{% endif %}
       </dl>
     </section>

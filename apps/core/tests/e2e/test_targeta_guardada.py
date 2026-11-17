@@ -41,7 +41,7 @@ def test_member_saves_a_card_for_the_fee(page, live_server, settings, builder, m
 
     assert run_queue() == ["processed"]
     page.goto(f"{live_server.url}/socis/pagaments/targeta/")
-    expect(page.get_by_text("•••• 4242")).to_be_visible()
+    expect(page.get_by_text("… 4242")).to_be_visible()
     expect(page.get_by_role("heading", name="Guarda una targeta nova")).to_be_visible()
     review("targeta-guardada")
 

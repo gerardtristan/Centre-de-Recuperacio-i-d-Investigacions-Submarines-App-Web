@@ -103,7 +103,7 @@ def test_ca_m05a_15_only_the_reference_last_digits_and_expiry_are_kept(browser, 
         account,
     )
     page = browser.get(URL).content.decode()
-    assert "•••• 4821" in page and "08/2029" in page
+    assert "… 4821" in page and "08/2029" in page
     # La referència del proveïdor no surt ni a la pantalla ni al registre d'activitat.
     assert CARD.card_ref not in page
     for entry in AuditEntry.objects.all():
