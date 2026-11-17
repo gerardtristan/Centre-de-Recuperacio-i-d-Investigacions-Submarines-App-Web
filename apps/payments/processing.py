@@ -24,7 +24,7 @@ from apps.core.permissions import accounts_with_perm
 from apps.members import services as members
 from apps.treasury import services as treasury
 
-from . import attempts, receipts
+from . import attempts, cards, receipts
 from .models import PaymentAttempt, ProviderEvent
 from .providers import base, get_provider
 
@@ -87,7 +87,13 @@ def _process(event: ProviderEvent) -> str:
         .first()
     )
     if attempt is None:
-        return _review(None, event, _("La notificació no és de cap ordre coneguda."))
+        setup = cards.setup_for(event)  # guardar una targeta (T-M05a-12)
+        if setup is None:
+            return _review(None, event, _("La notificació no és de cap ordre coneguda."))
+        if event.amount_cents:
+            return _review(None, event, _("L'autenticació de la targeta porta un import."))
+        cards.settle_setup(setup, event.event_type)
+        return R.PROCESSED
     state = base.OrderState(event.order_id, event.event_type, event.amount_cents, event.currency)
     return settle(attempt, state, source=event)
 

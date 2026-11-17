@@ -140,7 +140,9 @@ class ProviderContract:
 
     def test_saved_cards_only_if_the_provider_declares_them(self, provider):
         if provider.capabilities().tokenization:
-            pytest.skip("El proveïdor guarda targetes: ho proven les seves proves pròpies.")
+            order = provider.start_card_setup(object(), URLS)
+            assert isinstance(order, base.ProviderOrder) and order.external_id and order.pay_url
+            return
         with pytest.raises(base.NotSupported):
             provider.start_card_setup(object(), URLS)
         with pytest.raises(base.NotSupported):
@@ -165,6 +167,7 @@ def test_no_contract_type_can_carry_card_or_bank_data():
         base.OrderUrls,
         base.SettledOperation,
         base.ProviderSettlementReport,
+        base.ProviderCard,
     ):
         names = {field.name for field in dataclasses.fields(contract_type)}
         assert not names & set(FORBIDDEN_FIELDS), contract_type.__name__
