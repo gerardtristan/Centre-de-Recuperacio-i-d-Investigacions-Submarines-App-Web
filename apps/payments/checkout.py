@@ -340,6 +340,8 @@ def _save_order(attempt: PaymentAttempt, order, card: SavedCard) -> PaymentAttem
             processing._review(attempt, None, reason)
         elif order.pay_url and attempt.status == S.IN_PROGRESS:
             attempt = attempts.transition(attempt, S.ABANDONED, by=by, reason=AUTHENTICATION)
+            reason = _("El banc demana autenticació per cobrar amb la targeta guardada.")
+            processing.alternative_to_member(attempt.charge, reason, target=attempt)
     return attempt
 
 
@@ -361,8 +363,8 @@ def charge_saved_card(charge: Charge, card: SavedCard | None, *, provider=None) 
 
 def _not_charged(charge: Charge, card: SavedCard | None, reason: str) -> None:
     """Una quota que aquesta targeta no pot cobrar: una sola vegada per targeta (marca a la base
-    de dades, sota el bloqueig del càrrec), al registre i «a revisar» per al tresorer. Amb una
-    targeta nova es torna a provar. Els avisos al soci són de la T-M05b-15b."""
+    de dades, sota el bloqueig del càrrec), al registre i l'alternativa al soci (o el tresorer,
+    si no té correu). Amb una targeta nova es torna a provar."""
     with transaction.atomic():
         charge = Charge.objects.select_for_update().get(pk=charge.pk)
         notice, new = SavedCardNotice.objects.get_or_create(
@@ -372,7 +374,7 @@ def _not_charged(charge: Charge, card: SavedCard | None, reason: str) -> None:
             return
         by = audit.system(SAVED_CARD_ACTOR)
         audit.record(NOT_CHARGED, actor=by, target=charge, reason=reason)
-        processing._review(None, charge, reason)
+        processing.alternative_to_member(charge, reason, target=charge)
 
 
 def _first_try_due(charge: Charge) -> bool:

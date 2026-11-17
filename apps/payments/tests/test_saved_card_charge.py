@@ -11,7 +11,7 @@ from django.db import connection
 from django.test import Client
 
 from apps.core import audit, charges
-from apps.core.models import AuditEntry, Charge, OutgoingEmail, Payment, Role
+from apps.core.models import AuditEntry, Charge, OutgoingEmail, Payment, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.tests.test_cards import add_fee, make_member, pay
 from apps.payments import attempts, checkout, guards, processing
@@ -99,7 +99,7 @@ def test_rn_m05b_20_authentication_closes_the_attempt_at_once(saved, fee, accoun
     attempt = only_attempt(fee)
     assert (attempt.status, attempt.review_reason) == (S.ABANDONED, "")
     assert "/pagaments/prova/" not in str(list(AuditEntry.objects.values_list("details", "reason")))
-    assert not OutgoingEmail.objects.exists()
+    assert "/pagaments/prova/" not in str(list(OutgoingEmail.objects.values_list("body_text")))
     start = checkout.start_payment(fee.charge, "card", account)
     notify(PaymentAttempt.objects.get(pk=start.attempt_id))
     notify(attempt, event_id="tard")  # una confirmació tardana de l'ordre tancada
@@ -152,7 +152,7 @@ def test_an_expired_card_is_not_used_and_it_is_said_once(saved, fee):
 
     assert not PaymentAttempt.objects.exists()
     assert AuditEntry.objects.filter(action=checkout.NOT_CHARGED).count() == 1
-    assert not OutgoingEmail.objects.filter(template="alternativa-pagament").exists()  # 15b
+    assert OutgoingEmail.objects.filter(template="alternativa-pagament").count() == 1
 
 
 def test_only_annual_fees(saved, member):
@@ -328,3 +328,62 @@ def test_an_unexpected_order_goes_to_review(saved, fee, monkeypatch):
     monkeypatch.setattr(fake.FakeProvider, "_charge_saved_card", other)
     checkout.charge_due_saved_cards()
     assert only_attempt(fee).status == S.TO_REVIEW
+
+
+# --- Avisos (T-M05b-15b) ---
+
+
+def alternatives():
+    return OutgoingEmail.objects.filter(template="alternativa-pagament")
+
+
+def treasurer_emails():
+    return OutgoingEmail.objects.filter(template=processing.TREASURER_TEMPLATE)
+
+
+def test_a_denied_charge_sends_the_alternative_once(saved, fee, treasurer):
+    checkout.charge_due_saved_cards()
+    notify(only_attempt(fee), base.DENIED)
+    notify(only_attempt(fee), base.DENIED)  # repetida
+    run_queue()
+
+    (email,) = alternatives()
+    assert "amb la teva targeta guardada" in email.body_text
+    assert f"/socis/pagaments/{fee.charge.pk}/" in email.body_text
+    entry = AuditEntry.objects.get(action=processing.ALTERNATIVE_SENT)
+    assert entry.details["sent"] is True
+    assert not treasurer_emails().exists()  # el soci ja ho sap
+
+
+@pytest.mark.parametrize(("status", "words"), [(base.DENIED, "denegat"), (base.EXPIRED, "caducat")])
+def test_without_email_the_treasurer_gets_the_real_reason(
+    saved, fee, member, treasurer, status, words
+):
+    Person.objects.filter(pk=member.person_id).update(contact_email="")
+    checkout.charge_due_saved_cards()
+    notify(only_attempt(fee), status)
+    run_queue()
+
+    assert not alternatives().exists()
+    (email,) = treasurer_emails()
+    assert words in email.body_text and str(fee.charge.pk) in email.body_text
+    assert AuditEntry.objects.get(action=processing.ALTERNATIVE_SENT).details["sent"] is False
+
+
+def test_authentication_sends_the_alternative_and_no_link(saved, fee):
+    fake.FakeProvider().require_authentication(saved.provider_card_id)
+    checkout.charge_due_saved_cards()
+
+    assert only_attempt(fee).status == S.ABANDONED
+    (email,) = alternatives()
+    assert "/pagaments/prova/" not in email.body_text
+
+
+def test_a_card_that_does_not_work_sends_the_alternative_once(saved, fee, treasurer):
+    saved.status = "removed"
+    saved.save()
+    checkout.charge_due_saved_cards()
+    checkout.charge_due_saved_cards()
+
+    assert alternatives().count() == 1
+    assert not treasurer_emails().exists()

@@ -24,7 +24,7 @@ from apps.core.permissions import accounts_with_perm
 from apps.members import services as members
 from apps.treasury import services as treasury
 
-from . import attempts, cards, receipts
+from . import attempts, cards, receipts, returns
 from .models import PaymentAttempt, ProviderEvent
 from .providers import base, get_provider
 
@@ -35,6 +35,8 @@ ORIGIN = "payments.processing"
 TO_REVIEW = "payments.notification_to_review"
 ERROR = "payments.notification_error"
 REVIEW_TEMPLATE = "avis-pagament-revisar"
+TREASURER_TEMPLATE = "quota-targeta-revisar"  # T-M05b-15b
+ALTERNATIVE_SENT = "payments.saved_card.alternative"
 REVIEW_PERMISSION = "treasury.view"  # T1; P-86, opció per defecte
 # VC-17: minuts sense notificació abans que la xarxa de seguretat pregunti al proveïdor.
 SAFETY_NET_AGE = "payments.safety_net_age_minutes"
@@ -117,7 +119,9 @@ def settle(attempt: PaymentAttempt, state: base.OrderState, *, source=None) -> s
             return _review(attempt, source, _("El proveïdor torna un estat desconegut."))
         if state.status != base.PAID:
             if attempt.status == S.IN_PROGRESS:
-                attempts.transition(attempt, _CLOSED_BY[state.status], by=_system())
+                attempt = attempts.transition(attempt, _CLOSED_BY[state.status], by=_system())
+                if attempt.method == PaymentAttempt.Method.SAVED_CARD:
+                    on_saved_card_failed(attempt)  # «alternativa de pagament si falla»
             return R.PROCESSED
         if attempt.status != S.IN_PROGRESS:
             # P-82, opció per defecte: RN-M05b-03 no deixa tornar a obrir un intent tancat. El
@@ -172,12 +176,44 @@ def _mail_review(attempt, source, reason: str) -> None:
         "attempt_id": attempt.pk if attempt else None,
         "event_id": source.pk if isinstance(source, ProviderEvent) else None,
     }
+    notify_treasurers(REVIEW_TEMPLATE, context)
+
+
+def notify_treasurers(template: str, context: dict) -> None:
+    """Un correu a cada adreça de qui té el permís de la tresoreria (P-86), a la transacció de
+    qui el crida. `context`: només referències internes, cap dada personal."""
     sent = set()
     for account in accounts_with_perm(REVIEW_PERMISSION):
         address = account.notification_email
         if address and address not in sent:
-            mail.queue_email(REVIEW_TEMPLATE, to=address, person=account.person, context=context)
+            mail.queue_email(template, to=address, person=account.person, context=context)
             sent.add(address)
+
+
+def alternative_to_member(charge: Charge, reason: str, *, target) -> bool:
+    """La targeta guardada no ha cobrat la quota (T-M05b-15b): l'alternativa de pagament al soci,
+    sempre al registre (`ALTERNATIVE_SENT`, amb si ha sortit); si no té correu, el tresorer rep
+    el motiu i la quota. Igual a tots els camins: denegada, caducada o targeta que no serveix."""
+    sent = returns.send_alternative(charge, new_mandate=False, saved_card=True)
+    details = {"charge": charge.pk, "sent": sent, "reason": str(reason)}
+    audit.record(ALTERNATIVE_SENT, actor=_system(), target=target, details=details)
+    if not sent:
+        context = {"concept": charge.concept, "charge_id": charge.pk, "reason": reason}
+        notify_treasurers(TREASURER_TEMPLATE, context)
+    return sent
+
+
+def on_saved_card_failed(attempt: PaymentAttempt) -> None:
+    """Un intent amb la targeta guardada que es tanca sense pagar, dins de la transacció que el
+    tanca (una sola vegada): l'alternativa, si la quota continua pendent."""
+    charge = Charge.objects.get(pk=attempt.charge_id)
+    if charge.status != Charge.Status.PENDING:
+        return  # pagada d'una altra manera mentrestant
+    if attempt.status == S.EXPIRED:
+        reason = _("L'ordre del cobrament amb la targeta guardada ha caducat.")
+    else:
+        reason = _("El banc ha denegat el cobrament amb la targeta guardada.")
+    alternative_to_member(charge, reason, target=attempt)
 
 
 def safety_net() -> None:

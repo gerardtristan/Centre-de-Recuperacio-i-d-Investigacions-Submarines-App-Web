@@ -9,6 +9,8 @@ La pantalla **Pagaments i «a revisar»** (adreça `pagaments/` de l'administrac
 - **A revisar:** els pagaments que necessiten una persona, amb el motiu. Per exemple, una notificació del proveïdor que no quadra amb cap pagament, o una transferència conciliada sense rebut.
 - **Tots els intents de pagament**, amb filtre per estat.
 
+**Targeta guardada.** Cada dia, a les 5 del matí, la plataforma cobra amb la targeta guardada les quotes vençudes dels socis que han triat aquest mètode, una sola vegada per quota ([P-302](../decisions/pendents.md)). Hi surten com a intents «Targeta guardada» i el pagament, com a «Targeta». Si el banc de la targeta demana que el soci confirmi el pagament, l'intent es tanca («abandonat») i el soci rep el correu per pagar-la d'una altra manera ([P-303](../decisions/pendents.md)); si el banc la denega o no es confirma, el soci rep el correu per pagar-la d'una altra manera. Una targeta caducada, esborrada o que no serveix no es fa servir: el soci rep l'alternativa una sola vegada per targeta. Només si el soci no té correu, reps tu un avís amb la quota i el motiu, i l'has d'avisar tu. Al nivell 1 no es cobra res. Els reintents després d'una denegació encara no hi són [pendent: T-M05b-24].
+
 Només és de consulta: un «a revisar» encara no es pot tancar des de la pantalla ([P-82](../decisions/pendents.md)). El nom de qui paga només el veu qui té el permís de dades personals ([P-247](../decisions/pendents.md)).
 
 ## 2. Fer una remesa de quotes domiciliades

@@ -1,0 +1,9 @@
+{% load i18n %}{# T-M05b-15: avís al tresorer d'una quota que la targeta guardada no ha cobrat, quan el soci no té correu. TEXT PROVISIONAL [A validar: tresorer]. Només referències internes: cap nom ni cap altra dada personal. #}{% autoescape off %}{% translate "Hola," %}
+
+{% blocktranslate %}La quota «{{ concept }}» (càrrec {{ charge_id }}) no s'ha cobrat amb la targeta guardada i continua pendent.{% endblocktranslate %}
+
+{% translate "Motiu:" %} {{ reason }}
+{% translate "El soci no té cap adreça de correu: cal avisar-lo d'una altra manera." %}
+
+{% translate "Aquest correu només és un avís de la plataforma del club." %}
+{% endautoescape %}
