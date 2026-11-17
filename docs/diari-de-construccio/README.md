@@ -236,3 +236,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-12](T-DX-12.md) | Deposito: «Copia-ho tot» a la transferència i el comprovant en construcció (carril de disseny) | 16/11/2026 22:48 | 734376c (PR #114) | 1 nova | [A comprovar] |
 | [T-M05b-16](T-M05b-16.md) | Llistat de pagaments i «a revisar» per al tresorer (B6), només lectura; el nom del pagador amb P4 (P-247) | 17/11/2026 05:36 | 1965606 | 5676 | [A comprovar] |
 | [T-M04-18](T-M04-18.md) | Dades de prova inventades de la tresoreria a `seed_demo_data` (moviments, liquidacions, extractes CSV i Norma 43, conciliació i remeses) | 17/11/2026 06:02 | 46904f1 | 5675 | [A comprovar] |
+| [T-M05a-06](T-M05a-06.md) | Salvaguarda del nivell 1: `guards.py`, una sola lectura de l'autorització, negativa al registre abans de la transacció, `payments.E007` (P-281, P-282) | 17/11/2026 07:30 | [A comprovar] | 15 noves | [A comprovar] |
