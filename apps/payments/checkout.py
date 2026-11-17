@@ -393,6 +393,7 @@ def _charge(attempt: PaymentAttempt, card: SavedCard, provider) -> PaymentAttemp
             processing.mark_for_review(None, attempt, reason)
         elif order.pay_url:
             attempt = attempts.transition(attempt, S.ABANDONED, by=by, reason=str(AUTHENTICATION))
+            processing.saved_card_notices(charge, AUTHENTICATION, target=attempt, actor=by)
     return attempt
 
 
@@ -410,10 +411,11 @@ def charge_saved_card(charge: Charge, card: SavedCard | None, *, provider=None) 
 
 
 def _not_charged(charge: Charge, card: SavedCard, case: str) -> None:
-    """Una quota que aquesta targeta no pot cobrar, pel motiu `case`: al registre i «a revisar»
-    per al tresorer, una sola vegada per càrrec, targeta i motiu (la marca, a la base de dades i
-    sota el bloqueig del càrrec). La quota es continua provant cada dia: quan el motiu desapareix,
-    es cobra. Els avisos al soci són de la T-M05b-15b."""
+    """Una quota que aquesta targeta no pot cobrar, pel motiu `case`: al registre, «a revisar», el
+    tresorer amb el motiu i, si el cas és cosa del soci (`CASES`), l'alternativa; una sola vegada
+    per càrrec, targeta i motiu (la marca, a la base de dades i sota el bloqueig del càrrec). La
+    marca i els missatges van junts: si el correu falla, no queda la marca i l'endemà es torna a
+    provar. La quota es continua provant cada dia: quan el motiu desapareix, es cobra."""
     with transaction.atomic():
         charge = Charge.objects.select_for_update().get(pk=charge.pk)
         notice, new = SavedCardNotice.objects.get_or_create(charge=charge, card=card, case=case)
@@ -422,7 +424,11 @@ def _not_charged(charge: Charge, card: SavedCard, case: str) -> None:
         reason = str(CASES[case][0])
         by = audit.system(SAVED_CARD_ACTOR)
         audit.record(NOT_CHARGED, actor=by, target=charge, reason=reason, details={"case": case})
-        processing.mark_for_review(None, charge, reason)
+        processing.mark_for_review(None, charge, reason, notify=False)
+        processing.alternative_to_member(
+            charge, CASES[case][0], target=charge, actor=by, member=CASES[case][1],
+            unusable=case == CARD_CLOSED, treasurer=True,
+        )  # fmt: skip
 
 
 def due_saved_card_charges(today):

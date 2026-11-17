@@ -16,7 +16,7 @@ from apps.core.models import AuditEntry, Charge, OutgoingEmail, Payment, Person,
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.members.tests.test_cards import add_fee, make_member, pay
-from apps.payments import attempts, checkout, guards, processing
+from apps.payments import attempts, checkout, guards, processing, returns
 from apps.payments.models import (
     FeePaymentPreference,
     PaymentAttempt,
@@ -106,7 +106,7 @@ def test_rn_m05b_20_authentication_closes_the_attempt_at_once(saved, fee, accoun
     attempt = only_attempt(fee)
     assert (attempt.status, attempt.review_reason) == (S.ABANDONED, "")
     assert "/pagaments/prova/" not in str(list(AuditEntry.objects.values_list("details", "reason")))
-    assert not OutgoingEmail.objects.exists()
+    assert "/pagaments/prova/" not in str(list(OutgoingEmail.objects.values_list("body_text")))
     start = checkout.start_payment(fee.charge, "card", account)
     notify(PaymentAttempt.objects.get(pk=start.attempt_id))
     notify(attempt, event_id="tard")  # una confirmació tardana de l'ordre tancada
@@ -162,7 +162,7 @@ def test_an_expired_card_is_not_used_and_it_is_said_once(saved, fee):
 
     assert not PaymentAttempt.objects.exists()
     assert AuditEntry.objects.filter(action=checkout.NOT_CHARGED).count() == 1
-    assert not OutgoingEmail.objects.filter(template="alternativa-pagament").exists()  # 15b
+    assert OutgoingEmail.objects.filter(template="alternativa-pagament").count() == 1
 
 
 def test_only_annual_fees(saved, member):
@@ -275,7 +275,8 @@ def test_a_waiting_transfer_is_not_charged_said_once_and_charged_when_it_goes(
     assert transfer.status == S.IN_PROGRESS
     assert not fee.charge.attempts.filter(method=M.SAVED_CARD).exists()
     assert SavedCardNotice.objects.filter(charge=fee.charge).count() == 1
-    assert "transferència en espera" in review_emails().get().body_text
+    assert "transferència en espera" in treasurer_emails().get().body_text
+    assert not alternatives().exists()
 
     attempts.transition(transfer, S.ABANDONED, by=audit.system("prova"))
     assert checkout.charge_due_saved_cards() == 1  # l'avís no la treu de la llista
@@ -377,3 +378,118 @@ def test_the_erasure_works_with_saved_cards(saved, fee, member, make_admin):  # 
     member.person.refresh_from_db()
     assert member.person.status == Person.Status.ANONYMISED
     assert SavedCard.objects.filter(pk=saved.pk).exists()  # mai no s'esborra
+
+
+# --- Avisos (T-M05b-15b) ---
+
+
+def alternatives():
+    return OutgoingEmail.objects.filter(template="alternativa-pagament")
+
+
+def treasurer_emails():
+    return OutgoingEmail.objects.filter(template=processing.TREASURER_TEMPLATE)
+
+
+def test_a_denied_charge_sends_the_alternative_once(saved, fee, treasurer):
+    checkout.charge_due_saved_cards()
+    notify(only_attempt(fee), base.DENIED)
+    notify(only_attempt(fee), base.DENIED)  # repetida
+    run_queue()
+
+    (email,) = alternatives()
+    assert "amb la teva targeta guardada" in email.body_text
+    assert f"/socis/pagaments/{fee.charge.pk}/" in email.body_text
+    entry = AuditEntry.objects.get(action=processing.ALTERNATIVE_SENT)
+    assert entry.details["sent"] is True
+    assert not treasurer_emails().exists()  # el soci ja ho sap
+
+
+@pytest.mark.parametrize(("status", "words"), [(base.DENIED, "denegat"), (base.EXPIRED, "caducat")])
+def test_without_email_the_treasurer_gets_the_real_reason(
+    saved, fee, member, treasurer, status, words
+):
+    Person.objects.filter(pk=member.person_id).update(contact_email="")
+    checkout.charge_due_saved_cards()
+    notify(only_attempt(fee), status)
+    run_queue()
+
+    assert not alternatives().exists()
+    (email,) = treasurer_emails()
+    assert words in email.body_text and str(fee.charge.pk) in email.body_text
+    assert AuditEntry.objects.get(action=processing.ALTERNATIVE_SENT).details["sent"] is False
+
+
+def test_authentication_sends_the_alternative_and_no_link(saved, fee):
+    fake.FakeProvider().require_authentication(saved.provider_card_id)
+    checkout.charge_due_saved_cards()
+
+    assert only_attempt(fee).status == S.ABANDONED
+    (email,) = alternatives()
+    assert "/pagaments/prova/" not in email.body_text
+
+
+def test_a_card_that_does_not_work_tells_member_and_treasurer_once(saved, fee, treasurer):
+    saved.status = "removed"
+    saved.save()
+    checkout.charge_due_saved_cards()
+    checkout.charge_due_saved_cards()
+
+    (email,) = alternatives()
+    assert "ja no es pot fer servir" in email.body_text
+    assert "No hem pogut cobrar" not in email.body_text  # no s'ha intentat cap cobrament
+    (notice,) = treasurer_emails()
+    assert "no té cap adreça" not in notice.body_text
+    entry = AuditEntry.objects.get(action=processing.ALTERNATIVE_SENT)
+    assert entry.actor_origin == checkout.SAVED_CARD_ACTOR
+
+
+def test_an_email_error_does_not_undo_closing_the_attempt(saved, fee, monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("correu caigut")
+
+    monkeypatch.setattr(returns, "send_alternative", broken)
+    checkout.charge_due_saved_cards()
+    notify(only_attempt(fee), base.DENIED)
+
+    assert run_queue() == ["processed"]
+    assert only_attempt(fee).status == S.FAILED
+
+
+def test_an_erased_person_gets_nothing_and_the_treasurer_is_told_why(saved, fee, member, treasurer):
+    saved.status = "removed"
+    saved.save()
+    Person.objects.filter(pk=member.person_id).update(
+        status=Person.Status.ANONYMISED, anonymous_ref="anon-prova"
+    )
+    checkout.charge_due_saved_cards()
+
+    assert not alternatives().exists()
+    (notice,) = treasurer_emails()
+    assert "RGPD" in notice.body_text and "no té cap adreça" not in notice.body_text
+    assert "ja no es pot fer servir" in notice.body_text  # el motiu real
+
+
+def test_the_notice_is_kept_only_if_the_message_went_out(saved, fee, monkeypatch, treasurer):
+    saved.status = "removed"
+    saved.save()
+    real = returns.send_alternative
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("correu caigut")
+
+    monkeypatch.setattr(returns, "send_alternative", broken)
+    checkout.charge_due_saved_cards()
+    assert not SavedCardNotice.objects.exists()  # l'endemà es torna a provar
+
+    monkeypatch.setattr(returns, "send_alternative", real)
+    checkout.charge_due_saved_cards()
+    assert SavedCardNotice.objects.count() == 1 and alternatives().count() == 1
+
+
+def test_a_case_of_the_treasurer_tells_only_the_treasurer(saved, fee, member, treasurer):
+    Member.objects.filter(pk=member.pk).update(status=Member.Status.LEFT)
+    checkout.charge_due_saved_cards()
+
+    assert not alternatives().exists()
+    assert "ja no és sòcia" in treasurer_emails().get().body_text
