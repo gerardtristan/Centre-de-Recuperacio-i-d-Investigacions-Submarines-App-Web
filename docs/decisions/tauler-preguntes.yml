@@ -830,10 +830,10 @@ opcions:
       A: La quota no es toca; queda al registre i el pas s'aplica a la renovació següent.
       B: El tipus canvia igualment el dia de la renovació, sense retornar la diferència.
       C: El tipus canvia el dia de la renovació i es retorna la diferència amb una devolució (05b).
-    recomanada: A
+    recomanada: B
     perque: >-
-      Preu i tipus coincideixen sempre i no cal cap devolució; és el cas rar d'un soci que paga abans
-      d'hora o d'una remesa ja en marxa. B cobra ple dret a qui ja és simpatitzant, i C depèn de la 05b.
-    data: 2026-11-17
+      El pas no queda encallat un any i fa el que el correu d'avís ha promès (passar a simpatitzant en
+      aquesta renovació); el tresorer rep un correu i decideix a mà. C depèn de la 05b.
+    data: 2026-11-18
 
 noves:
