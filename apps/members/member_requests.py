@@ -66,7 +66,7 @@ from apps.core import audit, charges, mail
 from apps.core.models import Charge
 from apps.core.permissions import has_perm
 
-from . import cards, fees, recipients, validity
+from . import cards, fees, recipients
 from .fee_rules import SUPPORTER, local_today
 from .models import AnnualFee, Member, MemberRequest, MembershipType
 from .services import (
@@ -190,7 +190,18 @@ def accepted_downgrade(member) -> MemberRequest | None:
     """Contracte per a la T-M01-43: el pas a simpatitzant acceptat i encara no aplicat, o `None`.
     És la sol·licitud `change_type` cap a simpatitzant, `approved` i amb `effective_on` buit. Qui
     l'apliqui en renovar hi ha d'escriure `effective_on`; aquí no l'aplica ningú."""
-    return downgrades(member).filter(status=RS.APPROVED, effective_on__isnull=True).first()
+    pending = downgrades(member).filter(status=RS.APPROVED, effective_on__isnull=True)
+    # Només el de la condició de soci actual: un pas acceptat abans de l'última baixa no compta,
+    # encara que la baixa no l'hagi cancel·lat (readmissió; RN-M01-98).
+    left_at = (
+        member.status_changes.filter(to_status=Member.Status.LEFT)
+        .order_by("-created_at")
+        .values_list("created_at", flat=True)
+        .first()
+    )
+    if left_at is not None:
+        pending = pending.filter(resolved_at__gt=left_at)
+    return pending.first()
 
 
 def downgrade_problem(member) -> str:
@@ -391,12 +402,10 @@ RENEWAL_FEE_IN_PROCESS = "members.downgrade.renewal_fee_in_process"
 DOWNGRADES_ORIGIN = "members.apply_due_downgrades"
 
 
-def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
-    """085, T-5: si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar
-    al banc, s'anul·la i se'n genera una a preu de simpatitzant, amb el mateix venciment. Amb
-    algun pagament o un intent obert (targeta, Bizum o remesa) no es toca: queda al registre
-    perquè ho revisi el tresorer (P-334, pendents.md)."""
-    from apps.payments.models import AttemptStatus
+def _in_payment(charge) -> bool:
+    """Té algun pagament, un intent obert (targeta, Bizum o remesa) o la targeta guardada ja hi
+    ha actuat (intent o avís de quota no cobrada): ja no s'anul·la ni es torna a generar."""
+    from apps.payments.models import AttemptStatus, SavedCardAttempt, SavedCardNotice
 
     open_attempts = (
         AttemptStatus.CREATED,
@@ -404,36 +413,60 @@ def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
         AttemptStatus.SENT_TO_BANK,
         AttemptStatus.TO_REVIEW,
     )
-    # La quota de renovació és la que venç el «vàlid fins al» (la que fa `generate_due_fees`);
-    # una quota del període en curs sense pagar no es toca (073, punt 3).
-    renews_on = validity.valid_until(cards.load_member(member.pk))
-    live = AnnualFee.objects.filter(
-        member=member,
-        kind=AnnualFee.Kind.ANNUAL,
-        charge__status=Charge.Status.PENDING,
-        due_on=renews_on,
-    ).select_related("charge")
-    for fee in live:
-        in_process = fee.charge.attempts.filter(status__in=open_attempts).exists()
-        if in_process or charges.active_payments(fee.charge):
-            audit.record(RENEWAL_FEE_IN_PROCESS, actor=by, target=fee, request=request)
+    return bool(
+        charges.active_payments(charge)
+        or charge.attempts.filter(status__in=open_attempts).exists()
+        or SavedCardAttempt.objects.filter(attempt__charge=charge).exists()
+        or SavedCardNotice.objects.filter(charge=charge).exists()
+    )
+
+
+def _renewal_fee(member) -> AnnualFee | None:
+    """La quota de renovació pendent: la que `fees.next_fee_due` hauria generat si no hi fos (la
+    mateixa regla, també per als exempts per edat). Una quota del període en curs no ho és."""
+    loaded = cards.load_member(member.pk)
+    every = loaded.annual_fees
+    for fee in every:
+        if fee.charge.status != Charge.Status.PENDING:
             continue
-        charges.cancel(
-            fee.charge,
-            _("Pas a simpatitzant acceptat: es genera la quota a preu de simpatitzant (085, T-5)."),
-            by=by,
-        )
-        new = fees.issue_annual_fee(
-            member, period=fee.period, due_on=fee.due_on, by=by, fee_type=change.requested_type
-        )
-        MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=new)
+        loaded.annual_fees = [other for other in every if other.pk != fee.pk]
+        if fees.next_fee_due(loaded) == fee.due_on:
+            return fee
+    return None
+
+
+def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
+    """085, T-5: si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar
+    al banc, s'anul·la i se'n genera una a preu de simpatitzant, amb el mateix venciment. Si ja
+    està en curs de pagament, no es toca (P-334, opció per defecte): el pas s'hi lliga igualment,
+    de manera que el tipus canvia el dia de la renovació, queda al registre i s'avisa qui pot
+    editar les quotes."""
+    fee = _renewal_fee(member)
+    if fee is None:
+        return  # encara no s'ha generat: ho farà `generate_due_fees` amb el preu nou
+    if _in_payment(fee.charge):
+        audit.record(RENEWAL_FEE_IN_PROCESS, actor=by, target=fee, request=request)
+        fees.notify_fee_editors(fee, fees.NOTICE_DOWNGRADE_FULL_PRICE)
+        MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=fee)
+        return
+    charges.cancel(
+        fee.charge,
+        _("Pas a simpatitzant acceptat: es genera la quota a preu de simpatitzant (085, T-5)."),
+        by=by,
+    )
+    new = fees.issue_annual_fee(
+        member, period=fee.period, due_on=fee.due_on, by=by, fee_type=change.requested_type
+    )
+    MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=new)
 
 
 def apply_due_downgrades(today=None) -> list[MemberRequest]:
-    """Tasca diària (073; RN-M01-73, CA-M01-69): el dia que venç la quota de renovació a preu de
-    simpatitzant, el tipus canvia amb aquella data efectiva, amb historial i registre, i carnet
-    nou si en tenia un. La quota anterior no es toca. Idempotent: `effective_on`, comprovat amb
-    la fila bloquejada, marca el pas com a aplicat i `accepted_downgrade` ja no el troba."""
+    """Tasca diària (073; RN-M01-73, CA-M01-69): el dia que venç la quota de renovació lligada al
+    pas, el tipus canvia amb aquella data efectiva, amb historial i registre, i carnet nou si en
+    tenia un. La quota anterior no es toca. Idempotent: `effective_on`, comprovat amb la fila
+    bloquejada, marca el pas com a aplicat i `accepted_downgrade` ja no el troba. Si el soci ja
+    és simpatitzant (canviat a mà), només es marca. Un error en un soci queda al registre de
+    l'aplicació i es continua amb els altres."""
     today = today or local_today()
     by = audit.system(DOWNGRADES_ORIGIN)
     due = (
@@ -451,24 +484,31 @@ def apply_due_downgrades(today=None) -> list[MemberRequest]:
     for item in due:
         try:
             with transaction.atomic():
-                member = Member.objects.select_for_update(of=("self",)).get(pk=item.member_id)
-                locked = MemberRequest.objects.select_for_update().get(pk=item.pk)
-                if locked.effective_on is not None or locked.status != RS.APPROVED:
-                    continue
-                renews_on = locked.renewal_fee.due_on
-                _change_type(
-                    member,
-                    locked.requested_type,
-                    by=by,
-                    effective_on=renews_on,
-                    reason=_("Pas a simpatitzant en renovar la quota (073)."),
+                member = (
+                    Member.objects.select_for_update(of=("self",))
+                    .select_related("type")
+                    .get(pk=item.member_id)
                 )
+                locked = MemberRequest.objects.select_for_update().get(pk=item.pk)
+                if locked.effective_on is not None or locked != accepted_downgrade(member):
+                    continue  # ja aplicat, o d'abans d'una baixa (no compta)
+                renews_on = locked.renewal_fee.due_on
+                if member.type_id != locked.requested_type_id:
+                    _change_type(
+                        member,
+                        locked.requested_type,
+                        by=by,
+                        effective_on=renews_on,
+                        reason=_("Pas a simpatitzant en renovar la quota (073)."),
+                    )
+                    if member.status == Member.Status.ACTIVE and cards.active_card(member):
+                        cards.replace_card(
+                            member, by=by, reason=_("Carnet nou pel canvi de tipus.")
+                        )
                 locked.effective_on = renews_on
                 locked.save(update_fields=["effective_on"])
-                if member.status == Member.Status.ACTIVE and cards.active_card(member):
-                    cards.replace_card(member, by=by, reason=_("Carnet nou pel canvi de tipus."))
-        except ValidationError as exc:
-            logger.warning("Pas a simpatitzant %s no aplicat: %s", item.pk, exc.messages[0])
+        except Exception:
+            logger.exception("Pas a simpatitzant %s no aplicat", item.pk)
             continue
         applied.append(locked)
     return applied

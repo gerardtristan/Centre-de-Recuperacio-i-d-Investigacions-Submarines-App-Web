@@ -1,8 +1,12 @@
 """Tasques de la cua del M01 (decisió 012). La lògica és als serveis; aquí només hi ha la crida."""
 
+import logging
+
 from procrastinate.contrib.django import app
 
 from . import fees, member_requests
+
+logger = logging.getLogger(__name__)
 
 
 # Cada dia al matí: el pas a simpatitzant que renova avui (073), l'avís previ de la renovació
@@ -11,10 +15,17 @@ from . import fees, member_requests
 @app.periodic(cron="0 6 * * *")
 @app.task(name="members.daily_fees", queue="maintenance")
 def daily_fees(timestamp: int) -> None:
-    member_requests.apply_due_downgrades()
-    fees.send_renewal_notices()
-    fees.generate_due_fees()
-    fees.send_due_reminders()
+    steps = (
+        member_requests.apply_due_downgrades,
+        fees.send_renewal_notices,
+        fees.generate_due_fees,
+        fees.send_due_reminders,
+    )
+    for step in steps:  # un pas que falla no atura els altres
+        try:
+            step()
+        except Exception:
+            logger.exception("Pas %s de members.daily_fees", step.__name__)
 
 
 # Cada dia, abans de les quotes: aplica les baixes programades que vencen (RN-M01-74; 074).

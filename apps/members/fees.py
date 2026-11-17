@@ -34,8 +34,8 @@ T-M01-40 (12/11/2026; RN-M01-72 i RN-M01-94; decisió 085, J-2 i G-2):
   demanava P8 amb edició (Q-057) i no tenia pantalla.
 """
 
-import calendar
 import datetime
+import logging
 
 from django import forms
 from django.conf import settings
@@ -59,6 +59,7 @@ GENERATED = "members.fee.generated"
 GENERATE_ORIGIN = "members.generate_due_fees"
 REMINDER_TEMPLATE = "recordatori-quota"
 UNPAID_CHARGE = (Charge.Status.PENDING, Charge.Status.RETURNED)
+logger = logging.getLogger(__name__)
 
 
 def _issue_fee(member, *, kind, amount_cents, concept, period, due_on, by) -> AnnualFee:
@@ -428,13 +429,6 @@ RENEWAL_NOTICE_TEMPLATE = "avis-renovacio"
 RENEWAL_NOTICE_SENT = "members.renewal_notice.sent"
 
 
-def months_before(day: datetime.date, months: int) -> datetime.date:
-    """El mateix dia `months` mesos abans; si aquell mes no el té, l'últim dia (085, T-6)."""
-    month = day.month - months - 1
-    year, month = day.year + month // 12, month % 12 + 1
-    return datetime.date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
-
-
 def _renewal_noticed(member, renews_on) -> bool:
     from apps.core.models import AuditEntry
 
@@ -452,6 +446,8 @@ def send_renewal_notices(today=None) -> int:
     renovació: l'entrada del registre d'activitat (soci i data) és la marca. Un dia perdut es
     recupera mentre la quota no s'ha generat; un cop generada, `next_fee_due` ja no torna data.
     La safata d'avisos de l'app no existeix encara: només correu."""
+    from apps.payments.expiry import months_after
+
     from .member_requests import FULL, accepted_downgrade, open_leaves
 
     today = today or local_today()
@@ -464,28 +460,35 @@ def send_renewal_notices(today=None) -> int:
     sent = 0
     for member in members:
         due = next_fee_due(member)
-        if due is None or not months_before(due, months) <= today < due:
+        if due is None or not months_after(due, -months) <= today < due:
             continue
-        if open_leaves(member).exists():
-            continue
-        with transaction.atomic():
-            Member.objects.select_for_update(of=("self",)).get(pk=member.pk)
-            if _renewal_noticed(member, due):
+        try:
+            if open_leaves(member).exists():
                 continue
-            audit.record(
-                RENEWAL_NOTICE_SENT,
-                actor=audit.system("members.send_renewal_notices"),
-                target=member,
-                details={"renews_on": due.isoformat()},
-            )
             to = recipients.email_for(member.person, today=today)  # RN-M01-78
-            if to:
+            if not to:
+                # shortcut: sense adreça no es marca (surt si n'hi posen una a temps) i no s'avisa
+                # ningú; la llista «a revisar» per a la secretaria és de la T-M01-43b.
+                continue
+            with transaction.atomic():
+                Member.objects.select_for_update(of=("self",)).get(pk=member.pk)
+                if _renewal_noticed(member, due):
+                    continue
+                audit.record(
+                    RENEWAL_NOTICE_SENT,
+                    actor=audit.system("members.send_renewal_notices"),
+                    target=member,
+                    details={"renews_on": due.isoformat()},
+                )
                 mail.queue_email(
                     RENEWAL_NOTICE_TEMPLATE,
                     to=to,
                     person=member.person,
                     context={"renews_on": due, "downgrade": accepted_downgrade(member) is not None},
                 )
+        except Exception:
+            logger.exception("Avís de renovació del soci %s no enviat", member.pk)
+            continue
         sent += 1
     return sent
 
@@ -496,6 +499,7 @@ NOTICE_TEMPLATE = "avis-quota-tresorer"
 NOTICE_PAID_WHILE_UNPAID = "paid_while_unpaid"
 NOTICE_RETURNED = "returned"
 NOTICE_TRANSFER_REVERTED = "transfer_reverted"  # 045, P-110
+NOTICE_DOWNGRADE_FULL_PRICE = "downgrade_full_price"  # 073, P-334 (T-M01-43)
 NOTICE_SENT = "members.fee.treasurer_notified"
 
 

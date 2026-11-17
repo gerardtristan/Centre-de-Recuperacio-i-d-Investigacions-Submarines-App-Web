@@ -92,8 +92,6 @@ class TestNotice:
         assert fees.send_renewal_notices(date(2026, 2, 10)) == 0
 
     def test_end_of_month_and_configurable_months(self):
-        assert fees.months_before(date(2026, 3, 31), 1) == date(2026, 2, 28)
-        assert fees.months_before(date(2026, 1, 15), 1) == date(2025, 12, 15)
         full_member()
         with override_settings(MEMBER_RENEWAL_NOTICE_MONTHS=2):
             assert fees.send_renewal_notices(date(2026, 1, 10)) == 1
@@ -167,16 +165,139 @@ class TestRenewal:
         )
         assert new.charge.status == Charge.Status.PENDING
 
-    def test_fee_already_in_payment_is_not_regenerated(self, make_admin):  # noqa: F811
+    @pytest.mark.parametrize("in_process", ["attempt", "saved_card_notice"])
+    def test_fee_in_payment_keeps_its_price_but_the_type_still_changes_p334(
+        self,
+        make_admin,  # noqa: F811
+        in_process,
+    ):
         from apps.payments import attempts
+        from apps.payments.models import SavedCard, SavedCardNotice
 
         member = full_member()
         (old,) = fees.generate_due_fees(date(2026, 2, 23))
-        attempts.create_attempt(old.charge, "card")
+        if in_process == "attempt":
+            attempts.create_attempt(old.charge, "card")
+        else:
+            card = SavedCard.objects.create(
+                person=member.person,
+                provider_code="fake",
+                provider_card_id="targeta-prova",
+                last4="4242",
+                expiry_month=12,
+                expiry_year=2030,
+            )
+            SavedCardNotice.objects.create(charge=old.charge, card=card, case="declined")
         change = downgrade_request(member)
         mr.approve_type_change(change, by=make_admin("secretary"))
         old.charge.refresh_from_db()
-        assert old.charge.status == Charge.Status.PENDING
+        assert old.charge.status == Charge.Status.PENDING  # ni anul·lada ni tornada a generar
         change.refresh_from_db()
-        assert change.renewal_fee is None
+        assert change.renewal_fee == old  # no queda encallat: el tipus canvia igualment
         assert AuditEntry.objects.filter(action=mr.RENEWAL_FEE_IN_PROCESS).exists()
+        assert AuditEntry.objects.filter(
+            action=fees.NOTICE_SENT, details__event=fees.NOTICE_DOWNGRADE_FULL_PRICE
+        ).exists()
+        assert mr.apply_due_downgrades(RENEWAL) == [change]
+        member.refresh_from_db()
+        assert member.type.code == "supporter"
+
+    def test_renewal_fee_of_an_age_exempt_member_follows_next_fee_due(
+        self,
+        make_admin,  # noqa: F811
+    ):
+        from .test_cards import exempt_member
+
+        member = exempt_member(birth=date(2015, 5, 1), number=4321)
+        (old,) = fees.generate_due_fees(date(2029, 12, 17))  # primera quota: 01/01/2030
+        change = downgrade_request(member)
+        mr.approve_type_change(change, by=make_admin("secretary"))
+        old.charge.refresh_from_db()
+        assert old.charge.status == Charge.Status.CANCELLED
+        change.refresh_from_db()
+        assert change.renewal_fee.charge.amount_cents == price("supporter")
+
+    def test_member_already_supporter_is_marked_applied_without_error(self):
+        member, change = self.accepted()
+        fees.generate_due_fees(date(2026, 2, 23))
+        member.type = MembershipType.objects.get(code="supporter")  # canviat a mà
+        member.save(update_fields=["type"])
+        assert mr.apply_due_downgrades(RENEWAL) == [change]
+        change.refresh_from_db()
+        assert change.effective_on == RENEWAL
+        assert mr.apply_due_downgrades(date(2026, 3, 11)) == []
+
+    def test_one_failing_request_does_not_stop_the_others(self, monkeypatch):
+        first, change_a = self.accepted()
+        second = full_member("Joan")
+        change_b = downgrade_request(second, status=RS.APPROVED)
+        fees.generate_due_fees(date(2026, 2, 23))
+        real = mr._change_type
+
+        def boom(member, *args, **kwargs):
+            if member.pk == first.pk:
+                raise RuntimeError("error inventat")
+            return real(member, *args, **kwargs)
+
+        monkeypatch.setattr(mr, "_change_type", boom)
+        assert mr.apply_due_downgrades(RENEWAL) == [change_b]
+        change_a.refresh_from_db()
+        assert change_a.effective_on is None
+
+    def test_a_downgrade_from_before_a_leave_does_not_count(self):
+        from datetime import timedelta
+
+        from apps.members.models import MemberStatusChange
+
+        member = full_member()
+        change = downgrade_request(member, status=RS.APPROVED)
+        MemberRequest.objects.filter(pk=change.pk).update(
+            resolved_at=timezone.now() - timedelta(days=30)
+        )
+        # Baixa i readmissió sense passar per la validació de la baixa.
+        for to_status in ("left", "pending", "active"):
+            MemberStatusChange.objects.create(
+                member=member,
+                from_status=member.status,
+                to_status=to_status,
+                from_type=member.type,
+                to_type=member.type,
+                effective_on=date(2026, 1, 1),
+                reason="Motiu inventat",
+            )
+        assert mr.accepted_downgrade(member) is None
+        (fee,) = fees.generate_due_fees(date(2026, 2, 23))
+        assert fee.charge.amount_cents == price("full")
+
+
+def test_daily_task_goes_on_after_an_error(monkeypatch):
+    from apps.members import tasks
+
+    calls = []
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("error inventat")
+
+    monkeypatch.setattr(mr, "apply_due_downgrades", boom)
+    monkeypatch.setattr(fees, "send_renewal_notices", lambda: calls.append("avisos"))
+    monkeypatch.setattr(fees, "generate_due_fees", lambda: calls.append("quotes"))
+    monkeypatch.setattr(fees, "send_due_reminders", lambda: calls.append("recordatoris"))
+    tasks.daily_fees.func(0)
+    assert calls == ["avisos", "quotes", "recordatoris"]
+
+
+@pytest.mark.django_db
+def test_member_without_an_address_is_not_counted_nor_marked():
+    member = full_member()
+    member.person.contact_email = ""
+    member.person.save(update_fields=["contact_email"])
+    assert fees.send_renewal_notices(date(2026, 2, 10)) == 0
+    assert not AuditEntry.objects.filter(action=fees.RENEWAL_NOTICE_SENT).exists()
+
+
+def test_months_before_with_months_after_of_payments():
+    from apps.payments.expiry import months_after
+
+    assert months_after(date(2026, 3, 31), -1) == date(2026, 2, 28)
+    assert months_after(date(2026, 1, 15), -1) == date(2025, 12, 15)
+    assert months_after(date(2026, 3, 10), -14) == date(2025, 1, 10)

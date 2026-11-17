@@ -211,7 +211,7 @@ def test_full_member_sees_the_downgrade_rule_and_the_notice(db):
     page = main_of(personal_client(account_for(member)).get(reverse(CHANGE)).content.decode())
     assert "Pots passar a simpatitzant en la pròxima renovació de la quota anual" in page
     assert "encara no està disponible" not in page
-    assert "T'avisarem un mes abans" in page
+    assert "T'avisarem abans de la renovació" in page
 
 
 def test_active_supporter_requests_the_change_without_any_charge(marta):
