@@ -32,8 +32,10 @@ Pas de ple dret a simpatitzant (073 i 079, RN-M01-73 i RN-M01-93; T-M01-42):
   suplement ni càrrec. Mentre és pendent, el soci el pot retirar (`withdraw_downgrade`: queda
   «cancel·lada», amb registre) i en pot fer un altre; és l'única sol·licitud que el soci retira.
 - La secretaria l'accepta o el rebutja amb P7 (`approve_type_change`, `reject`). Acceptar-lo **no
-  canvia el tipus** ni crea cap càrrec, cap tasca ni cap avís: el canvi s'aplica en renovar, i això
-  és de la T-M01-43 (punts 1, 5 i 7 de la 073, oberts).
+  canvia el tipus** ni crea cap càrrec: el canvi s'aplica en renovar (T-M01-43). Si la quota de
+  renovació ja s'ha generat i no s'ha pagat ni enviat al banc, es torna a generar a preu de
+  simpatitzant (085, T-5; `_reprice_renewal_fee`). El dia que venç, `apply_due_downgrades`
+  canvia el tipus.
 - **Contracte per a la T-M01-43** (`accepted_downgrade`): un pas acceptat i encara no aplicat és
   una sol·licitud `change_type` cap al tipus simpatitzant, `approved`, amb `effective_on` buit i
   sense `supplement_fee`. Qui l'apliqui en renovar hi escriu `effective_on` (el dia de la
@@ -67,7 +69,12 @@ from apps.core.permissions import has_perm
 from . import cards, fees, recipients
 from .fee_rules import SUPPORTER, local_today
 from .models import AnnualFee, Member, MemberRequest, MembershipType
-from .services import _change_status, _check_account_active, ensure_not_own_member
+from .services import (
+    _change_status,
+    _change_type,
+    _check_account_active,
+    ensure_not_own_member,
+)
 
 FULL = "full"
 VIEW_PERMISSION = "members.requests.view"  # P3a
@@ -356,6 +363,7 @@ def approve_type_change(member_request, *, by, reason="", request=None) -> Annua
             if member.type.code != FULL:
                 raise RequestNotAllowed(_("Aquest soci ja no és de ple dret."))
             _close(locked, RS.APPROVED, by=by, reason=(reason or "").strip(), request=request)
+            _reprice_renewal_fee(member, locked, by=by, request=request)
             member_request.refresh_from_db()
             return None
         if has_unpaid_fees(member):
@@ -377,6 +385,87 @@ def approve_type_change(member_request, *, by, reason="", request=None) -> Annua
         MemberRequest.objects.filter(pk=locked.pk).update(supplement_fee=fee)
     member_request.refresh_from_db()
     return fee
+
+
+RENEWAL_FEE_IN_PROCESS = "members.downgrade.renewal_fee_in_process"
+DOWNGRADES_ORIGIN = "members.apply_due_downgrades"
+
+
+def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
+    """085, T-5: si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar
+    al banc, s'anul·la i se'n genera una a preu de simpatitzant, amb el mateix venciment. Amb
+    algun pagament o un intent obert (targeta, Bizum o remesa) no es toca: queda al registre
+    perquè ho revisi el tresorer (P-334, pendents.md)."""
+    from apps.payments.models import AttemptStatus
+
+    open_attempts = (
+        AttemptStatus.CREATED,
+        AttemptStatus.IN_PROGRESS,
+        AttemptStatus.SENT_TO_BANK,
+        AttemptStatus.TO_REVIEW,
+    )
+    live = AnnualFee.objects.filter(
+        member=member, kind=AnnualFee.Kind.ANNUAL, charge__status=Charge.Status.PENDING
+    ).select_related("charge")
+    for fee in live:
+        in_process = fee.charge.attempts.filter(status__in=open_attempts).exists()
+        if in_process or charges.active_payments(fee.charge):
+            audit.record(RENEWAL_FEE_IN_PROCESS, actor=by, target=fee, request=request)
+            continue
+        charges.cancel(
+            fee.charge,
+            _("Pas a simpatitzant acceptat: es genera la quota a preu de simpatitzant (085, T-5)."),
+            by=by,
+        )
+        new = fees.issue_annual_fee(
+            member, period=fee.period, due_on=fee.due_on, by=by, fee_type=change.requested_type
+        )
+        MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=new)
+
+
+def apply_due_downgrades(today=None) -> list[MemberRequest]:
+    """Tasca diària (073; RN-M01-73, CA-M01-69): el dia que venç la quota de renovació a preu de
+    simpatitzant, el tipus canvia amb aquella data efectiva, amb historial i registre, i carnet
+    nou si en tenia un. La quota anterior no es toca. Idempotent: `effective_on`, comprovat amb
+    la fila bloquejada, marca el pas com a aplicat i `accepted_downgrade` ja no el troba."""
+    today = today or local_today()
+    by = audit.system(DOWNGRADES_ORIGIN)
+    due = (
+        MemberRequest.objects.filter(
+            kind=K.CHANGE_TYPE,
+            requested_type__code=SUPPORTER,
+            status=RS.APPROVED,
+            effective_on__isnull=True,
+            renewal_fee__due_on__lte=today,
+        )
+        .exclude(renewal_fee__charge__status=Charge.Status.CANCELLED)
+        .order_by("pk")
+    )
+    applied = []
+    for item in due:
+        try:
+            with transaction.atomic():
+                member = Member.objects.select_for_update(of=("self",)).get(pk=item.member_id)
+                locked = MemberRequest.objects.select_for_update().get(pk=item.pk)
+                if locked.effective_on is not None or locked.status != RS.APPROVED:
+                    continue
+                renews_on = locked.renewal_fee.due_on
+                _change_type(
+                    member,
+                    locked.requested_type,
+                    by=by,
+                    effective_on=renews_on,
+                    reason=_("Pas a simpatitzant en renovar la quota (073)."),
+                )
+                locked.effective_on = renews_on
+                locked.save(update_fields=["effective_on"])
+                if member.status == Member.Status.ACTIVE and cards.active_card(member):
+                    cards.replace_card(member, by=by, reason=_("Carnet nou pel canvi de tipus."))
+        except ValidationError as exc:
+            logger.warning("Pas a simpatitzant %s no aplicat: %s", item.pk, exc.messages[0])
+            continue
+        applied.append(locked)
+    return applied
 
 
 def _cancel_later_fees(member, effective_on, *, by, reason) -> list[int]:

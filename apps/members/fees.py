@@ -34,6 +34,7 @@ T-M01-40 (12/11/2026; RN-M01-72 i RN-M01-94; decisió 085, J-2 i G-2):
   demanava P8 amb edició (Q-057) i no tenia pantalla.
 """
 
+import calendar
 import datetime
 
 from django import forms
@@ -48,7 +49,7 @@ from apps.core.models import Charge, Person
 
 from . import cards, recipients, roster, validity
 from .fee_rules import first_fee_year, local_today
-from .models import AnnualFee, FeeExemption, FeeReminder, Member
+from .models import AnnualFee, FeeExemption, FeeReminder, Member, MemberRequest
 from .validity import twelve_months_after
 
 S = Member.Status
@@ -82,13 +83,13 @@ def _issue_fee(member, *, kind, amount_cents, concept, period, due_on, by) -> An
     )
 
 
-def issue_annual_fee(member, *, period: int, due_on: datetime.date, by) -> AnnualFee:
+def issue_annual_fee(member, *, period: int, due_on: datetime.date, by, fee_type=None) -> AnnualFee:
     """Quota anual íntegra del tipus del soci (070; RN-M01-13: l'import del tipus quan es
-    crea)."""
+    crea). `fee_type`: el tipus demanat per a la renovació, si no és el del soci (073)."""
     return _issue_fee(
         member,
         kind=AnnualFee.Kind.ANNUAL,
-        amount_cents=member.type.annual_fee_cents,
+        amount_cents=(fee_type or member.type).annual_fee_cents,
         concept=str(_("Quota de soci %(period)s") % {"period": period}),
         period=period,
         due_on=due_on,
@@ -336,7 +337,11 @@ def next_fee_due(member) -> datetime.date | None:
 
 def generate_due_fees(today=None, *, by=None) -> list[AnnualFee]:
     """Genera les quotes que vencen d'aquí al primer recordatori (CA-M01-10 reformulada amb la
-    070). Idempotent: una quota viva sense pagar impedeix generar-ne una altra."""
+    070). Idempotent: una quota viva sense pagar impedeix generar-ne una altra. Amb un pas a
+    simpatitzant acceptat, la quota és la de simpatitzant i queda lligada a la sol·licitud (073,
+    CA-M01-69); el tipus canvia el dia que venç (`member_requests.apply_due_downgrades`)."""
+    from . import member_requests
+
     today = today or local_today()
     by = by or audit.system(GENERATE_ORIGIN)
     lead = datetime.timedelta(days=_lead_days())
@@ -355,10 +360,19 @@ def generate_due_fees(today=None, *, by=None) -> list[AnnualFee]:
             fresh = cards.load_member(member.pk)
             if next_fee_due(fresh) != due:
                 continue
+            change = member_requests.accepted_downgrade(fresh)  # 073: renova com a simpatitzant
             try:
-                fee = issue_annual_fee(fresh, period=due.year, due_on=due, by=by)
+                fee = issue_annual_fee(
+                    fresh,
+                    period=due.year,
+                    due_on=due,
+                    by=by,
+                    fee_type=change.requested_type if change else None,
+                )
             except ValidationError:
                 continue  # ja hi ha una quota viva d'aquell període
+            if change:
+                MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=fee)
             audit.record(GENERATED, actor=by, target=fee, details={"due_on": due.isoformat()})
         created.append(fee)
     return created
@@ -403,6 +417,74 @@ def send_due_reminders(today=None) -> int:
                         "amount": _euros(fee.charge.amount_cents),
                         "overdue": offset > 0,
                     },
+                )
+        sent += 1
+    return sent
+
+
+# --- Avís previ de la renovació (073 i 085, T-6; RN-M01-73 i RN-M01-93; CA-M01-70) -----------
+
+RENEWAL_NOTICE_TEMPLATE = "avis-renovacio"
+RENEWAL_NOTICE_SENT = "members.renewal_notice.sent"
+
+
+def months_before(day: datetime.date, months: int) -> datetime.date:
+    """El mateix dia `months` mesos abans; si aquell mes no el té, l'últim dia (085, T-6)."""
+    month = day.month - months - 1
+    year, month = day.year + month // 12, month % 12 + 1
+    return datetime.date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def _renewal_noticed(member, renews_on) -> bool:
+    from apps.core.models import AuditEntry
+
+    return AuditEntry.objects.filter(
+        action=RENEWAL_NOTICE_SENT,
+        target_type=Member._meta.label_lower,
+        target_id=str(member.pk),
+        details__renews_on=renews_on.isoformat(),
+    ).exists()
+
+
+def send_renewal_notices(today=None) -> int:
+    """Avís als socis de ple dret actius, sense cap baixa pendent ni programada (RN-M01-93,
+    punt 6), `MEMBER_RENEWAL_NOTICE_MONTHS` abans de la renovació (085, T-6). Una sola vegada per
+    renovació: l'entrada del registre d'activitat (soci i data) és la marca. Un dia perdut es
+    recupera mentre la quota no s'ha generat; un cop generada, `next_fee_due` ja no torna data.
+    La safata d'avisos de l'app no existeix encara: només correu."""
+    from .member_requests import FULL, accepted_downgrade, open_leaves
+
+    today = today or local_today()
+    months = settings.MEMBER_RENEWAL_NOTICE_MONTHS
+    members = roster.with_fee_data(
+        Member.objects.select_related("person", "type").filter(
+            status=S.ACTIVE, type__code=FULL, person__status=Person.Status.ACTIVE
+        )
+    )
+    sent = 0
+    for member in members:
+        due = next_fee_due(member)
+        if due is None or not months_before(due, months) <= today < due:
+            continue
+        if open_leaves(member).exists():
+            continue
+        with transaction.atomic():
+            Member.objects.select_for_update(of=("self",)).get(pk=member.pk)
+            if _renewal_noticed(member, due):
+                continue
+            audit.record(
+                RENEWAL_NOTICE_SENT,
+                actor=audit.system("members.send_renewal_notices"),
+                target=member,
+                details={"renews_on": due.isoformat()},
+            )
+            to = recipients.email_for(member.person, today=today)  # RN-M01-78
+            if to:
+                mail.queue_email(
+                    RENEWAL_NOTICE_TEMPLATE,
+                    to=to,
+                    person=member.person,
+                    context={"renews_on": due, "downgrade": accepted_downgrade(member) is not None},
                 )
         sent += 1
     return sent
