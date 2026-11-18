@@ -300,4 +300,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-08c](T-M00-08c.md) | Variables obligatòries dels textos dels correus: un text sense l'import o la data que el correu necessita no es desa i el missatge diu quina falta (097, CA-M00-08.2) | 18/11/2026 | 1981f4a5 | 7 noves | [A comprovar] |
 | [T-M05a-13d](T-M05a-13d.md) | El text sencer de la invitació a la confirmació de l'enviament de la campanya de mandats (097, P-306 opció B) | 18/11/2026 | e889f0f6 (PR #236) | 1 nova; 1 e2e ampliada | [A comprovar] |
 | [T-DX-64](T-DX-64.md) | Proves e2e amb esperes amb condició, no amb temps fixos; P-313 (carril de disseny) | 18/11/2026 16:35 | c21cde67 (PR #242) | 2 proves canviades | [A comprovar] |
-| [T-M04-14d](T-M04-14d.md) | Excloure també una línia proposada i desfer una exclusió amb motiu, amb T8 (097, P-192 opció C; RN-T15) | 18/11/2026 | [A comprovar] | 8 noves; 1 adaptada; 1 e2e nova | [A comprovar] |
+| [T-M04-14d](T-M04-14d.md) | Excloure també una línia proposada i desfer una exclusió amb motiu, amb T8 (097, P-192 opció C; RN-T15) | 18/11/2026 | 6bfa2c26 | 8 noves; 1 adaptada; 1 e2e nova | [A comprovar] |
