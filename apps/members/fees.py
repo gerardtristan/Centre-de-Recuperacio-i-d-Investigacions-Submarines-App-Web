@@ -373,7 +373,7 @@ def generate_due_fees(today=None, *, by=None) -> list[AnnualFee]:
             except ValidationError:
                 continue  # ja hi ha una quota viva d'aquell període
             if change:
-                MemberRequest.objects.filter(pk=change.pk).update(renewal_fee=fee)
+                member_requests.link_renewal_fee(change, fee, by=by)
             audit.record(GENERATED, actor=by, target=fee, details={"due_on": due.isoformat()})
         created.append(fee)
     return created
@@ -511,6 +511,7 @@ NOTICE_PAID_WHILE_UNPAID = "paid_while_unpaid"
 NOTICE_RETURNED = "returned"
 NOTICE_TRANSFER_REVERTED = "transfer_reverted"  # 045, P-110
 NOTICE_DOWNGRADE_FULL_PRICE = "downgrade_full_price"  # 073, P-334 (T-M01-43)
+NOTICE_DOWNGRADE_FEE_CANCELLED = "downgrade_fee_cancelled"  # T-M01-43
 NOTICE_SENT = "members.fee.treasurer_notified"
 
 
