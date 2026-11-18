@@ -1000,4 +1000,27 @@ opcions:
       crea un segon tipus de ple dret o de simpatitzant, i es poden afegir llavors.
     data: 2026-11-18
 
+  P-377:
+    opcions:
+      A: "B6 amb edició (Tresorer i Administrador), com s'ha construït; sense, «no trobat»."
+      B: Només el Tresorer, amb un permís propi de tancar «a revisar» al catàleg.
+      C: B6 amb edició, però l'Administrador comença sense la cel·la d'edició.
+    recomanada: A
+    perque: >-
+      Tancar no mou diners: només deixa la nota de la revisió, i qui veu la llista és qui la treballa.
+      B afegeix un permís i una migració per a una acció sense efecte econòmic; es pot fer després
+      si la junta vol separar-ho.
+    data: 2026-11-18
+
+  P-378:
+    opcions:
+      A: Les notificacions sense intent no es tanquen i es queden a la llista (com s'ha construït).
+      B: Tancar-les amb una nota com els intents, amb una taula de tancaments pròpia.
+      C: Que surtin soles de la llista passats uns dies, i es vegin només al registre.
+    recomanada: B
+    perque: >-
+      Fa servir el mateix patró que els intents (nota, registre, «Tancats») i deixa la llista oberta
+      buida quan tot està revisat. C amaga casos sense que ningú els hagi mirat. Mentrestant val la A.
+    data: 2026-11-18
+
 noves:
