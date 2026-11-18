@@ -34,7 +34,7 @@ El teu llistat mostra només el que cal per cobrar: número, nom, tipus, estat i
 ## 5. Sol·licituds de socis
 Pots consultar i resoldre les altes i els canvis de tipus, igual que la secretaria (vegeu la guia de la secretaria, apartats 2 i 5). Ningú no pot resoldre una sol·licitud seva.
 
-**Pas a simpatitzant.** La renovació d'un soci amb el pas acceptat es genera a preu de simpatitzant (T-M01-43). Si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar al banc, s'anul·la i se'n genera una de simpatitzant. Si ja estava pagada o en curs de pagament, no es toca (es cobra a preu de ple dret), el tipus canvia igualment el dia de la renovació i reps un correu; ho decideix la P-334.
+**Pas a simpatitzant.** La renovació d'un soci amb el pas acceptat es genera a preu de simpatitzant (T-M01-43). Si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar al banc, s'anul·la i se'n genera una de simpatitzant. Si ja estava pagada abans d'hora, retornada o en curs de pagament, no es toca (es cobra a preu de ple dret), el tipus canvia igualment el dia de la renovació i reps un correu; ho decideix la P-334.
 
 ## 6. Dades bloquejades
 Quan una persona demana l'esborrat de les seves dades, les quotes i els pagaments no s'esborren. El nom i el document que hi surten queden **bloquejats i xifrats** durant 6 anys des del final de l'any de l'últim cobrament; després es destrueixen (decisió 085).
