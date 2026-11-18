@@ -429,6 +429,17 @@ RENEWAL_NOTICE_TEMPLATE = "avis-renovacio"
 RENEWAL_NOTICE_SENT = "members.renewal_notice.sent"
 
 
+def _downgrade_state(member) -> str:
+    """Per al text de l'avís: «accepted», «pending» o "" (es convida a demanar-lo)."""
+    from .member_requests import accepted_downgrade, downgrades
+
+    if accepted_downgrade(member) is not None:
+        return "accepted"
+    if downgrades(member).filter(status=MemberRequest.Status.PENDING).exists():
+        return "pending"
+    return ""
+
+
 def _renewal_noticed(member, renews_on) -> bool:
     from apps.core.models import AuditEntry
 
@@ -448,7 +459,7 @@ def send_renewal_notices(today=None) -> int:
     La safata d'avisos de l'app no existeix encara: només correu."""
     from apps.payments.expiry import months_after
 
-    from .member_requests import FULL, accepted_downgrade, open_leaves
+    from .member_requests import FULL, open_leaves
 
     today = today or local_today()
     months = settings.MEMBER_RENEWAL_NOTICE_MONTHS
@@ -484,7 +495,7 @@ def send_renewal_notices(today=None) -> int:
                     RENEWAL_NOTICE_TEMPLATE,
                     to=to,
                     person=member.person,
-                    context={"renews_on": due, "downgrade": accepted_downgrade(member) is not None},
+                    context={"renews_on": due, "downgrade": _downgrade_state(member)},
                 )
         except Exception:
             logger.exception("Avís de renovació del soci %s no enviat", member.pk)

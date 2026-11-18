@@ -16,6 +16,7 @@ from apps.members import member_requests as mr
 from apps.members.models import AnnualFee, MemberCard, MemberRequest, MembershipType
 from apps.members.services import TYPE_CHANGED
 
+from .test_cards import pay
 from .test_downgrade_073 import downgrade_request, pay_annual_fee
 from .test_member_requests import leave_request, make_member
 
@@ -32,6 +33,25 @@ def full_member(first="Pere", **fields):
 
 def notices():
     return OutgoingEmail.objects.filter(template=fees.RENEWAL_NOTICE_TEMPLATE)
+
+
+def full_price_notices():
+    return AuditEntry.objects.filter(
+        action=fees.NOTICE_SENT, details__event=fees.NOTICE_DOWNGRADE_FULL_PRICE
+    ).count()
+
+
+def saved_card(member):
+    from apps.payments.models import SavedCard
+
+    return SavedCard.objects.create(
+        person=member.person,
+        provider_code="fake",
+        provider_card_id="targeta-prova",
+        last4="4242",
+        expiry_month=12,
+        expiry_year=2030,
+    )
 
 
 def price(code):
@@ -66,6 +86,14 @@ class TestNotice:
         fees.generate_due_fees(date(2026, 2, 23))  # quota generada sense avís
         assert AnnualFee.objects.filter(member=member).count() == 2
         assert fees.send_renewal_notices(date(2026, 2, 24)) == 0
+
+    def test_pending_downgrade_is_mentioned_instead_of_asking_for_it(self):
+        member = full_member()
+        downgrade_request(member)
+        fees.send_renewal_notices(date(2026, 2, 10))
+        body = notices().get().body_text
+        assert "pendent" in body
+        assert "demana-ho" not in body
 
     def test_accepted_downgrade_is_mentioned(self):
         member = full_member()
@@ -165,29 +193,22 @@ class TestRenewal:
         )
         assert new.charge.status == Charge.Status.PENDING
 
-    @pytest.mark.parametrize("in_process", ["attempt", "saved_card_notice"])
+    @pytest.mark.parametrize("in_process", ["attempt", "saved_card_reached"])
     def test_fee_in_payment_keeps_its_price_but_the_type_still_changes_p334(
         self,
         make_admin,  # noqa: F811
         in_process,
     ):
         from apps.payments import attempts
-        from apps.payments.models import SavedCard, SavedCardNotice
+        from apps.payments.models import SavedCardAttempt
 
         member = full_member()
         (old,) = fees.generate_due_fees(date(2026, 2, 23))
-        if in_process == "attempt":
-            attempts.create_attempt(old.charge, "card")
-        else:
-            card = SavedCard.objects.create(
-                person=member.person,
-                provider_code="fake",
-                provider_card_id="targeta-prova",
-                last4="4242",
-                expiry_month=12,
-                expiry_year=2030,
+        attempt = attempts.create_attempt(old.charge, "card")
+        if in_process == "saved_card_reached":
+            SavedCardAttempt.objects.create(
+                attempt=attempt, card=saved_card(member), reached_provider=True
             )
-            SavedCardNotice.objects.create(charge=old.charge, card=card, case="declined")
         change = downgrade_request(member)
         mr.approve_type_change(change, by=make_admin("secretary"))
         old.charge.refresh_from_db()
@@ -201,6 +222,85 @@ class TestRenewal:
         assert mr.apply_due_downgrades(RENEWAL) == [change]
         member.refresh_from_db()
         assert member.type.code == "supporter"
+
+    @pytest.mark.parametrize("case", ["declined_notice", "saved_card_not_reached"])
+    def test_a_card_that_did_not_charge_does_not_count_as_being_paid(
+        self,
+        make_admin,  # noqa: F811
+        case,
+    ):
+        from apps.payments import attempts
+        from apps.payments.models import SavedCardAttempt, SavedCardNotice
+
+        member = full_member()
+        (old,) = fees.generate_due_fees(date(2026, 2, 23))
+        card = saved_card(member)
+        if case == "declined_notice":
+            SavedCardNotice.objects.create(charge=old.charge, card=card, case="declined")
+        else:
+            attempt = attempts.create_attempt(old.charge, "card")
+            SavedCardAttempt.objects.create(attempt=attempt, card=card, reached_provider=False)
+        change = downgrade_request(member)
+        mr.approve_type_change(change, by=make_admin("secretary"))
+        old.charge.refresh_from_db()
+        assert old.charge.status == Charge.Status.CANCELLED
+        change.refresh_from_db()
+        assert change.renewal_fee.charge.amount_cents == price("supporter")
+
+    def test_renewal_fee_paid_early_is_linked_and_the_treasurer_notified(
+        self,
+        make_admin,  # noqa: F811
+    ):
+        # Dates futures: la renovació encara no ha arribat (10/03/2027) i s'ha pagat abans.
+        member = make_member("Pere", type_code="full")
+        pay_annual_fee(member, timezone.make_aware(datetime(2026, 3, 10, 12)))
+        (fee,) = fees.generate_due_fees(date(2027, 2, 23))
+        pay(fee, timezone.make_aware(datetime(2026, 11, 17, 12)))
+        change = downgrade_request(member)
+        mr.approve_type_change(change, by=make_admin("secretary"))
+        change.refresh_from_db()
+        assert change.renewal_fee == fee
+        fee.charge.refresh_from_db()
+        assert fee.charge.status == Charge.Status.PAID
+        assert full_price_notices() == 1
+
+    def test_returned_renewal_fee_is_linked_and_the_type_changes(
+        self,
+        make_admin,  # noqa: F811
+    ):
+        from apps.core import charges
+        from apps.core.models import Payment
+
+        member = full_member()
+        (fee,) = fees.generate_due_fees(date(2026, 2, 23))
+        payment = Payment.objects.create(
+            charge=fee.charge,
+            method=Payment.Method.DIRECT_DEBIT,
+            amount_cents=fee.charge.amount_cents,
+            paid_at=timezone.make_aware(datetime(2026, 3, 10, 12)),
+        )
+        charges.mark_paid(fee.charge, payment, origin="provider", by=audit.system("proves"))
+        charges.mark_returned(fee.charge, "AM04 Fons insuficients", by=make_admin("treasurer"))
+        change = downgrade_request(member)
+        mr.approve_type_change(change, by=make_admin("secretary"))
+        change.refresh_from_db()
+        assert change.renewal_fee == fee
+        assert full_price_notices() == 1
+        assert mr.apply_due_downgrades(RENEWAL) == [change]
+        member.refresh_from_db()
+        assert member.type.code == "supporter"
+
+    def test_current_period_fee_already_paid_is_not_the_renewal(
+        self,
+        make_admin,  # noqa: F811
+    ):
+        # La quota del període en curs, pagada i vençuda, no és la renovació: no es lliga.
+        member = full_member()
+        change = downgrade_request(member)
+        mr.approve_type_change(change, by=make_admin("secretary"))
+        change.refresh_from_db()
+        assert change.renewal_fee is None
+        assert full_price_notices() == 0
 
     def test_renewal_fee_of_an_age_exempt_member_follows_next_fee_due(
         self,
@@ -282,7 +382,8 @@ def test_daily_task_goes_on_after_an_error(monkeypatch):
     monkeypatch.setattr(fees, "send_renewal_notices", lambda: calls.append("avisos"))
     monkeypatch.setattr(fees, "generate_due_fees", lambda: calls.append("quotes"))
     monkeypatch.setattr(fees, "send_due_reminders", lambda: calls.append("recordatoris"))
-    tasks.daily_fees.func(0)
+    with pytest.raises(RuntimeError):
+        tasks.daily_fees.func(0)
     assert calls == ["avisos", "quotes", "recordatoris"]
 
 

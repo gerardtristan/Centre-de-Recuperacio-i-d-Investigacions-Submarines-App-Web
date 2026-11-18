@@ -374,6 +374,9 @@ def approve_type_change(member_request, *, by, reason="", request=None) -> Annua
             if member.type.code != FULL:
                 raise RequestNotAllowed(_("Aquest soci ja no és de ple dret."))
             _close(locked, RS.APPROVED, by=by, reason=(reason or "").strip(), request=request)
+            # `_lock_pending` ja ha bloquejat el soci; es torna a dir aquí perquè la quota es
+            # canvia amb la mateixa fila bloquejada que `generate_due_fees` (cap quota doble).
+            Member.objects.select_for_update(of=("self",)).get(pk=member.pk)
             _reprice_renewal_fee(member, locked, by=by, request=request)
             member_request.refresh_from_db()
             return None
@@ -403,9 +406,11 @@ DOWNGRADES_ORIGIN = "members.apply_due_downgrades"
 
 
 def _in_payment(charge) -> bool:
-    """Té algun pagament, un intent obert (targeta, Bizum o remesa) o la targeta guardada ja hi
-    ha actuat (intent o avís de quota no cobrada): ja no s'anul·la ni es torna a generar."""
-    from apps.payments.models import AttemptStatus, SavedCardAttempt, SavedCardNotice
+    """No és pendent, té algun pagament o un intent obert: d'un altre mètode (targeta, Bizum o
+    remesa), o de la targeta guardada si ja ha arribat al proveïdor. Una targeta que no ha
+    cobrat (avís de rebutjada o caducada) no compta. Aleshores ja no s'anul·la ni es torna a
+    generar."""
+    from apps.payments.models import AttemptStatus, SavedCardAttempt
 
     open_attempts = (
         AttemptStatus.CREATED,
@@ -413,21 +418,28 @@ def _in_payment(charge) -> bool:
         AttemptStatus.SENT_TO_BANK,
         AttemptStatus.TO_REVIEW,
     )
+    attempts = charge.attempts.filter(status__in=open_attempts)
+    saved = SavedCardAttempt.objects.filter(attempt__in=attempts)
     return bool(
-        charges.active_payments(charge)
-        or charge.attempts.filter(status__in=open_attempts).exists()
-        or SavedCardAttempt.objects.filter(attempt__charge=charge).exists()
-        or SavedCardNotice.objects.filter(charge=charge).exists()
+        charge.status != Charge.Status.PENDING
+        or charges.active_payments(charge)
+        or attempts.exclude(pk__in=saved.values("attempt_id")).exists()
+        or saved.filter(reached_provider=True).exists()
     )
 
 
 def _renewal_fee(member) -> AnnualFee | None:
-    """La quota de renovació pendent: la que `fees.next_fee_due` hauria generat si no hi fos (la
-    mateixa regla, també per als exempts per edat). Una quota del període en curs no ho és."""
+    """La quota de la renovació que ve: la que `fees.next_fee_due` hauria generat si no hi fos
+    (la mateixa regla, també per als exempts per edat). Pendent, retornada o pagada abans
+    d'hora; una de pagada que ja ha vençut és la del període en curs i no ho és."""
     loaded = cards.load_member(member.pk)
     every = loaded.annual_fees
+    today = local_today()
     for fee in every:
-        if fee.charge.status != Charge.Status.PENDING:
+        status = fee.charge.status
+        if status == Charge.Status.CANCELLED or (
+            status == Charge.Status.PAID and fee.due_on <= today
+        ):
             continue
         loaded.annual_fees = [other for other in every if other.pk != fee.pk]
         if fees.next_fee_due(loaded) == fee.due_on:
@@ -438,9 +450,9 @@ def _renewal_fee(member) -> AnnualFee | None:
 def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
     """085, T-5: si el pas s'accepta amb la quota de renovació ja generada, sense pagar ni enviar
     al banc, s'anul·la i se'n genera una a preu de simpatitzant, amb el mateix venciment. Si ja
-    està en curs de pagament, no es toca (P-334, opció per defecte): el pas s'hi lliga igualment,
-    de manera que el tipus canvia el dia de la renovació, queda al registre i s'avisa qui pot
-    editar les quotes."""
+    està pagada, retornada o en curs de pagament, no es toca (P-334, opció per defecte): el pas
+    s'hi lliga igualment, de manera que el tipus canvia el dia de la renovació, queda al registre
+    i s'avisa qui pot editar les quotes."""
     fee = _renewal_fee(member)
     if fee is None:
         return  # encara no s'ha generat: ho farà `generate_due_fees` amb el preu nou

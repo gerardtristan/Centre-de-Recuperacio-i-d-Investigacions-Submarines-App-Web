@@ -21,11 +21,15 @@ def daily_fees(timestamp: int) -> None:
         fees.generate_due_fees,
         fees.send_due_reminders,
     )
+    failed = None
     for step in steps:  # un pas que falla no atura els altres
         try:
             step()
-        except Exception:
+        except Exception as exc:
             logger.exception("Pas %s de members.daily_fees", step.__name__)
+            failed = failed or exc
+    if failed is not None:
+        raise failed  # la feina queda fallida i es veu al seguiment
 
 
 # Cada dia, abans de les quotes: aplica les baixes programades que vencen (RN-M01-74; 074).
