@@ -315,3 +315,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-58](T-DX-58.md) | Escriptori, PR 2: joc d'icones Lucide allotjat al servidor (carril de disseny) | 18/11/2026 13:46 | c96e5544 (PR #231) | 4 noves | [A comprovar] |
 | [T-DX-58](T-DX-58.md) | Escriptori, PR 2: joc d'icones Lucide allotjat al servidor (carril de disseny) | 18/11/2026 13:46 | 7a9921d1 (PR #231) | 4 noves | [A comprovar] |
 | [T-M04-12f](T-M04-12f.md) | Casar a mà una línia amb moviments del banc o amb una liquidació, sense moure diners (CA-T07.2; P-394, P-395) | 19/11/2026 02:20 | 2c274eca (PR #256) | 14 noves; 1 e2e nova | [A comprovar] |
+| [T-M04-12f](T-M04-12f.md) | Casar a mà una línia amb moviments del banc o amb una liquidació, sense moure diners (CA-T07.2; P-394, P-395) | 19/11/2026 02:20 | 2c274eca (PR #256) | 15 noves; 1 e2e nova | [A comprovar] |
