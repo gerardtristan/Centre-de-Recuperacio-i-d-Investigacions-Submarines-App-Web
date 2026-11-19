@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 18/11/2026 19:17 | 5a7988d6 | 2 e2e noves; 48 e2e, axe i 4.069 unitàries de socis i pagaments | [A comprovar] (PR #246) |
+| 18/11/2026 19:17 | 9e01e8d1 | 2 e2e noves; 48 e2e, axe i 4.069 unitàries de socis i pagaments | [A comprovar] (PR #246) |
 
 **En tres línies:** setena PR (7a) del programa d'escriptori que el propietari va aprovar el 18/11/2026 (§3.9 i §4). El perfil, el mandat, el pagament i el rebut del soci, l'alta presencial i l'edició de les dades d'un soci porten la capçalera comuna i, a l'ordinador, el formulari a 40rem amb una columna al costat: el resum d'errors (Errata) i l'ajuda plegada. El pagament porta els passos de Tramite al costat i el rebut, les accions. El mòbil manté l'ordre.
 
@@ -48,8 +48,8 @@
 
   ![El meu perfil amb les dades i els formularis a l'esquerra i l'ajuda plegada al costat](captures/2026-11-18_1841_T-DX-65_perfil-1280.png)
 
-  *18/11/2026 18:41 (Europa/Madrid) · local, prova e2e, dades inventades · commit 5a7988d6*
+  *18/11/2026 18:41 (Europa/Madrid) · local, prova e2e, dades inventades · commit 9e01e8d1*
 - El mandat amb errors, tema fosc: Errata al costat: `captures/2026-11-18_1841_T-DX-65_mandat-errors-1280-fosc.png`
 - El pagament en curs amb els passos al costat: `captures/2026-11-18_1841_T-DX-65_pagament-1280.png`
 
-  *18/11/2026 18:41 (Europa/Madrid) · local, prova e2e, dades inventades · commit 5a7988d6*
+  *18/11/2026 18:41 (Europa/Madrid) · local, prova e2e, dades inventades · commit 9e01e8d1*
