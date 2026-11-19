@@ -1028,4 +1028,14 @@ opcions:
       dues. Resposta del propietari (18/11/2026): A.
     data: 2026-11-18
 
+  P-398:
+    opcions:
+      A: "Cap carnet si ja ha caducat; el té quan paga, pel flux normal (com s'ha construït)."
+      B: "S'emet igualment i surt caducat fins que paga."
+    recomanada: A
+    perque: >-
+      Un carnet emès ja caducat no serveix de res i deixa una entrada «carnet emès» enganyosa; amb A,
+      el carnet surt quan el soci torna a estar al corrent, com qualsevol altre soci.
+    data: 2026-11-19
+
 noves:
