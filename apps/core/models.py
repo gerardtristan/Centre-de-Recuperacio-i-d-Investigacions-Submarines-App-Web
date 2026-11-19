@@ -1114,6 +1114,7 @@ IMPORT_LINE_CODES = (
     "member_type",
     "member_status",
     "joined_on",
+    "last_renewal",  # T-M01-25b (097, punt 1); a la llista des de la T-M01-25c
     "id_document_type",
     "member_number",
     "first_name",
