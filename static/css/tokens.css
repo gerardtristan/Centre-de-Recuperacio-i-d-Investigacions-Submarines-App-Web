@@ -221,9 +221,9 @@
 
   /* Mides d'estructura */
   --avatar: 56px;
-  --selector-alcada: 32px;
-  --selector-opcio: 40px;
-  --selector-icona: 0.75rem;
+  --selector-alcada: 24px;
+  --selector-opcio: 28px;
+  --selector-icona: 0.6875rem;
   --tactil: 44px;
   --tactil-gran: 56px;
   --amplada-max: 1200px;
@@ -231,11 +231,11 @@
   --capcalera-alcada: 64px;
   --lateral-ample: 248px;
   --lateral-carril: 76px;
-  --logo-capcalera: 40px;
-  --logo-lateral: 48px;
-  --logo-peu: 120px;
-  --logo-publica-mobil: 52px;
-  --logo-publica: 72px;
+  --logo-capcalera: 56px;
+  --logo-lateral: 64px;
+  --logo-peu: 160px;
+  --logo-publica-mobil: 64px;
+  --logo-publica: 96px;
   --icona: 1.25rem;
   --carnet-amplada: 22rem;
   --carnet-proporcio: 1.586;   /* 85,6 × 54 mm */
@@ -558,10 +558,8 @@ img { max-width: 100%; display: block; }
 }
 .selector-tema input:checked + .opcio .marca-activa, .segmentat input:checked + .opcio .marca-activa { display: inline; color: var(--c-zona-text); }
 .selector-tema input:focus-visible + .opcio, .segmentat input:focus-visible + .opcio { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-fina); }
+/* Text només per al lector de pantalla a totes les amplades: el selector és petit i l'àrea tàctil la manté el ::after (44px) */
 .selector-tema .text-opcio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (min-width: 600px) {
-  .selector-tema .text-opcio { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: var(--t-s); }
-}
 
 /* ==========================================================================
    Interruptor (role="switch"): pista enfonsada, botó en relleu.
