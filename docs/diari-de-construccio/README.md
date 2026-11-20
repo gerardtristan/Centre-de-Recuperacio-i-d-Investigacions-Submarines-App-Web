@@ -370,3 +370,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M06-02b](T-M06-02b.md) | Llicències: servei de preus amb trams, versions, nota i avís (carril A) | 20/11/2026 21:58 | 1d2c4c89 | 8229 | [A comprovar] |
 | [T-M06-16](T-M06-16.md) | Llicències: permisos del 06 al catàleg i a la matriu inicial (carril A, torn del nucli) | 20/11/2026 21:59 | 2c28c0bd | 8422 | [A comprovar] |
 | [T-M02-02](T-M02-02.md) | Catàleg del 02: cursos i especialitats amb preus per data, tipus de sortida, subtipus i projectes, portats de la branca aparcada (activities/0001; carril B) | 20/11/2026 21:25 | (vegeu la PR) | 26 noves | [A comprovar] |
+| [T-M02-37](T-M02-37.md) | Llocs i preu estàndard de la sortida amb versions, primera part: models i serveis, sense el lloc a les activitats (activities/0002; carril B) | 20/11/2026 21:33 | (vegeu la PR) | 10 noves (17 casos) | [A comprovar] |
