@@ -1,0 +1,185 @@
+"""Activitats a l'administració (T-M02-06, primer tall; vistes portades de la branca aparcada sobre
+els serveis de `master`; P-M02-B; RN-M02-40 i 41 de l'addenda de llocs): llistat, fitxa, i crear i
+editar un curs o una sortida amb el lloc, el preu estàndard i el motiu del preu diferent.
+
+- **Permís:** AC7 (`activities.manage`). El decorador el comprova abans que res i el servei, de
+  nou. Sense permís, sempre «no trobat», també per a una activitat que no existeix.
+- **Dades personals:** la fitxa només mostra el nom de la persona responsable i el dels
+  instructors; cap inscrit. La llista de responsables només ofereix qui pot gestionar activitats.
+- Publicar, tancar, cancel·lar, sessions, programa i duplicar són del segon tall (T-M02-06b).
+"""
+
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from apps.core.charges import euros
+from apps.core.permissions import has_perm, permission_required
+
+from .. import services, sessions, states
+from ..forms import ActivityForm
+from ..models import Activity, SpecialitiesRule
+from ..permissions import MANAGE
+from . import run, see_other
+
+MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l'enllaç
+S = Activity.Status
+K = Activity.Kind
+PAGE_SIZE = 25
+ADD_TITLES = {K.COURSE: _("Curs nou"), K.OUTING: _("Sortida nova")}
+LIVE = "vives"
+FILTERS = (
+    ("", _("Totes")),
+    (LIVE, _("En preparació o en marxa")),
+    *((status.value, status.label) for status in S),
+)
+
+
+def _activity(pk):
+    related = ("catalogue_entry", "outing_type", "subtype", "project", "department")
+    return get_object_or_404(
+        Activity.objects.select_related(*related, "responsible", "min_level", "place"), pk=pk
+    )
+
+
+def _to_detail(activity):
+    return see_other("administration:activity_detail", activity.pk)
+
+
+@never_cache
+@permission_required(MANAGE)
+@require_GET
+def activities_view(request):
+    state, kind = request.GET.get("estat", LIVE), request.GET.get("classe", "")
+    activities = Activity.objects.select_related("catalogue_entry", "outing_type", "place")
+    if state == LIVE:
+        activities = activities.filter(status__in=states.EDITABLE_STATUSES)
+    elif state in S.values:
+        activities = activities.filter(status=state)
+    else:
+        state = ""
+    if kind in K.values:
+        activities = activities.filter(kind=kind)
+    else:
+        kind = ""
+    page = Paginator(activities.order_by("starts_on", "pk"), PAGE_SIZE).get_page(
+        request.GET.get("pagina")
+    )
+    context = {
+        "page": page,
+        "state": state,
+        "kind": kind,
+        "filters": FILTERS,
+        "kinds": (("", _("Cursos i sortides")), *K.choices),
+        "filtered": bool(kind) or state != LIVE,
+    }
+    return render(request, "activities/activity_list.html", context)
+
+
+def _create(request, kind):
+    post = request.POST if request.method == "POST" else None
+    form = ActivityForm(post, kind=kind, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        create = services.create_course if kind == K.COURSE else services.create_outing
+        created = []
+        saved = run(
+            request,
+            form,
+            lambda: created.append(create(by=request.user, request=request, **form.service_data())),
+            _("Activitat creada en esborrany. Afegeix-hi les sessions o el programa i publica-la."),
+        )
+        if saved:
+            return _to_detail(created[0])
+    context = {"form": form, "title": ADD_TITLES[kind], "activity": None}
+    return render(request, "activities/activity_form.html", context)
+
+
+@never_cache
+@permission_required(MANAGE, write=True)
+@require_http_methods(["GET", "POST"])
+def activity_course_add_view(request):
+    return _create(request, K.COURSE)
+
+
+@never_cache
+@permission_required(MANAGE, write=True)
+@require_http_methods(["GET", "POST"])
+def activity_outing_add_view(request):
+    return _create(request, K.OUTING)
+
+
+def _standard(activity):
+    """La còpia estàndard del preu, si n'hi ha i és diferent del preu de l'activitat (RN-M02-41)."""
+    member, non_member = (
+        activity.standard_price_member_cents,
+        activity.standard_price_non_member_cents,
+    )
+    if member is None or (member, non_member) == (
+        activity.price_member_cents,
+        activity.price_non_member_cents,
+    ):
+        return None
+    return {"member": euros(member), "non_member": euros(non_member)}
+
+
+@never_cache
+@permission_required(MANAGE)
+@require_GET
+def activity_detail_view(request, pk):
+    activity = _activity(pk)
+    without_instructor = set(
+        sessions.sessions_without_instructor(timezone.now())
+        .filter(activity=activity)
+        .values_list("pk", flat=True)
+    )
+    session_rows = [
+        {
+            "session": session,
+            "instructors": list(session.instructors.all()),
+            "needs_instructor": session.pk in without_instructor,
+        }
+        for session in activity.sessions.select_related("place").prefetch_related("instructors")
+    ]
+    context = {
+        "activity": activity,
+        "price_member": euros(activity.price_member_cents),
+        "price_non_member": euros(activity.price_non_member_cents),
+        "standard": _standard(activity),
+        "session_rows": session_rows,
+        "needs_instructor": bool(without_instructor),
+        "blocks": activity.programme_blocks.select_related("place"),
+        "specialities": [entry.name for entry in activity.required_specialities.all()],
+        "any_speciality": activity.specialities_rule == SpecialitiesRule.ANY,
+        "editable": states.is_editable(activity),
+        "margin_link": has_perm(request.user, MARGIN_VIEW, activity),
+    }
+    return render(request, "activities/activity_detail.html", context)
+
+
+@never_cache
+@permission_required(MANAGE, write=True)
+@require_http_methods(["GET", "POST"])
+def activity_edit_view(request, pk):
+    activity = _activity(pk)
+    post = request.POST if request.method == "POST" else None
+    form = ActivityForm(post, kind=activity.kind, activity=activity, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        saved = run(
+            request,
+            form,
+            lambda: services.update_activity(
+                activity, by=request.user, request=request, **form.service_data()
+            ),
+            lambda changed: (
+                _("Canvis desats. Queden al registre d'activitat amb el valor anterior.")
+                if changed
+                else _("No hi havia cap canvi per desar.")
+            ),
+        )
+        if saved:
+            return _to_detail(activity)
+    context = {"form": form, "title": _("Edita l'activitat"), "activity": activity}
+    return render(request, "activities/activity_form.html", context)
