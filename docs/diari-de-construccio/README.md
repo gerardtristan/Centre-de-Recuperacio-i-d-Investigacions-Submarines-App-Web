@@ -439,3 +439,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-41](T-M02-41.md) | Agències com a dada, source federation, official_level i ajustos VC-55 a VC-59 (activities/0013; carril B2) | 21/11/2026 06:40 | (vegeu la PR) | 7 noves (11 casos) | [A comprovar] |
 | [T-M02-nucli](T-M02-nucli.md) | Nucli del 02: «Soc major d'edat» editable amb proposta (P-458), esdeveniments de cancel·lació, RN-RP-12 i permisos d'ajustos (core/0067; carril B2) | 21/11/2026 05:23 | (vegeu la PR) | 11 noves | [A comprovar] |
 | [T-M02-48](T-M02-48.md) | AC24, AC25 i AC26 i els permisos dels ajustos VC-55 a VC-59 (core/0068; carril B2) | 21/11/2026 07:16 | (vegeu la PR) | 13 noves | [A comprovar] |
+| [T-M02-44](T-M02-44.md) | Homologacions a la federació i llistat CSV (T-M02-44 i 46; activities/0014; carril B2) | 21/11/2026 07:23 | (vegeu la PR) | 13 noves (16 casos) | [A comprovar] |
