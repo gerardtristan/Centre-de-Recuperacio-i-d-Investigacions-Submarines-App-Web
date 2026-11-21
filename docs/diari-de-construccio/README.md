@@ -398,3 +398,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-08](T-M02-08.md) | Dades públiques de les activitats i calendari descarregable, només amb el nom del lloc (serveis; carril B) | 21/11/2026 00:00 | (vegeu la PR) | 10 noves (16 casos) | [A comprovar] |
 | [T-M02-23](T-M02-23.md) | Nivells i titulacions de la persona i el RGPD del 02 (activities/0005; carril B) | 21/11/2026 00:12 | (vegeu la PR) | 8 noves (10 casos) | [A comprovar] |
 | [T-M03-02](T-M03-02.md) | Tipus de material i dades inicials (apps/equipment, equipment/0001) i la mida segons el tipus (carril C) | 21/11/2026 01:36 | 65556cde | 15 noves | [A comprovar] |
+| [T-M03-05](T-M03-05.md) | Centres de busseig i tarifes amb versions, en qualsevol moment (T-M03-05 i T-M03-25, equipment/0002) (carril C) | 21/11/2026 01:45 | 99262a65 | 15 noves | [A comprovar] |
