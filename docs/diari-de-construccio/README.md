@@ -470,3 +470,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09-06](T-M09-06.md) | Pantalles de despesa nova i despeses sense factura (sense obrir) (carril C2) | 21/11/2026 08:59 | (vegeu la PR) | 5 noves; 1 e2e | [A comprovar] |
 | [T-M09-marge-pantalla](T-M09-marge-pantalla.md) | Pantalla del marge d'una activitat (sense obrir) (carril C2) | 21/11/2026 09:03 | (vegeu la PR) | 3 noves; 1 e2e | [A comprovar] |
 | [T-M09-21](T-M09-21.md) | «Les meves factures» a l'àrea personal (sense obrir) (carril C2) | 21/11/2026 09:05 | (vegeu la PR) | 2 noves; 1 e2e | [A comprovar] |
+| [T-M02-06a](T-M02-06a.md) | Pantalles d'administració del 02: llistat, fitxa i crear o editar una activitat amb el lloc (carril C3) | 21/11/2026 10:45 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
