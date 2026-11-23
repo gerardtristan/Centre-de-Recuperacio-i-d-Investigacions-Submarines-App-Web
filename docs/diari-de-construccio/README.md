@@ -547,3 +547,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-28b](T-M02-28b.md) | Enllaç per defecte a la previsió marítima (VC-25) i l'apartat «Activitats» a la pantalla d'ajustos (carril A6) | 23/11/2026 21:20 | (vegeu la PR) | 5 noves, 1 ampliada | [A comprovar] |
 | [T-M02-18b](T-M02-18b.md) | Pantalles de les classes de reforç (carril C7) | 23/11/2026 22:24 | (vegeu la PR) | 4 noves; 1 e2e | [A comprovar] |
 | [T-M02-06c1](T-M02-06c1.md) | Estat d'una activitat des de la fitxa: publicar, tancar, reobrir, marcar feta i cancel·lar (carril B4) | 23/11/2026 23:15 | (vegeu la PR) | 6 noves i 1 e2e | [A comprovar] |
+| [T-M02-06c2](T-M02-06c2.md) | Sessions i programa del dia des de la fitxa (apilada sobre la T-M02-06c1; carril B4) | 23/11/2026 23:32 | (vegeu la PR) | 4 noves i 1 e2e | [A comprovar] |
