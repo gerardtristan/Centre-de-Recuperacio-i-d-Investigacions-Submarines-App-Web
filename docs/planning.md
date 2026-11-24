@@ -6692,12 +6692,12 @@ Escrita el 24/11/2026 a partir de l'encàrrec del propietari ([`docs/plans/edito
 **Catàleg de blocs** (RN-M07-15; contracte amb la sessió de disseny, que fa `templates/website/blocs/<tipus>.html` amb aquests noms de camp). Camps de text en Markdown restringit (RN-M07-10) on diu «md»; `media` és una referència a una imatge de la biblioteca o a una foto d'activitat (RN-M07-22). Totes les variants són llistes tancades.
 | Grup | Tipus (`kind`) | Camps | Variants |
 |---|---|---|---|
-| Text | `heading` | `text` (≤ 120), `level` (2 o 3) | — |
+| Text | `heading` | `text` (≤ 120), `level` (només 2 o 3: l'`h1` és el títol de la pàgina) | — |
 | Text | `text` | `title` (opcional), `body` (md) | `width` |
 | Text | `quote` | `text` (≤ 400), `attribution` (opcional) | `background` |
 | Text | `list` | `title` (opcional), `items` (1 a 20, ≤ 200 cadascun) | `style` (punts, números, comprovació) |
 | Text | `disclosure` | `question` (≤ 200), `answer` (md) | — |
-| Text | `callout` | `title` (opcional), `body` (md) | `tone` (informació, avís) |
+| Text | `callout` | `title` (opcional), `body` (md) | `tone` (informació, avís; es pinten amb `avis avis-info` i `avis avis-avis`) |
 | Mitjans | `image` | `media`, `caption` (opcional) | `width` |
 | Mitjans | `gallery` | `media` (2 a 24), `caption` (opcional) | `columns` (2 a 4) |
 | Mitjans | `image_text` | `media`, `title`, `body` (md) | `image_side` (esquerra, dreta), `background` |
@@ -6706,8 +6706,8 @@ Escrita el 24/11/2026 a partir de l'encàrrec del propietari ([`docs/plans/edito
 | Disposició | `section` | `columns` (1 a 3 llistes de blocs, sense seccions dins de seccions) | `background`, `width` |
 | Disposició | `divider` | — | — |
 | Disposició | `spacer` | — | `size` (petit, mitjà, gran) |
-| Acció | `button` | `label` (≤ 40), `target` (pàgina interna o URL `https:`) | `style` (principal, secundari) |
-| Acció | `join_cta` | `title`, `body` (md) | `background` |
+| Acció | `button` | `label` (≤ 40), `target` (pàgina interna o URL `https:`) | `style` (secundari per defecte, principal) |
+| Acció | `join_cta` | `title`, `body` (md); és l'acció principal de la plantilla Captació | `background` |
 | Acció | `newsletter` | `title` (opcional) | — (amagat amb `website.newsletter_enabled` apagat) |
 | Acció | `contact_form` | `title` (opcional) | — (amagat amb `website.contact_enabled` apagat) |
 | Dades del club | `upcoming_activities` | `title`, `filters` (tipus i departament del 02), `count` (fins a `website.home_activities_count`) | `layout` (llista, targetes) |
@@ -6719,7 +6719,7 @@ Escrita el 24/11/2026 a partir de l'encàrrec del propietari ([`docs/plans/edito
 | Dades del club | `project_cards` | `items` (1 a 6: `title`, `body` md, `media`, `target`) | `columns` (2 o 3) |
 | Dades del club | `featured_trip` | `activity` (referència al 02), `title` (opcional) | `background` |
 
-Variants comunes (només on la taula les diu): `background` (cap, suau, accent, fosc), `width` (normal, ampla, completa). Els tipus de la llista inicial de M07-6 passen a aquest catàleg: `text` (amb `title` i `body`), `image`, `gallery`, `activities` → `upcoming_activities`, `news` → `recent_news`, `faq` → `faq_topic`, `join_button` → `join_cta`, `contact_form` i `newsletter` (la T-M07-04 en fa la migració de dades).
+Variants comunes (només on la taula les diu): `background` (cap, suau, marí, accent), `width` (normal, ampla, completa). **Text alternatiu:** cap bloc no en té camp propi; és el de la foto a la biblioteca (`MediaAsset.alt_text`, obligatori en pujar-la, T-M07-07) i, per a una foto d'activitat, el que dona el 02 (RP-M07-02). El revisor de qualitat (T-M07-25) avisa si en falta. Els tipus de la llista inicial de M07-6 passen a aquest catàleg: `text` (amb `title` i `body`), `image`, `gallery`, `activities` → `upcoming_activities`, `news` → `recent_news`, `faq` → `faq_topic`, `join_button` → `join_cta`, `contact_form` i `newsletter` (la T-M07-04 en fa la migració de dades).
 
 **Entitats noves** (app `website`): `PageDraft` (`page`, `blocks`, `updated_by`, `updated_at`; una per pàgina), `ScheduledAction` (`page`, `action` publicar o retirar, `run_at`, `created_by`, `status`), `Redirect` (`from_path`, `page`), `Menu` i `MenuItem` (6 enllaços + «Més», decisió 034; submenús d'un nivell; enllaç a pàgina o extern `https:`), `SiteChrome` (capçalera i peu, amb versions), `Pattern`, `SharedBlock`, `FeaturedActivity` (`activity_ref`, `order`, `visible_from`, `visible_until`). Cap còpia de dades del 02.
 
@@ -6775,7 +6775,7 @@ L'abast «per pàgina» és un abast nou del catàleg (`own_pages`, amb la llist
 | T-M07-22 | Versions comparables, publicació i retirada programades per la cua, redirecció en canviar el `slug` | M | Pilot | T-M07-06a | CA-M07-26 i 27 |
 | T-M07-23 | Bloc de vídeo amb clic per carregar i miniatura desada | S | Pilot | T-M07-04, T-M07-07 | CA-M07-25 |
 | T-M07-24 | SEO: títol i descripció per pàgina, targeta de compartir, `sitemap.xml` de les publicades | S | Pilot | T-M07-06b | Avisos de RN-M07-13; cap pàgina no publicada al sitemap |
-| T-M07-25 | Revisor de qualitat abans de publicar (text alternatiu, enllaços trencats, títols, llargades) | S | Pilot | T-M07-06b | Avisos, mai bloquejos |
+| T-M07-25 | Revisor de qualitat abans de publicar: text alternatiu que falta, enllaços trencats, títols, llargades i més d'un botó principal a la pàgina (regla D19) | S | Pilot | T-M07-06b | Avisos, mai bloquejos |
 | T-M07-26 | Flux de revisió (RN-M07-24) darrere de `website.review_flow_enabled` | S | Pilot | T-M07-22 | Apagat: WP1b publica; encès: només WP1b, després de la revisió |
 | T-M07-27 | CSP de la web pública (RN-M07-20) | S | Pilot | T-M07-23 | CA-M07-14 i 25 |
 | T-M07-28 | E2E de l'editor: crear, editar, previsualitzar, programar, publicar i restaurar | M | Pilot | T-M07-20 a 27 | e2e a 1280 i 390 px |
