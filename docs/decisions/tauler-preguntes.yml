@@ -1462,3 +1462,24 @@ noves:
       Amagar «2 equips per revisar» com a «menys de 3» no protegeix ningú i fa inútil l'avís; el que compta
       persones (inscripcions, ocupació, assistència) continua amb la supressió, que és el cas conservador.
     data: 2026-11-24
+  P-574:
+    opcions:
+      A: "«En prémer, es carrega YouTube (Google)», com diu l'encàrrec."
+      B: "El mateix, amb un enllaç a la política de privacitat del club."
+      C: "«En prémer, el vídeo es carrega des de YouTube (Google), que pot desar dades al teu navegador.»"
+      D: "Cap vídeo de YouTube: només vídeos al servidor propi."
+    recomanada: B
+    perque: >-
+      Diu el mateix en poques paraules i deixa a un clic què vol dir; fins a la resposta, el vídeo continua
+      apagat (website.youtube_enabled), i l'opció D és la més conservadora si la junta no vol cap tercer.
+    data: 2026-11-24
+  P-575:
+    opcions:
+      A: "Flux apagat; l'Administrador i el President editen i publiquen (com l'actual WP1)."
+      B: "El Responsable de comunicació edita (WP1a) i l'Administrador o el President publiquen (WP1b), amb el flux encès."
+      C: "Cada departament edita les seves pàgines (abast per pàgina) i la junta publica."
+    recomanada: A
+    perque: >-
+      És la configuració inicial que ja hi ha i no canvia res fins que la junta respongui la P-43; B o C es
+      fan des de la matriu i un ajust, sense tocar codi.
+    data: 2026-11-24
