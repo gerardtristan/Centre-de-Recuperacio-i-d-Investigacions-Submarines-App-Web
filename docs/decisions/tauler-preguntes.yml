@@ -1483,3 +1483,14 @@ noves:
       És la configuració inicial que ja hi ha i no canvia res fins que la junta respongui la P-43; B o C es
       fan des de la matriu i un ajust, sense tocar codi.
     data: 2026-11-24
+  P-610:
+    opcions:
+      A: "Només MP4 (H.264 i AAC), comprovat pel contingut, amb la mida màxima en un ajust."
+      B: "MP4 i WebM, comprovats pel contingut, amb la mida màxima en un ajust."
+      C: "Cap pujada des de l'editor: el bloc només fa servir vídeos de tutorials ja carregats."
+      D: "Cap vídeo propi: només YouTube amb clic per carregar."
+    recomanada: A
+    perque: >-
+      L'MP4 es reprodueix a tots els navegadors i un sol format es comprova millor; fins a la resposta,
+      la pujada de vídeo no s'encén a producció, i C o D són més restrictives si no es vol cap vídeo pujat.
+    data: 2026-11-24
