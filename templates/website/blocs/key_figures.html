@@ -1,0 +1,6 @@
+{# T-M07-19 (RN-M07-15): de 2 a 4 xifres destacades (`value` ≤ 12 i `label` ≤ 40, text que escriu qui edita); `background` tancat. #}
+<section class="bloc bloc-key_figures bloc-amplada-wide bloc-fons-{{ block.background|default:'none' }}">
+  <dl class="bloc-xifres bloc-xifres-{{ block.items|length }}">
+    {% for item in block.items %}<div><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>{% endfor %}
+  </dl>
+</section>
