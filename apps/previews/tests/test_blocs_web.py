@@ -61,3 +61,21 @@ def test_the_catalog_paints_its_section_columns_like_the_renderer():
     )
     assert '<h3 class="bloc bloc-heading">&lt;i&gt;</h3>' in html
     assert "object at" not in html
+
+
+def test_media_blocks_take_the_alt_text_from_the_photo_and_load_nothing_from_google():
+    foto = {"url": "/static/img/web/x.jpg", "alt_text": "<b>Alt</b>", "width": 1600, "height": 900}
+    html = _render({"kind": "image", "media": foto, "caption": "Peu"})
+    assert 'alt="&lt;b&gt;Alt&lt;/b&gt;"' in html and 'width="1600"' in html
+    video = _render(
+        {
+            "kind": "video",
+            "source": "youtube",
+            "youtube_id": "abcdefghijk",
+            "title": "T",
+            "thumbnail": foto,
+        }
+    )
+    assert "<iframe" not in video and "youtube" not in video.split("data-youtube-id")[0]
+    assert "En prémer, es carrega YouTube (Google)." in video
+    assert "bloc-galeria-2" in _render({"kind": "gallery", "media": [foto, foto], "columns": 2})
