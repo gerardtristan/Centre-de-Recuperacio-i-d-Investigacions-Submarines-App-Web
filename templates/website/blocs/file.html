@@ -1,0 +1,8 @@
+{% load i18n %}
+{# T-M07-19 (RN-M07-15, 19): un PDF de la biblioteca, que el servidor dona com a descàrrega. #}
+<p class="bloc bloc-file">
+  <a class="bloc-fitxer" href="{{ block.file.url }}" download>
+    <span class="bloc-fitxer-icona" aria-hidden="true">PDF</span>
+    <span>{{ block.label }}<span class="visualment-amagat"> ({% translate "PDF, es baixa" %})</span></span>
+  </a>
+</p>
