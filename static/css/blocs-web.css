@@ -83,6 +83,8 @@
 .bloc-join_cta h2 { font-size: var(--t-2xl); }
 @media (min-width: 768px) {
   .bloc-join_cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-6); padding: var(--e-6); }
+}
+
 /* ---------- Mitjans (T-M07-19b) ---------- */
 .bloc img, .bloc video { display: block; inline-size: 100%; block-size: auto; border-radius: var(--r-l); background: var(--c-superficie-2); }
 .bloc figcaption { margin-block-start: var(--e-2); font-size: var(--t-s); color: var(--c-text-2); }
