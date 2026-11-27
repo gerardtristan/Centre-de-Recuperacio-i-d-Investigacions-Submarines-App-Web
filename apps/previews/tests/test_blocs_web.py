@@ -79,3 +79,17 @@ def test_media_blocks_take_the_alt_text_from_the_photo_and_load_nothing_from_goo
     assert "<iframe" not in video and "youtube" not in video.split("data-youtube-id")[0]
     assert "En prémer, es carrega YouTube (Google)." in video
     assert "bloc-galeria-2" in _render({"kind": "gallery", "media": [foto, foto], "columns": 2})
+
+
+def test_every_section_of_the_block_css_starts_outside_any_media_query():
+    """Una clau perduda deixava tots els estils de Mitjans dins d'un `@media (min-width: 768px)`."""
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static" / "css" / "blocs-web.css").read_text(encoding="utf-8")
+    seccions = css.split("/* ----------")
+    for i in range(1, len(seccions)):
+        abans = "/* ----------".join(seccions[:i])
+        assert abans.count("{") == abans.count("}"), seccions[i][:30]
+    assert css.count("{") == css.count("}")
