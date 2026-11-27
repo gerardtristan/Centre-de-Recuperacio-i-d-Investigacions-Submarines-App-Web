@@ -649,4 +649,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-19a](T-M07-19a.md) | Blocs de la web pública: grup Text (títol, text, cita, llista, pregunta i avís) i catàleg | 27/11/2026 22:49 | 570ef7e0 | 2 noves | [A comprovar] |
 | [T-M07-19b](T-M07-19b.md) | Blocs de la web pública: Disposició i Acció (secció, separador, espai, botó, «Fes-te soci», butlletí i contacte) | 27/11/2026 23:20 | 42bd3f19 | 3 noves | [A comprovar] |
 | [T-M07-19c](T-M07-19c.md) | Blocs de la web pública: Mitjans (imatge, galeria, imatge amb text, vídeo amb clic per carregar i fitxer) | 27/11/2026 23:55 | 9df345ae | 1 nova | [A comprovar] |
+| [T-M07-19d](T-M07-19d.md) | Blocs de la web pública: Dades del club (activitats amb Desfile, notícies, preguntes, xifres, projectes i sortida destacada amb Convite) | 28/11/2026 00:17 | de830132 | 1 nova | [A comprovar] |
 | [dep-markdown-it-py](dep-markdown-it-py.md) | markdown-it-py per al Markdown restringit (decisió 106) | 27/11/2026 22:14 | (vegeu la PR) | 1 nova | [A comprovar] |
