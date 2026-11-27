@@ -40,6 +40,10 @@ dependencies = [
     "authlib>=1.9.5,<1.9.6",
     # El client de Django d'authlib fa les peticions amb requests (no el declara com a dependència).
     "requests>=2.34.2,<2.35",
+    # Entrar amb clau d'accés (passkey: Face ID, empremta o el PIN del mòbil; WebAuthn; decisió
+    # 108, D.3): registre i verificació de les credencials al servidor. Fixat a la 3.0 (3.0.1 del
+    # 25/09/2026); porta cbor2, pyasn1 i pyOpenSSL.
+    "webauthn>=3.0.1,<3.1",
 ]
 
 [project.optional-dependencies]
