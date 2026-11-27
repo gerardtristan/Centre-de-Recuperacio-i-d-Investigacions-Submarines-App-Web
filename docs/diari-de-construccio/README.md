@@ -666,3 +666,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-19a](T-M07-19a.md) | Blocs de la web pública: grup Text (títol, text, cita, llista, pregunta i avís) i catàleg | 27/11/2026 22:49 | 570ef7e0 | 2 noves | [A comprovar] |
 | [T-M07-19b](T-M07-19b.md) | Blocs de la web pública: Disposició i Acció (secció, separador, espai, botó, «Fes-te soci», butlletí i contacte) | 27/11/2026 23:20 | 42bd3f19 | 3 noves | [A comprovar] |
 | [T-DX-160](T-DX-160.md) | Editor de la web en pantalla partida i la llista de blocs amb la nansa (part 1) | 28/11/2026 01:10 | b60ff3d9 | les de l'editor | [A comprovar] |
+| [dep-authlib](dep-authlib.md) | authlib i requests per entrar amb Google (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
