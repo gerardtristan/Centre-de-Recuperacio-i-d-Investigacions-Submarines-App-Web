@@ -83,4 +83,45 @@
 .bloc-join_cta h2 { font-size: var(--t-2xl); }
 @media (min-width: 768px) {
   .bloc-join_cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-6); padding: var(--e-6); }
+/* ---------- Mitjans (T-M07-19b) ---------- */
+.bloc img, .bloc video { display: block; inline-size: 100%; block-size: auto; border-radius: var(--r-l); background: var(--c-superficie-2); }
+.bloc figcaption { margin-block-start: var(--e-2); font-size: var(--t-s); color: var(--c-text-2); }
+.bloc-amplada-full img { border-radius: 0; }
+/* Galeria: dues columnes al mòbil i les triades a partir de 600 px; fotos retallades al mateix format */
+.bloc-galeria { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bloc-galeria img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); }
+@media (min-width: 600px) {
+  .bloc-galeria-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bloc-galeria-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Imatge amb text: la foto a dalt al mòbil; a partir de 768 px, al costat triat */
+.bloc-image_text { display: grid; gap: var(--e-4); align-items: center; }
+.bloc-image_text-text { display: grid; gap: var(--e-3); min-inline-size: 0; }
+@media (min-width: 768px) {
+  .bloc-image_text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6); }
+  .bloc-image_text.es-dreta .bloc-image_text-foto { order: 2; }
+}
+/* Vídeo: el marc 16:9 amb la miniatura i el botó; l'avís de YouTube sempre visible abans del clic */
+.bloc-video-marc { display: grid; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-l); background: var(--c-superficie-2); }
+.bloc-video-marc > img, .bloc-video-marc > iframe { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: cover; border: 0; border-radius: 0; }
+.bloc-video-play {
+  grid-area: 1 / 1; place-self: center; display: inline-flex; align-items: center; gap: var(--e-2);
+  min-block-size: var(--tactil); padding: 0 var(--e-4); border: 0; border-radius: var(--r-pastilla);
+  background: var(--c-superficie-flotant); color: var(--c-text); font: inherit; font-weight: var(--p-semi);
+  box-shadow: var(--ombra-flotant); cursor: pointer;
+}
+.bloc-video-icona { color: var(--c-mari-text); }
+.bloc-video-avis {
+  grid-area: 1 / 1; align-self: end; margin: 0; padding: var(--e-2) var(--e-3);
+  background: var(--c-superficie-flotant); color: var(--c-text); font-size: var(--t-xs);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloc-video-play { transition: transform var(--m-rapid) var(--m-corba); }
+  .bloc-video-play:active { transform: scale(var(--escala-premut)); }
+}
+/* Fitxer: un enllaç gran amb la marca del format */
+.bloc-fitxer { display: inline-flex; align-items: center; gap: var(--e-3); min-block-size: var(--tactil); font-weight: var(--p-semi); }
+.bloc-fitxer-icona {
+  display: grid; place-items: center; inline-size: var(--e-7); block-size: var(--e-6); border-radius: var(--r-s);
+  background: var(--c-superficie-2); color: var(--c-text); font-size: var(--t-xs); letter-spacing: var(--ll-etiqueta);
 }

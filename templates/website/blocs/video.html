@@ -1,0 +1,21 @@
+{% load i18n static %}
+{# T-M07-19 (RN-M07-09, 26; CA-M07-25): vídeo propi o YouTube amb clic per carregar. Abans del clic, només la miniatura desada al nostre emmagatzematge i l'avís: cap petició a Google. L'iframe el crea `video-clic.js` (mateix origen) en prémer. #}
+<figure class="bloc bloc-video bloc-amplada-{{ block.width|default:'normal' }}">
+  {% if block.source == "own" %}
+    <video class="bloc-video-marc" controls preload="none"{% if block.thumbnail %} poster="{{ block.thumbnail.url }}"{% endif %}>
+      <source src="{{ block.video.url }}" type="video/mp4">
+      <a href="{{ block.video.url }}">{% translate "Baixa el vídeo" %}</a>
+    </video>
+  {% else %}
+    <div class="bloc-video-marc" data-video-clic data-youtube-id="{{ block.youtube_id }}" data-titol="{{ block.title }}">
+      {% if block.thumbnail %}{% include "website/blocs/_foto.html" with media=block.thumbnail %}{% endif %}
+      <button type="button" class="bloc-video-play">
+        <span class="bloc-video-icona" aria-hidden="true">▶</span>
+        <span>{% blocktranslate with title=block.title %}Reprodueix «{{ title }}»{% endblocktranslate %}</span>
+      </button>
+      <p class="bloc-video-avis">{% translate "En prémer, es carrega YouTube (Google)." %}</p>
+    </div>
+    <script src="{% static 'js/video-clic.js' %}" defer></script>
+  {% endif %}
+  {% if block.title %}<figcaption>{{ block.title }}</figcaption>{% endif %}
+</figure>
