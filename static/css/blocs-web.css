@@ -1,3 +1,5 @@
+@import url("desfile.css");  /* carril de targetes de les activitats (Desfile) */
+@import url("convite.css");  /* full de calendari de la sortida destacada (Convite) */
 /* Blocs de la web pública (T-M07-19, decisió 106, design-system §6.27): el catàleg tancat de RN-M07-15.
    Cada bloc és `templates/website/blocs/<kind>.html` i les variants són classes (`bloc-fons-*`, `bloc-amplada-*`):
    qui edita tria la variant, mai el color, la mida ni la tipografia. Només tokens. */
@@ -129,3 +131,42 @@ button.bloc-video-marc { cursor: pointer; }
   display: grid; place-items: center; inline-size: var(--e-7); block-size: var(--e-6); border-radius: var(--r-s);
   background: var(--c-superficie-2); color: var(--c-text); font-size: var(--t-xs); letter-spacing: var(--ll-etiqueta);
 }
+
+/* ---------- Dades del club (T-M07-19d) ---------- */
+.bloc-activitats, .bloc-recent_news, .bloc-faq_topic { display: grid; gap: var(--e-3); min-inline-size: 0; }
+.bloc-activitats > p, .bloc-recent_news > p, .bloc-faq_topic > p { margin: 0; }
+.bloc-activitat { display: grid; gap: var(--e-1); align-content: start; }
+.bloc-activitat > * { margin: 0; }
+.bloc-activitat .estat { justify-self: start; }
+.bloc-activitat h3 { font-size: var(--t-l); text-wrap: balance; }
+.bloc-activitat img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); margin-block-end: var(--e-2); }
+.bloc-activitat-dades { font-variant-numeric: tabular-nums; color: var(--c-text-2); }
+.bloc-llista-activitats, .bloc-noticies { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+.bloc-llista-activitats > li, .bloc-noticies:not(.es-targetes) > li { padding-block-end: var(--e-4); border-block-end: var(--v-fina) solid var(--c-linia); }
+.bloc-llista-activitats .bloc-activitat img { display: none; }  /* la llista és compacta; les fotos, a les targetes */
+.bloc-noticia { display: grid; gap: var(--e-1); }
+.bloc-noticia > * { margin: 0; }
+.bloc-noticia h3 { font-size: var(--t-l); }
+.bloc-noticia img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); }
+@media (min-width: 600px) { .bloc-noticies.es-targetes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Xifres destacades: el número gran amb la tipografia de títol i xifres tabulars (D7, D16) */
+.bloc-xifres { margin: 0; display: grid; gap: var(--e-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bloc-xifres > div { display: flex; flex-direction: column-reverse; gap: var(--e-1); }
+.bloc-xifres dd { margin: 0; font-family: var(--f-titol); font-size: var(--t-3xl); font-weight: var(--p-negreta); line-height: 1; font-variant-numeric: tabular-nums; }
+.bloc-xifres dt { font-size: var(--t-s); }
+@media (min-width: 768px) {
+  .bloc-xifres-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bloc-xifres-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Targetes de projecte: una columna al mòbil, dues a partir de 600 px i tres si s'ha triat */
+.bloc-projectes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+@media (min-width: 600px) { .bloc-projectes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .bloc-projectes.bloc-galeria-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bloc-projecte { display: grid; gap: var(--e-2); align-content: start; }
+.bloc-projecte h3 { margin: 0; font-size: var(--t-l); }
+.bloc-projecte img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); }
+/* Sortida destacada: la capçalera de Convite dins d'un bloc */
+.bloc-featured_trip { display: grid; gap: var(--e-4); }
+.bloc-featured_trip > p { margin: 0; }
+.bloc-featured_trip-text { display: grid; gap: var(--e-1); }
+.bloc-featured_trip-text > * { margin: 0; }

@@ -98,3 +98,23 @@ def test_every_section_of_the_block_css_starts_outside_any_media_query():
         abans = "/* ----------".join(seccions[:i])
         assert abans.count("{") == abans.count("}"), seccions[i][:30]
     assert css.count("{") == css.count("}")
+
+
+def test_club_data_blocks_show_an_empty_state_and_escape_the_items():
+    buit = _render({"kind": "past_activities", "title": "Fetes", "items": [], "layout": "cards"})
+    assert "Encara no hi ha cap crònica." in buit
+    item = {
+        "title": "<b>x</b>",
+        "kind_label": "Sortida",
+        "url": "/a/",
+        "start": None,
+        "places_left": 0,
+    }
+    html = _render({"kind": "upcoming_activities", "items": [item], "layout": "cards"})
+    assert (
+        "&lt;b&gt;x&lt;/b&gt;" in html and "desfile-pista" in html and "Places exhaurides" in html
+    )
+    assert "bloc-llista-activitats" in _render({"kind": "featured_activities", "items": [item]})
+    assert _render({"kind": "featured_trip", "activity": None}).strip() == ""
+    xifres = _render({"kind": "key_figures", "items": [{"value": "1954", "label": "Any"}] * 3})
+    assert "bloc-xifres-3" in xifres
