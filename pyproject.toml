@@ -34,6 +34,12 @@ dependencies = [
     # o WebP i el torna a codificar, cosa que en treu l'EXIF i el GPS; també les mides en WebP.
     # Fixat a la 13.0 (16/10/2026, 42 dies quan es va afegir); sense dependències.
     "Pillow>=13.0,<13.1",
+    # Entrar i crear el compte personal amb Google (OpenID Connect; decisió 108, D.2): estat, nonce,
+    # intercanvi del codi i validació de l'id_token amb les claus de Google. Fixat a la 1.9.5
+    # (05/11/2026, 22 dies): les següents tenien menys de dues setmanes. Cap vulnerabilitat des de la 1.9.1.
+    "authlib>=1.9.5,<1.9.6",
+    # El client de Django d'authlib fa les peticions amb requests (no el declara com a dependència).
+    "requests>=2.34.2,<2.35",
 ]
 
 [project.optional-dependencies]
