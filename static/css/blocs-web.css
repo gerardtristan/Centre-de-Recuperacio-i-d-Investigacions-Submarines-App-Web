@@ -104,7 +104,7 @@
   .bloc-image_text.es-dreta .bloc-image_text-foto { order: 2; }
 }
 /* Vídeo: el marc 16:9 amb la miniatura i el botó; l'avís de YouTube sempre visible abans del clic */
-.bloc-video-marc { display: grid; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-l); background: var(--c-superficie-2); }
+.bloc-video-marc { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-l); background: var(--c-superficie-2); }
 .bloc-video-marc > img, .bloc-video-marc > iframe { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: cover; border: 0; border-radius: 0; }
 .bloc-video-play {
   grid-area: 1 / 1; place-self: center; display: inline-flex; align-items: center; gap: var(--e-2);
