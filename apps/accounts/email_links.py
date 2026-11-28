@@ -37,7 +37,7 @@ from django.utils import timezone
 from apps.core import audit, crypto, mail, persons
 from apps.core.normalization import normalize_email
 
-from . import limits, tokens
+from . import limits, signals, tokens
 from .forms import NewPasswordForm
 from .models import Account, EmailLinkRequest
 from .security import client_ip
@@ -333,6 +333,7 @@ def confirm_email(token: str, *, request=None, new_password: str | None = None) 
         account.set_password(new_password)
         fields.append("password")
     account.save(update_fields=fields)
+    signals.email_verified.send(sender=Account, account=account, request=request)
     return account
 
 
