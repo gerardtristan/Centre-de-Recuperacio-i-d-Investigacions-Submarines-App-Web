@@ -37,6 +37,11 @@ STANDALONE = {
     "administration:website_page_recover",
     # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
     "administration:website_page_library",
+    # T-M07-21 (WP9): fins que DISSENY hi posi l'entrada «Web pública › Menú» (T-DX-171).
+    "administration:website_menu",
+    "administration:website_menu_item_add",
+    "administration:website_menu_item_edit",
+    "administration:website_menu_item_remove",
 }
 
 

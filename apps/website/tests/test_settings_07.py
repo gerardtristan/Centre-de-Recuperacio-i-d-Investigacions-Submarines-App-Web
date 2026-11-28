@@ -31,8 +31,8 @@ def test_the_section_has_its_values_with_the_switches_off():
     settings = Setting.objects.filter(module="website")
     # L'interruptor de les fotos públiques (D2, `website/0008`) encara no té permís al catàleg del
     # nucli: ningú no el pot canviar, i no entra a les proves de rang.
-    # Els de l'editor (decisió 106, `website/0011`) també esperen el seu permís (torn del nucli);
-    # els rangs es comproven a `test_blocks_106.py`.
+    # Els de l'editor (decisió 106, `website/0011`) i el dels PDF (P-691, `website/0013`) també
+    # esperen el seu permís (torn del nucli); els rangs es comproven a `test_blocks_106.py`.
     switches = {
         "website.public_images_enabled": False,
         "website.youtube_enabled": False,
@@ -41,6 +41,7 @@ def test_the_section_has_its_values_with_the_switches_off():
         "website.upload_max_mb": 10,
         "website.youtube_notice": "En prémer, es carrega YouTube (Google)",  # T-M07-23, P-574
         "website.video_upload_enabled": False,  # T-M07-23, P-610
+        "website.pdf_uploads_enabled": False,
     }
     assert {s.key: s.initial_value for s in settings} == {
         **{k: v[0] for k, v in VALUES.items()},

@@ -83,6 +83,7 @@ def validate_blocks(blocks, *, publishing: bool) -> None:
         resolved = resolve(blocks)
         catalog.validate(resolved, publishing=True)
         media.check_publishable(media.block_media_keys(resolved))
+        media.check_publishable(media.block_file_keys(resolved), kind="file")
 
 
 class DraftConflict(ValidationError):

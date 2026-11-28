@@ -31,7 +31,7 @@ DROP TRIGGER website_sharedblockversion_no_truncate ON website_sharedblockversio
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0018_youtube_notice"),
+        ("website", "0017_youtube_notice"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

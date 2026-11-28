@@ -377,6 +377,11 @@ MAP = {
         "templates/website/_mira_com_es_fa.html",
         "templates/payments/charge.html",
     ),
+    "test_web_menu.py": (
+        "apps/website/menu_admin_views.py",
+        "apps/website/menus.py",
+        "templates/website/admin/menu*.html",
+    ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
         "apps/website/help.py",
@@ -571,6 +576,7 @@ MAP = {
         "static/css/oleaje.css",
     ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
+    "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_vigencia.py": (
         "apps/members/templatetags/vigencia.py",
         "templates/members/_vigencia.html",

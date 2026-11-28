@@ -25,7 +25,7 @@ def backward(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0022_patterns_shared_blocks"),
+        ("website", "0018_patterns_shared_blocks"),
     ]
 
     operations = [
