@@ -1,21 +1,63 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M07-13 (CA-M07-07 i 09): les pàgines dels enllaços del correu del butlletí, sense sessió. Confirmar demana prémer el botó (POST, amb CSRF); la baixa és immediata i diu sempre el mateix, també si l'enllaç no existeix (RN-M07-08). #}
+{# T-M07-13 (CA-M07-07 i 09) i T-M07-33 (108, C.5; wireframe `design/wireframes/butlleti-baixa.html`): les pàgines dels enllaços del correu del butlletí, sense sessió. Confirmar i donar-se de baixa demanen prémer el botó (POST, amb CSRF): obrir l'enllaç no fa res. La baixa és el primer botó i l'únic principal; les alternatives (P-428) van plegades a sota i no fan falta. La pàgina diu el mateix si la subscripció era activa o ja de baixa (RN-M07-08) i no mostra l'adreça. #}
 {% block title %}{% translate "Butlletí" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Butlletí" %}{% endblock %}
 {% block content %}
-  <h1>{% translate "Butlletí del club" %}</h1>
-  {% if ask %}
-    <p>{% translate "Prem el botó per confirmar que vols rebre el butlletí del club." %}</p>
-    <form method="post">
+  {% if unsubscribe_ask %}
+    <h1>{% translate "Vols deixar de rebre el butlletí?" %}</h1>
+    <form class="formulari" method="post">
       {% csrf_token %}
-      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Confirma la subscripció" %}</button></div>
+      <div class="accions"><button class="boto boto-principal" type="submit" name="accio" value="baixa">{% translate "Dona'm de baixa" %}</button></div>
+      <p class="text-2">{% translate "No caldrà fer res més: no rebràs cap altre butlletí." %}</p>
     </form>
-  {% elif confirmed %}
-    <div class="avis avis-ok" role="status"><strong>{% translate "Subscripció confirmada" %}</strong> {% translate "Rebràs el butlletí del club. Cada butlletí porta l'enllaç per donar-te de baixa." %}</div>
+    {% if form.fields.choice.choices %}
+      <details{% if form.errors %} open{% endif %}>
+        <summary>{% translate "O prefereixes rebre'n menys?" %}</summary>
+        <form class="formulari" method="post">
+          {% csrf_token %}
+          <fieldset>
+            <legend>{{ form.choice.label }}</legend>
+            {% for radio in form.choice %}<label class="casella" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+            {{ form.choice.errors }}
+          </fieldset>
+          <div class="accions"><button class="boto" type="submit" name="accio" value="preferencia">{% translate "Desa la preferència" %}</button></div>
+        </form>
+      </details>
+    {% endif %}
   {% elif unsubscribed %}
-    <div class="avis avis-ok" role="status"><strong>{% translate "T'has donat de baixa" %}</strong> {% translate "No rebràs cap més butlletí." %}</div>
+    <h1>{% translate "T'has donat de baixa" %}</h1>
+    <div class="avis avis-ok" role="status">{% translate "No rebràs cap més butlletí del club. Els avisos de les teves quotes i activitats continuaran arribant: no són el butlletí." %}</div>
+    <p>{% translate "Si ha estat un error, et pots tornar a subscriure: t'enviarem un correu per confirmar-ho." %}</p>
+    <div class="accions"><a class="boto" href="{% url 'website:newsletter' %}">{% translate "Torna'm a subscriure" %}</a></div>
+  {% elif preference %}
+    <h1>{% translate "Desat" %}</h1>
+    <div class="avis avis-ok" role="status">{% blocktranslate %}Has triat: {{ preference }}.{% endblocktranslate %}</div>
+    <p>{% translate "Cada butlletí continua portant l'enllaç per donar-te de baixa del tot." %}</p>
+  {% elif invalid %}
+    <h1>{% translate "Aquest enllaç no funciona" %}</h1>
+    {% if link_sent %}
+      <div class="avis avis-ok" role="status">{% translate "Si aquesta adreça rep el butlletí, t'hi hem enviat un enllaç per donar-te de baixa." %}</div>
+    {% else %}
+      <p>{% translate "Pot ser que s'hagi copiat a mitges. Fes servir l'enllaç del butlletí més recent o escriu la teva adreça i t'enviarem un enllaç per donar-te de baixa." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% include "accounts/_camp.html" with field=link_form.email %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Envia'm l'enllaç" %}</button></div>
+      </form>
+    {% endif %}
   {% else %}
-    <div class="avis avis-avis" role="status">{% translate "Aquest enllaç ja no és vàlid o ha caducat. Torna't a subscriure des de la web del club." %}</div>
+    <h1>{% translate "Butlletí del club" %}</h1>
+    {% if ask %}
+      <p>{% translate "Prem el botó per confirmar que vols rebre el butlletí del club." %}</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Confirma la subscripció" %}</button></div>
+      </form>
+    {% elif confirmed %}
+      <div class="avis avis-ok" role="status"><strong>{% translate "Subscripció confirmada" %}</strong> {% translate "Rebràs el butlletí del club. Cada butlletí porta l'enllaç per donar-te de baixa." %}</div>
+    {% else %}
+      <div class="avis avis-avis" role="status">{% translate "Aquest enllaç ja no és vàlid o ha caducat. Torna't a subscriure des de la web del club." %}</div>
+    {% endif %}
   {% endif %}
 {% endblock %}

@@ -383,6 +383,9 @@ class NewsletterSubscription(models.Model):
     requested_at = models.DateTimeField(_("demanada el"))
     confirmed_at = models.DateTimeField(_("confirmada el"), null=True, blank=True)
     unsubscribed_at = models.DateTimeField(_("de baixa el"), null=True, blank=True)
+    # T-M07-33 (P-428): l'alternativa triada a la pàgina de baixa, una de
+    # `website.newsletter_alternatives`; buida, el butlletí sencer.
+    preference = models.CharField(_("preferència"), max_length=200, blank=True)
 
     class Meta:
         verbose_name = _("subscripció al butlletí")
@@ -399,6 +402,7 @@ class NewsletterEvent(AppendOnlyModel):
         REQUESTED = "requested", _("Demanada")
         CONFIRMED = "confirmed", _("Confirmada")
         UNSUBSCRIBED = "unsubscribed", _("Baixa")
+        PREFERENCE = "preference", _("Canvi de preferència")  # T-M07-33
 
     subscription = models.ForeignKey(
         NewsletterSubscription, on_delete=models.PROTECT, related_name="events",

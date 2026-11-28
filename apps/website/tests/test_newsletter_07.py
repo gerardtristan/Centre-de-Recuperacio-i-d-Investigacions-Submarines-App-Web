@@ -159,13 +159,12 @@ def test_ca_m07_09_unsubscribing_is_immediate_and_the_page_is_always_the_same(
     sub, _ = newsletter.subscribe("nou@example.com", legal_text=text)
     newsletter.confirm(sub.token)
     url = reverse("website:newsletter_unsubscribe", args=[sub.token])
-    first = main_of(client.get(url).content.decode())
+    # T-M07-33: la baixa és el botó (POST); obrir l'enllaç no la fa.
+    first = main_of(client.post(url, {"accio": "baixa"}).content.decode())
     sub.refresh_from_db()
     assert sub.status == S.UNSUBSCRIBED and sub.unsubscribed_at
     assert not newsletter.recipients().exists()
-    assert main_of(client.get(url).content.decode()) == first
-    unknown = reverse("website:newsletter_unsubscribe", args=["no-existeix"])
-    assert main_of(client.get(unknown).content.decode()) == first
+    assert main_of(client.post(url, {"accio": "baixa"}).content.decode()) == first
     kinds = list(sub.events.values_list("kind", flat=True))
     assert kinds == ["requested", "confirmed", "unsubscribed"]
 

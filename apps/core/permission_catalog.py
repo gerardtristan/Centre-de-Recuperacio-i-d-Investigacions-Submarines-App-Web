@@ -1876,6 +1876,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # Alternatives de la pàgina de baixa del butlletí (T-M07-33; P-428): qui fa el butlletí (WP6).
+    _perm(
+        "settings.edit.website.newsletter_alternatives",
+        "AJ07-9",
+        _("Alternatives de la pàgina de baixa del butlletí"),
+        requires=("settings.section.website",),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
     # DB1 dona només xifres agregades, mai cap dada personal ni cap pantalla de detall.
     _perm(

@@ -83,7 +83,7 @@ def test_p492_unsubscribing_withdraws_the_consent_and_keeps_only_the_trace(
 def test_the_unsubscribe_link_of_an_email_also_withdraws_the_consent(member, client, enabled, text):
     client.post(URL, {"accept_newsletter": "on"})
     subscription = NewsletterSubscription.objects.get()
-    client.get(reverse("website:newsletter_unsubscribe", args=[subscription.token]))
+    client.post(reverse("website:newsletter_unsubscribe", args=[subscription.token]), {"accio": "baixa"})
     last = Consent.objects.filter(person=member.person).order_by("pk").last()
     assert last.action == "withdrawn"
 

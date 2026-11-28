@@ -24,6 +24,12 @@ VALUES = {
     "website.contact_enabled": (False, True, ["sí", 1]),
     "website.contact_retention_months": (6, 24, [0, 25]),
     "website.club_contact": ("", "Carrer Inventat 1, Barcelona", ["x" * 501, 5]),
+    # T-M07-33 (P-428): una alternativa per línia.
+    "website.newsletter_alternatives": (
+        "Només les sortides i els cursos\nUn resum al mes",
+        "Un resum al mes",
+        ["x" * 501, 5],
+    ),
 }
 
 

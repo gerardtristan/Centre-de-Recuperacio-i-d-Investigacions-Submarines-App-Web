@@ -38,6 +38,7 @@ MATRIX = {
     "settings.edit.website.contact_enabled": ADMIN,
     "settings.edit.website.contact_retention_months": ADMIN,
     "settings.edit.website.public_images_enabled": ADMIN,  # P-663
+    "settings.edit.website.newsletter_alternatives": WP1,  # P-428 (T-M07-33)
     "dashboard.view": (N, Y, Y, Y, Y, Y, Y, Y, N),  # DB1
     "dashboard.actions": (N, N, Y, N, Y, N, Y, Y, N),  # DB2
     "settings.section.dashboard": (N, N, CONS, N, N, N, Y, N, N),  # P-645
