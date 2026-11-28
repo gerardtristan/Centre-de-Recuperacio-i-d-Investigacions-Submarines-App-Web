@@ -1874,3 +1874,37 @@ noves:
     perque: >-
       Són dades personals que la resposta per correu no necessita (minimització, RGPD); afegir un camp és una migració i un canvi del text de privacitat.
     data: 2026-11-27
+  P-702:
+    opcions:
+      A: "Cap sessió fins a confirmar el correu; en confirmar-lo, la pàgina porta a l'entrada amb l'adreça on volia anar."
+      B: "En confirmar el correu al mateix navegador on es va crear el compte, s'obre la sessió sola."
+      C: "Sessió limitada abans de confirmar (veure el preu, no enviar res)."
+      D: "Sessió completa abans de confirmar el correu."
+    recomanada: A
+    perque: >-
+      Respecta RN-18 sense canviar cap regla de seguretat i només afegeix un pas (entrar);
+      B estalvia aquest pas, però obre una sessió amb un enllaç del correu, que cal decidir a part.
+    data: 2026-11-27
+  P-703:
+    opcions:
+      A: "Un avís sota el formulari («cal tenir 14 anys o més»), sense camp; l'edat es comprova a «Fer-se soci»."
+      B: "Una casella obligatòria «Tinc 14 anys o més»."
+      C: "La data de naixement en crear el compte."
+      D: "Res: només la política de privacitat."
+    recomanada: A
+    perque: >-
+      La 108 vol el compte amb el mínim de camps; l'edat real es demana quan cal (fer-se soci) i
+      allà es comprova. B és més prudent si l'assessor ho demana, i es pot afegir sense tocar dades.
+    data: 2026-11-27
+  P-740:
+    opcions:
+      A: "Verificació des d'un altre navegador amb contrasenya nova, reenviament a una adreça pendent, purga a les 48 hores i invitació a la persona que ja existeix."
+      B: "Treure la contrasenya de «Crea el compte» i triar-la sempre en verificar el correu."
+      C: "Esborrar del tot (no anonimitzar) els comptes pendents caducats."
+      D: "Deixar-ho com abans de la revisió."
+    recomanada: A
+    perque: >-
+      Tanca l'ocupació de l'adreça sense afegir cap pas a qui verifica des del mateix navegador;
+      B també és segur però contradiu els camps de la 108 (D.1), i C no és possible amb els
+      consentiments, que només s'afegeixen.
+    data: 2026-11-28

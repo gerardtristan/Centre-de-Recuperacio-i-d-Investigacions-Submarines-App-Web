@@ -376,6 +376,11 @@ MAP = {
         "apps/website/menus.py",
         "templates/website/admin/menu*.html",
     ),
+    "test_compte_rapid.py": (
+        "apps/accounts/signup.py",
+        "apps/accounts/signup_views.py",
+        "templates/accounts/signup.html",
+    ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
         "apps/website/help.py",
