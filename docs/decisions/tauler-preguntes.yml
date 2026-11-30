@@ -2125,3 +2125,15 @@ noves:
       La pujada de vídeos és apagada (P-687) i cap visitant no en veu cap. Provar-ho en un iPhone
       diu si cal B, que és un canvi petit a la vista; C trauria el control per petició.
     data: 2026-11-30
+  P-775:
+    opcions:
+      A: "La baixa (pàgina i POST d'un clic) funciona sempre, també amb el butlletí apagat; la resta de rutes, «no trobat». Ajustar el CA-M07-10 perquè ho digui."
+      B: "Tot «no trobat» amb el butlletí apagat, com diu el CA-M07-10, i no enviar mai el seguiment amb el butlletí apagat."
+      C: "Com A, i a més la pàgina de baixa diu que el butlletí ara no s'envia."
+      D: "Com B, però amb una pàgina fixa que digui que no s'envia res i doni el correu del club."
+    recomanada: A
+    perque: >-
+      La LSSI demana que la baixa funcioni sempre i en correus ja enviats; A és el més segur i
+      només canvia una ruta. B deixaria sense baixa els butlletins ja rebuts si algú apaga
+      l'interruptor.
+    data: 2026-11-30
