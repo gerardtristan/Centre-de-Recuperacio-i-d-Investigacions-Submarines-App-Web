@@ -197,3 +197,12 @@ def test_an_empty_header_is_rejected(editor):
     with pytest.raises(ValidationError):
         menus.save_chrome(actor=editor, header_text="   ")
     assert not SiteChrome.objects.exists()
+
+
+def test_chrome_public_paints_the_saved_footer_escaped(editor):
+    assert Template("{% load website_menu %}{% chrome_public %}").render(Context()).strip() == ""
+    menus.save_chrome(actor=editor, header_text="C.R.I.S.", footer_text="<b>Peu</b>\nSegona")
+    html = Template("{% load website_menu %}{% chrome_public %}").render(Context())
+    assert "&lt;b&gt;Peu&lt;/b&gt;<br>Segona" in html
+    context = menus.current_chrome()
+    assert context.header_text == "C.R.I.S."
