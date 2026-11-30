@@ -11,6 +11,10 @@ personals i les rutes són de l'entrada personal. Darrere de `PERSONAL_EMAIL_LOG
   això no porta cap `next` i s'entra a l'inici.
 - Revisió H: abans d'«Entra» es veu el correu emmascarat, i amb una sessió oberta l'enllaç no
   entra (no la substitueix mai).
+- Revisió T-M01-53c (5): l'emmascarat no protegeix d'una entrada forçada (algú fa obrir a la
+  víctima l'enllaç del seu propi compte). En un navegador que no ha demanat l'enllaç (sense
+  l'empremta de l'adreça a la sessió), cal escriure el correu sencer; si no coincideix, l'enllaç
+  ja no val.
 """
 
 from django.conf import settings
@@ -24,8 +28,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core import audit
+from apps.core.normalization import normalize_email
 
-from . import email_links, tokens
+from . import email_links, limits, tokens
 from .forms import RecoveryRequestForm
 from .models import Account
 from .security import AREA_PERSONAL
@@ -34,6 +39,11 @@ from .views import _no_referrer, _same_origin_referrer
 
 USED = "auth.email_login_used"
 SENT_KEY = "email_login_sent"
+REQUESTED_KEY = "email_login_requested"  # l'empremta de l'adreça demanada en aquest navegador
+
+
+def _asked_here(request, account) -> bool:
+    return request.session.get(REQUESTED_KEY) == limits.recipient_key(account.login)
 
 
 def mask_email(email: str) -> str:
@@ -58,6 +68,7 @@ def email_login_request_view(request):
     form = RecoveryRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email_links.request_email_login(request, form.cleaned_data["email"])
+        request.session[REQUESTED_KEY] = limits.recipient_key(form.cleaned_data["email"])
         request.session[SENT_KEY] = True
         response = redirect("accounts:email_login_request")
         response.status_code = 303
@@ -84,6 +95,7 @@ def email_login_view(request):
         # Revisió H: un enllaç no substitueix mai una sessió oberta (ni la d'un altre compte).
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
         return render(request, "accounts/email_login.html", {"state": "signed_in"})
+    form = RecoveryRequestForm(request.POST or None)
     if request.method == "POST":
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
         with transaction.atomic():
@@ -92,6 +104,11 @@ def email_login_view(request):
                 account is not None
                 and account.status == Account.Status.ACTIVE
                 and not account.is_locked(timezone.now())
+                and (
+                    _asked_here(request, account)
+                    or form.is_valid()
+                    and normalize_email(form.cleaned_data["email"]) == account.login
+                )
             )
             if usable:
                 audit.record(USED, actor=account, target=account, request=request)
@@ -108,5 +125,7 @@ def email_login_view(request):
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
     # Revisió H: el correu emmascarat, perquè ningú no entri sense saber-ho al compte d'un altre.
     masked = mask_email(account.login) if state == "ready" else ""
-    response = render(request, "accounts/email_login.html", {"state": state, "masked": masked})
+    context = {"state": state, "masked": masked, "form": RecoveryRequestForm()}
+    context["ask_email"] = state == "ready" and not _asked_here(request, account)
+    response = render(request, "accounts/email_login.html", context)
     return _same_origin_referrer(response)

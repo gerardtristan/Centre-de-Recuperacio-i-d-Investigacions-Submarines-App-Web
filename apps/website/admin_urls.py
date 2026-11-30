@@ -42,7 +42,7 @@ urlpatterns = [
     ),
     path("web/pagines/<int:pk>/retira/", versions_views.retire_view, name="website_page_retire"),
     path(
-        "web/pagines/<int:pk>/recupera/", versions_views.recover_view, name="website_page_recover"
+        "web/pagines/<int:pk>/recupera/", versions_views.recover_view, name="website_page_restore"
     ),
     path(
         "web/pagines/<int:pk>/versions/<int:number>/",

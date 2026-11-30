@@ -30,16 +30,19 @@ from django.utils import timezone
 
 from apps.core import audit, consents, mail
 from apps.core import privacy as core_privacy
-from apps.core.models import AuditEntry, Consent, Person
+from apps.core.models import AuditEntry, Consent, OutgoingEmail, Person
 from apps.core.normalization import normalize_email
+from apps.core.persons import anonymous_ref_for
 
 from . import email_links, invitations, limits, tokens
+from . import privacy as accounts_privacy
 from .models import Account
 from .security import client_ip
 
 logger = logging.getLogger("cris.security")
 CREATED = "accounts.signup.created"
 LIMITED = "accounts.signup.limited"
+RECLAIMED = "accounts.signup.reclaimed"
 EXISTING_TEMPLATE = "compte-existent"
 TEXT_KINDS = ("privacy", "newsletter")  # el butlletí, només si n'hi ha un text vigent
 # Compte creat en aquest navegador: la seva verificació no demana contrasenya nova (revisió A).
@@ -122,25 +125,107 @@ def create_account(request, data: dict, texts: dict) -> bool:
     return True
 
 
+def reclaim(account, data: dict, texts: dict, *, request=None) -> None:
+    """Revisió T-M01-53c (4): la confirmació des d'un altre navegador. Dins de la transacció de qui
+    crida, amb el compte bloquejat i encara pendent, abans d'activar-lo: es retiren els
+    consentiments de l'alta (els va donar qui la va fer), es donen els de qui confirma i el nom
+    passa a ser el seu. Així el butlletí només se subscriu si ell ho ha marcat."""
+    person = account.person
+    for kind in TEXT_KINDS:
+        consents.withdraw(person, kind, channel=Consent.Channel.WEB, by=account, request=request)
+    wanted = ["privacy"] + (["newsletter"] if data.get("accept_newsletter") else [])
+    for kind in wanted:
+        consents.grant_accepted(
+            person, texts[kind], channel=Consent.Channel.WEB, by=account, request=request
+        )
+    person.first_name, person.last_name = data["first_name"], data["last_name"]
+    person.save(update_fields=["first_name", "last_name", "updated_at"])
+    audit.record(
+        RECLAIMED,
+        actor=account,
+        target=account,
+        details={"newsletter": "newsletter" in wanted},
+        request=request,
+    )
+
+
+# Revisió T-M01-53c (1): el que pot tenir una persona creada només per aquesta pantalla. Qualsevol
+# altra fila que hi apunti (soci, sol·licitud, càrrec, enllaç de convidat, fitxer...) la salta.
+_SIGNUP_RELATIONS = {"accounts.account", "core.consent", "core.outgoingemail", "core.auditentry"}
+_SIGNUP_EMPTY_FIELDS = ("phone", "address", "landline", "postal_code", "city", "province",
+                        "id_document_type", "id_document_number", "birth_date")  # fmt: skip
+VERIFY_TEMPLATE = "verificacio-correu"
+
+
+def _only_from_signup(person) -> bool:
+    """La persona només té el que va crear «Crea el compte»: nom, correu, un compte i els
+    consentiments de la pantalla. Cap mòdul no en descriu res ni en bloqueja l'esborrat (també
+    les files del 07 lligades al seu correu, que poden ser d'una altra persona)."""
+    if any(getattr(person, name) for name in _SIGNUP_EMPTY_FIELDS):
+        return False
+    if person.accounts.count() != 1:
+        return False
+    if Consent.objects.filter(person=person).exclude(legal_text__kind__in=TEXT_KINDS).exists():
+        return False
+    for relation in person._meta.related_objects:
+        if relation.related_model._meta.label_lower in _SIGNUP_RELATIONS:
+            continue
+        if relation.related_model._base_manager.filter(**{relation.field.name: person}).exists():
+            return False
+    return not core_privacy.describe(person) and not core_privacy.blockers(person)
+
+
+def _last_link_at(account):
+    """L'últim enllaç de verificació enviat (revisió T-M01-53c, 2), o l'alta."""
+    last = (
+        OutgoingEmail.objects.filter(person=account.person, template=VERIFY_TEMPLATE)
+        .order_by("-created_at")
+        .values_list("created_at", flat=True)
+        .first()
+    )
+    return max(filter(None, [last, account.created_at]))
+
+
+@transaction.atomic
+def _purge_one(pk: int, limit) -> bool:
+    # Revisió T-M01-53c (3): bloquejat i encara pendent; una confirmació alhora espera o guanya.
+    account = (
+        Account.objects.select_for_update()
+        .filter(pk=pk, kind=Account.Kind.PERSONAL, status=Account.Status.PENDING)
+        .first()
+    )
+    if account is None or _last_link_at(account) >= limit:
+        return False
+    person = Person.objects.select_for_update().get(pk=account.person_id)
+    if person.status != Person.Status.ACTIVE or not _only_from_signup(person):
+        logger.info("signup_purge_skipped account=%s", account.pk)
+        return False
+    # Revisió T-M01-53c (1): cap mòdul (`anonymise_person` no): només la persona i el compte
+    # d'aquesta pantalla, i els correus lligats a la persona (els seus enllaços de verificació).
+    before = audit.last_entry_id()
+    person.status = Person.Status.ANONYMISED
+    person.anonymous_ref = anonymous_ref_for(person)
+    person.first_name, person.last_name, person.contact_email = person.anonymous_ref, "", ""
+    person.save()
+    ids = accounts_privacy.anonymise(person, by=None)
+    mail.anonymise_recipient(person, ())
+    audit.substitute_identity(
+        person, {"core.person": [person.pk], "accounts.account": ids}, up_to=before
+    )
+    return True
+
+
 def purge_expired(now=None) -> int:
-    """Cada dia: els comptes pendents creats aquí que no s'han confirmat en el termini de la
-    verificació s'anonimitzen amb la persona (l'adreça queda lliure). Els consentiments, que
-    només s'afegeixen, queden lligats a la persona anonimitzada. Si la persona té res més (un
-    altre compte o un bloqueig de l'esborrat), no es toca i queda al registre de l'aplicació."""
+    """Cada dia: els comptes pendents creats aquí sense cap enllaç de verificació vigent (el
+    termini compta des de l'últim enviat) s'anonimitzen amb la persona i l'adreça queda lliure.
+    Els consentiments, que només s'afegeixen, queden lligats a la persona anonimitzada. Si la
+    persona té res més, no es toca i queda al registre de l'aplicació."""
     limit = (now or timezone.now()) - tokens.VERIFY_EMAIL.max_age
     ids = AuditEntry.objects.filter(action=CREATED).values_list("target_id", flat=True)
-    expired = Account.objects.filter(
+    candidates = Account.objects.filter(
         kind=Account.Kind.PERSONAL,
         status=Account.Status.PENDING,
         created_at__lt=limit,
         pk__in=[int(pk) for pk in ids if pk.isdigit()],
-    ).select_related("person")
-    done = 0
-    for account in expired:
-        person = account.person
-        if person.accounts.count() > 1 or core_privacy.blockers(person):
-            logger.info("signup_purge_skipped account=%s", account.pk)
-            continue
-        core_privacy.anonymise_person(person, by=None)
-        done += 1
-    return done
+    ).values_list("pk", flat=True)
+    return sum(_purge_one(pk, limit) for pk in list(candidates))

@@ -13,7 +13,7 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.website import blocks, demo_data, page_templates, pages
 from apps.website.models import MediaAsset, Page, PageDraft
-from apps.website.tests.test_media_07 import COMPLETE, JPEG, PNG, _photo
+from apps.website.tests.test_media_07 import COMPLETE, PNG, _jpeg_with_metadata, _photo
 
 pytestmark = pytest.mark.django_db
 SIX = ["portada", "seccio", "article", "projecte", "galeria", "captacio"]
@@ -66,7 +66,7 @@ def test_the_demo_data_loads_the_107_photos_with_their_details(admin, tmp_path, 
     monkeypatch.setattr(demo_data, "PHOTOS", tmp_path)
     assert demo_data.load_photos(admin) == []  # sense `fotos.yml`, cap
     (tmp_path / "barca.png").write_bytes(PNG)
-    (tmp_path / "port.jpg").write_bytes(JPEG)
+    (tmp_path / "port.jpg").write_bytes(_jpeg_with_metadata())
     (tmp_path / "fotos.yml").write_text(
         "fotos:\n"
         "  - fitxer: barca.png\n    autor: C.R.I.S.\n    permis: «Del club (107)»\n"

@@ -242,3 +242,24 @@ class SignupForm(forms.Form):
             except forms.ValidationError as error:
                 self.add_error("password", catalan_password_errors(error))
         return data
+
+
+class ReclaimForm(NewPasswordForm):
+    """Revisió T-M01-53c (4): qui confirma des d'un altre navegador un compte de «Crea el compte»
+    tria la contrasenya i dona ell mateix el nom, la privacitat i (sense marcar) el butlletí; els
+    de l'alta els va posar qui la va fer."""
+
+    accept_newsletter = SignupForm.base_fields["accept_newsletter"]
+    first_name = SignupForm.base_fields["first_name"]
+    last_name = SignupForm.base_fields["last_name"]
+    accept_privacy = SignupForm.base_fields["accept_privacy"]
+    text_versions = SignupForm.base_fields["text_versions"]
+    versions = SignupForm.versions
+    clean_text_versions = SignupForm.clean_text_versions
+
+    def __init__(self, user, *args, texts, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.texts = texts
+        if "newsletter" not in texts:
+            del self.fields["accept_newsletter"]
+        self.fields["text_versions"].initial = self.versions()

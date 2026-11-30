@@ -39,7 +39,7 @@ STANDALONE = {
     "administration:website_page_schedule",
     "administration:website_page_schedule_cancel",
     "administration:website_page_retire",
-    "administration:website_page_recover",
+    "administration:website_page_restore",
     # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
     "administration:website_page_library",
     # T-M07-29: el selector de destacades, fins que DISSENY hi posi l'entrada del menú (T-DX-165).

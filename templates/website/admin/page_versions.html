@@ -75,7 +75,7 @@
         <form method="post" action="{% url 'administration:website_page_retire' page.pk %}">{% csrf_token %}<div class="accions"><button class="boto" type="submit">{% translate "Retira la pàgina" %}</button></div></form>
       {% else %}
         <p class="ajuda">{% translate "Torna a esborrany amb el contingut de l'última versió; no es veu fins que es torni a publicar." %}</p>
-        <form method="post" action="{% url 'administration:website_page_recover' page.pk %}">{% csrf_token %}<div class="accions"><button class="boto" type="submit">{% translate "Recupera la pàgina" %}</button></div></form>
+        <form method="post" action="{% url 'administration:website_page_restore' page.pk %}">{% csrf_token %}<div class="accions"><button class="boto" type="submit">{% translate "Recupera la pàgina" %}</button></div></form>
       {% endif %}
     </section>
   {% endif %}
