@@ -136,9 +136,9 @@ def forget(subscription: NewsletterSubscription, *, now=None) -> None:
 
 
 # --- Des de l'àrea del soci (T-M07-13; P-492, opció A; P-631) --------------------------------
-# La fila és la del 07, amb el correu d'entrada del compte personal (verificat, únic; P-630). Doble
-# confirmació també aquí (P-631, D2): l'enllaç va al correu i, en prémer el botó, la subscripció i
-# el consentiment de la 00 queden confirmats (`confirm`). La baixa retira el consentiment.
+# La fila és la del 07, amb el correu d'entrada del compte personal (verificat, únic; P-630).
+# Subscriure's és immediat (`subscribe_verified`; 108, C.2, substitueix la P-631). La baixa retira
+# el consentiment.
 
 
 def _member_person(email: str):
@@ -163,15 +163,6 @@ def member_subscription(account) -> NewsletterSubscription | None:
     return NewsletterSubscription.objects.filter(email=normalise(account.login)).first()
 
 
-def subscribe_member(account) -> tuple[NewsletterSubscription, bool]:
-    """Com `subscribe`, amb el correu d'entrada: torna si cal enviar l'enllaç (ho fa la vista,
-    amb els límits del formulari públic)."""
-    text = consents.current_text(TEXT_KIND)
-    if text is None:
-        raise ValidationError(_("Ara mateix no et pots subscriure."))
-    return subscribe(account.login, legal_text=text)
-
-
 @transaction.atomic
 def unsubscribe_member(account, *, request=None) -> None:
     subscription = member_subscription(account)
@@ -179,6 +170,53 @@ def unsubscribe_member(account, *, request=None) -> None:
         forget(subscription)
     consents.withdraw(account.person, TEXT_KIND, channel=Consent.Channel.WEB, by=account,
                       request=request)  # fmt: skip
+
+
+# --- Casella en crear el compte i a «Fer-se soci» (T-M07-32; 108, C.2; RN-M07-06) -------------
+SUBSCRIBED_VERIFIED = "website.newsletter_subscribed"
+
+
+@transaction.atomic
+def subscribe_verified(account, *, source: str, request=None, now=None):
+    """Subscriu al moment, sense doble confirmació, amb el correu d'entrada del compte personal
+    (verificat; P-630 A) i la versió del text que la persona va acceptar (el seu consentiment de
+    la 00). Només amb `website.newsletter_enabled` encès, un compte personal actiu i el
+    consentiment donat; si no, no fa res i torna `None`. Un correu ja confirmat no canvia."""
+    from apps.accounts.models import Account
+
+    if not business_settings.get(ENABLED):
+        return None
+    if account.kind != Account.Kind.PERSONAL or account.status != Account.Status.ACTIVE:
+        return None
+    text = consents.granted_text(account.person, TEXT_KIND)
+    if text is None:
+        return None
+    now = now or timezone.now()
+    email = normalise(account.login)
+    subscription = NewsletterSubscription.objects.select_for_update().filter(email=email).first()
+    if subscription is not None and subscription.status == Status.CONFIRMED:
+        return subscription
+    subscription = subscription or NewsletterSubscription(email=email)
+    subscription.status, subscription.legal_text = Status.CONFIRMED, text
+    # El testimoni és l'enllaç de baixa de cada butlletí.
+    subscription.token = secrets.token_urlsafe(32)
+    subscription.requested_at = subscription.confirmed_at = now
+    subscription.save()
+    NewsletterEvent.objects.create(subscription=subscription, kind=Kind.CONFIRMED, legal_text=text)
+    audit.record(
+        SUBSCRIBED_VERIFIED,
+        actor=account,
+        target=account.person,
+        details={"source": source, "version": text.version},
+        request=request,
+    )
+    return subscription
+
+
+def on_email_verified(sender, *, account, request=None, **kwargs):
+    """Compte nou que confirma el correu: si en crear-lo va marcar la casella (consentiment de la
+    00), queda subscrit ara (108, C.2)."""
+    subscribe_verified(account, source="signup", request=request)
 
 
 def recipients():

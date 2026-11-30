@@ -1874,3 +1874,91 @@ noves:
     perque: >-
       Són dades personals que la resposta per correu no necessita (minimització, RGPD); afegir un camp és una migració i un canvi del text de privacitat.
     data: 2026-11-27
+  P-702:
+    opcions:
+      A: "Cap sessió fins a confirmar el correu; en confirmar-lo, la pàgina porta a l'entrada amb l'adreça on volia anar."
+      B: "En confirmar el correu al mateix navegador on es va crear el compte, s'obre la sessió sola."
+      C: "Sessió limitada abans de confirmar (veure el preu, no enviar res)."
+      D: "Sessió completa abans de confirmar el correu."
+    recomanada: A
+    perque: >-
+      Respecta RN-18 sense canviar cap regla de seguretat i només afegeix un pas (entrar);
+      B estalvia aquest pas, però obre una sessió amb un enllaç del correu, que cal decidir a part.
+    data: 2026-11-27
+  P-703:
+    opcions:
+      A: "Un avís sota el formulari («cal tenir 14 anys o més»), sense camp; l'edat es comprova a «Fer-se soci»."
+      B: "Una casella obligatòria «Tinc 14 anys o més»."
+      C: "La data de naixement en crear el compte."
+      D: "Res: només la política de privacitat."
+    recomanada: A
+    perque: >-
+      La 108 vol el compte amb el mínim de camps; l'edat real es demana quan cal (fer-se soci) i
+      allà es comprova. B és més prudent si l'assessor ho demana, i es pot afegir sense tocar dades.
+    data: 2026-11-27
+  P-704:
+    opcions:
+      A: "«Per a mi» o «per a una altra persona», sense límit d'edat per a l'altra, com el formulari d'abans; la secretaria revisa."
+      B: "«Per a una altra persona» només per a menors d'edat."
+      C: "Només «per a mi»: cada persona adulta es crea el seu compte."
+      D: "Només «per a mi» i, per als menors, un formulari a part."
+    recomanada: A
+    perque: >-
+      No exposa res que el formulari obert d'abans no exposés i les famílies poden fer l'alta dels
+      fills; B o C són més estrictes i es poden aplicar després sense tocar dades.
+    data: 2026-11-27
+  P-705:
+    opcions:
+      A: "Omplir només el que la persona del compte no té; res no se sobreescriu i un document d'una altra persona deixa l'avís."
+      B: "Desar les dades de soci a la sol·licitud i que la secretaria les passi a la persona en aprovar."
+      C: "Sobreescriure la persona amb el que s'escriu a «Fer-se soci»."
+      D: "Demanar el document en crear el compte."
+    recomanada: A
+    perque: >-
+      La persona escriu les seves dades una sola vegada i res del que ja hi era es perd; cap perfil
+      no es fusiona sol. C podria esborrar dades bones i D contradiu la 108 (D.1).
+    data: 2026-11-27
+  P-706:
+    opcions:
+      A: "Consentiment al moment només a l'alta «per a mi»; cap subscripció a posteriori en encendre l'interruptor."
+      B: "En encendre l'interruptor, subscriure tots els qui tenen el consentiment donat."
+      C: "Esperar l'aprovació de l'alta també per al butlletí (com CA-M01-01)."
+      D: "Subscriure també la persona d'una alta «per a una altra persona» amb el correu escrit, amb doble confirmació."
+    recomanada: A
+    perque: >-
+      Compleix la 108 per al titular, que té el correu verificat, sense subscriure ningú que no
+      ho hagi fet ell mateix amb el butlletí encès; B es pot fer més endavant amb una ordre.
+    data: 2026-11-27
+  P-707:
+    opcions:
+      A: "Enllaç d'un sol ús de 15 minuts amb el botó «Entra», apagat fins que el responsable l'encengui."
+      B: "Codi de sis xifres pel correu (es pot escriure en un altre dispositiu), també apagat."
+      C: "Enllaç i codi alhora."
+      D: "Encès ja a producció."
+    recomanada: A
+    perque: >-
+      Reaprofita els enllaços del correu que ja hi ha (límits, testimoni signat d'un sol ús) i no
+      deixa entrar sense prémer el botó; el codi és útil, però cal un comptador d'intents propi.
+  P-740:
+    opcions:
+      A: "Verificació des d'un altre navegador amb contrasenya nova, reenviament a una adreça pendent, purga a les 48 hores i invitació a la persona que ja existeix."
+      B: "Treure la contrasenya de «Crea el compte» i triar-la sempre en verificar el correu."
+      C: "Esborrar del tot (no anonimitzar) els comptes pendents caducats."
+      D: "Deixar-ho com abans de la revisió."
+    recomanada: A
+    perque: >-
+      Tanca l'ocupació de l'adreça sense afegir cap pas a qui verifica des del mateix navegador;
+      B també és segur però contradiu els camps de la 108 (D.1), i C no és possible amb els
+      consentiments, que només s'afegeixen.
+    data: 2026-11-28
+  P-692:
+    opcions:
+      A: "S'accepta fins a la T-M01-53: la plataforma no és a producció i el compte ràpid ho resol."
+      B: "Avançar la T-M01-53 abans d'obrir res de la web pública."
+      C: "Tornar a obrir el formulari de convidat sense compte fins que hi hagi el compte ràpid."
+      D: "Afegir ara a l'entrada un enllaç a «Fer-se soci» com a única manera de crear compte."
+    recomanada: A
+    perque: >-
+      És una qüestió d'ordre de tasques: res no és a producció i la T-M01-53 ja és al pla. C desfaria
+      la decisió 108 i D faria creure que cal fer-se soci per apuntar-se a una activitat.
+    data: 2026-11-27

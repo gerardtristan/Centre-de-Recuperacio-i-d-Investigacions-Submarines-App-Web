@@ -164,7 +164,7 @@ MAP = {
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
-        "templates/activities/guest_enrol.html",
+        "templates/activities/public_detail.html",
         "templates/activities/activity_detail.html",
     ),
     "test_activitats_inscripcio_soci.py": (
@@ -375,6 +375,17 @@ MAP = {
         "apps/website/menu_admin_views.py",
         "apps/website/menus.py",
         "templates/website/admin/menu*.html",
+    ),
+    "test_compte_rapid.py": (
+        "apps/accounts/signup.py",
+        "apps/accounts/signup_views.py",
+        "templates/accounts/signup.html",
+        "apps/members/views/public.py",
+        "templates/members/join.html",
+    ),
+    "test_entrada_correu.py": (
+        "apps/accounts/email_login_views.py",
+        "templates/accounts/email_login*.html",
     ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
