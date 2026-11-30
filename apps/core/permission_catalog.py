@@ -71,7 +71,9 @@ _ALL = SCOPE_ALL
 # 059, addenda del M02: el tresorer i el President gestionen activitats completes, com el
 # responsable de cursos i sortides i l'administrador.
 _ACTIVITY_MANAGERS = (R.COURSES_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT)
-_WP1 = (R.ADMINISTRATOR, R.PRESIDENT)  # M07-4: qui té WP1 d'inici
+# M07-4: qui té WP1 d'inici. T-M07-38 (108, P-43 B, provisional): el Resp. comunicació manté la
+# web; si el club no en té, l'administrador dona aquest rol a qui faci la feina (la secretaria).
+_WP1 = (R.ADMINISTRATOR, R.PRESIDENT, R.COMMUNICATIONS_MANAGER)
 # La fila «Gestionar inventari i assignar material» de la matriu del 03 (059).
 _EQUIPMENT_STAFF = (
     R.COURSES_MANAGER,
@@ -1749,31 +1751,32 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.SECRETARY: _ALL},
     ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
-    # La matriu inicial de M07-4. El Responsable de comunicació comença sense res fins a la P-43.
+    # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
+    # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.
     _perm(
         "website.pages",
         "WP1",
         _("Editar pàgines i blocs de la web, publicar-los i tornar a una versió anterior"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.news",
         "WP2",
         _("Crear, publicar i retirar notícies"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.media",
         "WP3",
         _("Pujar i retirar fotos i fitxers de la web, amb autor, permís i consentiment"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
         touches_personal_data=True,  # fotos on es veuen persones (P-41)
     ),
     _perm(
         "website.help",
         "WP4",
         _("Preguntes freqüents i tutorials"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL, R.BOARD: _ALL},
+        initial={**dict.fromkeys(_WP1, _ALL), R.BOARD: _ALL},
     ),
     # L'abast per motiu (RN-M07-07) arriba amb la safata (T-M07-11); d'inici, tots els motius.
     _perm(
@@ -1787,7 +1790,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "website.newsletter",
         "WP6",
         _("Redactar i enviar el butlletí (amb el recompte de subscriptors, mai el llistat)"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.subscribers",
@@ -1816,7 +1819,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ07",
         _("Ajustos de la web pública"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.ADMINISTRATOR: SCOPE_READ, R.PRESIDENT: SCOPE_READ},
+        initial=dict.fromkeys(_WP1, SCOPE_READ),
     ),
     _perm(
         "settings.edit.website.home_activities_count",
