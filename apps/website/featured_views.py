@@ -15,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.activities import public as activities
-from apps.core.permissions import has_perm, require_perm
+from apps.core.permissions import has_perm
 
 from . import featured
 from .models import FeaturedActivity
@@ -62,7 +62,7 @@ def _rows():
 @never_cache
 @require_GET
 def featured_view(request):
-    require_perm(request, featured.PERMISSION)
+    featured.require(request.user)
     can_write = has_perm(request.user, featured.PERMISSION, write=True)
     context = {
         "rows": _rows(),
@@ -75,7 +75,7 @@ def featured_view(request):
 @never_cache
 @require_POST
 def featured_add_view(request):
-    require_perm(request, featured.PERMISSION, write=True)
+    featured.require(request.user)
     form = AddForm(request.POST, choices=_choices())
     if form.is_valid():
         data = form.cleaned_data
@@ -96,7 +96,7 @@ def featured_add_view(request):
 @never_cache
 @require_POST
 def featured_change_view(request, pk):
-    require_perm(request, featured.PERMISSION, write=True)
+    featured.require(request.user)
     row = get_object_or_404(FeaturedActivity, pk=pk)
     action = request.POST.get("action")
     if action == "remove":

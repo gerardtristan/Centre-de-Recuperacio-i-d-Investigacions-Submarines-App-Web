@@ -275,6 +275,25 @@ class PageEditing(models.Model):
         return f"{self.page} · {self.account}"
 
 
+class PageEditor(models.Model):
+    """Abast «per pàgina» de WP1a i WP1b (`own_pages`; addenda 106, T-M07-26b): les pàgines que
+    té assignades cada compte amb aquest abast. És una dada: l'assigna l'administrador
+    (T-M07-26b-2). Un compte amb l'abast «Sí» no en necessita cap."""
+
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="+")
+    account = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["page", "account"], name="website_page_editor_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.page} · {self.account}"
+
+
 class ScheduledAction(models.Model):
     """Publicació o retirada programada d'una pàgina (RN-M07-17). La fa la cua de tasques una sola
     vegada, amb el registre a nom de qui la va programar; es pot anul·lar fins que s'executa."""

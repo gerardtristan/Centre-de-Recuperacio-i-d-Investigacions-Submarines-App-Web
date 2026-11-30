@@ -24,6 +24,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if form %}{# crear una pàgina demana WP1a amb l'abast «Sí» (T-M07-26b) #}
   <section class="targeta" aria-labelledby="titol-nova">
     <h2 id="titol-nova">{% translate "Pàgina nova" %}</h2>
     <form class="formulari" method="post" action="{% url 'administration:website_pages' %}" novalidate>
@@ -33,4 +34,5 @@
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Crea l'esborrany" %}</button></div>
     </form>
   </section>
+  {% endif %}
 {% endblock %}

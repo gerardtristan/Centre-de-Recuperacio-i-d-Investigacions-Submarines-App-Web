@@ -12,6 +12,10 @@ Editar l'esborrany demana WP1a (`website.pages`, «Sí»); publicar, retirar, re
 una versió, WP1b (`website.publish`, T-M07-26). Amb `website.review_flow_enabled` encès
 (RN-M07-24), només es publica un esborrany enviat a revisió (`request_review`) i sense canvis des
 de llavors; apagat (d'inici), qui té WP1b publica directament.
+
+Abast «per pàgina» (`own_pages`, T-M07-26b, CA-M07-29): WP1a i WP1b només sobre les pàgines
+assignades (`PageEditor`); una altra és «no trobat». El que no és d'una pàgina (crear-ne una, les
+destacades, els blocs compartits) demana l'abast «Sí».
 """
 
 from django.core.exceptions import ValidationError
@@ -21,11 +25,12 @@ from django.http import Http404
 from django.utils.translation import gettext as _
 
 from apps.core import audit, business_settings
-from apps.core.permissions import has_perm
+from apps.core.permission_catalog import SCOPE_ALL
+from apps.core.permissions import has_perm, scope_for
 
 from . import blocks as catalog
 from . import media
-from .models import Page, PageDraft, PageVersion, Redirect
+from .models import Page, PageDraft, PageEditor, PageVersion, Redirect
 
 PERMISSION = "website.pages"  # WP1a
 PUBLISH_PERMISSION = "website.publish"  # WP1b (T-M07-26)
@@ -44,18 +49,40 @@ EDITABLE_FIELDS = {
 }  # fmt: skip
 
 
-def require(actor):
-    if not has_perm(actor, PERMISSION, write=True):
+def assigned(account, page) -> bool:
+    """La comprovació de l'abast `own_pages` (registrada a `WebsiteConfig.ready`)."""
+    return isinstance(page, Page) and PageEditor.objects.filter(account=account, page=page).exists()
+
+
+def allowed(actor, code: str, page: Page | None = None) -> bool:
+    """Amb `page`, dins de l'abast; sense, només amb l'abast «Sí» (T-M07-26b)."""
+    if page is None:
+        return scope_for(actor, code) == SCOPE_ALL
+    return has_perm(actor, code, page, write=True)
+
+
+def require(actor, page: Page | None = None):
+    if not allowed(actor, PERMISSION, page):
         raise Http404
 
 
-def require_publish(actor):
-    if not has_perm(actor, PUBLISH_PERMISSION, write=True):
+def require_publish(actor, page: Page | None = None):
+    if not allowed(actor, PUBLISH_PERMISSION, page):
         raise Http404
 
 
-def can_publish(actor) -> bool:
-    return has_perm(actor, PUBLISH_PERMISSION, write=True)
+def can_publish(actor, page: Page | None = None) -> bool:
+    return allowed(actor, PUBLISH_PERMISSION, page)
+
+
+def editable(actor):
+    """Les pàgines que el compte pot editar (WP1a): totes o les assignades."""
+    if allowed(actor, PERMISSION):
+        return Page.objects.all()
+    if scope_for(actor, PERMISSION) is None:
+        return Page.objects.none()
+    mine = PageEditor.objects.filter(account=actor).values("page")
+    return Page.objects.filter(pk__in=mine)
 
 
 def review_flow() -> bool:
@@ -71,7 +98,7 @@ def in_review(page: Page) -> bool:
 @transaction.atomic
 def request_review(page: Page, actor, *, revision: int | None = None) -> PageDraft:
     """RN-M07-24: WP1a envia l'esborrany a revisió. Un canvi posterior en treu la marca."""
-    require(actor)
+    require(actor, page)
     Page.objects.select_for_update().get(pk=page.pk)
     draft = PageDraft.objects.filter(page=page).first()
     if draft is None:
@@ -104,7 +131,7 @@ def share_warnings(page: Page) -> list[str]:
 def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
     """Crea (`page=None`) o canvia una pàgina. Plantilla, accent o adreça fora de la llista o
     d'una ruta existent: `ValidationError` i no es desa res (CA-M07-19)."""
-    require(actor)
+    require(actor, page)
     unknown = set(fields) - EDITABLE_FIELDS
     if unknown:
         raise ValueError(f"Camps no editables: {sorted(unknown)}")
@@ -158,7 +185,7 @@ def save_draft(page: Page, blocks, actor) -> PageDraft:
     """RN-M07-16: l'únic esborrany de la pàgina, amb la validació de desar (CA-M07-23). Bloqueja
     la pàgina (dos desats alhora no es trepitgen) i puja la revisió; qui ha de comprovar que la
     pantalla estava al dia ho fa abans, amb la pàgina ja bloquejada (`editor.change`)."""
-    require(actor)
+    require(actor, page)
     validate_blocks(blocks, publishing=False)
     Page.objects.select_for_update().get(pk=page.pk)
     current = draft_state(page)[1]
@@ -175,7 +202,7 @@ def current_version(page: Page) -> PageVersion | None:
 @transaction.atomic
 def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
     """RN-M07-03: crea la versió següent i deixa la pàgina publicada. Cap versió no canvia."""
-    require_publish(actor)
+    require_publish(actor, page)
     from .library import pin  # la versió dels blocs compartits que es publica (T-M07-20a)
 
     catalog.validate(blocks, publishing=True)  # abans de fixar res, que sigui una llista bona
@@ -205,7 +232,7 @@ def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
 def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = None) -> PageVersion:
     """Publica el que s'edita. Amb `revision`, només si ningú no l'ha canviat des de llavors
     (`DraftConflict`). L'esborrany es queda: continua sent el que s'edita."""
-    require_publish(actor)
+    require_publish(actor, page)
     Page.objects.select_for_update().get(pk=page.pk)
     blocks, current = draft_state(page)
     if revision is not None and revision != current:
@@ -223,7 +250,7 @@ def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = N
 @transaction.atomic
 def retire_page(page: Page, actor) -> Page:
     """RN-M07-25: deixa de veure's; cap pàgina no s'esborra. Queda al registre (RN-M07-14)."""
-    require_publish(actor)
+    require_publish(actor, page)
     page = Page.objects.select_for_update().get(pk=page.pk)
     if page.status != Page.Status.PUBLISHED:
         raise ValidationError(_("Només es pot retirar una pàgina publicada."))
@@ -239,7 +266,7 @@ def recover_page(page: Page, actor) -> Page:
     """RN-M07-25 i CA-M07-33: torna a esborrany amb el contingut de l'última versió; el públic no
     la veu fins que es torna a publicar. Si ja hi havia un esborrany, es conserva (P-686): l'última
     versió es pot recuperar amb «Torna a aquesta versió»."""
-    require_publish(actor)
+    require_publish(actor, page)
     page = Page.objects.select_for_update().get(pk=page.pk)
     if page.status != Page.Status.RETIRED:
         raise ValidationError(_("Només es pot recuperar una pàgina retirada."))

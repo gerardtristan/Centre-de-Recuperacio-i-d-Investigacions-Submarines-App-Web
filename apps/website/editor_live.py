@@ -14,8 +14,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.permissions import require_perm
-
 from . import editor, pages
 from . import render as renderer
 from .editor_views import _editor as render_editor
@@ -26,8 +24,9 @@ EDITOR = "administration:website_page_editor"
 
 
 def _page(request, pk) -> Page:
-    require_perm(request, pages.PERMISSION, write=True)
-    return get_object_or_404(Page, pk=pk)
+    page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    return page
 
 
 @never_cache

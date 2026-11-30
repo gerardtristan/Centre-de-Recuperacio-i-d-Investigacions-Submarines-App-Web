@@ -12,8 +12,6 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.permissions import require_perm
-
 from . import editor, pages, schedule
 from .models import Page, ScheduledAction
 
@@ -30,8 +28,9 @@ class ScheduleForm(forms.Form):
 
 
 def _page(request, pk) -> Page:
-    require_perm(request, pages.PERMISSION, write=True)
-    return get_object_or_404(Page, pk=pk)
+    page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    return page
 
 
 def _blocks(page, choice: str):
@@ -54,7 +53,7 @@ def _versions(request, page, form=None):
         "rows": schedule.compare(old, new) if old is not None and new is not None else None,
         "scheduled": page.scheduled.select_related("created_by").order_by("-run_at")[:20],
         "form": form or ScheduleForm(),
-        "can_publish": pages.can_publish(request.user),  # WP1b (T-M07-26)
+        "can_publish": pages.can_publish(request.user, page),  # WP1b (T-M07-26)
     }
     return render(request, "website/admin/page_versions.html", context, status=400 if form else 200)
 

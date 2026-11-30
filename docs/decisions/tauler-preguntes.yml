@@ -2102,3 +2102,15 @@ noves:
       enllaços que porten a `/`. B és més net però canvia l'adreça d'inici de l'app i dels correus;
       C obliga el soci a fer un clic més cada vegada; totes dues es poden fer després sense tocar dades.
     data: 2026-11-30
+  P-773:
+    opcions:
+      A: "«Per pàgina» només sobre les pàgines assignades; crear pàgines, les destacades i els blocs compartits, només amb l'abast «Sí»."
+      B: "Com A, però qui té «per pàgina» pot crear pàgines noves, que se li assignen soles."
+      C: "Com A, però també pot triar les activitats destacades."
+      D: "Com A, però també pot canviar els blocs compartits que surten a les seves pàgines."
+    recomanada: A
+    perque: >-
+      És el mínim que l'addenda demana i no deixa que algú amb poques pàgines canviï la portada
+      (destacades) ni pàgines d'altres (blocs compartits). B i C es poden afegir després sense
+      tocar dades; D afectaria pàgines que no són seves.
+    data: 2026-11-30

@@ -27,6 +27,7 @@ SCOPE_READ_MINIMAL = "read_minimal"  # «Cons. (dades mínimes)»
 SCOPE_OWN_ACTIVITIES = "own_activities"  # activitats de què és responsable (02)
 SCOPE_OWN_SESSIONS = "own_sessions"  # sessions on fa classe (02)
 SCOPE_OWN_APPLICATIONS = "own_applications"  # sol·licituds d'ajut de què és responsable (09)
+SCOPE_OWN_PAGES = "own_pages"  # pàgines de la web que té assignades (07, addenda 106; T-M07-26b)
 
 READ_ONLY_SCOPES = frozenset({SCOPE_READ, SCOPE_READ_MINIMAL})
 KNOWN_SCOPES = frozenset(
@@ -37,6 +38,7 @@ KNOWN_SCOPES = frozenset(
         SCOPE_OWN_ACTIVITIES,
         SCOPE_OWN_SESSIONS,
         SCOPE_OWN_APPLICATIONS,
+        SCOPE_OWN_PAGES,
     }
 )
 
@@ -1759,12 +1761,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         "website.pages",
         "WP1a",
         _("Editar esborranys de pàgines de la web i triar les activitats destacades"),
+        # «Per pàgina» (T-M07-26b): només les assignades; crear-ne, les destacades i els blocs
+        # compartits demanen «Sí».
+        allowed_scopes=(_ALL, SCOPE_OWN_PAGES),
         initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.publish",
         "WP1b",
         _("Publicar, programar, retirar i restaurar una versió de les pàgines de la web"),
+        allowed_scopes=(_ALL, SCOPE_OWN_PAGES),
         initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(

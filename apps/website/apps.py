@@ -19,6 +19,14 @@ class WebsiteConfig(AppConfig):
         # T-M07-36 (decisió 108, C.3): l'excepció de client escolta els pagaments (apagada, res).
         events.subscribe(events.CHARGE_PAID, clients.on_charge_paid)
 
+        # T-M07-26b (CA-M07-29): l'abast «per pàgina» de WP1a i WP1b, les pàgines assignades.
+        from apps.core.permission_catalog import SCOPE_OWN_PAGES
+        from apps.core.permissions import register_scope_check
+
+        from . import pages
+
+        register_scope_check(SCOPE_OWN_PAGES, pages.assigned)
+
         # T-M07-15 (CA-M07-21): l'exportació i l'esborrat RGPD dels missatges i del butlletí.
         core_privacy.register(
             "web",
