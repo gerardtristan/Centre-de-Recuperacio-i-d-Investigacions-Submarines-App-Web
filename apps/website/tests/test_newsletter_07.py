@@ -38,8 +38,7 @@ def test_ca_m07_10_switched_off_every_route_is_not_found(client, text):
     for url in (
         URL,
         reverse("website:newsletter_confirm", args=[sub.token]),
-        reverse("website:newsletter_unsubscribe", args=[sub.token]),
-    ):
+    ):  # la baixa funciona sempre (LSSI; revisió del lot 3, test_newsletter_unsubscribe_33)
         assert client.get(url).status_code == 404
     assert (
         client.post(URL, {"email": "a@example.com", "accept_newsletter": "on"}).status_code == 404

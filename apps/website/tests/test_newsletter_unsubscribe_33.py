@@ -113,10 +113,13 @@ def test_without_the_one_click_body_a_post_without_csrf_is_refused(sub):
     assert _status(sub) == S.CONFIRMED
 
 
-def test_switched_off_the_one_click_post_is_not_found(sub):
+def test_switched_off_the_unsubscribe_still_works(sub):
+    """Revisió del lot 3 (LSSI): els correus de seguiment (T-M07-35) porten l'enllaç i
+    `List-Unsubscribe` encara que el butlletí sigui apagat; la baixa no pot ser «no trobat»."""
     Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=False)
-    assert Client().post(_url(sub.token), ONE_CLICK, content_type=FORM).status_code == 404
-    assert _status(sub) == S.CONFIRMED
+    assert Client().get(_url(sub.token)).status_code == 200
+    assert Client().post(_url(sub.token), ONE_CLICK, content_type=FORM).status_code == 200
+    assert _status(sub) == S.UNSUBSCRIBED
 
 
 # --- (c) Alternatives opcionals (P-428) ---------------------------------------------------------
