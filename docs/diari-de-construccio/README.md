@@ -655,3 +655,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [dep-pillow](dep-pillow.md) | Pillow per a les pujades de la web (decisió 106) | 27/11/2026 22:14 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M02-53b](T-M02-53b.md) | Preu en cèntims i foto a les dades públiques de les activitats (P-683; carril B) | 27/11/2026 23:42 | (vegeu la PR) | 7 noves | [A comprovar] |
 | [T-M07-29](T-M07-29.md) | Activitats destacades i fetes a la web, amb el selector de destacades (carril B) | 27/11/2026 23:59 | (vegeu la PR) | 7 noves i 1 e2e | [A comprovar] |
+| [T-M07-34](T-M07-34.md) | Avís del butlletí a l'inici de l'àrea del soci (decisió 108, C.6; carril B) | 28/11/2026 00:23 | (vegeu la PR) | 8 noves i 1 e2e | [A comprovar] |
