@@ -52,7 +52,7 @@ def _process_all():
 
 def _enter(client, token):
     client.get(reverse("accounts:email_login_link", args=[token]))
-    return client.post(CONFIRM)
+    return client.post(CONFIRM, {"email": EMAIL})  # T-M01-53c (5): un navegador que no l'ha demanat
 
 
 def test_switched_off_every_route_is_not_found(account):
@@ -94,7 +94,7 @@ def test_opening_the_link_does_nothing_and_the_button_logs_in_once(enabled, acco
     token = _token(account)
     client.get(reverse("accounts:email_login_link", args=[token]))
     assert "_auth_user_id" not in client.session  # obrir-lo no entra
-    response = client.post(CONFIRM)
+    response = client.post(CONFIRM, {"email": EMAIL})
     assert response["Location"] == reverse("core:home")
     assert int(client.session["_auth_user_id"]) == account.pk
     assert AuditEntry.objects.filter(action="auth.email_login_used", actor_account=account).exists()
