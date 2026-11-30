@@ -666,3 +666,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-33-codi](T-M07-33-codi.md) | Baixa d'un clic del butlletí (RFC 8058) i pàgina de baixa amb alternatives (decisió 108, C.5; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
 | [T-M07-35](T-M07-35.md) | Benvinguda i seguiment per fer-se soci, apagats fins a la P-770 (decisió 108, C.4; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 6 noves | [A comprovar] |
 | [T-M07-38](T-M07-38.md) | El Responsable de comunicació manté la web a la matriu inicial (P-43 B, provisional; carril C2) | 30/11/2026 13:41 | (vegeu la PR) | 28 noves | [A comprovar] |
+| [T-M07-26](T-M07-26.md) | WP1 partit en WP1a, WP1b i WP10 i flux de revisió apagat d'inici (part a; carril C2) | 30/11/2026 13:47 | (vegeu la PR) | 6 noves | [A comprovar] |
