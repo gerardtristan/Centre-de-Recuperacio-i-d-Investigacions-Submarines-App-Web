@@ -379,3 +379,18 @@ def test_purge_deletes_expired_exports_only(personal_account):
     entry = AuditEntry.objects.get(action=Action.FILE_DELETED)
     assert entry.actor_origin == "files.purge_expired"
     assert files.purge_expired() == 0
+
+
+def test_t_m09_32_only_a_club_invoice_can_have_no_owner():
+    """T-M09-32 (108, P-592 C): sense persona propietària, només el PDF d'una factura a una
+    empresa; qualsevol altre tipus el rebutja la base de dades i no deixa cap fitxer."""
+    from django.db import IntegrityError, transaction
+
+    before = set(storages["private"].listdir("")[1])
+    with pytest.raises(IntegrityError), transaction.atomic():
+        files.store(b"x", owner=None, kind=PrivateFile.Kind.GDPR_EXPORT,
+                    content_type="text/plain", download_name="x.txt")  # fmt: skip
+    assert set(storages["private"].listdir("")[1]) == before
+    club = files.store(b"%PDF-1.4", owner=None, kind=PrivateFile.Kind.ISSUED_INVOICE,
+                       content_type="application/pdf", download_name="f.pdf")  # fmt: skip
+    assert club.owner is None

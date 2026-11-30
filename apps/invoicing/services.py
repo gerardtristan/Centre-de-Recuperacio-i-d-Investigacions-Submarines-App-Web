@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit, business_settings, files, mail
-from apps.core.models import AuditEntry, Charge, PrivateFile
+from apps.core.models import Charge, PrivateFile
 from apps.core.permissions import accounts_with_perm, has_perm
 from apps.treasury.models import Movement
 
@@ -151,18 +151,10 @@ def _send(invoice: Invoice) -> Invoice:
 
 
 def _pdf_owner(invoice: Invoice):
-    """De qui és el fitxer (`PrivateFile.owner`): el client, si és una persona; la d'una empresa,
-    de qui l'ha demanada amb MG9 (P-592)."""
-    if invoice.customer_person_id:
-        return invoice.customer_person
-    entry = (
-        AuditEntry.objects.filter(
-            action=MANUAL_REQUESTED, target_type="invoicing.invoice", target_id=str(invoice.pk)
-        )
-        .select_related("actor_account__person")
-        .first()
-    )
-    return entry.actor_account.person if entry and entry.actor_account else None
+    """De qui és el fitxer (`PrivateFile.owner`): el client, si és una persona; la d'una empresa
+    és del club, sense persona propietària, i només l'obre MG9 (decisió 108, P-592 C,
+    provisional; T-M09-32)."""
+    return invoice.customer_person if invoice.customer_person_id else None
 
 
 def _store_pdf(invoice: Invoice, pdf: bytes) -> None:
@@ -171,8 +163,8 @@ def _store_pdf(invoice: Invoice, pdf: bytes) -> None:
     queda sense PDF i al registre."""
     owner = _pdf_owner(invoice)
     try:
-        if owner is None or not pdf:
-            raise ValueError("sense propietari o sense PDF")
+        if not pdf:
+            raise ValueError("sense PDF")
         with transaction.atomic():  # punt de desat: un error no trenca la transacció de fora
             invoice.pdf_file = files.store(
                 pdf,

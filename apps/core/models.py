@@ -1109,9 +1109,12 @@ class PrivateFile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     storage_key = models.CharField(_("clau a l'emmagatzematge"), max_length=100, unique=True)
     kind = models.CharField(_("tipus"), max_length=20, choices=Kind.choices)
+    # Buit només al PDF d'una factura a una empresa: és del club i només l'obre MG9 (decisió 108,
+    # P-592 C, provisional; T-M09-32). Una restricció de la base de dades ho garanteix.
     owner = models.ForeignKey(
-        Person, on_delete=models.PROTECT, related_name="+", verbose_name=_("propietari")
-    )
+        Person, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("propietari"),
+    )  # fmt: skip
     content_type = models.CharField(_("tipus de contingut"), max_length=100)
     size_bytes = models.PositiveBigIntegerField(_("mida (bytes)"))
     # Nom que rep qui el descarrega; el posa el codi, mai l'usuari.
@@ -1140,6 +1143,10 @@ class PrivateFile(models.Model):
                     ]
                 ),
                 name="private_file_kind_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(owner__isnull=False) | Q(kind="issued_invoice"),
+                name="private_file_owner_or_club_invoice",
             ),
         ]
         indexes = [models.Index(fields=["expires_at"], name="private_file_expires_idx")]

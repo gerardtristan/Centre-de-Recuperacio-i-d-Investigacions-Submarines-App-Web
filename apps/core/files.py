@@ -174,7 +174,9 @@ def store(
     content: bytes, *, owner, kind: str, content_type: str, download_name: str
 ) -> PrivateFile:
     """Desa un fitxer (generat per la plataforma o ja validat amb `validate_upload`) i el
-    registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge."""
+    registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge.
+    `owner=None` només per al PDF d'una factura a una empresa, que és del club (T-M09-32): cap
+    compte personal no l'obre, només MG9."""
     key = uuid.uuid4().hex
     expires_at = None
     if kind == PrivateFile.Kind.GDPR_EXPORT:
@@ -221,7 +223,11 @@ def can_access(account, file: PrivateFile) -> bool:
     if not isinstance(account, Account) or not account.is_active:
         return False
     if account.kind == Account.Kind.PERSONAL:
-        return account.person_id == file.owner_id and file.kind not in _ADMIN_ONLY_KINDS
+        return (
+            file.owner_id is not None  # un fitxer del club (T-M09-32) no és de cap persona
+            and account.person_id == file.owner_id
+            and file.kind not in _ADMIN_ONLY_KINDS
+        )
     return has_perm(account, _KIND_PERMISSION[file.kind], file.owner)
 
 
