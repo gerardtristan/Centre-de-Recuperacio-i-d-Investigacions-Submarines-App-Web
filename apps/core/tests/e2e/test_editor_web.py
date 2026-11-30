@@ -161,3 +161,50 @@ def test_a_new_page_from_a_template_starts_with_its_example(
     expect(blocks.get_by_text("Imatge amb text · Qui som")).to_be_visible()
     expect(blocks.get_by_text("Crida «Fes-te soci» · Fes-te soci")).to_be_visible()
     review("editor-plantilla-portada")
+
+
+def test_the_photo_picker_has_two_tabs(page, live_server, transactional_db, review):
+    """T-M07-30 (RN-M07-22, CA-M07-31): el selector de fotos té «Biblioteca de la web» i «Fotos
+    d'activitats»; a la segona, només les publicables amb consentiment (P-41 encès aquí)."""
+    from django.utils import timezone
+
+    from apps.activities import environment, environment_photos
+    from apps.activities.models import Activity
+    from apps.activities.tests.test_environment import env_outing
+    from apps.activities.tests.test_environment_photos import upload
+    from apps.core.models import Setting
+    from apps.website import pages
+
+    Setting.objects.filter(key=environment_photos.SWITCH).update(initial_value=True)
+    manager = make_admin("cursos.prova", "courses_manager")
+    done = env_outing(manager, title="Neteja inventada del port")
+    Activity.objects.filter(pk=done.pk).update(published_at=timezone.now())
+    done.refresh_from_db()
+    environment.record_results(done, by=manager, waste_grams=1000)
+    shown = environment_photos.mark_publishable(upload(done, manager), by=manager)
+    hidden = upload(done, manager, shows_people=True)  # sense consentiment: no hi surt
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="fotos-inventada", title="Fotos")[0]
+    pages.save_draft(web, [{"kind": "image", "width": "normal"}], president)
+
+    login_admin(page, live_server.url, president.login)
+    url = reverse("administration:website_page_editor", args=[web.pk])
+    page.goto(f"{live_server.url}{url}?bloc=0")
+    tab = page.get_by_role("tab", name="Fotos d'activitats")
+    expect(page.get_by_role("tab", name="Biblioteca de la web")).to_have_attribute(
+        "aria-selected", "true"
+    )
+    tab.click()
+    expect(tab).to_have_attribute("aria-selected", "true")
+    photo = page.get_by_text("Foto de l'activitat «Neteja inventada del port»")
+    expect(photo).to_have_count(1)
+    review("editor-selector-fotos")
+    photo.click()
+    page.get_by_role("button", name="Desa el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    assert blocks_of("fotos-inventada")[0]["media"] == f"activitat-{shown.pk}"
+    assert f"activitat-{hidden.pk}" not in page.content()
+    # En tornar-hi, s'obre la pestanya de la foto triada.
+    expect(page.get_by_role("tab", name="Fotos d'activitats")).to_have_attribute(
+        "aria-selected", "true"
+    )

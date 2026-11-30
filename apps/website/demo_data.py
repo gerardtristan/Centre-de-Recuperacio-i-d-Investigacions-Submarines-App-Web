@@ -13,7 +13,7 @@ from django.conf import settings
 
 from apps.core import consents
 
-from . import contact, media, newsletter
+from . import contact, initial_pages, media, newsletter
 from .models import ContactMessage, ContactReason, Newsletter
 
 # Fotos reals del club per a plantilles, mostres i captures (decisió 107; T-M07-20b). Només en
@@ -63,8 +63,10 @@ def create(*, secretary, admin) -> dict:
         body="Aquest any farem tres sortides a la Costa Brava.\n\nInscripcions aviat.",
     )  # fmt: skip
     photos = load_photos(admin)
+    # Les pàgines inicials amb el contingut de cris1954.cat i les seves fotos (T-M07-37).
+    initial = initial_pages.load(admin, {name: str(a.key) for name, a in photos.items()})
     return {"messages": len(rows), "subscriptions": len(SUBSCRIBERS), "drafts": 1,
-            "photos": len(photos)}  # fmt: skip
+            "photos": len(photos), "pages": initial["pages"]}  # fmt: skip
 
 
 def _entries(text: str) -> list[dict]:
@@ -80,21 +82,22 @@ def _entries(text: str) -> list[dict]:
     return entries
 
 
-def load_photos(actor) -> list:
+def load_photos(actor) -> dict:
     """Les fotos de `fotos.yml` a la biblioteca de la web, amb l'autor, el permís, el text
-    alternatiu i si hi surten persones (amb el seu permís d'imatge, 107). Sense el fitxer, cap."""
+    alternatiu i si hi surten persones (amb el seu permís d'imatge, 107). Sense el fitxer, cap.
+    {fitxer: foto}, en l'ordre de `fotos.yml`."""
     index = PHOTOS / "fotos.yml"
     if not index.exists():
-        return []
-    assets = []
+        return {}
+    assets = {}
     for entry in _entries(index.read_text(encoding="utf-8")):
         path = PHOTOS / entry["fitxer"]
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png") or not path.exists():
             continue
         people = entry.get("persones") == "sí"
-        assets.append(media.store_image(
+        assets[entry["fitxer"]] = media.store_image(
             path.read_bytes(), actor=actor, alt_text=entry.get("alt", "")[:300],
             shows_people=people, people_consent=people, author=entry.get("autor", "C.R.I.S."),
             licence_note=entry.get("permis", "")[:300],
-        ))  # fmt: skip
+        )  # fmt: skip
     return assets

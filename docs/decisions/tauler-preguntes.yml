@@ -1417,6 +1417,17 @@ opcions:
       És la més propera per a cada una i no esborra res; les pàgines inicials reals (T-M07-37)
       podran canviar la plantilla des de l'editor.
     data: 2026-11-28
+  P-751:
+    opcions:
+      A: "Com s'ha fet: la galeria de cartells a «/galeria-d-activitats/» (el menú «Activitats» hi porta) i les àncores del menú (`/#qui-som`, `/#serveis`, `/#on-som`) a la portada, que encara no porta les marques de secció."
+      B: "El menú «Activitats» porta a la llista real del 02 (`/activitats/`) i la galeria de cartells queda fora del menú."
+      C: "Una sola pàgina «Activitats»: la llista del 02 i, a sota, els cartells antics, a l'adreça del 02."
+    recomanada: B
+    perque: >-
+      La llista del 02 és la que es manté al dia sola i porta a inscriure's; els cartells són
+      història. A és el que fa servir ara el carril perquè és el mateix menú que la web actual, i
+      passar a B és editar un enllaç. Les àncores necessiten un camp d'àncora al bloc de títol.
+    data: 2026-11-30
 noves:
   P-412:
     opcions:

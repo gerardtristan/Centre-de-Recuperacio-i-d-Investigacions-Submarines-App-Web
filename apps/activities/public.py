@@ -37,6 +37,8 @@ RN-M07-21 i 22):
   consentiment, d'una activitat feta i publicada. Amb `activities.environment_photos_enabled`
   apagat (P-41), cap. Mai carnets de titulació (104), avatars ni documents: no surten d'aquí.
   Sense l'autor (és un nom; P-690) i amb un text alternatiu fet amb el títol de l'activitat.
+- `publishable_photo(pk)`: una sola foto, si encara és publicable; el 07 la torna a comprovar
+  cada vegada que la fa servir (T-M07-30).
 - **Preu i foto per als blocs del 07** (P-683): cada activitat porta `price_cents` (el preu que
   veu un visitant, `_visitor_price`) i, a `public_past_list`, `photo` (la primera foto
   publicable o `None`). `public_list` també filtra per `department`.
@@ -283,3 +285,13 @@ def publishable_photos(activity, *, today=None) -> list[PublicPhoto]:
     )
     alt = _("Foto de l'activitat «%(title)s»") % {"title": found.title}
     return [PublicPhoto(p.pk, found.pk, p.content_type, alt) for p in photos]
+
+
+def publishable_photo(pk, *, today=None) -> PublicPhoto | None:
+    """Una foto publicable (T-M07-30), o `None` si no existeix o ja no ho és."""
+    activity = (
+        EnvironmentalPhoto.objects.filter(pk=pk).values_list("result__activity", flat=True).first()
+    )
+    if activity is None:
+        return None
+    return next((p for p in publishable_photos(activity, today=today) if p.pk == pk), None)

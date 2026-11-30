@@ -670,3 +670,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-24](T-M07-24.md) | SEO de la web pública: mapa del lloc, robots, adreça canònica i 301 en canviar l'adreça d'una pàgina (carril B) | 30/11/2026 13:18 | (vegeu la branca) | 7 noves | [A comprovar] |
 | [T-M07-27](T-M07-27.md) | CSP de la web pública (tot del mateix origen; YouTube només amb l'ajust) i recursos del mateix origen (carril B) | 30/11/2026 13:30 | (vegeu la branca) | 10 noves i 6 e2e | [A comprovar] |
 | [T-M07-08c](T-M07-08c.md) | Notícies per pàgines de `website.news_page_size` (carril B) | 30/11/2026 13:34 | (vegeu la branca) | 8 noves i 1 e2e | [A comprovar] |
+| [T-M07-30](T-M07-30.md) | Selector de fotos amb dues pestanyes: biblioteca i fotos d'activitats publicables (en part: pintar-les a la web és del nucli; carril E) | 30/11/2026 13:33 | af759058 | 15 noves i 1 e2e | [A comprovar] |
+| [T-M07-28](T-M07-28.md) | E2E de l'editor de principi a fi: plantilla, editar, arrossegar, vista prèvia, programar, publicar i restaurar (carril E) | 30/11/2026 13:36 | 90e887a0 | 1 e2e nova | [A comprovar] |
+| [T-M07-37](T-M07-37.md) | Pàgines inicials de l'editor amb el contingut de cris1954.cat i el mateix menú (segona part, feta; carril E) | 30/11/2026 13:49 | 25668757 | 7 noves i 1 e2e | [A comprovar] |
