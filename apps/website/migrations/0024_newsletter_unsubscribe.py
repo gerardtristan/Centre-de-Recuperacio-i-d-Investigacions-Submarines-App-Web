@@ -24,7 +24,7 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("website", "0014_menus"), ("core", "0013_business_settings")]
+    dependencies = [("website", "0023_page_templates"), ("core", "0013_business_settings")]
 
     operations = [
         migrations.AddField(
@@ -40,6 +40,7 @@ class Migration(migrations.Migration):
                     ("requested", "Demanada"),
                     ("confirmed", "Confirmada"),
                     ("unsubscribed", "Baixa"),
+                    ("client", "Alta per l'excepció de client"),
                     ("preference", "Canvi de preferència"),
                 ],
                 max_length=20,

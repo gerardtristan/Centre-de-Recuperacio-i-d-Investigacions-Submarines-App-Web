@@ -33,7 +33,14 @@ from apps.core.models import Consent, OutgoingEmail
 from apps.core.permissions import has_perm
 from apps.core.persons import ANONYMOUS_EMAIL_DOMAIN
 
-from .models import Newsletter, NewsletterDelivery, NewsletterEvent, NewsletterSubscription
+from . import clients
+from .models import (
+    Newsletter,
+    NewsletterDelivery,
+    NewsletterEvent,
+    NewsletterNoticeDismissal,
+    NewsletterSubscription,
+)
 
 ENABLED = "website.newsletter_enabled"
 CONFIRM_HOURS = "website.newsletter_confirm_hours"
@@ -56,7 +63,13 @@ def subscribe(email: str, *, legal_text, now=None) -> tuple[NewsletterSubscripti
     )
     # El correu de confirmació (T-M07-13b) va sempre a la cua (`mail.queue_email`), mai en línia:
     # el temps de resposta no ha de dir si el correu ja hi era (RN-M07-08).
-    if subscription is not None and subscription.status == Status.CONFIRMED:
+    # Una alta per l'excepció de client (T-M07-36) no és un consentiment: passa a la doble
+    # confirmació com qualsevol altra.
+    if (
+        subscription is not None
+        and subscription.status == Status.CONFIRMED
+        and subscription.basis == NewsletterSubscription.Basis.CONSENT
+    ):
         return subscription, False
     # Una petició nova no invalida l'enllaç pendent que encara val: si no, un tercer el podria
     # anul·lar a cada petició encara que el límit per destinatari no deixi enviar-ne cap altre.
@@ -67,6 +80,7 @@ def subscribe(email: str, *, legal_text, now=None) -> tuple[NewsletterSubscripti
     )
     subscription = subscription or NewsletterSubscription(email=normalise(email))
     subscription.status, subscription.legal_text = Status.PENDING, legal_text
+    subscription.basis = NewsletterSubscription.Basis.CONSENT
     if not keep:
         subscription.token, subscription.requested_at = secrets.token_urlsafe(32), now
     subscription.save()
@@ -121,9 +135,13 @@ def unsubscribe(token: str, *, now=None) -> None:
     subscription = _by_token(token)
     if subscription is not None:
         person = _member_person(subscription.email)
+        clients.object_to(subscription.email)  # T-M07-36: una baixa també és dir que no
         forget(subscription, now=now)
-        if person is not None:
+        if person is not None and subscription.basis == subscription.Basis.CONSENT:
             consents.withdraw(person, TEXT_KIND, channel=Consent.Channel.WEB)
+            # T-M07-34: la baixa en substitueix el correu; sense això l'avís tornaria a sortir.
+            for account in person.accounts.filter(kind="personal"):
+                dismiss_member_notice(account)
 
 
 # --- Baixa d'un clic i pàgina de baixa (T-M07-33; 108, C.5; P-622 B, P-428) -------------------
@@ -226,10 +244,35 @@ def member_subscription(account) -> NewsletterSubscription | None:
 @transaction.atomic
 def unsubscribe_member(account, *, request=None) -> None:
     subscription = member_subscription(account)
+    clients.object_to(account.login)  # T-M07-36
     if subscription is not None:
         forget(subscription)
     consents.withdraw(account.person, TEXT_KIND, channel=Consent.Channel.WEB, by=account,
                       request=request)  # fmt: skip
+    dismiss_member_notice(account)  # T-M07-34: qui es dona de baixa no torna a veure l'avís
+
+
+def show_member_notice(account) -> bool:
+    """T-M07-34 (decisió 108, C.6): l'avís discret per subscriure's surt a un compte personal que
+    no té cap subscripció amb el seu correu d'entrada (P-630 A) i no l'ha tancat, només amb el
+    butlletí encès i el text publicat. Qui ja l'ha demanat, hi està o se n'ha donat de baixa no el
+    veu: no s'insisteix a qui ha dit que no."""
+    from apps.accounts.models import Account
+
+    if getattr(account, "kind", None) != Account.Kind.PERSONAL or not business_settings.get(
+        ENABLED
+    ):
+        return False
+    if consents.current_text(TEXT_KIND) is None:
+        return False
+    if NewsletterNoticeDismissal.objects.filter(account=account).exists():
+        return False
+    return member_subscription(account) is None
+
+
+def dismiss_member_notice(account) -> None:
+    """Es recorda per compte (una fila), no amb una galeta."""
+    NewsletterNoticeDismissal.objects.get_or_create(account=account)
 
 
 # --- Casella en crear el compte i a «Fer-se soci» (T-M07-32; 108, C.2; RN-M07-06) -------------
@@ -280,8 +323,12 @@ def on_email_verified(sender, *, account, request=None, **kwargs):
 
 
 def recipients():
-    """Els únics que reben un butlletí (RN-M07-06): els confirmats."""
-    return NewsletterSubscription.objects.filter(status=Status.CONFIRMED)
+    """Els únics que reben un butlletí (RN-M07-06): els confirmats. Els de l'excepció de client
+    (T-M07-36), només amb `website.client_exception_enabled` encès."""
+    found = NewsletterSubscription.objects.filter(status=Status.CONFIRMED)
+    if not clients.enabled():
+        found = found.exclude(basis=NewsletterSubscription.Basis.CLIENT)
+    return found
 
 
 # --- Redactar i enviar (T-M07-14; P-M07-F, RN-M07-06 i 14; CA-M07-08) --------------------------

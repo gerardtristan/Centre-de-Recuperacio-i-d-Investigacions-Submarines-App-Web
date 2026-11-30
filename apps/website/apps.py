@@ -7,12 +7,15 @@ class WebsiteConfig(AppConfig):
 
     def ready(self):
         from apps.accounts.signals import email_verified
+        from apps.core import events
         from apps.core import privacy as core_privacy
 
-        from . import newsletter, privacy
+        from . import clients, newsletter, privacy
 
         # T-M07-32 (108, C.2): la casella del compte nou subscriu en confirmar el correu.
         email_verified.connect(newsletter.on_email_verified, dispatch_uid="website-newsletter")
+        # T-M07-36 (decisió 108, C.3): l'excepció de client escolta els pagaments (apagada, res).
+        events.subscribe(events.CHARGE_PAID, clients.on_charge_paid)
 
         # T-M07-15 (CA-M07-21): l'exportació i l'esborrat RGPD dels missatges i del butlletí.
         core_privacy.register(

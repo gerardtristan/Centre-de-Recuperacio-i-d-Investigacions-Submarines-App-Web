@@ -164,7 +164,7 @@ MAP = {
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
-        "templates/activities/guest_enrol.html",
+        "templates/activities/public_detail.html",
         "templates/activities/activity_detail.html",
     ),
     "test_activitats_inscripcio_soci.py": (
@@ -318,8 +318,14 @@ MAP = {
         "apps/website/editor.py",
         "apps/website/editor_forms.py",
         "apps/website/editor_views.py",
+        "apps/website/editor_live.py",
+        "apps/website/versions_views.py",
+        "apps/website/schedule.py",
         "apps/website/admin_urls.py",
         "static/js/editor-web.js",
+        "static/js/previa-web.js",
+        "static/js/video-web.js",
+        "apps/website/video.py",
         "templates/website/admin/page*.html",
     ),
     "test_web_admin_continguts.py": (
@@ -371,6 +377,11 @@ MAP = {
         "templates/website/_mira_com_es_fa.html",
         "templates/payments/charge.html",
     ),
+    "test_web_menu.py": (
+        "apps/website/menu_admin_views.py",
+        "apps/website/menus.py",
+        "templates/website/admin/menu*.html",
+    ),
     "test_compte_rapid.py": (
         "apps/accounts/signup.py",
         "apps/accounts/signup_views.py",
@@ -382,11 +393,6 @@ MAP = {
         "apps/accounts/email_login_views.py",
         "templates/accounts/email_login*.html",
     ),
-    "test_web_menu.py": (
-        "apps/website/menu_admin_views.py",
-        "apps/website/menus.py",
-        "templates/website/admin/menu*.html",
-    ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
         "apps/website/help.py",
@@ -396,6 +402,16 @@ MAP = {
         "apps/website/views.py",
         "apps/website/newsletter.py",
         "templates/website/my_newsletter.html",
+    ),
+    "test_web_destacades.py": (
+        "apps/website/featured_views.py",
+        "apps/website/featured.py",
+        "templates/website/admin/featured.html",
+    ),
+    "test_avis_butlleti.py": (
+        "apps/website/templatetags/website_nav.py",
+        "templates/website/_avis_butlleti.html",
+        "templates/core/home.html",
     ),
     "test_web_fluxos_07.py": (
         "apps/website/views.py",
