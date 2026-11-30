@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n website_seo %}
 {# T-M07-10 (P-M07-G; RN-M07-10 i 11): un tutorial publicat, amb els passos escrits (text escapat). La foto, per la vista pública que la comprova a cada petició (P-489), només amb les fotos públiques enceses (D2) i si encara es pot publicar. El vídeo espera la decisió 106. #}
 {% block title %}{{ tutorial.title }} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Ajuda" %}{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url %}">{% endblock %}
 {% block content %}
   <article class="columna-principal" aria-labelledby="titol-tutorial">{# T-DX-151: els blocs, espaiats com al cos (l'article no és fill directe de .cos-compte) #}
     <p class="etiqueta-seccio"><a href="{% url 'website:help' %}">{% translate "Ajuda" %}</a></p>

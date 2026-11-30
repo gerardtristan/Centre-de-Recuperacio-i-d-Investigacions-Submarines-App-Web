@@ -667,3 +667,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-35](T-M07-35.md) | Benvinguda i seguiment per fer-se soci, apagats fins a la P-770 (decisió 108, C.4; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 6 noves | [A comprovar] |
 | [T-M07-38](T-M07-38.md) | El Responsable de comunicació manté la web a la matriu inicial (P-43 B, provisional; carril C2) | 30/11/2026 13:41 | (vegeu la PR) | 28 noves | [A comprovar] |
 | [T-M07-26](T-M07-26.md) | WP1 partit en WP1a, WP1b i WP10 i flux de revisió apagat d'inici (part a; carril C2) | 30/11/2026 13:47 | (vegeu la PR) | 6 noves | [A comprovar] |
+| [T-M07-24](T-M07-24.md) | SEO de la web pública: mapa del lloc, robots, adreça canònica i 301 en canviar l'adreça d'una pàgina (carril B) | 30/11/2026 13:18 | (vegeu la branca) | 7 noves | [A comprovar] |
+| [T-M07-27](T-M07-27.md) | CSP de la web pública (tot del mateix origen; YouTube només amb l'ajust) i recursos del mateix origen (carril B) | 30/11/2026 13:30 | (vegeu la branca) | 10 noves i 6 e2e | [A comprovar] |
+| [T-M07-08c](T-M07-08c.md) | Notícies per pàgines de `website.news_page_size` (carril B) | 30/11/2026 13:34 | (vegeu la branca) | 8 noves i 1 e2e | [A comprovar] |

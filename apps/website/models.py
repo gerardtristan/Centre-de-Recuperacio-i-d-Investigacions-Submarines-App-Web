@@ -224,10 +224,11 @@ def _valid_menu_url(url: str) -> bool:
     if not url.startswith("/") or url.startswith("//") or "\\" in url:
         return False
     try:
-        resolve(url.split("?")[0].split("#")[0])
+        match = resolve(url.split("?")[0].split("#")[0])
     except Resolver404:
         return False
-    return True
+    # `/<slug>/` sempre resol (T-M07-24): una pàgina s'enllaça amb `page`, no amb l'adreça.
+    return match.view_name != "website:page"
 
 
 class SiteChrome(AppendOnlyModel):
@@ -781,3 +782,21 @@ class ClientObjection(models.Model):
 
     def __str__(self):
         return self.email_hash[:8]
+
+
+class Redirect(models.Model):
+    """L'adreça anterior d'una pàgina publicada (RN-M07-18, T-M07-24): respon amb una 301 cap a
+    l'adreça actual de la pàgina. La crea `pages.save_page` en canviar-ne el `slug`."""
+
+    from_path = models.CharField(_("adreça anterior"), max_length=80, unique=True)
+    page = models.ForeignKey(
+        Page, on_delete=models.PROTECT, related_name="redirects", verbose_name=_("pàgina")
+    )
+    created_at = models.DateTimeField(_("creada"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("redirecció")
+        verbose_name_plural = _("redireccions")
+
+    def __str__(self):
+        return self.from_path

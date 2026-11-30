@@ -25,7 +25,7 @@ from apps.core.permissions import has_perm
 
 from . import blocks as catalog
 from . import media
-from .models import Page, PageDraft, PageVersion
+from .models import Page, PageDraft, PageVersion, Redirect
 
 PERMISSION = "website.pages"  # WP1a
 PUBLISH_PERMISSION = "website.publish"  # WP1b (T-M07-26)
@@ -109,10 +109,17 @@ def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
     if unknown:
         raise ValueError(f"Camps no editables: {sorted(unknown)}")
     page = page or Page()
+    old_slug = Page.objects.filter(pk=page.pk).values_list("slug", flat=True).first()
     for name, value in fields.items():
         setattr(page, name, value)
     page.full_clean()
-    page.save()
+    with transaction.atomic():
+        page.save()
+        # RN-M07-18 (T-M07-24): l'adreça nova és de la pàgina, i l'anterior d'una publicada hi
+        # porta amb una 301. Les redireccions antigues segueixen la pàgina (`Redirect.page`).
+        Redirect.objects.filter(from_path=f"/{page.slug}/").delete()
+        if old_slug and old_slug != page.slug and page.status == Page.Status.PUBLISHED:
+            Redirect.objects.update_or_create(from_path=f"/{old_slug}/", defaults={"page": page})
     return page, share_warnings(page)
 
 

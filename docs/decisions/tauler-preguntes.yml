@@ -2067,3 +2067,15 @@ noves:
       La 108 demana seguiment sense insistir; un sol correu és el mínim que compleix i els dies i
       els textos ja són ajustos. B es pot fer després sense tocar dades; D seria massa insistent.
     data: 2026-11-30
+  P-760:
+    opcions:
+      A: "10 notícies per pàgina, canviable de 5 a 50 a «Ajustos»."
+      B: "20 per pàgina."
+      C: "Totes en una sola pàgina, sense paginar."
+      D: "Paginar per any (una pàgina per temporada)."
+    recomanada: A
+    perque: >-
+      Deu es llegeixen bé al mòbil sense desplaçar-se gaire; com que és un ajust, la persona que
+      porta la web el pot canviar sense codi. C es fa llarga amb els anys i D obliga a triar un any
+      abans de veure les últimes.
+    data: 2026-11-30
