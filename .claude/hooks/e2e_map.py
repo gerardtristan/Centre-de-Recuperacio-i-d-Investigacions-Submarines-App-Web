@@ -314,6 +314,12 @@ MAP = {
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),
+    "test_probador_editor.py": (
+        "static/js/probador-previa.js",
+        "static/css/editor-web.css",
+        "static/css/probador.css",
+        "templates/website/admin/page_editor.html",
+    ),
     "test_editor_web.py": (
         "apps/website/editor.py",
         "apps/website/editor_forms.py",

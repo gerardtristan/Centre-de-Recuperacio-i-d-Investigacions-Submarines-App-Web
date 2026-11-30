@@ -19,10 +19,6 @@ STANDALONE = {
     "administration:change_temporary_credential",
     "administration:totp_enrol",
     "administration:private_file",
-    # T-M07-06a: l'editor de la web, fins que DISSENY hi posi l'entrada del menú (T-DX-160).
-    "administration:website_pages",
-    "administration:website_page_editor",
-    "administration:website_page_editor_action",
     # T-M07-21 (WP9): fins que DISSENY hi posi l'entrada «Web pública › Menú» (T-DX-171).
     "administration:website_menu",
     "administration:website_menu_item_add",
@@ -34,8 +30,7 @@ STANDALONE = {
     "administration:website_page_share",
     "administration:website_page_publish",
     "administration:website_page_revert",
-    # T-M07-22: versions (des de l'editor) i les seves accions, només POST.
-    "administration:website_page_versions",
+    # T-M07-22: les accions de les versions, només POST (la pantalla de versions marca «Pàgines»).
     "administration:website_page_schedule",
     "administration:website_page_schedule_cancel",
     "administration:website_page_retire",
