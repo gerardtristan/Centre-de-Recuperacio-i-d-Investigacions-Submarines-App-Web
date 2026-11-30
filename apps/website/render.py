@@ -26,7 +26,7 @@ només amb el seu ajust encès.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.http import Http404
 from django.template.loader import select_template
@@ -184,6 +184,10 @@ def _render(blocks, page, images) -> str:
     return mark_safe("".join(parts))  # noqa: S308 (plantilles amb l'escapament automàtic)
 
 
+def _session_url(key: str) -> str:
+    return reverse("administration:website_photo", args=[key])
+
+
 def _served(key: str) -> bool:
     if catalog.activity_photo(key):  # ja comprovada amb el 02 a `_images`
         return True
@@ -202,9 +206,12 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     images = _images(blocks)
     if not preview:
         return _render(blocks, page, images)
-    # shortcut: la vista de fotos és pública i només serveix les publicades; fins a la vista amb
-    # sessió (torn del nucli), una foto nova de l'esborrany surt com a `None` a la vista prèvia.
-    images = {key: image for key, image in images.items() if _served(key)}
+    # Una foto de l'esborrany que la web pública encara no serveix, per la vista amb sessió
+    # (T-M07-30): la vista prèvia només s'obre amb sessió i WP1a.
+    images = {
+        key: image if _served(key) else replace(image, url=_session_url(key))
+        for key, image in images.items()
+    }
     parts = []
     for index, block in enumerate(blocks):
         html = _render([block], page, images)

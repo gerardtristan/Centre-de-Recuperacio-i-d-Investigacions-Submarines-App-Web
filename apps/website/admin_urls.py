@@ -4,7 +4,14 @@ dins de l'espai de noms `administration`. Totes demanen sessió i permís."""
 from django.urls import path
 
 from . import admin_views as views
-from . import editor_live, editor_views, featured_views, library_views, versions_views
+from . import (
+    editor_live,
+    editor_views,
+    featured_views,
+    library_views,
+    photo_views,
+    versions_views,
+)
 from . import help_admin_views as help_views
 from . import menu_admin_views as menu_views
 from . import news_admin_views as news_views
@@ -54,6 +61,8 @@ urlpatterns = [
         editor_live.revert_view,
         name="website_page_revert",
     ),
+    # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
+    path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
     # T-M07-29 (WP1): activitats destacades.
     path("web/destacades/", featured_views.featured_view, name="website_featured"),
     path("web/destacades/afegeix/", featured_views.featured_add_view, name="website_featured_add"),
