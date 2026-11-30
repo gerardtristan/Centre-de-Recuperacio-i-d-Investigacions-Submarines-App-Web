@@ -158,10 +158,12 @@ ONE_CLICK = ("List-Unsubscribe", "One-Click")  # RFC 8058: l'únic cos que s'acc
 @login_not_required
 @csrf_exempt  # només la baixa d'un clic del programa de correu; la resta va per `_unsubscribe_page`
 @never_cache
-@switched_on(newsletter.ENABLED)
 @require_http_methods(["GET", "POST"])
 def newsletter_unsubscribe_view(request, token):
-    """T-M07-33 (108, C.5): obrir l'enllaç (GET) només mostra la pàgina, perquè els antivirus i
+    """Funciona sempre, també amb el butlletí apagat: els correus de seguiment (T-M07-35) porten
+    l'enllaç i `List-Unsubscribe` (LSSI; revisió del lot 3).
+
+    T-M07-33 (108, C.5): obrir l'enllaç (GET) només mostra la pàgina, perquè els antivirus i
     les previsualitzacions obren els enllaços sols. La baixa és el POST del botó (amb CSRF) o el
     POST d'un clic del programa de correu (RFC 8058), i és idempotent."""
     if request.method == "POST" and request.POST.get(ONE_CLICK[0]) == ONE_CLICK[1]:

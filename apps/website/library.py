@@ -23,7 +23,7 @@ from apps.core import audit
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
-from .models import Pattern, PatternVersion, SharedBlock, SharedBlockVersion
+from .models import PageDraft, Pattern, PatternVersion, SharedBlock, SharedBlockVersion
 from .pages import require
 
 PATTERNS_PERMISSION = "website.patterns"  # WP10 (T-M07-26)
@@ -75,7 +75,14 @@ def save_shared(shared, block: dict, actor) -> SharedBlockVersion:
         if SharedBlock.objects.filter(name=_name(shared)).exists():
             raise ValidationError(_("Ja hi ha un bloc compartit amb aquest nom."))
         shared = SharedBlock.objects.create(name=_name(shared))
-    return _version(shared, SharedBlockVersion, "shared", actor, block=block)
+    version = _version(shared, SharedBlockVersion, "shared", actor, block=block)
+    # RN-M07-24 (revisió del lot 3): una pàgina enviada a revisió que fa servir aquest bloc ja no
+    # porta el contingut revisat; torna a demanar revisió.
+    for draft in PageDraft.objects.select_for_update().exclude(review_revision=None):
+        if any(ref.get("shared") == shared.pk for ref in _refs(draft.blocks)):
+            draft.review_revision = None
+            draft.save(update_fields=["review_revision"])
+    return version
 
 
 def pattern_blocks(pattern: Pattern) -> list:

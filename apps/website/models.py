@@ -319,6 +319,9 @@ class ScheduledAction(models.Model):
         _("estat"), max_length=20, choices=Status.choices, default=Status.PENDING
     )
     error = models.CharField(_("per què no s'ha pogut fer"), max_length=300, blank=True)
+    # La revisió de l'esborrany que es va programar per publicar: si ha canviat, no es publica
+    # (revisió del lot 3). Buida a les retirades i a les programades abans d'aquest camp.
+    revision = models.PositiveIntegerField(_("revisió programada"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("acció programada")

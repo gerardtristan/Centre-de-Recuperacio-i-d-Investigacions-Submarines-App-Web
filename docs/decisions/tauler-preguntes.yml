@@ -2114,3 +2114,14 @@ noves:
       (destacades) ni pàgines d'altres (blocs compartits). B i C es poden afegir després sense
       tocar dades; D afectaria pàgines que no són seves.
     data: 2026-11-30
+  P-774:
+    opcions:
+      A: "Deixar-ho com és (el fitxer sencer) i provar-ho en un iPhone real abans d'encendre la pujada de vídeos."
+      B: "Respondre a les peticions `Range` a la vista pública (trossos del fitxer, 206)."
+      C: "Servir els vídeos des de l'emmagatzematge amb un enllaç signat de curta durada, que ja accepta `Range`."
+      D: "No oferir vídeo propi: només YouTube amb clic per carregar."
+    recomanada: A
+    perque: >-
+      La pujada de vídeos és apagada (P-687) i cap visitant no en veu cap. Provar-ho en un iPhone
+      diu si cal B, que és un canvi petit a la vista; C trauria el control per petició.
+    data: 2026-11-30

@@ -6,6 +6,7 @@ amb la fila bloquejada i el registre (`website.tutorial_*`)."""
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.core.files.storage import storages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -81,8 +82,9 @@ UPLOAD_FIELDS = ("video_file", "video_author", "video_licence", "video_shows_peo
                  "video_people_consent")  # fmt: skip
 
 
-def _upload(form, actor):
-    """El vídeo pujat passa a ser el del tutorial; els camps de la pujada no són del tutorial."""
+def _upload(form, actor, stored: list):
+    """El vídeo pujat passa a ser el del tutorial; els camps de la pujada no són del tutorial.
+    `stored` rep el vídeo desat, per esborrar-ne el fitxer si el tutorial no es desa."""
     data = {k: v for k, v in form.cleaned_data.items() if k not in UPLOAD_FIELDS}
     uploaded = form.cleaned_data.get("video_file")
     if uploaded:
@@ -94,6 +96,7 @@ def _upload(form, actor):
             author=form.cleaned_data["video_author"],
             licence_note=form.cleaned_data["video_licence"],
         )  # fmt: skip
+        stored.append(data["video"])
     return data
 
 
@@ -120,12 +123,16 @@ def admin_edit_view(request, pk=None):
         request.POST or None, request.FILES or None, instance=tutorial, can_upload=can_upload
     )
     if request.method == "POST" and form.is_valid():
+        stored = []
         try:
-            # Si el tutorial no es desa, el vídeo pujat no queda a la biblioteca.
+            # Si el tutorial no es desa, el vídeo pujat no queda a la biblioteca ni el seu fitxer
+            # (pot portar persones i el lloc, P-687; revisió del lot 3).
             with transaction.atomic():
-                data = _upload(form, request.user)
+                data = _upload(form, request.user, stored)
                 tutorial = help.save_tutorial(tutorial, actor=request.user, **data)
         except ValidationError as error:
+            for asset in stored:
+                storages["private"].delete(asset.storage_key)
             form.add_error(None, error)
         else:
             messages.success(request, _("Tutorial desat."))

@@ -58,8 +58,8 @@ def test_changing_a_shared_block_takes_its_pages_out_of_review(page, admin):  # 
 
 
 def test_a_video_uploaded_with_a_tutorial_that_is_not_saved_leaves_no_file(
-    admin,
-    monkeypatch,  # noqa: F811
+    admin,  # noqa: F811
+    monkeypatch,
 ):
     Setting.objects.filter(key=media.VIDEO_UPLOADS).update(initial_value=True)
     uploaded = []

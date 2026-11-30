@@ -2,8 +2,9 @@
 comunicació manté la web. Té a la matriu inicial el mateix que l'actual WP1 (Administrador i
 President): pàgines, notícies, fotos, ajuda, butlletí, menús i capçalera, i els ajustos de
 contingut de la web (veure l'apartat i editar la portada, les dades de contacte i les
-alternatives de la baixa). Res de dades personals (contacte, llistat de subscriptors) ni cap
-interruptor. Una versió nova de la matriu (060). Còpia fixa: una migració no importa el catàleg."""
+alternatives de la baixa). Ni la safata de contacte ni el llistat de subscriptors, ni cap
+interruptor; però WP3 (`website.media`, la biblioteca de fotos) sí que toca dades personals: les
+fotos poden portar persones, amb el seu consentiment (revisió del lot 3). Una versió nova de la matriu (060). Còpia fixa: una migració no importa el catàleg."""
 
 from django.db import migrations
 from django.db.models import Max

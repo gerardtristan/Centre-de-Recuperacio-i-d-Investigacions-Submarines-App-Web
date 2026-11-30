@@ -57,8 +57,10 @@ def schedule(page, action: str, run_at, actor) -> ScheduledAction:
         raise ValidationError(_("Aquesta acció no es pot programar."))
     if run_at <= timezone.now():
         raise ValidationError(_("Tria un moment que encara no hagi passat."))
+    # Es publica l'esborrany que ha vist qui ho programa, no el que hi hagi en executar-se.
+    revision = pages.draft_state(page)[1] if action == ScheduledAction.Action.PUBLISH else None
     item = ScheduledAction.objects.create(page=page, action=action, run_at=run_at,
-                                          created_by=actor)  # fmt: skip
+                                          created_by=actor, revision=revision)  # fmt: skip
     audit.record(ACTION_SCHEDULED, actor=actor, target=page, field=action, new=run_at.isoformat())
     return item
 
@@ -81,7 +83,12 @@ def _run(item: ScheduledAction) -> None:
     actor = item.created_by
     if item.action == ScheduledAction.Action.PUBLISH:
         note = _("Publicació programada")
-        pages.publish_draft(item.page, actor, note)
+        try:
+            pages.publish_draft(item.page, actor, note, revision=item.revision)
+        except pages.DraftConflict:
+            raise ValidationError(
+                _("L'esborrany ha canviat després de programar-ho: cal tornar-ho a programar.")
+            ) from None
     else:
         pages.retire_page(item.page, actor)
 

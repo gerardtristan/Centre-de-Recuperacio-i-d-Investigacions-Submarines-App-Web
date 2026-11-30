@@ -200,8 +200,8 @@ def test_only_confirmed_subscriptions_are_recipients(text):
 
 @pytest.mark.parametrize("method", ["head", "put"])
 @pytest.mark.parametrize(
-    "url", [URL, "/butlleti/confirmar/x/", "/butlleti/baixa/x/"], ids=["form", "confirm", "baixa"]
-)
+    "url", [URL, "/butlleti/confirmar/x/"], ids=["form", "confirm"]
+)  # la baixa funciona sempre (revisió del lot 3): un altre mètode hi és 405
 def test_ca_m07_10_switched_off_any_method_is_not_found(client, method, url):
     """Revisió de la #582: l'interruptor es mira abans del mètode."""
     assert getattr(client, method)(url).status_code == 404
