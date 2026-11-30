@@ -661,3 +661,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
+| [T-M07-24](T-M07-24.md) | SEO de la web pública: mapa del lloc, robots, adreça canònica i 301 en canviar l'adreça d'una pàgina (carril B) | 30/11/2026 13:18 | (vegeu la branca) | 7 noves | [A comprovar] |
