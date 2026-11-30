@@ -11,20 +11,7 @@
       <div class="accions"><button class="boto boto-principal" type="submit" name="accio" value="baixa">{% translate "Dona'm de baixa" %}</button></div>
       <p class="text-2">{% translate "No caldrà fer res més: no rebràs cap altre butlletí." %}</p>
     </form>
-    {% if form.fields.choice.choices %}
-      <details{% if form.errors %} open{% endif %}>
-        <summary>{% translate "O prefereixes rebre'n menys?" %}</summary>
-        <form class="formulari" method="post">
-          {% csrf_token %}
-          <fieldset>
-            <legend>{{ form.choice.label }}</legend>
-            {% for radio in form.choice %}<label class="casella" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
-            {{ form.choice.errors }}
-          </fieldset>
-          <div class="accions"><button class="boto" type="submit" name="accio" value="preferencia">{% translate "Desa la preferència" %}</button></div>
-        </form>
-      </details>
-    {% endif %}
+    {% include "website/_newsletter_alternatives.html" %}
   {% elif unsubscribed %}
     <h1>{% translate "T'has donat de baixa" %}</h1>
     <div class="avis avis-ok" role="status">{% translate "No rebràs cap més butlletí del club. Els avisos de les teves quotes i activitats continuaran arribant: no són el butlletí." %}</div>

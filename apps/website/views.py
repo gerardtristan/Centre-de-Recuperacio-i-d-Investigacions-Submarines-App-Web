@@ -216,7 +216,20 @@ def my_newsletter_view(request):
     if request.method == "POST" and text is not None:
         if request.POST.get("accio") == "baixa":
             newsletter.unsubscribe_member(account, request=request)
-            messages.success(request, _("T'has donat de baixa del butlletí."))
+            messages.success(
+                request,
+                _(
+                    "T'has donat de baixa del butlletí. Els avisos de les teves quotes i "
+                    "activitats continuaran arribant: no són el butlletí."
+                ),
+            )
+        elif request.POST.get("accio") == "preferencia":
+            # T-M07-33 (P-428): les mateixes alternatives que la pàgina de baixa.
+            subscription = newsletter.member_subscription(account)
+            choice = request.POST.get("choice", "")
+            if subscription is not None and choice in newsletter.alternatives():
+                newsletter.set_preference(subscription.token, choice)
+                messages.success(request, _("Desat. Cada butlletí continua portant l'enllaç de baixa."))
         elif request.POST.get("accept_newsletter"):
             # 108 (C.2; substitueix la P-631): el correu d'entrada és verificat, subscriu ara.
             consents.grant_accepted(
@@ -232,6 +245,9 @@ def my_newsletter_view(request):
     subscription = newsletter.member_subscription(account)
     status = subscription.status if subscription is not None else ""
     context = {"text": text, "status": status, "email": account.login}
+    if status == "confirmed":
+        initial = {"choice": subscription.preference} if subscription.preference else None
+        context["form"] = PreferenceForm(newsletter.alternatives(), initial=initial)
     return render(request, "website/my_newsletter.html", context)
 
 

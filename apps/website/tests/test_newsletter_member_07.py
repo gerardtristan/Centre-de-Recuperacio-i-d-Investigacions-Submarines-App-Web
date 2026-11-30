@@ -109,3 +109,15 @@ def test_a_personal_account_that_is_not_active_does_not_get_the_consent(
     newsletter.confirm(subscription.token)
     assert NewsletterSubscription.objects.get().status == S.CONFIRMED
     assert not Consent.objects.filter(person=personal_account.person).exists()
+
+
+def test_33_the_member_can_choose_an_alternative_without_unsubscribing(member, client, enabled, text):
+    """T-M07-33 (P-428; wireframe, pantalla 4): les mateixes alternatives a l'àrea del soci."""
+    client.post(URL, {"accept_newsletter": "on"})
+    page = client.get(URL).content.decode()
+    assert "Un resum al mes" in page and "<details>" in page
+    client.post(URL, {"accio": "preferencia", "choice": "Cada dia"})  # fora de l'ajust: res
+    client.post(URL, {"accio": "preferencia", "choice": "Un resum al mes"})
+    subscription = NewsletterSubscription.objects.get()
+    assert (subscription.status, subscription.preference) == (S.CONFIRMED, "Un resum al mes")
+    assert subscription.events.filter(kind="preference").count() == 1

@@ -195,3 +195,13 @@ def test_unsubscribing_does_not_stop_service_emails(client, sub):
     page = client.post(_url(sub.token), {"accio": "baixa"}).content.decode()
     assert "avisos de les teves quotes" in page
     assert mail.queue_email("prova", to="mar@example.org") is not None
+
+
+def test_the_less_link_of_the_footer_opens_the_alternatives(client, sub):
+    """Wireframe, pantalla 1: «Rep-ne menys» porta a la mateixa pàgina amb les alternatives obertes."""
+    footer = mail._render(
+        newsletter.TEMPLATE, "ca", {"subject": "s", "body": "b", "unsubscribe_url": "https://x/b/"}
+    )[1]
+    assert "https://x/b/?menys" in footer
+    assert "<details open" in client.get(_url(sub.token) + "?menys").content.decode()
+    assert _status(sub) == S.CONFIRMED
