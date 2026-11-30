@@ -117,6 +117,7 @@ def test_fields_are_at_least_16px():
     assert not re.search(r"\.camp (?:input|select|textarea)[^{]*\{[^}]*font-size", pages)
 
 
+@pytest.mark.django_db  # la capçalera pública llegeix el menú desat (T-DX-170)
 def test_access_denied_text(rf):
     request = rf.get("/")
     request.resolver_match = None
