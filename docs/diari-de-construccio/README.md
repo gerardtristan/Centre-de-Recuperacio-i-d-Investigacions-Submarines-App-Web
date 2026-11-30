@@ -660,3 +660,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
+| [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
