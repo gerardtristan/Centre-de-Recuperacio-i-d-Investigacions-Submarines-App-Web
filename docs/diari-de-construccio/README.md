@@ -669,3 +669,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [dep-webauthn](dep-webauthn.md) | webauthn per entrar amb clau d'accés (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-DX-170](T-DX-170.md) | Menú de la web pública a la capçalera, amb la pastilla de 034 (part 1) | 28/11/2026 01:33 | fe50eab2 | 3 noves i 1 e2e | [A comprovar] |
 | [T-DX-114](T-DX-114.md) | Probador a l'editor de la web: la vista prèvia a la dreta amb els botons de dispositiu (amb la T-DX-160 part 2) | 30/11/2026 15:47 | 28b729af | 1 e2e nova | [A comprovar] |
+| [pausa-2026-11-30-pilot](pausa-2026-11-30-pilot.md) | Pausa del projecte: nota del PILOT (què queda, qui ho espera, com reprendre-ho) | 30/11/2026 17:25 | (vegeu la PR) | Cap | [A comprovar] |
