@@ -1,7 +1,7 @@
 """Selector de fotos amb dues pestanyes (T-M07-30, decisió 106; RN-M07-22, CA-M07-31):
-«Biblioteca de la web» i «Fotos d'activitats», on només hi ha les que el 02 dona com a publicables amb
-consentiment. Un bloc en desa la referència (`activitat-<n>`), que es torna a comprovar en
-publicar. Només dades inventades."""
+«Biblioteca de la web» i «Fotos d'activitats», on només hi ha les que el 02 dona com a
+publicables amb consentiment. Un bloc en desa la referència (`activitat-<n>`), que es torna a
+comprovar en publicar. Només dades inventades."""
 
 import pytest
 from django.core.exceptions import ValidationError
