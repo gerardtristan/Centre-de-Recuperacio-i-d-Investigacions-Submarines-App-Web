@@ -659,3 +659,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-36](T-M07-36.md) | Excepció de client de l'art. 21.2 LSSI, apagada fins a la P-710 (decisió 108, C.3; carril B) | 28/11/2026 00:35 | (vegeu la PR) | 11 noves | [A comprovar] |
 | [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
+| [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
