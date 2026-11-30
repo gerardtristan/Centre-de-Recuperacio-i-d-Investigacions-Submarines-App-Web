@@ -141,12 +141,12 @@ def test_the_versions_screen_compares_schedules_cancels_retires_and_recovers(pag
     client.post(url("retire", page))
     page.refresh_from_db()
     assert page.status == Page.Status.RETIRED
-    client.post(url("recover", page))
+    client.post(url("restore", page))
     page.refresh_from_db()
     assert page.status == Page.Status.DRAFT
 
 
-@pytest.mark.parametrize("name", ["versions", "schedule", "retire", "recover"])
+@pytest.mark.parametrize("name", ["versions", "schedule", "retire", "restore"])
 def test_without_wp1_the_versions_screens_are_not_found(page, make_admin, name):  # noqa: F811
     client = admin_client(make_admin(R.SECRETARY))
     response = client.get(url(name, page)) if name == "versions" else client.post(url(name, page))
