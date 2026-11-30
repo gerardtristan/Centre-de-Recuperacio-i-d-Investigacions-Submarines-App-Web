@@ -70,6 +70,7 @@ def test_the_screen_summary_then_post_with_a_new_code(admin, scoped, page):
     client = admin_client(admin)
     summary = client.get(url(page), {"action": "assign", "account": scoped.pk}).content.decode()
     assert "comunicacio.inventada" in summary and 'name="code"' in summary
+    assert "correu" not in summary.split('name="note"')[1].split('name="code"')[0]
     assert not PageEditor.objects.exists()  # el resum no desa res
     data = {"action": "assign", "account": scoped.pk, "note": NOTE, "reviewed": "on"}
     assert client.post(url(page), {**data, "code": "000000"}).status_code == 200

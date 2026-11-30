@@ -342,6 +342,15 @@ MAP = {
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",
     ),
+    "test_editor_web_per_pagina.py": (
+        "apps/website/page_editors.py",
+        "apps/website/page_editors_views.py",
+        "apps/website/pages.py",
+        "apps/website/editor_views.py",
+        "apps/website/admin_urls.py",
+        "templates/website/admin/pages.html",
+        "templates/website/admin/page_editors.html",
+    ),
     "test_web_admin_continguts.py": (
         "apps/website/news_admin_views.py",
         "apps/website/help_admin_views.py",

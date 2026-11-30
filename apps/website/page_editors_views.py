@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -26,6 +27,13 @@ class EditorForm(ConfirmForm):
         choices=[(ASSIGN, ASSIGN), (REMOVE, REMOVE)], widget=forms.HiddenInput
     )
     account = forms.IntegerField(widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Aquí no s'envia cap correu d'avís (el text comú de la nota el promet).
+        self.fields["note"].help_text = gettext_lazy(
+            "Obligatòria. Queda al registre d'activitat: no hi escriguis dades personals de ningú."
+        )
 
 
 def _change(data, page, candidates, current):
