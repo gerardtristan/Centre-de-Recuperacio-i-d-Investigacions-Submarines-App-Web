@@ -327,6 +327,7 @@ MAP = {
         "static/js/video-web.js",
         "apps/website/video.py",
         "templates/website/admin/page*.html",
+        "templates/website/admin/_selector_fotos.html",
     ),
     "test_web_admin_continguts.py": (
         "apps/website/news_admin_views.py",

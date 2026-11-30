@@ -70,6 +70,8 @@ def _images(blocks) -> dict:
     `website.public_images_enabled` apagat (com les notícies)."""
     if not business_settings.get(IMAGES):
         return {}
+    # shortcut: una foto d'activitat triada (`activitat-<n>`, T-M07-30) no es pinta fins que hi
+    # hagi la seva ruta pública (torn del nucli); `_key` la deixa fora.
     keys = {_key(k) for k in media.block_media_keys(blocks, public_only=True)} - {None}
     found = MediaAsset.objects.filter(key__in=keys)
     return {str(a.key): _image(a) for a in found if a.publishable}
@@ -101,7 +103,7 @@ def _activity(a) -> dict:
             "start": a.starts_on, "kind_label": a.kind_label, "places_left": a.free_places,
             "price": euros(a.price_cents) if a.price_cents is not None else None,
             # shortcut: la foto d'activitat (`a.photo`) encara no té cap adreça pública que la
-            # serveixi; fins llavors, `None` (servei de contingut de la T-M07-30).
+            # serveixi; fins llavors, `None` (la ruta pública és del torn del nucli, T-M07-30).
             "photo": None}  # fmt: skip
 
 

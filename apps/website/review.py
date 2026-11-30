@@ -9,6 +9,8 @@ import uuid
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
+from apps.activities import public as activities
+
 from . import blocks as catalog
 from . import media, pages
 from .models import MediaAsset, Page
@@ -48,10 +50,14 @@ def review(page, blocks) -> list[str]:
     except ValidationError as error:
         warnings += [_("%(problem)s Així no es podrà publicar.") % {"problem": m}
                      for m in error.messages]  # fmt: skip
-    keys = {k for k in media.block_media_keys(blocks, public_only=True)}
+    keys = set(media.block_media_keys(blocks, public_only=True))
+    photos = {catalog.activity_photo(k) for k in keys} - {None}  # T-M07-30
+    keys = {k for k in keys if not catalog.activity_photo(k)}
     assets = MediaAsset.objects.filter(key__in=[uuid.UUID(k) for k in keys])
     if len(assets) < len(keys) or any(not a.alt_text.strip() for a in assets):
         warnings.append(_("Alguna foto no té text alternatiu o ja no és a la biblioteca."))
+    if any(activities.publishable_photo(pk) is None for pk in photos):
+        warnings.append(_("Alguna foto d'activitat ja no es pot publicar."))
     levels = [b.get("level") for b in visible if b["kind"] == "heading"]
     if levels and levels[0] == 3:
         warnings.append(_("Hi ha un títol de nivell 3 abans de cap títol de nivell 2."))
