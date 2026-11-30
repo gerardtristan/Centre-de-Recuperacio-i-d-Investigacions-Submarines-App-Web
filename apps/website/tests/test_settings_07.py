@@ -51,6 +51,8 @@ def test_the_section_has_its_values_with_the_switches_off():
         "website.video_upload_enabled": False,  # T-M07-23, P-610
         "website.client_exception_enabled": False,  # T-M07-36, P-710
         "website.join_emails_enabled": False,  # T-M07-35, P-770: cap permís per encendre'l
+        "website.news_page_size": 10,  # T-M07-08c, P-760; els rangs, a test_news_pages_08c.py
+        "website.public_home_enabled": False,  # T-M07-05, P-772
     }
     assert {s.key: s.initial_value for s in settings} == {
         **{k: v[0] for k, v in VALUES.items()},
