@@ -247,8 +247,6 @@ class SiteChrome(AppendOnlyModel):
         return f"v{self.number}"
 
 
-
-
 class PageEditing(models.Model):
     """Qui té obert l'editor d'una pàgina i quan l'ha tocat per últim cop (RN-M07-16, CA-M07-32).
     Només serveix per a l'avís d'edició simultània: no bloqueja res."""

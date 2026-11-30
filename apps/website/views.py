@@ -190,4 +190,3 @@ def newsletter_notice_dismiss_view(request):
     response = redirect("core:home")
     response.status_code = 303
     return response
-

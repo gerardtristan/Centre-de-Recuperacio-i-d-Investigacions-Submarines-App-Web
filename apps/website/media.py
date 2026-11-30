@@ -75,9 +75,42 @@ def upload(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     """Desa la foto. El text alternatiu és obligatori; l'autor, el permís i el consentiment es
     poden completar després, però sense ells no es pot publicar."""
     require(actor)
-    unknown = set(details) - set(DETAIL_FIELDS)
-    if unknown:
-        raise ValueError(f"Camps desconeguts: {sorted(unknown)}")
+    return _store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
+
+
+def store_image(content: bytes, *, actor, alt_text, shows_people, **details) -> MediaAsset:
+    """Una imatge que obté el servidor (la miniatura d'un vídeo, T-M07-23), amb la mateixa
+    validació i neteja que una pujada. Demana WP3, com una pujada."""
+    require(actor)
+    name = "imatge.png" if content.startswith(b"\x89PNG") else "imatge.jpg"
+    uploaded = SimpleUploadedFile(name, content)
+    return _store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
+
+
+VIDEO_UPLOADS = "website.video_upload_enabled"
+MP4_BRANDS = {b"isom", b"iso2", b"mp41", b"mp42", b"avc1", b"M4V "}
+
+
+def upload_video(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
+    """RN-M07-26 i P-610: només MP4, comprovat pel contingut, i com a màxim
+    `website.upload_max_mb`. Darrere de `website.video_upload_enabled`, apagat (P-687: les
+    metadades d'un MP4, com el lloc, encara no se'n treuen)."""
+    require(actor)
+    if not business_settings.get(VIDEO_UPLOADS):
+        raise ValidationError(_("La pujada de vídeos no està activada."))
+    uploaded.seek(0)
+    head = uploaded.read(12)
+    if head[4:8] != b"ftyp" or head[8:12] not in MP4_BRANDS:
+        raise ValidationError(_("Només es poden pujar vídeos MP4."))
+    if uploaded.size > business_settings.get(MAX_MB_KEY) * 1024 * 1024:
+        raise ValidationError(_("El vídeo és massa gran."))
+    uploaded.seek(0)
+    content = ContentFile(uploaded.read())
+    return _save(content, "video/mp4", {}, actor=actor, alt_text=alt_text,
+                 shows_people=shows_people, **details)  # fmt: skip
+
+
+def _store(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     _check_size(uploaded)
     content_type = files.validate_upload(uploaded, allowed=UPLOAD_TYPES)
     if content_type == PDF and not business_settings.get(PDF_SWITCH):
@@ -86,7 +119,14 @@ def upload(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     data, renditions = uploaded.read(), {}
     if content_type != PDF:
         data, renditions = _reencode(data, content_type)
-    clean = ContentFile(data)
+    return _save(ContentFile(data), content_type, renditions, actor=actor, alt_text=alt_text,
+                 shows_people=shows_people, **details)  # fmt: skip
+
+
+def _save(clean, content_type, renditions, *, actor, alt_text, shows_people, **details):
+    unknown = set(details) - set(DETAIL_FIELDS)
+    if unknown:
+        raise ValueError(f"Camps desconeguts: {sorted(unknown)}")
     asset = MediaAsset(
         content_type=content_type,
         size_bytes=clean.size,
@@ -258,7 +298,7 @@ def _is_published(asset: MediaAsset) -> bool:
     candidates = PageVersion.objects.filter(mentions, page__status=Page.Status.PUBLISHED)
     for version in candidates.select_related("page"):
         latest = version.page.versions.order_by("-number").values_list("number", flat=True)[0]
-        blocks = catalog.upgrade_all(version.blocks)
+        blocks = resolve(catalog.upgrade_all(version.blocks))
         visible = block_media_keys(blocks, public_only=True) + block_file_keys(
             blocks, public_only=True
         )

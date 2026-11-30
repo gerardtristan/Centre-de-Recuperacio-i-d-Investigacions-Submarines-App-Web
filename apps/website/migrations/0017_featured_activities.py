@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0012_page_draft"),
+        ("website", "0016_scheduled_actions"),
     ]
 
     operations = [

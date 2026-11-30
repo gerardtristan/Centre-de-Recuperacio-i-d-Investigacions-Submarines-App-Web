@@ -18,7 +18,7 @@ def load(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("core", "0083_environment_photo_kind"),
-        ("website", "0010_tutorials"),
+        ("website", "0018_youtube_notice"),
     ]
 
     operations = [

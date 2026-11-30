@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0014_menus"),
+        ("website", "0019_client_exception"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0013_page_editing"),
+        ("website", "0015_page_editing"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
