@@ -98,3 +98,51 @@ def test_an_anonymised_person_or_one_without_email_is_never_added(on):
     )
     assert clients.on_charge_paid(event) is None
     assert not NewsletterSubscription.objects.exists()
+
+
+def _person_with_two_emails():
+    from apps.accounts.models import Account
+
+    person = Person.objects.create(first_name="Dues", last_name="Adreces", origin="web",
+                                   contact_email="contacte.dues@example.org")  # fmt: skip
+    Account.objects.create_personal(person, "entrada.dues@example.org")
+    return person
+
+
+def _pay(person, kind=Charge.Kind.ENROLMENT):
+    general = Department.objects.get(name=Department.GENERAL)
+    charge = charges.create_charge(person, kind=kind, amount_cents=4500, concept="Concepte",
+                                   origin="activities", by=SYSTEM, department=general)  # fmt: skip
+    charges.record_payment(charge, method=Payment.Method.CARD, origin="provider", by=SYSTEM)
+    return Event.objects.get(name=events.CHARGE_PAID, payload__charge=charge.pk)
+
+
+def test_review_a_no_with_the_login_email_counts_for_the_contact_email_too(on):
+    person = _person_with_two_emails()
+    clients.object_to("entrada.dues@example.org")
+    assert clients.on_charge_paid(_pay(person)) is None
+    assert not NewsletterSubscription.objects.exists()
+
+
+def test_review_a_subscription_with_any_email_of_the_person_is_left_alone(on):
+    person = _person_with_two_emails()
+    text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
+    newsletter.subscribe("entrada.dues@example.org", legal_text=text)
+    assert clients.on_charge_paid(_pay(person)) is None
+    assert NewsletterSubscription.objects.count() == 1
+
+
+def test_review_the_privacy_export_has_the_client_basis(on):
+    from apps.core import privacy
+
+    person = _person_with_two_emails()
+    clients.on_charge_paid(_pay(person))
+    (row,) = privacy.export_person(person)["web"]["butlleti"]
+    assert row["versio_del_text"] is None and row["base"] == "client"
+
+
+def test_review_a_previous_secret_key_still_counts(on, settings):
+    clients.object_to(EMAIL)
+    settings.SECRET_KEY_FALLBACKS = [settings.SECRET_KEY]
+    settings.SECRET_KEY = "una-altra-clau-inventada-de-proves-1954"  # gitleaks:allow (inventada)
+    assert clients.objected(EMAIL)
