@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 30/11/2026 14:00 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
+| 30/11/2026 13:40 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
 
 **En tres línies:** cada butlletí porta les capçaleres de la baixa d'un clic (RFC 8058): el programa de correu ensenya «Cancel·la la subscripció» i la baixa es fa a l'acte. L'enllaç del correu obre una pàgina amb un sol botó principal, «Dona'm de baixa», i, plegades a sota, alternatives per rebre'n menys. Obrir l'enllaç ja no dona de baixa ningú: ho feien els antivirus que obren els enllaços sols.
 

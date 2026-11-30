@@ -662,5 +662,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
-| [T-M07-33-codi](T-M07-33-codi.md) | Baixa d'un clic del butlletí (RFC 8058) i pàgina de baixa amb alternatives (decisió 108, C.5; carril C2) | 30/11/2026 14:00 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
-| [T-M07-35](T-M07-35.md) | Benvinguda i seguiment per fer-se soci, apagats fins a la P-770 (decisió 108, C.4; carril C2) | 30/11/2026 14:00 | (vegeu la PR) | 6 noves | [A comprovar] |
+| [T-M07-33-codi](T-M07-33-codi.md) | Baixa d'un clic del butlletí (RFC 8058) i pàgina de baixa amb alternatives (decisió 108, C.5; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
+| [T-M07-35](T-M07-35.md) | Benvinguda i seguiment per fer-se soci, apagats fins a la P-770 (decisió 108, C.4; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 6 noves | [A comprovar] |
+| [T-M07-38](T-M07-38.md) | El Responsable de comunicació manté la web a la matriu inicial (P-43 B, provisional; carril C2) | 30/11/2026 13:41 | (vegeu la PR) | 28 noves | [A comprovar] |
