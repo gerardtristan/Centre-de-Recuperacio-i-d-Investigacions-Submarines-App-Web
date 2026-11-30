@@ -63,7 +63,9 @@ def _date(value) -> str:
 _AMOUNT = Var(gettext_lazy("import de la quota"), "55,00 €", lambda c: c["amount"])
 _DUE_ON = Var(gettext_lazy("data de venciment"), "15/12/2026", lambda c: _date(c["due_on"]))
 _JOIN = Var(
-    gettext_lazy("enllaç a «Fer-se soci»"), "https://cris1954.cat/fer-se-soci/", lambda c: c["join_url"]
+    gettext_lazy("enllaç a «Fer-se soci»"),
+    "https://cris1954.cat/fer-se-soci/",
+    lambda c: c["join_url"],
 )
 
 
@@ -211,7 +213,8 @@ EMAILS = {
         gettext_lazy("Benvinguda a qui crea un compte i no és soci"),
         gettext_lazy(
             "Benvingut o benvinguda al C.R.I.S.\n\nHola,\n\n"
-            "Ja tens el compte del C.R.I.S. Hi pots veure les activitats del club i apuntar-t'hi.\n\n"
+            "Ja tens el compte del C.R.I.S. Hi pots veure les activitats del club i "
+            "apuntar-t'hi.\n\n"
             "Si et fas soci, formaràs part del club i podràs participar en les activitats com a "
             "soci. Aquí tens les quotes i el formulari per fer-te'n:\n{enllac}\n\n"
             "Si tens cap dubte, respon aquest correu."

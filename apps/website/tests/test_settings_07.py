@@ -30,6 +30,7 @@ VALUES = {
         "Un resum al mes",
         ["x" * 501, 5],
     ),
+    "website.join_followup_days": (7, 30, [-1, 91, "7"]),  # T-M07-35
 }
 
 
@@ -49,6 +50,7 @@ def test_the_section_has_its_values_with_the_switches_off():
         "website.youtube_notice": "En prémer, es carrega YouTube (Google)",  # T-M07-23, P-574
         "website.video_upload_enabled": False,  # T-M07-23, P-610
         "website.client_exception_enabled": False,  # T-M07-36, P-710
+        "website.join_emails_enabled": False,  # T-M07-35, P-770: cap permís per encendre'l
     }
     assert {s.key: s.initial_value for s in settings} == {
         **{k: v[0] for k, v in VALUES.items()},
