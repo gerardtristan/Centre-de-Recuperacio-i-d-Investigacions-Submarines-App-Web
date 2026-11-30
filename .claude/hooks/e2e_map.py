@@ -329,6 +329,17 @@ MAP = {
         "templates/website/admin/page*.html",
         "templates/website/admin/_selector_fotos.html",
     ),
+    "test_editor_web_principi_a_fi.py": (
+        "apps/website/editor.py",
+        "apps/website/editor_views.py",
+        "apps/website/editor_live.py",
+        "apps/website/versions_views.py",
+        "apps/website/pages.py",
+        "apps/website/page_templates.py",
+        "apps/website/schedule.py",
+        "static/js/editor-web.js",
+        "templates/website/admin/page*.html",
+    ),
     "test_web_admin_continguts.py": (
         "apps/website/news_admin_views.py",
         "apps/website/help_admin_views.py",
