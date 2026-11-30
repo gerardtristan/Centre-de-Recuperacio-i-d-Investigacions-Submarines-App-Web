@@ -2,9 +2,13 @@
 
 import re
 
+import pytest
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.urls import reverse
+
+# La capçalera pública llegeix el menú desat (T-DX-170).
+pytestmark = pytest.mark.django_db
 
 
 def test_htmx_is_served_locally(client):
