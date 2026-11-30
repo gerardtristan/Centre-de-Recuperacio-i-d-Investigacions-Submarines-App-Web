@@ -650,6 +650,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-13d](T-M07-13d.md) | Butlletí des de l'àrea del soci: subscripció immediata (108, C.2) | 28/11/2026 00:28 | (vegeu la PR) | 2 noves i 1 e2e | [A comprovar] |
 | [T-M01-53c](T-M01-53c.md) | Correccions de seguretat de la pila del compte ràpid (torn del nucli) | 28/11/2026 01:32 | (vegeu la PR) | 15 noves | [A comprovar] |
 | [T-M07-31b](T-M07-31b.md) | Fotos reals del club, lot 2: 60 de piscina, cursos, sortides, projectes i vida del club | 27/11/2026 23:45 | 34e86f52 | les del lot 1 | [A comprovar] |
+| [T-M07-33](T-M07-33.md) | Wireframe de la baixa del butlletí d'un clic amb alternatives opcionals | 28/11/2026 00:26 | 289cc143 | 2 noves i 1 e2e | [A comprovar] |
 | [decisio-106](decisio-106.md) | Decisions 106 i 107: editor visual de la web pública i fotos reals del club; addenda del M07 (carril Y) | 24/11/2026 18:06 | 48268706 | cap (document) | [A comprovar] |
 | [decisio-108](decisio-108.md) | Respostes del propietari del 27/11/2026: tauler, contingut de la web, butlletí i compte ràpid | 27/11/2026 22:37 | (vegeu la PR) | cap (document) | [A comprovar] |
 | [dep-markdown-it-py](dep-markdown-it-py.md) | markdown-it-py per al Markdown restringit (decisió 106) | 27/11/2026 22:14 | (vegeu la PR) | 1 nova | [A comprovar] |
@@ -664,3 +665,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-DX-160](T-DX-160.md) | Editor de la web en pantalla partida i la llista de blocs amb la nansa (part 1) | 28/11/2026 01:10 | b60ff3d9 | les de l'editor | [A comprovar] |
+| [dep-authlib](dep-authlib.md) | authlib i requests per entrar amb Google (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
+| [dep-webauthn](dep-webauthn.md) | webauthn per entrar amb clau d'accés (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
+| [T-DX-170](T-DX-170.md) | Menú de la web pública a la capçalera, amb la pastilla de 034 (part 1) | 28/11/2026 01:33 | fe50eab2 | 3 noves i 1 e2e | [A comprovar] |
