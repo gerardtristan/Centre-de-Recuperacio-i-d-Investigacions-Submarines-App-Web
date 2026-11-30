@@ -28,3 +28,6 @@ L'entrada del wireframe (DISSENY, #631) és `T-M07-33.md`; aquesta és la del co
 ## Evidències
 - `pytest -q apps/website/tests/test_newsletter_unsubscribe_33.py apps/website/tests/test_newsletter_member_07.py apps/core/tests/test_mail_headers_33.py …` (resultat a l'informe del carril).
 - Captures: les fa el PILOT en plegar el lot (aquest carril no passa e2e per la memòria de la màquina).
+
+## Revisió del lot 3 (30/11/2026)
+- La baixa del butlletí (la pàgina i el POST d'un clic) funciona sempre, també amb `website.newsletter_enabled` apagat: els correus de seguiment de la T-M07-35 porten l'enllaç i `List-Unsubscribe` (LSSI). La resta de rutes del butlletí continuen «no trobat» apagades (CA-M07-10, ara sense la baixa). Prova: `test_newsletter_unsubscribe_33.py`.
