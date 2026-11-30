@@ -537,6 +537,7 @@ class NewsletterEvent(AppendOnlyModel):
         UNSUBSCRIBED = "unsubscribed", _("Baixa")
         CLIENT = "client", _("Alta per l'excepció de client")
         PREFERENCE = "preference", _("Canvi de preferència")  # T-M07-33
+        FOLLOWUP = "followup", _("Seguiment per fer-se soci")  # T-M07-35
 
     subscription = models.ForeignKey(
         NewsletterSubscription, on_delete=models.PROTECT, related_name="events",

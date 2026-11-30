@@ -62,6 +62,9 @@ def _date(value) -> str:
 
 _AMOUNT = Var(gettext_lazy("import de la quota"), "55,00 €", lambda c: c["amount"])
 _DUE_ON = Var(gettext_lazy("data de venciment"), "15/12/2026", lambda c: _date(c["due_on"]))
+_JOIN = Var(
+    gettext_lazy("enllaç a «Fer-se soci»"), "https://cris1954.cat/fer-se-soci/", lambda c: c["join_url"]
+)
 
 
 def _downgrade(context) -> str:
@@ -200,6 +203,42 @@ EMAILS = {
             "Si tens cap dubte, respon a aquest correu.\n\n"
             "Si no has demanat l'alta, no cal que facis res."
         ),
+    ),
+    # T-M07-35 (108, C.4): TEXTOS PROVISIONALS [A validar: junta, P-771]. Què guanya qui es fa
+    # soci ho escriu el club: el text per defecte no promet res que el pla no digui.
+    f"{SECTION}.benvinguda-compte": EmailText(
+        "benvinguda-compte",
+        gettext_lazy("Benvinguda a qui crea un compte i no és soci"),
+        gettext_lazy(
+            "Benvingut o benvinguda al C.R.I.S.\n\nHola,\n\n"
+            "Ja tens el compte del C.R.I.S. Hi pots veure les activitats del club i apuntar-t'hi.\n\n"
+            "Si et fas soci, formaràs part del club i podràs participar en les activitats com a "
+            "soci. Aquí tens les quotes i el formulari per fer-te'n:\n{enllac}\n\n"
+            "Si tens cap dubte, respon aquest correu."
+        ),
+        {"enllac": _JOIN},
+        required=("enllac",),
+    ),
+    f"{SECTION}.seguiment-fer-se-soci": EmailText(
+        "seguiment-fer-se-soci",
+        gettext_lazy("Seguiment per fer-se soci (només als subscrits al butlletí)"),
+        gettext_lazy(
+            "Et vols fer soci del C.R.I.S.?\n\nHola,\n\n"
+            "Fa uns dies que reps les novetats del C.R.I.S. Si et vols fer soci, aquí tens les "
+            "quotes i el formulari:\n{enllac}\n\n"
+            "Reps aquest correu perquè estàs subscrit al butlletí. Per donar-te'n de baixa:\n"
+            "{baixa}"
+        ),
+        {
+            "enllac": _JOIN,
+            "baixa": Var(
+                gettext_lazy("enllaç de baixa del butlletí"),
+                "https://cris1954.cat/butlleti/baixa/exemple/",
+                lambda c: c["unsubscribe_url"],
+            ),
+        },
+        # La baixa a cada correu (108, C.5): un text editat sense l'enllaç no es desa.
+        required=("enllac", "baixa"),
     ),
 }
 TEMPLATES = frozenset(e.template for e in EMAILS.values())

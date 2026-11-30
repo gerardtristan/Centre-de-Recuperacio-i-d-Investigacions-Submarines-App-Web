@@ -102,6 +102,9 @@ TEMPLATE_PRIORITIES = {
     "resposta-contacte": _Priority.CONFIRMATION,  # P-M07-D, al visitant (T-M07-13b)
     "confirmacio-butlleti": _Priority.CONFIRMATION,  # P-M07-E, CA-M07-06 (T-M07-13b)
     "enllac-baixa-butlleti": _Priority.CONFIRMATION,  # enllaç de baixa demanat (T-M07-33)
+    # T-M07-35 (108, C.4): per fer-se soci, no transaccionals: surten com el butlletí.
+    "benvinguda-compte": _Priority.NEWSLETTER,
+    "seguiment-fer-se-soci": _Priority.NEWSLETTER,
     "confirmacio-inscripcio": _Priority.CONFIRMATION,  # RN-M02-19 (T-M02-21b)
     "termini-pagament": _Priority.CONFIRMATION,  # RN-M02-08 i 19 (T-M02-21b)
     "oferta-placa": _Priority.CONFIRMATION,  # RN-M02-09 i 19 (T-M02-21b)

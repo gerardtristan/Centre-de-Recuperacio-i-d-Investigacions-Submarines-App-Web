@@ -1884,6 +1884,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial=dict.fromkeys(_WP1, _ALL),
     ),
+    # Dies del seguiment per fer-se soci (T-M07-35; 108, C.4). L'interruptor
+    # `website.join_emails_enabled` no té permís: ningú no l'encén fins a la P-770.
+    _perm(
+        "settings.edit.website.join_followup_days",
+        "AJ07-10",
+        _("Dies després de subscriure's que surt el seguiment per fer-se soci"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
     # DB1 dona només xifres agregades, mai cap dada personal ni cap pantalla de detall.
     _perm(
