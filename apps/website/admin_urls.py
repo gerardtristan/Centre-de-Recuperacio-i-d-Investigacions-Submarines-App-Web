@@ -9,6 +9,7 @@ from . import (
     editor_views,
     featured_views,
     library_views,
+    page_editors_views,
     photo_views,
     versions_views,
 )
@@ -60,6 +61,12 @@ urlpatterns = [
         "web/pagines/<int:pk>/versions/<int:number>/",
         editor_live.revert_view,
         name="website_page_revert",
+    ),
+    # T-M07-26b-2 (només l'administrador): qui té assignada la pàgina amb l'abast «per pàgina».
+    path(
+        "web/pagines/<int:pk>/editors/",
+        page_editors_views.page_editors_view,
+        name="website_page_editors",
     ),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),

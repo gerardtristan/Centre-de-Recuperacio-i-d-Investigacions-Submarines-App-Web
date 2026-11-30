@@ -13,10 +13,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import business_settings
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
-from . import editor, library, page_templates, pages, review, video
+from . import editor, library, page_editors, page_templates, pages, review, video
 from .editor_forms import GROUPS, KINDS, BlockForm, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
@@ -45,7 +45,11 @@ def pages_view(request):
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
     rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk))
             for page in pages.editable(request.user)]  # fmt: skip
-    return render(request, "website/admin/pages.html", {"rows": rows, "form": form})
+    # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
+    # a comprovar a la pantalla).
+    can_assign = has_perm(request.user, page_editors.MANAGE)
+    context = {"rows": rows, "form": form, "can_assign": can_assign}
+    return render(request, "website/admin/pages.html", context)
 
 
 def _editor(request, page, *, form=None, selected=None, status=200):
