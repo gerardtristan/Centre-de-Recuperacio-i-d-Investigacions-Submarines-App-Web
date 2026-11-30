@@ -180,7 +180,10 @@ def test_a_squatter_password_never_activates_the_account(texts):
     account.refresh_from_db()
     assert account.status == Account.Status.PENDING
     new = "contrasenya-de-proves-1954-nova"  # noqa: S105 gitleaks:allow (dada inventada)
-    _verify(victim, account, {"new_password1": new, "new_password2": new})
+    # T-M01-53c (4): i hi dona ell mateix el nom i la privacitat.
+    _verify(victim, account, {"new_password1": new, "new_password2": new, "first_name": "Nura",
+                              "last_name": "Blau Fons", "accept_privacy": "on",
+                              "text_versions": _versions()})  # fmt: skip
     account.refresh_from_db()
     assert account.status == Account.Status.ACTIVE
     assert account.check_password(new) and not account.check_password(PASSWORD)
@@ -205,7 +208,10 @@ def test_expired_pending_signups_are_purged_and_free_the_address(texts):
 
     Client().post(URL, _data())
     account = Account.objects.get(login=EMAIL)
-    Account.objects.filter(pk=account.pk).update(created_at=timezone.now() - timedelta(hours=49))
+    old = timezone.now() - timedelta(hours=49)
+    Account.objects.filter(pk=account.pk).update(created_at=old)
+    # T-M01-53c (2): el termini compta des de l'últim enllaç enviat.
+    OutgoingEmail.objects.filter(person=account.person).update(created_at=old)
     assert signup.purge_expired() == 1
     account.refresh_from_db()
     assert account.status == Account.Status.DISABLED and account.login != EMAIL

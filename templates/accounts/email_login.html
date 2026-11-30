@@ -10,8 +10,13 @@
     <p class="enllacos"><a href="{% url 'core:home' %}">{% translate "Anar a l'inici" %}</a></p>
   {% elif state == "ready" %}
     <p>{% blocktranslate %}Entraràs amb el compte {{ masked }}.{% endblocktranslate %}</p>
-    <form method="post">
+    <form class="formulari" method="post" novalidate>
       {% csrf_token %}
+      {% if ask_email %}
+        {# Revisió T-M01-53c (5): aquest navegador no ha demanat l'enllaç; cal el correu sencer. #}
+        <p>{% translate "Per seguretat, escriu el correu del compte sencer." %}</p>
+        {% include "accounts/_camp.html" with field=form.email %}
+      {% endif %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Entra" %}</button></div>
     </form>
   {% else %}

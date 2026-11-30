@@ -60,6 +60,7 @@ def test_the_purge_never_touches_a_subscriber_with_the_same_address(texts):
     Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
     text = LegalText.objects.get(kind="newsletter")
     subscription, _ = newsletter.subscribe(EMAIL, legal_text=text)
+    newsletter.send_confirmation(subscription)
     newsletter.confirm(subscription.token)
     sent = OutgoingEmail.objects.get(to_address=EMAIL)  # la confirmació del subscriptor
     Client().post(URL, _data())  # algú crea el compte amb la seva adreça
@@ -67,7 +68,10 @@ def test_the_purge_never_touches_a_subscriber_with_the_same_address(texts):
     _expire(account)
     signup.purge_expired()
     subscription.refresh_from_db()
-    assert (subscription.email, subscription.status) == (EMAIL, NewsletterSubscription.Status.CONFIRMED)
+    assert (subscription.email, subscription.status) == (
+        EMAIL,
+        NewsletterSubscription.Status.CONFIRMED,
+    )
     sent.refresh_from_db()
     assert sent.to_address == EMAIL
 
@@ -76,7 +80,9 @@ def test_the_purge_skips_a_person_with_anything_else(texts):
     Client().post(URL, _data())
     account = Account.objects.get(login=EMAIL)
     # La secretaria hi ha afegit el document: ja no és només el que ha creat aquesta pantalla.
-    Person.objects.filter(pk=account.person_id).update(id_document_type="dni", id_document_number="00000000T")
+    Person.objects.filter(pk=account.person_id).update(
+        id_document_type="dni", id_document_number="00000000T"
+    )
     _expire(account)
     assert signup.purge_expired() == 0
     account.refresh_from_db()
@@ -143,7 +149,8 @@ def _verify(client, account, data=None):
 
 def _victim_data(**overrides):
     data = {"new_password1": NEW, "new_password2": NEW, "first_name": "Nura",
-            "last_name": "Blau Fons", "accept_privacy": "on", "text_versions": _versions()}  # fmt: skip
+            "last_name": "Blau Fons", "accept_privacy": "on",
+            "text_versions": _versions()}  # fmt: skip
     data.update(overrides)
     return {k: v for k, v in data.items() if v is not None}
 
@@ -205,7 +212,9 @@ def active(db):
 
 
 def _open(client, account):
-    client.get(reverse("accounts:email_login_link", args=[tokens.make_token(account, tokens.EMAIL_LOGIN)]))
+    client.get(
+        reverse("accounts:email_login_link", args=[tokens.make_token(account, tokens.EMAIL_LOGIN)])
+    )
 
 
 def test_another_browser_must_type_the_whole_address(login_enabled, active):

@@ -43,6 +43,8 @@ def test_a_member_enters_with_a_link_by_email(
     )
     page.goto(f"{live_server.url}{reverse('accounts:email_login')}")
     expect(page.get_by_role("button", name="Entra")).to_be_visible()
+    # T-M01-53c (5): la sessió no és la del navegador que l'ha demanat: cal el correu sencer.
+    page.get_by_label("Correu electrònic").fill("nura.blau@example.org")
     review("entrada-correu-boto")
     page.get_by_role("button", name="Entra").click()
     expect(page.get_by_role("button", name="Surt").first).to_be_visible()
