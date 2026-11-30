@@ -135,9 +135,11 @@ def unsubscribe(token: str, *, now=None) -> None:
         person = _member_person(subscription.email)
         clients.object_to(subscription.email)  # T-M07-36: una baixa també és dir que no
         forget(subscription, now=now)
-        if person is not None and subscription.basis == subscription.Basis.CONSENT:
-            consents.withdraw(person, TEXT_KIND, channel=Consent.Channel.WEB)
-            # T-M07-34: la baixa en substitueix el correu; sense això l'avís tornaria a sortir.
+        if person is not None:
+            if subscription.basis == subscription.Basis.CONSENT:
+                consents.withdraw(person, TEXT_KIND, channel=Consent.Channel.WEB)
+            # T-M07-34: la baixa en substitueix el correu; sense això l'avís tornaria a sortir
+            # (també a qui rebia el butlletí com a client, T-M07-36).
             for account in person.accounts.filter(kind="personal"):
                 dismiss_member_notice(account)
 
@@ -237,12 +239,17 @@ def subscribe_verified(account, *, source: str, request=None, now=None):
     now = now or timezone.now()
     email = normalise(account.login)
     subscription = NewsletterSubscription.objects.select_for_update().filter(email=email).first()
-    if subscription is not None and subscription.status == Status.CONFIRMED:
+    consent = NewsletterSubscription.Basis.CONSENT
+    was_client = subscription is not None and subscription.status == Status.CONFIRMED
+    if was_client and subscription.basis == consent:
         return subscription
     subscription = subscription or NewsletterSubscription(email=email)
+    # Una alta de client (T-M07-36) passa a consentiment: ja no depèn de l'excepció, i conserva
+    # el testimoni perquè els enllaços de baixa dels butlletins ja enviats continuïn valent.
     subscription.status, subscription.legal_text = Status.CONFIRMED, text
-    # El testimoni és l'enllaç de baixa de cada butlletí.
-    subscription.token = secrets.token_urlsafe(32)
+    subscription.basis = consent
+    if not was_client:
+        subscription.token = secrets.token_urlsafe(32)  # l'enllaç de baixa de cada butlletí
     subscription.requested_at = subscription.confirmed_at = now
     subscription.save()
     NewsletterEvent.objects.create(subscription=subscription, kind=Kind.CONFIRMED, legal_text=text)
