@@ -114,6 +114,14 @@ class PageDraft(models.Model):
     updated_at = models.DateTimeField(_("desat el"), auto_now=True)
     # Puja a cada desat: una acció feta sobre una revisió antiga es rebutja (CA-M07-32).
     revision = models.PositiveIntegerField(_("revisió"), default=0)
+    # RN-M07-24 (T-M07-26): la revisió enviada a revisió; si no és la d'ara, no hi és.
+    review_revision = models.PositiveIntegerField(
+        _("revisió enviada a revisar"), null=True, blank=True
+    )
+    review_requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("enviat a revisar per"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("esborrany de pàgina")
@@ -516,6 +524,9 @@ class NewsletterSubscription(models.Model):
     requested_at = models.DateTimeField(_("demanada el"))
     confirmed_at = models.DateTimeField(_("confirmada el"), null=True, blank=True)
     unsubscribed_at = models.DateTimeField(_("de baixa el"), null=True, blank=True)
+    # T-M07-33 (P-428): l'alternativa triada a la pàgina de baixa, una de
+    # `website.newsletter_alternatives`; buida, el butlletí sencer.
+    preference = models.CharField(_("preferència"), max_length=200, blank=True)
 
     class Meta:
         verbose_name = _("subscripció al butlletí")
@@ -533,6 +544,8 @@ class NewsletterEvent(AppendOnlyModel):
         CONFIRMED = "confirmed", _("Confirmada")
         UNSUBSCRIBED = "unsubscribed", _("Baixa")
         CLIENT = "client", _("Alta per l'excepció de client")
+        PREFERENCE = "preference", _("Canvi de preferència")  # T-M07-33
+        FOLLOWUP = "followup", _("Seguiment per fer-se soci")  # T-M07-35
 
     subscription = models.ForeignKey(
         NewsletterSubscription, on_delete=models.PROTECT, related_name="events",

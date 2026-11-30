@@ -117,8 +117,15 @@ def test_initial_matrix_cell(make_admin, perm, role):
 
 @pytest.mark.django_db
 def test_communications_shop_and_board_start_without_permissions(make_admin):
-    for role in (R.COMMUNICATIONS_MANAGER, R.SHOP_MANAGER):
-        assert effective_permissions(make_admin(role)) == {}
+    assert effective_permissions(make_admin(R.SHOP_MANAGER)) == {}
+    # T-M07-38 (P-43 B): el Responsable de comunicació, només la web (`core/0087`).
+    assert set(effective_permissions(make_admin(R.COMMUNICATIONS_MANAGER))) == {
+        "website.pages", "website.publish", "website.patterns", "website.news", "website.media",
+        "website.help", "website.newsletter",
+        "website.chrome", "settings.section.website",
+        "settings.edit.website.home_activities_count", "settings.edit.website.news_on_home",
+        "settings.edit.website.club_contact", "settings.edit.website.newsletter_alternatives",
+    }  # fmt: skip
     # La Junta, només consulta: preus de les llicències (LC8), stock i costos del material (MT4,
     # MT12), resultats ambientals (AC14),
     # informes operatius (AC20) i el cost de material previst (C7); al 09, consulta del marge i

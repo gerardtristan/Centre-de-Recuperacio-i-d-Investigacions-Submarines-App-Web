@@ -132,11 +132,24 @@
     {% else %}
       <p class="text-2">{% translate "El revisor de qualitat no hi ha trobat res." %}</p>
     {% endif %}
-    <form class="formulari" method="post" action="{% url 'administration:website_page_publish' page.pk %}">
-      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
-      <div class="camp"><label for="publicar-nota">{% translate "Nota de la versió (opcional)" %}</label><input id="publicar-nota" name="note" maxlength="300"></div>
-      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Publica l'esborrany" %}</button></div>
-    </form>
+    {% if review_flow %}
+      {# T-M07-26 (RN-M07-24): amb el flux de revisió, WP1a envia a revisió i WP1b publica. #}
+      {% if in_review %}
+        <div class="avis avis-ok" role="status">{% translate "Esborrany enviat a revisió. Si el canvies, s'hi haurà de tornar a enviar." %}</div>
+      {% else %}
+        <form class="accions" method="post" action="{% url 'administration:website_page_request_review' page.pk %}">
+          {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+          <button class="boto{% if not can_publish %} boto-principal{% endif %}" type="submit">{% translate "Envia a revisió" %}</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    {% if can_publish %}
+      <form class="formulari" method="post" action="{% url 'administration:website_page_publish' page.pk %}">
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+        <div class="camp"><label for="publicar-nota">{% translate "Nota de la versió (opcional)" %}</label><input id="publicar-nota" name="note" maxlength="300"></div>
+        <div class="accions"><button class="boto boto-principal" type="submit"{% if review_flow and not in_review %} disabled{% endif %}>{% translate "Publica l'esborrany" %}</button></div>
+      </form>
+    {% endif %}
     {% if versions %}
       <h3>{% translate "Versions publicades" %}</h3>
       <ul>
@@ -145,7 +158,7 @@
             <form class="accions" method="post" action="{% url 'administration:website_page_revert' page.pk version.number %}">
               {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
               <span>{% blocktranslate with n=version.number %}Versió {{ n }}{% endblocktranslate %} · <time datetime="{{ version.published_at|date:'c' }}">{{ version.published_at|date:"d/m/Y H:i" }}</time>{% if version.note %} · {{ version.note }}{% endif %}</span>
-              {% if not forloop.first %}<button class="boto boto-petit" type="submit">{% translate "Torna a aquesta versió" %}<span class="visualment-amagat"> {{ version.number }}</span></button>{% endif %}
+              {% if can_publish and not forloop.first %}<button class="boto boto-petit" type="submit">{% translate "Torna a aquesta versió" %}<span class="visualment-amagat"> {{ version.number }}</span></button>{% endif %}
             </form>
           </li>
         {% endfor %}

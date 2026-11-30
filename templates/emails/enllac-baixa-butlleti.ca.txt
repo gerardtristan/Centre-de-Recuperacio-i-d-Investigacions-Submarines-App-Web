@@ -1,0 +1,8 @@
+{% load i18n %}{# T-M07-33 (108, C.5; RN-M07-08): l'enllaç de baixa que algú ha demanat des d'un enllaç no vàlid. Només surt si l'adreça rep el butlletí. TEXT PROVISIONAL [A validar: junta]. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "Hem rebut una petició per donar de baixa aquesta adreça del butlletí del C.R.I.S. Per fer-ho, obre aquest enllaç i prem el botó «Dona'm de baixa»:" %}
+
+{{ link }}
+
+{% translate "Si no ho has demanat tu, no cal que facis res: continuaràs rebent el butlletí." %}
+{% endautoescape %}

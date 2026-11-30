@@ -8,7 +8,10 @@
   traduïts al catàleg de la 106, `blocks.upgrade_all`).
 - `validate_blocks(blocks, publishing=...)`: l'esquema de cada tipus (`blocks.CATALOG`).
 
-Tots demanen WP1 (`website.pages`, «Sí») al servidor (catàleg i matriu inicial, T-M07-02).
+Editar l'esborrany demana WP1a (`website.pages`, «Sí»); publicar, retirar, recuperar i tornar a
+una versió, WP1b (`website.publish`, T-M07-26). Amb `website.review_flow_enabled` encès
+(RN-M07-24), només es publica un esborrany enviat a revisió (`request_review`) i sense canvis des
+de llavors; apagat (d'inici), qui té WP1b publica directament.
 """
 
 from django.core.exceptions import ValidationError
@@ -17,14 +20,17 @@ from django.db.models import Max
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from apps.core import audit
+from apps.core import audit, business_settings
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
 from . import media
 from .models import Page, PageDraft, PageVersion
 
-PERMISSION = "website.pages"  # WP1
+PERMISSION = "website.pages"  # WP1a
+PUBLISH_PERMISSION = "website.publish"  # WP1b (T-M07-26)
+REVIEW_FLOW = "website.review_flow_enabled"
+ACTION_REVIEW_REQUESTED = "website.page_review_requested"
 ACTION_PUBLISHED = "website.page_published"
 ACTION_RETIRED = "website.page_retired"
 ACTION_RECOVERED = "website.page_recovered"
@@ -41,6 +47,42 @@ EDITABLE_FIELDS = {
 def require(actor):
     if not has_perm(actor, PERMISSION, write=True):
         raise Http404
+
+
+def require_publish(actor):
+    if not has_perm(actor, PUBLISH_PERMISSION, write=True):
+        raise Http404
+
+
+def can_publish(actor) -> bool:
+    return has_perm(actor, PUBLISH_PERMISSION, write=True)
+
+
+def review_flow() -> bool:
+    return business_settings.get(REVIEW_FLOW)
+
+
+def in_review(page: Page) -> bool:
+    """L'esborrany s'ha enviat a revisió i ningú no l'ha canviat des de llavors."""
+    draft = PageDraft.objects.filter(page=page).first()
+    return draft is not None and draft.review_revision == draft.revision
+
+
+@transaction.atomic
+def request_review(page: Page, actor, *, revision: int | None = None) -> PageDraft:
+    """RN-M07-24: WP1a envia l'esborrany a revisió. Un canvi posterior en treu la marca."""
+    require(actor)
+    Page.objects.select_for_update().get(pk=page.pk)
+    draft = PageDraft.objects.filter(page=page).first()
+    if draft is None:
+        raise ValidationError(_("No hi ha cap esborrany per revisar."))
+    if revision is not None and revision != draft.revision:
+        raise DraftConflict
+    draft.review_revision, draft.review_requested_by = draft.revision, actor
+    draft.save(update_fields=["review_revision", "review_requested_by"])
+    audit.record(ACTION_REVIEW_REQUESTED, actor=actor, target=page, field="revision",
+                 new=draft.revision)  # fmt: skip
+    return draft
 
 
 def share_warnings(page: Page) -> list[str]:
@@ -126,7 +168,7 @@ def current_version(page: Page) -> PageVersion | None:
 @transaction.atomic
 def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
     """RN-M07-03: crea la versió següent i deixa la pàgina publicada. Cap versió no canvia."""
-    require(actor)
+    require_publish(actor)
     from .library import pin  # la versió dels blocs compartits que es publica (T-M07-20a)
 
     catalog.validate(blocks, publishing=True)  # abans de fixar res, que sigui una llista bona
@@ -156,11 +198,16 @@ def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
 def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = None) -> PageVersion:
     """Publica el que s'edita. Amb `revision`, només si ningú no l'ha canviat des de llavors
     (`DraftConflict`). L'esborrany es queda: continua sent el que s'edita."""
-    require(actor)
+    require_publish(actor)
     Page.objects.select_for_update().get(pk=page.pk)
     blocks, current = draft_state(page)
     if revision is not None and revision != current:
         raise DraftConflict
+    if review_flow() and not in_review(page):
+        raise ValidationError(
+            _("Amb el flux de revisió, només es publica un esborrany enviat a revisió i sense "
+              "canvis des de llavors.")
+        )  # fmt: skip
     from .library import pin  # l'esborrany publica la versió vigent de cada compartit
 
     return publish_page(page, pin(blocks, repin=True), actor, note)
@@ -169,7 +216,7 @@ def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = N
 @transaction.atomic
 def retire_page(page: Page, actor) -> Page:
     """RN-M07-25: deixa de veure's; cap pàgina no s'esborra. Queda al registre (RN-M07-14)."""
-    require(actor)
+    require_publish(actor)
     page = Page.objects.select_for_update().get(pk=page.pk)
     if page.status != Page.Status.PUBLISHED:
         raise ValidationError(_("Només es pot retirar una pàgina publicada."))
@@ -185,7 +232,7 @@ def recover_page(page: Page, actor) -> Page:
     """RN-M07-25 i CA-M07-33: torna a esborrany amb el contingut de l'última versió; el públic no
     la veu fins que es torna a publicar. Si ja hi havia un esborrany, es conserva (P-686): l'última
     versió es pot recuperar amb «Torna a aquesta versió»."""
-    require(actor)
+    require_publish(actor)
     page = Page.objects.select_for_update().get(pk=page.pk)
     if page.status != Page.Status.RETIRED:
         raise ValidationError(_("Només es pot recuperar una pàgina retirada."))

@@ -17,6 +17,7 @@
       <input type="hidden" name="accio" value="baixa">
       <div class="accions"><button class="boto" type="submit">{% translate "Dona'm de baixa" %}</button></div>
     </form>
+    {% include "website/_newsletter_alternatives.html" %}
   {% endif %}
   {% if text and status != "confirmed" %}
     {% if status != "pending" %}<p>{% blocktranslate %}Rebràs el butlletí a {{ email }}, el correu amb què entres.{% endblocktranslate %}</p>{% endif %}

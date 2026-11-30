@@ -102,6 +102,7 @@ def test_subscribe_confirm_send_and_unsubscribe(page, live_server, texts, review
     assert "Primera sortida a les Medes" in sent.body_text and "/butlleti/baixa/" in sent.body_text
 
     page.goto(_link_in(sent, live_server))
+    page.get_by_role("button", name="Dona'm de baixa").click()  # T-M07-33: obrir no dona de baixa
     expect(page.get_by_text("T'has donat de baixa")).to_be_visible()
     review("flux-butlleti-baixa")
     assert NewsletterSubscription.objects.get().status == "unsubscribed"

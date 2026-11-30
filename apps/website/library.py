@@ -16,13 +16,17 @@ import copy
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max, Q
+from django.http import Http404
 from django.utils.translation import gettext as _
 
 from apps.core import audit
+from apps.core.permissions import has_perm
 
 from . import blocks as catalog
 from .models import Pattern, PatternVersion, SharedBlock, SharedBlockVersion
 from .pages import require
+
+PATTERNS_PERMISSION = "website.patterns"  # WP10 (T-M07-26)
 
 ACTION_PATTERN = "website.pattern_saved"
 ACTION_SHARED = "website.shared_block_saved"
@@ -49,7 +53,8 @@ def _version(owner, model, field: str, actor, **content):
 
 @transaction.atomic
 def save_pattern(name: str, blocks: list, actor) -> PatternVersion:
-    require(actor)
+    if not has_perm(actor, PATTERNS_PERMISSION, write=True):
+        raise Http404
     catalog.validate(blocks, publishing=False)
     pattern, _created = Pattern.objects.get_or_create(name=_name(name))
     pattern = Pattern.objects.select_for_update().get(pk=pattern.pk)

@@ -2044,3 +2044,26 @@ noves:
       que demana l'art. 21.2). B inclouria socis migrats sense saber com es va obtenir el correu; C
       deixaria sense casella dos dels tres casos. Tot és apagat fins que la gestoria respongui la P-710.
     data: 2026-11-28
+  P-770:
+    opcions:
+      A: "Benvinguda i seguiment darrere de `website.join_emails_enabled`, apagat i sense permís per encendre'l fins que la gestoria digui si són comunicació comercial (LSSI, art. 21)."
+      B: "Encendre la benvinguda (correu del compte, transaccional) i deixar apagat només el seguiment."
+      C: "Encendre-ho tot amb els interruptors del butlletí."
+      D: "No enviar cap benvinguda; només el seguiment als subscrits."
+    recomanada: A
+    perque: >-
+      La benvinguda va a qui no s'ha subscrit i parla de fer-se soci: pot ser publicitat sense
+      consentiment. Apagat no perd res i es pot encendre amb un sol canvi quan la gestoria respongui
+      (amb la P-710); B és raonable si la gestoria ho considera informació del compte.
+    data: 2026-11-30
+  P-771:
+    opcions:
+      A: "Un sol seguiment, als 7 dies de la subscripció (`website.join_followup_days`), i els dos textos provisionals editables a «Textos dels correus»."
+      B: "Dos seguiments (als 7 i als 30 dies)."
+      C: "Cap seguiment automàtic: només el butlletí."
+      D: "Un seguiment cada mes fins que es faci soci."
+    recomanada: A
+    perque: >-
+      La 108 demana seguiment sense insistir; un sol correu és el mínim que compleix i els dies i
+      els textos ja són ajustos. B es pot fer després sense tocar dades; D seria massa insistent.
+    data: 2026-11-30

@@ -33,6 +33,7 @@ STANDALONE = {
     "administration:website_page_autosave",
     "administration:website_page_share",
     "administration:website_page_publish",
+    "administration:website_page_request_review",  # T-M07-26, POST de l'editor
     "administration:website_page_revert",
     # T-M07-22: versions (des de l'editor) i les seves accions, només POST.
     "administration:website_page_versions",

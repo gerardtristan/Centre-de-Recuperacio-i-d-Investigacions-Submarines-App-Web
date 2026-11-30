@@ -20,7 +20,9 @@ ROLES = (R.INSTRUCTOR, R.SECRETARY, R.COURSES_MANAGER, R.EQUIPMENT_MANAGER, R.TR
 WP1 = (N, N, N, N, N, N, Y, Y, N)
 ADMIN = (N, N, N, N, N, N, Y, N, N)
 MATRIX = {
-    "website.pages": WP1,
+    "website.pages": WP1,  # WP1a (T-M07-26)
+    "website.publish": WP1,  # WP1b (T-M07-26)
+    "website.patterns": WP1,  # WP10 (T-M07-26)
     "website.news": WP1,  # WP2
     "website.media": WP1,  # WP3
     "website.help": (N, N, N, N, N, N, Y, Y, Y),  # WP4
@@ -38,6 +40,9 @@ MATRIX = {
     "settings.edit.website.contact_enabled": ADMIN,
     "settings.edit.website.contact_retention_months": ADMIN,
     "settings.edit.website.public_images_enabled": ADMIN,  # P-663
+    "settings.edit.website.newsletter_alternatives": WP1,  # P-428 (T-M07-33)
+    "settings.edit.website.join_followup_days": ADMIN,  # T-M07-35
+    "settings.edit.website.review_flow_enabled": ADMIN,  # RN-M07-24 (T-M07-26)
     "dashboard.view": (N, Y, Y, Y, Y, Y, Y, Y, N),  # DB1
     "dashboard.actions": (N, N, Y, N, Y, N, Y, Y, N),  # DB2
     "settings.section.dashboard": (N, N, CONS, N, N, N, Y, N, N),  # P-645
@@ -54,11 +59,25 @@ def test_cell(make_admin, code, role, expected):  # noqa: F811
     assert scope_for(make_admin(role), code) == expected
 
 
-@pytest.mark.parametrize("role", [R.COMMUNICATIONS_MANAGER, R.SHOP_MANAGER])
-def test_communications_and_shop_start_without_anything(make_admin, role):  # noqa: F811
-    # El Responsable de comunicació, fins que la junta respongui la P-43 (M07-4).
-    account = make_admin(role)
+def test_the_shop_manager_starts_without_anything(make_admin):  # noqa: F811
+    account = make_admin(R.SHOP_MANAGER)
     assert not [code for code in MATRIX if scope_for(account, code)]
+
+
+# T-M07-38 (decisió 108, A: P-43 B, provisional): el Responsable de comunicació manté la web, com
+# l'actual WP1, sense dades personals ni interruptors.
+COMMUNICATIONS = {
+    "website.pages": Y, "website.publish": Y, "website.patterns": Y, "website.news": Y,
+    "website.media": Y, "website.help": Y,
+    "website.newsletter": Y, "website.chrome": Y, "settings.section.website": CONS,
+    "settings.edit.website.home_activities_count": Y, "settings.edit.website.news_on_home": Y,
+    "settings.edit.website.club_contact": Y, "settings.edit.website.newsletter_alternatives": Y,
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("code", MATRIX)
+def test_38_the_communications_manager_keeps_the_web(make_admin, code):  # noqa: F811
+    assert scope_for(make_admin(R.COMMUNICATIONS_MANAGER), code) == COMMUNICATIONS.get(code)
 
 
 def section_url(section):

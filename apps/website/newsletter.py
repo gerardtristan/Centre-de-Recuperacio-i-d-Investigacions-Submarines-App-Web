@@ -8,8 +8,10 @@ no s'encén a producció sense la P-42).
   nova pendent.
 - `confirm`: d'un sol ús en efecte (obrir-lo dues vegades deixa una sola subscripció confirmada);
   passades `website.newsletter_confirm_hours`, no subscriu.
-- `unsubscribe`: immediata, sense sessió, i tornar-la a obrir no canvia res. En queda només la
-  traça (M07-12, T-M07-15): el correu se substitueix (`forget`).
+- `unsubscribe`: immediata, sense sessió, i tornar-la a fer no canvia res. En queda només la
+  traça (M07-12, T-M07-15): el correu se substitueix (`forget`). Des del botó de la pàgina o
+  des del programa de correu (baixa d'un clic, `unsubscribe_headers`; T-M07-33). Només toca el
+  butlletí: els correus de servei no en depenen.
 - `send_confirmation`: el correu de confirmació (T-M07-13b), sempre a la cua, amb l'enllaç i
   res més; la vista hi aplica abans el límit per destinatari.
 """
@@ -140,6 +142,68 @@ def unsubscribe(token: str, *, now=None) -> None:
             # T-M07-34: la baixa en substitueix el correu; sense això l'avís tornaria a sortir.
             for account in person.accounts.filter(kind="personal"):
                 dismiss_member_notice(account)
+
+
+# --- Baixa d'un clic i pàgina de baixa (T-M07-33; 108, C.5; P-622 B, P-428) -------------------
+ALTERNATIVES = "website.newsletter_alternatives"
+UNSUBSCRIBE_LINK_TEMPLATE = "enllac-baixa-butlleti"
+
+
+def unsubscribe_url(subscription: NewsletterSubscription) -> str:
+    path = reverse("website:newsletter_unsubscribe", args=[subscription.token])
+    return settings.PUBLIC_SITE_URL + path
+
+
+def unsubscribe_headers(subscription: NewsletterSubscription) -> dict:
+    """RFC 2369 i 8058: el programa de correu fa un POST a l'enllaç i la baixa és immediata. Sense
+    `mailto:`: cap bústia no processa baixes per correu, i l'HTTPS és el que demana l'RFC 8058."""
+    return {
+        "List-Unsubscribe": f"<{unsubscribe_url(subscription)}>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
+
+
+def alternatives() -> list[str]:
+    """Les alternatives de la pàgina de baixa (P-428): una per línia de l'ajust."""
+    return [
+        line.strip() for line in business_settings.get(ALTERNATIVES).splitlines() if line.strip()
+    ]
+
+
+def known_token(token: str) -> bool:
+    return NewsletterSubscription.objects.filter(token=token).exists()
+
+
+@transaction.atomic
+def set_preference(token: str, choice: str) -> None:
+    """Desa l'alternativa triada. Una baixa o un enllaç desconegut no canvien res (la pàgina diu
+    el mateix: RN-M07-08)."""
+    subscription = _by_token(token)
+    if subscription is None or subscription.status == Status.UNSUBSCRIBED:
+        return
+    if choice not in alternatives() or subscription.preference == choice:
+        return
+    subscription.preference = choice
+    subscription.save(update_fields=["preference"])
+    NewsletterEvent.objects.create(subscription=subscription, kind=Kind.PREFERENCE)
+
+
+def active_subscription(email: str) -> NewsletterSubscription | None:
+    return (
+        NewsletterSubscription.objects.filter(email=normalise(email))
+        .exclude(status=Status.UNSUBSCRIBED)
+        .first()
+    )
+
+
+def send_unsubscribe_link(subscription: NewsletterSubscription) -> None:
+    """Enllaç no vàlid: l'enllaç de baixa a l'adreça escrita, si rep el butlletí. La vista hi
+    aplica abans els límits i respon igual tant si s'envia com si no."""
+    mail.queue_email(
+        UNSUBSCRIBE_LINK_TEMPLATE,
+        to=subscription.email,
+        context={"link": unsubscribe_url(subscription)},
+    )
 
 
 def forget(subscription: NewsletterSubscription, *, now=None) -> None:
@@ -365,15 +429,15 @@ def send_batch(delivery_ids: list[int]) -> None:
                 delivery.skipped = True
                 delivery.save(update_fields=["skipped"])
                 continue
-            link = reverse("website:newsletter_unsubscribe", args=[subscription.token])
             delivery.email = mail.queue_email(
                 TEMPLATE,
                 to=subscription.email,
                 context={
                     "subject": delivery.newsletter.subject,
                     "body": delivery.newsletter.body,
-                    "unsubscribe_url": settings.PUBLIC_SITE_URL + link,
+                    "unsubscribe_url": unsubscribe_url(subscription),
                 },
+                headers=unsubscribe_headers(subscription),
             )
             delivery.save(update_fields=["email"])
 

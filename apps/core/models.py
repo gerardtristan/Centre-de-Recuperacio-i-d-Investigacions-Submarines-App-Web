@@ -1006,6 +1006,9 @@ class OutgoingEmail(models.Model):
     subject = models.CharField(_("assumpte"), max_length=255)
     body_text = models.TextField(_("cos (text)"), blank=True)
     body_html = models.TextField(_("cos (HTML)"), blank=True)
+    # Capçaleres pròpies del missatge (T-M07-33): només `List-Unsubscribe` i
+    # `List-Unsubscribe-Post` (RFC 8058). Porten l'enllaç de baixa: es buiden amb el cos.
+    headers = models.JSONField(_("capçaleres"), default=dict, blank=True)
     status = models.CharField(
         _("estat"), max_length=8, choices=Status.choices, default=Status.QUEUED
     )

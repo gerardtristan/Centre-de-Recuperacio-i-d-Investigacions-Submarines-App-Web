@@ -88,6 +88,10 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "share_warnings": pages.share_warnings(page),
         "review": review.review(page, blocks),
         "revision": revision,
+        # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
+        "can_publish": pages.can_publish(request.user),
+        "review_flow": pages.review_flow(),
+        "in_review": pages.in_review(page),
     }
     return render(request, "website/admin/page_editor.html", context, status=status)
 
