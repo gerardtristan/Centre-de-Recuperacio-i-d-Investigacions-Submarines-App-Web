@@ -336,6 +336,8 @@ MAP = {
         "apps/website/versions_views.py",
         "apps/website/pages.py",
         "apps/website/page_templates.py",
+        "apps/website/initial_pages.py",
+        "apps/website/initial_pages.json",
         "apps/website/schedule.py",
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",

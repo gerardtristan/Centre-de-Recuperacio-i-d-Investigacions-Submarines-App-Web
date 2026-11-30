@@ -20,7 +20,7 @@
       {% for item in items %}
         <tr>
           <th scope="row" class="cel-nom"><a href="{% url 'administration:website_menu_item_edit' item.pk %}">{{ item.label }}</a></th>
-          <td data-etiqueta="{% translate 'Destí' %}">{% if item.page %}{% blocktranslate with title=item.page.title %}Pàgina «{{ title }}»{% endblocktranslate %}{% if item.page.status != "published" %} <span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "No publicada" %}</span>{% endif %}{% elif item.url %}{{ item.url }}{% else %}{% translate "Grup" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Destí' %}">{% if item.page %}{% blocktranslate with title=item.page.title %}Pàgina «{{ title }}»{% endblocktranslate %}{% if item.page.status != "published" %} <span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "No publicada" %}</span>{% endif %}{% elif item.url %}<span class="codi">{{ item.url }}</span>{% else %}{% translate "Grup" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Dins de' %}">{{ item.parent.label|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Ordre' %}">{{ item.order }}</td>
           <td data-etiqueta="{% translate 'Acció' %}">

@@ -10,7 +10,7 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
-from apps.website.models import Page, PageDraft, PageVersion
+from apps.website.models import MenuItem, Page, PageDraft, PageVersion
 
 from .conftest import login_admin, make_admin
 
@@ -91,3 +91,36 @@ def test_create_edit_preview_schedule_publish_and_restore(
     assert PageVersion.objects.get(page=web, number=3).blocks == first
     expect(blocks.get_by_role("link", name="Títol · Cursos de busseig (inventat)")).to_be_visible()
     review("editor-principi-a-fi-restaurada")
+
+
+def test_the_initial_pages_of_cris1954_are_in_the_editor(
+    page, live_server, transactional_db, review
+):
+    """T-M07-37: després de carregar les pàgines inicials, «Inici» s'obre a l'editor amb el
+    contingut de cris1954.cat i el menú té les mateixes entrades."""
+    from apps.website import initial_pages
+
+    president = make_admin("presidencia.prova", "president", "administrator")
+    # La càrrega reordena enllaços de les migracions, que la neteja de l'e2e no torna enrere.
+    orders = dict(MenuItem.objects.values_list("pk", "order"))
+    try:
+        initial_pages.load(president)
+        login_admin(page, live_server.url, president.login)
+        web = Page.objects.get(slug="inici")
+        page.goto(
+            f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+        )
+        expect(
+            page.locator("[data-editor-blocs]").get_by_role(
+                "link", name="Imatge amb text · Qui som"
+            )
+        ).to_be_visible()
+        preview = page.frame_locator("[data-vista-previa]")
+        expect(preview.get_by_text("On som", exact=True)).to_be_visible()
+        review("editor-pagina-inicial")
+        page.goto(f"{live_server.url}{reverse('administration:website_menu')}")
+        expect(page.get_by_role("link", name="Coneix la teva Federativa!")).to_be_visible()
+        review("menu-cris1954")
+    finally:
+        for pk, order in orders.items():
+            MenuItem.objects.filter(pk=pk).update(order=order)
