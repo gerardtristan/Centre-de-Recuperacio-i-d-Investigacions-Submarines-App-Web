@@ -10,8 +10,10 @@ from django.urls import reverse
 
 from apps.core import business_settings, mail
 from apps.core.models import LegalText, OutgoingEmail, Role, Setting
-from apps.core.tests.conftest import main_of
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import (
+    main_of,
+    make_admin,  # noqa: F401 (fixture)
+)
 from apps.website import newsletter
 from apps.website.models import NewsletterDelivery, NewsletterSubscription
 
@@ -41,6 +43,12 @@ def sub(enabled, text):
 
 def _url(token):
     return reverse("website:newsletter_unsubscribe", args=[token])
+
+
+def _main(response):
+    """El contingut de la pàgina sense el testimoni CSRF, que canvia a cada petició."""
+    page = main_of(response.content.decode())
+    return re.sub(r'name="csrfmiddlewaretoken" value="[^"]*"', "", page)
 
 
 def _status(subscription):
@@ -74,7 +82,7 @@ def test_opening_the_link_only_shows_the_page(client, sub):
     buttons = re.findall(r"<button[^>]*>", page)
     assert "boto-principal" in buttons[0] and 'value="baixa"' in buttons[0]
     assert sum("boto-principal" in b for b in buttons) == 1
-    assert page.index("Dona&#x27;m de baixa") < page.index("<details")
+    assert page.index("m de baixa</button>") < page.index("<details")
     assert "<details open" not in page
     assert sub.email not in page
 
@@ -86,7 +94,7 @@ def test_the_button_unsubscribes_with_csrf(sub):
     page = strict.get(_url(sub.token)).content.decode()
     token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page).group(1)
     response = strict.post(_url(sub.token), {"accio": "baixa", "csrfmiddlewaretoken": token})
-    assert "T&#x27;has donat de baixa" in response.content.decode()
+    assert "T'has donat de baixa" in response.content.decode()
     assert _status(sub) == S.UNSUBSCRIBED
 
 
@@ -136,7 +144,7 @@ def test_without_alternatives_the_page_only_has_the_button(client, sub):
     Setting.objects.filter(key=newsletter.ALTERNATIVES).update(initial_value="")
     assert business_settings.get(newsletter.ALTERNATIVES) == ""
     page = client.get(_url(sub.token)).content.decode()
-    assert "Dona&#x27;m de baixa" in page and "<details" not in page
+    assert "m de baixa</button>" in page and "<details" not in page
 
 
 # --- (d) El mateix missatge; enllaç no vàlid ----------------------------------------------------
@@ -146,9 +154,9 @@ def test_the_page_is_the_same_for_an_active_and_an_already_unsubscribed_link(cli
     gone, _ = newsletter.subscribe("baixa@example.org", legal_text=text)
     newsletter.unsubscribe(gone.token)
     tokens = (gone.token, sub.token)
-    assert len({main_of(client.get(_url(t)).content.decode()) for t in tokens}) == 1
-    pages = {main_of(client.post(_url(t), {"accio": "baixa"}).content.decode()) for t in tokens}
-    assert len(pages) == 1 and "T&#x27;has donat de baixa" in pages.pop()
+    assert len({_main(client.get(_url(t))) for t in tokens}) == 1
+    pages = {_main(client.post(_url(t), {"accio": "baixa"})) for t in tokens}
+    assert len(pages) == 1 and "T'has donat de baixa" in pages.pop()
 
 
 def test_an_unknown_link_asks_for_the_address_and_answers_the_same(client, sub):
@@ -184,7 +192,7 @@ def test_the_address_form_needs_csrf(sub):
 def test_subscribing_again_goes_to_the_form_with_double_confirmation(client, sub):
     page = client.post(_url(sub.token), {"accio": "baixa"}).content.decode()
     assert f'href="{reverse("website:newsletter")}"' in page
-    assert "Torna&#x27;m a subscriure" in page
+    assert "Torna'm a subscriure" in page
     assert not newsletter.recipients().exists()
 
 
@@ -198,7 +206,7 @@ def test_unsubscribing_does_not_stop_service_emails(client, sub):
 
 
 def test_the_less_link_of_the_footer_opens_the_alternatives(client, sub):
-    """Wireframe, pantalla 1: «Rep-ne menys» porta a la mateixa pàgina amb les alternatives obertes."""
+    """Wireframe, pantalla 1: «Rep-ne menys» porta a la pàgina amb les alternatives obertes."""
     footer = mail._render(
         newsletter.TEMPLATE, "ca", {"subject": "s", "body": "b", "unsubscribe_url": "https://x/b/"}
     )[1]

@@ -229,7 +229,9 @@ def my_newsletter_view(request):
             choice = request.POST.get("choice", "")
             if subscription is not None and choice in newsletter.alternatives():
                 newsletter.set_preference(subscription.token, choice)
-                messages.success(request, _("Desat. Cada butlletí continua portant l'enllaç de baixa."))
+                messages.success(
+                    request, _("Desat. Cada butlletí continua portant l'enllaç de baixa.")
+                )
         elif request.POST.get("accept_newsletter"):
             # 108 (C.2; substitueix la P-631): el correu d'entrada és verificat, subscriu ara.
             consents.grant_accepted(

@@ -165,7 +165,9 @@ def unsubscribe_headers(subscription: NewsletterSubscription) -> dict:
 
 def alternatives() -> list[str]:
     """Les alternatives de la pàgina de baixa (P-428): una per línia de l'ajust."""
-    return [line.strip() for line in business_settings.get(ALTERNATIVES).splitlines() if line.strip()]
+    return [
+        line.strip() for line in business_settings.get(ALTERNATIVES).splitlines() if line.strip()
+    ]
 
 
 def known_token(token: str) -> bool:
@@ -198,7 +200,9 @@ def send_unsubscribe_link(subscription: NewsletterSubscription) -> None:
     """Enllaç no vàlid: l'enllaç de baixa a l'adreça escrita, si rep el butlletí. La vista hi
     aplica abans els límits i respon igual tant si s'envia com si no."""
     mail.queue_email(
-        UNSUBSCRIBE_LINK_TEMPLATE, to=subscription.email, context={"link": unsubscribe_url(subscription)}
+        UNSUBSCRIBE_LINK_TEMPLATE,
+        to=subscription.email,
+        context={"link": unsubscribe_url(subscription)},
     )
 
 

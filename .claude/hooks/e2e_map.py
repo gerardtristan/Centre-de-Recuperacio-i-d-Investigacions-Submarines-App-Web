@@ -357,6 +357,7 @@ MAP = {
         "apps/website/urls.py",
         "apps/website/newsletter.py",
         "templates/website/newsletter*.html",
+        "templates/website/_newsletter_alternatives.html",
     ),
     "test_web_noticies.py": (
         "apps/website/news.py",
@@ -402,6 +403,7 @@ MAP = {
         "apps/website/views.py",
         "apps/website/newsletter.py",
         "templates/website/my_newsletter.html",
+        "templates/website/_newsletter_alternatives.html",
     ),
     "test_web_destacades.py": (
         "apps/website/featured_views.py",
