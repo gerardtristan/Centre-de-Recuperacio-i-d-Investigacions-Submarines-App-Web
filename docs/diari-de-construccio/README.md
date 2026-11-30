@@ -662,3 +662,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M07-30](T-M07-30.md) | Selector de fotos amb dues pestanyes: biblioteca i fotos d'activitats publicables (en part: pintar-les a la web és del nucli; carril E) | 30/11/2026 13:33 | af759058 | 15 noves i 1 e2e | [A comprovar] |
+| [T-M07-28](T-M07-28.md) | E2E de l'editor de principi a fi: plantilla, editar, arrossegar, vista prèvia, programar, publicar i restaurar (carril E) | 30/11/2026 13:36 | faa58e4e | 1 e2e nova | [A comprovar] |
