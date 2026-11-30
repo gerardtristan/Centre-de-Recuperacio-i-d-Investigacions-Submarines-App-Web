@@ -42,6 +42,10 @@ STANDALONE = {
     "administration:website_page_recover",
     # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
     "administration:website_page_library",
+    # T-M07-29: el selector de destacades, fins que DISSENY hi posi l'entrada del menú (T-DX-165).
+    "administration:website_featured",
+    "administration:website_featured_add",
+    "administration:website_featured_change",
 }
 
 
