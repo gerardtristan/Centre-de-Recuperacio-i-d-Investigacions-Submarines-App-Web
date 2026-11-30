@@ -18,6 +18,9 @@
    la finestra es pinta a l'amplada del dispositiu triat i s'escala per cabre a la columna (probador-previa.js
    posa --probador-amplada i --probador-escala), amb l'alçada dividida per l'escala perquè ompli --alt.
    Sense JavaScript, la finestra ocupa l'amplada del marc. */
+/* Els botons de dispositiu: com a `.probador` (probador.css), poden passar a una altra línia a 320 px. */
+.editor-previa .segmentat { flex-wrap: wrap; }
+.editor-previa .segmentat .opcio { padding: 0 var(--e-3); }
 .editor-marc { max-inline-size: none; }
 .editor-marc-vista { --alt: calc(var(--e-8) * 8); block-size: var(--alt); overflow: hidden; background: var(--c-fons); }
 .editor-marc-finestra {
