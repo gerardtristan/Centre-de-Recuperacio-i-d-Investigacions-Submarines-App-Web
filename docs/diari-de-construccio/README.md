@@ -656,3 +656,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-53b](T-M02-53b.md) | Preu en cèntims i foto a les dades públiques de les activitats (P-683; carril B) | 27/11/2026 23:42 | (vegeu la PR) | 7 noves | [A comprovar] |
 | [T-M07-29](T-M07-29.md) | Activitats destacades i fetes a la web, amb el selector de destacades (carril B) | 27/11/2026 23:59 | (vegeu la PR) | 7 noves i 1 e2e | [A comprovar] |
 | [T-M07-34](T-M07-34.md) | Avís del butlletí a l'inici de l'àrea del soci (decisió 108, C.6; carril B) | 28/11/2026 00:23 | (vegeu la PR) | 8 noves i 1 e2e | [A comprovar] |
+| [T-M07-36](T-M07-36.md) | Excepció de client de l'art. 21.2 LSSI, apagada fins a la P-710 (decisió 108, C.3; carril B) | 28/11/2026 00:35 | (vegeu la PR) | 11 noves | [A comprovar] |
+| [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |

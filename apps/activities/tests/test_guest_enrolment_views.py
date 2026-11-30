@@ -120,3 +120,17 @@ def test_t_m02_14_the_desk_needs_ac5(login_as, make_admin, manager):  # noqa: F8
     data = {f"presencial-{k}": v for k, v in post_data().items()}
     assert client.post(detail, {**data, "inscripcio_presencial": "1"}).status_code == 404
     assert not Enrolment.objects.exists()
+
+
+def test_t_m07_36_a_guest_can_say_no_at_the_desk(login_as, manager):
+    # A la web, el no soci s'inscriu amb sessió (T-M02-54): la casella hi és a member_enrolment.
+    from apps.website import clients
+
+    publish("privacy", guests.ADULT)
+    outing = an_open_outing(manager, open_to_non_members=True)
+    desk = login_as(manager, AREA_ADMIN)
+    detail = reverse("administration:activity_detail", args=[outing.pk])
+    other = "presencial.convidat@example.org"
+    data = {f"presencial-{k}": v for k, v in post_data(contact_email=other).items()}
+    desk.post(detail, {**data, f"presencial-{clients.FIELD}": "on", "inscripcio_presencial": "1"})
+    assert clients.objected(other)

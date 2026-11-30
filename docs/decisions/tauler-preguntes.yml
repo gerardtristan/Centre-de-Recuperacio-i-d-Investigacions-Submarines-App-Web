@@ -2032,3 +2032,15 @@ noves:
       És una qüestió d'ordre de tasques: res no és a producció i la T-M01-53 ja és al pla. C desfaria
       la decisió 108 i D faria creure que cal fer-se soci per apuntar-se a una activitat.
     data: 2026-11-27
+  P-693:
+    opcions:
+      A: "El 07 dona el servei per dir que no; cada mòdul (01, 02, 06) hi posa la casella en una tasca pròpia; els socis sense cap pagament no reben res fins que paguin."
+      B: "Afegir ara també els socis actius encara que no hagin pagat per la plataforma."
+      C: "Posar la casella només a «Fer-se soci» i deixar les inscripcions i les llicències sense."
+      D: "No fer l'excepció de client: només el butlletí amb consentiment."
+    recomanada: A
+    perque: >-
+      Respecta que cada formulari és del seu mòdul i dona d'alta només qui ha contractat de debò (el
+      que demana l'art. 21.2). B inclouria socis migrats sense saber com es va obtenir el correu; C
+      deixaria sense casella dos dels tres casos. Tot és apagat fins que la gestoria respongui la P-710.
+    data: 2026-11-28
