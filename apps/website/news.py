@@ -20,6 +20,7 @@ PERMISSION = "website.news"  # WP2
 ACTION_PUBLISHED = "website.news_published"
 ACTION_RETIRED = "website.news_retired"
 NEWS_ON_HOME = "website.news_on_home"
+PAGE_SIZE = "website.news_page_size"  # notícies per pàgina a `/noticies/` (P-760)
 EDITABLE_FIELDS = {"title", "slug", "date", "body", "image"}
 S = NewsItem.Status
 

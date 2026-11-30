@@ -8,6 +8,7 @@
 """
 
 from django.contrib.auth.decorators import login_not_required
+from django.core.paginator import Paginator
 from django.http import FileResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
@@ -25,7 +26,9 @@ IMAGES = "website.public_images_enabled"
 @login_not_required
 @require_GET
 def public_list_view(request):
-    return render(request, "website/news_list.html", {"items": news.published()})
+    size = business_settings.get(news.PAGE_SIZE)
+    page = Paginator(news.published(), size).get_page(request.GET.get("pagina"))
+    return render(request, "website/news_list.html", {"page": page})
 
 
 @login_not_required
