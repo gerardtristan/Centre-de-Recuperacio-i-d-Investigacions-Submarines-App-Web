@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n website_seo %}
 {# T-M07-08 (P-M07-B; RN-M07-01 i 02, CA-M07-01): les notícies publicades, de la més recent a la més antiga. Pública declarada; cap esborrany ni retirada. Sense recurs assignat al mapa (DX.md). #}
 {% block title %}{% translate "Notícies" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Notícies" %}{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url %}">{% endblock %}
 {% block content %}
   <h1>{% translate "Notícies" %}</h1>
   <table class="taula">

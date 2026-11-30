@@ -3,7 +3,7 @@ Les d'administració (`/gestio/web/`) s'inclouran a `accounts/admin_urls.py` (to
 
 from django.urls import path
 
-from . import help_views, news_views, views
+from . import help_views, news_views, seo_views, views
 
 app_name = "website"
 
@@ -40,4 +40,9 @@ urlpatterns = [
         views.newsletter_notice_dismiss_view,
         name="newsletter_notice_dismiss",
     ),
+    # T-M07-24 (RN-M07-18): SEO. La ruta d'una pàgina (`/<slug>/`) va l'última de la plataforma
+    # (`config/urls.py`): qualsevol altra ruta d'un tram la passa al davant.
+    path("sitemap.xml", seo_views.sitemap_view, name="sitemap"),
+    path("robots.txt", seo_views.robots_view, name="robots"),
+    path("<slug:slug>/", seo_views.page_view, name="page"),
 ]

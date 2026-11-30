@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static website_seo %}
 {# T-M07-09 (P-M07-G; RN-M07-10 i 12, CA-M07-16): les preguntes freqüents publicades, per temes, amb Recoveco (T-DX-28) i el cercador del servidor a la pregunta i a la resposta. Sense resultats, l'enllaç al contacte (només si és encès). Sense cerca, la llista de tutorials publicats (T-M07-10). Text escapat; cap dada de cap compte. #}
 {% block title %}{% translate "Preguntes freqüents" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Ajuda" %}{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/recoveco.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/recoveco.css' %}"><link rel="canonical" href="{% canonical_url %}">{% endblock %}
 {% block content %}
   <section class="recoveco" aria-labelledby="titol-ajuda">
     <h1 id="titol-ajuda">{% translate "Preguntes freqüents" %}</h1>
