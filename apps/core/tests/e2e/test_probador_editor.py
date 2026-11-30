@@ -21,6 +21,8 @@ def test_the_president_previews_a_page_on_each_device(page, live_server, transac
     page.get_by_role("button", name="Crea l'esborrany").click()
     expect(page.get_by_role("heading", name="Editor: Sortides (inventada)")).to_be_visible()
 
+    # T-DX-160: l'editor marca l'entrada «Web pública › Pàgines» del menú.
+    expect(page.locator("#barra-lateral a[aria-current=page]")).to_have_text("Pàgines")
     dispositius = page.get_by_role("group", name="Dispositiu")
     expect(dispositius).to_be_visible()  # el JavaScript l'ensenya
     expect(dispositius.get_by_label("Escriptori")).to_be_checked()
