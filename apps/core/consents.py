@@ -50,6 +50,7 @@ KINDS = {
 # es publiquen mai des de la plataforma.
 IMPORTED_IMAGES_KIND = "cluber_images"
 IMPORTED_KINDS = frozenset({IMPORTED_IMAGES_KIND})
+INTERNAL_MARKS = ("[A validar", "[A verificar")  # format de les notes de l'equip, no del club
 
 
 def normalise(content: str) -> str:
@@ -73,6 +74,13 @@ def validate_content(content: str) -> None:
     # Text pla: es mostra escapat, mai com a plantilla; l'HTML no hi té lloc (T-M00-08b).
     if texts.looks_like_html(content):
         raise ValidationError(_("El text no pot portar etiquetes HTML: és text pla."))
+    # Les marques internes de l'equip no arriben mai al soci (P-424, decisió 105).
+    for mark in INTERNAL_MARKS:
+        if mark.casefold() in content.casefold():
+            raise ValidationError(
+                _("Treu la marca «%(mark)s…]» abans de publicar: és una nota interna i el soci la veuria."),
+                params={"mark": mark},
+            )
 
 
 @transaction.atomic

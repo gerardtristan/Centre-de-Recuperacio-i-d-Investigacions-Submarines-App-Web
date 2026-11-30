@@ -53,6 +53,22 @@ class TestPublishing:
         with pytest.raises(ValidationError):
             consents.publish_text("dret d'imatge", "Text", by=publisher)
 
+    @pytest.mark.parametrize(
+        ("content", "mark"),
+        [
+            ("Mandat SEPA. El creditor és el club [A validar: junta].", "[A validar"),
+            ("Es conserva sis anys [a verificar: gestoria].", "[A verificar"),
+        ],
+    )
+    def test_p424_an_internal_mark_is_refused_and_named(self, publisher, content, mark):
+        with pytest.raises(ValidationError) as error:
+            consents.publish_text("sepa_mandate", content, by=publisher)
+        assert f"«{mark}…]»" in error.value.messages[0]
+        assert not LegalText.objects.exists()
+
+    def test_p424_a_text_without_marks_is_published(self, publisher):
+        assert consents.publish_text("sepa_mandate", "A validar per la junta.", by=publisher)
+
     def test_a_published_version_cannot_change(self, newsletter):
         newsletter.content = "Un altre text"
         with pytest.raises(AppendOnlyError):

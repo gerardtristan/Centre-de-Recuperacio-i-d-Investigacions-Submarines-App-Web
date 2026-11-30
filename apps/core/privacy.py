@@ -29,8 +29,10 @@ i un motiu (T-M00-04).
 destrueixen quan han passat `LOCKED_DATA_RETENTION_YEARS` anys (6, configurable) des del 31/12 de
 l'any de l'últim registre econòmic de la persona (càrrec creat o pagament fet), no des de
 l'esborrat. Ho fa cada dia la tasca `core.destroy_expired_locked_data`
-(`locked_data.destroy_expired`), amb una entrada al registre amb la referència. Mentre la P-412
-sigui oberta, el termini es queda a la configuració del codi i no a «Ajustos».
+(`locked_data.destroy_expired`), amb una entrada al registre amb la referència. És un termini
+legal, no un valor del club: es queda a la configuració del codi (variable d'entorn), no a
+«Ajustos», i només canvia amb una decisió (P-412, decisió 105; provisional fins que ho confirmi
+la gestoria, Q-14).
 
 **Amb deutes (CA-19.7; 085, G-2).** Si la persona té càrrecs pendents o retornats, `erasure.approve`
 no executa l'esborrat (`erasure.blockers`); el deute es pot anul·lar abans amb motiu.
