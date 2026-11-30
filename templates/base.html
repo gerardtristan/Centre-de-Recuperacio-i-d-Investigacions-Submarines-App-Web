@@ -64,5 +64,7 @@
     {% if admin_nav %}<nav class="solapes" aria-label="{% translate 'Fitxes obertes' %}" data-solapes data-inici="{% url 'administration:home' %}" data-tanca="{% translate 'Tanca %s' %}" data-avis-canvis="{% translate 'Aquesta fitxa té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-mes="{% translate 'Més fitxes obertes' %}" hidden><ul class="solapes-llista"></ul></nav>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  {# Peu desat de la web pública (T-DX-170 part 2), per a qui no ha entrat; una pantalla el pot treure amb el bloc buit. #}
+  {% if not user.is_authenticated %}{% block peu_public %}{% chrome_public %}{% endblock %}{% endif %}
 </body>
 </html>

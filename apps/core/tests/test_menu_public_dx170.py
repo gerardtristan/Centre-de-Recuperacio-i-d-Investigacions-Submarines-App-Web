@@ -46,3 +46,31 @@ def test_an_empty_menu_paints_nothing(client):
     assert (
         '<nav class="menu-public"' not in client.get(reverse("website:news_list")).content.decode()
     )
+
+
+@pytest.fixture
+def capcalera_i_peu(make_admin):
+    menus.save_chrome(
+        actor=make_admin(Role.Code.PRESIDENT),
+        header_text="Club de busseig <b>inventat</b>",
+        footer_text="Carrer inventat, 1\nBarcelona",
+    )
+
+
+def test_the_visitor_sees_the_saved_header_and_footer_as_plain_text(client, capcalera_i_peu):
+    """T-DX-170 part 2 (RN-M07-10): text pla, escapat; el peu respecta els salts de línia."""
+    html = client.get(reverse("website:news_list")).content.decode()
+    assert '<p class="capcalera-lema">Club de busseig &lt;b&gt;inventat&lt;/b&gt;</p>' in html
+    assert '<footer class="peu-public"><p>Carrer inventat, 1<br>Barcelona</p></footer>' in html
+
+
+def test_with_a_session_the_saved_header_and_footer_are_not_shown(
+    client, login_as, personal_account, capcalera_i_peu
+):
+    login_as(personal_account, AREA_PERSONAL)
+    html = client.get(reverse("website:news_list")).content.decode()
+    assert "capcalera-lema" not in html and "peu-public" not in html
+
+
+def test_without_saved_text_there_is_no_empty_footer(client):
+    assert "peu-public" not in client.get(reverse("website:news_list")).content.decode()
