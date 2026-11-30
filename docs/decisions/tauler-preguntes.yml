@@ -1347,6 +1347,76 @@ opcions:
       És el que cap en una PR petita sense decidir la interacció; B és la bona a la llarga i
       depèn del wireframe de l'editor (T-M07-01), i C canviaria el catàleg aprovat a la 106.
     data: 2026-11-27
+  P-683:
+    opcions:
+      A: "Preu i foto a None fins que el servei públic del 02 doni els cèntims i una foto publicable."
+      B: "Mostrar el preu ja formatat que dona el 02 (soci i no soci) en lloc dels cèntims."
+      C: "Llegir el preu directament del model del 02 des del 07."
+    recomanada: A
+    perque: >-
+      Respecta que una app no llegeix els models d'una altra (C no) i el contracte en cèntims;
+      B obligaria DISSENY a pintar dos preus en text. El 02 ho pot afegir a la T-M02-53.
+    data: 2026-11-27
+  P-684:
+    opcions:
+      A: "L'esborrany tal com és quan arriba l'hora (la pantalla ho avisa)."
+      B: "Una còpia de l'esborrany presa en programar-la (cal desar el contingut a la programació)."
+      C: "Com A, però la programació s'anul·la sola si l'esborrany canvia després."
+    recomanada: A
+    perque: >-
+      És el que permet l'entitat de l'addenda sense afegir-hi contingut, i qui edita pot
+      continuar corregint fins a l'hora; B duplicaria versions i C sorprendria qui ha programat.
+    data: 2026-11-27
+  P-686:
+    opcions:
+      A: "Es conserva l'esborrany pendent; l'última versió es torna a posar amb «Torna a aquesta versió»."
+      B: "Es reescriu amb l'última versió i l'esborrany anterior queda a «Desfés» (només per a qui recupera, a la seva sessió)."
+      C: "Es demana a qui recupera què vol fer, amb una comparació."
+    recomanada: A
+    perque: >-
+      No perd mai feina i no cal cap pantalla nova; B depèn de la sessió de qui recupera i C afegeix
+      una decisió a un cas rar.
+    data: 2026-11-28
+  P-685:
+    opcions:
+      A: "Es desa amb «s'hi veuen persones» i sense consentiment: no es publica fins que WP3 la revisa."
+      B: "Es desa sense persones i es pot publicar de seguida."
+      C: "No es desa cap miniatura: el bloc mostra només l'avís i el títol."
+    recomanada: A
+    perque: >-
+      És la conservadora: no surt cap cara a la web sense que algú ho miri. C també és segura però
+      treu informació útil al visitant; B no es pot defensar si la miniatura té persones.
+    data: 2026-11-28
+  P-687:
+    opcions:
+      A: "Pujada de vídeo apagada fins que es pugui treure el lloc de les metadades."
+      B: "Encendre-la i demanar a qui puja que netegi el vídeo abans."
+      C: "Afegir una eina al servidor (ffmpeg) que reescrigui el vídeo sense metadades."
+    recomanada: A
+    perque: >-
+      Ara no cal (els vídeos dels tutorials encara no s'han pujat) i és l'única que no arrisca cap
+      ubicació; C és la bona a la llarga però és una dependència nova (PR risc:alt pròpia).
+    data: 2026-11-28
+  P-688:
+    opcions:
+      A: "Un tipus més al catàleg, `shared` (número del bloc compartit), que es resol abans de pintar."
+      B: "Un camp comú `shared` a qualsevol bloc (com `hidden`), amb el contingut de la referència."
+      C: "Copiar el contingut a cada pàgina i actualitzar-les totes quan canvia."
+    recomanada: A
+    perque: >-
+      És explícit a l'esborrany i a les versions (es veu que és compartit), no toca els altres 26
+      tipus i DISSENY no ha de fer res; C trencaria les versions, que només admeten INSERT.
+    data: 2026-11-28
+  P-750:
+    opcions:
+      A: "Bàsica i Activitats a Secció, Notícies a Article; Portada es queda."
+      B: "Totes a Secció."
+      C: "Esborrar-les i tornar-les a crear amb la T-M07-37."
+    recomanada: A
+    perque: >-
+      És la més propera per a cada una i no esborra res; les pàgines inicials reals (T-M07-37)
+      podran canviar la plantilla des de l'editor.
+    data: 2026-11-28
 noves:
   P-412:
     opcions:
@@ -1874,6 +1944,106 @@ noves:
     perque: >-
       Són dades personals que la resposta per correu no necessita (minimització, RGPD); afegir un camp és una migració i un canvi del text de privacitat.
     data: 2026-11-27
+  P-702:
+    opcions:
+      A: "Cap sessió fins a confirmar el correu; en confirmar-lo, la pàgina porta a l'entrada amb l'adreça on volia anar."
+      B: "En confirmar el correu al mateix navegador on es va crear el compte, s'obre la sessió sola."
+      C: "Sessió limitada abans de confirmar (veure el preu, no enviar res)."
+      D: "Sessió completa abans de confirmar el correu."
+    recomanada: A
+    perque: >-
+      Respecta RN-18 sense canviar cap regla de seguretat i només afegeix un pas (entrar);
+      B estalvia aquest pas, però obre una sessió amb un enllaç del correu, que cal decidir a part.
+    data: 2026-11-27
+  P-703:
+    opcions:
+      A: "Un avís sota el formulari («cal tenir 14 anys o més»), sense camp; l'edat es comprova a «Fer-se soci»."
+      B: "Una casella obligatòria «Tinc 14 anys o més»."
+      C: "La data de naixement en crear el compte."
+      D: "Res: només la política de privacitat."
+    recomanada: A
+    perque: >-
+      La 108 vol el compte amb el mínim de camps; l'edat real es demana quan cal (fer-se soci) i
+      allà es comprova. B és més prudent si l'assessor ho demana, i es pot afegir sense tocar dades.
+    data: 2026-11-27
+  P-704:
+    opcions:
+      A: "«Per a mi» o «per a una altra persona», sense límit d'edat per a l'altra, com el formulari d'abans; la secretaria revisa."
+      B: "«Per a una altra persona» només per a menors d'edat."
+      C: "Només «per a mi»: cada persona adulta es crea el seu compte."
+      D: "Només «per a mi» i, per als menors, un formulari a part."
+    recomanada: A
+    perque: >-
+      No exposa res que el formulari obert d'abans no exposés i les famílies poden fer l'alta dels
+      fills; B o C són més estrictes i es poden aplicar després sense tocar dades.
+    data: 2026-11-27
+  P-705:
+    opcions:
+      A: "Omplir només el que la persona del compte no té; res no se sobreescriu i un document d'una altra persona deixa l'avís."
+      B: "Desar les dades de soci a la sol·licitud i que la secretaria les passi a la persona en aprovar."
+      C: "Sobreescriure la persona amb el que s'escriu a «Fer-se soci»."
+      D: "Demanar el document en crear el compte."
+    recomanada: A
+    perque: >-
+      La persona escriu les seves dades una sola vegada i res del que ja hi era es perd; cap perfil
+      no es fusiona sol. C podria esborrar dades bones i D contradiu la 108 (D.1).
+    data: 2026-11-27
+  P-706:
+    opcions:
+      A: "Consentiment al moment només a l'alta «per a mi»; cap subscripció a posteriori en encendre l'interruptor."
+      B: "En encendre l'interruptor, subscriure tots els qui tenen el consentiment donat."
+      C: "Esperar l'aprovació de l'alta també per al butlletí (com CA-M01-01)."
+      D: "Subscriure també la persona d'una alta «per a una altra persona» amb el correu escrit, amb doble confirmació."
+    recomanada: A
+    perque: >-
+      Compleix la 108 per al titular, que té el correu verificat, sense subscriure ningú que no
+      ho hagi fet ell mateix amb el butlletí encès; B es pot fer més endavant amb una ordre.
+    data: 2026-11-27
+  P-707:
+    opcions:
+      A: "Enllaç d'un sol ús de 15 minuts amb el botó «Entra», apagat fins que el responsable l'encengui."
+      B: "Codi de sis xifres pel correu (es pot escriure en un altre dispositiu), també apagat."
+      C: "Enllaç i codi alhora."
+      D: "Encès ja a producció."
+    recomanada: A
+    perque: >-
+      Reaprofita els enllaços del correu que ja hi ha (límits, testimoni signat d'un sol ús) i no
+      deixa entrar sense prémer el botó; el codi és útil, però cal un comptador d'intents propi.
+  P-740:
+    opcions:
+      A: "Verificació des d'un altre navegador amb contrasenya nova, reenviament a una adreça pendent, purga a les 48 hores i invitació a la persona que ja existeix."
+      B: "Treure la contrasenya de «Crea el compte» i triar-la sempre en verificar el correu."
+      C: "Esborrar del tot (no anonimitzar) els comptes pendents caducats."
+      D: "Deixar-ho com abans de la revisió."
+    recomanada: A
+    perque: >-
+      Tanca l'ocupació de l'adreça sense afegir cap pas a qui verifica des del mateix navegador;
+      B també és segur però contradiu els camps de la 108 (D.1), i C no és possible amb els
+      consentiments, que només s'afegeixen.
+    data: 2026-11-28
+  P-692:
+    opcions:
+      A: "S'accepta fins a la T-M01-53: la plataforma no és a producció i el compte ràpid ho resol."
+      B: "Avançar la T-M01-53 abans d'obrir res de la web pública."
+      C: "Tornar a obrir el formulari de convidat sense compte fins que hi hagi el compte ràpid."
+      D: "Afegir ara a l'entrada un enllaç a «Fer-se soci» com a única manera de crear compte."
+    recomanada: A
+    perque: >-
+      És una qüestió d'ordre de tasques: res no és a producció i la T-M01-53 ja és al pla. C desfaria
+      la decisió 108 i D faria creure que cal fer-se soci per apuntar-se a una activitat.
+    data: 2026-11-27
+  P-693:
+    opcions:
+      A: "El 07 dona el servei per dir que no; cada mòdul (01, 02, 06) hi posa la casella en una tasca pròpia; els socis sense cap pagament no reben res fins que paguin."
+      B: "Afegir ara també els socis actius encara que no hagin pagat per la plataforma."
+      C: "Posar la casella només a «Fer-se soci» i deixar les inscripcions i les llicències sense."
+      D: "No fer l'excepció de client: només el butlletí amb consentiment."
+    recomanada: A
+    perque: >-
+      Respecta que cada formulari és del seu mòdul i dona d'alta només qui ha contractat de debò (el
+      que demana l'art. 21.2). B inclouria socis migrats sense saber com es va obtenir el correu; C
+      deixaria sense casella dos dels tres casos. Tot és apagat fins que la gestoria respongui la P-710.
+    data: 2026-11-28
   P-428:
     opcions:
       A: "Dues alternatives: «Només les sortides i els cursos» i «Un resum al mes» (llista editable a Ajustos)."

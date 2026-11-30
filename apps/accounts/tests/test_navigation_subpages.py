@@ -28,6 +28,24 @@ STANDALONE = {
     "administration:website_menu_item_add",
     "administration:website_menu_item_edit",
     "administration:website_menu_item_remove",
+    # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
+    "administration:website_page_preview",
+    "administration:website_page_autosave",
+    "administration:website_page_share",
+    "administration:website_page_publish",
+    "administration:website_page_revert",
+    # T-M07-22: versions (des de l'editor) i les seves accions, només POST.
+    "administration:website_page_versions",
+    "administration:website_page_schedule",
+    "administration:website_page_schedule_cancel",
+    "administration:website_page_retire",
+    "administration:website_page_restore",
+    # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
+    "administration:website_page_library",
+    # T-M07-29: el selector de destacades, fins que DISSENY hi posi l'entrada del menú (T-DX-165).
+    "administration:website_featured",
+    "administration:website_featured_add",
+    "administration:website_featured_change",
 }
 
 

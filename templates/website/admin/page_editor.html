@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M07-06a (WP1, decisió 106; RN-M07-15 i 16): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia és la T-M07-06b. #}
+{# T-M07-06a i 06b (WP1, decisió 106; RN-M07-13 a 16 i 23; CA-M07-20 i 32): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia només s'obre aquí, amb sessió; el desat automàtic i l'avís d'edició simultània els decideix el servidor. #}
 {% block title %}{% blocktranslate with title=page.title %}Editor: {{ title }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script>{% endblock %}
 {% block content %}
@@ -9,15 +9,19 @@
     <h1>{% blocktranslate with title=page.title %}Editor: {{ title }}{% endblocktranslate %}</h1>
     <p class="text-2"><span class="codi">/{{ page.slug }}/</span> · {{ page.get_status_display }}</p>
     <form class="accions" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
-      {% csrf_token %}
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+      <a class="boto" href="{% url 'administration:website_page_versions' page.pk %}">{% translate "Versions i programació" %}</a>
       <button class="boto" type="submit" name="action" value="undo" id="editor-desfes" aria-keyshortcuts="Control+Z"{% if not history.undo %} disabled aria-disabled="true"{% endif %}>{% translate "Desfés" %}</button>
       <button class="boto" type="submit" name="action" value="redo" id="editor-refes" aria-keyshortcuts="Control+Shift+Z"{% if not history.redo %} disabled aria-disabled="true"{% endif %}>{% translate "Refés" %}</button>
     </form>
   </header>
+  <div data-editor-pagina data-desa="{% url 'administration:website_page_autosave' page.pk %}" data-interval="{{ autosave_ms }}" data-csrf="{{ csrf_token }}" hidden></div>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% elif message.level_tag == "warning" %}<div class="avis avis-avis" role="status">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
+  <div class="avis avis-avis" role="status" data-avis-edicio{% if not others %} hidden{% endif %}><strong>{% translate "Algú més té aquesta pàgina oberta:" %} <span data-avis-noms>{{ others|join:", " }}</span></strong> {% translate "No es bloqueja: els canvis de cadascú es desen al mateix esborrany. Si toqueu el mateix bloc, el segon que desa rep un avís i no esborra res." %}</div>
   <div class="editor-partit">{# T-DX-160: pantalla partida (design-system §6.28) #}
   <section class="targeta" aria-labelledby="titol-blocs">
     <h2 id="titol-blocs">{% translate "Blocs de la pàgina" %}</h2>
@@ -30,7 +34,7 @@
           {% if block.hidden %}<span class="estat estat-neutre">{% translate "Amagat" %}</span>{% endif %}
           {% if index == selected %}
             <form class="accions" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
-              {% csrf_token %}
+              {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
               <input type="hidden" name="index" value="{{ index }}">
               {% if index > 0 %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}<span class="visualment-amagat">: {{ name }}</span></button>{% endif %}
               {% if index < last %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}<span class="visualment-amagat">: {{ name }}</span></button>{% endif %}
@@ -38,6 +42,11 @@
               <button class="boto boto-petit" type="submit" name="action" value="hide">{% if block.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}<span class="visualment-amagat">: {{ name }}</span></button>
               <button class="boto boto-petit boto-text" type="submit" name="action" value="remove">{% translate "Treu" %}<span class="visualment-amagat">: {{ name }}</span></button>
             </form>
+            {% if block.kind != "shared" %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+              {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="make_shared"><input type="hidden" name="index" value="{{ index }}">
+              <div class="camp"><label for="compartit-nom">{% translate "Nom per fer-lo compartit" %}</label><input id="compartit-nom" name="name" maxlength="100"></div>
+              <div class="accions"><button class="boto boto-petit" type="submit">{% translate "Fes-lo compartit" %}</button></div>
+            </form>{% endif %}
           {% endif %}
         </li>
       {% empty %}
@@ -45,11 +54,11 @@
       {% endfor %}
     </ol>
     <form id="editor-ordre" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
-      {% csrf_token %}
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
       <input type="hidden" name="action" value="reorder"><input type="hidden" name="order" value="">
     </form>
     <form class="formulari" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
-      {% csrf_token %}
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
       <input type="hidden" name="action" value="add">
       <input type="hidden" name="index" value="{% if selected is not None %}{{ selected }}{% else %}{{ last }}{% endif %}">
       <div class="camp">
@@ -62,17 +71,87 @@
       <div class="accions"><button class="boto" type="submit">{% translate "Afegeix el bloc" %}</button></div>
     </form>
   </section>
+  <section class="targeta" aria-labelledby="titol-biblioteca">
+    <h2 id="titol-biblioteca">{% translate "Patrons i blocs compartits" %}</h2>
+    <p class="ajuda">{% translate "Un patró posa una còpia dels seus blocs a la pàgina. Un bloc compartit és el mateix a totes les pàgines on surt: si el canvies, canvia a l'esborrany de totes, i a la web quan es torna a publicar cada pàgina." %}</p>
+    {% if patterns %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="insert_pattern"><input type="hidden" name="index" value="{% if selected is not None %}{{ selected }}{% else %}{{ last }}{% endif %}">
+      <div class="camp"><label for="patro">{% translate "Patró" %}</label><select id="patro" name="pattern">{% for pattern in patterns %}<option value="{{ pattern.pk }}">{{ pattern.name }}</option>{% endfor %}</select></div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Insereix el patró" %}</button></div>
+    </form>{% endif %}
+    {% if shared_blocks %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="insert_shared"><input type="hidden" name="index" value="{% if selected is not None %}{{ selected }}{% else %}{{ last }}{% endif %}">
+      <div class="camp"><label for="compartit">{% translate "Bloc compartit" %}</label><select id="compartit" name="shared">{% for shared in shared_blocks %}<option value="{{ shared.pk }}">{{ shared.name }}</option>{% endfor %}</select></div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Insereix el bloc compartit" %}</button></div>
+    </form>{% endif %}
+    <form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="save_pattern">
+      <div class="camp"><label for="patro-nom">{% translate "Nom del patró" %}</label><input id="patro-nom" name="name" maxlength="100" aria-describedby="patro-nom-ajuda"><div class="ajuda" id="patro-nom-ajuda">{% translate "Desa tots els blocs d'aquesta pàgina com a patró. Amb el nom d'un que ja existeix, en fa una versió nova." %}</div></div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Desa com a patró" %}</button></div>
+    </form>
+  </section>
   {% if form %}
     <section class="targeta" aria-labelledby="titol-bloc">
       <h2 id="titol-bloc">{{ selected_kind }}</h2>
-      <form class="formulari" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}" novalidate>
-        {% csrf_token %}
-        <input type="hidden" name="action" value="update"><input type="hidden" name="index" value="{{ selected }}">
+      {% if shared_selected %}<p class="avis avis-avis">{% translate "És un bloc compartit: el que desis aquí canvia l'esborrany de totes les pàgines on surt; a la web, cada pàgina el mostra quan es torna a publicar." %}</p>{% endif %}
+      <form class="formulari" method="post" action="{% if shared_selected %}{% url 'administration:website_page_library' page.pk %}{% else %}{% url 'administration:website_page_editor_action' page.pk %}{% endif %}" novalidate{% if not shared_selected %} data-desat-auto{% endif %}>
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
         {% include "_errata.html" %}
         {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el bloc" %}</button></div>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
       </form>
     </section>
   {% endif %}
   </div>
+  <section class="targeta" aria-labelledby="titol-previa">
+    <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
+    <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un bloc per editar-lo. Només la veus tu, amb la sessió oberta." %}</p>
+    <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
+    <iframe class="zm-vista" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe>
+  </section>
+  <section class="targeta" aria-labelledby="titol-compartir">
+    <h2 id="titol-compartir">{% translate "En compartir" %}</h2>
+    <article>
+      <p class="text-2"><span class="codi">cris1954.cat/{{ page.slug }}/</span></p>
+      <p><strong>{{ page.share_title|default:page.title }}</strong></p>
+      {% if page.share_description %}<p>{{ page.share_description }}</p>{% endif %}
+    </article>
+    {% for warning in share_warnings %}<div class="avis avis-avis" role="status">{{ warning }}</div>{% endfor %}
+    <form class="formulari" method="post" action="{% url 'administration:website_page_share' page.pk %}">
+      {% csrf_token %}
+      <div class="camp"><label for="compartir-titol">{% translate "Títol per compartir" %}</label><input id="compartir-titol" name="share_title" maxlength="200" value="{{ page.share_title }}" aria-describedby="compartir-titol-ajuda"><div class="ajuda" id="compartir-titol-ajuda">{% translate "Fins a 60 caràcters es veu sencer." %}</div></div>
+      <div class="camp"><label for="compartir-descripcio">{% translate "Descripció per compartir" %}</label><textarea id="compartir-descripcio" name="share_description" maxlength="500" rows="3" aria-describedby="compartir-descripcio-ajuda">{{ page.share_description }}</textarea><div class="ajuda" id="compartir-descripcio-ajuda">{% translate "Fins a 150 caràcters es veu sencera." %}</div></div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Desa les dades per compartir" %}</button></div>
+    </form>
+  </section>
+  <section class="targeta" aria-labelledby="titol-publicar">
+    <h2 id="titol-publicar">{% translate "Revisar i publicar" %}</h2>
+    {% if review %}
+      <div class="avis avis-avis" role="status"><strong>{% translate "Revisor de qualitat" %}</strong>
+        <ul>{% for warning in review %}<li>{{ warning }}</li>{% endfor %}</ul>
+      </div>
+    {% else %}
+      <p class="text-2">{% translate "El revisor de qualitat no hi ha trobat res." %}</p>
+    {% endif %}
+    <form class="formulari" method="post" action="{% url 'administration:website_page_publish' page.pk %}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+      <div class="camp"><label for="publicar-nota">{% translate "Nota de la versió (opcional)" %}</label><input id="publicar-nota" name="note" maxlength="300"></div>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Publica l'esborrany" %}</button></div>
+    </form>
+    {% if versions %}
+      <h3>{% translate "Versions publicades" %}</h3>
+      <ul>
+        {% for version in versions %}
+          <li>
+            <form class="accions" method="post" action="{% url 'administration:website_page_revert' page.pk version.number %}">
+              {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+              <span>{% blocktranslate with n=version.number %}Versió {{ n }}{% endblocktranslate %} · <time datetime="{{ version.published_at|date:'c' }}">{{ version.published_at|date:"d/m/Y H:i" }}</time>{% if version.note %} · {{ version.note }}{% endif %}</span>
+              {% if not forloop.first %}<button class="boto boto-petit" type="submit">{% translate "Torna a aquesta versió" %}<span class="visualment-amagat"> {{ version.number }}</span></button>{% endif %}
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
 {% endblock %}

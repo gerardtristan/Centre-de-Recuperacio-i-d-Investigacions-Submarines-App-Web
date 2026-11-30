@@ -70,6 +70,7 @@ EMAIL_LINK_PURPOSES = (
     EmailLinkRequest.Purpose.RESET_PASSWORD,
     EmailLinkRequest.Purpose.VERIFY_EMAIL,
     EmailLinkRequest.Purpose.CHANGE_EMAIL,
+    EmailLinkRequest.Purpose.EMAIL_LOGIN,  # T-M01-56: el mateix límit conjunt per origen
 )
 
 
@@ -109,6 +110,7 @@ def recipient_limited(key: str, purpose: str, now=None, *, windows=RECIPIENT_WIN
 # Mateix mecanisme, amb llindars PROVISIONALS de la configuració [A validar] i comptadors propis.
 JOIN = EmailLinkRequest.Purpose.JOIN
 GUEST_LICENCE = EmailLinkRequest.Purpose.GUEST_LICENCE  # P-450: amb el seu propi compte
+SIGNUP = EmailLinkRequest.Purpose.SIGNUP  # T-M01-53: crear el compte personal, a part
 
 
 def _join_origin_window() -> Window:
@@ -207,7 +209,8 @@ def purge_old(now=None) -> int:
     recuperació que encara són pendents passat el retard màxim (sense l'empremta) i buida la IP
     de les de recuperació de més de 30 minuts."""
     now = now or timezone.now()
-    reset = EmailLinkRequest.objects.filter(purpose=EmailLinkRequest.Purpose.RESET_PASSWORD)
+    queued = (EmailLinkRequest.Purpose.RESET_PASSWORD, EmailLinkRequest.Purpose.EMAIL_LOGIN)
+    reset = EmailLinkRequest.objects.filter(purpose__in=queued)  # les que passen per la cua
     reset.filter(
         status=EmailLinkRequest.Status.PENDING, created_at__lt=now - RESET_MAX_DELAY
     ).update(status=EmailLinkRequest.Status.EXPIRED, recipient_hash="")
