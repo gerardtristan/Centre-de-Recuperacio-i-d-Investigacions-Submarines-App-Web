@@ -271,6 +271,25 @@ def open_decrypted(account, file: PrivateFile, *, request=None) -> bytes:
         return crypto.decrypt_bytes(handle.read())
 
 
+# Els únics tipus que un mòdul pot fer públics: les fotos de les sortides que el 02 dona com a
+# publicables (RN-M02-23, RP-M07-02; T-M07-30). Mai carnets, avatars, justificants ni factures.
+PUBLISHABLE_KINDS = frozenset({PrivateFile.Kind.ENVIRONMENT_PHOTO})
+
+
+def open_published(file: PrivateFile) -> bytes:
+    """Contingut desxifrat d'un fitxer que el seu mòdul acaba de tornar a comprovar com a
+    publicable, per a la web pública (sense compte). La condició del tipus (`register_access_guard`)
+    i la caducitat valen igual; sense registre per visita (no hi ha cap persona que l'obri)."""
+    if file.kind not in PUBLISHABLE_KINDS:
+        raise ValueError("Aquest tipus de fitxer no es pot publicar.")
+    guard = _ACCESS_GUARDS.get(file.kind)
+    expired = file.expires_at and file.expires_at <= timezone.now()
+    if file.deleted_at is not None or expired or (guard is not None and not guard(file)):
+        raise Http404
+    with storages["private"].open(file.storage_key, "rb") as handle:
+        return crypto.decrypt_bytes(handle.read())
+
+
 def purge_expired() -> int:
     """Esborra els fitxers caducats (V-08: exportació RGPD als 7 dies). Torna quants."""
     now = timezone.now()

@@ -28,6 +28,8 @@ urlpatterns = [
     path("noticies/", news_views.public_list_view, name="news_list"),
     path("noticies/<slug:slug>/", news_views.public_detail_view, name="news_detail"),
     path("web/fotos/<uuid:key>/", news_views.media_view, name="media"),
+    # T-M07-30: una foto d'activitat publicable del 02, comprovada a cada petició.
+    path("web/fotos/activitat/<int:pk>/", news_views.activity_photo_view, name="activity_photo"),
     # T-M07-09 (RN-M07-12): les preguntes freqüents publicades i el cercador.
     path("ajuda/", help_views.help_view, name="help"),
     # T-M07-10 (RN-M07-11): un tutorial publicat.

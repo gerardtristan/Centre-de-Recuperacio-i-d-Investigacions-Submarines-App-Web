@@ -68,11 +68,14 @@ PUBLIC_ROUTES = {
     "website:news_list",
     "website:news_detail",
     "website:media",
+    # Fotos d'activitat del 02 a la web (T-M07-30; RN-M07-22): només una de publicable en aquell
+    # moment (`activities.public.publishable_photo`); si no, «no trobat».
+    "website:activity_photo",
     # Preguntes freqüents publicades (T-M07-09; RN-M07-01 i 12).
     "website:help",
     # Tutorials publicats (T-M07-10; RN-M07-01 i 11).
     "website:tutorial",
-    # SEO (T-M07-24): mapa del lloc, robots i l'adreça d'una pàgina (`/<slug>/`, ara només la 301).
+    # SEO (T-M07-24): mapa del lloc i robots; una pàgina publicada (`/<slug>/`, T-M07-05) o la 301.
     "website:sitemap",
     "website:robots",
     "website:page",

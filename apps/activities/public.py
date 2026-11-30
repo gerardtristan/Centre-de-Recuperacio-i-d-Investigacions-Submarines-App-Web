@@ -38,7 +38,8 @@ RN-M07-21 i 22):
   apagat (P-41), cap. Mai carnets de titulació (104), avatars ni documents: no surten d'aquí.
   Sense l'autor (és un nom; P-690) i amb un text alternatiu fet amb el títol de l'activitat.
 - `publishable_photo(pk)`: una sola foto, si encara és publicable; el 07 la torna a comprovar
-  cada vegada que la fa servir (T-M07-30).
+  cada vegada que la fa servir (T-M07-30). `publishable_photo_content(pk)`: la mateixa
+  comprovació i el contingut desxifrat (`files.open_published`) per a la vista pública del 07.
 - **Preu i foto per als blocs del 07** (P-683): cada activitat porta `price_cents` (el preu que
   veu un visitant, `_visitor_price`) i, a `public_past_list`, `photo` (la primera foto
   publicable o `None`). `public_list` també filtra per `department`.
@@ -56,7 +57,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import business_settings
+from apps.core import business_settings, files
 from apps.core.charges import euros
 
 from . import enrolment, environment_photos
@@ -295,3 +296,13 @@ def publishable_photo(pk, *, today=None) -> PublicPhoto | None:
     if activity is None:
         return None
     return next((p for p in publishable_photos(activity, today=today) if p.pk == pk), None)
+
+
+def publishable_photo_content(pk) -> tuple[PublicPhoto, bytes] | None:
+    """La foto i el seu contingut desxifrat per a la web pública (T-M07-05), només si encara és
+    publicable en aquell moment (`publishable_photo`); si no, `None`. Cap memòria cau."""
+    photo = publishable_photo(pk)
+    if photo is None:
+        return None
+    file = EnvironmentalPhoto.objects.select_related("file").get(pk=photo.pk).file
+    return photo, files.open_published(file)
