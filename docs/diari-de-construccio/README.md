@@ -663,3 +663,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M07-24](T-M07-24.md) | SEO de la web pública: mapa del lloc, robots, adreça canònica i 301 en canviar l'adreça d'una pàgina (carril B) | 30/11/2026 13:18 | (vegeu la branca) | 7 noves | [A comprovar] |
 | [T-M07-27](T-M07-27.md) | CSP de la web pública (tot del mateix origen; YouTube només amb l'ajust) i recursos del mateix origen (carril B) | 30/11/2026 13:30 | (vegeu la branca) | 10 noves i 6 e2e | [A comprovar] |
+| [T-M07-08c](T-M07-08c.md) | Notícies per pàgines de `website.news_page_size` (carril B) | 30/11/2026 13:34 | (vegeu la branca) | 8 noves i 1 e2e | [A comprovar] |
