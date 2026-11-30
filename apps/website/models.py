@@ -20,11 +20,13 @@ class Page(models.Model):
     """Pàgina de la web. El que veu el públic és la seva última `PageVersion` (RN-M07-03)."""
 
     class Template(models.TextChoices):
-        # P-590: la llista de plantilles; les tres últimes són les de l'editor (T-DX-36).
-        BASIC = "basica", _("Bàsica")
+        # Decisió 106 (addenda M07): llista tancada; el contingut d'exemple és a `page_templates`.
         HOME = "portada", _("Portada")
-        LIST = "llista", _("Activitats")
-        BLOG = "blog", _("Notícies")
+        SECTION = "seccio", _("Secció")
+        ARTICLE = "article", _("Article")
+        PROJECT = "projecte", _("Projecte")
+        GALLERY = "galeria", _("Galeria")
+        JOIN = "captacio", _("Captació")
 
     class Accent(models.TextChoices):
         # Només tokens de `tokens.css` (els de l'editor, T-DX-36).
@@ -40,7 +42,7 @@ class Page(models.Model):
     slug = models.SlugField(_("adreça"), max_length=60, unique=True)
     title = models.CharField(_("títol"), max_length=120)
     template = models.CharField(
-        _("plantilla"), max_length=20, choices=Template.choices, default=Template.BASIC
+        _("plantilla"), max_length=20, choices=Template.choices, default=Template.SECTION
     )
     accent = models.CharField(
         _("color d'accent"), max_length=20, choices=Accent.choices, default=Accent.ACCENT
@@ -110,6 +112,8 @@ class PageDraft(models.Model):
         verbose_name=_("desat per"),
     )  # fmt: skip
     updated_at = models.DateTimeField(_("desat el"), auto_now=True)
+    # Puja a cada desat: una acció feta sobre una revisió antiga es rebutja (CA-M07-32).
+    revision = models.PositiveIntegerField(_("revisió"), default=0)
 
     class Meta:
         verbose_name = _("esborrany de pàgina")
@@ -241,6 +245,130 @@ class SiteChrome(AppendOnlyModel):
 
     def __str__(self):
         return f"v{self.number}"
+
+
+
+
+class PageEditing(models.Model):
+    """Qui té obert l'editor d'una pàgina i quan l'ha tocat per últim cop (RN-M07-16, CA-M07-32).
+    Només serveix per a l'avís d'edició simultània: no bloqueja res."""
+
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="+")
+    account = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    seen_at = models.DateTimeField(_("vist el"))
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["page", "account"], name="website_editing_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.page} · {self.account}"
+
+
+class ScheduledAction(models.Model):
+    """Publicació o retirada programada d'una pàgina (RN-M07-17). La fa la cua de tasques una sola
+    vegada, amb el registre a nom de qui la va programar; es pot anul·lar fins que s'executa."""
+
+    class Action(models.TextChoices):
+        PUBLISH = "publish", _("Publicar")
+        RETIRE = "retire", _("Retirar")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Programada")
+        DONE = "done", _("Feta")
+        CANCELLED = "cancelled", _("Anul·lada")
+        FAILED = "failed", _("No s'ha pogut fer")
+
+    page = models.ForeignKey(Page, on_delete=models.PROTECT, related_name="scheduled")
+    action = models.CharField(_("acció"), max_length=20, choices=Action.choices)
+    run_at = models.DateTimeField(_("quan"))
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("programada per"),
+    )  # fmt: skip
+    status = models.CharField(
+        _("estat"), max_length=20, choices=Status.choices, default=Status.PENDING
+    )
+    error = models.CharField(_("per què no s'ha pogut fer"), max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = _("acció programada")
+        verbose_name_plural = _("accions programades")
+        ordering = ["run_at", "pk"]
+
+    def __str__(self):
+        return f"{self.page} · {self.get_action_display()} · {self.run_at:%d/%m/%Y %H:%M}"
+
+
+class Pattern(models.Model):
+    """Patró: un grup de blocs que s'insereix d'un cop (decisió 106). És una dada; el contingut és
+    a la seva última `PatternVersion`. En inserir-lo, la pàgina en rep una còpia."""
+
+    name = models.CharField(_("nom"), max_length=100, unique=True)
+
+    class Meta:
+        verbose_name = _("patró")
+        verbose_name_plural = _("patrons")
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class SharedBlock(models.Model):
+    """Bloc compartit: surt a diverses pàgines i es canvia en un sol lloc (decisió 106). Les
+    pàgines hi fan referència amb un bloc `shared`; el contingut és a la seva última versió."""
+
+    name = models.CharField(_("nom"), max_length=100, unique=True)
+
+    class Meta:
+        verbose_name = _("bloc compartit")
+        verbose_name_plural = _("blocs compartits")
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class PatternVersion(AppendOnlyModel):
+    """Només s'hi afegeixen files (també a la base de dades, `website/0022`)."""
+
+    pattern = models.ForeignKey(Pattern, on_delete=models.PROTECT, related_name="versions")
+    number = models.PositiveIntegerField(_("número"))
+    blocks = models.JSONField(_("blocs"), default=list)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   related_name="+")  # fmt: skip
+    created_at = models.DateTimeField(_("creada el"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["pattern", "number"]
+        constraints = [models.UniqueConstraint(fields=["pattern", "number"],
+                                               name="website_pattern_version_unique")]  # fmt: skip
+
+    def __str__(self):
+        return f"{self.pattern} v{self.number}"
+
+
+class SharedBlockVersion(AppendOnlyModel):
+    """Només s'hi afegeixen files (també a la base de dades, `website/0022`)."""
+
+    shared = models.ForeignKey(SharedBlock, on_delete=models.PROTECT, related_name="versions")
+    number = models.PositiveIntegerField(_("número"))
+    block = models.JSONField(_("bloc"))
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   related_name="+")  # fmt: skip
+    created_at = models.DateTimeField(_("creada el"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["shared", "number"]
+        constraints = [models.UniqueConstraint(fields=["shared", "number"],
+                                               name="website_shared_version_unique")]  # fmt: skip
+
+    def __str__(self):
+        return f"{self.shared} v{self.number}"
 
 
 class MediaAsset(models.Model):

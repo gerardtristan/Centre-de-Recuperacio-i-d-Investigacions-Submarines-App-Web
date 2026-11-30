@@ -9,19 +9,26 @@ T-M07-19) o, mentre no existeix, amb `website/blocs/_provisional/<kind>.html`, a
   `focal_x`, `focal_y`); una foto que ja no es pot publicar, o totes amb
   `website.public_images_enabled` apagat, arriben com a `None`.
 - Les columnes d'una secció arriben ja pintades (una cadena HTML per columna).
-- Dades: `upcoming_activities` porta `activities` (del 02), `recent_news` porta `news` i
-  `faq_topic` porta `entries`.
+- Dades del club, `block.items` ja resolt i sense noms de persones: les activitats (properes,
+  destacades i fetes), `{title, url, start, kind_label, price_cents, photo, places_left}`; les
+  notícies, `{title, url, date, photo}`. `faq_topic` porta `topic_name` i `questions`
+  (`{question, answer}`, la resposta com a Markdown segur) i `featured_trip`, `block.activity`
+  (o `None`). Sense dades, `items` buit: la plantilla pinta l'estat buit. Les destacades i les
+  fetes són buides fins a la T-M07-29.
 
-No es pinten encara: `featured_activities`, `past_activities` i `featured_trip` (necessiten
-serveis del 02, T-M07-29), `video` (T-M07-23) i `file` (els PDF, T-M07-07). El butlletí i el
-contacte, només amb el seu ajust encès.
+El vídeo de YouTube porta `embed_url` (només `youtube-nocookie.com`, que obre el clic) i `notice`
+(l'avís, P-574), i surt només amb `website.youtube_enabled`; el vídeo propi porta `video` com una
+foto (`url`). No es pinta encara `file` (els PDF, T-M07-07). El butlletí i el contacte,
+només amb el seu ajust encès.
 """
 
 import uuid
 from dataclasses import dataclass
 
+from django.http import Http404
 from django.template.loader import select_template
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from apps.activities import public as activities
@@ -29,10 +36,10 @@ from apps.core import business_settings
 
 from . import blocks as catalog
 from . import help as faq
-from . import media, news
+from . import library, media, news, video
 from .models import FaqTopic, MediaAsset
 
-NOT_YET = {"featured_activities", "past_activities", "featured_trip", "video", "file"}
+NOT_YET = {"file"}
 IMAGES = "website.public_images_enabled"
 SWITCHES = {"newsletter": "website.newsletter_enabled", "contact_form": "website.contact_enabled"}
 
@@ -61,11 +68,7 @@ def _images(blocks) -> dict:
         return {}
     keys = {_key(k) for k in media.block_media_keys(blocks, public_only=True)} - {None}
     found = MediaAsset.objects.filter(key__in=keys)
-    return {
-        str(a.key): Image(reverse("website:media", args=[a.key]), a.alt_text)
-        for a in found
-        if a.publishable
-    }
+    return {str(a.key): _image(a) for a in found if a.publishable}
 
 
 def _fields(schema: dict, data: dict, images: dict) -> dict:
@@ -75,7 +78,7 @@ def _fields(schema: dict, data: dict, images: dict) -> dict:
         value = data.get(name)
         if field.type == "md":
             out[name] = catalog.render_markdown(value)
-        elif field.type == "media":
+        elif field.type == "media" or name == "video":  # el vídeo propi, com una foto
             out[name] = images.get(value)
         elif field.type == "items" and isinstance(field.item, dict):
             out[name] = [_fields(field.item, item, images) for item in value or []]
@@ -84,18 +87,55 @@ def _fields(schema: dict, data: dict, images: dict) -> dict:
     return out
 
 
+def _image(asset) -> Image:
+    return Image(reverse("website:media", args=[asset.key]), asset.alt_text)
+
+
+def _activity(a) -> dict:
+    """Contracte amb DISSENY: només dades de l'activitat, cap nom de persona (RN-M07-21)."""
+    return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
+            "start": a.starts_on, "kind_label": a.kind_label, "places_left": a.free_places,
+            "price_cents": None, "photo": None}  # fmt: skip  # P-683: el 02 no dona cèntims ni foto
+
+
 def _data(block: dict) -> dict:
-    kind = block["kind"]
+    kind, count = block["kind"], block.get("count") or 0
     if kind == "upcoming_activities":
-        kind_filter = (block.get("filters") or {}).get("type", "")
-        return {"activities": activities.public_list(kind=kind_filter)[: block.get("count") or 0]}
+        found = activities.public_list(kind=(block.get("filters") or {}).get("type", ""))
+        return {"items": [_activity(a) for a in found[:count]]}
+    if kind in ("featured_activities", "past_activities"):
+        return {"items": []}  # shortcut: sense serveis del 02 fins a la T-M07-29
+    if kind == "featured_trip":
+        try:
+            activity = _activity(activities.get_activity(block.get("activity")))
+        except activities.NotFound:
+            return {"activity": None, "items": []}
+        return {"activity": activity, "items": [activity]}
     if kind == "recent_news":
-        return {"news": list(news.published()[: block.get("count") or 0])}
+        on = business_settings.get(IMAGES)
+        return {"items": [
+            {"title": n.title, "url": reverse("website:news_detail", args=[n.slug]),
+             "date": n.date, "photo": _image(n.image) if on and n.image and n.image.publishable
+             else None} for n in news.published()[:count]
+        ]}  # fmt: skip
+    if kind == "video":
+        return video.youtube_context(block)
     if kind == "faq_topic":
         topic_id = block.get("topic")
         topic = FaqTopic.objects.filter(pk=topic_id).first() if topic_id else None
-        return {"entries": list(faq.published_entries(topic)) if topic else []}
+        entries = faq.published_entries(topic) if topic else []
+        questions = [{"question": e.question, "answer": catalog.render_markdown(e.answer)}
+                     for e in entries]  # fmt: skip
+        return {"topic_name": topic.name if topic else "", "questions": questions}
     return {}
+
+
+def _video_shown(block: dict, images: dict) -> bool:
+    """CA-M07-25: YouTube, només amb `website.youtube_enabled`; el vídeo propi (RN-M07-26), si el
+    fitxer es pot publicar i, com les fotos, amb `website.public_images_enabled` encès."""
+    if block.get("source") == "own":
+        return block.get("video") in images
+    return business_settings.get(video.ENABLED)
 
 
 def _render(blocks, page, images) -> str:
@@ -105,6 +145,8 @@ def _render(blocks, page, images) -> str:
         if block.get("hidden") or kind in NOT_YET:
             continue
         if kind in SWITCHES and not business_settings.get(SWITCHES[kind]):
+            continue
+        if kind == "video" and not _video_shown(block, images):
             continue
         context = _fields(catalog.CATALOG[kind], block, images) | _data(block)
         if kind == "section":
@@ -116,7 +158,28 @@ def _render(blocks, page, images) -> str:
     return mark_safe("".join(parts))  # noqa: S308 (plantilles amb l'escapament automàtic)
 
 
-def render_blocks(blocks, page) -> str:
-    """`blocks`: els d'una versió o els de l'esborrany, tal com es van desar."""
-    blocks = catalog.upgrade_all(blocks)
-    return _render(blocks, page, _images(blocks))
+def _served(key: str) -> bool:
+    try:
+        media.public_asset(key)
+    except Http404:
+        return False
+    return True
+
+
+def render_blocks(blocks, page, *, preview: bool = False) -> str:
+    """`blocks`: els d'una versió o els de l'esborrany, tal com es van desar. `preview`: cada bloc
+    dins d'un `data-bloc` amb el seu número (clic per triar-lo, RN-M07-23)."""
+    # Els compartits: la versió fixada en publicar; a la vista prèvia de l'esborrany, la vigent.
+    blocks = library.resolve(catalog.upgrade_all(blocks), latest=preview)
+    images = _images(blocks)
+    if not preview:
+        return _render(blocks, page, images)
+    # shortcut: la vista de fotos és pública i només serveix les publicades; fins a la vista amb
+    # sessió (torn del nucli), una foto nova de l'esborrany surt com a `None` a la vista prèvia.
+    images = {key: image for key, image in images.items() if _served(key)}
+    parts = []
+    for index, block in enumerate(blocks):
+        html = _render([block], page, images)
+        if html:
+            parts.append(format_html('<div data-bloc="{}">{}</div>', index, html))
+    return mark_safe("".join(parts))  # noqa: S308 (cada part ja és segura)

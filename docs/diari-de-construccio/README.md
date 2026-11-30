@@ -669,3 +669,11 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-19a](T-M07-19a.md) | Blocs de la web pública: grup Text (títol, text, cita, llista, pregunta i avís) i catàleg | 27/11/2026 22:49 | 570ef7e0 | 2 noves | [A comprovar] |
 | [T-M07-19b](T-M07-19b.md) | Blocs de la web pública: Disposició i Acció (secció, separador, espai, botó, «Fes-te soci», butlletí i contacte) | 27/11/2026 23:20 | 42bd3f19 | 3 noves | [A comprovar] |
 | [T-M02-54](T-M02-54.md) | Apuntar-se com a no soci des del web demana el compte personal (decisió 108, C.1; carril B) | 27/11/2026 23:32 | (vegeu la PR) | 5 noves, 4 retirades i 1 e2e | [A comprovar] |
+| [T-M07-04c](T-M07-04c.md) | Contracte de dades dels blocs «Dades del club» amb DISSENY (carril E) | 27/11/2026 23:10 | (vegeu la PR) | 1 nova i 2 adaptades | [A comprovar] |
+| [T-M07-06b](T-M07-06b.md) | Editor de la web: vista prèvia en viu, desat automàtic i avís d'edició simultània (en part: mides del Probador; carril E) | 27/11/2026 23:21 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
+| [T-M07-22](T-M07-22.md) | Versions comparables, publicació programada i recuperar una pàgina retirada (carril E) | 27/11/2026 23:43 | (vegeu la PR) | 12 noves i 1 e2e | [A comprovar] |
+| [T-M07-25](T-M07-25.md) | Revisor de qualitat abans de publicar (carril E) | 27/11/2026 23:47 | (vegeu la PR) | 4 noves | [A comprovar] |
+| [T-M07-23](T-M07-23.md) | Bloc de vídeo: YouTube amb clic per carregar i vídeo propi (carril E) | 28/11/2026 00:34 | (vegeu la PR) | 13 noves i 1 e2e | [A comprovar] |
+| [T-M07-20a](T-M07-20a.md) | Patrons i blocs compartits (carril E) | 28/11/2026 00:43 | (vegeu la PR) | 15 noves | [A comprovar] |
+| [T-M07-20b](T-M07-20b.md) | Plantilles de pàgina amb contingut d'exemple (carril E) | 28/11/2026 00:49 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
+| [T-M07-18](T-M07-18.md) | Guia de qui edita la web (esborrany; carril E) | 28/11/2026 00:51 | (vegeu la PR) | cap (document) | [A comprovar] |

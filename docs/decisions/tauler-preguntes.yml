@@ -1347,6 +1347,76 @@ opcions:
       És el que cap en una PR petita sense decidir la interacció; B és la bona a la llarga i
       depèn del wireframe de l'editor (T-M07-01), i C canviaria el catàleg aprovat a la 106.
     data: 2026-11-27
+  P-683:
+    opcions:
+      A: "Preu i foto a None fins que el servei públic del 02 doni els cèntims i una foto publicable."
+      B: "Mostrar el preu ja formatat que dona el 02 (soci i no soci) en lloc dels cèntims."
+      C: "Llegir el preu directament del model del 02 des del 07."
+    recomanada: A
+    perque: >-
+      Respecta que una app no llegeix els models d'una altra (C no) i el contracte en cèntims;
+      B obligaria DISSENY a pintar dos preus en text. El 02 ho pot afegir a la T-M02-53.
+    data: 2026-11-27
+  P-684:
+    opcions:
+      A: "L'esborrany tal com és quan arriba l'hora (la pantalla ho avisa)."
+      B: "Una còpia de l'esborrany presa en programar-la (cal desar el contingut a la programació)."
+      C: "Com A, però la programació s'anul·la sola si l'esborrany canvia després."
+    recomanada: A
+    perque: >-
+      És el que permet l'entitat de l'addenda sense afegir-hi contingut, i qui edita pot
+      continuar corregint fins a l'hora; B duplicaria versions i C sorprendria qui ha programat.
+    data: 2026-11-27
+  P-686:
+    opcions:
+      A: "Es conserva l'esborrany pendent; l'última versió es torna a posar amb «Torna a aquesta versió»."
+      B: "Es reescriu amb l'última versió i l'esborrany anterior queda a «Desfés» (només per a qui recupera, a la seva sessió)."
+      C: "Es demana a qui recupera què vol fer, amb una comparació."
+    recomanada: A
+    perque: >-
+      No perd mai feina i no cal cap pantalla nova; B depèn de la sessió de qui recupera i C afegeix
+      una decisió a un cas rar.
+    data: 2026-11-28
+  P-685:
+    opcions:
+      A: "Es desa amb «s'hi veuen persones» i sense consentiment: no es publica fins que WP3 la revisa."
+      B: "Es desa sense persones i es pot publicar de seguida."
+      C: "No es desa cap miniatura: el bloc mostra només l'avís i el títol."
+    recomanada: A
+    perque: >-
+      És la conservadora: no surt cap cara a la web sense que algú ho miri. C també és segura però
+      treu informació útil al visitant; B no es pot defensar si la miniatura té persones.
+    data: 2026-11-28
+  P-687:
+    opcions:
+      A: "Pujada de vídeo apagada fins que es pugui treure el lloc de les metadades."
+      B: "Encendre-la i demanar a qui puja que netegi el vídeo abans."
+      C: "Afegir una eina al servidor (ffmpeg) que reescrigui el vídeo sense metadades."
+    recomanada: A
+    perque: >-
+      Ara no cal (els vídeos dels tutorials encara no s'han pujat) i és l'única que no arrisca cap
+      ubicació; C és la bona a la llarga però és una dependència nova (PR risc:alt pròpia).
+    data: 2026-11-28
+  P-688:
+    opcions:
+      A: "Un tipus més al catàleg, `shared` (número del bloc compartit), que es resol abans de pintar."
+      B: "Un camp comú `shared` a qualsevol bloc (com `hidden`), amb el contingut de la referència."
+      C: "Copiar el contingut a cada pàgina i actualitzar-les totes quan canvia."
+    recomanada: A
+    perque: >-
+      És explícit a l'esborrany i a les versions (es veu que és compartit), no toca els altres 26
+      tipus i DISSENY no ha de fer res; C trencaria les versions, que només admeten INSERT.
+    data: 2026-11-28
+  P-750:
+    opcions:
+      A: "Bàsica i Activitats a Secció, Notícies a Article; Portada es queda."
+      B: "Totes a Secció."
+      C: "Esborrar-les i tornar-les a crear amb la T-M07-37."
+    recomanada: A
+    perque: >-
+      És la més propera per a cada una i no esborra res; les pàgines inicials reals (T-M07-37)
+      podran canviar la plantilla des de l'editor.
+    data: 2026-11-28
 noves:
   P-412:
     opcions:

@@ -27,7 +27,9 @@ import warnings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -38,7 +40,7 @@ from apps.core.models import Setting
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
-from .models import MediaAsset, NewsItem, Page, PageVersion, Tutorial
+from .models import MediaAsset, NewsItem, Page, PageVersion, SharedBlockVersion, Tutorial
 
 PERMISSION = "website.media"  # WP3
 ACTION_CHANGED = "website.media_changed"
@@ -206,8 +208,8 @@ def block_media_keys(blocks, *, public_only: bool = False) -> list[str]:
             keys.append(block["media"])
         elif kind == "gallery":
             keys.extend(k for k in block.get("media") or [] if k)  # un forat de l'esborrany, no
-        elif kind == "video" and block.get("thumbnail"):
-            keys.append(block["thumbnail"])
+        elif kind == "video":  # la miniatura i, si és un vídeo propi, el vídeo (RN-M07-26)
+            keys += [k for k in (block.get("thumbnail"), block.get("video")) if k]
         elif kind == "project_cards":
             keys.extend(item["media"] for item in block.get("items") or [] if item.get("media"))
     return keys
@@ -247,10 +249,13 @@ def _is_published(asset: MediaAsset) -> bool:
         return True
     if Tutorial.objects.filter(published=True, image=asset).exists():  # T-M07-10
         return True
+    from .library import resolve  # una foto dins d'un bloc compartit (T-M07-20a)
+
     key = str(asset.key)
-    candidates = PageVersion.objects.filter(
-        page__status=Page.Status.PUBLISHED, blocks__icontains=key
-    )
+    mentions = Q(blocks__icontains=key)
+    if SharedBlockVersion.objects.filter(block__icontains=key).exists():
+        mentions |= Q(blocks__icontains='"shared"')
+    candidates = PageVersion.objects.filter(mentions, page__status=Page.Status.PUBLISHED)
     for version in candidates.select_related("page"):
         latest = version.page.versions.order_by("-number").values_list("number", flat=True)[0]
         blocks = catalog.upgrade_all(version.blocks)
