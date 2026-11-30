@@ -2090,3 +2090,15 @@ noves:
       porta la web el pot canviar sense codi. C es fa llarga amb els anys i D obliga a triar un any
       abans de veure les últimes.
     data: 2026-11-30
+  P-772:
+    opcions:
+      A: "Interruptor `website.public_home_enabled`, apagat: encès, qui no té sessió veu la pàgina publicada amb la plantilla «Portada» i qui en té (o en tenia fa poc) va a l'àrea del soci o a l'entrada, com ara."
+      B: "La portada pública per a tothom a `/` i l'àrea del soci a una adreça pròpia (`/socis/`), també per a l'app instal·lada."
+      C: "La portada pública a `/` per a tothom, també amb sessió, amb un enllaç a l'àrea del soci."
+      D: "Deixar `/` com ara i servir la portada a `/inici/`."
+    recomanada: A
+    perque: >-
+      No canvia res per a cap soci mentre és apagat i, encès, no trenca l'app instal·lada ni els
+      enllaços que porten a `/`. B és més net però canvia l'adreça d'inici de l'app i dels correus;
+      C obliga el soci a fer un clic més cada vegada; totes dues es poden fer després sense tocar dades.
+    data: 2026-11-30

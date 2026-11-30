@@ -3,7 +3,7 @@ Les d'administració (`/gestio/web/`) s'inclouran a `accounts/admin_urls.py` (to
 
 from django.urls import path
 
-from . import csp, help_views, news_views, seo_views, views
+from . import csp, help_views, news_views, public_pages, seo_views, views
 
 app_name = "website"
 
@@ -44,7 +44,8 @@ urlpatterns = [
     # (`config/urls.py`): qualsevol altra ruta d'un tram la passa al davant.
     path("sitemap.xml", seo_views.sitemap_view, name="sitemap"),
     path("robots.txt", seo_views.robots_view, name="robots"),
-    path("<slug:slug>/", seo_views.page_view, name="page"),
+    # T-M07-05 (RN-M07-01 i 02): la pàgina publicada, o la 301 des de l'adreça anterior.
+    path("<slug:slug>/", public_pages.page_view, name="page"),
 ]
 
 # T-M07-27 (RN-M07-20): la CSP de la web pública a totes les rutes d'aquest fitxer, també les noves.

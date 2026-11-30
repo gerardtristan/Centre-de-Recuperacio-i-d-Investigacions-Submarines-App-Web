@@ -55,11 +55,23 @@ class LoginRequiredMiddleware:
             return None
         area = area_of(request)
         if not session_area_is_valid(request, area):
-            return self.handle_no_permission(request, area)
+            return self.public_alternative(request, view_func) or self.handle_no_permission(
+                request, area
+            )
         if is_user_activity(request):
             refresh_expiry(request, area)
             request._cris_active_area = area
         return None
+
+    @staticmethod
+    def public_alternative(request, view_func):
+        """Una vista amb sessió pot declarar què veu qui no en té (`public_alternative`, que torna
+        una resposta o `None`): la portada pública a `/` (T-M07-05). Qui tenia sessió (caducada o
+        de fa poc) va a l'entrada com sempre."""
+        alternative = getattr(view_func, "public_alternative", None)
+        if alternative is None or session_expired(request) or had_session(request):
+            return None
+        return alternative(request)
 
     def handle_no_permission(self, request, area):
         login_url = reverse(LOGIN_URL_NAMES[area])

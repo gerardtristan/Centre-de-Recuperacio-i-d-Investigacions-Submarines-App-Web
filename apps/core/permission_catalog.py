@@ -1901,6 +1901,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # Portada pública a `/` per a qui no té sessió (T-M07-05; D2, P-772): apagada d'inici i,
+    # com les imatges públiques, només l'administrador l'encén (l'opció més conservadora).
+    _perm(
+        "settings.edit.website.public_home_enabled",
+        "AJ07-12",
+        _("Portada pública de la web activa"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # Alternatives de la pàgina de baixa del butlletí (T-M07-33; P-428): qui fa el butlletí (WP6).
     _perm(
         "settings.edit.website.newsletter_alternatives",

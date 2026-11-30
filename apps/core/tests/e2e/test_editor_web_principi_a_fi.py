@@ -1,8 +1,8 @@
 """Editor de la web de principi a fi (T-M07-28, decisió 106; addenda M07): el President crea una
 pàgina des d'una plantilla, n'edita un bloc, l'arrossega, la mira a la vista prèvia, la programa,
 la publica, la torna a canviar i en restaura la primera versió. Pantalles a 1280, 390 i 320 px.
-La vista pública de la pàgina és de la T-M07-05; aquí, «publicar → veure» es comprova amb la
-llista de versions i el contingut desat. Dades inventades."""
+«Publicar → veure» (T-M07-05): després de cada publicació, la pàgina pública `/<slug>/` mostra
+la versió publicada. Dades inventades."""
 
 import re
 
@@ -68,6 +68,13 @@ def test_create_edit_preview_schedule_publish_and_restore(
     assert web.status == Page.Status.PUBLISHED
     first = PageVersion.objects.get(page=web, number=1).blocks
     assert any(b.get("text") == "Cursos de busseig (inventat)" for b in first)
+    editor_url = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+
+    # Publicar → veure: la web pública mostra la versió 1 (T-M07-05).
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos de busseig (inventat)")).to_be_visible()
+    review("editor-principi-a-fi-publica")
+    page.goto(editor_url)
 
     # Canviar i publicar la versió 2.
     blocks.get_by_role("link", name=re.compile("^Títol")).click()
@@ -75,6 +82,9 @@ def test_create_edit_preview_schedule_publish_and_restore(
     page.get_by_role("button", name="Desa el bloc").click()
     page.get_by_role("button", name="Publica l'esborrany").click()
     expect(page.get_by_text("Publicada la versió 2.")).to_be_visible()
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos d'hivern (inventat)")).to_be_visible()
+    page.goto(editor_url)
 
     # Programar un canvi i anul·lar-lo.
     page.get_by_role("link", name="Versions i programació").click()
@@ -85,12 +95,15 @@ def test_create_edit_preview_schedule_publish_and_restore(
     expect(page.get_by_text("Acció anul·lada.")).to_be_visible()
 
     # Restaurar la versió 1: es publica com a versió 3 amb el mateix contingut.
-    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    page.goto(editor_url)
     page.get_by_role("button", name="Torna a aquesta versió 1").click()
     expect(page.get_by_text("Publicada la versió 3.")).to_be_visible()
     assert PageVersion.objects.get(page=web, number=3).blocks == first
     expect(blocks.get_by_role("link", name="Títol · Cursos de busseig (inventat)")).to_be_visible()
     review("editor-principi-a-fi-restaurada")
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos de busseig (inventat)")).to_be_visible()
+    expect(page.get_by_text("Cursos d'hivern (inventat)")).to_have_count(0)
 
 
 def test_the_initial_pages_of_cris1954_are_in_the_editor(

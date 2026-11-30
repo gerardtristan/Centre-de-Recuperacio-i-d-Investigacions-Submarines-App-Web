@@ -181,8 +181,6 @@ def test_review_recovering_keeps_a_pending_draft_with_other_changes(page, admin)
     assert page.status == Page.Status.DRAFT and PageDraft.objects.get().blocks == [H1, H2]
 
 
-@pytest.mark.xfail(reason="La pàgina pública és la T-M07-05: llavors, «no trobat» fins que es "
-                   "publica (CA-M07-33)", strict=True)  # fmt: skip
 def test_ca_m07_33_the_public_does_not_see_a_recovered_page_until_it_is_published(
     page, admin, client
 ):
