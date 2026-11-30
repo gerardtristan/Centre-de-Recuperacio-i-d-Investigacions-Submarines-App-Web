@@ -674,3 +674,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-28](T-M07-28.md) | E2E de l'editor de principi a fi: plantilla, editar, arrossegar, vista prèvia, programar, publicar i restaurar (carril E) | 30/11/2026 13:36 | 90e887a0 | 1 e2e nova | [A comprovar] |
 | [T-M07-37](T-M07-37.md) | Pàgines inicials de l'editor amb el contingut de cris1954.cat i el mateix menú (segona part, feta; carril E) | 30/11/2026 13:49 | 25668757 | 7 noves i 1 e2e | [A comprovar] |
 | [T-M07-05](T-M07-05.md) | Pàgines publicades a `/<slug>/` i portada `/` darrere de `website.public_home_enabled`, apagat (P-772; torn del nucli, carril C2) | 30/11/2026 14:09 | b65e8b4e | 10 noves i l'e2e de l'editor ampliada | [A comprovar] |
+| [T-M07-30b](T-M07-30b.md) | Fotos d'activitat a la web pública: vista declarada que el 02 torna a comprovar a cada petició (torn del nucli, carril C2) | 30/11/2026 14:25 | e13bf938 | 5 noves | [A comprovar] |
