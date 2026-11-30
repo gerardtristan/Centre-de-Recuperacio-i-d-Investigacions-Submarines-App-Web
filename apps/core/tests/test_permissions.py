@@ -120,7 +120,8 @@ def test_communications_shop_and_board_start_without_permissions(make_admin):
     assert effective_permissions(make_admin(R.SHOP_MANAGER)) == {}
     # T-M07-38 (P-43 B): el Responsable de comunicació, només la web (`core/0087`).
     assert set(effective_permissions(make_admin(R.COMMUNICATIONS_MANAGER))) == {
-        "website.pages", "website.news", "website.media", "website.help", "website.newsletter",
+        "website.pages", "website.publish", "website.patterns", "website.news", "website.media",
+        "website.help", "website.newsletter",
         "website.chrome", "settings.section.website",
         "settings.edit.website.home_activities_count", "settings.edit.website.news_on_home",
         "settings.edit.website.club_contact", "settings.edit.website.newsletter_alternatives",

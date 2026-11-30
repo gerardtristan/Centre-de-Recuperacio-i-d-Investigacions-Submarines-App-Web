@@ -89,7 +89,7 @@ def test_a_scheduled_action_that_can_no_longer_be_done_fails_with_the_reason(
     def no_longer(actor):
         raise Http404
 
-    monkeypatch.setattr(pages, "require", no_longer)  # qui la va programar ja no té WP1
+    monkeypatch.setattr(pages, "require_publish", no_longer)  # ja no té WP1b (T-M07-26)
     assert schedule.run_due(timezone.now() + 2 * SOON) == 0
     for item in (bad, retire, lost):
         item.refresh_from_db()

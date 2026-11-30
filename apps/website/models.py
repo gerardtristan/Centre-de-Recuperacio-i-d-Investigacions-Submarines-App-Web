@@ -114,6 +114,14 @@ class PageDraft(models.Model):
     updated_at = models.DateTimeField(_("desat el"), auto_now=True)
     # Puja a cada desat: una acció feta sobre una revisió antiga es rebutja (CA-M07-32).
     revision = models.PositiveIntegerField(_("revisió"), default=0)
+    # RN-M07-24 (T-M07-26): la revisió enviada a revisió; si no és la d'ara, no hi és.
+    review_revision = models.PositiveIntegerField(
+        _("revisió enviada a revisar"), null=True, blank=True
+    )
+    review_requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("enviat a revisar per"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("esborrany de pàgina")

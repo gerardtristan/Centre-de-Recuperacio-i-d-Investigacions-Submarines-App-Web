@@ -52,7 +52,7 @@ def compare(old: list, new: list) -> list[tuple[str, str, str]]:
 
 @transaction.atomic
 def schedule(page, action: str, run_at, actor) -> ScheduledAction:
-    pages.require(actor)
+    pages.require_publish(actor)  # WP1b (T-M07-26)
     if action not in ScheduledAction.Action.values:
         raise ValidationError(_("Aquesta acció no es pot programar."))
     if run_at <= timezone.now():
@@ -66,7 +66,7 @@ def schedule(page, action: str, run_at, actor) -> ScheduledAction:
 @transaction.atomic
 def cancel(item: ScheduledAction, actor) -> ScheduledAction:
     """Fins que s'executa; una de feta o ja anul·lada no canvia."""
-    pages.require(actor)
+    pages.require_publish(actor)  # WP1b (T-M07-26)
     item = ScheduledAction.objects.select_for_update().get(pk=item.pk)
     if item.status != S.PENDING:
         raise ValidationError(_("Aquesta acció ja no es pot anul·lar."))

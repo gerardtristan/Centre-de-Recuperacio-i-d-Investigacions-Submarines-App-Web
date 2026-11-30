@@ -24,6 +24,11 @@ urlpatterns = [
     path("web/pagines/<int:pk>/desa/", editor_live.autosave_view, name="website_page_autosave"),
     path("web/pagines/<int:pk>/comparteix/", editor_live.share_view, name="website_page_share"),
     path("web/pagines/<int:pk>/publica/", editor_live.publish_view, name="website_page_publish"),
+    path(
+        "web/pagines/<int:pk>/revisio/",
+        editor_live.request_review_view,
+        name="website_page_request_review",
+    ),
     # T-M07-20a (WP1, fa de WP9 i WP10): patrons i blocs compartits des de l'editor.
     path(
         "web/pagines/<int:pk>/biblioteca/", library_views.library_view, name="website_page_library"

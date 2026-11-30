@@ -54,6 +54,7 @@ def _versions(request, page, form=None):
         "rows": schedule.compare(old, new) if old is not None and new is not None else None,
         "scheduled": page.scheduled.select_related("created_by").order_by("-run_at")[:20],
         "form": form or ScheduleForm(),
+        "can_publish": pages.can_publish(request.user),  # WP1b (T-M07-26)
     }
     return render(request, "website/admin/page_versions.html", context, status=400 if form else 200)
 

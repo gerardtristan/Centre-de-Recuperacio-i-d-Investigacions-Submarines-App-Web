@@ -1753,10 +1753,24 @@ PERMISSIONS: tuple[Permission, ...] = (
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.
+    # Addenda 106 (T-M07-26): el WP1 es parteix en WP1a (aquest codi), WP1b i WP10, amb la
+    # configuració inicial de l'actual WP1. L'abast «per pàgina» (CA-M07-29) és la T-M07-26b.
     _perm(
         "website.pages",
-        "WP1",
-        _("Editar pàgines i blocs de la web, publicar-los i tornar a una versió anterior"),
+        "WP1a",
+        _("Editar esborranys de pàgines de la web i triar les activitats destacades"),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
+    _perm(
+        "website.publish",
+        "WP1b",
+        _("Publicar, programar, retirar i restaurar una versió de les pàgines de la web"),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
+    _perm(
+        "website.patterns",
+        "WP10",
+        _("Patrons de pàgines de la web"),
         initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
@@ -1876,6 +1890,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.website.public_images_enabled",
         "AJ07-8",
         _("Imatges públiques de la web actives"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # Flux de revisió de les pàgines (RN-M07-24; addenda 106: l'administrador; T-M07-26).
+    _perm(
+        "settings.edit.website.review_flow_enabled",
+        "AJ07-11",
+        _("Flux de revisió de les pàgines de la web"),
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
