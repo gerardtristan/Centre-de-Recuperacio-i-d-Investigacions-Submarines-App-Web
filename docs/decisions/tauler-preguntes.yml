@@ -1874,3 +1874,13 @@ noves:
     perque: >-
       Són dades personals que la resposta per correu no necessita (minimització, RGPD); afegir un camp és una migració i un canvi del text de privacitat.
     data: 2026-11-27
+  P-428:
+    opcions:
+      A: "Dues alternatives: «Només les sortides i els cursos» i «Un resum al mes» (llista editable a Ajustos)."
+      B: "Només «Un resum al mes» (menys correus), sense partir el butlletí per temes."
+      C: "Cap alternativa: només la baixa d'un clic."
+    recomanada: A
+    perque: >-
+      És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
+      sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
+    data: 2026-11-28
