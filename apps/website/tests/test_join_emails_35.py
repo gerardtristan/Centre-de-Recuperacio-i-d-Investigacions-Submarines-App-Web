@@ -14,6 +14,7 @@ from apps.core.models import OutgoingEmail, Setting
 from apps.members.models import Member, MembershipType
 from apps.website import join_emails, newsletter
 from apps.website.models import NewsletterEvent, NewsletterSubscription
+from conftest import PASSWORD
 
 pytestmark = pytest.mark.django_db
 S = NewsletterSubscription.Status
@@ -77,7 +78,7 @@ def test_the_followup_goes_once_only_to_subscribers_that_are_not_members(
 ):
     _subscription(personal_account.login)
     _subscription("nou@example.org", days_ago=2)  # encara no toca
-    other = Account.objects.create_personal(make_person("Pau"), "pau@example.org", "x")
+    other = Account.objects.create_personal(make_person("Pau"), "pau@example.org", PASSWORD)
     other.status = Account.Status.ACTIVE
     other.save()
     _member(other.person)
