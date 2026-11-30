@@ -10,8 +10,10 @@
 
 import unicodedata
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
+from django.utils.translation import gettext as _
 
 from apps.core import audit
 from apps.core.permissions import has_perm
@@ -25,7 +27,9 @@ ENTRY_FIELDS = {"topic", "question", "answer", "order", "published"}
 ACTION_PUBLISHED = "website.help_published"
 ACTION_RETIRED = "website.help_retired"
 ACTION_CHANGED = "website.help_changed"
-TUTORIAL_FIELDS = {"title", "slug", "steps", "image", "screen_code", "order", "published"}
+TUTORIAL_FIELDS = {
+    "title", "slug", "steps", "image", "video", "screen_code", "order", "published",
+}  # fmt: skip
 # T-M07-10 (RN-M07-14): les mateixes accions per als tutorials, amb el seu nom.
 TUTORIAL_PUBLISHED = "website.tutorial_published"
 TUTORIAL_RETIRED = "website.tutorial_retired"
@@ -123,12 +127,19 @@ def save_tutorial(tutorial: Tutorial | None, *, actor, **fields) -> Tutorial:
 
 
 def _check_image(tutorial: Tutorial) -> None:
-    if tutorial.published and tutorial.image_id is not None:
-        media.check_publishable([str(tutorial.image.key)])
+    """La foto ha de ser una imatge i el vídeo un MP4 (T-M07-10c); publicats, tots dos
+    publicables (RN-M07-05)."""
+    if tutorial.image_id is not None and not tutorial.image.content_type.startswith("image/"):
+        raise ValidationError(_("La foto ha de ser una imatge."))
+    if tutorial.video_id is not None and tutorial.video.content_type != media.MP4:
+        raise ValidationError(_("El vídeo ha de ser un MP4 de la biblioteca."))
+    if tutorial.published:
+        keys = [str(a.key) for a in (tutorial.image, tutorial.video) if a is not None]
+        media.check_publishable(keys)
 
 
 def published_tutorials():
-    return Tutorial.objects.filter(published=True).select_related("image")
+    return Tutorial.objects.filter(published=True).select_related("image", "video")
 
 
 def get_published_tutorial(slug: str) -> Tutorial:

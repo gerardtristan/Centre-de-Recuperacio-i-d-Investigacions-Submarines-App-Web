@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M07-10b (WP4; RN-M07-05, 10 i 11): crear o canviar un tutorial. Un tutorial nou es desa sense publicar; es publica des de la llista. Els passos es desen sense HTML i s'escapen en mostrar-los; la foto ha de ser publicable i la pantalla, una ruta que existeix (ho comprova el servidor). #}
+{# T-M07-10b (WP4; RN-M07-05, 10 i 11): crear o canviar un tutorial. Un tutorial nou es desa sense publicar; es publica des de la llista. Els passos es desen sense HTML i s'escapen en mostrar-los; la foto i el vídeo (MP4 de la biblioteca o pujat aquí amb `website.video_upload_enabled` i WP3, T-M07-10c) han de ser publicables i la pantalla, una ruta que existeix (ho comprova el servidor). #}
 {% block title %}{% if tutorial %}{{ tutorial.title }}{% else %}{% translate "Tutorial nou" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -13,7 +13,7 @@
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
   <section class="targeta">
-    <form class="formulari" method="post" novalidate>
+    <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       {% include "_errata.html" %}
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}

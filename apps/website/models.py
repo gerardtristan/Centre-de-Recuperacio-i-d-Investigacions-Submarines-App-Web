@@ -717,7 +717,8 @@ class FaqEntry(models.Model):
 class Tutorial(models.Model):
     """Tutorial de l'ajuda (M07-6; RN-M07-10 i 11): els passos escrits en text pla, una foto
     opcional de la web (amb la regla RN-M07-05) i la pantalla on surt «Mira com es fa»
-    (`screen_code`, el nom de la ruta: p. ex. `payments:charge`). El vídeo espera la decisió 106."""
+    (`screen_code`, el nom de la ruta: p. ex. `payments:charge`). El vídeo, un MP4 de la biblioteca
+    servit pel nostre servidor (RN-M07-26, T-M07-10c), amb la mateixa regla que la foto."""
 
     title = models.CharField(_("títol"), max_length=200)
     slug = models.SlugField(_("adreça"), max_length=80, unique=True)
@@ -725,6 +726,10 @@ class Tutorial(models.Model):
     image = models.ForeignKey(
         MediaAsset, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("foto"),
+    )  # fmt: skip
+    video = models.ForeignKey(
+        MediaAsset, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("vídeo"),
     )  # fmt: skip
     screen_code = models.CharField(_("pantalla"), max_length=100, blank=True)
     order = models.PositiveSmallIntegerField(_("ordre"), default=0)

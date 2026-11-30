@@ -50,6 +50,7 @@ ACTION_RETIRED = "website.media_retired"
 # RN-M07-19 amb la P-633 A (108): només JPEG i PNG (cap WebP, HEIC ni SVG) i els PDF. Les mides
 # automàtiques, en canvi, les fa el servidor en WebP.
 PDF = "application/pdf"
+MP4 = "video/mp4"
 WEB_IMAGE_TYPES = frozenset({"image/jpeg", "image/png"})
 UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
@@ -108,7 +109,7 @@ def upload_video(uploaded, *, actor, alt_text, shows_people, **details) -> Media
         raise ValidationError(_("El vídeo és massa gran."))
     uploaded.seek(0)
     content = ContentFile(uploaded.read())
-    return _save(content, "video/mp4", {}, actor=actor, alt_text=alt_text,
+    return _save(content, MP4, {}, actor=actor, alt_text=alt_text,
                  shows_people=shows_people, **details)  # fmt: skip
 
 
@@ -292,7 +293,7 @@ def _is_published(asset: MediaAsset) -> bool:
     publicada. Només es miren les versions que contenen el text de la clau, no totes."""
     if NewsItem.objects.filter(status=NewsItem.Status.PUBLISHED, image=asset).exists():
         return True
-    if Tutorial.objects.filter(published=True, image=asset).exists():  # T-M07-10
+    if Tutorial.objects.filter(Q(image=asset) | Q(video=asset), published=True).exists():
         return True
     from .library import resolve  # una foto dins d'un bloc compartit (T-M07-20a)
 
