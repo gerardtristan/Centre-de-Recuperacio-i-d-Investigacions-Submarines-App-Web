@@ -668,3 +668,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [dep-authlib](dep-authlib.md) | authlib i requests per entrar amb Google (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [dep-webauthn](dep-webauthn.md) | webauthn per entrar amb clau d'accés (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-DX-170](T-DX-170.md) | Menú de la web pública a la capçalera, amb la pastilla de 034 (part 1) | 28/11/2026 01:33 | fe50eab2 | 3 noves i 1 e2e | [A comprovar] |
+| [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8fc77209 | 3 noves i 1 e2e ampliada | [A comprovar] |
