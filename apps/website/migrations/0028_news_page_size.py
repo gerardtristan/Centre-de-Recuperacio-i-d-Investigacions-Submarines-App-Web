@@ -25,6 +25,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("website", "0028_redirects")]
+    dependencies = [("website", "0027_redirects")]
 
     operations = [migrations.RunPython(load, unload)]

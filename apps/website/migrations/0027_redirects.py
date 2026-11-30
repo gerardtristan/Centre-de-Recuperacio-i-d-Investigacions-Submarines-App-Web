@@ -6,7 +6,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("website", "0023_page_templates"),
+        ("website", "0026_page_review"),
     ]
 
     operations = [

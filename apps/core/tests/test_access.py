@@ -72,6 +72,10 @@ PUBLIC_ROUTES = {
     "website:help",
     # Tutorials publicats (T-M07-10; RN-M07-01 i 11).
     "website:tutorial",
+    # SEO (T-M07-24): mapa del lloc, robots i l'adreça d'una pàgina (`/<slug>/`, ara només la 301).
+    "website:sitemap",
+    "website:robots",
+    "website:page",
     # Enllaços de convidat (T-M00-02; RN-40, decisió 021): el testimoni és la credencial.
     "core:guest",
     "core:guest_link",

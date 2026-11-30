@@ -415,6 +415,11 @@ MAP = {
         "templates/website/_avis_butlleti.html",
         "templates/core/home.html",
     ),
+    "test_web_noticies_pagines.py": (
+        "apps/website/news_views.py",
+        "apps/website/news.py",
+        "templates/website/news_list.html",
+    ),
     "test_web_fluxos_07.py": (
         "apps/website/views.py",
         "apps/website/admin_views.py",
