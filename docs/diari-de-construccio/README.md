@@ -678,3 +678,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-30c](T-M07-30c.md) | Fotos de l'editor amb sessió: miniatures del selector i fotos noves a la vista prèvia (T-DX-180; torn del nucli, carril C2) | 30/11/2026 14:30 | 0e66865e | 5 noves i 1 adaptada | [A comprovar] |
 | [T-M07-26b-1](T-M07-26b-1.md) | Abast «per pàgina» de WP1a i WP1b amb les pàgines assignades (CA-M07-29; torn del nucli, carril C2) | 30/11/2026 14:47 | c2dd01ac | 6 noves | [A comprovar] |
 | [T-M07-26b-2](T-M07-26b-2.md) | Pantalla «Qui edita aquesta pàgina»: l'administrador assigna les pàgines de l'abast «per pàgina» (torn del nucli, carril C2) | 30/11/2026 14:53 | 93a137db | 4 noves | [A comprovar] |
+| [T-M07-26b-e2e](T-M07-26b-e2e.md) | Proves al navegador de «Qui edita aquesta pàgina» i de l'abast «per pàgina» (carril C2) | 30/11/2026 15:26 | 9ddb868a | 2 e2e noves | [A comprovar] |
