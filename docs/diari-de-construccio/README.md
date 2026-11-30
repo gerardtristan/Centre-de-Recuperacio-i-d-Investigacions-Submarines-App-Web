@@ -680,3 +680,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-26b-2](T-M07-26b-2.md) | Pantalla «Qui edita aquesta pàgina»: l'administrador assigna les pàgines de l'abast «per pàgina» (torn del nucli, carril C2) | 30/11/2026 14:53 | 93a137db | 4 noves | [A comprovar] |
 | [T-M07-26b-e2e](T-M07-26b-e2e.md) | Proves al navegador de «Qui edita aquesta pàgina» i de l'abast «per pàgina» (carril C2) | 30/11/2026 15:26 | 9ddb868a | 2 e2e noves | [A comprovar] |
 | [T-M07-10c](T-M07-10c.md) | Vídeo dels tutorials des del nostre servidor, amb la pujada darrere de `website.video_upload_enabled` (P-687; carril C2) | 30/11/2026 15:08 | 9f31ca59 | 3 noves | [A comprovar] |
+| [T-DX-160](T-DX-160.md) | Editor de la web en pantalla partida i la llista de blocs amb la nansa (part 1) | 28/11/2026 01:10 | b60ff3d9 | les de l'editor | [A comprovar] |
