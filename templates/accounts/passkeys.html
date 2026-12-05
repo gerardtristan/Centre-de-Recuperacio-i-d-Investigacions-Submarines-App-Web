@@ -18,8 +18,8 @@
           <td class="cel-accions">
             <form class="formulari" method="post" action="{% url 'accounts:passkey_rename' passkey.pk %}">
               {% csrf_token %}
-              <label class="visualment-amagat" for="nom-{{ passkey.pk }}">{% translate "Nom nou" %}</label>
-              <input id="nom-{{ passkey.pk }}" name="name" maxlength="60" required value="{{ passkey.name }}">
+              <div class="camp"><label class="visualment-amagat" for="nom-{{ passkey.pk }}">{% translate "Nom nou" %}</label>
+              <input id="nom-{{ passkey.pk }}" name="name" maxlength="60" required value="{{ passkey.name }}"></div>
               <div class="accions"><button class="boto" type="submit">{% translate "Canvia el nom" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button></div>
             </form>
             <form class="formulari" method="post" action="{% url 'accounts:passkey_remove' passkey.pk %}">

@@ -7,10 +7,9 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.accounts import passkeys
-from apps.accounts.models import Passkey
-from apps.core.models import Setting
-
-from .conftest import login_visitor
+from apps.accounts.models import Account, Passkey
+from apps.core.models import Person, Setting
+from conftest import PASSWORD
 
 pytestmark = pytest.mark.e2e
 
@@ -22,7 +21,13 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     options = {"protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
                "hasUserVerification": True, "isUserVerified": True}  # fmt: skip
     cdp.send("WebAuthn.addVirtualAuthenticator", {"options": options})
-    login_visitor(page, live_server.url)
+    person = Person.objects.create(first_name="Visitant", origin=Person.Origin.WEB)
+    account = Account.objects.create_personal(person, "visitant.prova@example.org", PASSWORD)
+    Account.objects.filter(pk=account.pk).update(status=Account.Status.ACTIVE)
+    page.goto(f"{live_server.url}{reverse('accounts:login')}")
+    page.get_by_label("Correu electrònic").fill("visitant.prova@example.org")
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    page.get_by_role("button", name="Entrar").click()
     page.goto(f"{live_server.url}{reverse('accounts:security')}")
     page.get_by_role("link", name="Gestiona les claus d'accés").click()
     expect(page.get_by_text("Encara no tens cap clau d'accés.")).to_be_visible()
