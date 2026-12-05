@@ -647,6 +647,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M01-53](T-M01-53.md) | «Fer-se soci» darrere de la sessió (torn del nucli; part b) | 27/11/2026 23:51 | (vegeu la PR) | 5 noves i 1 e2e | [A comprovar] |
 | [T-M07-32](T-M07-32.md) | Casella del butlletí en crear el compte i a «Fer-se soci» (torn del nucli) | 27/11/2026 23:57 | (vegeu la PR) | 5 noves | [A comprovar] |
 | [T-M01-56](T-M01-56.md) | Entrar amb un enllaç pel correu, sense contrasenya (torn del nucli; apagat) | 28/11/2026 00:22 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
+| [T-M01-54](T-M01-54.md) | Entrar i crear compte amb Google (torn del nucli; apagat; 54a servei i 54b pantalles) | 05/12/2026 23:48 | (vegeu la PR) | 27 noves i 2 e2e | [A comprovar] |
 | [T-M07-13d](T-M07-13d.md) | Butlletí des de l'àrea del soci: subscripció immediata (108, C.2) | 28/11/2026 00:28 | (vegeu la PR) | 2 noves i 1 e2e | [A comprovar] |
 | [T-M01-53c](T-M01-53c.md) | Correccions de seguretat de la pila del compte ràpid (torn del nucli) | 28/11/2026 01:32 | (vegeu la PR) | 15 noves | [A comprovar] |
 | [T-M07-31b](T-M07-31b.md) | Fotos reals del club, lot 2: 60 de piscina, cursos, sortides, projectes i vida del club | 27/11/2026 23:45 | 34e86f52 | les del lot 1 | [A comprovar] |
