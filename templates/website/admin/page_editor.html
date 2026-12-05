@@ -152,7 +152,7 @@
       {% else %}
         <form class="accions" method="post" action="{% url 'administration:website_page_request_review' page.pk %}">
           {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
-          <button class="boto{% if not can_publish %} boto-principal{% endif %}" type="submit">{% translate "Envia a revisió" %}</button>
+          <button class="boto boto-principal" type="submit">{% translate "Envia a revisió" %}</button>
         </form>
       {% endif %}
     {% endif %}
@@ -160,7 +160,7 @@
       <form class="formulari" method="post" action="{% url 'administration:website_page_publish' page.pk %}">
         {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
         <div class="camp"><label for="publicar-nota">{% translate "Nota de la versió (opcional)" %}</label><input id="publicar-nota" name="note" maxlength="300"></div>
-        <div class="accions"><button class="boto boto-principal" type="submit"{% if review_flow and not in_review %} disabled{% endif %}>{% translate "Publica l'esborrany" %}</button></div>
+        <div class="accions">{# Un sol botó principal (design-system §15, regla D): sense revisió feta, és «Envia a revisió». #}<button class="boto{% if not review_flow or in_review %} boto-principal{% endif %}" type="submit"{% if review_flow and not in_review %} disabled{% endif %}>{% translate "Publica l'esborrany" %}</button></div>
       </form>
     {% endif %}
     {% if versions %}

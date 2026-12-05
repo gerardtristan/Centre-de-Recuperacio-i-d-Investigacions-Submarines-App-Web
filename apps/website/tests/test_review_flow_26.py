@@ -113,3 +113,21 @@ def test_switched_on_the_editor_sends_to_review_from_the_screen(page, editor_onl
     client.post(url, {"revision": str(page.draft.revision)})
     assert pages.in_review(page)
     assert "Esborrany enviat a revisió" in client.get(editor).content.decode()
+
+
+def _primary_publish_buttons(client, page):
+    """Els botons principals de «Revisar i publicar» (design-system §15, regla D: un sol)."""
+    import re
+
+    html = client.get(reverse("administration:website_page_editor", args=[page.pk])).content
+    section = html.decode().split('id="titol-publicar"', 1)[1].split("</section>", 1)[0]
+    return re.findall(r'<button class="[^"]*boto-principal[^"]*"[^>]*>([^<]+)<', section)
+
+
+def test_only_the_action_that_can_be_done_is_the_primary_button(page, admin):
+    client = admin_client(admin)  # amb WP1b
+    assert _primary_publish_buttons(client, page) == ["Publica l'esborrany"]
+    flow_on()
+    assert _primary_publish_buttons(client, page) == ["Envia a revisió"]  # publicar, desactivat
+    pages.request_review(page, admin)
+    assert _primary_publish_buttons(client, page) == ["Publica l'esborrany"]
