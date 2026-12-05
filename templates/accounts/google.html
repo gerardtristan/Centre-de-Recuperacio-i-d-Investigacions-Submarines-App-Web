@@ -56,6 +56,8 @@
       <div class="avis avis-avis" role="status">{% translate "Ja vas començar a crear un compte amb aquesta adreça. Obre l'enllaç que t'hem enviat per correu o torna a crear el compte per rebre'n un de nou." %}</div>
     {% elif state == "invited" %}
       <div class="avis avis-ok" role="status">{% translate "Revisa el correu: t'hem enviat un enllaç per crear el compte amb les dades que el club ja té." %}</div>
+    {% elif state == "already_linked" %}
+      <div class="avis avis-error" role="alert">{% translate "Aquest compte ja té un altre compte de Google enllaçat, o aquest compte de Google ja és d'un altre compte. Entra amb el correu i la contrasenya i, si cal, desenllaça'l a «Seguretat del compte»." %}</div>
     {% elif state == "unavailable" %}
       <div class="avis avis-error" role="alert">{% translate "No s'ha pogut entrar amb aquest compte. Si creus que és un error, posa't en contacte amb el club." %}</div>
     {% else %}

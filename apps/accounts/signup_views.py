@@ -22,6 +22,7 @@ NEXT_KEY = "signup_next"
 @never_cache
 @require_http_methods(["GET", "POST"])
 def signup_view(request):
+    google.forget(request)  # T-M01-54
     next_url = safe_next(request, request.POST.get("next") or request.GET.get("next"))
     if request.user.is_authenticated:
         return redirect(next_url or reverse("core:home"))

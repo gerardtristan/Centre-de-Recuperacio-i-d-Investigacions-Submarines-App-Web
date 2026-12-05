@@ -20,11 +20,13 @@ from joserfc.jwk import KeySet, RSAKey
 
 from apps.accounts import google
 from apps.accounts.models import Account, GoogleIdentity, TotpDevice
+from apps.accounts.security import ACCOUNT_MAX_FAILURES, AREA_PERSONAL
+from apps.accounts.tests.test_personal_totp import code_for, with_totp
 from apps.core import consents
 from apps.core.crypto import encrypt
 from apps.core.models import AuditEntry, OutgoingEmail, Person, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from conftest import PASSWORD
+from conftest import OTHER_PASSWORD, PASSWORD
 
 pytestmark = pytest.mark.django_db
 START, RETURN = reverse("accounts:google_start"), reverse("accounts:google_return")
@@ -218,8 +220,9 @@ def test_an_unverified_email_is_refused(fake, texts):
         {"iss": "https://falsa.invalid"},
         {"exp": int(time.time()) - 3600},
         "other-key",
+        {"aud": "un-altre-client", "azp": CLIENT_ID},  # revisió 3
     ],  # fmt: skip
-    ids=["nonce", "audiencia", "emissor", "caducat", "signatura"],
+    ids=["nonce", "audiencia", "emissor", "caducat", "signatura", "audiencia-amb-azp"],
 )
 def test_a_bad_id_token_is_refused_and_never_logged(fake, claims, caplog):
     _account(linked=True)
@@ -294,3 +297,68 @@ def test_a_known_person_without_account_gets_the_invitation(fake, texts):
     assert "Revisa el correu" in response.content.decode()
     assert OutgoingEmail.objects.filter(template="invitacio-compte", to_address=EMAIL).exists()
     assert not Account.objects.filter(login=EMAIL).exists()
+
+
+def test_a_consumed_state_cannot_be_used_again(fake):  # revisió 8
+    _account(linked=True)
+    client = Client()
+    fake.claims = {"nonce": "un-altre"}
+    query = _start(client, fake)
+    back = {"code": "c", "state": query["state"][0]}
+    assert client.get(RETURN, back).status_code == 400
+    fake.claims = {}
+    assert client.get(RETURN, back).status_code == 400 and not _signed_in(client)
+
+
+def test_a_link_never_replaces_another_google_account(fake):  # revisió 2
+    account = _account()
+    GoogleIdentity.objects.create(account=account, subject="g-2")
+    client = Client()
+    assert _google(client, fake)["Location"] == LINK
+    response = client.post(LINK, {"password": PASSWORD})
+    assert response.status_code == 409 and not _signed_in(client)
+    assert GoogleIdentity.objects.get().subject == "g-2"
+
+
+def test_with_totp_the_link_is_saved_only_after_the_code_and_next_is_kept(fake):  # revisió 4
+    account = _account()
+    device = with_totp(account)
+    client = Client()
+    assert _google(client, fake, "/fer-se-soci/")["Location"] == LINK
+    assert client.post(LINK, {"password": PASSWORD})["Location"] == reverse("accounts:login_totp")
+    assert not GoogleIdentity.objects.exists()  # encara no
+    response = client.post(reverse("accounts:login_totp"), {"code": code_for(device)})
+    assert response["Location"] == "/fer-se-soci/"
+    assert GoogleIdentity.objects.get().account == account
+    assert OutgoingEmail.objects.filter(template=google.NOTICE_TEMPLATE).count() == 1
+
+
+def test_wrong_passwords_on_the_link_step_count_for_the_lock(fake):  # revisió 8
+    account = _account()
+    client = Client()
+    _google(client, fake)
+    for _attempt in range(ACCOUNT_MAX_FAILURES):
+        client.post(LINK, {"password": OTHER_PASSWORD})
+    account.refresh_from_db()
+    assert account.is_locked(timezone.now())
+    assert client.post(LINK, {"password": PASSWORD}).status_code == 200  # bloquejat: no entra
+    assert not GoogleIdentity.objects.exists() and not _signed_in(client)
+
+
+def test_the_link_is_visible_and_can_be_undone(fake, login_as):  # revisió 2
+    account = _account(linked=True)
+    client = login_as(account, AREA_PERSONAL)
+    assert "Google enllaçat" in client.get(reverse("accounts:security")).content.decode()
+    response = client.post(reverse("accounts:google_unlink"))
+    assert response["Location"] == reverse("accounts:security")
+    assert not GoogleIdentity.objects.exists()
+    assert AuditEntry.objects.filter(action=google.UNLINKED).exists()
+
+
+def test_leaving_the_flow_leaves_nothing_in_the_session(fake):  # revisió 7
+    _account()
+    client = Client()
+    _google(client, fake)
+    assert google.SESSION_KEY in client.session
+    client.get(reverse("accounts:login"))
+    assert google.SESSION_KEY not in client.session

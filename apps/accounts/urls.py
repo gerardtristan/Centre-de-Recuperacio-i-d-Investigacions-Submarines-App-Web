@@ -23,6 +23,7 @@ urlpatterns = [
     path("entrar/google/retorn/", google_views.google_return_view, name="google_return"),
     path("entrar/google/enllaca/", google_views.google_link_view, name="google_link"),
     path("entrar/google/compte-nou/", google_views.google_signup_view, name="google_signup"),
+    path("compte/seguretat/google/", google_views.google_unlink_view, name="google_unlink"),
     path("sortir/", views.logout_view, {"area": AREA_PERSONAL}, name="logout"),
     # T-M01-53 (108, D): crear el compte personal en una sola pantalla.
     path("compte/nou/", signup_views.signup_view, name="signup"),

@@ -14,11 +14,13 @@ Rutes públiques declarades. Apagat (ajust o sense les variables d'entorn): «no
 import logging
 
 from authlib.common.errors import AuthlibBaseError
+from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from joserfc.errors import JoseError
@@ -55,15 +57,21 @@ def _failed(request, error):
     return _page(request, "failed", status=400)
 
 
-def _enter(request, account):
+def _enter(request, account, link_sub=None):
+    """`link_sub`: el compte de Google que s'enllaça; amb doble factor, quan el codi és correcte
+    (`views._finish`), mai abans."""
     google.forget(request)
     next_url = request.session.pop(NEXT_KEY, None)
     if account.status != Account.Status.ACTIVE or account.is_locked(timezone.now()):
         return _page(request, "unavailable", status=403)
-    audit.record(google.USED, actor=account, target=account, request=request)
     if account.has_totp:
         start_pending(request, account, AREA_PERSONAL, next_url)
+        if link_sub:
+            google.remember_pending_link(request, account, link_sub)
         return redirect("accounts:login_totp")
+    if link_sub and not google.link(account, link_sub, request=request):
+        return _page(request, "already_linked", status=409)
+    audit.record(google.USED, actor=account, target=account, request=request)
     complete_login(request, account, AREA_PERSONAL)
     return redirect(safe_next(request, next_url) or reverse("core:home"))
 
@@ -91,7 +99,7 @@ def google_return_view(request):
     if request.user.is_authenticated:
         return redirect("core:home")
     try:
-        token = google.client().authorize_access_token(request)
+        token = google.authorize(request)
     except PROVIDER_ERRORS as error:
         return _failed(request, error)
     identity = google.identity_from(token)
@@ -132,10 +140,18 @@ def google_link_view(request):
         password = form.cleaned_data["password"]
         result = check_credentials(request, AREA_PERSONAL, identity["email"], password)
         if result.account is not None:
-            google.link(result.account, identity["sub"], request=request)
-            return _enter(request, result.account)
+            return _enter(request, result.account, link_sub=identity["sub"])
         error = result.error
     return _page(request, "link", form=form, error=error, email=identity["email"])
+
+
+@never_cache
+@require_POST
+def google_unlink_view(request):
+    """«Desenllaça Google» a «Seguretat del compte» (compte personal de la sessió)."""
+    google.unlink(request.user, reason="user", request=request)
+    messages.success(request, _("Google desenllaçat. Ja no s'hi pot entrar amb Google."))
+    return redirect("accounts:security")
 
 
 @login_not_required

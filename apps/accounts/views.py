@@ -80,6 +80,7 @@ def _finish(request, account, area):
         mark_second_factor(request)
         return redirect(_url(area, "change_temporary_credential"))
     next_url = pending_next(request)
+    google.finish_pending_link(request, account)  # T-M01-54: l'enllaç, amb el codi correcte
     complete_login(request, account, area)
     return redirect(safe_next(request, next_url) or reverse(HOME[area]))
 
@@ -98,6 +99,7 @@ def _code_failed(request, area, account):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def login_view(request, area):
+    google.forget(request)  # T-M01-54: sortir del flux de Google no deixa res a la sessió
     form = LoginForm(area, request.POST or None)
     error = None
     can_resend = False
@@ -511,7 +513,11 @@ def security_view(request):
     return render(
         request,
         "accounts/security.html",
-        {"has_totp": request.user.has_totp, "disable_form": DisableTotpForm()},
+        {
+            "has_totp": request.user.has_totp,
+            "disable_form": DisableTotpForm(),
+            "google_linked": hasattr(request.user, "google_identity"),  # T-M01-54
+        },
     )
 
 
