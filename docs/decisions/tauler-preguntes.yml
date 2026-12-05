@@ -2054,3 +2054,15 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
+  P-810:
+    opcions:
+      A: "Norma a CLAUDE.md: a l'arbre principal, cap pytest a mà sobre la base de sempre; les proves a mà, amb night_run i una base night_* (com els carrils)."
+      B: "Un guard a conftest.py que agafi el mateix bloqueig de la verificació en tota execució e2e sobre la base de sempre."
+      C: "Cap canvi: la T-M00-07d ja separa el hook i la verificació completa; dues proves a mà alhora són rares."
+      D: "Cap sessió no treballa a l'arbre principal: cadascuna al seu arbre de treball de D:."
+    recomanada: A
+    perque: >-
+      És una línia de norma, sense codi, i és el que ja fan els carrils amb night_run. B afegeix codi a totes les
+      proves per un cas rar; C deixa obert el mateix error entre dues proves a mà; D canvia com treballa la sessió de
+      DISSENY.
+    data: 2026-12-06
