@@ -7,12 +7,14 @@ from datetime import date, timedelta
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Account
 from apps.core import audit
-from apps.core.models import Role
+from apps.core.models import AccountRole, Role
 from apps.core.permissions import active_role_codes, has_perm
 from apps.treasury.models import CostCentre
 
@@ -69,6 +71,37 @@ def _check_responsible(person) -> None:
     accounts = Account.objects.filter(person=person, kind=Account.Kind.ADMIN)
     if not any(RESPONSIBLE_ROLES & active_role_codes(account) for account in accounts):
         raise GrantError(_("El responsable ha de tenir el rol de tresorer, junta o administrador."))
+
+
+def orphan_rows() -> list[dict]:
+    """RN-RP-12 (T-RP-02b): sol·licituds no tancades el responsable de les quals ja no té cap rol
+    de `RESPONSIBLE_ROLES` en un compte d'administrador actiu (la regla de `_check_responsible`).
+    Encara no hi ha cap pantalla per canviar-lo: l'enllaç va al calendari (P-800)."""
+    valid = AccountRole.objects.filter(
+        role__code__in=RESPONSIBLE_ROLES,
+        role__is_management=True,
+        removed_at__isnull=True,
+        admin_account__kind=Account.Kind.ADMIN,
+        admin_account__status=Account.Status.ACTIVE,
+    ).values("admin_account__person_id")
+    applications = (
+        GrantApplication.objects.exclude(status=S.CLOSED)
+        .exclude(responsible_id__in=valid)
+        .select_related("call", "responsible")
+        .order_by("pk")
+    )
+    url = reverse("administration:grants_calendar")
+    return [
+        {
+            "kind": gettext("Sol·licitud d'ajut"),
+            "title": str(application.call),
+            "status": application.get_status_display(),
+            "responsible": str(application.responsible),
+            "url": url,
+            "link": gettext("Obre el calendari d'ajuts"),
+        }
+        for application in applications
+    ]
 
 
 def _move(application, to_status, *, reason, by) -> None:

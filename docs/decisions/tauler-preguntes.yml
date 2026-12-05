@@ -2054,3 +2054,24 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
+  P-800:
+    opcions:
+      A: "Ara, enllaç al calendari d'ajuts; una tasca nova del 09 fa la fitxa de la sol·licitud amb «Canvia el responsable» (amb nota i registre)."
+      B: "Afegir ara un servei i una pantalla mínima per canviar el responsable dins la T-RP-02b."
+      C: "Deixar les sol·licituds d'ajut fora de «Sense responsable» fins que hi hagi la fitxa."
+    recomanada: A
+    perque: >-
+      La llista ja avisa l'administrador sense tocar les dades; canviar el responsable és un canvi de
+      dades del 09 amb el seu permís i registre, i val més fer-lo amb la fitxa de la sol·licitud que
+      improvisar-lo des del nucli. C amagaria justament el cas que RN-RP-12 vol fer visible.
+    data: 2026-12-05
+  P-801:
+    opcions:
+      A: "Activitats editables, sessions futures no cancel·lades i sol·licituds d'ajut no tancades."
+      B: "També les activitats finalitzades fins que es tanquin econòmicament."
+      C: "Només les activitats i sessions que comencen d'aquí a un termini configurable."
+    recomanada: A
+    perque: >-
+      Són els objectes on encara es pot triar un responsable nou a la seva fitxa; una activitat
+      finalitzada ja no s'edita, i un termini afegiria un ajust que ningú no ha demanat.
+    data: 2026-12-05
