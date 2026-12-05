@@ -144,5 +144,14 @@ def test_review_the_privacy_export_has_the_client_basis(on):
 def test_review_a_previous_secret_key_still_counts(on, settings):
     clients.object_to(EMAIL)
     settings.SECRET_KEY_FALLBACKS = [settings.SECRET_KEY]
-    settings.SECRET_KEY = "una-altra-clau-inventada-de-proves-1954"  # gitleaks:allow (inventada)
+    settings.SECRET_KEY = "una-altra-clau-inventada-de-proves-1954"  # noqa: S105  gitleaks:allow (inventada)
     assert clients.objected(EMAIL)
+
+
+def test_review_saying_no_later_stops_an_existing_client_subscription(on):
+    person = _person_with_two_emails()
+    subscription = clients.on_charge_paid(_pay(person))
+    clients.object_to_person(person)  # la casella en una inscripció posterior
+    assert not newsletter.recipients().exists()
+    subscription.refresh_from_db()
+    assert subscription.status == S.UNSUBSCRIBED and "dues" not in subscription.email
