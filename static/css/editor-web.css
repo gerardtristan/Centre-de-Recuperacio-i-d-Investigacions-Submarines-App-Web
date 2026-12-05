@@ -6,26 +6,29 @@
 .editor-partit > * { min-inline-size: 0; }
 .editor-partit > .targeta { display: grid; gap: var(--e-3); align-content: start; }
 .editor-partit > .targeta > * { margin: 0; }
+/* A partir de 1024 px, la vista prèvia (Probador, T-DX-114) a la dreta, al llarg de les targetes de l'esquerra
+   (blocs, bloc triat i biblioteca, en l'ordre del document) i fixa en baixar; l'última fila (1fr) s'endú
+   l'alçada que sobra, perquè les targetes de l'esquerra no se separin. */
 @media (min-width: 1024px) {
-  .editor-partit { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .editor-partit > .targeta:last-child { position: sticky; top: var(--e-4); }
+  .editor-partit { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; }
+  .editor-partit > .targeta { grid-column: 1; }
+  .editor-partit > .editor-previa { grid-column: 2; grid-row: 1 / 5; position: sticky; top: var(--e-4); }
 }
-.editor-blocs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-1); counter-reset: bloc; }
-.editor-blocs > li {
-  counter-increment: bloc; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center;
-  gap: 0 var(--e-2); padding: var(--e-1) var(--e-2); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-m);
-  background: var(--c-fons);
+/* El marc de Probador amb la vista prèvia (T-DX-114). `editor-marc-vista` fa l'alçada visible (--alt) i talla;
+   la finestra es pinta a l'amplada del dispositiu triat i s'escala per cabre a la columna (probador-previa.js
+   posa --probador-amplada i --probador-escala), amb l'alçada dividida per l'escala perquè ompli --alt.
+   Sense JavaScript, la finestra ocupa l'amplada del marc. */
+/* Els botons de dispositiu: com a `.probador` (probador.css), poden passar a una altra línia a 320 px. */
+.editor-previa .segmentat { flex-wrap: wrap; }
+.editor-previa .segmentat .opcio { padding: 0 var(--e-3); }
+.editor-marc { max-inline-size: none; }
+.editor-marc-vista { --alt: calc(var(--e-8) * 8); block-size: var(--alt); overflow: hidden; background: var(--c-fons); }
+.editor-marc-finestra {
+  display: block; border: 0; margin-inline: auto; inline-size: var(--probador-amplada, 100%);
+  block-size: calc(var(--alt) / var(--probador-escala, 1));
+  transform: scale(var(--probador-escala, 1)); transform-origin: top left;
 }
-.editor-blocs > li::before { content: counter(bloc); grid-column: 2; grid-row: 1; font-size: var(--t-xs); color: var(--c-text-2); font-variant-numeric: tabular-nums; }
-.editor-blocs > li > a { grid-column: 3; display: flex; align-items: center; min-block-size: var(--tactil); font-weight: var(--p-semi); color: var(--c-text); text-decoration: none; }
-.editor-blocs > li > a:hover { text-decoration: underline; }
-.editor-blocs > li > .estat { grid-column: 4; }
-.editor-blocs > li > form { grid-column: 1 / -1; padding-block: var(--e-2) var(--e-1); }
-.editor-blocs > li[aria-current="true"] { border-color: var(--c-accent-vora); border-inline-start-width: var(--v-activa); background: var(--c-superficie-2); }
-.editor-blocs > li.sortable-ghost { opacity: .5; }
-/* La nansa: àrea de 44 px (B14) i el cursor d'agafar; només ratolí i dit, el teclat té «Amunt» i «Avall» */
-.editor-nansa {
-  grid-column: 1; display: grid; place-items: center; inline-size: var(--tactil); block-size: var(--tactil);
-  margin-inline-start: calc(-1 * var(--e-2)); color: var(--c-text-2); cursor: grab; touch-action: none; user-select: none;
+.editor-marc-vista[data-escalat] .editor-marc-finestra { margin-inline: 0; }
+@media (min-width: 1024px) {
+  .editor-marc-vista { --alt: calc(100dvh - var(--e-8) * 4); }
 }
-.editor-nansa:active { cursor: grabbing; }

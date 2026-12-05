@@ -2,7 +2,7 @@
 {% load i18n static %}
 {# T-M07-06a i 06b (WP1, decisió 106; RN-M07-13 a 16 i 23; CA-M07-20 i 32): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia només s'obre aquí, amb sessió; el desat automàtic i l'avís d'edició simultània els decideix el servidor. #}
 {% block title %}{% blocktranslate with title=page.title %}Editor: {{ title }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script><script src="{% static 'js/probador-previa.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/probador.css' %}">{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
@@ -71,6 +71,36 @@
       <div class="accions"><button class="boto" type="submit">{% translate "Afegeix el bloc" %}</button></div>
     </form>
   </section>
+  {% if form %}
+    <section class="targeta" aria-labelledby="titol-bloc">
+      <h2 id="titol-bloc">{{ selected_kind }}</h2>
+      {% if shared_selected %}<p class="avis avis-avis">{% translate "És un bloc compartit: el que desis aquí canvia l'esborrany de totes les pàgines on surt; a la web, cada pàgina el mostra quan es torna a publicar." %}</p>{% endif %}
+      <form class="formulari" method="post" action="{% if shared_selected %}{% url 'administration:website_page_library' page.pk %}{% else %}{% url 'administration:website_page_editor_action' page.pk %}{% endif %}" novalidate{% if not shared_selected %} data-desat-auto{% endif %}>
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
+        {% include "_errata.html" %}
+        {% for field in form %}{% if field.field.photo_tabs %}{% include "website/admin/_selector_fotos.html" %}{% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
+      </form>
+    </section>
+  {% endif %}
+  {# T-DX-114 (Probador, design-system §6.28): a partir de 1024 px, la columna de la dreta, fixa en baixar. Els botons de dispositiu només canvien l'amplada a què es pinta la vista prèvia (probador-previa.js); sense JavaScript no surten i la vista prèvia ocupa la columna. #}
+  <section class="targeta editor-previa" aria-labelledby="titol-previa">
+    <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
+    <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un bloc per editar-lo. Només la veus tu, amb la sessió oberta." %}</p>
+    <div class="probador-controls">
+      <fieldset class="probador-grup" data-probador-dispositius hidden><legend>{% translate "Dispositiu" %}</legend><div class="segmentat">
+        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="390"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Mòbil" %}</span></label>
+        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="768"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Tauleta" %}</span></label>
+        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="1280" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Escriptori" %}</span></label>
+      </div></fieldset>
+      <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
+    </div>
+    <div class="probador-marc editor-marc">
+      <div class="probador-barra" aria-hidden="true"><span></span><span></span><span></span><span class="probador-adreca">/{{ page.slug }}/ · {% translate "esborrany" %}</span></div>
+      <div class="editor-marc-vista" data-probador-vista><iframe class="editor-marc-finestra" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe></div>
+    </div>
+  </section>
   <section class="targeta" aria-labelledby="titol-biblioteca">
     <h2 id="titol-biblioteca">{% translate "Patrons i blocs compartits" %}</h2>
     <p class="ajuda">{% translate "Un patró posa una còpia dels seus blocs a la pàgina. Un bloc compartit és el mateix a totes les pàgines on surt: si el canvies, canvia a l'esborrany de totes, i a la web quan es torna a publicar cada pàgina." %}</p>
@@ -90,26 +120,7 @@
       <div class="accions"><button class="boto" type="submit">{% translate "Desa com a patró" %}</button></div>
     </form>
   </section>
-  {% if form %}
-    <section class="targeta" aria-labelledby="titol-bloc">
-      <h2 id="titol-bloc">{{ selected_kind }}</h2>
-      {% if shared_selected %}<p class="avis avis-avis">{% translate "És un bloc compartit: el que desis aquí canvia l'esborrany de totes les pàgines on surt; a la web, cada pàgina el mostra quan es torna a publicar." %}</p>{% endif %}
-      <form class="formulari" method="post" action="{% if shared_selected %}{% url 'administration:website_page_library' page.pk %}{% else %}{% url 'administration:website_page_editor_action' page.pk %}{% endif %}" novalidate{% if not shared_selected %} data-desat-auto{% endif %}>
-        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
-        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
-        {% include "_errata.html" %}
-        {% for field in form %}{% if field.field.photo_tabs %}{% include "website/admin/_selector_fotos.html" %}{% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
-      </form>
-    </section>
-  {% endif %}
   </div>
-  <section class="targeta" aria-labelledby="titol-previa">
-    <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
-    <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un bloc per editar-lo. Només la veus tu, amb la sessió oberta." %}</p>
-    <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
-    <iframe class="zm-vista" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe>
-  </section>
   <section class="targeta" aria-labelledby="titol-compartir">
     <h2 id="titol-compartir">{% translate "En compartir" %}</h2>
     <article>

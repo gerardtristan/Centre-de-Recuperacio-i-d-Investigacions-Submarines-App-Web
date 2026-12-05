@@ -314,6 +314,12 @@ MAP = {
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),
+    "test_probador_editor.py": (
+        "static/js/probador-previa.js",
+        "static/css/editor-web.css",
+        "static/css/probador.css",
+        "templates/website/admin/page_editor.html",
+    ),
     "test_editor_web.py": (
         "apps/website/editor.py",
         "apps/website/editor_forms.py",
@@ -626,8 +632,10 @@ MAP = {
         "templates/core/home.html",
         "static/css/oleaje.css",
     ),
+    "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
+    "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),
     "test_vigencia.py": (
         "apps/members/templatetags/vigencia.py",
         "templates/members/_vigencia.html",

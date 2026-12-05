@@ -59,6 +59,7 @@ def test_manifest_and_icons():
     assert {"192x192", "512x512"} <= sizes
 
 
+@pytest.mark.django_db  # la capçalera pública llegeix el menú desat (T-DX-170)
 def test_base_template_links_the_manifest_and_registers_the_worker(client):
     html = client.get(reverse("accounts:login")).content.decode()
     assert f'<link rel="manifest" href="{settings.STATIC_URL}manifest.json">' in html
