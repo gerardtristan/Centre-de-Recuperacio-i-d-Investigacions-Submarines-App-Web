@@ -14,6 +14,13 @@ class GrantsConfig(AppConfig):
             lambda account, obj: getattr(obj, "responsible_id", None) == account.person_id,
         )
 
+        # RN-RP-12 (T-RP-02b): sol·licituds a «Sense responsable».
+        from apps.core import orphans
+
+        from . import services
+
+        orphans.register(services.orphan_rows)
+
         # T-M09A-10b (RN-M09A-18): avisos si canvia una despesa d'una versió enviada.
         from apps.expenses import documents
         from apps.expenses import services as expenses
