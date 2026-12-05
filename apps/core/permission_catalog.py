@@ -940,6 +940,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.TREASURER: _ALL},
     ),
+    # T-M01-54 (108, D.2): l'interruptor de «Continua amb Google» (autenticació), l'administrador.
+    _perm(
+        "settings.edit.accounts.google_login_enabled",
+        "AJ01-9",
+        _("Entrar i crear el compte personal amb Google"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(

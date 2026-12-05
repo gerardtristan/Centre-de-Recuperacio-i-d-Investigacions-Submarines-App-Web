@@ -393,3 +393,22 @@ class AccountInvitation(models.Model):
 
     def __str__(self):
         return f"{self.person_id} {self.created_at:%Y-%m-%d}"
+
+
+class GoogleIdentity(models.Model):
+    """Compte de Google enllaçat a un compte personal (T-M01-54; decisió 108, D.2). Només
+    l'identificador estable de Google (`sub`): ni el testimoni ni cap altra dada. Un compte de
+    Google per compte personal. S'esborra en anonimitzar la persona (`privacy.anonymise`)."""
+
+    account = models.OneToOneField(
+        Account, on_delete=models.CASCADE, related_name="google_identity"
+    )
+    subject = models.CharField(_("identificador de Google"), max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("compte de Google enllaçat")
+        verbose_name_plural = _("comptes de Google enllaçats")
+
+    def __str__(self):
+        return f"Google de {self.account_id}"

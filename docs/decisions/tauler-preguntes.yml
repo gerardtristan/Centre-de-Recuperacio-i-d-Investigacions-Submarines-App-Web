@@ -2054,3 +2054,27 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
+  P-790:
+    opcions:
+      A: "La contrasenya del compte, amb els límits de l'entrada (sense contrasenya, «He oblidat la contrasenya»)."
+      B: "Un enllaç pel correu a l'adreça del compte."
+      C: "La contrasenya o l'enllaç pel correu, a triar."
+      D: "Cap confirmació: s'enllaça sol perquè Google ha verificat el correu."
+    recomanada: A
+    perque: >-
+      Demostra que el compte de la plataforma és de qui entra, no només el correu, i reaprofita els
+      límits i bloquejos de l'entrada. B és tan segur però afegeix un correu i un pas; D permetria
+      prendre el compte a qui hagi tingut abans una adreça que no és de Gmail.
+    data: 2026-12-05
+  P-791:
+    opcions:
+      A: "Actiu en crear-lo: Google ja ha verificat el correu."
+      B: "Actiu si l'adreça és de Gmail; si no, pendent fins a l'enllaç de verificació de la plataforma."
+      C: "Sempre pendent fins a l'enllaç de verificació de la plataforma."
+      D: "No crear comptes amb Google: només entrar amb un compte que ja existeix."
+    recomanada: A
+    perque: >-
+      És el que demana la 108 (un pas, tornar on volia anar) i el correu ja ve verificat; el risc
+      d'una adreça que ha canviat de mans només afecta un compte nou, buit. B és l'alternativa si la
+      junta vol més prudència; C i D treuen el sentit del botó.
+    data: 2026-12-05

@@ -8,6 +8,7 @@ El crida `apps.core.privacy`, que porta l'exportació i l'esborrat d'una persona
   persona (correu d'entrada o nom d'usuari, i correu de notificació) se substitueix per la
   referència. La contrasenya queda inservible: un compte desactivat que algú tornés a
   activar tampoc no deixaria entrar. Les invitacions vives s'invaliden (079, punt 10).
+- **Google (T-M01-54):** l'enllaç (l'identificador de Google) s'elimina.
 - **TOTP i codis de recuperació:** s'eliminen (decisió 081, punt 18), amb el nombre de codis
   eliminats al registre. Els enllaços del correu també deixen de valer, perquè l'empremta dels
   testimonis inclou l'estat i la contrasenya (`tokens.py`).
@@ -19,7 +20,14 @@ from apps.core import audit, roles
 from apps.core.persons import anonymous_email
 
 from . import invitations, limits
-from .models import Account, EmailLinkRequest, FailedLogin, RecoveryCode, TotpDevice
+from .models import (
+    Account,
+    EmailLinkRequest,
+    FailedLogin,
+    GoogleIdentity,
+    RecoveryCode,
+    TotpDevice,
+)
 
 
 def export(person) -> list[dict]:
@@ -30,6 +38,7 @@ def export(person) -> list[dict]:
             "correu_de_notificacio": account.notification_email,
             "estat": account.get_status_display(),
             "doble_factor_actiu": account.has_totp,
+            "google_enllacat": hasattr(account, "google_identity"),  # T-M01-54
             "creat_el": account.created_at,
             "ultima_entrada": account.last_login,
         }
@@ -90,6 +99,7 @@ def anonymise(person, *, by, known_addresses=(), request=None) -> list[int]:
         # ja no pot entrar (desactivat i sense contrasenya), però no se'n conserva cap factor.
         totp_removed, _ = TotpDevice.objects.filter(account=account).delete()
         codes_removed, _ = RecoveryCode.objects.filter(account=account).delete()
+        GoogleIdentity.objects.filter(account=account).delete()  # T-M01-54: l'identificador
         audit.record(
             audit.Action.ACCOUNT_DISABLED_BY_ERASURE,
             actor=by,
