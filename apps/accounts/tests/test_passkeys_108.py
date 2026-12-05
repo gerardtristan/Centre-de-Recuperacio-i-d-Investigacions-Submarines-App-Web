@@ -157,3 +157,16 @@ def test_an_admin_session_cannot_manage_passkeys(on, make_admin, login_as):  # n
     assert client.get(LIST).status_code in (302, 403, 404)
     assert client.post(REGISTER_OPTIONS, {"name": "x"}).status_code in (302, 403, 404)
     assert not Passkey.objects.exists()
+
+
+def test_an_account_without_password_is_told_to_enter_again_not_shown_html(on, account, login_as):  # noqa: F811
+    account.set_unusable_password()  # creat amb Google (T-M01-54)
+    account.save()
+    client = login_as(account, AREA_PERSONAL)
+    session = client.session
+    session[AUTH_AT_SESSION_KEY] = time.time() - 3600
+    session.save()
+    html = client.get(LIST).content.decode()
+    assert "torna a entrar" in html and reverse("accounts:password_reset_request") in html
+    error = _add(client, FakeAuthenticator(), password=PASSWORD).json()["error"]
+    assert "Tria una contrasenya" in error and "<a" not in error  # el JS el mostra com a text

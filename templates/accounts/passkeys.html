@@ -39,7 +39,10 @@
     <form class="formulari" method="post" action="{% url 'accounts:passkey_register_options' %}" data-clau-alta data-url="{% url 'accounts:passkey_register' %}" data-error="clau-error" data-no-suportat="{{ no_suportat }}" data-cancel="{{ cancel }}" novalidate>
       {% csrf_token %}
       {% include "accounts/_camp.html" with field=form.name %}
-      {% if needs_password %}
+      {% if needs_password and not has_password %}
+        {# T-M01-54 (P-794): un compte creat amb Google no té contrasenya per confirmar-ho. #}
+        <p class="text-2">{% translate "Per confirmar que ets tu, torna a entrar (també amb Google) i afegeix la clau en els 5 minuts següents, o" %} <a href="{% url 'accounts:password_reset_request' %}">{% translate "tria una contrasenya" %}</a>.</p>
+      {% elif needs_password %}
         <p class="text-2">{% translate "Per confirmar que ets tu, escriu la contrasenya." %}</p>
         {% include "accounts/_camp.html" with field=form.password %}
         {% if has_totp %}{% include "accounts/_camp.html" with field=form.code %}{% endif %}

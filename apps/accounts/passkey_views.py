@@ -19,6 +19,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import strip_tags
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -106,6 +107,7 @@ def passkeys_view(request):
         "form": PasskeyAddForm(),
         "needs_password": not reauth.is_recent(request, REAUTH_MINUTES),
         "has_totp": request.user.has_totp,
+        "has_password": request.user.has_usable_password(),  # T-M01-54: creat amb Google
     }
     return render(request, "accounts/passkeys.html", context)
 
@@ -122,7 +124,7 @@ def passkey_register_options_view(request):
         request, REAUTH_MINUTES, password=data["password"], code=data["code"]
     )
     if error is not None:
-        return JsonResponse({"error": str(error)}, status=403)
+        return JsonResponse({"error": strip_tags(error)}, status=403)  # el JS el posa com a text
     return _options(passkeys.registration_options(request, request.user))
 
 
