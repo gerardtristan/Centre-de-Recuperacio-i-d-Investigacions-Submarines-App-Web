@@ -27,7 +27,7 @@
           <td data-etiqueta="{% translate 'Tipus' %}">{{ row.kind }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{{ row.status }}</td>
           <td data-etiqueta="{% translate 'Responsable' %}">{{ row.responsible }}</td>
-          <td class="cel-accions"><a class="enllac-fila" href="{{ row.url }}">{{ row.link }}<span class="visualment-amagat">: {{ row.title }}</span></a></td>
+          <td class="cel-accions"><a class="enllac-fila" href="{{ row.url }}"><span class="visualment-amagat">{{ row.link }}: {{ row.title }}</span><span aria-hidden="true">{{ row.link }}</span></a></td>
         </tr>
       {% empty %}
         <tr><td colspan="5">{% translate "Totes les activitats, sessions i sol·licituds d'ajut vives tenen un responsable amb el rol que cal." %}</td></tr>
