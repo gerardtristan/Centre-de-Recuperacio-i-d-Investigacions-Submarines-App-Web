@@ -27,7 +27,7 @@ from apps.core import audit, roles
 from apps.core.models import AccountRole
 from apps.core.permissions import has_perm, permission_required
 
-from . import email_links, emergency, google, invitations, limits, signup, tokens, totp
+from . import email_links, emergency, google, invitations, limits, passkeys, signup, tokens, totp
 from .forms import (
     CodeForm,
     DisableTotpForm,
@@ -134,6 +134,7 @@ def login_view(request, area):
             "can_resend": can_resend,
             "email_login": settings.PERSONAL_EMAIL_LOGIN_ENABLED,  # T-M01-56
             "google_login": area == AREA_PERSONAL and google.enabled(),  # T-M01-54
+            "passkey_login": area == AREA_PERSONAL and passkeys.enabled(),  # T-M01-55
         },
     )
 
@@ -517,6 +518,7 @@ def security_view(request):
             "has_totp": request.user.has_totp,
             "disable_form": DisableTotpForm(),
             "google_linked": hasattr(request.user, "google_identity"),  # T-M01-54
+            "passkeys_enabled": passkeys.enabled(),  # T-M01-55
         },
     )
 

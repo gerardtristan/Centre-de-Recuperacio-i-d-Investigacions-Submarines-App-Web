@@ -2088,3 +2088,24 @@ noves:
       Fa servir el camí que ja existeix i no afegeix cap flux nou de seguretat; B és més còmode però
       demana confiar en la sessió de Google per a accions irreversibles.
     data: 2026-12-06
+  P-792:
+    opcions:
+      A: "Sí: amb el doble factor actiu, després de la clau també es demana el codi."
+      B: "No: la clau d'accés amb verificació de l'usuari ja substitueix la contrasenya i el codi."
+      C: "Ho tria cada persona a «Seguretat del compte»."
+    recomanada: A
+    perque: >-
+      És el que s'ha construït i el que menys sorprèn: qui ha activat el doble factor l'ha volgut.
+      B és el que fan moltes webs i fa la clau més còmoda; es pot canviar després sense tocar dades.
+    data: 2026-12-05
+  P-793:
+    opcions:
+      A: "Haver entrat fa 5 minuts o menys o, si no, la contrasenya (i el codi, amb doble factor)."
+      B: "Sempre la contrasenya (i el codi), també just després d'entrar."
+      C: "Res: n'hi ha prou amb la sessió oberta."
+      D: "Un enllaç pel correu per confirmar-ho."
+    recomanada: A
+    perque: >-
+      Protegeix d'algú que trobi una sessió oberta sense fer repetir la contrasenya a qui acaba
+      d'entrar, i deixa afegir claus als comptes creats amb Google, que no en tenen.
+    data: 2026-12-05

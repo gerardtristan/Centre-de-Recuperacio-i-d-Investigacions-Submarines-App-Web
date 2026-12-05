@@ -36,6 +36,9 @@ PUBLIC_ROUTES = {
     "accounts:google_return",
     "accounts:google_link",
     "accounts:google_signup",
+    # T-M01-55 (108, D.3): el repte i la resposta de la clau d'accés (apagat: «no trobat»).
+    "accounts:passkey_login_options",
+    "accounts:passkey_login",
     "accounts:resend_verification",
     # Confirmació del correu d'entrada nou (RN-M01-79): el testimoni lliga el compte i l'adreça.
     "accounts:change_email",
