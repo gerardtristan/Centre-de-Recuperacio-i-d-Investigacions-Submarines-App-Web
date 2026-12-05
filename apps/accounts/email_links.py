@@ -347,6 +347,9 @@ def reset_password(token: str, data=None, *, request=None) -> ResetResult:
         from . import google  # T-M01-54: Google es desenllaça (google importa aquest mòdul)
 
         google.unlink(account, reason="password_reset", request=request)
+        from . import passkeys  # T-M01-55: les claus d'accés també
+
+        passkeys.remove_all(account, reason="password_reset", request=request)
         return ResetResult(account=account, done=True)
 
 

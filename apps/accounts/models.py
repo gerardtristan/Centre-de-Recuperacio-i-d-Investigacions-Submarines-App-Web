@@ -412,3 +412,25 @@ class GoogleIdentity(models.Model):
 
     def __str__(self):
         return f"Google de {self.account_id}"
+
+
+class Passkey(models.Model):
+    """Clau d'accés (WebAuthn) d'un compte personal (T-M01-55; decisió 108, D.3). Només la clau
+    pública, l'identificador de la credencial i el comptador: cap dada biomètrica (l'empremta o
+    la cara no surten mai del dispositiu). S'esborren en anonimitzar la persona."""
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="passkeys")
+    name = models.CharField(_("nom"), max_length=60)
+    credential_id = models.BinaryField(_("identificador de la credencial"), unique=True)
+    public_key = models.BinaryField(_("clau pública"))
+    sign_count = models.PositiveBigIntegerField(_("comptador"), default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(_("última entrada"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("clau d'accés")
+        verbose_name_plural = _("claus d'accés")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return self.name
