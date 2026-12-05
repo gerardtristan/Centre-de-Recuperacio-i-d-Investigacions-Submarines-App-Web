@@ -26,14 +26,17 @@ def fake(settings, monkeypatch, transactional_db, page, live_server):
     provider = FakeGoogle()
     monkeypatch.setattr(google, "client", lambda: provider.app)
 
-    def consent(route):  # Google diu que sí i torna a la plataforma amb el codi i el `state`
-        query = parse_qs(urlparse(route.request.url).query)
+    def consent(route):
+        # Playwright no desvia la petició d'una redirecció: es desvia el POST de la plataforma i,
+        # en lloc d'anar a Google, el navegador torna amb el codi i el `state` (Google diu que sí).
+        response = route.fetch(max_redirects=0)
+        query = parse_qs(urlparse(response.headers["location"]).query)
         provider.nonce = query["nonce"][0]
         back = {"code": "codi-de-proves", "state": query["state"][0]}
         url = f"{live_server.url}{reverse('accounts:google_return')}?{urlencode(back)}"
-        route.fulfill(status=302, headers={"Location": url})
+        route.fulfill(response=response, headers={**response.headers, "location": url})
 
-    page.route("https://proves.invalid/**", consent)
+    page.route(f"{live_server.url}{reverse('accounts:google_start')}", consent)
     return provider
 
 
