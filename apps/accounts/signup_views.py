@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from . import signup
+from . import google, signup
 from .forms import SignupForm
 from .sessions import safe_next
 
@@ -44,4 +44,5 @@ def signup_view(request):
         response = redirect("accounts:signup")
         response.status_code = 303
         return response
-    return render(request, "accounts/signup.html", {"form": form, "texts": texts, "next": next_url})
+    context = {"form": form, "texts": texts, "next": next_url, "google_login": google.enabled()}
+    return render(request, "accounts/signup.html", context)

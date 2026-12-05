@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import email_login_views, signup_views, views
+from . import email_login_views, google_views, signup_views, views
 from .security import AREA_PERSONAL
 
 app_name = "accounts"
@@ -18,6 +18,11 @@ urlpatterns = [
         email_login_views.email_login_link_view,
         name="email_login_link",
     ),
+    # T-M01-54 (108, D.2): «Continua amb Google», només comptes personals (apagat: «no trobat»).
+    path("entrar/google/", google_views.google_start_view, name="google_start"),
+    path("entrar/google/retorn/", google_views.google_return_view, name="google_return"),
+    path("entrar/google/enllaca/", google_views.google_link_view, name="google_link"),
+    path("entrar/google/compte-nou/", google_views.google_signup_view, name="google_signup"),
     path("sortir/", views.logout_view, {"area": AREA_PERSONAL}, name="logout"),
     # T-M01-53 (108, D): crear el compte personal en una sola pantalla.
     path("compte/nou/", signup_views.signup_view, name="signup"),

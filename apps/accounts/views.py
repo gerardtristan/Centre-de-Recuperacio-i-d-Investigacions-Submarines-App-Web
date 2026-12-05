@@ -27,7 +27,7 @@ from apps.core import audit, roles
 from apps.core.models import AccountRole
 from apps.core.permissions import has_perm, permission_required
 
-from . import email_links, emergency, invitations, limits, signup, tokens, totp
+from . import email_links, emergency, google, invitations, limits, signup, tokens, totp
 from .forms import (
     CodeForm,
     DisableTotpForm,
@@ -131,6 +131,7 @@ def login_view(request, area):
             "next": safe_next(request, next_url),
             "can_resend": can_resend,
             "email_login": settings.PERSONAL_EMAIL_LOGIN_ENABLED,  # T-M01-56
+            "google_login": area == AREA_PERSONAL and google.enabled(),  # T-M01-54
         },
     )
 
