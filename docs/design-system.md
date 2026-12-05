@@ -683,7 +683,7 @@ La pastilla de §6.1 amb el menú que desa WP9 (T-M07-21): `{% menu_public %}` a
 - **Peça:** `static/css/menu-public.css` i `templates/website/_menu_public.html`. A partir de 1024 px, la pastilla al mig de la capçalera amb 6 enllaços i «Més»; fins a 1023 px, sota la marca, amb els 3 primers i la resta dins de «Més». Els enllaços 4 a 6 porten `nav-escriptori` i les seves còpies dins de «Més», `nav-no-escriptori`: cada enllaç es veu i es llegeix una sola vegada a cada mida. Si no hi ha res més enllà del sisè, «Més» només surt al mòbil.
 - **«Més» i els submenús** són `details` (clic, Intro o Espai, sense JavaScript), amb el desplegable a `--c-superficie-flotant` (C6). Dins de «Més», un submenú es desplega a sota i sagnat, sense una altra capa flotant.
 - **Enllaç actual:** `aria-current="page"`, fons del pou, negreta i la ratlla daurada a sota (al desplegable, a l'esquerra).
-- **Encara no:** el text de la capçalera i el peu desats (`menus.current_chrome()`), que necessiten una etiqueta de plantilla del 07.
+- **Capçalera i peu desats (part 2, WP9):** el text de la capçalera surt a sota de tot de la capçalera pública, en una fila pròpia (`capcalera-lema`, petit, centrat, `--c-text-2`), des del mateix `{% menu_public %}`; el del peu, a `<footer class="peu-public">` amb `{% chrome_public %}` al final de `base.html` (bloc `peu_public`, també per a qui no ha entrat), amb els salts de línia. Tots dos són text pla escapat (RN-M07-10) i, sense text, no surt res.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

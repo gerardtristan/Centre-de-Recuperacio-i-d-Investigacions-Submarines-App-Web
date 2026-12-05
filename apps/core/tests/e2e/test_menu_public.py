@@ -1,5 +1,6 @@
 """Menú de la web pública al navegador (T-DX-170): un visitant obre una pàgina pública amb un menú
-de vuit enllaços desat i obre «Més». Captures a 1280, 1024, 390 i 320 px. Dades inventades."""
+de vuit enllaços desat, amb el text de la capçalera i el peu (part 2), i obre «Més». Captures a
+1280, 1024, 390 i 320 px. Dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -31,9 +32,16 @@ def test_the_visitor_opens_more_in_the_public_menu(page, live_server, transactio
     for n, label in enumerate(ETIQUETES, start=1):
         url = "/noticies/" if label == "Notícies" else "/ajuda/"
         menus.save_item(None, actor=editor, menu=menu, label=label, url=url, order=n)
+    menus.save_chrome(
+        actor=editor,
+        header_text="Club de busseig de Barcelona (inventat)",
+        footer_text="Carrer inventat, 1 · Barcelona\nTel. 000 000 000",
+    )
     page.goto(f"{live_server.url}{reverse('website:news_list')}")
     nav = page.get_by_role("navigation", name="Navegació principal")
     expect(nav.get_by_role("link", name="Inici")).to_be_visible()
+    expect(page.get_by_text("Club de busseig de Barcelona (inventat)")).to_be_visible()
+    expect(page.locator("footer.peu-public")).to_contain_text("Carrer inventat, 1")
     review("menu-public")
     nav.locator("summary", has_text="Més").click()
     expect(nav.get_by_role("link", name="Contacte")).to_be_visible()
