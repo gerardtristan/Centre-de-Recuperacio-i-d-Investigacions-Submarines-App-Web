@@ -2056,7 +2056,7 @@ noves:
     data: 2026-11-28
   P-800:
     opcions:
-      A: "Ara, enllaç al calendari d'ajuts; una tasca nova del 09 fa la fitxa de la sol·licitud amb «Canvia el responsable» (amb nota i registre)."
+      A: "Una pantalla del 09 per canviar el responsable (amb nota i registre), enllaçada des de «Sense responsable» (construïda a la T-M09A-17)."
       B: "Afegir ara un servei i una pantalla mínima per canviar el responsable dins la T-RP-02b."
       C: "Deixar les sol·licituds d'ajut fora de «Sense responsable» fins que hi hagi la fitxa."
     recomanada: A
