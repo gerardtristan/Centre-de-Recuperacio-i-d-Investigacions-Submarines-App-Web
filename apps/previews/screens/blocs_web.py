@@ -130,7 +130,8 @@ CONTEXT = {
                 {
                     "kind": "video",
                     "source": "youtube",
-                    "youtube_id": "",  # buit: al catàleg, el clic no carrega res
+                    "embed_url": "",  # buit: al catàleg, el clic no carrega res (video-web.js)
+                    "notice": _("En prémer, es carrega YouTube (Google)"),
                     "title": _("Un bateig al mar"),
                     "thumbnail": SARG,
                 },

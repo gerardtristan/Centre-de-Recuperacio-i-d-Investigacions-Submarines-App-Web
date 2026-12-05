@@ -103,23 +103,25 @@
   .bloc-image_text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6); }
   .bloc-image_text.es-dreta .bloc-image_text-foto { order: 2; }
 }
-/* Vídeo: el marc 16:9 amb la miniatura i el botó; l'avís de YouTube sempre visible abans del clic */
-.bloc-video-marc { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-l); background: var(--c-superficie-2); }
-.bloc-video-marc > img, .bloc-video-marc > iframe { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: cover; border: 0; border-radius: 0; }
+/* Vídeo: el marc 16:9. Amb YouTube, tot el marc és el botó (la miniatura i l'avís, que n'és el nom) fins al clic, i
+   llavors `video-web.js` el canvia per l'iframe, al mateix lloc i amb la mateixa mida */
+.bloc-video-marc {
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); inline-size: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden; padding: 0; border: 0; border-radius: var(--r-l); background: var(--c-superficie-2); color: var(--c-text); font: inherit;
+}
+button.bloc-video-marc { cursor: pointer; }
+.bloc-video-marc > img { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 0; }
+.bloc-video > iframe.zm-vista { inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-l); }
 .bloc-video-play {
   grid-area: 1 / 1; place-self: center; display: inline-flex; align-items: center; gap: var(--e-2);
-  min-block-size: var(--tactil); padding: 0 var(--e-4); border: 0; border-radius: var(--r-pastilla);
-  background: var(--c-superficie-flotant); color: var(--c-text); font: inherit; font-weight: var(--p-semi);
-  box-shadow: var(--ombra-flotant); cursor: pointer;
+  max-inline-size: calc(100% - 2 * var(--e-3)); min-block-size: var(--tactil); padding: var(--e-2) var(--e-4);
+  border-radius: var(--r-pastilla); background: var(--c-superficie-flotant); color: var(--c-text);
+  font-weight: var(--p-semi); text-align: start; box-shadow: var(--ombra-flotant);
 }
 .bloc-video-icona { color: var(--c-mari-text); }
-.bloc-video-avis {
-  grid-area: 1 / 1; align-self: end; margin: 0; padding: var(--e-2) var(--e-3);
-  background: var(--c-superficie-flotant); color: var(--c-text); font-size: var(--t-xs);
-}
 @media (prefers-reduced-motion: no-preference) {
   .bloc-video-play { transition: transform var(--m-rapid) var(--m-corba); }
-  .bloc-video-play:active { transform: scale(var(--escala-premut)); }
+  button.bloc-video-marc:active .bloc-video-play { transform: scale(var(--escala-premut)); }
 }
 /* Fitxer: un enllaç gran amb la marca del format */
 .bloc-fitxer { display: inline-flex; align-items: center; gap: var(--e-3); min-block-size: var(--tactil); font-weight: var(--p-semi); }

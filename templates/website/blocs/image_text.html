@@ -1,6 +1,6 @@
 {# T-M07-19 (RN-M07-15): foto i text en dues columnes; `image_side` left o right, `background` tancat. Al mòbil, la foto a dalt. #}
 <section class="bloc bloc-image_text bloc-amplada-wide bloc-fons-{{ block.background|default:'none' }}{% if block.image_side == 'right' %} es-dreta{% endif %}">
-  <div class="bloc-image_text-foto">{% include "website/blocs/_foto.html" with media=block.media %}</div>
+  {% if block.media %}<div class="bloc-image_text-foto">{% include "website/blocs/_foto.html" with media=block.media %}</div>{% endif %}
   <div class="bloc-image_text-text">
     <h2>{{ block.title }}</h2>
     <div class="bloc-prosa">{{ block.body }}</div>

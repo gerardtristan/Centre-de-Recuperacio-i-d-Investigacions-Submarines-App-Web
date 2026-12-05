@@ -71,14 +71,19 @@ def test_media_blocks_take_the_alt_text_from_the_photo_and_load_nothing_from_goo
         {
             "kind": "video",
             "source": "youtube",
-            "youtube_id": "abcdefghijk",
+            "embed_url": "https://www.youtube-nocookie.com/embed/abcdefghijk",
+            "notice": "En prémer, es carrega YouTube (Google)",
             "title": "T",
             "thumbnail": foto,
         }
     )
-    assert "<iframe" not in video and "youtube" not in video.split("data-youtube-id")[0]
-    assert "En prémer, es carrega YouTube (Google)." in video
+    assert "<iframe" not in video and "data-video-carrega" in video
+    assert 'src="https://www.youtube' not in video  # l'adreça només la fa servir el clic
+    assert "En prémer, es carrega YouTube (Google)" in video
     assert "bloc-galeria-2" in _render({"kind": "gallery", "media": [foto, foto], "columns": 2})
+    # Sense cap foto publicable (o a mig fer, a la vista prèvia), no surt cap <img src="">.
+    for kind in ("image", "gallery", "image_text"):
+        assert "<img" not in _render({"kind": kind, "media": None, "title": "T"})
 
 
 def test_every_section_of_the_block_css_starts_outside_any_media_query():

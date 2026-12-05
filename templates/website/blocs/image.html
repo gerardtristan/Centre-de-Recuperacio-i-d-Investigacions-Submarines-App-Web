@@ -1,5 +1,7 @@
 {# T-M07-19 (RN-M07-15): una imatge amb el peu opcional; `width` normal, wide o full. #}
+{% if block.media %}
 <figure class="bloc bloc-image bloc-amplada-{{ block.width|default:'normal' }}">
   {% include "website/blocs/_foto.html" with media=block.media %}
   {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
 </figure>
+{% endif %}
