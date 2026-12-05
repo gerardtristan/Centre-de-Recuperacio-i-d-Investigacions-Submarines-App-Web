@@ -2078,3 +2078,13 @@ noves:
       d'una adreça que ha canviat de mans només afecta un compte nou, buit. B és l'alternativa si la
       junta vol més prudència; C i D treuen el sentit del botó.
     data: 2026-12-05
+  P-794:
+    opcions:
+      A: "Cal triar una contrasenya primer (enllaç «Tria una contrasenya»); no compta com a intent fallit."
+      B: "Tornar a passar per Google a la mateixa petició (reautenticació amb Google, `max_age`)."
+      C: "Un enllaç pel correu per confirmar l'acció."
+    recomanada: A
+    perque: >-
+      Fa servir el camí que ja existeix i no afegeix cap flux nou de seguretat; B és més còmode però
+      demana confiar en la sessió de Google per a accions irreversibles.
+    data: 2026-12-06
