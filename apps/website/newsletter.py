@@ -134,9 +134,9 @@ def unsubscribe(token: str, *, now=None) -> None:
     """Immediata; sense resposta diferent si l'enllaç no existeix (RN-M07-08)."""
     subscription = _by_token(token)
     if subscription is not None:
-        person = _member_person(subscription.email)
-        clients.object_to(subscription.email)  # T-M07-36: una baixa també és dir que no
+        person, email = _member_person(subscription.email), subscription.email
         forget(subscription, now=now)
+        clients.object_to(email)  # T-M07-36: una baixa també és dir que no (després de `forget`)
         if person is not None:
             if subscription.basis == subscription.Basis.CONSENT:
                 consents.withdraw(person, TEXT_KIND, channel=Consent.Channel.WEB)
@@ -250,9 +250,9 @@ def member_subscription(account) -> NewsletterSubscription | None:
 @transaction.atomic
 def unsubscribe_member(account, *, request=None) -> None:
     subscription = member_subscription(account)
-    clients.object_to(account.login)  # T-M07-36
     if subscription is not None:
         forget(subscription)
+    clients.object_to(account.login)  # T-M07-36 (després de `forget`)
     consents.withdraw(account.person, TEXT_KIND, channel=Consent.Channel.WEB, by=account,
                       request=request)  # fmt: skip
     dismiss_member_notice(account)  # T-M07-34: qui es dona de baixa no torna a veure l'avís
