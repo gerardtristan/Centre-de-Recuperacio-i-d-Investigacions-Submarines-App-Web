@@ -38,7 +38,10 @@ def export(person) -> list[dict]:
             "correu_de_notificacio": account.notification_email,
             "estat": account.get_status_display(),
             "doble_factor_actiu": account.has_totp,
-            "google_enllacat": hasattr(account, "google_identity"),  # T-M01-54
+            # T-M01-54: l'identificador del compte de Google enllaçat (buit si no n'hi ha).
+            "google_identificador": getattr(
+                getattr(account, "google_identity", None), "subject", ""
+            ),
             "creat_el": account.created_at,
             "ultima_entrada": account.last_login,
         }

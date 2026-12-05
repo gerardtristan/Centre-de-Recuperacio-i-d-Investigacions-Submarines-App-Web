@@ -119,6 +119,9 @@ def clear_pending(request) -> None:
 
 def complete_login(request, account: Account, area: str) -> None:
     clear_pending(request)
+    from . import google  # T-M01-54: cap identitat de Google es queda a la sessió
+
+    google.forget(request)
     login(request, account, backend=_BACKEND)  # canvia la clau de sessió
     request.session[AREA_SESSION_KEY] = area
     request.session[AUTH_AT_SESSION_KEY] = time.time()

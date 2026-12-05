@@ -69,6 +69,7 @@ TEMPLATE_PRIORITIES = {
     "invitacio-compte": _Priority.ACCOUNT,  # fa de verificació (079, A-11)
     "compte-existent": _Priority.ACCOUNT,  # T-M01-53: avís sense enllaç
     "entrada-correu": _Priority.ACCOUNT,  # T-M01-56: l'enllaç deixa entrar
+    "google-enllacat": _Priority.ACCOUNT,  # T-M01-54: avís sense enllaç al titular
     # Enllaços de convidat (T-M00-02; V-07, segona posició).
     "enllac-convidat": _Priority.GUEST_LINK,
     # Confirmacions i avisos d'una cosa que ja ha passat.
