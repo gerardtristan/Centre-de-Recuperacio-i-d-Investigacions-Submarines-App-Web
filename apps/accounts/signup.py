@@ -33,6 +33,7 @@ from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Consent, OutgoingEmail, Person
 from apps.core.normalization import normalize_email
 from apps.core.persons import anonymous_ref_for
+from apps.website import clients
 
 from . import email_links, invitations, limits, tokens
 from . import privacy as accounts_privacy
@@ -85,6 +86,10 @@ def create_account(request, data: dict, texts: dict) -> bool:
         if accepted is None:
             audit.record(LIMITED, actor=audit.ANONYMOUS, request=request)
             return False
+        if data.get(clients.FIELD):
+            # T-M07-36e (108, C.3; P-693): el «no» es desa sempre, també si l'adreça ja té compte
+            # (com a «Fer-se soci»): no revela res i no fa mal a ningú.
+            clients.object_to(email)
         # Bloqueja l'adreça: dues altes alhora amb el mateix correu no en creen dues.
         allowed = limits.join_receipt_allowed(accepted, email)
         existing = Account.objects.select_for_update().filter(login=email).first()

@@ -8,6 +8,7 @@ from playwright.sync_api import expect
 
 from apps.accounts.models import Account
 from apps.core import consents
+from apps.website import clients
 
 from .conftest import PASSWORD, login_visitor, make_admin
 
@@ -30,12 +31,14 @@ def test_a_visitor_creates_the_account_in_one_screen(page, live_server, transact
     review("compte-rapid-errata")
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.locator("label.casella", has_text="Accepto la").locator("input").check()
+    page.get_by_label("No vull rebre informació d'activitats del C.R.I.S.").check()  # T-M07-36e
     page.get_by_role("button", name="Crea el compte").click()
     expect(page.get_by_text("Revisa el correu")).to_be_visible()
     review("compte-rapid-enviat")
     account = Account.objects.get(login="nura.blau@example.org")
     assert account.status == Account.Status.PENDING
     assert consents.has_consent(account.person, "newsletter")
+    assert clients.objected("nura.blau@example.org")
 
 
 def test_join_is_announced_without_a_session_and_comes_back_after_login(

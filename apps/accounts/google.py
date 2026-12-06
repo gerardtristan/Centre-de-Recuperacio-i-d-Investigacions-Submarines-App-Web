@@ -25,6 +25,7 @@ from django.db import IntegrityError, transaction
 from apps.core import audit, business_settings, consents, mail
 from apps.core.models import Consent, Person
 from apps.core.normalization import normalize_email
+from apps.website import clients
 
 from . import invitations, limits, signals, signup
 from .models import Account, GoogleIdentity
@@ -189,6 +190,8 @@ def create_account(request, identity: dict, data: dict, texts: dict):
 def _create(request, identity, data, texts, email):
     # Dues altes alhora amb el mateix correu s'esperen (com «Crea el compte»).
     limits.lock_recipient(limits.recipient_key(email))
+    if data.get(clients.FIELD):
+        clients.object_to(email)  # T-M07-36e: com a «Crea el compte»
     if Account.objects.filter(login=email).exists():
         return None
     known = signup._person_without_account(email)
