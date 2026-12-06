@@ -2,7 +2,8 @@
 pàgina des d'una plantilla, n'edita un bloc, l'arrossega, la mira a la vista prèvia, la programa,
 la publica, la torna a canviar i en restaura la primera versió. Pantalles a 1280, 390 i 320 px.
 «Publicar → veure» (T-M07-05): després de cada publicació, la pàgina pública `/<slug>/` mostra
-la versió publicada. Dades inventades."""
+la versió publicada. T-M07-39: l'àncora del bloc de títol i «Activitats» del menú públic. Dades
+inventades."""
 
 import re
 
@@ -111,7 +112,7 @@ def test_the_initial_pages_of_cris1954_are_in_the_editor(
 ):
     """T-M07-37: després de carregar les pàgines inicials, «Inici» s'obre a l'editor amb el
     contingut de cris1954.cat i el menú té les mateixes entrades."""
-    from apps.website import initial_pages
+    from apps.website import initial_pages, pages
 
     president = make_admin("presidencia.prova", "president", "administrator")
     # La càrrega reordena enllaços de les migracions, que la neteja de l'e2e no torna enrere.
@@ -130,10 +131,36 @@ def test_the_initial_pages_of_cris1954_are_in_the_editor(
         ).to_be_visible()
         preview = page.frame_locator("[data-vista-previa]")
         expect(preview.get_by_text("On som", exact=True)).to_be_visible()
+        # T-M07-39 (P-720 A): els títols de la portada porten l'àncora on van les entrades del menú.
+        for anchor in ("qui-som", "serveis", "on-som"):
+            expect(preview.locator(f"h2#{anchor}")).to_have_count(1)
         review("editor-pagina-inicial")
+        page.locator("[data-editor-blocs]").get_by_role(
+            "link", name="Títol · Serveis - Què fem"
+        ).click()
+        anchor = page.get_by_label("Àncora (opcional)")
+        expect(anchor).to_have_value("serveis")
+        anchor.fill("Serveis i cursos")
+        page.get_by_role("button", name="Desa el bloc").click()
+        expect(page.get_by_text("només pot tenir lletres minúscules").first).to_be_visible()
+        review("editor-bloc-titol-ancora")
         page.goto(f"{live_server.url}{reverse('administration:website_menu')}")
         expect(page.get_by_role("link", name="Coneix la teva Federativa!")).to_be_visible()
         review("menu-cris1954")
+        # P-751 B: «Activitats» porta a la llista del 02 i la galeria de cartells, a «Més».
+        gallery = Page.objects.get(slug="galeria-d-activitats")
+        pages.publish_page(gallery, [{"kind": "text", "body": "Cartells (inventat)."}], president)
+        page.context.clear_cookies()
+        page.goto(f"{live_server.url}{reverse('website:news_list')}")
+        page.locator(".nav-mes summary").click()
+        menu = page.locator(".menu-public")
+        expect(menu.get_by_role("link", name="Activitats", exact=True)).to_have_attribute(
+            "href", "/activitats/"
+        )
+        expect(menu.get_by_role("link", name="Galeria d'activitats")).to_have_attribute(
+            "href", "/galeria-d-activitats/"
+        )
+        review("menu-public-activitats")
     finally:
         for pk, order in orders.items():
             MenuItem.objects.filter(pk=pk).update(order=order)
