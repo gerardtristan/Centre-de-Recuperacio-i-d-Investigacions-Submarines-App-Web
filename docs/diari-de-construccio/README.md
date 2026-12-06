@@ -704,6 +704,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
 | [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
+| [T-DX-165 i T-DX-171](T-DX-165-171.md) | «Activitats destacades» i «Menú, capçalera i peu» al grup «Web pública» del menú de l'administració | 06/12/2026 07:07 | d8cd16ca | 2 noves | [A comprovar] |
 | [T-DX-175](T-DX-175.md) | Wireframe del dashboard (T-M08-01): cinc panells, definició, grup petit, estat buit, error i accés denegat | 06/12/2026 07:12 | 8dd9fe2e | — | [A comprovar] |
 | [T-DX-185](T-DX-185.md) | La CSP de la web pública, sense cap estil en línia (la base apaga l'estil dels indicadors de l'HTMX) | 06/12/2026 08:09 | 6912b4e1 | 1 nova, 1 ampliada | [A comprovar] |
 | [estat-fase2-represa](estat-fase2-represa.md) | Estat de la fase 2 a la represa: files al dia, què queda i qui ho fa (PILOT) | 06/12/2026 02:22 | 30986adf | Cap (document) | [A comprovar] |
