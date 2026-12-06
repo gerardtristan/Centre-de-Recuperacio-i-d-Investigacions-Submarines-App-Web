@@ -20,14 +20,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.accounts.forms import OneTimeCodeInput
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN, WRONG_CODE, confirm_code
 from apps.accounts.sessions import delete_session_hint
 
-from .. import roles
+from .. import orphans, roles
 from ..models import AccountRole, Role
 from ..permissions import has_perm, permission_required
 
@@ -233,3 +233,11 @@ def account_deactivate_view(request, pk):
             "form": form,
         },
     )
+
+
+@never_cache
+@permission_required(MANAGE)
+@require_GET
+def orphans_view(request):
+    """RN-RP-12 i CA-RP-11 (T-RP-02b): objectes vius sense responsable vàlid, calculats ara."""
+    return render(request, "core/orphans.html", {"rows": orphans.orphans()})

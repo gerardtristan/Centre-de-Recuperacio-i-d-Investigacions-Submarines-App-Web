@@ -249,7 +249,9 @@ def create(*, treasurer, secretary, admin, review, password) -> dict:
         case = by_label[label]
         fees.issue_annual_fee(case.member, period=today.year + 1, due_on=today, by=system)
         direct_debit(case.member, case.person.accounts.get(login=case.login), n)
-    collection = remittances.earliest_collection_date(today)
+    # Un dia de marge: si la mitjanit passa durant la llavor, el termini de l'avís previ es
+    # torna a calcular amb el dia nou i la data d'ahir ja no hi arribaria (CI de la #641).
+    collection = remittances.earliest_collection_date(today) + datetime.timedelta(days=1)
     notified = remittances.build_remittance(f"{today.year + 1}", collection, treasurer)
 
     # Un soci nou amb la primera quota per domiciliació, que després es queda sense adreça.

@@ -41,6 +41,7 @@ from apps.core.models import LegalText, Person
 from apps.core.normalization import normalize_email, normalize_phone
 from apps.core.permissions import has_perm
 from apps.core.persons import check_birth_date, create_or_get
+from apps.website import clients
 
 from . import fee_rules, recipients
 from .models import JoinAcceptance, MemberRequest
@@ -219,6 +220,14 @@ def submit(
     else:
         person, created, check = create_or_get(origin=origin, **fields)
         warning = _warnings(check, person, fields["contact_email"])
+    if data.get(clients.FIELD):
+        # T-M07-36d (108, C.3; P-693): el «no» es desa sempre, també amb l'interruptor apagat i
+        # si ja hi ha una alta pendent: els correus escrits (el rebut d'un menor va al
+        # representant) i, «per a mi», tots els de la persona del compte.
+        for email in {fields["contact_email"], receipt_address(data)}:
+            clients.object_to(email)
+        if for_self:
+            clients.object_to_person(person)
     # D'un en un per persona: dues sol·licituds alhora no en creen dues de pendents.
     Person.objects.select_for_update().filter(pk=person.pk).first()
     pending = MemberRequest.objects.filter(

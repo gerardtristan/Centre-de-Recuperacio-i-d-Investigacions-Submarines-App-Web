@@ -2,7 +2,9 @@
 revisió (T-M01-27) i els comptes de prova amb el TOTP de prova fix (074, punt 21)."""
 
 import re
+from datetime import UTC, datetime
 from io import StringIO
+from unittest import mock
 
 import pyotp
 import pytest
@@ -29,6 +31,8 @@ from apps.members import services
 from apps.members.imports import cluber
 from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.members.models import AnnualFee, LicenceRecord, Member, MemberCard, MemberRequest
+from apps.payments import remittances
+from apps.payments.models import DirectDebitRemittance
 
 pytestmark = pytest.mark.django_db
 DEV = override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
@@ -145,8 +149,8 @@ def test_t_m01_27_role_accounts_are_operational_with_the_test_totp(cluber_path):
 
 @DEV
 def test_t_m01_27_members_of_every_review_case(cluber_path):
+    today = timezone.localdate()  # abans de la llavor: el dia que hi fan servir els socis
     run(cluber_path=cluber_path)
-    today = timezone.localdate()
     S, K, R = Member.Status, MemberRequest.Kind, MemberRequest.Status
 
     def member(email):
@@ -193,6 +197,30 @@ def test_t_m01_27_members_of_every_review_case(cluber_path):
     assert teen.person.contact_email == "" and teen.status == S.ACTIVE
     pending_joins = MemberRequest.objects.filter(kind=K.JOIN, status=R.PENDING)
     assert sorted(bool(j.guardian_email) for j in pending_joins) == [False, True]
+
+
+@DEV
+@pytest.mark.parametrize(
+    "start",
+    [
+        # 05/12 a les 23:59:59 a Barcelona (CI de la #641): la mitjanit passa durant la llavor.
+        datetime(2026, 12, 5, 22, 59, 59, tzinfo=UTC),
+        datetime(2026, 12, 31, 22, 59, 59, tzinfo=UTC),  # canvi d'any
+    ],
+)
+def test_seed_builds_the_remittances_when_midnight_passes(cluber_path, start):
+    clock, build = [start], remittances.build_remittance
+
+    def build_after_midnight(*args, **kwargs):  # el rellotge passa la mitjanit just abans
+        clock[0] = start.replace(hour=23, minute=0, second=1)
+        return build(*args, **kwargs)
+
+    with (
+        mock.patch("django.utils.timezone.now", lambda: clock[0]),
+        mock.patch.object(remittances, "build_remittance", build_after_midnight),
+    ):
+        run(cluber_path=cluber_path)
+    assert DirectDebitRemittance.objects.count() == 2
 
 
 @DEV

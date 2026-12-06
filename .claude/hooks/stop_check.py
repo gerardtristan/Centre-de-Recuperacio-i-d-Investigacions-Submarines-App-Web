@@ -16,6 +16,10 @@ Primera de les tres capes de `tools/verificacio.py`: ràpida, amb un límit tota
   queda obligatòria.
 - **Una altra verificació en marxa** (mateixa base de proves): no hi toca, passa només ruff i diu
   que el resultat no és conclusiu.
+- **Base de proves pròpia** (`<base>_verificacio`, T-M00-07d), sempre amb `--reuse-db`. Si no és a
+  punt (unes e2e seves aturades per temps, una verificació completa o un `--prepara-base`
+  interromputs, migracions pendents o encara no creada), no la crea dins dels 90 s:
+  el resultat és no conclusiu i diu com crear-la (`python tools/verifica.py --prepara-base`).
 - Mai no llança res en segon pla.
 
 Funciona a Windows i a Linux: només Python i git. Estat a `.e2e-captures/` (fora de Git).
@@ -32,6 +36,7 @@ LIMIT_SECONDS = 90
 E2E_BUDGET_SECONDS = 70
 TAIL_LINES = 40
 FULL_COMMAND = "python tools/verifica.py"
+PREPARE_COMMAND = "python tools/verifica.py --prepara-base"
 
 
 def _load(name, path):
@@ -51,6 +56,32 @@ def _tail(text: str) -> str:
 
 def _outcome(status, full_required, reasons, output):
     return {"status": status, "full_required": full_required, "reasons": reasons, "output": output}
+
+
+def _database_not_ready(state, env, runner, root, deadline) -> str:
+    """T-M00-07d: crear o migrar la base de la verificació no cap als 70 s (tarda minuts). Si no
+    és a punt, el hook no ho intenta: torna el motiu i com crear-la. Buit si és a punt."""
+    if env is None:
+        return "No hi ha cap DATABASE_URL (entorn o .env): no s'han passat les e2e."
+    if state.get("dirty_db"):
+        why = "una execució anterior es va aturar i la base no es va netejar"
+    else:
+        check = runner(
+            [verificacio.python(root), "manage.py", "migrate", "--check"],
+            cwd=root,
+            timeout=max(deadline - time.monotonic(), 1),
+            env=verificacio.test_database_env(env),
+        )
+        if check.timed_out:
+            return "Temps esgotat mirant les migracions de la base de verificació."
+        if check.ok:
+            return ""
+        why = "no existeix o té migracions pendents"
+    return (
+        f"La base de proves de la verificació no és a punt ({why}): no s'han passat les e2e."
+        f" Crea-la una vegada amb `{PREPARE_COMMAND}` (o `{FULL_COMMAND}`), quan cap altra"
+        " sessió no passi proves en aquest arbre."
+    )
 
 
 def check(state: dict, changed: list[str], *, runner=None, root: Path = ROOT, fp: str = "") -> dict:
@@ -85,21 +116,25 @@ def check(state: dict, changed: list[str], *, runner=None, root: Path = ROOT, fp
             f"Una altra verificació fa servir la base de proves (procés {busy.holder.get('pid')}):"
             " no s'han passat les e2e.",
         )
-    junit = root / verificacio.STATE_DIR_NAME / ".hook-junit.xml"
-    command = [
-        py, "-m", "pytest", "-m", "e2e", "-q", "-p", "no:cacheprovider",
-        "--create-db" if state.get("dirty_db") else "--reuse-db",
-        f"--junitxml={junit}",
-        *(f"{e2e_map.E2E_DIR}/{test}" for test in tests),
-    ]  # fmt: skip
     try:
-        result = runner(command, cwd=root, timeout=max(deadline - time.monotonic(), 1))
+        env = verificacio.verification_env(root)
+        not_ready = _database_not_ready(state, env, runner, root, deadline)
+        if not_ready:
+            return _outcome("inconclusive", True, reasons, not_ready)
+        junit = root / verificacio.STATE_DIR_NAME / ".hook-junit.xml"
+        command = [
+            py, "-m", "pytest", "-m", "e2e", "-q", "-p", "no:cacheprovider", "--reuse-db",
+            f"--junitxml={junit}",
+            *(f"{e2e_map.E2E_DIR}/{test}" for test in tests),
+        ]  # fmt: skip
+        result = runner(command, cwd=root, timeout=max(deadline - time.monotonic(), 1), env=env)
     finally:
         lock.release()
     state["durations"].update(verificacio.durations_from_junit(junit))
     names = ", ".join(tests)
     if result.timed_out:
-        # Un pytest aturat no neteja la base reutilitzada: la propera es torna a crear.
+        # Un pytest aturat no neteja la base reutilitzada: fins que no es torna a crear
+        # (`PREPARE_COMMAND`), el hook no hi passa proves.
         state["dirty_db"] = True
         return _outcome(
             "inconclusive", True, reasons, f"Temps esgotat ({LIMIT_SECONDS} s) a les e2e: {names}"
