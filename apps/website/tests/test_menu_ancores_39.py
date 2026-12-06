@@ -2,16 +2,19 @@
 P-751 B i P-720 A). Només dades inventades."""
 
 import importlib
+import re
+from pathlib import Path
 
 import pytest
 from django.apps import apps as django_apps
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.website import blocks, initial_pages, menus, pages, render
+from apps.website import blocks, editor, initial_pages, library, menus, pages, render
 from apps.website.editor_forms import BlockForm
-from apps.website.models import MenuItem, Page, PageDraft
+from apps.website.models import MenuItem, Page, PageDraft, Pattern
 from apps.website.tests.test_blocks_106 import block
 
 pytestmark = pytest.mark.django_db
@@ -36,16 +39,21 @@ def anchors(slug="inici"):
 # Àncora del bloc de títol (P-720 A)
 
 
-@pytest.mark.parametrize("value", ["qui-som", "serveis", "on-som-2026"])
+@pytest.mark.parametrize("value", ["qui-som", "serveis", "on-som-2026", "a" * 60])
 def test_a_valid_anchor_is_saved_and_painted_as_the_id(value, admin):
     page = pages.save_page(None, actor=admin, slug="ancores-inventades", title="Àncores")[0]
-    for kind in ("heading", "image_text"):
-        blocks.validate([block(kind, anchor=value)], publishing=True)
-    html = render.render_blocks([block("heading", anchor=value)], page)
-    assert f'id="{value}"' in html
+    saved = [block("heading", anchor=value), block("image_text", anchor=f"{value[:55]}-foto")]
+    pages.save_draft(page, saved, admin)
+    assert PageDraft.objects.get(page=page).blocks == saved
+    blocks.validate(saved, publishing=True)
+    html = render.render_blocks(saved, page)
+    assert f'<h2 class="bloc bloc-heading" id="{value}">' in html
+    assert f'<h2 id="{value[:55]}-foto">El centre</h2>' in html  # el títol de la imatge amb text
 
 
-@pytest.mark.parametrize("value", ["Qui-Som", "qui som", "àncora", "qui_som", "#qui-som", 7])
+@pytest.mark.parametrize(
+    "value", ["Qui-Som", "qui som", "àncora", "qui_som", "#qui-som", 7, "a" * 61]
+)
 def test_an_anchor_out_of_format_is_rejected(value):
     with pytest.raises(ValidationError):
         blocks.validate([block("heading", anchor=value)], publishing=False)
@@ -57,6 +65,44 @@ def test_the_form_says_in_catalan_what_an_anchor_can_have():
     assert "lletres minúscules" in str(form.errors["anchor"])
     good = BlockForm("heading", {"text": "Qui som", "level": "2", "anchor": "qui-som"})
     assert good.is_valid() and good.to_block({})["anchor"] == "qui-som"
+
+
+@pytest.mark.parametrize("value", sorted(blocks.RESERVED_ANCHORS))
+def test_the_ids_of_the_page_templates_are_not_anchors(value):
+    with pytest.raises(ValidationError):
+        blocks.validate([block("heading", anchor=value)], publishing=False)
+    form = BlockForm("heading", {"text": "Qui som", "level": "2", "anchor": value})
+    assert not form.is_valid() and "ja la fa servir la pàgina" in str(form.errors["anchor"])
+
+
+def test_the_reserved_list_has_every_fixed_id_of_the_page_templates():
+    """Límit tècnic: els `id` fixos de les plantilles on es pinten els blocs."""
+    root = Path(settings.BASE_DIR) / "templates"
+    names = ("base.html", "website/page.html", "website/admin/page_preview.html")
+    ids = {
+        i for n in names for i in re.findall(r'id="([a-z0-9-]+)"', (root / n).read_text("utf-8"))
+    }
+    assert ids and ids <= blocks.RESERVED_ANCHORS
+
+
+def test_duplicating_a_block_or_inserting_a_pattern_leaves_the_anchor_out(admin):
+    section = block("section", columns=[[block("heading", level=3, anchor="dins")]])
+    page = [block("heading", anchor="serveis"), section]
+    twice = editor.apply(editor.apply(page, "duplicate", 0), "duplicate", 2)
+    blocks.validate(twice, publishing=False)
+    assert [b.get("anchor") for b in blocks.walk(twice)] == [
+        "serveis",
+        None,
+        None,
+        "dins",
+        None,
+        None,
+    ]
+    assert page[0]["anchor"] == "serveis"  # l'original no canvia
+    library.save_pattern("Amb àncores", page, admin)
+    inserted = library.pattern_blocks(Pattern.objects.get(name="Amb àncores"))
+    blocks.validate(page + inserted + inserted, publishing=False)
+    assert not any(b.get("anchor") for b in blocks.walk(inserted))
 
 
 def test_an_anchor_is_unique_in_the_page_also_inside_a_section():
@@ -108,6 +154,8 @@ def test_the_migration_changes_what_is_still_initial_and_goes_back(admin):
     assert PageDraft.objects.get(pk=draft.pk).revision == draft.revision + 1
     migration().forward(django_apps, None)  # una segona vegada no hi fa res
     assert MenuItem.objects.filter(label="Galeria d'activitats").count() == 1
+    # Ni puja la revisió: una revisió nova anul·la la publicació programada (DraftConflict).
+    assert PageDraft.objects.get(pk=draft.pk).revision == draft.revision + 1
     migration().backward(django_apps, None)
     activitats.refresh_from_db()
     assert activitats.page == gallery and activitats.url == ""
@@ -125,8 +173,15 @@ def test_the_migration_does_not_step_on_what_an_editor_changed(admin):
     assert MenuItem.objects.get(label="Sortides").page == gallery
     assert not MenuItem.objects.filter(label="Galeria d'activitats").exists()
     assert anchors()[:5] == ["qui-som", None, None, None, "mapa"]
+    other = pages.save_page(None, actor=admin, slug="una-altra-inventada", title="Altra")[0]
+    section = block("section", columns=[[block("heading", level=3, anchor="dins")]])
+    pages.save_draft(other, [block("heading", anchor="a-ma"), section], admin)
+    before = PageDraft.objects.get(page=other).revision
     migration().backward(django_apps, None)
-    assert anchors()[:5] == [None, None, None, None, "mapa"]
+    # Cap enrere, cap àncora a cap esborrany: el codi d'abans les rebutjaria (`_check_fields`).
+    assert not any(anchors()) and not any(anchors("una-altra-inventada"))
+    inner = PageDraft.objects.get(page=other).blocks[1]["columns"][0][0]
+    assert "anchor" not in inner and PageDraft.objects.get(page=other).revision == before + 1
 
 
 def test_the_migration_does_nothing_without_the_initial_pages():

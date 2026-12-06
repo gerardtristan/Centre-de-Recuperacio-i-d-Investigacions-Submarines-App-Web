@@ -2,6 +2,7 @@
 els tipus: qui decideix si el bloc és vàlid és `blocks.validate`, en desar (RN-M07-15)."""
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
@@ -63,6 +64,7 @@ HELP = {
         "Lletres minúscules, xifres i guions; no es pot repetir a la pàgina."
     ),
 }
+RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra.")
 ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
 
 
@@ -97,6 +99,11 @@ def _photo_field(cls, label, tabs, **kwargs):
     return field
 
 
+def _not_reserved(value):
+    if value in catalog.RESERVED_ANCHORS:
+        raise ValidationError(RESERVED_ERROR, params={"value": value})
+
+
 def _field(name: str, spec: catalog.Field, tabs: list):
     label, t = LABELS.get(name, name), spec.type
     if t in ("text", "md"):
@@ -126,7 +133,7 @@ def _field(name: str, spec: catalog.Field, tabs: list):
     if t == "anchor":
         valid = RegexValidator(rf"\A{catalog.ANCHOR.pattern}\Z", ANCHOR_ERROR)
         return forms.CharField(label=label, required=False, max_length=spec.max,
-                               help_text=HELP[t], validators=[valid])  # fmt: skip
+                               help_text=HELP[t], validators=[valid, _not_reserved])  # fmt: skip
     return forms.CharField(label=label, required=False, max_length=100)  # ref, youtube
 
 

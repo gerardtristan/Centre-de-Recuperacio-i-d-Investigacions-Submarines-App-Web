@@ -16,6 +16,7 @@ si no se'n tria cap); les plantilles de disseny (`website/blocs/<kind>.html`) el
 qual.
 """
 
+import copy
 import re
 import uuid
 
@@ -132,6 +133,9 @@ EMPTY = (None, "", [], {})
 YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 INTERNAL_PATH = re.compile(r"/(?:[a-z0-9-]+/)*")
 ANCHOR = re.compile(r"[a-z0-9-]+")
+# Límit tècnic: els `id` fixos de les plantilles on es pinten els blocs (`base.html`,
+# `website/page.html` i la vista prèvia); una àncora igual repetiria l'`id`.
+RESERVED_ANCHORS = frozenset({"contingut", "titol-pagina"})
 # Una foto d'activitat del 02 en un camp de foto (T-M07-30, RN-M07-22): la referència, mai una
 # còpia, perquè si es retira o se'n retira el consentiment deixa de sortir.
 ACTIVITY_PHOTO = re.compile(r"activitat-([1-9][0-9]{0,17})")
@@ -190,6 +194,8 @@ def _check(field: Field, value, publishing: bool) -> None:
         _check_target(value)
     elif t == "anchor":
         if not isinstance(value, str) or len(value) > field.max or not ANCHOR.fullmatch(value):
+            raise _Bad
+        if value in RESERVED_ANCHORS:
             raise _Bad
     elif t == "filters":  # `type`: curs o sortida (02); `department`: un departament de la 00
         if not isinstance(value, dict) or set(value) - {"type", "department"}:
@@ -285,6 +291,15 @@ def walk(blocks, *, public_only: bool = False):
         if block.get("kind") == "section":
             for column in block.get("columns") or []:
                 yield from walk(column, public_only=public_only)
+
+
+def without_anchors(blocks) -> list:
+    """Una còpia sense cap àncora, també dins de les seccions: «Duplica» i inserir un patró no
+    poden repetir una àncora a la pàgina."""
+    blocks = copy.deepcopy(blocks)
+    for block in walk(blocks):
+        block.pop("anchor", None)
+    return blocks
 
 
 # Llista inicial de M07-6 → catàleg de la 106 (l'addenda: «la T-M07-04 en fa la migració»).
