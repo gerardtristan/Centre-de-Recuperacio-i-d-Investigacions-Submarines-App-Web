@@ -373,7 +373,7 @@ class AuditEntry(AppendOnlyModel):
         ]
 
     def __str__(self):
-        return f"{self.created_at:%Y-%m-%d %H:%M:%S} {self.action}"
+        return f"{timezone.localtime(self.created_at):%Y-%m-%d %H:%M:%S} {self.action}"
 
 
 class LegalText(AppendOnlyModel):
@@ -954,7 +954,7 @@ class GuestLink(models.Model):
         indexes = [models.Index(fields=["charge", "created_at"], name="guestlink_charge_idx")]
 
     def __str__(self):
-        return f"{self.charge_id} {self.created_at:%Y-%m-%d}"
+        return f"{self.charge_id} {timezone.localdate(self.created_at):%Y-%m-%d}"
 
     def is_live(self, now=None) -> bool:
         """Ni revocat, ni substituït, ni caducat. No mira el càrrec ni la persona."""
@@ -1472,4 +1472,5 @@ class SettingVersion(AppendOnlyModel):
         indexes = [models.Index(fields=["setting", "effective_from"])]
 
     def __str__(self):
-        return f"{self.setting_id}:{self.effective_from or self.changed_at:%Y-%m-%d}"
+        day = self.effective_from or timezone.localdate(self.changed_at)
+        return f"{self.setting_id}:{day:%Y-%m-%d}"

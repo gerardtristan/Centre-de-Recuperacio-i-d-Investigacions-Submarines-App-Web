@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import AppendOnlyModel, Department, Person
@@ -589,7 +590,7 @@ class Session(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.activity} ({self.starts_at:%d/%m/%Y %H:%M})"
+        return f"{self.activity} ({timezone.localtime(self.starts_at):%d/%m/%Y %H:%M})"
 
 
 class ProgrammeBlock(models.Model):

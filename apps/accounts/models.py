@@ -17,6 +17,7 @@ from django.core.validators import RegexValidator, validate_email
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -337,7 +338,7 @@ class EmailLinkRequest(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.purpose} {self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.purpose} {timezone.localtime(self.created_at):%Y-%m-%d %H:%M}"
 
 
 class FailedLogin(models.Model):
@@ -355,7 +356,7 @@ class FailedLogin(models.Model):
         indexes = [models.Index(fields=["ip_address", "created_at"], name="failedlogin_ip_idx")]
 
     def __str__(self):
-        return f"{self.ip_address} {self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.ip_address} {timezone.localtime(self.created_at):%Y-%m-%d %H:%M}"
 
 
 class AccountInvitation(models.Model):
@@ -392,7 +393,7 @@ class AccountInvitation(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.person_id} {self.created_at:%Y-%m-%d}"
+        return f"{self.person_id} {timezone.localdate(self.created_at):%Y-%m-%d}"
 
 
 class GoogleIdentity(models.Model):

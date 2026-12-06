@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, URLValidator
 from django.db import models
 from django.urls import Resolver404, resolve
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import AppendOnlyModel
@@ -298,7 +299,8 @@ class ScheduledAction(models.Model):
         ordering = ["run_at", "pk"]
 
     def __str__(self):
-        return f"{self.page} · {self.get_action_display()} · {self.run_at:%d/%m/%Y %H:%M}"
+        when = timezone.localtime(self.run_at)
+        return f"{self.page} · {self.get_action_display()} · {when:%d/%m/%Y %H:%M}"
 
 
 class Pattern(models.Model):
@@ -484,7 +486,7 @@ class ContactMessage(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.reason} · {self.created_at:%d/%m/%Y}"
+        return f"{self.reason} · {timezone.localdate(self.created_at):%d/%m/%Y}"
 
 
 class NewsletterSubscription(models.Model):
