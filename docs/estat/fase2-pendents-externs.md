@@ -13,7 +13,7 @@ El projecte es va reprendre el 05/12/2026 (pausa del 30/11: [`pausa-2026-11-30-p
 | Mòdul | Què queda | Qui ho fa |
 |---|---|---|
 | 00 | T-RP-02c (tancar les sessions en assignar qualsevol rol; P-330 C, [109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)) | PILOT (torn del nucli) |
-| 01 (de la 108) | T-M01-54 (entrar amb Google) i T-M01-55 (clau d'accés), fetes a les branques del nucli i apagades; per encendre-les a producció cal el client de Google (variables d'entorn) i les respostes P-790 a P-794 | PILOT (fusionar-les); propietari (respostes i sí per encendre-les) |
+| 01 (de la 108) | T-M01-54 (entrar amb Google) i T-M01-55 (clau d'accés), a `master` (#644) i apagades; P-790 a P-794 respostes ([109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)). Queda la T-M01-55c (P-792 B: la clau d'accés amb verificació compta com a doble factor), torn del nucli. Per encendre-les a producció cal el client de Google (variables d'entorn sense valor al repositori) i el sí del propietari | PILOT (T-M01-55c); propietari (sí per encendre-les) |
 | 02 | T-M02-21: la safata d'avisos de l'app (espera un centre d'avisos: mòdul 10, fora de la fase 2) | DISSENY i mòdul 10 |
 | 02 | T-M02-31: la importació de titulacions des de Cluber | Junta i secretaria (Q-23, la mostra de dades) |
 | 02 | T-M02-20: les fotos de les sortides de medi ambient, apagades | Junta (P-41) |
@@ -28,11 +28,11 @@ El projecte es va reprendre el 05/12/2026 (pausa del 30/11: [`pausa-2026-11-30-p
 
 ## Preguntes obertes principals, per qui respon
 
-El detall és a [`pendents.md`](../decisions/pendents.md) i les opcions, al [tauler](../decisions/tauler-preguntes.yml). El 06/12/2026 el propietari va respondre P-330, P-693, P-707, P-720, P-751, P-772, P-773, P-775, P-800, P-801 i P-810 ([109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)): ja són a «Resolts».
+El detall és a [`pendents.md`](../decisions/pendents.md) i les opcions, al [tauler](../decisions/tauler-preguntes.yml). El 06/12/2026 el propietari va respondre P-330, P-693, P-707, P-720, P-751, P-772, P-773, P-775, P-790 a P-794, P-800, P-801 i P-810 ([109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)): ja són a «Resolts».
 
 | Qui | Preguntes |
 |---|---|
-| **Propietari** | Tornar a decidir la 089 i la 100 en acabar la fase 2. **P-790 a P-794** (Google i claus d'accés): arriben amb la #644 i el propietari ja les ha respost (109); passen a «Resolts» quan la #644 sigui a `master` |
+| **Propietari** | Tornar a decidir la 089 i la 100 en acabar la fase 2. El «fusiona» de la **#658** (les regles del pla que canvia la 109: CA-05.1 de la spec 00 i, al 07, CA-M07-10, `MenuItem` i el bloc `heading`) |
 | **Junta** | **Q-23**: la mostra de dades de Cluber. **P-41**: fotos i drets d'imatge. Veure les respostes provisionals del propietari P-720, P-751, P-772 i P-773 (taula de sota). **P-574**: text de l'avís abans de carregar un vídeo de YouTube. **P-624** (amb el responsable del projecte): quines adreces són d'una persona per a l'RGPD del 07 |
 | **Tresorer** | **P-592**: de qui és el PDF d'una factura a una empresa (provisional C). **P-531** (amb la junta): un càrrec de lloguer pagat quan es cancel·la l'assignació |
 | **Gestoria** | **P-710** i **P-770**: l'excepció de client de l'art. 21.2 LSSI i la benvinguda i el seguiment, són comunicació comercial? **Q-14**: termini legal per anonimitzar els registres econòmics (P-412) |
