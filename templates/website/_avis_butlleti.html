@@ -7,7 +7,7 @@
     <p>{% translate "Subscriu-te al butlletí amb el correu amb què entres. Te'n pots donar de baixa quan vulguis." %}</p>
     <form method="post" action="{% url 'website:newsletter_notice_dismiss' %}" class="accions">
       {% csrf_token %}
-      <a class="boto boto-principal boto-petit" href="{% url 'website:my_newsletter' %}">{% translate "Subscriu-me" %}</a>
+      <a class="boto boto-petit" href="{% url 'website:my_newsletter' %}">{% translate "Subscriu-me" %}</a>
       <button class="boto boto-text boto-petit" type="submit">{% translate "Ara no, gràcies" %}</button>
     </form>
   </aside>
