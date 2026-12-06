@@ -52,7 +52,10 @@ def downloads(monkeypatch):
 
 
 def test_the_notice_is_a_setting_and_youtube_starts_off():
-    assert business_settings.get(video.NOTICE) == "En prémer, es carrega YouTube (Google)"
+    assert business_settings.get(video.NOTICE) == (
+        "En prémer, es carrega el vídeo des de YouTube (Google), que pot desar galetes i saber "
+        "que l'has vist."
+    )
     assert business_settings.get(video.ENABLED) is False
 
 
@@ -64,7 +67,10 @@ def test_with_youtube_off_nothing_is_downloaded_and_the_block_does_not_show(page
 def test_ca_m07_25_before_the_click_the_page_asks_nothing_of_google(page, youtube_on):
     html = render.render_blocks([YOUTUBE], page)
     assert 'data-embed="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1"' in html
-    assert "En prémer, es carrega YouTube (Google)" in html
+    assert (
+        "En prémer, es carrega el vídeo des de YouTube (Google), que pot desar galetes i saber "
+        "que l&#x27;has vist."
+    ) in html
     for host in ("<iframe", "ytimg", "google", "www.youtube.com", "gstatic"):
         assert host not in html
     assert render.render_blocks([block("video", source="own", title="Propi")], page) == ""

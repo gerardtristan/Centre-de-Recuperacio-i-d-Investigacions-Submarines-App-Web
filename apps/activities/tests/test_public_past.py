@@ -95,9 +95,10 @@ def test_contract_only_publishable_photos_and_no_names(manager, done, switch_on)
     environment_photos.retire(retired, by=manager, reason="Motiu inventat")
     photos = public.publishable_photos(done.pk, today=LATER)
     assert {p.pk for p in photos} == {ok.pk, consent.pk}
-    assert "Autora Inventada" not in repr(photos) and NAME not in repr(photos)
+    # T-M02-57 (P-41, decisió 110): l'autor sí, perquè el 07 hi posi el crèdit; cap altre nom.
+    assert {p.author for p in photos} == {"Autora Inventada"} and NAME not in repr(photos)
     assert {f.name for f in dataclasses.fields(photos[0])} == {
-        "pk", "activity", "content_type", "alt_text",
+        "pk", "activity", "content_type", "alt_text", "author",
     }  # fmt: skip
     assert done.title in photos[0].alt_text
 
@@ -130,7 +131,9 @@ def test_p683_the_photo_is_the_first_publishable_one_or_none(manager, done, swit
     first = environment_photos.mark_publishable(upload(done, manager), by=manager)
     environment_photos.mark_publishable(upload(done, manager), by=manager)
     (item,) = public.public_past_list(today=LATER)
-    assert item.photo.pk == first.pk and "Autora Inventada" not in repr(item)
+    # L'autor només hi és per al crèdit de la foto (T-M02-57, decisió 110); cap altre nom.
+    assert item.photo.pk == first.pk and item.photo.author == "Autora Inventada"
+    assert NAME not in repr(item)
     Setting.objects.filter(key=environment_photos.SWITCH).update(initial_value=False)
     assert public.public_past_list(today=LATER)[0].photo is None
 

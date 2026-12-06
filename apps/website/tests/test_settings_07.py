@@ -48,7 +48,12 @@ def test_the_section_has_its_values_with_the_switches_off():
         "website.autosave_seconds": 20,
         "website.upload_max_mb": 10,
         "website.pdf_uploads_enabled": False,
-        "website.youtube_notice": "En prémer, es carrega YouTube (Google)",  # T-M07-23, P-574
+        # T-M07-23 i T-M07-41 (P-574, decisió 110)
+        "website.youtube_notice": (
+            "En prémer, es carrega el vídeo des de YouTube (Google), que pot desar galetes i "
+            "saber que l'has vist."
+        ),
+        "website.unknown_author": "C.R.I.S.",  # T-M07-40, P-41: cap permís encara (P-842)
         "website.video_upload_enabled": False,  # T-M07-23, P-610
         "website.client_exception_enabled": False,  # T-M07-36, P-710
         "website.join_emails_enabled": False,  # T-M07-35, P-770: cap permís per encendre'l
