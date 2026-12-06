@@ -663,6 +663,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-36](T-M07-36.md) | Excepció de client de l'art. 21.2 LSSI, apagada fins a la P-710 (decisió 108, C.3; carril B) | 28/11/2026 00:35 | (vegeu la PR) | 11 noves | [A comprovar] |
 | [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |
 | [T-M07-36c](T-M07-36c.md) | Revisió de l'excepció de client: tots els correus de la persona, un «no» posterior, exportació RGPD i clau anterior | 05/12/2026 23:33 | (vegeu la PR) | 5 noves | [A comprovar] |
+| [T-M07-36d](T-M07-36d.md) | Casella per dir que no a la informació d'activitats a «Fer-se soci», web i presencial (01; carril J) | 06/12/2026 02:50 | (vegeu la PR) | 6 noves i 1 e2e ampliada | [A comprovar] |
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
