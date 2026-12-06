@@ -4,7 +4,7 @@ servidor amaga («menys de 3»), que no té barra."""
 
 from django.utils.translation import gettext_lazy as _
 
-TITLE = _("Gràfics del dashboard")
+TITLE = _("Gràfics")
 
 
 def _files(parelles):

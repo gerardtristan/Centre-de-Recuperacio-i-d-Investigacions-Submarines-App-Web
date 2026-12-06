@@ -698,8 +698,8 @@ Per al dashboard (CA-M08-11, B8): una sola sèrie per gràfic, en barres horitzo
 - **Xifres amagades:** una xifra que el servidor amaga («menys de N», «amagat», `apps/dashboard/privacy`) porta `None`: la fila diu el text en `--c-text-2` i **no té barra**, perquè la llargada en revelaria el valor.
 - **Color:** `--c-grafic` (§2.5), el marí al clar i el marí clar al fosc, amb contrast de 3:1 o més amb el contenidor als dos temes (comprovat amb el validador de paletes). No diu res que no digui el text: cada fila porta l'etiqueta i la xifra escrites. Amb colors forçats, `CanvasText`.
 - **Interacció:** cap JavaScript. En passar per sobre d'una barra, el navegador mostra «etiqueta: xifra» (el `title` del `rect`). La xifra ja és a la fila, i la taula, a un clic.
-- **Mides:** a partir de 600 px, etiqueta, barra i xifra en una fila (2 : 3 : el que calgui); al mòbil, l'etiqueta i la xifra a dalt i la barra a sota, de cap a cap. Barres de `--e-3` d'alt, arrodonides (`rx: var(--e-1)`), i `--e-2` entre files.
-- **Pantalla:** `/en-construccio/grafics/`, «Gràfics del dashboard», amb tres exemples: altes per mes (amb un mes a zero), socis actius per tipus (amb una xifra amagada) i un gràfic sense dades.
+- **Mides:** les columnes són de `grafic-files` i cada fila les comparteix (`subgrid`), perquè totes les barres surtin del mateix lloc i facin servir la mateixa escala. A partir de 600 px, etiqueta, barra i xifra en una fila (2 : 3 : la xifra més ampla); al mòbil, l'etiqueta i la xifra a dalt i la barra a sota, de cap a cap. Barres de `--e-3` d'alt, arrodonides (`rx: var(--e-1)`), i `--e-2` entre files.
+- **Pantalla:** `/en-construccio/grafics/`, «Gràfics», amb tres exemples: altes per mes (amb un mes a zero), socis actius per tipus (amb una xifra amagada) i un gràfic sense dades.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

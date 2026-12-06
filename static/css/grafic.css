@@ -3,10 +3,15 @@
    la xifra escrites. La barra és un <rect> amb l'amplada com a atribut (cap style=). */
 .grafic-barres { margin: 0; display: grid; gap: var(--e-2); min-inline-size: 0; }
 .grafic-barres figcaption { font-weight: var(--p-semi); }
-.grafic-files { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+/* Les columnes són de la llista i cada fila les comparteix (subgrid): totes les barres surten del
+   mateix lloc i fan servir la mateixa escala, encara que les xifres facin amplades diferents. */
+.grafic-files {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--e-2);
+}
 .grafic-fila {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
-  align-items: center; gap: var(--e-1) var(--e-2);
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+  align-items: center; row-gap: var(--e-1);
 }
 .grafic-etiqueta { font-size: var(--t-s); overflow-wrap: anywhere; }
 /* Totes les barres surten del mateix lloc, a l'esquerra de la pista. */
@@ -17,7 +22,7 @@
 .grafic-taula summary { padding-block: calc((var(--tactil) - 1lh) / 2); font-size: var(--t-s); font-weight: var(--p-semi); cursor: pointer; }
 /* Al mòbil, la barra a sota de l'etiqueta i la xifra, d'esquerra a dreta. */
 @media (max-width: 599.98px) {
-  .grafic-fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .grafic-files { grid-template-columns: minmax(0, 1fr) auto; }
   .grafic-pista { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (forced-colors: active) {
