@@ -5,6 +5,7 @@ i el desactiva. Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inven
 import datetime
 
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities.models import Place
@@ -28,7 +29,7 @@ def test_manager_creates_a_place_and_sets_its_price(page, live_server, transacti
     page.get_by_role("button", name="Crea el lloc").click()
     expect(page.get_by_text("Lloc creat.")).to_be_visible()
 
-    tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+    tomorrow = timezone.localdate() + datetime.timedelta(days=1)
     page.get_by_label("Preu de soci").fill("45")
     page.get_by_label("Preu de no soci").fill("60")
     page.get_by_label("Vigent des del").fill(tomorrow.isoformat())

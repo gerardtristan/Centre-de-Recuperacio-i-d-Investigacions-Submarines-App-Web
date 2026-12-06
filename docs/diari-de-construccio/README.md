@@ -665,6 +665,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-36](T-M07-36.md) | Excepció de client de l'art. 21.2 LSSI, apagada fins a la P-710 (decisió 108, C.3; carril B) | 28/11/2026 00:35 | (vegeu la PR) | 11 noves | [A comprovar] |
 | [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |
 | [T-M07-36c](T-M07-36c.md) | Revisió de l'excepció de client: tots els correus de la persona, un «no» posterior, exportació RGPD i clau anterior | 05/12/2026 23:33 | (vegeu la PR) | 5 noves | [A comprovar] |
+| [T-M07-36d](T-M07-36d.md) | Casella per dir que no a la informació d'activitats a «Fer-se soci», web i presencial (01; carril J) | 06/12/2026 02:50 | (vegeu la PR) | 6 noves i 1 e2e ampliada | [A comprovar] |
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
@@ -694,8 +695,14 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [pausa-2026-11-30-disseny](pausa-2026-11-30-disseny.md) | Pausa del projecte: nota de DISSENY (què s'ha fusionat, què queda i com reprendre-ho) | 30/11/2026 17:30 | (vegeu la PR) | cap (document) | [A comprovar] |
 | [T-M09-32](T-M09-32.md) | El PDF d'una factura a una empresa és del club, sense persona propietària, i només l'obre MG9 (108, P-592 C; torn del nucli, carril C2) | 30/11/2026 17:03 | e7836c75 | 2 noves i 3 adaptades | [A comprovar] |
 | [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8a03b61e | 3 noves i 1 e2e ampliada | [A comprovar] |
+| [T-RP-02b](T-RP-02b.md) | Responsables orfes: la llista «Sense responsable», calculada, d'activitats, sessions i sol·licituds d'ajut (pilot, carril R) | 05/12/2026 23:47 | 3e9d2121, 65ec3ea9 | 22 noves i 1 e2e | [A comprovar] |
+| [T-M09A-17](T-M09A-17.md) | Canviar el responsable d'una sol·licitud d'ajut, enllaçat des de «Sense responsable» (P-800; pilot, carril R) | 06/12/2026 00:40 | 2101b63e | 8 noves i 1 e2e | [A comprovar] |
+| [T-M02-56](T-M02-56.md) | L'hora d'una sessió en hora local, no en UTC (pilot, carril R) | 06/12/2026 00:19 | d981a831 | 3 noves | [A comprovar] |
+| [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
+| [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
 | [T-DX-190](T-DX-190.md) | El plegable d'alternatives de la baixa del butlletí (`details.alternatives`, amb «+» i «−») | 06/12/2026 08:02 | 47d2631f | 1 ampliada (e2e), 2 ajustades | [A comprovar] |
+| [estat-fase2-represa](estat-fase2-represa.md) | Estat de la fase 2 a la represa: files al dia, què queda i qui ho fa (PILOT) | 06/12/2026 02:22 | 30986adf | Cap (document) | [A comprovar] |
 | [T-DX-176](T-DX-176.md) | El menú del peu a la web pública (enllaços del menú «peu» a sobre del text desat) | 06/12/2026 03:26 | 0c745529 | 2 noves, 1 ampliada | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |
 | [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |

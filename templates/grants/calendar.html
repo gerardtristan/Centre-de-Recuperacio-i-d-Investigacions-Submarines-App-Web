@@ -8,6 +8,7 @@
     <h1>{% translate "Calendari d'ajuts" %}</h1>
     <p class="text-2">{% translate "Tancaments de les convocatòries, respostes previstes, justificacions i requeriments d'esmena sense resposta." %}</p>
   </header>
+  {% include "grants/_missatges.html" %}
 
   <section class="targeta" aria-labelledby="titol-mes">
     <h2 id="titol-mes">{{ month|date:"F Y"|capfirst }}</h2>

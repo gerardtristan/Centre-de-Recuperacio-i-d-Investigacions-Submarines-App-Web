@@ -1,0 +1,38 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-RP-02b: objectes sense responsable (RN-RP-12, CA-RP-11). Seguretat i privacitat: només M3, protegit i exclusiu de l'administrador, comprovat al servidor (la resta de rols, també el President, «no trobat»). Només lectura: la llista es calcula a cada petició i retirar un rol no reassigna res sol. Només surten el títol de l'objecte, l'estat i el nom del responsable que ha perdut el rol, mai cap altra dada de la persona. Cada fitxa enllaçada torna a comprovar el seu permís. #}
+{% block title %}{% translate "Sense responsable" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Comptes d'administrador" %}</p>
+    <h1>{% if rows %}{% blocktranslate count total=rows|length %}{{ total }} objecte sense responsable{% plural %}{{ total }} objectes sense responsable{% endblocktranslate %}{% else %}{% translate "Cap objecte sense responsable" %}{% endif %}</h1>
+    <p class="text-2">{% translate "Activitats, sessions i sol·licituds d'ajut vives el responsable de les quals ha perdut el rol que calia. Res no es reassigna sol: tria'n un de nou a la seva fitxa." %}</p>
+  </header>
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Objectes sense responsable" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Objecte" %}</th>
+        <th scope="col">{% translate "Tipus" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        <th scope="col">{% translate "Responsable" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.title }}</th>
+          <td data-etiqueta="{% translate 'Tipus' %}">{{ row.kind }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{{ row.status }}</td>
+          <td data-etiqueta="{% translate 'Responsable' %}">{{ row.responsible }}</td>
+          <td class="cel-accions"><a class="enllac-fila" href="{{ row.url }}"><span class="visualment-amagat">{{ row.link }}: {{ row.title }}</span><span aria-hidden="true">{{ row.link }}</span></a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "Totes les activitats, sessions i sol·licituds d'ajut vives tenen un responsable amb el rol que cal." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici de l'administració" %}</a></p>
+{% endblock %}
