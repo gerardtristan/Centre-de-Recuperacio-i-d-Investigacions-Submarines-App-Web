@@ -51,3 +51,30 @@ def test_the_visitor_opens_more_in_the_public_menu(page, live_server, transactio
     nav.locator("summary", has_text="Més").click()
     expect(nav.get_by_role("link", name="Contacte")).to_be_visible()
     review("menu-public-mes")
+
+
+def test_more_stays_on_screen_and_labels_never_wrap(page, live_server, transactional_db):
+    """T-DX-200: a 320 px el desplegable de «Més» no surt de la pantalla; a 1024 px la pastilla
+    només porta els tres primers enllaços (la resta, a «Més») i cap etiqueta llarga es parteix.
+    Etiquetes com les de cris1954.cat: tres de curtes i després de llargues."""
+    editor = make_admin("presidencia.prova", "president")
+    MenuItem.objects.all().delete()
+    menu, _ = Menu.objects.get_or_create(code=menus.MAIN, defaults={"name": "Menú principal"})
+    labels = ("Inici", "Qui som", "Serveis", "Breu història del club", "Coneix la teva federativa")
+    labels += ("Galeria de cartells de les activitats",)
+    for n, label in enumerate(labels, start=1):
+        menus.save_item(None, actor=editor, menu=menu, label=label, url="/ajuda/", order=n)
+    nav = page.get_by_role("navigation", name="Navegació principal")
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}{reverse('website:news_list')}")
+    nav.locator("summary", has_text="Més").click()
+    box = nav.locator(".nav-mes details > ul").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 320
+    page.set_viewport_size({"width": 1024, "height": 800})
+    pill = nav.locator("li.nav-escriptori a", has_text="Coneix la teva federativa")
+    expect(pill).to_be_hidden()
+    page.set_viewport_size({"width": 1280, "height": 800})
+    expect(pill).to_be_visible()
+    for label in labels[3:]:
+        link = nav.locator("li.nav-escriptori a", has_text=label)
+        assert link.bounding_box()["height"] < 48  # una sola línia
