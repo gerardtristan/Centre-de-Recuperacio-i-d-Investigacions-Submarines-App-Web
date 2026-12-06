@@ -51,6 +51,7 @@ figure { margin: 0; }
 .taula, .taula tbody, .taula tfoot, .taula tr, .taula td, .taula th[scope="row"] { display: block; }
 /* T-DX-201: la fila del total (`tfoot`) també s'apila; abans quedava com una taula dins d'un bloc i es desplaçava a 320 px */
 .taula tfoot tr { border-bottom: 0; font-weight: var(--p-semi); }
+.taula th[scope="row"] { text-align: left; }  /* el «Total» del tfoot no té cel-nom i sortia centrat */
 .taula tr { padding: var(--e-3) 0; border-bottom: var(--v-fina) solid color-mix(in oklab, var(--c-superficie), var(--c-text) 16%); }
 .taula td { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); padding: var(--e-1) 0; }
 .taula td::before { content: attr(data-etiqueta); color: var(--c-text-2); }

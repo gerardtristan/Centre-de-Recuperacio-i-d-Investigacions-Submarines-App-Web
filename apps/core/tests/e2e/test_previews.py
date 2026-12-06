@@ -69,3 +69,6 @@ def test_the_chart_table_total_is_aligned_at_320(page, live_server, builder, mem
     row = figure.locator("tbody td").first.bounding_box()
     total = figure.locator("tfoot td").bounding_box()
     assert abs((total["x"] + total["width"]) - (row["x"] + row["width"])) < 2
+    # «Total» a l'esquerra, com el nom de cada fila (revisió de la #663: sortia centrat)
+    align = figure.locator("tfoot th").evaluate("e => getComputedStyle(e).textAlign")
+    assert align in ("left", "start")
