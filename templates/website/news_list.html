@@ -1,30 +1,34 @@
 {% extends "base.html" %}
-{% load i18n website_seo %}
+{% load i18n static website_seo %}
 {# T-M07-08 (P-M07-B; RN-M07-01 i 02, CA-M07-01): les notícies publicades, de la més recent a la més antiga, per pàgines de `website.news_page_size`. Pública declarada; cap esborrany ni retirada. Sense recurs assignat al mapa (DX.md). #}
 {% block title %}{% translate "Notícies" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Notícies" %}{% endblock %}
-{% block estils %}<link rel="canonical" href="{% canonical_url page.number %}">{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url page.number %}"><link rel="stylesheet" href="{% static 'css/blocs-web.css' %}">{% endblock %}
 {% block content %}
-  <h1>{% translate "Notícies" %}</h1>
-  <table class="taula">
-    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} notícia{% plural %}{{ total }} notícies{% endblocktranslate %}</caption>
-    <thead><tr><th scope="col">{% translate "Notícia" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
-    <tbody>
-      {% for item in page %}
-        <tr>
-          <th scope="row" class="cel-nom"><a href="{% url 'website:news_detail' item.slug %}">{{ item.title }}</a></th>
-          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d/m/Y" }}</time></td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="2">{% translate "Encara no hi ha cap notícia." %}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% if page.paginator.num_pages > 1 %}
-    <nav class="accions" aria-label="{% translate 'Pàgines de notícies' %}">
-      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
-      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antigues" %}</a>{% endif %}
-    </nav>
-  {% endif %}
+  {# T-DX-174: la llista de notícies del bloc «Notícies recents» (design-system §6.27), no una taula #}
+  <article class="blocs-pagina" aria-labelledby="titol-noticies">
+    <h1 id="titol-noticies">{% translate "Notícies" %}</h1>
+    <section class="bloc bloc-recent_news">
+      <p class="text-2">{% blocktranslate count total=page.paginator.count %}{{ total }} notícia{% plural %}{{ total }} notícies{% endblocktranslate %}</p>
+      {% if page.object_list %}
+        <ol class="bloc-noticies">
+          {% for item in page %}
+            <li class="bloc-noticia">
+              <time class="text-2" datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d/m/Y" }}</time>
+              <h2><a href="{% url 'website:news_detail' item.slug %}">{{ item.title }}</a></h2>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="text-2">{% translate "Encara no hi ha cap notícia." %}</p>
+      {% endif %}
+    </section>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="accions" aria-label="{% translate 'Pàgines de notícies' %}">
+        {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
+        <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antigues" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </article>
 {% endblock %}
