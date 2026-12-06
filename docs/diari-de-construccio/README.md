@@ -696,3 +696,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8a03b61e | 3 noves i 1 e2e ampliada | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |
+| [T-DX-177](T-DX-177.md) | Fora les pantalles en construcció de la portada, l'editor de la web i l'ajuda (T-M07-16) | 06/12/2026 08:27 | a8b0f81b | 1 ampliada | [A comprovar] |
