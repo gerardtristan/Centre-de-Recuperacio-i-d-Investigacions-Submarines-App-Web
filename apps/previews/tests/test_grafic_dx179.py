@@ -37,3 +37,24 @@ def test_the_width_is_not_localised():
 def test_without_rows_it_says_so():
     html = _render([])
     assert "Sense dades en aquest període." in html and "<table" not in html
+
+
+def test_the_title_can_be_only_for_screen_readers():
+    """T-DX-201: si el títol repeteix l'encapçalament de sobre, `amaga_titol` el deixa per al
+    lector de pantalla (la figura i la taula continuen tenint nom)."""
+    html = _render([("A", "1", 100)], amaga_titol=True)
+    assert '<figcaption id="g-titol" class="visualment-amagat">Altes</figcaption>' in html
+    assert 'aria-labelledby="g-titol"' in html
+    assert '<figcaption id="g-titol">' in _render([("A", "1", 100)])
+
+
+def test_each_figure_has_its_label_in_the_stacked_table():
+    html = _render([("Gener", "12", 100)], total="12")
+    assert '<td class="xifra-viva" data-etiqueta="Xifra">12</td>' in html
+
+
+def test_the_total_is_visible_under_the_bars():
+    """T-DX-201: el total es veu sense obrir la taula (i hi continua sent, al `tfoot`)."""
+    html = _render([("Gener", "12", 100)], total="12")
+    assert '<p class="grafic-total">Total: <span class="xifra-viva">12</span></p>' in html
+    assert "grafic-total" not in _render([("Gener", "12", 100)])
