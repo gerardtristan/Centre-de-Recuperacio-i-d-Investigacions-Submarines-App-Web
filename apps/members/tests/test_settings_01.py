@@ -11,6 +11,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts import google, passkeys
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -56,6 +57,10 @@ EDITORS = {
     values.INSTALMENTS_UNPAID_DAYS: {"treasurer", "administrator"},
     # T-M01-43e (P-399): com els dies dels recordatoris.
     values.RENEWAL_NOTICE_MONTHS: {"treasurer"},
+    # T-M01-54 i T-M01-55 (108, D.2 i D.3; AJ01-9 a 11): autenticació, l'administrador.
+    google.SWITCH: {"administrator"},
+    passkeys.SWITCH: {"administrator"},
+    passkeys.MAX_SETTING: {"administrator"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -74,6 +79,9 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.INSTALMENTS_SURCHARGE: 0,  # provisional (097)
         values.INSTALMENTS_UNPAID_DAYS: 30,
         values.RENEWAL_NOTICE_MONTHS: 1,  # T-M01-43e (abans, l'entorn)
+        google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)
+        passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
+        passkeys.MAX_SETTING: 10,
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)
