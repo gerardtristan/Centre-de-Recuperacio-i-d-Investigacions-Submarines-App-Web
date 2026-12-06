@@ -346,6 +346,14 @@ Cada entorn (local, proves, producció) té els seus valors, guardats a Coolify 
 | `GOOGLE_OIDC_CLIENT_SECRET` | Secret del client OAuth de Google. Mai al repositori, als registres ni als exemples |
 | (ajust) `accounts.google_login_enabled` | Interruptor, apagat fins que hi hagi les dues variables; només comptes personals, mai l'entrada d'administració |
 
+### Entrada amb clau d'accés (WebAuthn, [108](decisions/108-respostes-del-propietari-del-27-11-2026-web-butlleti-i-compte-rapid.md), D.3)
+| Variable | Ús |
+|---|---|
+| `WEBAUTHN_RP_ID` | Domini on valen les claus (el de la plataforma, sense esquema ni port). Buit: el de la petició |
+| `WEBAUTHN_ORIGINS` | Orígens acceptats, separats per comes (amb `https://`). Buit: el de la petició |
+| (ajust) `accounts.passkeys_enabled` | Interruptor, apagat; només comptes personals, mai l'entrada d'administració |
+| (ajust) `accounts.passkeys_max` | Màxim de claus per compte (10 per defecte) |
+
 ### Pagaments (Stripe i transferència)
 | Variable | Ús |
 |---|---|

@@ -123,6 +123,9 @@ PERSONAL_EMAIL_LOGIN_ENABLED = env.bool("PERSONAL_EMAIL_LOGIN_ENABLED", default=
 # surt el botó ni respon cap ruta, encara que l'ajust `accounts.google_login_enabled` estigui encès.
 GOOGLE_OIDC_CLIENT_ID = env("GOOGLE_OIDC_CLIENT_ID", default="")
 GOOGLE_OIDC_CLIENT_SECRET = env("GOOGLE_OIDC_CLIENT_SECRET", default="")
+# Claus d'accés (T-M01-55): el domini i els orígens; buits, els de la petició.
+WEBAUTHN_RP_ID = env("WEBAUTHN_RP_ID", default="")
+WEBAUTHN_ORIGINS = env.list("WEBAUTHN_ORIGINS", default=[])
 
 # Prefix de les referències de transferència (RN-T20, VC-10): d'1 a 12 majúscules o xifres.
 TRANSFER_REFERENCE_PREFIX = env("TRANSFER_REFERENCE_PREFIX", default="CRIS")
