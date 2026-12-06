@@ -51,3 +51,24 @@ def test_admin_with_dx1_reaches_the_screens_from_the_menu(page, live_server, set
         "aria-current", "page"
     )
     review("en-construccio-des-del-menu")
+
+
+def test_the_chart_table_total_is_aligned_at_320(page, live_server, builder, member, settings):
+    """T-DX-201: a 320 px, amb la taula del gràfic oberta, la fila del total s'apila com les altres
+    (abans, el `tfoot` quedava com una taula dins d'un bloc i no arribava a la dreta)."""
+    settings.SHOW_UNDER_CONSTRUCTION = True
+    account = builder.personal(member.person)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/entrar/")
+    page.get_by_label("Correu electrònic").fill(account.login)
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    page.get_by_role("button", name="Entrar").click()
+    page.goto(f"{live_server.url}/en-construccio/grafics/")
+    figure = page.locator("figure.grafic-barres").first
+    figure.locator("summary", has_text="Veure-ho en una taula").click()
+    row = figure.locator("tbody td").first.bounding_box()
+    total = figure.locator("tfoot td").bounding_box()
+    assert abs((total["x"] + total["width"]) - (row["x"] + row["width"])) < 2
+    # «Total» a l'esquerra, com el nom de cada fila (revisió de la #663: sortia centrat)
+    align = figure.locator("tfoot th").evaluate("e => getComputedStyle(e).textAlign")
+    assert align in ("left", "start")
