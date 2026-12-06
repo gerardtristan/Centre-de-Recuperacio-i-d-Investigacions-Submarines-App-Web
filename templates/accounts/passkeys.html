@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{# T-M01-55 (108, D.3): les claus d'accés del compte personal. Només les pròpies (el servidor ho comprova). Afegir demana haver entrat fa poc o la contrasenya (i el codi, amb doble factor). De cada clau només hi ha la clau pública: cap dada biomètrica. #}
+{% block title %}{% translate "Claus d'accés" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <h1>{% translate "Claus d'accés" %}</h1>
+  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  <p>{% translate "Amb una clau d'accés entres amb Face ID, l'empremta o el PIN del dispositiu, sense contrasenya. L'empremta i la cara no surten mai del dispositiu: aquí només en guardem la clau pública." %}</p>
+  {% if has_totp %}<p class="text-2">{% translate "Com que tens el doble factor actiu, després de la clau també et demanarem el codi." %}</p>{% endif %}
+  <table class="taula">
+    <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Afegida" %}</th><th scope="col">{% translate "Última entrada" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+    <tbody>
+      {% for passkey in passkeys %}
+        <tr>
+          <td data-etiqueta="{% translate 'Nom' %}">{{ passkey.name }}</td>
+          <td data-etiqueta="{% translate 'Afegida' %}">{{ passkey.created_at|date:"d/m/Y" }}</td>
+          <td class="cel-buida" data-etiqueta="{% translate 'Última entrada' %}">{{ passkey.last_used_at|date:"d/m/Y"|default:"—" }}</td>
+          <td class="cel-accions">
+            <form class="formulari" method="post" action="{% url 'accounts:passkey_rename' passkey.pk %}">
+              {% csrf_token %}
+              <div class="camp"><label class="visualment-amagat" for="nom-{{ passkey.pk }}">{% translate "Nom nou" %}</label>
+              <input id="nom-{{ passkey.pk }}" name="name" maxlength="60" required value="{{ passkey.name }}"></div>
+              <div class="accions"><button class="boto" type="submit">{% translate "Canvia el nom" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button></div>
+            </form>
+            <form class="formulari" method="post" action="{% url 'accounts:passkey_remove' passkey.pk %}">
+              {% csrf_token %}
+              <div class="accions"><button class="boto" type="submit">{% translate "Treu" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button></div>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Encara no tens cap clau d'accés." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <section class="targeta" aria-labelledby="afegeix-clau">
+    <h2 id="afegeix-clau">{% translate "Afegeix una clau d'accés" %}</h2>
+    {% translate "Aquest navegador no permet crear claus d'accés." as no_suportat %}{% translate "No s'ha pogut afegir la clau. Torna-ho a provar." as cancel %}
+    <form class="formulari" method="post" action="{% url 'accounts:passkey_register_options' %}" data-clau-alta data-url="{% url 'accounts:passkey_register' %}" data-error="clau-error" data-no-suportat="{{ no_suportat }}" data-cancel="{{ cancel }}" novalidate>
+      {% csrf_token %}
+      {% include "accounts/_camp.html" with field=form.name %}
+      {% if needs_password and not has_password %}
+        {# T-M01-54 (P-794): un compte creat amb Google no té contrasenya per confirmar-ho. #}
+        <p class="text-2">{% translate "Per confirmar que ets tu, torna a entrar (també amb Google) i afegeix la clau en els 5 minuts següents, o" %} <a href="{% url 'accounts:password_reset_request' %}">{% translate "tria una contrasenya" %}</a>.</p>
+      {% elif needs_password %}
+        <p class="text-2">{% translate "Per confirmar que ets tu, escriu la contrasenya." %}</p>
+        {% include "accounts/_camp.html" with field=form.password %}
+        {% if has_totp %}{% include "accounts/_camp.html" with field=form.code %}{% endif %}
+      {% endif %}
+      <div class="avis avis-error" role="alert" id="clau-error" hidden></div>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Afegeix la clau" %}</button></div>
+    </form>
+  </section>
+  <p class="enllacos"><a href="{% url 'accounts:security' %}">{% translate "Tornar a «Seguretat del compte»" %}</a></p>
+  <script src="{% static 'js/clau-acces.js' %}" defer></script>
+{% endblock %}
