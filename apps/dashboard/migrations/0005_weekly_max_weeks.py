@@ -1,7 +1,7 @@
-"""T-M08-11b (P-833): `dashboard.weekly_max_weeks`, 13 d'inici, d'1 a 53. Si el període té més
-setmanes, «Inscripcions per setmana» es desglossa per mes. L'edita l'administrador amb «Sí» de
-l'apartat «dashboard» (sense permís propi al catàleg del nucli: la pantalla d'ajustos en mostra la
-clau)."""
+"""T-M08-11b (P-833): `dashboard.weekly_max_weeks`, 14 d'inici, d'1 a 53. Si el període té més
+setmanes, «Inscripcions per setmana» es desglossa per mes: amb 14, cap trimestre (13 o 14 setmanes
+de dilluns a dilluns) i l'any (53) sí. El permís per editar-lo, `settings.edit.dashboard.
+weekly_max_weeks` (l'Administrador), és del catàleg del nucli (core/0093)."""
 
 from django.db import migrations
 
@@ -14,7 +14,7 @@ def load(apps, schema_editor):
         defaults={
             "module": "dashboard",
             "value_type": "integer",
-            "initial_value": 13,
+            "initial_value": 14,
             "min_value": 1,
             "max_value": 53,
         },

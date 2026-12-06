@@ -141,6 +141,7 @@ def _row(request, perms, block, min_size, type_names):
         link = reverse(indicator.detail_route)
     # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: el màxim de les visibles.
     top = max((v for b in block.breakdowns for v in _shown(b.cells) if v is not None), default=0)
+    monthly = any(b.label == panels.MONTHLY for b in block.breakdowns)
     breakdowns = [
         {
             "id": f"bloc-{block.code}-{number}",  # únic a la pàgina
@@ -159,10 +160,9 @@ def _row(request, perms, block, min_size, type_names):
         "error": block.error,
         "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
         "breakdowns": breakdowns,
-        "column": _("Mes")
-        if any(b.label == panels.MONTHLY for b in block.breakdowns)
-        else COLUMNS.get(block.code, ""),
-        "hide_title": len(breakdowns) == 1,  # el títol del gràfic repetiria el de la targeta
+        "column": _("Mes") if monthly else COLUMNS.get(block.code, ""),
+        # El títol del gràfic repetiria el de la targeta; per mes, en canvia («per mes», P-833).
+        "hide_title": len(breakdowns) == 1 and not monthly,
         "link": link,
     }
 

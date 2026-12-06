@@ -1,5 +1,5 @@
 """«Inscripcions per setmana» per mes quan el període té més setmanes que el llindar (T-M08-11b;
-`dashboard.weekly_max_weeks`, 13 d'inici; P-833). Els grups petits (RN-M08-02) es compten sobre
+`dashboard.weekly_max_weeks`, 14 d'inici; P-833). Els grups petits (RN-M08-02) es compten sobre
 els mesos, no sobre les setmanes. Només dades inventades."""
 
 import datetime
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 KEY = "dashboard.weekly_max_weeks"
 NOW = timezone.make_aware(datetime.datetime(2027, 6, 20, 12))
 YEAR = (datetime.date(2027, 1, 1), datetime.date(2027, 12, 31))  # 53 setmanes (dilluns 28/12/2026)
-QUARTER = (datetime.date(2027, 1, 1), datetime.date(2027, 3, 31))  # 14 setmanes
+QUARTER = (datetime.date(2027, 1, 1), datetime.date(2027, 3, 31))  # 14 setmanes (28/12 a 29/3)
 MONTH = (datetime.date(2027, 2, 1), datetime.date(2027, 2, 28))  # 4 setmanes
 
 
@@ -50,10 +50,10 @@ def weekly(period):
     return breakdown
 
 
-def test_the_setting_is_13_by_default():
+def test_the_setting_is_14_by_default():
     setting = Setting.objects.get(key=KEY)
     assert (setting.module, setting.value_type, setting.initial_value) == (
-        "dashboard", "integer", 13,
+        "dashboard", "integer", 14,
     )  # fmt: skip
     assert (setting.min_value, setting.max_value) == (1, 53)
 
@@ -97,10 +97,10 @@ def test_small_groups_are_suppressed_on_the_months_not_on_the_weeks(enrol):
 
 def test_the_threshold_changes_from_the_setting(enrol, make_admin):  # noqa: F811
     enrol(datetime.date(2027, 2, 3))
-    assert weekly(QUARTER).label == "monthly"  # 14 setmanes > 13
+    assert weekly(QUARTER).label == ""  # 14 setmanes: cap trimestre no passa a mesos
     admin = make_admin(Role.Code.ADMINISTRATOR)
-    business_settings.change(KEY, 14, admin, note="Prova inventada")
-    assert weekly(QUARTER).label == ""
+    business_settings.change(KEY, 13, admin, note="Prova inventada")
+    assert weekly(QUARTER).label == "monthly"  # 14 > 13
     business_settings.change(KEY, 53, admin, note="Prova inventada")
     assert len(weekly(YEAR).cells) == 53
 
@@ -117,7 +117,23 @@ def test_the_page_says_month_in_the_column_and_the_labels(enrol, make_admin):  #
     assert block["column"] == "Mes"
     (breakdown,) = block["breakdowns"]
     assert breakdown["label"] == "Inscripcions per mes"
+    assert block["hide_title"] is False  # el títol diu «per mes»: no repeteix el de la targeta
     labels = [row[0] for row in breakdown["files"]]
     assert len(labels) == 12
     assert labels[1] == date_format(datetime.date(year, 2, 1), "YEAR_MONTH_FORMAT")
     assert "Inscripcions per mes" in main_of(response.content.decode())
+
+
+def test_the_settings_screen_names_it_and_only_the_administrator_edits_it(make_admin):  # noqa: F811
+    """AJ08-5 (core/0093): nom llegible a la pantalla d'ajustos; el RCS, amb «Cons.» de l'apartat,
+    el veu però no el canvia."""
+    section = reverse("administration:settings_section", args=["dashboard"])
+    detail = reverse("administration:setting_detail", args=["dashboard", KEY])
+    admin = admin_client(make_admin(Role.Code.ADMINISTRATOR))
+    page = admin.get(section).content.decode()
+    assert "Màxim de setmanes de les inscripcions per setmana al dashboard (P-833)" in page
+    assert admin.post(detail, {"value": "20", "note": "Prova"}).status_code == 302
+    assert business_settings.get(KEY) == 20
+    manager = admin_client(make_admin(Role.Code.COURSES_MANAGER))
+    assert manager.post(detail, {"value": "30", "note": "Prova"}).status_code == 404
+    assert business_settings.get(KEY) == 20
