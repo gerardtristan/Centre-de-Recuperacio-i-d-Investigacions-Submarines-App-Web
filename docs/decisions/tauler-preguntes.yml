@@ -2209,3 +2209,15 @@ noves:
       el nom de l'autor com a crèdit. B treu el crèdit que demana la 110; C afegeix una tria a cada foto; D deixa
       la web sense les fotos de les sortides.
     data: 2026-12-06
+  P-849:
+    opcions:
+      A: "Lligar l'autor a una Persona quan és soci, perquè l'esborrat el substitueixi per «C.R.I.S.»."
+      B: "En un esborrat, la junta revisa a mà els crèdits i retira o canvia l'autor."
+      C: "L'esborrat busca el nom com a text i el substitueix."
+      D: "Mai noms de socis als crèdits, només «Foto: C.R.I.S.»."
+    recomanada: A
+    perque: >-
+      Amb el lligam, l'esborrat troba l'autor sense dependre de ningú i el crèdit passa a «C.R.I.S.»; l'autor de fora
+      del club continua com a text. B depèn que algú se'n recordi; C falla amb noms repetits o escrits diferent; D
+      treu el crèdit que demana la 110.
+    data: 2026-12-06
