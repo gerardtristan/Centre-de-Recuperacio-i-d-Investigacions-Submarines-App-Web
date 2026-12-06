@@ -704,6 +704,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
 | [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
+| [T-DX-165 i T-DX-171](T-DX-165-171.md) | «Activitats destacades» i «Menú, capçalera i peu» al grup «Web pública» del menú de l'administració | 06/12/2026 07:07 | d8cd16ca | 2 noves | [A comprovar] |
 | [T-DX-175](T-DX-175.md) | Wireframe del dashboard (T-M08-01): cinc panells, definició, grup petit, estat buit, error i accés denegat | 06/12/2026 07:12 | 8dd9fe2e | — | [A comprovar] |
 | [T-DX-185](T-DX-185.md) | La CSP de la web pública, sense cap estil en línia (la base apaga l'estil dels indicadors de l'HTMX) | 06/12/2026 08:09 | 6912b4e1 | 1 nova, 1 ampliada | [A comprovar] |
 | [estat-fase2-represa](estat-fase2-represa.md) | Estat de la fase 2 a la represa: files al dia, què queda i qui ho fa (PILOT) | 06/12/2026 02:22 | 30986adf | Cap (document) | [A comprovar] |
@@ -713,3 +714,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
 | [decisio-109](decisio-109.md) | Respostes del propietari del 06/12/2026: Google i claus d'accés, sessions en assignar un rol, menú de la web i opcions per defecte | 06/12/2026 11:38 | (vegeu la PR) | cap (document) | [A comprovar] |
+| [T-M01-55c](T-M01-55c.md) | La clau d'accés amb verificació de la persona compta com a doble factor (P-792 B; torn del nucli) | 06/12/2026 11:55 | 1ee2a8cf, d16daa4c | 6 noves, 1 e2e ampliada | [A comprovar] |
+| [T-RP-02c](T-RP-02c.md) | Assignar un rol tanca les sessions d'administració del compte (P-330 C; torn del nucli) | 06/12/2026 11:55 | dae36366, 0ebe8e3b | 3 noves, 1 e2e ampliada | [A comprovar] |
+| [T-M07-36e](T-M07-36e.md) | La casella «No vull rebre informació d'activitats» a «Crea el compte» i al compte nou amb Google (torn del nucli) | 06/12/2026 11:55 | 540e5ee4 | 6 noves, 2 e2e ampliades | [A comprovar] |
+| [T-M07-39](T-M07-39.md) | «Activitats» del menú cap a la llista del 02 i àncora al bloc de títol (decisió 109; carril W) | 06/12/2026 10:40 | 32ed1d8a, b7fc0b77 | 15 noves i 1 e2e | [A comprovar] |

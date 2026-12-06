@@ -1,10 +1,10 @@
 {"pages": [
  {"slug": "inici", "title": "Inici", "template": "portada", "blocks": [
-  {"kind": "image_text", "media": "@qui-som-tres-bussejadors-historics.jpg", "title": "Qui som", "body": "El C.R.I.S. va néixer com a Club esportiu dedicat al busseig, l’any 1954. És per tant, el primer Centre esportiu de busseig de la península Ibèrica. El pioner.\n\nPer aquest Club i per les ensenyances dels seus instructors de busseig, han passat milers d’alumnes que han sigut la llavor del busseig actual.\n\nHem conservat, al llarg dels temps, la filosofia que ens va impulsar des d’un inici: el respecte i l’amor al mar, que fa que, qui forma part del C.R.I.S., respecti el mar com el lloc que no és nostre i que hem de desar als nostres fills i descendents en les millors condicions."},
-  {"kind": "heading", "text": "Serveis - Què fem", "level": 2},
+  {"kind": "image_text", "media": "@qui-som-tres-bussejadors-historics.jpg", "title": "Qui som", "anchor": "qui-som", "body": "El C.R.I.S. va néixer com a Club esportiu dedicat al busseig, l’any 1954. És per tant, el primer Centre esportiu de busseig de la península Ibèrica. El pioner.\n\nPer aquest Club i per les ensenyances dels seus instructors de busseig, han passat milers d’alumnes que han sigut la llavor del busseig actual.\n\nHem conservat, al llarg dels temps, la filosofia que ens va impulsar des d’un inici: el respecte i l’amor al mar, que fa que, qui forma part del C.R.I.S., respecti el mar com el lloc que no és nostre i que hem de desar als nostres fills i descendents en les millors condicions."},
+  {"kind": "heading", "text": "Serveis - Què fem", "level": 2, "anchor": "serveis"},
   {"kind": "text", "body": "Bàsicament el nostre principal afany és el de transmetre el nostre coneixement del mar i del busseig a tothom qui vulgui apropar-se-li. Això ho fem mitjançant els cursos que, a banda de introduir al interessat/da al coneixement del medi marí, serveixen per anar millorant les tècniques fins arribar al nivell d’instructor/a.\n\nPer això, [fem cursos](/formacio/) segons el nivell del/de la alumne.\n\nClar que com a Club, oferim més que un centre de busseig de la costa: Activitats tot l’any: fotografia submarina, ensenyament i sortides, ciències del mar/biologia marina etc. i també, amb els afers socials del Club: esdeveniments, visites a llocs vinculats al mar, introducció al món dels aquaris, commemoracions, xarxes socials, xerrades, etc.\n\nPodem començar amb un bateig per veure què tal ens va respirar sota l’aigua i, si ens ha agradat l’experiència, continuar amb un curs de busseig de iniciació: B1Estrella, que ens permet aprendre el necessari per a realitzar immersions fins els -25 metres, fer-ho amb seguretat i a qualsevol lloc del món perquè el títol que obtens és internacional.\n\nPassat un temps i unes immersions, podeu realitzar un avançat B2Estrelles… i així, fins a instructor/a."},
   {"kind": "button", "label": "Escriu-nos", "target": "/contacte/"},
-  {"kind": "heading", "text": "On som", "level": 2},
+  {"kind": "heading", "text": "On som", "level": 2, "anchor": "on-som"},
   {"kind": "text", "body": "Ens pots trobar a la zona de banys del Fòrum, tocant el mar i molt a prop de la gran placa fotovoltaica. Ocupem un despatx al local de la FECDAS (Federació Catalana d’Activitats Subaquàtiques).\n\nL’adreça és: Moll de la Vela, 1 – 08930 Sant Adrià de Besòs. [Obre el mapa](https://www.google.com/maps/search/?api=1&query=Moll%20de%20la%20Vela%2C%201%2C%2008930%20Sant%20Adri%C3%A0%20de%20Bes%C3%B2s) (P-728).\n\nTel. 625 435 047 (secretaria), els matins de 10:00 a 13:00 h de dilluns a divendres. També pots trucar al 624 430 268 («infocursos-sortides»).\n\nEls dijous, ens reunim a partir de les 19:30 i fins les 22:30 h al restaurant Tàmara, al carrer Muntaner 178, a prop del Clínic de Barcelona, on parlem de la planificació de propers cursos i sortides o comentem temes de club.\n\nApropeu-vos-hi, sereu benvinguts."},
   {"kind": "text", "title": "Recomanem la revista AcuSub", "body": "Revista virtual gratuïta amb grans reportatges de busseig: [ACUSUB revista nº 276](https://acusub.com/https-acusub-com-acusub-revista-no-276-2-2/) · [Subscriu-t'hi](https://acusub.com/suscribete/) (P-727)."},
   {"kind": "heading", "text": "Contacta amb nosaltres", "level": 2},
@@ -120,13 +120,14 @@
   {"label": "Breu història CRIS", "url": "https://1drv.ms/v/c/287a41d165f2372f/ES838mXRQXoggCj9AQAAAAABxYLkTO8Mc72lTl_Y7frKBA?e=bMAVDE"},
   {"label": "Coneix la teva Federativa!", "url": "https://1drv.ms/b/c/287a41d165f2372f/Ee1eC0nnTyxOiz3kgneFu9UBXYC_hFyX-2l6R9NSKWLhSw?e=xGWbXf"},
   {"label": "Fes-te soci", "url": "/fer-se-soci/"},
-  {"label": "Activitats", "page": "galeria-d-activitats"},
+  {"label": "Activitats", "url": "/activitats/"},
   {"label": "Galeria de fotos", "url": "https://drive.google.com/drive/folders/1NAdipVxgk8IT7IwlmTE9hK34wQqolCud"},
   {"label": "Botiga per als socis", "url": "https://app.cluber.es/clubes/69121cfff160b125652830/pagos/69b1fb8b6b8bf828619185"},
   {"label": "Botiga per a tothom", "url": "https://app.cluber.es/clubes/69121cfff160b125652830/pagos/6995f5745e669398128037"},
   {"label": "Compra de llibres", "url": "https://app.cluber.es/clubes/69121cfff160b125652830/pagos/69d44cd29e738077657238"},
   {"label": "Notícies", "url": "/noticies/"},
-  {"label": "Ajuda", "url": "/ajuda/"}
+  {"label": "Ajuda", "url": "/ajuda/"},
+  {"label": "Galeria d'activitats", "page": "galeria-d-activitats"}
  ]},
  "peu": {"name": "Menú del peu", "items": [
   {"label": "Avís legal", "page": "avis-legal"},

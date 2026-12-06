@@ -6,7 +6,7 @@
   <h1>{% translate "Claus d'accés" %}</h1>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <p>{% translate "Amb una clau d'accés entres amb Face ID, l'empremta o el PIN del dispositiu, sense contrasenya. L'empremta i la cara no surten mai del dispositiu: aquí només en guardem la clau pública." %}</p>
-  {% if has_totp %}<p class="text-2">{% translate "Com que tens el doble factor actiu, després de la clau també et demanarem el codi." %}</p>{% endif %}
+  {% if has_totp %}<p class="text-2">{% translate "La clau d'accés ja verifica que ets tu (Face ID, empremta o PIN): quan entris amb una clau no et demanarem el codi del doble factor." %}</p>{% endif %}
   <table class="taula">
     <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Afegida" %}</th><th scope="col">{% translate "Última entrada" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
     <tbody>

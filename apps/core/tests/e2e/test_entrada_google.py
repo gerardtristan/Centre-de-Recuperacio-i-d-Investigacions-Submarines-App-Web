@@ -47,6 +47,7 @@ def test_a_visitor_creates_the_account_with_google(page, live_server, texts, fak
     page.get_by_role("button", name="Continua amb Google").click()
     expect(page.get_by_text("que Google ja ha confirmat")).to_be_visible()
     expect(page.get_by_label("Nom", exact=True)).to_have_value("Nura")
+    expect(page.get_by_label("No vull rebre informació d'activitats del C.R.I.S.")).to_be_visible()
     review("google-compte-nou")
     page.locator("label.casella", has_text="Accepto la").locator("input").check()
     page.get_by_role("button", name="Crea el compte").click()
