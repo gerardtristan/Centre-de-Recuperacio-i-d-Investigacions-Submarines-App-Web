@@ -4,7 +4,7 @@
 <div data-selector-fotos>
 <div class="camp" role="group" aria-labelledby="{{ field.auto_id }}_etiqueta">
   <span class="etiqueta" id="{{ field.auto_id }}_etiqueta">{{ field.label }}</span>
-  <div class="pestanyes" role="tablist" aria-label="{% translate "D'on surt la foto" %}">
+  <div class="pestanyes desplacable-x" role="tablist" aria-label="{% translate "D'on surt la foto" %}">
     {% for tab in field.field.photo_tabs %}<button type="button" role="tab" class="pestanya" id="{{ field.auto_id }}_pestanya_{{ forloop.counter }}" aria-controls="{{ field.auto_id }}_panell_{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ tab.label }}</button>{% endfor %}
   </div>
   <div class="panells">
