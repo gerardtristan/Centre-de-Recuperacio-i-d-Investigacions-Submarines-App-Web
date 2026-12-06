@@ -10,7 +10,8 @@ i 14).
   personals. Els enllaços es calculen per a cada compte: un bloc enllaça al detall només si el
   compte té el permís del mòdul, que el torna a comprovar (RN-M08-05, CA-M08-06).
 - **Ordre i blocs amagats** del compte (T-M08-12, `layout.arrange`), sobre les xifres compartides.
-- Sense gràfics (T-M08-11, sessió de DISSENY): xifres i taules.
+- **Gràfics** (T-M08-11, CA-M08-11): cada desglossament és un gràfic de barres amb la taula
+  alternativa (`_grafic_barres.html`, §6.30); el percentatge de cada barra, `percents`.
 """
 
 import datetime
@@ -42,6 +43,16 @@ PERIODS = {
     "last_12_months": _("Darrers 12 mesos"),
 }
 BREAKDOWN_LABELS = {"joined": _("Altes"), "left": _("Baixes")}
+# La capçalera de les etiquetes a la taula alternativa; si no n'hi ha, «Categoria» (§6.30).
+COLUMNS = {
+    "joins_and_leaves": _("Mes"),
+    "active_by_type": _("Tipus"),
+    "weekly_enrolments": _("Setmana"),
+    "department_income": _("Departament"),
+    "department_expenses": _("Departament"),
+    "grants_granted": _("Departament"),
+    "treasury_balances": _("Compte"),
+}
 
 
 def _month_end(day: datetime.date) -> datetime.date:
@@ -81,6 +92,31 @@ def _figures(panel, starts_on, ends_on):
     return found
 
 
+def percents(values: list, top: int | None = None) -> list:
+    """Xifres (None = amagada) → percentatge enter de 0 a 100 respecte a `top` (per defecte, la
+    més gran), per a la llargada de la barra. Una amagada no té barra (None): la llargada en
+    revelaria el valor. Una positiva té com a mínim 1, perquè es vegi que no és zero; una negativa
+    (un saldo) té 0, perquè la barra no va cap a l'esquerra (P-832)."""
+    if top is None:
+        top = max((value for value in values if value is not None), default=0)
+    return [
+        None if value is None else max(1, round(value * 100 / top)) if value > 0 and top > 0 else 0
+        for value in values
+    ]
+
+
+def _shown(cells) -> list:
+    return [cell.value if cell.state == privacy.SHOWN else None for cell in cells.values()]
+
+
+def _files(code, cells, min_size, type_names, top):
+    """{clau: privacy.Cell} → [(etiqueta, xifra escrita, percentatge o None)] (§6.30)."""
+    return [
+        (_key_label(code, key, type_names), panels.text(code, cell, min_size), percent)
+        for (key, cell), percent in zip(cells.items(), percents(_shown(cells), top), strict=True)
+    ]
+
+
 def _key_label(code, key, type_names):
     if isinstance(key, datetime.date):
         if code == "weekly_enrolments":
@@ -98,16 +134,16 @@ def _row(request, perms, block, min_size, type_names):
         request.user, indicator.detail_permission, permissions=perms
     ):
         link = reverse(indicator.detail_route)
+    # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: el màxim de les visibles.
+    top = max((v for b in block.breakdowns for v in _shown(b.cells) if v is not None), default=0)
     breakdowns = [
         {
+            "id": f"bloc-{block.code}-{number}",  # únic a la pàgina
             "label": BREAKDOWN_LABELS.get(breakdown.label, ""),
-            "cells": [
-                (_key_label(block.code, key, type_names), panels.text(block.code, cell, min_size))
-                for key, cell in breakdown.cells.items()
-            ],
+            "files": _files(block.code, breakdown.cells, min_size, type_names, top),
             "total": panels.text(block.code, breakdown.total, min_size),
         }
-        for breakdown in block.breakdowns
+        for number, breakdown in enumerate(block.breakdowns, 1)
     ]
     return {
         "code": block.code,
@@ -118,6 +154,8 @@ def _row(request, perms, block, min_size, type_names):
         "error": block.error,
         "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
         "breakdowns": breakdowns,
+        "column": COLUMNS.get(block.code, ""),
+        "hide_title": len(breakdowns) == 1,  # el títol del gràfic repetiria el de la targeta
         "link": link,
     }
 

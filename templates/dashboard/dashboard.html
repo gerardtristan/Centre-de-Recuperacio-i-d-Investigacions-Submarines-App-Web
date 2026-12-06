@@ -1,8 +1,8 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# P-M08-A i B (DB1; RN-M08-01 a 05, 08, 09 i 11): un panell del dashboard. Només xifres agregades: cap nom, correu ni document. Els grups petits ja arriben amagats del servidor («menys de N»). Un bloc enllaça al detall només si el compte té el permís del mòdul, i el mòdul el torna a comprovar. Sense gràfics fins a la T-M08-11: xifres i taules. #}
+{# P-M08-A i B (DB1; RN-M08-01 a 05, 08, 09 i 11): un panell del dashboard. Només xifres agregades: cap nom, correu ni document. Els grups petits ja arriben amagats del servidor («menys de N»). Un bloc enllaça al detall només si el compte té el permís del mòdul, i el mòdul el torna a comprovar. Cada desglossament és un gràfic de barres amb la taula alternativa (T-M08-11, design-system §6.30); una xifra amagada no té barra. #}
 {% block title %}{% translate "Dashboard" %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}">{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Dashboard" %}</p>
@@ -34,13 +34,7 @@
         <div class="avis avis-avis" role="note">{% translate "No s'ha pogut calcular." %}</div>
       {% elif block.breakdowns %}
         {% for breakdown in block.breakdowns %}
-          <table class="taula">
-            {% if breakdown.label %}<caption>{{ breakdown.label }}</caption>{% endif %}
-            <tbody>
-              {% for label, value in breakdown.cells %}<tr><th scope="row" class="cel-nom">{{ label }}</th><td class="xifra-viva">{{ value }}</td></tr>{% empty %}<tr><td colspan="2">{% translate "Sense dades en aquest període." %}</td></tr>{% endfor %}
-            </tbody>
-            {% if breakdown.cells %}<tfoot><tr><th scope="row">{% translate "Total" %}</th><td class="xifra-viva">{{ breakdown.total }}</td></tr></tfoot>{% endif %}
-          </table>
+          {% include "_grafic_barres.html" with id=breakdown.id titol=breakdown.label|default:block.name files=breakdown.files total=breakdown.total columna=block.column amaga_titol=block.hide_title %}
         {% endfor %}
       {% else %}
         <p class="parrilla-xifra {% if block.unit == 'cents' %}import{% else %}xifra-viva{% endif %}">{{ block.value }}</p>
