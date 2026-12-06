@@ -105,6 +105,15 @@ def test_t_m07_40_a_gallery_lists_each_credit_once(admin, images_on):
     ) in html
 
 
+def test_t_m07_40_a_gallery_credit_ignores_case_and_spaces(admin, images_on):
+    page = pages.save_page(None, actor=admin, slug="proves-credits-forma", title="Galeria")[0]
+    a = _photo(admin, **COMPLETE)
+    b = _photo(admin, **{**COMPLETE, "author": "autora inventada "})
+    keys = [str(x.key) for x in (a, b)]
+    html = render.render_blocks([block("gallery", media=keys, caption="")], page)
+    assert "<figcaption>Foto: Autora Inventada</figcaption>" in html
+
+
 def test_t_m07_40_an_activity_photo_carries_its_author_and_the_credit(admin, photos, images_on):  # noqa: F811
     found = activities.publishable_photo(photos["ok"].pk)
     assert found.author == "Autora Inventada"

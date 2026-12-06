@@ -97,7 +97,11 @@ def _fields(schema: dict, data: dict, images: dict) -> dict:
             out[name] = [_fields(field.item, item, images) for item in value or []]
         elif field.type == "items" and field.item.type == "media":  # galeria
             out[name] = [images[k] for k in value or [] if k in images]
-            out["credits"] = list(dict.fromkeys(i.credit for i in out[name] if i.credit))
+            credits = {}  # un cop cada autor, sense mirar majúscules ni espais; la primera forma
+            for credit in (i.credit.strip() for i in out[name] if i.credit):
+                if credit:
+                    credits.setdefault(credit.casefold(), credit)
+            out["credits"] = list(credits.values())
     return out
 
 
