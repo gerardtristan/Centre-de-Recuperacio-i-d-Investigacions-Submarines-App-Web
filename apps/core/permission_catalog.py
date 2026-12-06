@@ -2020,6 +2020,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(
+        "settings.edit.dashboard.weekly_max_weeks",
+        "AJ08-5",
+        _("Màxim de setmanes de les inscripcions per setmana al dashboard (P-833)"),
+        requires=("settings.section.dashboard",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
 )
 
 CATALOG: Mapping[str, Permission] = MappingProxyType({p.code: p for p in PERMISSIONS})

@@ -51,6 +51,7 @@ MATRIX = {
     "settings.edit.dashboard.min_group_size": ADMIN,
     "settings.edit.dashboard.low_occupancy_pct": (N, N, Y, N, N, N, Y, N, N),  # P-645
     "settings.edit.dashboard.default_period": ADMIN,  # P-645
+    "settings.edit.dashboard.weekly_max_weeks": ADMIN,  # P-833 (T-M08-11b)
 }
 CELLS = [(code, role, row[i]) for code, row in MATRIX.items() for i, role in enumerate(ROLES)]
 
