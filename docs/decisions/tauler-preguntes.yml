@@ -2117,3 +2117,15 @@ noves:
       B reordena tots els enllaços que van darrere i canvia el títol d'una pàgina en esborrany; C toca el 02; D amaga la
       llista del 02 un clic més avall.
     data: 2026-12-06
+  P-832:
+    opcions:
+      A: "Una xifra negativa no té barra (0 %); la fila i la taula diuen l'import amb el signe."
+      B: "La barra de la negativa amb la llargada del valor absolut i el text «−» davant."
+      C: "Barres a banda i banda d'un eix al mig quan el gràfic té alguna xifra negativa (component nou de DISSENY)."
+      D: "Els saldos negatius fora del gràfic: només a la taula."
+    recomanada: A
+    perque: >-
+      No cal cap component nou i no enganya: una barra llarga d'un saldo negatiu es llegiria com un saldo alt. B fa
+      el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
+      nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
+    data: 2026-12-06
