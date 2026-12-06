@@ -34,7 +34,7 @@
         <div class="avis avis-avis" role="note">{% translate "No s'ha pogut calcular." %}</div>
       {% elif block.breakdowns %}
         {% for breakdown in block.breakdowns %}
-          {% include "_grafic_barres.html" with id=breakdown.id titol=breakdown.label|default:block.name files=breakdown.files total=breakdown.total columna=block.column %}
+          {% include "_grafic_barres.html" with id=breakdown.id titol=breakdown.label|default:block.name files=breakdown.files total=breakdown.total columna=block.column amaga_titol=block.hide_title %}
         {% endfor %}
       {% else %}
         <p class="parrilla-xifra {% if block.unit == 'cents' %}import{% else %}xifra-viva{% endif %}">{{ block.value }}</p>

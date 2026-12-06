@@ -2,6 +2,7 @@
 §6.30). L'accés (DB1) no canvia: `test_views.test_ca_m08_01_and_12_only_db1_opens_the_dashboard`.
 Només dades inventades."""
 
+import datetime
 import re
 
 import pytest
@@ -29,16 +30,18 @@ URL = reverse("administration:dashboard")
         ([None], [None]),
         ([-500, 1000], [0, 100]),  # un saldo negatiu no té barra (P-832)
         ([-300], [0]),
+        ([1, 1000], [1, 100]),  # una xifra positiva petita té barra (mínim 1)
+        ([1, 200], [1, 100]),
     ],
 )
 def test_ca_m08_11_the_bar_is_a_whole_percent_of_the_largest_figure(values, expected):
     assert views.percents(values) == expected
 
 
-def _page(make_admin, monkeypatch, cells, total):  # noqa: F811
+def _page(make_admin, monkeypatch, cells, total, blocks=None):  # noqa: F811
     cache.clear()
     breakdown = Breakdown("", cells, total)
-    blocks = {"active_by_type": Block("active_by_type", breakdowns=(breakdown,))}
+    blocks = blocks or {"active_by_type": Block("active_by_type", breakdowns=(breakdown,))}
     monkeypatch.setattr(panels, "panel", lambda *a, **k: blocks)
     monkeypatch.setattr(privacy, "min_group_size", lambda at=None: 3)
     response = admin_client(make_admin(Role.Code.ADMINISTRATOR)).get(URL)
@@ -74,3 +77,37 @@ def test_ca_m08_11_without_rows_it_says_there_is_no_data(make_admin, monkeypatch
     assert response.context["blocks"][0]["breakdowns"][0]["files"] == []
     assert "Sense dades en aquest període." in page
     assert "grafic-files" not in page and "grafic-taula" not in page
+
+
+@pytest.mark.django_db
+def test_ca_m08_11_the_scale_comes_only_from_the_shown_figures(make_admin, monkeypatch):  # noqa: F811
+    cells = {"a": Cell(20, HIDDEN), "b": Cell(8, SHOWN)}
+    response, page = _page(make_admin, monkeypatch, cells, Cell(28, SHOWN))
+    assert response.context["blocks"][0]["breakdowns"][0]["files"] == [
+        ("a", "amagat", None),
+        ("b", "8", 100),
+    ]
+    assert page.count('class="grafic-barra"') == 1
+
+
+@pytest.mark.django_db
+def test_ca_m08_11_joins_and_leaves_share_one_scale_and_keep_their_titles(
+    make_admin,  # noqa: F811
+    monkeypatch,
+):
+    month, other = datetime.date(2026, 1, 1), datetime.date(2026, 2, 1)
+    joined = Breakdown("joined", {month: Cell(12, SHOWN)}, Cell(12, SHOWN))
+    # La de 50 és amagada: no entra al màxim comú.
+    left = Breakdown("left", {month: Cell(4, SHOWN), other: Cell(50, HIDDEN)}, Cell(54, SHOWN))
+    blocks = {"joins_and_leaves": Block("joins_and_leaves", breakdowns=(joined, left))}
+    response, _page_html = _page(make_admin, monkeypatch, {}, None, blocks)
+    block = response.context["blocks"][0]
+    assert [f[2] for f in block["breakdowns"][0]["files"]] == [100]
+    assert [f[2] for f in block["breakdowns"][1]["files"]] == [33, None]
+    assert block["hide_title"] is False  # «Altes» i «Baixes» diuen quin gràfic és cada un
+
+
+@pytest.mark.django_db
+def test_ca_m08_11_a_single_chart_hides_the_title_that_repeats_the_card(make_admin, monkeypatch):  # noqa: F811
+    response, _page_html = _page(make_admin, monkeypatch, {"a": Cell(8, SHOWN)}, Cell(8, SHOWN))
+    assert response.context["blocks"][0]["hide_title"] is True

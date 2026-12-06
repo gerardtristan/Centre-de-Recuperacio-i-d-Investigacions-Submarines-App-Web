@@ -92,23 +92,28 @@ def _figures(panel, starts_on, ends_on):
     return found
 
 
-def percents(values: list) -> list:
-    """Xifres (None = amagada) → percentatge enter de 0 a 100 respecte a la més gran, per a la
-    llargada de la barra. Una amagada no té barra (None): la llargada en revelaria el valor. Una
-    negativa (un saldo) té 0, perquè la barra no va cap a l'esquerra (P-832)."""
-    top = max((value for value in values if value is not None), default=0)
+def percents(values: list, top: int | None = None) -> list:
+    """Xifres (None = amagada) → percentatge enter de 0 a 100 respecte a `top` (per defecte, la
+    més gran), per a la llargada de la barra. Una amagada no té barra (None): la llargada en
+    revelaria el valor. Una positiva té com a mínim 1, perquè es vegi que no és zero; una negativa
+    (un saldo) té 0, perquè la barra no va cap a l'esquerra (P-832)."""
+    if top is None:
+        top = max((value for value in values if value is not None), default=0)
     return [
-        None if value is None else round(max(value, 0) * 100 / top) if top > 0 else 0
+        None if value is None else max(1, round(value * 100 / top)) if value > 0 and top > 0 else 0
         for value in values
     ]
 
 
-def _files(code, cells, min_size, type_names):
+def _shown(cells) -> list:
+    return [cell.value if cell.state == privacy.SHOWN else None for cell in cells.values()]
+
+
+def _files(code, cells, min_size, type_names, top):
     """{clau: privacy.Cell} → [(etiqueta, xifra escrita, percentatge o None)] (§6.30)."""
-    shown = [cell.value if cell.state == privacy.SHOWN else None for cell in cells.values()]
     return [
         (_key_label(code, key, type_names), panels.text(code, cell, min_size), percent)
-        for (key, cell), percent in zip(cells.items(), percents(shown), strict=True)
+        for (key, cell), percent in zip(cells.items(), percents(_shown(cells), top), strict=True)
     ]
 
 
@@ -129,11 +134,13 @@ def _row(request, perms, block, min_size, type_names):
         request.user, indicator.detail_permission, permissions=perms
     ):
         link = reverse(indicator.detail_route)
+    # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: el màxim de les visibles.
+    top = max((v for b in block.breakdowns for v in _shown(b.cells) if v is not None), default=0)
     breakdowns = [
         {
             "id": f"bloc-{block.code}-{number}",  # únic a la pàgina
             "label": BREAKDOWN_LABELS.get(breakdown.label, ""),
-            "files": _files(block.code, breakdown.cells, min_size, type_names),
+            "files": _files(block.code, breakdown.cells, min_size, type_names, top),
             "total": panels.text(block.code, breakdown.total, min_size),
         }
         for number, breakdown in enumerate(block.breakdowns, 1)
@@ -148,6 +155,7 @@ def _row(request, perms, block, min_size, type_names):
         "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
         "breakdowns": breakdowns,
         "column": COLUMNS.get(block.code, ""),
+        "hide_title": len(breakdowns) == 1,  # el títol del gràfic repetiria el de la targeta
         "link": link,
     }
 
