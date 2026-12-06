@@ -16,16 +16,22 @@
           <td data-etiqueta="{% translate 'Afegida' %}">{{ passkey.created_at|date:"d/m/Y" }}</td>
           <td class="cel-buida" data-etiqueta="{% translate 'Última entrada' %}">{{ passkey.last_used_at|date:"d/m/Y"|default:"—" }}</td>
           <td class="cel-accions">
-            <form class="formulari" method="post" action="{% url 'accounts:passkey_rename' passkey.pk %}">
-              {% csrf_token %}
-              <div class="camp"><label class="visualment-amagat" for="nom-{{ passkey.pk }}">{% translate "Nom nou" %}</label>
-              <input id="nom-{{ passkey.pk }}" name="name" maxlength="60" required value="{{ passkey.name }}"></div>
-              <div class="accions"><button class="boto" type="submit">{% translate "Canvia el nom" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button></div>
-            </form>
-            <form class="formulari" method="post" action="{% url 'accounts:passkey_remove' passkey.pk %}">
-              {% csrf_token %}
-              <div class="accions"><button class="boto" type="submit">{% translate "Treu" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button></div>
-            </form>
+            {# T-DX-196: dues accions petites; el nom nou s'escriu en desplegar «Canvia el nom…» (mateixa peça que el rebuig d'una alta, T-M01-14). #}
+            <div class="accions">
+              <form method="post" action="{% url 'accounts:passkey_remove' passkey.pk %}">
+                {% csrf_token %}
+                <button class="boto boto-petit" type="submit">{% translate "Treu" %}<span class="visualment-amagat"> {{ passkey.name }}</span></button>
+              </form>
+              <details class="altes-rebuig">
+                <summary class="boto boto-petit">{% translate "Canvia el nom…" %}<span class="visualment-amagat"> {{ passkey.name }}</span></summary>
+                <form class="formulari" method="post" action="{% url 'accounts:passkey_rename' passkey.pk %}">
+                  {% csrf_token %}
+                  <div class="camp"><label for="nom-{{ passkey.pk }}">{% translate "Nom nou" %}</label>
+                  <input id="nom-{{ passkey.pk }}" name="name" maxlength="60" required value="{{ passkey.name }}"></div>
+                  <div class="accions"><button class="boto" type="submit">{% translate "Desa el nom" %}</button></div>
+                </form>
+              </details>
+            </div>
           </td>
         </tr>
       {% empty %}
