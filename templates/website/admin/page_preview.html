@@ -8,10 +8,12 @@
   <title>{% blocktranslate with title=page.title %}Vista prèvia: {{ title }}{% endblocktranslate %}</title>
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/comptes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/blocs-web.css' %}">
   <script src="{% static 'js/previa-web.js' %}" defer></script>
 </head>
 <body class="zona-publica">
-  <main id="contingut">
+  <main id="contingut" class="blocs-pagina pagina-accent-{{ page.accent }}">{# T-DX-173: com la pàgina publicada #}
     <h1>{{ page.title }}</h1>
     {{ content }}
   </main>
