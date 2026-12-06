@@ -676,3 +676,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09A-17](T-M09A-17.md) | Canviar el responsable d'una sol·licitud d'ajut, enllaçat des de «Sense responsable» (P-800; pilot, carril R) | 06/12/2026 00:40 | 2101b63e | 8 noves i 1 e2e | [A comprovar] |
 | [T-M02-56](T-M02-56.md) | L'hora d'una sessió en hora local, no en UTC (pilot, carril R) | 06/12/2026 00:19 | d981a831 | 3 noves | [A comprovar] |
 | [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
+| [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |

@@ -2,10 +2,9 @@
 """Pantalles de les homologacions, T-M02-44b (AC25 i AC26; RN-M02-50, 51 i 53; CA-M02-53 i 54).
 Només dades inventades."""
 
-import datetime
-
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import filings
@@ -112,7 +111,7 @@ def test_ca_m02_54_reject_needs_a_reason(client_of, secretary, requested):  # no
 def test_rn_m02_53_the_csv_downloads_and_leaves_a_trace(client_of, secretary, requested):  # noqa: F811
     response = client_of(secretary).post(reverse("administration:filings_csv"))
     assert response["Content-Type"].startswith("text/csv")
-    assert f"homologacions-{datetime.date.today():%Y-%m-%d}.csv" in response["Content-Disposition"]
+    assert f"homologacions-{timezone.localdate():%Y-%m-%d}.csv" in response["Content-Disposition"]
     content = response.content.decode()
     assert content.splitlines()[0].startswith("cognoms;nom;data_de_naixement")
     assert "Prova;Laia" in content
