@@ -149,8 +149,8 @@ def test_t_m01_27_role_accounts_are_operational_with_the_test_totp(cluber_path):
 
 @DEV
 def test_t_m01_27_members_of_every_review_case(cluber_path):
+    today = timezone.localdate()  # abans de la llavor: el dia que hi fan servir els socis
     run(cluber_path=cluber_path)
-    today = timezone.localdate()
     S, K, R = Member.Status, MemberRequest.Kind, MemberRequest.Status
 
     def member(email):
