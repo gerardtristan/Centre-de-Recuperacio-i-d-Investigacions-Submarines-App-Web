@@ -40,3 +40,18 @@ def test_a_card_with_charts_takes_the_whole_row_at_1280(page, live_server, trans
     total = card.locator(".grafic-total").first.bounding_box()
     value = card.locator(".grafic-valor").first.bounding_box()
     assert abs((total["x"] + total["width"]) - (value["x"] + value["width"])) < 2
+
+
+def test_the_chart_table_total_is_aligned_at_320(page, live_server, transactional_db):
+    """T-DX-201 (abans a la pantalla en construcció «Gràfics», retirada a la T-DX-202): a 320 px,
+    amb la taula del gràfic oberta, la fila del total s'apila com les altres i «Total» va a
+    l'esquerra, com el nom de cada fila."""
+    page.set_viewport_size({"width": 320, "height": 800})
+    _members_panel(page, live_server)
+    figure = page.get_by_role("figure", name="Altes", exact=True)
+    figure.locator("summary", has_text="Veure-ho en una taula").click()
+    row = figure.locator("tbody td").first.bounding_box()
+    total = figure.locator("tfoot td").bounding_box()
+    assert abs((total["x"] + total["width"]) - (row["x"] + row["width"])) < 2
+    align = figure.locator("tfoot th").evaluate("e => getComputedStyle(e).textAlign")
+    assert align in ("left", "start")
