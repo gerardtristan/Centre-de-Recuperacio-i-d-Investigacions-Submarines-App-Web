@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static icones %}
 {% block cos_classe %}cos-estret{% endblock %}
 {% block title %}{% if area == "admin" %}{% translate "Administració" %}{% else %}{% translate "Entrar" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block zona %}{% if area == "admin" %}admin{% else %}soci{% endif %}{% endblock %}
@@ -25,11 +25,12 @@
       <div class="accions"><button class="boto" type="submit">{% translate "Torna'm a enviar l'enllaç de confirmació" %}</button></div>
     </form>
   {% endif %}
+  {% if google_login or passkey_login %}<p class="separador-o">{% translate "o" %}</p>{% endif %}
   {% if google_login %}{% include "accounts/_google.html" %}{% endif %}
   {% if passkey_login %}
     {# T-M01-55 (108, D.3): entrar amb una clau d'accés (clau-acces.js; mai a l'administració). #}
     {% translate "Aquest navegador no permet entrar amb una clau d'accés." as no_suportat %}{% translate "No s'ha pogut entrar amb la clau. Torna-ho a provar." as cancel %}
-    <div class="accions"><button class="boto" type="button" data-clau-entrada data-opcions="{% url 'accounts:passkey_login_options' %}" data-url="{% url 'accounts:passkey_login' %}" data-next="{{ next|default:'' }}" data-error="clau-error" data-no-suportat="{{ no_suportat }}" data-cancel="{{ cancel }}">{% translate "Entra amb una clau d'accés" %}</button></div>
+    <div class="accions"><button class="boto" type="button" data-clau-entrada data-opcions="{% url 'accounts:passkey_login_options' %}" data-url="{% url 'accounts:passkey_login' %}" data-next="{{ next|default:'' }}" data-error="clau-error" data-no-suportat="{{ no_suportat }}" data-cancel="{{ cancel }}">{% icona "user-round-key" %}{% translate "Entra amb una clau d'accés" %}</button></div>
     <div class="avis avis-error" role="alert" id="clau-error" hidden></div>
     <script src="{% static 'js/clau-acces.js' %}" defer></script>
   {% endif %}
