@@ -1,7 +1,7 @@
 """T-M01-55 (108, D.3): les claus d'accés (WebAuthn) dels comptes personals i l'interruptor
 `accounts.passkeys_enabled`, apagat (D2: autenticació), i el màxim de claus per compte
 `accounts.passkeys_max` (10). A l'apartat «Socis» dels ajustos; el
-permís per editar-lo és a la migració 0086 de `core`."""
+permís per editar-lo és a la migració 0092 de `core`."""
 
 import django.db.models.deletion
 from django.conf import settings

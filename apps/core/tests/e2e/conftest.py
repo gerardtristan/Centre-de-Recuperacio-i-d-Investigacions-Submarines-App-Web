@@ -149,6 +149,18 @@ class PageChecks:
         # finestra, que no té visor de PDF.
         if request.failure == "net::ERR_ABORTED" and request.url.startswith("blob:"):
             return
+        # Un iframe (la vista prèvia de l'editor de la web) que encara carregava quan la pàgina ha
+        # navegat (desar, Desfés, moure un bloc): Chromium n'avorta el document. Amb la màquina
+        # carregada passava de tant en tant. Un error del servidor surt com a 4xx o 5xx a
+        # `_response`, mai aquí; la navegació de la pàgina mateixa avortada continua comptant.
+        frame = getattr(request, "frame", None)
+        if (
+            request.failure == "net::ERR_ABORTED"
+            and request.resource_type == "document"
+            and frame is not None
+            and frame.parent_frame is not None
+        ):
+            return
         self.problems.append(f"petició fallida: {request.method} {request.url} ({request.failure})")
 
     def _response(self, response):

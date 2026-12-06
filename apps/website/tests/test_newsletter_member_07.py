@@ -83,7 +83,9 @@ def test_p492_unsubscribing_withdraws_the_consent_and_keeps_only_the_trace(
 def test_the_unsubscribe_link_of_an_email_also_withdraws_the_consent(member, client, enabled, text):
     client.post(URL, {"accept_newsletter": "on"})
     subscription = NewsletterSubscription.objects.get()
-    client.get(reverse("website:newsletter_unsubscribe", args=[subscription.token]))
+    client.post(
+        reverse("website:newsletter_unsubscribe", args=[subscription.token]), {"accio": "baixa"}
+    )
     last = Consent.objects.filter(person=member.person).order_by("pk").last()
     assert last.action == "withdrawn"
 
@@ -109,3 +111,17 @@ def test_a_personal_account_that_is_not_active_does_not_get_the_consent(
     newsletter.confirm(subscription.token)
     assert NewsletterSubscription.objects.get().status == S.CONFIRMED
     assert not Consent.objects.filter(person=personal_account.person).exists()
+
+
+def test_33_the_member_can_choose_an_alternative_without_unsubscribing(
+    member, client, enabled, text
+):
+    """T-M07-33 (P-428; wireframe, pantalla 4): les mateixes alternatives a l'àrea del soci."""
+    client.post(URL, {"accept_newsletter": "on"})
+    page = client.get(URL).content.decode()
+    assert "Un resum al mes" in page and "<details>" in page
+    client.post(URL, {"accio": "preferencia", "choice": "Cada dia"})  # fora de l'ajust: res
+    client.post(URL, {"accio": "preferencia", "choice": "Un resum al mes"})
+    subscription = NewsletterSubscription.objects.get()
+    assert (subscription.status, subscription.preference) == (S.CONFIRMED, "Un resum al mes")
+    assert subscription.events.filter(kind="preference").count() == 1

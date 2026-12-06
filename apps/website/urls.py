@@ -3,7 +3,7 @@ Les d'administració (`/gestio/web/`) s'inclouran a `accounts/admin_urls.py` (to
 
 from django.urls import path
 
-from . import help_views, news_views, views
+from . import csp, help_views, news_views, public_pages, seo_views, views
 
 app_name = "website"
 
@@ -28,6 +28,8 @@ urlpatterns = [
     path("noticies/", news_views.public_list_view, name="news_list"),
     path("noticies/<slug:slug>/", news_views.public_detail_view, name="news_detail"),
     path("web/fotos/<uuid:key>/", news_views.media_view, name="media"),
+    # T-M07-30: una foto d'activitat publicable del 02, comprovada a cada petició.
+    path("web/fotos/activitat/<int:pk>/", news_views.activity_photo_view, name="activity_photo"),
     # T-M07-09 (RN-M07-12): les preguntes freqüents publicades i el cercador.
     path("ajuda/", help_views.help_view, name="help"),
     # T-M07-10 (RN-M07-11): un tutorial publicat.
@@ -40,4 +42,14 @@ urlpatterns = [
         views.newsletter_notice_dismiss_view,
         name="newsletter_notice_dismiss",
     ),
+    # T-M07-24 (RN-M07-18): SEO. La ruta d'una pàgina (`/<slug>/`) va l'última de la plataforma
+    # (`config/urls.py`): qualsevol altra ruta d'un tram la passa al davant.
+    path("sitemap.xml", seo_views.sitemap_view, name="sitemap"),
+    path("robots.txt", seo_views.robots_view, name="robots"),
+    # T-M07-05 (RN-M07-01 i 02): la pàgina publicada, o la 301 des de l'adreça anterior.
+    path("<slug:slug>/", public_pages.page_view, name="page"),
 ]
+
+# T-M07-27 (RN-M07-20): la CSP de la web pública a totes les rutes d'aquest fitxer, també les noves.
+for entry in urlpatterns:
+    entry.callback = csp.public(entry.callback)

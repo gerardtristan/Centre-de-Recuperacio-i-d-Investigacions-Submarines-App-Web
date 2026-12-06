@@ -1,6 +1,6 @@
 """T-M01-54 (108, D.2): el compte de Google enllaçat a un compte personal i l'interruptor
 `accounts.google_login_enabled`, apagat (D2: autenticació). A l'apartat «Socis» dels ajustos; el
-permís per editar-lo és a la migració 0085 de `core`."""
+permís per editar-lo és a la migració 0091 de `core`."""
 
 import django.db.models.deletion
 from django.conf import settings

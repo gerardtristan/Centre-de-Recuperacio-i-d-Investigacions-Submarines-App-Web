@@ -27,6 +27,7 @@ SCOPE_READ_MINIMAL = "read_minimal"  # «Cons. (dades mínimes)»
 SCOPE_OWN_ACTIVITIES = "own_activities"  # activitats de què és responsable (02)
 SCOPE_OWN_SESSIONS = "own_sessions"  # sessions on fa classe (02)
 SCOPE_OWN_APPLICATIONS = "own_applications"  # sol·licituds d'ajut de què és responsable (09)
+SCOPE_OWN_PAGES = "own_pages"  # pàgines de la web que té assignades (07, addenda 106; T-M07-26b)
 
 READ_ONLY_SCOPES = frozenset({SCOPE_READ, SCOPE_READ_MINIMAL})
 KNOWN_SCOPES = frozenset(
@@ -37,6 +38,7 @@ KNOWN_SCOPES = frozenset(
         SCOPE_OWN_ACTIVITIES,
         SCOPE_OWN_SESSIONS,
         SCOPE_OWN_APPLICATIONS,
+        SCOPE_OWN_PAGES,
     }
 )
 
@@ -71,7 +73,9 @@ _ALL = SCOPE_ALL
 # 059, addenda del M02: el tresorer i el President gestionen activitats completes, com el
 # responsable de cursos i sortides i l'administrador.
 _ACTIVITY_MANAGERS = (R.COURSES_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT)
-_WP1 = (R.ADMINISTRATOR, R.PRESIDENT)  # M07-4: qui té WP1 d'inici
+# M07-4: qui té WP1 d'inici. T-M07-38 (108, P-43 B, provisional): el Resp. comunicació manté la
+# web; si el club no en té, l'administrador dona aquest rol a qui faci la feina (la secretaria).
+_WP1 = (R.ADMINISTRATOR, R.PRESIDENT, R.COMMUNICATIONS_MANAGER)
 # La fila «Gestionar inventari i assignar material» de la matriu del 03 (059).
 _EQUIPMENT_STAFF = (
     R.COURSES_MANAGER,
@@ -1772,31 +1776,50 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.SECRETARY: _ALL},
     ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
-    # La matriu inicial de M07-4. El Responsable de comunicació comença sense res fins a la P-43.
+    # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
+    # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.
+    # Addenda 106 (T-M07-26): el WP1 es parteix en WP1a (aquest codi), WP1b i WP10, amb la
+    # configuració inicial de l'actual WP1. L'abast «per pàgina» (CA-M07-29) és la T-M07-26b.
     _perm(
         "website.pages",
-        "WP1",
-        _("Editar pàgines i blocs de la web, publicar-los i tornar a una versió anterior"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        "WP1a",
+        _("Editar esborranys de pàgines de la web i triar les activitats destacades"),
+        # «Per pàgina» (T-M07-26b): només les assignades; crear-ne, les destacades i els blocs
+        # compartits demanen «Sí».
+        allowed_scopes=(_ALL, SCOPE_OWN_PAGES),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
+    _perm(
+        "website.publish",
+        "WP1b",
+        _("Publicar, programar, retirar i restaurar una versió de les pàgines de la web"),
+        allowed_scopes=(_ALL, SCOPE_OWN_PAGES),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
+    _perm(
+        "website.patterns",
+        "WP10",
+        _("Patrons de pàgines de la web"),
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.news",
         "WP2",
         _("Crear, publicar i retirar notícies"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.media",
         "WP3",
         _("Pujar i retirar fotos i fitxers de la web, amb autor, permís i consentiment"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
         touches_personal_data=True,  # fotos on es veuen persones (P-41)
     ),
     _perm(
         "website.help",
         "WP4",
         _("Preguntes freqüents i tutorials"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL, R.BOARD: _ALL},
+        initial={**dict.fromkeys(_WP1, _ALL), R.BOARD: _ALL},
     ),
     # L'abast per motiu (RN-M07-07) arriba amb la safata (T-M07-11); d'inici, tots els motius.
     _perm(
@@ -1810,7 +1833,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "website.newsletter",
         "WP6",
         _("Redactar i enviar el butlletí (amb el recompte de subscriptors, mai el llistat)"),
-        initial={R.ADMINISTRATOR: _ALL, R.PRESIDENT: _ALL},
+        initial=dict.fromkeys(_WP1, _ALL),
     ),
     _perm(
         "website.subscribers",
@@ -1839,7 +1862,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ07",
         _("Ajustos de la web pública"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.ADMINISTRATOR: SCOPE_READ, R.PRESIDENT: SCOPE_READ},
+        initial=dict.fromkeys(_WP1, SCOPE_READ),
     ),
     _perm(
         "settings.edit.website.home_activities_count",
@@ -1896,6 +1919,40 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.website.public_images_enabled",
         "AJ07-8",
         _("Imatges públiques de la web actives"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # Flux de revisió de les pàgines (RN-M07-24; addenda 106: l'administrador; T-M07-26).
+    _perm(
+        "settings.edit.website.review_flow_enabled",
+        "AJ07-11",
+        _("Flux de revisió de les pàgines de la web"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # Portada pública a `/` per a qui no té sessió (T-M07-05; D2, P-772): apagada d'inici i,
+    # com les imatges públiques, només l'administrador l'encén (l'opció més conservadora).
+    _perm(
+        "settings.edit.website.public_home_enabled",
+        "AJ07-12",
+        _("Portada pública de la web activa"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # Alternatives de la pàgina de baixa del butlletí (T-M07-33; P-428): qui fa el butlletí (WP6).
+    _perm(
+        "settings.edit.website.newsletter_alternatives",
+        "AJ07-9",
+        _("Alternatives de la pàgina de baixa del butlletí"),
+        requires=("settings.section.website",),
+        initial=dict.fromkeys(_WP1, _ALL),
+    ),
+    # Dies del seguiment per fer-se soci (T-M07-35; 108, C.4). L'interruptor
+    # `website.join_emails_enabled` no té permís: ningú no l'encén fins a la P-770.
+    _perm(
+        "settings.edit.website.join_followup_days",
+        "AJ07-10",
+        _("Dies després de subscriure's que surt el seguiment per fer-se soci"),
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

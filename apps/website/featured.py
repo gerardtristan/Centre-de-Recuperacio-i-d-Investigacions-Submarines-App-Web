@@ -14,25 +14,24 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
-from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.activities import public as activities
 from apps.core import audit
-from apps.core.permissions import has_perm
 
+from . import pages
 from .models import FeaturedActivity
-from .pages import PERMISSION  # WP1; WP1a amb la T-M07-26
 
+PERMISSION = pages.PERMISSION  # WP1a
 ADDED = "website.featured_added"
 REMOVED = "website.featured_removed"
 MOVED = "website.featured_moved"
 
 
 def require(actor):
-    if not has_perm(actor, PERMISSION, write=True):
-        raise Http404
+    """WP1a amb l'abast «Sí»: les destacades són de tota la web (T-M07-26b)."""
+    pages.require(actor)
 
 
 @transaction.atomic

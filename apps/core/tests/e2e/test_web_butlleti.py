@@ -33,6 +33,10 @@ def test_visitor_subscribes_confirms_and_unsubscribes(page, live_server, texts, 
     assert NewsletterSubscription.objects.get().status == "confirmed"
 
     page.goto(f"{live_server.url}{reverse('website:newsletter_unsubscribe', args=[token])}")
+    # T-M07-33: obrir l'enllaç només mostra la pàgina; la baixa és el botó.
+    review("butlleti-baixa-pregunta")
+    assert NewsletterSubscription.objects.get().status == "confirmed"
+    page.get_by_role("button", name="Dona'm de baixa").click()
     expect(page.get_by_text("T'has donat de baixa")).to_be_visible()
     review("butlleti-baixa")
     assert NewsletterSubscription.objects.get().status == "unsubscribed"

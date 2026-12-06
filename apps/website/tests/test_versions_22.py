@@ -89,7 +89,7 @@ def test_a_scheduled_action_that_can_no_longer_be_done_fails_with_the_reason(
     def no_longer(actor):
         raise Http404
 
-    monkeypatch.setattr(pages, "require", no_longer)  # qui la va programar ja no té WP1
+    monkeypatch.setattr(pages, "require_publish", no_longer)  # ja no té WP1b (T-M07-26)
     assert schedule.run_due(timezone.now() + 2 * SOON) == 0
     for item in (bad, retire, lost):
         item.refresh_from_db()
@@ -181,8 +181,6 @@ def test_review_recovering_keeps_a_pending_draft_with_other_changes(page, admin)
     assert page.status == Page.Status.DRAFT and PageDraft.objects.get().blocks == [H1, H2]
 
 
-@pytest.mark.xfail(reason="La pàgina pública és la T-M07-05: llavors, «no trobat» fins que es "
-                   "publica (CA-M07-33)", strict=True)  # fmt: skip
 def test_ca_m07_33_the_public_does_not_see_a_recovered_page_until_it_is_published(
     page, admin, client
 ):

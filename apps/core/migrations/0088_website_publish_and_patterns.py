@@ -1,12 +1,20 @@
-"""Permís per editar l'interruptor `accounts.google_login_enabled` (T-M01-54; decisió 108, D.2):
-l'administrador (AJ01-9). L'interruptor continua apagat. Una versió nova de la matriu (060). La còpia
-fixa de les cel·les és la del catàleg d'aquest moment: una migració no importa el catàleg."""
+"""T-M07-26 (addenda de la 106, RN-M07-24): el WP1 (`website.pages`) es parteix. `website.pages`
+passa a ser WP1a (editar esborranys i triar les destacades); WP1b (`website.publish`: publicar,
+programar, retirar i restaurar) i WP10 (`website.patterns`: patrons) tenen la configuració
+inicial de l'actual WP1 (Administrador, President i, des de la T-M07-38, Resp. comunicació). I
+l'administrador encén el flux de revisió (`website.review_flow_enabled`, AJ07-11). Una versió
+nova de la matriu (060). Còpia fixa: una migració no importa el catàleg."""
 
 from django.db import migrations
 from django.db.models import Max
 
-CELLS = {"settings.edit.accounts.google_login_enabled": {"administrator": "all"}}
-NOTE = "Socis: entrar i crear el compte personal amb Google (T-M01-54; 108, D.2)."
+WP1 = {"administrator": "all", "president": "all", "communications_manager": "all"}
+CELLS = {
+    "website.publish": WP1,
+    "website.patterns": WP1,
+    "settings.edit.website.review_flow_enabled": {"administrator": "all"},
+}
+NOTE = "Web pública: WP1 partit en WP1a, WP1b i WP10, i el flux de revisió (T-M07-26)."
 
 
 def load(apps, schema_editor):
@@ -27,8 +35,7 @@ def load(apps, schema_editor):
 
 
 def unload(apps, schema_editor):
-    """Només les cel·les que va crear `load` (les del `diff` de la seva versió de la matriu): una
-    cel·la que ja hi era (p. ex. «Cons.» de l'apartat posat des de l'app) es queda."""
+    """Només les cel·les que va crear `load`."""
     RolePermission = apps.get_model("core", "RolePermission")
     PermissionMatrixVersion = apps.get_model("core", "PermissionMatrixVersion")
     for version in PermissionMatrixVersion.objects.filter(note=NOTE):
@@ -40,6 +47,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0084_website_chrome_permission")]
+    dependencies = [("core", "0087_communications_web_permissions")]
 
     operations = [migrations.RunPython(load, unload)]

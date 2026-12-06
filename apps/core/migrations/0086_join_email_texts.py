@@ -1,18 +1,29 @@
-"""Permís per editar l'interruptor `accounts.passkeys_enabled` (T-M01-55; decisió 108, D.3):
-l'administrador (AJ01-10), i el del màxim de claus per compte (AJ01-11). L'interruptor continua apagat. Una versió nova de la matriu (060). La
-còpia fixa de les cel·les és la del catàleg d'aquest moment: una migració no importa el catàleg."""
+"""T-M07-35 (108, C.4): els ajustos buits (el text per defecte del codi) dels dos correus
+editables per fer-se soci, a l'àrea de socis (`texts-members`, T-M00-08d; patró de la 0049): la
+benvinguda a qui crea un compte i no és soci i el seguiment als subscrits al butlletí. I la cel·la
+de l'administrador per canviar els dies del seguiment (`website.join_followup_days`), amb una
+versió nova de la matriu (060). Una migració no importa el catàleg: còpia fixa."""
 
 from django.db import migrations
 from django.db.models import Max
 
-CELLS = {
-    "settings.edit.accounts.passkeys_enabled": {"administrator": "all"},
-    "settings.edit.accounts.passkeys_max": {"administrator": "all"},
-}
-NOTE = "Socis: entrar al compte personal amb una clau d'accés (T-M01-55; 108, D.3)."
+KEYS = ["texts-members.benvinguda-compte", "texts-members.seguiment-fer-se-soci"]
+CELLS = {"settings.edit.website.join_followup_days": {"administrator": "all"}}
+NOTE = "Web pública: dies del seguiment per fer-se soci (T-M07-35)."
 
 
 def load(apps, schema_editor):
+    Setting = apps.get_model("core", "Setting")
+    for key in KEYS:
+        Setting.objects.get_or_create(
+            key=key,
+            defaults={
+                "module": "texts-members",
+                "value_type": "text",
+                "initial_value": "",
+                "max_length": 5000,
+            },
+        )
     Role = apps.get_model("core", "Role")
     RolePermission = apps.get_model("core", "RolePermission")
     PermissionMatrixVersion = apps.get_model("core", "PermissionMatrixVersion")
@@ -30,8 +41,8 @@ def load(apps, schema_editor):
 
 
 def unload(apps, schema_editor):
-    """Només les cel·les que va crear `load` (les del `diff` de la seva versió de la matriu): una
-    cel·la que ja hi era (p. ex. «Cons.» de l'apartat posat des de l'app) es queda."""
+    # Els textos només si no tenen cap versió: l'historial d'un text editat no s'esborra mai.
+    apps.get_model("core", "Setting").objects.filter(key__in=KEYS, versions__isnull=True).delete()
     RolePermission = apps.get_model("core", "RolePermission")
     PermissionMatrixVersion = apps.get_model("core", "PermissionMatrixVersion")
     for version in PermissionMatrixVersion.objects.filter(note=NOTE):
@@ -43,6 +54,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0085_google_login_switch_permission")]
+    dependencies = [("core", "0085_outgoing_email_headers")]
 
     operations = [migrations.RunPython(load, unload)]

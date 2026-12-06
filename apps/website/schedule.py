@@ -52,13 +52,15 @@ def compare(old: list, new: list) -> list[tuple[str, str, str]]:
 
 @transaction.atomic
 def schedule(page, action: str, run_at, actor) -> ScheduledAction:
-    pages.require(actor)
+    pages.require_publish(actor, page)  # WP1b (T-M07-26)
     if action not in ScheduledAction.Action.values:
         raise ValidationError(_("Aquesta acció no es pot programar."))
     if run_at <= timezone.now():
         raise ValidationError(_("Tria un moment que encara no hagi passat."))
+    # Es publica l'esborrany que ha vist qui ho programa, no el que hi hagi en executar-se.
+    revision = pages.draft_state(page)[1] if action == ScheduledAction.Action.PUBLISH else None
     item = ScheduledAction.objects.create(page=page, action=action, run_at=run_at,
-                                          created_by=actor)  # fmt: skip
+                                          created_by=actor, revision=revision)  # fmt: skip
     audit.record(ACTION_SCHEDULED, actor=actor, target=page, field=action, new=run_at.isoformat())
     return item
 
@@ -66,7 +68,7 @@ def schedule(page, action: str, run_at, actor) -> ScheduledAction:
 @transaction.atomic
 def cancel(item: ScheduledAction, actor) -> ScheduledAction:
     """Fins que s'executa; una de feta o ja anul·lada no canvia."""
-    pages.require(actor)
+    pages.require_publish(actor, item.page)  # WP1b (T-M07-26)
     item = ScheduledAction.objects.select_for_update().get(pk=item.pk)
     if item.status != S.PENDING:
         raise ValidationError(_("Aquesta acció ja no es pot anul·lar."))
@@ -81,7 +83,12 @@ def _run(item: ScheduledAction) -> None:
     actor = item.created_by
     if item.action == ScheduledAction.Action.PUBLISH:
         note = _("Publicació programada")
-        pages.publish_draft(item.page, actor, note)
+        try:
+            pages.publish_draft(item.page, actor, note, revision=item.revision)
+        except pages.DraftConflict:
+            raise ValidationError(
+                _("L'esborrany ha canviat després de programar-ho: cal tornar-ho a programar.")
+            ) from None
     else:
         pages.retire_page(item.page, actor)
 
