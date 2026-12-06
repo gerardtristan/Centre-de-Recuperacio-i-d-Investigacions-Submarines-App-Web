@@ -1406,6 +1406,30 @@ opcions:
       És la més propera per a cada una i no esborra res; les pàgines inicials reals (T-M07-37)
       podran canviar la plantilla des de l'editor.
     data: 2026-11-28
+  P-840:
+    opcions:
+      A: "La font de la plataforma, en negreta, amb els colors, la vora, els espais i la «G» de Google."
+      B: "Allotjar Google Sans al servidor i fer-la servir només en aquest botó."
+      C: "Treure el text i deixar només la «G» (botó d'icona)."
+      D: "Fer servir el botó que pinta la biblioteca de Google (carrega codi de Google)."
+    recomanada: A
+    perque: >-
+      Les pautes permeten traduir el text i no parlen de cap alternativa a la font; A no carrega res
+      de fora i es canvia per B sense tocar dades si Google ho exigís. D trencaria la regla de no
+      carregar res de fora (035 i 046).
+    data: 2026-12-06
+  P-841:
+    opcions:
+      A: "La icona user-round-key del joc comú (Lucide), sense la marca de la FIDO."
+      B: "Demanar permís a la FIDO Alliance i fer servir la seva icona oficial."
+      C: "Cap icona: només el text «Entra amb una clau d'accés»."
+      D: "Una icona de clau sola (key-round) del joc comú."
+    recomanada: A
+    perque: >-
+      És del mateix joc que la resta d'icones (D4) i s'assembla al símbol que la gent coneix; la
+      llicència de la FIDO no cobreix clarament un botó d'entrada. Si la FIDO hi diu que sí, B és
+      canviar un fitxer.
+    data: 2026-12-06
 noves:
   P-412:
     opcions:

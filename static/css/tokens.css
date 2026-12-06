@@ -99,6 +99,10 @@
   --c-ocea-text: var(--abisme);
   --c-ocea-text-2: var(--casc);
   --c-caustica: rgba(255, 255, 255, .5);
+  /* Botó «Continua amb Google» (T-DX-195): colors fixats per les pautes de marca de Google, tema clar */
+  --google-fons: #FFFFFF;
+  --google-vora: #747775;
+  --google-text: #1F1F1F;
 }
 
 /* ---------- Tema fosc: valors (s'apliquen per preferència del sistema o amb el botó) ---------- */
@@ -146,6 +150,9 @@
     --c-ocea-text: #E6EAE9;
     --c-ocea-text-2: var(--boira);
     --c-caustica: rgba(204, 208, 207, .07);
+    --google-fons: #131314;
+    --google-vora: #8E918F;
+    --google-text: #E3E3E3;
   }
 }
 :root[data-theme="dark"] {
@@ -191,6 +198,9 @@
   --c-ocea-text: #E6EAE9;
   --c-ocea-text-2: var(--boira);
   --c-caustica: rgba(204, 208, 207, .07);
+  --google-fons: #131314;
+  --google-vora: #8E918F;
+  --google-text: #E3E3E3;
 }
 
 /* ---------- OKLCH (C5) i vores amb transparència (C3) ----------
@@ -560,6 +570,24 @@ img { max-width: 100%; display: block; }
 }
 .boto .icona-svg { font-size: 1.05em; }
 
+/* Entrades alternatives (T-DX-195): el separador «o» entre el formulari i les altres maneres d'entrar,
+   i el botó de Google amb els colors, les vores i els espais de les seves pautes de marca (sense relleu). */
+.separador-o {
+  display: flex; align-items: center; gap: var(--e-3);
+  margin-block: var(--e-4); color: var(--c-text-2); font-size: var(--t-s);
+}
+.separador-o::before, .separador-o::after { content: ""; flex: 1; border-top: var(--v-fina) solid var(--c-linia); }
+.boto-google {
+  gap: calc(var(--e-2) + var(--e-1) / 2);  /* 10 px entre la G i el text, com demana Google */
+  padding-inline: var(--e-3);
+  background: var(--google-fons); color: var(--google-text); border-color: var(--google-vora);
+  box-shadow: none; font-size: var(--t-s);
+}
+.boto-google:hover { box-shadow: none; background: color-mix(in srgb, var(--google-fons), var(--google-text) 8%); }
+.boto-google:active { box-shadow: none; background: color-mix(in srgb, var(--google-fons), var(--google-text) 12%); }
+.boto-google img { display: block; inline-size: 20px; block-size: 20px; }
+@media (forced-colors: active) { .boto-google { border-color: ButtonText; } }
+
 /* Botó tàctil: una tecla de carcassa submarina. L'alvèol és enfonsat; la tecla
    té gruix (la vora inferior) i baixa en prémer. */
 .boto-tactil {
@@ -763,6 +791,13 @@ img { max-width: 100%; display: block; }
 .camp .ajuda { font-size: var(--t-s); color: var(--c-text-2); margin: 0; }
 .casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); }
 .casella input { width: var(--icona); height: var(--icona); margin-top: var(--e-1); accent-color: var(--c-mari); }
+/* Alternatives plegades (T-DX-190): opcions que no calen per a l'acció principal, a sota i tancades. */
+.alternatives { max-inline-size: var(--amplada-text); border-top: var(--v-fina) solid var(--c-linia); padding-top: var(--e-3); }
+.alternatives summary { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: var(--tactil); font-weight: var(--p-semi); cursor: pointer; list-style: none; }
+.alternatives summary::-webkit-details-marker { display: none; }
+.alternatives summary::after { content: "+"; font-size: var(--t-l); color: var(--c-text-2); }
+.alternatives[open] summary::after { content: "−"; }
+.alternatives[open] summary { margin-bottom: var(--e-3); }
 
 /* ==========================================================================
    Subratllat elàstic (navegació superior i pestanyes)
