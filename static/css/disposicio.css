@@ -86,6 +86,8 @@
 /* graella-targetes: tantes columnes com hi caben (1, 2 o 3) */
 .graella-targetes { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .graella-targetes > * { min-width: 0; }
+/* T-DX-115: una targeta que necessita amplada (un gràfic amb etiquetes, al dashboard) ocupa tota la fila */
+.graella-targetes > .targeta-ampla { grid-column: 1 / -1; }
 
 /* barra-filtres (T-DX-66): el formulari de filtres d'un llistat. Fa tota l'amplada del cos (no el
    --amplada-formulari); amb lloc, els camps en una fila que es parteix si no hi caben i els botons al

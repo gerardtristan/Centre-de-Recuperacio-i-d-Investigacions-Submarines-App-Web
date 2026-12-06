@@ -25,7 +25,7 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
     activitats» (`activities:mine`, #499). Transferències i pagaments a revisar (T-DX-121): la
     conciliació (T-M04-14) i els pagaments (T-M05b-16) ja tenen la seva llista «a revisar».
     El dashboard és a `/gestio/dashboard/` (T-DX-146). La portada, l'editor de la web i l'ajuda
-    ja són funcionals (T-M07-16)."""
+    ja són funcionals (T-M07-16). El gràfic de barres és al dashboard (T-M08-11, T-DX-202)."""
     for name in (
         "rols_permisos",
         "activitats",
@@ -37,6 +37,7 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
         "portada_publica",
         "editor_web",
         "ajuda",
+        "grafics",
     ):
         assert name not in SCREENS
 
