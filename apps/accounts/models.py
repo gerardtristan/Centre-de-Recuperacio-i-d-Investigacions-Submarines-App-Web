@@ -17,6 +17,7 @@ from django.core.validators import RegexValidator, validate_email
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -337,7 +338,7 @@ class EmailLinkRequest(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.purpose} {self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.purpose} {timezone.localtime(self.created_at):%Y-%m-%d %H:%M}"
 
 
 class FailedLogin(models.Model):
@@ -355,7 +356,7 @@ class FailedLogin(models.Model):
         indexes = [models.Index(fields=["ip_address", "created_at"], name="failedlogin_ip_idx")]
 
     def __str__(self):
-        return f"{self.ip_address} {self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.ip_address} {timezone.localtime(self.created_at):%Y-%m-%d %H:%M}"
 
 
 class AccountInvitation(models.Model):
@@ -392,4 +393,45 @@ class AccountInvitation(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.person_id} {self.created_at:%Y-%m-%d}"
+        return f"{self.person_id} {timezone.localdate(self.created_at):%Y-%m-%d}"
+
+
+class GoogleIdentity(models.Model):
+    """Compte de Google enllaçat a un compte personal (T-M01-54; decisió 108, D.2). Només
+    l'identificador estable de Google (`sub`): ni el testimoni ni cap altra dada. Un compte de
+    Google per compte personal. S'esborra en anonimitzar la persona (`privacy.anonymise`)."""
+
+    account = models.OneToOneField(
+        Account, on_delete=models.CASCADE, related_name="google_identity"
+    )
+    subject = models.CharField(_("identificador de Google"), max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("compte de Google enllaçat")
+        verbose_name_plural = _("comptes de Google enllaçats")
+
+    def __str__(self):
+        return f"Google de {self.account_id}"
+
+
+class Passkey(models.Model):
+    """Clau d'accés (WebAuthn) d'un compte personal (T-M01-55; decisió 108, D.3). Només la clau
+    pública, l'identificador de la credencial i el comptador: cap dada biomètrica (l'empremta o
+    la cara no surten mai del dispositiu). S'esborren en anonimitzar la persona."""
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="passkeys")
+    name = models.CharField(_("nom"), max_length=60)
+    credential_id = models.BinaryField(_("identificador de la credencial"), unique=True)
+    public_key = models.BinaryField(_("clau pública"))
+    sign_count = models.PositiveBigIntegerField(_("comptador"), default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(_("última entrada"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("clau d'accés")
+        verbose_name_plural = _("claus d'accés")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return self.name

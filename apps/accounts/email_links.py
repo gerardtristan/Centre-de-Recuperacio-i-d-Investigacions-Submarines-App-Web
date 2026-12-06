@@ -344,6 +344,12 @@ def reset_password(token: str, data=None, *, request=None) -> ResetResult:
             request=request,
         )
         form.save()
+        from . import google  # T-M01-54: Google es desenllaça (google importa aquest mòdul)
+
+        google.unlink(account, reason="password_reset", request=request)
+        from . import passkeys  # T-M01-55: les claus d'accés també
+
+        passkeys.remove_all(account, reason="password_reset", request=request)
         return ResetResult(account=account, done=True)
 
 
@@ -449,6 +455,9 @@ def confirm_email_change(token: str, *, request=None) -> Account | None:
     except IntegrityError:  # una altra confirmació simultània amb la mateixa adreça
         return None
     account.end_all_sessions()
+    from . import google  # T-M01-54: Google es desenllaça
+
+    google.unlink(account, reason="email_changed", request=request)
     audit.record(
         audit.Action.LOGIN_EMAIL_CHANGED,
         actor=account,

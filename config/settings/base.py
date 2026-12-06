@@ -119,6 +119,13 @@ FAKE_INTEGRATIONS_FORBIDDEN = False
 # contrasenya. Autenticació (D2): apagat fins que el responsable ho decideixi (P-707). Mai per a
 # l'entrada d'administració.
 PERSONAL_EMAIL_LOGIN_ENABLED = env.bool("PERSONAL_EMAIL_LOGIN_ENABLED", default=False)
+# T-M01-54 (108, D.2): «Continua amb Google» per als comptes personals. Sense les dues variables no
+# surt el botó ni respon cap ruta, encara que l'ajust `accounts.google_login_enabled` estigui encès.
+GOOGLE_OIDC_CLIENT_ID = env("GOOGLE_OIDC_CLIENT_ID", default="")
+GOOGLE_OIDC_CLIENT_SECRET = env("GOOGLE_OIDC_CLIENT_SECRET", default="")
+# Claus d'accés (T-M01-55): el domini i els orígens; buits, els de la petició.
+WEBAUTHN_RP_ID = env("WEBAUTHN_RP_ID", default="")
+WEBAUTHN_ORIGINS = env.list("WEBAUTHN_ORIGINS", default=[])
 
 # Prefix de les referències de transferència (RN-T20, VC-10): d'1 a 12 majúscules o xifres.
 TRANSFER_REFERENCE_PREFIX = env("TRANSFER_REFERENCE_PREFIX", default="CRIS")
