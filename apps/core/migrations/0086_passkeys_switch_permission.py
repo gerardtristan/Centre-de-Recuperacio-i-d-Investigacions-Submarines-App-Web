@@ -1,11 +1,14 @@
 """Permís per editar l'interruptor `accounts.passkeys_enabled` (T-M01-55; decisió 108, D.3):
-l'administrador (AJ01-10). L'interruptor continua apagat. Una versió nova de la matriu (060). La
+l'administrador (AJ01-10), i el del màxim de claus per compte (AJ01-11). L'interruptor continua apagat. Una versió nova de la matriu (060). La
 còpia fixa de les cel·les és la del catàleg d'aquest moment: una migració no importa el catàleg."""
 
 from django.db import migrations
 from django.db.models import Max
 
-CELLS = {"settings.edit.accounts.passkeys_enabled": {"administrator": "all"}}
+CELLS = {
+    "settings.edit.accounts.passkeys_enabled": {"administrator": "all"},
+    "settings.edit.accounts.passkeys_max": {"administrator": "all"},
+}
 NOTE = "Socis: entrar al compte personal amb una clau d'accés (T-M01-55; 108, D.3)."
 
 

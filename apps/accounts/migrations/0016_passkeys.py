@@ -1,5 +1,6 @@
 """T-M01-55 (108, D.3): les claus d'accés (WebAuthn) dels comptes personals i l'interruptor
-`accounts.passkeys_enabled`, apagat (D2: autenticació). A l'apartat «Socis» dels ajustos; el
+`accounts.passkeys_enabled`, apagat (D2: autenticació), i el màxim de claus per compte
+`accounts.passkeys_max` (10). A l'apartat «Socis» dels ajustos; el
 permís per editar-lo és a la migració 0086 de `core`."""
 
 import django.db.models.deletion
@@ -7,12 +8,23 @@ from django.conf import settings
 from django.db import migrations, models
 
 KEY = "accounts.passkeys_enabled"
+MAX_KEY = "accounts.passkeys_max"
 
 
 def load(apps, schema_editor):
     Setting = apps.get_model("core", "Setting")
     Setting.objects.get_or_create(
         key=KEY, defaults={"module": "members", "value_type": "boolean", "initial_value": False}
+    )
+    Setting.objects.get_or_create(
+        key=MAX_KEY,
+        defaults={
+            "module": "members",
+            "value_type": "integer",
+            "initial_value": 10,
+            "min_value": 1,
+            "max_value": 50,
+        },  # fmt: skip
     )
 
 
