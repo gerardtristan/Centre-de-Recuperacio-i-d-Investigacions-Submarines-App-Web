@@ -7,6 +7,7 @@ requeriments, les despeses lligades, els paquets i els avisos arriben amb les se
 
 from django.db import models
 from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import AppendOnlyModel
@@ -570,7 +571,7 @@ class JustificationPackage(AppendOnlyModel):
         ordering = ["application", "pk"]
 
     def __str__(self):
-        return f"{self.application_id}: {self.generated_at:%d/%m/%Y %H:%M}"
+        return f"{self.application_id}: {timezone.localtime(self.generated_at):%d/%m/%Y %H:%M}"
 
 
 class PackageSubmission(AppendOnlyModel):

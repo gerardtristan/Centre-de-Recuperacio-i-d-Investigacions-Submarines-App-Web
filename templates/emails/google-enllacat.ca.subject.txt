@@ -1,0 +1,1 @@
+{% load i18n %}{% if created %}{% translate "Has creat el compte del C.R.I.S. amb Google" %}{% else %}{% translate "Has enllaçat Google al teu compte del C.R.I.S." %}{% endif %}
