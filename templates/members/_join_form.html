@@ -54,6 +54,9 @@
 
   {% include "members/_join_variable.html" %}
 
+  {# T-M07-36d (108, C.3): fora de la part variable perquè la vista prèvia no la desmarqui; surt sempre. #}
+  {% with field=form.no_activity_info %}{% include "accounts/_camp.html" %}{% endwith %}
+
   <div class="accions"><button class="boto boto-principal" type="submit">{% if in_person %}{% translate "Desa la sol·licitud" %}{% else %}{% translate "Envia la sol·licitud" %}{% endif %}</button></div>
 </form>
 

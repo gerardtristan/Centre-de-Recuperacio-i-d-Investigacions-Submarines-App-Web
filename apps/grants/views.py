@@ -5,23 +5,29 @@ tria (amb el mes anterior i el següent) i, a sota, totes les dates a partir d'a
 Justificació d'una sol·licitud (T-M09A-10c; P-M09A-F, pas 3; AJ7): els paquets generats, amb els
 totals i les excloses; generar-ne un (AJ7 i AJ12), descarregar-lo (vista `private_file`, AJ12) i
 enviar-lo (la versió 1 la justifica; les següents, amb un requeriment obert). Els serveis
-(`package.py`) tornen a comprovar-ho tot."""
+(`package.py`) tornen a comprovar-ho tot.
+
+Responsable d'una sol·licitud (T-M09A-17; P-800, RN-RP-12; AJ4 sobre la sol·licitud): triar-ne
+un altre entre qui pot ser-ho, amb una nota opcional. Sense AJ4 (o, la Junta, si no és seva),
+«no trobat». `services.change_responsible` ho torna a comprovar."""
 
 import datetime
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 
-from . import package
+from . import package, services
 from .calendar import calendar
 from .justification import JUSTIFY
 from .models import GrantApplication, GrantRequirement
@@ -118,3 +124,59 @@ def justification_view(request, pk):
         "today": timezone.localdate(),
     }
     return render(request, "grants/justification.html", context)
+
+
+class ResponsibleForm(forms.Form):
+    responsible = forms.ModelChoiceField(
+        label=gettext_lazy("Persona responsable"),
+        queryset=services.responsible_people().none(),
+        help_text=gettext_lazy("Qui té el rol de tresorer, junta o administrador."),
+    )
+    note = forms.CharField(
+        label=gettext_lazy("Nota (opcional)"),
+        required=False,
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text=gettext_lazy("Queda al registre d'activitat. No hi escriguis dades personals."),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["responsible"].queryset = services.responsible_people().order_by(
+            "first_name", "last_name", "pk"
+        )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def responsible_view(request, pk):
+    application = get_object_or_404(
+        GrantApplication.objects.select_related("call", "responsible"), pk=pk
+    )
+    if not has_perm(request.user, services.PREPARE, application, write=True):
+        raise Http404
+    valid = services.responsible_people().filter(pk=application.responsible_id).exists()
+    form = ResponsibleForm(
+        request.POST or None, initial={"responsible": application.responsible_id if valid else None}
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            changed = services.change_responsible(
+                application,
+                form.cleaned_data["responsible"],
+                by=request.user,
+                note=form.cleaned_data["note"],
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            if changed:
+                messages.success(request, _("Responsable canviat."))
+            else:
+                messages.info(request, _("No s'ha canviat res: ja n'era el responsable."))
+            if not has_perm(request.user, services.PREPARE, application, write=True):
+                # La Junta que la traspassa ja no hi té AJ4: la mateixa adreça seria «no trobat».
+                return redirect("administration:grants_calendar")
+            return redirect("administration:grant_responsible", application.pk)
+    context = {"application": application, "form": form, "valid": valid}
+    return render(request, "grants/responsible.html", context)
