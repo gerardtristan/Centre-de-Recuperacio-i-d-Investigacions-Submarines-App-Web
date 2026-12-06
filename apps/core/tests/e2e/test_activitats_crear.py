@@ -3,10 +3,9 @@ responsable de cursos i sortides hi arriba pel menú, crea una sortida amb un ll
 preu estàndard, prova un preu diferent sense motiu i el desa amb motiu, i edita la fitxa.
 Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
 
-import datetime
-
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities import catalogue
@@ -22,7 +21,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     place = catalogue.create_place(by=manager, name="Cala inventada")
     catalogue.change_place_price(
         place, by=manager, price_member_cents=4500, price_non_member_cents=6000,
-        valid_from=datetime.date.today(), note="Preu inicial inventat.",
+        valid_from=timezone.localdate(), note="Preu inicial inventat.",
     )  # fmt: skip
 
     login_admin(page, live_server.url, manager.login)

@@ -8,6 +8,7 @@ from datetime import date
 import pytest
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
@@ -178,7 +179,7 @@ def test_no_field_writes_the_balance_and_no_iban_is_shown(treasurer):
 def test_an_invalid_date_is_an_error_and_the_balance_is_today(treasurer):
     html = page(treasurer, ACCOUNTS, on="no-es-una-data")
     assert 'aria-invalid="true"' in html
-    assert date.today().strftime("%d/%m/%Y") in html
+    assert timezone.localdate().strftime("%d/%m/%Y") in html
 
 
 # --- Moviments (C8 sense exportació, CA-T06.1, RNF-T4) -----------------------------------

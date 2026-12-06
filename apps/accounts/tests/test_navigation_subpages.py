@@ -46,6 +46,10 @@ STANDALONE = {
     "administration:website_featured",
     "administration:website_featured_add",
     "administration:website_featured_change",
+    # T-RP-02b: «Sense responsable», fins que DISSENY hi posi l'entrada del menú (T-DX-198).
+    "administration:orphans",
+    # T-M09A-17: el responsable d'una sol·licitud, des de «Sense responsable» (T-DX-199).
+    "administration:grant_responsible",
 }
 
 
