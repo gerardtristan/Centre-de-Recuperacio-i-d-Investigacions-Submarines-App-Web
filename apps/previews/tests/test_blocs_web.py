@@ -118,3 +118,19 @@ def test_club_data_blocks_show_an_empty_state_and_escape_the_items():
     assert _render({"kind": "featured_trip", "activity": None}).strip() == ""
     xifres = _render({"kind": "key_figures", "items": [{"value": "1954", "label": "Any"}] * 3})
     assert "bloc-xifres-3" in xifres
+
+
+def test_club_data_follows_the_renderer_contract():
+    """Les fetes arriben sense `url` (cap enllaç trencat); les preguntes, a `questions`."""
+    fet = {"title": "Neteja", "kind_label": "Sortida", "url": None, "start": None}
+    html = _render({"kind": "past_activities", "items": [fet], "layout": "list"})
+    assert "Neteja" in html and 'href="None"' not in html and "<a " not in html.split("<h3>")[1]
+    faq = _render(
+        {
+            "kind": "faq_topic",
+            "topic_name": "Quotes",
+            "questions": [{"question": "<i>Q</i>", "answer": "R"}],
+        }
+    )
+    assert "&lt;i&gt;Q&lt;/i&gt;" in faq and "Encara no hi ha preguntes" not in faq
+    assert "<h2>" not in _render({"kind": "faq_topic", "topic_name": "", "questions": []})

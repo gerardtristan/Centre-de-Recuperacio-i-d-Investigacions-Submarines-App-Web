@@ -211,7 +211,7 @@ CONTEXT = {
                 {
                     "kind": "faq_topic",
                     "topic_name": _("Quotes"),
-                    "items": [
+                    "questions": [
                         {
                             "question": _("Quan es paga la quota?"),
                             "answer": _("Text d'exemple: un cop l'any."),

@@ -1,9 +1,9 @@
 {% load i18n %}
-{# T-M07-19: una activitat d'un bloc de dades del club (`item` resolt pel renderitzador, sense noms de persones; RN-M07-21). #}
+{# T-M07-19: una activitat d'un bloc de dades del club (`item` resolt pel renderitzador, sense noms de persones; RN-M07-21). Les fetes arriben sense `url` (el seu detall públic ja no hi és): sense enllaç. #}
 <article class="bloc-activitat">
   {% if item.photo %}{% include "website/blocs/_foto.html" with media=item.photo %}{% endif %}
   <p class="etiqueta-seccio">{{ item.kind_label }}</p>
-  <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+  <h3>{% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
   <p class="bloc-activitat-dades"><time datetime="{{ item.start|date:'Y-m-d' }}">{{ item.start|date:"d/m/Y" }}</time>{% if item.price %} · <span class="import">{{ item.price }}</span>{% endif %}</p>
   {% if item.places_left == 0 %}<p class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Places exhaurides" %}</p>
   {% elif item.places_left %}<p class="text-2">{% blocktranslate count n=item.places_left %}Queda {{ n }} plaça{% plural %}Queden {{ n }} places{% endblocktranslate %}</p>{% endif %}
