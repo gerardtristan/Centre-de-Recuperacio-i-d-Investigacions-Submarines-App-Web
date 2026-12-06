@@ -697,3 +697,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
 | [T-DX-176](T-DX-176.md) | El menú del peu a la web pública (enllaços del menú «peu» a sobre del text desat) | 06/12/2026 03:26 | 0c745529 | 2 noves, 1 ampliada | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |
+| [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |

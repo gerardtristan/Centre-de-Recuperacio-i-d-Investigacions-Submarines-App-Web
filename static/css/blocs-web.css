@@ -147,7 +147,7 @@ button.bloc-video-marc { cursor: pointer; }
 .bloc-llista-activitats .bloc-activitat img { display: none; }  /* la llista és compacta; les fotos, a les targetes */
 .bloc-noticia { display: grid; gap: var(--e-1); }
 .bloc-noticia > * { margin: 0; }
-.bloc-noticia h3 { font-size: var(--t-l); }
+.bloc-noticia :is(h2, h3) { font-size: var(--t-l); }  /* h2 a la llista de notícies (T-DX-174), h3 dins d'un bloc */
 .bloc-noticia img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); }
 @media (min-width: 600px) { .bloc-noticies.es-targetes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Xifres destacades: el número gran amb la tipografia de títol i xifres tabulars (D7, D16) */
