@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% translate "Hola," %}
+
+{% if created %}{% translate "S'ha creat el teu compte de l'àrea de socis del C.R.I.S. amb «Continua amb Google». Per entrar, fes servir el mateix botó." %}{% else %}{% translate "S'ha enllaçat un compte de Google al teu compte de l'àrea de socis del C.R.I.S. A partir d'ara s'hi pot entrar amb «Continua amb Google»." %}{% endif %}
+
+{% translate "Ho pots desfer a «Seguretat del compte», amb el botó «Desenllaça Google». Aquest correu només és un avís: no porta cap enllaç." %}
+
+{% translate "Si no has estat tu, canvia la contrasenya amb «He oblidat la contrasenya» (això també desenllaça Google) i avisa el club responent aquest correu." %}
+{% endautoescape %}

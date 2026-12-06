@@ -1,0 +1,8 @@
+{% load i18n %}
+{# T-M01-54 (108, D.2): «Continua amb Google». Començar és un POST amb CSRF. Només a l'entrada personal i a «Crea el compte», mai a l'administració. Excepció acotada a les dades a la UE (proveïdors i dades a la UE): ho diem a la persona abans que triï. #}
+<form class="formulari" method="post" action="{% url 'accounts:google_start' %}">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <div class="accions"><button class="boto" type="submit">{% translate "Continua amb Google" %}</button></div>
+  <p class="text-2">{% translate "Google sabrà que entres al C.R.I.S.; nosaltres només en rebem el teu nom i el correu." %}</p>
+</form>
