@@ -27,8 +27,6 @@ from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
 from ..permissions import ENVIRONMENT, can
 from . import see_other
 
-# L'autor que es registra quan no se sap: un ajust del 07 (`website/0034`), el crèdit de la web.
-UNKNOWN_AUTHOR = "website.unknown_author"
 AUTHOR_HELP = gettext_lazy(
     "Si no se sap, deixa-ho buit o escriu-hi «%(unknown)s»: si es publica a la web, el crèdit serà "
     "«Foto: %(unknown)s»."
@@ -36,7 +34,7 @@ AUTHOR_HELP = gettext_lazy(
 
 
 def _unknown_author() -> str:
-    return business_settings.get(UNKNOWN_AUTHOR)
+    return business_settings.get(environment_photos.UNKNOWN_AUTHOR)
 
 
 class PhotoForm(forms.Form):
@@ -54,10 +52,6 @@ class PhotoForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["author"].help_text = AUTHOR_HELP % {"unknown": _unknown_author()}
-
-    def clean_author(self):
-        """T-M02-57 (P-41, decisió 110): sense autor conegut, es desa el del club."""
-        return self.cleaned_data["author"].strip() or _unknown_author()
 
 
 class RetirePhotoForm(forms.Form):

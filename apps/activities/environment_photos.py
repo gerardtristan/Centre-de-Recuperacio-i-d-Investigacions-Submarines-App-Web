@@ -5,7 +5,8 @@ de persones) i aquí hi ha l'opció **més conservadora**, darrere de l'interrup
 `activities.environment_photos_enabled`, **apagat**:
 - **Qui:** AC14 per pujar, marcar i retirar; amb «Cons.» (la junta), només veure.
 - **Què:** JPEG o PNG (`core.validate_upload`), sense metadades (EXIF, XMP, IPTC, comentaris i
-  text del PNG; `card_photos.strip_*`), amb l'autor i el permís d'ús de l'autor obligatoris.
+  text del PNG; `card_photos.strip_*`), amb el permís d'ús de l'autor obligatori. Sense autor
+  conegut, es desa el valor de l'ajust `website.unknown_author` (T-M02-57; P-41, decisió 110).
 - **Com es desa:** xifrada a l'aplicació (`core.files`, tipus `environment_photo`, la clau que ja
   hi ha), mai amb adreça pública. Només l'obre la vista de fitxers amb AC14, amb registre, i
   amb l'interruptor encès; una foto retirada ja no s'obre.
@@ -29,6 +30,8 @@ SWITCH = "activities.environment_photos_enabled"
 UPLOADED = "activities.environment_photo.uploaded"
 MARKED = "activities.environment_photo.publishable"
 RETIRED = "activities.environment_photo.retired"
+# L'autor que es registra quan no se sap: un ajust del 07 (`website/0034`), el crèdit de la web.
+UNKNOWN_AUTHOR = "website.unknown_author"
 PHOTO_TYPES = frozenset({"image/jpeg", "image/png"})
 _STRIP = {"image/jpeg": strip_jpeg, "image/png": strip_png}
 _EXTENSION = {"image/jpeg": "jpg", "image/png": "png"}
@@ -63,7 +66,7 @@ def upload(
     result = environment.results_for(activity)
     if result is None:
         raise ValidationError(_("Primer cal registrar els resultats de la sortida."))
-    author = (author or "").strip()
+    author = (author or "").strip() or business_settings.get(UNKNOWN_AUTHOR)
     if not author or not usage_permission:
         raise ValidationError(_("Cal l'autor de la foto i el seu permís d'ús."))
     content_type = files.validate_upload(uploaded, allowed=PHOTO_TYPES)
