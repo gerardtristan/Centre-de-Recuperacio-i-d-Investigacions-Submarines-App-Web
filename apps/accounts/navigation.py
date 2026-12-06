@@ -35,6 +35,7 @@ BASE_ROUTES = {
     "administration:home": ((),),
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
+    "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
@@ -332,8 +333,8 @@ ENTRIES = (
     (
         "administration:grants_calendar",
         _("Calendari d'ajuts"),
-        ("administration:grant_justification",),
-    ),  # T-M09A-05 i 10c; lloc: DISSENY
+        ("administration:grant_justification", "administration:grant_responsible"),
+    ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
         _("Tresoreria: comptes i saldos"),
@@ -430,6 +431,7 @@ ENTRIES = (
             "administration:account_deactivate",  # T-RP-02d
         ),
     ),
+    ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
     (
@@ -517,6 +519,7 @@ GROUPS = (
             "administration:gdpr_requests",
             "administration:locked_data",
             "administration:accounts",
+            "administration:orphans",
             "administration:permission_matrix",
             "administration:audit_log",
         ),
