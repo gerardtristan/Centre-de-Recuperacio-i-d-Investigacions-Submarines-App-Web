@@ -2197,3 +2197,15 @@ noves:
       Les fotos grans es veuen com a obra de l'autor i és on s'espera el crèdit; a les miniatures de les targetes el crèdit
       ja és a la notícia o al detall. A és el que hi ha; C omple les targetes de text petit; D separa el crèdit de la foto.
     data: 2026-12-06
+  P-845:
+    opcions:
+      A: "Canviar els textos per dir que la foto es pot publicar a la web del club amb el nom de l'autor com a crèdit i demanar aquest permís explícit."
+      B: "Publicar només amb «Foto: C.R.I.S.», mai el nom d'un soci."
+      C: "L'autor tria a cada foto si vol sortir amb nom o com a C.R.I.S."
+      D: "Les fotos del 02 no es publiquen mai al 07."
+    recomanada: A
+    perque: >-
+      Avui el text promet un ús intern que el 07 ja no compleix: el permís ha de dir el que es farà, i la 110 vol
+      el nom de l'autor com a crèdit. B treu el crèdit que demana la 110; C afegeix una tria a cada foto; D deixa
+      la web sense les fotos de les sortides.
+    data: 2026-12-06
