@@ -18,6 +18,7 @@ from apps.members.tests.test_join import (  # noqa: F401 (fixtures texts i secre
 )
 from apps.members.tests.test_join_041 import GUARDIAN, GUARDIAN_EMAIL, UNDER14
 from apps.website import clients
+from apps.website.models import ClientObjection
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("texts")]
 EMAIL = "laia.dorada@example.org"  # el de `form_data`
@@ -61,3 +62,18 @@ def test_ticked_for_a_minor_the_guardian_email_says_no_too():
 def test_ticked_in_person(secretary):  # noqa: F811
     assert admin_client(secretary).post(reverse(IN_PERSON), form_data(**NO)).status_code == 303
     assert clients.objected(EMAIL)
+
+
+def test_ticked_for_a_minor_without_own_email_saves_no_empty_address():
+    # `join.submit` passa {correu escrit, adreça del rebut}: un menor sense correu propi hi posa
+    # "", i `clients.object_to` no ha de desar-ne cap «no» (cap hash d'una adreça buida).
+    data = form_data(birth_date=UNDER14, contact_email="", **GUARDIAN, **NO)
+    assert visitor().post(reverse(PUBLIC), data).status_code == 303
+    assert clients.objected(GUARDIAN_EMAIL)
+    assert ClientObjection.objects.count() == 1
+
+
+@pytest.mark.parametrize("empty", ["", "   ", None])
+def test_object_to_ignores_an_empty_address(empty):
+    clients.object_to(empty)
+    assert not ClientObjection.objects.exists()
