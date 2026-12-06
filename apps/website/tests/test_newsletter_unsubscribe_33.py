@@ -83,7 +83,7 @@ def test_opening_the_link_only_shows_the_page(client, sub):
     assert "boto-principal" in buttons[0] and 'value="baixa"' in buttons[0]
     assert sum("boto-principal" in b for b in buttons) == 1
     assert page.index("m de baixa</button>") < page.index("<details")
-    assert "<details open" not in page
+    assert '<details class="alternatives" open' not in page
     assert sub.email not in page
 
 
@@ -138,7 +138,7 @@ def test_the_alternatives_are_a_setting_and_saving_one_does_not_unsubscribe(clie
 
 def test_an_alternative_not_in_the_setting_is_not_saved(client, sub):
     response = client.post(_url(sub.token), {"accio": "preferencia", "choice": "Cada dia"})
-    assert "<details open" in response.content.decode()
+    assert '<details class="alternatives" open' in response.content.decode()
     sub.refresh_from_db()
     assert sub.preference == "" and sub.status == S.CONFIRMED
 
@@ -214,5 +214,8 @@ def test_the_less_link_of_the_footer_opens_the_alternatives(client, sub):
         newsletter.TEMPLATE, "ca", {"subject": "s", "body": "b", "unsubscribe_url": "https://x/b/"}
     )[1]
     assert "https://x/b/?menys" in footer
-    assert "<details open" in client.get(_url(sub.token) + "?menys").content.decode()
+    assert (
+        '<details class="alternatives" open'
+        in client.get(_url(sub.token) + "?menys").content.decode()
+    )
     assert _status(sub) == S.CONFIRMED
