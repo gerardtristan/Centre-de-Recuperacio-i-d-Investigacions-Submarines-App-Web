@@ -683,17 +683,6 @@ opcions:
       complir els punts; la C també serveix, però demana canviar la checklist.
     data: 2026-11-17
 
-  P-330:
-    opcions:
-      A: No; el rol nou val a la petició següent i la sessió ja es va obrir amb TOTP.
-      B: Sí, quan el rol assignat dona accés a dades personals o a diners; cal marcar quins permisos ho fan.
-      C: Sí, sempre que s'assigna qualsevol rol; el compte afectat torna a entrar amb TOTP.
-    recomanada: C
-    perque: >-
-      És la lectura més segura de RN-RP-11 i no demana classificar cada permís; l'únic cost és que el compte
-      afectat torna a entrar, i assignar rols passa poques vegades.
-    data: 2026-11-17
-
   P-337:
     opcions:
       A: No; el registre ja guarda qui l'ha casada, els càrrecs i que ha estat a mà.
@@ -1417,17 +1406,6 @@ opcions:
       És la més propera per a cada una i no esborra res; les pàgines inicials reals (T-M07-37)
       podran canviar la plantilla des de l'editor.
     data: 2026-11-28
-  P-751:
-    opcions:
-      A: "Com s'ha fet: la galeria de cartells a «/galeria-d-activitats/» (el menú «Activitats» hi porta) i les àncores del menú (`/#qui-som`, `/#serveis`, `/#on-som`) a la portada, que encara no porta les marques de secció."
-      B: "El menú «Activitats» porta a la llista real del 02 (`/activitats/`) i la galeria de cartells queda fora del menú."
-      C: "Una sola pàgina «Activitats»: la llista del 02 i, a sota, els cartells antics, a l'adreça del 02."
-    recomanada: B
-    perque: >-
-      La llista del 02 és la que es manté al dia sola i porta a inscriure's; els cartells són
-      història. A és el que fa servir ara el carril perquè és el mateix menú que la web actual, i
-      passar a B és editar un enllaç. Les àncores necessiten un camp d'àncora al bloc de títol.
-    data: 2026-11-30
 noves:
   P-412:
     opcions:
@@ -1843,15 +1821,6 @@ noves:
       És el mínim que l'addenda demana i es pot ampliar sense tocar dades: un menú «peu» fa servir
       el mateix model quan es demani.
     data: 2026-11-27
-  P-720:
-    opcions:
-      A: "Es manté: entrades de menú amb àncora a una secció de la portada (cal que `MenuItem` admeti `#secció`)."
-      B: "Pàgines pròpies «Qui som», «Serveis» i «On som / Contacte» (llista de F §8.2), amb el mateix ordre al menú."
-      C: "A per a les pàgines inicials i B quan hi hagi més contingut de cada secció."
-    recomanada: A
-    perque: >-
-      El propietari vol les pàgines inicials amb el mateix menú; una àncora és un camp de text més a `MenuItem` i passar a B més endavant és editar el menú, sense dades.
-    data: 2026-11-27
   P-721:
     opcions:
       A: "Es manté: enllaços externs a OneDrive."
@@ -2010,16 +1979,6 @@ noves:
       Compleix la 108 per al titular, que té el correu verificat, sense subscriure ningú que no
       ho hagi fet ell mateix amb el butlletí encès; B es pot fer més endavant amb una ordre.
     data: 2026-11-27
-  P-707:
-    opcions:
-      A: "Enllaç d'un sol ús de 15 minuts amb el botó «Entra», apagat fins que el responsable l'encengui."
-      B: "Codi de sis xifres pel correu (es pot escriure en un altre dispositiu), també apagat."
-      C: "Enllaç i codi alhora."
-      D: "Encès ja a producció."
-    recomanada: A
-    perque: >-
-      Reaprofita els enllaços del correu que ja hi ha (límits, testimoni signat d'un sol ús) i no
-      deixa entrar sense prémer el botó; el codi és útil, però cal un comptador d'intents propi.
   P-740:
     opcions:
       A: "Verificació des d'un altre navegador amb contrasenya nova, reenviament a una adreça pendent, purga a les 48 hores i invitació a la persona que ja existeix."
@@ -2043,18 +2002,6 @@ noves:
       És una qüestió d'ordre de tasques: res no és a producció i la T-M01-53 ja és al pla. C desfaria
       la decisió 108 i D faria creure que cal fer-se soci per apuntar-se a una activitat.
     data: 2026-11-27
-  P-693:
-    opcions:
-      A: "El 07 dona el servei per dir que no; cada mòdul (01, 02, 06) hi posa la casella en una tasca pròpia; els socis sense cap pagament no reben res fins que paguin."
-      B: "Afegir ara també els socis actius encara que no hagin pagat per la plataforma."
-      C: "Posar la casella només a «Fer-se soci» i deixar les inscripcions i les llicències sense."
-      D: "No fer l'excepció de client: només el butlletí amb consentiment."
-    recomanada: A
-    perque: >-
-      Respecta que cada formulari és del seu mòdul i dona d'alta només qui ha contractat de debò (el
-      que demana l'art. 21.2). B inclouria socis migrats sense saber com es va obtenir el correu; C
-      deixaria sense casella dos dels tres casos. Tot és apagat fins que la gestoria respongui la P-710.
-    data: 2026-11-28
   P-770:
     opcions:
       A: "Benvinguda i seguiment darrere de `website.join_emails_enabled`, apagat i sense permís per encendre'l fins que la gestoria digui si són comunicació comercial (LSSI, art. 21)."
@@ -2090,30 +2037,6 @@ noves:
       porta la web el pot canviar sense codi. C es fa llarga amb els anys i D obliga a triar un any
       abans de veure les últimes.
     data: 2026-11-30
-  P-772:
-    opcions:
-      A: "Interruptor `website.public_home_enabled`, apagat: encès, qui no té sessió veu la pàgina publicada amb la plantilla «Portada» i qui en té (o en tenia fa poc) va a l'àrea del soci o a l'entrada, com ara."
-      B: "La portada pública per a tothom a `/` i l'àrea del soci a una adreça pròpia (`/socis/`), també per a l'app instal·lada."
-      C: "La portada pública a `/` per a tothom, també amb sessió, amb un enllaç a l'àrea del soci."
-      D: "Deixar `/` com ara i servir la portada a `/inici/`."
-    recomanada: A
-    perque: >-
-      No canvia res per a cap soci mentre és apagat i, encès, no trenca l'app instal·lada ni els
-      enllaços que porten a `/`. B és més net però canvia l'adreça d'inici de l'app i dels correus;
-      C obliga el soci a fer un clic més cada vegada; totes dues es poden fer després sense tocar dades.
-    data: 2026-11-30
-  P-773:
-    opcions:
-      A: "«Per pàgina» només sobre les pàgines assignades; crear pàgines, les destacades i els blocs compartits, només amb l'abast «Sí»."
-      B: "Com A, però qui té «per pàgina» pot crear pàgines noves, que se li assignen soles."
-      C: "Com A, però també pot triar les activitats destacades."
-      D: "Com A, però també pot canviar els blocs compartits que surten a les seves pàgines."
-    recomanada: A
-    perque: >-
-      És el mínim que l'addenda demana i no deixa que algú amb poques pàgines canviï la portada
-      (destacades) ni pàgines d'altres (blocs compartits). B i C es poden afegir després sense
-      tocar dades; D afectaria pàgines que no són seves.
-    data: 2026-11-30
   P-774:
     opcions:
       A: "Deixar-ho com és (el fitxer sencer) i provar-ho en un iPhone real abans d'encendre la pujada de vídeos."
@@ -2125,18 +2048,6 @@ noves:
       La pujada de vídeos és apagada (P-687) i cap visitant no en veu cap. Provar-ho en un iPhone
       diu si cal B, que és un canvi petit a la vista; C trauria el control per petició.
     data: 2026-11-30
-  P-775:
-    opcions:
-      A: "La baixa (pàgina i POST d'un clic) funciona sempre, també amb el butlletí apagat; la resta de rutes, «no trobat». Ajustar el CA-M07-10 perquè ho digui."
-      B: "Tot «no trobat» amb el butlletí apagat, com diu el CA-M07-10, i no enviar mai el seguiment amb el butlletí apagat."
-      C: "Com A, i a més la pàgina de baixa diu que el butlletí ara no s'envia."
-      D: "Com B, però amb una pàgina fixa que digui que no s'envia res i doni el correu del club."
-    recomanada: A
-    perque: >-
-      La LSSI demana que la baixa funcioni sempre i en correus ja enviats; A és el més segur i
-      només canvia una ruta. B deixaria sense baixa els butlletins ja rebuts si algú apaga
-      l'interruptor.
-    data: 2026-11-30
   P-428:
     opcions:
       A: "Dues alternatives: «Només les sortides i els cursos» i «Un resum al mes» (llista editable a Ajustos)."
@@ -2147,36 +2058,3 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
-  P-800:
-    opcions:
-      A: "Una pantalla del 09 per canviar el responsable (amb nota i registre), enllaçada des de «Sense responsable» (construïda a la T-M09A-17)."
-      B: "Afegir ara un servei i una pantalla mínima per canviar el responsable dins la T-RP-02b."
-      C: "Deixar les sol·licituds d'ajut fora de «Sense responsable» fins que hi hagi la fitxa."
-    recomanada: A
-    perque: >-
-      La llista ja avisa l'administrador sense tocar les dades; canviar el responsable és un canvi de
-      dades del 09 amb el seu permís i registre, i val més fer-lo amb la fitxa de la sol·licitud que
-      improvisar-lo des del nucli. C amagaria justament el cas que RN-RP-12 vol fer visible.
-    data: 2026-12-05
-  P-801:
-    opcions:
-      A: "Activitats editables, sessions futures no cancel·lades i sol·licituds d'ajut no tancades."
-      B: "També les activitats finalitzades fins que es tanquin econòmicament."
-      C: "Només les activitats i sessions que comencen d'aquí a un termini configurable."
-    recomanada: A
-    perque: >-
-      Són els objectes on encara es pot triar un responsable nou a la seva fitxa; una activitat
-      finalitzada ja no s'edita, i un termini afegiria un ajust que ningú no ha demanat.
-    data: 2026-12-05
-  P-810:
-    opcions:
-      A: "Norma a CLAUDE.md: a l'arbre principal, cap pytest a mà sobre la base de sempre; les proves a mà, amb night_run i una base night_* (com els carrils)."
-      B: "Un guard a conftest.py que agafi el mateix bloqueig de la verificació en tota execució e2e sobre la base de sempre."
-      C: "Cap canvi: la T-M00-07d ja separa el hook i la verificació completa; dues proves a mà alhora són rares."
-      D: "Cap sessió no treballa a l'arbre principal: cadascuna al seu arbre de treball de D:."
-    recomanada: A
-    perque: >-
-      És una línia de norma, sense codi, i és el que ja fan els carrils amb night_run. B afegeix codi a totes les
-      proves per un cas rar; C deixa obert el mateix error entre dues proves a mà; D canvia com treballa la sessió de
-      DISSENY.
-    data: 2026-12-06
