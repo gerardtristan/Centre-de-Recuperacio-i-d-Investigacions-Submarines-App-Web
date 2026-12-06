@@ -716,6 +716,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-180](T-DX-180.md) | La foto real al selector de fotos de l'editor (miniatura de 480 px retallada al centre) | 06/12/2026 08:17 | ad0484f3 | 1 ampliada (e2e) | [A comprovar] |
 | [T-DX-179](T-DX-179.md) | Gràfic de barres amb taula alternativa per al dashboard (T-M08-11) | 06/12/2026 10:51 | c5a4370c | 4 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
+| [T-DX-202](T-DX-202.md) | Treure la pantalla en construcció «Gràfics»: el dashboard ja fa servir el gràfic de barres | 06/12/2026 17:23 | 7779a706 | 1 moguda (e2e), 1 ampliada | [A comprovar] |
 | [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
 | [T-DX-195 i T-DX-196](T-DX-195-196.md) | «Continua amb Google» amb la «G» oficial i els colors de Google, el separador «o», la icona de la clau d'accés i les accions de cada clau | 06/12/2026 13:38 | 5dfd347c | 4 noves, 1 ampliada (e2e) | [A comprovar] |
