@@ -56,6 +56,7 @@ def test_without_range_the_whole_video_comes_with_accept_ranges(client, video):
         ("bytes=1000-99999", 1000, SIZE - 1),  # la fi passa del fitxer: s'escurça
         ("bytes=-5000", 0, SIZE - 1),  # el sufix és més llarg que el fitxer: sencer
         ("bytes=1035-1035", 1035, 1035),
+        ("Bytes=0-9", 0, 9),  # la unitat no distingeix majúscules (RFC 9110)
     ],
 )
 def test_a_range_gives_206_with_only_that_piece(client, video, header, start, end):
@@ -79,7 +80,16 @@ def test_a_range_outside_the_file_gives_416(client, video, header):
 
 
 @pytest.mark.parametrize(
-    "header", ["bytes=0-1,5-9", "items=0-1", "bytes=9-3", "bytes=abc", "bytes=-", "bytes= 1-2"]
+    "header",
+    [
+        "bytes=0-1,5-9",
+        "items=0-1",
+        "bytes=9-3",
+        "bytes=abc",
+        "bytes=-",
+        "bytes= 1-2",
+        "bytes=" + "1" * 5000 + "-",
+    ],  # massa xifres: `int()` aixecaria ValueError (500)
 )
 def test_a_malformed_or_multiple_range_is_served_whole(client, video, header):
     response = client.get(video, HTTP_RANGE=header)

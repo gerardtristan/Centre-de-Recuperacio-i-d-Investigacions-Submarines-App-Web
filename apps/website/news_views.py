@@ -27,7 +27,8 @@ from .views import switched_on
 # D2 (pla d'acceleració F2-6): apagat, cap foto pública; les notícies es veuen sense.
 IMAGES = "website.public_images_enabled"
 # P-774: un sol rang, `bytes=inici-fi`, `bytes=inici-` o `bytes=-sufix` (RFC 9110 §14.1.2).
-BYTE_RANGE = re.compile(r"bytes=(\d*)-(\d*)")
+# Fins a 15 xifres: més no cap en cap fitxer, i `int()` aixeca ValueError passades les 4.300.
+BYTE_RANGE = re.compile(r"bytes=(\d{0,15})-(\d{0,15})", re.IGNORECASE)
 CHUNK = 64 * 1024  # mida de lectura del tros, no un valor de negoci
 
 
