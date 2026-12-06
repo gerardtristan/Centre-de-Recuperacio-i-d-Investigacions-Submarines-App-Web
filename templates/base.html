@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="{% static 'css/oleaje.css' %}">
   <link rel="stylesheet" href="{% static 'css/monograma.css' %}">
   <link rel="stylesheet" href="{% static 'css/menu-public.css' %}">
+  {# T-DX-185: sense l'estil en línia dels indicadors de l'HTMX (cap pantalla no en fa servir), perquè la CSP de la web pública no hagi d'admetre cap estil en línia. #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
   <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/errata.js' %}" defer></script>
   <script src="{% static 'js/eclipse.js' %}" defer></script>
