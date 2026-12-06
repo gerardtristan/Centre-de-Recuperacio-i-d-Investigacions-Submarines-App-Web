@@ -1,0 +1,9 @@
+{# T-M07-19 (RN-M07-15): de 2 a 24 fotos en 2, 3 o 4 columnes (al mòbil, dues com a màxim). #}
+{% if block.media %}
+<figure class="bloc bloc-gallery bloc-amplada-wide">
+  <ul class="bloc-galeria bloc-galeria-{{ block.columns|default:3 }}">
+    {% for media in block.media %}<li>{% include "website/blocs/_foto.html" %}</li>{% endfor %}
+  </ul>
+  {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+</figure>
+{% endif %}

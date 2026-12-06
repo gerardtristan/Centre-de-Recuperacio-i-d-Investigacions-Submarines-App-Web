@@ -1,0 +1,17 @@
+{% load i18n static %}
+{# T-M07-19 (RN-M07-09, 26; CA-M07-25): vídeo propi o YouTube amb clic per carregar. Abans del clic, només la miniatura nostra i l'avís (`notice`, P-574), que és el nom del botó: cap petició a Google. En prémer, `video-web.js` (T-M07-23) canvia el botó per l'iframe de `embed_url` (youtube-nocookie.com). #}
+<figure class="bloc bloc-video bloc-amplada-{{ block.width|default:'normal' }}"{% if block.source != "own" %} data-video-youtube data-embed="{{ block.embed_url }}" data-titol="{{ block.title }}"{% endif %}>
+  {% if block.source == "own" %}
+    <video class="bloc-video-marc" controls preload="none"{% if block.thumbnail %} poster="{{ block.thumbnail.url }}"{% endif %}>
+      <source src="{{ block.video.url }}" type="video/mp4">
+      <a href="{{ block.video.url }}">{% translate "Baixa el vídeo" %}</a>
+    </video>
+  {% else %}
+    <button type="button" class="bloc-video-marc" data-video-carrega>
+      {% if block.thumbnail %}<img src="{{ block.thumbnail.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+      <span class="bloc-video-play"><span class="bloc-video-icona" aria-hidden="true">▶</span><span>{{ block.notice }}</span></span>
+    </button>
+    <script src="{% static 'js/video-web.js' %}" defer></script>
+  {% endif %}
+  {% if block.title %}<figcaption>{{ block.title }}</figcaption>{% endif %}
+</figure>

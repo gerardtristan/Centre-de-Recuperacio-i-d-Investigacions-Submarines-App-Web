@@ -1,0 +1,2 @@
+{# T-M07-19: una foto de la biblioteca o d'una activitat (`media` resolt). El text alternatiu és el de la foto (RN-M07-22). #}
+<img src="{{ media.url }}" alt="{{ media.alt_text }}"{% if media.width %} width="{{ media.width }}" height="{{ media.height }}"{% endif %} loading="lazy" decoding="async">
