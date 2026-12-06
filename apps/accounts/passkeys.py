@@ -1,8 +1,8 @@
 """Claus d'accés (passkeys, WebAuthn) dels comptes personals (T-M01-55; decisió 108, D.3).
 
 - Només comptes personals: l'entrada amb clau només troba claus de comptes personals actius i no
-  bloquejats; l'administració continua amb nom d'usuari i TOTP. Amb doble factor actiu, l'entrada
-  continua demanant el codi (P-792).
+  bloquejats; l'administració continua amb nom d'usuari i TOTP. La clau amb verificació de
+  l'usuari ja és el doble factor: amb el TOTP actiu, no es demana el codi (P-792 B, decisió 109).
 - Claus detectables (sense escriure el correu) i verificació de l'usuari obligatòria (Face ID,
   empremta o PIN, al dispositiu). Del dispositiu només es desa la clau pública, l'identificador
   i el comptador: cap dada biomètrica. Un comptador que no creix (clau clonada) no entra i
@@ -158,8 +158,9 @@ def login_options(request) -> str:
 
 
 def authenticate(request, credential: str):
-    """El compte personal de la clau si la resposta és vàlida; None si no (també si el compte no
-    és personal). L'estat del compte (actiu, bloquejat) el comprova qui crida."""
+    """La clau (amb el seu compte personal) si la resposta és vàlida i ha verificat la persona;
+    None si no (també si el compte no és personal). L'estat del compte (actiu, bloquejat) el
+    comprova qui crida."""
     state = _take(request, LOGIN_KEY)
     if state is None:
         return None
@@ -195,9 +196,11 @@ def authenticate(request, credential: str):
                              details={"passkey": passkey.pk, "reason": "sign_count"},
                              request=request)  # fmt: skip
             return None
+        if not verified.user_verified:  # defensa en profunditat: la UV és el doble factor
+            return None
         passkey.sign_count, passkey.last_used_at = verified.new_sign_count, timezone.now()
         passkey.save(update_fields=["sign_count", "last_used_at"])
-    return passkey.account
+    return passkey
 
 
 def rename(passkey, name: str, *, request) -> None:

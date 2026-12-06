@@ -53,6 +53,9 @@ BASE_ROUTES = {
     "administration:website_help": ((("website.help", READ),),),  # WP4 (T-DX-150)
     "administration:website_tutorials": ((("website.help", READ),),),  # WP4 (T-DX-151)
     "administration:website_pages": ((("website.pages", WRITE),),),  # WP1 (T-DX-160)
+    # WP1a amb l'abast «Sí»: les destacades són de tota la web (T-M07-26b; T-DX-165).
+    "administration:website_featured": ((("website.pages", WRITE, SCOPE_ALL),),),
+    "administration:website_menu": ((("website.chrome", WRITE),),),  # WP9 (T-DX-171)
     # T-M04-22 (T-DX-118): T3 o T2 d'escriptura, com `structure_view`.
     "administration:treasury_structure": (
         (("treasury.cost_centres.manage", WRITE),),
@@ -106,6 +109,20 @@ ENTRIES = (
             "administration:website_page_versions",
         ),
     ),  # T-DX-160 (part 2): l'editor i les versions marquen «Pàgines»
+    (
+        "administration:website_featured",
+        _("Activitats destacades"),
+        ("administration:website_featured_add", "administration:website_featured_change"),
+    ),  # T-DX-165
+    (
+        "administration:website_menu",
+        _("Menú, capçalera i peu"),
+        (
+            "administration:website_menu_item_add",
+            "administration:website_menu_item_edit",
+            "administration:website_menu_item_remove",
+        ),
+    ),  # T-DX-171
     (
         "administration:website_news",
         _("Notícies"),
@@ -509,6 +526,8 @@ GROUPS = (
         "globe",
         (
             "administration:website_pages",
+            "administration:website_featured",  # T-DX-165
+            "administration:website_menu",  # T-DX-171
             "administration:website_news",
             "administration:website_help",
             "administration:website_tutorials",

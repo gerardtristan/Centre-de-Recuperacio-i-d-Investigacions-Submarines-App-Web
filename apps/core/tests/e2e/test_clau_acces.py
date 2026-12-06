@@ -1,14 +1,19 @@
 """Claus d'accés (T-M01-55; decisió 108, D.3) al navegador, amb l'autenticador virtual de
 Chromium (cap dispositiu ni dada biomètrica): afegir una clau des de «Seguretat del compte»,
-sortir i tornar a entrar amb la clau. Pantalles a 1280, 390 i 320 px. Dades inventades."""
+sortir i tornar a entrar amb la clau. El compte té el doble factor: amb contrasenya es demana el
+codi i amb la clau, no (P-792 B, T-M01-55c). Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
+import pyotp
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.accounts import passkeys
-from apps.accounts.models import Account, Passkey
+from apps.accounts.models import Account, Passkey, TotpDevice
+from apps.core.crypto import encrypt
 from apps.core.models import Person, Setting
+from apps.core.tests.e2e.conftest import TOTP_KEY
 from conftest import PASSWORD
 
 pytestmark = pytest.mark.e2e
@@ -24,13 +29,19 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     person = Person.objects.create(first_name="Visitant", origin=Person.Origin.WEB)
     account = Account.objects.create_personal(person, "visitant.prova@example.org", PASSWORD)
     Account.objects.filter(pk=account.pk).update(status=Account.Status.ACTIVE)
+    TotpDevice.objects.create(
+        account=account, secret_encrypted=encrypt(TOTP_KEY), confirmed_at=timezone.now()
+    )
     page.goto(f"{live_server.url}{reverse('accounts:login')}")
     page.get_by_label("Correu electrònic").fill("visitant.prova@example.org")
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
+    page.get_by_label("Codi").fill(pyotp.TOTP(TOTP_KEY).now())  # amb contrasenya, el codi
+    page.get_by_role("button", name="Verificar").click()
     page.goto(f"{live_server.url}{reverse('accounts:security')}")
     page.get_by_role("link", name="Gestiona les claus d'accés").click()
     expect(page.get_by_text("Encara no tens cap clau d'accés.")).to_be_visible()
+    expect(page.get_by_text("no et demanarem el codi del doble factor")).to_be_visible()
     review("claus-acces-buida")
     page.get_by_label("Nom de la clau").fill("Mòbil de prova")
     page.get_by_role("button", name="Afegeix la clau").click()
@@ -47,5 +58,5 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     page.goto(f"{live_server.url}{reverse('accounts:login')}")
     review("claus-acces-entrada")
     page.get_by_role("button", name="Entra amb una clau d'accés").click()
-    expect(page.get_by_role("button", name="Surt").first).to_be_visible()
+    expect(page.get_by_role("button", name="Surt").first).to_be_visible()  # sense el codi
     assert Passkey.objects.get().sign_count >= 0 and Passkey.objects.get().last_used_at

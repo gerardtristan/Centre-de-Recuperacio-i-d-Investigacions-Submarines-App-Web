@@ -2082,3 +2082,38 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
+  P-826:
+    opcions:
+      A: "Un avís a l'alta del doble factor: «Tens N claus d'accés: hi entren sense el codi perquè ja verifiquen que ets tu. Si no les reconeixes, treu-les a Seguretat del compte.», amb l'enllaç."
+      B: "El mateix avís i, a més, un correu al titular quan activa el doble factor amb claus."
+      C: "Preguntar a l'alta si vol treure les claus que ja té (una casella per clau)."
+      D: "Cap avís: «Claus d'accés» ja explica que la clau entra sense el codi."
+    recomanada: A
+    perque: >-
+      Diu el que passarà just quan la persona pot creure el contrari i porta on treure les claus, sense cap
+      pas ni correu nous. B afegeix un correu per un cas rar; C complica l'alta del doble factor; D amaga la
+      informació en una altra pantalla.
+    data: 2026-12-06
+  P-830:
+    opcions:
+      A: "El camp «Àncora» també al bloc «Imatge amb text»: el seu títol en porta l'id, amb les mateixes regles."
+      B: "Només al bloc de títol: a la portada inicial, un bloc de títol «Qui som» a sobre i l'«Imatge amb text» amb un altre títol."
+      C: "Una àncora opcional a tots els blocs (camp comú, com «amagat»)."
+      D: "Només al bloc de títol, i «Qui som» del menú porta a dalt de la portada (sense àncora)."
+    recomanada: A
+    perque: >-
+      És una línia del catàleg i una de la plantilla, no canvia cap text del club i el menú porta on diu. B inventa un
+      títol nou; C obre la porta a àncores a blocs sense títol, que no ajuden a ningú; D deixa «Qui som» sense secció.
+    data: 2026-12-06
+  P-831:
+    opcions:
+      A: "«Galeria d'activitats» al final del menú principal (cau a «Més»); la pàgina es continua dient «Activitats»."
+      B: "Just després d'«Activitats», i la pàgina es passa a dir «Galeria d'activitats»."
+      C: "Fora del menú principal: un enllaç des de la llista d'activitats del 02 («Activitats d'abans»)."
+      D: "Un submenú «Activitats» amb «Properes» (/activitats/) i «Galeria»."
+    recomanada: A
+    perque: >-
+      És una dada del menú que l'editor mou a «Menú» quan vulgui i no toca cap plantilla del 02 ni cap text de la pàgina.
+      B reordena tots els enllaços que van darrere i canvia el títol d'una pàgina en esborrany; C toca el 02; D amaga la
+      llista del 02 un clic més avall.
+    data: 2026-12-06

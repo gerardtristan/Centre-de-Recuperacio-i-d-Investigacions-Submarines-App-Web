@@ -32,6 +32,7 @@ def test_administrator_assigns_a_role(page, live_server, texts, review):
     page.get_by_label("Assigna un rol").select_option(label="Tresorer")
     page.get_by_role("button", name="Mostra el resum").click()
     expect(page.get_by_text("Ja hi ha un altre compte actiu amb el rol tresorer.")).to_be_visible()
+    expect(page.get_by_text("Se'n tancaran les sessions d'administració")).to_be_visible()  # RP-02c
     review("rols-resum")
 
     page.get_by_label("Nota").fill("Relleu acordat a la junta")

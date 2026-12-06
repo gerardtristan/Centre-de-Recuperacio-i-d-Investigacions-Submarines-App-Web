@@ -2,9 +2,9 @@
 Apagat (`accounts.passkeys_enabled`): «no trobat».
 
 - Entrar: dues rutes públiques declarades (POST amb CSRF) que fa servir `static/js/clau-acces.js`:
-  el repte i la resposta del dispositiu. Mai substitueix una sessió oberta; amb doble factor,
-  continua demanant el codi (P-792). Un compte desactivat o bloquejat no entra, amb el mateix
-  missatge que una clau desconeguda.
+  el repte i la resposta del dispositiu. Mai substitueix una sessió oberta. La clau verifica la
+  persona (Face ID, empremta o PIN) i ja compta com a doble factor: no es demana el codi (P-792
+  B). Un compte desactivat o bloquejat no entra, amb el mateix missatge que una clau desconeguda.
 - Gestionar (només el compte personal de la sessió; les claus d'un altre, «no trobat»): afegir
   demana haver entrat fa 5 minuts o menys, o la contrasenya (i el codi, amb doble factor);
   anomenar i treure deixen registre.
@@ -30,7 +30,7 @@ from apps.core import audit
 from . import passkeys, reauth
 from .models import Account, Passkey
 from .security import AREA_PERSONAL, TOO_MANY_ATTEMPTS, client_ip, ip_is_blocked, record_failure
-from .sessions import complete_login, safe_next, start_pending
+from .sessions import complete_login, safe_next
 
 REAUTH_MINUTES = 5  # seguretat: afegir una manera d'entrar, com canviar la contrasenya
 MAX_BODY = 16 * 1024
@@ -90,7 +90,8 @@ def passkey_login_view(request):
     if ip_is_blocked(client_ip(request)):
         return _too_many()
     data = _body(request)
-    account = passkeys.authenticate(request, json.dumps(data.get("credential")))
+    passkey = passkeys.authenticate(request, json.dumps(data.get("credential")))
+    account = passkey.account if passkey else None
     if (
         account is None
         or account.status != Account.Status.ACTIVE
@@ -99,12 +100,13 @@ def passkey_login_view(request):
         # Compta per al límit de l'origen, com l'entrada amb contrasenya; no bloqueja el compte.
         record_failure(request, AREA_PERSONAL, None, "passkey")
         return JsonResponse({"error": _("No s'ha pogut entrar amb aquesta clau.")}, status=400)
-    audit.record(passkeys.USED, actor=account, target=account, request=request)
+    # P-792 B (decisió 109): `authenticate` només torna la clau si ha verificat la persona (UV),
+    # i això ja és el doble factor: no es demana el codi. Sense UV, l'entrada es rebutja (400),
+    # no passa al codi. L'administració no hi entra.
+    details = {"passkey": passkey.pk, "user_verified": True, "totp_skipped": account.has_totp}
+    audit.record(passkeys.USED, actor=account, target=account, details=details, request=request)
     next_url = data.get("next")
     next_url = safe_next(request, next_url if isinstance(next_url, str) else None)
-    if account.has_totp:
-        start_pending(request, account, AREA_PERSONAL, next_url)
-        return JsonResponse({"redirect": reverse("accounts:login_totp")})
     complete_login(request, account, AREA_PERSONAL)
     return JsonResponse({"redirect": next_url or reverse("core:home")})
 

@@ -285,6 +285,18 @@ class TestAssignAndRemove:
             assert not OutgoingEmail.objects.filter(template="avis-canvi-rol").exists()
         assert len(callbacks) == 1
 
+    def test_assigning_a_role_to_oneself_goes_to_the_login_with_the_message(self, pair, login_as):
+        # T-RP-02c (revisió del lot): la sessió pròpia també es tanca; «Canvi desat» no es perd.
+        admin, _target = pair
+        session = login_as(admin, AREA_ADMIN)
+        response = post(session, admin, "assign", R.SECRETARY, actor=admin)
+        assert response.status_code == 302
+        assert response["Location"] == reverse("administration:login")
+        assert R.SECRETARY in active_roles(admin)
+        page = session.get(response["Location"]).content.decode()
+        assert "Canvi desat. Torna a entrar amb el codi." in page
+        assert "_auth_user_id" not in session.session
+
 
 class TestQueryString:
     def test_get_takes_only_action_and_role(self, pair, login_as):
