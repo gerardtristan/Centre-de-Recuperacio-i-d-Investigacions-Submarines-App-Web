@@ -17,7 +17,8 @@ Primera de les tres capes de `tools/verificacio.py`: ràpida, amb un límit tota
 - **Una altra verificació en marxa** (mateixa base de proves): no hi toca, passa només ruff i diu
   que el resultat no és conclusiu.
 - **Base de proves pròpia** (`<base>_verificacio`, T-M00-07d), sempre amb `--reuse-db`. Si no és a
-  punt (una execució aturada, migracions pendents o encara no creada), no la crea dins dels 90 s:
+  punt (unes e2e seves aturades per temps, una verificació completa o un `--prepara-base`
+  interromputs, migracions pendents o encara no creada), no la crea dins dels 90 s:
   el resultat és no conclusiu i diu com crear-la (`python tools/verifica.py --prepara-base`).
 - Mai no llança res en segon pla.
 

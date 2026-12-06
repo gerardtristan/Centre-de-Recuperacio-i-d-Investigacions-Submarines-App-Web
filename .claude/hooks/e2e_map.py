@@ -847,6 +847,7 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/services.py",
         "templates/grants/responsible.html",
+        "templates/grants/_missatges.html",
     ),
 }
 

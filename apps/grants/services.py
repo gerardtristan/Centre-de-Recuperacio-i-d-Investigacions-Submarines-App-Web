@@ -115,8 +115,8 @@ def change_responsible(application, person, *, by, note: str = "") -> bool:
     """T-M09A-17 (P-800, RN-RP-12): canvia el responsable d'una sol·licitud no tancada. AJ4 sobre
     la sol·licitud (la Junta, només les seves); el nou ha de poder ser-ho. Queda al registre amb
     el valor anterior. Torna si ha canviat."""
-    require(by, PREPARE, application)
     locked = GrantApplication.objects.select_for_update().get(pk=application.pk)
+    require(by, PREPARE, locked)  # sobre la fila bloquejada: una còpia antiga no dona AJ4
     if locked.status == S.CLOSED:
         raise GrantError(_("Una sol·licitud tancada ja no canvia de responsable."))
     _check_responsible(person)

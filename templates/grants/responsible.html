@@ -8,9 +8,9 @@
     <h1>{% translate "Responsable de la sol·licitud" %}</h1>
     <p class="text-2">{% blocktranslate with call=application.call.name body=application.call.body ref=application.pk status=application.get_status_display %}{{ call }} ({{ body }}) · Sol·licitud núm. {{ ref }} · {{ status }}{% endblocktranslate %}</p>
   </header>
-  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% include "grants/_missatges.html" %}
   {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
-  {% if not valid %}<div class="avis avis-avis" role="status"><strong>{% blocktranslate with name=application.responsible %}{{ name }} ja no pot ser-ne responsable.{% endblocktranslate %}</strong> {% translate "Ha perdut el rol de tresorer, junta o administrador: tria'n un altre." %}</div>{% endif %}
+  {% if not valid %}<div class="avis avis-avis" role="status"><strong>{% blocktranslate with name=application.responsible %}{{ name }} ja no pot ser-ne responsable.{% endblocktranslate %}</strong> {% if application.status == "closed" %}{% translate "Ha perdut el rol de tresorer, junta o administrador." %}{% else %}{% translate "Ha perdut el rol de tresorer, junta o administrador: tria'n un altre." %}{% endif %}</div>{% endif %}
   <dl class="dades-soci">
     <div><dt>{% translate "Responsable ara" %}</dt><dd>{{ application.responsible }}</dd></div>
   </dl>

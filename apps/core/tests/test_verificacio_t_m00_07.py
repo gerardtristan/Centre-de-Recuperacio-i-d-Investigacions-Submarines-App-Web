@@ -306,7 +306,7 @@ def test_pending_migrations_make_the_hook_inconclusive_without_e2e(repo):
 
 def test_the_full_verification_creates_and_keeps_its_database(repo, monkeypatch):
     verifica = _load("verifica_t", ROOT / "tools" / "verifica.py")
-    e2e = next(command for name, command, _ in verifica.steps("py") if name == "e2e")
+    e2e = next(command for name, command, _ in verifica.steps("py", None) if name == "e2e")
     assert "--create-db" in e2e and "--reuse-db" in e2e
     calls = []
 
@@ -326,6 +326,51 @@ def test_the_full_verification_creates_and_keeps_its_database(repo, monkeypatch)
     # Amb una altra verificació en marxa, no comença.
     with verificacio.Lock("altra", "fp", repo):
         assert verifica.prepare_db(repo) == 3
+
+
+def test_an_interrupted_full_verification_leaves_the_database_marked_dirty(repo, monkeypatch):
+    """Revisió de la #650: interrompuda a les e2e (o a `--prepara-base`), la base queda bruta i
+    el hook no la reutilitza fins que es torna a crear."""
+    verifica = _load("verifica_t", ROOT / "tools" / "verifica.py")
+    monkeypatch.setattr(verifica, "ROOT", repo)
+    seen = []
+
+    def interrupted_e2e(command, *, cwd, timeout=None, env=None):
+        if "e2e" in command:
+            seen.append(verificacio.load_state(repo)["dirty_db"])
+            raise KeyboardInterrupt
+        return verificacio.Result(0, "ok", 1.0)
+
+    monkeypatch.setattr(verifica.verificacio, "run", interrupted_e2e)
+    with pytest.raises(KeyboardInterrupt):
+        verifica.main()
+    assert seen == [True]
+    assert verificacio.load_state(repo)["dirty_db"] is True
+
+    monkeypatch.setattr(verifica.verificacio, "run", lambda *a, **k: verificacio.Result(0, "ok", 1))
+    assert verifica.main() == 0
+    assert verificacio.load_state(repo)["dirty_db"] is False
+
+    def interrupted(command, *, cwd, timeout=None, env=None):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(verifica.verificacio, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        verifica.prepare_db(repo)
+    assert verificacio.load_state(repo)["dirty_db"] is True
+
+
+def test_the_migrations_step_uses_the_database_the_e2e_leave_created(repo):
+    """Revisió de la #650: `<base>_verificacio` no existeix (és `test_<base>_verificacio`, la que
+    les e2e deixen creada), i el pas va després de les e2e."""
+    verifica = _load("verifica_t", ROOT / "tools" / "verifica.py")
+    db_env = verificacio.verification_env(repo)
+    names = [name for name, _, _ in verifica.steps("py", db_env)]
+    assert names.index("migracions") > names.index("e2e")
+    envs = {name: env for name, _, env in verifica.steps("py", db_env)}
+    assert envs["migracions"]["DATABASE_URL"].endswith("/test_cris_dev_verificacio")
+    assert envs["e2e"]["DATABASE_URL"].endswith("/cris_dev_verificacio")
+    assert envs["pytest"] is db_env
 
 
 def test_hook_does_not_touch_another_running_verification(repo):

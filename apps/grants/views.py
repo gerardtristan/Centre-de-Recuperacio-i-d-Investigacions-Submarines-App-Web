@@ -174,6 +174,9 @@ def responsible_view(request, pk):
                 messages.success(request, _("Responsable canviat."))
             else:
                 messages.info(request, _("No s'ha canviat res: ja n'era el responsable."))
+            if not has_perm(request.user, services.PREPARE, application, write=True):
+                # La Junta que la traspassa ja no hi té AJ4: la mateixa adreça seria «no trobat».
+                return redirect("administration:grants_calendar")
             return redirect("administration:grant_responsible", application.pk)
     context = {"application": application, "form": form, "valid": valid}
     return render(request, "grants/responsible.html", context)

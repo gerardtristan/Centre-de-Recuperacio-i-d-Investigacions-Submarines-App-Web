@@ -16,8 +16,9 @@ sencera. És **obligatòria abans del commit quan el hook l'ha deixada pendent**
 - Sense límit de temps, però en primer pla: si s'interromp (Ctrl+C), mata el seu arbre de
   processos i no deixa res en segon pla.
 - Base de proves pròpia, `<base>_verificacio` (T-M00-07d), la mateixa que el hook; les e2e la
-  creen de nou i la deixen creada i migrada (`--create-db --reuse-db`). `--prepara-base` fa només
-  això (amb la suite de fum) i treu la marca de base bruta del hook.
+  creen de nou i la deixen creada i migrada (`--create-db --reuse-db`). Mentre corren, la base
+  queda marcada com a bruta per al hook; la marca es treu quan acaben bé. `--prepara-base` fa
+  només això (amb la suite de fum). Les migracions es miren després, a la base que deixen creada.
 - Codi de sortida: 0 verd, 1 vermell, 3 una altra verificació en marxa.
 """
 
@@ -60,13 +61,16 @@ def deploy_env() -> dict:
     return env
 
 
-def steps(py: str) -> list[tuple[str, list[str], dict | None]]:
+def steps(py: str, db_env: dict | None) -> list[tuple[str, list[str], dict | None]]:
+    """Els passos amb el seu entorn (`None`: el del procés). Les migracions, després de les e2e,
+    a la base que aquestes deixen creada (`test_<base>_verificacio`), perquè la comprovació de
+    l'historial de `makemigrations` trobi una base que existeix."""
     junit = str(ROOT / verificacio.STATE_DIR_NAME / ".verifica-junit.xml")
+    migrations_env = verificacio.test_database_env(db_env) if db_env else None
     return [
-        ("pytest", [py, "-m", "pytest", "-q", "-p", "no:cacheprovider"], None),
+        ("pytest", [py, "-m", "pytest", "-q", "-p", "no:cacheprovider"], db_env),
         ("ruff", [py, "-m", "ruff", "check", "."], None),
         ("ruff format", [py, "-m", "ruff", "format", "--check", "."], None),
-        ("migracions", [py, "manage.py", "makemigrations", "--check", "--dry-run"], None),
         ("check", [py, "manage.py", "check"], None),
         (
             "check --deploy",
@@ -89,9 +93,18 @@ def steps(py: str) -> list[tuple[str, list[str], dict | None]]:
                 "--reuse-db",
                 f"--junitxml={junit}",
             ],
-            None,
+            db_env,
         ),  # fmt: skip
+        ("migracions", [py, "manage.py", "makemigrations", "--check", "--dry-run"], migrations_env),
     ]
+
+
+def _mark_dirty_db(dirty: bool, root: Path) -> None:
+    """La marca del hook: bruta mentre unes e2e amb `--reuse-db` corren (una interrupció la deixa
+    marcada) i neta quan acaben bé."""
+    state = verificacio.load_state(root)
+    state["dirty_db"] = dirty
+    verificacio.save_state(state, root)
 
 
 def prepare_db(root: Path = ROOT) -> int:
@@ -106,12 +119,11 @@ def prepare_db(root: Path = ROOT) -> int:
             verificacio.python(root), "-m", "pytest", "-m", "e2e", "-q", "-p", "no:cacheprovider",
             "--create-db", "--reuse-db", "apps/core/tests/e2e/test_smoke.py",
         ]  # fmt: skip
+        _mark_dirty_db(True, root)
         result = verificacio.run(command, cwd=root, env=verificacio.verification_env(root))
         print("\n".join(result.output.strip().splitlines()[-4:]), flush=True)
         if result.ok:
-            state = verificacio.load_state(root)
-            state["dirty_db"] = False
-            verificacio.save_state(state, root)
+            _mark_dirty_db(False, root)
     finally:
         lock.release()
     return 0 if result.ok else 1
@@ -132,9 +144,11 @@ def main() -> int:
     try:
         py = verificacio.python(ROOT)
         db_env = verificacio.verification_env(ROOT)
-        for name, command, env in steps(py):
+        for name, command, env in steps(py, db_env):
             print(f"== {name}", flush=True)
-            result = verificacio.run(command, cwd=ROOT, env=env or db_env)
+            if name == "e2e":
+                _mark_dirty_db(True, ROOT)
+            result = verificacio.run(command, cwd=ROOT, env=env)
             print("\n".join(result.output.strip().splitlines()[-4:]), flush=True)
             results[name] = {"ok": result.ok, "seconds": round(result.seconds, 1)}
         junit = ROOT / verificacio.STATE_DIR_NAME / ".verifica-junit.xml"

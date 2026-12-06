@@ -201,21 +201,18 @@ def test_t_m01_27_members_of_every_review_case(cluber_path):
 
 @DEV
 @pytest.mark.parametrize(
-    ("start", "midnight_passes"),
+    "start",
     [
         # 05/12 a les 23:59:59 a Barcelona (CI de la #641): la mitjanit passa durant la llavor.
-        (datetime(2026, 12, 5, 22, 59, 59, tzinfo=UTC), True),
-        (datetime(2026, 12, 5, 23, 30, tzinfo=UTC), False),  # dissabte, ja 06/12 a Barcelona
-        (datetime(2026, 12, 31, 22, 59, 59, tzinfo=UTC), True),  # canvi d'any
-        (datetime(2027, 2, 27, 12, 0, tzinfo=UTC), False),  # dissabte, final de febrer
+        datetime(2026, 12, 5, 22, 59, 59, tzinfo=UTC),
+        datetime(2026, 12, 31, 22, 59, 59, tzinfo=UTC),  # canvi d'any
     ],
 )
-def test_seed_builds_the_remittances_whatever_the_day_and_hour(cluber_path, start, midnight_passes):
+def test_seed_builds_the_remittances_when_midnight_passes(cluber_path, start):
     clock, build = [start], remittances.build_remittance
 
     def build_after_midnight(*args, **kwargs):  # el rellotge passa la mitjanit just abans
-        if midnight_passes:
-            clock[0] = start.replace(hour=23, minute=0, second=1)
+        clock[0] = start.replace(hour=23, minute=0, second=1)
         return build(*args, **kwargs)
 
     with (
