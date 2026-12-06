@@ -4,6 +4,44 @@ Respostes provisionals del propietari del 23/11/2026 ([105](../decisions/105-res
 
 Abans d'enviar res: cap dada personal (ni noms de socis, ni IBAN, ni exportacions reals).
 
+## Què queda per tancar la fase 2 (represa, 06/12/2026)
+
+El projecte es va reprendre el 05/12/2026 (pausa del 30/11: [`pausa-2026-11-30-pilot.md`](pausa-2026-11-30-pilot.md)). `master` té el lot 3 de la web (#637, amb la revisió de l'excepció de client, #638) i el menú i el peu públics de DISSENY (#636, #641). L'estat de cada tasca és a la fila del seu mòdul (`M02.md`, `M03.md`, `M06.md`, `M07.md`, `M08.md`, `M09.md`, `M00.md`); aquí només hi ha el resum de qui ha de fer què.
+
+**La prova d'acceleració (089, interruptors D1 a D6) i la decisió [100](../decisions/100-risc-alt-es-fusionen-soles-fins-al-final-de-la-prova.md) valen fins al final de la fase 2: en acabar-la, el propietari les ha de tornar a decidir** (si no diu res, D4 torna a la [098](../decisions/098-risc-alt-nomes-amb-el-si-escrit-del-propietari.md)).
+
+| Mòdul | Què queda | Qui ho fa |
+|---|---|---|
+| 00 | T-RP-02b (responsables orfes): feta a la branca, dins del lot `lot/06-12-petit` | PILOT (fusionar-la) |
+| 00 | T-RP-02c (tancar les sessions en assignar un rol) | Propietari (P-330) |
+| 01 (de la 108) | T-M01-54 (entrar amb Google) i T-M01-55 (clau d'accés), fetes a les branques del nucli i apagades; per encendre-les a producció cal el client de Google (variables d'entorn) i les respostes P-790 a P-794 | PILOT (fusionar-les); propietari (respostes i sí per encendre-les) |
+| 02 | T-M02-21: la safata d'avisos de l'app (espera un centre d'avisos: mòdul 10, fora de la fase 2) | DISSENY i mòdul 10 |
+| 02 | T-M02-31: la importació de titulacions des de Cluber | Junta i secretaria (Q-23, la mostra de dades) |
+| 02 | T-M02-20: les fotos de les sortides de medi ambient, apagades | Junta (P-41) |
+| 02, 03, 06 i 09 | Guies en esborrany, pendents de la revisió de qui les fa servir: T-M02-27 (responsable de cursos i sortides), T-M03-21 (responsable de material), T-M06-18 (secretaria), T-M09-24 (tresorer) i T-M09A-14 (tresorer i junta) | Cada responsable |
+| 03 | T-M03-14: l'avís de revisions a l'app (espera el lloc d'avisos de l'administració); T-M03-11, el càrrec del lloguer, apagat | DISSENY i mòdul 10; tresorer i junta (P-531) |
+| 07 | Plantilles dels blocs que queden (T-M07-19: Mitjans, #642, i Dades del club, #643, amb l'estat buit de CA-M07-04), treure les pantalles «En construcció» de la web (T-M07-16), wireframes de les pàgines públiques (T-M07-01), miniatura real al selector de fotos (T-DX-180), menú del peu a l'administració (T-DX-171), plegable de la baixa (T-DX-190), `htmx-config` sense estils en línia i treure'n l'empremta de la CSP (T-DX-185), entrada de menú de les destacades (T-DX-165) | DISSENY |
+| 07 | T-M07-36: la casella del 01 per dir que no (P-693) | PILOT, quan toqui `join.py` |
+| 07 | Encendre a producció la portada (P-772), l'excepció de client (P-710), la benvinguda i el seguiment (P-770), el vídeo propi (P-687, P-774) i YouTube (P-574) | Junta, gestoria i equip (vegeu la taula de preguntes) |
+| 08 | T-M08-01 (wireframes dels cinc panells; encara sense tasca T-DX) i T-M08-11 (gràfics amb taula alternativa, amb la T-DX-115 Parrilla) | DISSENY; després el PILOT, la plantilla del dashboard |
+| 09 | T-M09-32 feta (#637); la P-592 és provisional | Tresorer (confirmar-la) |
+| Tots | Cap cobrament real fins al banc i el proveïdor (nivells 1 i 2 de producció) | Banc i proveïdor de pagaments (P-44, P-45) |
+
+## Preguntes obertes principals, per qui respon
+
+El detall és a [`pendents.md`](../decisions/pendents.md) i les opcions, al [tauler](../decisions/tauler-preguntes.yml). Les P-790 a P-794 són a les branques del nucli de la T-M01-54 i la T-M01-55; les P-800, P-801 i P-810, al lot `lot/06-12-petit`: arriben a `pendents.md` de `master` quan el PILOT les fusiona.
+
+| Qui | Preguntes |
+|---|---|
+| **Propietari** | Tornar a decidir la 089 i la 100 en acabar la fase 2. **P-790** (irreversible, seguretat): com es confirma l'enllaç de Google amb un compte que ja existeix (construït: escriure la contrasenya del compte). **P-791** (irreversible, autenticació): el compte creat amb Google queda actiu amb el correu que Google diu verificat. **P-792** (irreversible): amb el doble factor actiu, una clau d'accés també demana el codi (construït: sí). **P-793** (irreversible): què cal per afegir una clau d'accés (construït: haver entrat fa 5 minuts o la contrasenya). **P-794** (irreversible): un compte sense contrasenya (creat amb Google) davant d'una acció que la demana (construït: primer ha de triar una contrasenya). **P-330**: assignar un rol tanca les sessions? **P-775**: la baixa del butlletí amb l'interruptor apagat (s'aparta de la lletra del CA-M07-10). **P-693**: la casella per dir que no i els socis sense cap pagament per la plataforma. **P-751** i **P-720** (reversibles, amb la junta): «Activitats» i les àncores del menú. **P-800** i **P-801** (reversibles, opció per defecte construïda): canviar el responsable d'una sol·licitud d'ajut, i quins objectes compten com a «vius» a «Sense responsable». **P-810**: les proves a mà a l'arbre principal sobre la base de proves de sempre es poden trepitjar entre sessions |
+| **Junta** | **Q-23**: la mostra de dades de Cluber. **P-41**: fotos i drets d'imatge. **P-772** (amb el propietari): qui veu la portada pública i quina pàgina és. **P-773** (amb el propietari): què pot fer qui té WP1a o WP1b «per pàgina». **P-574**: text de l'avís abans de carregar un vídeo de YouTube. **P-624** (amb el responsable del projecte): quines adreces són d'una persona per a l'RGPD del 07 |
+| **Tresorer** | **P-592**: de qui és el PDF d'una factura a una empresa (provisional C). **P-531** (amb la junta): un càrrec de lloguer pagat quan es cancel·la l'assignació |
+| **Gestoria** | **P-710** i **P-770**: l'excepció de client de l'art. 21.2 LSSI i la benvinguda i el seguiment, són comunicació comercial? **Q-14**: termini legal per anonimitzar els registres econòmics (P-412) |
+| **Banc i proveïdor de pagaments** | **P-44** i **P-45** |
+| **Equip** | **P-774**: provar el vídeo propi en un iPhone real abans d'encendre'n la pujada (P-687). |
+
+## Respostes provisionals que només falta confirmar
+
 | Qui respon | Pregunta | Resposta provisional | Què queda apagat o pendent fins a la confirmació |
 |---|---|---|---|
 | Secretaria (amb la FECDAS) | P-444: quin model de fitxer vol la FECDAS per tramitar les llicències (columnes i ordre)? | Un CSV provisional (UTF-8, «;») amb cognoms, nom, data de naixement, tipus de llicència, categoria i inici; cap document ni dada de contacte. Quan la secretaria porti el model, es fa servir aquest (C) | La tramitació real a producció |
