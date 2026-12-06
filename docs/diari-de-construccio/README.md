@@ -695,3 +695,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09-32](T-M09-32.md) | El PDF d'una factura a una empresa és del club, sense persona propietària, i només l'obre MG9 (108, P-592 C; torn del nucli, carril C2) | 30/11/2026 17:03 | e7836c75 | 2 noves i 3 adaptades | [A comprovar] |
 | [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8a03b61e | 3 noves i 1 e2e ampliada | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
+| [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 25a88e6d | 2 noves | [A comprovar] |
