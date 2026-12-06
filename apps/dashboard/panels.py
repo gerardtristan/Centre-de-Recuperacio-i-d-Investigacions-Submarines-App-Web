@@ -51,6 +51,8 @@ from .indicators import CATALOG
 logger = logging.getLogger(__name__)
 M = Member.Status
 LOW_OCCUPANCY = "dashboard.low_occupancy_pct"  # RN-M08-07
+WEEKLY_MAX_WEEKS = "dashboard.weekly_max_weeks"  # T-M08-11b, P-833
+MONTHLY = "monthly"  # l'etiqueta del desglossament d'inscripcions quan va per mes
 NOT_AVAILABLE = object()  # el servei no hi és: el bloc no surt (RN-M08-11)
 
 
@@ -234,7 +236,12 @@ def attendance(r):
 
 
 def weekly_enrolments(r):
-    return (r.breakdown("weekly_enrolments", r.activities().weekly),)
+    """Per setmana; amb més setmanes que `dashboard.weekly_max_weeks`, per mes (P-833). Els grups
+    petits es compten sobre els grups que es mostren."""
+    stats = r.activities()
+    if len(stats.weekly) > business_settings.get(WEEKLY_MAX_WEEKS, r.today):
+        return (r.breakdown("weekly_enrolments", stats.monthly, MONTHLY),)
+    return (r.breakdown("weekly_enrolments", stats.weekly),)
 
 
 def equipment_in_use(r):
