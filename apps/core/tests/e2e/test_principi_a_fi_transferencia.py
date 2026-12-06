@@ -4,10 +4,9 @@ pantalla (CSV), en confirma la importació i, a la conciliació, «Confirma» la
 soci veu «Pagat» i el rebut. Després el tresorer desfà la conciliació amb el motiu (045) i el
 càrrec torna a estar pendent. Només dades inventades; l'IBAN del club és de proves."""
 
-import datetime
-
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core.models import Charge
@@ -49,7 +48,7 @@ def test_transfer_imported_reconciled_undone_through_the_screens(
     # El tresorer importa l'extracte del banc fictici per la pantalla.
     statement = tmp_path / "extracte.csv"
     text = f"TRANSF {ref(fee.charge)} QUOTA"
-    statement.write_bytes(_csv(datetime.date.today(), [(0, text, fee.charge.amount_cents)]))
+    statement.write_bytes(_csv(timezone.localdate(), [(0, text, fee.charge.amount_cents)]))
     page.context.clear_cookies()
     login_admin(page, base_url, treasurer.login)
     page.goto(f"{base_url}{reverse('administration:bank_statement')}")
@@ -69,7 +68,7 @@ def test_transfer_imported_reconciled_undone_through_the_screens(
     expect(row).to_contain_text("Conciliada")
     assert Charge.objects.get(pk=fee.charge.pk).status == Charge.Status.PAID
     bank = TreasuryAccount.objects.get(name="Banc principal")
-    assert balance(bank, datetime.date.today()) == fee.charge.amount_cents
+    assert balance(bank, timezone.localdate()) == fee.charge.amount_cents
     capture("3-conciliada")
 
     # El soci veu «Pagat» i el rebut.
@@ -94,4 +93,4 @@ def test_transfer_imported_reconciled_undone_through_the_screens(
     )
     capture("4-desfeta")
     assert Charge.objects.get(pk=fee.charge.pk).status == Charge.Status.PENDING
-    assert balance(bank, datetime.date.today()) == 0
+    assert balance(bank, timezone.localdate()) == 0

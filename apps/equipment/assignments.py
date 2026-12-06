@@ -23,6 +23,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.backends.postgresql.psycopg_any import DateRange
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities.models import Enrolment
@@ -43,7 +44,7 @@ ORIGIN = EquipmentAssignment.Origin
 def days_of(activity, session=None) -> tuple:
     """(Primer, últim) dia de l'activitat o de la sessió d'una classe de reforç."""
     if session is not None:
-        day = session.starts_at.date()
+        day = timezone.localdate(session.starts_at)  # el dia local, no el d'UTC (T-M02-56)
         return day, day
     return activity.starts_on, activity.ends_on
 
