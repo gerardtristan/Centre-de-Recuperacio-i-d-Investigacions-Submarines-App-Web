@@ -31,6 +31,7 @@ VALUES = {
         ["x" * 501, 5],
     ),
     "website.join_followup_days": (7, 30, [-1, 91, "7"]),  # T-M07-35
+    "website.client_exception_months": (12, 24, [0, 37, "12"]),  # T-M07-42 (110, P-710)
 }
 
 

@@ -1956,6 +1956,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # Termini de l'excepció de client per a qui no és soci (T-M07-42; 110, P-710 provisional):
+    # l'administrador, com l'interruptor, que encara no té permís (ningú no l'encén).
+    _perm(
+        "settings.edit.website.client_exception_months",
+        "AJ07-13",
+        _("Mesos després d'un pagament que es rep el butlletí per l'excepció de client"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
     # DB1 dona només xifres agregades, mai cap dada personal ni cap pantalla de detall.
     _perm(

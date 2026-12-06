@@ -13,6 +13,9 @@ cap alta d'aquesta base (tampoc a les que es van fer mentre era encès).
 - El correu és el de contacte de la persona del càrrec i, si no en té, el d'entrada del seu compte
   personal; un «no» o una subscripció amb qualsevol dels seus correus val per a tots. Una persona
   anonimitzada, mai.
+- En enviar (`current_emails`; T-M07-42, decisió 110, P-710 provisional): només reben el butlletí
+  per aquesta base els socis actius i qui ha pagat una activitat, un curs o una llicència dins
+  `website.client_exception_months` (12 d'inici). Una alta d'abans que ja no hi entra no rep res.
 """
 
 import hashlib
@@ -25,8 +28,9 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
 
-from apps.core import audit, business_settings
+from apps.core import audit, business_settings, charges
 from apps.core.persons import ANONYMOUS_EMAIL_DOMAIN
+from apps.payments.expiry import months_after
 
 from .models import ClientObjection, NewsletterEvent, NewsletterSubscription
 
@@ -34,6 +38,9 @@ SWITCH = "website.client_exception_enabled"
 KINDS = frozenset(
     {"fee", "enrolment", "licence"}
 )  # `core.Charge.Kind`: quota, inscripció, llicència
+# T-M07-42 (110, P-710): qui no és soci actiu, només amb un pagament d'aquests tipus en el termini.
+MONTHS = "website.client_exception_months"
+RECENT_KINDS = frozenset({"enrolment", "licence"})  # activitat o curs, i llicència
 ADDED = "website.client_exception_added"
 ACTOR = audit.system("website.client_exception")
 
@@ -93,6 +100,24 @@ def _emails(person) -> list[str]:
     logins = person.accounts.filter(kind=Account.Kind.PERSONAL).values_list("login", flat=True)
     emails = [e.strip().lower() for e in (person.contact_email, *logins) if e and e.strip()]
     return list(dict.fromkeys(emails))
+
+
+def current_emails(now=None) -> set[str]:
+    """Els correus que ara poden rebre el butlletí per l'excepció de client (T-M07-42): els dels
+    socis actius i els de qui té un pagament de `RECENT_KINDS` dins el termini. Una persona amb un
+    «no» en qualsevol dels seus correus, cap (també si el «no» és d'un correu sense alta)."""
+    from apps.core.models import Person
+    from apps.members import services as members
+
+    since = months_after(now or timezone.now(), -business_settings.get(MONTHS))
+    ids = {m.person_id for m in members.active_members_for_mandates()}
+    ids |= charges.payers_since(RECENT_KINDS, since)
+    found = set()
+    for person in Person.objects.filter(pk__in=ids, status=Person.Status.ACTIVE):
+        emails = _emails(person)
+        if not any(objected(e) for e in emails):
+            found.update(emails)
+    return found
 
 
 @transaction.atomic
