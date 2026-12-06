@@ -10,6 +10,9 @@
   <h1>{% translate "Activa el doble factor" %}</h1>
   {% if area == "personal" %}
     <p>{% translate "A partir d'ara, per entrar a l'àrea de socis caldrà també un codi de l'aplicació d'autenticació del mòbil." %}</p>
+    {% if passkeys_count %}{# P-826 (P-792 B): les claus verifiquen la persona i entren sense el codi. #}
+      <div class="avis avis-avis" role="status">{% url 'accounts:security' as security_url %}{% blocktranslate count n=passkeys_count %}Tens {{ n }} clau d'accés: hi entra sense el codi perquè ja verifica que ets tu. Si no la reconeixes, treu-la a <a href="{{ security_url }}">Seguretat del compte</a>.{% plural %}Tens {{ n }} claus d'accés: hi entren sense el codi perquè ja verifiquen que ets tu. Si no les reconeixes, treu-les a <a href="{{ security_url }}">Seguretat del compte</a>.{% endblocktranslate %}</div>
+    {% endif %}
   {% else %}
     <p>{% translate "Per entrar a l'administració cal un codi de l'aplicació d'autenticació del mòbil." %}</p>
   {% endif %}

@@ -16,6 +16,7 @@ si no se'n tria cap); les plantilles de disseny (`website/blocs/<kind>.html`) el
 qual.
 """
 
+import copy
 import re
 import uuid
 
@@ -32,6 +33,7 @@ from apps.core import business_settings
 TITLE_MAX = 120  # el mateix que el títol d'una pàgina
 MD_MAX = 20_000  # un text llarg no pot fer créixer sense límit una versió
 CODE_MAX = 60
+ANCHOR_MAX = 60
 
 BACKGROUND = ("none", "soft", "marine", "accent")
 WIDTH = ("normal", "wide", "full")
@@ -39,7 +41,8 @@ LAYOUT = ("list", "cards")
 
 
 class Field:
-    """`type`: text, md, int, choice, media, ref, youtube, target, filters, items o columns."""
+    """`type`: text, md, int, choice, media, ref, youtube, target, anchor, filters, items o
+    columns."""
 
     def __init__(self, type, *, required=True, max=None, min=None, choices=(), item=None,
                  max_setting=None):  # fmt: skip
@@ -69,10 +72,13 @@ TARGET = Field("target")
 FILTERS = Field("filters", required=False)
 HOME_COUNT = Field("int", min=1, max_setting="website.home_activities_count")
 NEWS_COUNT = Field("int", min=1, max_setting="website.news_on_home")
+# P-720 A (decisió 109): l'`id` del títol, perquè el menú hi porti («/#qui-som»); únic a la pàgina.
+ANCHOR_FIELD = Field("anchor", required=False, max=ANCHOR_MAX)
 
 CATALOG = {
     # Text
-    "heading": {"text": text(120), "level": Field("choice", choices=(2, 3))},
+    "heading": {"text": text(120), "level": Field("choice", choices=(2, 3)),
+                "anchor": ANCHOR_FIELD},
     "text": {"title": OPTIONAL_TITLE, "body": md(), "width": variant(*WIDTH)},
     "quote": {"text": text(400), "attribution": OPTIONAL_TITLE, "background": variant(*BACKGROUND)},
     "list": {"title": OPTIONAL_TITLE, "items": items(text(200), 1, 20),
@@ -84,7 +90,8 @@ CATALOG = {
     "gallery": {"media": items(MEDIA, 2, 24), "caption": OPTIONAL_TITLE,
                 "columns": variant(2, 3, 4)},
     "image_text": {"media": MEDIA, "title": text(), "body": md(),
-                   "image_side": variant("left", "right"), "background": variant(*BACKGROUND)},
+                   "image_side": variant("left", "right"), "background": variant(*BACKGROUND),
+                   "anchor": ANCHOR_FIELD},
     "video": {"source": Field("choice", choices=("youtube", "own")),
               "youtube_id": Field("youtube", required=False),
               "video": Field("ref", required=False), "title": text(),
@@ -125,6 +132,10 @@ COMMON = {"kind", "hidden"}
 EMPTY = (None, "", [], {})
 YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 INTERNAL_PATH = re.compile(r"/(?:[a-z0-9-]+/)*")
+ANCHOR = re.compile(r"[a-z0-9-]+")
+# Límit tècnic: els `id` fixos de les plantilles on es pinten els blocs (`base.html`,
+# `website/page.html` i la vista prèvia); una àncora igual repetiria l'`id`.
+RESERVED_ANCHORS = frozenset({"contingut", "titol-pagina"})
 # Una foto d'activitat del 02 en un camp de foto (T-M07-30, RN-M07-22): la referència, mai una
 # còpia, perquè si es retira o se'n retira el consentiment deixa de sortir.
 ACTIVITY_PHOTO = re.compile(r"activitat-([1-9][0-9]{0,17})")
@@ -181,6 +192,11 @@ def _check(field: Field, value, publishing: bool) -> None:
             raise _Bad
     elif t == "target":
         _check_target(value)
+    elif t == "anchor":
+        if not isinstance(value, str) or len(value) > field.max or not ANCHOR.fullmatch(value):
+            raise _Bad
+        if value in RESERVED_ANCHORS:
+            raise _Bad
     elif t == "filters":  # `type`: curs o sortida (02); `department`: un departament de la 00
         if not isinstance(value, dict) or set(value) - {"type", "department"}:
             raise _Bad
@@ -247,9 +263,23 @@ def _validate(blocks, publishing: bool, nested: bool = False) -> None:
             ) from None
 
 
+def _check_anchors(blocks) -> None:
+    seen = set()
+    for block in walk(blocks):
+        anchor = block.get("anchor")
+        if anchor in seen:
+            raise ValidationError(
+                _("L'àncora «%(anchor)s» ja la porta un altre bloc d'aquesta pàgina: "
+                  "cada àncora ha de ser única.") % {"anchor": anchor}
+            )  # fmt: skip
+        if anchor:
+            seen.add(anchor)
+
+
 def validate(blocks, *, publishing: bool) -> None:
     """RN-M07-15 i CA-M07-23: `ValidationError` si cal rebutjar-los; qui desa no desa res."""
     _validate(blocks, publishing)
+    _check_anchors(blocks)
 
 
 def walk(blocks, *, public_only: bool = False):
@@ -261,6 +291,15 @@ def walk(blocks, *, public_only: bool = False):
         if block.get("kind") == "section":
             for column in block.get("columns") or []:
                 yield from walk(column, public_only=public_only)
+
+
+def without_anchors(blocks) -> list:
+    """Una còpia sense cap àncora, també dins de les seccions: «Duplica» i inserir un patró no
+    poden repetir una àncora a la pàgina."""
+    blocks = copy.deepcopy(blocks)
+    for block in walk(blocks):
+        block.pop("anchor", None)
+    return blocks
 
 
 # Llista inicial de M07-6 → catàleg de la 106 (l'addenda: «la T-M07-04 en fa la migració»).

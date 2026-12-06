@@ -12,6 +12,7 @@ Només dades inventades. Només s'executen amb `pytest -m e2e` (pyproject.toml).
 """
 
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -19,6 +20,7 @@ import pyotp
 import pytest
 from django.conf import settings
 from django.utils import timezone
+from playwright.sync_api import expect
 
 from apps.accounts.models import Account, TotpDevice
 from apps.accounts.sessions import AUTOMATIC_HEADER
@@ -336,6 +338,9 @@ def login_admin(page, base_url, username, capture=None):
         capture("codi")
     page.get_by_label("Codi").fill(pyotp.TOTP(TOTP_KEY).now())
     page.get_by_role("button", name="Verificar").click()
+    # Espera que el codi s'hagi acceptat: un `goto` just després pot avançar-se al POST i
+    # trobar-se sense sessió, a l'entrada (inestable al CI de la #660).
+    expect(page).not_to_have_url(re.compile(r"/entrar/codi/"))
 
 
 def login_visitor(page, base_url, email="visitant.prova@example.org"):
