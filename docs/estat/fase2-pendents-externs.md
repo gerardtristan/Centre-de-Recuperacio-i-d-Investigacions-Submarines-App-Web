@@ -12,7 +12,7 @@ El projecte es va reprendre el 05/12/2026 (pausa del 30/11: [`pausa-2026-11-30-p
 
 | Mòdul | Què queda | Qui ho fa |
 |---|---|---|
-| 00 | T-RP-02c (tancar les sessions en assignar un rol que amplia l'accés; P-330 C, [109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)) | PILOT (torn del nucli) |
+| 00 | T-RP-02c (tancar les sessions en assignar qualsevol rol; P-330 C, [109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)) | PILOT (torn del nucli) |
 | 01 (de la 108) | T-M01-54 (entrar amb Google) i T-M01-55 (clau d'accés), fetes a les branques del nucli i apagades; per encendre-les a producció cal el client de Google (variables d'entorn) i les respostes P-790 a P-794 | PILOT (fusionar-les); propietari (respostes i sí per encendre-les) |
 | 02 | T-M02-21: la safata d'avisos de l'app (espera un centre d'avisos: mòdul 10, fora de la fase 2) | DISSENY i mòdul 10 |
 | 02 | T-M02-31: la importació de titulacions des de Cluber | Junta i secretaria (Q-23, la mostra de dades) |
