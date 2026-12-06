@@ -198,6 +198,10 @@ def test_the_photo_picker_has_two_tabs(page, live_server, transactional_db, revi
     expect(tab).to_have_attribute("aria-selected", "true")
     photo = page.get_by_text("Foto de l'activitat «Neteja inventada del port»")
     expect(photo).to_have_count(1)
+    # T-DX-180: la miniatura és la foto real, servida amb sessió.
+    thumbnail = page.locator(f"img[src*='activitat-{shown.pk}']")
+    expect(thumbnail).to_be_visible()
+    page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=thumbnail.element_handle())
     review("editor-selector-fotos")
     photo.click()
     page.get_by_role("button", name="Desa el bloc").click()

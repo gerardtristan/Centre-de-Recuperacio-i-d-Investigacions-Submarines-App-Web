@@ -22,7 +22,9 @@
 .fototeca .fototeca-triades { font-weight: var(--p-semi); }
 .fototeca-graella { display: grid; gap: var(--e-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fototeca-foto { position: relative; display: grid; gap: var(--e-1); }
-.fototeca-imatge { display: block; aspect-ratio: 4 / 3; border-radius: var(--r-m); }
+.fototeca-imatge { display: block; aspect-ratio: 4 / 3; border-radius: var(--r-m); overflow: hidden; }
+/* T-DX-180: la miniatura real tapa el degradat; retallada al centre, com la web pública. */
+.fototeca-imatge img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .fototeca-foto:has(input:checked) .fototeca-imatge { box-shadow: 0 0 0 var(--v-activa) var(--c-mari); }
 .fototeca-marca {
   position: absolute; inset-block-start: var(--e-2); inset-inline-start: var(--e-2); display: grid; place-items: center;
