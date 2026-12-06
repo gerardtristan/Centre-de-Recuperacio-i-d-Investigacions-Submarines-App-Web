@@ -7,7 +7,6 @@ import datetime
 import json
 import time
 
-import pyotp
 import pytest
 from django.test import Client
 from django.urls import reverse
@@ -18,7 +17,7 @@ from apps.accounts.models import Account, FailedLogin, Passkey, TotpDevice
 from apps.accounts.security import AREA_PERSONAL, IP_MAX_FAILURES
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core.crypto import encrypt
-from apps.core.models import Setting
+from apps.core.models import AuditEntry, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from conftest import OTHER_PASSWORD, PASSWORD
 
@@ -92,15 +91,47 @@ def test_a_member_adds_a_passkey_and_enters_with_it(device, account):  # noqa: F
     assert _signed_in(client) == str(account.pk)
 
 
-def test_with_totp_the_code_is_still_asked(device, account):  # noqa: F811
+def test_with_totp_the_passkey_counts_as_second_factor(device, account):  # noqa: F811
+    # P-792 B (decisió 109): la clau amb verificació de la persona ja és el doble factor.
     TotpDevice.objects.create(
         account=account,
         secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
         confirmed_at=timezone.now(),
     )
     client = Client()
-    assert _enter(client, device).json() == {"redirect": reverse("accounts:login_totp")}
-    assert not _signed_in(client)
+    assert _enter(client, device, "/compte/seguretat/").json() == {"redirect": "/compte/seguretat/"}
+    assert _signed_in(client) == str(account.pk)
+    # Revisió del lot: quina clau i que la verificació de la persona ha substituït el codi.
+    entry = AuditEntry.objects.get(action=passkeys.USED)
+    assert entry.details == {
+        "passkey": Passkey.objects.get().pk,
+        "user_verified": True,
+        "totp_skipped": True,
+    }
+
+
+def test_with_totp_a_passkey_without_user_verification_does_not_enter(device, account):  # noqa: F811
+    TotpDevice.objects.create(
+        account=account,
+        secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
+        confirmed_at=timezone.now(),
+    )
+    device.verified = False
+    client = Client()
+    assert _enter(client, device).status_code == 400 and not _signed_in(client)
+
+
+def test_with_totp_the_password_login_still_asks_the_code(on, account):  # noqa: F811
+    TotpDevice.objects.create(
+        account=account,
+        secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
+        confirmed_at=timezone.now(),
+    )
+    client = Client()
+    response = client.post(
+        reverse("accounts:login"), {"login": account.login, "password": PASSWORD}
+    )
+    assert response.url.startswith(reverse("accounts:login_totp")) and not _signed_in(client)
 
 
 @pytest.mark.parametrize("state", ["disabled", "locked"])
@@ -241,17 +272,6 @@ def test_a_pending_account_does_not_enter(device, account):  # noqa: F811
     assert _enter(client, device).status_code == 400 and not _signed_in(client)
 
 
-def test_with_totp_the_whole_flow_ends_signed_in(device, account):  # noqa: F811
-    secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"  # noqa: S105  # gitleaks:allow (TOTP inventat)
-    TotpDevice.objects.create(
-        account=account, secret_encrypted=encrypt(secret), confirmed_at=timezone.now()
-    )
-    client = Client()
-    _enter(client, device, "/compte/seguretat/")
-    response = client.post(reverse("accounts:login_totp"), {"code": pyotp.TOTP(secret).now()})
-    assert _signed_in(client) == str(account.pk) and response.url == "/compte/seguretat/"
-
-
 def test_switched_off_register_rename_and_remove_are_not_found(device, account, login_as):  # noqa: F811
     passkey = Passkey.objects.get()
     Setting.objects.filter(key=passkeys.SWITCH).update(initial_value=False)
@@ -272,3 +292,20 @@ def test_a_duplicate_passkey_gives_an_error_not_a_500(device, account, login_as,
     assert (
         client.post(REGISTER, json.dumps(body), content_type="application/json").status_code == 400
     )
+
+
+def test_without_totp_the_record_says_no_code_was_skipped(device, account):  # noqa: F811
+    _enter(Client(), device)
+    assert AuditEntry.objects.get(action=passkeys.USED).details["totp_skipped"] is False
+
+
+def test_enrolling_totp_warns_about_passkeys_that_enter_without_the_code(device, account, login_as):  # noqa: E501, F811
+    # P-826: les claus que ja hi són entren sense el codi; l'avís ho diu i porta on treure-les.
+    html = login_as(account, AREA_PERSONAL).get(reverse("accounts:totp_enrol")).content.decode()
+    assert "Tens 1 clau d'accés: hi entra sense el codi" in html
+    assert f'<a href="{reverse("accounts:security")}">Seguretat del compte</a>' in html
+
+
+def test_enrolling_totp_without_passkeys_has_no_warning(on, account, login_as):  # noqa: F811
+    html = login_as(account, AREA_PERSONAL).get(reverse("accounts:totp_enrol")).content.decode()
+    assert "Tens 1 clau" not in html and "sense el codi perquè" not in html

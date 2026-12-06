@@ -713,3 +713,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
 | [decisio-109](decisio-109.md) | Respostes del propietari del 06/12/2026: Google i claus d'accés, sessions en assignar un rol, menú de la web i opcions per defecte | 06/12/2026 11:38 | (vegeu la PR) | cap (document) | [A comprovar] |
+| [T-M01-55c](T-M01-55c.md) | La clau d'accés amb verificació de la persona compta com a doble factor (P-792 B; torn del nucli) | 06/12/2026 11:55 | 1ee2a8cf, d16daa4c | 6 noves, 1 e2e ampliada | [A comprovar] |
+| [T-RP-02c](T-RP-02c.md) | Assignar un rol tanca les sessions d'administració del compte (P-330 C; torn del nucli) | 06/12/2026 11:55 | dae36366, 0ebe8e3b | 3 noves, 1 e2e ampliada | [A comprovar] |
+| [T-M07-36e](T-M07-36e.md) | La casella «No vull rebre informació d'activitats» a «Crea el compte» i al compte nou amb Google (torn del nucli) | 06/12/2026 11:55 | 540e5ee4 | 6 noves, 2 e2e ampliades | [A comprovar] |
+| [T-M07-39](T-M07-39.md) | «Activitats» del menú cap a la llista del 02 i àncora al bloc de títol (decisió 109; carril W) | 06/12/2026 10:40 | 32ed1d8a, b7fc0b77 | 15 noves i 1 e2e | [A comprovar] |

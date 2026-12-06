@@ -37,6 +37,10 @@ LAST_ROLE = gettext_lazy(
     "El compte es quedarà sense cap rol: se'n tancaran les sessions i continuarà actiu, sense "
     "accés a l'administració (RN-RP-11)."
 )
+SESSIONS_END = gettext_lazy(
+    "Se'n tancaran les sessions d'administració: el compte haurà de tornar a entrar amb el doble "
+    "factor (RN-RP-11)."
+)
 ALREADY_DONE = gettext_lazy("No s'ha desat res: el canvi ja estava fet.")
 ROLE_NOTICE_TEMPLATE = "avis-canvi-rol"
 DEACTIVATION_NOTICE_TEMPLATE = "avis-desactivacio-admin"
@@ -126,14 +130,11 @@ def _other_active_treasurer(account) -> bool:
 
 
 def change_warnings(account, role_code: str, *, assign: bool) -> list:
-    """Avisos del resum abans de desar (RN-RP-07): un sol tresorer (RN-RP-14) i el compte que es
-    queda sense cap rol (RN-RP-11)."""
+    """Avisos del resum abans de desar (RN-RP-07): un sol tresorer (RN-RP-14), les sessions que
+    es tanquen en assignar un rol i el compte que es queda sense cap rol (RN-RP-11)."""
     if assign:
-        return (
-            [SECOND_TREASURER]
-            if role_code == Role.Code.TREASURER and _other_active_treasurer(account)
-            else []
-        )
+        second = role_code == Role.Code.TREASURER and _other_active_treasurer(account)
+        return [SECOND_TREASURER, SESSIONS_END] if second else [SESSIONS_END]
     others = AccountRole.objects.filter(admin_account=account, removed_at__isnull=True)
     return [] if others.exclude(role__code=role_code).exists() else [LAST_ROLE]
 
@@ -198,7 +199,9 @@ def assign_role(
 ) -> list[str] | None:
     """Assigna un rol de gestió a un compte d'administrador. Torna els avisos del resum, o None
     si ja el tenia (no es desa ni s'avisa res). La nota va al registre (RN-RP-08) i al correu
-    (RN-RP-09); la pantalla l'exigeix."""
+    (RN-RP-09); la pantalla l'exigeix. Tanca les sessions del compte, que torna a entrar amb TOTP
+    (RN-RP-11; P-330 C, T-RP-02c): sempre, sense mirar si el rol amplia l'accés a dades personals
+    o a diners, també si qui assigna és el mateix compte."""
     _ensure_can_manage_accounts(by)
     role = Role.objects.filter(code=role_code, is_management=True).first()
     if role is None:
@@ -218,8 +221,10 @@ def assign_role(
         field="role",
         new=role_code,
         reason=note,
+        details={"sessions_ended": True},
     )
     AccountRole.objects.create(admin_account=account, role=role, assigned_by=by)
+    account.end_all_sessions()
     _notify_role_change(account, role, by=by, assigned=True, note=note)
     return warnings
 
