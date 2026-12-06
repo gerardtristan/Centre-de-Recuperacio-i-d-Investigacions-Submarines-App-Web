@@ -399,6 +399,11 @@ MAP = {
         "apps/accounts/email_login_views.py",
         "templates/accounts/email_login*.html",
     ),
+    "test_entrada_google.py": (
+        "apps/accounts/google.py",
+        "apps/accounts/google_views.py",
+        "templates/accounts/*google.html",
+    ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
         "apps/website/help.py",
