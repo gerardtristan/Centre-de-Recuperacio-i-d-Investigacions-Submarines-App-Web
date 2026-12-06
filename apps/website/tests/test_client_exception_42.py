@@ -10,7 +10,8 @@ from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.core import audit, charges, events
-from apps.core.models import Charge, Department, Event, Payment, Person, Setting
+from apps.core.models import Charge, Department, Event, Payment, Person, Role, Setting
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member, MembershipType
 from apps.payments.expiry import months_after
 from apps.website import clients, newsletter
@@ -32,12 +33,13 @@ def _person(email):
     )
 
 
-def _pay(person, *, months_ago=0, kind=K.ENROLMENT):
+def _pay(person, *, months_ago=0, kind=K.ENROLMENT, method=Payment.Method.CARD,
+         origin="provider"):  # fmt: skip
     general = Department.objects.get(name=Department.GENERAL)
     charge = charges.create_charge(person, kind=kind, amount_cents=4500, concept="Concepte",
                                    origin="activities", by=SYSTEM, department=general)  # fmt: skip
     paid_at = months_after(timezone.now(), -months_ago)
-    charges.record_payment(charge, method=Payment.Method.CARD, origin="provider", by=SYSTEM,
+    charges.record_payment(charge, method=method, origin=origin, by=SYSTEM,
                            paid_at=paid_at)  # fmt: skip
     return Event.objects.get(name=events.CHARGE_PAID, payload__charge=charge.pk)
 
@@ -90,15 +92,70 @@ def test_a_member_that_is_not_active_needs_a_recent_payment(status):
 def test_a_no_always_wins_even_for_an_active_member_with_a_recent_payment():
     person, _subscription = _client("soci.no@example.org")
     _member(person)
-    clients.object_to("soci.no@example.org")
+    assert newsletter.recipients().exists()
+    # Directament, sense `object_to` (que també dona de baixa): prova la comprovació en enviar.
+    ClientObjection.objects.create(email_hash=clients._hash("soci.no@example.org"))
     assert not newsletter.recipients().exists()
 
 
 def test_a_no_with_another_email_of_the_person_wins_too():
     person, _subscription = _client("contacte.no@example.org")
     account = Account.objects.create_personal(person, "entrada.no@example.org")
+    assert newsletter.recipients().exists()
     # Un «no» desat només amb el correu d'entrada (p. ex. abans de tenir el compte).
     ClientObjection.objects.create(email_hash=clients._hash(account.login))
+    assert not newsletter.recipients().exists()
+
+
+def _account(person, email, status):
+    account = Account.objects.create_personal(person, email)
+    account.status = status
+    account.save()
+    return account
+
+
+def test_to_send_only_the_contact_email_and_active_accounts_count():
+    for name, status in [("pendent", Account.Status.PENDING), ("actiu", Account.Status.ACTIVE),
+                         ("desactivat", Account.Status.DISABLED)]:  # fmt: skip
+        person, _subscription = _client(f"contacte.{name}@example.org")
+        _account(person, f"entrada.{name}@example.org", status)
+    assert clients.current_emails() == {
+        "contacte.pendent@example.org", "contacte.actiu@example.org",
+        "contacte.desactivat@example.org", "entrada.actiu@example.org",
+    }  # fmt: skip
+
+
+def test_an_unverified_login_email_is_never_subscribed():
+    person = _person("")
+    account = _account(person, "sense.verificar@example.org", Account.Status.PENDING)
+    assert clients.on_charge_paid(_pay(person)) is None
+    account.status = Account.Status.ACTIVE  # ha confirmat el correu
+    account.save()
+    assert clients.on_charge_paid(_pay(person)).email == "sense.verificar@example.org"
+
+
+def test_the_queries_do_not_grow_with_the_number_of_people(django_assert_max_num_queries):
+    def add(n):
+        for i in range(n):
+            person, _subscription = _client(f"persona-{Person.objects.count()}@example.org")
+            _account(person, f"entrada-{person.pk}@example.org", Account.Status.ACTIVE)
+            if i % 2:
+                _member(person, number=5000 + person.pk)
+
+    add(2)
+    with django_assert_max_num_queries(8):
+        assert len(clients.current_emails()) == 4
+    add(10)
+    with django_assert_max_num_queries(8):
+        assert len(clients.current_emails()) == 24
+
+
+def test_a_cancelled_transfer_payment_does_not_count(make_admin):  # noqa: F811
+    person = _person("anullat@example.org")
+    clients.on_charge_paid(_pay(person, method=Payment.Method.TRANSFER, origin="reconciliation"))
+    assert newsletter.recipients().exists()
+    charge = Charge.objects.get(person=person)
+    charges.revert_paid_transfer(charge, "Error inventat", by=make_admin(Role.Code.TREASURER))
     assert not newsletter.recipients().exists()
 
 
