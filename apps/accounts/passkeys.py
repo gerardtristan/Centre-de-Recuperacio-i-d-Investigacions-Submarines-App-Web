@@ -1,8 +1,8 @@
 """Claus d'accés (passkeys, WebAuthn) dels comptes personals (T-M01-55; decisió 108, D.3).
 
 - Només comptes personals: l'entrada amb clau només troba claus de comptes personals actius i no
-  bloquejats; l'administració continua amb nom d'usuari i TOTP. Amb doble factor actiu, l'entrada
-  continua demanant el codi (P-792).
+  bloquejats; l'administració continua amb nom d'usuari i TOTP. La clau amb verificació de
+  l'usuari ja és el doble factor: amb el TOTP actiu, no es demana el codi (P-792 B, decisió 109).
 - Claus detectables (sense escriure el correu) i verificació de l'usuari obligatòria (Face ID,
   empremta o PIN, al dispositiu). Del dispositiu només es desa la clau pública, l'identificador
   i el comptador: cap dada biomètrica. Un comptador que no creix (clau clonada) no entra i

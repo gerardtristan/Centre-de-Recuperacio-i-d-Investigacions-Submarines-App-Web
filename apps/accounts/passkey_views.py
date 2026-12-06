@@ -2,9 +2,9 @@
 Apagat (`accounts.passkeys_enabled`): «no trobat».
 
 - Entrar: dues rutes públiques declarades (POST amb CSRF) que fa servir `static/js/clau-acces.js`:
-  el repte i la resposta del dispositiu. Mai substitueix una sessió oberta; amb doble factor,
-  continua demanant el codi (P-792). Un compte desactivat o bloquejat no entra, amb el mateix
-  missatge que una clau desconeguda.
+  el repte i la resposta del dispositiu. Mai substitueix una sessió oberta. La clau verifica la
+  persona (Face ID, empremta o PIN) i ja compta com a doble factor: no es demana el codi (P-792
+  B). Un compte desactivat o bloquejat no entra, amb el mateix missatge que una clau desconeguda.
 - Gestionar (només el compte personal de la sessió; les claus d'un altre, «no trobat»): afegir
   demana haver entrat fa 5 minuts o menys, o la contrasenya (i el codi, amb doble factor);
   anomenar i treure deixen registre.
@@ -30,7 +30,7 @@ from apps.core import audit
 from . import passkeys, reauth
 from .models import Account, Passkey
 from .security import AREA_PERSONAL, TOO_MANY_ATTEMPTS, client_ip, ip_is_blocked, record_failure
-from .sessions import complete_login, safe_next, start_pending
+from .sessions import complete_login, safe_next
 
 REAUTH_MINUTES = 5  # seguretat: afegir una manera d'entrar, com canviar la contrasenya
 MAX_BODY = 16 * 1024
@@ -102,9 +102,8 @@ def passkey_login_view(request):
     audit.record(passkeys.USED, actor=account, target=account, request=request)
     next_url = data.get("next")
     next_url = safe_next(request, next_url if isinstance(next_url, str) else None)
-    if account.has_totp:
-        start_pending(request, account, AREA_PERSONAL, next_url)
-        return JsonResponse({"redirect": reverse("accounts:login_totp")})
+    # P-792 B (decisió 109): `authenticate` només torna el compte si la clau ha verificat la
+    # persona (UV), i això ja és el doble factor: no es demana el codi. L'administració no hi entra.
     complete_login(request, account, AREA_PERSONAL)
     return JsonResponse({"redirect": next_url or reverse("core:home")})
 

@@ -7,7 +7,6 @@ import datetime
 import json
 import time
 
-import pyotp
 import pytest
 from django.test import Client
 from django.urls import reverse
@@ -92,15 +91,40 @@ def test_a_member_adds_a_passkey_and_enters_with_it(device, account):  # noqa: F
     assert _signed_in(client) == str(account.pk)
 
 
-def test_with_totp_the_code_is_still_asked(device, account):  # noqa: F811
+def test_with_totp_the_passkey_counts_as_second_factor(device, account):  # noqa: F811
+    # P-792 B (decisió 109): la clau amb verificació de la persona ja és el doble factor.
     TotpDevice.objects.create(
         account=account,
         secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
         confirmed_at=timezone.now(),
     )
     client = Client()
-    assert _enter(client, device).json() == {"redirect": reverse("accounts:login_totp")}
-    assert not _signed_in(client)
+    assert _enter(client, device, "/compte/seguretat/").json() == {"redirect": "/compte/seguretat/"}
+    assert _signed_in(client) == str(account.pk)
+
+
+def test_with_totp_a_passkey_without_user_verification_does_not_enter(device, account):  # noqa: F811
+    TotpDevice.objects.create(
+        account=account,
+        secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
+        confirmed_at=timezone.now(),
+    )
+    device.verified = False
+    client = Client()
+    assert _enter(client, device).status_code == 400 and not _signed_in(client)
+
+
+def test_with_totp_the_password_login_still_asks_the_code(on, account):  # noqa: F811
+    TotpDevice.objects.create(
+        account=account,
+        secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
+        confirmed_at=timezone.now(),
+    )
+    client = Client()
+    response = client.post(
+        reverse("accounts:login"), {"login": account.login, "password": PASSWORD}
+    )
+    assert response.url.startswith(reverse("accounts:login_totp")) and not _signed_in(client)
 
 
 @pytest.mark.parametrize("state", ["disabled", "locked"])
@@ -239,17 +263,6 @@ def test_a_pending_account_does_not_enter(device, account):  # noqa: F811
     Account.objects.filter(pk=account.pk).update(status=Account.Status.PENDING)
     client = Client()
     assert _enter(client, device).status_code == 400 and not _signed_in(client)
-
-
-def test_with_totp_the_whole_flow_ends_signed_in(device, account):  # noqa: F811
-    secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"  # noqa: S105  # gitleaks:allow (TOTP inventat)
-    TotpDevice.objects.create(
-        account=account, secret_encrypted=encrypt(secret), confirmed_at=timezone.now()
-    )
-    client = Client()
-    _enter(client, device, "/compte/seguretat/")
-    response = client.post(reverse("accounts:login_totp"), {"code": pyotp.TOTP(secret).now()})
-    assert _signed_in(client) == str(account.pk) and response.url == "/compte/seguretat/"
 
 
 def test_switched_off_register_rename_and_remove_are_not_found(device, account, login_as):  # noqa: F811
