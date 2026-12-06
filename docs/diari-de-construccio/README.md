@@ -728,3 +728,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M08-11](T-M08-11.md) | Gràfics accessibles amb taula alternativa al dashboard (CA-M08-11; carril G) | 06/12/2026 14:34 | 71d7ae5f | 10 noves i 2 e2e ampliades | [A comprovar] |
 | [T-M08-11b](T-M08-11b.md) | «Inscripcions per setmana» per mes en els períodes llargs (P-833; carril G) | 06/12/2026 16:58 | 7b2f44ec, ba01d0bb | 8 noves i 1 e2e ampliada | [A comprovar] |
 | [decisio-110](decisio-110.md) | Respostes provisionals del propietari del 06/12/2026: fotos, YouTube, excepció de client, benvinguda, lloguer pagat i termini legal | 06/12/2026 18:54 | 51a0bd32 | cap (document) | [A comprovar] |
+| [T-M07-23b](T-M07-23b.md) | Vídeo propi per trossos (`Range`, 206 i 416) a `website:media` per a Safari de l'iPhone (P-774; carril V) | 06/12/2026 18:54 | 62c5494c, 3105c88d | 21 noves | [A comprovar] |

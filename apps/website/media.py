@@ -330,3 +330,19 @@ def open_content(asset: MediaAsset, width: str = ""):
     """El contingut; amb `width`, la mida en WebP si n'hi ha (si no, l'original)."""
     key = asset.renditions.get(width) or asset.storage_key
     return storages["private"].open(key, "rb")
+
+
+def content_size(asset: MediaAsset) -> int:
+    return storages["private"].size(asset.storage_key)
+
+
+def open_range(asset: MediaAsset, start: int, length: int):
+    """Un lector del tros `[start, start + length)` de l'original (P-774) sense baixar el fitxer
+    sencer: a Scaleway, un GET amb `Range` (`S3File` el baixaria tot en fer `seek`); en local,
+    `seek`."""
+    handle = storages["private"].open(asset.storage_key, "rb")
+    s3_object = getattr(handle, "obj", None)
+    if s3_object is not None:
+        return s3_object.get(Range=f"bytes={start}-{start + length - 1}")["Body"]
+    handle.seek(start)
+    return handle
