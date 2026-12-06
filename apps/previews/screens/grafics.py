@@ -1,6 +1,7 @@
 """T-DX-179 Gràfic de barres amb taula alternativa (design-system §6.30; T-M08-11). Contingut
 d'exemple, inventat i fix: dues desglossaments com els del dashboard, una amb una xifra que el
-servidor amaga («menys de 3»), que no té barra."""
+servidor amaga («menys de 3»), que no té barra, i que porta el títol amagat perquè l'encapçalament
+del bloc ja el diu (T-DX-201)."""
 
 from django.utils.translation import gettext_lazy as _
 
@@ -37,6 +38,7 @@ CONTEXT = {
         {
             "id": "actius-tipus",
             "titol": _("Socis actius per tipus"),
+            "amaga_titol": True,  # T-DX-201: l'encapçalament del bloc ja ho diu
             "columna": _("Tipus"),
             "files": _files(
                 [
