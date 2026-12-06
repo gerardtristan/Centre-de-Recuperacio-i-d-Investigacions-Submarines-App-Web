@@ -1,9 +1,9 @@
-{# T-M07-19 (RN-M07-15): de 2 a 24 fotos en 2, 3 o 4 columnes (al mòbil, dues com a màxim). #}
+{# T-M07-19 (RN-M07-15): de 2 a 24 fotos en 2, 3 o 4 columnes (al mòbil, dues com a màxim). T-M07-40 (P-41): els crèdits de les fotos (`block.credits`, cadascun una vegada) van al `figcaption`, després del peu. #}
 {% if block.media %}
 <figure class="bloc bloc-gallery bloc-amplada-wide">
   <ul class="bloc-galeria bloc-galeria-{{ block.columns|default:3 }}">
     {% for media in block.media %}<li>{% include "website/blocs/_foto.html" %}</li>{% endfor %}
   </ul>
-  {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+  {% if block.caption or block.credits %}<figcaption>{{ block.caption }}{% if block.caption and block.credits %} · {% endif %}{{ block.credits|join:" · " }}</figcaption>{% endif %}
 </figure>
 {% endif %}

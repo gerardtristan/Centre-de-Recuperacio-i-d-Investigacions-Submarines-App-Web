@@ -730,3 +730,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M08-11](T-M08-11.md) | Gràfics accessibles amb taula alternativa al dashboard (CA-M08-11; carril G) | 06/12/2026 14:34 | 71d7ae5f | 10 noves i 2 e2e ampliades | [A comprovar] |
 | [T-M08-11b](T-M08-11b.md) | «Inscripcions per setmana» per mes en els períodes llargs (P-833; carril G) | 06/12/2026 16:58 | 7b2f44ec, ba01d0bb | 8 noves i 1 e2e ampliada | [A comprovar] |
 | [decisio-110](decisio-110.md) | Respostes provisionals del propietari del 06/12/2026: fotos, YouTube, excepció de client, benvinguda, lloguer pagat i termini legal | 06/12/2026 18:54 | 51a0bd32 | cap (document) | [A comprovar] |
+| [T-M07-23b](T-M07-23b.md) | Vídeo propi per trossos (`Range`, 206 i 416) a `website:media` per a Safari de l'iPhone (P-774; carril V) | 06/12/2026 18:54 | 62c5494c, 3105c88d | 21 noves | [A comprovar] |
+| [T-M07-40](T-M07-40.md) | Crèdit de les fotos: «Foto: C.R.I.S.» quan l'autor no se sap i crèdit als blocs d'imatge i de galeria (decisió 110, P-41; carril W) | 06/12/2026 19:24 | 82a26bb3 | 7 noves, 2 adaptades i 2 e2e | [A comprovar] |
+| [T-M07-41](T-M07-41.md) | Text per defecte de l'avís de YouTube (decisió 110, P-574; carril W) | 06/12/2026 19:24 | 82a26bb3 | 3 noves i 4 adaptades | [A comprovar] |
+| [T-M02-57](T-M07-40.md) | Fotos d'activitats: autor «C.R.I.S.» quan no se sap i l'autor a `PublicPhoto` (decisió 110, P-41; carril W; a l'entrada de la T-M07-40) | 06/12/2026 19:24 | 82a26bb3 | 1 nova, 2 adaptades i 1 e2e | [A comprovar] |
