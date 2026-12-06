@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 06/12/2026 11:55 | dae36366 | 2 noves, 3 canviades, 1 e2e ampliada | [A comprovar] |
+| 06/12/2026 11:55 | dae36366, 0ebe8e3b | 3 noves, 3 canviades, 1 e2e ampliada | [A comprovar] |
 
 **En tres línies:** quan l'administrador dona un rol nou a un compte d'administració, les sessions obertes d'aquell compte es tanquen i ha de tornar a entrar amb el codi del doble factor. Així ningú no guanya accés nou en una sessió que es va obrir abans. El resum abans de desar ho avisa.
 
