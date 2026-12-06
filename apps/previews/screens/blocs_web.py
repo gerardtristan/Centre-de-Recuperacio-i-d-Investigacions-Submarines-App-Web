@@ -3,6 +3,8 @@
 Cada bloc es pinta amb la seva plantilla real, `website/blocs/<kind>.html`, amb un `block` com el
 que donarà el renderitzador del 07 (els camps «md» ja convertits; aquí, text pla, que s'escapa)."""
 
+from datetime import date
+
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.utils.functional import lazy
@@ -45,6 +47,36 @@ BUSSEJADOR = _foto(
 CORDA = _foto(
     "immersio-descens-per-la-corda", _("Un bussejador baixa agafat a la corda de l'ancoratge.")
 )
+
+PISCINA = _foto(
+    "piscina-grup-sota-l-aigua", _("Diversos bussejadors neden pel fons de la piscina.")
+)
+NETEJA = _foto(
+    "projectes-caixa-de-posidonia", _("Una caixa plena de fragments de posidònia recollits.")
+)
+BARCA = _foto(
+    "sortida-a-punt-d-entrar", _("Bussejadors a la borda de la barca, a punt d'entrar."), 1200, 1600
+)
+
+
+def _act(titol, tipus, dia, preu=None, places=None, foto=None):
+    """Una activitat inventada, com la donarà el renderitzador (sense noms de persones)."""
+    return {
+        "title": titol,
+        "kind_label": tipus,
+        "url": "#",
+        "start": dia,
+        "price": preu,
+        "places_left": places,
+        "photo": foto,
+    }
+
+
+ACTIVITATS = [
+    _act(_("Bateig a la piscina"), _("Bateig"), date(2026, 12, 13), "30,00 €", 6, PISCINA),
+    _act(_("Sortida a les Medes"), _("Sortida"), date(2026, 12, 20), "45,00 €", 0, BARCA),
+    _act(_("Neteja del fons del port"), _("Medi ambient"), date(2027, 1, 10), None, None, NETEJA),
+]
 
 TITLE = _("Blocs de la web")
 CONTEXT = {
@@ -136,6 +168,82 @@ CONTEXT = {
                     "thumbnail": SARG,
                 },
                 {"kind": "file", "file": {"url": "#"}, "label": _("Programa de cursos (exemple)")},
+            ],
+        },
+        {
+            "name": _("Dades del club"),
+            "blocks": [
+                {
+                    "kind": "upcoming_activities",
+                    "title": _("Properes activitats"),
+                    "items": ACTIVITATS,
+                    "layout": "cards",
+                },
+                {
+                    "kind": "featured_activities",
+                    "title": _("Destacades"),
+                    "items": ACTIVITATS[:2],
+                    "layout": "list",
+                },
+                {
+                    "kind": "past_activities",
+                    "title": _("Activitats fetes"),
+                    "items": [],
+                    "layout": "cards",
+                },
+                {
+                    "kind": "recent_news",
+                    "title": _("Notícies"),
+                    "items": [
+                        {
+                            "title": _("Comença la temporada de sortides"),
+                            "url": "#",
+                            "date": date(2026, 11, 20),
+                        },
+                        {
+                            "title": _("Nou curs d'iniciació al gener"),
+                            "url": "#",
+                            "date": date(2026, 11, 12),
+                        },
+                    ],
+                    "layout": "list",
+                },
+                {
+                    "kind": "faq_topic",
+                    "topic_name": _("Quotes"),
+                    "questions": [
+                        {
+                            "question": _("Quan es paga la quota?"),
+                            "answer": _("Text d'exemple: un cop l'any."),
+                        },
+                    ],
+                },
+                {
+                    "kind": "key_figures",
+                    "items": [
+                        {"value": "1954", "label": _("Any de fundació")},
+                        {"value": "12", "label": _("Text d'exemple: sortides l'any")},
+                        {"value": "3", "label": _("Text d'exemple: projectes")},
+                    ],
+                    "background": "marine",
+                },
+                {
+                    "kind": "project_cards",
+                    "items": [
+                        {
+                            "title": _("Posidònia"),
+                            "body": _("Text d'exemple: seguiment."),
+                            "media": NETEJA,
+                        },
+                        {
+                            "title": _("Busseig inclusiu"),
+                            "body": _("Text d'exemple: piscina."),
+                            "media": PISCINA,
+                        },
+                    ],
+                    "columns": 2,
+                },
+                {"kind": "featured_trip", "activity": ACTIVITATS[1], "background": "soft"},
             ],
         },
         {

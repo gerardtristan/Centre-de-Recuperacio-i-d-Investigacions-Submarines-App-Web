@@ -1,0 +1,12 @@
+{# T-M07-19 (RN-M07-15): d'1 a 6 targetes de projecte (title, body md, media, target); `columns` 2 o 3. #}
+<section class="bloc bloc-project_cards bloc-amplada-wide">
+  <ul class="bloc-projectes bloc-galeria-{{ block.columns|default:3 }}">
+    {% for item in block.items %}
+      <li class="targeta bloc-projecte">
+        {% if item.media %}{% include "website/blocs/_foto.html" with media=item.media %}{% endif %}
+        <h3>{% if item.target %}<a href="{{ item.target }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+        <div class="bloc-prosa">{{ item.body }}</div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

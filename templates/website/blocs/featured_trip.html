@@ -1,0 +1,19 @@
+{% load i18n %}
+{# T-M07-19: una sortida destacada (`block.activity`, els mateixos camps que les activitats) amb el full de calendari de Convite (§6.24); `background` tancat. #}
+{% with item=block.activity %}{% if item %}
+<section class="bloc bloc-featured_trip bloc-amplada-wide bloc-fons-{{ block.background|default:'soft' }}">
+  <div class="convite-cap">
+    <div class="convite-full" aria-hidden="true">
+      <span class="convite-mes">{{ item.start|date:"M" }}</span>
+      <b class="convite-dia">{{ item.start|date:"j" }}</b>
+      <span class="convite-setmana">{{ item.start|date:"D" }}</span>
+    </div>
+    <div class="bloc-featured_trip-text">
+      <p class="etiqueta-seccio">{% if block.title %}{{ block.title }}{% else %}{{ item.kind_label }}{% endif %}</p>
+      <h2>{{ item.title }}</h2>
+      <p><time datetime="{{ item.start|date:'Y-m-d' }}">{{ item.start|date:"d/m/Y" }}</time>{% if item.price %} · <span class="import">{{ item.price }}</span>{% endif %}</p>
+    </div>
+  </div>
+  <p><a class="boto" href="{{ item.url }}">{% translate "Més informació" %}</a></p>
+</section>
+{% endif %}{% endwith %}
