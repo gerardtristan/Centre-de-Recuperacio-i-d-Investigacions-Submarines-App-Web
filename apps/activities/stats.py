@@ -9,7 +9,8 @@ identificador. Definicions de RN-M08-10 (ocupació i assistència) i RN-M02-07 (
   dins del període: les sessions no cancel·lades d'un curs que ja han acabat (sense les de reforç,
   que només són d'alguns inscrits) i el dia de cada sortida acabada.
 - **Inscripcions per setmana:** inscripcions confirmades, pel dia que es van fer, agrupades pel
-  dilluns de la setmana; totes les setmanes del període hi surten, també amb 0.
+  dilluns de la setmana; totes les setmanes del període hi surten, també amb 0. **Per mes**
+  (`monthly`, T-M08-11b), les mateixes pel primer dia del mes de cada dia, amb tots els mesos.
 - **Places lliures:** places menys places ocupades (pendents de pagament, confirmades i ofertes,
   RN-M02-07) de les activitats obertes que comencen després d'avui.
 """
@@ -34,6 +35,7 @@ class ActivityStats:
     attended: int  # assistències registrades de les sessions fetes
     expected: int  # inscrits confirmats de les sessions fetes
     weekly: dict  # {dilluns de la setmana: inscripcions confirmades}
+    monthly: dict  # {primer dia del mes: inscripcions confirmades}
     free_places: int  # places lliures de les activitats obertes que comencen després d'avui
 
     @staticmethod
@@ -53,12 +55,16 @@ def _monday(day):
     return day - datetime.timedelta(days=day.weekday())
 
 
-def _weekly(starts_on, ends_on) -> dict:
-    weeks = {}
-    week = _monday(starts_on)
+def _enrolments(starts_on, ends_on) -> tuple[dict, dict]:
+    """(per setmana, per mes) de les inscripcions confirmades, pel dia que es van fer."""
+    weeks, months = {}, {}
+    week, month = _monday(starts_on), starts_on.replace(day=1)
     while week <= ends_on:
         weeks[week] = 0
         week += datetime.timedelta(days=7)
+    while month <= ends_on:
+        months[month] = 0
+        month = (month + datetime.timedelta(days=31)).replace(day=1)
     days = (
         Enrolment.objects.filter(status=E.CONFIRMED)
         .annotate(day=TruncDate("created_at"))
@@ -68,7 +74,8 @@ def _weekly(starts_on, ends_on) -> dict:
     )
     for row in days:
         weeks[_monday(row["day"])] += row["n"]
-    return weeks
+        months[row["day"].replace(day=1)] += row["n"]
+    return weeks, months
 
 
 def _attendance(starts_on, ends_on, now) -> tuple[int, int]:
@@ -112,9 +119,10 @@ def stats(starts_on: datetime.date, ends_on: datetime.date, now=None) -> Activit
     )
     free = sum(max(0, row.max_places - row.taken) for row in upcoming)
     attended, expected = _attendance(starts_on, ends_on, now)
+    weekly, monthly = _enrolments(starts_on, ends_on)
     return ActivityStats(
         places=places, confirmed=confirmed, attended=attended, expected=expected,
-        weekly=_weekly(starts_on, ends_on), free_places=free,
+        weekly=weekly, monthly=monthly, free_places=free,
     )  # fmt: skip
 
 
