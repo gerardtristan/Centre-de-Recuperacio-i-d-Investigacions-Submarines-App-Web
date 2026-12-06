@@ -42,7 +42,11 @@ PERIODS = {
     "year": _("Aquest any"),
     "last_12_months": _("Darrers 12 mesos"),
 }
-BREAKDOWN_LABELS = {"joined": _("Altes"), "left": _("Baixes")}
+BREAKDOWN_LABELS = {
+    "joined": _("Altes"),
+    "left": _("Baixes"),
+    panels.MONTHLY: _("Inscripcions per mes"),
+}
 # La capçalera de les etiquetes a la taula alternativa; si no n'hi ha, «Categoria» (§6.30).
 COLUMNS = {
     "joins_and_leaves": _("Mes"),
@@ -109,17 +113,18 @@ def _shown(cells) -> list:
     return [cell.value if cell.state == privacy.SHOWN else None for cell in cells.values()]
 
 
-def _files(code, cells, min_size, type_names, top):
+def _files(code, breakdown, min_size, type_names, top):
     """{clau: privacy.Cell} → [(etiqueta, xifra escrita, percentatge o None)] (§6.30)."""
+    cells = breakdown.cells
     return [
-        (_key_label(code, key, type_names), panels.text(code, cell, min_size), percent)
-        for (key, cell), percent in zip(cells.items(), percents(_shown(cells), top), strict=True)
+        (_key_label(code, key, type_names, breakdown.label), panels.text(code, cell, min_size), pc)
+        for (key, cell), pc in zip(cells.items(), percents(_shown(cells), top), strict=True)
     ]
 
 
-def _key_label(code, key, type_names):
+def _key_label(code, key, type_names, label=""):
     if isinstance(key, datetime.date):
-        if code == "weekly_enrolments":
+        if code == "weekly_enrolments" and label != panels.MONTHLY:
             return date_format(key, "SHORT_DATE_FORMAT")
         return date_format(key, "YEAR_MONTH_FORMAT")
     if code == "active_by_type":
@@ -140,7 +145,7 @@ def _row(request, perms, block, min_size, type_names):
         {
             "id": f"bloc-{block.code}-{number}",  # únic a la pàgina
             "label": BREAKDOWN_LABELS.get(breakdown.label, ""),
-            "files": _files(block.code, breakdown.cells, min_size, type_names, top),
+            "files": _files(block.code, breakdown, min_size, type_names, top),
             "total": panels.text(block.code, breakdown.total, min_size),
         }
         for number, breakdown in enumerate(block.breakdowns, 1)
@@ -154,7 +159,9 @@ def _row(request, perms, block, min_size, type_names):
         "error": block.error,
         "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
         "breakdowns": breakdowns,
-        "column": COLUMNS.get(block.code, ""),
+        "column": _("Mes")
+        if any(b.label == panels.MONTHLY for b in block.breakdowns)
+        else COLUMNS.get(block.code, ""),
         "hide_title": len(breakdowns) == 1,  # el títol del gràfic repetiria el de la targeta
         "link": link,
     }

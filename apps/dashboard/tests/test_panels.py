@@ -18,7 +18,8 @@ Q1 = (datetime.date(2027, 1, 1), datetime.date(2027, 3, 31))
 YEAR = (datetime.date(2027, 1, 1), datetime.date(2027, 12, 31))
 ACTIVITY = ActivityStats(
     places=40, confirmed=10, attended=6, expected=8,
-    weekly={datetime.date(2027, 3, 8): 5, datetime.date(2027, 3, 15): 1}, free_places=7,
+    weekly={datetime.date(2027, 3, 8): 5, datetime.date(2027, 3, 15): 1},
+    monthly={datetime.date(2027, 3, 1): 6}, free_places=7,
 )  # fmt: skip
 
 
@@ -62,7 +63,10 @@ def services(monkeypatch):
     monkeypatch.setattr(panels.campaigns, "open_campaign_now", lambda: None)
     real_get = panels.business_settings.get
     monkeypatch.setattr(panels.activity_stats, "low_occupancy_count", lambda pct, today: pct // 10)
-    values = {panels.TO_RENEW_DAYS: 30, panels.DEADLINE_DAYS: [30, 14, 7], panels.LOW_OCCUPANCY: 50}
+    values = {
+        panels.TO_RENEW_DAYS: 30, panels.DEADLINE_DAYS: [30, 14, 7], panels.LOW_OCCUPANCY: 50,
+        panels.WEEKLY_MAX_WEEKS: 13,
+    }  # fmt: skip
     monkeypatch.setattr(
         panels.business_settings, "get", lambda key, at=None: values.get(key) or real_get(key, at)
     )
@@ -223,7 +227,9 @@ def test_rn_m08_02_a_retention_from_fewer_than_n_leaves_is_hidden(services):
 
 
 def test_rn_m08_02_rates_counted_on_fewer_than_n_people_are_hidden(services, monkeypatch):
-    few = ActivityStats(places=40, confirmed=2, attended=1, expected=2, weekly={}, free_places=0)
+    few = ActivityStats(
+        places=40, confirmed=2, attended=1, expected=2, weekly={}, monthly={}, free_places=0
+    )
     monkeypatch.setattr(panels.activity_stats, "stats", lambda s, e, now: few)
     blocks = panels.panel("activity", *Q1, now=NOW)
     assert blocks["occupancy"].value.label(3) == "amagat"

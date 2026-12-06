@@ -2129,3 +2129,15 @@ noves:
       el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
       nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
     data: 2026-12-06
+  P-833:
+    opcions:
+      A: "Per mes quan el període té més setmanes que un ajust (13 d'inici): l'any i un trimestre de 14 setmanes van per mes."
+      B: "El mateix amb el llindar a 14: un trimestre sempre per setmanes, l'any i els darrers 12 mesos per mes."
+      C: "Sempre per setmanes, amb la targeta plegada a partir de la tretzena fila («Veure'n més»)."
+      D: "Per mes només amb «Aquest any» i «Darrers 12 mesos», sense ajust."
+    recomanada: A
+    perque: >-
+      Treu les 53 files de l'any amb un valor que l'administrador canvia sense tocar codi (posar-hi 14 és B). C
+      continua fent una targeta llarga i una barra per setmana que no es llegeix; D posa al codi una regla que és
+      un valor configurable.
+    data: 2026-12-06

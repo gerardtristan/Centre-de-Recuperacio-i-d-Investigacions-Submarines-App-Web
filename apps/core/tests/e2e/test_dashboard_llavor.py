@@ -54,4 +54,7 @@ def test_the_dashboard_with_the_seed_shows_no_person(
         if panel == "members":  # T-M08-11: amb la llavor, el gràfic dels actius té barres
             chart = page.get_by_role("figure", name="Socis actius per tipus")
             expect(chart.locator(".grafic-barra").first).to_be_attached()
+        if panel == "activity":  # T-M08-11b: «Aquest any» (53 setmanes) va per mes
+            chart = page.get_by_role("figure", name="Inscripcions per mes")
+            expect(chart.locator(".grafic-fila")).to_have_count(12)
         review(shot)
