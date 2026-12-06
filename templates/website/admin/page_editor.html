@@ -80,7 +80,7 @@
         <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
         {% include "_errata.html" %}
         {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
       </form>
     </section>
   {% endif %}

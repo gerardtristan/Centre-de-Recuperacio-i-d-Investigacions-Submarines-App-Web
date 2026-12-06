@@ -672,3 +672,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [pausa-2026-11-30-pilot](pausa-2026-11-30-pilot.md) | Pausa del projecte: nota del PILOT (què queda, qui ho espera, com reprendre-ho) | 30/11/2026 17:25 | (vegeu la PR) | Cap | [A comprovar] |
 | [pausa-2026-11-30-disseny](pausa-2026-11-30-disseny.md) | Pausa del projecte: nota de DISSENY (què s'ha fusionat, què queda i com reprendre-ho) | 30/11/2026 17:30 | (vegeu la PR) | cap (document) | [A comprovar] |
 | [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8a03b61e | 3 noves i 1 e2e ampliada | [A comprovar] |
+| [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |

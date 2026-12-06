@@ -16,7 +16,7 @@
   <section class="targeta" aria-labelledby="titol-destacades">
     <h2 id="titol-destacades">{% translate "Destacades" %}</h2>
     <table class="taula">
-      <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Visible" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_write %}<th scope="col">{% translate "Acció" %}</th>{% endif %}</tr></thead>
+      <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Visible" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_write %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
       <tbody>
         {% for row, info in rows %}
           <tr>
@@ -24,7 +24,7 @@
             <td data-etiqueta="{% translate 'Visible' %}">{% if row.visible_from or row.visible_until %}{{ row.visible_from|date:"d/m/Y"|default:"…" }} – {{ row.visible_until|date:"d/m/Y"|default:"…" }}{% else %}{% translate "Sempre" %}{% endif %}</td>
             <td data-etiqueta="{% translate 'Estat' %}">{% if info %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Publicada" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "No surt a la web" %}</span>{% endif %}</td>
             {% if can_write %}
-              <td data-etiqueta="{% translate 'Acció' %}">
+              <td class="cel-accions">
                 <form method="post" action="{% url 'administration:website_featured_change' row.pk %}" class="accions">
                   {% csrf_token %}
                   {% if not forloop.first %}<button class="boto" type="submit" name="action" value="up">{% translate "Puja" %}</button>{% endif %}
