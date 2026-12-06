@@ -715,6 +715,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-198 i T-DX-199](T-DX-198-199.md) | «Sense responsable» al menú de l'administració i el responsable d'un ajut sota «Calendari d'ajuts» | 06/12/2026 10:04 | ce480e3e | 2 noves, 1 ajustada | [A comprovar] |
 | [T-DX-179](T-DX-179.md) | Gràfic de barres amb taula alternativa per al dashboard (T-M08-11) | 06/12/2026 10:51 | c5a4370c | 4 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
+| [T-DX-195 i T-DX-196](T-DX-195-196.md) | «Continua amb Google» amb la «G» oficial i els colors de Google, el separador «o», la icona de la clau d'accés i les accions de cada clau | 06/12/2026 13:38 | 5dfd347c | 4 noves, 1 ampliada (e2e) | [A comprovar] |
 | [decisio-109](decisio-109.md) | Respostes del propietari del 06/12/2026: Google i claus d'accés, sessions en assignar un rol, menú de la web i opcions per defecte | 06/12/2026 11:38 | (vegeu la PR) | cap (document) | [A comprovar] |
 | [T-M01-55c](T-M01-55c.md) | La clau d'accés amb verificació de la persona compta com a doble factor (P-792 B; torn del nucli) | 06/12/2026 11:55 | 1ee2a8cf, d16daa4c | 6 noves, 1 e2e ampliada | [A comprovar] |
 | [T-RP-02c](T-RP-02c.md) | Assignar un rol tanca les sessions d'administració del compte (P-330 C; torn del nucli) | 06/12/2026 11:55 | dae36366, 0ebe8e3b | 3 noves, 1 e2e ampliada | [A comprovar] |
