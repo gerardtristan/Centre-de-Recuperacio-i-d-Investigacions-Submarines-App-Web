@@ -33,12 +33,7 @@
 .formulari { display: grid; gap: var(--e-3); }
 .formulari fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--e-2); }
 .formulari legend { font-weight: var(--p-semi); margin-bottom: var(--e-1); }
-.opcio-baixa { display: flex; align-items: flex-start; gap: var(--e-2); min-height: var(--tactil); }
-.opcio-baixa input { margin-top: var(--e-1); }
 .accions { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; }
-.alternatives { border-top: var(--v-fina) solid var(--c-linia); padding-top: var(--e-3); }
-.alternatives summary { display: flex; align-items: center; min-height: var(--tactil); font-weight: var(--p-semi); cursor: pointer; }
-.alternatives[open] summary { margin-bottom: var(--e-3); }
 .correu { border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m); padding: var(--e-3) var(--e-4); display: grid; gap: var(--e-2); background: var(--c-superficie); }
 .correu p { margin: 0; }
 .correu .peu-correu { font-size: var(--t-s); color: var(--c-text-2); border-top: var(--v-fina) dashed var(--c-linia); padding-top: var(--e-2); }
@@ -123,8 +118,8 @@
         <form class="formulari" onsubmit="return false">
           <fieldset>
             <legend>Què vols rebre</legend>
-            <label class="opcio-baixa"><input type="radio" name="menys" checked> <span>Només les sortides i els cursos <span class="a-validar">A validar</span></span></label>
-            <label class="opcio-baixa"><input type="radio" name="menys"> <span>Un resum al mes</span></label>
+            <label class="casella"><input type="radio" name="menys" checked> <span>Només les sortides i els cursos <span class="a-validar">A validar</span></span></label>
+            <label class="casella"><input type="radio" name="menys"> <span>Un resum al mes</span></label>
           </fieldset>
           <div class="accions"><button class="boto" type="submit">Desa la preferència</button></div>
         </form>
@@ -207,8 +202,8 @@
         <form class="formulari" onsubmit="return false">
           <fieldset>
             <legend>Què vols rebre</legend>
-            <label class="opcio-baixa"><input type="radio" name="menys-soci" checked> <span>Només les sortides i els cursos <span class="a-validar">A validar</span></span></label>
-            <label class="opcio-baixa"><input type="radio" name="menys-soci"> <span>Un resum al mes</span></label>
+            <label class="casella"><input type="radio" name="menys-soci" checked> <span>Només les sortides i els cursos <span class="a-validar">A validar</span></span></label>
+            <label class="casella"><input type="radio" name="menys-soci"> <span>Un resum al mes</span></label>
           </fieldset>
           <div class="accions"><button class="boto" type="submit">Desa la preferència</button></div>
         </form>

@@ -1,6 +1,6 @@
 {% load i18n %}{# T-M07-33 (P-428): les alternatives a la baixa, plegades i opcionals, a la pàgina de baixa i a l'àrea del soci. S'obren amb `?menys` (l'enllaç «Rep-ne menys» del correu) o si hi ha un error. #}
 {% if form.fields.choice.choices %}
-  <details{% if form.errors or "menys" in request.GET %} open{% endif %}>
+  <details class="alternatives"{% if form.errors or "menys" in request.GET %} open{% endif %}>
     <summary>{% translate "O prefereixes rebre'n menys?" %}</summary>
     <form class="formulari" method="post">
       {% csrf_token %}
