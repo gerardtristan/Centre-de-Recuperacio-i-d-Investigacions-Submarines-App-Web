@@ -284,7 +284,7 @@ Tots els noms, documents i correus dels exemples són inventats.
 - **CA-04.6** Donat que dues persones comparteixen correu, quan la segona vol un compte personal, llavors ha de fer servir un correu propi; mentrestant pot participar com a convidada amb el correu compartit (V-05).
 
 ### HU-05 Doble factor opcional per al compte personal
-- **CA-05.1** Donat un compte personal sense TOTP, quan l'activa i confirma un codi vàlid, llavors els inicis de sessió següents demanen el codi.
+- **CA-05.1** Donat un compte personal sense TOTP, quan l'activa i confirma un codi vàlid, llavors els inicis de sessió següents demanen el codi. **Excepció (06/12/2026, [109](../../docs/decisions/109-respostes-del-propietari-del-06-12-2026.md), P-792 B):** una entrada amb una clau d'accés amb verificació de la persona (Face ID, empremta o PIN) ja compta com a doble factor i no demana el codi; amb contrasenya, sí.
 - **CA-05.2** Donat un compte personal amb TOTP, quan el desactiva, llavors ha de confirmar amb la contrasenya i un codi vàlid, i el canvi queda al registre d'activitat.
 
 ### HU-06 Creació de comptes d'administrador
