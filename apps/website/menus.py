@@ -24,6 +24,7 @@ from .models import MenuItem, Page, SiteChrome
 
 PERMISSION = "website.chrome"  # WP9
 MAIN = "principal"
+FOOTER = "peu"  # el menú del peu (pàgines inicials, T-M07-37); el pinta `{% chrome_public %}`
 # Decisió 034: la pastilla no s'allarga; a partir del setè, els enllaços van a «Més».
 VISIBLE_LINKS = 6
 ITEM_FIELDS = {"menu", "parent", "label", "page", "url", "order"}
