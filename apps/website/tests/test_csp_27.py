@@ -24,6 +24,14 @@ def test_rn_m07_20_public_screens_are_same_origin_only(client, path):
     policy = client.get(path)["Content-Security-Policy"]
     assert "default-src 'self'" in policy
     assert "youtube" not in policy and "unsafe" not in policy
+    assert "sha256-" not in policy  # T-DX-185: cap estil en línia admès
+
+
+def test_the_base_turns_off_the_inline_style_of_htmx(client):
+    """T-DX-185: l'HTMX llegeix la configuració abans de carregar-se i no posa cap `<style>`."""
+    html = client.get("/noticies/").content.decode()
+    meta = html.index('<meta name="htmx-config" content=\'{"includeIndicatorStyles":false}\'>')
+    assert meta < html.index("vendor/htmx/htmx.min.js")
 
 
 def test_rn_m07_20_youtube_frames_only_with_the_switch_on(client):
