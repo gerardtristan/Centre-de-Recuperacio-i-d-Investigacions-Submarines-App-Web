@@ -36,7 +36,8 @@ RN-M07-21 i 22):
   publicables (CA-M02-22) i que encara compleixen autor, permís i, si hi surten persones,
   consentiment, d'una activitat feta i publicada. Amb `activities.environment_photos_enabled`
   apagat (P-41), cap. Mai carnets de titulació (104), avatars ni documents: no surten d'aquí.
-  Sense l'autor (és un nom; P-690) i amb un text alternatiu fet amb el títol de l'activitat.
+  Amb l'autor, perquè el 07 hi posi el crèdit (T-M02-57, P-41 i decisió 110; abans, P-690 A),
+  i amb un text alternatiu fet amb el títol de l'activitat.
 - `publishable_photo(pk)`: una sola foto, si encara és publicable; el 07 la torna a comprovar
   cada vegada que la fa servir (T-M07-30). `publishable_photo_content(pk)`: la mateixa
   comprovació i el contingut desxifrat (`files.open_published`) per a la vista pública del 07.
@@ -92,12 +93,14 @@ class PublicBlock:
 
 @dataclass(frozen=True)
 class PublicPhoto:
-    """Una foto que el 07 pot posar a la web (RN-M07-22). Cap nom: ni l'autor ni qui hi surt."""
+    """Una foto que el 07 pot posar a la web (RN-M07-22). Cap nom de qui hi surt; l'autor, sí,
+    perquè el 07 hi posi el crèdit (T-M02-57, P-41, decisió 110)."""
 
     pk: int
     activity: int
     content_type: str
     alt_text: str
+    author: str = ""
 
 
 @dataclass(frozen=True)
@@ -285,7 +288,7 @@ def publishable_photos(activity, *, today=None) -> list[PublicPhoto]:
         .exclude(shows_people=True, people_consent=False)
     )
     alt = _("Foto de l'activitat «%(title)s»") % {"title": found.title}
-    return [PublicPhoto(p.pk, found.pk, p.content_type, alt) for p in photos]
+    return [PublicPhoto(p.pk, found.pk, p.content_type, alt, p.author) for p in photos]
 
 
 def publishable_photo(pk, *, today=None) -> PublicPhoto | None:

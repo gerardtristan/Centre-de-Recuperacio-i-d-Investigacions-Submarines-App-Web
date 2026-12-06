@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.core import business_settings
 from apps.core.permissions import permission_required
 
 from .. import environment, environment_photos
@@ -26,10 +27,21 @@ from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
 from ..permissions import ENVIRONMENT, can
 from . import see_other
 
+# L'autor que es registra quan no se sap: un ajust del 07 (`website/0034`), el crèdit de la web.
+UNKNOWN_AUTHOR = "website.unknown_author"
+AUTHOR_HELP = gettext_lazy(
+    "Si no se sap, deixa-ho buit o escriu-hi «%(unknown)s»: si es publica a la web, el crèdit serà "
+    "«Foto: %(unknown)s»."
+)
+
+
+def _unknown_author() -> str:
+    return business_settings.get(UNKNOWN_AUTHOR)
+
 
 class PhotoForm(forms.Form):
     photo = forms.FileField(label=gettext_lazy("Foto (JPEG o PNG)"))
-    author = forms.CharField(label=gettext_lazy("Autor de la foto"), max_length=120)
+    author = forms.CharField(label=gettext_lazy("Autor de la foto"), max_length=120, required=False)
     usage_permission = forms.BooleanField(
         label=gettext_lazy("L'autor ha donat permís perquè el club la faci servir internament"),
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
@@ -38,6 +50,14 @@ class PhotoForm(forms.Form):
     people_consent = forms.BooleanField(
         label=gettext_lazy("Tinc el consentiment de les persones que hi surten"), required=False
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["author"].help_text = AUTHOR_HELP % {"unknown": _unknown_author()}
+
+    def clean_author(self):
+        """T-M02-57 (P-41, decisió 110): sense autor conegut, es desa el del club."""
+        return self.cleaned_data["author"].strip() or _unknown_author()
 
 
 class RetirePhotoForm(forms.Form):

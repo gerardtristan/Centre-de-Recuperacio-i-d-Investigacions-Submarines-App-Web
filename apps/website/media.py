@@ -56,6 +56,8 @@ UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_MB_KEY = "website.upload_max_mb"
 PDF_SWITCH = "website.pdf_uploads_enabled"  # P-691: apagat
+# P-41 (decisió 110): l'autor que es registra quan no se sap; el crèdit és «Foto: C.R.I.S.».
+UNKNOWN_AUTHOR = "website.unknown_author"
 MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0011`); llavors fora
 RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un valor de negoci
 DETAIL_FIELDS = (
@@ -67,6 +69,15 @@ NOT_PUBLISHABLE = gettext_lazy(
     "Una foto no té autor, permís d'ús o text alternatiu, s'hi veuen persones sense el seu "
     "consentiment, o és retirada."
 )
+
+
+def unknown_author() -> str:
+    return business_settings.get(UNKNOWN_AUTHOR)
+
+
+def credit(author: str, own: str = "") -> str:
+    """El crèdit d'una foto publicada (RN-M07-05): el seu, si en té, o «Foto: autor»."""
+    return own or _("Foto: %(author)s") % {"author": author}
 
 
 def require(actor):

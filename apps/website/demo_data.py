@@ -97,7 +97,8 @@ def load_photos(actor) -> dict:
         people = entry.get("persones") == "sí"
         assets[entry["fitxer"]] = media.store_image(
             path.read_bytes(), actor=actor, alt_text=entry.get("alt", "")[:300],
-            shows_people=people, people_consent=people, author=entry.get("autor", "C.R.I.S."),
+            shows_people=people, people_consent=people,
+            author=entry.get("autor") or media.unknown_author(),
             licence_note=entry.get("permis", "")[:300],
         )  # fmt: skip
     return assets

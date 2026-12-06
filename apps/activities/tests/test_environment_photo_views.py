@@ -69,3 +69,13 @@ def test_retiring_is_not_found_once_the_switch_is_off(outing, manager, switch_on
     assert client.post(retire, {"reason": "x"}).status_code == 404
     photo.refresh_from_db()
     assert photo.status == "active"
+
+
+def test_t_m02_57_an_unknown_author_is_recorded_as_the_club(outing, manager, switch_on):  # noqa: F811
+    """P-41 (decisió 110, provisional): si no se sap l'autor, es deixa buit i es desa «C.R.I.S.»
+    (l'ajust `website.unknown_author`), que és el crèdit que posarà el 07."""
+    client = admin_client(manager)
+    form = client.get(page(outing)).content.decode()
+    assert "Si no se sap, deixa-ho buit o escriu-hi «C.R.I.S.»" in form
+    assert post_photo(client, outing, author="  ").status_code == 303
+    assert EnvironmentalPhoto.objects.get().author == "C.R.I.S."
