@@ -404,6 +404,12 @@ MAP = {
         "apps/accounts/google_views.py",
         "templates/accounts/*google.html",
     ),
+    "test_clau_acces.py": (
+        "apps/accounts/passkeys.py",
+        "apps/accounts/passkey_views.py",
+        "static/js/clau-acces.js",
+        "templates/accounts/passkeys.html",
+    ),
     "test_tutorials_admin.py": (
         "apps/website/tutorial_admin_views.py",
         "apps/website/help.py",
