@@ -2163,3 +2163,27 @@ noves:
       codi. B parteix els trimestres segons on cau el dilluns; C continua fent una targeta llarga amb una barra per
       setmana que no es llegeix; D posa al codi una regla que és un valor configurable.
     data: 2026-12-06
+  P-846:
+    opcions:
+      A: "Només els socis actius; un soci impagat, pendent o de baixa, només amb un pagament d'una activitat, un curs o una llicència dins el termini. Una quota sola no compta."
+      B: "També els socis impagats (encara són socis fins a la baixa)."
+      C: "També qui ha pagat una quota dins el termini, encara que ja sigui baixa."
+      D: "B i C alhora."
+    recomanada: A
+    perque: >-
+      És la lectura literal de la 110 i la que envia menys correus sense consentiment mentre la gestoria no confirma la
+      P-710. B i C amplien la base de l'art. 21.2 LSSI a persones que potser ja no volen cap relació amb el club; si
+      la gestoria ho admet, és un canvi petit de codi i les dades no es toquen.
+    data: 2026-12-06
+  P-847:
+    opcions:
+      A: "Amagar també el total (i el gràfic) d'un desglossament quan hi ha cap grup amagat o «menys de N»."
+      B: "Arrodonir els totals i els grups visibles (p. ex. a múltiples de 5) quan el desglossament té cap grup amagat."
+      C: "Acceptar-ho com està: només ho veu qui té DB1 (junta i administració), que ja pot veure les dades al seu mòdul."
+      D: "Una altra: no deixar triar períodes que se solapin amb un altre de més curt (només mesos tancats o trimestres sencers)."
+    recomanada: B
+    perque: >-
+      A és la més estricta però buida el total de la majoria de panells d'un club petit, on gairebé sempre hi ha
+      algun mes per sota de 3. B trenca la resta exacta entre períodes i manté l'ordre de magnitud, que és el que es
+      vol veure al dashboard. C depèn que el dashboard no s'obri mai a més rols; D limita massa la pantalla.
+    data: 2026-12-06
