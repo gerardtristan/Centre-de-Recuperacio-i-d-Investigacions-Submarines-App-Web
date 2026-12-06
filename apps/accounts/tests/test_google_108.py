@@ -369,7 +369,7 @@ def test_unlinking_ends_the_other_sessions_and_keeps_this_one(fake):  # revisió
     other, owner = sessions
     owner.post(reverse("accounts:google_unlink"))
     assert owner.get(reverse("accounts:security")).status_code == 200
-    assert other.get(reverse("accounts:security")).status_code == 302
+    assert other.get(reverse("accounts:security")).status_code == 401  # sessió caducada
 
 
 def test_leaving_the_flow_leaves_nothing_in_the_session(fake):  # revisió 7

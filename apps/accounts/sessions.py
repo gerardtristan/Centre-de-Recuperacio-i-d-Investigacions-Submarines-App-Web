@@ -195,5 +195,5 @@ def end_other_sessions(request, account: Account) -> None:
     """Tanca totes les sessions del compte menys la de la petició (si és d'ell): en treure una
     manera d'entrar (una clau d'accés, Google), qui hi hagi entrat en surt."""
     account.end_all_sessions()
-    if request is not None and request.user.pk == account.pk:
+    if getattr(request, "user", None) is not None and request.user.pk == account.pk:
         update_session_auth_hash(request, account)

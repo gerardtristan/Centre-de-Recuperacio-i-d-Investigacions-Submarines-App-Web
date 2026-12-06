@@ -188,7 +188,7 @@ def test_removing_a_passkey_ends_the_other_sessions_and_keeps_this_one(device, a
     assert other.get(LIST).status_code == 200
     owner.post(reverse("accounts:passkey_remove", args=[Passkey.objects.get().pk]))
     assert owner.get(LIST).status_code == 200
-    assert other.get(LIST).status_code == 302
+    assert other.get(LIST).status_code == 401  # sessió caducada
 
 
 def test_a_next_that_is_not_text_goes_home(device):  # revisió 2
@@ -204,7 +204,7 @@ def test_the_login_challenge_has_the_login_attempt_limit(device):  # revisió 7
         FailedLogin(ip_address="127.0.0.1", area=AREA_PERSONAL) for _ in range(IP_MAX_FAILURES)
     )
     assert client.post(OPTIONS).status_code == 429
-    response = _enter(Client(), device)
+    response = client.post(LOGIN, "{}", content_type="application/json")
     assert response.status_code == 429 and not Passkey.objects.get().last_used_at
 
 
