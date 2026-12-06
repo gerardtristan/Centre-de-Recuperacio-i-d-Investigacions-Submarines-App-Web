@@ -701,6 +701,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
 | [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
+| [T-DX-185](T-DX-185.md) | La CSP de la web pública, sense cap estil en línia (la base apaga l'estil dels indicadors de l'HTMX) | 06/12/2026 08:09 | 6912b4e1 | 1 nova, 1 ampliada | [A comprovar] |
 | [estat-fase2-represa](estat-fase2-represa.md) | Estat de la fase 2 a la represa: files al dia, què queda i qui ho fa (PILOT) | 06/12/2026 02:22 | 30986adf | Cap (document) | [A comprovar] |
 | [T-DX-176](T-DX-176.md) | El menú del peu a la web pública (enllaços del menú «peu» a sobre del text desat) | 06/12/2026 03:26 | 0c745529 | 2 noves, 1 ampliada | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |

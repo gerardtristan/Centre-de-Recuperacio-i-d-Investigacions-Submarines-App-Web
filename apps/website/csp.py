@@ -7,14 +7,10 @@ from functools import wraps
 from apps.core import business_settings
 
 YOUTUBE = "https://www.youtube-nocookie.com"
-# L'únic estil en línia: el que l'HTMX 2.0.4 posa al <head> per als indicadors
-# (`includeIndicatorStyles`). shortcut: l'empremta canvia amb la versió de l'HTMX; la prova e2e de
-# la consola ho detecta. Treure-la quan la base desactivi aquest estil (T-DX-185).
-HTMX_STYLE = "'sha256-bsV5JivYxvGywDAZ22EZJKBFip65Ng9xoJVLbBg7bdo='"
 
 
 def policy() -> str:
-    rules = ["default-src 'self'", f"style-src 'self' {HTMX_STYLE}", "base-uri 'self'"]
+    rules = ["default-src 'self'", "style-src 'self'", "base-uri 'self'"]
     if business_settings.get("website.youtube_enabled"):
         rules.append(f"frame-src {YOUTUBE}")
     return "; ".join(rules)
