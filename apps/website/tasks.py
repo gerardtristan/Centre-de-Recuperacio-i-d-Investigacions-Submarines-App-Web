@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import contact, newsletter, schedule
+from . import contact, join_emails, newsletter, schedule
 
 
 # Cada dia, de matinada: els missatges de contacte acabats fora de termini (RN-M07-07, CA-M07-12).
@@ -23,3 +23,10 @@ def send_newsletter_batch(delivery_ids: list[int]) -> None:
 @app.task(name="website.run_scheduled_actions", queue="maintenance")
 def run_scheduled_actions(timestamp: int) -> None:
     schedule.run_due()
+
+
+# Cada dia, al matí: el seguiment per fer-se soci als subscrits (T-M07-35; 108, C.4).
+@app.periodic(cron="0 10 * * *")
+@app.task(name="website.send_join_followups", queue="maintenance")
+def send_join_followups(timestamp: int) -> None:
+    join_emails.send_followups()

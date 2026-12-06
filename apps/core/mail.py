@@ -57,6 +57,8 @@ _TEMPLATE_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _FORBIDDEN_CONTEXT_PARTS = ("password", "contrasenya", "secret", "totp", "recovery_code")
 
 ALERT_TEMPLATE = "avis-limit-correu"
+# T-M07-33 (RFC 2369 i 8058): les úniques capçaleres que un mòdul pot afegir a un correu.
+ALLOWED_HEADERS = ("List-Unsubscribe", "List-Unsubscribe-Post")
 _Priority = OutgoingEmail.Priority
 # RN-A8: la prioritat de cada plantilla de `templates/emails/`, en un sol lloc. És l'ordre en
 # què surten els correus ajornats (V-07). Una plantilla nova s'hi afegeix abans de fer-la
@@ -99,6 +101,10 @@ TEMPLATE_PRIORITIES = {
     "avis-missatge-contacte": _Priority.CONFIRMATION,  # RN-M07-07, CA-M07-11 (T-M07-13b)
     "resposta-contacte": _Priority.CONFIRMATION,  # P-M07-D, al visitant (T-M07-13b)
     "confirmacio-butlleti": _Priority.CONFIRMATION,  # P-M07-E, CA-M07-06 (T-M07-13b)
+    "enllac-baixa-butlleti": _Priority.CONFIRMATION,  # enllaç de baixa demanat (T-M07-33)
+    # T-M07-35 (108, C.4): per fer-se soci, no transaccionals: surten com el butlletí.
+    "benvinguda-compte": _Priority.NEWSLETTER,
+    "seguiment-fer-se-soci": _Priority.NEWSLETTER,
     "confirmacio-inscripcio": _Priority.CONFIRMATION,  # RN-M02-19 (T-M02-21b)
     "termini-pagament": _Priority.CONFIRMATION,  # RN-M02-08 i 19 (T-M02-21b)
     "oferta-placa": _Priority.CONFIRMATION,  # RN-M02-09 i 19 (T-M02-21b)
@@ -177,13 +183,22 @@ def _render(name: str, language: str, context) -> tuple[str, str, str]:
     return subject, body_text, body_html
 
 
+def _check_headers(headers) -> None:
+    for name, value in headers.items():
+        if name not in ALLOWED_HEADERS:
+            raise ValueError(f"Capçalera no permesa en un correu: «{name}».")
+        if "\r" in value or "\n" in value:
+            raise ValueError(f"La capçalera «{name}» no admet salts de línia.")
+
+
 def queue_email(
-    template: str, *, to: str, person: Person | None = None, context=None
+    template: str, *, to: str, person: Person | None = None, context=None, headers=None
 ) -> OutgoingEmail | None:
     """Genera el correu i el posa a la cua. Torna el registre de l'enviament, o `None` si la
     persona és anonimitzada (RN-A14).
 
     `person` decideix la llengua; sense persona (p. ex. un correu de prova), el català.
+    `headers`: només les de `ALLOWED_HEADERS` (la baixa d'un clic, T-M07-33).
     """
     if not _TEMPLATE_NAME.match(template):
         raise ValueError(f"Nom de plantilla no vàlid: «{template}».")
@@ -195,6 +210,8 @@ def queue_email(
         return None
     context = dict(context or {})
     _check_context(context)
+    headers = dict(headers or {})
+    _check_headers(headers)
 
     wanted = language_for(person) if person is not None else settings.LANGUAGE_CODE
     if template in texts.TEMPLATES:  # correu editable (T-M00-08): text pla, sense plantilla
@@ -217,6 +234,7 @@ def queue_email(
             subject=subject[:255],
             body_text=body_text,
             body_html=body_html,
+            headers=headers,
         )
         send_email.defer(email_id=email.pk)
     return email
@@ -342,6 +360,7 @@ def _close(email: OutgoingEmail, status: str) -> None:
     email.status = status
     email.body_text = ""
     email.body_html = ""
+    email.headers = {}
     if status == OutgoingEmail.Status.SENT:
         email.sent_at = timezone.now()
     # El correu ja era a la cua quan la persona es va anonimitzar: ha sortit (RN-A14), però
@@ -390,6 +409,7 @@ def deliver(email_id: int, *, today=None) -> None:
             from_email=settings.EMAIL_FROM_TRANSACCIONAL,
             to=[email.to_address],
             reply_to=[settings.EMAIL_REPLY_TO],
+            headers=email.headers,
         )
         if email.body_html:
             message.attach_alternative(email.body_html, "text/html")

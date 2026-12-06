@@ -1,7 +1,8 @@
 """Vista prèvia en viu, desat automàtic, avís d'edició simultània, compartir, publicar i tornar a
 una versió (T-M07-06b, decisió 106; RN-M07-13, 14, 16 i 23; HU-M07-02; CA-M07-20 i 32). Tot demana
-WP1 (fa de WP1a i WP1b fins a la T-M07-26); la vista prèvia només s'obre amb sessió, dins de
-l'editor (mateix origen), mai per una adreça pública."""
+WP1a; publicar i tornar a una versió, també WP1b (el servei, T-M07-26), i enviar a revisió és
+RN-M07-24. La vista prèvia només s'obre amb sessió, dins de l'editor (mateix origen), mai per una
+adreça pública."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -13,8 +14,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
-from apps.core.permissions import require_perm
-
 from . import editor, pages
 from . import render as renderer
 from .editor_views import _editor as render_editor
@@ -25,8 +24,9 @@ EDITOR = "administration:website_page_editor"
 
 
 def _page(request, pk) -> Page:
-    require_perm(request, pages.PERMISSION, write=True)
-    return get_object_or_404(Page, pk=pk)
+    page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    return page
 
 
 @never_cache
@@ -96,6 +96,23 @@ def publish_view(request, pk):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, _("Publicada la versió %(n)s.") % {"n": version.number})
+    return redirect(EDITOR, page.pk)
+
+
+@never_cache
+@require_POST
+def request_review_view(request, pk):
+    """RN-M07-24 (T-M07-26): WP1a envia l'esborrany a revisió; WP1b el publica."""
+    page = _page(request, pk)
+    try:
+        pages.request_review(page, request.user, revision=revision_of(request))
+    except pages.DraftConflict as error:
+        messages.error(request, " ".join(error.messages))
+        return render_editor(request, page, status=409)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Esborrany enviat a revisió."))
     return redirect(EDITOR, page.pk)
 
 

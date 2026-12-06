@@ -4,6 +4,7 @@ els tipus: qui decideix si el bloc és vàlid és `blocks.validate`, en desar (R
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities import public as activities
 from apps.activities.models import Activity
 
 from . import blocks as catalog
@@ -64,20 +65,39 @@ def summary(block: dict) -> str:
     return f"{KINDS[block['kind']]} · {text[:60]}" if text else str(KINDS[block["kind"]])
 
 
-def _photos():
-    active = MediaAsset.objects.filter(status=MediaAsset.Status.ACTIVE)
-    return [(str(a.key), a.alt_text) for a in active if a.publishable]
+def _photo_tabs():
+    """Les dues pestanyes del selector de fotos (T-M07-30, RN-M07-22): les publicables de la
+    biblioteca i, a «Fotos d'activitats», només les que el 02 dona com a publicables amb
+    consentiment (CA-M07-31; mai un carnet, un avatar ni un document)."""
+    active = MediaAsset.objects.filter(
+        status=MediaAsset.Status.ACTIVE, content_type__startswith="image/"
+    )
+    library = [(str(a.key), a.alt_text) for a in active if a.publishable]
+    done = [(f"activitat-{p.pk}", p.alt_text) for a in activities.public_past_list()
+            for p in activities.publishable_photos(a.pk)]  # fmt: skip
+    return [
+        {"label": _("Biblioteca de la web"), "photos": library,
+         "empty": _("Encara no hi ha cap foto publicable a la biblioteca.")},
+        {"label": _("Fotos d'activitats"), "photos": done,
+         "empty": _("Cap activitat feta no té fotos publicables amb consentiment.")},
+    ]  # fmt: skip
 
 
-def _field(name: str, spec: catalog.Field):
+def _photo_field(cls, label, tabs, **kwargs):
+    field = cls(label=label, required=False, choices=[c for t in tabs for c in t["photos"]],
+                **kwargs)  # fmt: skip
+    field.photo_tabs = tabs  # la plantilla `website/admin/_selector_fotos.html` el pinta
+    return field
+
+
+def _field(name: str, spec: catalog.Field, tabs: list):
     label, t = LABELS.get(name, name), spec.type
     if t in ("text", "md"):
         widget = forms.Textarea(attrs={"rows": 6}) if t == "md" else None
         return forms.CharField(label=label, required=False, max_length=spec.max, widget=widget,
                                help_text=HELP["md"] if t == "md" else "")  # fmt: skip
     if t == "items" and spec.item.type == "media":  # galeria
-        return forms.MultipleChoiceField(label=label, choices=_photos(), required=False,
-                                         widget=forms.CheckboxSelectMultiple)  # fmt: skip
+        return _photo_field(forms.MultipleChoiceField, label, tabs)
     if t == "items":
         return forms.CharField(label=label, required=False, help_text=HELP["lines"],
                                widget=forms.Textarea(attrs={"rows": 5}))  # fmt: skip
@@ -93,7 +113,7 @@ def _field(name: str, spec: catalog.Field):
     if t in ("int", "filters"):  # el departament, pel número fins que hi hagi el selector
         return forms.IntegerField(label=label, required=False, min_value=spec.min or 1)
     if t == "media":
-        return forms.ChoiceField(label=label, choices=[("", "—")] + _photos(), required=False)
+        return _photo_field(forms.ChoiceField, label, tabs)
     if t == "target":
         return forms.CharField(label=label, required=False, max_length=300, help_text=HELP[t])
     return forms.CharField(label=label, required=False, max_length=100)  # ref, youtube
@@ -119,8 +139,10 @@ class BlockForm(forms.Form):
     def __init__(self, kind: str, *args, block=None, **kwargs):
         self.kind, block = kind, block or {}
         super().__init__(*args, **kwargs)
-        for form_name, path, spec in _fields(kind):
-            field = _field(path[-1], spec)
+        fields = list(_fields(kind))
+        tabs = _photo_tabs() if any(_is_photo(spec) for _n, _p, spec in fields) else []
+        for form_name, path, spec in fields:
+            field = _field(path[-1], spec, tabs)
             if len(path) == 3:
                 field.label = f"{LABELS[path[0]]} {path[1] + 1}: {field.label}"
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
@@ -147,6 +169,10 @@ class BlockForm(forms.Form):
                     items.append({})
                 items[path[1]][path[2]] = value
         return {k: [i for i in v if i != {}] if isinstance(v, list) else v for k, v in new.items()}
+
+
+def _is_photo(spec) -> bool:
+    return spec.type == "media" or _is_list_of(spec, "media")
 
 
 def _is_list_of(spec, item_type: str) -> bool:

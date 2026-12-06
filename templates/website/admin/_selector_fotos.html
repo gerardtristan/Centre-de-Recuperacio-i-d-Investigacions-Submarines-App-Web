@@ -1,0 +1,30 @@
+{% load i18n %}
+{# T-M07-30 (RN-M07-22, CA-M07-31): selector de fotos d'un camp del bloc, amb dues pestanyes (patró ARIA de `pestanyes`, graella de Fototeca). Les fotos d'activitats són només les que el 02 dona com a publicables amb consentiment; el servidor ho torna a comprovar en desar i en publicar. Sense JavaScript, es veuen les dues llistes. «Cap foto» va fora de `.camp`, com les caselles de `accounts/_camp.html`. Miniatures: T-DX-180. #}
+{% with multiple=field.field.widget.allow_multiple_selected %}
+<div data-selector-fotos>
+<div class="camp" role="group" aria-labelledby="{{ field.auto_id }}_etiqueta">
+  <span class="etiqueta" id="{{ field.auto_id }}_etiqueta">{{ field.label }}</span>
+  <div class="pestanyes" role="tablist" aria-label="{% translate "D'on surt la foto" %}">
+    {% for tab in field.field.photo_tabs %}<button type="button" role="tab" class="pestanya" id="{{ field.auto_id }}_pestanya_{{ forloop.counter }}" aria-controls="{{ field.auto_id }}_panell_{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ tab.label }}</button>{% endfor %}
+  </div>
+  <div class="panells">
+    {% for tab in field.field.photo_tabs %}
+    <div role="tabpanel" id="{{ field.auto_id }}_panell_{{ forloop.counter }}" aria-labelledby="{{ field.auto_id }}_pestanya_{{ forloop.counter }}" tabindex="0">
+      {% if tab.photos %}
+      <ul class="fototeca-graella" aria-label="{{ tab.label }}">
+        {% for value, name in tab.photos %}
+        <li><label class="fototeca-foto"><input class="visualment-amagat" type="{% if multiple %}checkbox{% else %}radio{% endif %}" name="{{ field.html_name }}" value="{{ value }}"{% if multiple and value in field.value %} checked{% elif not multiple and value == field.value %} checked{% endif %}><span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true"></span><span class="fototeca-marca" aria-hidden="true">✓</span><span class="fototeca-nom">{{ name }}</span></label></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-2">{{ tab.empty }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+  {% if not multiple %}<label class="casella"><input type="radio" name="{{ field.html_name }}" value=""{% if not field.value %} checked{% endif %}> <span>{% translate "Cap foto" %}</span></label>{% endif %}
+  {% if field.help_text %}<div class="ajuda">{{ field.help_text }}</div>{% endif %}
+  {{ field.errors }}
+</div>
+{% endwith %}

@@ -68,10 +68,17 @@ PUBLIC_ROUTES = {
     "website:news_list",
     "website:news_detail",
     "website:media",
+    # Fotos d'activitat del 02 a la web (T-M07-30; RN-M07-22): només una de publicable en aquell
+    # moment (`activities.public.publishable_photo`); si no, «no trobat».
+    "website:activity_photo",
     # Preguntes freqüents publicades (T-M07-09; RN-M07-01 i 12).
     "website:help",
     # Tutorials publicats (T-M07-10; RN-M07-01 i 11).
     "website:tutorial",
+    # SEO (T-M07-24): mapa del lloc i robots; una pàgina publicada (`/<slug>/`, T-M07-05) o la 301.
+    "website:sitemap",
+    "website:robots",
+    "website:page",
     # Enllaços de convidat (T-M00-02; RN-40, decisió 021): el testimoni és la credencial.
     "core:guest",
     "core:guest_link",

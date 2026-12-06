@@ -41,6 +41,7 @@
       <p class="text-2">{% translate "Encara no hi ha cap versió per comparar." %}</p>
     {% endif %}
   </section>
+  {% if can_publish %}{# T-M07-26: programar, retirar i recuperar són de WP1b; el servei ho torna a comprovar. #}
   <section class="targeta" aria-labelledby="titol-programar">
     <h2 id="titol-programar">{% translate "Programar" %}</h2>
     <form class="formulari" method="post" action="{% url 'administration:website_page_schedule' page.pk %}" novalidate>
@@ -78,5 +79,6 @@
         <form method="post" action="{% url 'administration:website_page_restore' page.pk %}">{% csrf_token %}<div class="accions"><button class="boto" type="submit">{% translate "Recupera la pàgina" %}</button></div></form>
       {% endif %}
     </section>
+  {% endif %}
   {% endif %}
 {% endblock %}

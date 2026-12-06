@@ -49,16 +49,18 @@ def test_rn_m07_23_the_preview_needs_session_and_wp1(page, admin, make_admin):  
     assert Client().get(url("preview", page)).status_code == 302  # a entrar, mai pública
 
 
-def test_the_preview_only_shows_photos_already_served(page, admin):
+def test_the_preview_shows_new_photos_through_the_session_view(page, admin):
     business_settings.change("website.public_images_enabled", True, admin, "Prova")
     asset = _photo(admin, **COMPLETE)
     pages.save_draft(page, [block("image", media=str(asset.key))], admin)
     client = admin_client(admin)
-    # Fins que hi hagi la vista de fotos amb sessió (torn del nucli), només les ja servides.
-    assert "<img" not in client.get(url("preview", page)).content.decode()
+    # Encara no publicada: per la vista amb sessió (T-M07-30); ja servida: per la pública.
+    session_url = reverse("administration:website_photo", args=[str(asset.key)])
+    assert session_url in client.get(url("preview", page)).content.decode()
     other = pages.save_page(None, actor=admin, slug="ja-publicada", title="Publicada")[0]
     pages.publish_page(other, [block("image", media=str(asset.key))], admin)
-    assert "<img" in client.get(url("preview", page)).content.decode()
+    public_url = reverse("website:media", args=[asset.key])
+    assert public_url in client.get(url("preview", page)).content.decode()
 
 
 def test_ca_m07_32_the_second_person_sees_the_notice(page, admin, make_admin):  # noqa: F811

@@ -174,7 +174,9 @@ def store(
     content: bytes, *, owner, kind: str, content_type: str, download_name: str
 ) -> PrivateFile:
     """Desa un fitxer (generat per la plataforma o ja validat amb `validate_upload`) i el
-    registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge."""
+    registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge.
+    `owner=None` només per al PDF d'una factura a una empresa, que és del club (T-M09-32): cap
+    compte personal no l'obre, només MG9."""
     key = uuid.uuid4().hex
     expires_at = None
     if kind == PrivateFile.Kind.GDPR_EXPORT:
@@ -221,7 +223,11 @@ def can_access(account, file: PrivateFile) -> bool:
     if not isinstance(account, Account) or not account.is_active:
         return False
     if account.kind == Account.Kind.PERSONAL:
-        return account.person_id == file.owner_id and file.kind not in _ADMIN_ONLY_KINDS
+        return (
+            file.owner_id is not None  # un fitxer del club (T-M09-32) no és de cap persona
+            and account.person_id == file.owner_id
+            and file.kind not in _ADMIN_ONLY_KINDS
+        )
     return has_perm(account, _KIND_PERMISSION[file.kind], file.owner)
 
 
@@ -267,6 +273,25 @@ def open_decrypted(account, file: PrivateFile, *, request=None) -> bytes:
         details={"kind": file.kind},
         request=request,
     )
+    with storages["private"].open(file.storage_key, "rb") as handle:
+        return crypto.decrypt_bytes(handle.read())
+
+
+# Els únics tipus que un mòdul pot fer públics: les fotos de les sortides que el 02 dona com a
+# publicables (RN-M02-23, RP-M07-02; T-M07-30). Mai carnets, avatars, justificants ni factures.
+PUBLISHABLE_KINDS = frozenset({PrivateFile.Kind.ENVIRONMENT_PHOTO})
+
+
+def open_published(file: PrivateFile) -> bytes:
+    """Contingut desxifrat d'un fitxer que el seu mòdul acaba de tornar a comprovar com a
+    publicable, per a la web pública (sense compte). La condició del tipus (`register_access_guard`)
+    i la caducitat valen igual; sense registre per visita (no hi ha cap persona que l'obri)."""
+    if file.kind not in PUBLISHABLE_KINDS:
+        raise ValueError("Aquest tipus de fitxer no es pot publicar.")
+    guard = _ACCESS_GUARDS.get(file.kind)
+    expired = file.expires_at and file.expires_at <= timezone.now()
+    if file.deleted_at is not None or expired or (guard is not None and not guard(file)):
+        raise Http404
     with storages["private"].open(file.storage_key, "rb") as handle:
         return crypto.decrypt_bytes(handle.read())
 

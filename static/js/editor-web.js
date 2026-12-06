@@ -97,4 +97,31 @@
     };
     if (page && (dirty || pending)) tick().then(go); else go();
   });
+
+  // Selector de fotos (T-M07-30): les dues pestanyes amb el patró ARIA (fletxes, Inici i Fi).
+  // S'obre la pestanya on hi ha la foto triada. Sense JS, es veuen les dues llistes.
+  document.querySelectorAll("[data-selector-fotos]").forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+    function choose(tab, focus) {
+      tabs.forEach(function (other) {
+        var active = other === tab;
+        other.setAttribute("aria-selected", String(active));
+        other.tabIndex = active ? 0 : -1;
+        document.getElementById(other.getAttribute("aria-controls")).hidden = !active;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { choose(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (j === undefined) return;
+        event.preventDefault();
+        choose(tabs[(j + tabs.length) % tabs.length], true);
+      });
+    });
+    var checked = root.querySelector("[role=tabpanel] input:checked");
+    var panel = checked && checked.closest("[role=tabpanel]");
+    choose(panel ? document.getElementById(panel.getAttribute("aria-labelledby")) : tabs[0]);
+  });
 })();

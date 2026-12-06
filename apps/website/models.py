@@ -114,6 +114,14 @@ class PageDraft(models.Model):
     updated_at = models.DateTimeField(_("desat el"), auto_now=True)
     # Puja a cada desat: una acció feta sobre una revisió antiga es rebutja (CA-M07-32).
     revision = models.PositiveIntegerField(_("revisió"), default=0)
+    # RN-M07-24 (T-M07-26): la revisió enviada a revisió; si no és la d'ara, no hi és.
+    review_revision = models.PositiveIntegerField(
+        _("revisió enviada a revisar"), null=True, blank=True
+    )
+    review_requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("enviat a revisar per"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("esborrany de pàgina")
@@ -216,10 +224,11 @@ def _valid_menu_url(url: str) -> bool:
     if not url.startswith("/") or url.startswith("//") or "\\" in url:
         return False
     try:
-        resolve(url.split("?")[0].split("#")[0])
+        match = resolve(url.split("?")[0].split("#")[0])
     except Resolver404:
         return False
-    return True
+    # `/<slug>/` sempre resol (T-M07-24): una pàgina s'enllaça amb `page`, no amb l'adreça.
+    return match.view_name != "website:page"
 
 
 class SiteChrome(AppendOnlyModel):
@@ -266,6 +275,25 @@ class PageEditing(models.Model):
         return f"{self.page} · {self.account}"
 
 
+class PageEditor(models.Model):
+    """Abast «per pàgina» de WP1a i WP1b (`own_pages`; addenda 106, T-M07-26b): les pàgines que
+    té assignades cada compte amb aquest abast. És una dada: l'assigna l'administrador
+    (T-M07-26b-2). Un compte amb l'abast «Sí» no en necessita cap."""
+
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name="+")
+    account = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["page", "account"], name="website_page_editor_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.page} · {self.account}"
+
+
 class ScheduledAction(models.Model):
     """Publicació o retirada programada d'una pàgina (RN-M07-17). La fa la cua de tasques una sola
     vegada, amb el registre a nom de qui la va programar; es pot anul·lar fins que s'executa."""
@@ -291,6 +319,9 @@ class ScheduledAction(models.Model):
         _("estat"), max_length=20, choices=Status.choices, default=Status.PENDING
     )
     error = models.CharField(_("per què no s'ha pogut fer"), max_length=300, blank=True)
+    # La revisió de l'esborrany que es va programar per publicar: si ha canviat, no es publica
+    # (revisió del lot 3). Buida a les retirades i a les programades abans d'aquest camp.
+    revision = models.PositiveIntegerField(_("revisió programada"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("acció programada")
@@ -516,6 +547,9 @@ class NewsletterSubscription(models.Model):
     requested_at = models.DateTimeField(_("demanada el"))
     confirmed_at = models.DateTimeField(_("confirmada el"), null=True, blank=True)
     unsubscribed_at = models.DateTimeField(_("de baixa el"), null=True, blank=True)
+    # T-M07-33 (P-428): l'alternativa triada a la pàgina de baixa, una de
+    # `website.newsletter_alternatives`; buida, el butlletí sencer.
+    preference = models.CharField(_("preferència"), max_length=200, blank=True)
 
     class Meta:
         verbose_name = _("subscripció al butlletí")
@@ -533,6 +567,8 @@ class NewsletterEvent(AppendOnlyModel):
         CONFIRMED = "confirmed", _("Confirmada")
         UNSUBSCRIBED = "unsubscribed", _("Baixa")
         CLIENT = "client", _("Alta per l'excepció de client")
+        PREFERENCE = "preference", _("Canvi de preferència")  # T-M07-33
+        FOLLOWUP = "followup", _("Seguiment per fer-se soci")  # T-M07-35
 
     subscription = models.ForeignKey(
         NewsletterSubscription, on_delete=models.PROTECT, related_name="events",
@@ -684,7 +720,8 @@ class FaqEntry(models.Model):
 class Tutorial(models.Model):
     """Tutorial de l'ajuda (M07-6; RN-M07-10 i 11): els passos escrits en text pla, una foto
     opcional de la web (amb la regla RN-M07-05) i la pantalla on surt «Mira com es fa»
-    (`screen_code`, el nom de la ruta: p. ex. `payments:charge`). El vídeo espera la decisió 106."""
+    (`screen_code`, el nom de la ruta: p. ex. `payments:charge`). El vídeo, un MP4 de la biblioteca
+    servit pel nostre servidor (RN-M07-26, T-M07-10c), amb la mateixa regla que la foto."""
 
     title = models.CharField(_("títol"), max_length=200)
     slug = models.SlugField(_("adreça"), max_length=80, unique=True)
@@ -692,6 +729,10 @@ class Tutorial(models.Model):
     image = models.ForeignKey(
         MediaAsset, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("foto"),
+    )  # fmt: skip
+    video = models.ForeignKey(
+        MediaAsset, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("vídeo"),
     )  # fmt: skip
     screen_code = models.CharField(_("pantalla"), max_length=100, blank=True)
     order = models.PositiveSmallIntegerField(_("ordre"), default=0)
@@ -768,3 +809,21 @@ class ClientObjection(models.Model):
 
     def __str__(self):
         return self.email_hash[:8]
+
+
+class Redirect(models.Model):
+    """L'adreça anterior d'una pàgina publicada (RN-M07-18, T-M07-24): respon amb una 301 cap a
+    l'adreça actual de la pàgina. La crea `pages.save_page` en canviar-ne el `slug`."""
+
+    from_path = models.CharField(_("adreça anterior"), max_length=80, unique=True)
+    page = models.ForeignKey(
+        Page, on_delete=models.PROTECT, related_name="redirects", verbose_name=_("pàgina")
+    )
+    created_at = models.DateTimeField(_("creada"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("redirecció")
+        verbose_name_plural = _("redireccions")
+
+    def __str__(self):
+        return self.from_path

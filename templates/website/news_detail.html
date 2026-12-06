@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n website_seo %}
 {# T-M07-08 (P-M07-B; RN-M07-02, 05 i 10): una notícia publicada. El text s'escapa (RN-M07-10) i cada línia en blanc fa un paràgraf. La foto, per la vista pública que la comprova a cada petició (P-489), amb el text alternatiu i l'autor; amb `website.public_images_enabled` apagat (D2), la notícia es veu sense. #}
 {% block title %}{{ item.title }} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Notícies" %}{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url %}">{% endblock %}
 {% block content %}
   <article class="columna-principal" aria-labelledby="titol-noticia">{# T-DX-151: com el tutorial #}
     <p class="etiqueta-seccio"><a href="{% url 'website:news_list' %}">{% translate "Notícies" %}</a></p>

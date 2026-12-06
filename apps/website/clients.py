@@ -11,7 +11,8 @@ cap alta d'aquesta base (tampoc a les que es van fer mentre era encès).
   que no (`ClientObjection`): la casella «No vull rebre informació d'activitats» en donar les dades
   (`object_to`, que han de cridar els formularis del 01, el 02 i el 06) o qualsevol baixa.
 - El correu és el de contacte de la persona del càrrec i, si no en té, el d'entrada del seu compte
-  personal. Una persona anonimitzada, mai.
+  personal; un «no» o una subscripció amb qualsevol dels seus correus val per a tots. Una persona
+  anonimitzada, mai.
 """
 
 import hashlib
@@ -41,16 +42,23 @@ def enabled() -> bool:
     return bool(business_settings.get(SWITCH))
 
 
-def _hash(email: str) -> str:
-    key = settings.SECRET_KEY.encode()
+def _hash(email: str, key: str | None = None) -> str:
+    key = (key or settings.SECRET_KEY).encode()
     return hmac.new(key, email.strip().lower().encode(), hashlib.sha256).hexdigest()
 
 
+@transaction.atomic
 def object_to(email: str) -> None:
     """La persona diu que no (casella en donar les dades o baixa): no es tornarà a donar d'alta
-    per aquesta via. Es desa encara que l'interruptor sigui apagat."""
+    per aquesta via. Es desa encara que l'interruptor sigui apagat. Una alta que ja tenia per
+    aquesta via es dona de baixa: el «no» val també després d'haver pagat."""
     if email and email.strip():
         ClientObjection.objects.get_or_create(email_hash=_hash(email))
+        from .newsletter import forget  # el butlletí importa aquest mòdul
+
+        client = NewsletterSubscription.objects.filter(basis=NewsletterSubscription.Basis.CLIENT)
+        for subscription in client.select_for_update().filter(email=email.strip().lower()):
+            forget(subscription)
 
 
 FIELD = "no_activity_info"
@@ -67,22 +75,24 @@ def objection_field() -> forms.BooleanField:
 
 
 def object_to_person(person) -> None:
-    """Com `object_to`, amb el correu que faria servir l'alta (`_email`)."""
-    object_to(_email(person))
+    """Com `object_to`, amb tots els correus de la persona (`_emails`)."""
+    for email in _emails(person):
+        object_to(email)
 
 
 def objected(email: str) -> bool:
-    return ClientObjection.objects.filter(email_hash=_hash(email)).exists()
+    """També amb les claus anteriors (`SECRET_KEY_FALLBACKS`): canviar-la no esborra un «no»."""
+    keys = [settings.SECRET_KEY, *getattr(settings, "SECRET_KEY_FALLBACKS", [])]
+    return ClientObjection.objects.filter(email_hash__in=[_hash(email, k) for k in keys]).exists()
 
 
-def _email(person) -> str:
+def _emails(person) -> list[str]:
+    """El correu de contacte i els d'entrada dels comptes personals; el primer és el de l'alta."""
     from apps.accounts.models import Account
 
-    email = person.contact_email
-    if not email:
-        account = person.accounts.filter(kind=Account.Kind.PERSONAL).first()
-        email = account.login if account is not None else ""
-    return email.strip().lower()
+    logins = person.accounts.filter(kind=Account.Kind.PERSONAL).values_list("login", flat=True)
+    emails = [e.strip().lower() for e in (person.contact_email, *logins) if e and e.strip()]
+    return list(dict.fromkeys(emails))
 
 
 @transaction.atomic
@@ -95,11 +105,15 @@ def on_charge_paid(event) -> NewsletterSubscription | None:
     charge = Charge.objects.select_related("person").filter(pk=event.payload.get("charge")).first()
     if charge is None or charge.person.status != charge.person.Status.ACTIVE:
         return None
-    email = _email(charge.person)
-    if not email or email.endswith("@" + ANONYMOUS_EMAIL_DOMAIN) or objected(email):
+    emails = _emails(charge.person)
+    if not emails or emails[0].endswith("@" + ANONYMOUS_EMAIL_DOMAIN):
         return None
-    if NewsletterSubscription.objects.select_for_update().filter(email=email).exists():
+    # Un «no» o una subscripció amb qualsevol correu de la persona val per a tots.
+    if any(objected(e) for e in emails):
         return None
+    if NewsletterSubscription.objects.select_for_update().filter(email__in=emails).exists():
+        return None
+    email = emails[0]
     now = timezone.now()
     subscription = NewsletterSubscription.objects.create(
         email=email, status=NewsletterSubscription.Status.CONFIRMED,

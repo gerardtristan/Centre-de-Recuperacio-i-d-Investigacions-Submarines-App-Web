@@ -17,6 +17,16 @@ def home(request):
     return render(request, "core/home.html")
 
 
+def _public_home(request):
+    """Qui no té sessió: la portada pública del 07 si és encesa (T-M07-05, P-772) o `None`."""
+    from apps.website.public_pages import public_home  # la web és l'última app que es carrega
+
+    return public_home(request)
+
+
+home.public_alternative = _public_home
+
+
 @login_not_required
 @require_GET
 def health(request):

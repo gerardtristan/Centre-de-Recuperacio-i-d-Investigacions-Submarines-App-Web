@@ -661,9 +661,27 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-34](T-M07-34.md) | Avís del butlletí a l'inici de l'àrea del soci (decisió 108, C.6; carril B) | 28/11/2026 00:23 | (vegeu la PR) | 8 noves i 1 e2e | [A comprovar] |
 | [T-M07-36](T-M07-36.md) | Excepció de client de l'art. 21.2 LSSI, apagada fins a la P-710 (decisió 108, C.3; carril B) | 28/11/2026 00:35 | (vegeu la PR) | 11 noves | [A comprovar] |
 | [T-M07-36b](T-M07-36b.md) | Casella per dir que no a la informació d'activitats, al 02 i al 06 (carril B) | 28/11/2026 00:52 | (vegeu la PR) | 4 noves i 3 e2e | [A comprovar] |
+| [T-M07-36c](T-M07-36c.md) | Revisió de l'excepció de client: tots els correus de la persona, un «no» posterior, exportació RGPD i clau anterior | 05/12/2026 23:33 | (vegeu la PR) | 5 noves | [A comprovar] |
 | [T-M07-17-e2e](T-M07-17-e2e.md) | Proves de principi a fi del butlletí i del contacte, comprovades (carril B) | 27/11/2026 23:37 | (vegeu la PR) | 2 e2e tornades a passar | [A comprovar] |
 | [T-M09-33](T-M09-33.md) | Còpia emmascarada només amb dades bancàries d'una persona (P-550, decisió 108; carril B) | 28/11/2026 01:06 | (vegeu la PR) | 5 noves i 2 e2e | [A comprovar] |
 | [T-M07-21](T-M07-21.md) | Menús, capçalera i peu: etiqueta `{% chrome_public %}` i la capçalera vigent al menú, per a DISSENY (part c) | 30/11/2026 12:56 | (vegeu la PR) | 1 nova | [A comprovar] |
+| [T-M07-33-codi](T-M07-33-codi.md) | Baixa d'un clic del butlletí (RFC 8058) i pàgina de baixa amb alternatives (decisió 108, C.5; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 20 noves i 2 e2e adaptades | [A comprovar] |
+| [T-M07-35](T-M07-35.md) | Benvinguda i seguiment per fer-se soci, apagats fins a la P-770 (decisió 108, C.4; carril C2) | 30/11/2026 13:40 | (vegeu la PR) | 6 noves | [A comprovar] |
+| [T-M07-38](T-M07-38.md) | El Responsable de comunicació manté la web a la matriu inicial (P-43 B, provisional; carril C2) | 30/11/2026 13:41 | (vegeu la PR) | 28 noves | [A comprovar] |
+| [T-M07-26](T-M07-26.md) | WP1 partit en WP1a, WP1b i WP10 i flux de revisió apagat d'inici (part a; carril C2) | 30/11/2026 13:47 | (vegeu la PR) | 6 noves | [A comprovar] |
+| [T-M07-24](T-M07-24.md) | SEO de la web pública: mapa del lloc, robots, adreça canònica i 301 en canviar l'adreça d'una pàgina (carril B) | 30/11/2026 13:18 | (vegeu la branca) | 7 noves | [A comprovar] |
+| [T-M07-27](T-M07-27.md) | CSP de la web pública (tot del mateix origen; YouTube només amb l'ajust) i recursos del mateix origen (carril B) | 30/11/2026 13:30 | (vegeu la branca) | 10 noves i 6 e2e | [A comprovar] |
+| [T-M07-08c](T-M07-08c.md) | Notícies per pàgines de `website.news_page_size` (carril B) | 30/11/2026 13:34 | (vegeu la branca) | 8 noves i 1 e2e | [A comprovar] |
+| [T-M07-30](T-M07-30.md) | Selector de fotos amb dues pestanyes: biblioteca i fotos d'activitats publicables (en part: pintar-les a la web és del nucli; carril E) | 30/11/2026 13:33 | af759058 | 15 noves i 1 e2e | [A comprovar] |
+| [T-M07-28](T-M07-28.md) | E2E de l'editor de principi a fi: plantilla, editar, arrossegar, vista prèvia, programar, publicar i restaurar (carril E) | 30/11/2026 13:36 | 90e887a0 | 1 e2e nova | [A comprovar] |
+| [T-M07-37](T-M07-37.md) | Pàgines inicials de l'editor amb el contingut de cris1954.cat i el mateix menú (segona part, feta; carril E) | 30/11/2026 13:49 | 25668757 | 7 noves i 1 e2e | [A comprovar] |
+| [T-M07-05](T-M07-05.md) | Pàgines publicades a `/<slug>/` i portada `/` darrere de `website.public_home_enabled`, apagat (P-772; torn del nucli, carril C2) | 30/11/2026 14:09 | b65e8b4e | 10 noves i l'e2e de l'editor ampliada | [A comprovar] |
+| [T-M07-30b](T-M07-30b.md) | Fotos d'activitat a la web pública: vista declarada que el 02 torna a comprovar a cada petició (torn del nucli, carril C2) | 30/11/2026 14:25 | e13bf938 | 5 noves | [A comprovar] |
+| [T-M07-30c](T-M07-30c.md) | Fotos de l'editor amb sessió: miniatures del selector i fotos noves a la vista prèvia (T-DX-180; torn del nucli, carril C2) | 30/11/2026 14:30 | 0e66865e | 5 noves i 1 adaptada | [A comprovar] |
+| [T-M07-26b-1](T-M07-26b-1.md) | Abast «per pàgina» de WP1a i WP1b amb les pàgines assignades (CA-M07-29; torn del nucli, carril C2) | 30/11/2026 14:47 | c2dd01ac | 6 noves | [A comprovar] |
+| [T-M07-26b-2](T-M07-26b-2.md) | Pantalla «Qui edita aquesta pàgina»: l'administrador assigna les pàgines de l'abast «per pàgina» (torn del nucli, carril C2) | 30/11/2026 14:53 | 93a137db | 4 noves | [A comprovar] |
+| [T-M07-26b-e2e](T-M07-26b-e2e.md) | Proves al navegador de «Qui edita aquesta pàgina» i de l'abast «per pàgina» (carril C2) | 30/11/2026 15:26 | 9ddb868a | 2 e2e noves | [A comprovar] |
+| [T-M07-10c](T-M07-10c.md) | Vídeo dels tutorials des del nostre servidor, amb la pujada darrere de `website.video_upload_enabled` (P-687; carril C2) | 30/11/2026 15:08 | 9f31ca59 | 3 noves | [A comprovar] |
 | [T-DX-160](T-DX-160.md) | Editor de la web en pantalla partida i la llista de blocs amb la nansa (part 1) | 28/11/2026 01:10 | b60ff3d9 | les de l'editor | [A comprovar] |
 | [dep-authlib](dep-authlib.md) | authlib i requests per entrar amb Google (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [dep-webauthn](dep-webauthn.md) | webauthn per entrar amb clau d'accés (decisió 108) | 27/11/2026 22:46 | (vegeu la PR) | 1 nova | [A comprovar] |
@@ -671,5 +689,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-114](T-DX-114.md) | Probador a l'editor de la web: la vista prèvia a la dreta amb els botons de dispositiu (amb la T-DX-160 part 2) | 30/11/2026 15:47 | 28b729af | 1 e2e nova | [A comprovar] |
 | [pausa-2026-11-30-pilot](pausa-2026-11-30-pilot.md) | Pausa del projecte: nota del PILOT (què queda, qui ho espera, com reprendre-ho) | 30/11/2026 17:25 | (vegeu la PR) | Cap | [A comprovar] |
 | [pausa-2026-11-30-disseny](pausa-2026-11-30-disseny.md) | Pausa del projecte: nota de DISSENY (què s'ha fusionat, què queda i com reprendre-ho) | 30/11/2026 17:30 | (vegeu la PR) | cap (document) | [A comprovar] |
+| [T-M09-32](T-M09-32.md) | El PDF d'una factura a una empresa és del club, sense persona propietària, i només l'obre MG9 (108, P-592 C; torn del nucli, carril C2) | 30/11/2026 17:03 | e7836c75 | 2 noves i 3 adaptades | [A comprovar] |
 | [T-DX-170b](T-DX-170b.md) | Capçalera i peu desats de la web pública (T-DX-170 part 2) | 30/11/2026 16:25 | 8a03b61e | 3 noves i 1 e2e ampliada | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |

@@ -26,7 +26,7 @@ només amb el seu ajust encès.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.http import Http404
 from django.template.loader import select_template
@@ -70,9 +70,16 @@ def _images(blocks) -> dict:
     `website.public_images_enabled` apagat (com les notícies)."""
     if not business_settings.get(IMAGES):
         return {}
-    keys = {_key(k) for k in media.block_media_keys(blocks, public_only=True)} - {None}
+    wanted = media.block_media_keys(blocks, public_only=True)
+    keys = {_key(k) for k in wanted} - {None}
     found = MediaAsset.objects.filter(key__in=keys)
-    return {str(a.key): _image(a) for a in found if a.publishable}
+    images = {str(a.key): _image(a) for a in found if a.publishable}
+    # Les fotos d'activitat (`activitat-<n>`, T-M07-30), si el 02 encara les dona com a publicables.
+    for key in {k for k in wanted if catalog.activity_photo(k)}:
+        photo = activities.publishable_photo(catalog.activity_photo(key))
+        if photo is not None:
+            images[key] = _photo(photo)
+    return images
 
 
 def _fields(schema: dict, data: dict, images: dict) -> dict:
@@ -95,14 +102,19 @@ def _image(asset) -> Image:
     return Image(reverse("website:media", args=[asset.key]), asset.alt_text)
 
 
+def _photo(photo) -> Image:
+    """Una foto d'activitat del 02 (`PublicPhoto`), per la seva vista pública."""
+    return Image(reverse("website:activity_photo", args=[photo.pk]), photo.alt_text)
+
+
 def _activity(a) -> dict:
     """Contracte amb DISSENY: només dades de l'activitat, cap nom de persona (RN-M07-21)."""
+    # La primera foto publicable (només a les fetes, P-683), amb les imatges enceses.
+    photo = _photo(a.photo) if a.photo and business_settings.get(IMAGES) else None
     return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
             "start": a.starts_on, "kind_label": a.kind_label, "places_left": a.free_places,
             "price": euros(a.price_cents) if a.price_cents is not None else None,
-            # shortcut: la foto d'activitat (`a.photo`) encara no té cap adreça pública que la
-            # serveixi; fins llavors, `None` (servei de contingut de la T-M07-30).
-            "photo": None}  # fmt: skip
+            "photo": photo}  # fmt: skip
 
 
 def _data(block: dict) -> dict:
@@ -172,7 +184,13 @@ def _render(blocks, page, images) -> str:
     return mark_safe("".join(parts))  # noqa: S308 (plantilles amb l'escapament automàtic)
 
 
+def _session_url(key: str) -> str:
+    return reverse("administration:website_photo", args=[key])
+
+
 def _served(key: str) -> bool:
+    if catalog.activity_photo(key):  # ja comprovada amb el 02 a `_images`
+        return True
     try:
         media.public_asset(key)
     except Http404:
@@ -188,9 +206,12 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     images = _images(blocks)
     if not preview:
         return _render(blocks, page, images)
-    # shortcut: la vista de fotos és pública i només serveix les publicades; fins a la vista amb
-    # sessió (torn del nucli), una foto nova de l'esborrany surt com a `None` a la vista prèvia.
-    images = {key: image for key, image in images.items() if _served(key)}
+    # Una foto de l'esborrany que la web pública encara no serveix, per la vista amb sessió
+    # (T-M07-30): la vista prèvia només s'obre amb sessió i WP1a.
+    images = {
+        key: image if _served(key) else replace(image, url=_session_url(key))
+        for key, image in images.items()
+    }
     parts = []
     for index, block in enumerate(blocks):
         html = _render([block], page, images)

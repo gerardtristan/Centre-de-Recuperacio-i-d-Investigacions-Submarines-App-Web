@@ -71,7 +71,7 @@ def test_an_item_with_a_submenu_is_not_removed_and_the_error_is_shown(make_admin
     assert MenuItem.objects.filter(pk=top.pk).exists()
 
 
-@pytest.mark.parametrize("role", [R.SECRETARY, R.BOARD, R.COMMUNICATIONS_MANAGER])
+@pytest.mark.parametrize("role", [R.SECRETARY, R.BOARD])  # el Resp. comunicació té WP9 (T-M07-38)
 def test_without_wp9_every_screen_is_not_found_and_nothing_is_saved(make_admin, role):  # noqa: F811
     client = admin_client(make_admin(role))
     item = _main("Inici")

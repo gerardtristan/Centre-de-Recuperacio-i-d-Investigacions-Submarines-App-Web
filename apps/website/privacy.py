@@ -101,7 +101,9 @@ def export(person) -> dict:
             {
                 "correu": s.email,
                 "estat": s.get_status_display(),
-                "versio_del_text": s.legal_text.version,
+                # Una alta per l'excepció de client (T-M07-36) no té text acceptat.
+                "versio_del_text": s.legal_text.version if s.legal_text else None,
+                "base": s.basis,
                 "demanada_el": s.requested_at,
                 "confirmada_el": s.confirmed_at,
                 "de_baixa_el": s.unsubscribed_at,

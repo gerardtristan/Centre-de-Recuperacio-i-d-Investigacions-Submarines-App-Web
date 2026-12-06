@@ -333,6 +333,29 @@ MAP = {
         "static/js/video-web.js",
         "apps/website/video.py",
         "templates/website/admin/page*.html",
+        "templates/website/admin/_selector_fotos.html",
+    ),
+    "test_editor_web_principi_a_fi.py": (
+        "apps/website/editor.py",
+        "apps/website/editor_views.py",
+        "apps/website/editor_live.py",
+        "apps/website/versions_views.py",
+        "apps/website/pages.py",
+        "apps/website/page_templates.py",
+        "apps/website/initial_pages.py",
+        "apps/website/initial_pages.json",
+        "apps/website/schedule.py",
+        "static/js/editor-web.js",
+        "templates/website/admin/page*.html",
+    ),
+    "test_editor_web_per_pagina.py": (
+        "apps/website/page_editors.py",
+        "apps/website/page_editors_views.py",
+        "apps/website/pages.py",
+        "apps/website/editor_views.py",
+        "apps/website/admin_urls.py",
+        "templates/website/admin/pages.html",
+        "templates/website/admin/page_editors.html",
     ),
     "test_web_admin_continguts.py": (
         "apps/website/news_admin_views.py",
@@ -363,6 +386,7 @@ MAP = {
         "apps/website/urls.py",
         "apps/website/newsletter.py",
         "templates/website/newsletter*.html",
+        "templates/website/_newsletter_alternatives.html",
     ),
     "test_web_noticies.py": (
         "apps/website/news.py",
@@ -408,6 +432,7 @@ MAP = {
         "apps/website/views.py",
         "apps/website/newsletter.py",
         "templates/website/my_newsletter.html",
+        "templates/website/_newsletter_alternatives.html",
     ),
     "test_web_destacades.py": (
         "apps/website/featured_views.py",
@@ -418,6 +443,11 @@ MAP = {
         "apps/website/templatetags/website_nav.py",
         "templates/website/_avis_butlleti.html",
         "templates/core/home.html",
+    ),
+    "test_web_noticies_pagines.py": (
+        "apps/website/news_views.py",
+        "apps/website/news.py",
+        "templates/website/news_list.html",
     ),
     "test_web_fluxos_07.py": (
         "apps/website/views.py",
