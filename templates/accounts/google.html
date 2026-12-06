@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{# T-M01-54 (108, D.2): els passos de «Continua amb Google». Enllaçar un compte que ja existeix demana la contrasenya del compte (P-790); el compte nou és el ràpid de la T-M01-53 amb el correu verificat per Google, sense contrasenya. Els errors no diuen res del compte d'una altra persona. #}
+{% block cos_classe %}cos-estret{% endblock %}
+{% block title %}{% translate "Continua amb Google" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  {% if state == "link" %}
+    <h1>{% translate "Enllaça Google al teu compte" %}</h1>
+    <p>{% blocktranslate %}L'adreça <strong>{{ email }}</strong> ja té un compte al C.R.I.S. Escriu-ne la contrasenya per enllaçar-hi Google: després podràs entrar amb un sol clic.{% endblocktranslate %}</p>
+    {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Enllaça i entra" %}</button></div>
+    </form>
+    <p class="enllacos"><a href="{% url 'accounts:password_reset_request' %}">{% translate "He oblidat la contrasenya" %}</a><a href="{% url 'accounts:login' %}">{% translate "Ara no" %}</a></p>
+  {% elif state == "signup" %}
+    <h1>{% translate "Crea el teu compte" %}</h1>
+    <p>{% blocktranslate %}Crearem el compte amb l'adreça <strong>{{ email }}</strong>, que Google ja ha confirmat. No et cal cap contrasenya.{% endblocktranslate %}</p>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="text_versions" value="{{ form.fields.text_versions.initial }}">
+      {% include "_errata.html" %}
+      {% if form.accept_newsletter %}
+        <div class="targeta">
+          <p class="etiqueta-seccio">{% translate "El butlletí del C.R.I.S." %}</p>
+          {% include "accounts/_camp.html" with field=form.accept_newsletter %}
+          <p class="text-2">{% translate "És opcional i et pots donar de baixa quan vulguis." %} <a href="#text-newsletter" data-obre-text>{% translate "Llegeix el text del butlletí" %}</a></p>
+        </div>
+      {% endif %}
+      {% include "accounts/_camp.html" with field=form.first_name %}
+      {% include "accounts/_camp.html" with field=form.last_name %}
+      {% include "accounts/_camp.html" with field=form.no_activity_info %}
+      <fieldset>
+        <legend>{% translate "Textos legals" %}</legend>
+        {% translate "Accepto la" as intro %}{% translate "Política de privacitat" as label %}
+        {% include "members/_acceptacio.html" with field=form.accept_privacy kind="privacy" label=label text=texts.privacy intro=intro %}
+      </fieldset>
+      <p class="text-2">{% translate "Per crear un compte cal tenir 14 anys o més." %}</p>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Crea el compte" %}</button></div>
+    </form>
+    <section class="textos-legals" aria-labelledby="textos-legals-titol" data-textos-legals data-tanca="{% translate 'Tanca' %}">
+      <h2 id="textos-legals-titol">{% translate "Textos legals" %}</h2>
+      {% for kind, text in texts.items %}
+        <article id="text-{{ kind }}" aria-labelledby="text-{{ kind }}-titol">
+          <h3 id="text-{{ kind }}-titol">{% if kind == "privacy" %}{% translate "Política de privacitat" %}{% else %}{% translate "Butlletí del club" %}{% endif %} <span class="text-2">{% blocktranslate with version=text.version %}(versió {{ version }}){% endblocktranslate %}</span></h3>
+          <div class="text-legal-cos">{{ text.content|linebreaks }}</div>
+        </article>
+      {% endfor %}
+    </section>
+    <script src="{% static 'js/textos-legals.js' %}" defer></script>
+  {% else %}
+    <h1>{% translate "Continua amb Google" %}</h1>
+    {% if state == "unverified" %}
+      <div class="avis avis-error" role="alert">{% translate "Google no ha confirmat aquesta adreça de correu. Entra amb el correu i la contrasenya o crea el compte des d'aquí." %}</div>
+    {% elif state == "pending" %}
+      <div class="avis avis-avis" role="status">{% translate "Ja vas començar a crear un compte amb aquesta adreça. Obre l'enllaç que t'hem enviat per correu o torna a crear el compte per rebre'n un de nou." %}</div>
+    {% elif state == "invited" %}
+      <div class="avis avis-ok" role="status">{% translate "Revisa el correu: t'hem enviat un enllaç per crear el compte amb les dades que el club ja té." %}</div>
+    {% elif state == "already_linked" %}
+      <div class="avis avis-error" role="alert">{% translate "Aquest compte ja té un altre compte de Google enllaçat, o aquest compte de Google ja és d'un altre compte. Entra amb el correu i la contrasenya i, si cal, desenllaça'l a «Seguretat del compte»." %}</div>
+    {% elif state == "unavailable" %}
+      <div class="avis avis-error" role="alert">{% translate "No s'ha pogut entrar amb aquest compte. Si creus que és un error, posa't en contacte amb el club." %}</div>
+    {% else %}
+      <div class="avis avis-error" role="alert">{% translate "No s'ha pogut entrar amb Google. Torna-ho a provar." %}</div>
+    {% endif %}
+    <p class="enllacos"><a href="{% url 'accounts:login' %}">{% translate "Anar a l'entrada" %}</a><a href="{% url 'accounts:signup' %}">{% translate "Crea el compte" %}</a></p>
+  {% endif %}
+{% endblock %}

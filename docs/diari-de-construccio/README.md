@@ -608,7 +608,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-08c](T-M02-08c.md) | Places lliures a les dades públiques d'una activitat, sense cap nom (carril X) | 24/11/2026 17:19 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09A-10a](T-M09A-10a.md) | Paquet de justificació d'un ajut: ZIP xifrat, excloses amb el motiu i còpies emmascarades | 24/11/2026 17:20 | 850c30f1 | 10 noves | [A comprovar] |
 | [T-M09A-10b](T-M09A-10b.md) | Enviar el paquet de justificació, versions amb requeriment i avisos | 24/11/2026 17:32 | aa38f4dd | 11 noves | [A comprovar] |
-| [T-M04-22](T-M04-22.md) | Departaments, centres de cost i comptes de tresoreria, amb les entrades del sistema protegides (torn del nucli; carril Y) | 24/11/2026 17:26 | 4df839ec | 30 noves i 1 e2e | [A comprovar] |
+| [T-M04-22](T-M04-22.md) | Departaments, centres de cost i comptes de tresoreria, amb les entrades del sistema protegides (torn del nucli; carril Y) | 24/11/2026 17:26 | 4df839ec | 39 noves i 1 e2e | [A comprovar] |
 | [T-M09-26c](T-M09-26c.md) | La durada dels períodes (CA-M09-35), provada des de la pantalla d'ajustos i «Períodes» (carril X) | 24/11/2026 16:20 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09-26c](T-M09-26c.md) | La durada dels períodes (CA-M09-35), provada des de la pantalla d'ajustos i «Períodes» (carril X) | 24/11/2026 16:09 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09A-10c](T-M09A-10c.md) | Pantalla «Justificació de l'ajut»: generar, descarregar i enviar el paquet | 24/11/2026 17:54 | 97427b29 | 8 noves i 1 e2e | [A comprovar] |
@@ -647,6 +647,9 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M01-53](T-M01-53.md) | «Fer-se soci» darrere de la sessió (torn del nucli; part b) | 27/11/2026 23:51 | (vegeu la PR) | 5 noves i 1 e2e | [A comprovar] |
 | [T-M07-32](T-M07-32.md) | Casella del butlletí en crear el compte i a «Fer-se soci» (torn del nucli) | 27/11/2026 23:57 | (vegeu la PR) | 5 noves | [A comprovar] |
 | [T-M01-56](T-M01-56.md) | Entrar amb un enllaç pel correu, sense contrasenya (torn del nucli; apagat) | 28/11/2026 00:22 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
+| [T-M01-54](T-M01-54.md) | Entrar i crear compte amb Google (torn del nucli; apagat; 54a servei i 54b pantalles) | 05/12/2026 23:48 | (vegeu la PR) | 27 noves i 2 e2e | [A comprovar] |
+| [T-M01-55](T-M01-55.md) | Entrar amb clau d'accés (torn del nucli; apagat; apilada sobre la 54; 55a servei i 55b pantalles) | 06/12/2026 00:18 | (vegeu la PR) | 39 noves i 1 e2e | [A comprovar] |
+| [T-M00-15](T-M00-15.md) | El nom dels registres amb data i hora, en hora local (torn del nucli; 11 models) | 06/12/2026 01:26 | (vegeu la PR) | 2 noves | [A comprovar] |
 | [T-M07-13d](T-M07-13d.md) | Butlletí des de l'àrea del soci: subscripció immediata (108, C.2) | 28/11/2026 00:28 | (vegeu la PR) | 2 noves i 1 e2e | [A comprovar] |
 | [T-M01-53c](T-M01-53c.md) | Correccions de seguretat de la pila del compte ràpid (torn del nucli) | 28/11/2026 01:32 | (vegeu la PR) | 15 noves | [A comprovar] |
 | [T-M07-31b](T-M07-31b.md) | Fotos reals del club, lot 2: 60 de piscina, cursos, sortides, projectes i vida del club | 27/11/2026 23:45 | 34e86f52 | les del lot 1 | [A comprovar] |
@@ -701,8 +704,25 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
 | [T-M00-14](T-M00-14.md) | La llavor fallava si la mitjanit de Barcelona passava mentre corria (`PrenotificationTooLate` al CI de la #641; pilot) | 06/12/2026 01:09 | f9e9959a, ad340ddc, 2393f5da | 1 nova (4 casos); 7 ajustades | [A comprovar] |
 | [T-DX-172](T-DX-172.md) | Revisió del lot 2: un sol botó principal (avís del butlletí i editor) i la cel·la d'accions de les destacades | 05/12/2026 23:46 | 811ef017 | 3 noves | [A comprovar] |
+| [T-DX-190](T-DX-190.md) | El plegable d'alternatives de la baixa del butlletí (`details.alternatives`, amb «+» i «−») | 06/12/2026 08:02 | 47d2631f | 1 ampliada (e2e), 2 ajustades | [A comprovar] |
+| [T-DX-165 i T-DX-171](T-DX-165-171.md) | «Activitats destacades» i «Menú, capçalera i peu» al grup «Web pública» del menú de l'administració | 06/12/2026 07:07 | d8cd16ca | 2 noves | [A comprovar] |
+| [T-DX-175](T-DX-175.md) | Wireframe del dashboard (T-M08-01): cinc panells, definició, grup petit, estat buit, error i accés denegat | 06/12/2026 07:12 | 8dd9fe2e | — | [A comprovar] |
 | [T-DX-185](T-DX-185.md) | La CSP de la web pública, sense cap estil en línia (la base apaga l'estil dels indicadors de l'HTMX) | 06/12/2026 08:09 | 6912b4e1 | 1 nova, 1 ampliada | [A comprovar] |
 | [estat-fase2-represa](estat-fase2-represa.md) | Estat de la fase 2 a la represa: files al dia, què queda i qui ho fa (PILOT) | 06/12/2026 02:22 | 30986adf | Cap (document) | [A comprovar] |
 | [T-DX-176](T-DX-176.md) | El menú del peu a la web pública (enllaços del menú «peu» a sobre del text desat) | 06/12/2026 03:26 | 0c745529 | 2 noves, 1 ampliada | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |
+| [T-DX-177](T-DX-177.md) | Fora les pantalles en construcció de la portada, l'editor de la web i l'ajuda (T-M07-16) | 06/12/2026 08:27 | a8b0f81b | 1 ampliada | [A comprovar] |
 | [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |
+| [T-DX-198 i T-DX-199](T-DX-198-199.md) | «Sense responsable» al menú de l'administració i el responsable d'un ajut sota «Calendari d'ajuts» | 06/12/2026 10:04 | ce480e3e | 2 noves, 1 ajustada | [A comprovar] |
+| [T-DX-180](T-DX-180.md) | La foto real al selector de fotos de l'editor (miniatura de 480 px retallada al centre) | 06/12/2026 08:17 | ad0484f3 | 1 ampliada (e2e) | [A comprovar] |
+| [T-DX-179](T-DX-179.md) | Gràfic de barres amb taula alternativa per al dashboard (T-M08-11) | 06/12/2026 10:51 | c5a4370c | 4 noves | [A comprovar] |
+| [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
+| [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
+| [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
+| [T-DX-195 i T-DX-196](T-DX-195-196.md) | «Continua amb Google» amb la «G» oficial i els colors de Google, el separador «o», la icona de la clau d'accés i les accions de cada clau | 06/12/2026 13:38 | 5dfd347c | 4 noves, 1 ampliada (e2e) | [A comprovar] |
+| [decisio-109](decisio-109.md) | Respostes del propietari del 06/12/2026: Google i claus d'accés, sessions en assignar un rol, menú de la web i opcions per defecte | 06/12/2026 11:38 | (vegeu la PR) | cap (document) | [A comprovar] |
+| [T-M01-55c](T-M01-55c.md) | La clau d'accés amb verificació de la persona compta com a doble factor (P-792 B; torn del nucli) | 06/12/2026 11:55 | 1ee2a8cf, d16daa4c | 6 noves, 1 e2e ampliada | [A comprovar] |
+| [T-RP-02c](T-RP-02c.md) | Assignar un rol tanca les sessions d'administració del compte (P-330 C; torn del nucli) | 06/12/2026 11:55 | dae36366, 0ebe8e3b | 3 noves, 1 e2e ampliada | [A comprovar] |
+| [T-M07-36e](T-M07-36e.md) | La casella «No vull rebre informació d'activitats» a «Crea el compte» i al compte nou amb Google (torn del nucli) | 06/12/2026 11:55 | 540e5ee4 | 6 noves, 2 e2e ampliades | [A comprovar] |
+| [T-M07-39](T-M07-39.md) | «Activitats» del menú cap a la llista del 02 i àncora al bloc de títol (decisió 109; carril W) | 06/12/2026 10:40 | 32ed1d8a, b7fc0b77 | 15 noves i 1 e2e | [A comprovar] |
+| [T-M08-11](T-M08-11.md) | Gràfics accessibles amb taula alternativa al dashboard (CA-M08-11; carril G) | 06/12/2026 14:34 | 71d7ae5f | 10 noves i 2 e2e ampliades | [A comprovar] |

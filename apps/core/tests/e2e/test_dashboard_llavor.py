@@ -51,4 +51,7 @@ def test_the_dashboard_with_the_seed_shows_no_person(
         # Subcadena entre separadors: un correu enganxat a la puntuació també es troba.
         found = [n for n in names if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text)]
         assert not found, (panel, found)
+        if panel == "members":  # T-M08-11: amb la llavor, el gràfic dels actius té barres
+            chart = page.get_by_role("figure", name="Socis actius per tipus")
+            expect(chart.locator(".grafic-barra").first).to_be_attached()
         review(shot)

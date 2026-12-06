@@ -18,6 +18,7 @@ from apps.core.permissions import has_perm
 from apps.core.roles import (
     NO_OPERATIONAL_ADMIN,
     SECOND_TREASURER,
+    SESSIONS_END,
     admin_shortage_warning,
     assign_role,
     deactivate_admin_account,
@@ -68,7 +69,7 @@ class TestWhoManagesRoles:
 class TestAssign:
     def test_assign(self, make_admin):
         admin, target = make_admin(R.ADMINISTRATOR), make_admin()
-        assert assign_role(target, R.SECRETARY, by=admin) == []
+        assert assign_role(target, R.SECRETARY, by=admin) == [SESSIONS_END]
         assignment = AccountRole.objects.get(admin_account=target, role__code=R.SECRETARY)
         assert assignment.assigned_by == admin
         assert has_perm(target, "members.create_in_person")
@@ -93,11 +94,30 @@ class TestAssign:
         admin = make_admin(R.ADMINISTRATOR)
         make_admin(R.TREASURER)
         target = make_admin()
-        assert assign_role(target, R.TREASURER, by=admin) == [SECOND_TREASURER]
+        assert assign_role(target, R.TREASURER, by=admin) == [SECOND_TREASURER, SESSIONS_END]
         assert R.TREASURER in active_roles(target)
 
     def test_first_treasurer_has_no_warning(self, make_admin):
-        assert assign_role(make_admin(), R.TREASURER, by=make_admin(R.ADMINISTRATOR)) == []
+        assert assign_role(make_admin(), R.TREASURER, by=make_admin(R.ADMINISTRATOR)) == [
+            SESSIONS_END
+        ]
+
+    def test_assigning_a_role_closes_the_admin_sessions(self, make_admin, login_as):
+        # T-RP-02c (P-330 C, RN-RP-11): el compte torna a entrar amb TOTP. Registre d'activitat.
+        admin, target = make_admin(R.ADMINISTRATOR), make_admin(R.EQUIPMENT_MANAGER)
+        client = login_as(target, "admin")
+        assert client.get(reverse("administration:home")).status_code == 200
+        assign_role(target, R.SECRETARY, by=admin, note="Nou secretari")
+        assert client.get(reverse("administration:home")).status_code == 401  # T-M01-38
+        entry = AuditEntry.objects.get(action=audit.Action.ROLE_ASSIGNED, target_id=str(target.pk))
+        assert entry.details["sessions_ended"] is True and entry.reason == "Nou secretari"
+
+    def test_assigning_a_role_it_already_has_keeps_the_sessions(self, make_admin):
+        admin, target = make_admin(R.ADMINISTRATOR), make_admin(R.SECRETARY)
+        epoch = target.session_epoch
+        assert assign_role(target, R.SECRETARY, by=admin) is None
+        target.refresh_from_db()
+        assert target.session_epoch == epoch
 
 
 class TestRemove:

@@ -11,8 +11,6 @@ Tot demana WP1 (fa de WP10 i WP9 fins que el torn del nucli els separi, T-M07-21
 queda al registre amb la versió anterior.
 """
 
-import copy
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max, Q
@@ -87,7 +85,7 @@ def save_shared(shared, block: dict, actor) -> SharedBlockVersion:
 
 def pattern_blocks(pattern: Pattern) -> list:
     version = pattern.versions.order_by("-number").first()
-    return copy.deepcopy(version.blocks) if version else []
+    return catalog.without_anchors(version.blocks) if version else []
 
 
 def _latest(ids):

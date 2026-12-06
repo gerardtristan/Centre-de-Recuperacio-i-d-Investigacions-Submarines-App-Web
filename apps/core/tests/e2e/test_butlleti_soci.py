@@ -41,6 +41,12 @@ def test_a_member_subscribes_and_unsubscribes(page, live_server, texts, review):
     page.goto(f"{live_server.url}/socis/butlleti/")
     expect(page.get_by_text("Reps el butlletí")).to_be_visible()
     review("butlleti-soci-subscrit")
+    # T-DX-190: les alternatives, plegades amb «+», s'obren amb el summary i mostren «−».
+    alternatives = page.locator("details.alternatives")
+    page.get_by_text("O prefereixes rebre'n menys?").click()
+    expect(alternatives).to_have_attribute("open", "")
+    review("butlleti-soci-alternatives")
+    page.get_by_text("O prefereixes rebre'n menys?").click()
 
     page.get_by_role("button", name="Dona'm de baixa").click()
     expect(page.get_by_text("T'has donat de baixa del butlletí.")).to_be_visible()

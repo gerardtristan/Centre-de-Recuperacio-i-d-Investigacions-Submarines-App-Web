@@ -27,7 +27,7 @@ from apps.core import audit, roles
 from apps.core.models import AccountRole
 from apps.core.permissions import has_perm, permission_required
 
-from . import email_links, emergency, invitations, limits, signup, tokens, totp
+from . import email_links, emergency, google, invitations, limits, passkeys, signup, tokens, totp
 from .forms import (
     CodeForm,
     DisableTotpForm,
@@ -80,6 +80,7 @@ def _finish(request, account, area):
         mark_second_factor(request)
         return redirect(_url(area, "change_temporary_credential"))
     next_url = pending_next(request)
+    google.finish_pending_link(request, account)  # T-M01-54: l'enllaç, amb el codi correcte
     complete_login(request, account, area)
     return redirect(safe_next(request, next_url) or reverse(HOME[area]))
 
@@ -98,6 +99,7 @@ def _code_failed(request, area, account):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def login_view(request, area):
+    google.forget(request)  # T-M01-54: sortir del flux de Google no deixa res a la sessió
     form = LoginForm(area, request.POST or None)
     error = None
     can_resend = False
@@ -131,6 +133,8 @@ def login_view(request, area):
             "next": safe_next(request, next_url),
             "can_resend": can_resend,
             "email_login": settings.PERSONAL_EMAIL_LOGIN_ENABLED,  # T-M01-56
+            "google_login": area == AREA_PERSONAL and google.enabled(),  # T-M01-54
+            "passkey_login": area == AREA_PERSONAL and passkeys.enabled(),  # T-M01-55
         },
     )
 
@@ -510,7 +514,12 @@ def security_view(request):
     return render(
         request,
         "accounts/security.html",
-        {"has_totp": request.user.has_totp, "disable_form": DisableTotpForm()},
+        {
+            "has_totp": request.user.has_totp,
+            "disable_form": DisableTotpForm(),
+            "google_linked": hasattr(request.user, "google_identity"),  # T-M01-54
+            "passkeys_enabled": passkeys.enabled(),  # T-M01-55
+        },
     )
 
 
@@ -548,6 +557,8 @@ def personal_totp_enrol_view(request):
             "error": error,
             "qr_svg": totp.qr_svg(totp.provisioning_uri(device)),
             "secret_groups": [secret[i : i + 4] for i in range(0, len(secret), 4)],
+            # P-826: les claus que ja hi són entren sense el codi (P-792 B); l'avís ho diu.
+            "passkeys_count": account.passkeys.count() if passkeys.enabled() else 0,
         },
     )
 

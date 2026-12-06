@@ -1,0 +1,21 @@
+{% load i18n l10n %}{# T-DX-179 (T-M08-11, CA-M08-11; design-system §6.30): gràfic de barres d'una sola sèrie amb la taula alternativa. Rep `id` (únic a la pàgina), `titol`, `files`, una llista de (etiqueta, xifra ja escrita, percentatge enter de 0 a 100 o None), i, si cal, `total` (text), `columna` (la capçalera de les etiquetes a la taula) i `amaga_titol` (T-DX-201: el títol només per al lector de pantalla, quan repeteix l'encapçalament que té a sobre). Una xifra que el servidor amaga («menys de N», «amagat») porta None i no té barra: la llargada en revelaria el valor. Cada fila diu l'etiqueta i la xifra en text; el color no diu res més. #}
+<figure class="grafic-barres" aria-labelledby="{{ id }}-titol">
+  <figcaption id="{{ id }}-titol"{% if amaga_titol %} class="visualment-amagat"{% endif %}>{{ titol }}</figcaption>
+  {% if files %}
+  <ol class="grafic-files">
+    {% for etiqueta, xifra, percent in files %}<li class="grafic-fila"><span class="grafic-etiqueta">{{ etiqueta }}</span><svg class="grafic-pista" aria-hidden="true" focusable="false">{% if percent is not None %}<rect class="grafic-barra" x="0" y="0" height="100%" width="{{ percent|unlocalize }}%"><title>{{ etiqueta }}: {{ xifra }}</title></rect>{% endif %}</svg><span class="grafic-valor{% if percent is None %} es-amagada{% endif %}">{{ xifra }}</span></li>{% endfor %}
+  </ol>
+  {% if total %}<p class="grafic-total">{% translate "Total" %}: <span class="xifra-viva">{{ total }}</span></p>{% endif %}
+  <details class="grafic-taula">
+    <summary>{% translate "Veure-ho en una taula" %}</summary>
+    <table class="taula">
+      <caption class="visualment-amagat">{{ titol }}</caption>
+      <thead><tr><th scope="col">{% if columna %}{{ columna }}{% else %}{% translate "Categoria" %}{% endif %}</th><th scope="col">{% translate "Xifra" %}</th></tr></thead>
+      <tbody>{% for etiqueta, xifra, percent in files %}<tr><th scope="row" class="cel-nom">{{ etiqueta }}</th><td class="xifra-viva" data-etiqueta="{% translate 'Xifra' %}">{{ xifra }}</td></tr>{% endfor %}</tbody>
+      {% if total %}<tfoot><tr><th scope="row">{% translate "Total" %}</th><td class="xifra-viva">{{ total }}</td></tr></tfoot>{% endif %}
+    </table>
+  </details>
+  {% else %}
+  <p class="text-2">{% translate "Sense dades en aquest període." %}</p>
+  {% endif %}
+</figure>

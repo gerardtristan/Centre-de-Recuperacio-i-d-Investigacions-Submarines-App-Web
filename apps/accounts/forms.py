@@ -4,6 +4,8 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.website import clients
+
 from .models import Account
 from .security import AREA_ADMIN
 
@@ -218,6 +220,7 @@ class SignupForm(forms.Form):
         self.texts = texts
         if "newsletter" not in texts:
             del self.fields["accept_newsletter"]
+        self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36e, com al 01, 02 i 06
         self.fields["text_versions"].initial = self.versions()
         self.fields["password"].help_text = password_validation.password_validators_help_text_html()
 
@@ -263,3 +266,30 @@ class ReclaimForm(NewPasswordForm):
         if "newsletter" not in texts:
             del self.fields["accept_newsletter"]
         self.fields["text_versions"].initial = self.versions()
+
+
+class GoogleSignupForm(forms.Form):
+    """Compte nou amb Google (T-M01-54): com «Crea el compte», però el correu és el verificat per
+    Google (no es pot canviar) i no hi ha contrasenya."""
+
+    accept_newsletter = SignupForm.base_fields["accept_newsletter"]
+    first_name = SignupForm.base_fields["first_name"]
+    last_name = SignupForm.base_fields["last_name"]
+    accept_privacy = SignupForm.base_fields["accept_privacy"]
+    text_versions = SignupForm.base_fields["text_versions"]
+    versions = SignupForm.versions
+    clean_text_versions = SignupForm.clean_text_versions
+
+    def __init__(self, *args, texts, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.texts = texts
+        if "newsletter" not in texts:
+            del self.fields["accept_newsletter"]
+        self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36e
+        self.fields["text_versions"].initial = self.versions()
+
+
+class GoogleLinkForm(forms.Form):
+    """Enllaçar Google a un compte que ja existeix (T-M01-54): la contrasenya del compte."""
+
+    password = LoginForm.base_fields["password"]

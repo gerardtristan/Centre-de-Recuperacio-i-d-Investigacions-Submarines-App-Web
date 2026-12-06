@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/grafic.css' %}">{% endblock %}
+{% block content %}
+  {# T-DX-179: la peça de gràfic amb taula alternativa (design-system §6.30), amb dades d'exemple, com la farà servir la plantilla del dashboard (T-M08-11). #}
+  <section class="en-construccio-bloc" aria-describedby="ec-grafics">
+    {% include "_en_construccio.html" with id="ec-grafics" %}
+    <h1>{{ screen_title }}</h1>
+    <div class="graella-targetes">
+      {% for g in grafics %}
+        <section class="targeta">{% if g.amaga_titol %}<h2>{{ g.titol }}</h2>{% endif %}{% include "_grafic_barres.html" with id=g.id titol=g.titol files=g.files total=g.total columna=g.columna amaga_titol=g.amaga_titol %}</section>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -19,11 +19,6 @@ STANDALONE = {
     "administration:change_temporary_credential",
     "administration:totp_enrol",
     "administration:private_file",
-    # T-M07-21 (WP9): fins que DISSENY hi posi l'entrada «Web pública › Menú» (T-DX-171).
-    "administration:website_menu",
-    "administration:website_menu_item_add",
-    "administration:website_menu_item_edit",
-    "administration:website_menu_item_remove",
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
     "administration:website_page_autosave",
@@ -42,14 +37,6 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
-    # T-M07-29: el selector de destacades, fins que DISSENY hi posi l'entrada del menú (T-DX-165).
-    "administration:website_featured",
-    "administration:website_featured_add",
-    "administration:website_featured_change",
-    # T-RP-02b: «Sense responsable», fins que DISSENY hi posi l'entrada del menú (T-DX-198).
-    "administration:orphans",
-    # T-M09A-17: el responsable d'una sol·licitud, des de «Sense responsable» (T-DX-199).
-    "administration:grant_responsible",
 }
 
 
