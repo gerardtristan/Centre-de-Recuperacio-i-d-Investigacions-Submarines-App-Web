@@ -32,7 +32,7 @@ from . import google, invitations, signup
 from .forms import GoogleLinkForm, GoogleSignupForm
 from .models import Account
 from .security import AREA_PERSONAL, check_credentials
-from .sessions import complete_login, safe_next, start_pending
+from .sessions import complete_login, end_other_sessions, safe_next, start_pending
 
 logger = logging.getLogger("cris.security")
 NEXT_KEY = "google_next"
@@ -150,6 +150,7 @@ def google_link_view(request):
 def google_unlink_view(request):
     """«Desenllaça Google» a «Seguretat del compte» (compte personal de la sessió)."""
     google.unlink(request.user, reason="user", request=request)
+    end_other_sessions(request, request.user)  # qui hi hagi entrat amb Google en surt
     messages.success(request, _("Google desenllaçat. Ja no s'hi pot entrar amb Google."))
     return redirect("accounts:security")
 

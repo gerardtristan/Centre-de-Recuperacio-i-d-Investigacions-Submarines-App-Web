@@ -29,7 +29,7 @@ from apps.core import audit
 
 from . import passkeys, reauth
 from .models import Account, Passkey
-from .security import AREA_PERSONAL
+from .security import AREA_PERSONAL, TOO_MANY_ATTEMPTS, client_ip, ip_is_blocked, record_failure
 from .sessions import complete_login, safe_next, start_pending
 
 REAUTH_MINUTES = 5  # seguretat: afegir una manera d'entrar, com canviar la contrasenya
@@ -62,6 +62,10 @@ def _body(request) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _too_many():
+    return JsonResponse({"error": str(TOO_MANY_ATTEMPTS)}, status=429)
+
+
 def _options(content):
     return HttpResponse(content, content_type="application/json")
 
@@ -71,6 +75,8 @@ def _options(content):
 @require_POST
 def passkey_login_options_view(request):
     _enabled()
+    if ip_is_blocked(client_ip(request)):
+        return _too_many()
     return _options(passkeys.login_options(request))
 
 
@@ -79,8 +85,10 @@ def passkey_login_options_view(request):
 @require_POST
 def passkey_login_view(request):
     _enabled()
-    if request.user.is_authenticated:
+    if request.user.is_authenticated and request.user.kind == Account.Kind.PERSONAL:
         return JsonResponse({"redirect": reverse("core:home")})
+    if ip_is_blocked(client_ip(request)):
+        return _too_many()
     data = _body(request)
     account = passkeys.authenticate(request, json.dumps(data.get("credential")))
     if (
@@ -88,9 +96,12 @@ def passkey_login_view(request):
         or account.status != Account.Status.ACTIVE
         or account.is_locked(timezone.now())
     ):
+        # Compta per al límit de l'origen, com l'entrada amb contrasenya; no bloqueja el compte.
+        record_failure(request, AREA_PERSONAL, None, "passkey")
         return JsonResponse({"error": _("No s'ha pogut entrar amb aquesta clau.")}, status=400)
     audit.record(passkeys.USED, actor=account, target=account, request=request)
-    next_url = safe_next(request, data.get("next"))
+    next_url = data.get("next")
+    next_url = safe_next(request, next_url if isinstance(next_url, str) else None)
     if account.has_totp:
         start_pending(request, account, AREA_PERSONAL, next_url)
         return JsonResponse({"redirect": reverse("accounts:login_totp")})

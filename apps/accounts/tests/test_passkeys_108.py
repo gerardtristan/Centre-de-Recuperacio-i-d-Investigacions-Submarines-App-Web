@@ -7,15 +7,16 @@ import datetime
 import json
 import time
 
+import pyotp
 import pytest
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts import passkeys
-from apps.accounts.models import Account, Passkey, TotpDevice
-from apps.accounts.security import AREA_PERSONAL
-from apps.accounts.sessions import AUTH_AT_SESSION_KEY
+from apps.accounts.models import Account, FailedLogin, Passkey, TotpDevice
+from apps.accounts.security import AREA_PERSONAL, IP_MAX_FAILURES
+from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core.crypto import encrypt
 from apps.core.models import Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -51,6 +52,15 @@ def _enter(client, device, next_url=None):
     options = client.post(OPTIONS).content.decode()
     body = {"credential": json.loads(device.get(options)), "next": next_url}
     return client.post(LOGIN, json.dumps(body), content_type="application/json")
+
+
+def _personal_session(who, area=AREA_PERSONAL):
+    client = Client()
+    client.force_login(who)
+    session = client.session
+    session.update({AREA_SESSION_KEY: area, AUTH_AT_SESSION_KEY: time.time()})
+    session.save()
+    return client
 
 
 @pytest.fixture
@@ -170,3 +180,95 @@ def test_an_account_without_password_is_told_to_enter_again_not_shown_html(on, a
     assert "torna a entrar" in html and reverse("accounts:password_reset_request") in html
     error = _add(client, FakeAuthenticator(), password=PASSWORD).json()["error"]
     assert "Tria una contrasenya" in error and "<a" not in error  # el JS el mostra com a text
+
+
+def test_removing_a_passkey_ends_the_other_sessions_and_keeps_this_one(device, account):  # noqa: F811
+    """Revisió 1: qui ha entrat amb la clau treta en perd la sessió."""
+    other, owner = _personal_session(account), _personal_session(account)
+    assert other.get(LIST).status_code == 200
+    owner.post(reverse("accounts:passkey_remove", args=[Passkey.objects.get().pk]))
+    assert owner.get(LIST).status_code == 200
+    assert other.get(LIST).status_code == 302
+
+
+def test_a_next_that_is_not_text_goes_home(device):  # revisió 2
+    for bad in ({"x": 1}, ["/"], 7):
+        assert _enter(Client(), device, bad).json()["redirect"] == "/"
+
+
+def test_the_login_challenge_has_the_login_attempt_limit(device):  # revisió 7
+    client = Client()
+    assert _enter(client, FakeAuthenticator()).status_code == 400
+    assert FailedLogin.objects.filter(area=AREA_PERSONAL).count() == 1
+    FailedLogin.objects.bulk_create(
+        FailedLogin(ip_address="127.0.0.1", area=AREA_PERSONAL) for _ in range(IP_MAX_FAILURES)
+    )
+    assert client.post(OPTIONS).status_code == 429
+    response = _enter(Client(), device)
+    assert response.status_code == 429 and not Passkey.objects.get().last_used_at
+
+
+def test_with_an_admin_session_open_it_behaves_like_the_password_login(device, account, make_admin):  # noqa: F811
+    from apps.accounts.security import AREA_ADMIN
+
+    for how in ("password", "passkey"):
+        client = _personal_session(make_admin("administrator"), AREA_ADMIN)
+        if how == "password":
+            client.post(reverse("accounts:login"), {"login": account.login, "password": PASSWORD})
+            expected = _signed_in(client)
+        else:
+            _enter(client, device)
+            assert _signed_in(client) == expected
+
+
+def test_the_session_key_changes_on_entry(device, account):  # noqa: F811
+    client = Client()
+    client.post(OPTIONS)
+    before = client.session.session_key
+    _enter(client, device)
+    assert _signed_in(client) == str(account.pk) and client.session.session_key != before
+
+
+def test_csrf_is_enforced(device):
+    client = Client(enforce_csrf_checks=True)
+    assert client.post(OPTIONS).status_code == 403
+    assert client.post(LOGIN, "{}", content_type="application/json").status_code == 403
+
+
+def test_a_pending_account_does_not_enter(device, account):  # noqa: F811
+    Account.objects.filter(pk=account.pk).update(status=Account.Status.PENDING)
+    client = Client()
+    assert _enter(client, device).status_code == 400 and not _signed_in(client)
+
+
+def test_with_totp_the_whole_flow_ends_signed_in(device, account):  # noqa: F811
+    secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"  # noqa: S105  # gitleaks:allow (TOTP inventat)
+    TotpDevice.objects.create(
+        account=account, secret_encrypted=encrypt(secret), confirmed_at=timezone.now()
+    )
+    client = Client()
+    _enter(client, device, "/compte/seguretat/")
+    response = client.post(reverse("accounts:login_totp"), {"code": pyotp.TOTP(secret).now()})
+    assert _signed_in(client) == str(account.pk) and response.url == "/compte/seguretat/"
+
+
+def test_switched_off_register_rename_and_remove_are_not_found(device, account, login_as):  # noqa: F811
+    passkey = Passkey.objects.get()
+    Setting.objects.filter(key=passkeys.SWITCH).update(initial_value=False)
+    client = login_as(account, AREA_PERSONAL)
+    assert client.post(REGISTER, "{}", content_type="application/json").status_code == 404
+    for name in ("passkey_rename", "passkey_remove"):
+        assert client.post(reverse(f"accounts:{name}", args=[passkey.pk])).status_code == 404
+    assert Passkey.objects.filter(name=passkey.name).exists()
+
+
+def test_a_duplicate_passkey_gives_an_error_not_a_500(device, account, login_as, monkeypatch):  # noqa: F811
+    from django.db.models import QuerySet
+
+    client = login_as(account, AREA_PERSONAL)
+    response = client.post(REGISTER_OPTIONS, {"name": "Còpia"})
+    monkeypatch.setattr(QuerySet, "exists", lambda self: False)
+    body = {"credential": json.loads(device.create(response.content.decode())), "name": "Còpia"}
+    assert (
+        client.post(REGISTER, json.dumps(body), content_type="application/json").status_code == 400
+    )

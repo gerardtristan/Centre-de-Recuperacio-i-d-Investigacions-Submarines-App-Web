@@ -13,6 +13,8 @@ import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from django.contrib.sessions.backends.db import SessionStore
+from django.db.models import QuerySet
+from django.utils import timezone
 
 from apps.accounts import email_links, passkeys, tokens
 from apps.accounts import privacy as accounts_privacy
@@ -153,6 +155,8 @@ def test_a_counter_that_does_not_grow_is_refused(request_, account):
     passkeys.authenticate(request_, device.get(passkeys.login_options(request_)))
     device.count = 0  # una còpia de la clau
     assert passkeys.authenticate(request_, device.get(passkeys.login_options(request_))) is None
+    entry = AuditEntry.objects.get(action=passkeys.REFUSED)  # revisió 3: queda rastre
+    assert entry.details == {"passkey": Passkey.objects.get().pk, "reason": "sign_count"}
 
 
 @pytest.mark.parametrize("where", ["origin", "rp_id"])
@@ -190,10 +194,11 @@ def test_rename_and_remove_leave_a_record(request_, account):
     assert {passkeys.ADDED, passkeys.RENAMED, passkeys.REMOVED} <= actions
 
 
-def test_erasure_removes_the_passkeys_and_export_only_counts_them(request_, account):
+def test_erasure_removes_the_passkeys_and_export_gives_name_and_dates(request_, account):
     _register(request_, account, FakeAuthenticator())
     person = account.person
-    assert accounts_privacy.export(person)[0]["claus_d_acces"] == 1
+    [exported] = accounts_privacy.export(person)[0]["claus_d_acces"]  # revisió 6
+    assert set(exported) == {"nom", "afegida", "ultima_entrada"} and exported["nom"] == "Mòbil"
     person.anonymous_ref, person.status = "A-0001", Person.Status.ANONYMISED
     person.save()
     accounts_privacy.anonymise(person, by=None)
@@ -204,6 +209,7 @@ def test_adding_a_passkey_tells_the_holder(request_, account):
     _register(request_, account, FakeAuthenticator())
     notice = OutgoingEmail.objects.get(template=passkeys.NOTICE_TEMPLATE)
     assert notice.to_address == account.login and "Mòbil" in notice.body_text
+    assert timezone.localtime().strftime("%d/%m/%Y") in notice.body_text  # revisió 7
 
 
 def test_a_password_reset_by_email_removes_every_passkey(request_, account):
@@ -212,3 +218,27 @@ def test_a_password_reset_by_email_removes_every_passkey(request_, account):
     data = {"new_password1": NEW_PASSWORD, "new_password2": NEW_PASSWORD}
     assert email_links.reset_password(token, data).done
     assert not Passkey.objects.exists()
+
+
+def test_a_duplicate_at_the_same_time_is_refused_not_an_error(request_, account, monkeypatch):
+    """Revisió 4: dues altes de la mateixa clau alhora passen totes dues la comprovació prèvia;
+    la segona topa amb la restricció única i torna None, mai un 500."""
+    device = FakeAuthenticator()
+    assert _register(request_, account, device)
+    monkeypatch.setattr(QuerySet, "exists", lambda self: False)
+    assert _register(request_, account, device) is None
+    assert Passkey.objects.count() == 1
+
+
+def test_the_number_of_passkeys_per_account_is_a_setting(request_, account):  # revisió 4
+    assert Setting.objects.get(key=passkeys.MAX_SETTING).initial_value == 10
+    Setting.objects.filter(key=passkeys.MAX_SETTING).update(initial_value=1)
+    assert _register(request_, account, FakeAuthenticator())
+    assert _register(request_, account, FakeAuthenticator()) is None
+    assert Passkey.objects.count() == 1
+
+
+def test_the_site_comes_from_the_environment_when_set(request_, account, settings):  # revisió 5
+    settings.WEBAUTHN_RP_ID, settings.WEBAUTHN_ORIGINS = "cris.example", ["https://cris.example"]
+    assert _register(request_, account, FakeAuthenticator()) is None  # el del servidor de proves
+    assert _register(request_, account, FakeAuthenticator("cris.example", "https://cris.example"))

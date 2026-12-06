@@ -21,6 +21,7 @@ from joserfc.jwk import KeySet, RSAKey
 from apps.accounts import google
 from apps.accounts.models import Account, GoogleIdentity, TotpDevice
 from apps.accounts.security import ACCOUNT_MAX_FAILURES, AREA_PERSONAL
+from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.accounts.tests.test_personal_totp import code_for, with_totp
 from apps.core import consents
 from apps.core.crypto import encrypt
@@ -353,6 +354,22 @@ def test_the_link_is_visible_and_can_be_undone(fake, login_as):  # revisió 2
     assert response["Location"] == reverse("accounts:security")
     assert not GoogleIdentity.objects.exists()
     assert AuditEntry.objects.filter(action=google.UNLINKED).exists()
+
+
+def test_unlinking_ends_the_other_sessions_and_keeps_this_one(fake):  # revisió de la 55, 1
+    account = _account(linked=True)
+    sessions = []
+    for _ in range(2):
+        client = Client()
+        client.force_login(account)
+        session = client.session
+        session.update({AREA_SESSION_KEY: AREA_PERSONAL, AUTH_AT_SESSION_KEY: time.time()})
+        session.save()
+        sessions.append(client)
+    other, owner = sessions
+    owner.post(reverse("accounts:google_unlink"))
+    assert owner.get(reverse("accounts:security")).status_code == 200
+    assert other.get(reverse("accounts:security")).status_code == 302
 
 
 def test_leaving_the_flow_leaves_nothing_in_the_session(fake):  # revisió 7
