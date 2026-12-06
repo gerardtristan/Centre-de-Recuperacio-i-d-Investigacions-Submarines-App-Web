@@ -143,6 +143,9 @@ figure { margin: 0; }
 .altes-rebuig > summary { list-style: none; cursor: pointer; width: fit-content; }
 .altes-rebuig > summary::-webkit-details-marker { display: none; }
 .altes-rebuig[open] > summary { margin-bottom: var(--e-3); }
+/* Obert al final d'unes accions (T-DX-196): el plegable baixa a una línia pròpia i el formulari s'alinea a l'inici. */
+.accions > .altes-rebuig[open] { flex-basis: 100%; }
+.accions > .altes-rebuig[open] > form { text-align: start; }
 
 /* Navegació de l'àrea del soci (T-M01-16): a tota l'amplada sota la marca, es parteix a 320 px */
 .navegacio-compte { order: 3; flex-basis: 100%; }

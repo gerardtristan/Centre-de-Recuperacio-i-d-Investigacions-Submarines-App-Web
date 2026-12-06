@@ -15,7 +15,7 @@
     <div class="avis avis-avis" role="status">{% translate "Ara mateix no es pot crear cap compte des d'aquí. Torna-ho a provar més tard." %}</div>
   {% else %}
     <p class="text-2">{% translate "Amb el compte pots fer-te soci, veure el preu de la quota i apuntar-te a les activitats. La resta de dades te les demanarem només quan calguin." %}</p>
-    {% if google_login %}{% include "accounts/_google.html" %}{% endif %}
+    {% if google_login %}{% include "accounts/_google.html" %}<p class="separador-o">{% translate "o" %}</p>{% endif %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
