@@ -745,7 +745,7 @@ class MemberCard(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.member_id} {self.issued_at:%Y-%m-%d}"
+        return f"{self.member_id} {timezone.localdate(self.issued_at):%Y-%m-%d}"
 
 
 class LicenceRecord(models.Model):
