@@ -73,7 +73,10 @@ def test_ca_m07_24_markdown_fields_are_shown_safe_and_plain_fields_escaped(page)
 def test_every_kind_renders_with_a_provisional_template(page):
     html = render.render_blocks([block(kind) for kind in VALID], page)
     assert "Qui som" in html and "Fes-te soci" in html and "Fetes" in html
-    assert "Ara no hi ha cap activitat per mostrar." in html  # destacades i fetes, buides
+    # Destacades i fetes, buides: l'estat buit de cada bloc (plantilles de DISSENY, T-M07-19).
+    assert (
+        "Ara no hi ha cap activitat destacada." in html and "Encara no hi ha cap crònica." in html
+    )
 
 
 def test_initial_kinds_render_translated_and_switches_hide_forms(page, editor):

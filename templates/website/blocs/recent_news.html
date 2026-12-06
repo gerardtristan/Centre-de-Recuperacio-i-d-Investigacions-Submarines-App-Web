@@ -1,0 +1,19 @@
+{% load i18n %}
+{# T-M07-19: les notícies més recents (`block.items`: title, url, date, photo); `layout` list o cards. #}
+<section class="bloc bloc-recent_news bloc-amplada-wide">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  {% if block.items %}
+    <ol class="bloc-noticies{% if block.layout == 'cards' %} es-targetes{% endif %}">
+      {% for item in block.items %}
+        <li class="bloc-noticia">
+          {% if item.photo and block.layout == "cards" %}{% include "website/blocs/_foto.html" with media=item.photo %}{% endif %}
+          <time class="text-2" datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d/m/Y" }}</time>
+          <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+        </li>
+      {% endfor %}
+    </ol>
+    <p><a href="{% url 'website:news_list' %}">{% translate "Totes les notícies" %}</a></p>
+  {% else %}
+    <p class="text-2">{% translate "Encara no hi ha cap notícia." %}</p>
+  {% endif %}
+</section>
