@@ -2129,3 +2129,15 @@ noves:
       el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
       nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
     data: 2026-12-06
+  P-834:
+    opcions:
+      A: "Deixar-ho com és: la resposta sencera amb `FileResponse` (a Scaleway, l'objecte sencer a la memòria)."
+      B: "Servir també la resposta sencera a trossos de lectura amb el mateix lector que el 206 (a Scaleway, un GET que s'envia a mesura que arriba)."
+      C: "Posar `max_memory_size` a l'emmagatzematge de Scaleway perquè el fitxer baixat vagi al disc i no a la memòria."
+      D: "Redirigir els vídeos a un enllaç signat de curta durada de Scaleway, que ja accepta `Range`."
+    recomanada: B
+    perque: >-
+      És un canvi petit a la vista que ja té el lector per trossos, i no baixa res sencer ni a la memòria
+      ni al disc. C encara baixa el vídeo sencer per cada visita; D trauria la comprovació per petició
+      (P-489) durant la vida de l'enllaç.
+    data: 2026-12-06
