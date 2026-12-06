@@ -1,0 +1,30 @@
+/* T-DX-179 Gràfic de barres d'una sola sèrie amb la taula alternativa (design-system §6.30;
+   T-M08-11, CA-M08-11). El color no diu res que no digui el text: cada fila porta l'etiqueta i
+   la xifra escrites. La barra és un <rect> amb l'amplada com a atribut (cap style=). */
+.grafic-barres { margin: 0; display: grid; gap: var(--e-2); min-inline-size: 0; }
+.grafic-barres figcaption { font-weight: var(--p-semi); }
+/* Les columnes són de la llista i cada fila les comparteix (subgrid): totes les barres surten del
+   mateix lloc i fan servir la mateixa escala, encara que les xifres facin amplades diferents. */
+.grafic-files {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--e-2);
+}
+.grafic-fila {
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+  align-items: center; row-gap: var(--e-1);
+}
+.grafic-etiqueta { font-size: var(--t-s); overflow-wrap: anywhere; }
+/* Totes les barres surten del mateix lloc, a l'esquerra de la pista. */
+.grafic-pista { display: block; inline-size: 100%; block-size: var(--e-3); overflow: visible; }
+.grafic-barra { fill: var(--c-grafic); rx: var(--e-1); }
+.grafic-valor { font-size: var(--t-s); font-variant-numeric: tabular-nums; text-align: end; }
+.grafic-valor.es-amagada { color: var(--c-text-2); }
+.grafic-taula summary { padding-block: calc((var(--tactil) - 1lh) / 2); font-size: var(--t-s); font-weight: var(--p-semi); cursor: pointer; }
+/* Al mòbil, la barra a sota de l'etiqueta i la xifra, d'esquerra a dreta. */
+@media (max-width: 599.98px) {
+  .grafic-files { grid-template-columns: minmax(0, 1fr) auto; }
+  .grafic-pista { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (forced-colors: active) {
+  .grafic-barra { fill: CanvasText; }
+}
