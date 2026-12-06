@@ -16,10 +16,11 @@
 
 ## Decisions i perquè
 - **Sempre, sense classificar els permisos (opció C).** Diferència entre la lletra i el text: la C del tauler és «es tanquen sempre que s'assigna qualsevol rol», mentre que la frase de l'encàrrec («un rol que amplia l'accés a dades personals o a diners») és la B. La frase no diu «només», i la C la compleix: és la més conservadora (D2, seguretat) i no depèn de marcar bé cada permís. El PILOT ho comenta al propietari.
-- **També si qui assigna és el mateix compte:** «sempre» i un sol camí; torna a entrar amb el codi.
+- **També si qui assigna és el mateix compte:** «sempre» i un sol camí. La vista ho veu i fa com en desactivar el propi compte: surt de l'administració i l'entrada mostra «Canvi desat. Torna a entrar amb el codi.» (revisió del lot: abans, «Canvi desat» es perdia amb la sessió).
 
 ## Com se sap que funciona
 - `apps/core/tests/test_roles.py`: la sessió d'administració del compte deixa de valer (401, «La sessió ha caducat») i el registre en guarda la marca i la nota; un rol que ja tenia no tanca res. La prova nova fallava abans del canvi.
+- `apps/core/tests/test_roles_screen.py`: qui s'assigna un rol a si mateix va a l'entrada de l'administració amb «Canvi desat. Torna a entrar amb el codi.» i sense sessió.
 - e2e `test_rols.py`: el resum mostra l'avís de les sessions.
 - Sortida de proves · commit dae36366 · executada el 06/12/2026 en local (PostgreSQL 16): `283 passed` (10 fitxers) i `8 passed` (e2e).
 
