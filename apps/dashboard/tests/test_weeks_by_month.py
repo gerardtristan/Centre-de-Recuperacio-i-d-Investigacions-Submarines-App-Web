@@ -55,7 +55,8 @@ def test_the_setting_is_14_by_default():
     assert (setting.module, setting.value_type, setting.initial_value) == (
         "dashboard", "integer", 14,
     )  # fmt: skip
-    assert (setting.min_value, setting.max_value) == (1, 53)
+    # Revisió de la #667: alguns anys en tenen 54 de dilluns a dilluns (dashboard/0006).
+    assert (setting.min_value, setting.max_value) == (1, 54)
 
 
 def test_below_the_threshold_it_stays_by_week(enrol):
@@ -101,7 +102,7 @@ def test_the_threshold_changes_from_the_setting(enrol, make_admin):  # noqa: F81
     admin = make_admin(Role.Code.ADMINISTRATOR)
     business_settings.change(KEY, 13, admin, note="Prova inventada")
     assert weekly(QUARTER).label == "monthly"  # 14 > 13
-    business_settings.change(KEY, 53, admin, note="Prova inventada")
+    business_settings.change(KEY, 54, admin, note="Prova inventada")
     assert len(weekly(YEAR).cells) == 53
 
 
