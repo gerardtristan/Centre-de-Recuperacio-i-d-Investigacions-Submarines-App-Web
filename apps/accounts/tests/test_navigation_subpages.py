@@ -37,10 +37,6 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
-    # T-RP-02b: «Sense responsable», fins que DISSENY hi posi l'entrada del menú (T-DX-198).
-    "administration:orphans",
-    # T-M09A-17: el responsable d'una sol·licitud, des de «Sense responsable» (T-DX-199).
-    "administration:grant_responsible",
 }
 
 
