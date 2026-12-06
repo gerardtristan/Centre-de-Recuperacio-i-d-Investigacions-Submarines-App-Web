@@ -1,7 +1,7 @@
 """Menú de la web pública (T-M07-21): `{% load website_menu %}{% menu_public %}` pinta
 `website/_menu_public.html` amb el menú desat (`menus.public_menu`) i la capçalera vigent
-(`chrome`); `{% chrome_public %}` pinta el peu desat (`website/_chrome_peu.html`). La capçalera i
-el peu públics els inclouen (DISSENY, T-DX-170)."""
+(`chrome`); `{% chrome_public %}` pinta el peu desat i el menú del peu (`website/_chrome_peu.html`,
+T-DX-176). La capçalera i el peu públics els inclouen (DISSENY, T-DX-170)."""
 
 from django import template
 
@@ -21,4 +21,5 @@ def menu_public(context):
 
 @register.inclusion_tag("website/_chrome_peu.html")
 def chrome_public():
-    return {"chrome": menus.current_chrome()}
+    footer = menus.public_menu(menus.FOOTER)
+    return {"chrome": menus.current_chrome(), "links": footer["links"] + footer["more"]}

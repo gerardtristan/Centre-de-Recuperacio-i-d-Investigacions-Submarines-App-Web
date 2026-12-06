@@ -7,6 +7,7 @@ import datetime
 import re
 
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from .conftest import login_admin, make_admin, menu_entry
@@ -30,7 +31,7 @@ def test_manager_creates_an_entry_and_its_prices(page, live_server, transactiona
     page.get_by_role("button", name="Crea la fitxa").click()
     expect(page.get_by_text("Fitxa creada.")).to_be_visible()
 
-    tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+    tomorrow = timezone.localdate() + datetime.timedelta(days=1)
     form = page.locator("form", has=page.get_by_role("button", name="Desa els preus"))
     form.get_by_label("Preu de soci").fill("50")
     form.get_by_label("Preu de no soci").fill("65")

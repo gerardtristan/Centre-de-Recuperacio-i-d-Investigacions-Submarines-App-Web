@@ -1,0 +1,18 @@
+{% load i18n %}
+{# T-M07-19: llista d'activitats per a upcoming, featured i past_activities; `layout` cards (carril de Desfile, sense avanç automàtic) o list. `buit`: el text quan no n'hi ha cap. #}
+<section class="bloc bloc-activitats bloc-amplada-wide">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  {% if block.items %}
+    {% if block.layout == "cards" %}
+      <ol class="desfile-pista" tabindex="0" aria-label="{% translate 'Activitats, es desplaça amb les fletxes' %}">
+        {% for item in block.items %}<li class="targeta desfile-targeta">{% include "website/blocs/_activitat.html" %}</li>{% endfor %}
+      </ol>
+    {% else %}
+      <ol class="bloc-llista-activitats">
+        {% for item in block.items %}<li>{% include "website/blocs/_activitat.html" %}</li>{% endfor %}
+      </ol>
+    {% endif %}
+  {% else %}
+    <p class="text-2">{{ buit }}</p>
+  {% endif %}
+</section>

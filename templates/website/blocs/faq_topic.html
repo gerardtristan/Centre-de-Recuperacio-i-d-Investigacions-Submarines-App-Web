@@ -1,0 +1,14 @@
+{% load i18n %}
+{# T-M07-19: les preguntes publicades d'un tema de l'ajuda (`block.questions`: question, answer md segur), plegades com les de l'ajuda (Recoveco). #}
+<section class="bloc bloc-faq_topic">
+  {% if block.topic_name %}<h2>{{ block.topic_name }}</h2>{% endif %}
+  {% for item in block.questions %}
+    <details class="bloc-disclosure" name="faq-{{ block.topic_name|slugify }}">
+      <summary>{{ item.question }}</summary>
+      <div class="bloc-prosa">{{ item.answer }}</div>
+    </details>
+  {% empty %}
+    <p class="text-2">{% translate "Encara no hi ha preguntes d'aquest tema." %}</p>
+  {% endfor %}
+  <p><a href="{% url 'website:help' %}">{% translate "Totes les preguntes" %}</a></p>
+</section>

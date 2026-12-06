@@ -847,6 +847,19 @@ MAP = {
         "templates/members/personal_fee_detail.html",
         "templates/core/setting*.html",
     ),
+    # T-RP-02b: «Sense responsable» (RN-RP-12, CA-RP-11).
+    "test_sense_responsable.py": (
+        "apps/core/orphans.py",
+        "apps/activities/orphans.py",
+        "templates/core/orphans.html",
+    ),
+    # T-M09A-17: el responsable d'una sol·licitud d'ajut (P-800).
+    "test_responsable_ajut.py": (
+        "apps/grants/views.py",
+        "apps/grants/services.py",
+        "templates/grants/responsible.html",
+        "templates/grants/_missatges.html",
+    ),
 }
 
 SECONDS = {

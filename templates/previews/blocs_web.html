@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/blocs-web.css' %}">{% endblock %}
+{% block estils %}{% include "website/blocs/_estils.html" %}{% endblock %}
 {% block content %}
   {# T-M07-19: el catàleg de blocs (design-system §6.27). Cada bloc amb la seva plantilla real; contingut d'exemple. #}
   <section class="en-construccio-bloc" aria-describedby="ec-blocs-web">

@@ -2202,3 +2202,36 @@ noves:
       Protegeix d'algú que trobi una sessió oberta sense fer repetir la contrasenya a qui acaba
       d'entrar, i deixa afegir claus als comptes creats amb Google, que no en tenen.
     data: 2026-12-05
+  P-800:
+    opcions:
+      A: "Una pantalla del 09 per canviar el responsable (amb nota i registre), enllaçada des de «Sense responsable» (construïda a la T-M09A-17)."
+      B: "Afegir ara un servei i una pantalla mínima per canviar el responsable dins la T-RP-02b."
+      C: "Deixar les sol·licituds d'ajut fora de «Sense responsable» fins que hi hagi la fitxa."
+    recomanada: A
+    perque: >-
+      La llista ja avisa l'administrador sense tocar les dades; canviar el responsable és un canvi de
+      dades del 09 amb el seu permís i registre, i val més fer-lo amb la fitxa de la sol·licitud que
+      improvisar-lo des del nucli. C amagaria justament el cas que RN-RP-12 vol fer visible.
+    data: 2026-12-05
+  P-801:
+    opcions:
+      A: "Activitats editables, sessions futures no cancel·lades i sol·licituds d'ajut no tancades."
+      B: "També les activitats finalitzades fins que es tanquin econòmicament."
+      C: "Només les activitats i sessions que comencen d'aquí a un termini configurable."
+    recomanada: A
+    perque: >-
+      Són els objectes on encara es pot triar un responsable nou a la seva fitxa; una activitat
+      finalitzada ja no s'edita, i un termini afegiria un ajust que ningú no ha demanat.
+    data: 2026-12-05
+  P-810:
+    opcions:
+      A: "Norma a CLAUDE.md: a l'arbre principal, cap pytest a mà sobre la base de sempre; les proves a mà, amb night_run i una base night_* (com els carrils)."
+      B: "Un guard a conftest.py que agafi el mateix bloqueig de la verificació en tota execució e2e sobre la base de sempre."
+      C: "Cap canvi: la T-M00-07d ja separa el hook i la verificació completa; dues proves a mà alhora són rares."
+      D: "Cap sessió no treballa a l'arbre principal: cadascuna al seu arbre de treball de D:."
+    recomanada: A
+    perque: >-
+      És una línia de norma, sense codi, i és el que ja fan els carrils amb night_run. B afegeix codi a totes les
+      proves per un cas rar; C deixa obert el mateix error entre dues proves a mà; D canvia com treballa la sessió de
+      DISSENY.
+    data: 2026-12-06

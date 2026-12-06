@@ -1,0 +1,28 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-17 (P-800, RN-RP-12): canviar el responsable d'una sol·licitud d'ajut. Sense wireframe propi; només components existents. Seguretat i privacitat: AJ4 sobre la sol·licitud, comprovat al servidor (sense, o la Junta si no és seva, «no trobat»); POST amb CSRF; la llista només té qui pot ser responsable (tresorer, junta o administrador) i el servei ho torna a comprovar; el canvi queda al registre d'activitat amb el valor anterior i la nota. Només surten noms, cap altra dada de la persona. #}
+{% block title %}{% translate "Responsable de la sol·licitud" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Ajuts" %}</p>
+    <h1>{% translate "Responsable de la sol·licitud" %}</h1>
+    <p class="text-2">{% blocktranslate with call=application.call.name body=application.call.body ref=application.pk status=application.get_status_display %}{{ call }} ({{ body }}) · Sol·licitud núm. {{ ref }} · {{ status }}{% endblocktranslate %}</p>
+  </header>
+  {% include "grants/_missatges.html" %}
+  {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if not valid %}<div class="avis avis-avis" role="status"><strong>{% blocktranslate with name=application.responsible %}{{ name }} ja no pot ser-ne responsable.{% endblocktranslate %}</strong> {% if application.status == "closed" %}{% translate "Ha perdut el rol de tresorer, junta o administrador." %}{% else %}{% translate "Ha perdut el rol de tresorer, junta o administrador: tria'n un altre." %}{% endif %}</div>{% endif %}
+  <dl class="dades-soci">
+    <div><dt>{% translate "Responsable ara" %}</dt><dd>{{ application.responsible }}</dd></div>
+  </dl>
+  {% if application.status == "closed" %}
+    <p class="text-2">{% translate "Una sol·licitud tancada ja no canvia de responsable." %}</p>
+  {% else %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "accounts/_camp.html" with field=form.responsible %}
+      {% include "accounts/_camp.html" with field=form.note %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el responsable" %}</button></div>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'administration:grants_calendar' %}">{% translate "Tornar al calendari d'ajuts" %}</a></p>
+{% endblock %}

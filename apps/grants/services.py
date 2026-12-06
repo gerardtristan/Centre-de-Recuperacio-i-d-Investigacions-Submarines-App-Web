@@ -7,12 +7,14 @@ from datetime import date, timedelta
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Account
 from apps.core import audit
-from apps.core.models import Role
+from apps.core.models import AccountRole, Person, Role
 from apps.core.permissions import active_role_codes, has_perm
 from apps.treasury.models import CostCentre
 
@@ -38,6 +40,7 @@ APPLICATION_TRANSITIONED = "grants.application_transitioned"
 DOCUMENT_CHANGED = "grants.document_changed"
 APPLICATION_COPIED = "grants.application_copied"
 CALL_COPIED = "grants.call_copied"
+RESPONSIBLE_CHANGED = "grants.responsible_changed"
 
 # Qui pot ser responsable d'una sol·licitud (M09-ajuts-4; S-M09A-01): llista de rols, codi.
 RESPONSIBLE_ROLES = frozenset({Role.Code.TREASURER, Role.Code.BOARD, Role.Code.ADMINISTRATOR})
@@ -69,6 +72,70 @@ def _check_responsible(person) -> None:
     accounts = Account.objects.filter(person=person, kind=Account.Kind.ADMIN)
     if not any(RESPONSIBLE_ROLES & active_role_codes(account) for account in accounts):
         raise GrantError(_("El responsable ha de tenir el rol de tresorer, junta o administrador."))
+
+
+def responsible_people():
+    """Qui pot ser responsable d'una sol·licitud: persones amb un rol de `RESPONSIBLE_ROLES` en un
+    compte d'administrador actiu (la mateixa regla que `_check_responsible`)."""
+    return Person.objects.filter(
+        pk__in=AccountRole.objects.filter(
+            role__code__in=RESPONSIBLE_ROLES,
+            role__is_management=True,
+            removed_at__isnull=True,
+            admin_account__kind=Account.Kind.ADMIN,
+            admin_account__status=Account.Status.ACTIVE,
+        ).values("admin_account__person_id")
+    )
+
+
+def orphan_rows() -> list[dict]:
+    """RN-RP-12 (T-RP-02b): sol·licituds no tancades el responsable de les quals ja no pot ser-ho.
+    L'enllaç va a la pantalla on es canvia (T-M09A-17, P-800)."""
+    applications = (
+        GrantApplication.objects.exclude(status=S.CLOSED)
+        .exclude(responsible__in=responsible_people())
+        .select_related("call", "responsible")
+        .order_by("pk")
+    )
+    return [
+        {
+            "kind": gettext("Sol·licitud d'ajut"),
+            "title": str(application.call),
+            "status": application.get_status_display(),
+            "responsible": str(application.responsible),
+            "url": reverse("administration:grant_responsible", args=[application.pk]),
+            "link": gettext("Canvia el responsable"),
+        }
+        for application in applications
+    ]
+
+
+@transaction.atomic
+def change_responsible(application, person, *, by, note: str = "") -> bool:
+    """T-M09A-17 (P-800, RN-RP-12): canvia el responsable d'una sol·licitud no tancada. AJ4 sobre
+    la sol·licitud (la Junta, només les seves); el nou ha de poder ser-ho. Queda al registre amb
+    el valor anterior. Torna si ha canviat."""
+    locked = GrantApplication.objects.select_for_update().get(pk=application.pk)
+    require(by, PREPARE, locked)  # sobre la fila bloquejada: una còpia antiga no dona AJ4
+    if locked.status == S.CLOSED:
+        raise GrantError(_("Una sol·licitud tancada ja no canvia de responsable."))
+    _check_responsible(person)
+    if locked.responsible_id == person.pk:
+        return False
+    old = locked.responsible_id
+    locked.responsible = person
+    locked.save(update_fields=["responsible"])
+    audit.record(
+        RESPONSIBLE_CHANGED,
+        actor=by,
+        target=locked,
+        field="responsible",
+        old=old,
+        new=person.pk,
+        reason=note.strip(),
+    )
+    application.responsible = person
+    return True
 
 
 def _move(application, to_status, *, reason, by) -> None:

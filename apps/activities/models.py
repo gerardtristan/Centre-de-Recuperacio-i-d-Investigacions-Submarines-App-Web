@@ -590,6 +590,7 @@ class Session(models.Model):
         ]
 
     def __str__(self):
+        # Hora local del club: `starts_at` es desa en UTC (T-M02-56).
         return f"{self.activity} ({timezone.localtime(self.starts_at):%d/%m/%Y %H:%M})"
 
 
