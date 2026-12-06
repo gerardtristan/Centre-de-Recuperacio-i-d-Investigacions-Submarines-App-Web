@@ -1,0 +1,65 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M07-26b-2 (addenda 106; 059; RN-RP-06): qui té assignada aquesta pàgina amb WP1a o WP1b «per pàgina». Seguretat i privacitat: només l'administrador (`core.accounts.manage`), comprovat al servidor (la resta, «no trobat»). El resum (GET) no desa res; desar és un POST amb CSRF, nota, casella de revisió i un codi TOTP nou. Només surten noms d'usuari, cap dada personal; al registre, el número del compte. Patró de la pantalla de rols (`core/account_roles.html`). #}
+{% block title %}{% blocktranslate with title=page.title %}Qui edita «{{ title }}»{% endblocktranslate %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
+  <h1>{% blocktranslate with title=page.title %}Qui edita «{{ title }}»{% endblocktranslate %}</h1>
+  <p class="text-2">{% translate "Només per als comptes amb WP1a o WP1b «per pàgina». Qui té «Sí» ja pot editar totes les pàgines." %}</p>
+  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  <table class="taula">
+    <caption>{% translate "Comptes que tenen assignada aquesta pàgina" %}</caption>
+    <thead><tr><th scope="col">{% translate "Compte" %}</th><th scope="col">{% translate "Accions" %}</th></tr></thead>
+    <tbody>
+      {% for account in current %}
+        <tr>
+          <th scope="row" class="cel-nom"><span class="codi">{{ account.login }}</span></th>
+          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;account={{ account.pk }}">{% blocktranslate with username=account.login %}Treu {{ username }}…{% endblocktranslate %}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2">{% translate "Cap compte no la té assignada." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if candidates %}
+    <form class="formulari" method="get" action="">
+      <input type="hidden" name="action" value="assign">
+      <div class="camp">
+        <label for="compte-nou">{% translate "Assigna-la a" %}</label>
+        <select id="compte-nou" name="account">
+          {% for account in candidates %}<option value="{{ account.pk }}"{% if change and change.1 == account %} selected{% endif %}>{{ account.login }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Mostra el resum" %}</button></div>
+    </form>
+  {% elif not current %}
+    <p>{% translate "Cap compte no té WP1a ni WP1b «per pàgina»: es dona a la matriu de permisos." %}</p>
+  {% endif %}
+
+  {% if change %}
+    <section class="targeta" aria-labelledby="resum-titol">
+      <h2 id="resum-titol">{% translate "Què canviarà" %}</h2>
+      <ul>
+        <li>{% if change.0 %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} podrà editar (i, si té WP1b, publicar) «{{ title }}».{% endblocktranslate %}{% else %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} ja no podrà editar ni publicar «{{ title }}».{% endblocktranslate %}{% endif %}</li>
+        <li>{% translate "Té efecte a la petició següent del compte." %}</li>
+      </ul>
+      <h3>{% translate "1 compte afectat" %}</h3>
+      <ul><li><span class="codi">{{ change.1.login }}</span></li></ul>
+    </section>
+    <form class="formulari targeta" method="post" action="" aria-labelledby="desa-titol" novalidate>
+      {% csrf_token %}
+      <h2 id="desa-titol">{% translate "Desa el canvi" %}</h2>
+      {{ form.action }}{{ form.account }}
+      {% include "accounts/_camp.html" with field=form.note %}
+      {% include "accounts/_camp.html" with field=form.code %}
+      {% include "accounts/_camp.html" with field=form.reviewed %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% if change.0 %}{% translate "Assigna la pàgina" %}{% else %}{% translate "Treu la pàgina" %}{% endif %}</button>
+        <a class="boto boto-text" href="?">{% translate "Cancel·la" %}</a>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

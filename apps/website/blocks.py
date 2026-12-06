@@ -125,6 +125,17 @@ COMMON = {"kind", "hidden"}
 EMPTY = (None, "", [], {})
 YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 INTERNAL_PATH = re.compile(r"/(?:[a-z0-9-]+/)*")
+# Una foto d'activitat del 02 en un camp de foto (T-M07-30, RN-M07-22): la referència, mai una
+# còpia, perquè si es retira o se'n retira el consentiment deixa de sortir.
+ACTIVITY_PHOTO = re.compile(r"activitat-([1-9][0-9]{0,17})")
+
+
+def activity_photo(value) -> int | None:
+    """El número de la foto d'activitat d'un camp de foto, o `None` si és de la biblioteca."""
+    match = ACTIVITY_PHOTO.fullmatch(value) if isinstance(value, str) else None
+    return int(match[1]) if match else None
+
+
 _https = URLValidator(schemes=["https"])
 
 
@@ -156,6 +167,8 @@ def _check(field: Field, value, publishing: bool) -> None:
         top = business_settings.get(field.max_setting) if field.max_setting else field.max
         if type(value) is not int or value < field.min or (top is not None and value > top):
             raise _Bad
+    elif t == "media" and activity_photo(value):
+        return
     elif t in ("media", "ref"):
         try:
             canonical = str(uuid.UUID(value)) == value  # la forma que busca `media._is_published`

@@ -90,3 +90,26 @@ def test_an_aborted_fetch_or_another_failure_is_still_a_problem():
     assert checks_after_failure(xhr_on_static) != []
     refused = failed(STATIC, "script", failure="net::ERR_CONNECTION_REFUSED")
     assert checks_after_failure(refused) != []
+
+
+# --- Un iframe que carregava quan la pàgina ha navegat (vista prèvia de l'editor, 05/12) --------
+
+PREVIEW = "http://localhost:8000/gestio/web/pagines/13/previa/?tema=clar"
+
+
+def document(url, parent):
+    request = failed(url, "document")
+    request.frame = SimpleNamespace(parent_frame=parent)
+    return request
+
+
+def test_an_iframe_aborted_because_the_page_navigated_is_not_a_problem():
+    assert checks_after_failure(document(PREVIEW, parent=SimpleNamespace())) == []
+
+
+def test_an_aborted_page_navigation_is_still_a_problem():
+    main = document(PREVIEW, parent=None)
+    assert checks_after_failure(main) == [f"petició fallida: GET {PREVIEW} (net::ERR_ABORTED)"]
+    refused = document(PREVIEW, parent=SimpleNamespace())
+    refused.failure = "net::ERR_CONNECTION_REFUSED"
+    assert checks_after_failure(refused) != []

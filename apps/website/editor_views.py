@@ -5,6 +5,7 @@ a la T-M07-26) i els serveis ho tornen a comprovar; cada canvi desa l'esborrany 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -12,10 +13,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import business_settings
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
-from . import editor, library, page_templates, pages, review, video
+from . import editor, library, page_editors, page_templates, pages, review, video
 from .editor_forms import GROUPS, KINDS, BlockForm, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
@@ -25,8 +26,12 @@ NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"]
 @never_cache
 @require_http_methods(["GET", "POST"])
 def pages_view(request):
-    require_perm(request, pages.PERMISSION, write=True)
-    form = NewPageForm(request.POST or None)
+    require_perm(request, pages.PERMISSION, write=True)  # «Sí» o «per pàgina»
+    # Crear una pàgina demana l'abast «Sí» (T-M07-26b); «per pàgina», només la llista.
+    can_create = pages.allowed(request.user, pages.PERMISSION)
+    form = NewPageForm(request.POST or None) if can_create else None
+    if request.method == "POST" and form is None:
+        raise Http404
     if request.method == "POST" and form.is_valid():
         # El formulari ja ha fet la validació del model (adreça única i sense xocar amb cap ruta).
         page, _warnings = pages.save_page(None, actor=request.user, **form.cleaned_data)
@@ -39,8 +44,12 @@ def pages_view(request):
     latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
     rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk))
-            for page in Page.objects.all()]  # fmt: skip
-    return render(request, "website/admin/pages.html", {"rows": rows, "form": form})
+            for page in pages.editable(request.user)]  # fmt: skip
+    # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
+    # a comprovar a la pantalla).
+    can_assign = has_perm(request.user, page_editors.MANAGE)
+    context = {"rows": rows, "form": form, "can_assign": can_assign}
+    return render(request, "website/admin/pages.html", context)
 
 
 def _editor(request, page, *, form=None, selected=None, status=200):
@@ -88,6 +97,10 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "share_warnings": pages.share_warnings(page),
         "review": review.review(page, blocks),
         "revision": revision,
+        # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
+        "can_publish": pages.can_publish(request.user, page),
+        "review_flow": pages.review_flow(),
+        "in_review": pages.in_review(page),
     }
     return render(request, "website/admin/page_editor.html", context, status=status)
 
@@ -95,8 +108,9 @@ def _editor(request, page, *, form=None, selected=None, status=200):
 @never_cache
 @require_http_methods(["GET"])
 def editor_view(request, pk):
-    require_perm(request, pages.PERMISSION, write=True)
-    return _editor(request, get_object_or_404(Page, pk=pk))
+    page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    return _editor(request, page)
 
 
 def revision_of(request) -> int:
@@ -144,8 +158,8 @@ def _target(action: str, index: int) -> int | None:
 @never_cache
 @require_POST
 def editor_action_view(request, pk):
-    require_perm(request, pages.PERMISSION, write=True)
     page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)
     action = request.POST.get("action", "")
     url = reverse("administration:website_page_editor", args=[page.pk])
     try:

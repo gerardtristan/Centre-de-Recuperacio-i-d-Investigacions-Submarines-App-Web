@@ -1006,6 +1006,9 @@ class OutgoingEmail(models.Model):
     subject = models.CharField(_("assumpte"), max_length=255)
     body_text = models.TextField(_("cos (text)"), blank=True)
     body_html = models.TextField(_("cos (HTML)"), blank=True)
+    # Capçaleres pròpies del missatge (T-M07-33): només `List-Unsubscribe` i
+    # `List-Unsubscribe-Post` (RFC 8058). Porten l'enllaç de baixa: es buiden amb el cos.
+    headers = models.JSONField(_("capçaleres"), default=dict, blank=True)
     status = models.CharField(
         _("estat"), max_length=8, choices=Status.choices, default=Status.QUEUED
     )
@@ -1106,9 +1109,12 @@ class PrivateFile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     storage_key = models.CharField(_("clau a l'emmagatzematge"), max_length=100, unique=True)
     kind = models.CharField(_("tipus"), max_length=20, choices=Kind.choices)
+    # Buit només al PDF d'una factura a una empresa: és del club i només l'obre MG9 (decisió 108,
+    # P-592 C, provisional; T-M09-32). Una restricció de la base de dades ho garanteix.
     owner = models.ForeignKey(
-        Person, on_delete=models.PROTECT, related_name="+", verbose_name=_("propietari")
-    )
+        Person, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("propietari"),
+    )  # fmt: skip
     content_type = models.CharField(_("tipus de contingut"), max_length=100)
     size_bytes = models.PositiveBigIntegerField(_("mida (bytes)"))
     # Nom que rep qui el descarrega; el posa el codi, mai l'usuari.
@@ -1137,6 +1143,10 @@ class PrivateFile(models.Model):
                     ]
                 ),
                 name="private_file_kind_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(owner__isnull=False) | Q(kind="issued_invoice"),
+                name="private_file_owner_or_club_invoice",
             ),
         ]
         indexes = [models.Index(fields=["expires_at"], name="private_file_expires_idx")]

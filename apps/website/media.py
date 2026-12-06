@@ -3,7 +3,8 @@
 - `upload`, `update_details` i `retire`: WP3 (`website.media`, «Sí») al servidor (catàleg i
   matriu inicial, T-M07-02).
 - `check_publishable(keys)`: la crida `pages.publish_page`; cap foto en un bloc publicat sense
-  autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment.
+  autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment. Una foto
+  d'activitat (`activitat-<n>`, T-M07-30), només si el 02 encara la dona com a publicable.
 - `public_asset(key)` i `open_content(asset)`: per a la vista pública declarada (P-489). Una foto
   retirada, o que no surt a la versió vigent de cap pàgina publicada ni a cap notícia publicada,
   és «no trobat» a la petició següent, sense cap memòria cau.
@@ -35,6 +36,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from PIL import Image, ImageOps
 
+from apps.activities import public as activities
 from apps.core import audit, business_settings, files
 from apps.core.models import Setting
 from apps.core.permissions import has_perm
@@ -48,6 +50,7 @@ ACTION_RETIRED = "website.media_retired"
 # RN-M07-19 amb la P-633 A (108): només JPEG i PNG (cap WebP, HEIC ni SVG) i els PDF. Les mides
 # automàtiques, en canvi, les fa el servidor en WebP.
 PDF = "application/pdf"
+MP4 = "video/mp4"
 WEB_IMAGE_TYPES = frozenset({"image/jpeg", "image/png"})
 UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
@@ -106,7 +109,7 @@ def upload_video(uploaded, *, actor, alt_text, shows_people, **details) -> Media
         raise ValidationError(_("El vídeo és massa gran."))
     uploaded.seek(0)
     content = ContentFile(uploaded.read())
-    return _save(content, "video/mp4", {}, actor=actor, alt_text=alt_text,
+    return _save(content, MP4, {}, actor=actor, alt_text=alt_text,
                  shows_people=shows_people, **details)  # fmt: skip
 
 
@@ -274,7 +277,10 @@ def _as_uuids(keys) -> set[uuid.UUID]:
 
 def check_publishable(keys, *, kind: str = "image") -> None:
     """Cada clau és publicable i del tipus del camp: `image` (imatges) o `file` (PDF)."""
-    wanted = _as_uuids(keys)
+    photos = {catalog.activity_photo(key) for key in keys} - {None}
+    if any(activities.publishable_photo(pk) is None for pk in photos):
+        raise ValidationError(NOT_PUBLISHABLE)
+    wanted = _as_uuids(k for k in keys if not catalog.activity_photo(k))
     assets = MediaAsset.objects.filter(key__in=wanted)
     assets = assets.filter(content_type=PDF) if kind == "file" else assets.exclude(content_type=PDF)
     ok = {a.key for a in assets if a.publishable}
@@ -287,7 +293,7 @@ def _is_published(asset: MediaAsset) -> bool:
     publicada. Només es miren les versions que contenen el text de la clau, no totes."""
     if NewsItem.objects.filter(status=NewsItem.Status.PUBLISHED, image=asset).exists():
         return True
-    if Tutorial.objects.filter(published=True, image=asset).exists():  # T-M07-10
+    if Tutorial.objects.filter(Q(image=asset) | Q(video=asset), published=True).exists():
         return True
     from .library import resolve  # una foto dins d'un bloc compartit (T-M07-20a)
 

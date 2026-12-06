@@ -12,8 +12,6 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from apps.core.permissions import require_perm
-
 from . import editor, library, pages
 from .editor_forms import BlockForm
 from .editor_views import _editor as render_editor
@@ -46,8 +44,8 @@ def _update_shared(request, page, blocks, index):
 @never_cache
 @require_POST
 def library_view(request, pk):
-    require_perm(request, pages.PERMISSION, write=True)
     page = get_object_or_404(Page, pk=pk)
+    pages.require(request.user, page)
     action, name = request.POST.get("action", ""), request.POST.get("name", "")
     url = reverse("administration:website_page_editor", args=[page.pk])
     revision = revision_of(request)

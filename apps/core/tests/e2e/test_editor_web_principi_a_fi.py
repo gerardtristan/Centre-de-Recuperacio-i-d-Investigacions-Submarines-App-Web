@@ -1,0 +1,139 @@
+"""Editor de la web de principi a fi (T-M07-28, decisió 106; addenda M07): el President crea una
+pàgina des d'una plantilla, n'edita un bloc, l'arrossega, la mira a la vista prèvia, la programa,
+la publica, la torna a canviar i en restaura la primera versió. Pantalles a 1280, 390 i 320 px.
+«Publicar → veure» (T-M07-05): després de cada publicació, la pàgina pública `/<slug>/` mostra
+la versió publicada. Dades inventades."""
+
+import re
+
+import pytest
+from django.urls import reverse
+from playwright.sync_api import expect
+
+from apps.website.models import MenuItem, Page, PageDraft, PageVersion
+
+from .conftest import login_admin, make_admin
+
+pytestmark = pytest.mark.e2e
+SLUG = "cursos-inventada"
+
+
+def kinds():
+    return [b["kind"] for b in PageDraft.objects.get(page__slug=SLUG).blocks]
+
+
+def test_create_edit_preview_schedule_publish_and_restore(
+    page, live_server, transactional_db, review
+):
+    president = make_admin("presidencia.prova", "president")
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_pages')}")
+    page.get_by_label("Títol").fill("Cursos (inventada)")
+    page.get_by_label("Adreça").fill(SLUG)
+    page.get_by_label("Plantilla").select_option(label="Secció")
+    page.get_by_role("button", name="Crea l'esborrany").click()
+    blocks = page.locator("[data-editor-blocs]")
+    # La plantilla Secció: títol, text, imatge i botó (T-M07-20b).
+    expect(blocks.get_by_role("link", name="Títol · Formació i cursos")).to_be_visible()
+    assert kinds()[:2] == ["heading", "text"]
+    # Sense fotos a la biblioteca, la imatge de l'exemple no es podria publicar: es treu.
+    blocks.get_by_role("link", name="Imatge", exact=True).click()
+    page.wait_for_url(re.compile(r"\?bloc=\d+$"))
+    page.get_by_role("button", name=re.compile(r"^Treu")).click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    assert "image" not in kinds()
+
+    # Editar un bloc: el títol.
+    blocks.get_by_role("link", name=re.compile("^Títol")).click()
+    page.get_by_role("textbox", name="Text", exact=True).fill("Cursos de busseig (inventat)")
+    page.get_by_role("button", name="Desa el bloc").click()
+    expect(blocks.get_by_role("link", name="Títol · Cursos de busseig (inventat)")).to_be_visible()
+
+    # Arrossegar: el text passa a dalt.
+    handle = page.locator("[data-nansa]")
+    handle.nth(1).drag_to(handle.nth(0))
+    page.wait_for_url(re.compile(r"/pagines/\d+/$"))
+    assert kinds()[:2] == ["text", "heading"]
+
+    # Vista prèvia: el títol nou hi és.
+    preview = page.frame_locator("[data-vista-previa]")
+    expect(preview.get_by_text("Cursos de busseig (inventat)")).to_be_visible()
+    review("editor-principi-a-fi-esborrany")
+
+    # Publicar: versió 1.
+    page.get_by_label("Nota de la versió (opcional)").fill("Primera (inventada)")
+    page.get_by_role("button", name="Publica l'esborrany").click()
+    expect(page.get_by_text("Publicada la versió 1.")).to_be_visible()
+    web = Page.objects.get(slug=SLUG)
+    assert web.status == Page.Status.PUBLISHED
+    first = PageVersion.objects.get(page=web, number=1).blocks
+    assert any(b.get("text") == "Cursos de busseig (inventat)" for b in first)
+    editor_url = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+
+    # Publicar → veure: la web pública mostra la versió 1 (T-M07-05).
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos de busseig (inventat)")).to_be_visible()
+    review("editor-principi-a-fi-publica")
+    page.goto(editor_url)
+
+    # Canviar i publicar la versió 2.
+    blocks.get_by_role("link", name=re.compile("^Títol")).click()
+    page.get_by_role("textbox", name="Text", exact=True).fill("Cursos d'hivern (inventat)")
+    page.get_by_role("button", name="Desa el bloc").click()
+    page.get_by_role("button", name="Publica l'esborrany").click()
+    expect(page.get_by_text("Publicada la versió 2.")).to_be_visible()
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos d'hivern (inventat)")).to_be_visible()
+    page.goto(editor_url)
+
+    # Programar un canvi i anul·lar-lo.
+    page.get_by_role("link", name="Versions i programació").click()
+    page.get_by_label("Dia i hora").fill("2030-12-01T09:00")
+    page.get_by_role("button", name="Programa", exact=True).click()
+    expect(page.get_by_text("Acció programada.")).to_be_visible()
+    page.get_by_role("button", name="Anul·la").click()
+    expect(page.get_by_text("Acció anul·lada.")).to_be_visible()
+
+    # Restaurar la versió 1: es publica com a versió 3 amb el mateix contingut.
+    page.goto(editor_url)
+    page.get_by_role("button", name="Torna a aquesta versió 1").click()
+    expect(page.get_by_text("Publicada la versió 3.")).to_be_visible()
+    assert PageVersion.objects.get(page=web, number=3).blocks == first
+    expect(blocks.get_by_role("link", name="Títol · Cursos de busseig (inventat)")).to_be_visible()
+    review("editor-principi-a-fi-restaurada")
+    page.goto(f"{live_server.url}/{SLUG}/")
+    expect(page.get_by_text("Cursos de busseig (inventat)")).to_be_visible()
+    expect(page.get_by_text("Cursos d'hivern (inventat)")).to_have_count(0)
+
+
+def test_the_initial_pages_of_cris1954_are_in_the_editor(
+    page, live_server, transactional_db, review
+):
+    """T-M07-37: després de carregar les pàgines inicials, «Inici» s'obre a l'editor amb el
+    contingut de cris1954.cat i el menú té les mateixes entrades."""
+    from apps.website import initial_pages
+
+    president = make_admin("presidencia.prova", "president", "administrator")
+    # La càrrega reordena enllaços de les migracions, que la neteja de l'e2e no torna enrere.
+    orders = dict(MenuItem.objects.values_list("pk", "order"))
+    try:
+        initial_pages.load(president)
+        login_admin(page, live_server.url, president.login)
+        web = Page.objects.get(slug="inici")
+        page.goto(
+            f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+        )
+        expect(
+            page.locator("[data-editor-blocs]").get_by_role(
+                "link", name="Imatge amb text · Qui som"
+            )
+        ).to_be_visible()
+        preview = page.frame_locator("[data-vista-previa]")
+        expect(preview.get_by_text("On som", exact=True)).to_be_visible()
+        review("editor-pagina-inicial")
+        page.goto(f"{live_server.url}{reverse('administration:website_menu')}")
+        expect(page.get_by_role("link", name="Coneix la teva Federativa!")).to_be_visible()
+        review("menu-cris1954")
+    finally:
+        for pk, order in orders.items():
+            MenuItem.objects.filter(pk=pk).update(order=order)

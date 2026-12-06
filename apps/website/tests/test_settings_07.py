@@ -24,6 +24,13 @@ VALUES = {
     "website.contact_enabled": (False, True, ["sí", 1]),
     "website.contact_retention_months": (6, 24, [0, 25]),
     "website.club_contact": ("", "Carrer Inventat 1, Barcelona", ["x" * 501, 5]),
+    # T-M07-33 (P-428): una alternativa per línia.
+    "website.newsletter_alternatives": (
+        "Només les sortides i els cursos\nUn resum al mes",
+        "Un resum al mes",
+        ["x" * 501, 5],
+    ),
+    "website.join_followup_days": (7, 30, [-1, 91, "7"]),  # T-M07-35
 }
 
 
@@ -43,6 +50,9 @@ def test_the_section_has_its_values_with_the_switches_off():
         "website.youtube_notice": "En prémer, es carrega YouTube (Google)",  # T-M07-23, P-574
         "website.video_upload_enabled": False,  # T-M07-23, P-610
         "website.client_exception_enabled": False,  # T-M07-36, P-710
+        "website.join_emails_enabled": False,  # T-M07-35, P-770: cap permís per encendre'l
+        "website.news_page_size": 10,  # T-M07-08c, P-760; els rangs, a test_news_pages_08c.py
+        "website.public_home_enabled": False,  # T-M07-05, P-772
     }
     assert {s.key: s.initial_value for s in settings} == {
         **{k: v[0] for k, v in VALUES.items()},

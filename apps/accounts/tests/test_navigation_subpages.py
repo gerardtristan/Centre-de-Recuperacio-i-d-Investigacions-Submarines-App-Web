@@ -29,6 +29,7 @@ STANDALONE = {
     "administration:website_page_autosave",
     "administration:website_page_share",
     "administration:website_page_publish",
+    "administration:website_page_request_review",  # T-M07-26, POST de l'editor
     "administration:website_page_revert",
     # T-M07-22: les accions de les versions, només POST (la pantalla de versions marca «Pàgines»).
     "administration:website_page_schedule",
@@ -37,6 +38,10 @@ STANDALONE = {
     "administration:website_page_restore",
     # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
     "administration:website_page_library",
+    # T-M07-26b-2: qui edita una pàgina (des de la llista de pàgines; només l'administrador).
+    "administration:website_page_editors",
+    # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
+    "administration:website_photo",
     # T-M07-29: el selector de destacades, fins que DISSENY hi posi l'entrada del menú (T-DX-165).
     "administration:website_featured",
     "administration:website_featured_add",

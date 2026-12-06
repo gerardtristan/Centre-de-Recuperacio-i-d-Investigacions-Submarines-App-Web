@@ -200,6 +200,7 @@ SCOPE_LABELS = {
     "own_activities": gettext_lazy("Les seves activitats"),
     "own_sessions": gettext_lazy("Les seves sessions"),
     "own_applications": gettext_lazy("Les que en sigui responsable"),
+    "own_pages": gettext_lazy("Les seves pàgines"),
 }
 
 

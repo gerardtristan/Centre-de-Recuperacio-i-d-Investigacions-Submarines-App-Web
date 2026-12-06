@@ -8,11 +8,13 @@
 """
 
 from django.contrib.auth.decorators import login_not_required
-from django.http import FileResponse
+from django.core.paginator import Paginator
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from apps.activities import public as activities
 from apps.core import business_settings
 
 from . import media, news
@@ -25,7 +27,9 @@ IMAGES = "website.public_images_enabled"
 @login_not_required
 @require_GET
 def public_list_view(request):
-    return render(request, "website/news_list.html", {"items": news.published()})
+    size = business_settings.get(news.PAGE_SIZE)
+    page = Paginator(news.published(), size).get_page(request.GET.get("pagina"))
+    return render(request, "website/news_list.html", {"page": page})
 
 
 @login_not_required
@@ -53,5 +57,21 @@ def media_view(request, key):
         response = FileResponse(media.open_content(asset, width), content_type="image/webp")
     else:
         response = FileResponse(media.open_content(asset), content_type=asset.content_type)
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@login_not_required
+@never_cache
+@switched_on(IMAGES)
+@require_GET
+def activity_photo_view(request, pk):
+    """Una foto d'activitat triada en un bloc (`activitat-<n>`) o d'«Activitats fetes» (T-M07-30;
+    RN-M07-22): el 02 la torna a comprovar a cada petició; si ja no és publicable, «no trobat»."""
+    found = activities.publishable_photo_content(pk)
+    if found is None:
+        raise Http404
+    photo, content = found
+    response = HttpResponse(content, content_type=photo.content_type)
     response["X-Content-Type-Options"] = "nosniff"
     return response

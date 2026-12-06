@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% load i18n %}
-{# T-M07-08 (P-M07-B; RN-M07-01 i 02, CA-M07-01): les notícies publicades, de la més recent a la més antiga. Pública declarada; cap esborrany ni retirada. Sense recurs assignat al mapa (DX.md). #}
+{% load i18n website_seo %}
+{# T-M07-08 (P-M07-B; RN-M07-01 i 02, CA-M07-01): les notícies publicades, de la més recent a la més antiga, per pàgines de `website.news_page_size`. Pública declarada; cap esborrany ni retirada. Sense recurs assignat al mapa (DX.md). #}
 {% block title %}{% translate "Notícies" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Notícies" %}{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url page.number %}">{% endblock %}
 {% block content %}
   <h1>{% translate "Notícies" %}</h1>
   <table class="taula">
-    <caption>{% blocktranslate count total=items|length %}{{ total }} notícia{% plural %}{{ total }} notícies{% endblocktranslate %}</caption>
+    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} notícia{% plural %}{{ total }} notícies{% endblocktranslate %}</caption>
     <thead><tr><th scope="col">{% translate "Notícia" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
     <tbody>
-      {% for item in items %}
+      {% for item in page %}
         <tr>
           <th scope="row" class="cel-nom"><a href="{% url 'website:news_detail' item.slug %}">{{ item.title }}</a></th>
           <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d/m/Y" }}</time></td>
@@ -19,4 +20,11 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="accions" aria-label="{% translate 'Pàgines de notícies' %}">
+      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
+      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antigues" %}</a>{% endif %}
+    </nav>
+  {% endif %}
 {% endblock %}
