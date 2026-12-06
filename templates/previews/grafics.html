@@ -9,7 +9,7 @@
     <h1>{{ screen_title }}</h1>
     <div class="graella-targetes">
       {% for g in grafics %}
-        <section class="targeta">{% include "_grafic_barres.html" with id=g.id titol=g.titol files=g.files total=g.total columna=g.columna %}</section>
+        <section class="targeta">{% if g.amaga_titol %}<h2>{{ g.titol }}</h2>{% endif %}{% include "_grafic_barres.html" with id=g.id titol=g.titol files=g.files total=g.total columna=g.columna amaga_titol=g.amaga_titol %}</section>
       {% endfor %}
     </div>
   </section>
