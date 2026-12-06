@@ -143,6 +143,9 @@ def account_roles_view(request, pk):
             else:
                 if assign and saved is None:  # un altre administrador s'hi ha avançat
                     form.add_error(None, roles.ALREADY_DONE)
+                elif assign and account.pk == request.user.pk:
+                    # T-RP-02c: assignar un rol tanca totes les sessions, també la pròpia.
+                    return _leave_admin(request, SAVED_ENTER_AGAIN)
                 else:
                     messages.success(
                         request,
@@ -176,6 +179,17 @@ def account_roles_view(request, pk):
 # La pàgina d'entrada és pública: el missatge no diu res del compte (revisió de #216, punt 4).
 LEFT_ADMIN = gettext_lazy("Has sortit de l'administració.")
 LOGOUT_TAG = "sortida"  # l'entrada només mostra els missatges amb aquesta etiqueta
+SAVED_ENTER_AGAIN = gettext_lazy("Canvi desat. Torna a entrar amb el codi.")
+
+
+def _leave_admin(request, message):
+    """La petició en curs surt de l'administració i l'entrada en mostra `message`."""
+    list(messages.get_messages(request))  # cap missatge d'una altra pantalla
+    logout(request)
+    messages.info(request, message, extra_tags=LOGOUT_TAG)
+    response = redirect("administration:login")
+    delete_session_hint(response)  # cap «La sessió ha caducat» (081)
+    return response
 
 
 @never_cache
@@ -210,12 +224,7 @@ def account_deactivate_view(request, pk):
                 form.add_error(None, [DATABASE_CONFLICT, CODE_USED])
             else:
                 if own:  # RN-RP-20: també la petició en curs surt de l'administració
-                    list(messages.get_messages(request))  # cap missatge d'una altra pantalla
-                    logout(request)
-                    messages.info(request, LEFT_ADMIN, extra_tags=LOGOUT_TAG)
-                    response = redirect("administration:login")
-                    delete_session_hint(response)  # cap «La sessió ha caducat» (081)
-                    return response
+                    return _leave_admin(request, LEFT_ADMIN)
                 messages.success(
                     request,
                     _("Compte desactivat. S'ha avisat per correu els comptes que ho han de saber."),

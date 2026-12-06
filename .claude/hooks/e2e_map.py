@@ -344,6 +344,7 @@ MAP = {
         "apps/website/page_templates.py",
         "apps/website/initial_pages.py",
         "apps/website/initial_pages.json",
+        "apps/website/blocks.py",
         "apps/website/schedule.py",
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",

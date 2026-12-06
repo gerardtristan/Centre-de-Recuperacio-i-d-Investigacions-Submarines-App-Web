@@ -4,6 +4,7 @@ el domini, la verificació de l'usuari, la signatura i el comptador. Només comp
 dada biomètrica; apagat per defecte. Dades inventades."""
 
 import base64
+import dataclasses
 import hashlib
 import json
 import os
@@ -112,7 +113,8 @@ def test_a_passkey_is_registered_and_signs_in_storing_no_biometric_data(request_
     fields = {f.name for f in Passkey._meta.get_fields()}
     assert fields == {"id", "account", "name", "credential_id", "public_key", "sign_count",
                       "created_at", "last_used_at"}  # fmt: skip
-    assert passkeys.authenticate(request_, device.get(passkeys.login_options(request_))) == account
+    passkey_used = passkeys.authenticate(request_, device.get(passkeys.login_options(request_)))
+    assert passkey_used.account == account
     passkey.refresh_from_db()
     assert passkey.sign_count == 1 and passkey.last_used_at is not None
     details = " ".join(str(e.details) for e in AuditEntry.objects.filter(action=passkeys.ADDED))
@@ -131,7 +133,7 @@ def test_a_challenge_is_used_once(request_, account):
     device = FakeAuthenticator()
     _register(request_, account, device)
     response = device.get(passkeys.login_options(request_))
-    assert passkeys.authenticate(request_, response) == account
+    assert passkeys.authenticate(request_, response).account == account
     assert passkeys.authenticate(request_, response) is None  # repetir la resposta
     response = device.get(passkeys.login_options(request_))
     request_.session[passkeys.LOGIN_KEY]["at"] -= passkeys.CHALLENGE_SECONDS + 1  # caducat
@@ -242,3 +244,17 @@ def test_the_site_comes_from_the_environment_when_set(request_, account, setting
     settings.WEBAUTHN_RP_ID, settings.WEBAUTHN_ORIGINS = "cris.example", ["https://cris.example"]
     assert _register(request_, account, FakeAuthenticator()) is None  # el del servidor de proves
     assert _register(request_, account, FakeAuthenticator("cris.example", "https://cris.example"))
+
+
+def test_a_response_without_user_verification_never_returns_the_key(request_, account, monkeypatch):  # noqa: E501
+    # Revisió del lot (defensa en profunditat): encara que la llibreria deixés passar una resposta
+    # sense la verificació de la persona, `authenticate` no torna cap clau.
+    device = FakeAuthenticator()
+    _register(request_, account, device)
+    real = passkeys.verify_authentication_response
+    monkeypatch.setattr(
+        passkeys,
+        "verify_authentication_response",
+        lambda **kw: dataclasses.replace(real(**kw), user_verified=False),
+    )
+    assert passkeys.authenticate(request_, device.get(passkeys.login_options(request_))) is None

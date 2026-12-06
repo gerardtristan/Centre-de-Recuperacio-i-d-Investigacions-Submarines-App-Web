@@ -44,7 +44,7 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
             raise IndexError(other)
         blocks[index], blocks[other] = blocks[other], blocks[index]
     elif action == "duplicate":
-        blocks.insert(index + 1, copy.deepcopy(blocks[index]))
+        blocks.insert(index + 1, catalog.without_anchors([blocks[index]])[0])
     elif action == "hide":
         blocks[index]["hidden"] = not blocks[index].get("hidden", False)
     elif action == "remove":
