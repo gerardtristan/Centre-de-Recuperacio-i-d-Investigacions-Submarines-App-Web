@@ -1,8 +1,7 @@
-@import url("desfile.css");  /* carril de targetes de les activitats (Desfile) */
-@import url("convite.css");  /* full de calendari de la sortida destacada (Convite) */
 /* Blocs de la web pública (T-M07-19, decisió 106, design-system §6.27): el catàleg tancat de RN-M07-15.
    Cada bloc és `templates/website/blocs/<kind>.html` i les variants són classes (`bloc-fons-*`, `bloc-amplada-*`):
-   qui edita tria la variant, mai el color, la mida ni la tipografia. Només tokens. */
+   qui edita tria la variant, mai el color, la mida ni la tipografia. Només tokens.
+   Es carrega amb `website/blocs/_estils.html`, que hi afegeix desfile.css i convite.css (no s'importen des d'aquí). */
 /* Columna amb línies amb nom: la mesura es calcula al contenidor (els «ch» d'un títol gran serien més amples) */
 .blocs-pagina {
   --mesura: min(100%, var(--amplada-text));
