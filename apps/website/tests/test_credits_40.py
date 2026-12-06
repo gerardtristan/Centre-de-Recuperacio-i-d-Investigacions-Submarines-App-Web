@@ -76,6 +76,7 @@ def test_t_m07_40_the_unknown_author_is_a_setting():
     assert (setting.module, setting.value_type, setting.initial_value) == (
         "website", "text", "C.R.I.S.",
     )  # fmt: skip
+    assert setting.max_length == 120  # el mateix que l'autor del 02, que `upload` no talla
     assert media.unknown_author() == "C.R.I.S."
 
 

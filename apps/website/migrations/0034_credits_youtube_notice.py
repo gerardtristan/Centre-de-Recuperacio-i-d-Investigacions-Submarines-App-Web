@@ -18,7 +18,7 @@ NEW = (
 UNKNOWN_AUTHOR = {
     "value_type": "text",
     "initial_value": "C.R.I.S.",
-    "max_length": 200,
+    "max_length": 120,  # el mateix que l'autor d'una foto del 02 (EnvironmentalPhoto.author)
 }
 
 
