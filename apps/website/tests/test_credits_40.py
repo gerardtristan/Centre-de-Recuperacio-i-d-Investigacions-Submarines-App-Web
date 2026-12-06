@@ -100,9 +100,30 @@ def test_t_m07_40_a_gallery_lists_each_credit_once(admin, images_on):
     c = _photo(admin, author="Autor <b>Inventat</b>", licence_note="Cedida al club")
     keys = [str(x.key) for x in (a, b, c)]
     html = render.render_blocks([block("gallery", media=keys, caption="Sortida")], page)
+    # T-M07-40b (petició de DISSENY): un sol «Fotos:» i el darrer autor unit amb « i ».
     assert (
-        "<figcaption>Sortida · Foto: Autora Inventada · Foto: Autor &lt;b&gt;Inventat&lt;/b&gt;"
+        "<figcaption>Sortida · Fotos: Autora Inventada i Autor &lt;b&gt;Inventat&lt;/b&gt;"
         "</figcaption>"
+    ) in html
+
+
+def test_t_m07_40b_a_gallery_with_three_authors_joins_the_last_with_i(admin, images_on):
+    page = pages.save_page(None, actor=admin, slug="proves-credits-tres", title="Galeria")[0]
+    shots = [_photo(admin, **{**COMPLETE, "author": name}) for name in ("Anna", "Bru", "Carla")]
+    keys = [str(x.key) for x in shots]
+    html = render.render_blocks([block("gallery", media=keys, caption="")], page)
+    assert "<figcaption>Fotos: Anna, Bru i Carla</figcaption>" in html
+
+
+def test_t_m07_40b_an_own_credit_follows_the_authors(admin, images_on):
+    page = pages.save_page(None, actor=admin, slug="proves-credits-propi", title="Galeria")[0]
+    own = _photo(admin, **{**COMPLETE, "credit": "Cedida per l'Ajuntament"})
+    a = _photo(admin, **COMPLETE)
+    b = _photo(admin, author="Bru", licence_note="Cedida al club")
+    keys = [str(x.key) for x in (own, a, b)]
+    html = render.render_blocks([block("gallery", media=keys, caption="")], page)
+    assert (
+        "<figcaption>Fotos: Autora Inventada i Bru · Cedida per l&#x27;Ajuntament</figcaption>"
     ) in html
 
 
