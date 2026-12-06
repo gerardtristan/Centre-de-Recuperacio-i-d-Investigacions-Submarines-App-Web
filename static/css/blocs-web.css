@@ -11,8 +11,8 @@
     [full-start] minmax(0, 1fr) [wide-start] var(--marge-ample) [text-start]
     var(--mesura) [text-end] var(--marge-ample) [wide-end] minmax(0, 1fr) [full-end];
 }
-/* A la vista prèvia, cada bloc va dins d'un `[data-bloc]` (clic per triar-lo): no compta com a fila de la graella (T-DX-173) */
-.blocs-pagina > [data-bloc] { display: contents; }
+/* A la vista prèvia, cada bloc va dins d'un `[data-bloc]` (clic per triar-lo): una fila que hereta les columnes amb nom (T-DX-173) */
+.blocs-pagina > [data-bloc] { grid-column: full; display: grid; grid-template-columns: subgrid; }
 .blocs-pagina > *, .blocs-pagina > [data-bloc] > * { grid-column: text; }
 .blocs-pagina > .bloc-amplada-wide, .blocs-pagina > [data-bloc] > .bloc-amplada-wide { grid-column: wide; }
 .blocs-pagina > .bloc-amplada-full, .blocs-pagina > [data-bloc] > .bloc-amplada-full { grid-column: full; }

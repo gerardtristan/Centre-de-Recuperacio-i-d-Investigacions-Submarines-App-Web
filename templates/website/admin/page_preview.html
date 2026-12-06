@@ -9,13 +9,16 @@
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/comptes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/disposicio.css' %}">
   <link rel="stylesheet" href="{% static 'css/blocs-web.css' %}">
   <script src="{% static 'js/previa-web.js' %}" defer></script>
 </head>
 <body class="zona-publica">
-  <main id="contingut" class="blocs-pagina pagina-accent-{{ page.accent }}">{# T-DX-173: com la pàgina publicada #}
-    <h1>{{ page.title }}</h1>
-    {{ content }}
+  <main id="contingut" class="cos-compte">{# T-DX-173: la mateixa estructura que la pàgina publicada (page.html) #}
+    <article class="blocs-pagina pagina-accent-{{ page.accent }}">
+      <h1>{{ page.title }}</h1>
+      {{ content }}
+    </article>
   </main>
 </body>
 </html>
