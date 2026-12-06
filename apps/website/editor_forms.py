@@ -2,6 +2,8 @@
 els tipus: qui decideix si el bloc és vàlid és `blocks.validate`, en desar (RN-M07-15)."""
 
 from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities import public as activities
@@ -42,6 +44,7 @@ LABELS = {
     "size": _("Mida"), "target": _("Destinació"), "count": _("Quantes"),
     "layout": _("Disposició"), "topic": _("Tema"), "activity": _("Activitat (número)"),
     "value": _("Xifra"), "type": _("Tipus"), "department": _("Departament"),
+    "anchor": _("Àncora (opcional)"),
 }  # fmt: skip
 CHOICES = {
     "none": _("Cap"), "soft": _("Suau"), "marine": _("Marí"), "accent": _("Accent"),
@@ -56,7 +59,13 @@ HELP = {
     "md": _("Negreta, cursiva, enllaços, llistes i títols. Res d'HTML."),
     "target": _("Una pàgina de la web («/qui-som/») o una adreça que comenci per «https://»."),
     "lines": _("Un element per línia."),
+    "anchor": _(
+        "Perquè el menú porti a aquest títol: «qui-som» és «/#qui-som» a la portada. "
+        "Lletres minúscules, xifres i guions; no es pot repetir a la pàgina."
+    ),
 }
+RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra.")
+ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
 
 
 def summary(block: dict) -> str:
@@ -90,6 +99,11 @@ def _photo_field(cls, label, tabs, **kwargs):
     return field
 
 
+def _not_reserved(value):
+    if value in catalog.RESERVED_ANCHORS:
+        raise ValidationError(RESERVED_ERROR, params={"value": value})
+
+
 def _field(name: str, spec: catalog.Field, tabs: list):
     label, t = LABELS.get(name, name), spec.type
     if t in ("text", "md"):
@@ -116,6 +130,10 @@ def _field(name: str, spec: catalog.Field, tabs: list):
         return _photo_field(forms.ChoiceField, label, tabs)
     if t == "target":
         return forms.CharField(label=label, required=False, max_length=300, help_text=HELP[t])
+    if t == "anchor":
+        valid = RegexValidator(rf"\A{catalog.ANCHOR.pattern}\Z", ANCHOR_ERROR)
+        return forms.CharField(label=label, required=False, max_length=spec.max,
+                               help_text=HELP[t], validators=[valid, _not_reserved])  # fmt: skip
     return forms.CharField(label=label, required=False, max_length=100)  # ref, youtube
 
 
