@@ -334,6 +334,9 @@ MAP = {
         "apps/website/video.py",
         "templates/website/admin/page*.html",
         "templates/website/admin/_selector_fotos.html",
+        "apps/website/render.py",
+        "templates/website/blocs/image.html",
+        "templates/website/blocs/gallery.html",
     ),
     "test_editor_web_principi_a_fi.py": (
         "apps/website/editor.py",

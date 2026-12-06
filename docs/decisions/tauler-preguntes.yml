@@ -2151,3 +2151,38 @@ noves:
       el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
       nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
     data: 2026-12-06
+  P-842:
+    opcions:
+      A: "Val «C.R.I.S.» i, al torn del nucli, l'editen els mateixos rols que la resta d'ajustos de la web (WP1 i el Resp. comunicació)."
+      B: "Només l'administrador."
+      C: "Cap ajust: «C.R.I.S.» escrit al codi."
+      D: "Un ajust comú del club (nom curt de l'entitat), al nucli, que fan servir la web, els correus i els documents."
+    recomanada: A
+    perque: >-
+      És un text de la web, com la resta d'ajustos de la secció, i qui fa la web és qui sap si el club vol un altre nom. B
+      demana l'administrador per un text; C trenca la regla dels valors com a dades; D és més net però toca el nucli i
+      tots els textos que ja diuen «C.R.I.S.».
+    data: 2026-12-06
+  P-843:
+    opcions:
+      A: "Cap pantalla nova ara: el selector de l'editor explica què cal i quin crèdit porta; les fotos entren per les vies que hi ha."
+      B: "Una pantalla «Fotos de la web» (WP3): pujar, completar l'autor i el permís, i retirar, amb «C.R.I.S.» si l'autor no se sap."
+      C: "Pujar una foto des del mateix selector de l'editor, amb l'autor i el permís."
+      D: "Les fotos només entren des del 02 (fotos d'activitats) i des de la càrrega inicial."
+    recomanada: B
+    perque: >-
+      Sense pantalla, ningú no pot posar una foto nova a la web ni corregir-ne l'autor sense tocar codi, i la 110 demana
+      autor i permís registrats a cada foto. A és el que hi ha mentre no es decideix; C barreja triar i pujar en un
+      formulari ja ple; D deixa fora les fotos que no són d'activitats.
+    data: 2026-12-06
+  P-844:
+    opcions:
+      A: "Només els blocs d'imatge i de galeria, com diu la 110."
+      B: "També «Imatge amb text» i les targetes de projectes (les fotos grans d'un bloc)."
+      C: "A totes les fotos, també les targetes d'activitats i de notícies i la miniatura del vídeo."
+      D: "Un crèdit únic al peu de la pàgina amb tots els autors."
+    recomanada: B
+    perque: >-
+      Les fotos grans es veuen com a obra de l'autor i és on s'espera el crèdit; a les miniatures de les targetes el crèdit
+      ja és a la notícia o al detall. A és el que hi ha; C omple les targetes de text petit; D separa el crèdit de la foto.
+    data: 2026-12-06

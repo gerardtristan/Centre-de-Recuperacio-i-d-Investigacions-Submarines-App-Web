@@ -10,6 +10,7 @@ from apps.activities import public as activities
 from apps.activities.models import Activity
 
 from . import blocks as catalog
+from . import media
 from .models import FaqTopic, MediaAsset
 
 KINDS = {
@@ -64,6 +65,12 @@ HELP = {
         "Lletres minúscules, xifres i guions; no es pot repetir a la pàgina."
     ),
 }
+# T-M07-40 (P-41, decisió 110): què demana una foto per sortir aquí i quin crèdit porta a la web.
+PHOTO_HELP = _(
+    "Només hi surten les fotos amb l'autor i el permís d'ús registrats (i el consentiment, si s'hi "
+    "veuen persones). A la web, cada foto porta el crèdit «Foto: autor»; si l'autor no se sap, "
+    "és «%(unknown)s» i el crèdit, «Foto: %(unknown)s»."
+)
 RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra.")
 ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
 
@@ -94,7 +101,7 @@ def _photo_tabs():
 
 def _photo_field(cls, label, tabs, **kwargs):
     field = cls(label=label, required=False, choices=[c for t in tabs for c in t["photos"]],
-                **kwargs)  # fmt: skip
+                help_text=PHOTO_HELP % {"unknown": media.unknown_author()}, **kwargs)  # fmt: skip
     field.photo_tabs = tabs  # la plantilla `website/admin/_selector_fotos.html` el pinta
     return field
 
