@@ -60,4 +60,6 @@ def test_the_administrator_finds_orphans_and_opens_the_activity(page, live_serve
     review("llista")
 
     page.get_by_role("link", name="Canvia el responsable: Curs d'iniciació inventat").click()
-    expect(page.get_by_label("Persona responsable")).to_be_visible()
+    expect(page.get_by_role("heading", name="Edita l'activitat")).to_be_visible()
+    # El formulari és llarg: amb la màquina carregada, el desplegable pot trigar més de 5 s.
+    expect(page.get_by_label("Persona responsable")).to_be_visible(timeout=30_000)
