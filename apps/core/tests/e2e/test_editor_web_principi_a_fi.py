@@ -108,7 +108,7 @@ def test_create_edit_preview_schedule_publish_and_restore(
 
 
 def test_the_initial_pages_of_cris1954_are_in_the_editor(
-    page, live_server, transactional_db, review
+    page, live_server, transactional_db, review, page_checks
 ):
     """T-M07-37: després de carregar les pàgines inicials, «Inici» s'obre a l'editor amb el
     contingut de cris1954.cat i el menú té les mateixes entrades."""
@@ -141,6 +141,8 @@ def test_the_initial_pages_of_cris1954_are_in_the_editor(
         anchor = page.get_by_label("Àncora (opcional)")
         expect(anchor).to_have_value("serveis")
         anchor.fill("Serveis i cursos")
+        action = reverse("administration:website_page_editor_action", args=[web.pk])
+        page_checks.expect(400, action)  # el formulari amb l'error
         page.get_by_role("button", name="Desa el bloc").click()
         expect(page.get_by_text("només pot tenir lletres minúscules").first).to_be_visible()
         review("editor-bloc-titol-ancora")
