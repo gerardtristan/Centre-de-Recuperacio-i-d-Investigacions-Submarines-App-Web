@@ -33,6 +33,10 @@
 .capcalera-lema { order: 4; flex-basis: 100%; margin: 0; text-align: center; font-size: var(--t-s); color: var(--c-text-2); }
 .peu-public { margin-block-start: var(--e-7); padding: var(--e-5) var(--e-4); border-block-start: var(--v-fina) solid var(--c-linia); text-align: center; font-size: var(--t-s); color: var(--c-text-2); }
 .peu-public p { max-inline-size: 60ch; margin: 0 auto; }
+/* El menú del peu (T-DX-176): una fila centrada que es parteix; cada enllaç amb l'àrea tàctil */
+.peu-public { display: grid; gap: var(--e-3); }
+.peu-enllacos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--e-4); }
+.peu-enllacos a { display: inline-flex; align-items: center; min-block-size: var(--tactil); color: var(--c-text-2); }
 .nav-escriptori { display: none; }
 @media (min-width: 1024px) {
   .menu-public { order: 0; flex-basis: auto; flex: 1; }

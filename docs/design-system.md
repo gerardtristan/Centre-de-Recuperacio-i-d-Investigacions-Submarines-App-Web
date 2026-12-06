@@ -688,6 +688,7 @@ La pastilla de §6.1 amb el menú que desa WP9 (T-M07-21): `{% menu_public %}` a
 - **«Més» i els submenús** són `details` (clic, Intro o Espai, sense JavaScript), amb el desplegable a `--c-superficie-flotant` (C6). Dins de «Més», un submenú es desplega a sota i sagnat, sense una altra capa flotant.
 - **Enllaç actual:** `aria-current="page"`, fons del pou, negreta i la ratlla daurada a sota (al desplegable, a l'esquerra).
 - **Capçalera i peu desats (part 2, WP9):** el text de la capçalera surt a sota de tot de la capçalera pública, en una fila pròpia (`capcalera-lema`, petit, centrat, `--c-text-2`), des del mateix `{% menu_public %}`; el del peu, a `<footer class="peu-public">` amb `{% chrome_public %}` al final de `base.html` (bloc `peu_public`, també per a qui no ha entrat), amb els salts de línia. Tots dos són text pla escapat (RN-M07-10) i, sense text, no surt res.
+- **Menú del peu (T-DX-176):** els enllaços del menú «peu» (WP9; de les pàgines inicials, «Avís legal» i «Política de galetes») surten al `footer.peu-public`, a sobre del text desat: `nav` «Enllaços del peu» amb `peu-enllacos`, una fila centrada que es parteix, en `--c-text-2` i amb l'àrea tàctil. Un sol nivell: un grup sense adreça no hi surt. Sense enllaços ni text, el peu no surt.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
