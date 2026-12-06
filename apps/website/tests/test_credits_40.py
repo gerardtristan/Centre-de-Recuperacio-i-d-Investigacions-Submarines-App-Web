@@ -9,6 +9,7 @@ import importlib
 
 import pytest
 from django.apps import apps as django_apps
+from django.template.loader import render_to_string
 
 from apps.activities import public as activities
 from apps.activities.tests.test_environment import manager  # noqa: F401 (fixture)
@@ -126,3 +127,10 @@ def test_t_m07_40_the_photo_selector_explains_the_credit_and_the_permission():
     form = BlockForm("image")
     help_text = str(form.fields["media"].help_text)
     assert "permís" in help_text and "«Foto: C.R.I.S.»" in help_text
+    # Dins de `.camp` (l'estil de `.ajuda`) i citada pel grup, no fora (petició de DISSENY).
+    html = render_to_string("website/admin/_selector_fotos.html", {"field": form["media"]})
+    camp = html.split('<div class="camp"', 1)[1].split('<label class="casella">', 1)[0]
+    helptext = f"{form['media'].auto_id}_helptext"
+    assert f'aria-describedby="{helptext}"' in camp
+    assert f'<div class="ajuda" id="{helptext}">' in camp
+    assert html.count('class="ajuda"') == 1
