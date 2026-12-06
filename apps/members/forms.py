@@ -24,6 +24,7 @@ from apps.accounts.forms import ReauthForm
 from apps.core import charges, consents
 from apps.core.models import Person
 from apps.core.normalization import normalize_document, normalize_email, normalize_phone
+from apps.website import clients
 
 from . import fee_rules
 from . import settings as member_settings
@@ -177,6 +178,7 @@ class JoinForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.texts = texts
         self.account = account
+        self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36d, com al 02 i al 06
         if account is not None:
             # T-M01-53 (108, C.1): amb la sessió del compte personal, per a qui és l'alta. Per a
             # mi, va a la persona del compte (nom i correu, del compte).

@@ -16,6 +16,10 @@ Aquest mòdul té el que comparteixen el hook i la verificació completa:
   base de proves, de manera que no poden anar a la vegada. Si el bloqueig és d'un procés viu, no
   es toca: qui arriba després no s'executa i ho diu. Un bloqueig d'un procés que ja no existeix
   s'esborra.
+- **Base de proves pròpia** (`verification_env`): el hook i la verificació completa passen les
+  proves a `<base>_verificacio` (Django en fa `test_<base>_verificacio`), i només sota el `Lock`.
+  Les proves que es passen a mà a l'arbre fan servir la base de sempre i no la trepitgen
+  (T-M00-07d: la neteja de les e2e d'una execució esborrava les dades de l'altra).
 - **Límit de temps** (`run`): cada ordre s'executa en un grup de processos propi. Si s'acaba el
   temps, es mata **només aquest arbre** (el navegador i el servidor de proves que ha obert), mai
   cap altre procés de la màquina, i el resultat és «no conclusiu», mai verd.
@@ -31,6 +35,7 @@ import time
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR_NAME = ".e2e-captures"
@@ -51,6 +56,7 @@ WATCHED = (
     "manage.py",
 )
 KEEP_RESULTS = 20
+DB_SUFFIX = "_verificacio"
 
 
 def python(root: Path = ROOT) -> str:
@@ -58,6 +64,49 @@ def python(root: Path = ROOT) -> str:
         if candidate.exists():
             return str(candidate)
     return sys.executable
+
+
+# --- Base de proves de la verificació (T-M00-07d) ------------------------------------------------
+
+
+def database_url(root: Path = ROOT) -> str | None:
+    """`DATABASE_URL` com la llegeix Django (config/settings/base.py, `environ.Env.read_env`): la
+    variable d'entorn o, si no n'hi ha, la primera línia del `.env` que la defineix."""
+    if os.environ.get("DATABASE_URL"):
+        return os.environ["DATABASE_URL"]
+    try:
+        lines = (root / ".env").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        key, sep, value = line.strip().partition("=")
+        if sep and key.strip() == "DATABASE_URL":
+            return value.strip().strip("'\"")
+    return None
+
+
+def _with_database(env: dict, name: str) -> dict:
+    parts = urlsplit(env["DATABASE_URL"])
+    return {**env, "DATABASE_URL": urlunsplit(parts._replace(path=f"/{name}"))}
+
+
+def verification_env(root: Path = ROOT) -> dict | None:
+    """L'entorn amb la base pròpia de la verificació, `<base>_verificacio`. Només sota `Lock`.
+    `None` si no hi ha cap `DATABASE_URL`."""
+    url = database_url(root)
+    if not url:
+        return None
+    name = urlsplit(url).path.lstrip("/")
+    if not name.endswith(DB_SUFFIX):
+        name += DB_SUFFIX
+    return _with_database({**os.environ, "DATABASE_URL": url}, name)
+
+
+def test_database_env(env: dict) -> dict:
+    """L'entorn que apunta a la base de proves que en fa Django (`test_<nom>`), per mirar-hi les
+    migracions pendents amb `manage.py migrate --check`."""
+    name = urlsplit(env["DATABASE_URL"]).path.lstrip("/")
+    return {**_with_database(env, f"test_{name}"), "DJANGO_SETTINGS_MODULE": "config.settings.test"}
 
 
 # --- Empremta -------------------------------------------------------------------------------------

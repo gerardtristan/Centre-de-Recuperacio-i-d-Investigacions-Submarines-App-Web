@@ -23,6 +23,8 @@ urlpatterns = [
     path("fitxers/<uuid:file_id>/", private_file, name="private_file"),
     # T-RP-02: rols d'un compte d'administrador, amb M3 (protegit, només l'administrador).
     path("comptes/<int:pk>/rols/", roles.account_roles_view, name="account_roles"),
+    # T-RP-02b: objectes sense responsable vàlid (RN-RP-12), amb M3.
+    path("sense-responsable/", roles.orphans_view, name="orphans"),
     # T-RP-03: editor de permisos dels rols, amb M3b (protegit, només l'administrador).
     path("permisos/", permission_matrix.permission_matrix_view, name="permission_matrix"),
     # T-RP-02d: desactivar-lo, també el propi (RN-RP-20), amb M3.

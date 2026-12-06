@@ -24,6 +24,13 @@ class ActivitiesConfig(AppConfig):
         register_scope_check(SCOPE_OWN_SESSIONS, permissions.teaches)
         register_scope_check(SCOPE_OWN_ACTIVITIES, permissions.responsible_for)
 
+        # RN-RP-12 (T-RP-02b): activitats i sessions a «Sense responsable».
+        from apps.core import orphans as core_orphans
+
+        from . import orphans
+
+        core_orphans.register(orphans.orphan_rows)
+
         # VC-55 (addenda de la 104): la destinació de les homologacions, una agència activa.
         from apps.core import business_settings
 

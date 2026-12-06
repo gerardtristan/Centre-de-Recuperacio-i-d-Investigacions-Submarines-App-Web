@@ -4,6 +4,7 @@ Mentre l'interruptor D1 de [`CLAUDE.md`](../../CLAUDE.md) sigui actiu (decisió 
 
 - Un fitxer per mòdul: `M00.md` (amb les tasques T-RP i T-AJ), `M01.md`, `M04.md`, `M05a.md`… A més, `DX.md` és el carril de disseny (recursos externs, tasques T-DX).
 - **Projecte en pausa des del 30/11/2026:** què queda obert, què espera cadascú i com reprendre-ho, a la nota del PILOT [`pausa-2026-11-30-pilot.md`](pausa-2026-11-30-pilot.md) (i la de DISSENY, [`pausa-2026-11-30-disseny.md`](pausa-2026-11-30-disseny.md)).
+- **Represa el 05/12/2026.** El que queda per tancar la fase 2 i qui ho ha de fer: [`fase2-pendents-externs.md`](fase2-pendents-externs.md).
 - Les tasques de la fase 1 que esperen algú de fora del projecte, amb les preguntes llestes per enviar agrupades per qui respon: [`fase1-pendents-externs.md`](fase1-pendents-externs.md).
 - Una fila per tasca, amb cinc columnes: **tasca** (l'identificador primer), **estat**, **data** (`dd/mm/aaaa` o `—`), **PR** (`#12` o `—`) i **bloqueig o nota** (`—` si no n'hi ha).
 - Quatre estats i cap més: **per fer**, **en curs**, **feta** i **bloquejada**. Una tasca bloquejada diu per què (una fila de [`pendents.md`](../decisions/pendents.md) o una altra tasca).
