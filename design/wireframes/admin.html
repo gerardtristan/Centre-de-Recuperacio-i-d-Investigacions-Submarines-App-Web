@@ -294,6 +294,12 @@
   .vista-subnav { padding: var(--e-5) var(--e-6) 0; }
   .graella-alta-admin { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
+/* Dashboard (T-DX-175): la reixa i la xifra gran de Parrilla (§T-DX-35), com templates/dashboard/dashboard.html */
+.graella-dashboard { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-top: var(--e-4); }
+.xifra-dashboard { margin: 0; font-family: var(--f-titol); font-size: var(--t-3xl); line-height: var(--a-titol); font-variant-numeric: tabular-nums; }
+.camp-periode { max-width: 16rem; margin-bottom: var(--e-4); }
+/* desplacable-x de disposicio.css (que aquest prototip no carrega): la vora dreta s'esvaeix (C2) */
+.desplacable-x { -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--e-6)), transparent); mask-image: linear-gradient(to right, black calc(100% - var(--e-6)), transparent); }
 </style>
 </head>
 <body class="zona-admin">
@@ -316,7 +322,7 @@
         <li data-rols="admin tresorer secretaria"><a href="#" data-vista="vista-pagaments-campanya"><span class="icona" data-icona="targeta"></span><span>Pagaments</span></a></li>
         <li data-rols="admin secretaria cursos tresorer"><a href="#" data-vista="vista-buida"><span class="icona" data-icona="escut"></span><span>Llicències</span></a></li>
         <li data-rols="admin historia"><a href="#" data-vista="vista-buida"><span class="icona" data-icona="casa"></span><span>Web</span></a></li>
-        <li data-rols="admin secretaria cursos material tresorer historia"><a href="#" data-vista="vista-buida"><span class="icona" data-icona="taula"></span><span>Dashboard</span></a></li>
+        <li data-rols="admin secretaria cursos material tresorer historia president"><a href="#" data-vista="vista-dashboard"><span class="icona" data-icona="taula"></span><span>Dashboard</span></a></li>
         <li class="lateral-separador" aria-hidden="true" data-rols="admin"></li>
         <li data-rols="admin"><a href="#" data-vista="vista-rols"><span class="icona" data-icona="cadenat"></span><span>Usuaris i rols</span></a></li>
       </ul>
@@ -2007,6 +2013,147 @@
         </aside>
       </div>
 
+      <!-- ==================== Vista: dashboard (T-M08-01, T-DX-175) ==================== -->
+      <div id="vista-dashboard" class="vista" data-acces="admin secretaria cursos material tresorer historia president" data-molla="Dashboard|Panell general" hidden>
+        <div class="cap-vista">
+          <div>
+            <span class="etiqueta-seccio">Dashboard</span>
+            <h1>Panells del club</h1>
+          </div>
+          <p class="text-2">Del 01/01/2026 al 06/12/2026. Dades calculades a les 07:10.</p>
+        </div>
+        <div class="camp camp-periode">
+          <label for="db-periode">Període</label>
+          <select id="db-periode"><option>Any natural</option><option>Trimestre</option><option>Mes</option><option>Darrers 12 mesos</option></select>
+        </div>
+        <div class="pestanyes desplacable-x" role="tablist" aria-label="Panells" id="pestanyes-dashboard"><button class="pestanya" role="tab" type="button" id="pt-db-general" aria-controls="pp-db-general" aria-selected="true">General</button><button class="pestanya" role="tab" type="button" id="pt-db-economic" aria-controls="pp-db-economic" aria-selected="false">Econòmic</button><button class="pestanya" role="tab" type="button" id="pt-db-activitat" aria-controls="pp-db-activitat" aria-selected="false">Activitat</button><button class="pestanya" role="tab" type="button" id="pt-db-socis" aria-controls="pp-db-socis" aria-selected="false">Socis</button><button class="pestanya" role="tab" type="button" id="pt-db-comunicacio" aria-controls="pp-db-comunicacio" aria-selected="false">Comunicació</button></div>
+        <div class="panells">
+            <div role="tabpanel" id="pp-db-general" aria-labelledby="pt-db-general" tabindex="0">
+              <div class="graella-dashboard">
+              <section class="targeta" aria-labelledby="db-actius">
+                <h2 id="db-actius"><a href="#">Socis actius</a></h2>
+                <p class="xifra-dashboard">214</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Socis en estat «actiu» l'últim dia del període (servei <span class="codi">members.stats</span>).</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-altes">
+                <h2 id="db-altes"><a href="#">Altes del període</a></h2>
+                <p class="xifra-dashboard">23</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Socis que han passat a «actiu» per primera vegada dins del període.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-impagats">
+                <h2 id="db-impagats"><a href="#">Socis impagats</a></h2>
+                <p class="xifra-dashboard">9</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Socis en estat «impagat» l'últim dia del període. Només el recompte: cap nom.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-places">
+                <h2 id="db-places">Places lliures a les properes activitats</h2>
+                <p class="xifra-dashboard">31</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Suma de les places que queden a les activitats publicades que comencen d'aquí a 30 dies.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-avisos">
+                <h2 id="db-avisos">Avisos</h2>
+                <table class="taula"><tbody><tr><th scope="row" class="cel-nom">Llicències per renovar</th><td>12</td></tr><tr><th scope="row" class="cel-nom">Material per revisar</th><td>4</td></tr><tr><th scope="row" class="cel-nom">Ajuts que tanquen aviat</th><td>1</td></tr></tbody></table>
+                <p class="text-2"><strong>Què vol dir?</strong> Llicències que caduquen dins dels dies de VC-41, peces amb la revisió vençuda i convocatòries que tanquen dins dels dies de VC-36.</p>
+              </section>
+              </div>
+            </div>
+            <div role="tabpanel" id="pp-db-economic" aria-labelledby="pt-db-economic" tabindex="0" hidden>
+              <div class="graella-dashboard">
+              <section class="targeta" aria-labelledby="db-marge">
+                <h2 id="db-marge"><a href="#">Marge de les activitats realitzades</a></h2>
+                <p class="xifra-dashboard import">4.312,50 €</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Ingressos − despeses − cost de material de les activitats acabades dins del període (servei <span class="codi">margins.activity_margin</span>).</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-departaments">
+                <h2 id="db-departaments">Ingressos i despeses per departament</h2>
+                <table class="taula"><caption>Ingressos</caption><tbody><tr><th scope="row" class="cel-nom">General / Quotes de socis</th><td>18.240,00 €</td></tr><tr><th scope="row" class="cel-nom">Cursos</th><td>9.865,00 €</td></tr><tr><th scope="row" class="cel-nom">Sortides</th><td>6.410,00 €</td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>34.515,00 €</td></tr></tfoot></table>
+                <p class="text-2"><strong>Què vol dir?</strong> Imports per centre de cost, iguals que a l'informe del 09 per al mateix període. Els imports no passen pel grup petit.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-sense-factura">
+                <h2 id="db-sense-factura">Despeses sense factura</h2>
+                <p class="xifra-dashboard import">3 · 186,40 €</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Despeses del període sense cap factura adjunta: quantes i quin import.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-saldos">
+                <h2 id="db-saldos">Saldos de tresoreria</h2>
+                <div class="avis avis-avis" role="note">No s'ha pogut calcular.</div>
+                <p class="text-2"><strong>Què vol dir?</strong> Saldo de cada compte el darrer dia del període. Si el servei falla, el bloc ho diu i la resta del panell es mostra igual.</p>
+              </section>
+              </div>
+            </div>
+            <div role="tabpanel" id="pp-db-activitat" aria-labelledby="pt-db-activitat" tabindex="0" hidden>
+              <div class="graella-dashboard">
+              <section class="targeta" aria-labelledby="db-ocupacio">
+                <h2 id="db-ocupacio">Ocupació de cursos i sortides</h2>
+                <p class="xifra-dashboard">68 %</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Places ocupades ÷ places oferides de les activitats del període. Per sota de <span class="codi">dashboard.low_occupancy_pct</span> surt l'avís.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-assistencia">
+                <h2 id="db-assistencia">Assistència</h2>
+                <p class="xifra-dashboard">91 %</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Assistents marcats ÷ inscrits a les sessions passades del període. Un percentatge sobre menys de N persones surt «amagat».</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-inscripcions">
+                <h2 id="db-inscripcions">Inscripcions per setmana</h2>
+                <table class="taula"><tbody><tr><td colspan="2">Sense dades en aquest període.</td></tr></tbody></table>
+                <p class="text-2"><strong>Què vol dir?</strong> Inscripcions noves per setmana natural. <strong>Estat buit:</strong> un període sense inscripcions ho diu en text; no es dibuixa cap gràfic buit.</p>
+              </section>
+              </div>
+            </div>
+            <div role="tabpanel" id="pp-db-socis" aria-labelledby="pt-db-socis" tabindex="0" hidden>
+              <div class="graella-dashboard">
+              <section class="targeta" aria-labelledby="db-per-tipus">
+                <h2 id="db-per-tipus">Actius per tipus</h2>
+                <table class="taula"><tbody><tr><th scope="row" class="cel-nom">Numerari</th><td>180</td></tr><tr><th scope="row" class="cel-nom">Juvenil</th><td>21</td></tr><tr><th scope="row" class="cel-nom">Familiar</th><td><span class="estat estat-neutre">amagat</span></td></tr><tr><th scope="row" class="cel-nom">Honorari</th><td><span class="estat estat-neutre">menys de 3</span></td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>214</td></tr></tfoot></table>
+                <p class="text-2"><strong>Què vol dir?</strong> <strong>Grup petit (RN-M08-02):</strong> una cel·la amb menys de <span class="codi">dashboard.min_group_size</span> (3) persones surt «menys de 3»; com que la suma de les petites no hi arriba, també s'amaga la visible més petita («amagat»), perquè no es pugui deduir restant del total.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-altes-baixes">
+                <h2 id="db-altes-baixes">Altes i baixes per mes</h2>
+                <table class="taula"><tbody><tr><th scope="row" class="cel-nom">Octubre</th><td>+4 · −1</td></tr><tr><th scope="row" class="cel-nom">Novembre</th><td>+6 · −2</td></tr></tbody></table>
+                <p class="text-2"><strong>Què vol dir?</strong> Altes i baixes de cada mes del període (historial del soci, només recomptes).</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-retencio">
+                <h2 id="db-retencio">Retenció</h2>
+                <p class="xifra-dashboard">94 %</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Socis actius a l'inici del període que encara ho són al final.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-llicencies">
+                <h2 id="db-llicencies"><a href="#">Llicències per renovar</a></h2>
+                <p class="xifra-dashboard">12</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Les mateixes del panell general. Enllaça al 06 només amb LC4.</p>
+              </section>
+              </div>
+            </div>
+            <div role="tabpanel" id="pp-db-comunicacio" aria-labelledby="pt-db-comunicacio" tabindex="0" hidden>
+              <div class="graella-dashboard">
+              <section class="targeta" aria-labelledby="db-subscriptors">
+                <h2 id="db-subscriptors">Subscriptors confirmats</h2>
+                <p class="xifra-dashboard">146</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Adreces del butlletí amb la subscripció confirmada (doble opt-in) l'últim dia del període.</p>
+              </section>
+              <section class="targeta" aria-labelledby="db-contacte">
+                <h2 id="db-contacte"><a href="#">Missatges de contacte pendents</a></h2>
+                <p class="xifra-dashboard">2</p>
+                <p class="text-2"><strong>Què vol dir?</strong> Missatges del formulari de contacte sense respondre ni tancar.</p>
+              </section>
+              </div>
+            </div>
+        </div>
+
+        <aside class="demo nota-servidor" aria-label="Notes per a la implementació">
+          <span class="demo-titol">Al servidor (no és part de la pantalla)</span>
+          <ul>
+            <li>Accés: DB1 (Secretaria, Resp. cursos i sortides, Resp. material, Tresorer, Dept. Història, Administrador i President). L'instructor, la junta i la resta veuen «Sense accés a aquesta pantalla»; per URL, «no trobat». Amagar l'entrada del menú és una simulació: la vista torna a comprovar DB1.</li>
+            <li>Només agregats (RN-M08-01): els serveis tornen recomptes, percentatges o imports. Cap nom, correu, telèfon, document, número de soci ni IBAN a la pàgina ni a les respostes. Veure el dashboard no dona accés a cap dada personal.</li>
+            <li>Grup petit (RN-M08-02): «menys de N» i «amagat» ja arriben calculats del servidor (<span class="codi">dashboard.privacy.suppress</span>); l'HTML no porta mai el valor real. No s'aplica als imports.</li>
+            <li>Enllaços (RN-M08-05): un títol enllaça al detall del mòdul només si el compte en té el permís (per exemple, LC4 per a les llicències); el mòdul el torna a comprovar. Sense permís, el títol és text.</li>
+            <li>Definició (RN-M08-03): cada bloc mostra la definició escrita amb el càlcul i, a sota, el text d'ajuda del club (<span class="codi">dashboard.help_texts</span>), que mai la substitueix.</li>
+            <li>Error d'un servei: el bloc diu «No s'ha pogut calcular» i la resta del panell es mostra. Estat buit: «Sense dades en aquest període», en text.</li>
+            <li>Cap acció des del dashboard (DB2 reservat, RN-M08-06). L'ordre i els blocs amagats són una preferència del compte (<span class="codi">DashboardLayout</span>), només entre els blocs que pot veure.</li>
+          </ul>
+        </aside>
+      </div>
+
       <div id="vista-buida" class="vista" hidden data-acces="admin secretaria cursos material tresorer instructor historia" data-molla="Mòdul">
         <div class="avis"><strong>Fora d'aquest prototip</strong>Aquest mòdul encara no té pantalla. Prova Activitats, Socis, Tresoreria o Usuaris i rols.</div>
       </div>
@@ -2940,6 +3087,7 @@
 
   /* ---------- Socis: fitxa (pestanyes, diàlegs amb validació i confirmació de la caducitat) ---------- */
   pestanyesVista['vista-socis-fitxa'] = CRIS.pestanyes(document.getElementById('pestanyes-soci'));
+  pestanyesVista['vista-dashboard'] = CRIS.pestanyes(document.getElementById('pestanyes-dashboard'));  // T-DX-175
   (function () {
     const resultat = document.getElementById('resultat-fitxa');
     function mostraResultat(text) {
