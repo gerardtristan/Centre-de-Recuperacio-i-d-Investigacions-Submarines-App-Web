@@ -50,4 +50,6 @@ NAMES = (
     "check",
     "triangle-alert",
     "clock",
+    # Entrar amb una clau d'accés (T-DX-196)
+    "user-round-key",
 )
