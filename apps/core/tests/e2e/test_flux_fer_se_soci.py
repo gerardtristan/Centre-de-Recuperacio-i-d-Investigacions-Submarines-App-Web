@@ -39,6 +39,7 @@ from apps.members.models import (
     MemberRequest,
     MembershipNumberCounter,
 )
+from apps.website import clients
 from conftest import PASSWORD
 
 from .conftest import login_admin, login_visitor, make_admin
@@ -129,6 +130,8 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
     expect(page.get_by_role("radio", name=re.compile(re.escape(full.name)))).to_be_checked()
     page.get_by_role("checkbox", name=re.compile("Política de privacitat")).check()
     page.get_by_role("checkbox", name=re.compile("Condicions de soci")).check()
+    # T-M07-36d: la casella per dir que no surt sempre (interruptor apagat) i el «no» es desa.
+    page.get_by_role("checkbox", name="No vull rebre informació d'activitats del C.R.I.S.").check()
     shoot("1-formulari-omplert")
     page.get_by_role("button", name="Envia la sol·licitud").click()
     expect(page.get_by_text("Sol·licitud enviada")).to_be_visible()
@@ -148,6 +151,7 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
         ("membership_terms", 1, "applicant", "web"),
     }
     assert OutgoingEmail.objects.filter(template="rebut-sollicitud-alta", to_address=EMAIL).exists()
+    assert clients.objected(EMAIL)
 
     # 2. Secretaria (doble factor): aprova l'alta. Número, quota del tipus i invitació.
     login_admin(page, base_url, secretary.login)
