@@ -2,7 +2,7 @@
 {% load i18n static %}
 {# P-M08-A i B (DB1; RN-M08-01 a 05, 08, 09 i 11): un panell del dashboard. Només xifres agregades: cap nom, correu ni document. Els grups petits ja arriben amagats del servidor («menys de N»). Un bloc enllaça al detall només si el compte té el permís del mòdul, i el mòdul el torna a comprovar. Cada desglossament és un gràfic de barres amb la taula alternativa (T-M08-11, design-system §6.30); una xifra amagada no té barra. #}
 {% block title %}{% translate "Dashboard" %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><script src="{% static 'js/pestanyes.js' %}" defer></script>{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Dashboard" %}</p>
@@ -28,7 +28,7 @@
 
   <div class="graella-targetes">
   {% for block in blocks %}
-    <section class="targeta" aria-labelledby="bloc-{{ block.code }}">
+    <section class="targeta{% if block.breakdowns.0.files %} targeta-ampla{% endif %}" aria-labelledby="bloc-{{ block.code }}">
       <h2 id="bloc-{{ block.code }}">{% if block.link %}<a href="{{ block.link }}">{{ block.name }}</a>{% else %}{{ block.name }}{% endif %}</h2>
       {% if block.error %}
         <div class="avis avis-avis" role="note">{% translate "No s'ha pogut calcular." %}</div>
