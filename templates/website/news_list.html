@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load i18n static website_seo %}
+{% load i18n website_seo %}
 {# T-M07-08 (P-M07-B; RN-M07-01 i 02, CA-M07-01): les notícies publicades, de la més recent a la més antiga, per pàgines de `website.news_page_size`. Pública declarada; cap esborrany ni retirada. Sense recurs assignat al mapa (DX.md). #}
 {% block title %}{% translate "Notícies" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Notícies" %}{% endblock %}
-{% block estils %}<link rel="canonical" href="{% canonical_url page.number %}"><link rel="stylesheet" href="{% static 'css/blocs-web.css' %}">{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url page.number %}">{% include "website/blocs/_estils.html" %}{% endblock %}
 {% block content %}
   {# T-DX-174: la llista de notícies del bloc «Notícies recents» (design-system §6.27), no una taula #}
   <article class="blocs-pagina" aria-labelledby="titol-noticies">
