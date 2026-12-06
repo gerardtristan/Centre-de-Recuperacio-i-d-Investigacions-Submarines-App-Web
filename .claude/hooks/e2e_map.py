@@ -812,6 +812,12 @@ MAP = {
         "apps/activities/orphans.py",
         "templates/core/orphans.html",
     ),
+    # T-M09A-17: el responsable d'una sol·licitud d'ajut (P-800).
+    "test_responsable_ajut.py": (
+        "apps/grants/views.py",
+        "apps/grants/services.py",
+        "templates/grants/responsible.html",
+    ),
 }
 
 SECONDS = {
