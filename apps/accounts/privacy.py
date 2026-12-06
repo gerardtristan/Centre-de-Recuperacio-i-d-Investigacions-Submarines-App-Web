@@ -44,7 +44,11 @@ def export(person) -> list[dict]:
             "google_identificador": getattr(
                 getattr(account, "google_identity", None), "subject", ""
             ),
-            "claus_d_acces": account.passkeys.count(),  # T-M01-55: només quantes
+            # T-M01-55: el nom i les dates de cada clau; mai la clau pública ni l'identificador.
+            "claus_d_acces": [
+                {"nom": k.name, "afegida": k.created_at, "ultima_entrada": k.last_used_at}
+                for k in account.passkeys.all()
+            ],
             "creat_el": account.created_at,
             "ultima_entrada": account.last_login,
         }

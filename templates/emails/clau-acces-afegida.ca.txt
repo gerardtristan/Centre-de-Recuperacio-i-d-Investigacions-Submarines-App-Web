@@ -1,6 +1,6 @@
 {% load i18n %}{% autoescape off %}{% translate "Hola," %}
 
-{% blocktranslate %}S'ha afegit la clau d'accés «{{ name }}» al teu compte de l'àrea de socis del C.R.I.S. A partir d'ara s'hi pot entrar amb aquell dispositiu.{% endblocktranslate %}
+{% blocktranslate with when=added_at|date:"d/m/Y H:i" %}El {{ when }} s'ha afegit la clau d'accés «{{ name }}» al teu compte de l'àrea de socis del C.R.I.S. A partir d'ara s'hi pot entrar amb aquell dispositiu.{% endblocktranslate %}
 
 {% translate "La pots treure a «Seguretat del compte» › «Claus d'accés». Aquest correu només és un avís: no porta cap enllaç." %}
 
