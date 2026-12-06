@@ -64,40 +64,38 @@ def media_view(request, key):
     elif width in asset.renditions:
         response = FileResponse(media.open_content(asset, width), content_type="image/webp")
     else:
-        response = _ranged(request, asset) or FileResponse(
-            media.open_content(asset), content_type=asset.content_type
-        )
+        response = _original(request, asset)
         response["Accept-Ranges"] = "bytes"
     response["X-Content-Type-Options"] = "nosniff"
     return response
 
 
-def _ranged(request, asset):
-    """P-774: un rang dona 206 només amb el tros i, fora del fitxer, 416. Sense rang, mal format,
-    amb diversos rangs o amb `If-Range` (no tenim validadors), None: sencer amb 200, com permet la
-    RFC 9110 §14.2."""
-    match = BYTE_RANGE.fullmatch(request.headers.get("Range", ""))
-    if not match or not any(match.groups()) or "If-Range" in request.headers:
-        return None
-    first, last = match.groups()
-    if first and last and int(last) < int(first):
-        return None
+def _original(request, asset):
+    """L'original, sempre amb el lector per trossos, també sencer (P-834: a Scaleway no es baixa
+    l'objecte sencer). P-774: un rang dona 206 només amb el tros i, fora del fitxer, 416. Sense
+    rang, mal format, amb diversos rangs o amb `If-Range` (no tenim validadors): sencer amb 200,
+    com permet la RFC 9110 §14.2."""
     size = media.content_size(asset)
-    if first:
-        start, end = int(first), min(int(last or size - 1), size - 1)
-    else:  # sufix: els últims bytes
-        start, end = max(size - int(last), 0), size - 1
-    if start >= size:
-        response = HttpResponse(status=416)
-        response["Content-Range"] = f"bytes */{size}"
-        return response
+    start, end, status = 0, size - 1, 200
+    match = BYTE_RANGE.fullmatch(request.headers.get("Range", ""))
+    if match and any(match.groups()) and "If-Range" not in request.headers:
+        first, last = match.groups()
+        if not first:  # sufix: els últims bytes
+            start, end, status = max(size - int(last), 0), size - 1, 206
+        elif not last or int(last) >= int(first):
+            start, end, status = int(first), min(int(last or size - 1), size - 1), 206
+        if status == 206 and start >= size:
+            response = HttpResponse(status=416)
+            response["Content-Range"] = f"bytes */{size}"
+            return response
     length = end - start + 1
     response = StreamingHttpResponse(
-        _piece(asset, start, length), status=206, content_type=asset.content_type
+        _piece(asset, start, length), status=status, content_type=asset.content_type
     )
-    response["Content-Range"] = f"bytes {start}-{end}/{size}"
+    if status == 206:
+        response["Content-Range"] = f"bytes {start}-{end}/{size}"
     response["Content-Length"] = length
-    # El mateix que posa `FileResponse` a la resposta sencera.
+    # El mateix que posava `FileResponse` (en línia, amb el nom del fitxer).
     disposition = content_disposition_header(False, os.path.basename(asset.storage_key))
     response["Content-Disposition"] = disposition
     return response
@@ -105,6 +103,8 @@ def _ranged(request, asset):
 
 def _piece(asset, start, length):
     """Llegeix el tros a poc a poc; s'obre en començar a enviar (un HEAD no l'obre)."""
+    if length <= 0:  # fitxer buit: res a llegir
+        return
     reader = media.open_range(asset, start, length)
     try:
         while length > 0:

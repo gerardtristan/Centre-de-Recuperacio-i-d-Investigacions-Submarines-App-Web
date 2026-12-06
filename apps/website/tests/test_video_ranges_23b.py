@@ -139,3 +139,49 @@ def test_object_storage_reads_only_the_piece(monkeypatch):
     monkeypatch.setattr(media, "storages", {"private": Storage()})
     reader = media.open_range(media.MediaAsset(storage_key="clau"), 100, 100)
     assert reader.read() == DATA[100:200] and asked == ["bytes=100-199"]
+
+
+def test_the_whole_video_is_also_read_in_pieces_from_object_storage(client, admin, monkeypatch):  # noqa: F811
+    """P-834 (B): sense `Range`, el 200 també fa servir el lector per trossos; a Scaleway, un GET
+    amb `Range` de tot el fitxer llegit en blocs, sense baixar l'objecte sencer d'una vegada."""
+    big = b"\x00\x00\x00\x18ftypmp42" + bytes(range(256)) * 800  # 204812 bytes inventats
+    on(media.VIDEO_UPLOADS)
+    asset = media.upload_video(_mp4(big), actor=admin, alt_text="Vídeo", shows_people=False,
+                               **COMPLETE)  # fmt: skip
+    faq.save_tutorial(None, actor=admin, title="Gran", slug="gran", steps="Prem «Paga».",
+                      video=asset, published=True)  # fmt: skip
+    on("website.public_images_enabled")
+    asked, reads = [], []
+
+    class Body(io.BytesIO):
+        def read(self, size=-1):
+            reads.append(size)
+            return super().read(size)
+
+    class S3Object:
+        def get(self, Range):
+            asked.append(Range)
+            first, last = (int(n) for n in Range.removeprefix("bytes=").split("-"))
+            return {"Body": Body(big[first : last + 1])}
+
+    class S3File:
+        obj = S3Object()
+
+        def seek(self, *args):
+            raise AssertionError("baixaria l'objecte sencer")
+
+        read = tell = seek
+
+    class Storage:
+        def open(self, name, mode):
+            return S3File()
+
+        def size(self, name):
+            return len(big)
+
+    monkeypatch.setattr(media, "storages", {"private": Storage()})
+    response = client.get(reverse("website:media", args=[asset.key]))
+    assert response.status_code == 200 and body(response) == big
+    assert response["Content-Length"] == str(len(big)) and response["Accept-Ranges"] == "bytes"
+    assert asked == [f"bytes=0-{len(big) - 1}"]
+    assert len(reads) > 1 and all(0 < size <= 64 * 1024 for size in reads)
