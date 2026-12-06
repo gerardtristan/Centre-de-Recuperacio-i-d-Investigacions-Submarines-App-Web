@@ -49,6 +49,7 @@
   --c-mari: var(--posidonia);
   --c-mari-sobre: #E9F6F1;        /* 6,7:1 */
   --c-mari-text: #013F31;         /* text marí: 4,9:1 contenidor */
+  --c-grafic: var(--c-mari);      /* barres d'un gràfic (T-DX-179): ≥ 3:1 contenidor */
 
   /* Indicador actiu (subratllat elàstic): daurat amb vora fosca perquè es vegi sobre la boira */
   --c-indicador: var(--llauto);
@@ -123,6 +124,7 @@
     --c-accent-vora: var(--llauto);
     --c-accent-premut: #E0AE22;
     --c-mari-text: #43C59E;
+    --c-grafic: #43C59E;            /* ≥ 3:1 contenidor fosc */
     --c-indicador-vora: transparent;
     --c-pindola: rgba(204, 208, 207, .08);
     --c-lateral-fons: #0C1821;
@@ -170,6 +172,7 @@
   --c-accent-vora: var(--llauto);
   --c-accent-premut: #E0AE22;
   --c-mari-text: #43C59E;
+  --c-grafic: #43C59E;            /* ≥ 3:1 contenidor fosc */
   --c-indicador-vora: transparent;
   --c-pindola: rgba(204, 208, 207, .08);
   --c-lateral-fons: #0C1821;
