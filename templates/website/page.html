@@ -3,9 +3,10 @@
 {# T-M07-05 (RN-M07-01, 02 i 04; CA-M07-01 i 04): una pàgina publicada de la web, o la portada `/` per a qui no té sessió. `content` és l'última versió pintada pel renderitzador únic (`render.render_blocks`, el mateix de la vista prèvia), amb les plantilles de blocs de DISSENY o les provisionals. Pública declarada; cap esborrany ni retirada. #}
 {% block title %}{{ page.title }} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{{ page.title }}{% endblock %}
-{% block estils %}<link rel="canonical" href="{% canonical_url %}">{% endblock %}
+{% block estils %}<link rel="canonical" href="{% canonical_url %}">{% include "website/blocs/_estils.html" %}{% endblock %}
 {% block content %}
-  <article class="columna-principal" aria-labelledby="titol-pagina">
+  {# T-DX-173: la columna amb amplades dels blocs (design-system §6.27) i l'accent de la pàgina #}
+  <article class="blocs-pagina pagina-accent-{{ page.accent }}" aria-labelledby="titol-pagina">
     <h1 id="titol-pagina">{{ page.title }}</h1>{# com a la vista prèvia (page_preview.html) #}
     {{ content }}
   </article>

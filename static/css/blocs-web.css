@@ -11,9 +11,11 @@
     [full-start] minmax(0, 1fr) [wide-start] var(--marge-ample) [text-start]
     var(--mesura) [text-end] var(--marge-ample) [wide-end] minmax(0, 1fr) [full-end];
 }
-.blocs-pagina > * { grid-column: text; }
-.blocs-pagina > .bloc-amplada-wide { grid-column: wide; }
-.blocs-pagina > .bloc-amplada-full { grid-column: full; }
+/* A la vista prèvia, cada bloc va dins d'un `[data-bloc]` (clic per triar-lo): una fila que hereta les columnes amb nom (T-DX-173) */
+.blocs-pagina > [data-bloc] { grid-column: full; display: grid; grid-template-columns: subgrid; }
+.blocs-pagina > *, .blocs-pagina > [data-bloc] > * { grid-column: text; }
+.blocs-pagina > .bloc-amplada-wide, .blocs-pagina > [data-bloc] > .bloc-amplada-wide { grid-column: wide; }
+.blocs-pagina > .bloc-amplada-full, .blocs-pagina > [data-bloc] > .bloc-amplada-full { grid-column: full; }
 .bloc { margin: 0; min-inline-size: 0; }
 .bloc h2, .bloc h3 { margin: 0; text-wrap: balance; }
 .bloc-heading { text-wrap: balance; }
