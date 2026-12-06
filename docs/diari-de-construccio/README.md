@@ -728,3 +728,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M08-11](T-M08-11.md) | Gràfics accessibles amb taula alternativa al dashboard (CA-M08-11; carril G) | 06/12/2026 14:34 | 71d7ae5f | 10 noves i 2 e2e ampliades | [A comprovar] |
 | [T-M08-11b](T-M08-11b.md) | «Inscripcions per setmana» per mes en els períodes llargs (P-833; carril G) | 06/12/2026 16:58 | 7b2f44ec, ba01d0bb | 8 noves i 1 e2e ampliada | [A comprovar] |
 | [decisio-110](decisio-110.md) | Respostes provisionals del propietari del 06/12/2026: fotos, YouTube, excepció de client, benvinguda, lloguer pagat i termini legal | 06/12/2026 18:54 | 51a0bd32 | cap (document) | [A comprovar] |
+| [T-M07-42](T-M07-42.md) | Excepció de client: només socis actius i qui ha pagat una activitat, un curs o una llicència dins un termini configurable (110, P-710; carril N) | 06/12/2026 19:21 | 6d0e9146 | 15 noves, 1 canviada | [A comprovar] |
+| [T-M07-43](T-M07-43.md) | Benvinguda informativa del compte, sense ofertes ni preus (110, P-770; carril N) | 06/12/2026 19:21 | 9dbefeb5 | 5 noves | [A comprovar] |
