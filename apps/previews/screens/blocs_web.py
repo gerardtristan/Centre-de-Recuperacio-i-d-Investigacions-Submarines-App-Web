@@ -4,6 +4,8 @@ Cada bloc es pinta amb la seva plantilla real, `website/blocs/<kind>.html`, amb 
 que donarà el renderitzador del 07 (els camps «md» ja convertits; aquí, text pla, que s'escapa)."""
 
 from django.template.loader import render_to_string
+from django.templatetags.static import static
+from django.utils.functional import lazy
 from django.utils.safestring import SafeString
 from django.utils.translation import gettext_lazy as _
 
@@ -20,6 +22,29 @@ class _Columna:
             html += render_to_string(f"website/blocs/{b['kind']}.html", {"block": b})
         return html
 
+
+def _foto(nom, alt, amplada=1600, alcada=1200):
+    """Una foto del club de static/img/web (T-M07-31), com la donarà el renderitzador (`media`)."""
+    url = lazy(static, str)(f"img/web/{nom}.jpg")
+    return {"url": url, "alt_text": alt, "width": amplada, "height": alcada}
+
+
+ESTRELLA = _foto(
+    "fauna-estrella-de-mar-vermella", _("Una estrella de mar vermella sobre algues blanques.")
+)
+NUDIBRANQUI = _foto(
+    "fauna-nudibranqui-lila", _("Un nudibranqui lila i taronja sobre una esponja vermella.")
+)
+ANEMONA = _foto(
+    "fauna-anemona-groga", _("Una anemone groga oberta entre algues vermelles i liles."), 1600, 900
+)
+SARG = _foto("fauna-sarg-i-roca", _("Un sarg neda davant d'una roca coberta d'algues."))
+BUSSEJADOR = _foto(
+    "immersio-paret-amb-algues", _("Un bussejador davant d'una paret coberta d'algues."), 1600, 900
+)
+CORDA = _foto(
+    "immersio-descens-per-la-corda", _("Un bussejador baixa agafat a la corda de l'ancoratge.")
+)
 
 TITLE = _("Blocs de la web")
 CONTEXT = {
@@ -77,6 +102,40 @@ CONTEXT = {
                     "tone": "warning",
                     "body": _("Text d'exemple: si fa mala mar, la sortida es pot ajornar."),
                 },
+            ],
+        },
+        {
+            "name": _("Mitjans"),
+            "blocks": [
+                {
+                    "kind": "image",
+                    "media": BUSSEJADOR,
+                    "caption": _("Immersió de maig."),
+                    "width": "wide",
+                },
+                {
+                    "kind": "gallery",
+                    "media": [ESTRELLA, NUDIBRANQUI, ANEMONA, SARG],
+                    "caption": _("Fauna del fons marí."),
+                    "columns": 4,
+                },
+                {
+                    "kind": "image_text",
+                    "media": CORDA,
+                    "title": _("Aprèn a bussejar"),
+                    "body": _("Text d'exemple: cursos des de l'iniciació, a la piscina i al mar."),
+                    "image_side": "right",
+                    "background": "soft",
+                },
+                {
+                    "kind": "video",
+                    "source": "youtube",
+                    "embed_url": "",  # buit: al catàleg, el clic no carrega res (video-web.js)
+                    "notice": _("En prémer, es carrega YouTube (Google)"),
+                    "title": _("Un bateig al mar"),
+                    "thumbnail": SARG,
+                },
+                {"kind": "file", "file": {"url": "#"}, "label": _("Programa de cursos (exemple)")},
             ],
         },
         {
