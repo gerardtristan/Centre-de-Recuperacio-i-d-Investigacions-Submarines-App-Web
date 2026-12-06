@@ -28,8 +28,8 @@ from ..permissions import ENVIRONMENT, can
 from . import see_other
 
 AUTHOR_HELP = gettext_lazy(
-    "Si no se sap, deixa-ho buit o escriu-hi «%(unknown)s»: si es publica a la web, el crèdit serà "
-    "«Foto: %(unknown)s»."
+    "Si la foto es publica a la web, hi sortirà «Foto: nom de l'autor». Si no se sap, deixa-ho "
+    "buit o escriu-hi «%(unknown)s»: el crèdit serà «Foto: %(unknown)s»."
 )
 
 

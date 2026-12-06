@@ -76,6 +76,7 @@ def test_t_m02_57_an_unknown_author_is_recorded_as_the_club(outing, manager, swi
     (l'ajust `website.unknown_author`), que és el crèdit que posarà el 07."""
     client = admin_client(manager)
     form = client.get(page(outing)).content.decode()
-    assert "Si no se sap, deixa-ho buit o escriu-hi «C.R.I.S.»" in form
+    assert "hi sortirà «Foto: nom de l&#x27;autor»" in form
+    assert "deixa-ho buit o escriu-hi «C.R.I.S.»: el crèdit serà «Foto: C.R.I.S.»" in form
     assert post_photo(client, outing, author="  ").status_code == 303
     assert EnvironmentalPhoto.objects.get().author == "C.R.I.S."
