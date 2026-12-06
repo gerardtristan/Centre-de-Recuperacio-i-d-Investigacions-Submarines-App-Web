@@ -24,7 +24,8 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
     fitxa i la inscripció són a `/activitats/` (#497, #498) i «Activitats» del soci és «Les meves
     activitats» (`activities:mine`, #499). Transferències i pagaments a revisar (T-DX-121): la
     conciliació (T-M04-14) i els pagaments (T-M05b-16) ja tenen la seva llista «a revisar».
-    El dashboard és a `/gestio/dashboard/` (T-DX-146)."""
+    El dashboard és a `/gestio/dashboard/` (T-DX-146). La portada, l'editor de la web i l'ajuda
+    ja són funcionals (T-M07-16)."""
     for name in (
         "rols_permisos",
         "activitats",
@@ -33,6 +34,9 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
         "inscripcio",
         "revisar_pagaments",
         "dashboard",
+        "portada_publica",
+        "editor_web",
+        "ajuda",
     ):
         assert name not in SCREENS
 
