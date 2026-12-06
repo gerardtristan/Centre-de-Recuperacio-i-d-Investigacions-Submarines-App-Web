@@ -109,6 +109,7 @@ La interpretació és correcta i és la que apliquen els tokens. Falta que la va
 - **Zona:** color de la capçalera (vora inferior), de l'etiqueta de secció, de la vora de les targetes destacades i del fons de l'element actiu. Cada pàgina posa `zona-publica`, `zona-soci` o `zona-admin` al `<body>`, i això defineix `--c-zona`, `--c-zona-text`, `--c-zona-fons` i `--c-lateral-zona`.
 - **Groc (accent):** només per a l'acció principal d'una vista (botó `boto-principal`) i per a la barra de l'element actiu. El text que hi va a sobre és `--c-accent-text`.
 - **Element actiu:** **barra groga de 3 px + negreta + fons de zona**. Al tema clar, el groc com a vora dona uns 1,6:1, i per això mai indica l'element actiu tot sol.
+- **Gràfics (T-DX-179):** `--c-grafic`, les barres d'un gràfic d'una sola sèrie: `--c-mari` al clar i `#43C59E` al fosc, amb 3:1 o més amb el contenidor. Mai un color d'estat (§6.30).
 - **Estats:** sempre amb símbol i text (§6.3). «Sistema» es fa servir per als missatges automàtics (notificacions verificades, recordatoris, avisos previs).
 
 ### 2.6 Profunditat i carnet (compte personal, decisió 032)
@@ -690,6 +691,16 @@ La pastilla de §6.1 amb el menú que desa WP9 (T-M07-21): `{% menu_public %}` a
 - **Enllaç actual:** `aria-current="page"`, fons del pou, negreta i la ratlla daurada a sota (al desplegable, a l'esquerra).
 - **Capçalera i peu desats (part 2, WP9):** el text de la capçalera surt a sota de tot de la capçalera pública, en una fila pròpia (`capcalera-lema`, petit, centrat, `--c-text-2`), des del mateix `{% menu_public %}`; el del peu, a `<footer class="peu-public">` amb `{% chrome_public %}` al final de `base.html` (bloc `peu_public`, també per a qui no ha entrat), amb els salts de línia. Tots dos són text pla escapat (RN-M07-10) i, sense text, no surt res.
 - **Menú del peu (T-DX-176):** els enllaços del menú «peu» (WP9; de les pàgines inicials, «Avís legal» i «Política de galetes») surten al `footer.peu-public`, a sobre del text desat: `nav` «Enllaços del peu» amb `peu-enllacos`, una fila centrada que es parteix, en `--c-text-2` i amb l'àrea tàctil. Un sol nivell: un grup sense adreça no hi surt. Sense enllaços ni text, el peu no surt.
+
+### 6.30 Gràfic de barres amb taula alternativa (T-DX-179, T-M08-11)
+Per al dashboard (CA-M08-11, B8): una sola sèrie per gràfic, en barres horitzontals, perquè les xifres del dashboard són recomptes o imports per categoria o per mes. Cap gràfic de dos eixos ni de diverses sèries: dues mesures, dos gràfics.
+- **Peça:** `static/css/grafic.css` i el parcial `_grafic_barres.html`. `figure.grafic-barres` amb el títol (`figcaption`), una llista `grafic-files` (una `grafic-fila` per categoria: `grafic-etiqueta`, la pista `svg.grafic-pista` amb `aria-hidden` i el `rect.grafic-barra`, i `grafic-valor`) i, a sota, `details.grafic-taula` «Veure-ho en una taula» amb la `taula` de les mateixes xifres i el total.
+- **Com es fa servir:** `{% include "_grafic_barres.html" with id=… titol=… files=… total=… columna=… %}`, i la pàgina enllaça `grafic.css` al bloc `estils`. `files` és una llista de (etiqueta, xifra ja escrita, percentatge enter de 0 a 100 o `None`). El percentatge el calcula la vista respecte a la xifra més gran del gràfic. `columna` és la capçalera de les etiquetes a la taula («Mes», «Tipus»); si no n'hi ha, «Categoria».
+- **Xifres amagades:** una xifra que el servidor amaga («menys de N», «amagat», `apps/dashboard/privacy`) porta `None`: la fila diu el text en `--c-text-2` i **no té barra**, perquè la llargada en revelaria el valor.
+- **Color:** `--c-grafic` (§2.5), el marí al clar i el marí clar al fosc, amb contrast de 3:1 o més amb el contenidor als dos temes (comprovat amb el validador de paletes). No diu res que no digui el text: cada fila porta l'etiqueta i la xifra escrites. Amb colors forçats, `CanvasText`.
+- **Interacció:** cap JavaScript. En passar per sobre d'una barra, el navegador mostra «etiqueta: xifra» (el `title` del `rect`). La xifra ja és a la fila, i la taula, a un clic.
+- **Mides:** les columnes són de `grafic-files` i cada fila les comparteix (`subgrid`), perquè totes les barres surtin del mateix lloc i facin servir la mateixa escala. A partir de 600 px, etiqueta, barra i xifra en una fila (2 : 3 : la xifra més ampla); al mòbil, l'etiqueta i la xifra a dalt i la barra a sota, de cap a cap. Barres de `--e-3` d'alt, arrodonides (`rx: var(--e-1)`), i `--e-2` entre files.
+- **Pantalla:** `/en-construccio/grafics/`, «Gràfics», amb tres exemples: altes per mes (amb un mes a zero), socis actius per tipus (amb una xifra amagada) i un gràfic sense dades.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
