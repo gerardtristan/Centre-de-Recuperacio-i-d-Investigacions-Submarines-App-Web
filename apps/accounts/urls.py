@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import email_login_views, signup_views, views
+from . import email_login_views, google_views, passkey_views, signup_views, views
 from .security import AREA_PERSONAL
 
 app_name = "accounts"
@@ -18,6 +18,17 @@ urlpatterns = [
         email_login_views.email_login_link_view,
         name="email_login_link",
     ),
+    # T-M01-54 (108, D.2): «Continua amb Google», només comptes personals (apagat: «no trobat»).
+    path("entrar/google/", google_views.google_start_view, name="google_start"),
+    path("entrar/google/retorn/", google_views.google_return_view, name="google_return"),
+    path("entrar/google/enllaca/", google_views.google_link_view, name="google_link"),
+    path("entrar/google/compte-nou/", google_views.google_signup_view, name="google_signup"),
+    path("compte/seguretat/google/", google_views.google_unlink_view, name="google_unlink"),
+    # T-M01-55 (108, D.3): entrar amb una clau d'accés (apagat: «no trobat»).
+    path(
+        "entrar/clau/repte/", passkey_views.passkey_login_options_view, name="passkey_login_options"
+    ),
+    path("entrar/clau/", passkey_views.passkey_login_view, name="passkey_login"),
     path("sortir/", views.logout_view, {"area": AREA_PERSONAL}, name="logout"),
     # T-M01-53 (108, D): crear el compte personal en una sola pantalla.
     path("compte/nou/", signup_views.signup_view, name="signup"),
@@ -31,6 +42,25 @@ urlpatterns = [
         "compte/seguretat/doble-factor/desactivar/",
         views.personal_totp_disable_view,
         name="totp_disable",
+    ),
+    path("compte/seguretat/claus/", passkey_views.passkeys_view, name="passkeys"),
+    path(
+        "compte/seguretat/claus/repte/",
+        passkey_views.passkey_register_options_view,
+        name="passkey_register_options",
+    ),
+    path(
+        "compte/seguretat/claus/nova/", passkey_views.passkey_register_view, name="passkey_register"
+    ),
+    path(
+        "compte/seguretat/claus/<int:pk>/nom/",
+        passkey_views.passkey_rename_view,
+        name="passkey_rename",
+    ),
+    path(
+        "compte/seguretat/claus/<int:pk>/treu/",
+        passkey_views.passkey_remove_view,
+        name="passkey_remove",
     ),
     path("compte/verificar/", views.verify_email_view, name="verify_email"),
     path(

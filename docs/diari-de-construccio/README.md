@@ -608,7 +608,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-08c](T-M02-08c.md) | Places lliures a les dades públiques d'una activitat, sense cap nom (carril X) | 24/11/2026 17:19 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09A-10a](T-M09A-10a.md) | Paquet de justificació d'un ajut: ZIP xifrat, excloses amb el motiu i còpies emmascarades | 24/11/2026 17:20 | 850c30f1 | 10 noves | [A comprovar] |
 | [T-M09A-10b](T-M09A-10b.md) | Enviar el paquet de justificació, versions amb requeriment i avisos | 24/11/2026 17:32 | aa38f4dd | 11 noves | [A comprovar] |
-| [T-M04-22](T-M04-22.md) | Departaments, centres de cost i comptes de tresoreria, amb les entrades del sistema protegides (torn del nucli; carril Y) | 24/11/2026 17:26 | 4df839ec | 30 noves i 1 e2e | [A comprovar] |
+| [T-M04-22](T-M04-22.md) | Departaments, centres de cost i comptes de tresoreria, amb les entrades del sistema protegides (torn del nucli; carril Y) | 24/11/2026 17:26 | 4df839ec | 39 noves i 1 e2e | [A comprovar] |
 | [T-M09-26c](T-M09-26c.md) | La durada dels períodes (CA-M09-35), provada des de la pantalla d'ajustos i «Períodes» (carril X) | 24/11/2026 16:20 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09-26c](T-M09-26c.md) | La durada dels períodes (CA-M09-35), provada des de la pantalla d'ajustos i «Períodes» (carril X) | 24/11/2026 16:09 | (vegeu la PR) | 1 nova | [A comprovar] |
 | [T-M09A-10c](T-M09A-10c.md) | Pantalla «Justificació de l'ajut»: generar, descarregar i enviar el paquet | 24/11/2026 17:54 | 97427b29 | 8 noves i 1 e2e | [A comprovar] |
@@ -647,6 +647,9 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M01-53](T-M01-53.md) | «Fer-se soci» darrere de la sessió (torn del nucli; part b) | 27/11/2026 23:51 | (vegeu la PR) | 5 noves i 1 e2e | [A comprovar] |
 | [T-M07-32](T-M07-32.md) | Casella del butlletí en crear el compte i a «Fer-se soci» (torn del nucli) | 27/11/2026 23:57 | (vegeu la PR) | 5 noves | [A comprovar] |
 | [T-M01-56](T-M01-56.md) | Entrar amb un enllaç pel correu, sense contrasenya (torn del nucli; apagat) | 28/11/2026 00:22 | (vegeu la PR) | 10 noves i 1 e2e | [A comprovar] |
+| [T-M01-54](T-M01-54.md) | Entrar i crear compte amb Google (torn del nucli; apagat; 54a servei i 54b pantalles) | 05/12/2026 23:48 | (vegeu la PR) | 27 noves i 2 e2e | [A comprovar] |
+| [T-M01-55](T-M01-55.md) | Entrar amb clau d'accés (torn del nucli; apagat; apilada sobre la 54; 55a servei i 55b pantalles) | 06/12/2026 00:18 | (vegeu la PR) | 39 noves i 1 e2e | [A comprovar] |
+| [T-M00-15](T-M00-15.md) | El nom dels registres amb data i hora, en hora local (torn del nucli; 11 models) | 06/12/2026 01:26 | (vegeu la PR) | 2 noves | [A comprovar] |
 | [T-M07-13d](T-M07-13d.md) | Butlletí des de l'àrea del soci: subscripció immediata (108, C.2) | 28/11/2026 00:28 | (vegeu la PR) | 2 noves i 1 e2e | [A comprovar] |
 | [T-M01-53c](T-M01-53c.md) | Correccions de seguretat de la pila del compte ràpid (torn del nucli) | 28/11/2026 01:32 | (vegeu la PR) | 15 noves | [A comprovar] |
 | [T-M07-31b](T-M07-31b.md) | Fotos reals del club, lot 2: 60 de piscina, cursos, sortides, projectes i vida del club | 27/11/2026 23:45 | 34e86f52 | les del lot 1 | [A comprovar] |
@@ -706,4 +709,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-176](T-DX-176.md) | El menú del peu a la web pública (enllaços del menú «peu» a sobre del text desat) | 06/12/2026 03:26 | 0c745529 | 2 noves, 1 ampliada | [A comprovar] |
 | [T-DX-173](T-DX-173.md) | La pàgina publicada i la vista prèvia amb la columna dels blocs (blocs-pagina, accent, fulls dels blocs; el bloc de la prèvia en subgrid) | 06/12/2026 02:44 | 18094ee7 | 2 noves | [A comprovar] |
 | [T-DX-174](T-DX-174.md) | Revisió del lot 3: menú de l'administració (un principal, cel·la d'accions), pestanyes del selector de fotos i llista pública de notícies | 06/12/2026 03:07 | 510835b6 | 3 noves | [A comprovar] |
+| [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
 | [decisio-109](decisio-109.md) | Respostes del propietari del 06/12/2026: Google i claus d'accés, sessions en assignar un rol, menú de la web i opcions per defecte | 06/12/2026 11:38 | (vegeu la PR) | cap (document) | [A comprovar] |

@@ -7,6 +7,9 @@ Punts d'ús: esborrar el compte (T-M01-22, `minutes=0`), demanar el canvi del co
 import time
 
 from django.core.exceptions import PermissionDenied
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext
 
 from .models import Account
 from .security import AREA_ADMIN, AREA_PERSONAL, confirm_password_and_code
@@ -48,6 +51,14 @@ def require_recent_auth(request, minutes: int, *, password: str = "", code: str 
         raise PermissionDenied
     if is_recent(request, minutes):
         return None
+    if not account.has_usable_password():
+        # T-M01-54 (P-794): un compte creat amb Google no té contrasenya; no és cap error d'ella.
+        return format_html(
+            '{} <a href="{}">{}</a>',
+            gettext("Aquest compte encara no té contrasenya."),
+            reverse("accounts:password_reset_request"),
+            gettext("Tria una contrasenya"),
+        )
     area = AREA_ADMIN if account.kind == Account.Kind.ADMIN else AREA_PERSONAL
     error = confirm_password_and_code(
         request, account, area, password or "", code or "", code_only_with_totp=True

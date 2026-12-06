@@ -94,7 +94,7 @@
           {% if fee_rows %}
             <table class="taula">
               <caption class="visualment-amagat">{% translate "Quotes del soci, de la més recent a la més antiga" %}</caption>
-              <thead><tr><th scope="col">{% translate "Quota" %}</th><th scope="col">{% translate "Import" %}</th><th scope="col">{% translate "Venciment" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_exempt or can_record_payment or can_edit_instalments %}<th scope="col">{% translate "Accions" %}</th>{% endif %}</tr></thead>
+              <thead><tr><th scope="col">{% translate "Quota" %}</th><th scope="col">{% translate "Import" %}</th><th scope="col">{% translate "Venciment" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_exempt or can_record_payment or can_edit_instalments %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
               <tbody>
                 {% for row in fee_rows %}
                   <tr>

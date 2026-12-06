@@ -24,6 +24,25 @@
       <div class="accions"><a class="boto boto-principal" href="{% url 'accounts:totp_enrol' %}">{% translate "Activar el doble factor" %}</a></div>
     {% endif %}
   </section>
+  {% if google_linked %}
+    {# T-M01-54: un enllaç amb Google mai és invisible: es veu i es pot desfer (POST). #}
+    <section class="targeta" aria-labelledby="google">
+      <h2 id="google">{% translate "Google" %}</h2>
+      <p><span class="estat estat-ok">✓ {% translate "Google enllaçat" %}</span></p>
+      <p>{% translate "Pots entrar amb «Continua amb Google». Si ho desfàs, entraràs amb el correu i la contrasenya." %}</p>
+      <form class="formulari" method="post" action="{% url 'accounts:google_unlink' %}">
+        {% csrf_token %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desenllaça Google" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+  {% if passkeys_enabled %}
+    <section class="targeta" aria-labelledby="claus-acces">
+      <h2 id="claus-acces">{% translate "Claus d'accés" %}</h2>
+      <p>{% translate "Entra amb Face ID, l'empremta o el PIN del mòbil, sense contrasenya. L'empremta i la cara no surten mai del dispositiu." %}</p>
+      <div class="accions"><a class="boto" href="{% url 'accounts:passkeys' %}">{% translate "Gestiona les claus d'accés" %}</a></div>
+    </section>
+  {% endif %}
   <section class="targeta" aria-labelledby="aparenca">
     <h2 id="aparenca">{% translate "Aparença" %}</h2>
     <p>{% translate "Per defecte, la plataforma fa servir el tema clar o fosc del teu dispositiu («Sistema»). La tria es desa en aquest dispositiu." %}</p>
