@@ -30,6 +30,7 @@
       {% endif %}
       {% include "accounts/_camp.html" with field=form.first_name %}
       {% include "accounts/_camp.html" with field=form.last_name %}
+      {% include "accounts/_camp.html" with field=form.no_activity_info %}
       <fieldset>
         <legend>{% translate "Textos legals" %}</legend>
         {% translate "Accepto la" as intro %}{% translate "Política de privacitat" as label %}

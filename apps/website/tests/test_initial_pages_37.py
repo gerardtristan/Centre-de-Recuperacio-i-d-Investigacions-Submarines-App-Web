@@ -40,6 +40,7 @@ def test_the_pages_are_drafts_with_the_same_menu(admin):
         "Inici", "Qui som", "Serveis", "On som", "Informació cursos", "Breu història CRIS",
         "Coneix la teva Federativa!", "Fes-te soci", "Activitats", "Galeria de fotos",
         "Botiga per als socis", "Botiga per a tothom", "Compra de llibres", "Notícies", "Ajuda",
+        "Galeria d'activitats",
     ]  # fmt: skip
     assert labels("peu") == ["Avís legal", "Política de galetes"]
     cursos = MenuItem.objects.get(label="Informació cursos")
@@ -54,7 +55,7 @@ def test_loading_again_changes_nothing_that_exists(admin):
     pages.save_draft(page, [{"kind": "heading", "text": "Canviada", "level": 2}], admin)
     assert initial_pages.load(admin) == {"pages": 0, "links": 0}
     assert PageDraft.objects.get(page=page).blocks[0]["text"] == "Canviada"
-    assert MenuItem.objects.filter(menu__code="principal").count() == 15
+    assert MenuItem.objects.filter(menu__code="principal").count() == 16
     assert SiteChrome.objects.count() == 1
 
 

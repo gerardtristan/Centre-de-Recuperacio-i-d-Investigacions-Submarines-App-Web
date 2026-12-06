@@ -4,6 +4,8 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.website import clients
+
 from .models import Account
 from .security import AREA_ADMIN
 
@@ -218,6 +220,7 @@ class SignupForm(forms.Form):
         self.texts = texts
         if "newsletter" not in texts:
             del self.fields["accept_newsletter"]
+        self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36e, com al 01, 02 i 06
         self.fields["text_versions"].initial = self.versions()
         self.fields["password"].help_text = password_validation.password_validators_help_text_html()
 
@@ -282,6 +285,7 @@ class GoogleSignupForm(forms.Form):
         self.texts = texts
         if "newsletter" not in texts:
             del self.fields["accept_newsletter"]
+        self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36e
         self.fields["text_versions"].initial = self.versions()
 
 
