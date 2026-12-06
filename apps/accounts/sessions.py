@@ -9,7 +9,7 @@ import logging
 import time
 
 from django.conf import settings
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -119,6 +119,9 @@ def clear_pending(request) -> None:
 
 def complete_login(request, account: Account, area: str) -> None:
     clear_pending(request)
+    from . import google  # T-M01-54: cap identitat de Google es queda a la sessió
+
+    google.forget(request)
     login(request, account, backend=_BACKEND)  # canvia la clau de sessió
     request.session[AREA_SESSION_KEY] = area
     request.session[AUTH_AT_SESSION_KEY] = time.time()
@@ -186,3 +189,11 @@ def delete_session_hint(response) -> None:
 
 def had_session(request) -> bool:
     return request.COOKIES.get(SESSION_HINT_COOKIE) == "1"
+
+
+def end_other_sessions(request, account: Account) -> None:
+    """Tanca totes les sessions del compte menys la de la petició (si és d'ell): en treure una
+    manera d'entrar (una clau d'accés, Google), qui hi hagi entrat en surt."""
+    account.end_all_sessions()
+    if getattr(request, "user", None) is not None and request.user.pk == account.pk:
+        update_session_auth_hash(request, account)
