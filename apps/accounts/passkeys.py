@@ -158,8 +158,9 @@ def login_options(request) -> str:
 
 
 def authenticate(request, credential: str):
-    """El compte personal de la clau si la resposta és vàlida; None si no (també si el compte no
-    és personal). L'estat del compte (actiu, bloquejat) el comprova qui crida."""
+    """La clau (amb el seu compte personal) si la resposta és vàlida i ha verificat la persona;
+    None si no (també si el compte no és personal). L'estat del compte (actiu, bloquejat) el
+    comprova qui crida."""
     state = _take(request, LOGIN_KEY)
     if state is None:
         return None
@@ -195,9 +196,11 @@ def authenticate(request, credential: str):
                              details={"passkey": passkey.pk, "reason": "sign_count"},
                              request=request)  # fmt: skip
             return None
+        if not verified.user_verified:  # defensa en profunditat: la UV és el doble factor
+            return None
         passkey.sign_count, passkey.last_used_at = verified.new_sign_count, timezone.now()
         passkey.save(update_fields=["sign_count", "last_used_at"])
-    return passkey.account
+    return passkey
 
 
 def rename(passkey, name: str, *, request) -> None:

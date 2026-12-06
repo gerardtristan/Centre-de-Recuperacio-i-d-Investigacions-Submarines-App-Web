@@ -2235,3 +2235,15 @@ noves:
       proves per un cas rar; C deixa obert el mateix error entre dues proves a mà; D canvia com treballa la sessió de
       DISSENY.
     data: 2026-12-06
+  P-826:
+    opcions:
+      A: "Un avís a l'alta del doble factor: «Tens N claus d'accés: hi entren sense el codi perquè ja verifiquen que ets tu. Si no les reconeixes, treu-les a Seguretat del compte.», amb l'enllaç."
+      B: "El mateix avís i, a més, un correu al titular quan activa el doble factor amb claus."
+      C: "Preguntar a l'alta si vol treure les claus que ja té (una casella per clau)."
+      D: "Cap avís: «Claus d'accés» ja explica que la clau entra sense el codi."
+    recomanada: A
+    perque: >-
+      Diu el que passarà just quan la persona pot creure el contrari i porta on treure les claus, sense cap
+      pas ni correu nous. B afegeix un correu per un cas rar; C complica l'alta del doble factor; D amaga la
+      informació en una altra pantalla.
+    data: 2026-12-06

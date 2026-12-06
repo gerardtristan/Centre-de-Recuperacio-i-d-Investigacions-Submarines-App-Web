@@ -90,7 +90,8 @@ def passkey_login_view(request):
     if ip_is_blocked(client_ip(request)):
         return _too_many()
     data = _body(request)
-    account = passkeys.authenticate(request, json.dumps(data.get("credential")))
+    passkey = passkeys.authenticate(request, json.dumps(data.get("credential")))
+    account = passkey.account if passkey else None
     if (
         account is None
         or account.status != Account.Status.ACTIVE
@@ -99,11 +100,13 @@ def passkey_login_view(request):
         # Compta per al límit de l'origen, com l'entrada amb contrasenya; no bloqueja el compte.
         record_failure(request, AREA_PERSONAL, None, "passkey")
         return JsonResponse({"error": _("No s'ha pogut entrar amb aquesta clau.")}, status=400)
-    audit.record(passkeys.USED, actor=account, target=account, request=request)
+    # P-792 B (decisió 109): `authenticate` només torna la clau si ha verificat la persona (UV),
+    # i això ja és el doble factor: no es demana el codi. Sense UV, l'entrada es rebutja (400),
+    # no passa al codi. L'administració no hi entra.
+    details = {"passkey": passkey.pk, "user_verified": True, "totp_skipped": account.has_totp}
+    audit.record(passkeys.USED, actor=account, target=account, details=details, request=request)
     next_url = data.get("next")
     next_url = safe_next(request, next_url if isinstance(next_url, str) else None)
-    # P-792 B (decisió 109): `authenticate` només torna el compte si la clau ha verificat la
-    # persona (UV), i això ja és el doble factor: no es demana el codi. L'administració no hi entra.
     complete_login(request, account, AREA_PERSONAL)
     return JsonResponse({"redirect": next_url or reverse("core:home")})
 

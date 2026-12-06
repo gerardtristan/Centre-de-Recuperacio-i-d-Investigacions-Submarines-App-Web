@@ -17,7 +17,7 @@ from apps.accounts.models import Account, FailedLogin, Passkey, TotpDevice
 from apps.accounts.security import AREA_PERSONAL, IP_MAX_FAILURES
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core.crypto import encrypt
-from apps.core.models import Setting
+from apps.core.models import AuditEntry, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from conftest import OTHER_PASSWORD, PASSWORD
 
@@ -101,6 +101,13 @@ def test_with_totp_the_passkey_counts_as_second_factor(device, account):  # noqa
     client = Client()
     assert _enter(client, device, "/compte/seguretat/").json() == {"redirect": "/compte/seguretat/"}
     assert _signed_in(client) == str(account.pk)
+    # Revisió del lot: quina clau i que la verificació de la persona ha substituït el codi.
+    entry = AuditEntry.objects.get(action=passkeys.USED)
+    assert entry.details == {
+        "passkey": Passkey.objects.get().pk,
+        "user_verified": True,
+        "totp_skipped": True,
+    }
 
 
 def test_with_totp_a_passkey_without_user_verification_does_not_enter(device, account):  # noqa: F811
@@ -285,3 +292,20 @@ def test_a_duplicate_passkey_gives_an_error_not_a_500(device, account, login_as,
     assert (
         client.post(REGISTER, json.dumps(body), content_type="application/json").status_code == 400
     )
+
+
+def test_without_totp_the_record_says_no_code_was_skipped(device, account):  # noqa: F811
+    _enter(Client(), device)
+    assert AuditEntry.objects.get(action=passkeys.USED).details["totp_skipped"] is False
+
+
+def test_enrolling_totp_warns_about_passkeys_that_enter_without_the_code(device, account, login_as):  # noqa: E501, F811
+    # P-826: les claus que ja hi són entren sense el codi; l'avís ho diu i porta on treure-les.
+    html = login_as(account, AREA_PERSONAL).get(reverse("accounts:totp_enrol")).content.decode()
+    assert "Tens 1 clau d'accés: hi entra sense el codi" in html
+    assert f'<a href="{reverse("accounts:security")}">Seguretat del compte</a>' in html
+
+
+def test_enrolling_totp_without_passkeys_has_no_warning(on, account, login_as):  # noqa: F811
+    html = login_as(account, AREA_PERSONAL).get(reverse("accounts:totp_enrol")).content.decode()
+    assert "Tens 1 clau" not in html and "sense el codi perquè" not in html

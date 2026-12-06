@@ -557,6 +557,8 @@ def personal_totp_enrol_view(request):
             "error": error,
             "qr_svg": totp.qr_svg(totp.provisioning_uri(device)),
             "secret_groups": [secret[i : i + 4] for i in range(0, len(secret), 4)],
+            # P-826: les claus que ja hi són entren sense el codi (P-792 B); l'avís ho diu.
+            "passkeys_count": account.passkeys.count() if passkeys.enabled() else 0,
         },
     )
 
