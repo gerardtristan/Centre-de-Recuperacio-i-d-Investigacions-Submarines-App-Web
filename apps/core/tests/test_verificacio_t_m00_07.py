@@ -184,18 +184,32 @@ def test_green_with_the_full_verification_pending_only_reminds():
 
 
 class FakeRunner:
-    """Doble de `verificacio.run`: respon segons l'ordre i guarda què s'ha demanat."""
+    """Doble de `verificacio.run`: respon segons l'ordre i guarda què s'ha demanat i amb quin
+    entorn (`envs`, en el mateix ordre que `calls`)."""
 
-    def __init__(self, e2e="ok"):
-        self.e2e, self.calls = e2e, []
+    def __init__(self, e2e="ok", migrate="ok"):
+        self.e2e, self.migrate, self.calls, self.envs = e2e, migrate, [], []
 
     def __call__(self, command, *, cwd, timeout=None, env=None):
         self.calls.append(command)
+        self.envs.append(env)
         if "pytest" in command:
             if self.e2e == "timeout":
                 return verificacio.Result(None, "", timeout or 0, timed_out=True)
             return verificacio.Result(0 if self.e2e == "ok" else 1, "1 failed", 1.0)
+        if "migrate" in command:
+            return verificacio.Result(0 if self.migrate == "ok" else 1, "", 0.1)
         return verificacio.Result(0, "", 0.1)
+
+
+@pytest.fixture(autouse=True)
+def _database_url(monkeypatch):
+    """La base de sempre, inventada i sense contrasenya (T-M00-07d)."""
+    monkeypatch.setenv("DATABASE_URL", "postgres://cris@localhost:5432/cris_dev")
+
+
+def pytest_call(runner):
+    return next(i for i, c in enumerate(runner.calls) if "pytest" in c)
 
 
 def run_hook(repo, runner, active=False):
@@ -231,14 +245,87 @@ def test_hook_failure_is_not_recorded_as_checked(repo):
     assert "decision" not in again
 
 
-def test_hook_timeout_is_not_recorded_as_checked_and_recreates_the_db(repo):
+def test_hook_timeout_is_not_recorded_as_checked_and_does_not_recreate_the_db(repo):
     answer = run_hook(repo, FakeRunner(e2e="timeout"))
     assert "NO CONCLUSIVA" in answer["systemMessage"] and "decision" not in answer
     state = verificacio.load_state(repo)
     assert "hook_ok" not in state and state["dirty_db"] is True and state["pending_full"] is True
+    # T-M00-07d: crear la base no cap als 70 s; la vegada següent no ho intenta i diu com fer-ho.
+    runner = FakeRunner()
+    answer = run_hook(repo, runner)
+    assert not any("pytest" in c for c in runner.calls)
+    assert "NO CONCLUSIVA" in answer["systemMessage"] and "decision" not in answer
+    assert hook.PREPARE_COMMAND in answer["systemMessage"]
+    assert verificacio.load_state(repo)["pending_full"] is True
+
+
+# --- Base pròpia de la verificació (T-M00-07d) -------------------------------------------------
+
+
+def test_the_verification_has_its_own_database(repo):
+    env = verificacio.verification_env(repo)
+    assert env["DATABASE_URL"] == "postgres://cris@localhost:5432/cris_dev_verificacio"
+    assert verificacio.test_database_env(env)["DATABASE_URL"].endswith("/test_cris_dev_verificacio")
+    # Tornar-la a calcular no hi afegeix un altre sufix.
+    os.environ["DATABASE_URL"] = env["DATABASE_URL"]
+    assert verificacio.verification_env(repo)["DATABASE_URL"] == env["DATABASE_URL"]
+
+
+def test_without_the_variable_it_reads_the_first_line_of_the_env_file(repo, monkeypatch):
+    # Com `environ.Env.read_env` (config/settings/base.py): la primera línia guanya.
+    monkeypatch.delenv("DATABASE_URL")
+    (repo / ".env").write_text(
+        "# comentari\nDATABASE_URL=postgres://cris@localhost:5432/cris_dev\n"
+        "DATABASE_URL=postgres://cris@localhost:5432/una_altra\n",
+        encoding="utf-8",
+    )
+    url = verificacio.verification_env(repo)["DATABASE_URL"]
+    assert url == "postgres://cris@localhost:5432/cris_dev_verificacio"
+
+
+def test_the_hook_runs_the_e2e_on_the_verification_database_and_reuses_it(repo):
     runner = FakeRunner()
     run_hook(repo, runner)
-    assert "--create-db" in runner.calls[-1]
+    index = pytest_call(runner)
+    assert runner.envs[index]["DATABASE_URL"].endswith("/cris_dev_verificacio")
+    assert "--reuse-db" in runner.calls[index] and "--create-db" not in runner.calls[index]
+    # Abans, les migracions pendents es miren a la base de proves de la verificació.
+    migrate = runner.calls.index(next(c for c in runner.calls if "migrate" in c))
+    assert migrate < index and "--check" in runner.calls[migrate]
+    assert runner.envs[migrate]["DATABASE_URL"].endswith("/test_cris_dev_verificacio")
+
+
+def test_pending_migrations_make_the_hook_inconclusive_without_e2e(repo):
+    runner = FakeRunner(migrate="pending")
+    answer = run_hook(repo, runner)
+    assert not any("pytest" in c for c in runner.calls)
+    assert "NO CONCLUSIVA" in answer["systemMessage"] and "decision" not in answer
+    assert hook.PREPARE_COMMAND in answer["systemMessage"]
+    assert verificacio.load_state(repo)["pending_full"] is True
+
+
+def test_the_full_verification_creates_and_keeps_its_database(repo, monkeypatch):
+    verifica = _load("verifica_t", ROOT / "tools" / "verifica.py")
+    e2e = next(command for name, command, _ in verifica.steps("py") if name == "e2e")
+    assert "--create-db" in e2e and "--reuse-db" in e2e
+    calls = []
+
+    def fake_run(command, *, cwd, timeout=None, env=None):
+        calls.append((command, env))
+        return verificacio.Result(0, "5 passed", 1.0)
+
+    monkeypatch.setattr(verifica.verificacio, "run", fake_run)
+    state = verificacio.load_state(repo)
+    state["dirty_db"] = True
+    verificacio.save_state(state, repo)
+    assert verifica.prepare_db(repo) == 0
+    ((command, env),) = calls
+    assert "--create-db" in command and "--reuse-db" in command
+    assert env["DATABASE_URL"].endswith("/cris_dev_verificacio")
+    assert verificacio.load_state(repo)["dirty_db"] is False
+    # Amb una altra verificació en marxa, no comença.
+    with verificacio.Lock("altra", "fp", repo):
+        assert verifica.prepare_db(repo) == 3
 
 
 def test_hook_does_not_touch_another_running_verification(repo):

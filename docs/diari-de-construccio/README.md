@@ -675,3 +675,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-RP-02b](T-RP-02b.md) | Responsables orfes: la llista «Sense responsable», calculada, d'activitats, sessions i sol·licituds d'ajut (pilot, carril R) | 05/12/2026 23:47 | 3e9d2121, 65ec3ea9 | 22 noves i 1 e2e | [A comprovar] |
 | [T-M09A-17](T-M09A-17.md) | Canviar el responsable d'una sol·licitud d'ajut, enllaçat des de «Sense responsable» (P-800; pilot, carril R) | 06/12/2026 00:40 | 2101b63e | 8 noves i 1 e2e | [A comprovar] |
 | [T-M02-56](T-M02-56.md) | L'hora d'una sessió en hora local, no en UTC (pilot, carril R) | 06/12/2026 00:19 | d981a831 | 3 noves | [A comprovar] |
+| [T-M00-07d](T-M00-07d.md) | El hook de fi de torn falla amb `--reuse-db`: base de proves pròpia per a la verificació | 06/12/2026 01:02 | a7cf02d3 | 5 noves i 1 de canviada | [A comprovar] |
