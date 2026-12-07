@@ -8,7 +8,8 @@ percentatges i imports.
 - **Grups petits** (RN-M08-02): un desglossament d'un indicador de persones passa per
   `privacy.suppress`; una xifra sola de persones per sota de la mida mínima també surt «menys
   de N», i un percentatge de persones calculat sobre menys de N persones (el numerador) surt
-  «amagat» (P-644). Cada xifra sola és una `privacy.Cell`.
+  «amagat» (P-644). Cada xifra sola és una `privacy.Cell`. Un total amb cap grup amagat surt
+  arrodonit amb «≈», i també la xifra sola que és aquest total (actius, altes; P-847).
 - **Mòdul absent o que falla** (RN-M08-11): sense servei, el bloc no surt (les conferències,
   fins que existeixi l'11; els mandats, sense campanya oberta); si el servei falla, el bloc porta
   `error` i la resta del panell es calcula igual.
@@ -95,6 +96,7 @@ class Reads:
         self.starts_on, self.ends_on = starts_on, ends_on
         self.last_day = min(ends_on, self.today)
         self.min_size = privacy.min_group_size(self.today)
+        self.step = privacy.total_rounding_step(self.today)
         self._memo = {}
 
     def _once(self, key, read):
@@ -137,7 +139,7 @@ class Reads:
 
     def breakdown(self, code, counts, label=""):
         if CATALOG[code].kind == "people":
-            cells, total = privacy.suppress(counts, self.min_size)
+            cells, total = privacy.suppress(counts, self.min_size, self.step)
         else:
             cells = {key: privacy.Cell(value, privacy.SHOWN) for key, value in counts.items()}
             total = privacy.Cell(sum(counts.values()), privacy.SHOWN)
@@ -163,12 +165,22 @@ def _rate(r, percent, part):
     return privacy.Cell(percent, privacy.HIDDEN if part < r.min_size else privacy.SHOWN)
 
 
+def _sum_of(r, code, counts, label=""):
+    """Una xifra sola que és el total d'un desglossament d'un altre bloc: si aquell en té cap grup
+    amagat, la xifra surt arrodonida com el seu total, perquè no en doni l'exacte (P-847)."""
+    total = r.breakdown(code, counts, label).total
+    return total if total.state == privacy.ROUNDED else sum(counts.values())
+
+
 def active_members(r):
-    return sum(_with_status(r.members_on(r.last_day), M.ACTIVE).values())
+    """El total de «Socis actius per tipus»."""
+    return _sum_of(r, "active_by_type", _with_status(r.members_on(r.last_day), M.ACTIVE))
 
 
 def new_members(r):
-    return sum(stats.joined for stats in r.monthly().values())
+    """El total de les altes d'«Altes i baixes per mes»."""
+    joined = {month: stats.joined for month, stats in r.monthly().items()}
+    return _sum_of(r, "joins_and_leaves", joined, "joined")
 
 
 def unpaid_members(r):

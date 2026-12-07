@@ -71,6 +71,7 @@ def services(monkeypatch):
         panels.business_settings, "get", lambda key, at=None: values.get(key) or real_get(key, at)
     )
     monkeypatch.setattr(privacy, "min_group_size", lambda at=None: 3)
+    monkeypatch.setattr(privacy, "total_rounding_step", lambda at=None: 5)
     return SimpleNamespace(calls=calls)
 
 
@@ -126,7 +127,19 @@ def test_ca_m08_03_active_by_type_hides_small_groups(services):
     assert shown(breakdown) == {
         "full": "120", "supporter": "40", "youth": "menys de 3", "family": "menys de 3",
     }  # fmt: skip
-    assert breakdown.total.label(3) == "163"
+    assert breakdown.total.label(3) == "≈ 165"  # amb grups amagats, arrodonit (P-847)
+
+
+def test_p847_the_cards_that_add_up_a_breakdown_are_rounded_like_its_total(services):
+    """«Socis actius» és el total de «Socis actius per tipus» i «Altes del període», el de les
+    altes per mes: si el desglossament té cap grup amagat, la targeta tampoc no en dona l'exacte."""
+    general = panels.panel("general", *Q1, now=NOW)
+    members = panels.panel("members", *Q1, now=NOW)
+    (by_type,) = members["active_by_type"].breakdowns
+    joined, _ = members["joins_and_leaves"].breakdowns
+    assert general["active_members"].value.label(3) == by_type.total.label(3) == "≈ 165"
+    assert general["new_members"].value.label(3) == joined.total.label(3) == "≈ 10"  # 4 + 3 + 2
+    assert general["unpaid_members"].value.label(3) == "6"  # cap desglossament dels impagats
 
 
 def test_each_member_date_is_read_once(services):
@@ -212,7 +225,7 @@ def test_rn_m08_02_a_single_count_of_people_below_the_minimum_is_hidden(services
     """Període d'un mes amb 2 altes: el desglossament les amaga i la xifra sola també."""
     general = panels.panel("general", *MARCH, now=NOW)
     assert general["new_members"].value.label(3) == "menys de 3"
-    assert general["active_members"].value.label(3) == "163"
+    assert general["active_members"].value.label(3) == "≈ 165"  # el total dels tipus (P-847)
     assert general["free_places"].value.label(3) == "7"  # places, no persones
     joined, _ = panels.panel("members", *MARCH, now=NOW)["joins_and_leaves"].breakdowns
     assert joined.total.label(3) == "menys de 3"

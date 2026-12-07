@@ -6,6 +6,10 @@ de 0 i menys de N, també s'amaga la visible més petita, perquè restant del to
 saber la suma (P-649); una cel·la a zero surt «menys de N» però no obliga a amagar res. El total es
 mostra sempre, tret que ell mateix sigui per sota del mínim (P-648; també quan el desglossament
 té una sola cel·la petita, perquè llavors el total és la cel·la).
+Si el desglossament té cap cel·la que no es veu («menys de N» o «amagat»), el total surt
+arrodonit al múltiple de `dashboard.total_rounding_step` més proper, amb «≈» (P-847, decisió
+111): restant els totals de dos períodes ja no es dedueix el grup amagat. Mig cap amunt, al peu
+de la lletra: un total d'1 o 2 surt «≈ 0» (P-870).
 No s'aplica als imports: només als indicadors de tipus «persones» (`indicators.KINDS`).
 """
 
@@ -16,24 +20,33 @@ from django.utils.translation import gettext as _
 from apps.core import business_settings
 
 MIN_GROUP_SIZE = "dashboard.min_group_size"
+TOTAL_ROUNDING_STEP = "dashboard.total_rounding_step"  # P-847
 
-SHOWN, BELOW, HIDDEN = "shown", "below", "hidden"
+SHOWN, BELOW, HIDDEN, ROUNDED = "shown", "below", "hidden", "rounded"
 
 
 @dataclass(frozen=True)
 class Cell:
     value: int
-    state: str  # SHOWN, BELOW (menys de N) o HIDDEN (amagada perquè no es dedueixi pel total)
+    state: str  # SHOWN, BELOW (menys de N), HIDDEN (perquè no es dedueixi) o ROUNDED (un total)
+    rounded: int | None = None  # ROUNDED: el que es mostra en lloc de `value` (P-847)
 
     def label(self, min_size: int) -> str:
         if self.state == SHOWN:
             return str(self.value)
+        if self.state == ROUNDED:
+            return _("≈ %(n)s") % {"n": self.rounded}
         if self.state == BELOW:
             return _("menys de %(n)s") % {"n": min_size}
         return _("amagat")
 
 
-def suppress(counts: dict, min_size: int) -> tuple[dict, Cell]:
+def round_total(value: int, step: int) -> int:
+    """Al múltiple de `step` més proper, mig cap amunt (12,5 → 15; sense mínim, P-870)."""
+    return (2 * value + step) // (2 * step) * step
+
+
+def suppress(counts: dict, min_size: int, step: int) -> tuple[dict, Cell]:
     """{clau: recompte} → ({clau: Cell}, total), en el mateix ordre. Funció pura."""
     below = {key for key, value in counts.items() if value < min_size}
     hidden = set()
@@ -49,8 +62,16 @@ def suppress(counts: dict, min_size: int) -> tuple[dict, Cell]:
     total = sum(counts.values())
     # Un total per sota del mínim també és un grup petit (P-648); buit, no hi ha cap grup.
     small = bool(counts) and total < min_size
-    return cells, Cell(total, BELOW if small else SHOWN)
+    if small:
+        return cells, Cell(total, BELOW)
+    if any(cell.state != SHOWN for cell in cells.values()):
+        return cells, Cell(total, ROUNDED, round_total(total, step))
+    return cells, Cell(total, SHOWN)
 
 
 def min_group_size(at=None) -> int:
     return business_settings.get(MIN_GROUP_SIZE, at)
+
+
+def total_rounding_step(at=None) -> int:
+    return business_settings.get(TOTAL_ROUNDING_STEP, at)
