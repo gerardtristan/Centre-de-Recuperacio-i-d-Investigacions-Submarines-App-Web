@@ -322,6 +322,10 @@ MAP = {
         "static/css/grafic.css",
         "templates/_grafic_barres.html",
     ),
+    "test_casella_ajuda_dx206.py": (
+        "templates/accounts/_camp.html",
+        "templates/activities/environment_results.html",
+    ),
     "test_probador_editor.py": (
         "static/js/probador-previa.js",
         "static/css/editor-web.css",
