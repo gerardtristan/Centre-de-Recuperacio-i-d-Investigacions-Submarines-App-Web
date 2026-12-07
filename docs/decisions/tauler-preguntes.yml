@@ -2245,3 +2245,26 @@ noves:
       algun mes per sota de 3. B trenca la resta exacta entre períodes i manté l'ordre de magnitud, que és el que es
       vol veure al dashboard. C depèn que el dashboard no s'obri mai a més rols; D limita massa la pantalla.
     data: 2026-12-06
+  P-875:
+    opcions:
+      A: "Tota cel·la que no es veu com a xifra («menys de N» o «amagat»), també un zero, fa que el total surti «≈»."
+      B: "Només si les cel·les que no es veuen sumen més de 0: un zero no amaga cap persona (P-649) i el total queda exacte."
+      C: "B, però avisant al text d'ajuda que un total exacte vol dir que les cel·les «menys de N» són zero."
+      D: "Una altra."
+    recomanada: A
+    perque: >-
+      És la lectura literal de la 111 («algun grup amagat») i la més prudent: el que veu la pantalla és un grup
+      «menys de N», no un zero. B dona un total exacte més sovint, però diu de retruc que aquells grups són buits.
+    data: 2026-12-07
+  P-876:
+    opcions:
+      A: "Cap canvi: la retenció només la veu qui té DB1 i no identifica ningú per si sola."
+      B: "Amagar la retenció («amagat») quan el desglossament de baixes té cap grup amagat."
+      C: "Mostrar la retenció arrodonida a 5 punts quan el desglossament de baixes té cap grup amagat."
+      D: "Una altra: mostrar la retenció només per a l'any o els darrers 12 mesos."
+    recomanada: A
+    perque: >-
+      L'estimació necessita els actius del primer dia, que la pantalla no dona directament, i amb un club d'uns 200
+      socis la precisió és d'una o dues persones, com el «≈» de la 111. B i C treuen la xifra que més es mira al
+      panell de socis; si el dashboard s'obre a més rols, B és la sortida.
+    data: 2026-12-07
