@@ -126,7 +126,7 @@ def test_p624_an_address_shared_with_another_person_is_neither_exported_nor_eras
     newsletter.subscribe("familia@example.org", legal_text=texts["newsletter"])
 
     data = privacy.export_person(first)["web"]
-    assert data == {"missatges_de_contacte": [], "butlleti": []}
+    assert data == {"missatges_de_contacte": [], "butlleti": [], "fotos_de_que_es_autora": []}
     assert privacy._MODULES["web"].describe(first) == [
         "1 missatge de contacte i 1 subscripció al butlletí són d'una adreça que també té una "
         "altra persona: no es tocaran; cal revisar-los a mà."

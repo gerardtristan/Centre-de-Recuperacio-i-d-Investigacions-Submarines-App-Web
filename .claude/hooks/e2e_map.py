@@ -305,6 +305,7 @@ MAP = {
         "apps/dashboard/views.py",
         "apps/dashboard/admin_urls.py",
         "apps/dashboard/panels.py",
+        "apps/dashboard/privacy.py",
         "templates/dashboard/*",
     ),
     "test_dashboard_llavor.py": (
@@ -320,6 +321,11 @@ MAP = {
         "static/css/disposicio.css",
         "static/css/grafic.css",
         "templates/_grafic_barres.html",
+    ),
+    "test_casella_ajuda_dx206.py": (
+        "templates/accounts/_camp.html",
+        "templates/activities/environment_results.html",
+        "static/css/tokens.css",
     ),
     "test_probador_editor.py": (
         "static/js/probador-previa.js",

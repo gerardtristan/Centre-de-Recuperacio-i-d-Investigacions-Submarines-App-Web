@@ -789,8 +789,13 @@ img { max-width: 100%; display: block; }
   outline: var(--v-plena) solid var(--c-focus); outline-offset: 1px;
 }
 .camp .ajuda { font-size: var(--t-s); color: var(--c-text-2); margin: 0; }
-.casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); }
-.casella input { width: var(--icona); height: var(--icona); margin-top: var(--e-1); accent-color: var(--c-mari); }
+/* T-DX-207: el mateix aire a dalt i a baix de l'etiqueta: una casella d'una línia fa els 44 px amb el text al mig, i una
+   de dues o més línies, el mateix aire, perquè l'espai entre caselles no depengui de quantes línies té l'etiqueta. */
+.casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); padding-block: calc((var(--tactil) - 1lh) / 2); }
+.casella input { width: var(--icona); height: var(--icona); margin: var(--e-1) 0 0; accent-color: var(--c-mari); }  /* sense el marge lateral del navegador: el quadre, a la vora dels camps (T-DX-206) */
+/* T-DX-206: l'ajuda d'una casella, com la d'un camp (--t-s), sagnada sota el text de l'etiqueta i pujada dins
+   l'aire de sota de l'etiqueta (T-DX-207), perquè no quedi a mig camí de la casella següent; els clics passen a l'etiqueta. */
+.casella-ajuda { margin: calc(var(--e-2) * -1) 0 0; padding-inline-start: calc(var(--icona) + var(--e-2)); font-size: var(--t-s); color: var(--c-text-2); pointer-events: none; }
 /* Alternatives plegades (T-DX-190): opcions que no calen per a l'acció principal, a sota i tancades. */
 .alternatives { max-inline-size: var(--amplada-text); border-top: var(--v-fina) solid var(--c-linia); padding-top: var(--e-3); }
 .alternatives summary { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: var(--tactil); font-weight: var(--p-semi); cursor: pointer; list-style: none; }

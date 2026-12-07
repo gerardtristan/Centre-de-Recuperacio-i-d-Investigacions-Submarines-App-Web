@@ -719,6 +719,9 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
 | [T-DX-202](T-DX-202.md) | Treure la pantalla en construcció «Gràfics»: el dashboard ja fa servir el gràfic de barres | 06/12/2026 17:23 | 7779a706 | 1 moguda (e2e), 1 ampliada | [A comprovar] |
 | [T-DX-203](T-DX-203.md) | L'avís del vídeo, en una placa arrodonida i a --t-s al mòbil | 07/12/2026 00:38 | ac996909 | cap de nova (canvi d'estil) | [A comprovar] |
+| [T-DX-204](T-DX-204.md) | La columna «Xifra» de la taula del gràfic, a la dreta (`cel-import`) | 07/12/2026 17:50 | 83288d7f | 1 nova (e2e), 2 ajustades | [A comprovar] |
+| [T-DX-206](T-DX-206.md) | L'ajuda d'una casella, com la d'un camp (`casella-ajuda`) | 07/12/2026 21:51 | d7c11cfe | 1 nova (e2e, a 1280 i 320 px) | [A comprovar] |
+| [T-DX-207](T-DX-207.md) | El mateix aire entre caselles, tinguin una línia o més | 07/12/2026 23:06 | 008cf13b | 1 nova (e2e) | [A comprovar] |
 | [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
@@ -738,3 +741,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-57](T-M07-40.md) | Fotos d'activitats: autor «C.R.I.S.» quan no se sap i l'autor a `PublicPhoto` (decisió 110, P-41; carril W; a l'entrada de la T-M07-40) | 06/12/2026 19:24 | 82a26bb3 | 1 nova, 2 adaptades i 1 e2e | [A comprovar] |
 | [T-M07-42](T-M07-42.md) | Excepció de client: només socis actius i qui ha pagat una activitat, un curs o una llicència dins un termini configurable (110, P-710; carril N) | 06/12/2026 19:21 | 6d0e9146 | 15 noves, 1 canviada | [A comprovar] |
 | [T-M07-43](T-M07-43.md) | Benvinguda informativa del compte, sense ofertes ni preus (110, P-770; carril N) | 06/12/2026 19:21 | 9dbefeb5 | 5 noves | [A comprovar] |
+| [T-M08-15](T-M08-15.md) | Totals aproximats quan un desglossament té grups amagats (P-847, decisió 111; carril D) | 07/12/2026 16:19 | 1c8f6bab, 2dc6313c | 21 noves, 9 canviades i 1 e2e nova | [A comprovar] |
+| [T-M02-58](T-M02-58.md) | Fotos de la sortida: el permís de l'autor és per a la web del club i les fotos amb el text antic no es publiquen fins que l'autor ho torna a autoritzar (decisió 111, P-845; carril E) | 07/12/2026 15:24 | 41148bb3 | 7 noves i 1 e2e adaptada | [A comprovar] |
+| [T-M02-59](T-M02-59.md) | Fotos: l'autor lligat a una persona de la plataforma (amb la T-M07-45, la part del web) i el crèdit «Foto: C.R.I.S.» en un esborrat RGPD (decisió 111, P-849; carril E) | 07/12/2026 15:32 | 9be26bd8 | 9 noves, 1 adaptada i 1 e2e adaptada | [A comprovar] |
+| [T-M02-60](T-M02-60.md) | Fotos de la sortida: «Cal tornar-ho a autoritzar» en lloc de «Falta: text antic» (revisió de DESIGN de la PR #679) | 07/12/2026 21:34 | 1d4688d4 | 1 adaptada i 1 e2e adaptada | [A comprovar] |

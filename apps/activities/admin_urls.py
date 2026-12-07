@@ -101,6 +101,11 @@ urlpatterns = [
         environment.photo_retire_view,
         name="activity_environment_photo_retire",
     ),
+    path(  # T-M02-58 (P-845): l'autor ha autoritzat el text nou
+        "activitats/<int:pk>/medi-ambient/fotos/<int:photo_id>/permis-web/",
+        environment.photo_reauthorise_view,
+        name="activity_environment_photo_reauthorise",
+    ),
     path(
         "activitats/projectes/<int:pk>/",
         environment.project_view,

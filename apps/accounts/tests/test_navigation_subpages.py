@@ -13,6 +13,7 @@ STANDALONE = {
     # T-M02-20 (P-41): només POST, des de la pantalla de resultats ambientals.
     "administration:activity_environment_photo",
     "administration:activity_environment_photo_retire",
+    "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:login",
     "administration:login_totp",
     "administration:logout",

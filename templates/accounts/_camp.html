@@ -3,7 +3,7 @@
 {# Una casella va dins de la seva etiqueta (patró `casella`, com al llistat de socis): quadrat petit al costat del text i tota l'etiqueta clicable. Fora de `.camp`, perquè `.camp input` l'estiraria a 44 px amb relleu. #}
 <div>
   <label class="casella" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>
-  {% if field.help_text %}<div class="ajuda text-2" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+  {% if field.help_text %}<div class="ajuda casella-ajuda" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
   {{ field.errors }}
 </div>
 {% else %}
