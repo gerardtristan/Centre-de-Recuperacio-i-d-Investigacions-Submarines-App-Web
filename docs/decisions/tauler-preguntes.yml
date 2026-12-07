@@ -1594,7 +1594,6 @@ noves:
       Si la junta ha de consultar els resultats (AC14), necessita un camí que no passi per la gestió de
       les activitats; és una pantalla de només lectura i no dona accés a dades personals.
     data: 2026-11-24
-    data: 2026-11-21
   P-570:
     opcions:
       A: "Cada indicador té una llista de panells i surt a tots, amb la mateixa xifra."
