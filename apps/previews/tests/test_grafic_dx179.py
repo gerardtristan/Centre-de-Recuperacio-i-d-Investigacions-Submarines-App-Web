@@ -50,7 +50,7 @@ def test_the_title_can_be_only_for_screen_readers():
 
 def test_each_figure_has_its_label_in_the_stacked_table():
     html = _render([("Gener", "12", 100)], total="12")
-    assert '<td class="xifra-viva" data-etiqueta="Xifra">12</td>' in html
+    assert '<td class="xifra-viva cel-import" data-etiqueta="Xifra">12</td>' in html
 
 
 def test_the_total_is_visible_under_the_bars():
