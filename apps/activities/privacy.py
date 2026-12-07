@@ -22,15 +22,17 @@ fa classe** i les **activitats de què és responsable**.
 - **Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de les
   sortides lligades a la persona (`EnvironmentalPhoto.author_person`). A l'exportació, l'activitat,
   la data i si són publicables a la web, sense el fitxer. En anonimitzar, el crèdit passa a
-  l'ajust `website.unknown_author` i el lligam es treu, amb una entrada al registre (sense el nom).
-  Cap entrada anterior del registre no porta l'autor (la pujada només hi desa l'activitat), i per
-  això les fotos no van a `audit_targets`. Un autor de fora, sense lligam, és text lliure.
+  l'ajust `website.unknown_author` i el lligam es treu, amb una entrada al registre sense el nom i
+  amb la referència, que `audit_targets` fa servir perquè el motiu d'una retirada (text lliure)
+  passi a la referència. El resum de qui aprova diu quantes fotos són. Un autor de fora, sense
+  lligam, és text lliure.
 """
 
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.core import audit, business_settings
+from apps.core.models import AuditEntry
 
 from . import environment_photos, public, states
 from .attendance import day_of
@@ -154,11 +156,30 @@ def export(person) -> dict:
 
 def audit_targets(person) -> dict:
     ids = [str(pk) for pk in _certifications(person).values_list("pk", flat=True)]
-    return {"activities.divercertification": ids} if ids else {}
+    # Revisió T-M02-59: les fotos de què era autora, per l'entrada que deixa `anonymise` (el
+    # lligam ja no hi és): el motiu d'una retirada, text lliure, passa a la referència.
+    photos = AuditEntry.objects.filter(
+        action=PHOTO_AUTHOR_ANONYMISED, details__ref=person.anonymous_ref
+    ).values_list("target_id", flat=True)
+    targets = {"activities.divercertification": ids, "activities.environmentalphoto": list(photos)}
+    return {label: pks for label, pks in targets.items() if pks}
 
 
 def describe(person) -> list[str]:
     lines = []
+    # Revisió T-M02-59: també fa que la purga de «Crea el compte» se salti un autor de fotos.
+    if count := EnvironmentalPhoto.objects.filter(author_person=person).count():
+        unknown = business_settings.get(environment_photos.UNKNOWN_AUTHOR)
+        lines.append(
+            ngettext(
+                "És autora d'%(count)s foto de les sortides: el crèdit passarà a «Foto: "
+                "%(unknown)s».",
+                "És autora de %(count)s fotos de les sortides: el crèdit passarà a «Foto: "
+                "%(unknown)s».",
+                count,
+            )
+            % {"count": count, "unknown": unknown}
+        )
     if count := _certifications(person).count():
         lines.append(
             ngettext(
@@ -204,7 +225,8 @@ def anonymise(person, *, by, request=None) -> None:
         photo.author, photo.author_person = unknown, None
         photo.save(update_fields=["author", "author_person"])
         audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=photo, field="author",
-                     reason=_("Esborrat RGPD de la persona."), request=request)  # fmt: skip
+                     reason=_("Esborrat RGPD de la persona."),
+                     details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
     for certification in _certifications(person).exclude(number=""):
         certification.number = ""
         certification.save(update_fields=["number"])

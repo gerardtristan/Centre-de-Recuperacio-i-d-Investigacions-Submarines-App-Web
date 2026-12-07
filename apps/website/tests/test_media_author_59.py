@@ -89,3 +89,43 @@ def test_the_export_has_the_photos_without_the_file(admin, images_on):  # noqa: 
     page = pages.save_page(None, actor=admin, slug="proves-autor-export", title="Foto")[0]
     pages.publish_page(page, [{"kind": "image", "media": str(asset.key)}], admin)
     assert privacy.export_person(person)["web"]["fotos_de_que_es_autora"][0]["publicada"] is True
+
+
+# --- Revisió (P-849) ----------------------------------------------------------------------------
+
+
+def test_review_the_erasure_summary_counts_the_photos(admin):  # noqa: F811
+    person = a_person(NAME)
+    _photo(admin, author_person=person, **PERMISSION)
+    lines = privacy._MODULES["web"].describe(person)
+    assert "És autora d'1 foto de la web: el crèdit passarà a «Foto: C.R.I.S.»." in lines
+    assert NAME not in " ".join(lines)
+
+
+def test_review_the_erasure_also_blanks_an_own_credit(admin, images_on):  # noqa: F811
+    person = a_person(NAME)
+    asset = _photo(
+        admin, author_person=person, credit=f"Foto: {NAME}", licence_note=f"Cedida per {NAME}",
+    )  # fmt: skip
+    page = pages.save_page(None, actor=admin, slug="proves-credit-propi-rgpd", title="Foto")[0]
+    image = [block("image", media=str(asset.key), caption="")]
+    assert f"Foto: {NAME}" in render.render_blocks(image, page)
+
+    privacy.anonymise_person(person, by=admin)
+
+    asset.refresh_from_db()
+    html = render.render_blocks(image, page)
+    assert NAME not in html and "<figcaption>Foto: C.R.I.S.</figcaption>" in html
+    assert asset.credit == "" and NAME not in asset.licence_note
+    assert asset.publishable  # el permís de l'autor no es perd: el crèdit passa a «C.R.I.S.»
+
+
+def test_review_an_anonymised_person_cannot_be_the_author(admin):  # noqa: F811
+    from django.core.exceptions import ValidationError
+
+    person = privacy.anonymise_person(a_person(NAME), by=admin)
+    with pytest.raises(ValidationError):
+        _photo(admin, author_person=person, **PERMISSION)
+    asset = _photo(admin, **PERMISSION)
+    with pytest.raises(ValidationError):
+        media.update_details(asset, actor=admin, author_person=person)

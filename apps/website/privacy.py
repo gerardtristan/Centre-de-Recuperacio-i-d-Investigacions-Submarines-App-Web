@@ -14,12 +14,13 @@ bústia de rol no s'exporta ni s'esborra, i el resum de qui aprova diu quantes c
   tanca, i la purga diària (T-M07-12) l'esborra passat el termini. Les subscripcions es donen de
   baixa i en queda només la traça (M07-12): l'estat, la versió del text i els esborrats.
 
-**Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de la web
+**Fotos de què és autora** (T-M07-45; P-849, decisió 111, provisional): les fotos de la web
 lligades a la persona (`MediaAsset.author_person`). A l'exportació, el text alternatiu, la data i si
-són publicades, sense el fitxer. En anonimitzar, el crèdit passa a l'ajust `website.unknown_author`
-i el lligam es treu; una entrada al registre amb la referència permet trobar-les després
-(`audit_targets`), perquè els valors anteriors del registre (l'autor que hi havia) passin a la
-referència. Un autor de fora, sense lligam, és text lliure i no es toca.
+són publicades, sense el fitxer. En anonimitzar, el crèdit passa a l'ajust `website.unknown_author`,
+el lligam es treu, el crèdit propi es buida i el permís d'ús (text lliure) passa a un text neutre;
+una entrada al registre amb la referència permet trobar-les després (`audit_targets`), perquè els
+valors anteriors del registre (l'autor que hi havia) passin a la referència. El resum de qui
+aprova diu quantes fotos són. Un autor de fora, sense lligam, és text lliure i no es toca.
 
 La 00 buida el correu de contacte de la persona abans de cridar els mòduls: `anonymise` el rep a
 `contact_email` i, amb els dels comptes, a `known_addresses` (el mòdul es registra amb
@@ -133,6 +134,16 @@ def export(person) -> dict:
 
 def describe(person) -> list[str]:
     lines = []
+    # Revisió T-M07-45: també fa que la purga de «Crea el compte» se salti un autor de fotos.
+    if count := MediaAsset.objects.filter(author_person=person).count():
+        lines.append(
+            ngettext(
+                "És autora d'%(count)s foto de la web: el crèdit passarà a «Foto: %(unknown)s».",
+                "És autora de %(count)s fotos de la web: el crèdit passarà a «Foto: %(unknown)s».",
+                count,
+            )
+            % {"count": count, "unknown": media.unknown_author()}
+        )
     if count := _messages(person).count():
         lines.append(
             ngettext(
@@ -190,8 +201,11 @@ def anonymise(person, *, by, request=None, known_addresses=(), contact_email="")
     for subscription in _subscriptions(person, addresses):
         newsletter.forget(subscription)
     for asset in MediaAsset.objects.filter(author_person=person):
-        asset.author, asset.author_person = media.unknown_author(), None
-        asset.save(update_fields=["author", "author_person"])
+        # Un crèdit propi surt abans que l'autor (`render._image`) i el permís és text lliure:
+        # tots dos poden dur el nom. El permís es manté, amb un text neutre.
+        asset.author, asset.author_person, asset.credit = media.unknown_author(), None, ""
+        asset.licence_note = _("Permís de l'autor, anterior a l'esborrat RGPD.")
+        asset.save(update_fields=["author", "author_person", "credit", "licence_note"])
         audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=asset, field="author",
                      reason=_("Esborrat RGPD de la persona."), details={"ref": ref},
                      request=request)  # fmt: skip

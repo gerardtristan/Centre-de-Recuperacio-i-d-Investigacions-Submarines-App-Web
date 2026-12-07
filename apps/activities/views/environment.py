@@ -127,11 +127,14 @@ def results_view(request, pk):
         "not_yet": not environment.can_record(activity),
     }
     if environment_photos.enabled():
-        context["photos"] = environment_photos.photos_for(activity)
         writer = can(request.user, ENVIRONMENT)
+        context["photos"] = list(environment_photos.photos_for(activity))
         context["photo_form"] = PhotoForm() if writer and result is not None else None
-        context["retire_form"] = RetirePhotoForm() if writer else None
-        context["reauthorise_form"] = ReauthoriseForm() if writer else None
+        context["writer"] = writer
+        if writer:  # un formulari per fila, amb identificadors propis (revisió T-M02-58)
+            for photo in context["photos"]:
+                photo.retire_form = RetirePhotoForm(auto_id=f"retira-{photo.pk}-%s")
+                photo.reauthorise_form = ReauthoriseForm(auto_id=f"reautoritza-{photo.pk}-%s")
     return render(request, "activities/environment_results.html", context)
 
 
