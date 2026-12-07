@@ -9,6 +9,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.dashboard import panels
+from apps.members.models import MembershipType
 from apps.members.services import MemberStats
 
 from .conftest import login_admin, make_admin
@@ -53,6 +54,9 @@ def test_p847_a_total_with_hidden_groups_is_rounded(
     """P-847 (decisió 111): «Socis actius per tipus» té un grup petit («menys de 3») i un d'amagat;
     el total, 162 de debò, surt «≈ 160» dins de `.grafic-total` i a la taula alternativa, i la
     targeta «Socis actius» del panell general, que n'és la suma, també. Recomptes inventats."""
+    # Un tipus real sempre té nom (obligatori al model i al formulari dels ajustos); sense la fila
+    # al catàleg, el panell mostraria el codi («youth»), en anglès.
+    MembershipType.objects.create(code="youth", name="Juvenil", annual_fee_cents=3500)
     by_type = {("full", "active"): 120, ("supporter", "active"): 40, ("youth", "active"): 2}
     stats = MemberStats(by_type, 0, 0)
     monkeypatch.setattr(panels.members, "stats", lambda on: stats)
@@ -64,6 +68,8 @@ def test_p847_a_total_with_hidden_groups_is_rounded(
     chart = page.get_by_role("figure", name="Socis actius per tipus")
     expect(chart.locator(".grafic-valor")).to_have_text(["120", "amagat", "menys de 3"])
     expect(chart.locator(".grafic-total")).to_have_text("Total: ≈ 160")
+    expect(chart.locator(".grafic-fila", has_text="Juvenil")).to_be_visible()
+    expect(chart.get_by_text("youth")).to_have_count(0)
     chart.get_by_text("Veure-ho en una taula").click()
     expect(chart.locator("tbody td")).to_have_text(["120", "amagat", "menys de 3"])
     expect(chart.locator("tfoot td")).to_have_text("≈ 160")

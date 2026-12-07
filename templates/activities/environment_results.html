@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; ús intern, s'obren per la vista de fitxers privats (AC14, amb registre); pujar i retirar, amb AC14 (el servidor ho torna a comprovar). #}
+{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). #}
 {% block title %}{% translate "Resultats ambientals" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -32,27 +32,41 @@
   {% if photos is not None %}
     <section class="targeta" aria-labelledby="titol-fotos">
       <h2 id="titol-fotos">{% translate "Fotos de la sortida" %}</h2>
-      <p class="text-2">{% translate "Ús intern del club: aquestes fotos no es publiquen enlloc." %}</p>
+      <p class="text-2">{% translate "Amb el permís de l'autor, una foto es pot publicar a la web del club amb el seu nom com a crèdit. Les fotos pujades abans d'aquest permís no es publiquen fins que l'autor ho torni a autoritzar." %}</p>
       <table class="taula">
-        <thead><tr><th scope="col">{% translate "Foto" %}</th><th scope="col">{% translate "Autor" %}</th><th scope="col">{% translate "Persones" %}</th>{% if retire_form %}<th scope="col">{% translate "Retirar" %}</th>{% endif %}</tr></thead>
+        <thead><tr><th scope="col">{% translate "Foto" %}</th><th scope="col">{% translate "Autor" %}</th><th scope="col">{% translate "Persones" %}</th><th scope="col">{% translate "Permís per a la web" %}</th>{% if writer %}<th scope="col">{% translate "Retirar" %}</th>{% endif %}</tr></thead>
         <tbody>
           {% for photo in photos %}
             <tr>
               <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' photo.file_id %}">{% blocktranslate with day=photo.uploaded_at|date:"d/m/Y" %}Foto del {{ day }}{% endblocktranslate %}</a></th>
               <td data-etiqueta="{% translate 'Autor' %}">{{ photo.author }}</td>
               <td data-etiqueta="{% translate 'Persones' %}">{% if not photo.shows_people %}{% translate "No n'hi surten" %}{% elif photo.people_consent %}{% translate "Amb consentiment" %}{% else %}{% translate "Sense consentiment" %}{% endif %}</td>
-              {% if retire_form %}
+              <td data-etiqueta="{% translate 'Permís per a la web' %}">
+                {% if photo.web_permission_at %}
+                  <span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Donat" %}</span>
+                {% else %}
+                  <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Falta: text antic" %}</span>
+                  {% if writer %}
+                    <form class="formulari" method="post" action="{% url 'administration:activity_environment_photo_reauthorise' activity.pk photo.pk %}" novalidate>
+                      {% csrf_token %}
+                      {% for field in photo.reauthorise_form %}{% include "accounts/_camp.html" %}{% endfor %}
+                      <div class="accions"><button class="boto" type="submit">{% translate "L'autor ha autoritzat el text nou" %}</button></div>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </td>
+              {% if writer %}
                 <td data-etiqueta="{% translate 'Retirar' %}">
                   <form class="formulari" method="post" action="{% url 'administration:activity_environment_photo_retire' activity.pk photo.pk %}" novalidate>
                     {% csrf_token %}
-                    {% for field in retire_form %}{% include "accounts/_camp.html" %}{% endfor %}
+                    {% for field in photo.retire_form %}{% include "accounts/_camp.html" %}{% endfor %}
                     <div class="accions"><button class="boto" type="submit">{% translate "Retira-la" %}</button></div>
                   </form>
                 </td>
               {% endif %}
             </tr>
           {% empty %}
-            <tr><td colspan="{% if retire_form %}4{% else %}3{% endif %}">{% translate "Encara no hi ha cap foto." %}</td></tr>
+            <tr><td colspan="{% if writer %}5{% else %}4{% endif %}">{% translate "Encara no hi ha cap foto." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -64,7 +78,7 @@
           <p class="text-2">{% translate "En desar-la se'n treuen les dades de l'arxiu (lloc, càmera i data)." %}</p>
           <div class="accions"><button class="boto" type="submit">{% translate "Desa la foto" %}</button></div>
         </form>
-      {% elif retire_form and not result %}
+      {% elif writer and not result %}
         <p class="text-2">{% translate "Per afegir fotos, primer registra els resultats." %}</p>
       {% endif %}
     </section>

@@ -2122,6 +2122,19 @@ noves:
       plataforma (camp opcional); en l'esborrat, el crèdit passa a «Foto: C.R.I.S.» i la foto surt a
       l'exportació; un autor de fora queda com a text lliure. Confirmen: la junta i la gestoria.
     data: 2026-12-06
+  P-880:
+    opcions:
+      A: "Només «Soc jo l'autor»: qui puja la foto s'hi lliga; l'autor d'un altre soci queda com a text."
+      B: "Un selector de persones amb cerca (nom o número de soci) que només ensenya el nom de qui coincideix, per a AC14 i WP3."
+      C: "Que cada soci pugi les seves fotos des de l'àrea del soci; la foto queda lligada a qui la puja."
+      D: "B i C alhora."
+    recomanada: B
+    perque: >-
+      A cobreix el cas més comú (qui puja és qui l'ha feta) sense ensenyar noms, però deixa fora de l'esborrat les fotos
+      d'un altre soci. B les cobreix totes amb una cerca que no llista tots els socis; és un component nou del sistema de
+      disseny (el demana DX.md) i el podran fer servir altres pantalles. C canvia qui pot pujar fotos (permisos), que
+      ara és només AC14.
+    data: 2026-12-07
   P-846:
     opcions:
       A: "Només els socis actius; un soci impagat, pendent o de baixa, només amb un pagament d'una activitat, un curs o una llicència dins el termini. Una quota sola no compta."

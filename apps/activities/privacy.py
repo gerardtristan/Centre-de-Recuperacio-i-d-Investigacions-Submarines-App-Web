@@ -19,14 +19,22 @@ fa classe** i les **activitats de què és responsable**.
   dia i si hi era). En anonimitzar, el motiu de la cancel·lació (text lliure, que pot dir alguna
   cosa de la persona) se substitueix per un text neutre; l'estat, el preu i l'assistència es
   queden.
+- **Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de les
+  sortides lligades a la persona (`EnvironmentalPhoto.author_person`). A l'exportació, l'activitat,
+  la data i si són publicables a la web, sense el fitxer. En anonimitzar, el crèdit passa a
+  l'ajust `website.unknown_author` i el lligam es treu, amb una entrada al registre sense el nom i
+  amb la referència, que `audit_targets` fa servir perquè el motiu d'una retirada (text lliure)
+  passi a la referència. El resum de qui aprova diu quantes fotos són. Un autor de fora, sense
+  lligam, és text lliure.
 """
 
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from apps.core import audit
+from apps.core import audit, business_settings
+from apps.core.models import AuditEntry
 
-from . import states
+from . import environment_photos, public, states
 from .attendance import day_of
 from .models import (
     Activity,
@@ -34,12 +42,14 @@ from .models import (
     CertificationCardPhoto,
     DiverCertification,
     Enrolment,
+    EnvironmentalPhoto,
     PracticeAssessment,
     ReinforcementRequest,
     Session,
 )
 
 CERTIFICATION_ANONYMISED = "activities.certification.anonymised"
+PHOTO_AUTHOR_ANONYMISED = "activities.environment_photo.author_anonymised"
 
 
 def _certifications(person):
@@ -126,6 +136,17 @@ def export(person) -> dict:
             .select_related("enrolment__activity", "session")
             .order_by("enrolment__activity__starts_on", "session__starts_at", "pk")
         ],  # fmt: skip
+        # T-M02-59 (P-849): les fotos de què és autora, sense el fitxer.
+        "fotos_de_que_es_autora": [
+            {
+                "activitat": p.result.activity.title,
+                "pujada_el": p.uploaded_at,
+                "publicable_a_la_web": public.publishable_photo(p.pk) is not None,
+            }
+            for p in EnvironmentalPhoto.objects.filter(author_person=person)
+            .select_related("result__activity")
+            .order_by("uploaded_at", "pk")
+        ],  # fmt: skip
         "activitats_de_que_es_responsable": [
             {"activitat": a.title, "data_d_inici": a.starts_on, "estat": a.get_status_display()}
             for a in Activity.objects.filter(responsible=person)
@@ -135,11 +156,30 @@ def export(person) -> dict:
 
 def audit_targets(person) -> dict:
     ids = [str(pk) for pk in _certifications(person).values_list("pk", flat=True)]
-    return {"activities.divercertification": ids} if ids else {}
+    # Revisió T-M02-59: les fotos de què era autora, per l'entrada que deixa `anonymise` (el
+    # lligam ja no hi és): el motiu d'una retirada, text lliure, passa a la referència.
+    photos = AuditEntry.objects.filter(
+        action=PHOTO_AUTHOR_ANONYMISED, details__ref=person.anonymous_ref
+    ).values_list("target_id", flat=True)
+    targets = {"activities.divercertification": ids, "activities.environmentalphoto": list(photos)}
+    return {label: pks for label, pks in targets.items() if pks}
 
 
 def describe(person) -> list[str]:
     lines = []
+    # Revisió T-M02-59: també fa que la purga de «Crea el compte» se salti un autor de fotos.
+    if count := EnvironmentalPhoto.objects.filter(author_person=person).count():
+        unknown = business_settings.get(environment_photos.UNKNOWN_AUTHOR)
+        lines.append(
+            ngettext(
+                "És autora d'%(count)s foto de les sortides: el crèdit passarà a «Foto: "
+                "%(unknown)s».",
+                "És autora de %(count)s fotos de les sortides: el crèdit passarà a «Foto: "
+                "%(unknown)s».",
+                count,
+            )
+            % {"count": count, "unknown": unknown}
+        )
     if count := _certifications(person).count():
         lines.append(
             ngettext(
@@ -179,6 +219,14 @@ def anonymise(person, *, by, request=None) -> None:
     ReinforcementRequest.objects.filter(enrolment__person=person).exclude(reason="").update(
         reason=""
     )
+    # T-M02-59 (P-849): el crèdit de les seves fotos passa a l'autor desconegut i es treu el lligam.
+    unknown = business_settings.get(environment_photos.UNKNOWN_AUTHOR)
+    for photo in EnvironmentalPhoto.objects.filter(author_person=person):
+        photo.author, photo.author_person = unknown, None
+        photo.save(update_fields=["author", "author_person"])
+        audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=photo, field="author",
+                     reason=_("Esborrat RGPD de la persona."),
+                     details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
     for certification in _certifications(person).exclude(number=""):
         certification.number = ""
         certification.save(update_fields=["number"])

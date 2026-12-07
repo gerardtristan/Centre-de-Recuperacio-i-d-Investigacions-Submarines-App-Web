@@ -418,6 +418,12 @@ class MediaAsset(models.Model):
     size_bytes = models.PositiveBigIntegerField(_("mida (bytes)"))
     alt_text = models.CharField(_("text alternatiu"), max_length=300)
     author = models.CharField(_("autor"), max_length=200, blank=True)
+    # P-849 (decisió 111, provisional): l'autor, si és una persona de la plataforma. En esborrar-ne
+    # les dades, el crèdit passa a `website.unknown_author` i el lligam es treu (`privacy`).
+    author_person = models.ForeignKey(
+        "core.Person", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("autor (persona de la plataforma)"),
+    )  # fmt: skip
     licence_note = models.CharField(_("permís d'ús"), max_length=300, blank=True)
     shows_people = models.BooleanField(_("s'hi veuen persones"))
     people_consent = models.BooleanField(_("hi ha el consentiment de les persones"), default=False)

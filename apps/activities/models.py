@@ -816,8 +816,9 @@ class EnvironmentalResult(models.Model):
 class EnvironmentalPhoto(models.Model):
     """Foto d'una sortida de medi ambient (T-M02-20; M02-6; CA-M02-22; P-41, oberta). Xifrada a
     l'aplicació (`core.files`, tipus `environment_photo`), mai amb adreça pública: només la
-    desxifra la vista de fitxers amb AC14 i registre. Ús intern; cap pantalla no la publica
-    (RN-M02-23). Es retira amb motiu i no s'esborra."""
+    desxifra la vista de fitxers amb AC14 i registre. El 02 no la publica (RN-M02-23); el 07 sí,
+    pel servei públic, si és publicable i té el permís per a la web (P-845). Es retira amb motiu
+    i no s'esborra."""
 
     class Status(models.TextChoices):
         ACTIVE = "active", _("Activa")
@@ -832,7 +833,16 @@ class EnvironmentalPhoto(models.Model):
     )
     content_type = models.CharField(_("tipus de contingut"), max_length=100)
     author = models.CharField(_("autor"), max_length=120)
+    # P-849 (decisió 111, provisional): l'autor, si és una persona de la plataforma. En esborrar-ne
+    # les dades, el crèdit passa a `website.unknown_author` i el lligam es treu (`privacy`).
+    author_person = models.ForeignKey(
+        "core.Person", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("autor (persona de la plataforma)"),
+    )  # fmt: skip
     usage_permission = models.BooleanField(_("permís d'ús de l'autor"), default=False)
+    # P-845 (decisió 111, provisional): quan l'autor ha donat el permís amb el text nou (la web del
+    # club, amb el seu nom de crèdit). Una foto pujada amb el text antic no en té i no es publica.
+    web_permission_at = models.DateTimeField(_("permís per a la web"), null=True, blank=True)
     shows_people = models.BooleanField(_("s'hi veuen persones"), default=False)
     people_consent = models.BooleanField(_("consentiment de les persones"), default=False)
     # CA-M02-22: només es pot marcar amb autor, permís i, si hi surten persones, consentiment. Ni
