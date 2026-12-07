@@ -2146,17 +2146,6 @@ noves:
       mateix patró que els grups petits i no deixa deduir res. C exagera la xifra. A és el que va escriure el
       propietari i es construeix així mentre no diu res més.
     data: 2026-12-07
-  P-875:
-    opcions:
-      A: "Tota cel·la que no es veu com a xifra («menys de N» o «amagat»), també un zero, fa que el total surti «≈»."
-      B: "Només si les cel·les que no es veuen sumen més de 0: un zero no amaga cap persona (P-649) i el total queda exacte."
-      C: "B, però avisant al text d'ajuda que un total exacte vol dir que les cel·les «menys de N» són zero."
-      D: "Una altra."
-    recomanada: A
-    perque: >-
-      És la lectura literal de la 111 («algun grup amagat») i la més prudent: el que veu la pantalla és un grup
-      «menys de N», no un zero. B dona un total exacte més sovint, però diu de retruc que aquells grups són buits.
-    data: 2026-12-07
   P-876:
     opcions:
       A: "Cap canvi: la retenció només la veu qui té DB1 i no identifica ningú per si sola."
