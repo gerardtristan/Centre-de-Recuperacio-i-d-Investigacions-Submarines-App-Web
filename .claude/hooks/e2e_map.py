@@ -325,6 +325,7 @@ MAP = {
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",
         "templates/activities/environment_results.html",
+        "static/css/tokens.css",
     ),
     "test_probador_editor.py": (
         "static/js/probador-previa.js",
