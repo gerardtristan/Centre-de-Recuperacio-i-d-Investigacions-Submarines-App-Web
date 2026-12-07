@@ -65,7 +65,7 @@ def test_the_manager_uploads_and_retires_a_photo(
     # Una foto pujada amb el text antic: falta el permís nou fins que l'autor ho autoritza.
     EnvironmentalPhoto.objects.update(web_permission_at=None)
     page.reload()
-    expect(page.get_by_text("Falta: text antic")).to_be_visible()
+    expect(page.get_by_text("Cal tornar-ho a autoritzar")).to_be_visible()
     review("fotos-medi-ambient-text-antic")
     page.get_by_label("Confirmo que l'autor ha autoritzat el text nou").check()
     page.get_by_role("button", name="L'autor ha autoritzat el text nou").click()

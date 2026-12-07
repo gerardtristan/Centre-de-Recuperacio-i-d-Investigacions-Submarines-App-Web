@@ -45,7 +45,7 @@
                 {% if photo.web_permission_at %}
                   <span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Donat" %}</span>
                 {% else %}
-                  <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Falta: text antic" %}</span>
+                  <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Cal tornar-ho a autoritzar" %}</span>
                   {% if writer %}
                     <form class="formulari" method="post" action="{% url 'administration:activity_environment_photo_reauthorise' activity.pk photo.pk %}" novalidate>
                       {% csrf_token %}
