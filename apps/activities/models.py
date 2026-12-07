@@ -833,6 +833,12 @@ class EnvironmentalPhoto(models.Model):
     )
     content_type = models.CharField(_("tipus de contingut"), max_length=100)
     author = models.CharField(_("autor"), max_length=120)
+    # P-849 (decisió 111, provisional): l'autor, si és una persona de la plataforma. En esborrar-ne
+    # les dades, el crèdit passa a `website.unknown_author` i el lligam es treu (`privacy`).
+    author_person = models.ForeignKey(
+        "core.Person", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("autor (persona de la plataforma)"),
+    )  # fmt: skip
     usage_permission = models.BooleanField(_("permís d'ús de l'autor"), default=False)
     # P-845 (decisió 111, provisional): quan l'autor ha donat el permís amb el text nou (la web del
     # club, amb el seu nom de crèdit). Una foto pujada amb el text antic no en té i no es publica.

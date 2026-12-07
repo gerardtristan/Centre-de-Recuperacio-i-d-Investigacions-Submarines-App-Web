@@ -14,6 +14,13 @@ bústia de rol no s'exporta ni s'esborra, i el resum de qui aprova diu quantes c
   tanca, i la purga diària (T-M07-12) l'esborra passat el termini. Les subscripcions es donen de
   baixa i en queda només la traça (M07-12): l'estat, la versió del text i els esborrats.
 
+**Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de la web
+lligades a la persona (`MediaAsset.author_person`). A l'exportació, el text alternatiu, la data i si
+són publicades, sense el fitxer. En anonimitzar, el crèdit passa a l'ajust `website.unknown_author`
+i el lligam es treu; una entrada al registre amb la referència permet trobar-les després
+(`audit_targets`), perquè els valors anteriors del registre (l'autor que hi havia) passin a la
+referència. Un autor de fora, sense lligam, és text lliure i no es toca.
+
 La 00 buida el correu de contacte de la persona abans de cridar els mòduls: `anonymise` el rep a
 `contact_email` i, amb els dels comptes, a `known_addresses` (el mòdul es registra amb
 `addresses=True`). El correu de contacte sempre compta; el de notificació d'un compte
@@ -26,11 +33,14 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.accounts.models import Account
-from apps.core.models import Person
+from apps.core import audit
+from apps.core.models import AuditEntry, Person
 from apps.core.persons import anonymous_email
 
-from . import newsletter
-from .models import ContactMessage, NewsletterSubscription
+from . import media, newsletter
+from .models import ContactMessage, MediaAsset, NewsletterSubscription
+
+PHOTO_AUTHOR_ANONYMISED = "website.media_author_anonymised"
 
 
 def _own_addresses(person, known=(), contact_email="") -> set[str]:
@@ -110,6 +120,14 @@ def export(person) -> dict:
             }
             for s in _subscriptions(person).order_by("requested_at", "pk")
         ],
+        "fotos_de_que_es_autora": [
+            {
+                "foto": a.alt_text,
+                "pujada_el": a.uploaded_at,
+                "publicada": a.publishable and media._is_published(a),
+            }
+            for a in MediaAsset.objects.filter(author_person=person).order_by("uploaded_at", "pk")
+        ],
     }
 
 
@@ -171,12 +189,23 @@ def anonymise(person, *, by, request=None, known_addresses=(), contact_email="")
         message.save()
     for subscription in _subscriptions(person, addresses):
         newsletter.forget(subscription)
+    for asset in MediaAsset.objects.filter(author_person=person):
+        asset.author, asset.author_person = media.unknown_author(), None
+        asset.save(update_fields=["author", "author_person"])
+        audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=asset, field="author",
+                     reason=_("Esborrat RGPD de la persona."), details={"ref": ref},
+                     request=request)  # fmt: skip
 
 
 def audit_targets(person) -> dict:
     """Els missatges ja anonimitzats (el nom és la referència): el motiu del tancament que surt
-    al registre també passa a la referència."""
+    al registre també passa a la referència. Les fotos de què era autora, per l'entrada que deixa
+    `anonymise`: l'autor que hi havia als valors del registre passa a la referència."""
     ids = [str(pk) for pk in ContactMessage.objects.filter(name=person.anonymous_ref).values_list(
         "pk", flat=True
     )]  # fmt: skip
-    return {"website.contactmessage": ids} if ids else {}
+    photos = AuditEntry.objects.filter(
+        action=PHOTO_AUTHOR_ANONYMISED, details__ref=person.anonymous_ref
+    ).values_list("target_id", flat=True)
+    targets = {"website.contactmessage": ids, "website.mediaasset": list(photos)}
+    return {label: pks for label, pks in targets.items() if pks}

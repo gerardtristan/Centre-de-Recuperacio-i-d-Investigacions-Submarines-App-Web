@@ -62,8 +62,8 @@ UNKNOWN_AUTHOR = "website.unknown_author"
 MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0011`); llavors fora
 RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un valor de negoci
 DETAIL_FIELDS = (
-    "alt_text", "author", "licence_note", "shows_people", "people_consent", "credit",
-    "focal_x", "focal_y",
+    "alt_text", "author", "author_person", "licence_note", "shows_people", "people_consent",
+    "credit", "focal_x", "focal_y",
 )  # fmt: skip
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
 NOT_PUBLISHABLE = gettext_lazy(
@@ -148,6 +148,9 @@ def _save(clean, content_type, renditions, *, actor, alt_text, shows_people, **d
     unknown = set(details) - set(DETAIL_FIELDS)
     if unknown:
         raise ValueError(f"Camps desconeguts: {sorted(unknown)}")
+    # P-849: amb l'autor lligat a una persona i sense text, el seu nom en el moment de pujar-la.
+    if details.get("author_person") and not (details.get("author") or "").strip():
+        details["author"] = str(details["author_person"])
     asset = MediaAsset(
         content_type=content_type,
         size_bytes=clean.size,
@@ -221,6 +224,10 @@ def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:
     return out.getvalue(), renditions
 
 
+def _pk(value):
+    return getattr(value, "pk", value)
+
+
 @transaction.atomic
 def update_details(asset: MediaAsset, *, actor, **fields) -> MediaAsset:
     """Autor, permís, persones i consentiment, amb el valor anterior al registre (RN-M07-14)."""
@@ -235,7 +242,8 @@ def update_details(asset: MediaAsset, *, actor, **fields) -> MediaAsset:
         setattr(asset, name, value)
     asset.full_clean()
     asset.save(update_fields=list(fields))
-    changes = {name: (before[name], getattr(asset, name)) for name in fields}
+    # La persona de l'autor (P-849) va al registre pel seu identificador.
+    changes = {name: (_pk(before[name]), _pk(getattr(asset, name))) for name in fields}
     audit.record_changes(ACTION_CHANGED, actor=actor, target=asset, changes=changes)
     return asset
 

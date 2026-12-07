@@ -7,6 +7,8 @@ de persones) i aquí hi ha l'opció **més conservadora**, darrere de l'interrup
 - **Què:** JPEG o PNG (`core.validate_upload`), sense metadades (EXIF, XMP, IPTC, comentaris i
   text del PNG; `card_photos.strip_*`), amb el permís d'ús de l'autor obligatori. Sense autor
   conegut, es desa el valor de l'ajust `website.unknown_author` (T-M02-57; P-41, decisió 110).
+  Si l'autor és una persona de la plataforma, la foto s'hi lliga (`author_person`, P-849): en
+  esborrar-ne les dades, el crèdit passa a l'autor desconegut (`privacy.anonymise`).
 - **Com es desa:** xifrada a l'aplicació (`core.files`, tipus `environment_photo`, la clau que ja
   hi ha), mai amb adreça pública. Només l'obre la vista de fitxers amb AC14, amb registre, i
   amb l'interruptor encès; una foto retirada ja no s'obre.
@@ -63,15 +65,18 @@ def photos_for(activity):
 @transaction.atomic
 def upload(
     activity, uploaded, *, by, author, usage_permission, shows_people=False, people_consent=False,
-    request=None,
+    author_person=None, request=None,
 ) -> EnvironmentalPhoto:  # fmt: skip
+    """`author_person` (P-849): l'autor, si és una persona de la plataforma; sense text d'autor,
+    el crèdit és el seu nom d'ara."""
     permissions.require(by, permissions.ENVIRONMENT)
     if not enabled():
         raise ValidationError(_("Ara mateix no es poden pujar fotos de les sortides."))
     result = environment.results_for(activity)
     if result is None:
         raise ValidationError(_("Primer cal registrar els resultats de la sortida."))
-    author = (author or "").strip() or business_settings.get(UNKNOWN_AUTHOR)
+    author = (author or "").strip() or (str(author_person) if author_person else "")
+    author = author or business_settings.get(UNKNOWN_AUTHOR)
     if not author or not usage_permission:
         raise ValidationError(_("Cal l'autor de la foto i el seu permís d'ús."))
     content_type = files.validate_upload(uploaded, allowed=PHOTO_TYPES)
@@ -84,6 +89,7 @@ def upload(
     )  # fmt: skip
     photo = EnvironmentalPhoto.objects.create(
         result=result, file=file, content_type=content_type, author=author[:120],
+        author_person=author_person,
         usage_permission=True, web_permission_at=timezone.now(),
         shows_people=bool(shows_people),
         people_consent=bool(shows_people and people_consent), uploaded_by=by,

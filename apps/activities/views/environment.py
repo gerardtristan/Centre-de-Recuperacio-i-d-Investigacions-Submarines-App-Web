@@ -49,6 +49,14 @@ def _unknown_author() -> str:
 class PhotoForm(forms.Form):
     photo = forms.FileField(label=gettext_lazy("Foto (JPEG o PNG)"))
     author = forms.CharField(label=gettext_lazy("Autor de la foto"), max_length=120, required=False)
+    # P-849 (decisió 111): lliga la foto a qui la puja. Selector d'una altra persona: P-880.
+    is_author = forms.BooleanField(
+        label=gettext_lazy("Soc jo l'autor de la foto"), required=False,
+        help_text=gettext_lazy(
+            "La foto queda lligada a la teva persona: si algun dia s'esborren les teves dades, el "
+            "crèdit deixarà de portar el teu nom."
+        ),
+    )  # fmt: skip
     usage_permission = forms.BooleanField(
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
     )
@@ -149,6 +157,7 @@ def photo_upload_view(request, pk):
                 activity, data["photo"], by=request.user, author=data["author"],
                 usage_permission=data["usage_permission"], shows_people=data["shows_people"],
                 people_consent=data["people_consent"], request=request,
+                author_person=request.user.person if data["is_author"] else None,
             )  # fmt: skip
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))

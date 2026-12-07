@@ -52,6 +52,8 @@ def test_the_manager_uploads_and_retires_a_photo(
         page.get_by_text("Si no vol que hi surti el nom, sortirà «Foto: C.R.I.S.»")
     ).to_be_visible()
     expect(page.get_by_text("Ús intern del club")).to_have_count(0)
+    # T-M02-59 (P-849): la foto es pot lligar a qui la puja; aquí l'autor no se sap.
+    expect(page.get_by_label("Soc jo l'autor de la foto")).not_to_be_checked()
     page.get_by_label(
         "L'autor ha donat permís perquè la foto es publiqui a la web del club"
     ).check()
