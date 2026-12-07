@@ -2146,3 +2146,15 @@ noves:
       mateix patró que els grups petits i no deixa deduir res. C exagera la xifra. A és el que va escriure el
       propietari i es construeix així mentre no diu res més.
     data: 2026-12-07
+  P-876:
+    opcions:
+      A: "Cap canvi: la retenció només la veu qui té DB1 i no identifica ningú per si sola."
+      B: "Amagar la retenció («amagat») quan el desglossament de baixes té cap grup amagat."
+      C: "Mostrar la retenció arrodonida a 5 punts quan el desglossament de baixes té cap grup amagat."
+      D: "Una altra: mostrar la retenció només per a l'any o els darrers 12 mesos."
+    recomanada: A
+    perque: >-
+      L'estimació necessita els actius del primer dia, que la pantalla no dona directament, i amb un club d'uns 200
+      socis la precisió és d'una o dues persones, com el «≈» de la 111. B i C treuen la xifra que més es mira al
+      panell de socis; si el dashboard s'obre a més rols, B és la sortida.
+    data: 2026-12-07

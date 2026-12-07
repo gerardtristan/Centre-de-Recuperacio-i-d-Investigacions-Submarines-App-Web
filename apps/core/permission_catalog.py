@@ -2036,6 +2036,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(
+        "settings.edit.dashboard.total_rounding_step",
+        "AJ08-6",
+        _("Pas d'arrodoniment dels totals amb grups amagats al dashboard (P-847)"),
+        requires=("settings.section.dashboard",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
 )
 
 CATALOG: Mapping[str, Permission] = MappingProxyType({p.code: p for p in PERMISSIONS})

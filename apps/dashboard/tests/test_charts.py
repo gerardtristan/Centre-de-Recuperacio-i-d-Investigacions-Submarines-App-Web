@@ -10,6 +10,7 @@ from django.core.cache import cache
 from django.urls import reverse
 
 from apps.core.models import Role
+from apps.core.permission_catalog import CATALOG
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.dashboard import panels, privacy, views
@@ -111,3 +112,48 @@ def test_ca_m08_11_joins_and_leaves_share_one_scale_and_keep_their_titles(
 def test_ca_m08_11_a_single_chart_hides_the_title_that_repeats_the_card(make_admin, monkeypatch):  # noqa: F811
     response, _page_html = _page(make_admin, monkeypatch, {"a": Cell(8, SHOWN)}, Cell(8, SHOWN))
     assert response.context["blocks"][0]["hide_title"] is True
+
+
+@pytest.mark.django_db
+def test_p847_the_chart_and_its_table_show_the_same_rounded_total(make_admin, monkeypatch):  # noqa: F811
+    """Amb un grup amagat, el total del gràfic i el de la taula alternativa diuen «≈ 15» (13
+    arrodonit a 5), dins de `.grafic-total`; les files, les mateixes xifres a tots dos llocs."""
+    cells, total = privacy.suppress({"tipus-a": 8, "tipus-b": 1, "tipus-c": 4}, 3, 5)
+    response, page = _page(make_admin, monkeypatch, cells, total)
+    assert response.context["blocks"][0]["breakdowns"][0]["total"] == "≈ 15"
+    assert re.search(r'<p class="grafic-total">Total: <span class="xifra-viva">≈ 15</span>', page)
+    table = re.search(r'<details class="grafic-taula">.*?</details>', page, re.S).group(0)
+    assert re.search(r">Total</th><td[^>]*>≈ 15</td>", table)
+    chart = re.findall(r'<span class="grafic-valor[^"]*">([^<]*)</span>', page)
+    assert chart == re.findall(r'<td class="xifra-viva" data-etiqueta="Xifra">([^<]*)</td>', table)
+    assert chart == ["8", "menys de 3", "amagat"]
+
+
+@pytest.mark.django_db
+def test_p847_without_a_hidden_group_the_total_is_exact(make_admin, monkeypatch):  # noqa: F811
+    cells, total = privacy.suppress({"tipus-a": 8, "tipus-b": 4}, 3, 5)
+    response, page = _page(make_admin, monkeypatch, cells, total)
+    assert response.context["blocks"][0]["breakdowns"][0]["total"] == "12"
+    assert "≈" not in page
+
+
+@pytest.mark.django_db
+def test_p847_only_the_administrator_edits_the_rounding_step(make_admin):  # noqa: F811
+    """AJ08-6 (catàleg del nucli i matriu, core/0095): nom llegible a la pantalla d'ajustos; el RCS,
+    amb «Cons.» de l'apartat, el veu però no el canvia. El pas nou val per al càlcul següent."""
+    key = privacy.TOTAL_ROUNDING_STEP
+    permission = CATALOG[f"settings.edit.{key}"]
+    assert permission.requires == ("settings.section.dashboard",)
+    section = reverse("administration:settings_section", args=["dashboard"])
+    detail = reverse("administration:setting_detail", args=["dashboard", key])
+    admin = admin_client(make_admin(Role.Code.ADMINISTRATOR))
+    page = admin.get(section).content.decode()
+    assert "arrodoniment dels totals amb grups amagats al dashboard (P-847)" in page
+    assert admin.post(detail, {"value": "10", "note": "Prova"}).status_code == 302
+    assert privacy.total_rounding_step() == 10
+    assert privacy.suppress({"A": 12, "B": 1}, 3, privacy.total_rounding_step())[1].label(3) == (
+        "≈ 10"
+    )
+    manager = admin_client(make_admin(Role.Code.COURSES_MANAGER))
+    assert manager.post(detail, {"value": "20", "note": "Prova"}).status_code == 404
+    assert privacy.total_rounding_step() == 10
