@@ -718,6 +718,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-179](T-DX-179.md) | Gràfic de barres amb taula alternativa per al dashboard (T-M08-11) | 06/12/2026 10:51 | c5a4370c | 4 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
 | [T-DX-202](T-DX-202.md) | Treure la pantalla en construcció «Gràfics»: el dashboard ja fa servir el gràfic de barres | 06/12/2026 17:23 | 7779a706 | 1 moguda (e2e), 1 ampliada | [A comprovar] |
+| [T-DX-203](T-DX-203.md) | L'avís del vídeo, en una placa arrodonida i a --t-s al mòbil | 07/12/2026 00:38 | ac996909 | cap de nova (canvi d'estil) | [A comprovar] |
 | [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
