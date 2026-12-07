@@ -118,9 +118,11 @@ button.bloc-video-marc { cursor: pointer; }
 .bloc-video-play {
   grid-area: 1 / 1; place-self: center; display: inline-flex; align-items: center; gap: var(--e-2);
   max-inline-size: calc(100% - 2 * var(--e-3)); min-block-size: var(--tactil); padding: var(--e-2) var(--e-4);
-  border-radius: var(--r-pastilla); background: var(--c-superficie-flotant); color: var(--c-text);
+  border-radius: var(--r-l); background: var(--c-superficie-flotant); color: var(--c-text);
   font-weight: var(--p-semi); text-align: start; box-shadow: var(--ombra-flotant);
 }
+/* T-DX-203: l'avís és una frase sencera (T-M07-41) i es parteix en línies: placa arrodonida i, al mòbil, --t-s */
+@media (max-width: 599.98px) { .bloc-video-play { font-size: var(--t-s); } }
 .bloc-video-icona { color: var(--c-mari-text); }
 @media (prefers-reduced-motion: no-preference) {
   .bloc-video-play { transition: transform var(--m-rapid) var(--m-corba); }
