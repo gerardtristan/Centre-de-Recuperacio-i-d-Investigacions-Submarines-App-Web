@@ -125,7 +125,7 @@ def test_p847_the_chart_and_its_table_show_the_same_rounded_total(make_admin, mo
     table = re.search(r'<details class="grafic-taula">.*?</details>', page, re.S).group(0)
     assert re.search(r">Total</th><td[^>]*>≈ 15</td>", table)
     chart = re.findall(r'<span class="grafic-valor[^"]*">([^<]*)</span>', page)
-    assert chart == re.findall(r'<td class="xifra-viva" data-etiqueta="Xifra">([^<]*)</td>', table)
+    assert chart == re.findall(r'<td class="xifra-viva cel-import" data-etiqueta="Xifra">([^<]*)</td>', table)
     assert chart == ["8", "menys de 3", "amagat"]
 
 
