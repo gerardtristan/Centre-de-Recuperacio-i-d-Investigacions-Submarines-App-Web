@@ -81,7 +81,7 @@ def test_the_board_has_no_action_and_the_server_refuses_it(done, manager, switch
     photo = old_photo(done, manager)
     board = admin_client(make_admin("board"))
     html = board.get(page(done)).content.decode()
-    assert "Falta: text antic" in html and ACTION not in html
+    assert "Cal tornar-ho a autoritzar" in html and ACTION not in html
     assert board.post(reauthorise_url(photo), {"confirm": "on"}).status_code == 404
     photo.refresh_from_db()
     assert photo.web_permission_at is None
