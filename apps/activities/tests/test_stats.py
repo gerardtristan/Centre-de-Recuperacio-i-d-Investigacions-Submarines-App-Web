@@ -3,6 +3,7 @@ contracte. Només dades inventades."""
 
 import dataclasses
 import datetime
+import zoneinfo
 
 import pytest
 from django.utils import timezone
@@ -120,6 +121,31 @@ def test_weekly_enrolments_cover_every_week_of_the_period(place):
     }  # fmt: skip
 
 
+def test_monthly_enrolments_count_each_day_in_its_own_month(place):
+    """Per al dashboard (T-M08-11b): una setmana entre dos mesos es reparteix pel dia de cada
+    inscripció; tots els mesos del període hi surten, també amb 0."""
+    target = activity(place, datetime.date(2027, 9, 5))
+    enrol(target, made=moment(datetime.date(2027, 6, 30)))  # dimecres
+    enrol(target, made=moment(datetime.date(2027, 7, 1)))  # dijous de la mateixa setmana
+    enrol(target, made=moment(datetime.date(2027, 7, 2)))
+    enrol(target, made=moment(datetime.date(2027, 5, 31)))  # fora del període
+    result = stats.stats(JUNE, datetime.date(2027, 8, 31), now=NOW)
+    assert result.monthly == {
+        datetime.date(2027, 6, 1): 1, datetime.date(2027, 7, 1): 2, datetime.date(2027, 8, 1): 0,
+    }  # fmt: skip
+    assert sum(result.monthly.values()) == sum(result.weekly.values())
+
+
+def test_monthly_enrolments_use_the_day_in_madrid_at_midnight(place):
+    """Revisió de la T-M08-11b: l'1/7/2027 a les 00:30 de Madrid (22:30 UTC del 30/6) és juliol."""
+    madrid = datetime.datetime(2027, 7, 1, 0, 30, tzinfo=zoneinfo.ZoneInfo("Europe/Madrid"))
+    assert madrid.astimezone(datetime.UTC).day == 30
+    enrol(activity(place, datetime.date(2027, 9, 5)), made=madrid)
+    result = stats.stats(JUNE, datetime.date(2027, 8, 31), now=NOW)
+    june, july = datetime.date(2027, 6, 1), datetime.date(2027, 7, 1)
+    assert (result.monthly[june], result.monthly[july]) == (0, 1)
+
+
 def test_empty_period_has_no_percentages():
     result = stats.stats(JUNE, JUNE_END, now=NOW)
     assert (result.occupancy_percent, result.attendance_percent, result.free_places) == (
@@ -134,7 +160,7 @@ def test_contract_only_counts_no_personal_data(place):
     values = [getattr(result, f.name) for f in dataclasses.fields(result)]
     assert all(isinstance(v, int) for v in values if not isinstance(v, dict))
     assert all(isinstance(k, datetime.date) and isinstance(v, int)
-               for k, v in result.weekly.items())  # fmt: skip
+               for k, v in (result.weekly | result.monthly).items())  # fmt: skip
     assert "Nom-Que-No-Surt" not in repr(result) and "Prova" not in repr(result)
 
 

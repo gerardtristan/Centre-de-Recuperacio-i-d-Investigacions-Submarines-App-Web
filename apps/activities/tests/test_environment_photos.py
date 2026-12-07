@@ -58,10 +58,24 @@ def test_a_photo_is_stored_encrypted_without_metadata_and_recorded(outing, manag
     assert list(environment_photos.photos_for(outing)) == [photo]
 
 
-@pytest.mark.parametrize("missing", [{"author": " "}, {"usage_permission": False}])
-def test_the_author_and_the_usage_permission_are_required(outing, manager, switch_on, missing):  # noqa: F811
+def test_the_usage_permission_is_required(outing, manager, switch_on):  # noqa: F811
     with pytest.raises(ValidationError):
-        upload(outing, manager, **missing)
+        upload(outing, manager, usage_permission=False)
+    assert not EnvironmentalPhoto.objects.exists()
+
+
+@pytest.mark.parametrize("author", ["", " ", None])
+def test_t_m02_57_an_unknown_author_is_the_setting(outing, manager, switch_on, author):  # noqa: F811
+    """P-41 (decisió 110): sense autor, el servei desa l'ajust `website.unknown_author`."""
+    unknown = Setting.objects.filter(key=environment_photos.UNKNOWN_AUTHOR)
+    unknown.update(initial_value="Club inventat")
+    assert upload(outing, manager, author=author).author == "Club inventat"
+
+
+def test_t_m02_57_without_author_nor_setting_it_is_rejected(outing, manager, switch_on):  # noqa: F811
+    Setting.objects.filter(key=environment_photos.UNKNOWN_AUTHOR).update(initial_value="")
+    with pytest.raises(ValidationError):
+        upload(outing, manager, author=" ")
     assert not EnvironmentalPhoto.objects.exists()
 
 

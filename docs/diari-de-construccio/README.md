@@ -717,6 +717,9 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-180](T-DX-180.md) | La foto real al selector de fotos de l'editor (miniatura de 480 px retallada al centre) | 06/12/2026 08:17 | ad0484f3 | 1 ampliada (e2e) | [A comprovar] |
 | [T-DX-179](T-DX-179.md) | Gràfic de barres amb taula alternativa per al dashboard (T-M08-11) | 06/12/2026 10:51 | c5a4370c | 4 noves | [A comprovar] |
 | [T-DX-178](T-DX-178.md) | La capçalera «Accions», només per al lector de pantalla (quatre taules) | 06/12/2026 09:32 | 9a714406 | 1 nova | [A comprovar] |
+| [T-DX-202](T-DX-202.md) | Treure la pantalla en construcció «Gràfics»: el dashboard ja fa servir el gràfic de barres | 06/12/2026 17:23 | 7779a706 | 1 moguda (e2e), 1 ampliada | [A comprovar] |
+| [T-DX-203](T-DX-203.md) | L'avís del vídeo, en una placa arrodonida i a --t-s al mòbil | 07/12/2026 00:38 | ac996909 | cap de nova (canvi d'estil) | [A comprovar] |
+| [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
 | [T-DX-195 i T-DX-196](T-DX-195-196.md) | «Continua amb Google» amb la «G» oficial i els colors de Google, el separador «o», la icona de la clau d'accés i les accions de cada clau | 06/12/2026 13:38 | 5dfd347c | 4 noves, 1 ampliada (e2e) | [A comprovar] |
@@ -726,3 +729,12 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-36e](T-M07-36e.md) | La casella «No vull rebre informació d'activitats» a «Crea el compte» i al compte nou amb Google (torn del nucli) | 06/12/2026 11:55 | 540e5ee4 | 6 noves, 2 e2e ampliades | [A comprovar] |
 | [T-M07-39](T-M07-39.md) | «Activitats» del menú cap a la llista del 02 i àncora al bloc de títol (decisió 109; carril W) | 06/12/2026 10:40 | 32ed1d8a, b7fc0b77 | 15 noves i 1 e2e | [A comprovar] |
 | [T-M08-11](T-M08-11.md) | Gràfics accessibles amb taula alternativa al dashboard (CA-M08-11; carril G) | 06/12/2026 14:34 | 71d7ae5f | 10 noves i 2 e2e ampliades | [A comprovar] |
+| [T-M08-11b](T-M08-11b.md) | «Inscripcions per setmana» per mes en els períodes llargs (P-833; carril G) | 06/12/2026 16:58 | 7b2f44ec, ba01d0bb | 8 noves i 1 e2e ampliada | [A comprovar] |
+| [decisio-110](decisio-110.md) | Respostes provisionals del propietari del 06/12/2026: fotos, YouTube, excepció de client, benvinguda, lloguer pagat i termini legal | 06/12/2026 18:54 | 51a0bd32 | cap (document) | [A comprovar] |
+| [T-M07-23b](T-M07-23b.md) | Vídeo propi per trossos (`Range`, 206 i 416) a `website:media` per a Safari de l'iPhone (P-774; carril V) | 06/12/2026 18:54 | 62c5494c, 3105c88d | 21 noves | [A comprovar] |
+| [T-M07-40](T-M07-40.md) | Crèdit de les fotos: «Foto: C.R.I.S.» quan l'autor no se sap i crèdit als blocs d'imatge i de galeria (decisió 110, P-41; carril W) | 06/12/2026 19:24 | 82a26bb3 | 7 noves, 2 adaptades i 2 e2e | [A comprovar] |
+| [T-M07-40b](T-M07-40b.md) | Peu de la galeria amb un sol «Fotos: A, B i C» (petició de DISSENY a la revisió de la #670) | 07/12/2026 00:39 | 99e8653c | 2 noves, 1 adaptada i 1 e2e adaptada | [A comprovar] |
+| [T-M07-41](T-M07-41.md) | Text per defecte de l'avís de YouTube (decisió 110, P-574; carril W) | 06/12/2026 19:24 | 82a26bb3 | 3 noves i 4 adaptades | [A comprovar] |
+| [T-M02-57](T-M07-40.md) | Fotos d'activitats: autor «C.R.I.S.» quan no se sap i l'autor a `PublicPhoto` (decisió 110, P-41; carril W; a l'entrada de la T-M07-40) | 06/12/2026 19:24 | 82a26bb3 | 1 nova, 2 adaptades i 1 e2e | [A comprovar] |
+| [T-M07-42](T-M07-42.md) | Excepció de client: només socis actius i qui ha pagat una activitat, un curs o una llicència dins un termini configurable (110, P-710; carril N) | 06/12/2026 19:21 | 6d0e9146 | 15 noves, 1 canviada | [A comprovar] |
+| [T-M07-43](T-M07-43.md) | Benvinguda informativa del compte, sense ofertes ni preus (110, P-770; carril N) | 06/12/2026 19:21 | 9dbefeb5 | 5 noves | [A comprovar] |

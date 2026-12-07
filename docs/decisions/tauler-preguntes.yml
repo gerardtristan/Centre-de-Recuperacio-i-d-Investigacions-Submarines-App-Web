@@ -113,6 +113,9 @@ opcions:
       quan s'hi vulguin afegir fotos amb persones.
       Construïda per defecte (25/11/2026, T-M02-20): les fotos de les sortides de medi ambient, amb
       autor i permís d'ús obligatoris, ús intern i mai públiques, darrere d'un interruptor apagat.
+      Resposta provisional del propietari (06/12/2026, decisió 110): les fotos del club segons la 107;
+      autor i permís registrats a cada foto publicada i, si l'autor no se sap, el crèdit «Foto:
+      C.R.I.S.»; el consentiment de qui hi surt, per la 107. Confirma: la junta.
     data: 2026-11-12
 
   P-48:
@@ -1246,6 +1249,8 @@ opcions:
     perque: >-
       Una factura a una empresa no és de cap persona i C ho diu tal com és; mentre no hi hagi el torn del nucli,
       A no dona accés a ningú que no el tingués (qui la demana ja té MG9) i és el valor per defecte.
+      Resposta provisional del propietari (06/12/2026, decisió 110): C, com està (provisional del
+      27/11/2026). Confirma: el tresorer.
   P-593:
     opcions:
       A: "Excloure-la amb el motiu «sense còpia emmascarada» fins que el tresorer pugi la còpia."
@@ -1290,6 +1295,8 @@ opcions:
     perque: >-
       Mai toca ni lliura dades d'una altra persona (l'esborrat no es pot desfer) i no deixa res amagat: el que és d'una adreça
       compartida surt al resum perquè ho revisi una persona; C deixaria sense esborrar els missatges dels visitants sense compte.
+      Resposta provisional del propietari (06/12/2026, decisió 110): A, com està (provisional del
+      27/11/2026). Confirma: la junta.
     data: 2026-11-24
 
   P-710:
@@ -1302,6 +1309,9 @@ opcions:
     perque: >-
       És el que demana el propietari i el que permet l'art. 21.2 si la gestoria hi està d'acord; B és la
       variant més prudent si la gestoria vol un límit de temps. Fins a la resposta, l'interruptor és apagat (D).
+      Resposta provisional del propietari (06/12/2026, decisió 110): socis i qui ha pagat una activitat,
+      un curs o una llicència en els últims 12 mesos (el termini és un ajust), amb la casella per dir
+      que no i la baixa d'un clic. Confirma: la gestoria.
     data: 2026-11-27
 
   P-680:
@@ -1439,6 +1449,8 @@ noves:
     perque: >-
       És un termini legal (085, G-1), com la caducitat dels mandats (VC-13), i un canvi des de l'app podria anonimitzar
       registres econòmics abans d'hora, que és irreversible.
+      Resposta provisional del propietari (06/12/2026, decisió 110): Q-14, 6 anys (Codi de comerç, art.
+      30), com està (A). Confirma: la gestoria.
     data: 2026-11-20
   P-420:
     opcions:
@@ -1549,6 +1561,8 @@ noves:
     perque: >-
       És el mateix camí que la inscripció (el tresorer aprova cada devolució) i el participant no paga un lloguer que
       no ha fet servir; mentre no hi hagi resposta, A és el més conservador i l'interruptor continua apagat.
+      Resposta provisional del propietari (06/12/2026, decisió 110): A, cap devolució automàtica.
+      Confirma: el tresorer.
     data: 2026-11-23
   P-503:
     opcions:
@@ -1778,6 +1792,9 @@ noves:
     perque: >-
       Diu el mateix en poques paraules i deixa a un clic què vol dir; fins a la resposta, el vídeo continua
       apagat (website.youtube_enabled), i l'opció D és la més conservadora si la junta no vol cap tercer.
+      Resposta provisional del propietari (06/12/2026, decisió 110): «En prémer, es carrega el vídeo des
+      de YouTube (Google), que pot desar galetes i saber que l'has vist.», text editable. Confirma: la
+      junta.
     data: 2026-11-24
   P-575:
     opcions:
@@ -2037,6 +2054,9 @@ noves:
       La benvinguda va a qui no s'ha subscrit i parla de fer-se soci: pot ser publicitat sense
       consentiment. Apagat no perd res i es pot encendre amb un sol canvi quan la gestoria respongui
       (amb la P-710); B és raonable si la gestoria ho considera informació del compte.
+      Resposta provisional del propietari (06/12/2026, decisió 110): la benvinguda, un sol correu
+      informatiu del compte (què es pot fer i l'enllaç a «Fer-se soci»), sense ofertes ni preus; el
+      seguiment, només als subscrits. Confirma: la gestoria.
     data: 2026-11-30
   P-771:
     opcions:
@@ -2071,6 +2091,8 @@ noves:
     perque: >-
       La pujada de vídeos és apagada (P-687) i cap visitant no en veu cap. Provar-ho en un iPhone
       diu si cal B, que és un canvi petit a la vista; C trauria el control per petició.
+      No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
+      la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
   P-428:
     opcions:
@@ -2128,4 +2150,98 @@ noves:
       No cal cap component nou i no enganya: una barra llarga d'un saldo negatiu es llegiria com un saldo alt. B fa
       el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
       nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
+    data: 2026-12-06
+  P-833:
+    opcions:
+      A: "Per mes quan el període té més setmanes que un ajust, 14 per defecte: els trimestres (13 o 14 setmanes) per setmanes; l'any i els darrers 12 mesos per mes."
+      B: "El mateix ajust a 13: un trimestre de 14 setmanes ja va per mes."
+      C: "Sempre per setmanes, amb la targeta plegada a partir de la tretzena fila («Veure'n més»)."
+      D: "Per mes només amb «Aquest any» i «Darrers 12 mesos», escrit al codi i sense ajust."
+    recomanada: A
+    perque: >-
+      Treu les 53 files de l'any, deixa tots els trimestres per setmanes i l'administrador ho canvia sense tocar
+      codi. B parteix els trimestres segons on cau el dilluns; C continua fent una targeta llarga amb una barra per
+      setmana que no es llegeix; D posa al codi una regla que és un valor configurable.
+  P-842:
+    opcions:
+      A: "Val «C.R.I.S.» i, al torn del nucli, l'editen els mateixos rols que la resta d'ajustos de la web (WP1 i el Resp. comunicació)."
+      B: "Només l'administrador."
+      C: "Cap ajust: «C.R.I.S.» escrit al codi."
+      D: "Un ajust comú del club (nom curt de l'entitat), al nucli, que fan servir la web, els correus i els documents."
+    recomanada: A
+    perque: >-
+      És un text de la web, com la resta d'ajustos de la secció, i qui fa la web és qui sap si el club vol un altre nom. B
+      demana l'administrador per un text; C trenca la regla dels valors com a dades; D és més net però toca el nucli i
+      tots els textos que ja diuen «C.R.I.S.».
+    data: 2026-12-06
+  P-843:
+    opcions:
+      A: "Cap pantalla nova ara: el selector de l'editor explica què cal i quin crèdit porta; les fotos entren per les vies que hi ha."
+      B: "Una pantalla «Fotos de la web» (WP3): pujar, completar l'autor i el permís, i retirar, amb «C.R.I.S.» si l'autor no se sap."
+      C: "Pujar una foto des del mateix selector de l'editor, amb l'autor i el permís."
+      D: "Les fotos només entren des del 02 (fotos d'activitats) i des de la càrrega inicial."
+    recomanada: B
+    perque: >-
+      Sense pantalla, ningú no pot posar una foto nova a la web ni corregir-ne l'autor sense tocar codi, i la 110 demana
+      autor i permís registrats a cada foto. A és el que hi ha mentre no es decideix; C barreja triar i pujar en un
+      formulari ja ple; D deixa fora les fotos que no són d'activitats.
+    data: 2026-12-06
+  P-844:
+    opcions:
+      A: "Només els blocs d'imatge i de galeria, com diu la 110."
+      B: "També «Imatge amb text» i les targetes de projectes (les fotos grans d'un bloc)."
+      C: "A totes les fotos, també les targetes d'activitats i de notícies i la miniatura del vídeo."
+      D: "Un crèdit únic al peu de la pàgina amb tots els autors."
+    recomanada: B
+    perque: >-
+      Les fotos grans es veuen com a obra de l'autor i és on s'espera el crèdit; a les miniatures de les targetes el crèdit
+      ja és a la notícia o al detall. A és el que hi ha; C omple les targetes de text petit; D separa el crèdit de la foto.
+    data: 2026-12-06
+  P-845:
+    opcions:
+      A: "Canviar els textos per dir que la foto es pot publicar a la web del club amb el nom de l'autor com a crèdit i demanar aquest permís explícit."
+      B: "Publicar només amb «Foto: C.R.I.S.», mai el nom d'un soci."
+      C: "L'autor tria a cada foto si vol sortir amb nom o com a C.R.I.S."
+      D: "Les fotos del 02 no es publiquen mai al 07."
+    recomanada: A
+    perque: >-
+      Avui el text promet un ús intern que el 07 ja no compleix: el permís ha de dir el que es farà, i la 110 vol
+      el nom de l'autor com a crèdit. B treu el crèdit que demana la 110; C afegeix una tria a cada foto; D deixa
+      la web sense les fotos de les sortides.
+    data: 2026-12-06
+  P-849:
+    opcions:
+      A: "Lligar l'autor a una Persona quan és soci, perquè l'esborrat el substitueixi per «C.R.I.S.»."
+      B: "En un esborrat, la junta revisa a mà els crèdits i retira o canvia l'autor."
+      C: "L'esborrat busca el nom com a text i el substitueix."
+      D: "Mai noms de socis als crèdits, només «Foto: C.R.I.S.»."
+    recomanada: A
+    perque: >-
+      Amb el lligam, l'esborrat troba l'autor sense dependre de ningú i el crèdit passa a «C.R.I.S.»; l'autor de fora
+      del club continua com a text. B depèn que algú se'n recordi; C falla amb noms repetits o escrits diferent; D
+      treu el crèdit que demana la 110.
+    data: 2026-12-06
+  P-846:
+    opcions:
+      A: "Només els socis actius; un soci impagat, pendent o de baixa, només amb un pagament d'una activitat, un curs o una llicència dins el termini. Una quota sola no compta."
+      B: "També els socis impagats (encara són socis fins a la baixa)."
+      C: "També qui ha pagat una quota dins el termini, encara que ja sigui baixa."
+      D: "B i C alhora."
+    recomanada: A
+    perque: >-
+      És la lectura literal de la 110 i la que envia menys correus sense consentiment mentre la gestoria no confirma la
+      P-710. B i C amplien la base de l'art. 21.2 LSSI a persones que potser ja no volen cap relació amb el club; si
+      la gestoria ho admet, és un canvi petit de codi i les dades no es toquen.
+    data: 2026-12-06
+  P-847:
+    opcions:
+      A: "Amagar també el total (i el gràfic) d'un desglossament quan hi ha cap grup amagat o «menys de N»."
+      B: "Arrodonir els totals i els grups visibles (p. ex. a múltiples de 5) quan el desglossament té cap grup amagat."
+      C: "Acceptar-ho com està: només ho veu qui té DB1 (junta i administració), que ja pot veure les dades al seu mòdul."
+      D: "Una altra: no deixar triar períodes que se solapin amb un altre de més curt (només mesos tancats o trimestres sencers)."
+    recomanada: B
+    perque: >-
+      A és la més estricta però buida el total de la majoria de panells d'un club petit, on gairebé sempre hi ha
+      algun mes per sota de 3. B trenca la resta exacta entre períodes i manté l'ordre de magnitud, que és el que es
+      vol veure al dashboard. C depèn que el dashboard no s'obri mai a més rols; D limita massa la pantalla.
     data: 2026-12-06

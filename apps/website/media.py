@@ -32,8 +32,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
+from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext, pgettext
 from PIL import Image, ImageOps
 
 from apps.activities import public as activities
@@ -56,6 +57,8 @@ UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_MB_KEY = "website.upload_max_mb"
 PDF_SWITCH = "website.pdf_uploads_enabled"  # P-691: apagat
+# P-41 (decisió 110): l'autor que es registra quan no se sap; el crèdit és «Foto: C.R.I.S.».
+UNKNOWN_AUTHOR = "website.unknown_author"
 MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0011`); llavors fora
 RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un valor de negoci
 DETAIL_FIELDS = (
@@ -67,6 +70,21 @@ NOT_PUBLISHABLE = gettext_lazy(
     "Una foto no té autor, permís d'ús o text alternatiu, s'hi veuen persones sense el seu "
     "consentiment, o és retirada."
 )
+
+
+def unknown_author() -> str:
+    return business_settings.get(UNKNOWN_AUTHOR)
+
+
+def credit(author: str, own: str = "") -> str:
+    """El crèdit d'una foto publicada (RN-M07-05): el seu, si en té, o «Foto: autor»."""
+    return own or credits([author])
+
+
+def credits(authors: list[str]) -> str:
+    """«Foto: A» o, amb més d'un autor, «Fotos: A, B i C» (T-M07-40b)."""
+    names = get_text_list(authors, pgettext("darrer element d'una llista", "i"))
+    return ngettext("Foto: %(authors)s", "Fotos: %(authors)s", len(authors)) % {"authors": names}
 
 
 def require(actor):
@@ -330,3 +348,19 @@ def open_content(asset: MediaAsset, width: str = ""):
     """El contingut; amb `width`, la mida en WebP si n'hi ha (si no, l'original)."""
     key = asset.renditions.get(width) or asset.storage_key
     return storages["private"].open(key, "rb")
+
+
+def content_size(asset: MediaAsset) -> int:
+    return storages["private"].size(asset.storage_key)
+
+
+def open_range(asset: MediaAsset, start: int, length: int):
+    """Un lector del tros `[start, start + length)` de l'original (P-774) sense baixar el fitxer
+    sencer: a Scaleway, un GET amb `Range` (`S3File` el baixaria tot en fer `seek`); en local,
+    `seek`."""
+    handle = storages["private"].open(asset.storage_key, "rb")
+    s3_object = getattr(handle, "obj", None)
+    if s3_object is not None:
+        return s3_object.get(Range=f"bytes={start}-{start + length - 1}")["Body"]
+    handle.seek(start)
+    return handle

@@ -314,6 +314,13 @@ MAP = {
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),
+    "test_dashboard_dx115.py": (
+        "templates/dashboard/*",
+        "static/js/pestanyes.js",
+        "static/css/disposicio.css",
+        "static/css/grafic.css",
+        "templates/_grafic_barres.html",
+    ),
     "test_probador_editor.py": (
         "static/js/probador-previa.js",
         "static/css/editor-web.css",
@@ -334,6 +341,9 @@ MAP = {
         "apps/website/video.py",
         "templates/website/admin/page*.html",
         "templates/website/admin/_selector_fotos.html",
+        "apps/website/render.py",
+        "templates/website/blocs/image.html",
+        "templates/website/blocs/gallery.html",
     ),
     "test_editor_web_principi_a_fi.py": (
         "apps/website/editor.py",

@@ -1,7 +1,7 @@
-{# T-M07-19 (RN-M07-15): una imatge amb el peu opcional; `width` normal, wide o full. #}
+{# T-M07-19 (RN-M07-15): una imatge amb el peu opcional; `width` normal, wide o full. T-M07-40 (P-41): el crèdit de la foto («Foto: autor») va al mateix `figcaption`, després del peu. #}
 {% if block.media %}
 <figure class="bloc bloc-image bloc-amplada-{{ block.width|default:'normal' }}">
   {% include "website/blocs/_foto.html" with media=block.media %}
-  {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+  {% if block.caption or block.media.credit %}<figcaption>{{ block.caption }}{% if block.caption and block.media.credit %} · {% endif %}{{ block.media.credit }}</figcaption>{% endif %}
 </figure>
 {% endif %}

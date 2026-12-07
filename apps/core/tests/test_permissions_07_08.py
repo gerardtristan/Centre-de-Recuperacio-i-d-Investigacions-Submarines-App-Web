@@ -42,6 +42,7 @@ MATRIX = {
     "settings.edit.website.public_images_enabled": ADMIN,  # P-663
     "settings.edit.website.newsletter_alternatives": WP1,  # P-428 (T-M07-33)
     "settings.edit.website.join_followup_days": ADMIN,  # T-M07-35
+    "settings.edit.website.client_exception_months": ADMIN,  # T-M07-42 (110, P-710)
     "settings.edit.website.review_flow_enabled": ADMIN,  # RN-M07-24 (T-M07-26)
     "settings.edit.website.public_home_enabled": ADMIN,  # P-772 (T-M07-05)
     "dashboard.view": (N, Y, Y, Y, Y, Y, Y, Y, N),  # DB1
@@ -51,6 +52,7 @@ MATRIX = {
     "settings.edit.dashboard.min_group_size": ADMIN,
     "settings.edit.dashboard.low_occupancy_pct": (N, N, Y, N, N, N, Y, N, N),  # P-645
     "settings.edit.dashboard.default_period": ADMIN,  # P-645
+    "settings.edit.dashboard.weekly_max_weeks": ADMIN,  # P-833 (T-M08-11b)
 }
 CELLS = [(code, role, row[i]) for code, row in MATRIX.items() for i, role in enumerate(ROLES)]
 

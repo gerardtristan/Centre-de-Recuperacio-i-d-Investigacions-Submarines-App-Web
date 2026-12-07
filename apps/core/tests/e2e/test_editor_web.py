@@ -134,7 +134,11 @@ def test_ca_m07_25_no_request_to_google_before_the_click(
     page.route("https://www.youtube-nocookie.com/**", lambda route: route.fulfill(
         status=200, content_type="text/html", body="<p>video fals</p>"))  # fmt: skip
     page.goto(f"{live_server.url}{reverse('administration:website_page_preview', args=[web.pk])}")
-    button = page.get_by_role("button", name="En prémer, es carrega YouTube (Google)")
+    notice = (
+        "En prémer, es carrega el vídeo des de YouTube (Google), que pot desar galetes i saber "
+        "que l'has vist."
+    )
+    button = page.get_by_role("button", name=notice)
     expect(button).to_be_visible()
     page.wait_for_load_state("networkidle")
     assert not [h for h in hosts if any(g in h for g in GOOGLE)]
@@ -198,6 +202,8 @@ def test_the_photo_picker_has_two_tabs(page, live_server, transactional_db, revi
     expect(tab).to_have_attribute("aria-selected", "true")
     photo = page.get_by_text("Foto de l'activitat «Neteja inventada del port»")
     expect(photo).to_have_count(1)
+    # T-M07-40 (P-41, decisió 110): el selector diu què cal per sortir-hi i quin crèdit porta.
+    expect(page.get_by_text("si l'autor no se sap, és «C.R.I.S.»")).to_be_visible()
     # T-DX-180: la miniatura és la foto real, servida amb sessió.
     thumbnail = page.locator(f"img[src*='activitat-{shown.pk}']")
     expect(thumbnail).to_be_visible()
@@ -212,3 +218,48 @@ def test_the_photo_picker_has_two_tabs(page, live_server, transactional_db, revi
     expect(page.get_by_role("tab", name="Fotos d'activitats")).to_have_attribute(
         "aria-selected", "true"
     )
+
+
+def test_t_m07_40_image_and_gallery_blocks_show_the_photo_credit(
+    page, live_server, transactional_db, review
+):
+    """T-M07-40 (P-41, decisió 110): a la vista prèvia, el bloc d'imatge i el de galeria porten el
+    crèdit al `figcaption`, «Foto: autor» o, sense autor conegut, «Foto: C.R.I.S.». Fotos del club
+    de `static/img/web` (decisió 107); imatges enceses només per a la prova."""
+    from django.conf import settings
+
+    from apps.core.models import Setting
+    from apps.website import media, pages
+
+    Setting.objects.filter(key="website.public_images_enabled").update(initial_value=True)
+    president = make_admin("presidencia.prova", "president")
+    folder = settings.BASE_DIR / "static" / "img" / "web"
+    licence = "Galeria de fotos del club; permís d'imatge (decisió 107)"
+
+    def photo(name, alt, author):
+        return str(media.store_image((folder / name).read_bytes(), actor=president, alt_text=alt,
+                                     shows_people=False, author=author,
+                                     licence_note=licence).key)  # fmt: skip
+
+    star = photo(
+        "fauna-estrella-de-mar-vermella.jpg", "Una estrella de mar vermella", "Autora Inventada"
+    )
+    nudi = photo("fauna-nudibranqui-lila.jpg", "Un nudibranqui lila", media.unknown_author())
+    anemone = photo("fauna-anemona-groga.jpg", "Una anèmona groga", media.unknown_author())
+    web = pages.save_page(None, actor=president, slug="credits-inventada", title="Crèdits")[0]
+    blocks = [
+        {"kind": "image", "media": star, "caption": "Estrella al Cap de Creus", "width": "normal"},
+        {"kind": "gallery", "media": [nudi, anemone, star], "caption": "Fauna", "columns": 3},
+    ]
+    pages.save_draft(web, blocks, president)
+
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_preview', args=[web.pk])}")
+    image = page.locator("figure.bloc-image figcaption")
+    expect(image).to_have_text("Estrella al Cap de Creus · Foto: Autora Inventada")
+    expect(page.locator("figure.bloc-gallery figcaption")).to_have_text(
+        "Fauna · Fotos: C.R.I.S. i Autora Inventada"
+    )
+    for img in page.locator("figure img").all():
+        page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle())
+    review("web-credits-imatge-galeria")

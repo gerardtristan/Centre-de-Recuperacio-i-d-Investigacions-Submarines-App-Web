@@ -1956,6 +1956,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # Termini de l'excepció de client per a qui no és soci (T-M07-42; 110, P-710 provisional):
+    # l'administrador, com l'interruptor, que encara no té permís (ningú no l'encén).
+    _perm(
+        "settings.edit.website.client_exception_months",
+        "AJ07-13",
+        _("Mesos que es continua rebent el butlletí després d'un pagament (excepció de client)"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
     # DB1 dona només xifres agregades, mai cap dada personal ni cap pantalla de detall.
     _perm(
@@ -2017,6 +2026,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.dashboard.default_period",
         "AJ08-4",
         _("Període per defecte del dashboard"),
+        requires=("settings.section.dashboard",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.dashboard.weekly_max_weeks",
+        "AJ08-5",
+        _("Màxim de setmanes de les inscripcions per setmana al dashboard (P-833)"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

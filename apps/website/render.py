@@ -6,8 +6,10 @@ T-M07-19) o, mentre no existeix, amb `website/blocs/_provisional/<kind>.html`, a
 - Els blocs amb `hidden` no es passen mai a cap plantilla.
 - Els camps «md» arriben com a HTML segur (`blocks.render_markdown`) amb el mateix nom.
 - Les fotos (`media`, `thumbnail`) arriben com a `Image` (`url`, `alt_text`, `width`, `height`,
-  `focal_x`, `focal_y`); una foto que ja no es pot publicar, o totes amb
-  `website.public_images_enabled` apagat, arriben com a `None`.
+  `focal_x`, `focal_y`, `credit`); una foto que ja no es pot publicar, o totes amb
+  `website.public_images_enabled` apagat, arriben com a `None`. `credit` és el crèdit
+  (`media.credit`, T-M07-40) i la galeria porta `credits`, cadascun una vegada
+  i els autors en un sol «Fotos: A, B i C» (T-M07-40b).
 - Les columnes d'una secció arriben ja pintades (una cadena HTML per columna).
 - Dades del club, `block.items` ja resolt i sense noms de persones: les activitats (properes,
   destacades i fetes), `{title, url, start, kind_label, price, photo, places_left}`
@@ -56,6 +58,8 @@ class Image:
     height: int | None = None
     focal_x: float | None = None
     focal_y: float | None = None
+    credit: str = ""  # «Foto: autor» (T-M07-40, P-41), al `figcaption` del bloc
+    author: str = ""  # buit si la foto porta un crèdit propi: la galeria l'afegeix tal qual
 
 
 def _key(value):
@@ -95,16 +99,28 @@ def _fields(schema: dict, data: dict, images: dict) -> dict:
             out[name] = [_fields(field.item, item, images) for item in value or []]
         elif field.type == "items" and field.item.type == "media":  # galeria
             out[name] = [images[k] for k in value or [] if k in images]
+            # Un cop cada autor, sense mirar majúscules ni espais, la primera forma, en un sol
+            # «Fotos: A, B i C» (T-M07-40b); després, els crèdits propis.
+            authors, own = {}, {}
+            for i in out[name]:
+                text = (i.author or i.credit).strip()
+                if text:
+                    (authors if i.author else own).setdefault(text.casefold(), text)
+            out["credits"] = [media.credits(list(authors.values()))] if authors else []
+            out["credits"] += own.values()
     return out
 
 
 def _image(asset) -> Image:
-    return Image(reverse("website:media", args=[asset.key]), asset.alt_text)
+    return Image(reverse("website:media", args=[asset.key]), asset.alt_text,
+                 credit=media.credit(asset.author, asset.credit),
+                 author="" if asset.credit else asset.author)  # fmt: skip
 
 
 def _photo(photo) -> Image:
     """Una foto d'activitat del 02 (`PublicPhoto`), per la seva vista pública."""
-    return Image(reverse("website:activity_photo", args=[photo.pk]), photo.alt_text)
+    return Image(reverse("website:activity_photo", args=[photo.pk]), photo.alt_text,
+                 credit=media.credit(photo.author), author=photo.author)  # fmt: skip
 
 
 def _activity(a) -> dict:

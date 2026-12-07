@@ -22,7 +22,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
@@ -335,11 +335,14 @@ def on_email_verified(sender, *, account, request=None, **kwargs):
 
 def recipients():
     """Els únics que reben un butlletí (RN-M07-06): els confirmats. Els de l'excepció de client
-    (T-M07-36), només amb `website.client_exception_enabled` encès."""
+    (T-M07-36), només amb `website.client_exception_enabled` encès i, en el moment d'enviar, si
+    encara hi entren (socis actius o un pagament dins el termini: `clients.current_emails`,
+    T-M07-42)."""
     found = NewsletterSubscription.objects.filter(status=Status.CONFIRMED)
+    client = Q(basis=NewsletterSubscription.Basis.CLIENT)
     if not clients.enabled():
-        found = found.exclude(basis=NewsletterSubscription.Basis.CLIENT)
-    return found
+        return found.exclude(client)
+    return found.exclude(client & ~Q(email__in=clients.current_emails()))
 
 
 # --- Redactar i enviar (T-M07-14; P-M07-F, RN-M07-06 i 14; CA-M07-08) --------------------------
