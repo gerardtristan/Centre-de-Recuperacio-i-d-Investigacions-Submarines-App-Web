@@ -3,6 +3,7 @@ contracte. Només dades inventades."""
 
 import dataclasses
 import datetime
+import zoneinfo
 
 import pytest
 from django.utils import timezone
@@ -133,6 +134,16 @@ def test_monthly_enrolments_count_each_day_in_its_own_month(place):
         datetime.date(2027, 6, 1): 1, datetime.date(2027, 7, 1): 2, datetime.date(2027, 8, 1): 0,
     }  # fmt: skip
     assert sum(result.monthly.values()) == sum(result.weekly.values())
+
+
+def test_monthly_enrolments_use_the_day_in_madrid_at_midnight(place):
+    """Revisió de la T-M08-11b: l'1/7/2027 a les 00:30 de Madrid (22:30 UTC del 30/6) és juliol."""
+    madrid = datetime.datetime(2027, 7, 1, 0, 30, tzinfo=zoneinfo.ZoneInfo("Europe/Madrid"))
+    assert madrid.astimezone(datetime.UTC).day == 30
+    enrol(activity(place, datetime.date(2027, 9, 5)), made=madrid)
+    result = stats.stats(JUNE, datetime.date(2027, 8, 31), now=NOW)
+    june, july = datetime.date(2027, 6, 1), datetime.date(2027, 7, 1)
+    assert (result.monthly[june], result.monthly[july]) == (0, 1)
 
 
 def test_empty_period_has_no_percentages():

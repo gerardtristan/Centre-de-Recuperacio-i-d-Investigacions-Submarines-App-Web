@@ -206,17 +206,18 @@ EMAILS = {
             "Si no has demanat l'alta, no cal que facis res."
         ),
     ),
-    # T-M07-35 (108, C.4): TEXTOS PROVISIONALS [A validar: junta, P-771]. Què guanya qui es fa
-    # soci ho escriu el club: el text per defecte no promet res que el pla no digui.
+    # T-M07-35 (108, C.4): TEXTOS PROVISIONALS [A validar: junta, P-771]. La benvinguda és un sol
+    # correu informatiu del compte, sense ofertes ni preus (T-M07-43; 110, P-770 provisional, que
+    # confirma la gestoria): què es pot fer a la plataforma i l'enllaç a «Fer-se soci».
     f"{SECTION}.benvinguda-compte": EmailText(
         "benvinguda-compte",
         gettext_lazy("Benvinguda a qui crea un compte i no és soci"),
         gettext_lazy(
             "Benvingut o benvinguda al C.R.I.S.\n\nHola,\n\n"
-            "Ja tens el compte del C.R.I.S. Hi pots veure les activitats del club i "
-            "apuntar-t'hi.\n\n"
-            "Si et fas soci, formaràs part del club i podràs participar en les activitats com a "
-            "soci. Aquí tens les quotes i el formulari per fer-te'n:\n{enllac}\n\n"
+            "Ja tens el compte del C.R.I.S. Des de la plataforma pots veure les activitats i els "
+            "cursos del club, apuntar-t'hi i pagar-los, i consultar i posar al dia les teves "
+            "dades.\n\n"
+            "Si et vols fer soci, a «Fer-se soci» hi trobaràs com fer-ho:\n{enllac}\n\n"
             "Si tens cap dubte, respon aquest correu."
         ),
         {"enllac": _JOIN},

@@ -377,6 +377,17 @@ def change_amount(charge: Charge, amount_cents: int, *, by, reason: str) -> Char
     return locked
 
 
+def payers_since(kinds, since) -> set[int]:
+    """Ids de les persones amb un càrrec pagat d'algun d'aquests tipus i un pagament que compta
+    (sense anul·lació, 045) des de `since` (T-M07-42: l'excepció de client del 07)."""
+    return set(
+        Payment.objects.filter(
+            charge__kind__in=kinds, charge__status=S.PAID, paid_at__gte=since,
+            cancellation__isnull=True,
+        ).values_list("charge__person_id", flat=True)
+    )  # fmt: skip
+
+
 def active_payments(charge: Charge) -> list[Payment]:
     """Els pagaments del càrrec que compten: els que no tenen anul·lació (045). Amb la
     precàrrega `payments__cancellation` no fa cap consulta."""
