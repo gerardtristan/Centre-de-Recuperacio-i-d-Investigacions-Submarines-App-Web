@@ -736,3 +736,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M07-40b](T-M07-40b.md) | Peu de la galeria amb un sol «Fotos: A, B i C» (petició de DISSENY a la revisió de la #670) | 07/12/2026 00:39 | 99e8653c | 2 noves, 1 adaptada i 1 e2e adaptada | [A comprovar] |
 | [T-M07-41](T-M07-41.md) | Text per defecte de l'avís de YouTube (decisió 110, P-574; carril W) | 06/12/2026 19:24 | 82a26bb3 | 3 noves i 4 adaptades | [A comprovar] |
 | [T-M02-57](T-M07-40.md) | Fotos d'activitats: autor «C.R.I.S.» quan no se sap i l'autor a `PublicPhoto` (decisió 110, P-41; carril W; a l'entrada de la T-M07-40) | 06/12/2026 19:24 | 82a26bb3 | 1 nova, 2 adaptades i 1 e2e | [A comprovar] |
+| [T-M07-42](T-M07-42.md) | Excepció de client: només socis actius i qui ha pagat una activitat, un curs o una llicència dins un termini configurable (110, P-710; carril N) | 06/12/2026 19:21 | 6d0e9146 | 15 noves, 1 canviada | [A comprovar] |
+| [T-M07-43](T-M07-43.md) | Benvinguda informativa del compte, sense ofertes ni preus (110, P-770; carril N) | 06/12/2026 19:21 | 9dbefeb5 | 5 noves | [A comprovar] |

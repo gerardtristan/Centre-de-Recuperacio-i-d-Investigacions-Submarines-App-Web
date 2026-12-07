@@ -437,6 +437,7 @@ __all__ += [
     "LicenceInfo",
     "NotAMember",
     "active_members_for_mandates",
+    "active_member_person_ids",  # T-M07-42: l'excepció de client del 07
     "get_member_summary",
     "is_member",
     "licence_record",
@@ -539,6 +540,16 @@ def get_member_summary(person) -> MemberSummary:
     if member is None:
         raise NotAMember(_("Aquesta persona no és sòcia."))
     return _summary(member)
+
+
+def active_member_person_ids() -> set[int]:
+    """Ids de les persones sòcies actives (ni pendents, ni impagades, ni de baixa, ni
+    anonimitzades), en una sola consulta. Per a altres mòduls (T-M07-42: l'excepció de client)."""
+    return set(
+        Member.objects.filter(status=S.ACTIVE, person__status=Person.Status.ACTIVE).values_list(
+            "person_id", flat=True
+        )
+    )
 
 
 def active_members_for_mandates() -> list[MemberSummary]:

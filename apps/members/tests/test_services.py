@@ -171,6 +171,7 @@ class TestTransitionMatrix:
             "MemberSummary",
             "NotAMember",
             "active_members_for_mandates",
+            "active_member_person_ids",  # T-M07-42 (excepció de client del 07)
             "get_member_summary",
             "is_member",
             "on_fee_paid",

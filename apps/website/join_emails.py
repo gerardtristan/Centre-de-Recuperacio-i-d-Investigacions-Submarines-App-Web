@@ -1,15 +1,17 @@
-"""Benvinguda i seguiment per fer-se soci (T-M07-35; decisió 108, C.4).
+"""Benvinguda i seguiment per fer-se soci (T-M07-35; decisió 108, C.4; T-M07-43, decisió 110).
 
-- `on_email_verified`: qui confirma el correu d'un compte personal nou i no és soci rep la
-  benvinguda, amb què guanya si es fa soci i l'enllaç a «Fer-se soci». Text editable
-  (`texts-members.benvinguda-compte`, T-M00-08).
+- `on_email_verified`: qui confirma el correu d'un compte personal nou i no és soci rep un sol
+  correu de benvinguda, informatiu del compte: què pot fer a la plataforma i l'enllaç a «Fer-se
+  soci», sense ofertes ni preus (110, P-770 provisional, que substitueix «amb què guanya si es fa
+  soci» de la 108). Text editable (`texts-members.benvinguda-compte`, T-M00-08).
 - `send_followups` (cada dia): un sol correu de seguiment, passats `website.join_followup_days`
   dies de la subscripció, i només als subscrits al butlletí (consentiment, no l'excepció de
   client) amb compte personal actiu que no són socis. Porta la baixa d'un clic (108, C.5). Un
   esdeveniment `followup` de la subscripció fa que no es repeteixi.
 
 Tot darrere de `website.join_emails_enabled`, apagat: és el que veurà una persona real i la
-benvinguda a qui no s'ha subscrit pot ser una comunicació comercial (LSSI, art. 21; P-770).
+benvinguda a qui no s'ha subscrit pot ser una comunicació comercial (LSSI, art. 21; P-770). Fins
+que la gestoria no confirmi la resposta provisional de la 110, no s'encén.
 """
 
 from datetime import timedelta

@@ -53,7 +53,9 @@ def test_switched_on_who_pays_receives_it_with_the_unsubscribe_link(on, kind):
                                                                              B.CLIENT)  # fmt: skip
     assert subscription.legal_text is None and subscription.token
     assert NewsletterEvent.objects.filter(subscription=subscription, kind="client").exists()
-    assert list(newsletter.recipients()) == [subscription]
+    # T-M07-42: una quota sola no compta en enviar; compta ser soci actiu (sense soci, cap).
+    expected = [] if kind == Charge.Kind.FEE else [subscription]
+    assert list(newsletter.recipients()) == expected
     assert clients.on_charge_paid(paid(kind)) is None  # una sola vegada
 
 
