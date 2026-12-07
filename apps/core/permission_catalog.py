@@ -1961,7 +1961,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.website.client_exception_months",
         "AJ07-13",
-        _("Mesos després d'un pagament que es rep el butlletí per l'excepció de client"),
+        _("Mesos que es continua rebent el butlletí després d'un pagament (excepció de client)"),
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
