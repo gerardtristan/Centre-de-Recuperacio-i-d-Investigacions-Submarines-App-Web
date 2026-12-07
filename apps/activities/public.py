@@ -34,8 +34,11 @@ RN-M07-21 i 22):
   `department` (enter); un valor no vàlid s'ignora.
 - `publishable_photos(activity)`: només les fotos de medi ambient actives, marcades com a
   publicables (CA-M02-22) i que encara compleixen autor, permís i, si hi surten persones,
-  consentiment, d'una activitat feta i publicada. Amb `activities.environment_photos_enabled`
-  apagat (P-41), cap. Mai carnets de titulació (104), avatars ni documents: no surten d'aquí.
+  consentiment, d'una activitat feta i publicada. El permís ha de ser el del text nou (la web del
+  club, amb el nom de l'autor de crèdit; P-845, decisió 111): una foto pujada amb el text antic
+  no surt, encara que estigui marcada, fins que l'autor ho torna a autoritzar. Amb
+  `activities.environment_photos_enabled` apagat (P-41), cap. Mai carnets de titulació (104),
+  avatars ni documents: no surten d'aquí.
   Amb l'autor, perquè el 07 hi posi el crèdit (T-M02-57, P-41 i decisió 110; abans, P-690 A),
   i amb un text alternatiu fet amb el títol de l'activitat.
 - `publishable_photo(pk)`: una sola foto, si encara és publicable; el 07 la torna a comprovar
@@ -283,6 +286,7 @@ def publishable_photos(activity, *, today=None) -> list[PublicPhoto]:
             status=EnvironmentalPhoto.Status.ACTIVE,
             publishable=True,
             usage_permission=True,
+            web_permission_at__isnull=False,  # P-845: el permís amb el text nou
         )  # fmt: skip
         .exclude(author__regex=r"^\s*$")
         .exclude(shows_people=True, people_consent=False)

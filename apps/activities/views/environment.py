@@ -4,7 +4,9 @@ RN-M02-23). Amb «Cons.» (la junta) només es veu; amb edició es registra i es
 
 Fotos (CA-M02-22; P-41 oberta): només amb `activities.environment_photos_enabled` encès; pujar-les
 (autor i permís d'ús obligatoris) i retirar-les amb motiu, amb AC14; la junta les veu. S'obren
-per la vista de fitxers privats, que torna a comprovar el permís i l'interruptor."""
+per la vista de fitxers privats, que torna a comprovar el permís i l'interruptor. El permís de
+l'autor és per publicar-la a la web del club amb el seu nom de crèdit (P-845, decisió 111); una
+foto pujada amb el text antic, AC14 registra que l'autor ho ha tornat a autoritzar."""
 
 from decimal import Decimal
 
@@ -33,6 +35,13 @@ AUTHOR_HELP = gettext_lazy(
 )
 
 
+# P-845 (decisió 111, provisional): el permís que dona l'autor.
+WEB_PERMISSION = gettext_lazy(
+    "L'autor ha donat permís perquè la foto es publiqui a la web del club amb el seu nom com a "
+    "crèdit. Si no vol que hi surti el nom, sortirà «Foto: %(unknown)s»."
+)
+
+
 def _unknown_author() -> str:
     return business_settings.get(environment_photos.UNKNOWN_AUTHOR)
 
@@ -41,7 +50,6 @@ class PhotoForm(forms.Form):
     photo = forms.FileField(label=gettext_lazy("Foto (JPEG o PNG)"))
     author = forms.CharField(label=gettext_lazy("Autor de la foto"), max_length=120, required=False)
     usage_permission = forms.BooleanField(
-        label=gettext_lazy("L'autor ha donat permís perquè el club la faci servir internament"),
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
     )
     shows_people = forms.BooleanField(label=gettext_lazy("S'hi veuen persones"), required=False)
@@ -51,7 +59,16 @@ class PhotoForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["author"].help_text = AUTHOR_HELP % {"unknown": _unknown_author()}
+        unknown = _unknown_author()
+        self.fields["author"].help_text = AUTHOR_HELP % {"unknown": unknown}
+        self.fields["usage_permission"].label = WEB_PERMISSION % {"unknown": unknown}
+
+
+class ReauthoriseForm(forms.Form):
+    confirm = forms.BooleanField(
+        label=gettext_lazy("Confirmo que l'autor ha autoritzat el text nou"),
+        error_messages={"required": gettext_lazy("Cal confirmar-ho.")},
+    )
 
 
 class RetirePhotoForm(forms.Form):
@@ -106,6 +123,7 @@ def results_view(request, pk):
         writer = can(request.user, ENVIRONMENT)
         context["photo_form"] = PhotoForm() if writer and result is not None else None
         context["retire_form"] = RetirePhotoForm() if writer else None
+        context["reauthorise_form"] = ReauthoriseForm() if writer else None
     return render(request, "activities/environment_results.html", context)
 
 
@@ -160,4 +178,24 @@ def photo_retire_view(request, pk, photo_id):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, _("Foto retirada."))
+    return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_POST
+def photo_reauthorise_view(request, pk, photo_id):
+    """T-M02-58 (P-845): «L'autor ha autoritzat el text nou», amb confirmació i registre."""
+    if not environment_photos.enabled():
+        raise Http404
+    activity = _environmental(pk)
+    photo = get_object_or_404(EnvironmentalPhoto, pk=photo_id, result__activity=activity)
+    try:
+        if not ReauthoriseForm(request.POST).is_valid():
+            raise ValidationError(_("Cal confirmar que l'autor ha autoritzat el text nou."))
+        environment_photos.reauthorise(photo, by=request.user, request=request)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Permís per a la web desat."))
     return see_other("administration:activity_environment", activity.pk)
