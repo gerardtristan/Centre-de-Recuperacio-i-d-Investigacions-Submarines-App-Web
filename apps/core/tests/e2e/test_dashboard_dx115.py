@@ -55,3 +55,15 @@ def test_the_chart_table_total_is_aligned_at_320(page, live_server, transactiona
     assert abs((total["x"] + total["width"]) - (row["x"] + row["width"])) < 2
     align = figure.locator("tfoot th").evaluate("e => getComputedStyle(e).textAlign")
     assert align in ("left", "start")
+
+
+def test_the_chart_table_figures_are_right_aligned_at_1280(page, live_server, transactional_db):
+    """T-DX-204: a la taula del gràfic, la columna «Xifra» (capçalera, files i total) va a la
+    dreta, com qualsevol columna de xifres de la `taula` (`cel-import`, T-M04-15)."""
+    page.set_viewport_size({"width": 1280, "height": 900})
+    _members_panel(page, live_server)
+    figure = page.get_by_role("figure", name="Altes", exact=True)
+    figure.locator("summary", has_text="Veure-ho en una taula").click()
+    for cell in ("thead th:last-child", "tbody td", "tfoot td"):
+        align = figure.locator(cell).first.evaluate("e => getComputedStyle(e).textAlign")
+        assert align in ("right", "end"), cell

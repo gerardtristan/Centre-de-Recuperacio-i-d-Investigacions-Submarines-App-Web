@@ -10,9 +10,9 @@
     <summary>{% translate "Veure-ho en una taula" %}</summary>
     <table class="taula">
       <caption class="visualment-amagat">{{ titol }}</caption>
-      <thead><tr><th scope="col">{% if columna %}{{ columna }}{% else %}{% translate "Categoria" %}{% endif %}</th><th scope="col">{% translate "Xifra" %}</th></tr></thead>
-      <tbody>{% for etiqueta, xifra, percent in files %}<tr><th scope="row" class="cel-nom">{{ etiqueta }}</th><td class="xifra-viva" data-etiqueta="{% translate 'Xifra' %}">{{ xifra }}</td></tr>{% endfor %}</tbody>
-      {% if total %}<tfoot><tr><th scope="row">{% translate "Total" %}</th><td class="xifra-viva">{{ total }}</td></tr></tfoot>{% endif %}
+      <thead><tr><th scope="col">{% if columna %}{{ columna }}{% else %}{% translate "Categoria" %}{% endif %}</th><th scope="col" class="cel-import">{% translate "Xifra" %}</th></tr></thead>
+      <tbody>{% for etiqueta, xifra, percent in files %}<tr><th scope="row" class="cel-nom">{{ etiqueta }}</th><td class="xifra-viva cel-import" data-etiqueta="{% translate 'Xifra' %}">{{ xifra }}</td></tr>{% endfor %}</tbody>
+      {% if total %}<tfoot><tr><th scope="row">{% translate "Total" %}</th><td class="xifra-viva cel-import">{{ total }}</td></tr></tfoot>{% endif %}
     </table>
   </details>
   {% else %}
