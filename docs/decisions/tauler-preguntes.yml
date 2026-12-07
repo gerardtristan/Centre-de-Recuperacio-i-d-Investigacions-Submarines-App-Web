@@ -1594,7 +1594,6 @@ noves:
       Si la junta ha de consultar els resultats (AC14), necessita un camí que no passi per la gestió de
       les activitats; és una pantalla de només lectura i no dona accés a dades personals.
     data: 2026-11-24
-    data: 2026-11-21
   P-570:
     opcions:
       A: "Cada indicador té una llista de panells i surt a tots, amb la mateixa xifra."
@@ -1748,17 +1747,6 @@ noves:
     perque: >-
       És la que impedeix deduir la suma de les cel·les petites restant del total, sense amagar més del
       que cal: una cel·la a zero no és cap persona i no obliga a amagar-ne cap altra.
-    data: 2026-11-24
-  P-650:
-    opcions:
-      A: "No es fa res més ara; es torna a mirar si el dashboard s'obre a la junta o si se n'exporten xifres."
-      B: "Arrodonir els recomptes de persones a múltiples de N."
-      C: "Aplicar la supressió de manera coherent entre períodes (guardar què s'ha amagat abans)."
-      D: "Treure els desglossaments de persones per mes."
-    recomanada: A
-    perque: >-
-      Qui té DB1 ja té accés als mòduls d'on surten les xifres; B i C compliquen molt la lectura i el
-      càlcul per a un risc petit, i D trauria informació útil a la junta.
     data: 2026-11-24
   P-662:
     opcions:
@@ -2104,99 +2092,6 @@ noves:
       És el que va demanar el propietari i les opcions són dades, de manera que la junta les pot canviar
       sense tocar codi; la baixa total sempre és el primer botó i no depèn de cap alternativa.
     data: 2026-11-28
-  P-826:
-    opcions:
-      A: "Un avís a l'alta del doble factor: «Tens N claus d'accés: hi entren sense el codi perquè ja verifiquen que ets tu. Si no les reconeixes, treu-les a Seguretat del compte.», amb l'enllaç."
-      B: "El mateix avís i, a més, un correu al titular quan activa el doble factor amb claus."
-      C: "Preguntar a l'alta si vol treure les claus que ja té (una casella per clau)."
-      D: "Cap avís: «Claus d'accés» ja explica que la clau entra sense el codi."
-    recomanada: A
-    perque: >-
-      Diu el que passarà just quan la persona pot creure el contrari i porta on treure les claus, sense cap
-      pas ni correu nous. B afegeix un correu per un cas rar; C complica l'alta del doble factor; D amaga la
-      informació en una altra pantalla.
-    data: 2026-12-06
-  P-830:
-    opcions:
-      A: "El camp «Àncora» també al bloc «Imatge amb text»: el seu títol en porta l'id, amb les mateixes regles."
-      B: "Només al bloc de títol: a la portada inicial, un bloc de títol «Qui som» a sobre i l'«Imatge amb text» amb un altre títol."
-      C: "Una àncora opcional a tots els blocs (camp comú, com «amagat»)."
-      D: "Només al bloc de títol, i «Qui som» del menú porta a dalt de la portada (sense àncora)."
-    recomanada: A
-    perque: >-
-      És una línia del catàleg i una de la plantilla, no canvia cap text del club i el menú porta on diu. B inventa un
-      títol nou; C obre la porta a àncores a blocs sense títol, que no ajuden a ningú; D deixa «Qui som» sense secció.
-    data: 2026-12-06
-  P-831:
-    opcions:
-      A: "«Galeria d'activitats» al final del menú principal (cau a «Més»); la pàgina es continua dient «Activitats»."
-      B: "Just després d'«Activitats», i la pàgina es passa a dir «Galeria d'activitats»."
-      C: "Fora del menú principal: un enllaç des de la llista d'activitats del 02 («Activitats d'abans»)."
-      D: "Un submenú «Activitats» amb «Properes» (/activitats/) i «Galeria»."
-    recomanada: A
-    perque: >-
-      És una dada del menú que l'editor mou a «Menú» quan vulgui i no toca cap plantilla del 02 ni cap text de la pàgina.
-      B reordena tots els enllaços que van darrere i canvia el títol d'una pàgina en esborrany; C toca el 02; D amaga la
-      llista del 02 un clic més avall.
-    data: 2026-12-06
-  P-832:
-    opcions:
-      A: "Una xifra negativa no té barra (0 %); la fila i la taula diuen l'import amb el signe."
-      B: "La barra de la negativa amb la llargada del valor absolut i el text «−» davant."
-      C: "Barres a banda i banda d'un eix al mig quan el gràfic té alguna xifra negativa (component nou de DISSENY)."
-      D: "Els saldos negatius fora del gràfic: només a la taula."
-    recomanada: A
-    perque: >-
-      No cal cap component nou i no enganya: una barra llarga d'un saldo negatiu es llegiria com un saldo alt. B fa
-      el mateix error si no es llegeix el signe; C és el correcte si els negatius són habituals, però demana una peça
-      nova a DISSENY; D amaga una xifra que el tresorer ha de veure.
-    data: 2026-12-06
-  P-833:
-    opcions:
-      A: "Per mes quan el període té més setmanes que un ajust, 14 per defecte: els trimestres (13 o 14 setmanes) per setmanes; l'any i els darrers 12 mesos per mes."
-      B: "El mateix ajust a 13: un trimestre de 14 setmanes ja va per mes."
-      C: "Sempre per setmanes, amb la targeta plegada a partir de la tretzena fila («Veure'n més»)."
-      D: "Per mes només amb «Aquest any» i «Darrers 12 mesos», escrit al codi i sense ajust."
-    recomanada: A
-    perque: >-
-      Treu les 53 files de l'any, deixa tots els trimestres per setmanes i l'administrador ho canvia sense tocar
-      codi. B parteix els trimestres segons on cau el dilluns; C continua fent una targeta llarga amb una barra per
-      setmana que no es llegeix; D posa al codi una regla que és un valor configurable.
-  P-842:
-    opcions:
-      A: "Val «C.R.I.S.» i, al torn del nucli, l'editen els mateixos rols que la resta d'ajustos de la web (WP1 i el Resp. comunicació)."
-      B: "Només l'administrador."
-      C: "Cap ajust: «C.R.I.S.» escrit al codi."
-      D: "Un ajust comú del club (nom curt de l'entitat), al nucli, que fan servir la web, els correus i els documents."
-    recomanada: A
-    perque: >-
-      És un text de la web, com la resta d'ajustos de la secció, i qui fa la web és qui sap si el club vol un altre nom. B
-      demana l'administrador per un text; C trenca la regla dels valors com a dades; D és més net però toca el nucli i
-      tots els textos que ja diuen «C.R.I.S.».
-    data: 2026-12-06
-  P-843:
-    opcions:
-      A: "Cap pantalla nova ara: el selector de l'editor explica què cal i quin crèdit porta; les fotos entren per les vies que hi ha."
-      B: "Una pantalla «Fotos de la web» (WP3): pujar, completar l'autor i el permís, i retirar, amb «C.R.I.S.» si l'autor no se sap."
-      C: "Pujar una foto des del mateix selector de l'editor, amb l'autor i el permís."
-      D: "Les fotos només entren des del 02 (fotos d'activitats) i des de la càrrega inicial."
-    recomanada: B
-    perque: >-
-      Sense pantalla, ningú no pot posar una foto nova a la web ni corregir-ne l'autor sense tocar codi, i la 110 demana
-      autor i permís registrats a cada foto. A és el que hi ha mentre no es decideix; C barreja triar i pujar en un
-      formulari ja ple; D deixa fora les fotos que no són d'activitats.
-    data: 2026-12-06
-  P-844:
-    opcions:
-      A: "Només els blocs d'imatge i de galeria, com diu la 110."
-      B: "També «Imatge amb text» i les targetes de projectes (les fotos grans d'un bloc)."
-      C: "A totes les fotos, també les targetes d'activitats i de notícies i la miniatura del vídeo."
-      D: "Un crèdit únic al peu de la pàgina amb tots els autors."
-    recomanada: B
-    perque: >-
-      Les fotos grans es veuen com a obra de l'autor i és on s'espera el crèdit; a les miniatures de les targetes el crèdit
-      ja és a la notícia o al detall. A és el que hi ha; C omple les targetes de text petit; D separa el crèdit de la foto.
-    data: 2026-12-06
   P-845:
     opcions:
       A: "Canviar els textos per dir que la foto es pot publicar a la web del club amb el nom de l'autor com a crèdit i demanar aquest permís explícit."
@@ -2208,6 +2103,9 @@ noves:
       Avui el text promet un ús intern que el 07 ja no compleix: el permís ha de dir el que es farà, i la 110 vol
       el nom de l'autor com a crèdit. B treu el crèdit que demana la 110; C afegeix una tria a cada foto; D deixa
       la web sense les fotos de les sortides.
+      Resposta provisional del propietari (07/12/2026, decisió 111): A, amb «Foto: C.R.I.S.» si l'autor
+      no vol el nom; les fotos pujades amb el text antic no es publiquen fins que l'autor ho torni a
+      autoritzar. Confirma: la junta.
     data: 2026-12-06
   P-849:
     opcions:
@@ -2220,6 +2118,9 @@ noves:
       Amb el lligam, l'esborrat troba l'autor sense dependre de ningú i el crèdit passa a «C.R.I.S.»; l'autor de fora
       del club continua com a text. B depèn que algú se'n recordi; C falla amb noms repetits o escrits diferent; D
       treu el crèdit que demana la 110.
+      Resposta provisional del propietari (07/12/2026, decisió 111): A, per a qualsevol persona de la
+      plataforma (camp opcional); en l'esborrat, el crèdit passa a «Foto: C.R.I.S.» i la foto surt a
+      l'exportació; un autor de fora queda com a text lliure. Confirmen: la junta i la gestoria.
     data: 2026-12-06
   P-846:
     opcions:
@@ -2232,16 +2133,16 @@ noves:
       És la lectura literal de la 110 i la que envia menys correus sense consentiment mentre la gestoria no confirma la
       P-710. B i C amplien la base de l'art. 21.2 LSSI a persones que potser ja no volen cap relació amb el club; si
       la gestoria ho admet, és un canvi petit de codi i les dades no es toquen.
+      Resposta provisional del propietari (07/12/2026, decisió 111): A, com està. Confirma: la gestoria.
     data: 2026-12-06
-  P-847:
+  P-870:
     opcions:
-      A: "Amagar també el total (i el gràfic) d'un desglossament quan hi ha cap grup amagat o «menys de N»."
-      B: "Arrodonir els totals i els grups visibles (p. ex. a múltiples de 5) quan el desglossament té cap grup amagat."
-      C: "Acceptar-ho com està: només ho veu qui té DB1 (junta i administració), que ja pot veure les dades al seu mòdul."
-      D: "Una altra: no deixar triar períodes que se solapin amb un altre de més curt (només mesos tancats o trimestres sencers)."
+      A: "Al peu de la lletra de la 111: el múltiple de 5 més proper, també «≈ 0» per a un total d'1 o 2."
+      B: "Un total d'1 a 4 amb algun grup amagat surt «menys de 5», com un grup petit; a partir de 5, «≈» i el múltiple de 5."
+      C: "Mai «≈ 0»: un total d'1 o 2 surt «≈ 5»."
     recomanada: B
     perque: >-
-      A és la més estricta però buida el total de la majoria de panells d'un club petit, on gairebé sempre hi ha
-      algun mes per sota de 3. B trenca la resta exacta entre períodes i manté l'ordre de magnitud, que és el que es
-      vol veure al dashboard. C depèn que el dashboard no s'obri mai a més rols; D limita massa la pantalla.
-    data: 2026-12-06
+      «≈ 0» al costat d'un grup «menys de N» es llegeix com «cap» i no és veritat; «menys de 5» fa servir el
+      mateix patró que els grups petits i no deixa deduir res. C exagera la xifra. A és el que va escriure el
+      propietari i es construeix així mentre no diu res més.
+    data: 2026-12-07
