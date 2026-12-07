@@ -32,8 +32,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
+from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext, pgettext
 from PIL import Image, ImageOps
 
 from apps.activities import public as activities
@@ -77,7 +78,13 @@ def unknown_author() -> str:
 
 def credit(author: str, own: str = "") -> str:
     """El crèdit d'una foto publicada (RN-M07-05): el seu, si en té, o «Foto: autor»."""
-    return own or _("Foto: %(author)s") % {"author": author}
+    return own or credits([author])
+
+
+def credits(authors: list[str]) -> str:
+    """«Foto: A» o, amb més d'un autor, «Fotos: A, B i C» (T-M07-40b)."""
+    names = get_text_list(authors, pgettext("darrer element d'una llista", "i"))
+    return ngettext("Foto: %(authors)s", "Fotos: %(authors)s", len(authors)) % {"authors": names}
 
 
 def require(actor):

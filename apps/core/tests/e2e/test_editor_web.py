@@ -258,7 +258,7 @@ def test_t_m07_40_image_and_gallery_blocks_show_the_photo_credit(
     image = page.locator("figure.bloc-image figcaption")
     expect(image).to_have_text("Estrella al Cap de Creus · Foto: Autora Inventada")
     expect(page.locator("figure.bloc-gallery figcaption")).to_have_text(
-        "Fauna · Foto: C.R.I.S. · Foto: Autora Inventada"
+        "Fauna · Fotos: C.R.I.S. i Autora Inventada"
     )
     for img in page.locator("figure img").all():
         page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle())
