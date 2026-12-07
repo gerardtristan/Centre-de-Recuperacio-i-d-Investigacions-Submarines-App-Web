@@ -8,6 +8,9 @@ from django.core.cache import cache
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from apps.dashboard import panels
+from apps.members.services import MemberStats
+
 from .conftest import login_admin, make_admin
 
 pytestmark = pytest.mark.e2e
@@ -42,3 +45,32 @@ def test_the_treasurer_opens_the_dashboard(page, live_server, transactional_db, 
     expect(table.get_by_role("columnheader", name="Mes")).to_be_visible()
     expect(table.get_by_role("rowheader", name="Total")).to_be_visible()
     review("dashboard-socis-grafics")
+
+
+def test_p847_a_total_with_hidden_groups_is_rounded(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """P-847 (decisió 111): «Socis actius per tipus» té un grup petit («menys de 3») i un d'amagat;
+    el total, 162 de debò, surt «≈ 160» dins de `.grafic-total` i a la taula alternativa, i la
+    targeta «Socis actius» del panell general, que n'és la suma, també. Recomptes inventats."""
+    by_type = {("full", "active"): 120, ("supporter", "active"): 40, ("youth", "active"): 2}
+    stats = MemberStats(by_type, 0, 0)
+    monkeypatch.setattr(panels.members, "stats", lambda on: stats)
+    cache.clear()
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    url = reverse("administration:dashboard_panel", args=["members"])
+    page.goto(f"{live_server.url}{url}")
+    chart = page.get_by_role("figure", name="Socis actius per tipus")
+    expect(chart.locator(".grafic-valor")).to_have_text(["120", "amagat", "menys de 3"])
+    expect(chart.locator(".grafic-total")).to_have_text("Total: ≈ 160")
+    chart.get_by_text("Veure-ho en una taula").click()
+    expect(chart.locator("tbody td")).to_have_text(["120", "amagat", "menys de 3"])
+    expect(chart.locator("tfoot td")).to_have_text("≈ 160")
+    review("dashboard-total-aproximat")
+    page.goto(f"{live_server.url}{reverse('administration:dashboard')}")
+    card = page.locator(
+        ".targeta", has=page.get_by_role("heading", name="Socis actius", exact=True)
+    )
+    expect(card.locator(".parrilla-xifra")).to_have_text("≈ 160")
+    review("dashboard-total-aproximat-general")
