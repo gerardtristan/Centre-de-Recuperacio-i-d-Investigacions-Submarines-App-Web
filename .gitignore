@@ -42,6 +42,9 @@ staticfiles/
 # Fitxers locals de desenvolupament (emmagatzematge privat simulat)
 var/
 
+# Galeria de pantalles muntada en local per publicar-la (captures de l'e2e amb dades inventades): no es puja
+/tmp/
+
 # Línia cronològica generada en local sense xifrar: no es puja (tools/linia-cronologica/README.md)
 CRIS_linia_cronologica.html
 
