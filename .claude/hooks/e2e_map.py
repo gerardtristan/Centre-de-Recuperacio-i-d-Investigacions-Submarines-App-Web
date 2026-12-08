@@ -322,6 +322,11 @@ MAP = {
         "static/css/grafic.css",
         "templates/_grafic_barres.html",
     ),
+    "test_selector_persones_dx205.py": (
+        "templates/_selector_persones*.html",
+        "static/js/selector-persones.js",
+        "templates/previews/selector_persones.html",
+    ),
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",
         "templates/activities/environment_results.html",

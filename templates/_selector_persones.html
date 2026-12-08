@@ -1,0 +1,23 @@
+{% load i18n %}
+{# Selector de persones amb cerca (T-DX-205, P-880 = B, decisió 112; design-system §6.32). #}
+{# Paràmetres: id, nom (el camp ocult amb l'id de la persona), etiqueta, url (la cerca, GET ?q=), i opcionals triada i jo ({id, nom, numero}), drecera i desactivat. #}
+{# Cap llista abans d'escriure: els resultats només arriben del servidor, que exigeix 3 lletres o el número, en torna 10 com a molt i comprova el permís. #}
+<fieldset class="selector-persones" id="{{ id }}" data-selector-persones data-url="{{ url }}"{% if desactivat %} disabled{% endif %}>
+  <legend>{{ etiqueta }}</legend>
+  <input type="hidden" name="{{ nom }}" value="{{ triada.id|default_if_none:'' }}" data-sp-valor>
+  <div class="selector-persones-triada" data-sp-triada{% if not triada %} hidden{% endif %}>
+    <span class="selector-persones-xip"><span data-sp-nom>{{ triada.nom }}</span> <span class="selector-persones-numero" data-sp-numero>{% if triada.numero %}{% blocktranslate with n=triada.numero %}núm. {{ n }}{% endblocktranslate %}{% endif %}</span></span>
+    <button type="button" class="boto boto-petit" data-sp-treu>{% translate "Treu" %}<span class="visualment-amagat" data-sp-treu-nom> {{ triada.nom }}</span></button>
+  </div>
+  <div class="camp" data-sp-cerca{% if triada %} hidden{% endif %}>
+    <label for="{{ id }}-q">{% translate "Nom o número de soci" %}</label>
+    <input id="{{ id }}-q" type="search" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="{{ id }}-ajuda" aria-controls="{{ id }}-resultats" data-sp-consulta>
+    <div class="ajuda" id="{{ id }}-ajuda">{% translate "Escriu almenys 3 lletres del nom o el número de soci." %}</div>
+  </div>
+  {% if jo %}<div data-sp-drecera{% if triada %} hidden{% endif %}><button type="button" class="boto boto-petit" data-sp-jo data-id="{{ jo.id }}" data-nom="{{ jo.nom }}" data-numero="{% if jo.numero %}{% blocktranslate with n=jo.numero %}núm. {{ n }}{% endblocktranslate %}{% endif %}">{% if drecera %}{{ drecera }}{% else %}{% translate "Soc jo" %}{% endif %}</button></div>{% endif %}
+  <div class="selector-persones-resultats" id="{{ id }}-resultats" aria-live="polite" data-sp-resultats>{% if estat_previa %}{% include "_selector_persones_estat.html" with estat=estat_previa %}{% elif estat %}{% include "_selector_persones_resultats.html" %}{% endif %}</div>
+  <template data-sp-estat="carregant">{% include "_selector_persones_estat.html" with estat="carregant" %}</template>
+  <template data-sp-estat="error">{% include "_selector_persones_estat.html" with estat="error" %}</template>
+  <template data-sp-estat="sessio">{% include "_selector_persones_estat.html" with estat="sessio" %}</template>
+  <template data-sp-estat="denegat">{% include "_selector_persones_estat.html" with estat="denegat" %}</template>
+</fieldset>
