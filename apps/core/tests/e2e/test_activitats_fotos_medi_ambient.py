@@ -98,6 +98,10 @@ def test_the_manager_finds_the_author_and_the_credit_is_their_name(
     sp.get_by_label("Nom o número de soci").fill("mart")
     option = sp.get_by_role("button", name=re.compile("Martina Roca Inventada"))
     expect(option).to_be_visible()
+    # T-DX-209: el camp de cerca, de l'amplada dels altres camps del formulari
+    author = page.get_by_label("Autor de la foto", exact=True).bounding_box()["width"]
+    search = sp.get_by_label("Nom o número de soci").bounding_box()["width"]
+    assert abs(author - search) <= 1, (author, search)
     review("autor-cerca")
     option.click()
     expect(sp.get_by_role("button", name=re.compile("^Treu"))).to_be_focused()

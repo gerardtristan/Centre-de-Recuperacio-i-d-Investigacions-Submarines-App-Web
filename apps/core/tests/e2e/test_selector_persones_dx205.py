@@ -104,3 +104,9 @@ def test_session_denied_and_error_states(page, selector, page_checks, q, message
     sp.get_by_label("Nom o número de soci").fill(q)
     expect(sp.locator(".avis", has_text=message)).to_be_visible()
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)
+
+
+def test_the_selector_is_as_wide_as_a_form_field(selector):
+    """T-DX-209: a «Fotos de la sortida» era més estret que els altres camps (68ch, no 40rem)."""
+    sp, _ = selector
+    assert sp.evaluate("e => getComputedStyle(e).maxInlineSize") == "640px"  # --amplada-formulari
