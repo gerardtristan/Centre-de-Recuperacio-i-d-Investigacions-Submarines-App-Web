@@ -7,14 +7,12 @@ a l'administració i amb WP1a (`website.pages`) o WP3 (`website.media`); sense, 
 
 import uuid
 
-from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden
-from django.shortcuts import render
+from django.http import FileResponse, Http404, HttpResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from apps.activities import public as activities
 from apps.core.permissions import has_perm
-from apps.members import services as people
 
 from . import blocks as catalog
 from . import media, pages
@@ -52,16 +50,3 @@ def photo_view(request, ref):
         response = HttpResponse(found[1], content_type=found[0].content_type)
     response["X-Content-Type-Options"] = "nosniff"
     return response
-
-
-@never_cache
-@require_GET
-def author_search_view(request):
-    """T-M07-47 (P-880 B, decisió 112): el selector de l'autor d'una foto de la web, amb WP3.
-    Sense permís, 403 (contracte del selector, sistema de disseny §6.32); sense sessió, la
-    redirecció a l'entrada de sempre (`LoginRequiredMiddleware`). La cerca i els seus límits són
-    del servei."""
-    if not has_perm(request.user, media.PERMISSION, write=True):
-        return HttpResponseForbidden()
-    context = people.search_people(request.GET.get("q", ""))
-    return render(request, "_selector_persones_resultats.html", context)

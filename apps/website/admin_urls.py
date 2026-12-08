@@ -68,8 +68,6 @@ urlpatterns = [
         page_editors_views.page_editors_view,
         name="website_page_editors",
     ),
-    # T-M07-47 (WP3; P-880 B): el selector de l'autor d'una foto.
-    path("web/cerca-autor/", photo_views.author_search_view, name="website_author_search"),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
     # T-M07-29 (WP1): activitats destacades.

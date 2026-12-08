@@ -3,6 +3,7 @@ un número de soci, com a màxim 10 persones, cadascuna només amb el nom i el n
 sencera, mai una persona anonimitzada ni tècnica. Només dades inventades."""
 
 import pytest
+from django.urls import NoReverseMatch, reverse
 
 from apps.activities.tests.helpers import a_member
 from apps.core.models import Person
@@ -75,3 +76,23 @@ def test_selectable_person_refuses_what_does_not_exist(pk):
 def test_selectable_person_accepts_an_active_person():
     anna = person("Anna")
     assert services.selectable_person(str(anna.pk)) == anna
+
+
+# --- Revisió de la T-M02-61 i la T-M07-47 -------------------------------------------------------
+
+
+def test_a_very_long_number_is_cut_and_never_a_500():
+    found = services.search_people("9" * 5000)  # `int()` d'un text de més de 4300 xifres peta
+    assert found["estat"] == "buit" and len(found["q"]) == services.PEOPLE_SEARCH_MAX_LENGTH
+
+
+@pytest.mark.parametrize("q", ["ann_", "an%a", "an\\a"])
+def test_wildcards_do_not_widen_the_search(q):
+    person("Anna")
+    assert services.search_people(q)["estat"] == "buit"
+
+
+def test_the_web_has_no_search_until_its_upload_screen():
+    """La cerca de la web es fa amb la pantalla de pujada (P-843): fins llavors, cap punt obert."""
+    with pytest.raises(NoReverseMatch):
+        reverse("administration:website_author_search")

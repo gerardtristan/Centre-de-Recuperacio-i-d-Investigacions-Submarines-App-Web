@@ -3,17 +3,20 @@ AC14 per escriure sobre la sortida (sense, 403; sense sessió, la redirecció a 
 a la pujada, l'id triat es torna a comprovar al servidor. Només dades inventades."""
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from apps.activities.models import EnvironmentalPhoto
+from apps.activities.tests.helpers import an_outing
 from apps.core.models import Person
+from apps.core.permission_catalog import CATALOG
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.members.tests.test_people_search_112 import person
 
 from .test_environment import manager  # noqa: F401 (fixture)
 from .test_environment_photo_views import post_photo
-from .test_environment_photos import outing, switch_on  # noqa: F401 (fixture)
+from .test_environment_photos import outing, switch_on, upload  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
 FETCH = {"X-Requested-With": "fetch"}
@@ -114,3 +117,23 @@ def test_a_technical_person_gets_no_shortcut(outing, switch_on, make_admin):  # 
     account = make_admin("courses_manager")
     Person.objects.filter(pk=account.person_id).update(origin=Person.Origin.TECHNICAL)
     assert "data-sp-jo" not in page(admin_client(account), outing)
+
+
+# --- Revisió --------------------------------------------------------------------------------
+
+
+def test_a_non_environmental_activity_is_not_found(manager, switch_on):  # noqa: F811
+    other = an_outing(manager)
+    assert search(admin_client(manager), other, "anna").status_code == 404
+
+
+def test_the_service_refuses_a_technical_person(outing, manager, switch_on):  # noqa: F811
+    technical = person("Tecnica", origin=Person.Origin.TECHNICAL)
+    with pytest.raises(ValidationError):
+        upload(outing, manager, author="", author_person=technical)
+    assert not EnvironmentalPhoto.objects.exists()
+
+
+def test_ac14_is_marked_as_touching_personal_data():
+    """Amb AC14 es busquen persones: l'editor de la matriu ho ha d'avisar (RN-RP-07 i 11)."""
+    assert CATALOG["activities.environment.manage"].touches_personal_data

@@ -724,6 +724,7 @@ def on_fee_returned(annual_fee_id) -> None:
 # Límits de privacitat que va fixar el propietari (112): regla de seguretat, no valor de negoci.
 PEOPLE_SEARCH_MIN_LETTERS = 3
 PEOPLE_SEARCH_LIMIT = 10
+PEOPLE_SEARCH_MAX_LENGTH = 100  # el `maxlength` del camp de cerca (T-DX-205)
 
 
 def _selectable_people():
@@ -738,7 +739,7 @@ def search_people(q) -> dict:
     (com a màxim `PEOPLE_SEARCH_LIMIT`, cadascun només amb `id`, `nom` i `numero`, buit si no és
     soci) i `mes` (n'hi havia més). Sense almenys `PEOPLE_SEARCH_MIN_LETTERS` lletres, o un número
     de soci, no es consulta cap persona: mai una llista sencera."""
-    q = (q or "").strip()
+    q = (q or "").strip()[:PEOPLE_SEARCH_MAX_LENGTH]
     context = {"q": q, "estat": "curt", "resultats": [], "mes": False}
     people = _selectable_people()
     if q.isascii() and q.isdigit():

@@ -2159,5 +2159,8 @@ noves:
     perque: >-
       L'autor d'una foto pot no ser soci (un alumne o un convidat) i, sense ell a la cerca, la seva foto no es
       lliga i un esborrat RGPD no la troba. El resultat només ensenya el nom i el número, com a màxim 10, després
-      d'escriure 3 lletres o el número; mai una llista sencera ni cap persona anonimitzada.
+      d'escriure 3 lletres o el número; mai una llista sencera ni cap persona anonimitzada. Risc que queda, sigui
+      quina sigui la resposta: amb moltes cerques curtes es poden recollir noms, i la consulta (GET) queda als
+      registres d'accés del servidor intermediari. Es pot afegir a la resposta «límit per compte i registre de
+      cerques».
     data: 2026-12-08
