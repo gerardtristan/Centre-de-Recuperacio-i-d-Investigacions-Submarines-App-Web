@@ -734,11 +734,19 @@ def _selectable_people():
     )
 
 
-def search_people(q) -> dict:
-    """El context del fragment del selector: `q`, `estat` («curt», «buit» o «ok»), `resultats`
-    (com a màxim `PEOPLE_SEARCH_LIMIT`, cadascun només amb `id`, `nom` i `numero`, buit si no és
-    soci) i `mes` (n'hi havia més). Sense almenys `PEOPLE_SEARCH_MIN_LETTERS` lletres, o un número
-    de soci, no es consulta cap persona: mai una llista sencera."""
+# T-M02-62 (P-895, decisió 113): cada cerca que consulta persones deixa una fila (qui, quan i
+# quants resultats; mai el text ni cap persona). Les refusades pel límit, una altra acció, perquè
+# no allarguin el bloqueig: el límit compta només les cerques fetes de l'última hora.
+PEOPLE_SEARCHED = "members.people_search"
+PEOPLE_SEARCH_REFUSED = "members.people_search_refused"
+
+
+def search_people(q, *, account) -> dict:
+    """El context del fragment del selector: `q`, `estat` («curt», «buit», «ok» o «massa»),
+    `resultats` (com a màxim `PEOPLE_SEARCH_LIMIT`, cadascun només amb `id`, `nom` i `numero`,
+    buit si no és soci) i `mes` (n'hi havia més). Sense almenys `PEOPLE_SEARCH_MIN_LETTERS`
+    lletres, o un número de soci, no es consulta cap persona: mai una llista sencera. Amb més de
+    `members.people_search_per_hour` cerques del compte a l'última hora, «massa» i cap persona."""
     q = (q or "").strip()[:PEOPLE_SEARCH_MAX_LENGTH]
     context = {"q": q, "estat": "curt", "resultats": [], "mes": False}
     people = _selectable_people()
@@ -749,11 +757,23 @@ def search_people(q) -> dict:
         people = people.annotate(full_name=full_name).filter(full_name__icontains=q)
     else:
         return context
+    # shortcut: comptar i després registrar no bloqueja; dues cerques alhora poden passar el límit
+    # per una. Si cal exacte, un `select_for_update` del compte.
+    done = AuditEntry.objects.filter(
+        action=PEOPLE_SEARCHED,
+        actor_account=account,
+        created_at__gt=timezone.now() - datetime.timedelta(hours=1),
+    ).count()
+    if done >= member_settings.people_search_per_hour():
+        audit.record(PEOPLE_SEARCH_REFUSED, actor=account, details={"results": 0})
+        context["estat"] = "massa"
+        return context
     rows = people.order_by("last_name", "first_name", "pk").values_list(*_CHOICE_FIELDS)
     rows = [_choice(*row) for row in rows[: PEOPLE_SEARCH_LIMIT + 1]]
     context["mes"] = len(rows) > PEOPLE_SEARCH_LIMIT
     context["resultats"] = rows[:PEOPLE_SEARCH_LIMIT]
     context["estat"] = "ok" if rows else "buit"
+    audit.record(PEOPLE_SEARCHED, actor=account, details={"results": len(context["resultats"])})
     return context
 
 

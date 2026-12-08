@@ -23,6 +23,7 @@ CONTEXT = {
         ("resultats", _("Resultats: només nom i número"), {"estat": "ok", "resultats": _TRES}),
         ("mes", _("Més de 10: en surten 10"), {"estat": "ok", "resultats": _DEU, "mes": True}),
         ("buit", _("Cap coincidència"), {"estat": "buit", "resultats": []}),
+        ("massa", _("Massa cerques"), {"estat": "massa", "resultats": []}),  # T-M02-62 (P-895)
         ("error", _("Error"), {"estat_previa": "error"}),
         ("sessio", _("Sessió caducada"), {"estat_previa": "sessio"}),
         ("denegat", _("Accés denegat"), {"estat_previa": "denegat"}),
