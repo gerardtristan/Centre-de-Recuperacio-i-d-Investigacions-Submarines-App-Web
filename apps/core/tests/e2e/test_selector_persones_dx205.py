@@ -2,7 +2,7 @@
 (design-system §6.32). La cerca del servidor la fan la T-M02-61 i la T-M07-47; aquí la ruta
 s'intercepta i respon amb el fragment de veritat (o amb 401, 403 i 500). Persones inventades."""
 
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs
 
 import pytest
 from django.template.loader import render_to_string
@@ -23,7 +23,9 @@ STATUS = {"sessio": 302, "sessio401": 401, "denegat": 403, "error": 500}
 
 def _fake_search(asked):
     def handle(route):
-        q = parse_qs(urlparse(route.request.url).query)["q"][0]
+        assert route.request.method == "POST" and "?" not in route.request.url  # P-895
+        assert route.request.headers.get("x-csrftoken")
+        q = parse_qs(route.request.post_data)["q"][0]
         asked.append(q)
         if q in STATUS:
             headers = {"Location": "/entrar/"} if STATUS[q] == 302 else {}
@@ -100,7 +102,7 @@ def test_session_denied_and_error_states(page, selector, page_checks, q, message
     sp, _ = selector
     # La resposta d'error que la prova demana: ni la resposta ni el que Chromium en diu compten
     page_checks.expect(STATUS[q], "/en-construccio/selector-persones/cerca/")
-    page_checks.ignore(f"selector-persones/cerca/?q={q}")
+    page_checks.ignore("selector-persones/cerca/")
     sp.get_by_label("Nom o número de soci").fill(q)
     expect(sp.locator(".avis", has_text=message)).to_be_visible()
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)
