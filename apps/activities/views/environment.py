@@ -50,15 +50,8 @@ def _unknown_author() -> str:
 class PhotoForm(forms.Form):
     photo = forms.FileField(label=gettext_lazy("Foto (JPEG o PNG)"))
     author = forms.CharField(label=gettext_lazy("Autor de la foto"), max_length=120, required=False)
-    # P-849 (decisió 111): lliga la foto a qui la puja. Selector d'una altra persona: P-880.
-    is_author = forms.BooleanField(
-        label=gettext_lazy("Soc jo l'autor de la foto"), required=False,
-        help_text=gettext_lazy(
-            "La foto queda lligada a la teva persona: si algun dia s'esborren les teves dades, el "
-            "crèdit deixarà de portar el teu nom."
-        ),
-    )  # fmt: skip
-    # P-880 B (decisió 112): la persona triada al selector; «Soc jo», si hi és, mana.
+    # P-849 (decisió 111) i P-880 B (decisió 112): la persona triada al selector (T-DX-205), també
+    # amb la drecera «Soc jo». El servidor la torna a comprovar com qualsevol altre id.
     author_person = forms.IntegerField(required=False, widget=forms.HiddenInput)
     usage_permission = forms.BooleanField(
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
@@ -143,6 +136,8 @@ def results_view(request, pk):
         context["photos"] = list(environment_photos.photos_for(activity))
         context["photo_form"] = PhotoForm() if writer and result is not None else None
         context["writer"] = writer
+        if context["photo_form"] is not None:
+            context["me"] = people.person_choice(request.user.person_id)
         if writer:  # un formulari per fila, amb identificadors propis (revisió T-M02-58)
             for photo in context["photos"]:
                 photo.retire_form = RetirePhotoForm(auto_id=f"retira-{photo.pk}-%s")
@@ -172,7 +167,7 @@ def photo_upload_view(request, pk):
                 activity, data["photo"], by=request.user, author=data["author"],
                 usage_permission=data["usage_permission"], shows_people=data["shows_people"],
                 people_consent=data["people_consent"], request=request,
-                author_person=request.user.person if data["is_author"] else data["author_person"],
+                author_person=data["author_person"],
             )  # fmt: skip
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))

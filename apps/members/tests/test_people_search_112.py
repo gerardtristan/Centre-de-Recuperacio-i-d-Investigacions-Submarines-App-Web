@@ -11,18 +11,6 @@ from apps.members import services
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
-def selector_template(settings, tmp_path):
-    """shortcut: el fragment de DESIGN (`_selector_persones_resultats.html`, T-DX-205) encara no és
-    a master; aquest el substitueix a les proves. Fora quan hi sigui."""
-    (tmp_path / "_selector_persones_resultats.html").write_text(
-        "{{ estat }}|{% for r in resultats %}{{ r.nom }} {{ r.numero }};{% endfor %}|{{ mes }}",
-        encoding="utf-8",
-    )
-    engine = settings.TEMPLATES[0]
-    settings.TEMPLATES = [{**engine, "DIRS": [tmp_path, *engine["DIRS"]]}]
-
-
 def person(first, last="Cercable", **fields):
     fields.setdefault("origin", Person.Origin.IN_PERSON)
     return Person.objects.create(first_name=first, last_name=last, **fields)

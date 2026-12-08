@@ -1,6 +1,7 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). #}
+{% load i18n static %}
+{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». #}
+{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Resultats ambientals" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -74,7 +75,14 @@
         <form class="formulari" method="post" enctype="multipart/form-data" action="{% url 'administration:activity_environment_photo' activity.pk %}" novalidate>
           {% csrf_token %}
           <h3>{% translate "Afegeix una foto" %}</h3>
-          {% for field in photo_form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}{% for field in photo_form.hidden_fields %}{{ field }}{% endfor %}
+          {% for field in photo_form.visible_fields %}
+            {% include "accounts/_camp.html" %}
+            {% if field.name == "author" %}
+              {% url 'administration:activity_environment_photo_author_search' activity.pk as author_search %}
+              {% include "_selector_persones.html" with id="autor-plataforma" nom="author_person" etiqueta=_("Autor de la foto a la plataforma (opcional)") url=author_search jo=me drecera=_("Soc jo l'autor de la foto") %}
+              <p class="text-2">{% translate "Si tries una persona, la foto hi queda lligada: si algun dia se n'esborren les dades, el crèdit deixarà de portar el seu nom." %}</p>
+            {% endif %}
+          {% endfor %}
           <p class="text-2">{% translate "En desar-la se'n treuen les dades de l'arxiu (lloc, càmera i data)." %}</p>
           <div class="accions"><button class="boto" type="submit">{% translate "Desa la foto" %}</button></div>
         </form>

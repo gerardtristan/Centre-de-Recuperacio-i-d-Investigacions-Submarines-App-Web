@@ -2,7 +2,10 @@
 l'interruptor encès només per a la prova): la responsable puja una foto sense autor conegut (es desa
 «C.R.I.S.», T-M02-57) i amb el permís per a la web (T-M02-58, P-845), la veu a la llista i la
 retira amb motiu. Una foto pujada amb el text antic, hi registra que l'autor ha autoritzat el text
-nou. Pantalles a 1280, 390 i 320 px. Dades inventades."""
+nou. L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112).
+Pantalles a 1280, 390 i 320 px. Dades inventades."""
+
+import re
 
 import pytest
 from django.urls import reverse
@@ -17,16 +20,15 @@ from apps.activities.models import (
 )
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_card_photos import JPEG
-from apps.core.models import Setting
+from apps.core.models import Person, Setting
 
 from .conftest import login_admin, make_admin
 
 pytestmark = pytest.mark.e2e
 
 
-def test_the_manager_uploads_and_retires_a_photo(
-    page, live_server, transactional_db, review, tmp_path
-):
+def _photos_page(page, live_server, tmp_path):
+    """La responsable, a la pantalla de resultats d'una sortida feta; torna la foto per pujar."""
     Setting.objects.filter(key=environment_photos.SWITCH).update(initial_value=True)
     manager = make_admin("cursos.prova", "courses_manager")
     outing = an_outing(
@@ -38,11 +40,17 @@ def test_the_manager_uploads_and_retires_a_photo(
     environment.record_results(outing, by=manager, waste_grams=12500)
     photo = tmp_path / "foto.jpg"
     photo.write_bytes(JPEG)
-
     login_admin(page, live_server.url, manager.login)
     page.goto(
         f"{live_server.url}{reverse('administration:activity_environment', args=[outing.pk])}"
     )
+    return photo
+
+
+def test_the_manager_uploads_and_retires_a_photo(
+    page, live_server, transactional_db, review, tmp_path
+):
+    photo = _photos_page(page, live_server, tmp_path)
     expect(page.get_by_role("heading", name="Fotos de la sortida")).to_be_visible()
     page.get_by_label("Foto (JPEG o PNG)").set_input_files(str(photo))
     # T-M02-57 (P-41, decisió 110): si no se sap l'autor, es deixa buit i es desa «C.R.I.S.».
@@ -52,8 +60,9 @@ def test_the_manager_uploads_and_retires_a_photo(
         page.get_by_text("Si no vol que hi surti el nom, sortirà «Foto: C.R.I.S.»")
     ).to_be_visible()
     expect(page.get_by_text("Ús intern del club")).to_have_count(0)
-    # T-M02-59 (P-849): la foto es pot lligar a qui la puja; aquí l'autor no se sap.
-    expect(page.get_by_label("Soc jo l'autor de la foto")).not_to_be_checked()
+    # T-M02-61 (P-880 B): l'autor de la plataforma és opcional; aquí no se sap.
+    expect(page.get_by_role("group", name="Autor de la foto a la plataforma")).to_be_visible()
+    expect(page.locator("[data-sp-valor]")).to_have_value("")
     page.get_by_label(
         "L'autor ha donat permís perquè la foto es publiqui a la web del club"
     ).check()
@@ -75,3 +84,29 @@ def test_the_manager_uploads_and_retires_a_photo(
     page.get_by_role("button", name="Retira-la").click()
     expect(page.get_by_text("Foto retirada.")).to_be_visible()
     expect(page.get_by_text("Encara no hi ha cap foto.")).to_be_visible()
+
+
+def test_the_manager_finds_the_author_and_the_credit_is_their_name(
+    page, live_server, transactional_db, review, tmp_path
+):
+    """T-M02-61 (P-880 B, decisió 112): 3 lletres, una persona triada i, en desar, el crèdit."""
+    Person.objects.create(first_name="Martina", last_name="Roca Inventada", origin="in_person")
+    photo = _photos_page(page, live_server, tmp_path)
+    sp = page.get_by_role("group", name="Autor de la foto a la plataforma")
+    expect(sp.get_by_role("button", name="Soc jo l'autor de la foto")).to_be_visible()
+    expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
+    sp.get_by_label("Nom o número de soci").fill("mart")
+    option = sp.get_by_role("button", name=re.compile("Martina Roca Inventada"))
+    expect(option).to_be_visible()
+    review("autor-cerca")
+    option.click()
+    expect(sp.get_by_role("button", name=re.compile("^Treu"))).to_be_focused()
+    page.get_by_label("Foto (JPEG o PNG)").set_input_files(str(photo))
+    page.get_by_label(
+        "L'autor ha donat permís perquè la foto es publiqui a la web del club"
+    ).check()
+    page.get_by_role("button", name="Desa la foto").click()
+    expect(page.get_by_text("Foto desada.")).to_be_visible()
+    expect(page.get_by_role("cell", name="Martina Roca Inventada")).to_be_visible()
+    assert EnvironmentalPhoto.objects.get().author_person.first_name == "Martina"
+    review("autor-credit")

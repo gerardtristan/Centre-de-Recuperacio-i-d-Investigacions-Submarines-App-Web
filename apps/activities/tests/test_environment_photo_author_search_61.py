@@ -9,7 +9,7 @@ from apps.activities.models import EnvironmentalPhoto
 from apps.core.models import Person
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
-from apps.members.tests.test_people_search_112 import person, selector_template  # noqa: F401
+from apps.members.tests.test_people_search_112 import person
 
 from .test_environment import manager  # noqa: F401 (fixture)
 from .test_environment_photo_views import post_photo
@@ -24,7 +24,7 @@ def search(client, outing, q):  # noqa: F811
     return client.get(url, {"q": q}, headers=FETCH)
 
 
-def test_the_fragment_has_only_name_and_number(outing, manager, switch_on, selector_template):  # noqa: F811
+def test_the_fragment_has_only_name_and_number(outing, manager, switch_on):  # noqa: F811
     anna = person("Anna", contact_email="anna.cercable@example.org", phone="600111222")
     response = search(admin_client(manager), outing, "anna")
     assert response.status_code == 200
@@ -35,7 +35,7 @@ def test_the_fragment_has_only_name_and_number(outing, manager, switch_on, selec
     assert "anna.cercable@example.org" not in html and "600111222" not in html
 
 
-def test_short_query_and_the_eleventh_name(outing, manager, switch_on, selector_template):  # noqa: F811
+def test_short_query_and_the_eleventh_name(outing, manager, switch_on):  # noqa: F811
     client = admin_client(manager)
     assert search(client, outing, "an").context["estat"] == "curt"
     for n in range(11):
@@ -88,14 +88,29 @@ def test_a_person_who_cannot_be_chosen_is_refused(outing, manager, switch_on, wh
     assert not EnvironmentalPhoto.objects.exists()
 
 
-def test_i_am_the_author_wins_over_the_chosen_person(outing, manager, switch_on):  # noqa: F811
-    anna = person("Anna")
-    post_photo(admin_client(manager), outing, author="", is_author="on", author_person=anna.pk)
-    assert EnvironmentalPhoto.objects.get().author_person == manager.person
+def page(client, outing):  # noqa: F811
+    url = reverse("administration:activity_environment", args=[outing.pk])
+    return client.get(url).content.decode()
 
 
-def test_the_form_carries_the_hidden_field_without_a_label(outing, manager, switch_on):  # noqa: F811
-    page = reverse("administration:activity_environment", args=[outing.pk])
-    html = admin_client(manager).get(page).content.decode()
-    assert 'type="hidden" name="author_person"' in html
-    assert 'for="id_author_person"' not in html
+def test_the_form_has_the_selector_and_no_list(outing, manager, switch_on):  # noqa: F811
+    person("Anna")
+    html = page(admin_client(manager), outing)
+    search_url = reverse(
+        "administration:activity_environment_photo_author_search", args=[outing.pk]
+    )
+    assert f'data-url="{search_url}"' in html and "js/selector-persones.js" in html
+    assert html.count('name="author_person"') == 1 and 'type="hidden" name="author_person"' in html
+    assert "Anna Cercable" not in html and "is_author" not in html
+
+
+def test_i_am_the_author_is_the_uploaders_own_id(outing, manager, switch_on):  # noqa: F811
+    html = page(admin_client(manager), outing)
+    assert f'data-sp-jo data-id="{manager.person.pk}"' in html
+    assert "Soc jo l" in html
+
+
+def test_a_technical_person_gets_no_shortcut(outing, switch_on, make_admin):  # noqa: F811
+    account = make_admin("courses_manager")
+    Person.objects.filter(pk=account.person_id).update(origin=Person.Origin.TECHNICAL)
+    assert "data-sp-jo" not in page(admin_client(account), outing)

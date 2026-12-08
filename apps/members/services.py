@@ -748,18 +748,27 @@ def search_people(q) -> dict:
         people = people.annotate(full_name=full_name).filter(full_name__icontains=q)
     else:
         return context
-    rows = list(
-        people.order_by("last_name", "first_name", "pk").values_list(
-            "pk", "first_name", "last_name", "member__member_number"
-        )[: PEOPLE_SEARCH_LIMIT + 1]
-    )
+    rows = people.order_by("last_name", "first_name", "pk").values_list(*_CHOICE_FIELDS)
+    rows = [_choice(*row) for row in rows[: PEOPLE_SEARCH_LIMIT + 1]]
     context["mes"] = len(rows) > PEOPLE_SEARCH_LIMIT
-    context["resultats"] = [
-        {"id": pk, "nom": f"{first} {last}".strip(), "numero": number or ""}
-        for pk, first, last, number in rows[:PEOPLE_SEARCH_LIMIT]
-    ]
+    context["resultats"] = rows[:PEOPLE_SEARCH_LIMIT]
     context["estat"] = "ok" if rows else "buit"
     return context
+
+
+_CHOICE_FIELDS = ("pk", "first_name", "last_name", "member__member_number")
+
+
+def _choice(pk, first, last, number) -> dict:
+    """Només `id`, `nom` i `numero` (buit si no és soci): el que el selector pot ensenyar."""
+    return {"id": pk, "nom": f"{first} {last}".strip(), "numero": number or ""}
+
+
+def person_choice(pk):
+    """La persona com un resultat del selector (la drecera «Soc jo»), o `None` si no s'hi pot
+    triar (anonimitzada, tècnica o inexistent)."""
+    row = _selectable_people().filter(pk=pk).values_list(*_CHOICE_FIELDS).first()
+    return row and _choice(*row)
 
 
 def selectable_person(pk):

@@ -7,7 +7,7 @@ from django.urls import reverse
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
-from apps.members.tests.test_people_search_112 import person, selector_template  # noqa: F401
+from apps.members.tests.test_people_search_112 import person
 
 pytestmark = pytest.mark.django_db
 URL = "administration:website_author_search"
@@ -18,7 +18,7 @@ def search(client, q):
     return client.get(reverse(URL), {"q": q}, headers=FETCH)
 
 
-def test_wp3_gets_name_and_number_and_never_the_eleventh(make_admin, selector_template):  # noqa: F811
+def test_wp3_gets_name_and_number_and_never_the_eleventh(make_admin):  # noqa: F811
     client = admin_client(make_admin(Role.Code.ADMINISTRATOR))
     for n in range(11):
         person("Repetida", f"Cognom{n:02}", contact_email=f"r{n}@example.org")
