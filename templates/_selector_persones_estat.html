@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Estats del selector de persones que no són resultats (T-DX-205, §6.32). Cap missatge diu res d'una persona. #}
+{% if estat == "carregant" %}
+<div class="esquelet-bloc" aria-hidden="true"><span class="esquelet"></span><span class="esquelet esquelet-curt"></span><span class="esquelet"></span></div>
+<p class="visualment-amagat">{% translate "Buscant…" %}</p>
+{% elif estat == "error" %}
+<p class="avis avis-error">{% translate "No s'ha pogut buscar. Torna-ho a provar." %}</p>
+{% elif estat == "sessio" %}
+<p class="avis avis-avis">{% blocktranslate trimmed %}La sessió ha caducat. <a href="">Torna a entrar</a> i torna a buscar la persona.{% endblocktranslate %}</p>
+{% elif estat == "denegat" %}
+<p class="avis avis-error">{% translate "No tens permís per buscar persones." %}</p>
+{% endif %}

@@ -1,7 +1,7 @@
 """T-M02-59 (P-849, decisió 111, provisional): l'autor d'una foto de la sortida es pot lligar a una
-persona de la plataforma («Soc jo l'autor»). En esborrar-ne les dades, el crèdit passa a l'ajust
-`website.unknown_author` i el lligam es treu; a l'exportació hi surten les seves fotos, sense el
-fitxer. Un autor de fora queda com a text lliure. Només dades inventades."""
+persona de la plataforma (la drecera «Soc jo» del selector, P-880 B). En esborrar-ne les dades,
+el crèdit passa a l'ajust `website.unknown_author` i el lligam es treu; a l'exportació hi surten
+les seves fotos, sense el fitxer. Un autor de fora queda com a text lliure. Dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -31,13 +31,13 @@ def linked(done, manager, person, **extra):  # noqa: F811
 
 def test_i_am_the_author_links_the_uploader_with_their_name(done, manager, switch_on):  # noqa: F811
     client = admin_client(manager)
-    post_photo(client, done, author="", is_author="on")
+    post_photo(client, done, author="", author_person=str(manager.person.pk))
     photo = EnvironmentalPhoto.objects.get()
     assert photo.author_person == manager.person and photo.author == str(manager.person)
 
 
 def test_a_written_author_wins_over_the_name(done, manager, switch_on):  # noqa: F811
-    post_photo(admin_client(manager), done, author="Foto Signada", is_author="on")
+    post_photo(admin_client(manager), done, author="Foto Signada", author_person=manager.person.pk)
     photo = EnvironmentalPhoto.objects.get()
     assert photo.author_person == manager.person and photo.author == "Foto Signada"
 

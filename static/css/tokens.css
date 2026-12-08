@@ -796,6 +796,32 @@ img { max-width: 100%; display: block; }
 /* T-DX-206: l'ajuda d'una casella, com la d'un camp (--t-s), sagnada sota el text de l'etiqueta i pujada dins
    l'aire de sota de l'etiqueta (T-DX-207), perquè no quedi a mig camí de la casella següent; els clics passen a l'etiqueta. */
 .casella-ajuda { margin: calc(var(--e-2) * -1) 0 0; padding-inline-start: calc(var(--icona) + var(--e-2)); font-size: var(--t-s); color: var(--c-text-2); pointer-events: none; }
+/* Selector de persones amb cerca (T-DX-205, P-880 = B, decisió 112; design-system §6.32). La interfície no filtra res:
+   el mínim de 3 lletres o el número, els 10 resultats i el permís els aplica el servidor. */
+.selector-persones { display: grid; gap: var(--e-2); min-inline-size: 0; max-inline-size: var(--amplada-formulari); /* T-DX-209: com els camps d'un formulari */ margin: 0; padding: 0; border: 0; }
+.selector-persones > legend { padding: 0; margin-block-end: var(--e-1); font-size: var(--t-s); font-weight: var(--p-semi); }
+.selector-persones .camp label { font-weight: var(--p-normal); color: var(--c-text-2); }  /* la llegenda és l'etiqueta del camp; aquesta, la de la cerca */
+.selector-persones-triada { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.selector-persones-xip {
+  display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--e-2);
+  min-height: var(--tactil); padding: var(--e-2) var(--e-3);
+  border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m);
+  background: var(--c-superficie-2); color: var(--c-text); font-weight: var(--p-semi);
+}
+.selector-persones-numero { font-size: var(--t-s); font-weight: var(--p-normal); color: var(--c-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.selector-persones-resultats:empty { display: none; }
+.selector-persones-resultats .avis { margin: 0; }
+.selector-persones-recompte { margin: 0 0 var(--e-1); font-size: var(--t-s); color: var(--c-text-2); }
+.selector-persones-llista { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; }
+.selector-persones-opcio {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--e-1) var(--e-3);
+  inline-size: 100%; min-height: var(--tactil); padding: var(--e-2) var(--e-3);
+  border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-m);
+  background: var(--c-superficie); color: var(--c-text); font: inherit; text-align: start; cursor: pointer;
+  transition: border-color var(--m-rapid), background-color var(--m-rapid);
+}
+.selector-persones-opcio:hover { border-color: var(--c-linia-forta); background: var(--c-superficie-2); }
+.selector-persones-opcio:focus-visible { outline: var(--v-plena) solid var(--c-focus); outline-offset: 1px; }
 /* Alternatives plegades (T-DX-190): opcions que no calen per a l'acció principal, a sota i tancades. */
 .alternatives { max-inline-size: var(--amplada-text); border-top: var(--v-fina) solid var(--c-linia); padding-top: var(--e-3); }
 .alternatives summary { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: var(--tactil); font-weight: var(--p-semi); cursor: pointer; list-style: none; }

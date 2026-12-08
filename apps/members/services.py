@@ -30,7 +30,8 @@ from dataclasses import dataclass
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Case, DateField, F, Prefetch, When
+from django.db.models import Case, DateField, F, Prefetch, Value, When
+from django.db.models.functions import Concat
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -716,3 +717,65 @@ def on_fee_returned(annual_fee_id) -> None:
         fee = AnnualFee.objects.select_related("member").get(pk=annual_fee_id)
         audit.record(FEE_RETURNED, actor=audit.system(FEE_RETURNED_ORIGIN), target=fee)
         fees.notify_fee_editors(fee, fees.NOTICE_RETURNED)
+
+
+# --- Selector de persones (P-880 B, decisió 112; T-M02-61, T-M07-47) ---------------------------
+
+# Límits de privacitat que va fixar el propietari (112): regla de seguretat, no valor de negoci.
+PEOPLE_SEARCH_MIN_LETTERS = 3
+PEOPLE_SEARCH_LIMIT = 10
+PEOPLE_SEARCH_MAX_LENGTH = 100  # el `maxlength` del camp de cerca (T-DX-205)
+
+
+def _selectable_people():
+    """Mai una persona anonimitzada ni la persona tècnica d'un compte d'emergència."""
+    return Person.objects.filter(status=Person.Status.ACTIVE).exclude(
+        origin=Person.Origin.TECHNICAL
+    )
+
+
+def search_people(q) -> dict:
+    """El context del fragment del selector: `q`, `estat` («curt», «buit» o «ok»), `resultats`
+    (com a màxim `PEOPLE_SEARCH_LIMIT`, cadascun només amb `id`, `nom` i `numero`, buit si no és
+    soci) i `mes` (n'hi havia més). Sense almenys `PEOPLE_SEARCH_MIN_LETTERS` lletres, o un número
+    de soci, no es consulta cap persona: mai una llista sencera."""
+    q = (q or "").strip()[:PEOPLE_SEARCH_MAX_LENGTH]
+    context = {"q": q, "estat": "curt", "resultats": [], "mes": False}
+    people = _selectable_people()
+    if q.isascii() and q.isdigit():
+        people = people.filter(member__member_number=int(q))
+    elif sum(ch.isalpha() for ch in q) >= PEOPLE_SEARCH_MIN_LETTERS:
+        full_name = Concat("first_name", Value(" "), "last_name")
+        people = people.annotate(full_name=full_name).filter(full_name__icontains=q)
+    else:
+        return context
+    rows = people.order_by("last_name", "first_name", "pk").values_list(*_CHOICE_FIELDS)
+    rows = [_choice(*row) for row in rows[: PEOPLE_SEARCH_LIMIT + 1]]
+    context["mes"] = len(rows) > PEOPLE_SEARCH_LIMIT
+    context["resultats"] = rows[:PEOPLE_SEARCH_LIMIT]
+    context["estat"] = "ok" if rows else "buit"
+    return context
+
+
+_CHOICE_FIELDS = ("pk", "first_name", "last_name", "member__member_number")
+
+
+def _choice(pk, first, last, number) -> dict:
+    """Només `id`, `nom` i `numero` (buit si no és soci): el que el selector pot ensenyar."""
+    return {"id": pk, "nom": f"{first} {last}".strip(), "numero": number or ""}
+
+
+def person_choice(pk):
+    """La persona com un resultat del selector (la drecera «Soc jo»), o `None` si no s'hi pot
+    triar (anonimitzada, tècnica o inexistent)."""
+    row = _selectable_people().filter(pk=pk).values_list(*_CHOICE_FIELDS).first()
+    return row and _choice(*row)
+
+
+def selectable_person(pk):
+    """La persona triada al selector (un id que envia el navegador), o `None` si no existeix, és
+    anonimitzada o és tècnica."""
+    try:
+        return _selectable_people().get(pk=int(pk))
+    except (Person.DoesNotExist, TypeError, ValueError):
+        return None

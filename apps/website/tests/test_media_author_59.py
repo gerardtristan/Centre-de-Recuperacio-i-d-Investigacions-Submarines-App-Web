@@ -129,3 +129,17 @@ def test_review_an_anonymised_person_cannot_be_the_author(admin):  # noqa: F811
     asset = _photo(admin, **PERMISSION)
     with pytest.raises(ValidationError):
         media.update_details(asset, actor=admin, author_person=person)
+
+
+def test_review_a_technical_person_cannot_be_the_author(admin):  # noqa: F811
+    """Revisió de la T-M02-61: el servei refusa qui refusa el selector, no només el formulari."""
+    from django.core.exceptions import ValidationError
+
+    person = a_person(NAME)
+    person.origin = person.Origin.TECHNICAL
+    person.save()
+    with pytest.raises(ValidationError):
+        _photo(admin, author_person=person, **PERMISSION)
+    asset = _photo(admin, **PERMISSION)
+    with pytest.raises(ValidationError):
+        media.update_details(asset, actor=admin, author_person=person)

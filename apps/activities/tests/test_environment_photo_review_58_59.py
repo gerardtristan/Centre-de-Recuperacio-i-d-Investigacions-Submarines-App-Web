@@ -1,8 +1,8 @@
 """Revisió de la T-M02-58 i la T-M02-59 (P-845 i P-849, decisió 111, provisional): el resum de
 l'esborrat RGPD diu quantes fotos porten el nom de la persona (i la purga de «Crea el compte» no
 se les salta), l'esborrat neteja els motius del registre sobre aquestes fotos, una persona
-anonimitzada no pot ser autora, «Soc jo» no es pot falsejar i els formularis de cada fila tenen
-identificadors propis. Només dades inventades."""
+anonimitzada no pot ser autora, només es lliga la persona enviada (P-880 B, decisió 112) i els
+formularis de cada fila tenen identificadors propis. Només dades inventades."""
 
 import re
 
@@ -77,13 +77,13 @@ def test_an_anonymised_person_cannot_be_the_author(done, manager, switch_on, mak
     assert not EnvironmentalPhoto.objects.exists()
 
 
-def test_another_author_person_in_the_post_is_ignored(done, manager, switch_on):  # noqa: F811
+def test_only_the_posted_person_is_linked(done, manager, switch_on):  # noqa: F811
     other = a_person(NAME)
     client = admin_client(manager)
-    post_photo(client, done, author="", is_author="on", author_person=other.pk)
-    post_photo(client, done, author="Algú de Fora", author_person=other.pk)
+    post_photo(client, done, author="", author_person=str(other.pk))
+    post_photo(client, done, author="Algú de Fora")  # sense persona: qui la puja no s'hi lliga
     first, second = EnvironmentalPhoto.objects.order_by("pk")
-    assert first.author_person == manager.person
+    assert first.author_person == other
     assert second.author_person is None and second.author == "Algú de Fora"
 
 

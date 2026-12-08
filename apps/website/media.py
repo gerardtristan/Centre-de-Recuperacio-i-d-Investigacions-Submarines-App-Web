@@ -39,8 +39,9 @@ from PIL import Image, ImageOps
 
 from apps.activities import public as activities
 from apps.core import audit, business_settings, files
-from apps.core.models import Person, Setting
+from apps.core.models import Setting
 from apps.core.permissions import has_perm
+from apps.members import services as people
 
 from . import blocks as catalog
 from .models import MediaAsset, NewsItem, Page, PageVersion, SharedBlockVersion, Tutorial
@@ -226,8 +227,9 @@ def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:
 
 
 def _check_author_person(person) -> None:
-    """P-849: una persona anonimitzada no pot ser l'autora d'una foto."""
-    if person is not None and person.status != Person.Status.ACTIVE:
+    """P-849 i P-880 B: l'autora ha de ser una persona que es pot triar al selector (ni
+    anonimitzada ni tècnica)."""
+    if person is not None and people.selectable_person(person.pk) is None:
         raise ValidationError(_("L'autor ha de ser una persona activa de la plataforma."))
 
 
