@@ -723,6 +723,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-206](T-DX-206.md) | L'ajuda d'una casella, com la d'un camp (`casella-ajuda`) | 07/12/2026 21:51 | d7c11cfe | 1 nova (e2e, a 1280 i 320 px) | [A comprovar] |
 | [T-DX-207](T-DX-207.md) | El mateix aire entre caselles, tinguin una línia o més | 07/12/2026 23:06 | 008cf13b | 1 nova (e2e) | [A comprovar] |
 | [T-DX-205](T-DX-205.md) | Selector de persones amb cerca (P-880 = B, decisió 112) | 08/12/2026 02:15 | 81a38de8 | 7 noves (e2e) | [A comprovar] |
+| [T-DX-208](T-DX-208.md) | L'etiqueta «En construcció», a la seva línia al mòbil (no tapa el títol) | 08/12/2026 08:40 | 38c92330 | 1 ampliada (e2e, a 320 px) | [A comprovar] |
 | [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
@@ -746,4 +747,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-58](T-M02-58.md) | Fotos de la sortida: el permís de l'autor és per a la web del club i les fotos amb el text antic no es publiquen fins que l'autor ho torna a autoritzar (decisió 111, P-845; carril E) | 07/12/2026 15:24 | 41148bb3 | 7 noves i 1 e2e adaptada | [A comprovar] |
 | [T-M02-59](T-M02-59.md) | Fotos: l'autor lligat a una persona de la plataforma (amb la T-M07-45, la part del web) i el crèdit «Foto: C.R.I.S.» en un esborrat RGPD (decisió 111, P-849; carril E) | 07/12/2026 15:32 | 9be26bd8 | 9 noves, 1 adaptada i 1 e2e adaptada | [A comprovar] |
 | [T-M02-60](T-M02-60.md) | Fotos de la sortida: «Cal tornar-ho a autoritzar» en lloc de «Falta: text antic» (revisió de DESIGN de la PR #679) | 07/12/2026 21:34 | 1d4688d4 | 1 adaptada i 1 e2e adaptada | [A comprovar] |
+| [T-M01-57](T-M01-57.md) | Entrada amb Google al servidor de proves del portàtil (client posat pel propietari; només `deploy/proves` i la guia) | 08/12/2026 01:02 | c40d3a50 | cap de nova | [A comprovar] |
 | [T-M08-16](T-M08-16.md) | Un total d'1 a 4 amb un grup amagat surt «menys de 5», mai «≈ 0» (P-870 B, decisió 112; carril A) | 08/12/2026 01:48 | 716cebf5, 4658e3fa | 13 noves, 4 adaptades i 1 e2e nova | [A comprovar] |
