@@ -51,6 +51,7 @@ La #674 (regles del pla de la 111) es fusiona amb el sí del propietari.
 ## Conseqüències
 
 - Tasques noves (estat, D1): T-M08-16 (carril A del pilot, P-870), T-M02-61 i T-M07-47 (PILOT, P-880), T-DX-205 (DISSENY, ja apuntada a `DX.md`) i T-M01-57 (Google al servidor de proves).
+- Dubte nou en fer la vista de cerca: qui hi pot sortir ([P-895](pendents.md), irreversible; per defecte, totes les persones actives menys les tècniques). Bloqueja encendre el selector a producció.
 - La P-876 es torna a mirar en preparar el nivell 1 o abans de donar el dashboard a cap rol nou.
 
 ## Font
