@@ -2149,17 +2149,18 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-900:
+  P-890:
     opcions:
-      A: "Res de moment: els fitxers sense fila es queden a l'arrel."
-      B: "Una carpeta pròpia per a cada tipus (despeses, titulacions, fotos de l'entorn, factures) i la mateixa neteja que els comprovants."
-      C: "Una neteja manual d'un sol cop, a partir d'un llistat dels fitxers de l'arrel sense fila que algú revisa abans d'esborrar."
-      D: "Una neteja de l'arrel que esborra el que no té fila a cap model (PrivateFile ni MediaAsset) i fa més de 24 h."
-    recomanada: B
+      A: "Copiar cada fitxer a la seva carpeta, comprovar que la còpia és idèntica byte a byte, apuntar-hi la fila i només llavors treure l'original de l'arrel; si la còpia falla, l'original es queda i la fila no es toca."
+      B: "Copiar cada fitxer a la seva carpeta i apuntar-hi la fila, però deixar també l'original a l'arrel."
+      C: "Cap migració: només els fitxers nous van a la seva carpeta; els de l'arrel s'hi queden."
+      D: "Moure cada fitxer canviant-ne el nom, sense comprovar la còpia."
+    recomanada: A
     perque: >-
-      Un fitxer sense fila pot tenir dades personals (una foto d'una titulació, un document de despesa) i ni
-      l'esborrat ni l'exportació d'una persona (RGPD) el troben. Abans de producció no n'hi ha cap de real: A
-      és suficient ara, però cal resposta abans del nivell 1. Quan comenci la producció, B fa per a cada tipus el mateix que ja fa la P-12c, sense
-      tocar l'arrel on viuen les imatges de la web. C serveix per als fitxers que hi hagi abans de B. D esborraria
-      a l'arrel compartida amb les imatges de la web: un error en la comprovació podria treure una foto publicada.
+      És la lectura de la 114 que compleix les dues coses que demana el propietari: els fitxers es mouen i no
+      s'esborra res, perquè l'original només surt quan la còpia és idèntica i la fila ja hi apunta. B deixa a
+      l'arrel una còpia sense fila que cap neteja no troba (el problema de la P-900). C deixa els fitxers antics
+      fora de la neteja. D és més ràpida, però a l'emmagatzematge d'objectes un canvi de nom és una còpia i un
+      esborrat, i sense comprovar-ho un error deixaria la fila apuntant a un fitxer que no hi és. Abans de
+      producció només hi ha dades de proves.
     data: 2026-12-08
