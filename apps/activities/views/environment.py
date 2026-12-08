@@ -13,7 +13,7 @@ from decimal import Decimal
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -22,6 +22,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.core import business_settings
 from apps.core.permissions import permission_required
+from apps.members import services as people
 
 from .. import environment, environment_photos
 from ..forms import EnvironmentalResultForm
@@ -57,6 +58,8 @@ class PhotoForm(forms.Form):
             "crèdit deixarà de portar el teu nom."
         ),
     )  # fmt: skip
+    # P-880 B (decisió 112): la persona triada al selector; «Soc jo», si hi és, mana.
+    author_person = forms.IntegerField(required=False, widget=forms.HiddenInput)
     usage_permission = forms.BooleanField(
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
     )
@@ -70,6 +73,15 @@ class PhotoForm(forms.Form):
         unknown = _unknown_author()
         self.fields["author"].help_text = AUTHOR_HELP % {"unknown": unknown}
         self.fields["usage_permission"].label = WEB_PERMISSION % {"unknown": unknown}
+
+    def clean_author_person(self):
+        pk = self.cleaned_data["author_person"]
+        if pk is None:
+            return None
+        person = people.selectable_person(pk)
+        if person is None:
+            raise ValidationError(_("L'autor ha de ser una persona activa de la plataforma."))
+        return person
 
 
 class ReauthoriseForm(forms.Form):
@@ -160,7 +172,7 @@ def photo_upload_view(request, pk):
                 activity, data["photo"], by=request.user, author=data["author"],
                 usage_permission=data["usage_permission"], shows_people=data["shows_people"],
                 people_consent=data["people_consent"], request=request,
-                author_person=request.user.person if data["is_author"] else None,
+                author_person=request.user.person if data["is_author"] else data["author_person"],
             )  # fmt: skip
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
@@ -169,6 +181,23 @@ def photo_upload_view(request, pk):
     else:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
+@require_GET
+def author_search_view(request, pk):
+    """T-M02-61 (P-880 B, decisió 112): el selector de l'autor, amb AC14 sobre la sortida. Sense
+    permís, 403 (contracte del selector, sistema de disseny §6.32); sense sessió, el 401 del
+    `LoginRequiredMiddleware`. La cerca i els seus límits són del servei."""
+    if not can(request.user, ENVIRONMENT):
+        return HttpResponseForbidden()
+    if not environment_photos.enabled():
+        raise Http404
+    activity = _environmental(pk)
+    if not can(request.user, ENVIRONMENT, activity):
+        return HttpResponseForbidden()
+    context = people.search_people(request.GET.get("q", ""))
+    return render(request, "_selector_persones_resultats.html", context)
 
 
 @never_cache

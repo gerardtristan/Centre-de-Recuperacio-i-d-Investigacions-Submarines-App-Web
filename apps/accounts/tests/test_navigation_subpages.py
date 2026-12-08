@@ -14,6 +14,8 @@ STANDALONE = {
     "administration:activity_environment_photo",
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
+    "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    "administration:website_author_search",  # T-M07-47, fragment del selector
     "administration:login",
     "administration:login_totp",
     "administration:logout",

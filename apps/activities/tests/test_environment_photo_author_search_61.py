@@ -1,0 +1,100 @@
+"""T-M02-61 (P-880 B, decisió 112): el selector de l'autor d'una foto de la sortida. Només GET, amb
+AC14 per escriure sobre la sortida (sense, 403; sense sessió i amb `fetch`, 401 buit); a la pujada,
+l'id triat es torna a comprovar al servidor. Només dades inventades."""
+
+import pytest
+from django.urls import reverse
+
+from apps.activities.models import EnvironmentalPhoto
+from apps.core.models import Person
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.test_guest_links import admin_client
+from apps.members.tests.test_people_search_112 import person, selector_template  # noqa: F401
+
+from .test_environment import manager  # noqa: F401 (fixture)
+from .test_environment_photo_views import post_photo
+from .test_environment_photos import outing, switch_on  # noqa: F401 (fixture)
+
+pytestmark = pytest.mark.django_db
+FETCH = {"X-Requested-With": "fetch"}
+
+
+def search(client, outing, q):  # noqa: F811
+    url = reverse("administration:activity_environment_photo_author_search", args=[outing.pk])
+    return client.get(url, {"q": q}, headers=FETCH)
+
+
+def test_the_fragment_has_only_name_and_number(outing, manager, switch_on, selector_template):  # noqa: F811
+    anna = person("Anna", contact_email="anna.cercable@example.org", phone="600111222")
+    response = search(admin_client(manager), outing, "anna")
+    assert response.status_code == 200
+    assert response.context["estat"] == "ok" and response.context["q"] == "anna"
+    assert response.context["resultats"] == [{"id": anna.pk, "nom": "Anna Cercable", "numero": ""}]
+    html = response.content.decode()
+    assert "Anna Cercable" in html
+    assert "anna.cercable@example.org" not in html and "600111222" not in html
+
+
+def test_short_query_and_the_eleventh_name(outing, manager, switch_on, selector_template):  # noqa: F811
+    client = admin_client(manager)
+    assert search(client, outing, "an").context["estat"] == "curt"
+    for n in range(11):
+        person("Repetida", f"Cognom{n:02}")
+    response = search(client, outing, "repetida")
+    assert len(response.context["resultats"]) == 10 and response.context["mes"] is True
+    assert "Repetida Cognom10" not in response.content.decode()
+
+
+def test_without_ac14_write_403(outing, switch_on, make_admin):  # noqa: F811
+    for role in ("board", "treasurer"):  # «Cons.» de l'AC14, i sense AC14
+        assert search(admin_client(make_admin(role)), outing, "anna").status_code == 403
+
+
+def test_without_session_401_empty(client, outing):  # noqa: F811
+    response = search(client, outing, "anna")
+    assert response.status_code == 401 and response.content == b""
+    assert "HX-Redirect" not in response and "Location" not in response
+
+
+def test_get_only(outing, manager, switch_on):  # noqa: F811
+    client = admin_client(manager)
+    url = reverse("administration:activity_environment_photo_author_search", args=[outing.pk])
+    assert client.post(url, {"q": "anna"}).status_code == 405
+
+
+def test_switched_off_not_found(outing, manager):  # noqa: F811
+    assert search(admin_client(manager), outing, "anna").status_code == 404
+
+
+# --- La pujada amb la persona triada ----------------------------------------------------------
+
+
+def test_the_chosen_person_is_linked_and_logged_by_id(outing, manager, switch_on):  # noqa: F811
+    anna = person("Anna")
+    post_photo(admin_client(manager), outing, author="", author_person=str(anna.pk))
+    photo = EnvironmentalPhoto.objects.get()
+    assert (photo.author_person, photo.author) == (anna, "Anna Cercable")
+
+
+@pytest.mark.parametrize("which", ["anonymised", "technical", "missing", "garbage"])
+def test_a_person_who_cannot_be_chosen_is_refused(outing, manager, switch_on, which):  # noqa: F811
+    hidden = person("Amagada", origin=Person.Origin.TECHNICAL if which == "technical" else "web")
+    Person.objects.filter(pk=hidden.pk, origin="web").update(
+        status=Person.Status.ANONYMISED, anonymous_ref="A-9999"
+    )
+    pk = {"missing": "999999999", "garbage": "x"}.get(which, str(hidden.pk))
+    post_photo(admin_client(manager), outing, author="", author_person=pk)
+    assert not EnvironmentalPhoto.objects.exists()
+
+
+def test_i_am_the_author_wins_over_the_chosen_person(outing, manager, switch_on):  # noqa: F811
+    anna = person("Anna")
+    post_photo(admin_client(manager), outing, author="", is_author="on", author_person=anna.pk)
+    assert EnvironmentalPhoto.objects.get().author_person == manager.person
+
+
+def test_the_form_carries_the_hidden_field_without_a_label(outing, manager, switch_on):  # noqa: F811
+    page = reverse("administration:activity_environment", args=[outing.pk])
+    html = admin_client(manager).get(page).content.decode()
+    assert 'type="hidden" name="author_person"' in html
+    assert 'for="id_author_person"' not in html

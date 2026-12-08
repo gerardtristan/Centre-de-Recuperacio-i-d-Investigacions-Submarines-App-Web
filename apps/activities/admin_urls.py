@@ -96,6 +96,12 @@ urlpatterns = [
         environment.photo_upload_view,
         name="activity_environment_photo",
     ),
+    # T-M02-61 (P-880 B): el selector de l'autor de la foto
+    path(
+        "activitats/<int:pk>/medi-ambient/fotos/autor/",
+        environment.author_search_view,
+        name="activity_environment_photo_author_search",
+    ),
     path(
         "activitats/<int:pk>/medi-ambient/fotos/<int:photo_id>/retira/",
         environment.photo_retire_view,
