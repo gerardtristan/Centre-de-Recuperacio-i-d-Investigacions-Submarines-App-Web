@@ -10,6 +10,8 @@ from playwright.sync_api import expect
 
 from conftest import PASSWORD
 
+from .conftest import CAPTURES, WIDTHS
+
 pytestmark = pytest.mark.e2e
 
 PERSONES = [
@@ -112,3 +114,13 @@ def test_the_selector_is_as_wide_as_a_form_field(selector):
     """T-DX-209: a «Fotos de la sortida» era més estret que els altres camps (68ch, no 40rem)."""
     sp, _ = selector
     assert sp.evaluate("e => getComputedStyle(e).maxInlineSize") == "640px"  # --amplada-formulari
+
+
+def test_the_preview_shows_too_many_searches(page, selector, request):
+    """T-M02-62 (P-895, decisió 113): l'estat «massa», neutre, a la vista prèvia (DISSENY)."""
+    card = page.locator(".targeta", has=page.locator("#sp-massa"))
+    expect(card.get_by_text("Has fet massa cerques; torna-ho a provar més tard.")).to_be_visible()
+    expect(card.locator(".avis")).to_have_count(0)  # sense color d'error
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 900})
+        card.screenshot(path=CAPTURES / request.node.name / f"previa-massa-{width}.png")
