@@ -94,6 +94,59 @@ Cal un compte gratuït de Cloudflare **i un domini gestionat per Cloudflare**. F
    ```
 4. Arrenca amb `.\arrenca.cmd -Tunel fix`.
 
+## Entrada amb Google al servidor de proves
+
+«Continua amb Google» (T-M01-54) i les claus d'accés (T-M01-55) venen apagats. Per provar-los en aquest servidor cal el client de Google, que **crees tu** (no el demana ni el desa ningú més), i encendre'ls als ajustos d'aquest servidor. Mai no s'hi posa cap valor real al repositori: el fitxer és a `local\`, que Git no puja mai.
+
+### 1. Crea el client a Google (una sola vegada)
+
+1. Entra a <https://console.cloud.google.com/> amb el teu compte de Google i crea un projecte nou (per exemple, «CRIS proves»).
+2. A *Google Auth Platform* (o *API i serveis → Pantalla de consentiment d'OAuth*), configura-la com a **Externa** i deixa-la en mode **Prova** (*Testing*). A *Usuaris de prova* (*Audience → Test users*), afegeix els correus de Google de qui ho provarà: en mode de prova, només entren aquests.
+3. A *Clients* (o *Credencials → Crea credencials → ID de client d'OAuth*), crea un client de tipus **Aplicació web**. A **URI de redirecció autoritzats**, afegeix les adreces de retorn que mostra `arrenca.cmd` en acabar (apartat «Entrada amb Google»), copiades tal qual, amb la barra final:
+   - `http://localhost:8080/entrar/google/retorn/` (des d'aquest portàtil; no canvia mai);
+   - `https://<l'adreça per compartir>/entrar/google/retorn/` (la del túnel, la fixa o la de Tailscale).
+
+   No cal omplir «Orígens de JavaScript autoritzats».
+4. Copia l'**ID de client** i el **secret del client**. No els enviïs a ningú ni els enganxis en cap missatge, document o PR.
+
+### 2. Posa'l al portàtil
+
+Crea amb el Bloc de notes el fitxer `C:\cris\deploy\proves\local\google.env` (tria «Tots els fitxers» perquè no hi afegeixi `.txt`) amb aquestes dues línies, canviant els valors d'exemple pels teus, sense cometes ni espais:
+
+```
+GOOGLE_OIDC_CLIENT_ID=el-teu-client-id
+GOOGLE_OIDC_CLIENT_SECRET=el-teu-secret-de-client
+```
+
+Torna a arrencar amb `arrenca.cmd` (o `actualitza.cmd`). Al final, la finestra diu «Entrada amb Google, client configurat (local\google.env): sí» i torna a mostrar les adreces de retorn. Els valors no s'escriuen mai a la pantalla ni als registres. Si el fitxer no hi és, el servidor arrenca igual i Google queda apagat.
+
+### 3. L'adreça del túnel ràpid canvia a cada arrencada
+
+Amb el túnel ràpid (`.\arrenca.cmd`, sense opcions), l'adreça `https://….trycloudflare.com` és nova cada vegada. Google només accepta les adreces de retorn donades d'alta, així que, a cada arrencada:
+
+- afegeix al client de Google l'adreça de retorn nova que mostra `arrenca.cmd` (pot trigar uns minuts a funcionar) i, si vols, treu-ne la vella; **o bé**
+- fes servir l'[adreça fixa](#adreça-fixa-opcional) (o Tailscale), que es dona d'alta una sola vegada; **o bé**
+- prova-ho des del mateix portàtil, a `http://localhost:8080`, que no canvia mai.
+
+Amb Tailscale (`-Tunel cap`), la finestra només mostra l'adreça de `localhost`: afegeix tu mateix `https://<nom-del-portàtil>.<la-teva-xarxa>.ts.net/entrar/google/retorn/`.
+
+### 4. Encén-los només en aquest servidor
+
+No cal cap ordre: els dos interruptors són ajustos de l'aplicació i es desen a la base de dades **d'aquest servidor de proves**, de manera que encendre'ls aquí no encén res enlloc més (producció té la seva base de dades i hi continuen apagats).
+
+1. Entra a l'administració (`/gestio/`) amb `admin-demo`, la contrasenya de proves i el doble factor.
+2. Ves a **Ajustos → 01 Socis i carnet**.
+3. Obre «Entrar i crear el compte personal amb Google» (`accounts.google_login_enabled`), tria **Sí** a «Valor nou», escriu una nota (per exemple, «Proves de l'entrada amb Google al portàtil») i desa.
+4. Fes el mateix amb «Entrar al compte personal amb una clau d'accés» (`accounts.passkeys_enabled`).
+
+Per apagar-los, el mateix amb **No**. `.\arrenca.cmd -Reinicia` també els torna a deixar apagats, perquè esborra la base de dades de proves.
+
+Amb Google encès i el client configurat, el botó «Continua amb Google» surt a l'àrea personal (`/entrar/`) i a «Crea el compte»; mai a l'administració. Els socis inventats tenen correus `@example.org`, de manera que un compte de Google entra com a compte personal nou o s'enllaça a un compte que ja tingui aquell correu.
+
+> **Dades personals.** Entrar amb un compte de Google de debò deixa el nom i el correu d'aquell compte a la base de dades de proves. Si pots, fes servir un compte de Google creat només per provar. Per esborrar-ho tot: `.\arrenca.cmd -Reinicia`.
+
+**Claus d'accés.** No cal configurar res: el domini de la clau és l'adreça amb què s'entra (la del túnel, la fixa, la de Tailscale o `localhost`), i totes funcionen perquè són HTTPS o `localhost`. Però cada clau queda lligada a l'adreça on es crea: una clau creada amb l'adreça del túnel ràpid deixa de servir quan l'adreça canvia (la del mòbil es pot esborrar). Per provar-les més d'un dia, fes servir l'adreça fixa, Tailscale o `localhost`.
+
 ## Si alguna cosa no va
 
 | Què passa | Què fer |
@@ -104,6 +157,9 @@ Cal un compte gratuït de Cloudflare **i un domini gestionat per Cloudflare**. F
 | El navegador demana usuari i contrasenya | És la contrasenya del davant: usuari `proves` i la contrasenya que mostra `arrenca.cmd` (també és a `local\secrets.env`, línia `ACCES_CONTRASENYA`) |
 | En desar una factura, un comprovant o una foto de titulació surt un error de «FILE_ENCRYPTION_KEYS» | El portàtil va generar els secrets abans que existís aquesta clau. Genera'n una a PowerShell, dins la carpeta: `docker compose run --rm web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, afegeix a `local\secrets.env` la línia `FILE_ENCRYPTION_KEYS=` amb el valor i torna a arrencar. No la canviïs després: els fitxers ja desats només es llegeixen amb aquesta clau |
 | «Hi ha fitxers del repositori modificats» en actualitzar | A PowerShell, a `C:\cris`: `git checkout -- .` i torna a actualitzar |
+| Google diu «Error 400: redirect_uri_mismatch» | L'adreça de retorn no està donada d'alta al client de Google: copia-la tal qual de la finestra d'`arrenca.cmd`, amb la barra final. Amb el túnel ràpid, canvia a cada arrencada |
+| Google diu «Accés bloquejat» o que l'app no està verificada | Afegeix aquell correu als usuaris de prova del client de Google (pas 1.2 de l'[entrada amb Google](#entrada-amb-google-al-servidor-de-proves)) |
+| No surt el botó «Continua amb Google» | La finestra d'`arrenca.cmd` ha de dir «client configurat: sí» i l'ajust `accounts.google_login_enabled` ha d'estar a **Sí**. Sense les dues coses, Google queda apagat |
 
 ## Què hi ha al repositori
 
