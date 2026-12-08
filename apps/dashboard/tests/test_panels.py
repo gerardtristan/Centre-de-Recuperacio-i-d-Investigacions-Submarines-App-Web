@@ -142,6 +142,18 @@ def test_p847_the_cards_that_add_up_a_breakdown_are_rounded_like_its_total(servi
     assert general["unpaid_members"].value.label(3) == "6"  # cap desglossament dels impagats
 
 
+def test_p870_a_card_of_4_with_a_hidden_group_says_less_than_5_like_its_total(
+    services, monkeypatch
+):
+    """P-870 B (decisió 112): 3 + 1 actius, amb el 1 «menys de 3» i el 3 amagat. La targeta no
+    pot dir «4» quan el total del desglossament diu «menys de 5»."""
+    stats = MemberStats({("full", ACTIVE): 3, ("youth", ACTIVE): 1}, 0, 0)
+    monkeypatch.setattr(panels.members, "stats", lambda on: stats)
+    general = panels.panel("general", *Q1, now=NOW)
+    (by_type,) = panels.panel("members", *Q1, now=NOW)["active_by_type"].breakdowns
+    assert general["active_members"].value.label(3) == by_type.total.label(3) == "menys de 5"
+
+
 def test_each_member_date_is_read_once(services):
     panels.panel("general", *Q1, now=NOW)
     panels.panel("members", *Q1, now=NOW)
@@ -224,11 +236,11 @@ MARCH = (datetime.date(2027, 3, 1), datetime.date(2027, 3, 31))
 def test_rn_m08_02_a_single_count_of_people_below_the_minimum_is_hidden(services):
     """Període d'un mes amb 2 altes: el desglossament les amaga i la xifra sola també."""
     general = panels.panel("general", *MARCH, now=NOW)
-    assert general["new_members"].value.label(3) == "menys de 3"
+    assert general["new_members"].value.label(3) == "menys de 5"  # per sota del pas (P-870)
     assert general["active_members"].value.label(3) == "≈ 165"  # el total dels tipus (P-847)
     assert general["free_places"].value.label(3) == "7"  # places, no persones
     joined, _ = panels.panel("members", *MARCH, now=NOW)["joins_and_leaves"].breakdowns
-    assert joined.total.label(3) == "menys de 3"
+    assert joined.total.label(3) == "menys de 5"
 
 
 def test_rn_m08_02_a_retention_from_fewer_than_n_leaves_is_hidden(services):

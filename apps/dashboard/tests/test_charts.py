@@ -131,6 +131,24 @@ def test_p847_the_chart_and_its_table_show_the_same_rounded_total(make_admin, mo
 
 
 @pytest.mark.django_db
+def test_p870_a_total_of_4_with_a_hidden_group_says_less_than_5_in_the_chart_and_the_table(
+    make_admin,  # noqa: F811
+    monkeypatch,
+):
+    """P-870 B (decisió 112): «menys de 5» al gràfic i a la taula alternativa; el 4, igual."""
+    cells, total = privacy.suppress({"tipus-a": 0, "tipus-b": 4}, 3, 5)
+    response, page = _page(make_admin, monkeypatch, cells, total)
+    assert response.context["blocks"][0]["breakdowns"][0]["total"] == "menys de 5"
+    total_html = r'<p class="grafic-total">Total: <span class="xifra-viva">menys de 5</span>'
+    assert re.search(total_html, page)
+    table = re.search(r'<details class="grafic-taula">.*?</details>', page, re.S).group(0)
+    assert re.search(r">Total</th><td[^>]*>menys de 5</td>", table)
+    chart = re.findall(r'<span class="grafic-valor[^"]*">([^<]*)</span>', page)
+    assert chart == ["menys de 3", "4"]
+    assert "≈" not in page
+
+
+@pytest.mark.django_db
 def test_p847_without_a_hidden_group_the_total_is_exact(make_admin, monkeypatch):  # noqa: F811
     cells, total = privacy.suppress({"tipus-a": 8, "tipus-b": 4}, 3, 5)
     response, page = _page(make_admin, monkeypatch, cells, total)
