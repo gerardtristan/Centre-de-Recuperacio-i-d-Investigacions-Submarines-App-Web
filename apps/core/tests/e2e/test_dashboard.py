@@ -80,3 +80,29 @@ def test_p847_a_total_with_hidden_groups_is_rounded(
     )
     expect(card.locator(".parrilla-xifra")).to_have_text("≈ 160")
     review("dashboard-total-aproximat-general")
+
+
+def test_p870_a_total_of_4_with_a_hidden_group_says_less_than_5(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """P-870 B (decisió 112): 3 + 1 actius; el 1 surt «menys de 3» i el 3, amagat. El total del
+    gràfic, el de la taula i la targeta «Socis actius» diuen «menys de 5», mai «≈». Inventat."""
+    MembershipType.objects.create(code="youth", name="Juvenil", annual_fee_cents=3500)
+    stats = MemberStats({("full", "active"): 3, ("youth", "active"): 1}, 0, 0)
+    monkeypatch.setattr(panels.members, "stats", lambda on: stats)
+    cache.clear()
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    url = reverse("administration:dashboard_panel", args=["members"])
+    page.goto(f"{live_server.url}{url}")
+    chart = page.get_by_role("figure", name="Socis actius per tipus")
+    expect(chart.locator(".grafic-total")).to_have_text("Total: menys de 5")
+    chart.get_by_text("Veure-ho en una taula").click()
+    expect(chart.locator("tfoot td")).to_have_text("menys de 5")
+    review("dashboard-total-petit")
+    page.goto(f"{live_server.url}{reverse('administration:dashboard')}")
+    card = page.locator(
+        ".targeta", has=page.get_by_role("heading", name="Socis actius", exact=True)
+    )
+    expect(card.locator(".parrilla-xifra")).to_have_text("menys de 5")
+    expect(page.locator("main").get_by_text("≈")).to_have_count(0)

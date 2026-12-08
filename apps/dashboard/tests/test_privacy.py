@@ -76,7 +76,7 @@ def test_two_cells_one_small_hides_both_and_keeps_the_total():
 def test_a_single_small_cell_hides_the_total_too():
     cells, total = suppress({"A": 2}, 3, 5)
     assert states(cells) == {"A": (2, BELOW)}
-    assert total.label(3) == "menys de 3"
+    assert total.label(3) == "menys de 5"  # per sota del pas, com a la P-870
 
 
 def test_a_single_big_cell_shows_everything():
@@ -111,8 +111,8 @@ def test_a_total_below_the_minimum_is_hidden_too():
     total «1» deixava saber que només n'hi havia una (P-648)."""
     cells, total = suppress({"gener": 0, "febrer": 1, "març": 0}, 3, 5)
     assert labels(cells) == ["menys de 3", "menys de 3", "menys de 3"]
-    assert total.label(3) == "menys de 3"
-    assert suppress({"A": 0, "B": 3}, 3, 5)[1].label(3) == "≈ 5"  # arriba al mínim: es veu (P-847)
+    assert total.label(3) == "menys de 5"  # i per sota del pas (P-870)
+    assert suppress({"A": 0, "B": 5}, 3, 5)[1].label(3) == "≈ 5"  # arriba al pas: es veu (P-847)
 
 
 # --- Totals aproximats (P-847, decisió 111) ---------------------------------------------------
@@ -123,7 +123,7 @@ def test_a_total_below_the_minimum_is_hidden_too():
     [(0, 0), (1, 0), (2, 0), (3, 5), (7, 5), (12, 10), (13, 15), (15, 15), (1003, 1005)],
 )
 def test_p847_a_total_is_rounded_half_up_to_the_nearest_step(value, expected):
-    """Al peu de la lletra (decisió 111): mig cap amunt, sense mínim; 1 i 2 fan «≈ 0» (P-870)."""
+    """Mig cap amunt, sense mínim (decisió 111); un total així no surt mai «≈ 0» (P-870)."""
     assert privacy.round_total(value, 5) == expected
 
 
@@ -155,11 +155,11 @@ def test_p847_two_periods_no_longer_give_away_the_hidden_group(january):
 
 def test_p847_a_small_total_says_less_than_n_before_it_is_rounded():
     """P-648 va primer: un total per sota del mínim surt «menys de N», encara que tingui grups
-    amagats; el «≈» només és per als totals que es mostren com a xifra."""
-    assert suppress({"A": 1, "B": 1}, 3, 5)[1] == Cell(2, BELOW)  # no «≈ 0»
-    assert suppress({"A": 2}, 3, 5)[1].label(3) == "menys de 3"
-    assert suppress({"A": 0, "B": 3}, 3, 5)[1].label(3) == "≈ 5"  # arriba al mínim: xifra
-    assert suppress({"A": 0, "B": 2}, 2, 5)[1].label(2) == "≈ 0"  # amb N = 2 (P-870)
+    amagats; per sota del pas, també (P-870 B, decisió 112). El «≈», a partir del pas."""
+    assert suppress({"A": 1, "B": 1}, 3, 5)[1] == Cell(2, BELOW, 5)  # no «≈ 0»
+    assert suppress({"A": 0, "B": 3}, 3, 5)[1].label(3) == "menys de 5"  # abans, «≈ 5»
+    assert suppress({"A": 0, "B": 2}, 2, 5)[1].label(2) == "menys de 5"  # abans, «≈ 0»
+    assert suppress({"A": 0, "B": 7}, 10, 5)[1].label(10) == "menys de 10"  # el mínim és més gran
 
 
 @pytest.mark.django_db
@@ -172,3 +172,33 @@ def test_p847_the_step_is_a_setting_of_5_from_1_to_100():
     )
     assert (setting.min_value, setting.max_value) == (1, 100)
     assert privacy.total_rounding_step() == 5
+
+
+# --- Total d'1 a 4 amb un grup amagat (P-870, decisió 112) ------------------------------------
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [{"A": 1, "B": 0}, {"A": 1, "B": 1}, {"A": 0, "B": 4}, {"A": 1, "B": 3}, {"A": 2}],
+)
+def test_p870_a_total_from_1_to_4_with_a_hidden_group_says_less_than_5(counts):
+    """La B de la P-870: com un grup petit, «menys de 5», i mai «≈ 0» ni «≈ 5» per a 3 o 4."""
+    _, total = suppress(counts, 3, 5)
+    assert total.state == BELOW and total.label(3) == "menys de 5"
+
+
+def test_p870_from_5_up_the_total_is_rounded_and_the_visible_groups_do_not_change():
+    cells, total = suppress({"A": 0, "B": 4}, 3, 5)
+    assert labels(cells) == ["menys de 3", "4"]  # el 4 es veu com abans
+    cells, total = suppress({"A": 0, "B": 5}, 3, 5)
+    assert labels(cells) == ["menys de 3", "5"] and total.label(3) == "≈ 5"
+
+
+@pytest.mark.parametrize(("min_size", "step"), [(2, 5), (2, 10), (3, 20), (10, 5)])
+def test_p870_never_about_zero_whatever_the_settings(min_size, step):
+    """Ni amb un pas més gran que el mínim: per sota del pas o del mínim, «menys de» el més gran."""
+    for total in range(1, 2 * max(min_size, step)):
+        result = suppress({"A": 0, "B": total}, min_size, step)[1]
+        assert result.label(min_size) != "≈ 0"
+        if total < max(min_size, step):
+            assert result.label(min_size) == f"menys de {max(min_size, step)}"
