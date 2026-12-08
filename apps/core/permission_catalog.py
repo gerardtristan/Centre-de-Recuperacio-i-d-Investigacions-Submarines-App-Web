@@ -1249,6 +1249,7 @@ PERMISSIONS: tuple[Permission, ...] = (
             R.PRESIDENT: _ALL,
             R.BOARD: SCOPE_READ,
         },
+        touches_personal_data=True,  # T-M02-61: la cerca de la persona autora d'una foto
     ),
     _perm(
         "activities.message.send",
