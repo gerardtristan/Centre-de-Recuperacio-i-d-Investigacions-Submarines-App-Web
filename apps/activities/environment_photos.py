@@ -26,7 +26,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit, business_settings, files
-from apps.core.models import Person, PrivateFile
+from apps.core.models import PrivateFile
+from apps.members import services as people
 
 from . import environment, permissions
 from .card_photos import strip_jpeg, strip_png
@@ -75,7 +76,7 @@ def upload(
     result = environment.results_for(activity)
     if result is None:
         raise ValidationError(_("Primer cal registrar els resultats de la sortida."))
-    if author_person is not None and author_person.status != Person.Status.ACTIVE:
+    if author_person is not None and people.selectable_person(author_person.pk) is None:
         raise ValidationError(_("L'autor ha de ser una persona activa de la plataforma."))
     author = (author or "").strip() or (str(author_person) if author_person else "")
     author = author or business_settings.get(UNKNOWN_AUTHOR)
