@@ -166,3 +166,22 @@ def test_the_initial_pages_of_cris1954_are_in_the_editor(
     finally:
         for pk, order in orders.items():
             MenuItem.objects.filter(pk=pk).update(order=order)
+
+
+def test_ca_m07_04_without_activities_the_visitor_sees_it_and_the_newsletter_link(
+    page, live_server, transactional_db, review
+):
+    """T-M07-46: el bloc «Properes activitats» sense cap activitat oberta, amb el butlletí encès."""
+    from apps.core.models import Setting
+    from apps.website import newsletter, pages
+
+    president = make_admin("presidencia.prova", "president")
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    web = pages.save_page(None, actor=president, slug="buida-inventada", title="Buida")[0]
+    block = {"kind": "upcoming_activities", "title": "Properes activitats", "count": 3}
+    pages.publish_page(web, [{**block, "layout": "cards"}], president)
+    page.goto(f"{live_server.url}/buida-inventada/")
+    expect(page.get_by_text("Ara no hi ha cap activitat oberta.")).to_be_visible()
+    link = page.get_by_role("link", name="Subscriu-te al butlletí per saber quan n'obrim de noves")
+    expect(link).to_have_attribute("href", reverse("website:newsletter"))
+    review("portada-sense-activitats")
