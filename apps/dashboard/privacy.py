@@ -8,8 +8,9 @@ mostra sempre, tret que ell mateix sigui per sota del mínim (P-648; també quan
 té una sola cel·la petita, perquè llavors el total és la cel·la).
 Si el desglossament té cap cel·la que no es veu («menys de N» o «amagat»), el total surt
 arrodonit al múltiple de `dashboard.total_rounding_step` més proper, amb «≈» (P-847, decisió
-111): restant els totals de dos períodes ja no es dedueix el grup amagat. Mig cap amunt, al peu
-de la lletra: un total d'1 o 2 surt «≈ 0» (P-870).
+111): restant els totals de dos períodes ja no es dedueix el grup amagat. Mig cap amunt. Un total
+per sota del pas (o del mínim, si és més gran) surt «menys de» aquest nombre, com un grup petit:
+d'1 a 4, «menys de 5», i mai «≈ 0» (P-870 B, decisió 112).
 No s'aplica als imports: només als indicadors de tipus «persones» (`indicators.KINDS`).
 """
 
@@ -29,7 +30,9 @@ SHOWN, BELOW, HIDDEN, ROUNDED = "shown", "below", "hidden", "rounded"
 class Cell:
     value: int
     state: str  # SHOWN, BELOW (menys de N), HIDDEN (perquè no es dedueixi) o ROUNDED (un total)
-    rounded: int | None = None  # ROUNDED: el que es mostra en lloc de `value` (P-847)
+    # ROUNDED: el que es mostra en lloc de `value` (P-847); un total BELOW: la N de «menys de N»
+    # quan no és el mínim (P-870).
+    rounded: int | None = None
 
     def label(self, min_size: int) -> str:
         if self.state == SHOWN:
@@ -37,7 +40,7 @@ class Cell:
         if self.state == ROUNDED:
             return _("≈ %(n)s") % {"n": self.rounded}
         if self.state == BELOW:
-            return _("menys de %(n)s") % {"n": min_size}
+            return _("menys de %(n)s") % {"n": self.rounded or min_size}
         return _("amagat")
 
 
@@ -60,13 +63,15 @@ def suppress(counts: dict, min_size: int, step: int) -> tuple[dict, Cell]:
         for key, value in counts.items()
     }
     total = sum(counts.values())
-    # Un total per sota del mínim també és un grup petit (P-648); buit, no hi ha cap grup.
-    small = bool(counts) and total < min_size
-    if small:
-        return cells, Cell(total, BELOW)
-    if any(cell.state != SHOWN for cell in cells.values()):
-        return cells, Cell(total, ROUNDED, round_total(total, step))
-    return cells, Cell(total, SHOWN)
+    if all(cell.state == SHOWN for cell in cells.values()):
+        return cells, Cell(total, SHOWN)  # també el buit: no hi ha cap grup
+    # Un total per sota del mínim també és un grup petit (P-648); per sota del pas, també, perquè
+    # no surti «≈ 0» ni un «≈» més gran que la xifra (P-870). Per sota del mínim, sempre hi ha cap
+    # cel·la que no es veu.
+    bound = max(min_size, step)
+    if total < bound:
+        return cells, Cell(total, BELOW, bound)
+    return cells, Cell(total, ROUNDED, round_total(total, step))
 
 
 def min_group_size(at=None) -> int:
