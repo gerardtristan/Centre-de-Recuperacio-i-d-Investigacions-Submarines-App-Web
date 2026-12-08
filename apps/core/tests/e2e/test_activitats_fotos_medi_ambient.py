@@ -61,7 +61,7 @@ def test_the_manager_uploads_and_retires_a_photo(
     ).to_be_visible()
     expect(page.get_by_text("Ús intern del club")).to_have_count(0)
     # T-M02-61 (P-880 B): l'autor de la plataforma és opcional; aquí no se sap.
-    expect(page.get_by_role("group", name="Autor de la foto a la plataforma")).to_be_visible()
+    expect(page.get_by_role("group", name="O tria la persona a la plataforma")).to_be_visible()
     expect(page.locator("[data-sp-valor]")).to_have_value("")
     page.get_by_label(
         "L'autor ha donat permís perquè la foto es publiqui a la web del club"
@@ -92,7 +92,7 @@ def test_the_manager_finds_the_author_and_the_credit_is_their_name(
     """T-M02-61 (P-880 B, decisió 112): 3 lletres, una persona triada i, en desar, el crèdit."""
     Person.objects.create(first_name="Martina", last_name="Roca Inventada", origin="in_person")
     photo = _photos_page(page, live_server, tmp_path)
-    sp = page.get_by_role("group", name="Autor de la foto a la plataforma")
+    sp = page.get_by_role("group", name="O tria la persona a la plataforma")
     expect(sp.get_by_role("button", name="Soc jo l'autor de la foto")).to_be_visible()
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
     sp.get_by_label("Nom o número de soci").fill("mart")

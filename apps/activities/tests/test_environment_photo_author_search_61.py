@@ -105,6 +105,8 @@ def test_the_form_has_the_selector_and_no_list(outing, manager, switch_on):  # n
     assert f'data-url="{search_url}"' in html and "js/selector-persones.js" in html
     assert html.count('name="author_person"') == 1 and 'type="hidden" name="author_person"' in html
     assert "Anna Cercable" not in html and "is_author" not in html
+    # Revisió de DISSENY (#686): no es llegeix com un segon camp d'autor
+    assert "O tria la persona a la plataforma (opcional)" in html
 
 
 def test_i_am_the_author_is_the_uploaders_own_id(outing, manager, switch_on):  # noqa: F811
