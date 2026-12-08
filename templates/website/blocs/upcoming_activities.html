@@ -1,2 +1,2 @@
-{% load i18n %}{# T-M07-19 (RN-M07-21): les properes activitats publicades, amb el filtre del bloc. #}
-{% translate "Ara no hi ha cap activitat programada. Torna-hi aviat." as buit %}{% include "website/blocs/_activitats.html" %}
+{% load i18n %}{# T-M07-19 (RN-M07-21): les properes activitats publicades, amb el filtre del bloc. T-M07-46 (CA-M07-04): sense cap, «Ara no hi ha cap activitat oberta» i l'enllaç al butlletí, només amb `website.newsletter_enabled` encès; amagar-lo no és cap control: /butlleti/ respon «no trobat» amb l'ajust apagat. #}
+{% translate "Ara no hi ha cap activitat oberta." as buit %}{% include "website/blocs/_activitats.html" with ofereix_butlleti=True %}
