@@ -33,6 +33,7 @@ def test_under_construction_screen(
     title = page.get_by_role("heading", level=1).bounding_box()
     apart = label["y"] + label["height"] <= title["y"] or title["x"] + title["width"] <= label["x"]
     assert apart, (label, title)
+    assert label["width"] < 200, label  # la pastilla, no una barra de tota l'amplada
     review(f"en-construccio-{name}")
 
 

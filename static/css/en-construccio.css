@@ -10,7 +10,7 @@
 }
 /* T-DX-208: al mòbil, l'etiqueta va a la seva línia, sobre el títol: flotant, tapava el final d'un títol llarg */
 @media (max-width: 599.98px) {
-  .en-construccio { position: static; display: inline-block; margin-block-end: var(--e-2); }
+  .en-construccio { position: static; display: inline-block; width: fit-content; margin-block-end: var(--e-2); }
 }
 /* El contingut d'exemple es reconeix: els formularis van desactivats al servidor (fieldset disabled) */
 .en-construccio-bloc fieldset[disabled] { opacity: .85; }
