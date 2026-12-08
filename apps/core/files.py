@@ -16,8 +16,9 @@
 - Clau i identificador aleatoris: cap nom previsible, cap dada personal a la ruta.
 - Els fitxers pujats es comproven pel contingut i per la mida (`validate_upload`; checklist C10).
 - L'exportació RGPD caduca als `GDPR_EXPORT_RETENTION_DAYS` dies i la tasca diària l'esborra.
-- Els comprovants d'un pagament a mà van a `PROOF_PREFIX`; si la transacció es desfà després de
-  desar-ne un, la tasca diària n'esborra el fitxer sense fila (`purge_orphan_proofs`; P-12c).
+- Cada tipus que es desa dins d'una transacció va a la seva carpeta (`KIND_PREFIXES`: comprovants,
+  despeses, titulacions, fotos de l'entorn i factures emeses); si la transacció es desfà després de
+  desar-ne un, la tasca diària n'esborra el fitxer sense fila (`purge_orphan_files`; P-12c, P-900).
 - En un esborrat RGPD, els fitxers de la persona sense obligació legal s'esborren (RN-B8):
   `expire_owner_files`: l'exportació RGPD i les fotos de titulacions. Un tipus amb obligació
   legal (factures, justificants) no ha d'entrar a `ERASABLE_KINDS`: es bloqueja amb el seu mòdul.
@@ -109,9 +110,19 @@ _LOCAL_SALT = "apps.core.files.local"
 
 logger = logging.getLogger(__name__)
 
-# P-12c: carpeta pròpia dels comprovants. La neteja dels orfes només mira aquí: a l'arrel hi ha
-# fitxers d'altres mòduls sense `PrivateFile` (p. ex. les imatges de la web, `MediaAsset`).
+# P-12c i P-900 (decisió 114): carpeta pròpia de cada tipus que es desa dins d'una transacció
+# (un format, no un valor de negoci). La neteja dels orfes només mira dins d'aquestes carpetes: a
+# l'arrel hi ha fitxers d'altres mòduls sense `PrivateFile` (p. ex. les imatges de la web).
 PROOF_PREFIX = "comprovants/"
+KIND_PREFIXES = {
+    PrivateFile.Kind.PAYMENT_PROOF: PROOF_PREFIX,
+    PrivateFile.Kind.EXPENSE_INVOICE: "despeses/",
+    PrivateFile.Kind.EXPENSE_BANK_PROOF: "despeses/",
+    PrivateFile.Kind.EXPENSE_MASKED_COPY: "despeses/",
+    PrivateFile.Kind.CERTIFICATION_PHOTO: "titulacions/",
+    PrivateFile.Kind.ENVIRONMENT_PHOTO: "fotos-entorn/",
+    PrivateFile.Kind.ISSUED_INVOICE: "factures/",
+}
 # Marge tècnic d'integritat, no de negoci: mai no es toca un fitxer d'una pujada en curs.
 ORPHAN_MIN_AGE = datetime.timedelta(hours=24)
 
@@ -188,7 +199,7 @@ def store(
     registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge.
     `owner=None` només per al PDF d'una factura a una empresa, que és del club (T-M09-32): cap
     compte personal no l'obre, només MG9."""
-    key = (PROOF_PREFIX if kind == PrivateFile.Kind.PAYMENT_PROOF else "") + uuid.uuid4().hex
+    key = KIND_PREFIXES.get(kind, "") + uuid.uuid4().hex
     expires_at = None
     if kind == PrivateFile.Kind.GDPR_EXPORT:
         expires_at = timezone.now() + datetime.timedelta(days=settings.GDPR_EXPORT_RETENTION_DAYS)
@@ -327,35 +338,39 @@ def purge_expired() -> int:
     return count
 
 
-def purge_orphan_proofs(now=None) -> int:
-    """P-12c: esborra els comprovants de `PROOF_PREFIX` sense cap `PrivateFile` (la transacció
-    que els havia de registrar es va desfer) i amb més d'`ORPHAN_MIN_AGE`. Torna quants. Si no
-    es pot llistar, ho apunta al registre del servidor i no esborra res."""
+def purge_orphan_files(now=None) -> int:
+    """P-12c i P-900: a cada carpeta de `KIND_PREFIXES`, esborra els fitxers sense cap
+    `PrivateFile` (la transacció que els havia de registrar es va desfer) i amb més
+    d'`ORPHAN_MIN_AGE`. Mai l'arrel. Torna quants. Si una carpeta no es pot llistar, ho apunta al
+    registre del servidor, no n'esborra res i continua amb les altres."""
     now = now or timezone.now()
     storage = storages["private"]
-    try:
-        names = storage.listdir(PROOF_PREFIX)[1]
-    except FileNotFoundError:  # encara cap comprovant (emmagatzematge local)
-        return 0
-    except Exception:
-        logger.warning("No s'han pogut llistar els comprovants per netejar els orfes.")
-        return 0
-    keys = {PROOF_PREFIX + name for name in names}
-    keys -= set(
-        PrivateFile.objects.filter(storage_key__in=keys).values_list("storage_key", flat=True)
-    )
-    count = 0
-    for key in sorted(keys):
-        if storage.get_modified_time(key) <= now - ORPHAN_MIN_AGE:
-            storage.delete(key)
-            count += 1
-    if count:
-        audit.record(
-            audit.Action.FILE_DELETED,
-            actor=audit.system("files.purge_orphan_proofs"),
-            details={"kind": PrivateFile.Kind.PAYMENT_PROOF, "count": count},
+    total = 0
+    for prefix in sorted(set(KIND_PREFIXES.values())):
+        try:
+            names = storage.listdir(prefix)[1]
+        except FileNotFoundError:  # encara cap fitxer en aquesta carpeta (emmagatzematge local)
+            continue
+        except Exception:
+            logger.warning("No s'ha pogut llistar la carpeta %s per netejar els orfes.", prefix)
+            continue
+        keys = {prefix + name for name in names}
+        keys -= set(
+            PrivateFile.objects.filter(storage_key__in=keys).values_list("storage_key", flat=True)
         )
-    return count
+        count = 0
+        for key in sorted(keys):
+            if storage.get_modified_time(key) <= now - ORPHAN_MIN_AGE:
+                storage.delete(key)
+                count += 1
+        if count:
+            audit.record(
+                audit.Action.FILE_DELETED,
+                actor=audit.system("files.purge_orphan_files"),
+                details={"folder": prefix, "count": count},
+            )
+        total += count
+    return total
 
 
 def delete_now(file: PrivateFile, *, actor, request=None) -> None:
