@@ -27,6 +27,13 @@ def test_under_construction_screen(
     page.goto(f"{live_server.url}/en-construccio/{name.replace('_', '-')}/")
     expect(page.locator(".en-construccio").first).to_be_visible()
     expect(page.get_by_role("heading", level=1)).to_be_visible()
+    # T-DX-208: a 320 px, l'etiqueta no tapa el títol (flotant, en tapava el final)
+    page.set_viewport_size({"width": 320, "height": 800})
+    label = page.locator(".en-construccio").first.bounding_box()
+    title = page.get_by_role("heading", level=1).bounding_box()
+    apart = label["y"] + label["height"] <= title["y"] or title["x"] + title["width"] <= label["x"]
+    assert apart, (label, title)
+    assert label["width"] < 200, label  # la pastilla, no una barra de tota l'amplada
     review(f"en-construccio-{name}")
 
 
