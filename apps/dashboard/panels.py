@@ -167,9 +167,10 @@ def _rate(r, percent, part):
 
 def _sum_of(r, code, counts, label=""):
     """Una xifra sola que és el total d'un desglossament d'un altre bloc: si aquell en té cap grup
-    amagat, la xifra surt arrodonida com el seu total, perquè no en doni l'exacte (P-847)."""
+    amagat, la xifra surt com el seu total, arrodonida o «menys de N», perquè no en doni l'exacte
+    (P-847, P-870)."""
     total = r.breakdown(code, counts, label).total
-    return total if total.state == privacy.ROUNDED else sum(counts.values())
+    return total if total.state != privacy.SHOWN else total.value
 
 
 def active_members(r):
