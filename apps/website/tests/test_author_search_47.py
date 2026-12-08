@@ -1,5 +1,5 @@
 """T-M07-47 (P-880 B, decisió 112): el selector de l'autor d'una foto de la web. Només GET i amb
-WP3 (sense, 403; sense sessió i amb `fetch`, 401 buit). Només dades inventades."""
+WP3 (sense, 403; sense sessió, la redirecció a l'entrada de sempre). Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -35,10 +35,11 @@ def test_without_wp3_403(make_admin):  # noqa: F811
     assert search(admin_client(make_admin("courses_manager")), "anna").status_code == 403
 
 
-def test_without_session_401_empty(client):
+def test_without_session_the_usual_redirect_to_login(client):
+    """El JS del selector (`fetch` amb `redirect: "manual"`) ho llegeix com a sessió caducada."""
     response = search(client, "anna")
-    assert response.status_code == 401 and response.content == b""
-    assert "HX-Redirect" not in response and "Location" not in response
+    assert response.status_code == 302
+    assert response["Location"].startswith(reverse("administration:login") + "?next=")
 
 
 def test_get_only(make_admin):  # noqa: F811

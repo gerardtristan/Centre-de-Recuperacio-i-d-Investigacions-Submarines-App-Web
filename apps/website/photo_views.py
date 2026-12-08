@@ -58,8 +58,9 @@ def photo_view(request, ref):
 @require_GET
 def author_search_view(request):
     """T-M07-47 (P-880 B, decisió 112): el selector de l'autor d'una foto de la web, amb WP3.
-    Sense permís, 403 (contracte del selector, sistema de disseny §6.32); sense sessió, el 401 del
-    `LoginRequiredMiddleware`. La cerca i els seus límits són del servei."""
+    Sense permís, 403 (contracte del selector, sistema de disseny §6.32); sense sessió, la
+    redirecció a l'entrada de sempre (`LoginRequiredMiddleware`). La cerca i els seus límits són
+    del servei."""
     if not has_perm(request.user, media.PERMISSION, write=True):
         return HttpResponseForbidden()
     context = people.search_people(request.GET.get("q", ""))
