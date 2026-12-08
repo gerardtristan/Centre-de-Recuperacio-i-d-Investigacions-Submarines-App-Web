@@ -2149,3 +2149,16 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
+  P-900:
+    opcions:
+      A: "Res de moment: els fitxers sense fila es queden a l'arrel."
+      B: "Una carpeta pròpia per a cada tipus (despeses, titulacions, fotos de l'entorn, factures) i la mateixa neteja que els comprovants."
+      C: "Una neteja manual d'un sol cop, a partir d'un llistat dels fitxers de l'arrel sense fila que algú revisa abans d'esborrar."
+      D: "Una neteja de l'arrel que esborra el que no té fila a cap model (PrivateFile ni MediaAsset) i fa més de 24 h."
+    recomanada: B
+    perque: >-
+      Els fitxers sense fila només ocupen espai i no els veu ningú, i abans de producció no n'hi ha cap de real:
+      A és suficient ara. Quan comenci la producció, B fa per a cada tipus el mateix que ja fa la P-12c, sense
+      tocar l'arrel on viuen les imatges de la web. C serveix per als fitxers que hi hagi abans de B. D esborraria
+      a l'arrel compartida amb les imatges de la web: un error en la comprovació podria treure una foto publicada.
+    data: 2026-12-08
