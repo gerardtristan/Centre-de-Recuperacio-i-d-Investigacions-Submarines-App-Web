@@ -1,6 +1,7 @@
 {% load i18n %}
 {# Resultats del selector de persones (T-DX-205, §6.32): el fragment que torna la cerca del servidor (200). #}
-{# Context: resultats ({id, nom, numero}; numero buit si no és soci), q, estat («curt», «buit» o «ok») i mes (n'hi havia més de 10). #}
+{# Context: resultats ({id, nom, numero}; numero buit si no és soci), q, estat («curt», «buit», «ok» o «massa») i mes (n'hi havia més de 10). #}
+{# «massa» (T-M02-62, P-895): el límit de cerques per compte i hora; neutre com «Cap coincidència», sense resultats. #}
 {# Només nom i número. El slice és una segona barrera: el límit de 10 el posa el servidor. #}
 {% if estat == "ok" and resultats %}
 <p class="selector-persones-recompte">{% blocktranslate count n=resultats|slice:":10"|length %}{{ n }} coincidència{% plural %}{{ n }} coincidències{% endblocktranslate %}</p>
@@ -10,6 +11,8 @@
   <li><button type="button" class="selector-persones-opcio" data-sp-tria data-id="{{ p.id }}" data-nom="{{ p.nom }}" data-numero="{% if p.numero %}{% blocktranslate with n=p.numero %}núm. {{ n }}{% endblocktranslate %}{% endif %}"><span>{{ p.nom }}</span>{% if p.numero %} <span class="selector-persones-numero">{% blocktranslate with n=p.numero %}núm. {{ n }}{% endblocktranslate %}</span>{% endif %}</button></li>
   {% endfor %}
 </ul>
+{% elif estat == "massa" %}
+<p class="selector-persones-recompte">{% translate "Has fet massa cerques; torna-ho a provar més tard." %}</p>
 {% elif estat == "curt" %}
 <p class="selector-persones-recompte">{% translate "Escriu almenys 3 lletres o el número de soci." %}</p>
 {% else %}

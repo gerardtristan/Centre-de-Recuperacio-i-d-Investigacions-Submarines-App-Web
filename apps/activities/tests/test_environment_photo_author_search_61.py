@@ -1,6 +1,7 @@
-"""T-M02-61 (P-880 B, decisió 112): el selector de l'autor d'una foto de la sortida. Només GET, amb
-AC14 per escriure sobre la sortida (sense, 403; sense sessió, la redirecció a l'entrada de sempre);
-a la pujada, l'id triat es torna a comprovar al servidor. Només dades inventades."""
+"""T-M02-61 (P-880 B, decisió 112): el selector de l'autor d'una foto de la sortida. Només POST amb
+CSRF (T-M02-62, P-895, decisió 113), amb AC14 per escriure sobre la sortida (sense, 403; sense
+sessió, la redirecció a l'entrada de sempre); a la pujada, l'id triat es torna a comprovar al
+servidor. Només dades inventades."""
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -8,10 +9,11 @@ from django.urls import reverse
 
 from apps.activities.models import EnvironmentalPhoto
 from apps.activities.tests.helpers import an_outing
-from apps.core.models import Person
+from apps.core.models import AuditEntry, Person, Setting
 from apps.core.permission_catalog import CATALOG
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
+from apps.members.settings import PEOPLE_SEARCH_PER_HOUR
 from apps.members.tests.test_people_search_112 import person
 
 from .test_environment import manager  # noqa: F401 (fixture)
@@ -24,7 +26,7 @@ FETCH = {"X-Requested-With": "fetch"}
 
 def search(client, outing, q):  # noqa: F811
     url = reverse("administration:activity_environment_photo_author_search", args=[outing.pk])
-    return client.get(url, {"q": q}, headers=FETCH)
+    return client.post(url, {"q": q}, headers=FETCH)
 
 
 def test_the_fragment_has_only_name_and_number(outing, manager, switch_on):  # noqa: F811
@@ -60,10 +62,36 @@ def test_without_session_the_usual_redirect_to_login(client, outing):  # noqa: F
     assert response["Location"].startswith(reverse("administration:login") + "?next=")
 
 
-def test_get_only(outing, manager, switch_on):  # noqa: F811
+def test_post_only_so_the_text_is_never_in_an_address(outing, manager, switch_on):  # noqa: F811
+    """T-M02-62 (P-895): el text no queda als registres d'accés del servidor intermediari."""
     client = admin_client(manager)
     url = reverse("administration:activity_environment_photo_author_search", args=[outing.pk])
-    assert client.post(url, {"q": "anna"}).status_code == 405
+    assert client.get(url, {"q": "anna"}).status_code == 405
+    assert not AuditEntry.objects.filter(action__startswith="members.people_").exists()
+
+
+def test_without_csrf_refused_and_nothing_searched(outing, manager, switch_on):  # noqa: F811
+    client = admin_client(manager)
+    client.handler.enforce_csrf_checks = True
+    assert search(client, outing, "anna").status_code == 403
+    assert not AuditEntry.objects.filter(action__startswith="members.people_").exists()
+    page(client, outing)  # la pàgina posa la galeta del testimoni, com al navegador
+    token = client.cookies["csrftoken"].value
+    url = reverse("administration:activity_environment_photo_author_search", args=[outing.pk])
+    response = client.post(url, {"q": "anna"}, headers={**FETCH, "X-CSRFToken": token})
+    assert response.status_code == 200
+
+
+def test_over_the_limit_the_neutral_message_and_no_names(outing, manager, switch_on):  # noqa: F811
+    Setting.objects.filter(key=PEOPLE_SEARCH_PER_HOUR).update(initial_value=1)
+    person("Anna")
+    client = admin_client(manager)
+    assert search(client, outing, "anna").context["estat"] == "ok"
+    response = search(client, outing, "anna")
+    assert response.status_code == 200 and response.context["estat"] == "massa"
+    html = response.content.decode()
+    assert "Has fet massa cerques; torna-ho a provar més tard" in html
+    assert "Anna Cercable" not in html
 
 
 def test_switched_off_not_found(outing, manager):  # noqa: F811

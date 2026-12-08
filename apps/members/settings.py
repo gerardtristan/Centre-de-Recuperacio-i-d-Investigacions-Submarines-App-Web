@@ -24,6 +24,8 @@ INSTALMENTS_ENABLED = f"{INSTALMENTS}.enabled"
 INSTALMENTS_TOTAL = f"{INSTALMENTS}.total_cents"  # provisional: falta la junta (097)
 INSTALMENTS_SURCHARGE = f"{INSTALMENTS}.surcharge_cents"  # provisional: falta la junta (097)
 INSTALMENTS_UNPAID_DAYS = f"{INSTALMENTS}.unpaid_candidate_days"  # també la quota anual (P-400)
+# T-M02-62 (P-895, decisió 113): cerques del selector per compte i hora (`members/0027`).
+PEOPLE_SEARCH_PER_HOUR = "members.people_search_per_hour"
 
 
 def price_key(membership_type) -> str:
@@ -101,3 +103,7 @@ def instalments_total_cents() -> int:
 
 def instalments_unpaid_days() -> int:
     return business_settings.get(INSTALMENTS_UNPAID_DAYS)
+
+
+def people_search_per_hour() -> int:
+    return business_settings.get(PEOPLE_SEARCH_PER_HOUR)

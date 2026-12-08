@@ -1,4 +1,4 @@
-// Selector de persones amb cerca (T-DX-205, P-880 = B, decisió 112; design-system §6.32).
+// Selector de persones amb cerca (T-DX-205, P-880 = B, decisió 112; design-system §6.32). Cerca per POST (T-M02-62).
 // Només és la interfície: el mínim de 3 lletres o el número, els 10 resultats i el permís els aplica el servidor.
 // Aquí no se cerca res abans de 3 lletres o d'un número, perquè no surti cap llista abans d'escriure.
 (function () {
@@ -7,6 +7,15 @@
   var ESPERA = 300; // ms després de l'última tecla
 
   function prou(text) { return /^\d+$/.test(text) || text.length >= MINIM; }
+
+  // El testimoni CSRF del formulari que conté el selector; si no n'hi ha, la galeta de Django.
+  function testimoni(sel) {
+    var form = sel.closest('form');
+    var camp = form && form.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (camp) return camp.value;
+    var galeta = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return galeta ? decodeURIComponent(galeta[1]) : '';
+  }
 
   document.querySelectorAll('[data-selector-persones]').forEach(function (sel) {
     var consulta = sel.querySelector('[data-sp-consulta]');
@@ -35,9 +44,11 @@
       if (!prou(text)) { resultats.replaceChildren(); return; }
       var aquest = ctrl = new AbortController();
       estat('carregant');
-      fetch(sel.dataset.url + '?' + new URLSearchParams({ q: text }), {
+      // POST amb CSRF (P-895, decisió 113): el text no queda a l'adreça ni als registres d'accés
+      fetch(sel.dataset.url, {
+        method: 'POST', body: new URLSearchParams({ q: text }),
         credentials: 'same-origin', redirect: 'manual', signal: aquest.signal,
-        headers: { 'X-Requested-With': 'fetch' }
+        headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': testimoni(sel) }
       }).then(function (r) {
         if (ctrl !== aquest) return; // una cerca més nova ja ha començat
         if (r.type === 'opaqueredirect' || r.status === 401) return estat('sessio');
