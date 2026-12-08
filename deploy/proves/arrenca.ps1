@@ -169,7 +169,22 @@ Write-Host '   afegeix-lo a Google Authenticator o Aegis com a «clau de configu
 Write-Host " Àrea personal dels socis: $Adreca/entrar/  (p. ex. ple.dret.pagat@example.org, mateixa contrasenya)"
 Write-Host " Bústia de proves (tots els correus hi arriben): $Adreca/bustia/"
 Write-Host ''
+# Entrada amb Google (opcional): només es diu si el client hi és; els valors no s'escriuen mai.
+$Google = 'no'
+if (Test-Path (Join-Path $Local 'google.env')) {
+    $client = Llegeix 'google.env'
+    if ($client['GOOGLE_OIDC_CLIENT_ID'] -and $client['GOOGLE_OIDC_CLIENT_SECRET']) { $Google = 'sí' }
+}
+Write-Host " Entrada amb Google, client configurat (local\google.env): $Google"
+Write-Host ' Adreces de retorn que cal donar d''alta al client de Google:'
+if ($Adreca -ne 'http://localhost:8080') { Write-Host "   $Adreca/entrar/google/retorn/" }
+Write-Host '   http://localhost:8080/entrar/google/retorn/'
+Write-Host ' S''encén a Ajustos, «01 Socis i carnet» (guia, «Entrada amb Google al servidor de proves»).'
+Write-Host ''
 Write-Host ' Deixa el portàtil encès, connectat al corrent i sense que entri en repòs.'
 Write-Host ' Per aturar-lo: .\atura.ps1'
-if ($Tunel -eq 'rapid') { Write-Host ' L''adreça pública canvia cada vegada que s''arrenca el túnel.' -ForegroundColor Yellow }
+if ($Tunel -eq 'rapid') {
+    Write-Host ' L''adreça pública canvia cada vegada que s''arrenca el túnel.' -ForegroundColor Yellow
+    if ($Google -eq 'sí') { Write-Host ' Torna a donar d''alta a Google l''adreça de retorn nova (o fes servir l''adreça fixa).' -ForegroundColor Yellow }
+}
 exit 0

@@ -18,6 +18,10 @@ x-app: &app
   env_file:
     - local/secrets.env
     - local/adreca.env
+    # Opcional: el client de Google per a «Continua amb Google» (GOOGLE_OIDC_CLIENT_ID i
+    # GOOGLE_OIDC_CLIENT_SECRET). El crea el propietari a mà (guia, «Entrada amb Google»).
+    - path: local/google.env
+      required: false
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.staging
     # Un sol procés de gunicorn amb fils: n'hi ha prou per a la junta i cap en 4 GB (099).
