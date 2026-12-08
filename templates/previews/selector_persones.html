@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endblock %}
+{% block content %}
+  {# T-DX-205 Selector de persones amb cerca. En construcció: persones inventades, cap cerca de veritat (design-system §6.32 i §16). #}
+  <section class="en-construccio-bloc" aria-describedby="ec-selector-persones">
+    {% include "_en_construccio.html" with id="ec-selector-persones" %}
+    <h1>{{ screen_title }}</h1>
+    <p class="text-2">{% translate "Per triar la persona autora d'una foto. Els estats del component, amb persones inventades. Qui filtra és el servidor: aquí no hi ha cap cerca de veritat." %}</p>
+    <h2>{% translate "Prova-ho" %}</h2>
+    {% include "_selector_persones.html" with id="sp-prova" nom="prova_persona" etiqueta=_("Autor de la foto") url="cerca/" jo=jo drecera=_("Soc jo l'autor") %}
+    <h2>{% translate "Tots els estats" %}</h2>
+    <div class="graella-targetes">
+      {% for clau, titol, p in estats %}
+      <section class="targeta">
+        <h3>{{ titol }}</h3>
+        {% with "sp-"|add:clau as sid %}
+        {% include "_selector_persones.html" with id=sid nom="persona" etiqueta=_("Autor de la foto") url="" estat=p.estat resultats=p.resultats mes=p.mes estat_previa=p.estat_previa triada=p.triada jo=jo drecera=_("Soc jo l'autor") desactivat=True %}
+        {% endwith %}
+      </section>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
