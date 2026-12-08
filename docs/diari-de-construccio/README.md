@@ -722,6 +722,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-204](T-DX-204.md) | La columna «Xifra» de la taula del gràfic, a la dreta (`cel-import`) | 07/12/2026 17:50 | 83288d7f | 1 nova (e2e), 2 ajustades | [A comprovar] |
 | [T-DX-206](T-DX-206.md) | L'ajuda d'una casella, com la d'un camp (`casella-ajuda`) | 07/12/2026 21:51 | d7c11cfe | 1 nova (e2e, a 1280 i 320 px) | [A comprovar] |
 | [T-DX-207](T-DX-207.md) | El mateix aire entre caselles, tinguin una línia o més | 07/12/2026 23:06 | 008cf13b | 1 nova (e2e) | [A comprovar] |
+| [T-DX-205](T-DX-205.md) | Selector de persones amb cerca (P-880 = B, decisió 112) | 08/12/2026 02:15 | 81a38de8 | 7 noves (e2e) | [A comprovar] |
 | [T-DX-115](T-DX-115.md) | El dashboard amb Parrilla: `targeta-ampla` per als gràfics, la pestanya actual a la vista a 320 px; revisió de la #663 | 06/12/2026 16:50 | 4ca1059d | 2 noves (e2e) | [A comprovar] |
 | [T-DX-200](T-DX-200.md) | El menú públic a 1024 i 320 px: etiquetes en una línia i «Més» dins de la pantalla; revisió de la #660 | 06/12/2026 14:16 | 36d7f753 | 1 nova (e2e) | [A comprovar] |
 | [T-DX-201](T-DX-201.md) | El gràfic de barres: total visible, títol amagable (`amaga_titol`) i el total de la taula apilada a 320 px | 06/12/2026 16:15 | 465e1102 | 3 noves, 1 nova (e2e) | [A comprovar] |
