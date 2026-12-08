@@ -2122,19 +2122,6 @@ noves:
       plataforma (camp opcional); en l'esborrat, el crèdit passa a «Foto: C.R.I.S.» i la foto surt a
       l'exportació; un autor de fora queda com a text lliure. Confirmen: la junta i la gestoria.
     data: 2026-12-06
-  P-880:
-    opcions:
-      A: "Només «Soc jo l'autor»: qui puja la foto s'hi lliga; l'autor d'un altre soci queda com a text."
-      B: "Un selector de persones amb cerca (nom o número de soci) que només ensenya el nom de qui coincideix, per a AC14 i WP3."
-      C: "Que cada soci pugi les seves fotos des de l'àrea del soci; la foto queda lligada a qui la puja."
-      D: "B i C alhora."
-    recomanada: B
-    perque: >-
-      A cobreix el cas més comú (qui puja és qui l'ha feta) sense ensenyar noms, però deixa fora de l'esborrat les fotos
-      d'un altre soci. B les cobreix totes amb una cerca que no llista tots els socis; és un component nou del sistema de
-      disseny (el demana DX.md) i el podran fer servir altres pantalles. C canvia qui pot pujar fotos (permisos), que
-      ara és només AC14.
-    data: 2026-12-07
   P-846:
     opcions:
       A: "Només els socis actius; un soci impagat, pendent o de baixa, només amb un pagament d'una activitat, un curs o una llicència dins el termini. Una quota sola no compta."
@@ -2148,17 +2135,6 @@ noves:
       la gestoria ho admet, és un canvi petit de codi i les dades no es toquen.
       Resposta provisional del propietari (07/12/2026, decisió 111): A, com està. Confirma: la gestoria.
     data: 2026-12-06
-  P-870:
-    opcions:
-      A: "Al peu de la lletra de la 111: el múltiple de 5 més proper, també «≈ 0» per a un total d'1 o 2."
-      B: "Un total d'1 a 4 amb algun grup amagat surt «menys de 5», com un grup petit; a partir de 5, «≈» i el múltiple de 5."
-      C: "Mai «≈ 0»: un total d'1 o 2 surt «≈ 5»."
-    recomanada: B
-    perque: >-
-      «≈ 0» al costat d'un grup «menys de N» es llegeix com «cap» i no és veritat; «menys de 5» fa servir el
-      mateix patró que els grups petits i no deixa deduir res. C exagera la xifra. A és el que va escriure el
-      propietari i es construeix així mentre no diu res més.
-    data: 2026-12-07
   P-876:
     opcions:
       A: "Cap canvi: la retenció només la veu qui té DB1 i no identifica ningú per si sola."
@@ -2170,4 +2146,18 @@ noves:
       L'estimació necessita els actius del primer dia, que la pantalla no dona directament, i amb un club d'uns 200
       socis la precisió és d'una o dues persones, com el «≈» de la 111. B i C treuen la xifra que més es mira al
       panell de socis; si el dashboard s'obre a més rols, B és la sortida.
+      Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
+      més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
+  P-895:
+    opcions:
+      A: "Totes les persones actives menys les tècniques, sòcies o no (la construïda)."
+      B: "Només els socis, en qualsevol estat."
+      C: "Només els socis actius o impagats."
+      D: "Els socis i les persones que tenen un compte."
+    recomanada: A
+    perque: >-
+      L'autor d'una foto pot no ser soci (un alumne o un convidat) i, sense ell a la cerca, la seva foto no es
+      lliga i un esborrat RGPD no la troba. El resultat només ensenya el nom i el número, com a màxim 10, després
+      d'escriure 3 lletres o el número; mai una llista sencera ni cap persona anonimitzada.
+    data: 2026-12-08
