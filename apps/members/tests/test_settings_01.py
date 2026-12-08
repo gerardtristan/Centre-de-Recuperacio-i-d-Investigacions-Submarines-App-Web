@@ -61,6 +61,8 @@ EDITORS = {
     google.SWITCH: {"administrator"},
     passkeys.SWITCH: {"administrator"},
     passkeys.MAX_SETTING: {"administrator"},
+    # T-M02-62 (P-895, decisió 113; AJ01-12): límit de privacitat, l'administrador.
+    values.PEOPLE_SEARCH_PER_HOUR: {"administrator"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -82,6 +84,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)
         passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
         passkeys.MAX_SETTING: 10,
+        values.PEOPLE_SEARCH_PER_HOUR: 30,  # T-M02-62 (P-895, decisió 113)
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)

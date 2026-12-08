@@ -21,6 +21,7 @@ from apps.activities.models import (
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_card_photos import JPEG
 from apps.core.models import Person, Setting
+from apps.members.settings import PEOPLE_SEARCH_PER_HOUR
 
 from .conftest import login_admin, make_admin
 
@@ -114,3 +115,22 @@ def test_the_manager_finds_the_author_and_the_credit_is_their_name(
     expect(page.get_by_role("cell", name="Martina Roca Inventada")).to_be_visible()
     assert EnvironmentalPhoto.objects.get().author_person.first_name == "Martina"
     review("autor-credit")
+
+
+def test_too_many_searches_the_neutral_message(
+    page, live_server, transactional_db, review, tmp_path
+):
+    """T-M02-62 (P-895, decisió 113): passat el límit de cerques del compte (aquí, 1 per hora),
+    el missatge neutre i cap resultat; la cerca va per POST, mai a l'adreça."""
+    Person.objects.create(first_name="Martina", last_name="Roca Inventada", origin="in_person")
+    Setting.objects.filter(key=PEOPLE_SEARCH_PER_HOUR).update(initial_value=1)
+    _photos_page(page, live_server, tmp_path)
+    sp = page.get_by_role("group", name="O tria la persona a la plataforma")
+    with page.expect_request(re.compile(r"/fotos/autor/$")) as asked:
+        sp.get_by_label("Nom o número de soci").fill("mart")
+    assert asked.value.method == "POST" and "mart" not in asked.value.url
+    expect(sp.get_by_role("button", name=re.compile("Martina Roca Inventada"))).to_be_visible()
+    sp.get_by_label("Nom o número de soci").fill("martina")
+    expect(sp.get_by_text("Has fet massa cerques; torna-ho a provar més tard.")).to_be_visible()
+    expect(sp.locator(".selector-persones-opcio")).to_have_count(0)
+    review("autor-massa")

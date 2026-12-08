@@ -179,11 +179,12 @@ def photo_upload_view(request, pk):
 
 
 @never_cache
-@require_GET
+@require_POST
 def author_search_view(request, pk):
     """T-M02-61 (P-880 B, decisió 112): el selector de l'autor, amb AC14 sobre la sortida. Sense
     permís, 403 (contracte del selector, sistema de disseny §6.32); sense sessió, la redirecció a
-    l'entrada de sempre (`LoginRequiredMiddleware`). La cerca i els seus límits són del servei."""
+    l'entrada de sempre (`LoginRequiredMiddleware`). La cerca i els seus límits són del servei.
+    T-M02-62 (P-895, decisió 113): per POST amb CSRF, perquè el text no quedi a cap adreça."""
     if not can(request.user, ENVIRONMENT):
         return HttpResponseForbidden()
     if not environment_photos.enabled():
@@ -191,7 +192,7 @@ def author_search_view(request, pk):
     activity = _environmental(pk)
     if not can(request.user, ENVIRONMENT, activity):
         return HttpResponseForbidden()
-    context = people.search_people(request.GET.get("q", ""))
+    context = people.search_people(request.POST.get("q", ""), account=request.user)
     return render(request, "_selector_persones_resultats.html", context)
 
 

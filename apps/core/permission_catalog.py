@@ -967,6 +967,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # T-M02-62 (P-895, decisió 113): un límit de privacitat, com el màxim de claus: l'administrador.
+    _perm(
+        "settings.edit.members.people_search_per_hour",
+        "AJ01-12",
+        _("Màxim de cerques de persones per compte i per hora"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(
