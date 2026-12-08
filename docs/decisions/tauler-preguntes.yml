@@ -2149,3 +2149,15 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
+  P-895:
+    opcions:
+      A: "Totes les persones actives menys les tècniques, sòcies o no (la construïda)."
+      B: "Només els socis, en qualsevol estat."
+      C: "Només els socis actius o impagats."
+      D: "Els socis i les persones que tenen un compte."
+    recomanada: A
+    perque: >-
+      L'autor d'una foto pot no ser soci (un alumne o un convidat) i, sense ell a la cerca, la seva foto no es
+      lliga i un esborrat RGPD no la troba. El resultat només ensenya el nom i el número, com a màxim 10, després
+      d'escriure 3 lletres o el número; mai una llista sencera ni cap persona anonimitzada.
+    data: 2026-12-08
