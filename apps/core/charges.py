@@ -497,7 +497,7 @@ def reopen_returned(charge: Charge, reason: str, *, by) -> Charge:
 def _store_proof(uploaded, person):
     """P-12b: el comprovant, privat i a nom de la persona del càrrec. Si després es desfà la
     transacció (p. ex. un compte d'ingrés no vàlid), el fitxer queda sense fila i l'esborra la
-    tasca diària (`files.purge_orphan_proofs`; P-12c)."""
+    tasca diària (`files.purge_orphan_files`; P-12c)."""
     from . import files
 
     content_type = files.validate_upload(uploaded)

@@ -53,6 +53,7 @@ class Action:
     FILE_URL_ISSUED = "files.url_issued"
     FILE_DELETED = "files.deleted"
     FILE_OPENED = "files.opened"  # un fitxer xifrat desxifrat per la vista (T-M09-25a)
+    FILE_MOVED = "files.moved"  # a la carpeta del seu tipus (P-900; core/0097)
     EMAIL_LIMIT_ALERT = "mail.daily_limit_alert"  # RN-A6: un sol avís al dia
     CLUBER_PREVIEW = "members.cluber_import.preview"
     CLUBER_IMPORT_CONFIRMED = "members.cluber_import.confirmed"
