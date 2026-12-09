@@ -36,13 +36,13 @@ def destroy_expired_locked_data(timestamp: int) -> None:
     locked_data.destroy_expired()
 
 
-# Cada dia, de matinada: esborra les exportacions RGPD caducades (V-08) i els comprovants que
-# han quedat sense pagament (P-12c).
+# Cada dia, de matinada: esborra les exportacions RGPD caducades (V-08) i els fitxers de les
+# carpetes privades que han quedat sense fila (P-12c, P-900).
 @app.periodic(cron="15 3 * * *")
 @app.task(name="core.purge_expired_files", queue="maintenance")
 def purge_expired_files(timestamp: int) -> None:
     files.purge_expired()
-    files.purge_orphan_proofs()
+    files.purge_orphan_files()
 
 
 # 049 (T-M05b-21): lliura un esdeveniment als subscriptors, com a mínim una vegada. Reintents
