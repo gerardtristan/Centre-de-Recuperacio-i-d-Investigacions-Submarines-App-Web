@@ -8,6 +8,9 @@ M02-8; CA-M02-06, 12, 13, 28 i 29).
   no deixa enviar res; un avís s'enregistra a la inscripció perquè el revisi el responsable.
 - Amb càrrec, porta a la pantalla de pagament del 05b; gratuïta, confirmada; plena, a la llista
   d'espera. Les preguntes d'altres mòduls (el material del 03) surten amb `extensions`.
+- Qui no és soci (convidat amb compte, decisió 108) no s'inscriu sense la data de naixement ni
+  sota l'edat mínima el dia que comença (T-M02-63; RN-M02-35; P-458). Si la persona encara no la
+  té, se li demana i es desa amb el servei del nucli (`persons.set_birth_date`) en inscriure's.
 """
 
 from django import forms
@@ -20,18 +23,23 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.core import persons
 from apps.members.services import is_member
 from apps.website import clients
 
 from .. import enrolment, extensions, public, requirements
+from ..forms import birth_date_field, check_age
 from ..models import Activity, Enrolment
 
 S = Enrolment.Status
+BIRTH_DATE_SOURCE = "activity_enrolment"  # d'on ve la data, al registre d'activitat (mai la data)
 
 
-def _form(activity, person, data=None):
+def _form(activity, person, data=None, *, ask_birth_date=False):
     """Les preguntes de les seccions d'altres mòduls, amb el nom prefixat per la clau."""
     form = forms.Form(data)
+    if ask_birth_date:
+        form.fields["birth_date"] = birth_date_field(autocomplete="bday")
     form.sections = []
     for section in extensions.enrolment_sections():
         names = {}
@@ -42,6 +50,13 @@ def _form(activity, person, data=None):
             form.sections.append((section, names))
     form.fields[clients.FIELD] = clients.objection_field()  # T-M07-36, la darrera
     return form
+
+
+def _old_enough(form, activity, person) -> bool:
+    """RN-M02-35: la data que acaba d'escriure o, si ja la tenia, la de la persona (sense camp)."""
+    if "birth_date" in form.fields:
+        return check_age(form, activity, form.cleaned_data["birth_date"])
+    return check_age(form, activity, person.birth_date, field=None)
 
 
 def _answers(form) -> dict:
@@ -64,10 +79,24 @@ def member_enrol_view(request, pk):
     activity = get_object_or_404(Activity, pk=pk)
     live = Enrolment.objects.filter(activity=activity, person=person, status__in=Enrolment.LIVE)
     current = live.select_related("charge").first()
-    form = _form(activity, person, request.POST if request.method == "POST" else None)
-    if request.method == "POST" and current is None and form.is_valid():
+    member = is_member(person)
+    ask = not member and person.birth_date is None
+    form = _form(
+        activity, person, request.POST if request.method == "POST" else None, ask_birth_date=ask
+    )
+    if (
+        request.method == "POST"
+        and current is None
+        and form.is_valid()
+        and (member or _old_enough(form, activity, person))
+    ):
         try:
             with transaction.atomic():
+                if ask:
+                    persons.set_birth_date(
+                        person, form.cleaned_data["birth_date"], by=request.user,
+                        request=request, source=BIRTH_DATE_SOURCE,
+                    )  # fmt: skip
                 row = enrolment.enrol(
                     activity, person, channel=Enrolment.Channel.ACCOUNT, actor=request.user,
                     answers=_answers(form), request=request,
@@ -84,7 +113,6 @@ def member_enrol_view(request, pk):
             response = redirect("activities:member_enrol", pk)
             response.status_code = 303
             return response
-    member = is_member(person)
     context = {
         "activity": info,
         "current": current,
