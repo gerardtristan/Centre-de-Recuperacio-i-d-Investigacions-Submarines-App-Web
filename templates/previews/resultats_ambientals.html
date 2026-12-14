@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  {# P-545 (decisió 115): «Resultats ambientals» de la junta (AC14, només consulta). En construcció: dades inventades, cap consulta (design-system §6.33 i §16). El cos és el parcial de la pàgina real. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-resultats-ambientals">
+    {% include "_en_construccio.html" with id="ec-resultats-ambientals" %}
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+      <h1>{{ screen_title }}</h1>
+      <p class="text-2">{% translate "Només consulta. Aquests resultats no es publiquen." %}</p>
+    </header>
+    {% include "activities/_resultats_ambientals.html" with resum=dades.resum activitats=dades.activitats documents=dades.documents %}
+    <h2>{% translate "Tots els estats" %}</h2>
+    <div class="graella-targetes">
+      {% for clau, titol, p in estats %}
+      <section class="targeta targeta-ampla" aria-label="{{ titol }}">
+        <p class="etiqueta-seccio">{{ titol }}</p>
+        {% with "ra-"|add:clau as pre %}{% include "activities/_resultats_ambientals.html" with resum=p.resum activitats=p.activitats documents=p.documents carregant=p.carregant documents_error=p.documents_error activitats_error=p.activitats_error pre=pre only %}{% endwith %}
+      </section>
+      {% endfor %}
+      <section class="targeta" aria-label="{% translate 'Accés denegat' %}">
+        <p class="etiqueta-seccio">{% translate "Accés denegat" %}</p>
+        <p>{% translate "Sense AC14, l'administració respon com sempre: «No s'ha trobat la pàgina». No diu si la pàgina existeix ni quin permís falta." %}</p>
+      </section>
+      <section class="targeta" aria-label="{% translate 'Sessió caducada' %}">
+        <p class="etiqueta-seccio">{% translate "Sessió caducada" %}</p>
+        <div class="avis avis-avis">{% translate "Per seguretat, torna a entrar. Si estaves omplint un formulari, no s'ha desat." %}</div>
+        <p class="text-2">{% translate "La pàgina comuna de sessió caducada; en tornar a entrar, s'hi torna." %}</p>
+      </section>
+    </div>
+  </section>
+{% endblock %}
