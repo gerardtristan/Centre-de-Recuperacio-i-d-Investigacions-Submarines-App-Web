@@ -4,6 +4,8 @@ Inventari del 19/11/2026, fet per instrucció del propietari. De les tasques que
 
 Les preguntes estan agrupades per qui les ha de respondre, perquè cada bloc es pugui enviar d'una vegada. Cada bloc té el missatge llest per enviar, escrit perquè l'entengui algú de fora del projecte, i una taula que diu quina tasca desbloqueja cada pregunta i on és al tauler. «Al tauler» vol dir la fila de [`pendents.md`](../decisions/pendents.md) o de l'[apèndix de preguntes del pla](../planning.md#preguntes) (totes surten al tauler) i, si en té, la clau de [`tauler-preguntes.yml`](../decisions/tauler-preguntes.yml) amb les opcions. Aquest document no dona cap pregunta per resposta: quan arribi una resposta, es registra a `pendents.md` o en una decisió i la fila de la tasca canvia a `docs/estat/`. L'estat de cada tasca és al fitxer del seu mòdul ([README](README.md)); aquí no es repeteix.
 
+**Posada al dia el 14/12/2026 ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)):** el club no té gestoria ni assessor de protecció de dades: les preguntes que hi anaven les respon el propietari, amb una proposta de l'equip basada en la llei. S'han tret les preguntes que el propietari ha respost (textos dels recordatoris, textos legals, protocol de menors, terminis de la quota i les de la gestoria) i la que ja era resolta (P-330, [109](../decisions/109-respostes-del-propietari-del-06-12-2026.md)). El domini del correu és cris1954.cat ([116](../decisions/116-domini-del-correu-cris1954-cat.md)).
+
 Abans d'enviar res: cap dada personal (ni noms de socis, ni IBAN, ni exportacions reals).
 
 ## Resum
@@ -11,12 +13,8 @@ Abans d'enviar res: cap dada personal (ni noms de socis, ni IBAN, ni exportacion
 | Tasca | Què l'atura | Qui respon | Preguntes |
 |---|---|---|---|
 | [T-RP-02b](M00.md) | El mòdul 02 (activitats i sessions), de la fase 2 | — | [Sense pregunta](#sense-pregunta) |
-| [T-RP-02c](M00.md) | Si assignar un rol tanca les sessions | Propietari | [O1](#propietari) |
 | [E4b](M00.md) i [P-80](M00.md) | El servidor de producció | Propietari | [O3](#propietari) |
-| [T-M01-16b](M01.md) | Revisió i aprovació dels textos legals | Gestoria o assessor; junta | [G3, G4](#gestoria), [J2](#junta) |
-| [T-M01-18b](M01.md) | Textos dels recordatoris de quota | Junta, amb el tresorer | [J1](#junta) |
 | [T-M01-21b](M01.md), [T-M01-28b](M01.md), [T-M05a-18b](M05a.md), [T-F1-02](F1.md) | Proves en mòbils reals (les fa el propietari, P-284 i P-301) | Propietari | [O2](#propietari) |
-| [T-M01-22b](M01.md) | Confirmació professional del termini i de les respostes RGPD | Gestoria o assessor | [G1, G2, G5](#gestoria) |
 | [T-M01-31](M01.md) | El mòdul 06 (llicències), de la fase 2 | — | [Sense pregunta](#sense-pregunta) |
 | [T-M01-39](M01.md), part (c) | La mesura darrere del proxy, a l'entorn de proves | Propietari | [O2](#propietari) |
 | [T-M01-43c](M01.md) i [T-M05a-13e](M05a.md) | Cap tasca crea els avisos dins l'app | Propietari | [O6](#propietari) |
@@ -25,9 +23,9 @@ Abans d'enviar res: cap dada personal (ni noms de socis, ni IBAN, ni exportacion
 | [T-M05a-23](M05a.md) | El proveïdor real (targeta guardada i caducitat) | Banc; PaynoPain | [B1](#banc), [PP1 a PP3](#paynopain) |
 | [T-M05a-26](M05a.md) | El proveïdor real (targeta caducada o denegada) | PaynoPain | [PP3, PP4](#paynopain) |
 | [T-M05b-24](M05b.md) | El proveïdor real (reintents amb la targeta guardada) | PaynoPain | [PP4 a PP7](#paynopain) |
-| [T-M05b-19b](M05b.md) | Portes del nivell 2: proveïdor i banc reals, autorització de la junta | Banc, PaynoPain, junta, tresorer i propietari | [B1 a B7](#banc), [PP1, PP2, PP8](#paynopain), [J3, J4](#junta), [T3](#tresorer), [O4](#propietari) |
+| [T-M05b-19b](M05b.md) | Portes del nivell 2: proveïdor i banc reals, autorització de la junta | Banc, PaynoPain, junta, tresorer i propietari | [B1 a B7](#banc), [PP1, PP2, PP8](#paynopain), [J1](#junta), [T3](#tresorer), [O4](#propietari) |
 
-A més, la [T-M01-49](M01.md) (terminis de la quota) es pot construir, però no es pot encendre sense la [J5](#junta). Recompte: banc 8, PaynoPain 8, junta 6, tresorer 3, gestoria o assessor 5, propietari 6.
+La [T-M01-49](M01.md) (terminis de la quota) ja es pot encendre: la junta va confirmar 96 € en tres terminis sense recàrrec (P-61, 115). Recompte: banc 8, PaynoPain 8, junta 2, tresorer 3, propietari 5.
 
 <a id="banc"></a>
 ## Banc (a través del tresorer)
@@ -96,27 +94,21 @@ Completa els missatges de [`preguntes-externes.md`](../preguntes-externes.md) (s
 <a id="junta"></a>
 ## Junta
 
+El 14/12/2026 ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)) ja van quedar respostes les antigues preguntes 1 (textos dels recordatoris: els corregeix la junta amb el tresorer des d'«Ajustos», cap tasca), 2 (textos legals: aprovats, després d'una revisió contra l'RGPD i la LSSI, T-M01-16b), 3 (protocol de menors: aprovat tal com és) i 5 (terminis de la quota: 96 € en tres terminis, sense recàrrec). La junta també autoritza passar a l'app els socis que ja tenen mandat a Cluber (P-21); el propietari ho tornarà a confirmar per escrit en preparar el nivell 1, i les portes de la checklist no canvien.
+
 > Hola,
 >
-> L'aplicació del club està gairebé llesta per a la primera fase (socis, quotes, carnet i cobraments). Abans de fer-la servir amb socis reals ens calen unes decisions de la junta:
+> L'aplicació del club està gairebé llesta per a la primera fase (socis, quotes, carnet i cobraments). Abans de fer-la servir amb socis reals ens calen dues coses de la junta:
 >
-> 1. **Textos dels recordatoris de quota.** Els correus que avisen un soci que té la quota pendent tenen un text provisional. Els podeu llegir i corregir vosaltres mateixos des de l'aplicació («Ajustos», textos editables), amb el tresorer. Ens dieu quan els doneu per bons?
-> 2. **Textos legals i consentiments.** La política de privacitat, el text de l'alta i els consentiments del butlletí i de les imatges els ha redactat l'equip i ja són a l'aplicació, però no són vigents fins que la junta els aprovi, després de la revisió de la gestoria o de l'assessor de protecció de dades. Qui els ha de revisar i quan els podeu aprovar?
-> 3. **Protocol de protecció de menors.** Hi ha un esborrany del protocol (persona de referència, comunicacions amb el representant). Ara no hi ha socis menors, però és condició per obrir l'aplicació a tothom. El podeu aprovar o dir què hi canviaríeu?
-> 4. **Autorització per fer-la servir de debò.** L'aplicació s'encén en dos passos, i cadascun necessita l'autorització expressa de la junta: primer, recollir les dades bancàries i les signatures dels mandats dels socis, sense cobrar res; després, cobrar de debò les quotes i deixar Cluber. Quan estigui tot provat us demanarem cada autorització per escrit: ens podeu dir qui la signa i com la voleu rebre?
-> 5. **Pagament de la quota en tres terminis.** L'estem preparant per als socis de ple dret amb aquests valors: 96 € en total i sense recàrrec. Els confirmeu per escrit? (Es poden canviar des de l'aplicació; mentre no ho confirmeu, l'opció queda apagada.)
-> 6. **Domini cris.es.** Els correus de l'aplicació sortiran de cris@cris.es, i per això cal afegir dos registres al domini (SPF i DKIM) perquè no arribin com a correu brossa. Sabem que l'accés al domini el teniu a través d'una empresa: qui ho pot fer?
+> 1. **Autorització per fer-la servir de debò.** L'aplicació s'encén en dos passos, i cadascun necessita l'autorització expressa de la junta: primer, recollir les dades bancàries i les signatures dels mandats dels socis, sense cobrar res; després, cobrar de debò les quotes i deixar Cluber. Quan estigui tot provat us demanarem cada autorització per escrit: ens podeu dir qui la signa i com la voleu rebre?
+> 2. **Domini cris1954.cat.** Els correus de l'aplicació sortiran de cris@cris1954.cat, i per això cal afegir dos registres al domini (SPF i DKIM) perquè no arribin com a correu brossa. Sabem que l'accés al domini el teniu a través d'una empresa: qui ho pot fer?
 >
 > Moltes gràcies.
 
 | Pregunta | Tasques | Al tauler |
 |---|---|---|
-| 1 | T-M01-18b | No és al tauler com a pregunta pròpia (RN-M01-14, [A validar: junta i tresorer]) |
-| 2 | T-M01-16b | No és al tauler (Q-028 i Q-16, a la [072](../decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md) i la [085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md), G-4; checklist H1) |
-| 3 | T-M05b-19b (porta H5) | `pendents.md` P-33; apèndix, junta, «S-M01-12, 13». Sense clau d'opcions |
-| 4 | T-M05b-19b, i encendre el nivell 1 | Apèndix, junta, fila «025». Sense clau d'opcions |
-| 5 | Encendre la T-M01-49 (no n'atura la construcció) | `pendents.md` P-61. Sense clau d'opcions |
-| 6 | Desplegament a producció (no és cap fila d'estat) | `pendents.md` P-25. Sense clau d'opcions |
+| 1 | T-M05b-19b, i encendre el nivell 1 | Apèndix, junta, fila «025». Sense clau d'opcions |
+| 2 | Desplegament a producció (no és cap fila d'estat) | `pendents.md` P-25 ([116](../decisions/116-domini-del-correu-cris1954-cat.md)). Sense clau d'opcions |
 
 <a id="tresorer"></a>
 ## Tresorer
@@ -129,8 +121,6 @@ Completa els missatges de [`preguntes-externes.md`](../preguntes-externes.md) (s
 > 2. **Importació de Cluber.** La columna «Data alta/renovació» de l'exportació de Cluber és la data de l'últim pagament de la quota? L'aplicació compta els 12 mesos de la quota d'un soci importat des d'aquesta data. (Ara: sí, i una fila sense data queda pendent fins que la secretaria la posa.)
 > 3. **Calendari.** Quan vols fer la primera remesa de rebuts amb l'aplicació, i quan vols obrir la campanya perquè els socis triïn com paguen i signin el mandat? (Ara no hi ha cap data fixada.)
 >
-> I, amb la junta, els textos dels recordatoris de quota (pregunta 1 de la junta).
->
 > Gràcies.
 
 | Pregunta | Tasques | Al tauler |
@@ -142,34 +132,19 @@ Completa els missatges de [`preguntes-externes.md`](../preguntes-externes.md) (s
 <a id="gestoria"></a>
 ## Gestoria o assessor de protecció de dades
 
-Qui és l'assessor de protecció de dades del club [A validar: junta]. Les preguntes 1 i 2 són de la gestoria; la 3, la 4 i la 5, de l'assessor (o de la gestoria, si també en fa).
+**El club no en té** ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)): aquestes preguntes ja no s'envien a ningú de fora. Com van quedar les cinc d'aquest bloc:
 
-> Bon dia,
->
-> Des del C.R.I.S. estem acabant una aplicació per gestionar els socis i les quotes del club, i abans de fer-la servir amb dades reals volem confirmar que complim la protecció de dades i les obligacions de conservació. Entre parèntesis, el que fa ara l'aplicació.
->
-> 1. Quan una persona demana que esborrem les seves dades, les quotes, els rebuts i els pagaments no s'eliminen: el nom, els cognoms i el document queden xifrats i bloquejats. Durant quant de temps els hem de conservar? Els ajuts públics demanen un termini més llarg? (Ara: 6 anys des del 31 de desembre de l'any de l'últim moviment econòmic de la persona, i després es destrueixen.)
-> 2. Si qui demana l'esborrat encara deu alguna quota, és correcte no esborrar-lo fins que el deute es pagui o s'anul·li amb un motiu? (Ara: és així.)
-> 3. Ens podeu revisar la política de privacitat, el text de l'alta i els consentiments del butlletí i de les imatges? Us enviem l'esborrany.
-> 4. Amb un soci de 14 a 17 anys: és correcte que accepti ell mateix la política de privacitat i doni ell mateix els consentiments opcionals (butlletí, imatges), mentre el representant continua responent de les quotes fins als 18? (Ara: és així.)
-> 5. Quan una persona demana una còpia de les seves dades, hi incloem les notes de l'administració després que les revisi qui atén la petició. I quan esborrem les dades d'algú, conservem el registre dels consentiments que va donar lligat a una referència anònima. És correcte totes dues coses?
->
-> **Per què ens cal:** l'aplicació aplica aquestes regles automàticament; si no són les correctes, hauríem de corregir dades reals.
->
-> Moltes gràcies.
-
-| Pregunta | Tasques | Al tauler |
+| Pregunta | Com queda | Tasca |
 |---|---|---|
-| 1 | T-M01-22b (i el termini de la T-M00-04) | Apèndix, gestoria, «S-M01-15 (Q-14); S-M09A-06». Sense clau d'opcions |
-| 2 | T-M01-22b | No és al tauler com a oberta: la 085 (G-2) la va respondre sense validació professional |
-| 3 | T-M01-16b | No és al tauler (Q-028; esborrany a [`esborranys/textos-legals.md`](../esborranys/textos-legals.md)) |
-| 4 | T-M01-16b | No és al tauler (Q-016, a la 072 i la 085, A-5) |
-| 5 | T-M01-22b | No és al tauler com a oberta: la 085 (A-1 i A-4) la va respondre sense validació professional |
+| 1. Termini de conservació dels registres econòmics | 6 anys (Codi de comerç, art. 30), definitiu; el termini passa a ser un ajust (P-412) | T-M01-22b (feta); el canvi a ajust, un carril de codi |
+| 2. Esborrat amb deutes pendents | La resposta del propietari a la 085 (G-2) queda com a definitiva | T-M01-22b (feta) |
+| 3. Textos legals | Aprovats per la junta després de la revisió contra l'RGPD (art. 13 i 14) i la LSSI (art. 21 i 22) | T-M01-16b (per fer) |
+| 4. Soci de 14 a 17 anys | Entra a la mateixa revisió dels textos legals (Q-016) | T-M01-16b (per fer) |
+| 5. Notes a l'exportació i consentiments amb referència | P-416 com s'ha construït; la 085 (A-1 i A-4) queda com a definitiva | T-M01-22b (feta) |
 
 <a id="propietari"></a>
 ## Propietari
 
-> 1. **Assignar un rol tanca les sessions del compte?** (a) No: el rol nou val a la petició següent; (b) sí, quan el rol dona accés a dades personals o a diners; (c) sí, sempre. Es recomana la (c); ara es fa la (a).
 > 2. **Entorn de proves temporal.** Les proves en mòbils reals (Android i iOS, TalkBack i VoiceOver), les captures de l'ajuda per instal·lar la web a l'iPhone i la mesura de «He oblidat la contrasenya» darrere del proxy necessiten l'entorn de proves temporal. Aproves la PR #251 (servidor de proves al portàtil amb Docker i Cloudflare Tunnel, decisió 099) com a entorn de proves, i quan pots fer les proves de la llista?
 > 3. **Servidor de producció.** Quan es contracta el servidor de producció? Encendre el seguiment d'errors i crear els dos usuaris de la base de dades es fan en desplegar-hi.
 > 4. **Punts del nivell 2 que són de mòduls de la fase 2** (sitemap, dades estructurades, preguntes freqüents, imatges OG, analítica i llista d'assistència): (a) al nivell 2 s'apliquen a les pàgines públiques que hi hagi llavors i al carnet, i la resta amb la web pública i el 02; (b) el nivell 2 espera la web pública i el 02 sencers; (c) surten del nivell 2 i passen a ser condició de publicar la web pública. Es recomana la (a).
@@ -178,7 +153,6 @@ Qui és l'assessor de protecció de dades del club [A validar: junta]. Les pregu
 
 | Pregunta | Tasques | Al tauler |
 |---|---|---|
-| 1 | T-RP-02c | `pendents.md` P-330; clau P-330 (A, B, C; recomanada C) |
 | 2 | T-F1-02, T-M01-21b, T-M01-28b, T-M05a-18b, T-M01-45b, T-M01-39 (c) | No és al tauler: P-284 i P-301 ja són resoltes (097); l'entorn és la D5 de la 089 i la PR #251. La Q-086 (072) la decideix l'equip amb la mesura |
 | 3 | E4b, P-80 | No és al tauler (P-294 és resolta: no s'encén fins que el servidor existeixi) |
 | 4 | T-M05b-19b | `pendents.md` P-300; clau P-300 (A, B, C; recomanada A) |
