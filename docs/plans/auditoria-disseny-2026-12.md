@@ -410,17 +410,17 @@ Rol: administrador.
 
 ## 6. Errors de funcionament trobats
 
-Cap d'aquests errors depèn del disseny. A l'arreglar-los, primer s'escriu la prova que reprodueix l'error (CLAUDE.md, «Error → primer la prova»).
+Cap d'aquests errors depèn del disseny. A l'arreglar-los, primer s'escriu la prova que reprodueix l'error (CLAUDE.md, «Error → primer la prova»). **[Diners]** marca els que toquen diners o pagaments: van en una PR `risc:alt` i, si cal encendre res, darrere d'un interruptor apagat, sense encendre res a producció sense resposta.
 
 | # | Error | Causa | PR |
 |---|---|---|---|
 | F1 | Canvi de tipus en bucle (510 i 511). El 511, amb el suplement vençut, es veu igual que el 510 | `type_change_problem` mira `has_unpaid_fees` abans de mirar si hi ha un canvi aprovat amb suplement (`apps/members/member_requests.py:114`) | P0-1 |
 | F2 | L'inici i les quotes diuen «Al dia» o «Pagada fins al…» al costat d'un pendent, amb dos «Paga ara» (509, 510, 511) | La insígnia només mira la quota anual (`templates/core/home.html:29`, `templates/members/_vigencia.html`) | P0-2 |
-| F3 | Un pagament amb targeta queda «en curs» per sempre | `_timed_out` només val per al Bizum (`apps/payments/checkout.py:106-111`), i no hi ha cap escombrada per a les targetes | P0-5 |
+| F3 | **[Diners]** Un pagament amb targeta queda «en curs» per sempre | `_timed_out` només val per al Bizum (`apps/payments/checkout.py:106-111`), i no hi ha cap escombrada per a les targetes | P0-5 |
 | F4 | Un soci amb sessió que obre l'administració veu «La sessió ha caducat». A més, la galeta auxiliar s'esborra, i la caducitat de debò ja no s'avisarà | `expired = session_expired(request) or had_session(request)` (`apps/accounts/middleware.py:78`) | P0-3 |
-| F5 | L'administrador només pot posar «Fallit» a un pagament per revisar, i el botó diu «Tanca» | «Pagat» necessita M14 (`permission_catalog.py:197-205`, `payments/reviews.py:120`) | P0-6 |
+| F5 | **[Diners]** L'administrador només pot posar «Fallit» a un pagament per revisar, i el botó diu «Tanca» | «Pagat» necessita M14 (`permission_catalog.py:197-205`, `payments/reviews.py:120`) | P0-6 |
 | F6 | El soci pot passar a simpatitzant amb la baixa pendent (512) | `downgrade_problem` no mira si hi ha una baixa pendent (`member_requests.py:223`) | P1-6 |
-| F7 | Un menor exempt (505) pot demanar ple dret amb un suplement de 55 € | Ningú no mira l'edat ni l'exempció | P-993 |
+| F7 | **[Diners]** Un menor exempt (505) pot demanar ple dret amb un suplement de 55 € | Ningú no mira l'edat ni l'exempció | P-993 |
 | F8 | «Ara pagues per domiciliació» amb un mandat que no és actiu (509) | `fee_method.html:17` mostra `preference.mandate`, però el servei torna «sense mètode» (`payments/preferences.py:59`) | P1-6 |
 | F9 | `/socis/llicencia/` diu «Encara no tens cap llicència» quan l'inici mostra la llicència de prova | Les llicències es llegeixen de dues fonts. A l'administració també hi ha `/gestio/llicencies/per-confirmar/` i `/pendents/`, amb comptadors contraris | P1-6 |
 | F10 | «Pagada fins al 14/12/2027» i la quota 2027 «Retornada» sense cap «Paga ara» (504) | `has_pending_fee` no compta les retornades (`apps/members/templatetags/member_nav.py:33`) | P1-6 |
@@ -428,7 +428,7 @@ Cap d'aquests errors depèn del disseny. A l'arreglar-los, primer s'escriu la pr
 | F12 | A un soci que ha entrat se li ofereix «Inscriu-te sense ser soci». Una activitat tancada arriba al pas 2 de la inscripció | `public_detail.html:15`, `member_enrol.html` | P0-4 |
 | F13 | 8 pàgines de compte o de convidat ensenyen «Anar a l'entrada» a un soci que ja ha entrat | Les vistes no redirigeixen qui ja ha entrat | P1-7 |
 | F14 | 11 ajustos sense etiqueta ni permís d'edició (10 de la web i `activities.environment_photos_enabled`) | Falta `settings.edit.<clau>` al catàleg (`business_settings.py:63-67`) | P-992 |
-| F15 | Terminis: el total és de 96 €, la quota de 90 € i el recàrrec de 0,00 € | Tres ajustos que no lliguen | P-991 |
+| F15 | **[Diners]** Terminis: el total és de 96 €, la quota de 90 € i el recàrrec de 0,00 € | Tres ajustos que no lliguen | P-991 |
 | F16 | «Inscripcions per setmana» mostra dades mensuals | `apps/dashboard/panels.py:251-257` | P2 |
 | F17 | L'avís del butlletí surt amb el consentiment donat (505) | `show_member_notice` mira la subscripció i la llavor només crea el consentiment (`apps/website/newsletter.py:261`) | P2 (llavor) |
 | F18 | Llavor barrejada: el 509 té una quota 2027 que venç avui i un mandat a la remesa; el 510 i el 512 tenen mandats revocats o caducats | `apps/treasury/demo_data.py:242-251`, `apps/payments/demo_data.py:118,195` | P2 (cada estat, un soci de prova propi) |
