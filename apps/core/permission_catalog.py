@@ -194,6 +194,21 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_personal_data=True,
         touches_money=True,
     ),
+    # Decisió 115 (Q-14, P-412): el termini de les dades bloquejades és un ajust. L'Administrador.
+    _perm(
+        "settings.section.core",
+        "AJ00",
+        _("Ajustos de la base comuna"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: SCOPE_READ},
+    ),
+    _perm(
+        "settings.edit.core.locked_data_retention_years",
+        "AJ00-1",
+        _("Anys que es conserven les dades bloquejades dels registres econòmics"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",
@@ -1918,7 +1933,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.website.contact_retention_months",
         "AJ07-7",
-        _("Mesos que es guarden els missatges de contacte tancats"),
+        _("Mesos que es guarden els missatges de contacte després de respondre'ls o tancar-los"),
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
@@ -1971,6 +1986,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.website.client_exception_months",
         "AJ07-13",
         _("Mesos que es continua rebent el butlletí després d'un pagament (excepció de client)"),
+        requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # Decisió 115 (P-486): mesos de bloqueig dels missatges de contacte abans d'anonimitzar-los.
+    _perm(
+        "settings.edit.website.contact_blocked_months",
+        "AJ07-14",
+        _("Mesos que els missatges de contacte queden bloquejats abans d'anonimitzar-los"),
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

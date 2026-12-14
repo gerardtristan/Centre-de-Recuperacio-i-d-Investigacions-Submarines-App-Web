@@ -32,5 +32,6 @@
   {% else %}
     <p class="text-2">{% translate "No hi ha cap dada bloquejada." %}</p>
   {% endif %}
+  <p><a href="{% url 'administration:website_contact_blocked' %}">{% translate "Missatges de contacte bloquejats" %}</a></p>
   <p><a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici de l'administració" %}</a></p>
 {% endblock %}

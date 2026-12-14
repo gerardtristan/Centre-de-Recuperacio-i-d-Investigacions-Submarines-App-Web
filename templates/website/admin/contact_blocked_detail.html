@@ -1,0 +1,35 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# Decisió 115: consulta d'un missatge de contacte bloquejat (M13, com les dades bloquejades de la 00). Seguretat i privacitat: M13 al servidor (sense permís, «no trobat»); un GET només mostra el motiu, les dates, l'estat i el formulari; el nom, el correu, el text i la resposta només surten a la resposta d'un POST amb motiu, que queda al registre d'activitat (qui, quan i motiu, cap valor); la resposta no es desa a la memòria cau. Amagar el contingut no és cap control: el servei torna a comprovar M13 i el motiu. #}
+{% block title %}{% translate "Missatge de contacte bloquejat" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_contact_blocked' %}">{% translate "Missatges de contacte bloquejats" %}</a></p>
+    <h1>{% blocktranslate with reason=message.reason.name %}Missatge bloquejat: {{ reason }}{% endblocktranslate %}</h1>
+  </header>
+  <dl class="dades-soci">
+    <div><dt>{% translate "Rebut el" %}</dt><dd>{{ message.created_at|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>{% translate "Respost o tancat el" %}</dt><dd>{{ message.finished_at|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>{% translate "Estat" %}</dt><dd>{% include "website/admin/_contact_status.html" with status=message.status label=message.get_status_display %}</dd></div>
+  </dl>
+  {% if shown %}
+    <div class="avis avis-avis" role="status"><strong>{% translate "Consulta registrada." %}</strong> {% translate "Aquestes dades només es poden fer servir per a l'obligació legal que has escrit. No les copiïs ni les desis fora de la plataforma." %}</div>
+    <section class="targeta" aria-labelledby="titol-missatge">
+      <h2 id="titol-missatge">{% translate "Què ens van escriure" %}</h2>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Nom" %}</dt><dd>{{ shown.name }}</dd></div>
+        <div><dt>{% translate "Correu electrònic" %}</dt><dd>{{ shown.email }}</dd></div>
+      </dl>
+      {{ shown.body|linebreaks }}
+      {% if shown.answer %}<h3>{% translate "Resposta enviada" %}</h3>{{ shown.answer|linebreaks }}{% endif %}
+      {% if shown.closed_reason %}<h3>{% translate "Motiu del tancament" %}</h3><p>{{ shown.closed_reason }}</p>{% endif %}
+    </section>
+  {% else %}
+    <form class="formulari targeta" method="post" action="{% url 'administration:website_contact_blocked_detail' message.pk %}" aria-labelledby="consulta-titol" novalidate>
+      {% csrf_token %}
+      <h2 id="consulta-titol">{% translate "Consulta per obligació legal" %}</h2>
+      {% include "accounts/_camp.html" with field=form.reason %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Consulta el missatge" %}</button></div>
+    </form>
+  {% endif %}
+{% endblock %}

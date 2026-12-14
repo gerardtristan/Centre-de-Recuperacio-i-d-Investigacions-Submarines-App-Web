@@ -5,11 +5,11 @@ from procrastinate.contrib.django import app
 from . import contact, join_emails, newsletter, schedule
 
 
-# Cada dia, de matinada: els missatges de contacte acabats fora de termini (RN-M07-07, CA-M07-12).
+# Cada dia, de matinada: anonimitza els missatges de contacte bloquejats vençuts (decisió 115).
 @app.periodic(cron="35 3 * * *")
 @app.task(name="website.purge_contact_messages", queue="maintenance")
 def purge_contact_messages(timestamp: int) -> None:
-    contact.purge_finished()
+    contact.anonymise_expired()
 
 
 # Un lot del butlletí (T-M07-14): els correus van a la cua de la 00 amb la prioritat del butlletí.

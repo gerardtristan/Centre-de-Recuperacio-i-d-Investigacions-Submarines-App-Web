@@ -2164,3 +2164,25 @@ noves:
       esborrat, i sense comprovar-ho un error deixaria la fila apuntant a un fitxer que no hi és. Abans de
       producció només hi ha dades de proves.
     data: 2026-12-08
+  P-920:
+    opcions:
+      A: "Conservació d'1 a 24 mesos (com ara) i bloqueig de 0 a 36 mesos."
+      B: "Conservació d'1 a 24 mesos i bloqueig de 0 a 60 mesos."
+      C: "Valors fixos: 12 mesos i 36 mesos, sense marge."
+    recomanada: A
+    perque: >-
+      El bloqueig només es justifica fins que prescriuen les infraccions (LOPDGDD, art. 72: 3 anys), i la decisió 115
+      diu «el màxim que la llei permet, mai per sempre»: B el deixaria allargar sense base. C treu la possibilitat
+      d'escurçar-lo si el club ho decideix. Amb 0, el missatge s'anonimitza just en acabar la conservació.
+    data: 2026-12-14
+  P-921:
+    opcions:
+      A: "De 6 a 10 anys."
+      B: "De 6 a 6 anys (fix, només canvia amb una decisió)."
+      C: "Com a mínim 6, sense màxim."
+    recomanada: A
+    perque: >-
+      6 és el mínim legal (Codi de comerç, art. 30) i 10 el termini més llarg que una llei pot demanar al club
+      (Llei 10/2010, art. 25, si registra donatius de 100 € o més); C permetria guardar-les «per sempre», contra la
+      decisió 115, i B no deixaria aplicar els 10 anys sense tocar codi.
+    data: 2026-12-14

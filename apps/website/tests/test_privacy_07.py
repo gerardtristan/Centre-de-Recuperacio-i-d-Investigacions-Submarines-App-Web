@@ -76,6 +76,7 @@ def test_ca_m07_21_the_erasure_removes_the_name_the_email_and_the_text(mar, make
         assert (message.name, message.body, message.answer) == (ref, "", "")
         assert message.email.startswith(ref.lower()) and message.status == "closed"
         assert message.finished_at and message.closed_reason == "Esborrat RGPD de la persona."
+        assert message.anonymised_at  # P-623 (decisió 115): anonimitzat, no esborrat
     entry = AuditEntry.objects.get(action=contact.ACTION_CLOSED)
     assert entry.reason == ref
     subscription = NewsletterSubscription.objects.exclude(email="una.altra@example.org").get()
