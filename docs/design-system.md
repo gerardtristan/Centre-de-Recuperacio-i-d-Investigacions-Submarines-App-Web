@@ -731,7 +731,7 @@ Per triar una persona de la plataforma sense ensenyar cap llista de persones: l'
   - En desar, el servidor torna a comprovar que l'id és d'una persona activa i no anonimitzada, i que qui desa té el permís. No es refia del camp ocult.
 - **Del que demana el propietari (decisió 112) no se'n fa cap excepció:** cap llista sencera ni suggeriment abans d'escriure, 3 lletres o el número, 10 resultats, només nom i número, «Cap coincidència» neutre, els quatre estats i la drecera.
 
-### 6.33 Resultats ambientals: la consulta de la junta (P-545, decisió 115; T-DX-213)
+### 6.33 Resultats ambientals: la consulta de la junta (P-545, [decisió 115](decisions/115-respostes-del-propietari-del-14-12-2026.md); T-DX-213)
 Una pàgina de només consulta amb les dades de medi ambient de totes les activitats i sortides i els documents de recerca del responsable del departament. Cap peça nova: capçalera de pàgina, `dades-soci`, `taula` (amb `data-etiqueta`, que al mòbil passa a fitxes), `estat`, `avis` i l'esquelet (§15.5).
 - **Peces:** `templates/activities/_resultats_ambientals.html` (el cos, compartit amb la vista prèvia) dins de `activities/environment_overview.html`. Vista prèvia amb dades inventades i tots els estats: `/en-construccio/resultats-ambientals/`.
 - **Contingut:** el resum (residus recollits, activitats amb resultats sobre el total, espècies diferents); la taula «Activitats i sortides» (activitat i tipus, data, projecte, residus, nombre d'espècies, «Registrats» o «Pendents»), que enllaça a la fitxa de resultats de cada una (T-M02-20b); la taula «Documents de recerca» (títol, data i departament), que obre el document per la vista de fitxers privats.
