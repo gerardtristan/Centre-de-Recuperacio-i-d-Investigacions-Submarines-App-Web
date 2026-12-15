@@ -25,7 +25,7 @@ Abans d'enviar res: cap dada personal (ni noms de socis, ni IBAN, ni exportacion
 | [T-M05b-24](M05b.md) | El proveïdor real (reintents amb la targeta guardada) | PaynoPain | [PP4 a PP7](#paynopain) |
 | [T-M05b-19b](M05b.md) | Portes del nivell 2: proveïdor i banc reals, autorització de la junta | Banc, PaynoPain, junta, tresorer i propietari | [B1 a B7](#banc), [PP1, PP2, PP8](#paynopain), [J1](#junta), [T3](#tresorer), [O4](#propietari) |
 
-La [T-M01-49](M01.md) (terminis de la quota) ja es pot encendre: la junta va confirmar 96 € en tres terminis sense recàrrec (P-61, 115). Recompte: banc 8, PaynoPain 8, junta 2, tresorer 3, propietari 5.
+La [T-M01-49](M01.md) (terminis de la quota): 96 € en total en tres terminis, amb 6 € de recàrrec sobre la quota de 90 € (P-61, 115; correcció del propietari del 15/12/2026, P-998, 117). Provisional: l'interruptor queda apagat fins que el tresorer i la junta ho confirmin per escrit. Recompte: banc 8, PaynoPain 8, junta 2, tresorer 3, propietari 5.
 
 <a id="banc"></a>
 ## Banc (a través del tresorer)

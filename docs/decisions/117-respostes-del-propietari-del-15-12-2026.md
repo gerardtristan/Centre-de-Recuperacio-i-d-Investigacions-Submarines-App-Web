@@ -25,7 +25,7 @@ El 15/12/2026, la sessió REVISIÓ DE DISSENY va fer l'auditoria T-DX-220. N'han
 | P-987 | Els requisits es mostren abans d'inscriure's, a la fitxa de l'activitat, inclosa la llicència vigent el dia de l'activitat. | P0-4 |
 | P-988 | La fitxa diu «Queden N de M places», i hi ha un text de cancel·lació per a cada tipus d'activitat, editable a «Ajustos». | P1-5 |
 | P-989 | La pàgina de factures diu on és el rebut de la quota i quins pagaments tenen factura, amb un text configurable. La facturació no canvia. | P1-6 |
-| P-991 | El total del pagament a terminis es calcula (quota + recàrrec) i deixa de ser un ajust a part. Com que la P-61 ja és resposta (96 € en tres terminis, sense recàrrec, [115](115-respostes-del-propietari-del-14-12-2026.md)), l'opció de terminis es pot encendre. **Les xifres no lliguen**, però: la quota de ple dret és de 90 €, i 90 + 0 no fa 96. Fins que el propietari ho aclareixi (pregunta nova de la REVISIÓ DE DISSENY), la regla diu «quota + recàrrec» sense cap xifra i l'interruptor dels terminis continua apagat (D2, diners). | REVISIÓ (01) |
+| P-991 | El total del pagament a terminis es calcula (quota + recàrrec) i deixa de ser un ajust a part. **Correcció del propietari (15/12/2026, nit; P-998 = A, provisional):** el text «96 € en tres terminis, sense recàrrec» de la P-61 era un error: és **96 € en total, amb 6 € de recàrrec** sobre la quota de ple dret de 90 € (3 × 32 €, com deia la 072). Els dos valors són ajustos. L'interruptor dels terminis **queda apagat** fins que el tresorer i la junta ho confirmin per escrit. | REVISIÓ (01) |
 | P-992 | Els 11 ajustos sense nom tenen etiqueta i entrada al catàleg, assignada només a qui ja té «Sí» a tot l'apartat. | P1-2a |
 | P-993 | Un menor exempt de quota no pot demanar el ple dret. La pantalla diu per què i qui ho pot fer. | REVISIÓ (01) |
 | P-980, P-981, P-985, P-986, P-990 | Opció A, que el propietari ha respost a la sessió DISSENY. | DISSENY |
@@ -45,7 +45,8 @@ El 15/12/2026, la sessió REVISIÓ DE DISSENY va fer l'auditoria T-DX-220. N'han
 
 - `pendents.md`: les P-980 a P-993 passen a «Resolts». Al tauler se'n treuen les opcions.
 - Les correccions s'apunten a [`docs/estat/DX.md`](../estat/DX.md), una fila per PR, com demana l'auditoria (apartat 7).
-- Cap regla congelada (D1) no canvia amb aquesta decisió. Les regles del 01 que canvien (P-984, P-991) van en les seves PR de regla, amb la seva decisió.
+- Cap regla congelada (D1) no canvia amb aquesta decisió. Les regles del 01 que canvien (P-984, P-991) van en les seves PR de regla (#724, #731, #732), amb el «fusiona» escrit del propietari amb el número de cada PR (15/12/2026, nit).
+- **P-999 (carnet físic, provisional):** el propietari confirma els valors de la 119: preu 0 (amb 0, el físic no es pot triar), 30 dies d'entrega i departament General, fins que la junta decideixi el preu. L'interruptor `members.cards.physical_and_number_enabled` queda apagat.
 
 ## Font
 
