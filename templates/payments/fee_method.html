@@ -14,9 +14,15 @@
     {% csrf_token %}
     {% if not preference %}
       <p>{% translate "Encara no has triat com pagues la quota." %}</p>
-    {% elif preference.method == "direct_debit" %}
+    {% elif not method %}
+      {# F8 (T-DX-220): hi ha resposta però el servei diu «sense mètode»: el mandat no és actiu (P-195; L-M05a-06). Cap IBAN. #}
+      <div class="avis avis-avis">
+        <p><strong>{% blocktranslate with reference=preference.mandate.reference status=preference.mandate.get_status_display %}El mandat <span class="codi">{{ reference }}</span> està {{ status }}: ja no es fa servir per cobrar la quota.{% endblocktranslate %}</strong></p>
+        <p>{% translate "Tria un altre mètode o signa un mandat nou." %}</p>
+      </div>
+    {% elif method == "direct_debit" %}
       <p>{% blocktranslate with reference=preference.mandate.reference %}Ara pagues la quota per <strong>domiciliació</strong> (mandat <span class="codi">{{ reference }}</span>).{% endblocktranslate %}</p>
-    {% elif preference.method == "saved_card" %}
+    {% elif method == "saved_card" %}
       <p>{% blocktranslate with last4=preference.saved_card.last4 %}Ara pagues la quota amb la <strong>targeta guardada</strong> acabada en <span class="codi">{{ last4 }}</span>.{% endblocktranslate %}</p>
     {% else %}
       <p>{% translate "Ara pagues la quota <strong>cada vegada</strong> que es genera." %}</p>
