@@ -773,3 +773,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-222](T-DX-222.md) | Inici del soci: un sol estat i un sol «Paga ara» (auditoria P0-2, F2 i F11) | 15/12/2026 16:04 | 675d9a22 | 6 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |
 | [T-DX-225](T-DX-225.md) | Les pàgines de compte i de convidat porten a l'inici qui ja ha entrat (auditoria P1-7, F13) | 15/12/2026 16:13 | a3be67f4 | 17 noves; 3 e2e | [A comprovar] |
 | [T-DX-224a](T-DX-224a.md) | Estats del soci, primera part: el pas a simpatitzant amb la baixa demanada, les quotes retornades (sense «Paga ara»), «La teva baixa» i el canvi pendent (auditoria P1-6; F6, F10) | 15/12/2026 16:15 | a9e04091 | 263 unitàries (7 noves) i 22 e2e | [A comprovar] |
+| [T-DX-241](T-DX-241.md) | Pestanyes del dashboard al mòbil, en files (auditoria P2) | 15/12/2026 20:10 | 93b88668 | e2e adaptada | [A comprovar] |
