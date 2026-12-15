@@ -2370,7 +2370,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M04. La importació de l'ext
 | **Intenció** | Que cada soci tingui un mètode per pagar la quota abans de la primera remesa de la plataforma: recollir mandats SEPA nous en producció al nivell 1 (dades reals, cap cobrament), amb l'IBAN xifrat (044) i el proveïdor de targeta darrere de l'adaptador. |
 | **Processos que cobreix** | P-M05a-A Triar el mètode de pagament · P-M05a-B Signar el mandat · P-M05a-C Canviar l'IBAN o revocar · P-M05a-D Guardar una targeta (condicional) · P-M05a-E Campanya de mandats · P-M05a-F Pas al nivell 1 · P-M05a-G Rotació de la clau |
 | **Tasques** | 26 (T-M05a-01 a T-M05a-26); la T-M05a-22 l'afegeix la 055, la T-M05a-23 i la T-M05a-24, la 058, la T-M05a-25, la 059, i la T-M05a-26, la 060 |
-| **Què el bloqueja** | Res de la [044](decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) (acceptada). Identificador de creditor, remeses i mandats electrònics [A verificar: banc]. Proveïdor (T-M05a-05 i T-M05a-12) [A verificar: PaynoPain]. Traspàs dels mandats de Cluber [A verificar: tresorer amb el banc o la propietari] |
+| **Què el bloqueja** | Res de la [044](decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) (acceptada). Identificador de creditor, remeses i mandats electrònics [A verificar: banc]. Proveïdor (T-M05a-05 i T-M05a-12) [A verificar: PaynoPain]. Traspàs dels mandats de Cluber [A verificar: tresorer amb el banc o el propietari] |
 | **Què cal aprovar** | Aprovat el 27/10/2026 ([M05a-14](#M05a-14-aprovar)). Queden els textos (junta) i l'autorització del nivell 1 (junta). La 044 és acceptada |
 
 <a id="M05a-1-intencio"></a>
@@ -4916,7 +4916,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 - **Calendari, sol·licituds i justificació d'ajuts:** són a l'[apartat d'ajuts](#M09-ajuts), dins d'aquest mateix mòdul.
 - Cobraments, devolucions i retorns: 05b. Comptes, moviments i conciliació: 04 (amb l'[addenda](#M04-addenda-050) de la [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md)).
 - Pressupost anual del club i comptes anuals: [A validar: junta]; el 09 només fa la previsió per activitat.
-- Comptabilitat oficial (llibres, impostos, model 182 de donatius): la porta la gestoria amb l'exportació de la 04 i del 09 [A verificar: propietari].
+- Comptabilitat oficial (llibres, impostos, model 182 de donatius): la porta el club amb l'exportació de la 04 i del 09 [A verificar: propietari].
 - Llegir les factures automàticament (OCR): no es fa; el tresorer escriu l'import.
 - Factures de compra rebudes per un canal electrònic del proveïdor: es pugen a mà.
 
