@@ -777,7 +777,8 @@ img { max-width: 100%; display: block; }
    ========================================================================== */
 .camp { display: grid; gap: var(--e-1); }
 .camp label, .camp .etiqueta { font-weight: var(--p-semi); font-size: var(--t-s); }
-.camp input, .camp select, .camp textarea {
+/* T-DX-230 (P0-7): els botons d'opció i les caselles no són pous; van al costat del seu text (sota). */
+.camp input:not([type="radio"], [type="checkbox"]), .camp select, .camp textarea {
   min-height: var(--tactil); width: 100%;
   padding: var(--e-2) var(--e-3);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m);
@@ -789,6 +790,13 @@ img { max-width: 100%; display: block; }
   outline: var(--v-plena) solid var(--c-focus); outline-offset: 1px;
 }
 .camp .ajuda { font-size: var(--t-s); color: var(--c-text-2); margin: 0; }
+/* Un RadioSelect dins de `.camp` (la llista que fa Django), com la `casella` de «Com pago la quota». */
+.camp label:not(.casella):has(> :is(input[type="radio"], input[type="checkbox"])) {
+  display: flex; gap: var(--e-2); align-items: center; min-height: var(--tactil); font-weight: var(--p-normal);
+}
+.camp label:not(.casella) > :is(input[type="radio"], input[type="checkbox"]):not(.visualment-amagat) {
+  flex-shrink: 0; width: var(--icona); height: var(--icona); margin: 0; accent-color: var(--c-mari);
+}
 /* T-DX-207: el mateix aire a dalt i a baix de l'etiqueta: una casella d'una línia fa els 44 px amb el text al mig, i una
    de dues o més línies, el mateix aire, perquè l'espai entre caselles no depengui de quantes línies té l'etiqueta. */
 .casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); padding-block: calc((var(--tactil) - 1lh) / 2); }
@@ -1060,7 +1068,7 @@ iframe.zm-vista { height: calc(var(--e-8) * 6); }
    Més contrast: sense relleu ni degradats; vores plenes
    ========================================================================== */
 @media (prefers-contrast: more) {
-  .targeta, .boto, .selector-tema, .segmentat, .int-pista, .zona-magnetica, .imp-maquina, .caixa-imatge, .camp input, .camp select, .camp textarea, .neu-relleu, .neu-relleu-petit, .neu-enfonsat, .boto-tactil {
+  .targeta, .boto, .selector-tema, .segmentat, .int-pista, .zona-magnetica, .imp-maquina, .caixa-imatge, .camp input:not([type="radio"], [type="checkbox"]), .camp select, .camp textarea, .neu-relleu, .neu-relleu-petit, .neu-enfonsat, .boto-tactil {
     box-shadow: none !important;
     border: var(--v-plena) solid var(--c-text);
   }
