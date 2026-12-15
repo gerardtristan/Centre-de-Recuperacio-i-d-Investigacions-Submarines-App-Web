@@ -1826,6 +1826,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.activities",),
         touches_personal_data=True,
     ),
+    # P-988 (decisió 117): el text de cancel·lació de cada tipus d'activitat
+    # (`activities.cancellation_text.<tipus>`, família del 02). Sense cap cel·la (P-992).
+    _perm(
+        "settings.edit.activities.cancellation_text",
+        "AJ02-27",
+        _("Política de cancel·lació"),
+        requires=("settings.section.activities",),
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.

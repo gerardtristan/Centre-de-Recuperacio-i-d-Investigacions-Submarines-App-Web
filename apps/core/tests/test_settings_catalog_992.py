@@ -86,3 +86,26 @@ def test_a_choice_is_offered_and_saved_by_its_code_with_its_catalan_name(make_ad
     assert client.post(detail, {"value": "block", "note": ""}).status_code == 302
     assert service.get(MODE) == "block"
     assert service.display_value(Setting.objects.get(key=MODE), "block") == "Bloqueig"
+
+
+def test_p_988_a_cancellation_text_per_activity_kind_with_one_permission():
+    rows = Setting.objects.filter(key__startswith="activities.cancellation_text.").order_by("key")
+    from apps.activities.models import Activity  # un tipus nou necessita el seu text
+
+    assert [s.key.rsplit(".", 1)[1] for s in rows] == sorted(Activity.Kind.values)
+    for setting in rows:
+        assert (setting.module, setting.value_type, setting.initial_value) == (
+            "activities", "text", "",
+        )  # fmt: skip
+        assert setting.max_length == 500
+        assert service.permission_code(setting.key) == "settings.edit.activities.cancellation_text"
+    perm = permissions.CATALOG["settings.edit.activities.cancellation_text"]
+    assert perm.description == "Política de cancel·lació" and not perm.initial
+    assert not RolePermission.objects.filter(permission_code=perm.code).exists()
+
+
+def test_p_988_the_row_says_the_kind_and_an_empty_text_is_valid(make_admin):
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    html = client.get(reverse("administration:settings_section", args=["activities"])).content
+    assert "Política de cancel·lació: Sortida" in html.decode()
+    service.validate_value(Setting.objects.get(key="activities.cancellation_text.course"), "")
