@@ -123,3 +123,4 @@ Una decisió no s'edita per canviar-la: se'n crea una de nova que la substitueix
 | [116](116-domini-del-correu-cris1954-cat.md) | Domini del correu: els correus surten de cris@cris1954.cat (variable d'entorn), que també rep les respostes; SPF i DKIM a cris1954.cat. Substitueix la 085 en el remitent (que ja havia substituït el de la 019) | Acceptada (propietari, 14/12/2026) |
 
 Contradiccions i decisions que ha de validar la junta: [pendents.md](pendents.md).
+| [119](119-carnet-nou-amb-numero-nou-i-carnet-fisic.md) | Carnet nou amb número nou i carnet físic (P-984, opció A, provisional): avís que l'actual deixa de valer, doble confirmació i primer el digital; darrere d'un interruptor apagat, número de carnet = número de soci i versió, tria «També físic» amb preu i termini com a ajustos, càrrec puntual i comanda que la secretaria marca com a lliurada. Amplia RN-M01-25 (D1) | Acceptada provisionalment (propietari, 15/12/2026); P-999 (valors), junta |
