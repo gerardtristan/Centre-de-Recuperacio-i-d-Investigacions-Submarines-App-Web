@@ -8,4 +8,12 @@
   <ul>
     {% for url, title in screens %}<li><a href="{{ url }}">{{ title }}</a></li>{% empty %}<li>{% translate "Encara no n'hi ha cap." %}</li>{% endfor %}
   </ul>
+  {% if showcases %}
+    {# T-DX-246 (auditoria T-DX-220, P2): els estats d'un component no són pantalles: van a part #}
+    <h2>{% translate "Mostrari del sistema de disseny" %}</h2>
+    <p>{% translate "No són pantalles de la plataforma: cada pàgina ensenya totes les formes d'un component, per revisar-ne el disseny." %}</p>
+    <ul>
+      {% for url, title in showcases %}<li><a href="{{ url }}">{{ title }}</a></li>{% endfor %}
+    </ul>
+  {% endif %}
 {% endblock %}
