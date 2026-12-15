@@ -473,7 +473,7 @@ class TestConcurrentDeliveries(CommittedDataTestCase):
 
 # --- Adreça de l'avís a producció (decisió 084) ---------------------------------------------
 
-CLUB_ADDRESS = "cris@cris.es"
+CLUB_ADDRESS = "cris@cris1954.cat"
 
 
 def _production_alert_addresses(extra_env=None):
