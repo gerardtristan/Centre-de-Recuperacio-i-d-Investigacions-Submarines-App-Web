@@ -63,7 +63,8 @@ def test_ca_m09_27_the_photo_only_leaves_the_phone_with_save(
     page.set_viewport_size(MOBILE)
     expense = Expense.objects.select_related("invoice_file").get(pk=expense.pk)
     stored = storages["private"].open(expense.invoice_file.storage_key).read()
-    assert stored != content and content not in stored and b"PNG" not in stored
+    # xifrat (Fernet en base64): «PNG» hi pot sortir per atzar, la capçalera del PNG no
+    assert stored != content and content not in stored and not stored.startswith(b"\x89PNG")
 
     # Sense C5 no el pot tornar a obrir: ni enllaç ni l'adreça forçada.
     expect(page.get_by_role("link", name="Obre el document")).to_have_count(0)
