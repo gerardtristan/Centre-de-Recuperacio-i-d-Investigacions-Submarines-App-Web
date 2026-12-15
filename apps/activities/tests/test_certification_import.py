@@ -169,8 +169,7 @@ def test_the_confirmation_loads_unverified_imported_titles_once(catalogue, secre
     assert not DiverCertification.objects.exists()
     counts = importer.confirm(data, by=secretary, fingerprint=fingerprint)
     assert counts == {"rows": 5, "new": 6, "existing": 0, "review": 2, "loaded": 6}
-    loaded = DiverCertification.objects.all()
-    assert loaded.count() == 6
+    assert (loaded := DiverCertification.objects.all()).count() == 6
     assert {(c.source, c.is_verified) for c in loaded} == {(S.IMPORTED, False)}
     assert AuditEntry.objects.filter(action="activities.certification.loaded").count() == 6
     summary = AuditEntry.objects.get(action=importer.IMPORTED)
