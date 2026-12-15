@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M09-21 (MG10, propi): les factures emeses a nom de la persona del compte personal. Només les seves: el servidor filtra per la persona del compte, no la plantilla. La facturació encara és desactivada (RN-M09-19). El PDF es descarrega amb la vista `private_file`, que torna a comprovar que el fitxer és de la persona del compte (T-M09-21b; desxifrat i amb registre). Sense dades d'altres persones ni de pagament. #}
+{# T-M09-21 (MG10, propi): les factures emeses a nom de la persona del compte personal. Només les seves: el servidor filtra per la persona del compte, no la plantilla. La facturació encara és desactivada (RN-M09-19). El PDF es descarrega amb la vista `private_file`, que torna a comprovar que el fitxer és de la persona del compte (T-M09-21b; desxifrat i amb registre). Sense dades d'altres persones ni de pagament. T-DX-229 (P-989, opció A): on és el rebut de la quota i quins pagaments tenen factura, amb el text de l'ajust `members.invoices_receipt_notice`; no canvia res de la facturació. #}
 {% block title %}{% translate "Les meves factures" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
     <h1>{% translate "Les meves factures" %}</h1>
     <p class="text-2">{% translate "Les factures que el club ha emès a nom teu." %}</p>
+    {% if receipt_notice %}<p>{{ receipt_notice }}</p>{% endif %}
   </header>
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} factura, la més recent primer{% plural %}{{ total }} factures, la més recent primer{% endblocktranslate %}</caption>

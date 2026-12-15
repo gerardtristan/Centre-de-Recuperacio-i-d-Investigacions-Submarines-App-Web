@@ -8,6 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from apps.core.charges import euros
+from apps.members import settings as member_settings
 
 from .models import Invoice
 
@@ -26,4 +27,6 @@ def my_invoices_view(request):
         {"invoice": row, "total": euros(row.total_cents)}
         for row in invoices_for(request.user.person)
     ]
-    return render(request, "invoicing/mine.html", {"rows": rows})
+    # T-DX-229 (P-989): on és el rebut de la quota, un text que edita la junta (ajust).
+    notice = member_settings.invoices_receipt_notice()
+    return render(request, "invoicing/mine.html", {"rows": rows, "receipt_notice": notice})

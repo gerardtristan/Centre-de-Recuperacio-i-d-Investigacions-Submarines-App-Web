@@ -26,6 +26,10 @@ INSTALMENTS_SURCHARGE = f"{INSTALMENTS}.surcharge_cents"  # provisional: falta l
 INSTALMENTS_UNPAID_DAYS = f"{INSTALMENTS}.unpaid_candidate_days"  # també la quota anual (P-400)
 # T-M02-62 (P-895, decisió 113): cerques del selector per compte i hora (`members/0027`).
 PEOPLE_SEARCH_PER_HOUR = "members.people_search_per_hour"
+# T-DX-229 (P-989, opció A): on és el rebut de la quota i quins pagaments tenen factura.
+INVOICES_RECEIPT_NOTICE = "members.invoices_receipt_notice"
+# T-DX-229 (P-993, opció A): interruptor apagat fins que respongui la junta.
+EXEMPT_FULL_RIGHTS_BLOCKED = "members.exempt_full_rights_blocked"
 
 
 def price_key(membership_type) -> str:
@@ -107,3 +111,11 @@ def instalments_unpaid_days() -> int:
 
 def people_search_per_hour() -> int:
     return business_settings.get(PEOPLE_SEARCH_PER_HOUR)
+
+
+def invoices_receipt_notice() -> str:
+    return business_settings.get(INVOICES_RECEIPT_NOTICE)
+
+
+def exempt_full_rights_blocked() -> bool:
+    return business_settings.get(EXEMPT_FULL_RIGHTS_BLOCKED)

@@ -990,6 +990,23 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # T-DX-229 (auditoria de disseny, P-989, opció A): un text, com el del carnet.
+    _perm(
+        "settings.edit.members.invoices_receipt_notice",
+        "AJ01-13",
+        _("Text de «Les meves factures» sobre el rebut de la quota"),
+        requires=("settings.section.members",),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
+    # T-DX-229 (P-993, opció A): l'interruptor, apagat; és sobre diners (D2).
+    _perm(
+        "settings.edit.members.exempt_full_rights_blocked",
+        "AJ01-14",
+        _("Un soci exempt de quota per edat no pot passar a ple dret"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL, R.TREASURER: _ALL},
+        touches_money=True,
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(
