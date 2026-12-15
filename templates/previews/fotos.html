@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_admin.html" %}{# T-DX-257: és feina de gestió, amb la capçalera «Administració» #}
 {% load i18n static %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -40,8 +40,9 @@
           {% endfor %}
         </ul>
       </div>
-      <aside class="fototeca-detall" aria-labelledby="fototeca-detall-h">
-        <h2 id="fototeca-detall-h">{% translate "Detalls" %}</h2>
+      {# T-DX-257: el detall, plegat, perquè al mòbil no allargui la pàgina; el resum diu quina foto és #}
+      <details class="alternatives fototeca-detall">
+        <summary><h2 id="fototeca-detall-h">{% blocktranslate with name=detail.name %}Detalls: {{ name }}{% endblocktranslate %}</h2></summary>
         <span class="fototeca-imatge fotos-to-1" aria-hidden="true"></span>
         <div class="camp">
           <label for="fototeca-nom">{% translate "Nom" %}</label>
@@ -49,7 +50,7 @@
         </div>
         <p class="fototeca-seccio">{% translate "Etiquetes" %}</p>
         <ul class="fototeca-etiquetes">{% for tag in detail.tags %}<li class="xip">{{ tag }}</li>{% endfor %}</ul>
-      </aside>
+      </details>
     </fieldset>
 
     <section class="expositor" aria-labelledby="expositor-h">
