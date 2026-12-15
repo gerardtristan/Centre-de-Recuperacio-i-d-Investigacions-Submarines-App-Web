@@ -268,7 +268,7 @@ class Command(BaseCommand):
         for kind, content in [
             ("privacy", "Text de prova de la política de privacitat, versió 1."),
             ("privacy", "Text de prova de la política de privacitat, versió 2."),
-            # Butlletí i imatges: textos PROVISIONALS [A validar: Q-16 i Q-028] (074, punt 16).
+            # Butlletí i imatges: els textos de la 085 (G-4), primera versió.
             *OPTIONAL_TEXT_CONTENT.items(),
             # Formulari d'alta (T-M01-13). Textos de prova: no serveixen per a producció (H1).
             ("membership_terms", "Text de prova de les condicions de soci, versió 1."),
@@ -281,6 +281,8 @@ class Command(BaseCommand):
             ),
         ]:
             consents.publish_text(kind, content, by=admin)
+        # T-M01-16b: la versió de la junta (115) és la vigent; les de dalt en són l'historial.
+        consents.publish_board_texts(by=admin)
 
         activities = charges.create_department("Activitats (prova)", by=admin)
 

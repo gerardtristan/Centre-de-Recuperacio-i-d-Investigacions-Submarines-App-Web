@@ -41,3 +41,6 @@
 ![Quota retornada (504), 390 px](captures/2026-12-15_1608_T-DX-224a_quotes-504-390.png)
 ![Quota pendent amb «Paga ara» (509), 1280 px](captures/2026-12-15_1608_T-DX-224a_quotes-509-1280.png)
 ![Quota pendent amb «Paga ara» (509), 390 px](captures/2026-12-15_1608_T-DX-224a_quotes-509-390.png)
+
+## Seguiment (15/12/2026)
+- Quan va entrar la T-DX-222 (#719), la baixa va passar a fer servir el seu `unpaid_charges()` per als pagaments pendents, la mateixa regla que «Esborra el compte» i l'inici. La conducta no canvia: les 77 proves de la baixa i del canvi passen.
