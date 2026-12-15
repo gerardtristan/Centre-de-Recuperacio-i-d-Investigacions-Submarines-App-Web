@@ -2,8 +2,8 @@
 de F8 que és d'aquest carril). Només dades inventades.
 
 - F6: amb la baixa pendent o programada, el soci no pot demanar el pas a simpatitzant.
-- F10: una quota retornada compta com a pendent (`has_pending_fee`, el ventall) i «Les meves
-  quotes» diu què se'n fa; una pendent hi té «Paga ara».
+- F10: «Les meves quotes» diu què es fa amb una quota retornada, i una pendent hi té «Paga ara».
+  Una retornada no té cap «Paga ara», tampoc al ventall (P-M05b-F i RN-M05b-14).
 - La baixa i el canvi de tipus mostren el seu estat: la baixa demanada, amb el títol «La teva
   baixa», i abans de demanar-la, els pagaments pendents i el canvi de tipus obert; el canvi pendent
   diu quin canvi és i quin suplement tindrà.
@@ -57,10 +57,18 @@ def test_downgrade_is_blocked_with_a_pending_leave(pere):  # noqa: F811
 # --- F10: quota retornada ----------------------------------------------------------------------
 
 
-def test_a_returned_fee_counts_as_pending_in_the_menu(marta):  # noqa: F811
+def test_a_returned_fee_has_no_pay_now_in_the_menu(marta):  # noqa: F811
+    """P-M05b-F i RN-M05b-14: una retornada no es pot pagar fins que la tresoreria envia
+    l'alternativa i el càrrec torna a «pendent». El «Paga ara» del ventall només per a una de
+    pendent; la retornada l'explica «Les meves quotes»."""
     member, account = marta
-    returned(member)
+    fee = returned(member)
     tag = Template("{% load member_nav %}{% has_pending_fee %}")
+    assert tag.render(Context({"user": account})) == "False"
+    home = personal_client(account).get(reverse("core:home")).content.decode()
+    nav = re.search(r'<nav class="ramillete".*?</nav>', home, re.S).group(0)
+    assert "Paga ara" not in nav
+    Charge.objects.filter(pk=fee.charge_id).update(status=Charge.Status.PENDING)
     assert tag.render(Context({"user": account})) == "True"
 
 
