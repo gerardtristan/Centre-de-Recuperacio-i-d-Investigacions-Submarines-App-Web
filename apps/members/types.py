@@ -9,8 +9,11 @@ dels ajustos del 01.
   (`members.annual_fee_cents.<codi>`, VC-01), a la mateixa transacció. El preu es canvia
   després a l'ajust, amb data, nota i correu (RN-M01-45). El codi no canvia mai.
 - En ús (socis pendents, actius o impagats, o una sol·licitud pendent cap al tipus), el tipus
-  no es desactiva [A validar: P-374] i els atributs que decideixen regles (ple dret i edat
-  mínima) no canvien [A validar: P-375]; el nom, sí. Cap tipus no s'esborra (RN-M01-107).
+  no es desactiva [A validar: P-374]. El ple dret i l'edat mínima sí que canvien, amb el resum
+  dels afectats (`impact`) i una nota obligatòria (P-375, decisió 115, T-M01-58). No es
+  reescriu cap soci: la regla nova la llegeixen d'ara endavant els processos que ja la llegeixen
+  (altes, canvis de tipus, avís de renovació, terminis). El ple dret no canvia amb un canvi de
+  tipus en curs que el llegeix (P-950). Cap tipus no s'esborra (RN-M01-107).
 - Sempre queda com a mínim un tipus actiu de ple dret i un que no ho és: sense, ningú no podria
   fer el canvi a ple dret o el pas a simpatitzant.
 - Cada canvi va al registre d'activitat amb el valor anterior.
@@ -18,14 +21,17 @@ dels ajustos del 01.
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
 from django.http import Http404
 from django.utils.translation import gettext as _
 
 from apps.core import audit, business_settings
-from apps.core.models import Setting
+from apps.core.models import Charge, Setting
 from apps.core.permissions import has_perm
+from apps.core.persons import age_on
 
 from . import settings as values
+from .fee_rules import local_today
 from .models import Member, MemberRequest, MembershipType
 
 SECTION = "members"
@@ -98,19 +104,76 @@ def create(*, code, name, annual_fee_cents, full_rights, min_age, by, request=No
     return created
 
 
-def update(membership_type, *, name, full_rights, min_age, active, by, request=None):
+def impact(membership_type, *, full_rights, min_age) -> dict:
+    """Què canvia per als socis del tipus (P-375): només recomptes, cap dada personal."""
+    current = membership_type.members.exclude(status=Member.Status.LEFT)
+    counts = dict(current.order_by().values_list("status").annotate(n=Count("pk")))
+    raised = min_age > membership_type.min_age
+    births = list(current.values_list("person__birth_date", flat=True)) if raised else []
+    today = local_today()
+    return {
+        "by_status": [(label, counts[s]) for s, label in Member.Status.choices if counts.get(s)],
+        "total": sum(counts.values()),
+        "pending_requests": MemberRequest.objects.filter(
+            requested_type=membership_type, status=MemberRequest.Status.PENDING
+        ).count(),
+        "min_age_raised": raised,
+        "min_age_lowered": min_age < membership_type.min_age,
+        "under_min_age": sum(1 for b in births if b and age_on(b, today) < min_age),
+        "no_birth_date": births.count(None),
+        "gains_full_rights": full_rights and not membership_type.full_rights,
+        "loses_full_rights": membership_type.full_rights and not full_rights,
+    }
+
+
+def _type_changes_in_flight(membership_type) -> bool:
+    """Canvis de tipus per aplicar que depenen del ple dret del tipus (P-950): pendents, passos
+    a simpatitzant acceptats i no aplicats, i canvis a ple dret amb el suplement per pagar."""
+    return (
+        MemberRequest.objects.filter(
+            Q(requested_type=membership_type) | Q(member__type=membership_type),
+            kind=MemberRequest.Kind.CHANGE_TYPE,
+        )
+        .filter(
+            Q(status=MemberRequest.Status.PENDING)
+            | Q(
+                status=MemberRequest.Status.APPROVED,
+                effective_on__isnull=True,
+                requested_type__full_rights=False,
+            )
+            | Q(
+                status=MemberRequest.Status.APPROVED,
+                supplement_fee__charge__status=Charge.Status.PENDING,
+            )
+        )
+        .exists()
+    )
+
+
+def update(membership_type, *, name, full_rights, min_age, active, by, reason="", request=None):
     check_can_edit(by, request)
+    reason = (reason or "").strip()
     with transaction.atomic():
         locked = MembershipType.objects.select_for_update().get(pk=membership_type.pk)
         new = {"name": name, "full_rights": full_rights, "min_age": min_age, "active": active}
         changes = {f: (getattr(locked, f), v) for f, v in new.items() if getattr(locked, f) != v}
         if changes and has_members(locked):
-            if changes.keys() & set(RULE_FIELDS):
+            if changes.keys() & set(RULE_FIELDS) and not reason:
                 raise ValidationError(
-                    _("Aquest tipus té socis: el ple dret i l'edat mínima no es poden canviar.")
+                    _(
+                        "Aquest tipus té socis: per canviar el ple dret o l'edat mínima, "
+                        "cal una nota."
+                    )
                 )
             if "active" in changes and not active:
                 raise ValidationError(_("Aquest tipus té socis: no es pot desactivar."))
+        if "full_rights" in changes and _type_changes_in_flight(locked):
+            raise ValidationError(
+                _(
+                    "Hi ha canvis de tipus en curs amb aquest tipus: el ple dret no es pot canviar "
+                    "fins que s'hagin resolt i aplicat."
+                )
+            )
         leaves_kind = ("active" in changes and not active) or "full_rights" in changes
         if locked.active and leaves_kind and not _another_active(locked):
             raise ValidationError(
@@ -120,7 +183,9 @@ def update(membership_type, *, name, full_rights, min_age, active, by, request=N
             setattr(locked, field, value)
         locked.full_clean()
         locked.save()
-        audit.record_changes(CHANGED, actor=by, target=locked, changes=changes, request=request)
+        audit.record_changes(
+            CHANGED, actor=by, target=locked, changes=changes, reason=reason, request=request
+        )
     return locked
 
 

@@ -146,7 +146,7 @@
    1. [Intenció](#M08-1-intencio) · 2. [Dependències](#M08-2-dependencies) · 3. [Capacitats](#M08-3-capacitats) · 4. [Rols](#M08-4-rols) · 5. [Processos](#M08-5-processos) · 6. [Entitats](#M08-6-entitats) · 7. [Regles](#M08-7-regles)
    8. [Serveis](#M08-8-serveis) · 9. [Criteris](#M08-9-criteris) · 10. [Tasques](#M08-10-tasques) · 11. [Proves](#M08-11-proves) · 12. [Seguretat](#M08-12-seguretat) · 13. [Riscos](#M08-13-riscos) · 14. [Aprovar](#M08-14-aprovar)
 16. [Mòdul 12 — Idees noves (idees registrades)](#M12-idees), amb l'assistent d'ajuts
-17. [Apèndix — Preguntes per propietari](#preguntes): [banc](#preguntes-banc) · [PaynoPain](#preguntes-paynopain) · [tresorer](#preguntes-tresorer) · [junta](#preguntes-junta) · [gestoria](#preguntes-gestoria) · [FECDAS](#preguntes-fecdas) · [secretaria](#preguntes-secretaria) · [informàtica](#preguntes-informatica) · [responsable del projecte](#preguntes-responsable) · [responsable de cursos i sortides](#preguntes-cursos-sortides)
+17. [Apèndix — Preguntes per propietari](#preguntes): [banc](#preguntes-banc) · [PaynoPain](#preguntes-paynopain) · [tresorer](#preguntes-tresorer) · [junta](#preguntes-junta) · [propietari, abans gestoria](#preguntes-gestoria) · [FECDAS](#preguntes-fecdas) · [secretaria](#preguntes-secretaria) · [informàtica](#preguntes-informatica) · [responsable del projecte](#preguntes-responsable) · [responsable de cursos i sortides](#preguntes-cursos-sortides)
 18. [Apèndix — Ordre del dia per a la junta](#ordre-del-dia-junta): [decisions de debò](#ordre-del-dia-decisions) · [valors inicials](#ordre-del-dia-valors)
 19. [Apèndix — Valors configurables](#valors-configurables) · [peça comuna d'ajustos (055)](#valors-configurables-055)
 20. [Apèndix — Rols i permisos editables (059)](#rols-i-permisos-059) · [configuració inicial de la matriu](#rols-i-permisos-059-matriu)
@@ -187,7 +187,7 @@
 **Documentació**
 - Aquest fitxer és la font única de l'especificació de cada mòdul ([047](decisions/047-planning-font-unica-de-l-especificacio.md)). Cap altre fitxer en copia regles, criteris ni tasques.
 - No s'edita cap decisió existent: se'n crea una de nova que la substitueix o l'amplia.
-- No s'inventa res: el que falta porta [A verificar] (dada externa) o [A validar] (decisió del club), sempre amb propietari. Propietaris possibles: tresorer, junta, banc, PaynoPain, gestoria, FECDAS, secretaria, informàtica, responsable del projecte, responsable de cursos i sortides.
+- No s'inventa res: el que falta porta [A verificar] (dada externa) o [A validar] (decisió del club), sempre amb propietari. Propietaris possibles (el club no té gestoria ni assessor de protecció de dades: aquestes preguntes les respon el propietari, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)): tresorer, junta, banc, PaynoPain, FECDAS, secretaria, informàtica, responsable del projecte, responsable de cursos i sortides.
 
 **Pila i interfície**
 - Django i PostgreSQL ([002](decisions/002-pila-tecnologica.md)); cua de tasques sobre PostgreSQL ([012](decisions/012-cua-de-tasques.md)).
@@ -868,7 +868,7 @@ Fitxers orientatius; els fixa el pla tècnic de la 00. «Feta quan» sempre incl
 - **Permisos:** al servidor, per rol i objecte; proves per cel·la.
 - **Registre:** tot canvi de soci, quota, carnet, sol·licitud i importació; cap secret ni testimoni.
 - **Base legal:** relació de soci (estatuts) per a les dades de soci; consentiment per al butlletí i la imatge (Q-16). [A validar: responsable de protecció de dades, Q-15]
-- **Conservació:** després de la baixa, el que obliga la llei (quotes i rebuts bloquejats, Q-14) [A validar: gestoria].
+- **Conservació:** després de la baixa, el que obliga la llei (quotes i rebuts bloquejats) (Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
 - **Esborrat:** decisió 028; el número queda reservat i lligat a una referència anònima.
 - **Importació:** el fitxer de Cluber no es desa (RN-101); cap IBAN; la importació real només a producció.
 - **Dades dins la UE:** base de dades, còpies i correu dins la UE ([035](decisions/035-dades-nomes-dins-ue.md)); el correu, amb Brevo ([062](decisions/062-brevo-es-mante-com-a-proveidor-de-correu.md)).
@@ -885,7 +885,7 @@ Fitxers orientatius; els fixa el pla tècnic de la 00. «Feta quan» sempre incl
 | La matriu de 13 rols no està validada (P-04) | Mitjà | Permisos per configuració; proves per cel·la que es regeneren | Junta |
 | Les regles d'impagat i de canvi de tipus no estan fixades | Mitjà | 040 (manual) i import a mà (RN-M01-15) | Junta |
 | ~~HTMX contradiu la 002~~ | — | Resolt per la [046](decisions/046-interficie-django-htmx-servida-des-del-vps.md) | — |
-| **Mandats SEPA de Cluber.** La importació final no porta IBAN (RN-94; [022](decisions/022-mandats-sepa-escenari-base-b.md)). No se sap si els mandats vigents que gestiona Cluber es poden traspassar al club ni en quines condicions | Alt: decideix si els socis han de signar un mandat nou (05a) o no | Preguntar-ho al **banc** o a la **gestoria** abans de preparar la campanya de mandats del 05a. **No es dona per fet en cap sentit**: ni que es poden traspassar ni que no. Mentre no hi hagi resposta, el 05a es prepara per a tots dos casos ([M05a-13](#M05a-13-riscos)) | Tresorer |
+| **Mandats SEPA de Cluber.** La importació final no porta IBAN (RN-94; [022](decisions/022-mandats-sepa-escenari-base-b.md)). No se sap si els mandats vigents que gestiona Cluber es poden traspassar al club ni en quines condicions | Alt: decideix si els socis han de signar un mandat nou (05a) o no | Preguntar-ho al **banc** o al **propietari** abans de preparar la campanya de mandats del 05a. **No es dona per fet en cap sentit**: ni que es poden traspassar ni que no. Mentre no hi hagi resposta, el 05a es prepara per a tots dos casos ([M05a-13](#M05a-13-riscos)) | Tresorer |
 
 **Supòsits [A validar] i dades [A verificar]**
 | ID | Què | Supòsit mentre tant | Propietari |
@@ -904,7 +904,7 @@ Fitxers orientatius; els fixa el pla tècnic de la 00. «Feta quan» sempre incl
 | S-M01-12 | Es manté el compte personal després de la baixa (Q-31) | Sí, per consultar rebuts | Junta **Decidit ([072](decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md), Q-059).** |
 | S-M01-13 | Socis menors (P-33, Q-09) | **Substituït per la [068](decisions/068-socis-menors-i-inici-del-pagament-de-la-quota.md) (06/11/2026):** menors amb l'autorització del representant. Supòsit anterior: només majors d'edat | Resolt (068) |
 | S-M01-14 | Qui atén les sol·licituds RGPD (Q-15) | Administrador | Junta **Decidit ([072](decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md), Q-039).** |
-| S-M01-15 | Terminis de conservació (Q-14) | Bloqueig fins que la gestoria ho digui | Gestoria |
+| S-M01-15 | Terminis de conservació (Q-14) | Resolta: 6 anys (Codi de comerç, art. 30), ajust VC-63 ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Propietari |
 | S-M01-16 | Format i contingut de l'exportació de Cluber (Q-23) | **Resolt per al format** ([071](decisions/071-importacio-de-cluber-format-real-i-iban-descartat.md), 09/11/2026): CSV amb la capçalera real i una mostra inventada a les proves; no cal la mostra anonimitzada. Dates i «Renovació» pendents del tresorer (P-62) | Tresorer |
 | S-M01-17 | Tipus de llicència de la FECDAS | Text lliure fins a la 06 | FECDAS |
 | S-M01-18 | Data d'alta desconeguda a Cluber | Data més antiga coneguda, aproximada | Secretaria **Substituït ([072](decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md), Q-075):** cap data; no es mostra l'antiguitat. |
@@ -914,7 +914,7 @@ Fitxers orientatius; els fixa el pla tècnic de la 00. «Feta quan» sempre incl
 | S-M01-22 | Conflicte d'interès (Q-11) | Ningú no aprova ni canvia el seu propi soci | Junta |
 | S-M01-23 | Els rols Junta, Resp. comunicació i Resp. botiga existeixen al model (P-04) | Existeixen sense permisos al M01 | Junta |
 | S-M01-24 | Quotes de socis importats pagades a Cluber per al període vigent (RN-M01-34) | El carnet és vàlid fins a final del període | Tresorer **Precisat ([072](decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md), Q-076):** un any des del pagament, fins al mateix dia de l'any següent; data d'inici [A validar: tresorer] (P-62.1). |
-| S-M01-25 | Traspàs al club dels mandats SEPA vigents de Cluber (risc nou) | Cap supòsit: pregunta oberta al banc o a la gestoria | Tresorer |
+| S-M01-25 | Traspàs al club dels mandats SEPA vigents de Cluber (risc nou) | Cap supòsit: pregunta oberta al banc o al propietari | Tresorer |
 
 **Revisió de dubtes (doubt-driven, aplicada a mà)**
 1. **El soci «pendent» no té carnet fins que paga, però el pagament no existeix fins al 05b.** En desenvolupament es prova amb `on_fee_paid` simulat; en producció no passa perquè el M01 no hi entra sol. Propietari: responsable del projecte.
@@ -1053,7 +1053,7 @@ Aprovada el 28/10/2026. **No canvia cap regla** del M01: els valors que el text 
 | ID | Regla |
 |---|---|
 | RN-M01-106 | Els recordatoris de quota (RN-M01-14) fan servir la llista de VC-02 vigent el dia d'enviar-los; cap variable d'entorn no la fixa. El venciment del suplement (RN-M01-76) surt de VC-53 vigent el dia de l'aprovació, i els textos que el diuen en llegeixen el valor |
-| RN-M01-107 | **Tipus de soci com a dada.** Cap regla no depèn del codi d'un tipus (`supporter`, `full`): cada regla llegeix un atribut del tipus (per exemple, si paga quota o l'edat mínima). Els dos tipus actuals conserven exactament RN-M01-64, les regles de la 073 i les de la 074. Des de la pantalla d'ajustos del 01 es crea, s'edita i es desactiva un tipus amb aquests atributs; un tipus amb socis no s'esborra. Cada canvi va al registre amb el valor anterior |
+| RN-M01-107 | **Tipus de soci com a dada.** Cap regla no depèn del codi d'un tipus (`supporter`, `full`): cada regla llegeix un atribut del tipus (per exemple, si paga quota o l'edat mínima). Els dos tipus actuals conserven exactament RN-M01-64, les regles de la 073 i les de la 074. Des de la pantalla d'ajustos del 01 es crea, s'edita i es desactiva un tipus amb aquests atributs; un tipus amb socis no s'esborra. Cada canvi va al registre amb el valor anterior. **Decisió [115](decisions/115-respostes-del-propietari-del-14-12-2026.md):** crear, editar i desactivar tipus és un permís editable a l'app; per defecte, l'Administrador (P-376). D'un tipus en ús (socis pendents, actius o impagats, o una sol·licitud pendent cap al tipus) es pot canviar el nom i, amb el permís d'editar els tipus, també el ple dret i l'edat mínima (P-375). Abans de desar, la pantalla mostra el resum dels afectats, només amb recomptes: socis per estat, sol·licituds pendents cap al tipus, quants tenen menys de la nova edat mínima i quants no tenen la data de naixement, i què els canvia el ple dret. Cal una nota (motiu) i una confirmació explícita. El canvi va al registre d'activitat amb el valor anterior, el nou, la nota i qui l'ha fet. No es reescriu cap soci ni cap sol·licitud: la regla nova s'aplica d'ara endavant als processos que llegeixen l'atribut (alta i canvi de tipus, amb l'edat del dia de la sol·licitud; avís de renovació; pas a simpatitzant; pagament en terminis), i les sol·licituds ja fetes es resolen tal com es van demanar. Un tipus en ús no es desactiva (P-374). [A validar: P-950] Mentre no es respongui, el ple dret no es canvia si hi ha un canvi de tipus en curs que el toqui (opció conservadora, D2). |
 
 - **CA-M01-123** (substitueix CA-M01-36) Donat VC-02 a −10, 0 i 20, quan corre la tasca de recordatoris, llavors avisa 10 dies abans, el mateix dia i, si no s'ha pagat, 20 dies després; una llista buida, amb un 91 o amb un valor repetit es rebutja i no es desa res.
 - **CA-M01-124** Donat VC-53 canviat a 10, quan s'aprova un canvi a ple dret, llavors el suplement venç 10 dies després de l'aprovació i la pantalla ho diu; els suplements creats abans conserven el seu venciment.
@@ -1081,7 +1081,7 @@ Aprovada el 29/10/2026. **No canvia cap regla** del M01 ni edita la spec 00: hi 
 | RN-M01-48 | Només la secretaria i l'administrador veuen la data. La resta de rols que poden veure la persona veuen només «major d'edat», «menor d'edat» o «edat desconeguda», que calcula el servei de la 00 `persons.age_band(person, on)`. Cap llistat, exportació (excepte l'RGPD i el llistat de tramitació del 06) ni registre no porta la data |
 | RN-M01-49 | La data de naixement s'inclou a l'exportació RGPD de la persona i s'anonimitza amb la resta de dades. P-33 (menors) continua obert: aquesta addenda no admet socis menors **Precisió (06/11/2026):** la [068](decisions/068-socis-menors-i-inici-del-pagament-de-la-quota.md) admet socis menors (RN-M01-62). |
 | RN-M01-50 | **Caducitat desconeguda.** Un registre mínim pot no tenir `expires_on` (Cluber no la guarda). La fitxa i el carnet hi diuen «caducitat desconeguda». `members.licence_record(person)` torna primer la fila amb la caducitat coneguda més tardana; només si no n'hi ha cap, la fila sense data, marcada com a desconeguda. Per al 02, una llicència amb caducitat desconeguda és «pendent de confirmar», no vigent (com «en tràmit», RN-M02-10) [A validar: secretaria] |
-| RN-M01-51 | **Conservació** ([058](decisions/058-respostes-fecdas-gestoria-i-cursos.md) punt 7): les quotes, els càrrecs i els pagaments no s'eliminen mai. Quan s'esborren les dades d'una persona (RGPD), les seves dades personals en aquests registres s'anonimitzen passat el termini legal [A verificar: gestoria, Q-14], en lloc de destruir els registres |
+| RN-M01-51 | **Conservació** ([058](decisions/058-respostes-fecdas-gestoria-i-cursos.md) punt 7): les quotes, els càrrecs i els pagaments no s'eliminen mai. Quan s'esborren les dades d'una persona (RGPD), les seves dades personals en aquests registres s'anonimitzen passat el termini legal, en lloc de destruir els registres. **Regla general (decisió [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)):** les dades es guarden el màxim temps que la llei permet per a cada finalitat, mai «per sempre»: actives mentre calen; després bloquejades (només per atendre reclamacions o requeriments legals) fins que prescriuen les responsabilitats; després anonimitzades. Cada termini és un ajust. Registres econòmics: 6 anys (Codi de comerç, art. 30; Q-14), l'ajust `core.locked_data_retention_years` (VC-63) |
 
 **Criteris d'acceptació**
 - **CA-M01-38** Donat un soci amb data de naixement, quan l'obre l'instructor o el tresorer, llavors veuen «major d'edat» i no la data; quan l'obre la secretaria, veu la data; una petició forçada de la data per un altre rol es rebutja.
@@ -1434,7 +1434,7 @@ Acceptada pel responsable del projecte el 10/11/2026. Precisa P-M01-B (pas 2), P
 | RN-M01-75 | **Canvi a ple dret amb una quota pendent (L-M01-04, 074 punt 2).** Mentre el soci té alguna quota sense pagar (pendent o retornada), el canvi a ple dret es rebutja, tant en demanar-lo com en aprovar-lo. Resolta pel responsable del projecte [advertència de la junta mantinguda] |
 | RN-M01-76 | **Suplement del canvi a ple dret (074, punts 3 i 4).** El càrrec del suplement es crea en **aprovar** el canvi, no en demanar-lo (corregeix el pas 2 de P-M01-B). Venç una setmana després de l'aprovació. Si venç sense pagar-se, no s'anul·la sol: l'anul·la la secretaria, amb motiu i com a anul·lació del càrrec (Q-057, `fees.cancel_fee`). El termini és un sol valor al codi o als ajustos [efecte econòmic: A validar, tresorer] |
 | RN-M01-77 | **Caducitat declarada pel soci (074, punts 9 a 11).** El soci declara la caducitat d'un registre seu que la té desconeguda. Es desa a `expires_on` amb la marca «declarada»; mentre la secretaria no la confirma, cap consumidor (02, `licence_record` i qualsevol altre) la tracta com a vigent. La secretaria la confirma a la fitxa, acceptant o corregint la data (es treu la marca); la confirmació en bloc no mostra les declarades. La data es valida com a la fitxa. Cada canvi va al registre amb el valor anterior |
-| RN-M01-78 | **Destinatari de les comunicacions d'un menor (074, punts 13 a 15).** Les comunicacions d'un menor de 14 anys (rebut, avisos, rebuig, aprovació, recordatoris, canvis i baixa) van al representant; les d'un menor de 14 a 17 anys sense correu propi, també. Els consentiments opcionals d'un menor de 14 a 17 anys els dona el mateix menor [A validar: assessor de protecció de dades, Q-016, abans de posar-ho en servei] |
+| RN-M01-78 | **Destinatari de les comunicacions d'un menor (074, punts 13 a 15).** Les comunicacions d'un menor de 14 anys (rebut, avisos, rebuig, aprovació, recordatoris, canvis i baixa) van al representant; les d'un menor de 14 a 17 anys sense correu propi, també. Els consentiments opcionals d'un menor de 14 a 17 anys els dona el mateix menor [A validar: propietari, Q-016, abans de posar-ho en servei] |
 | RN-M01-79 | **Canvi de correu des del perfil (074, punt 17).** El soci escriu l'adreça nova i rep un enllaç de confirmació en aquesta adreça; el correu d'entrada només canvia quan es confirma, i l'adreça antiga rep un avís. Passa pels límits de la RN-M01-58 i queda al registre amb el valor anterior. La resposta no revela si l'adreça nova ja té compte |
 | RN-M01-80 | **Sessions d'un compte bloquejat per intents (Q-088, 074 punt 19).** Quan un compte queda bloquejat per intents (V-01), també durant una reautenticació, es tanquen totes les seves sessions. La desactivació és de la T-M01-22 |
 
@@ -1659,12 +1659,12 @@ Acceptada pel responsable del projecte l'11/11/2026. No edita text aprovat; on h
 Acceptada pel responsable del projecte el 12/11/2026. No edita text aprovat; on hi ha diferència, val aquesta addenda. La recerca legal (terminis, textos i protocol) és de l'equip, sense validació professional.
 
 **Precisions**
-- **Remitent dels correus (RN-A1, CA-A1 i decisió 019):** on diuen «una adreça de cris1954.cat», val **cris@cris.es**, que també rep les respostes. Condició de producció: el domini cris.es autenticat al proveïdor de correu.
+- **Remitent dels correus (RN-A1, CA-A1 i decisió 019):** on diuen «una adreça de cris1954.cat», val **cris@cris1954.cat** (variable d'entorn), que també rep les respostes ([116](decisions/116-domini-del-correu-cris1954-cat.md), que substitueix la 085 en aquest punt). Condició de producció: el domini cris1954.cat autenticat al proveïdor de correu (SPF i DKIM).
 - **RN-M01-72 i RN-M01-94:** l'assignació inicial del permís «Eximir una quota» és el **Tresorer**, amb edició.
 - **RN-M01-09 i decisió 040 (impagat):** la plataforma proposa com a candidats els socis amb la quota vençuda fa **30 dies** sense pagar, o amb un rebut retornat; el tresorer ho confirma amb motiu. Amb un rebut retornat, el carnet continua vàlid fins que es marca l'impagat.
 - **RN-M01-50 i RN-M02-10 (mòdul 02):** amb la llicència sense confirmar no es pot fer la inscripció; la persona veu per què i pot demanar que l'administració l'apunti igualment.
 - **RN-M01-56:** en confirmar llicències en bloc, l'any només pot ser l'actual o el següent.
-- **CA-19.5 i RN-90 (spec 00):** les dades bloquejades es destrueixen 6 anys després del 31/12 de l'any de l'últim registre econòmic de la persona (ajust `LOCKED_DATA_RETENTION_YEARS`).
+- **CA-19.5 i RN-90 (spec 00):** les dades bloquejades es destrueixen 6 anys després del 31/12 de l'any de l'últim registre econòmic de la persona (ajust `core.locked_data_retention_years`, VC-63: 6 d'inici, de 6 a 10; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
 - **Punts 1 i 5 de la 073:** si el pas a simpatitzant s'accepta amb la quota de renovació ja generada i sense pagar ni enviar al banc, s'anul·la i se'n genera una a preu de simpatitzant; l'avís previ és el mateix dia del mes anterior, per correu i als avisos.
 - **S-M01-11:** els simpatitzants tenen veu però no vot; al mòdul de socis no hi ha diferències.
 - **P-61:** només hi ha pagament a terminis per a la quota de ple dret, en tres mesos.
@@ -1678,7 +1678,7 @@ Acceptada pel responsable del projecte el 12/11/2026. No edita text aprovat; on 
 
 **Tasques afectades:** T-M00-02, T-M00-03, T-M00-04, T-M01-14, T-M01-16, T-M01-17, T-M01-18, T-M01-19, T-M01-22, T-M01-25, T-M01-29, T-M01-36, T-M01-40, T-M01-41, T-M01-43, T-M01-44, T-M01-49 i T-RP-03.
 
-**Continuen obertes:** l'import total de la quota a terminis (J-9); des de quina data compten els 12 mesos d'un soci importat (T-3); l'aprovació del protocol de menors per la junta; l'autenticació del domini cris.es.
+**Continuen obertes:** des de quina data compten els 12 mesos d'un soci importat (T-3) i l'autenticació del domini cris1954.cat ([116](decisions/116-domini-del-correu-cris1954-cat.md)). L'import total de la quota a terminis (J-9) i el protocol de menors els va resoldre la [115](decisions/115-respostes-del-propietari-del-14-12-2026.md).
 
 ---
 
@@ -2233,7 +2233,7 @@ T-M04-13 és l'única tasca que depèn del proveïdor; la resta es pot fer abans
 - Els fitxers d'extracte no es desen (RN-101 de la 00); les línies normalitzades només es veuen a la conciliació.
 - Cap dada de tresoreria al seguiment d'errors (GlitchTip o Bugsink al mateix servidor, 042).
 - Concepte dels moviments sense noms (RNF-T4); exportació sense dades personals.
-- Esborrat RGPD: moviments conservats i persona bloquejada o anonimitzada segons la 028; terminis [A validar: gestoria, Q-14].
+- Esborrat RGPD: moviments conservats i persona bloquejada o anonimitzada segons la 028; terminis (Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
 - Dades i còpies dins la UE (035).
 
 <a id="M04-13-riscos"></a>
@@ -2370,7 +2370,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M04. La importació de l'ext
 | **Intenció** | Que cada soci tingui un mètode per pagar la quota abans de la primera remesa de la plataforma: recollir mandats SEPA nous en producció al nivell 1 (dades reals, cap cobrament), amb l'IBAN xifrat (044) i el proveïdor de targeta darrere de l'adaptador. |
 | **Processos que cobreix** | P-M05a-A Triar el mètode de pagament · P-M05a-B Signar el mandat · P-M05a-C Canviar l'IBAN o revocar · P-M05a-D Guardar una targeta (condicional) · P-M05a-E Campanya de mandats · P-M05a-F Pas al nivell 1 · P-M05a-G Rotació de la clau |
 | **Tasques** | 26 (T-M05a-01 a T-M05a-26); la T-M05a-22 l'afegeix la 055, la T-M05a-23 i la T-M05a-24, la 058, la T-M05a-25, la 059, i la T-M05a-26, la 060 |
-| **Què el bloqueja** | Res de la [044](decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) (acceptada). Identificador de creditor, remeses i mandats electrònics [A verificar: banc]. Proveïdor (T-M05a-05 i T-M05a-12) [A verificar: PaynoPain]. Traspàs dels mandats de Cluber [A verificar: tresorer amb el banc o la gestoria] |
+| **Què el bloqueja** | Res de la [044](decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) (acceptada). Identificador de creditor, remeses i mandats electrònics [A verificar: banc]. Proveïdor (T-M05a-05 i T-M05a-12) [A verificar: PaynoPain]. Traspàs dels mandats de Cluber [A verificar: tresorer amb el banc o el propietari] |
 | **Què cal aprovar** | Aprovat el 27/10/2026 ([M05a-14](#M05a-14-aprovar)). Queden els textos (junta) i l'autorització del nivell 1 (junta). La 044 és acceptada |
 
 <a id="M05a-1-intencio"></a>
@@ -2403,7 +2403,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M04. La importació de l'ext
 
 **Fora d'abast.**
 - Cobraments, remeses, avís previ, reintents, retornats, devolucions, rebuts (05b).
-- **Traspàs dels mandats vigents de Cluber:** no es planifica fins que el banc o la gestoria responguin ([M01-13](#M01-13-riscos)). No es dona per fet ni que es pot ni que no.
+- **Traspàs dels mandats vigents de Cluber:** no es planifica fins que el banc o el propietari responguin ([M01-13](#M01-13-riscos)). No es dona per fet ni que es pot ni que no.
 - Importar IBAN de Cluber (RN-94 de la 00; 022).
 - Socis menors (P-33): el M01 només admet majors d'edat. **Substituït per la [068](decisions/068-socis-menors-i-inici-del-pagament-de-la-quota.md) (06/11/2026):** el M01 admet menors amb l'autorització del representant (RN-M01-62 a RN-M01-66); continua fora d'abast el que la 068 deixa obert a la P-33.
 
@@ -2557,7 +2557,7 @@ Només INSERT, excepte `processed_at` i `result` (s'actualitzen una vegada, amb 
 | `creditor_identifier` | `CharField(35)` | Configuració (`SEPA_CREDITOR_ID`) copiada en signar [A verificar: banc] |
 | `legal_text` | FK text legal versionat (00) | Text acceptat i versió |
 | `signed_by_account` | FK compte personal | — |
-| `evidence` | JSON | Canal, data i hora, versió del text; si cal IP o agent del navegador com a prova és [A validar: banc i gestoria] |
+| `evidence` | JSON | Canal, data i hora, versió del text; si cal IP o agent del navegador com a prova és [A validar: banc i propietari] |
 | `status` | `active`, `revoked`, `expired`, `blocked` | Un sol `active` per soci (índex únic parcial) |
 | `revoked_at`, `revoked_reason`, `revoked_by` | null | — |
 | `last_collection_on` | `DateField` null | L'actualitza el 05b; serveix per a la caducitat (RN-M05a-08) |
@@ -2595,7 +2595,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | RN-M05a-04 | Identificador de creditor = el del club, de configuració. Sense identificador confirmat pel banc, no es pot obrir la campanya en producció | 044; P-45 punt 5 |
 | RN-M05a-05 | L'IBAN es valida pel format del país i els dígits de control (mòdul 97, ISO 13616) abans de desar-lo. Un IBAN invàlid no es desa ni es registra | Proposta |
 | RN-M05a-06 | L'IBAN es desa **només** xifrat al mandat; a la pantalla, sempre emmascarat (`ES•• •••• •••• •••• •••• 1234`); mai als registres, exportacions, correus ni seguiment d'errors | 044 |
-| RN-M05a-07 | El mandat signat queda amb text i versió acceptats, data i hora, compte i canal. El correu de confirmació G3 surt de cris1954.cat amb resposta a cris@cris.es | 044; 019; CK G3 |
+| RN-M05a-07 | El mandat signat queda amb text i versió acceptats, data i hora, compte i canal. El correu de confirmació G3 surt de cris@cris1954.cat, que també rep les respostes ([116](decisions/116-domini-del-correu-cris1954-cat.md)) | 044; 019; CK G3 |
 | RN-M05a-08 | Un mandat sense cap cobrament en 36 mesos caduca i passa a «caducat» [A verificar: banc, regla del reglament SEPA] | Proposta |
 | RN-M05a-09 | La revocació és efectiva per a les remeses que es generin després; si ja n'hi ha una enviada al banc, s'avisa el tresorer [A verificar: banc] | Proposta |
 | RN-M05a-10 | Targeta guardada: només amb autenticació inicial del titular al proveïdor; la plataforma desa només l'identificador del proveïdor, els quatre darrers dígits i la caducitat [A verificar: proveïdor] | 043; `integracio-paylands.md` §6 |
@@ -2604,7 +2604,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | RN-M05a-13 | Menors: el mandat el signa el titular del compte (P-33). Mentre P-33 no es resolgui, només hi ha socis majors d'edat ([M01-13](#M01-13-riscos), S-M01-13) | 044; 025 **Precisió (06/11/2026):** des de la [068](decisions/068-socis-menors-i-inici-del-pagament-de-la-quota.md) hi pot haver socis menors; qui signa el mandat d'un menor continua obert a la P-33. |
 | RN-M05a-14 | Campanya: una invitació per soci actiu sense mètode; recordatoris als 7 i als 14 dies de la invitació, i un d'últim quan el tresorer fixi la remesa [A validar: tresorer]. Cap recordatori a qui ja ha triat | Proposta |
 | RN-M05a-15 | Qui no triï cap mètode paga la quota amb targeta, Bizum o transferència quan es generi (022) | 022 |
-| RN-M05a-16 | Els mandats vigents de Cluber **no** s'importen ni es donen per traspassables o no traspassables fins que el banc o la gestoria responguin ([M01-13](#M01-13-riscos)) | Aprovació del M01, resposta 7 |
+| RN-M05a-16 | Els mandats vigents de Cluber **no** s'importen ni es donen per traspassables o no traspassables fins que el banc o el propietari responguin ([M01-13](#M01-13-riscos)) | Aprovació del M01, resposta 7 |
 | RN-M05a-17 | Tota notificació del proveïdor es verifica (firma o empremta segons el proveïdor, i llista d'IP si la dona) abans de desar-la com a vàlida; es desa per identificador únic i es processa a la cua | Arquitectura §4.2; `integracio-paylands.md` §3 |
 
 **Exemples numèrics**
@@ -2733,7 +2733,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 - **Notificacions:** endpoint públic declarat, només POST, firma o empremta verificades, llista d'IP si el proveïdor la dona, limitació de peticions.
 - **Secrets del proveïdor:** variables d'entorn per entorn; claus de proves i de producció separades.
 - **Base legal:** execució del contracte de soci; finalitat única, cobrament de quotes; informació al text del mandat (044) [A validar: responsable de protecció de dades, Q-15].
-- **Conservació:** mentre el mandat sigui vigent; després, la prova del mandat el termini de reclamació (13 mesos) més el que digui la gestoria; després es destrueix [A validar: gestoria, Q-14].
+- **Conservació:** mentre el mandat sigui vigent; després, la prova del mandat el termini de reclamació (13 mesos) més el que digui el propietari; després es destrueix [A validar: propietari, Q-14].
 - **Dades dins la UE:** proveïdor, servidors i subencarregats dins la UE (035) [A verificar: P-45 punt 3].
 
 <a id="M05a-13-riscos"></a>
@@ -2742,7 +2742,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 **Riscos**
 | Risc | Impacte | Mitigació | Propietari |
 |---|---|---|---|
-| **Mandats vigents de Cluber** (risc de [M01-13](#M01-13-riscos)): no se sap si es poden traspassar al club | Alt: decideix si cal la campanya per a tothom | Preguntar al banc o a la gestoria. El 05a es construeix per a la campanya (022, provisional) i **no** inclou cap importació de mandats fins que hi hagi resposta. Si la resposta és que sí, cal una decisió nova i tasques noves | Tresorer |
+| **Mandats vigents de Cluber** (risc de [M01-13](#M01-13-riscos)): no se sap si es poden traspassar al club | Alt: decideix si cal la campanya per a tothom | Preguntar al banc o al propietari. El 05a es construeix per a la campanya (022, provisional) i **no** inclou cap importació de mandats fins que hi hagi resposta. Si la resposta és que sí, cal una decisió nova i tasques noves | Tresorer |
 | Proveïdor no confirmat (P-44) | Alt per a T-M05a-05 i T-M05a-12 | Adaptador amb `FakeProvider`; la resta del 05a no en depèn | Tresorer (amb el banc) |
 | La 044 és el camí per defecte, però revisable | Alt: si el banc custodia els mandats, part del model sobra | Custòdia aïllada a `MandateBankAccount` i `mandates_for_remittance`; canviar-la no toca la resta | Junta i banc |
 | Validesa del mandat signat electrònicament | Alt: si el banc no l'admet, cal una altra forma de signatura | Preguntar-ho al banc abans de T-M05a-09 | Banc (via tresorer) |
@@ -2761,13 +2761,13 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | S-M05a-05 | Titular diferent del soci | Admès amb declaració | Junta i banc |
 | S-M05a-06 | IBAN de fora d'Espanya | Admès si el banc l'accepta | Banc |
 | S-M05a-07 | Calendari de recordatoris (RN-M05a-14) | 7 i 14 dies, i un d'últim | Tresorer |
-| S-M05a-08 | Proves de signatura (IP, agent del navegador) | Només canal, data i versió | Banc i gestoria |
+| S-M05a-08 | Proves de signatura (IP, agent del navegador) | Només canal, data i versió | Banc i propietari |
 | S-M05a-09 | Qui guarda la còpia de la clau | Dues persones que fixi la junta | Junta |
 | S-M05a-10 | Biblioteca de xifratge i rols de PostgreSQL separats | Biblioteca estàndard de Python amb xifratge autenticat | Informàtica |
 | S-M05a-11 | Caducitat de 36 mesos (RN-M05a-08) | Sí | Banc |
 | S-M05a-12 | Temps per demanar de nou la contrasenya (RN-M05a-12) | 15 minuts | Informàtica |
 | S-M05a-13 | La secretaria veu només «té mètode: sí/no» | Sí | Junta |
-| S-M05a-14 | Traspàs dels mandats de Cluber | Cap supòsit | Tresorer (banc o gestoria) |
+| S-M05a-14 | Traspàs dels mandats de Cluber | Cap supòsit | Tresorer (banc o propietari) |
 
 **Revisió de dubtes (aplicada a mà)**
 1. **El «mode real només per a mandats» de la 025 pensava en Stripe.** Amb la 044, signar un mandat no necessita el proveïdor: el nivell 1 vol dir «dades reals a producció, cap cobrament ni remesa». La salvaguarda es manté (RN-M05a-11). Propietari: responsable del projecte.
@@ -2781,7 +2781,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 ## M05a-14 Què cal aprovar abans de començar
 
 **Aprovat el 27/10/2026** pel responsable del projecte. Queda:
-1. ~~La 044~~ **Acceptada** el 27/10/2026 «com a camí per defecte, revisable si el banc o el proveïdor ofereixen custòdia de mandats», amb l'ampliació (clau amb rotació i prova de restauració, ningú no veu l'IBAN complet, norma d'esborrat del fitxer de la remesa) i la millora opcional de l'enllaç de descàrrega d'un sol ús. T-M05a-07 a T-M05a-10 ja es poden començar. La conservació continua [A validar: gestoria, Q-14].
+1. ~~La 044~~ **Acceptada** el 27/10/2026 «com a camí per defecte, revisable si el banc o el proveïdor ofereixen custòdia de mandats», amb l'ampliació (clau amb rotació i prova de restauració, ningú no veu l'IBAN complet, norma d'esborrat del fitxer de la remesa) i la millora opcional de l'enllaç de descàrrega d'un sol ús. T-M05a-07 a T-M05a-10 ja es poden començar. La conservació continua [A validar: propietari, Q-14].
 2. **Textos** del mandat, la invitació i el correu G3 (junta), quan hi hagi l'identificador de creditor [A verificar: banc].
 3. **Format de la referència del mandat** [A verificar: banc] i **titular diferent del soci** [A validar: junta i banc].
 4. **Proveïdor** (P-44, P-45) [A verificar: PaynoPain]: només bloqueja T-M05a-05 i T-M05a-12.
@@ -2816,7 +2816,7 @@ Aprovada el 29/10/2026. **No canvia cap regla** del M05a: canvia només quin mè
 |---|---|
 | RN-M05a-19 | **Mètode recomanat als socis nous:** la targeta guardada, si el proveïdor permet guardar-la (`saved_card_enabled`, VC-14) [A verificar: PaynoPain, P-45 punt 6]. Si no ho permet, es continua recomanant la domiciliació. La domiciliació continua disponible i la transferència es permet sense obligar-hi. Els socis que ja tenen un mètode no reben cap canvi |
 | RN-M05a-20 | **Caducitat de la targeta guardada:** el soci rep un avís abans que caduqui la targeta, per correu i a l'app (sense push), amb l'enllaç per guardar-ne una de nova. Quants dies abans: ajust `payments.card_expiry_notice_days`, valor inicial [A validar: tresorer] |
-| RN-M05a-21 | **Renovació de la quota:** la quota es renova cada any. La baixa s'ha de demanar abans d'una data límit i el soci rep un avís previ del cobrament, sigui quin sigui el mètode. La data límit i el termini de l'avís: [A validar: junta i gestoria]. Mentre no es fixin, no s'activa cap renovació automàtica en producció |
+| RN-M05a-21 | **Renovació de la quota:** la quota es renova cada any. La baixa s'ha de demanar abans d'una data límit i el soci rep un avís previ del cobrament, sigui quin sigui el mètode. La data límit i el termini de l'avís: [A validar: junta i propietari]. Mentre no es fixin, no s'activa cap renovació automàtica en producció |
 | RN-M05a-22 | **Invitació a pagar de manera automàtica:** el tresorer pot enviar als socis que paguen per transferència una invitació opcional a passar a targeta guardada o domiciliació, amb la campanya (RN-M05a-14). No és obligatori respondre-hi i no canvia el mètode de ningú |
 
 - **CA-M05a-19** Donat `saved_card_enabled` actiu, quan un soci nou tria mètode, llavors la targeta guardada surt com a recomanada i la domiciliació i la transferència es poden triar; amb `saved_card_enabled` desactivat, surt recomanada la domiciliació.
@@ -3275,8 +3275,8 @@ App `payments` (la mateixa del 05a).
 - **Secrets:** claus del proveïdor per entorn en variables d'entorn; claus de producció només al nivell 2.
 - **Enllaços de convidat:** caducitat, limitació d'intents i testimoni que no apareix als registres (00).
 - **Mínim de dades:** el proveïdor no rep noms ni DNI; els conceptes porten el número de soci o la referència.
-- **Conservació i esborrat:** pagaments, rebuts i remeses bloquejats fins al termini legal (028) [A validar: gestoria, Q-14].
-- **Bizum i Hisenda:** els bancs informen l'Agència Tributària dels cobraments per Bizum (arquitectura §4.5); a comentar amb la gestoria [A verificar: gestoria].
+- **Conservació i esborrat:** pagaments, rebuts i remeses bloquejats fins al termini legal (028) (Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
+- **Bizum i Hisenda:** els bancs informen l'Agència Tributària dels cobraments per Bizum (arquitectura §4.5); a comentar amb el propietari [A verificar: propietari].
 - **Dades dins la UE:** proveïdor i subencarregats (035) [A verificar: P-45 punt 3].
 
 <a id="M05b-13-riscos"></a>
@@ -3305,8 +3305,8 @@ App `payments` (la mateixa del 05a).
 | S-M05b-08 | Comissió de retorn (RN-M05b-16) | La paga el club | Junta |
 | S-M05b-09 | Carnet amb una quota retornada (RN-M05b-18) | No vàlid fins que es pagui | Junta |
 | S-M05b-10 | Recordatori de transferència (30 dies) | Sí | Tresorer |
-| S-M05b-11 | Format del número de rebut | `R-AAAA-NNNNNN` | Tresorer i gestoria |
-| S-M05b-12 | Què s'ha de facturar (P-47) | Rebut, no factura | Gestoria |
+| S-M05b-11 | Format del número de rebut | `R-AAAA-NNNNNN` | Tresorer i propietari |
+| S-M05b-12 | Què s'ha de facturar (P-47) | Rebut, no factura | Propietari |
 | S-M05b-13 | Qui pot reenviar l'alternativa (B7) | Tresorer i secretaria (quotes) | Junta |
 
 **Revisió de dubtes (aplicada a mà)**
@@ -3837,6 +3837,7 @@ Es queda al codi: la numeració del certificat (VC-26).
 | RN-M02-21 | **Duplicar** (026): copia títol, descripció, tipus, subtipus, projecte, catàleg, departament, centre de cost, places, preus (i la nota), requisits, termini de pagament, programa del dia, sessions del grup (no les de reforç) amb instructors, i el material típic (via senyal, 03). Desplaça totes les dates i hores per la diferència entre la data d'inici nova i l'antiga. **No copia:** inscripcions, llista d'espera, pagaments, assistència, avaluacions, resultats, incidències ni fotos. La còpia és `draft` i guarda `duplicated_from` | F 9.18; 026 |
 | RN-M02-22 | Comprovacions de tancament (`closing_blockers`): inscripcions `pending_payment` o `offered`, càrrecs de reforç sense pagar, propostes de devolució sense fer i les que registrin altres mòduls (material pendent i càrrecs de lloguer sense pagar, 03) | F §5 («no es pot tancar amb cobraments o material pendents») |
 | RN-M02-23 | Les fotos i els resultats ambientals no es publiquen enlloc des del 02. La publicació és del 07 i només amb autor, permís i consentiment de les persones que hi surtin (P-41). **Permís de l'autor** ([111](decisions/111-respostes-del-propietari-del-07-12-2026.md), P-845, resposta provisional del propietari): el text del permís diu que la foto es pot publicar a la web del club amb el nom de l'autor com a crèdit i que, si no vol el nom, sortirà «Foto: C.R.I.S.». Una foto amb el permís donat amb el text anterior («ús intern») no es publica fins que l'autor ho torna a autoritzar | P-41, P-845 |
+| RN-M02-60 | **Resultats ambientals per consultar** (decisió [115](decisions/115-respostes-del-propietari-del-14-12-2026.md), P-545). Una vista de l'administració ensenya, a qui té AC14 (n'hi ha prou amb «Cons.»; la junta el té per defecte i el permís s'edita a l'app), les dades de medi ambient de totes les sortides de medi ambient que no són esborrany ni cancel·lades: residus, espècies, projecte i si hi ha resultats. També hi surten els documents de recerca que puja el responsable del departament. És només consulta: cap acció d'edició, cap persona (ni autor, ni qui registra, ni qui puja) i res no es publica (RN-M02-23). | P-545 |
 | RN-M02-24 | Previsió marítima: només un **enllaç** a la pàgina pública del servei (ajust `activities.marine_forecast_url`; inicial, Meteocat), sense incrustar-ne cap giny ni carregar-ne cap script (046) | F §5; 046 |
 | RN-M02-25 | L'horari descarregable (fitxer de calendari) només conté les sessions o la sortida de qui el descarrega, sense dades d'altres persones | Proposta |
 
@@ -3999,7 +4000,7 @@ Cap altra app escriu als models del 02. Errors com a excepcions de domini amb mi
 - **Tercers:** cap giny ni script de la previsió marítima ni de Minka (046); només enllaços. Cap dada personal no surt cap a aquests serveis (035).
 - **Pagaments:** el 02 no veu mai targetes ni IBAN; el càrrec el cobra el 05b.
 - **Registre:** inscripcions, cancel·lacions, canvis de preu, assistència, avaluacions, resultats i certificats queden al registre d'activitat amb el valor anterior.
-- **Conservació:** inscripcions i assistència es conserven mentre la persona no en demani l'esborrat; els càrrecs i pagaments, fins al termini legal (028) [A validar: gestoria, Q-14].
+- **Conservació:** inscripcions i assistència es conserven mentre la persona no en demani l'esborrat; els càrrecs i pagaments, fins al termini legal (028) (Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
 
 <a id="M02-13-riscos"></a>
 ## M02-13 Riscos, supòsits i dubtes
@@ -4150,7 +4151,7 @@ Aprovada el 31/10/2026. **No canvia cap regla aprovada** del M02: hi afegeix el 
 | ID | Regla |
 |---|---|
 | RN-M02-34 | **Obertura del 02.** No s'obren inscripcions a producció fins que la secretaria ha fet la confirmació en bloc de les llicències d'any natural pendents de confirmar: amb la T-M01-36 abans del pas únic al 06, o amb la T-M06-24 amb el 06 actiu. A més, s'ha d'haver revisat la llista de «pendents de confirmar». És una condició d'entrada en producció, que es comprova a la checklist, no al codi |
-| RN-M02-35 | **Convidats i menors.** Mentre P-33 sigui oberta, tota inscripció d'un convidat que no demana la data de naixement (RN-M01-53) porta la casella obligatòria **«Soc major d'edat»**; sense marcar-la, no es pot enviar. A la inscripció presencial la marca qui la fa, després de preguntar-ho. Si la persona diu que no és major d'edat, el formulari explica que de moment el club no admet inscripcions de menors (P-33) |
+| RN-M02-35 | **Edat dels no socis** (decisió [115](decisions/115-respostes-del-propietari-del-14-12-2026.md), P-458). Tota inscripció d'algú que no és soci, sigui convidat amb compte o presencial, demana la data de naixement, que és obligatòria i no pot ser posterior a avui. No hi ha cap casella «Soc major d'edat». Si l'activitat té edat mínima, el servidor calcula l'edat el dia que comença l'activitat i, si no hi arriba, no s'hi inscriu. El missatge diu l'edat mínima, mai l'edat calculada ni quant hi falta. Una activitat sense edat mínima accepta qualsevol data vàlida. Si la persona ja té data de naixement a la plataforma, es fa servir aquella; si no, la que escriu es desa a la persona amb el servei de la 00, i el registre d'activitat no la guarda. Els consentiments «Soc major d'edat» que ja s'havien desat es conserven. |
 | RN-M02-36 | **Cancel·lacions per esdeveniments.** La cancel·lació d'una inscripció i la d'una activitat s'emeten com a esdeveniments de la [049](decisions/049-peces-noves-a-moduls-aprovats-per-al-02.md) (`enrolment.cancelled` i `activity.cancelled`): dins la mateixa transacció, lliurats a la cua i amb un registre de lliuraments únic per subscriptor. Substitueixen els senyals `enrolment_cancelled` i `activity_cancelled` de [M02-8](#M02-8-serveis). La resta de senyals no canvia |
 | RN-M02-37 | **Cancel·lar amb un intent en curs.** Si en cancel·lar una inscripció o una activitat el càrrec té un intent en curs o enviat al banc (RN-M05b-22), la inscripció passa igualment a `cancelled` i s'omple `void_pending_since`. Una tasca de la cua torna a provar d'anul·lar el càrrec quan l'intent acaba. Si l'intent acaba **pagat**, `activities.on_charge_paid` no confirma la inscripció: crea una `RefundProposal` de l'import pagat, amb la regla de RN-M02-12 o de RN-M02-13 segons qui ha cancel·lat. Si acaba **fallat o caducat**, el càrrec s'anul·la |
 
@@ -4268,7 +4269,7 @@ La resta de regles del 02 no canvia. Quan aquesta addenda i el text anterior diu
 | RN-M02-50 | **Demanar l'homologació.** La demana el titular (és una acció pròpia) o qui té AC25 en nom seu. Només per a una titulació d'una agència diferent de la de destinació i sense cap homologació oberta. Amb VC-56 encès, cal la foto de l'anvers; amb VC-56 apagat, la secretaria comprova el carnet en persona. Es crea la tramitació `requested`, que surt a la llista. No s'envia cap correu nou |
 | RN-M02-51 | **Tramitar l'homologació** (AC26). Els estats són `requested` → `filed` → `done`. Des de `requested` o `filed` també es pot passar a `rejected`, amb un motiu obligatori. En marcar-la `done` calen el nivell de destinació, el número i la data, i en una sola transacció: (1) es crea la titulació de l'agència de destinació amb `source = federation`, verificada per qui la marca; (2) la titulació d'origen queda verificada (`verified_by`, `verified_at`). Marcar-la dues vegades no crea cap segona titulació. Rebutjar-la no verifica l'origen |
 | RN-M02-52 | **Primera estrella.** Quan es crea la titulació del club d'un alumne apte (RN-M02-31) i la fitxa del curs té `official_level`, es crea una tramitació `course` `requested` amb aquest nivell. N'hi ha una per resultat de curs: tornar a emetre el certificat no en crea cap altra. La llista «Titulacions i llicències per tramitar» diu també si la persona té una llicència vigent (`licences.current`); si no en té, hi surt «Cal llicència» ([RN-M06-28](#M06-addenda-104)). En marcar-la `done` amb el número i la data, es crea la titulació de l'agència de destinació (`source = federation`) |
-| RN-M02-53 | **Llistat per a la federació** (AC26). S'exporten en un CSV provisional les tramitacions `requested` d'un tipus, amb aquestes dades: cognoms, nom, data de naixement, agència, nivell i número d'origen (o el curs del club) i nivell de destinació. No hi va cap foto ni cap document d'identitat. El fitxer no es desa, i l'exportació queda al registre amb l'empremta, com a RN-M06-11. El format definitiu és el que digui la FECDAS (P-444). Si la FECDAS demana la foto, la secretaria la descarrega d'una en una (RN-M02-48) i l'envia fora de la plataforma. És una comunicació de dades a la federació (036), i la base és la petició del mateix titular: és ell qui demana l'homologació (RN-M02-50), amb l'avís de RN-M02-47. Si la demana la secretaria en nom seu, és perquè el titular li ho ha demanat. És una resposta provisional del propietari (P-425, 21/11/2026) fins que la gestoria la confirmi |
+| RN-M02-53 | **Llistat per a la federació** (AC26). S'exporten en un CSV provisional les tramitacions `requested` d'un tipus, amb aquestes dades: cognoms, nom, data de naixement, agència, nivell i número d'origen (o el curs del club) i nivell de destinació. No hi va cap foto ni cap document d'identitat. El fitxer no es desa, i l'exportació queda al registre amb l'empremta, com a RN-M06-11. El format definitiu és el que digui la FECDAS (P-444). Si la FECDAS demana la foto, la secretaria la descarrega d'una en una (RN-M02-48) i l'envia fora de la plataforma. És una comunicació de dades a la federació (036), i la base és la petició del mateix titular: és ell qui demana l'homologació (RN-M02-50), amb l'avís de RN-M02-47. Si la demana la secretaria en nom seu, és perquè el titular li ho ha demanat. Resposta definitiva del propietari (P-425, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) |
 | RN-M02-54 | **Conservació de la foto** (VC-57). `delete_after` és la data en què la titulació queda verificada, o en què l'homologació queda `done` o `rejected`, més VC-57 mesos. Una foto sense cap d'aquestes coses i sense cap homologació oberta caduca VC-57 mesos després de pujar-la. Cada dia, la cua esborra les fotos vençudes i ho deixa al registre amb l'actor «sistema». La titulació conserva la verificació. En esborrar les dades d'una persona (RGPD), les seves fotos s'esborren al moment, perquè no són registres econòmics (058, punt 7) |
 | RN-M02-55 | **Preus de les tramitacions** (VC-58 i VC-59). Hi ha un preu per a cada tipus de tramitació, amb data d'entrada en vigor, i el valor inicial és 0. Amb VC-59 apagat, o amb un preu de 0, no es crea cap càrrec. Amb VC-59 encès i un preu més gran que 0, en demanar la tramitació es crea un càrrec a la persona, i la tramitació no pot passar a `filed` fins que el càrrec és pagat. El departament de l'ingrés és una dada de la llista de departaments: en una tramitació `course`, el de l'activitat; en una homologació, VC-61, que per defecte és el mateix que el dels cursos. Resposta provisional del propietari a P-427 (21/11/2026): de moment són gratuïtes (preu 0, VC-59 apagat), fins que el tresorer ho confirmi |
 | RN-M02-56 | **Interruptor de les fotos** (VC-56, apagat). Mentre sigui apagat, cap pantalla ni cap servei no accepta ni mostra fotos; les llistes de tramitació funcionen igual. No s'encén a producció sense resposta a P-425 i sense el sí escrit del propietari (D2: RGPD i xifratge) |
@@ -4724,7 +4725,7 @@ Cap altra app escriu als models del 03.
 
 - **Mínim de dades:** el 03 només guarda talles i necessitats lligades a la inscripció; cap dada del cos (pes, alçada) ni de salut.
 - **Llista de lloguer:** surt cap a un tercer (el centre). Només referències i talles; si el centre necessita noms (per exemple, per a la seva assegurança), cal decidir-ho i informar-ne els participants [A validar: junta, S-M03-04]. Es genera a demanda i no es desa.
-- **Centres:** si un centre rep dades personals, ha de ser dins la UE ([035](decisions/035-dades-nomes-dins-ue.md)) i cal un acord de tractament [A validar: gestoria].
+- **Centres:** si un centre rep dades personals, ha de ser dins la UE ([035](decisions/035-dades-nomes-dins-ue.md)) i cal un acord de tractament [A validar: propietari].
 - **Registre:** altes, baixes, assignacions, lliuraments, retorns, tarifes i revisions queden al registre amb el valor anterior.
 - **Imports:** cap dada de pagament; el càrrec del lloguer el cobra el 05b.
 
@@ -4869,7 +4870,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 
 **Proveïdor de pagaments.** El 09 no cobra res i no parla mai amb el proveïdor de pagaments. Llegeix els ingressos, les comissions i les devolucions que han creat el 05b i la 04. Les despeses i els ingressos que no són càrrecs (ajuts, patrocinis) es registren com a moviments de la 04 amb l'[addenda](#M04-addenda-050) de la [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md).
 
-**Proveïdor de facturació.** La factura no la fa la plataforma: la demana per API a un servei homologat per Verifactu, darrere d'un adaptador propi (`InvoicingProvider`), igual que el de pagaments. Quin servei, si el club ha de facturar i amb quin IVA és [A verificar: gestoria, P-02 i P-47]. Mentre no es respongui, la facturació queda desactivada i el justificant de cada pagament és el rebut del 05b.
+**Proveïdor de facturació.** La factura no la fa la plataforma: la demana per API a un servei homologat per Verifactu, darrere d'un adaptador propi (`InvoicingProvider`), igual que el de pagaments. Quin servei, si el club ha de facturar i amb quin IVA és [A verificar: propietari, P-02 i P-47]. Mentre no es respongui, la facturació queda desactivada i el justificant de cada pagament és el rebut del 05b.
 
 <a id="M09-resum"></a>
 **Resum d'una pàgina**
@@ -4878,7 +4879,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 | **Intenció** | Que el tresorer sàpiga quant guanya o perd cada curs i cada sortida (marge previst mentre és oberta, marge real congelat en tancar-la), que cap despesa quedi sense factura, que els ingressos i les despeses es puguin veure per departament, subtipus i projecte per demanar i justificar ajuts, que es puguin emetre factures amb un servei homologat i que cada període es tanqui i no es toqui més. |
 | **Processos que cobreix** | P-M09-A Registrar una despesa (F 9.8) · P-M09-B Repartir una despesa entre activitats · P-M09-C Registrar un ingrés que no és un càrrec (ajut, patrocini, donatiu) · P-M09-D Marge previst i tancament econòmic d'una activitat · P-M09-E Informes per departament, subtipus i projecte · P-M09-F Factures i rectificatives · P-M09-G Tancament de període (F 9.11). La justificació d'ajuts (F 9.10) és a l'[apartat d'ajuts](#M09-ajuts) |
 | **Tasques** | 31 (T-M09-01 a T-M09-31), més les 16 de l'apartat d'ajuts (T-M09A-01 a T-M09A-16); de la T-M09-27 a la T-M09-29 i la T-M09A-16 les afegeix la 058, i la T-M09-30 (que també cobreix l'apartat d'ajuts), la 059, i la T-M09-31, la 060 |
-| **Què el bloqueja** | Per construir: el 02, el 03, el 05b i l'addenda de la 04 ([050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md), T-M04-20). Facturació: què s'ha de facturar, IVA i Verifactu [A verificar: gestoria, P-02, P-47]. La resta són supòsits configurables ([M09-13](#M09-13-riscos)) |
+| **Què el bloqueja** | Per construir: el 02, el 03, el 05b i l'addenda de la 04 ([050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md), T-M04-20). Facturació: què s'ha de facturar, IVA i Verifactu [A verificar: propietari, P-02, P-47]. La resta són supòsits configurables ([M09-13](#M09-13-riscos)) |
 | **Què cal aprovar** | Aquesta secció i els supòsits S-M09-01 a S-M09-05 ([M09-14](#M09-14-aprovar)). Les peces de la 04 ([050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md)) i els documents amb IBAN ([051](decisions/051-abast-de-la-044-i-documents-de-justificacio.md)) ja són aprovats |
 
 <a id="M09-1-intencio"></a>
@@ -4890,7 +4891,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 - Cada despesa té la seva factura, categoria, departament i, si toca, l'activitat o activitats o el projecte de medi ambient.
 - Cada curs i cada sortida té un marge previst mentre és oberta i un marge real que es congela en tancar-la.
 - El tresorer veu els ingressos i les despeses per departament, subtipus i projecte de qualsevol període, amb els ajuts al departament i mai a l'activitat.
-- Quan la junta ho activi i la gestoria ho confirmi, cada cobrament té la seva factura feta per un servei homologat, i cada devolució la seva rectificativa.
+- Quan la junta ho activi i el propietari ho confirmi, cada cobrament té la seva factura feta per un servei homologat, i cada devolució la seva rectificativa.
 - Un període tancat no es modifica sense que un administrador el reobri amb motiu.
 
 **Com sabrem que funciona.**
@@ -4915,7 +4916,7 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 - **Calendari, sol·licituds i justificació d'ajuts:** són a l'[apartat d'ajuts](#M09-ajuts), dins d'aquest mateix mòdul.
 - Cobraments, devolucions i retorns: 05b. Comptes, moviments i conciliació: 04 (amb l'[addenda](#M04-addenda-050) de la [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md)).
 - Pressupost anual del club i comptes anuals: [A validar: junta]; el 09 només fa la previsió per activitat.
-- Comptabilitat oficial (llibres, impostos, model 182 de donatius): la porta la gestoria amb l'exportació de la 04 i del 09 [A verificar: gestoria].
+- Comptabilitat oficial (llibres, impostos, model 182 de donatius): la porta el club amb l'exportació de la 04 i del 09 [A verificar: propietari].
 - Llegir les factures automàticament (OCR): no es fa; el tresorer escriu l'import.
 - Factures de compra rebudes per un canal electrònic del proveïdor: es pugen a mà.
 
@@ -5076,7 +5077,7 @@ Apps Django noves: `expenses` (despeses, proveïdors, altres ingressos i volunta
 | `category` | FK ExpenseCategory | — |
 | `description` | `CharField(200)` | Sense dades de persones |
 | `amount_cents` | `PositiveBigIntegerField` | > 0. Total de la factura |
-| `tax_cents` | `PositiveBigIntegerField` null | IVA de la factura, si la gestoria el necessita [A verificar: gestoria] |
+| `tax_cents` | `PositiveBigIntegerField` null | IVA de la factura, si el club el necessita [A verificar: propietari] |
 | `department` | FK departament (00) | Obligatori (RN-62 de la 00) |
 | `cost_centre` | FK CostCentre (04) null | Del mateix departament |
 | `project` | FK EnvironmentalProject (02) null | Només per a medi ambient |
@@ -5114,7 +5115,7 @@ Només INSERT. `activity`, `income_enrolments_cents`, `other_direct_income_cents
 
 ### Invoice i InvoiceLine (factura)
 - `Invoice`: `series` (`F` ordinària, `R` rectificativa), `number` (del servei), `issued_on`, `customer_person` (FK Person null) o `customer_name` i `customer_tax_id` (empresa), `base_cents`, `tax_cents`, `total_cents`, `charge` (FK càrrec null, únic per sèrie `F`), `rectifies` (FK self null), `refund_movement` (FK Movement null), `provider_ref`, `pdf_file`, `qr_payload`, `status` (`requested`, `issued`, `failed`), `attempts`. Únic `(series, number)`. Mai s'edita ni s'esborra una factura `issued`.
-- `InvoiceLine`: `invoice`, `description`, `quantity`, `unit_cents`, `tax_rate` [A verificar: gestoria], `total_cents`.
+- `InvoiceLine`: `invoice`, `description`, `quantity`, `unit_cents`, `tax_rate` [A verificar: propietari], `total_cents`.
 
 **Migracions:** reversibles; categories inicials en migració de dades; la restricció d'exclusió dels períodes en una migració pròpia.
 
@@ -5123,7 +5124,7 @@ Valors de la [regla general](#regles), a la pantalla d'ajustos del mòdul sobre 
 
 | Clau de l'ajust | VC | Valor inicial | Rang vàlid | Qui el canvia | Data d'entrada en vigor |
 |---|---|---|---|---|---|
-| `margin.low_margin_threshold_cents` | VC-31 | 0 | Qualsevol import (també negatiu) | Tresorer | — |
+| `margin.low_margin_threshold_cents` | VC-31 | 0 | Qualsevol import (també negatiu) | Tresorer i administrador (P-504) | — |
 | `margin.period_length` | VC-32 | `monthly` (mensual) | `monthly`, `quarterly` (trimestral) | Tresorer | Només als períodes nous (RN-M09-28) |
 | `billing.enabled_charge_kinds` | VC-34 | Cap (facturació desactivada) | Quota, inscripció, llicència, material | Administrador, per decisió de la junta (RN-M09-19) | Sí |
 
@@ -5152,7 +5153,7 @@ Categories de despesa i proveïdors (VC-33) ja són dades. **No s'aplica** VC-35
 | RN-M09-16 | Un període tancat no admet cap registre nou del 09 (despesa, altre ingrés o anul·lació manual) amb data dins el període: la 04 el rebutja (RN-T30); el que ja hi ha no canvia. Una correcció es fa amb una anul·lació i un registre nou al període obert. **Els moviments d'origen extern** (pagaments del 05b, devolucions, retorns, comissions del banc, remeses i liquidacions) **no es rebutgen mai**: entren al període obert i guarden la data de valor original a `original_value_date` (RN-T31); al marge compten al període on entren, com un ajust posterior (RN-M09-07). Només l'administrador reobre un període, amb motiu, i queda al registre; en reobrir-lo, s'avisa per correu el tresorer i la junta [A validar: junta, S-M09-13]. Reobrir és només per als errors de la feina del propi període (per exemple, un repartiment o un tancament mal fet), no per al que arriba tard | F §7; [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md); [053](decisions/053-addenda-050-moviments-d-origen-extern-en-periode-tancat.md) |
 | RN-M09-17 | **Facturació:** el 09 no numera. Demana la factura al servei homologat a través de l'adaptador i en desa el número, el PDF i el QR. Comprova que cada sèrie no té salts ni duplicats i, si en troba, avisa el tresorer. Idempotent per càrrec: un càrrec té com a màxim una factura ordinària | F §7 |
 | RN-M09-18 | Cada devolució d'un cobrament facturat té la seva rectificativa (total o parcial) lligada a la factura original. Cap factura emesa s'edita ni s'esborra | F §7 |
-| RN-M09-19 | Què es factura, amb quin IVA i si el club és dins de Verifactu [A verificar: gestoria, P-02, P-47]. Mentre no es respongui, la facturació està **desactivada** i el justificant és el rebut del 05b. Quan la junta l'activi, s'activa per tipus de càrrec (ajust `billing.enabled_charge_kinds`, amb data d'entrada en vigor) (quota, inscripció, llicència, material) | 22/10/2026; P-47 |
+| RN-M09-19 | Què es factura, amb quin IVA i si el club és dins de Verifactu [A verificar: propietari, P-02, P-47]. Mentre no es respongui, la facturació està **desactivada** i el justificant és el rebut del 05b. Quan la junta l'activi, s'activa per tipus de càrrec (ajust `billing.enabled_charge_kinds`, amb data d'entrada en vigor) (quota, inscripció, llicència, material) | 22/10/2026; P-47 |
 | RN-M09-20 | Llicències: el pagament a la federació és una despesa de categoria «taxa» al departament de les llicències («General / Llicències», provisional, S-M04-07) [A validar: tresorer]. El marge de la llicència d'un soci és 0 abans de comissions | 20/10/2026; [M06-7](#M06-7-regles) |
 | RN-M09-21 | Hores de voluntariat: opcionals, per funció i mai per persona; no es valoren en euros dins el marge [A validar: junta] | F §7 |
 | RN-M09-22 | Tots els imports en cèntims (enters); els marges amb signe. Cap càlcul amb coma flotant | CLAUDE.md |
@@ -5196,7 +5197,7 @@ Cap altra app escriu als models del 09. Tots els serveis que escriuen deixen reg
 | `invoicing.invoices_for(person)` | persona | factures (lectura) | — | Compte personal; enllaç del convidat |
 | `expenses.export_personal_data(person)`, `invoicing.export_personal_data(person)`, `invoicing.block(person)` | persona | — | — | 00 (RGPD): les factures es bloquegen, no s'anonimitzen (028) |
 
-**Adaptador de facturació** (`InvoicingProvider`): `issue(invoice_data) → {number, pdf, qr, provider_ref}`, `rectify(...)`, `status(provider_ref)`. Implementacions: `FakeInvoicingProvider` (proves i desenvolupament) i la del servei homologat que triï la gestoria [A verificar: gestoria]. El servei ha de tractar les dades dins la UE ([035](decisions/035-dades-nomes-dins-ue.md)) i entrar al [registre de proveïdors](proveidors-i-dades-ue.md).
+**Adaptador de facturació** (`InvoicingProvider`): `issue(invoice_data) → {number, pdf, qr, provider_ref}`, `rectify(...)`, `status(provider_ref)`. Implementacions: `FakeInvoicingProvider` (proves i desenvolupament) i la del servei homologat que triï el club [A verificar: propietari]. El servei ha de tractar les dades dins la UE ([035](decisions/035-dades-nomes-dins-ue.md)) i entrar al [registre de proveïdors](proveidors-i-dades-ue.md).
 
 **Consumeix**
 | Servei | Mòdul | Per a què |
@@ -5294,7 +5295,7 @@ Cap altra app escriu als models del 09. Tots els serveis que escriuen deixen reg
 | T-M09-25 | Magatzem de documents de justificació: xifratge, accés només del tresorer i la junta, còpia amb l'IBAN emmascarat i marca «il·legible» amb avís, derivada de `DocumentIllegibleMark` sense escriure a la despesa ([051](decisions/051-abast-de-la-044-i-documents-de-justificacio.md)) | M | `apps/expenses/documents.py` | T-M09-04 | CA-M09-23, 24, 28, 30, 31, 32, 33, 34 (activador de `replaced_at` i restricció única parcial en una migració pròpia, RN-M09-27) |
 | T-M09-26 | Pantalla d'**ajustos** del mòdul: els seus valors (bloc «Valors configurables» de la secció 6), amb valor inicial, rang vàlid, rol que el canvia, registre (qui, quan, valor anterior) i data d'entrada en vigor si afecta diners; només per als rols amb permís, també els de l'apartat d'ajuts | S | `apps/margins/settings.py`, `apps/grants/settings.py`, vistes | T-M09-22, T-M09A-12; T-AJ-02 (peça comuna d'ajustos, [055](#valors-configurables-055)) | Per valor: fora de rang es rebutja; el canvi queda al registre; un rol sense permís rep «no trobat»; un canvi de diners no toca el que ja s'ha demanat; CA-M09-35 (prova de la durada del període, condició b de la 055) |
 
-La facturació real (servei homologat) espera la resposta de la gestoria: T-M09-18 a T-M09-21 es poden fer amb el `FakeInvoicingProvider`, però la facturació no s'activa en producció fins que es respongui P-02 i P-47.
+La facturació real (servei homologat) espera la resposta del propietari: T-M09-18 a T-M09-21 es poden fer amb el `FakeInvoicingProvider`, però la facturació no s'activa en producció fins que es respongui P-02 i P-47.
 
 <a id="M09-11-proves"></a>
 ## M09-11 Pla de proves
@@ -5311,7 +5312,7 @@ La facturació real (servei homologat) espera la resposta de la gestoria: T-M09-
 <a id="M09-12-seguretat"></a>
 ## M09-12 Seguretat i RGPD
 
-- **Factures emeses:** porten nom i document del client; el servei de facturació ha de ser dins la UE amb contracte d'encarregat [A verificar: gestoria i informàtica]. Les factures no s'anonimitzen: es bloquegen fins al final del termini legal (028; Q-14 [A validar: gestoria]).
+- **Factures emeses:** porten nom i document del client; el servei de facturació ha de ser dins la UE amb contracte d'encarregat [A verificar: propietari i informàtica]. Les factures no s'anonimitzen: es bloquegen fins al final del termini legal (028; Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)).
 - **Factures de despesa i comprovants:** fitxers privats (00), servits amb enllaç signat i caducitat curta; mai públics.
 - **Documents de justificació amb IBAN** ([051](decisions/051-abast-de-la-044-i-documents-de-justificacio.md)): la [044](decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) cobreix els IBAN i mandats dels socis. Factures, comprovants i paquets es guarden xifrats a la UE, només els obren el tresorer i la junta, cap eina d'IA els rep i la plataforma en fa una còpia amb l'IBAN emmascarat (RN-M09-23). Cap camp, pantalla ni exportació del 09 mostra un IBAN com a text.
 - **Proveïdors:** només nom i NIF de la factura. Un professional autònom és una persona: mateix tractament mínim.
@@ -5327,7 +5328,7 @@ La facturació real (servei homologat) espera la resposta de la gestoria: T-M09-
 |---|---|---|---|
 | No es detecta l'IBAN en una foto d'un comprovant | Mitjà: còpia no emmascarada | Estat `not_detected` i còpia emmascarada a mà (CA-M09-24) | Tresorer |
 | Factures que no arriben o es perden | Alt per justificar ajuts | Avís de «sense factura», bloqueig del tancament, foto des del mòbil | Tresorer |
-| No se sap si el club ha de facturar ni amb quin servei | Mitjà: la facturació no es pot activar | Adaptador i `FakeInvoicingProvider`; rebuts del 05b mentrestant | Gestoria |
+| No se sap si el club ha de facturar ni amb quin servei | Mitjà: la facturació no es pot activar | Adaptador i `FakeInvoicingProvider`; rebuts del 05b mentrestant | Propietari |
 | Comptar el lloguer dues vegades | Alt per al marge | RN-M09-04 i prova de contracte amb el 03 | Tresorer |
 | Períodes tancats que s'han de tocar sovint | Mitjà | Reobertura per l'administrador amb motiu; períodes mensuals | Tresorer |
 | Una foto d'una factura o d'un comprovant feta amb la càmera queda a la galeria del telèfon i es pot copiar a un núvol fora de la UE (comprovants amb IBAN, 051; requisit UE, 035) [A validar: junta i informàtica] | Mitjà: dades fora de la UE i fora del control del club | Text d'ajuda a la pujada que demana esborrar la foto (RN-M09-25); informàtica comprova si la càmera oberta des del navegador desa la foto a la galeria en cada sistema; la junta decideix si n'hi ha prou o cal una norma per als responsables | Junta i informàtica |
@@ -5337,19 +5338,19 @@ La facturació real (servei homologat) espera la resposta de la gestoria: T-M09-
 |---|---|---|---|
 | S-M09-01 | El responsable de l'activitat i el de material poden registrar despeses (MG1) | Sí, només de les seves activitats o del material | Junta |
 | S-M09-02 | Criteri «per participants»: assistents o confirmats (RN-M09-10) | Assistents; si no hi ha llista, confirmats | Tresorer |
-| S-M09-03 | Donatius de persones: es registren amb el nom del donant i cal certificat (model 182) | Només donatius anònims o d'empreses fins que es respongui | Gestoria |
+| S-M09-03 | Donatius de persones: es registren amb el nom del donant i cal certificat (model 182) | Només donatius anònims o d'empreses fins que es respongui | Propietari |
 | S-M09-04 | Llindar de marge baix (RN-M09-14) | 0 € | Junta |
 | S-M09-05 | Durada del període (RN-M09-15) | Mensual | Tresorer |
 | S-M09-06 | El marge per departament inclou els costos generals o només la suma dels marges (F §7) | Es mostren les dues coses per separat | Junta |
 | S-M09-07 | Departaments a efectes d'ajuts i centres de cost (Q-17) | Els de la 04 | Junta |
-| S-M09-08 | Què s'ha de facturar, IVA i Verifactu; quin servei homologat (P-02, P-47) | Facturació desactivada; només rebuts | Gestoria |
+| S-M09-08 | Què s'ha de facturar, IVA i Verifactu; quin servei homologat (P-02, P-47) | Facturació desactivada; només rebuts | Propietari |
 | S-M09-09 | El pagament a la federació és «taxa» al departament de llicències (RN-M09-20) | Sí | Tresorer |
 | S-M09-10 | Informes que necessita l'assemblea (F §7) | Els de P-M09-E en CSV | Junta |
 | S-M09-11 | Les hores de voluntariat no es valoren en euros (RN-M09-21) | No es valoren | Junta |
 | S-M09-12 | Calen pressupostos anuals per departament | Fora d'abast | Junta |
 | S-M09-13 | Qui reobre un període tancat i si el tresorer ho pot demanar (RN-M09-16) | Només l'administrador, amb motiu; avís per correu al tresorer i a la junta; el tresorer no ho demana a la plataforma | Junta |
 | S-M09-15 | Tancar un període amb excepcions documentades (RN-M09-26): si es permet i quins elements de la llista de control es poden portar al període següent | Sí, tots, cadascun amb motiu; el tresorer decideix | Tresorer |
-| S-M09-14 | Com es comptabilitza la llicència que el club cobra i paga a la FECDAS (RN-M09-20) [A verificar: gestoria] | Ingrés i despesa del club, amb marge 0, com diu el [M06-2](#M06-2-dependencies). No bloqueja el codi; bloqueja la producció | Gestoria |
+| S-M09-14 | Com es comptabilitza la llicència que el club cobra i paga a la FECDAS (RN-M09-20) [A verificar: propietari] | Ingrés i despesa del club, amb marge 0, com diu el [M06-2](#M06-2-dependencies). No bloqueja el codi; bloqueja la producció | Propietari |
 
 **Revisió de dubtes (aplicada a mà)**
 1. ~~Peces de la 04 (aprovada).~~ Resolt per la [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md) (addenda del M04).
@@ -5373,7 +5374,7 @@ Punts que es van presentar per aprovar:
 2. ~~Peces noves a la 04~~ **Aprovades** com a addenda per la [050](decisions/050-addenda-tresoreria-despeses-ingressos-i-periodes.md) ([M04-addenda-050](#M04-addenda-050)).
 3. ~~IBAN als comprovants del banc~~ **Aprovat** per la [051](decisions/051-abast-de-la-044-i-documents-de-justificacio.md).
 4. **Supòsits per defecte** S-M09-01 a S-M09-05 [A validar: junta i tresorer]. No bloquegen el codi: són configurables.
-5. **Per activar la facturació** (no per començar): resposta de la gestoria a P-02 i P-47 (S-M09-08) i decisió de la junta d'activar-la.
+5. **Per activar la facturació** (no per començar): resposta del propietari a P-02 i P-47 (S-M09-08) i decisió de la junta d'activar-la.
 
 ---
 
@@ -5601,8 +5602,8 @@ App Django `grants` (nova). Cap camp de dades personals més enllà del responsa
 ### Valors configurables de l'apartat (pantalla d'ajustos del 09, T-M09-26)
 | Clau de l'ajust | VC | Valor inicial | Rang vàlid | Qui el canvia | Data d'entrada en vigor |
 |---|---|---|---|---|---|
-| `grants.deadline_reminder_days` | VC-36 | 30, 14 i 7 | 1 a 90 | Tresorer | — |
-| `grants.requirement_reminder_days` | VC-37 | 7 i 2 (el primer avís, immediat, és fix) | 1 a 30 | Tresorer | — |
+| `grants.deadline_reminder_days` | VC-36 | 30, 14 i 7 | 1 a 90 | Tresorer i administrador (P-504) | — |
+| `grants.requirement_reminder_days` | VC-37 | 7 i 2 (el primer avís, immediat, és fix) | 1 a 30 | Tresorer i administrador (P-504) | — |
 
 <a id="M09-ajuts-7-regles"></a>
 ## M09-ajuts-7 Regles de negoci i càlculs
@@ -5627,7 +5628,7 @@ App Django `grants` (nova). Cap camp de dades personals més enllà del responsa
 | RN-M09A-16 | Tot canvi (convocatòries, estats, documents, despeses lligades, paquets i avisos enviats) va al registre d'activitat amb el valor anterior | CLAUDE.md |
 | RN-M09A-17 | Imports en cèntims | CLAUDE.md |
 | RN-M09A-18 | **Paquet congelat.** En passar a «justificada», la sol·licitud queda lligada al paquet enviat (`submitted_package`): llista de despeses, imports, documents (amb el seu `sha256`) i data d'enviament (`justified_on`). Aquest paquet no canvia mai. Si després s'anul·la una despesa que hi és inclosa (RN-M09-11), el tresorer rep un avís (correu i app) amb la sol·licitud, la despesa i l'import, i el paquet **no canvia sol**: el tresorer decideix què fer (per exemple, el reintegrament, dubte 2). Les despeses lligades d'una sol·licitud justificada no es poden treure ni afegir, excepte amb un requeriment obert (RN-M09A-21). L'avís per anul·lació val per a les despeses de qualsevol versió enviada. Igualment, si es marca il·legible (RN-M09-25) una factura o un comprovant inclòs en una versió enviada, el tresorer rep un avís amb la sol·licitud, la versió i la despesa; el paquet no canvia sol i el tresorer pot obrir un requeriment d'iniciativa del club (RN-M09A-19) | 27/10/2026 |
-| RN-M09A-19 | **Requeriment d'esmena:** és un esdeveniment de la sol·licitud, no un estat. Porta origen, data de rebuda, data límit, descripció i responsable. L'origen és «organisme» (el demana l'organisme) o «iniciativa del club»: el tresorer en pot obrir un per enviar una versió nova del paquet sense esperar que l'organisme la demani, amb motiu obligatori. Surt al calendari i té avisos propis al responsable i al tresorer: el primer **immediat** en registrar-lo; després, [Proposta] 7 i 2 dies abans de la data límit, configurables (ajust `grants.requirement_reminder_days`) [A validar: junta, S-M09A-09]. Quan es registra la resposta (`answered_on`), no s'envia cap més avís. La data límit l'escriu la persona a partir del requeriment (o la fixa el tresorer, si és del club); el termini legal de resposta és [A verificar: gestoria, S-M09A-08] i la plataforma no el calcula | 27/10/2026 |
+| RN-M09A-19 | **Requeriment d'esmena:** és un esdeveniment de la sol·licitud, no un estat. Porta origen, data de rebuda, data límit, descripció i responsable. L'origen és «organisme» (el demana l'organisme) o «iniciativa del club»: el tresorer en pot obrir un per enviar una versió nova del paquet sense esperar que l'organisme la demani, amb motiu obligatori. Surt al calendari i té avisos propis al responsable i al tresorer: el primer **immediat** en registrar-lo; després, [Proposta] 7 i 2 dies abans de la data límit, configurables (ajust `grants.requirement_reminder_days`) [A validar: junta, S-M09A-09]. Quan es registra la resposta (`answered_on`), no s'envia cap més avís. La data límit l'escriu la persona a partir del requeriment (o la fixa el tresorer, si és del club); el termini legal de resposta és [A verificar: propietari, S-M09A-08] i la plataforma no el calcula | 27/10/2026 |
 | RN-M09A-20 | **Pròrroga de justificació:** data editable de la sol·licitud (`justification_extended_to`), amb motiu al registre. Si hi és, els avisos de justificació (RN-M09A-04 i S-M09A-04) i el calendari fan servir aquesta data; els avisos ja enviats no es repeteixen | 27/10/2026 |
 | RN-M09A-21 | **Versions del paquet.** El primer paquet enviat (versió 1) queda congelat (RN-M09A-18). Si l'organisme demana esmenar la justificació, o el tresorer ho decideix per iniciativa del club (per exemple, perquè un document enviat s'ha marcat il·legible), amb un requeriment obert de qualsevol origen (RN-M09A-19) (sense `answered_on`) el tresorer pot afegir o donar de baixa despeses lligades (cada canvi porta el requeriment), generar un paquet nou i enviar-lo com a **versió 2** (i així successivament), lligada a aquell requeriment. Les versions anteriors i els seus fitxers no canvien mai. Enviar una versió registra la resposta del requeriment (`answered_on` = data d'enviament). La sol·licitud continua «justificada» | 28/10/2026 |
 | RN-M09A-22 | **Canviar la data límit d'un requeriment:** amb motiu obligatori, al registre amb el valor anterior. Els avisos que falten es recalculen sobre la data nova; els ja enviats no es repeteixen, ni l'immediat (mateixa lògica que la pròrroga, RN-M09A-20, CA-M09A-19). Ho garanteix també la base de dades: un avís de requeriment és únic per sol·licitud, requeriment i tipus, sigui quina sigui la data límit | 28/10/2026 |
@@ -5748,7 +5749,7 @@ Cap altra app escriu als models de `grants`.
 - **Fitxers privats** (bases, documents, resolucions), amb enllaç signat i caducitat curta.
 - **Documents de justificació i paquets** ([051](decisions/051-abast-de-la-044-i-documents-de-justificacio.md)): xifrats a la UE, només els obren el tresorer i la junta, cap eina d'IA, còpia amb l'IBAN emmascarat i original conservat. Si l'organisme accepta la còpia emmascarada és [A verificar: tresorer] per a cada convocatòria.
 - **Permisos** al servidor per a tres rols; la resta, «no trobat» i registre de l'intent.
-- **Registre** de tot canvi (RN-M09A-16). Conservació dels paquets i resolucions [A validar: gestoria, Q-14].
+- **Registre** de tot canvi (RN-M09A-16). Conservació dels paquets i resolucions [A validar: propietari, Q-14].
 
 <a id="M09-ajuts-13-riscos"></a>
 ## M09-ajuts-13 Riscos, supòsits i dubtes
@@ -5769,9 +5770,9 @@ Cap altra app escriu als models de `grants`.
 | S-M09A-03 | Qui rep els avisos | Responsable i tresorer | Junta |
 | S-M09A-04 | Avisos també abans de la data de justificació (30, 14 i 7 dies) | Sí | Junta |
 | S-M09A-05 | Format de justificació que demana cada organisme (F §7) | Paquet genèric (resum, llistat i ZIP) | Junta |
-| S-M09A-06 | Conservació de sol·licituds, resolucions i paquets | Fins que la gestoria ho digui (Q-14) | Gestoria |
+| S-M09A-06 | Conservació de sol·licituds, resolucions i paquets | Fins que el propietari ho digui; regla general de RN-M01-51 ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Propietari |
 | S-M09A-07 | L'organisme de cada convocatòria accepta comprovants amb l'IBAN emmascarat ([A verificar], 051) | `unknown`: el paquet porta la còpia emmascarada i l'original es dona a part si el demanen | Tresorer |
-| S-M09A-08 | Termini legal per respondre un requeriment d'esmena (RN-M09A-19) [A verificar] | La data límit l'escriu la persona a partir del requeriment; la plataforma no la calcula | Gestoria |
+| S-M09A-08 | Termini legal per respondre un requeriment d'esmena (RN-M09A-19) [A verificar] | La data límit l'escriu la persona a partir del requeriment; la plataforma no la calcula | Propietari |
 | S-M09A-09 | Dies dels avisos d'un requeriment (RN-M09A-19) | Immediat, i 7 i 2 dies abans de la data límit | Junta |
 
 **Revisió de dubtes (aplicada a mà)**
@@ -5805,15 +5806,15 @@ Aprovada el 29/10/2026. **No canvia cap regla aprovada** del 09 ni de l'apartat 
 **Ajustos nous**
 | Clau de l'ajust | Valor inicial | Qui el canvia | Data d'entrada en vigor |
 |---|---|---|---|
-| `billing.vat_rate_by_charge_kind` (per tipus de càrrec) | Inscripció (cursos, sortides i material llogat): amb IVA, tipus [A verificar: gestoria]. Quota i llicència: exemptes | Tresorer, amb avís (RN-AJ-04) | Sí |
-| `billing.vat_exemption_text` | [A verificar: gestoria] | Tresorer | Sí |
+| `billing.vat_rate_by_charge_kind` (per tipus de càrrec) | Inscripció (cursos, sortides i material llogat): amb IVA, tipus [A verificar: propietari]. Quota i llicència: exemptes | Tresorer, amb avís (RN-AJ-04) | Sí |
+| `billing.vat_exemption_text` | [A verificar: propietari] | Tresorer | Sí |
 
 **Regles noves**
 | ID | Regla |
 |---|---|
 | RN-M09-29 | **Es factura tot cobrament** quan s'activi la facturació (RN-M09-19): quota, inscripció, llicència i material. Les línies de quota i de llicència porten el text d'exempció; la resta, el tipus d'IVA de l'ajust. La botiga en línia continua fora d'abast. El servei homologat i Verifactu continuen oberts (P-02, P-47) |
-| RN-M09-30 | **Donatius de persones** (substitueix el supòsit S-M09-03): un `OtherIncome` de tipus `donation` pot tenir com a donant una persona (`donor_person`, FK Person), amb el nom i el NIF del seu document (00). Cada any, el tresorer genera el certificat de donatiu de cada donant i el fitxer per al model 182. Que el club pugui emetre certificats deduïbles: [A verificar: gestoria]; fins llavors, el certificat no es lliura |
-| RN-M09-31 | **Conservació** (punt 7 de la 058): els registres econòmics (despeses, altres ingressos, factures, moviments) **no s'eliminen mai**. Les dades personals que hi surten s'anonimitzen passat el termini legal [A verificar: gestoria, Q-14]; el que identifica la persona se substitueix per la referència anònima, com al registre d'activitat (028) |
+| RN-M09-30 | **Donatius de persones** (substitueix el supòsit S-M09-03): un `OtherIncome` de tipus `donation` pot tenir com a donant una persona (`donor_person`, FK Person), amb el nom i el NIF del seu document (00). Cada any, el tresorer genera el certificat de donatiu de cada donant i el fitxer per al model 182. Que el club pugui emetre certificats deduïbles: [A verificar: propietari]; fins llavors, el certificat no es lliura |
+| RN-M09-31 | **Conservació** (punt 7 de la 058): els registres econòmics (despeses, altres ingressos, factures, moviments) **no s'eliminen mai**. Les dades personals que hi surten s'anonimitzen passat el termini legal (Q-14: 6 anys, Codi de comerç, art. 30; ajust VC-63; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)); el que identifica la persona se substitueix per la referència anònima, com al registre d'activitat (028) |
 | RN-M09A-23 | **Termini d'esmena:** la convocatòria pot tenir un termini d'esmena opcional (`amendment_term_days`, null). Si hi és, en registrar un requeriment es proposa la data límit; la persona la pot canviar (RN-M09A-19). Sense prioritat |
 
 **Criteris d'acceptació**
@@ -6288,7 +6289,7 @@ Cap altra app escriu als models del 06.
 | S-M06-08 | Una persona de fora que es fa sòcia amb una llicència vigent (L-M06-02) | Cap retorn | Junta |
 | S-M06-09 | Número federatiu obligatori per marcar una llicència vigent | Sí, per a les tramitades pel club | Secretaria |
 | S-M06-10 | Departament de les llicències (Q-19, S-M04-07) | «General / Llicències», provisional | Junta |
-| S-M06-11 | Com es comptabilitza la llicència que el club cobra i paga a la FECDAS (RN-M06-05, RN-M06-10) [A verificar: gestoria] | Ingrés i despesa del club, amb marge 0, com diu el [M06-2](#M06-2-dependencies). No bloqueja el codi; bloqueja la producció | Gestoria |
+| S-M06-11 | Com es comptabilitza la llicència que el club cobra i paga a la FECDAS (RN-M06-05, RN-M06-10) [A verificar: propietari] | Ingrés i despesa del club, amb marge 0, com diu el [M06-2](#M06-2-dependencies). No bloqueja el codi; bloqueja la producció | Propietari |
 | S-M06-12 | Si existeix avui la llicència d'un dia (RN-M06-01) [A validar; A verificar: FECDAS] | No: `licences.day_enabled` desactivada | Responsable de cursos i sortides |
 | S-M06-13 | Quan obre la FECDAS el període de sol·licitud de l'any següent (RN-M06-21) [A verificar] | 1/12 (configurable) | FECDAS |
 | S-M06-14 | Preu d'una sol·licitud anticipada de l'any següent (RN-M06-04, RN-M06-21): l'estat de soci a l'1/1 encara no se sap | `is_member` a la data en què es demana; si es dona de baixa abans de l'1/1, cancel·lació amb proposta de devolució. Alternativa: exigir la quota de l'any següent pagada | Tresorer |
@@ -6496,6 +6497,7 @@ Files proposades per a la [matriu](#rols-i-permisos-059-matriu) (configuració i
 | WP6 | Redactar i enviar el butlletí (veu el recompte de subscriptors, mai el llistat) | — | — | — | — | — | — | Sí | Sí | — | Sí |
 | WP7 | Veure i exportar el llistat de subscriptors | — | — | — | — | — | — | Sí | — | — | — |
 | WP8 | Motius de contacte i a qui arriba cada un (llista) | — | — | — | — | — | — | Sí | — | — | — |
+| WP11 | Consultar els missatges de contacte bloquejats, amb motiu al registre ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md), P-486) | — | — | — | — | — | — | Sí | — | — | — |
 
 **Fixos (fora de la matriu, com el visitant, RN-40):** veure el contingut publicat, enviar el formulari de contacte, subscriure's, confirmar i donar-se de baixa. **Per objecte:** WP5 només per als motius que té assignats (RN-M07-07). Els ajustos del 07 tenen el seu permís `settings.edit.<clau>` (RN-RP-17).
 
@@ -6532,7 +6534,8 @@ App `website`. Cap camp no guarda HTML lliure (RN-M07-10).
 | `website.newsletter_enabled` | No | Sí o no | Administrador; no s'encén a producció sense P-42 |
 | `website.newsletter_confirm_hours` | 48 | 1 a 168 | Administrador |
 | `website.contact_enabled` | No | Sí o no | Administrador; no s'encén a producció sense P-486 |
-| `website.contact_retention_months` | 6 [A verificar: gestoria, P-486] | 1 a 24 | Administrador |
+| `website.contact_retention_months` (AJ07-7) | 12 ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md), P-486) | 1 a 24 | Administrador |
+| `website.contact_blocked_months` (AJ07-14): mesos que un missatge queda bloquejat abans d'anonimitzar-lo | 36 (LOPDGDD, art. 72 i 32; [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | 0 a 36 | Administrador |
 | `website.club_contact` (adreça, telèfon, correu i horari que surten a Contacte) | Buit [A validar: secretaria] | Text | WP1 |
 
 Es queden al codi: la llista de plantilles i de tipus de bloc, els tokens d'accent, els màxims recomanats del títol (60) i la descripció (150) per compartir, i la limitació de peticions (seguretat).
@@ -6547,8 +6550,8 @@ Es queden al codi: la llista de plantilles i de tipus de bloc, els tokens d'acce
 | RN-M07-03 | **Versions.** Publicar crea una `PageVersion` nova; cap versió no s'edita ni s'esborra. Tornar enrere és publicar-ne una còpia |
 | RN-M07-04 | **Activitats sense còpia.** La web llegeix el 02 a cada petició (`public_list`, `get_activity`); no en desa res i no hi surt cap nom de persona |
 | RN-M07-05 | **Fotos.** Cap imatge en un bloc publicat sense autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment marcat (P-41). Retirar-la la treu de tot arreu a la petició següent |
-| RN-M07-06 | **Butlletí.** Doble confirmació; s'envia només als `confirmed`; cada enviament porta l'enllaç de baixa; la baixa és immediata i no es torna a enviar res; un butlletí enviat no es torna a enviar. Sense píxels de seguiment ni enllaços rastrejats. Surt per la cua de correu de la plataforma, amb prioritat baixa (T-M00-06), per sota dels correus transaccionals i dins del comptador diari; la llista de subscriptors només és a la plataforma, mai al proveïdor de correu ([P-485](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)). Darrere de `website.newsletter_enabled`. **Precisió (27/11/2026, [108](decisions/108-respostes-del-propietari-del-27-11-2026-web-butlleti-i-compte-rapid.md), part C):** la doble confirmació (amb un botó, P-621 A) és per al formulari públic sense compte; la casella del butlletí en crear el compte personal (no marcada ni obligatòria, i el pas més destacat) i la de «Fer-se soci» subscriuen al moment, perquè el correu del compte és verificat. Cada correu porta la baixa d'un clic (`List-Unsubscribe` i `List-Unsubscribe-Post`, RFC 8058) i l'enllaç a una pàgina amb el botó de baixa (P-622 B; CA-M07-09 s'entén així); abans del botó la pàgina pot oferir alternatives, però la baixa total queda a un clic. Benvinguda per a qui crea un compte i no és soci; seguiment per fer-se soci només als subscrits; avís discret i tancable a l'àrea del soci per a qui no ho està. L'excepció de client de l'art. 21.2 LSSI (socis i qui ha pagat una activitat, un curs o una llicència en els últims 12 mesos, un termini que és un ajust, reben la informació d'activitats per defecte, amb una casella per dir que no; [110](decisions/110-respostes-provisionals-del-propietari-del-06-12-2026.md)) va darrere d'un interruptor apagat fins que la gestoria respongui la [P-710](decisions/pendents.md); tot, darrere dels interruptors del butlletí, apagats a producció |
-| RN-M07-07 | **Contacte.** El motiu és d'una llista (dada); l'avís arriba només als comptes amb WP5 per a aquell motiu; la resposta al visitant és sempre la mateixa; protecció contra robots sense cap servei de tercers (camp parany, temps mínim i límit per origen); els missatges tancats s'esborren passats `website.contact_retention_months`. D'inici, tots els motius arriben a la Secretaria; la llista de motius amb el seu destinatari (WP8) i el termini són ajustos ([P-486](decisions/pendents.md), provisional fins a la confirmació per escrit de la junta i, per al termini, de la gestoria; [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)). Darrere de `website.contact_enabled` |
+| RN-M07-06 | **Butlletí.** Doble confirmació; s'envia només als `confirmed`; cada enviament porta l'enllaç de baixa; la baixa és immediata i no es torna a enviar res; un butlletí enviat no es torna a enviar. Sense píxels de seguiment ni enllaços rastrejats. Surt per la cua de correu de la plataforma, amb prioritat baixa (T-M00-06), per sota dels correus transaccionals i dins del comptador diari; la llista de subscriptors només és a la plataforma, mai al proveïdor de correu ([P-485](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)). Darrere de `website.newsletter_enabled`. **Precisió (27/11/2026, [108](decisions/108-respostes-del-propietari-del-27-11-2026-web-butlleti-i-compte-rapid.md), part C):** la doble confirmació (amb un botó, P-621 A) és per al formulari públic sense compte; la casella del butlletí en crear el compte personal (no marcada ni obligatòria, i el pas més destacat) i la de «Fer-se soci» subscriuen al moment, perquè el correu del compte és verificat. Cada correu porta la baixa d'un clic (`List-Unsubscribe` i `List-Unsubscribe-Post`, RFC 8058) i l'enllaç a una pàgina amb el botó de baixa (P-622 B; CA-M07-09 s'entén així); abans del botó la pàgina pot oferir alternatives, però la baixa total queda a un clic. Benvinguda per a qui crea un compte i no és soci; seguiment per fer-se soci només als subscrits; avís discret i tancable a l'àrea del soci per a qui no ho està. L'excepció de client de l'art. 21.2 LSSI (socis i qui ha pagat una activitat, un curs o una llicència en els últims 12 mesos, un termini que és un ajust, reben la informació d'activitats per defecte, amb una casella per dir que no; [110](decisions/110-respostes-provisionals-del-propietari-del-06-12-2026.md)) va darrere d'un interruptor apagat (P-710, resposta definitiva: [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)); tot, darrere dels interruptors del butlletí, apagats a producció |
+| RN-M07-07 | **Contacte.** El motiu és d'una llista (dada); l'avís arriba només als comptes amb WP5 per a aquell motiu; la resposta al visitant és sempre la mateixa; protecció contra robots sense cap servei de tercers (camp parany, temps mínim i límit per origen); un missatge respost o tancat es guarda `website.contact_retention_months` des que es respon o es tanca; després queda bloquejat `website.contact_blocked_months` més (només el consulta qui té WP11, amb un motiu que queda al registre) i passat això s'anonimitza, no s'esborra (P-486, P-620, P-623). D'inici, tots els motius arriben a la Secretaria; la llista de motius amb el seu destinatari (WP8) i els terminis són ajustos ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)). Darrere de `website.contact_enabled` |
 | RN-M07-08 | **Missatges que no revelen res.** Subscriure's dona la mateixa resposta si el correu ja hi era, si no hi era o si s'havia donat de baixa |
 | RN-M07-09 | **Res de tercers.** Tipografies, imatges, vídeos i scripts des del servidor propi (042, 046); el mapa del local és una imatge estàtica o un enllaç, sense incrustar. Cap galeta, excepte la de sessió, la del CSRF dels formularis i la del tema. Cap analítica de visites ([P-491](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) |
 | RN-M07-10 | **Text sense HTML.** El que escriuen els usuaris es desa com a text amb un format limitat (paràgrafs, títols, llistes, enllaços) i s'escapa en mostrar-lo |
@@ -6586,7 +6589,7 @@ Cap altra app escriu als models del 07.
 - **CA-M07-09** Donat un enllaç de baixa, quan s'obre sense sessió, llavors la baixa és immediata, queda l'esdeveniment i el butlletí següent no li arriba; tornar-lo a obrir mostra la mateixa pàgina.
 - **CA-M07-10** Donat `website.newsletter_enabled` apagat, quan un visitant obre una ruta del butlletí o WP6 vol enviar-ne un, llavors «no trobat» o rebuig, i la portada no mostra el formulari. La baixa (la pàgina i el POST d'un clic) funciona sempre, també amb l'interruptor apagat ([109](decisions/109-respostes-del-propietari-del-06-12-2026.md), P-775).
 - **CA-M07-11** Donat un missatge de contacte amb el motiu «Quotes», quan s'envia, llavors queda desat sense IP, només en reben l'avís els comptes amb WP5 per a «Quotes» i el visitant veu la resposta genèrica; amb el camp parany omplert o massa peticions des del mateix origen, la resposta és la mateixa i no es desa res.
-- **CA-M07-12** Donat un missatge tancat fa més de `website.contact_retention_months`, quan corre la tasca diària, llavors s'esborra una sola vegada i en queda la traça al registre sense el contingut.
+- **CA-M07-12** Donat un missatge respost o tancat fa més de `website.contact_retention_months`, quan corre la tasca diària, llavors queda bloquejat (només el veu qui té WP11, amb motiu al registre); passats `website.contact_blocked_months` més, s'anonimitza una sola vegada i en queda la traça al registre sense el contingut.
 - **CA-M07-13** Donat un bloc de text amb `<script>`, quan es mostra, llavors surt escapat.
 - **CA-M07-14** Donat cada pàgina pública renderitzada, quan es revisen els seus `script`, `link`, `img`, `video`, `iframe` i tipografies, llavors tots són del mateix origen.
 - **CA-M07-15** Donat un visitant sense sessió que recorre les pàgines públiques, quan es miren les respostes, llavors no rep cap galeta fora de les de RN-M07-09.
@@ -6632,7 +6635,7 @@ Unitàries (versions, format de text, recomptes, conservació); permisos (una pr
 
 - **Mínim de dades:** contacte (nom, correu, missatge, sense IP); butlletí (només el correu i la versió del text). Cap dada de salut.
 - **Consentiment:** butlletí amb doble confirmació i baixa a cada enviament; contacte amb text de privacitat (base legal [A validar: junta]).
-- **Conservació:** missatges tancats, `website.contact_retention_months` (P-486); subscripcions de baixa, només la traça de la baixa.
+- **Conservació:** missatges resposts o tancats, `website.contact_retention_months` actius i `website.contact_blocked_months` bloquejats, i després anonimitzats (P-486, 115); subscripcions de baixa, només la traça de la baixa.
 - **Públic declarat**, amb limitació de peticions als formularis; res de tercers (RN-M07-09); text escapat (RN-M07-10); fotos amb consentiment (RN-M07-05).
 - **Permisos al servidor**; WP6 mai veu el llistat (WP7). Amagar un element no és un control.
 
@@ -6656,7 +6659,7 @@ Unitàries (versions, format de text, recomptes, conservació); permisos (una pr
 | S-M07-05 | A qui arriba cada motiu de contacte (F §8.6, [A validar]) | Tots a la Secretaria (WP5); l'administrador els reparteix amb WP8 (P-486) | Junta |
 | RP-M07-01 | Servei de lectura dels projectes i resultats ambientals publicats (és del 02, [M02-2](#M02-2-dependencies)) | La pàgina de Projectes és de blocs de text fins que el 02 l'ofereixi | Responsable del projecte |
 
-**Dubtes del 21/11/2026**, resolts pel propietari el 23/11/2026 ([105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)): **P-485** el butlletí surt per la cua de la plataforma; **P-489** vista pública declarada per a les imatges; **P-491** cap analítica; **P-492** fila pròpia del 07. Continua oberta, amb resposta provisional, **P-486** (conservació i destinataris del contacte: junta i gestoria).
+**Dubtes del 21/11/2026**, resolts pel propietari el 23/11/2026 ([105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)): **P-485** el butlletí surt per la cua de la plataforma; **P-489** vista pública declarada per a les imatges; **P-491** cap analítica; **P-492** fila pròpia del 07. **P-486** (conservació i destinataris del contacte), resolta per la [115](decisions/115-respostes-del-propietari-del-14-12-2026.md).
 
 <a id="M07-14-aprovar"></a>
 ## M07-14 Què cal aprovar abans de començar
@@ -7036,7 +7039,7 @@ Recull de totes les preguntes obertes ([A verificar] i [A validar]) dels mòduls
 | S-M05a-06 | Admet IBAN de fora d'Espanya? | — |
 | S-M05a-11 | Caducitat d'un mandat sense cobraments (36 mesos) | — |
 | S-M05b-06 | Termini de l'avís previ (14 dies) segons el text del mandat (també tresorer) | — |
-| S-M01-25; S-M05a-14 | Es poden traspassar al club els mandats vigents de Cluber? (pregunta del tresorer, al banc o a la gestoria) | — (decideix l'abast de la campanya del 05a) |
+| S-M01-25; S-M05a-14 | Es poden traspassar al club els mandats vigents de Cluber? (pregunta del tresorer, al banc o al propietari) | — (decideix l'abast de la campanya del 05a) |
 
 <a id="preguntes-paynopain"></a>
 **PaynoPain**
@@ -7068,7 +7071,7 @@ Recull de totes les preguntes obertes ([A verificar] i [A validar]) dels mòduls
 | S-M04-04 | Caixa en efectiu i arqueig | — |
 | S-M05a-07 | Calendari de recordatoris de la campanya | — |
 | S-M05b-10 | Recordatori de transferència als 30 dies | — |
-| S-M05b-11 | Format del número de rebut (també gestoria) | — |
+| S-M05b-11 | Format del número de rebut (també propietari) | — |
 | 044 | Norma d'esborrat del fitxer de la remesa al seu dispositiu; caducitat de l'enllaç de descàrrega d'un sol ús (millora opcional) | — |
 | S-M02-02 | Termini de pagament d'una inscripció (72 hores) | — |
 | S-M09-02, 05, 09 | Criteri «per participants»; durada del període; pagament a la federació com a «taxa» | — |
@@ -7119,7 +7122,7 @@ Els punts de la junta, agrupats per tema i amb la proposta de Claude, són a l'[
 | S-AJ-01, 02 ([055](#valors-configurables-055)) | Si algun import només es pot canviar amb ratificació; qui rep l'avís dels canvis de diners com a «junta» (S-AJ-02, resolt el 10/11/2026: qui pot editar el valor) | — (el canvi s'aplica i s'avisa) |
 
 <a id="preguntes-gestoria"></a>
-**Gestoria**
+**Propietari (abans «Gestoria»: el club no en té, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md))**
 | ID | Pregunta | Bloqueja |
 |---|---|---|
 | S-M01-15 (Q-14); S-M09A-06 | Terminis de conservació de quotes, rebuts, pagaments, factures i documents d'ajuts | — (es bloquegen fins que es digui) |
@@ -7204,7 +7207,7 @@ Tots els pendents de la junta dels mòduls 01, 02, 03, 04, 05a, 05b, 06 i 09, en
 | 0 | **Prioritari: data de naixement** | **Validar la finalitat, l'abast i l'obligatorietat per a tots els socis** ([058](decisions/058-respostes-fecdas-gestoria-i-cursos.md) i precisió del 29/10/2026 a [M01-addenda-058](#M01-addenda-058)). Finalitat: tramitar llicències i comprovar l'edat mínima dels cursos i de les activitats. Abast: només la veuen la secretaria i l'administrador; la resta veu «major d'edat», «menor d'edat» o «edat desconeguda». Obligatorietat: a l'alta de tot soci; per als no socis, només si demanen una llicència o s'inscriuen a una activitat amb edat mínima. Socis existents: la completen ells o la secretaria, sense bloquejar res | Aprovar-ho tal com és, amb el principi de minimització; P-33 (menors) continua al punt 7 | Q-09; P-33; RN-M01-47 a 49; RN-M01-52 a 55 |
 | 1 | **Preus: criteris** | Preu dels simpatitzants; no socis a les activitats; com es cobra el reforç; certificat del club; regla de l'import del canvi a ple dret; quota sencera a mig any. Els imports i el catàleg són a la part B (B1) | Simpatitzants al preu de soci; no socis només si l'activitat ho permet, al preu de no soci; reforç per proposta confirmada; certificat del club signat pel responsable; canvi a ple dret = diferència de quota; quota sencera | S-M02-04, 06, 08, 09; S-M01-01, 02 |
 | 2 | **Política de cancel·lació** | Devolució quan cancel·la el participant i quan cancel·la el club (també per meteorologia). El termini per acceptar una plaça és a la part B (B2) | 100 % si cancel·la el club, també per meteorologia; si cancel·la el participant, el tresorer decideix cas per cas fins que la junta fixi una escala | S-M02-05 |
-| 3 | **Centres de busseig** | Amb quins centres treballa el club; quines dades reben a la llista de lloguer. Les tarifes són a la part B (B3) | Recollir la llista de l'Excel actual; a la llista, referència i inicials, sense nom complet; si un centre demana noms, acord de tractament abans (gestoria) | S-M03-01, 04; M03-12 |
+| 3 | **Centres de busseig** | Amb quins centres treballa el club; quines dades reben a la llista de lloguer. Les tarifes són a la part B (B3) | Recollir la llista de l'Excel actual; a la llista, referència i inicials, sense nom complet; si un centre demana noms, acord de tractament abans (propietari) | S-M03-01, 04; M03-12 |
 | 4 | **Material: cost d'ús i qui paga el lloguer** | Si el material del club té un cost d'ús al marge; si el lloguer es cobra en un càrrec a part o dins la inscripció; qui paga una peça perduda; bibotelles; qui assigna el material. L'import del cost d'ús, els codis, els dies dels avisos i l'inventari són a la part B (B4) | Sense cost d'ús d'inici; lloguer en un càrrec a part en confirmar-lo; la peça perduda l'anota el responsable i la junta decideix cas per cas; bibotella com una peça; assigna el responsable de material | S-M03-02, 03, 08, 09, 10 |
 | 5 | **Quotes: venciment** | Quan es cobren les quotes i quan és la propera remesa; quotes pendents en una baixa; validesa del carnet dels socis que han pagat a Cluber (proposa el tresorer, ratifica la junta). Els dies dels recordatoris són a la part B (B5) | Any natural; s'anul·len les quotes posteriors a la baixa; carnet vàlid fins a final del període pagat a Cluber | P-29; S-M01-03, 05, 24 **Precisió (09/11/2026, [070](decisions/070-quota-integra-i-renovacio-als-12-mesos-del-pagament.md)):** ja no hi ha any natural ni data comuna: cada quota es renova 12 mesos després del pagament i el carnet val fins llavors. |
 | 6 | **Carnet, verificació i socis** | Què mostra la verificació pública; si hi ha insígnia de soci clàssic; antiguitat en una readmissió; compte personal després de la baixa. El text del darrere i el llindar de soci clàssic són a la part B (B6) | Dos últims dígits i cap nom; sense insígnia d'inici; antiguitat des de la primera alta; el compte es manté per consultar rebuts | S-M01-06, 07, 09, 10, 12 |
@@ -7261,7 +7264,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-13 | 05a | Caducitat d'un mandat sense cobraments (RN-M05a-08) | Text | Codi | 36 mesos | — | — | — | — | Es queda (regla SEPA) [A verificar: banc] |
 | VC-14 | 05a | Mètodes actius del proveïdor (`payments.provider.card_enabled`, `bizum_enabled`, `saved_card_enabled`; P-131) | Ajust (administrador, A7, amb codi TOTP i nota) | Dada | Segons el proveïdor | — | Administrador | Sí | — | — |
 | VC-15 | 05a | `PAYMENTS_LIVE_CHARGES_ALLOWED`, `SEPA_CREDITOR_ID`, `MANDATE_ENCRYPTION_KEYS`, claus del proveïdor | Entorn | Entorn | Fals; [A verificar: banc]; secret | — | Informàtica (nivells de producció, 025) | Desplegament | — | Es queda (seguretat i secrets) |
-| VC-54 | 05a | `payments.mandate_countries`: països de l'IBAN admesos al mandat (P-M05a-B, pas 2) | — (només es validaven el format i els dígits de control) | Ajustos (text) | Tota la zona SEPA: 41 codis de país de l'IBAN [A verificar: banc] | Codis de dues lletres de la zona SEPA, sense repetir, almenys un | Tresorer ([P-386](decisions/pendents.md)) | Sí | — | [095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md) (P-123, provisional fins que el banc ho confirmi) |
+| VC-54 | 05a | `payments.mandate_countries`: països de l'IBAN admesos al mandat (P-M05a-B, pas 2) | — (només es validaven el format i els dígits de control) | Ajustos (text) | Tota la zona SEPA: 41 codis de país de l'IBAN [A verificar: banc] | Codis de dues lletres de la zona SEPA, sense repetir, almenys un | Tresorer i administrador ([P-386](decisions/pendents.md), [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Sí | — | [095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md) (P-123, provisional fins que el banc ho confirmi) |
 | VC-16 | 05b | `PaymentSettings`: dies del recordatori de transferència i de l'avís previ, màxim d'intents de domiciliació | Base de dades amb registre | Ajustos (pantalla) | 30; 14; 2 | 7 a 60; 14 a 30 (avís previ, segons el text del mandat [A verificar: banc]); 1 a 3 | Tresorer | Sí | — | 055 (només la pantalla) |
 | VC-17 | 05b | `PaymentSettings`: minuts d'espera de Bizum i edat de la xarxa de seguretat | Base de dades amb registre | Ajustos, només administrador | 15; 60 | 5 a 30; 30 a 240 | Administrador | Sí | — | 055 (només la pantalla) |
 | VC-18 | 05b | Qui paga la comissió de retorn (`payments.return_fee_payer`, RN-M05b-16) i carnet amb una quota retornada (RN-M05b-18) | Valors configurables | Ajustos (commutadors) | El club; no vàlid. La 058 decideix que, al segon intent, la pagui el soci (RN-M05b-26), però el valor continua sent «el club» fins que la junta i el banc ho validin i ho cobreixin els estatuts | Club o soci | Administrador, per decisió de la junta | Sí | Sí | 055 (només la pantalla); 058 |
@@ -7277,13 +7280,13 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-28 | 03 | Cost d'ús del material del club (RN-M03-08) | Text | Ajustos per tipus | 0 | ≥ 0 | Tresorer | Sí | Sí | Aplicada |
 | VC-29 | 03 | Dies dels avisos de revisió i de peces no retornades (RN-M03-14, 15) | Text | Ajustos | 30 i 7 | 1 a 90 | Responsable de material | Sí | — | Aplicada |
 | VC-30 | 03 | Format dels codis de les peces (`MAT-NNNN`) | Text | Codi | — | — | — | — | — | Es queda (integritat) |
-| VC-31 | 09 | Llindar de marge baix (RN-M09-14) | Text | Ajustos | 0 € | Qualsevol import (també negatiu) | Tresorer | Sí | — | Aplicada |
+| VC-31 | 09 | Llindar de marge baix (RN-M09-14) | Text | Ajustos | 0 € | Qualsevol import (també negatiu) | Tresorer i administrador (P-504, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Sí | — | Aplicada |
 | VC-32 | 09 | Durada del període (RN-M09-15) | Text | Ajustos; només s'aplica als períodes nous | Mensual | Mensual, trimestral | Tresorer | Sí | Sí | Aplicada, amb RN-M09-28 i la prova de la 055 |
 | VC-33 | 09 | Categories de despesa i proveïdors | Dada | Dada | Les de F §7 | — | Tresorer | Sí | — | — |
 | VC-34 | 09 | Facturació activada per tipus de càrrec (RN-M09-19) | Text | Ajustos (commutadors) | Desactivada | — | Administrador, per decisió de la junta | Sí | Sí | Aplicada |
 | VC-35 | 09 | Text d'ajuda de la pujada de documents (RN-M09-25) | Text | Ajustos (text) | El de RN-M09-25 | Fins a 400 caràcters | Administrador | Sí | — | No aplicada: el text és la mitigació d'un risc de dades fora de la UE (RN-M09-25, 051); es queda al codi |
-| VC-36 | 09 (ajuts) | Dies dels avisos de tancament i de justificació (RN-M09A-06) | Configurable, sense lloc | Ajustos | 30, 14 i 7 | 1 a 90 | Tresorer | Sí | — | Aplicada |
-| VC-37 | 09 (ajuts) | Dies dels avisos d'un requeriment (RN-M09A-19) | Text | Ajustos (el primer, immediat, és fix) | 7 i 2 | 1 a 30 | Tresorer | Sí | — | Aplicada |
+| VC-36 | 09 (ajuts) | Dies dels avisos de tancament i de justificació (RN-M09A-06) | Configurable, sense lloc | Ajustos | 30, 14 i 7 | 1 a 90 | Tresorer i administrador (P-504, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Sí | — | Aplicada |
+| VC-37 | 09 (ajuts) | Dies dels avisos d'un requeriment (RN-M09A-19) | Text | Ajustos (el primer, immediat, és fix) | 7 i 2 | 1 a 30 | Tresorer i administrador (P-504, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Sí | — | Aplicada |
 | VC-38 | 06 | Tipus, categories, regles de validesa i preus (amb trams) | Dada amb versions | Dada; `valid_from` és la data d'entrada en vigor | [A verificar: FECDAS] | Preus ≥ 0 | Tresorer (S-M06-05) | Sí, amb nota | Sí | — |
 | VC-39 | 06 | `licences.non_members_enabled` | Configuració (nom d'entorn) | Ajustos (commutador) | Desactivada | — | Administrador, per decisió de la junta | Sí | — | Aplicada |
 | VC-40 | 06 | `licences.day_enabled` | Ajustos | Ajustos (commutador) | **Activada** (la llicència d'un dia existeix, 058) | Sí o no | Administrador | Sí | — | 058 (el número 056 no es fa servir) |
@@ -7295,18 +7298,19 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-46 | 02 | `activities.instructor_requirements_mode` (RN-M02-26) | Ajustos | Ajustos | `block` [A validar: junta] | `block`, `warn` | Responsable de cursos i sortides, per decisió de la junta | Sí | — | 058 |
 | VC-47 | 02 | `default_requirements_mode` per tipus de sortida i per fitxa del catàleg (RN-M02-29) | Dada | Dada | Buit (val VC-24) | `warn`, `block` o buit | Responsable de cursos i sortides | Sí | — | 058 |
 | VC-48 | 05a | `payments.card_expiry_notice_days` (RN-M05a-20) | Ajustos | Ajustos | 30 dies [A validar: tresorer] (060) | [A validar: tresorer] | Tresorer | Sí | — | 058; 060 |
-| VC-49 | 09 | `billing.vat_rate_by_charge_kind` (RN-M09-29) | Ajustos | Ajustos, per tipus de càrrec | Inscripció (cursos, sortides i material): tipus [A verificar: gestoria]; quota i llicència: exemptes | Tipus d'IVA vigents [A verificar: gestoria] | Tresorer | Sí, amb avís (RN-AJ-04) | Sí | 058 |
-| VC-50 | 09 | `billing.vat_exemption_text` (RN-M09-29) | Ajustos | Ajustos (text) | [A verificar: gestoria] | Text | Tresorer | Sí | Sí | 058 |
+| VC-49 | 09 | `billing.vat_rate_by_charge_kind` (RN-M09-29) | Ajustos | Ajustos, per tipus de càrrec | Inscripció (cursos, sortides i material): tipus [A verificar: propietari]; quota i llicència: exemptes | Tipus d'IVA vigents [A verificar: propietari] | Tresorer | Sí, amb avís (RN-AJ-04) | Sí | 058 |
+| VC-50 | 09 | `billing.vat_exemption_text` (RN-M09-29) | Ajustos | Ajustos (text) | [A verificar: propietari] | Text | Tresorer | Sí | Sí | 058 |
 | VC-51 | 09 (ajuts) | `amendment_term_days` per convocatòria (RN-M09A-23) | Dada | Dada (camp opcional de la convocatòria) | Buit | Buit o ≥ 1 | Tresorer | Sí | — | 058 (sense prioritat) |
 | VC-52 | 02 | Llocs (`Place`) i preu estàndard de la sortida per lloc (`PlacePrice`); centre habitual del lloc (03) | Text lliure (`location`) | Dada, amb data d'entrada en vigor per als preus ([addenda](#M02-addenda-llocs)) | Cap lloc | Noms únics; preus ≥ 0 | Qui té AC22 (configuració inicial: RCS, tresorer, administrador i President) | Sí, amb nota i avís (RN-AJ-04) | Sí (preus) | Addenda del 13/11/2026 (proposta) |
 | VC-55 | 02 | Agències de titulació (`CertificationAgency`) i agència de destinació de les homologacions (`activities.homologation_target_agency`) | Text lliure (`agency`) | Dada (agències) i Ajustos (destinació) ([addenda](#M02-addenda-104)) | FECDAS, PADI, SSI, CMAS, NAUI [A verificar: secretaria]; destinació FECDAS | Noms únics; la destinació, una agència activa | Qui té AC6 | Sí | — | 104 |
 | VC-56 | 02 | `activities.card_photos_enabled`: fotos de carnets de titulació (RN-M02-56) | — | Ajustos (sí o no) | No | — | Administrador, per decisió de la junta; no s'encén a producció sense P-425 i el sí del propietari | Sí | — | 104 |
-| VC-57 | 02 | `activities.card_photo_retention_months`: mesos que es conserva la foto després de verificar o tancar l'homologació (RN-M02-54) | — | Ajustos | 3 (resposta provisional del propietari, P-425; falta la gestoria) | 0 a 24 | Secretaria | Sí | — | 104 |
+| VC-57 | 02 | `activities.card_photo_retention_months`: mesos que es conserva la foto després de verificar o tancar l'homologació (RN-M02-54) | — | Ajustos | 3 (P-425, [115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | 0 a 24 | Secretaria | Sí | — | 104 |
 | VC-58 | 02 | `activities.homologation_fee_cents` i `activities.course_filing_fee_cents`: preu de cada tramitació a la federació (RN-M02-55) | — | Ajustos, amb data d'entrada en vigor | 0 (resposta provisional del propietari, P-427) | ≥ 0 | Tresorer | Sí, amb nota i avís (RN-AJ-04) | Sí | 104 |
 | VC-59 | 02 | `activities.filing_fees_enabled`: cobrar les tramitacions (RN-M02-55) | — | Ajustos (sí o no) | No (P-427: de moment, gratuïtes) | — | Tresorer; no s'encén sense la confirmació del tresorer | Sí | — | 104 |
 | VC-60 | 02 | `activities.included_licence_expense_category`: categoria de despesa del cost de la primera llicència inclosa al curs (RN-M02-59) | — | Ajustos (una categoria de despesa activa) | Cap fins que el tresorer en triï una [A validar: tresorer] | Una categoria activa | Tresorer | Sí | — | 104 (P-426) |
 | VC-61 | 02 | `activities.homologation_department`: departament de l'ingrés d'una homologació, si es cobra (RN-M02-55) | — | Ajustos (un departament de la llista) | El mateix que els cursos (P-427, provisional) | Un departament actiu | Tresorer | Sí | — | 104 (P-427) |
 | VC-62 | 02 i 07 | `members.people_search_per_hour`: cerques de persones per compte i per hora al selector de la persona autora (EnvironmentalPhoto, MediaAsset) | — | Ajustos | 30 ([113](decisions/113-respostes-del-propietari-del-08-12-2026-p-895.md), P-895) | 1 a 500 | Administrador | Sí | — | 113 |
+| VC-63 | 00 | `core.locked_data_retention_years`: anys que es conserven bloquejades les dades personals dels registres econòmics abans d'anonimitzar-les (RN-M01-51, CA-19.5) | Entorn (`LOCKED_DATA_RETENTION_YEARS`) | Ajustos (secció AJ00, «Ajustos de la base comuna»; AJ00-1) | 6 (Codi de comerç, art. 30) | 6 a 10 | Administrador | Sí | — | [115](decisions/115-respostes-del-propietari-del-14-12-2026.md) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7493,7 +7497,7 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | A4 | Veure mètodes i mandats de tots els socis (IBAN emmascarat) | — | Cons. («té mètode: sí o no») | — | — | Sí | — | Sí | — | — | S-M05a-13 |
 | A5 | Enviar la campanya i els recordatoris | — | — | — | — | Sí | — | Sí | — | — | — |
 | A6 | Revocar un mandat a petició escrita, amb motiu | — | — | — | — | Sí | — | Sí | — | — | — |
-| AJ5b-10 | Editar els països de l'IBAN admesos al mandat (VC-54) | — | — | — | — | Sí | — | — | — | — | + Tres. ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-123; qui l'edita, [P-386](decisions/pendents.md)) |
+| AJ5b-10 | Editar els països de l'IBAN admesos al mandat (VC-54) | — | — | — | — | Sí | — | Sí | — | — | + Tres. ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-123; qui l'edita, [P-386](decisions/pendents.md)); + Admin. per defecte ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) |
 | A7 | Configurar el proveïdor (les claus, per variables d'entorn) | — | — | — | — | — | — | Sí | — | — | — |
 | A8 | Rotar la clau de xifratge (amb informàtica) | — | — | — | — | — | — | Sí | — | — | — |
 | A9 | Veure l'IBAN complet | — | — | — | — | — | — | — | — | — | **Protegit** (044): ningú |
@@ -7617,6 +7621,7 @@ La configuració inicial dels permisos `settings.edit.<clau>` és la columna «Q
 - **VC-20** (catàleg i preus de cursos i especialitats): RCS, tresorer, administrador i President.
 - **VC-27** (tipus de material, centres i tarifes): responsable de material, tresorer, administrador i President.
 - **VC-38 i VC-45** (tipus, preus i recàrrec de llicències): tresorer, administrador i President.
+- **Regla general «qui pot…»** ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)): cada permís és editable a l'app i l'Administrador el té per defecte. Per això, a més de qui diu la columna, l'administrador edita els tipus de soci (P-376), els països de l'IBAN (VC-54, P-386) i el llindar de marge baix i els dies dels avisos dels ajuts (VC-31, VC-36 i VC-37, P-504).
 
 Els valors que diuen «per decisió de la junta» els continua canviant l'administrador. Tot canvi d'un import continua avisant el tresorer i la junta (RN-AJ-04).
 

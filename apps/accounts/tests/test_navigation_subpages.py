@@ -15,6 +15,7 @@ STANDALONE = {
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    "administration:environment_overview",  # T-M02-64 (P-545); DISSENY hi posa l'entrada
     "administration:login",
     "administration:login_totp",
     "administration:logout",

@@ -179,21 +179,20 @@ def _material_cost(request, activity, form=None):
 
 
 DESK_LABELS = {
-    "adult_declared": _("La persona diu que és major d'edat (pregunta-li-ho)"),
     "accept_privacy": _("Ha llegit i accepta la política de privacitat"),
 }
 
 
 def _desk_form(request, activity, data=None):
     """Inscripció presencial d'un convidat (T-M02-14; AC5): només si l'activitat és oberta a no
-    socis i té les inscripcions obertes. Qui atén marca les caselles després de preguntar."""
+    socis i té les inscripcions obertes. Qui atén demana la data de naixement (P-458)."""
     if data is None and not (
         has_perm(request.user, ENROL_IN_PERSON, write=True)
         and activity.open_to_non_members
         and enrolment.is_open(activity)
     ):
         return None
-    form = GuestEnrolmentForm(data, min_age=activity.min_age, prefix="presencial")
+    form = GuestEnrolmentForm(data, activity=activity, prefix="presencial")
     for name, label in DESK_LABELS.items():
         if name in form.fields:
             form.fields[name].label = label
