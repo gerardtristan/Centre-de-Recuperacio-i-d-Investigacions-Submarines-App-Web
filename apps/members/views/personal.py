@@ -255,7 +255,7 @@ def erase_view(request):
                 )
                 return redirect("members:erase")
             _reauth_failed(form, error)
-    unpaid = person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
+    unpaid = unpaid_charges(person)
     context = {
         "form": form,
         "pending": pending,
@@ -307,6 +307,12 @@ def declare_expiry_view(request, record_id):
             )
             return redirect("members:profile")
     return _render_profile(request, declare_form=form)
+
+
+def unpaid_charges(person):
+    """Què compta com a «pendent de pagar» a «Esborra el compte» i a l'inici (T-DX-222): tots
+    els càrrecs de la persona pendents o retornats. No resol la P-71 (quota «al corrent»)."""
+    return person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
 
 
 def _fee_row(fee):
