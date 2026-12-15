@@ -35,7 +35,7 @@
               </div>
               <p class="carnet-nom">{{ person }}</p>
               <dl class="carnet-dades">
-                <div><dt>{% translate "Número de soci" %}</dt><dd class="codi carnet-numero">{{ member.member_number }}</dd></div>
+                <div><dt>{% translate "Número de soci" %}</dt><dd class="codi carnet-numero">{{ member.member_number }}</dd></div>{% if card_number %}<div><dt>{% translate "Número de carnet" %}</dt><dd class="codi">{{ card_number }}</dd></div>{% endif %}{# Decisió 119 (punt 3): número de soci i versió, amb l'interruptor encès. #}
               </dl>
               <div class="carnet-peu">
                 <dl class="carnet-dades">

@@ -1,0 +1,31 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# Decisió 119 (punt 6; T-DX-227b): les comandes de carnet físic pagades que encara no s'han lliurat. P21 amb edició i P4 (el servidor ho torna a comprovar en marcar-ne una); darrere de l'interruptor `members.cards.physical_and_number_enabled`. Només el nom, el número de carnet i les dates: cap import, document ni adreça. Marcar «lliurada» deixa registre d'activitat. #}
+{% block title %}{% translate "Carnets físics" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Socis" %}</p>
+    <h1>{% translate "Carnets físics per lliurar" %}</h1>
+  </header>
+  {% for message in messages %}<div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}
+  {% if rows %}
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Comandes pagades sense lliurar, la més antiga primer" %}</caption>
+      <thead><tr><th scope="col">{% translate "Soci" %}</th><th scope="col">{% translate "Carnet" %}</th><th scope="col">{% translate "Pagat el" %}</th><th scope="col">{% translate "Lliurar abans del" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Acció" %}</span></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.order.card.member.person }}</th>
+            <td data-etiqueta="{% translate 'Carnet' %}" class="codi">{{ row.number }}{% if row.order.card.revoked_at %} <span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Revocat" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Pagat el' %}">{{ row.order.paid_at|date:"d/m/Y" }}</td>
+            <td data-etiqueta="{% translate 'Lliurar abans del' %}">{{ row.deliver_by|date:"d/m/Y" }}</td>
+            <td><form method="post" action="{% url 'administration:physical_card_delivered' row.order.pk %}">{% csrf_token %}<button class="boto boto-petit" type="submit">{% translate "Marca com a lliurat" %}<span class="visualment-amagat"> · {{ row.number }}</span></button></form></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-2">{% translate "No hi ha cap carnet físic pagat per lliurar." %}</p>
+  {% endif %}
+{% endblock %}

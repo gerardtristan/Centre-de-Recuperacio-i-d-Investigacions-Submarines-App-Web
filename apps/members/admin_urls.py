@@ -17,6 +17,17 @@ urlpatterns = [
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),
     path("socis/<int:pk>/", admin.member_detail_view, name="member_detail"),
+    # Decisió 119 (punt 6): comandes de carnet físic per lliurar (P21).
+    path(
+        "socis/carnets-fisics/",
+        admin_member_edit.physical_card_orders_view,
+        name="physical_card_orders",
+    ),
+    path(
+        "socis/carnets-fisics/<int:pk>/lliurat/",
+        admin_member_edit.physical_card_delivered_view,
+        name="physical_card_delivered",
+    ),
     path("quotes/", admin.fees_view, name="fees"),
     path("quotes/<int:pk>/impagat/", admin.fee_mark_unpaid_view, name="fee_mark_unpaid"),
     path("quotes/<int:pk>/desmarca/", admin.fee_unmark_unpaid_view, name="fee_unmark_unpaid"),

@@ -748,6 +748,51 @@ class MemberCard(models.Model):
         return f"{self.member_id} {timezone.localdate(self.issued_at):%Y-%m-%d}"
 
 
+class PhysicalCardOrder(models.Model):
+    """Comanda del carnet físic d'un carnet (decisió 119, punts 4 a 6; T-DX-227b). Es paga amb el
+    seu càrrec (tipus «carnet»); `paid_at` el posa `physical_cards.on_charge_paid` i la secretaria
+    la marca com a lliurada (P21). `delivery_days`: el termini vigent quan es va demanar."""
+
+    card = models.OneToOneField(
+        MemberCard,
+        on_delete=models.PROTECT,
+        related_name="physical_order",
+        verbose_name=_("carnet"),
+    )
+    charge = models.OneToOneField(
+        Charge,
+        on_delete=models.PROTECT,
+        related_name="physical_card_order",
+        verbose_name=_("càrrec"),
+    )
+    delivery_days = models.PositiveIntegerField(_("termini d'entrega (dies)"))
+    created_at = models.DateTimeField(_("demanat el"), auto_now_add=True)
+    paid_at = models.DateTimeField(_("pagat el"), null=True, blank=True)
+    delivered_at = models.DateTimeField(_("lliurat el"), null=True, blank=True)
+    delivered_by = models.ForeignKey(
+        "accounts.Account",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("lliurat per"),
+    )
+
+    class Meta:
+        verbose_name = _("comanda de carnet físic")
+        verbose_name_plural = _("comandes de carnet físic")
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(delivered_at__isnull=True, delivered_by__isnull=True)
+                | Q(delivered_at__isnull=False, delivered_by__isnull=False, paid_at__isnull=False),
+                name="physicalcardorder_delivered_after_paid",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.card_id} {self.charge_id}"
+
+
 class LicenceRecord(models.Model):
     """Registre mínim de llicència (RN-M01-29). `expires_on` pot ser buit: caducitat
     desconeguda (addenda de la 058). `licence_type` és text lliure fins a la 06.

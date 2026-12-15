@@ -12,8 +12,8 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.core import business_settings, charges
-from apps.core.models import AuditEntry, Charge, Department, Payment, Role
+from apps.core import business_settings, charges, events
+from apps.core.models import AuditEntry, Charge, Department, Event, Payment, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members import cards, physical_cards
 from apps.members import settings as values
@@ -60,6 +60,9 @@ def pay_charge(charge):
         paid_at=timezone.now(),
     )
     charges.mark_paid(charge, payment, origin="provider", by=SYSTEM)
+    event = Event.objects.filter(name=events.CHARGE_PAID).latest("pk")
+    events.deliver(event.pk)
+    events.deliver(event.pk)  # la cua el pot lliurar dues vegades
 
 
 # --- Interruptor apagat: res no canvia ------------------------------------------------------
@@ -122,7 +125,7 @@ def test_the_physical_card_is_a_one_off_card_charge_never_a_fee(priced):
 
 
 def test_the_department_comes_from_its_setting(priced, make_admin):  # noqa: F811
-    other = Department.objects.exclude(name=Department.GENERAL).filter(active=True).first()
+    other = Department.objects.create(name="Secretaria (prova)")
     business_settings.change(values.PHYSICAL_CARD_DEPARTMENT, other.name, make_admin(R.TREASURER))
     member, client, _account = member_with_card()
     client.post(reverse(PHYSICAL))
@@ -133,14 +136,13 @@ def test_a_card_charge_cannot_be_paid_by_direct_debit(priced):
     member, client, _account = member_with_card()
     client.post(reverse(PHYSICAL))
     charge = PhysicalCardOrder.objects.get(card__member=member).charge
-    debit = Payment(
-        charge=charge,
-        method=Payment.Method.DIRECT_DEBIT,
-        amount_cents=charge.amount_cents,
-        paid_at=timezone.now(),
-    )
     with pytest.raises(ValidationError):
-        debit.full_clean()
+        Payment.objects.create(
+            charge=charge,
+            method=Payment.Method.DIRECT_DEBIT,
+            amount_cents=charge.amount_cents,
+            paid_at=timezone.now(),
+        )
 
 
 def test_paying_marks_the_order_paid_and_the_secretary_delivers_it(priced, make_admin):  # noqa: F811

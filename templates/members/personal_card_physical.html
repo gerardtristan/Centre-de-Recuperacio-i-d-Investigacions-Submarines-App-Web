@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Decisió 119 (punt 4; T-DX-227b): després del carnet digital, «Només digital» o «També físic», amb el preu i el termini abans de confirmar. Darrere de l'interruptor `members.cards.physical_and_number_enabled` i amb un preu que no és 0 (el servidor ho torna a comprovar en desar). El càrrec es paga a la pantalla de pagament del 05b, com un pagament puntual. Cap ruta porta identificador: és el carnet vigent del soci de la sessió. #}
+{% block title %}{% translate "Carnet físic" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Carnet" %}</p>
+  <h1>{% translate "Vols també el carnet físic?" %}</h1>
+  {% for message in messages %}<div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}
+  <section class="targeta" aria-labelledby="fisic-titol">
+    <h2 id="fisic-titol">{% blocktranslate with number=card_number %}Carnet {{ number }}{% endblocktranslate %}</h2>
+    <p>{% translate "El carnet digital ja és a «El meu carnet». També pots tenir-lo en plàstic." %}</p>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Preu" %}</dt><dd class="import">{{ offer.price }}</dd></div>
+      <div><dt>{% translate "Termini d'entrega" %}</dt><dd>{% blocktranslate count days=offer.days %}{{ days }} dia després del pagament{% plural %}{{ days }} dies després del pagament{% endblocktranslate %}</dd></div>
+    </dl>
+    <p class="text-2">{% translate "Es paga amb targeta, Bizum o transferència. Si el perds, en demanes un de nou i el tornes a pagar." %}</p>
+    <form method="post" action="{% url 'members:card_physical' %}">
+      {% csrf_token %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% blocktranslate with price=offer.price %}També físic ({{ price }}){% endblocktranslate %}</button>
+        <a class="boto" href="{% url 'members:card' %}">{% translate "Només digital" %}</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

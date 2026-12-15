@@ -639,6 +639,8 @@ class Charge(UndeletableModel):
         FEE = "fee", _("Quota")
         ENROLMENT = "enrolment", _("Inscripció")
         LICENCE = "licence", _("Llicència")
+        # Decisió 119 (T-DX-227b): el carnet físic, un pagament puntual (mai domiciliació).
+        CARD = "card", _("Carnet físic")
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Pendent")
@@ -689,7 +691,8 @@ class Charge(UndeletableModel):
             models.CheckConstraint(condition=Q(amount_cents__gt=0), name="charge_amount_positive"),
             models.CheckConstraint(condition=Q(currency="EUR"), name="charge_currency_eur"),
             models.CheckConstraint(
-                condition=Q(kind__in=["fee", "enrolment", "licence"]), name="charge_kind_valid"
+                condition=Q(kind__in=["fee", "enrolment", "licence", "card"]),
+                name="charge_kind_valid",
             ),
             models.CheckConstraint(
                 condition=Q(status__in=["pending", "paid", "returned", "cancelled"]),
