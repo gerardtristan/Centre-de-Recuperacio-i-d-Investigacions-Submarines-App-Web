@@ -807,3 +807,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-254](T-DX-254.md) | Social: l'avatar sense «llavor a l'atzar» i el triat dit amb text (auditoria P2) | 15/12/2026 22:35 | 0e102b29 | e2e nova | [A comprovar] |
 | [T-DX-255](T-DX-255.md) | Xats a la superfície estàndard, sense la drecera al mòbil i amb el comptador quadrat (auditoria P2) | 15/12/2026 22:40 | 5914d9da | e2e nova | [A comprovar] |
 | [T-DX-256](T-DX-256.md) | Reassignar sessions a dos terços i un terç, sense hores partides (auditoria P2) | 15/12/2026 22:46 | 7392fdf7 | e2e nova | [A comprovar] |
+| [T-DX-257](T-DX-257.md) | Fotos, una pantalla d'administració amb el detall plegat (auditoria P2) | 15/12/2026 23:33 | dd6812ab | e2e nova | [A comprovar] |

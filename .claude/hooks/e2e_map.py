@@ -779,6 +779,10 @@ MAP = {
         "templates/previews/reassignar.html",
         "static/css/reasigna.css",
     ),
+    "test_fotos_dx257.py": (
+        "templates/previews/fotos.html",
+        "static/css/fototeca.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
