@@ -63,6 +63,11 @@ EDITORS = {
     passkeys.MAX_SETTING: {"administrator"},
     # T-M02-62 (P-895, decisió 113; AJ01-12): límit de privacitat, l'administrador.
     values.PEOPLE_SEARCH_PER_HOUR: {"administrator"},
+    # T-DX-227b (decisió 119; AJ01-13 a 16): carnet físic.
+    values.PHYSICAL_CARD_ENABLED: {"administrator"},
+    values.PHYSICAL_CARD_PRICE: {"treasurer", "administrator"},
+    values.PHYSICAL_CARD_DAYS: {"secretary", "administrator"},
+    values.PHYSICAL_CARD_DEPARTMENT: {"treasurer", "administrator"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -85,6 +90,10 @@ def test_the_01_values_are_settings_with_their_initial_values():
         passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
         passkeys.MAX_SETTING: 10,
         values.PEOPLE_SEARCH_PER_HOUR: 30,  # T-M02-62 (P-895, decisió 113)
+        values.PHYSICAL_CARD_ENABLED: False,  # T-DX-227b: apagat (D2, diners)
+        values.PHYSICAL_CARD_PRICE: 0,  # amb 0, «També físic» no surt
+        values.PHYSICAL_CARD_DAYS: 30,
+        values.PHYSICAL_CARD_DEPARTMENT: "",  # buit: General
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)
