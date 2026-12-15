@@ -780,3 +780,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-260](T-DX-260.md) | Recàrrec dels terminis a 6 € (90 + 6 = 96 €), només si no s'ha editat; els terminis continuen apagats (P-998, opció A, provisional) | 15/12/2026 21:35 | 11b9f7b4 | 2981 unitàries i 8 e2e | [A comprovar] |
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
+| [T-DX-227a](T-DX-227a.md) | Carnet nou amb avís i doble confirmació (decisió 119, punts 1 i 2; auditoria P1-12) | 15/12/2026 16:56 | dae784d9 | 4 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |
