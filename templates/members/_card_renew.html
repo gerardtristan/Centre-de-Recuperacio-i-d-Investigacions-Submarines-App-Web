@@ -1,9 +1,18 @@
-{% load i18n %}{# Carnet nou a petició del soci (RN-M01-25). «carnet-nou» és l'àncora a què enllaça la navegació del soci. #}
+{% load i18n %}{# Carnet nou a petició del soci (RN-M01-25). «carnet-nou» és l'àncora a què enllaça la navegació del soci. Decisió 119 (punts 1 i 2, T-DX-227a): amb un carnet vigent, avís que deixa de valer al moment i doble confirmació (la casella i el botó); el servidor torna a comprovar la casella (`card_renew_view`). Sense carnet vigent no hi ha res a perdre i no cal. #}
 <section class="no-imprimeix" id="carnet-nou" aria-labelledby="carnet-nou-titol">
   <h2 id="carnet-nou-titol">{% if card %}{% translate "Has perdut el carnet o el mòbil?" %}{% else %}{% translate "Demana el teu carnet" %}{% endif %}</h2>
-  <p class="text-2">{% if card %}{% translate "Demana'n un de nou: el codi QR de l'anterior deixarà de ser vàlid, també el que tinguis imprès o desat." %}{% else %}{% translate "Pots tenir carnet: demana'l ara." %}{% endif %}</p>
-  <form method="post" action="{% url 'members:card_renew' %}">
-    {% csrf_token %}
-    <button class="boto" type="submit">{% translate "Demana un carnet nou" %}</button>
-  </form>
+  {% if card %}
+    <p class="avis avis-avis" id="carnet-nou-avis">{% translate "Si en demanes un de nou, el carnet actual deixarà de valer al moment: el digital i també el físic o imprès, si en tens." %}</p>
+    <form method="post" action="{% url 'members:card_renew' %}">
+      {% csrf_token %}
+      <label class="casella"><input type="checkbox" name="entenc" value="1" required aria-describedby="carnet-nou-avis"> <span>{% translate "Entenc que el carnet actual deixarà de valer" %}</span></label>
+      <button class="boto" type="submit">{% translate "Sí, demana el carnet nou" %}</button>
+    </form>
+  {% else %}
+    <p class="text-2">{% translate "Pots tenir carnet: demana'l ara." %}</p>
+    <form method="post" action="{% url 'members:card_renew' %}">
+      {% csrf_token %}
+      <button class="boto" type="submit">{% translate "Demana un carnet nou" %}</button>
+    </form>
+  {% endif %}
 </section>
