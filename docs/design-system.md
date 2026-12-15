@@ -42,6 +42,21 @@
 - **Fitxers:** `static/css/tokens.css` (font de veritat dels valors, una sola còpia que fan servir la plataforma i els prototips des de la T-M01-38), `static/css/fonts.css` (fonts allotjades al servidor; llicència a `static/fonts/README.md`) i els prototips `design/wireframes/publica.html`, `socis.html`, `admin.html` i `comptes.html`.
 - **Abast:** estructura i regles. **No és el disseny final.** No hi ha l'editor (etapa 4). L'únic moviment és el del compte personal (§4.1).
 
+
+## 0. Famílies de pantalla (CF6, T-DX-305)
+Abans de fer una pantalla, tria'n la família i fes servir la capçalera, els filtres i el contingut de la seva fila. Si no n'hi encaixa cap, primer s'afegeix una fila aquí i després es fa la pantalla. El detall de cada peça és a la secció enllaçada. Ho demanava l'[auditoria de disseny](plans/auditoria-disseny-2026-12.md) (CF6): les famílies no compartien capçalera ni filtres.
+
+| Família | Cos | Capçalera | Filtres | Contingut | Detall |
+|---|---|---|---|---|---|
+| Àrea del soci: inici, quotes, carnet i perfil | `cos-compte` | `capcalera-pagina` | — | `disposicio-pagina`; `graella-targetes` per a blocs del mateix pes | §5.2, §6.5, §6.12, §6.18 |
+| Formularis i tràmits (soci i administració) | `cos-compte` | `capcalera-pagina` | — | `lateral-formulari`: el formulari, Errata al costat i l'ajuda a sota | §5.3, §6.10, §6.13 |
+| Llistats de l'administració | `cos-compte cos-ample` | `capcalera-pagina` (enllaç a `accions` si n'hi ha) | `barra-filtres` | `taula`, amb `enllac-fila` només cap a una fitxa; comptadors de Deposito si n'hi ha | §5.3, §6.17 |
+| Fitxes (un soci, una activitat) | `cos-compte` | `capcalera-pagina` amb un sol `boto-principal` i «Més» | — | `graella-2` | §5.3, §6.24 |
+| Conciliació | `cos-compte cos-ample` | `capcalera-pagina` amb el que queda | comptadors de Deposito | `taula` i el panell de la línia triada (8/4) | §6.17, §6.22 |
+| Entrada, compte i errors | `cos-compte cos-estret` | el títol | — | un `formulari` o un missatge amb `enllacos` | §5.3, §6.31 |
+| Web pública | el de la base pública | el menú de la web | — | els blocs de la web | §6.27, §6.29 |
+| En construcció | el de la família de la pantalla que serà | el de la seva família, amb l'etiqueta | el de la seva família | contingut d'exemple dins d'un fieldset desactivat | §6.9, §16 |
+
 ## 1. Principis
 1. Tres zones amb la mateixa identitat i estructura diferent: **pública** (escriptori primer), **compte personal** (mòbil primer) i **administració** (escriptori primer, densa).
 2. Es veu de seguida en quina zona ets: el color de la zona marca la capçalera, l'etiqueta de secció i els detalls. A l'escriptori, el soci té un panell lateral clar i flotant, i l'administració una barra lateral fosca i fixa (§6.1).
