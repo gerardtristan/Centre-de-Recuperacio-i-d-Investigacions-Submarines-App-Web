@@ -778,3 +778,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-228](T-DX-228.md) | Terminis: el total és la quota més el recàrrec i l'ajust de l'import total deixa de comptar; l'interruptor continua apagat (auditoria F15; P-991, opció A) | 15/12/2026 17:27 | 1e41b26e | 2857 unitàries (4 noves) i 16 e2e | [A comprovar] |
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
+| [T-DX-252](T-DX-252.md) | Activitats guardades sense la cinta daurada ni el fons gris (auditoria P2) | 15/12/2026 22:24 | 9044ab8e | e2e nova | [A comprovar] |
