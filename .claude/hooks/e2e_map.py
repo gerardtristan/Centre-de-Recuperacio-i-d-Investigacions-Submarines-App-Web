@@ -793,6 +793,10 @@ MAP = {
         "static/css/emisor.css",
         "apps/previews/screens/factures.py",
     ),
+    "test_finances_ambit_dx300.py": (
+        "templates/previews/finances_ambit.html",
+        "static/css/gastos.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
