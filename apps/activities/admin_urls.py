@@ -119,6 +119,12 @@ urlpatterns = [
     ),
     # T-M02-64 (P-545): els resultats ambientals de totes les sortides, per consultar (AC14)
     path("medi-ambient/", environment.overview_view, name="environment_overview"),
+    # P-545 (RN-M02-60): el responsable del departament hi puja els documents de recerca (AC14)
+    path(
+        "medi-ambient/documents/nou/",
+        environment.research_document_upload_view,
+        name="research_document_upload",
+    ),
     # T-M02-18b: classes de reforç (proposta AC10b, decisió AC11)
     path("activitats/<int:pk>/reforc/", reinforcement.list_view, name="reinforcement_list"),
     path(

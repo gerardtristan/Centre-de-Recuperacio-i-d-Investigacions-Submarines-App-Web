@@ -189,6 +189,8 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
         "templates/activities/project_detail.html",
+        "apps/activities/research_documents.py",  # P-545
+        "templates/activities/research_document_form.html",
     ),
     "test_activitats_fotos_medi_ambient.py": (
         "apps/activities/views/environment.py",

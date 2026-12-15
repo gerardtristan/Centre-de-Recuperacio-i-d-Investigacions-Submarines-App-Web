@@ -65,3 +65,25 @@ def test_the_board_reads_the_environmental_results(page, live_server, transactio
     expect(page.get_by_role("link", name="Neteja inventada del port")).to_be_visible()
     expect(page.locator("main form")).to_have_count(0)
     review("resultats-ambientals-junta")
+
+
+def test_a_research_document_is_uploaded_and_the_board_sees_it(
+    page, live_server, transactional_db, review, tmp_path
+):
+    """P-545 (RN-M02-60): la responsable puja un PDF de recerca i la junta el veu a la consulta,
+    sense cap persona."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    pdf = tmp_path / "estudi.pdf"
+    pdf.write_bytes(b"%PDF-1.7\n%estudi inventat\n")
+
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:research_document_upload')}")
+    page.get_by_label("Títol").fill("Estudi inventat de la posidònia")
+    page.get_by_label("Departament").select_option(label="General")
+    page.get_by_label("Document (PDF)").set_input_files(pdf)
+    review("document-de-recerca")
+    page.get_by_role("button", name="Desa el document").click()
+    expect(page.get_by_text("Document desat.")).to_be_visible()
+    page.get_by_role("link", name="Torna a «Resultats ambientals»").click()
+    expect(page.get_by_role("link", name="Estudi inventat de la posidònia")).to_be_visible()
+    review("resultats-ambientals-amb-document")

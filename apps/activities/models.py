@@ -867,6 +867,34 @@ class EnvironmentalPhoto(models.Model):
         return f"{self.result} · {self.author}"
 
 
+class ResearchDocument(models.Model):
+    """Document de recerca d'un departament (P-545, decisió 115; RN-M02-60). Xifrat a l'aplicació
+    (`core.files`, tipus `research_document`), mai amb adreça pública: només l'obre AC14 per la
+    vista de fitxers privats, amb registre. No es publica i a la consulta no hi surt cap persona."""
+
+    title = models.CharField(_("títol"), max_length=200)
+    department = models.ForeignKey(
+        "core.Department", on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("departament"),
+    )  # fmt: skip
+    file = models.OneToOneField(
+        "core.PrivateFile", on_delete=models.PROTECT, related_name="+", verbose_name=_("fitxer")
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("pujat per"),
+    )  # fmt: skip
+    uploaded_at = models.DateTimeField(_("pujat"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("document de recerca")
+        verbose_name_plural = _("documents de recerca")
+        ordering = ["-uploaded_at", "-pk"]
+
+    def __str__(self):
+        return self.title
+
+
 class Enrolment(models.Model):
     """Inscripció d'una persona a una activitat (M02-6; RN-M02-03, RN-M02-04 i RN-M02-07). El model
     arriba amb la T-M02-10 (confirmar-la quan es paga el càrrec); inscriure's és de la T-M02-11.

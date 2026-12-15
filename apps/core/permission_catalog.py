@@ -1095,13 +1095,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL},
     ),
-    # P-123 (095): qui l'edita no és al pla; el Tresorer, com els codis del banc [P-386].
+    # P-123 (095): el Tresorer, com els codis del banc; i l'Administrador (P-386, 115).
     _perm(
         "settings.edit.payments.mandate_countries",
         "AJ5b-10",
         _("Països de l'IBAN admesos al mandat"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-131 (095; VC-14, A7): els mètodes actius del proveïdor. Només l'Administrador, amb un
     # codi TOTP nou i nota; avisa el tresorer. Les claus i els secrets, a les variables d'entorn.
@@ -1642,7 +1642,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-M1",
         _("Llindar de l'avís de marge baix"),
         requires=("settings.section.margin",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # RN-M09-28: el canvi només s'aplica als períodes que es creen després.
     _perm(
@@ -1652,7 +1652,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.margin",),
         initial={R.TREASURER: _ALL},
     ),
-    # Ajuts (09; T-M09-26; RN-M09A-06 i 19): VC-36 i VC-37, el tresorer.
+    # Ajuts (09; T-M09-26; RN-M09A-06 i 19): VC-36 i VC-37, el tresorer i l'administrador (P-504).
     _perm(
         "settings.section.grants",
         "AJ09-A",
@@ -1665,14 +1665,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-A1",
         _("Dies dels avisos de tancament i de justificació dels ajuts"),
         requires=("settings.section.grants",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.grants.requirement_reminder_days",
         "AJ09-A2",
         _("Dies dels avisos dels requeriments d'esmena"),
         requires=("settings.section.grants",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # Activitats (02; M02-6, «Valors configurables»; T-M02-28): «Cons.» per als rols que hi editen
     # algun valor. VC-21 el tresorer; VC-22 i VC-24 el responsable de cursos i sortides (VC-24,

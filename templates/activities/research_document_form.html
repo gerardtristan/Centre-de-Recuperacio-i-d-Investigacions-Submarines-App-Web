@@ -1,0 +1,23 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# P-545 (decisió 115; RN-M02-60): el responsable del departament (AC14 amb edició; permís editable) puja un document de recerca, que surt a «Resultats ambientals». Només PDF; es desa xifrat i s'obre per la vista de fitxers privats, que torna a comprovar AC14 i ho registra. No es publica. Cap peça nova: capçalera de pàgina i formulari. #}
+{% block title %}{% translate "Puja un document de recerca" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+    <h1>{% translate "Puja un document de recerca" %}</h1>
+    <p class="text-2">{% translate "La junta el veurà a «Resultats ambientals». No es publica." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      {% include "accounts/_camp.html" %}
+    {% endfor %}
+    <div class="accions">
+      <button class="boto" type="submit">{% translate "Desa el document" %}</button>
+      <a href="{% url 'administration:environment_overview' %}">{% translate "Torna a «Resultats ambientals»" %}</a>
+    </div>
+  </form>
+{% endblock %}
