@@ -1975,3 +1975,15 @@ noves:
       legal que no ha de canviar sense la junta. Canviar-lo abans que la bústia nova rebi correu deixaria els visitants
       escrivint a una adreça que encara no es llegeix.
     data: 2026-12-15
+  P-999:
+    opcions:
+      A: "La junta fixa el preu del físic, el termini d'entrega i el departament; el número de carnet és «número de soci-versió» (per exemple «0123-2»)."
+      B: "Els mateixos valors, però el número de carnet és un comptador propi del club, independent del número de soci."
+      C: "Només el carnet digital nou; el físic queda fora de la plataforma (secretaria)."
+      D: "Una altra resposta de la junta."
+    recomanada: A
+    perque: >-
+      El número de soci no canvia mai des de l'app (RN-M01-90), i la versió ja existeix i canvia a cada carnet nou: és
+      la manera més senzilla que l'antic deixi de valer per a qui el llegeix. El preu, el termini i el departament són
+      ajustos que la junta pot canviar.
+    data: 2026-12-15
