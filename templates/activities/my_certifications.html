@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M02-44c (RN-M02-50): «Les meves titulacions» a l'àrea personal. Només les de la persona del compte (el servidor filtra; cap identificador de persona a la URL). «Demana l'homologació» només per a una titulació d'una agència que no és la de destinació i sense cap homologació oberta; el servidor ho torna a comprovar. Cap foto ni dada d'altres persones. #}
+{# T-M02-44c (RN-M02-50): «Les meves titulacions» a l'àrea personal. Només les de la persona del compte (el servidor filtra; cap identificador de persona a la URL). «Demana l'homologació» només per a una titulació d'una agència que no és la de destinació i sense cap homologació oberta; el servidor ho torna a comprovar. Cap foto ni dada d'altres persones. T-DX-224b (auditoria P1-6): l'etiqueta és «Titulacions», i l'estat buit porta a les activitats del club. #}
 {% block title %}{% translate "Les meves titulacions" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+    <p class="etiqueta-seccio">{% translate "Titulacions" %}</p>
     <h1>{% translate "Les meves titulacions" %}</h1>
     <p class="text-2">{% if target %}{% blocktranslate with agency=target.name %}Si en tens una d'una altra agència, pots demanar que el club la tramiti a {{ agency }}. Porta el carnet a la secretaria perquè el comprovin.{% endblocktranslate %}{% else %}{% translate "Les titulacions que el club té apuntades a nom teu." %}{% endif %}</p>
   </header>
@@ -40,7 +40,7 @@
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="4">{% translate "Encara no tens cap titulació apuntada al club." %}</td></tr>
+        <tr><td colspan="4">{% translate "Encara no tens cap titulació apuntada al club." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les activitats" %}</a></td></tr>
       {% endfor %}
     </tbody>
   </table>

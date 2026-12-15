@@ -65,7 +65,7 @@ def _instalment_label(suffix):
 
     labels = {
         "enabled": _("activat"),
-        "total_cents": _("import total dels tres terminis"),
+        "total_cents": _("import total (ja no es fa servir: és la quota més el recàrrec)"),
         "surcharge_cents": _("recàrrec"),
         "unpaid_candidate_days": _(
             "dies després del venciment per proposar l'impagat (quota anual i terminis)"
