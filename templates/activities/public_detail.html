@@ -32,7 +32,7 @@
   </article>
   <h2>{% translate "Detalls" %}</h2>
   <dl class="dades-soci">
-    <div><dt>{% translate "Places" %}</dt><dd>{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }} places{% plural %}Queden {{ n }} de {{ total }} places{% endblocktranslate %}</dd></div>
+    <div><dt>{% translate "Places" %}</dt><dd>{% if activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }} places{% plural %}Queden {{ n }} de {{ total }} places{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</dd></div>
     <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
     {% if activity.min_level or activity.required_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level|default:activity.required_level }}</dd></div>{% endif %}
     {% if activity.specialities %}<div><dt>{% if activity.any_speciality %}{% translate "Cal alguna d'aquestes especialitats" %}{% else %}{% translate "Especialitats exigides" %}{% endif %}</dt><dd>{{ activity.specialities|join:", " }}</dd></div>{% endif %}

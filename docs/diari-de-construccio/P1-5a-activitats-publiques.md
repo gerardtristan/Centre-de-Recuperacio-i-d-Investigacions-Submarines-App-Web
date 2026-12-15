@@ -18,7 +18,7 @@
 - **Fora d'aquesta tasca:** la xip neutra (DISSENY), el text de cancel·lació (P1-5b), el preu al llistat i marcar «Activitats» al menú (DISSENY).
 
 ## Com se sap que funciona
-- `apps/activities/tests/test_publiques_p15a.py`: el filtre diu «Tipus» i les xips són opcions del filtre; «Queden 4 de 5» al llistat i «Places exhaurides» quan és ple; «Queden 7 de 8 places» a la fitxa; un curs no diu «Curs · Curs» i una sortida continua dient «Sortida · Immersió»; «Programa del dia» surt una sola vegada, amb `aria-labelledby`.
+- `apps/activities/tests/test_publiques_p15a.py`: el filtre diu «Tipus» i les xips són opcions del filtre; «Queden 4 de 5» al llistat i «Places exhaurides» quan és ple, al llistat i a la fitxa; «Queden 7 de 8 places» a la fitxa; un curs no diu «Curs · Curs» i una sortida continua dient «Sortida · Immersió»; «Programa del dia» surt una sola vegada, amb `aria-labelledby`.
 - E2E `test_activitats_public.py`: filtra per «Tipus» i obre la fitxa; a 320 px, sense desbordar.
 
 ## Evidències

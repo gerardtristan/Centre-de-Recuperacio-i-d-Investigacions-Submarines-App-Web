@@ -57,6 +57,7 @@ def test_a_full_activity_says_so_in_the_list(client, manager):
     outing = an_open_outing(manager, max_places=1)
     enrolled(outing, "Confirmada", Enrolment.Status.CONFIRMED)
     assert "Places exhaurides" in text(client, LIST)
+    assert "<dd>Places exhaurides</dd>" in text(client, detail(outing))
 
 
 def test_the_detail_shows_free_places_of_total(client, manager):
