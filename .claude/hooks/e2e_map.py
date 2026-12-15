@@ -134,6 +134,9 @@ MAP = {
         "templates/accounts/admin_accounts.html",
         "templates/accounts/admin_home.html",
     ),
+    "test_paleta_clara_dx232.py": (
+        "static/css/tokens.css",
+    ),
     "test_permisos.py": (
         "apps/core/permission_matrix.py",
         "apps/core/views/permission_matrix.py",
