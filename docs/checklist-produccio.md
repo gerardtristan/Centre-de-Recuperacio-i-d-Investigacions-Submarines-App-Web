@@ -23,7 +23,7 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 - Continu: auditoria de dependències cada mes, prova de restauració cada trimestre, rotació de claus cada any o davant d'una filtració.
 
 **Dos nivells de producció** (decisió 025):
-- **Nivell 1, producció de mandats** (05a acabat i provat): Stripe en mode real només per recollir mandats, **sense cap cobrament real**. Requereix l'autorització expressa de la junta i les portes 0, 1 i 2 superades, en particular HTTPS (A7), secrets (A3), còpies i restauració (D1, D2), RGPD i consentiments (H1, H3, text del mandat) i registre d'activitat (C8). De la porta 3, només el que afecta el flux de signatura de mandats (marcat «N1» a la columna Porta):
+- **Nivell 1, producció de mandats** (05a acabat i provat): Stripe en mode real només per recollir mandats, **sense cap cobrament real**. Requereix l'autorització expressa de la junta i les portes 0, 1 i 2 superades, en particular HTTPS (A7), secrets (A3), còpies i restauració (D1, D2, D6), RGPD i consentiments (H1, H3, text del mandat) i registre d'activitat (C8). De la porta 3, només el que afecta el flux de signatura de mandats (marcat «N1» a la columna Porta):
   - A6 pla de marxa enrere;
   - E3 monitoratge de la web i l'API del flux;
   - E4 alertes de caiguda, errors, certificat i còpia fallida;
@@ -85,6 +85,7 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 | D3 | Límits de despesa i alertes de facturació | Límit mensual al proveïdor d'allotjament, correu i pagaments, amb avís al responsable | Alerta configurada i provada | 1 |
 | D4 | Allotjament a la UE | Servidor i còpies dins la UE | Documentat | 1 |
 | D5 | Migracions | Les migracions es proven amb dades de staging abans de producció | Pipeline | 1 |
+| D6 | Migració de carpetes dels fitxers privats (T-M00-16, P-890) | Passar la migració de carpetes dels fitxers privats (T-M00-16) contra l'emmagatzematge de Scaleway en un entorn de proves, amb fitxers inventats, abans de cap dada real ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)) | Informe de la prova: cap fitxer perdut i cap fila que apunti a un fitxer que no hi és | 2 (abans del nivell 1) |
 
 ### E. Observabilitat
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |

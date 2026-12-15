@@ -1,6 +1,8 @@
 # Protocol de protecció de menors del C.R.I.S.
 
-> **ESBORRANY. NO VIGENT fins que la junta l'aprovi i el signi.** Redactat per l'equip del projecte el 12/11/2026 per encàrrec del responsable ([decisió 085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md), J-10), a partir de la normativa consultada. **No l'ha revisat cap jurista.** Ara el club no té socis menors; el protocol ha d'estar aprovat abans d'admetre'n o de fer activitats amb menors.
+> **Aprovat tal com és el 14/12/2026** (resposta escrita del propietari, [decisió 115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)). Abans d'admetre menors queden els passos de l'apartat 10 que no són l'aprovació: completar el que hi ha entre claudàtors, nomenar la persona delegada i la suplent, demanar els certificats i fer la primera formació.
+>
+> *Nota original de l'esborrany:* Redactat per l'equip del projecte el 12/11/2026 per encàrrec del responsable ([decisió 085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md), J-10), a partir de la normativa consultada. **No l'ha revisat cap jurista.** Ara el club no té socis menors; el protocol ha d'estar aprovat abans d'admetre'n o de fer activitats amb menors.
 
 ## 1. Per què i a qui s'aplica
 
