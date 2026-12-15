@@ -83,10 +83,12 @@ Com que la barra és fosca als dos temes, el color de zona i el focus que hi van
 | Zona soci (`--c-soci`) | `#9a6b12` → `#85590a` · `#fbf1da` | `#e2b04f` · `#33270e` |
 | Zona admin (`--c-admin`) | `#2a4f86` → `#2a4f86` · `#e5ecf7` | `#8fb2ec` · `#18294a` |
 | Correcte (`--c-ok`) | `#1b8a5e` → `#157049` · `#e1f3ea` | `#55c995` · `#0f3123` |
-| Avís (`--c-avis`) | `#a8650d` → `#8f5409` · `#fcefd9` | `#f0b056` · `#36260b` |
+| Avís (`--c-avis`) | `#614900` → `#423305` · fons neutre (`--c-superficie-2`) | `#E7B725` · fons neutre (`--c-superficie-2`) |
 | Error (`--c-error`) | `#c0392f` → `#a8322a` · `#fbe5e2` | `#f2857b` · `#3a1714` |
 | Informació (`--c-info`) | `#0b5f8f` · `#e3eff7` | `#74c4ea` · `#0f2c40` |
 | Sistema (`--c-sistema`) | `#6b5aa8` · `#ece9f7` | `#b3a6ef` · `#231e3d` |
+
+**Avisos sense daurat (P-981 A, T-DX-231):** un avís (`avis-avis`) té el fons neutre (`--c-superficie-2`), la barra esquerra ambre (`--c-avis`) i el text normal (`--c-text`); una insígnia `estat-avis` porta la vora i el text ambre, sense fons. El daurat (`--c-accent`) queda només per a l'acció principal i per a l'entrada activa del menú, perquè un avís no sembli un botó.
 
 **Ajustos lleugers respecte a la paleta fixada:**
 - `--c-error-text` clar `#a8322a`. Amb `#c0392f` sobre el fons tenyit d'error, el contrast queda just a 4,5:1 i qualsevol arrodoniment el fa baixar.
@@ -304,7 +306,7 @@ Tots són a `tokens.css` (components compartits) o a l'estil de cada pàgina (es
 | Targeta | `targeta` | Superfície, vora i radi gran |
 | Etiqueta de secció | `etiqueta-seccio` | Majúscules de 12 px en el color de text de la zona |
 | Estat | `estat` + `estat-ok`, `estat-avis`, `estat-error`, `estat-info`, `estat-sistema`, `estat-neutre` | Símbol (`aria-hidden`) + text + color + vora |
-| Avís | `avis` + `avis-ok`, `avis-avis`, `avis-error`, `avis-sistema` | Barra a l'esquerra i títol en negreta |
+| Avís | `avis` + `avis-ok`, `avis-avis`, `avis-error`, `avis-sistema` | Barra a l'esquerra i títol en negreta. `avis-avis`: fons neutre i barra ambre (P-981 A, §2.3) |
 | Xip | `xip` | Tipus d'element (Sortida, Curs) |
 | Caixa d'imatge | `caixa-imatge` | Substitueix qualsevol imatge als wireframes |
 | Camp | `camp`, `casella` (+ `casella-ajuda`) | Etiqueta sempre visible; mínim 44 px. L'ajuda d'una casella porta `casella-ajuda`: la mida de l'ajuda d'un camp (`--t-s`, `--c-text-2`) i sagnada sota el text de l'etiqueta, no sota el quadre (T-DX-206). La `casella` té el mateix aire a dalt i a baix de l'etiqueta (`padding-block` que completa els 44 px d'una línia): una d'una línia porta el text al mig, i l'espai entre caselles no depèn de quantes línies té l'etiqueta (T-DX-207) |
