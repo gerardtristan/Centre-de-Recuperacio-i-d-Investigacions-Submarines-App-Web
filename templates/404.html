@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n website_nav %}
 {% block cos_classe %}cos-estret{% endblock %}
 {# T-M01-47: text del wireframe (socis.html, «No trobat»), amb l'estructura de la 403. #}
 {# Seguretat i privacitat: és també la resposta «no trobat» sense permís (apps/core/permissions.py) i la d'un objecte #}
@@ -8,13 +8,16 @@
 {# l'adreça: sense una sessió vàlida de l'administració (`admin_nav`, T-M01-46) no es diu que una adreça en sigui. #}
 {% block title %}{% translate "No s'ha trobat la pàgina" %} · C.R.I.S.{% endblock %}
 {% block zona %}{% if admin_nav %}admin{% else %}soci{% endif %}{% endblock %}
-{% block titol_zona %}{% if admin_nav %}{% translate "Administració" %}{% else %}{% translate "Àrea de socis" %}{% endif %}{% endblock %}
+{% block titol_zona %}{% if admin_nav %}{% translate "Administració" %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block inici %}{% if admin_nav %}{% url 'administration:home' %}{% else %}{% url 'core:home' %}{% endif %}{% endblock %}
 {% block content %}
   <h1>{% translate "No s'ha trobat la pàgina" %}</h1>
-  <p>{% translate "L'adreça no existeix o ha canviat." %}</p>
+  {# P-990 A (T-DX-235): el mateix text per a «no existeix» i per a «no hi tens accés». Sense sessió, també les pàgines públiques. #}
+  <p>{% translate "No existeix o no hi tens accés." %}</p>
   <p class="enllacos">
     {% if admin_nav %}<a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a>
-    {% else %}<a href="{% url 'core:home' %}">{% translate "Tornar a l'inici" %}</a>{% endif %}
+    {% else %}<a href="{% url 'core:home' %}">{% translate "Tornar a l'inici" %}</a>{% if not user.is_authenticated %}
+    <a href="{% url 'activities:public_list' %}">{% translate "Cursos i sortides" %}</a>{% contact_enabled as contact_on %}{% if contact_on %}
+    <a href="{% url 'website:contact' %}">{% translate "Contacte" %}</a>{% endif %}{% endif %}{% endif %}
   </p>
 {% endblock %}

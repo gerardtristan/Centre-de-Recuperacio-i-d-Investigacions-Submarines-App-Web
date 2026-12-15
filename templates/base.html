@@ -48,7 +48,8 @@
       {# Logotip (T-DX-51): 192 px, AVIF o WebP amb PNG de reserva. «lazy»: el del tema que no es veu (display: none) no es descarrega. #}
       <picture class="logo-clar"><source type="image/avif" srcset="{% static 'img/marca/cris-clar-192.avif' %}"><source type="image/webp" srcset="{% static 'img/marca/cris-clar-192.webp' %}"><img src="{% static 'img/marca/cris-clar-192.png' %}" width="192" height="205" loading="lazy" decoding="async" alt="{% translate 'Logotip del C.R.I.S.' %}"></picture>
       <picture class="logo-fosc"><source type="image/avif" srcset="{% static 'img/marca/cris-fosc-192.avif' %}"><source type="image/webp" srcset="{% static 'img/marca/cris-fosc-192.webp' %}"><img src="{% static 'img/marca/cris-fosc-192.png' %}" width="192" height="205" loading="lazy" decoding="async" alt="{% translate 'Logotip del C.R.I.S.' %}"></picture>
-      <span class="titol-zona">{% block titol_zona %}{% translate "Àrea de socis" %}{% endblock %}</span>
+      {# T-DX-235 (P1-9): sense sessió, la web pública; la capçalera diu el nom del club, no «Àrea de socis». #}
+      <span class="titol-zona">{% block titol_zona %}{% if user.is_authenticated %}{% translate "Àrea de socis" %}{% else %}C.R.I.S.{% endif %}{% endblock %}</span>
     </a>
     {# El botó només es mostra amb JavaScript (menu-admin.js); sense, la barra lateral es veu sempre. #}
     {% if admin_nav %}<button class="boto boto-petit boto-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" hidden><span aria-hidden="true">☰</span> {% translate "Menú" %}</button>{% endif %}
