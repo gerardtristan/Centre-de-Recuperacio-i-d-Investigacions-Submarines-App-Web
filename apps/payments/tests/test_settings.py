@@ -61,6 +61,8 @@ def test_vc_17_values_come_from_the_migration_with_their_ranges():
     rows = Setting.objects.filter(module="payments").order_by("key")
     assert [(s.key, s.initial_value, s.min_value, s.max_value) for s in rows] == [
         (BIZUM, 15, 5, 30),
+        ("payments.card_unconfirmed_minutes", 30, 5, 1440),  # P-982 (P0-5)
+        ("payments.card_unconfirmed_review_enabled", False, None, None),  # P-982 (P0-5)
         (campaigns.REMINDER_DAYS, [7, 14], 1, 60),  # VC-11 (T-M05a-22)
         (mandates.IBAN_COUNTRIES, SEPA, None, None),  # P-123
         (returns.MAX_ATTEMPTS, 2, 1, 3),  # VC-16 (T-M05b-12)
@@ -173,8 +175,8 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
         finally:
             self.migrate_back(leaves)  # sense perdre les dades de les migracions
         after = dict(Setting.objects.filter(module="payments").values_list("key", "pk"))
-        # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c
-        assert after == before and len(after) == 14
+        # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982
+        assert after == before and len(after) == 16
         # RN-M05b-24: un Bizum que ja era en curs en desplegar conserva els 15 minuts.
         assert Attempt.objects.get(pk=bizum.pk).ui_timeout_minutes == 15
 

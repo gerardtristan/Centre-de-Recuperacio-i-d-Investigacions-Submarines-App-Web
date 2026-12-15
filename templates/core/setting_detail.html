@@ -10,7 +10,6 @@
   <h1>{{ row.label }}</h1>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <dl class="dades-soci">
-    <div><dt>{% translate "Clau" %}</dt><dd><span class="codi">{{ row.setting.key }}</span></dd></div>
     <div><dt>{% translate "Vigent" %}</dt><dd>{{ row.current }}</dd></div>
     {% if row.scheduled %}<div><dt>{% translate "Programat" %}</dt><dd>{% blocktranslate with value=row.scheduled date=row.scheduled_from|date:"d/m/Y" %}{{ value }} des del {{ date }}{% endblocktranslate %}</dd></div>{% endif %}
     <div><dt>{% translate "Inicial" %}</dt><dd>{{ row.initial }}</dd></div>
@@ -71,4 +70,11 @@
       <p class="text-2">{% translate "Encara no s'ha canviat mai: val el valor inicial." %}</p>
     {% endif %}
   </section>
+  {# P1-2a (decisió 117): la clau, per a qui dona suport, plegada i al final. #}
+  <details class="alternatives">
+    <summary>{% translate "Detalls tècnics" %}</summary>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Clau" %}</dt><dd><span class="codi">{{ row.setting.key }}</span></dd></div>
+    </dl>
+  </details>
 {% endblock %}
