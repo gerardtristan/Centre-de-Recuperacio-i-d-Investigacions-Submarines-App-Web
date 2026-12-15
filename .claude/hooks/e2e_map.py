@@ -678,6 +678,9 @@ MAP = {
         "templates/core/home.html",
         "static/css/oleaje.css",
     ),
+    "test_bloc_prosa_dx243.py": (
+        "static/css/blocs-web.css",
+    ),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
