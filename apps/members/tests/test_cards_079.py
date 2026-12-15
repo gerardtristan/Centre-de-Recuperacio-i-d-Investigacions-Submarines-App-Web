@@ -171,7 +171,8 @@ class TestCaM0188KeyRotation:
             page = client.get(reverse(CARD)).content.decode()
             assert "El codi QR d'aquest carnet no es pot mostrar" in page
             assert qr_path_data(page) is None
-            assert "Demana un carnet nou" in page
+            # T-DX-233: la secció «carnet nou» (el desplegable del QR ja no surt al carnet)
+            assert 'id="carnet-nou"' in page and reverse(RENEW) in page
 
             response = client.post(reverse(RENEW))
             assert response.status_code == 303
