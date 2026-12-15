@@ -711,6 +711,10 @@ MAP = {
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
     ),
+    "test_index_en_construccio_dx303.py": (
+        "templates/previews/index.html",
+        "apps/previews/views.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
