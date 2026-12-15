@@ -43,6 +43,8 @@ BASE_ROUTES = {
     "administration:gdpr_requests": ((("core.gdpr.handle", READ),),),  # M11 (T-M01-22)
     "administration:guest_links": ((("core.guest_links.manage", READ),),),  # M5 (T-M00-02)
     "administration:locked_data": ((("core.locked_data.view", READ),),),  # M13 (T-M00-04)
+    # WP11 (decisió 115; T-DX-214): no va amb M13, per minimització.
+    "administration:website_contact_blocked": ((("website.contact_blocked.view", READ),),),
     "administration:treasury_accounts": ((("treasury.view", READ),),),  # T1 (T-M04-15)
     "administration:treasury_movements": ((("treasury.view", READ),),),
     "administration:treasury_reconciliation": ((("treasury.view", READ),),),  # T1 (T-M04-15)
@@ -426,6 +428,11 @@ ENTRIES = (
         ("administration:locked_data_detail",),
     ),
     (
+        "administration:website_contact_blocked",
+        _("Missatges de contacte bloquejats"),
+        ("administration:website_contact_blocked_detail",),
+    ),  # T-DX-214 (T-M07-48)
+    (
         "administration:accounts",
         _("Comptes d'administrador"),
         (
@@ -522,6 +529,7 @@ GROUPS = (
             "administration:guest_links",
             "administration:gdpr_requests",
             "administration:locked_data",
+            "administration:website_contact_blocked",  # T-DX-214
             "administration:accounts",
             "administration:orphans",
             "administration:permission_matrix",
