@@ -304,7 +304,7 @@ Tots són a `tokens.css` (components compartits) o a l'estil de cada pàgina (es
 | Franja d'estat | `franja-estat` (+ `franja-ok`) | Plana, sense efectes; vegeu §6.5 |
 | Carril | `carril` | Scroll-snap horitzontal, es pot enfocar amb el teclat (`tabindex="0"`) |
 | Insígnia | `insignia` (+ `insignia-pendent`) | Sempre amb text d'estat («✓ Aconseguida» o «◌ Falten N») |
-| Peces neumòrfiques | `neu-relleu`, `neu-selector`, `neu-pastilla`, `neu-anell` | Només als llocs de §6.4 |
+| Peces neumòrfiques | `neu-relleu`, `neu-selector`, `neu-pastilla`, `neu-anell` | Retirades: planes des de la decisió 118 (§6.4) |
 | Targeta | `targeta` | Superfície, vora i radi gran |
 | Etiqueta de secció | `etiqueta-seccio` | Majúscules de 12 px en el color de text de la zona |
 | Estat | `estat` + `estat-ok`, `estat-avis`, `estat-error`, `estat-info`, `estat-sistema`, `estat-neutre` | Símbol (`aria-hidden`) + text + color + vora |
@@ -329,7 +329,7 @@ Tots són a `tokens.css` (components compartits) o a l'estil de cada pàgina (es
 | Botó dinàmic | `boto-dinamic`, `CRIS.botoDinamic(boto)` | Canvia de text i d'icona («Desant…», «Desat») sense salts d'amplada; mentre treballa porta `aria-busy` i `aria-disabled`. El resultat també s'anuncia en text |
 | Interruptor | `interruptor` amb `role="switch"` i `aria-checked` | Estat amb posició, icona i text «Sí» o «No», mai només color. Nom amb `aria-labelledby` |
 | Pestanyes | `pestanyes`, `pestanya`, `panells`; `CRIS.pestanyes(llista)` | Patró ARIA de pestanyes: fletxes, Inici i Fi. La triada (`aria-selected="true"`) porta negreta i el subratllat daurat fix (T-DX-174; el subratllat elàstic d'`interaccions.js` ja no existeix). Si no hi caben, `desplacable-x` al `tablist` (vora esvaïda, C2). Una pestanya que el rol no pot veure no surt. **D'enllaços** (T-DX-122): quan cada pestanya és una pàgina (els panells del dashboard), `nav.pestanyes` amb `a.pestanya` i `aria-current="page"` a l'actual (negreta i subratllat daurat fix), sense `role="tab"`. Si la tira no hi cap, `js/pestanyes.js` (T-DX-115) la desplaça en obrir la pàgina fins a la pestanya actual, sense moure la pàgina; sense JavaScript, la tira comença per l'esquerra i continua funcionant |
-| Control segmentat | `segmentat` | Botons de ràdio dins d'un `fieldset` amb llegenda; l'opció triada porta ✓, negreta i relleu |
+| Control segmentat | `segmentat` | Botons de ràdio dins d'un `fieldset` amb llegenda; la pista del color de la base i l'opció triada tenyida amb el text al 10 %, amb vora, ✓ i negreta (sense relleu, T-DX-240) |
 | Zona per pujar fitxers | `zona-magnetica` amb `data-zona-magnetica` i `static/js/zona-magnetica.js` (T-DX-117); als wireframes, `CRIS.zonaMagnetica(zona)` | El camp de fitxer de sempre va a dins (amb la seva etiqueta, i sense JavaScript funciona igual). Amb JavaScript: s'hi pot deixar el fitxer arrossegant-lo (`a-sobre`), diu el nom i la mida (`te-fitxer`, `zm-resum`) i, si no compleix l'`accept` del camp, el buida i ho diu en text (`te-error`, `zm-error`, missatge a `data-error-tipus`). Un fitxer per camp i sense animació. El servidor ho torna a comprovar tot. Amb `data-vista-previa` (T-DX-116, RN-M09-25; Averia i Deposito): la vista prèvia de la imatge (`img`) o del PDF (`iframe`) triat, `zm-vista`, amb el text de `data-vista-titol`; només al navegador, amb un URL `blob:` en memòria que es revoca en canviar de fitxer o en sortir de la pàgina; el fitxer no surt fins a «Desa» i no es desa enlloc (ni memòria cau ni emmagatzematge del navegador). Si mai s'hi posa una CSP, caldrà `blob:` a `img-src` i `frame-src`. De la reducció de fotos d'Averia al navegador no s'hi fa res: l'EXIF el treu el servidor. Amb `data-tria` (T-DX-120): un `boto boto-petit` amb aquest text («Tria un fitxer») al lloc del botó natiu, que surt en la llengua del navegador; el camp continua a sobre, transparent (`zm-tria-fitxer`), i rep el clic, el teclat i el nom accessible; el focus es veu al botó (`:focus-within`). Sense JavaScript, el camp natiu de sempre. On: la foto del carnet d'una titulació (Expositor) i els documents d'una despesa (la factura, el comprovant i la còpia emmascarada, amb vista prèvia). Als wireframes, també `data-csv` (resum com un extracte bancari) |
 | Regió viva | `anunci`, `CRIS.anuncia(text)` | Anuncia els canvis d'estat al lector de pantalla |
 
@@ -398,7 +398,9 @@ A la fitxa d'una sortida:
 | Cancel·lat, Completa, Sense llicència | ✕ | `estat-error` |
 | Sistema (missatge automàtic) | ⚙ | `estat-sistema` |
 
-### 6.4 Estil neumòrfic limitat (decisió 031)
+### 6.4 Estil neumòrfic limitat (decisió 031): retirat
+**Des de la decisió 118 (T-DX-240, auditoria CF1b), cap peça no porta relleu.** Les targetes, els botons, el control segmentat, el selector de tema i els camps són plans, amb una vora fina. El botó canvia de fons en passar-hi el ratolí i s'encongeix en prémer. Les variables `--neu-*` es queden, sense cap ombra visible, perquè les fan servir els fulls de cada peça. El que hi ha a sota és la història de la 031.
+
 El relleu tou (dues ombres, una de fosca i una de clara, del mateix to que el fons) és un detall d'identitat en molt pocs llocs. **No** és l'estil general.
 
 **Tokens** (un joc per tema: les ombres es recalculen per a cada fons, no s'inverteixen):

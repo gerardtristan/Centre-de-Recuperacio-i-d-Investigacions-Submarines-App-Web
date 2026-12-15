@@ -19,7 +19,7 @@ Al tema clar, el fons de la pàgina era `#CCD0CF` i el de les targetes `#9BA8AB`
 
 - `static/css/tokens.css`: `--escuma`, `--c-superficie` i les ombres internes de la targeta (`--neu-sup-*`) per al to nou. `.targeta` sense `box-shadow`.
 - `docs/design-system.md` §2.1: la taula amb els valors reals i els contrastos.
-- El relleu que queda als botons, al segmentat i als camps es treu més endavant (P2 de l'auditoria, «Relleu i previsualitzacions»).
+- El relleu que quedava als botons, al segmentat i als camps es treu a la T-DX-240 (P2 de l'auditoria, «Relleu i previsualitzacions»).
 
 ## Font
 
