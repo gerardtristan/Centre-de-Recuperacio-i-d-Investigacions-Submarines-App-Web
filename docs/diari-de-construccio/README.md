@@ -784,3 +784,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-233](T-DX-233.md) | Carnet: enllaços, secció «Desa'l o imprimeix-lo» i un sol «Mostra el QR» (P1-4) | 15/12/2026 16:40 | 41ef04b7 | e2e nova | [A comprovar] |
 | [T-DX-234](T-DX-234.md) | Taula apilada al mòbil: un interval de dates es llegeix junt (P1-8) | 15/12/2026 17:05 | 0cce50bb | e2e nova | [A comprovar] |
 | [T-DX-235](T-DX-235.md) | Zona de la capçalera a la web pública i 404 «No existeix o no hi tens accés» (P1-9, P-990 A) | 15/12/2026 17:05 | 42a4a28a | unitària i e2e | [A comprovar] |
+| [T-DX-236](T-DX-236.md) | Menú d'administració: l'entrada d'on s'obre cada pantalla, «Textos legals» i «Configuració» (P1-10) | 15/12/2026 17:20 | 15436178 | unitàries i e2e | [A comprovar] |

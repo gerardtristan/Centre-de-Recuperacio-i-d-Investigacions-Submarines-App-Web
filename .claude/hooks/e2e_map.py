@@ -168,6 +168,10 @@ MAP = {
         "templates/accounts/login.html",
         "templates/accounts/admin_accounts.html",
     ),
+    "test_menu_admin_dx236.py": (
+        "apps/accounts/navigation.py",
+        "templates/core/settings_index.html",
+    ),
     "test_activitats_crear.py": (
         "apps/activities/views/*",
         "apps/activities/forms.py",
