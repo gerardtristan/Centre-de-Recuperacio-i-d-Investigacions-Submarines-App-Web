@@ -119,24 +119,51 @@ def test_a_pending_change_and_a_pending_leave_are_listed_without_pay_now(member_
     assert "Al dia" not in summary(html) and "Paga ara" not in in_main(html)
 
 
-def test_with_direct_debit_a_pending_fee_has_no_pay_now_but_a_returned_one_does(
-    member_client, monkeypatch
-):
+RETURNED_TEXT = (
+    "Retornat pel banc. La tresoreria decidirà si el torna a passar pel banc o si t'envia un "
+    "enllaç per pagar-lo."
+)
+
+
+def returned_fee(member, period):
+    fee = add_fee(member, period=period)
+    pay(fee)
+    charges._transition(fee.charge, Charge.Status.RETURNED, by=SYSTEM, reason="Prova")
+    return fee
+
+
+def test_with_direct_debit_a_pending_fee_has_no_pay_now(member_client, monkeypatch):
     monkeypatch.setattr(
         "apps.payments.preferences.fee_payment_method", lambda member: "direct_debit"
     )
     member, client = member_client()
-    pending = add_fee(member, period=local_today().year + 1)
+    add_fee(member, period=local_today().year + 1)
     strip = todo(page(client))
     assert "Es cobrarà per domiciliació" in strip and "Paga ara" not in strip
 
-    returned = add_fee(member, period=local_today().year + 2)
-    pay(returned)
-    charges._transition(returned.charge, Charge.Status.RETURNED, by=SYSTEM, reason="Prova")
+
+def test_a_returned_charge_has_no_pay_now_the_treasury_decides(member_client):
+    """05b (P-M05b-F, passos 3 a 5; RN-M05b-14): el tresorer confirma el reintent o el pagament
+    alternatiu, i només llavors el càrrec torna a «pendent». Fins aleshores, cap «Paga ara»."""
+    member, client = member_client()
+    returned = returned_fee(member, local_today().year + 1)
+    html = page(client)
+    strip = todo(html)
+    assert RETURNED_TEXT in strip
+    assert "Paga ara" not in in_main(html)
+    assert reverse("payments:charge", args=[returned.charge_id]) not in strip
+
+
+def test_the_primary_pay_now_is_the_first_charge_that_can_be_paid(member_client):
+    member, client = member_client()
+    returned_fee(member, local_today().year + 1)
+    pending = add_fee(member, period=local_today().year + 2)
     strip = todo(page(client))
-    assert "retornat pel banc" in strip and strip.count("Paga ara") == 1
-    assert reverse("payments:charge", args=[returned.charge_id]) in strip
-    assert reverse("payments:charge", args=[pending.charge_id]) not in strip
+    assert strip.count("Paga ara") == 1
+    assert (
+        f'class="boto boto-gran boto-principal" '
+        f'href="{reverse("payments:charge", args=[pending.charge_id])}"' in strip
+    )
 
 
 def test_the_same_rule_as_erase_the_account_any_unpaid_charge_counts(member_client):
