@@ -1953,6 +1953,18 @@ noves:
       pot…» de la 115). B afegeix una fila a la matriu sense cap diferència pràctica avui; C va contra la regla
       general; D trenca «la junta només consulta» de la RN-M02-60.
     data: 2026-12-15
+  P-923:
+    opcions:
+      A: "No es desfà res: la pantalla diu que es corregeixin a mà a la fitxa de titulacions de cada persona."
+      B: "Es desfan les que no s'han tocat i es deixen les verificades, amb foto o amb tramitació."
+      C: "Es desfà tot, també les verificades (no les que tenen foto o tramitació, que no es poden esborrar)."
+      D: "Desfer només es pot fer el mateix dia de la importació."
+    recomanada: A
+    perque: >-
+      «Desfer» ha de tornar exactament on s'era; si una persona ja hi ha treballat, B deixa un lot a mitges que no
+      es pot tornar a importar net, i C esborra feina feta. A no perd res i el cas és rar: la importació real es
+      fa una sola vegada, a producció. D afegeix un termini que ningú no ha demanat.
+    data: 2026-12-15
   P-950:
     opcions:
       A: "No: mentre hi hagi un canvi de tipus en curs que el toqui (pendent, pas a simpatitzant acceptat i no aplicat, o canvi a ple dret amb el suplement per pagar), el ple dret del tipus no es canvia (com s'ha construït); l'edat mínima, sí."

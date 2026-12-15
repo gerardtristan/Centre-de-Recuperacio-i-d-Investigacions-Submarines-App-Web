@@ -50,6 +50,11 @@ urlpatterns = [
         certification_import.certification_import_view,
         name="certification_import",
     ),
+    path(
+        "titulacions/importacio-cluber/<int:pk>/desfes/",
+        certification_import.certification_import_undo_view,
+        name="certification_import_undo",
+    ),
     # T-M02-45b: «Titulacions i llicències per tramitar» (primera estrella; AC26).
     path("homologacions/curs/", filings.course_filings_view, name="course_filings"),
     path("homologacions/<int:pk>/", filings.filing_detail_view, name="filing_detail"),

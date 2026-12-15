@@ -45,3 +45,11 @@ def test_the_secretary_previews_and_imports_titles(
     expect(page.get_by_role("heading", name="Titulacions importades")).to_be_visible()
     review("importacio-titulacions-feta")
     assert DiverCertification.objects.filter(source="imported", verified_at=None).count() == 6
+
+    # P-445 i P-923: la importació feta surt a la llista i es desfà amb motiu.
+    page.get_by_label("Motiu").fill("Fitxer inventat equivocat")
+    page.get_by_role("button", name="Desfés la importació").click()
+    expect(page.get_by_text("s'han esborrat 6 titulacions")).to_be_visible()
+    expect(page.get_by_text("Desfeta", exact=True)).to_be_visible()
+    review("importacio-titulacions-desfeta")
+    assert not DiverCertification.objects.exists()

@@ -13,7 +13,9 @@ llegides; la d'IBAN no es llegeix mai i el fitxer no es desa) i ho carrega en un
 amb origen `imported` i sense verificar. Apagada com la T-M01-25: només amb
 `settings.CLUBER_CERTIFICATIONS_IMPORT_ALLOWED` exactament `True` (la real, només a producció).
 
-shortcut: sense lot (`ImportBatch`) ni «desfer»: el nucli no té el tipus de lot de titulacions.
+Cada importació confirmada és un lot (`ImportBatch`, tipus `certifications`) i cada titulació hi
+queda lligada. `undo` el desfà (P-445): esborra les titulacions del lot, amb motiu i registre,
+només si cap no s'ha verificat ni té res que hi apunti (P-923, opció més conservadora).
 """
 
 import csv
@@ -27,10 +29,12 @@ from dataclasses import dataclass, field
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
-from apps.core.models import Person
+from apps.core import imports as core_imports
+from apps.core.models import ImportBatch, Person
 from apps.core.normalization import normalize_document
 from apps.members.imports import cluber, xlsx
 from apps.members.services import person_ids_by_member_number
@@ -43,6 +47,7 @@ LEVELS_COLUMN = "Titulacio;"  # el «;» és part del nom de la capçalera de Cl
 SPECIALITIES_COLUMN = "Especialitats;"
 PREVIEWED = "activities.certification.import_previewed"
 IMPORTED = "activities.certification.imported"
+UNDONE = "activities.certification.import_undone"
 NEW, EXISTING, REVIEW = "new", "existing", "review"
 _SEPARATORS = re.compile(r"[,;/\n]+")
 MAX_TEXT = 80  # el text d'una titulació a la pantalla, retallat
@@ -53,6 +58,12 @@ MESSAGES = {
     "changed": _("El fitxer no és el de la previsualització. Torna a previsualitzar-lo."),
     "nothing": _("No hi ha cap titulació nova per importar."),
     "blocked": _("La importació de titulacions de Cluber no està activada."),
+    "reason_required": _("Cal el motiu per desfer la importació."),
+    "not_undoable": _("Aquesta importació ja no es pot desfer."),
+    "verified": _(
+        "Alguna titulació d'aquesta importació ja s'ha verificat o s'hi ha afegit alguna cosa: "
+        "no es desfà res. Corregeix-les a mà a la fitxa de titulacions de cada persona."
+    ),
     # A revisar
     "field_count": _("El registre no té el mateix nombre de camps que la capçalera."),
     "no_person": _("No es troba la persona pel número de soci ni pel document."),
@@ -266,7 +277,7 @@ def confirm(data: bytes, *, by, fingerprint: str, request=None) -> dict:
         specialities = TrainingCatalogueEntry.objects.in_bulk(
             i.target_id for i in new if i.kind == "speciality"
         )
-        loaded = 0
+        loaded = []
         for item in new:
             target = {"level": levels, "speciality": specialities}[item.kind][item.target_id]
             # Amb les persones bloquejades: una altra importació simultània no la duplica.
@@ -274,14 +285,58 @@ def confirm(data: bytes, *, by, fingerprint: str, request=None) -> dict:
                 person_id=item.person_id, **{item.kind: target}
             ).exists():
                 continue
-            records.load(
+            certification = records.load(
                 people[item.person_id], by=by, source=DiverCertification.Source.IMPORTED,
                 request=request, **{item.kind: target},
             )  # fmt: skip
-            loaded += 1
-        counts = {**result.counts, "loaded": loaded}
+            loaded.append(certification.pk)
+        counts = {**result.counts, "loaded": len(loaded)}
+        batch = core_imports.open_confirmed(
+            ImportBatch.Kind.CERTIFICATIONS, file_sha256=fingerprint, by=by,
+            counts={"new_count": len(loaded), "matching_count": counts[EXISTING],
+                    "error_count": counts[REVIEW]},
+        )  # fmt: skip
+        DiverCertification.objects.filter(pk__in=loaded).update(import_batch=batch)
         audit.record(
-            IMPORTED, actor=by, details={"counts": counts, "file_sha256": fingerprint},
-            request=request,
+            IMPORTED, actor=by, target=batch,
+            details={"counts": counts, "file_sha256": fingerprint}, request=request,
         )  # fmt: skip
     return counts
+
+
+def batches():
+    """Les importacions de titulacions, de la més recent a la més antiga."""
+    return ImportBatch.objects.filter(kind=ImportBatch.Kind.CERTIFICATIONS).order_by("-pk")
+
+
+def undo(batch, *, by, reason: str, request=None) -> int:
+    """Desfà un lot confirmat (P-445): esborra les seves titulacions i el marca desfet, tot o res.
+    P-923 (opció més conservadora): si alguna ja s'ha verificat o té res que hi apunti (una foto,
+    una tramitació), no es desfà res. Torna quantes n'ha esborrat."""
+    permissions.require(by, permissions.CERTIFICATIONS)
+    if not is_allowed():
+        raise ValidationError(MESSAGES["blocked"])
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(MESSAGES["reason_required"])
+    with transaction.atomic():
+        locked = ImportBatch.objects.select_for_update().get(pk=batch.pk)
+        if (
+            locked.kind != ImportBatch.Kind.CERTIFICATIONS
+            or locked.status != ImportBatch.Status.CONFIRMED
+        ):
+            raise ValidationError(MESSAGES["not_undoable"])
+        loaded = DiverCertification.objects.select_for_update().filter(import_batch=locked)
+        if loaded.filter(verified_at__isnull=False).exists():
+            raise ValidationError(MESSAGES["verified"])
+        try:
+            with transaction.atomic():
+                count, _deleted = loaded.delete()
+        except ProtectedError:
+            raise ValidationError(MESSAGES["verified"]) from None
+        core_imports.mark_undone(locked, by=by)
+        audit.record(
+            UNDONE, actor=by, target=locked, reason=reason,
+            details={"certifications": count}, request=request,
+        )  # fmt: skip
+    return count

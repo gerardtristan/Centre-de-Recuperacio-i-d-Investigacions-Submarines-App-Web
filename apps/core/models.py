@@ -1208,6 +1208,7 @@ class ImportBatch(UndeletableModel):
         BANK_STATEMENT = "bank_statement", _("Extracte bancari")
         LICENCES = "licences", _("Llicències del 01")  # pas únic del 06 (P-M06-H, T-M06-14)
         EQUIPMENT = "equipment", _("Inventari de material")  # càrrega inicial del 03 (T-M03-17)
+        CERTIFICATIONS = "certifications", _("Titulacions de Cluber")  # T-M02-31 (decisió 115)
 
     class Status(models.TextChoices):
         PREVIEW = "preview", _("Previsualització")
@@ -1251,7 +1252,9 @@ class ImportBatch(UndeletableModel):
         verbose_name_plural = _("lots d'importació")
         constraints = [
             models.CheckConstraint(
-                condition=Q(kind__in=["cluber", "bank_statement", "licences", "equipment"]),
+                condition=Q(
+                    kind__in=["cluber", "bank_statement", "licences", "equipment", "certifications"]
+                ),
                 name="importbatch_kind_valid",
             ),
             models.CheckConstraint(

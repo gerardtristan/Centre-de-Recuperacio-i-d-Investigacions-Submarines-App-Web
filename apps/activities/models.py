@@ -749,6 +749,11 @@ class DiverCertification(models.Model):
         "CourseOutcome", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("resultat del curs"),
     )  # fmt: skip
+    # T-M02-31 (decisió 115): el lot de la importació de Cluber que l'ha creada, per desfer-lo.
+    import_batch = models.ForeignKey(
+        "core.ImportBatch", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("lot d'importació"),
+    )  # fmt: skip
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
