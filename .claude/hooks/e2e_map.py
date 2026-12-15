@@ -134,9 +134,7 @@ MAP = {
         "templates/accounts/admin_accounts.html",
         "templates/accounts/admin_home.html",
     ),
-    "test_paleta_clara_dx232.py": (
-        "static/css/tokens.css",
-    ),
+    "test_paleta_clara_dx232.py": ("static/css/tokens.css",),
     "test_permisos.py": (
         "apps/core/permission_matrix.py",
         "apps/core/views/permission_matrix.py",
@@ -164,9 +162,7 @@ MAP = {
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
-    "test_sense_relleu_dx240.py": (
-        "static/css/tokens.css",
-    ),
+    "test_sense_relleu_dx240.py": ("static/css/tokens.css",),
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
