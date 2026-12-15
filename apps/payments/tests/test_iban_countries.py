@@ -158,8 +158,10 @@ def test_desfer_la_0024_no_esborra_l_historial_de_la_matriu():
     migration.unload(django_apps, None)
     assert not RolePermission.objects.filter(permission_code=migration.CODE).exists()
     removed = PermissionMatrixVersion.objects.order_by("-number").first()
-    assert removed.diff == [
-        {"role": "treasurer", "permission": migration.CODE, "before": "all", "after": None}
+    # Des de core/0099 (P-386, decisió 115) l'administrador també hi té «Sí»: totes dues se'n van.
+    assert sorted(removed.diff, key=lambda change: change["role"]) == [
+        {"role": role, "permission": migration.CODE, "before": "all", "after": None}
+        for role in ("administrator", "treasurer")
     ]
     migration.load(django_apps, None)
     assert PermissionMatrixVersion.objects.count() == versions + 2  # cap no s'esborra
@@ -178,12 +180,15 @@ def test_el_valor_es_desa_en_forma_canonica(treasurer):
     assert mandates.iban_countries() == {"ES", "FR", "PT"}
 
 
-def test_l_edita_el_tresorer_i_ningu_mes(treasurer, make_admin):  # noqa: F811
+def test_l_editen_el_tresorer_i_l_administrador_i_ningu_mes(treasurer, make_admin):  # noqa: F811
+    """P-386 (decisió 115, regla «qui pot…»): el Tresorer i, per defecte, l'Administrador."""
     url = reverse("administration:setting_detail", args=["payments", KEY])
     response = admin_client(treasurer).post(url, {"value": "ES, FR", "note": ""})
     assert response.status_code == 302 and mandates.iban_countries() == {"ES", "FR"}
-    with pytest.raises(Http404):  # l'administrador veu l'apartat, no l'edita
-        business_settings.change(KEY, "ES", make_admin(Role.Code.ADMINISTRATOR))
+    business_settings.change(KEY, "ES, FR, PT", make_admin(Role.Code.ADMINISTRATOR))
+    assert mandates.iban_countries() == {"ES", "FR", "PT"}
     secretary = admin_client(make_admin(Role.Code.SECRETARY))
     assert secretary.post(url, {"value": "ES"}).status_code == 404
-    assert mandates.iban_countries() == {"ES", "FR"}
+    with pytest.raises(Http404):
+        business_settings.change(KEY, "ES", make_admin(Role.Code.SECRETARY))
+    assert mandates.iban_countries() == {"ES", "FR", "PT"}
