@@ -78,7 +78,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.CLASSIC_MEMBER_YEARS: 0,
         values.INSTALMENTS_ENABLED: False,  # T-M01-49: apagat
         values.INSTALMENTS_TOTAL: 9600,  # 3 × 32 €, provisional (097)
-        values.INSTALMENTS_SURCHARGE: 0,  # provisional (097)
+        values.INSTALMENTS_SURCHARGE: 600,  # provisional (P-998 A)
         values.INSTALMENTS_UNPAID_DAYS: 30,
         values.RENEWAL_NOTICE_MONTHS: 1,  # T-M01-43e (abans, l'entorn)
         google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)

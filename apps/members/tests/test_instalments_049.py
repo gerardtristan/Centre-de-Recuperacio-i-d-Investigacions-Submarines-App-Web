@@ -66,7 +66,7 @@ def loaded(member):
 
 def test_off_by_default_with_the_provisional_amounts():
     assert values.instalments_enabled() is False
-    assert values.instalments_total_cents(9000) == 9000  # sense recàrrec (T-DX-228)
+    assert values.instalments_total_cents(9000) == 9600  # 90 € + 6 € de recàrrec (P-998 A)
     assert values.instalments_unpaid_days() == 30
 
 
