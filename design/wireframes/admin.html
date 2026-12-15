@@ -322,6 +322,7 @@
         <li data-rols="admin tresorer secretaria"><a href="#" data-vista="vista-pagaments-campanya"><span class="icona" data-icona="targeta"></span><span>Pagaments</span></a></li>
         <li data-rols="admin secretaria cursos tresorer"><a href="#" data-vista="vista-buida"><span class="icona" data-icona="escut"></span><span>Llicències</span></a></li>
         <li data-rols="admin historia"><a href="#" data-vista="vista-buida"><span class="icona" data-icona="casa"></span><span>Web</span></a></li>
+        <li data-rols="admin cursos president junta"><a href="#" data-vista="vista-resultats-ambientals"><span class="icona" data-icona="ona"></span><span>Resultats ambientals</span></a></li>
         <li data-rols="admin secretaria cursos material tresorer historia president"><a href="#" data-vista="vista-dashboard"><span class="icona" data-icona="taula"></span><span>Dashboard</span></a></li>
         <li class="lateral-separador" aria-hidden="true" data-rols="admin"></li>
         <li data-rols="admin"><a href="#" data-vista="vista-rols"><span class="icona" data-icona="cadenat"></span><span>Usuaris i rols</span></a></li>
@@ -2154,6 +2155,53 @@
         </aside>
       </div>
 
+      <!-- ==================== Vista: resultats ambientals (P-545, decisió 115; AC14 consulta; T-DX-213) ==================== -->
+      <div id="vista-resultats-ambientals" class="vista" data-acces="admin cursos president junta" data-molla="Medi ambient|Resultats ambientals" hidden>
+        <div class="cap-vista">
+          <div>
+            <span class="etiqueta-seccio">Medi ambient</span>
+            <h1>Resultats ambientals</h1>
+          </div>
+          <p class="text-2">Només consulta. Aquests resultats no es publiquen.</p>
+        </div>
+        <dl class="meta-graella dades-soci">
+          <div><dt>Residus recollits</dt><dd>13,2 kg</dd></div>
+          <div><dt>Activitats amb resultats</dt><dd>3 / 4</dd></div>
+          <div><dt>Espècies diferents observades</dt><dd>18</dd></div>
+        </dl>
+        <section class="targeta" aria-labelledby="ra-act-titol">
+          <h2 id="ra-act-titol">Activitats i sortides</h2>
+          <table class="taula">
+            <thead><tr><th scope="col">Activitat</th><th scope="col">Data</th><th scope="col">Projecte</th><th scope="col">Residus</th><th scope="col">Espècies</th><th scope="col">Resultats</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#">Neteja del fons de la Cala Inventada</a> <span class="text-2">· Sortida</span></th><td data-etiqueta="Data">18/10/2026</td><td data-etiqueta="Projecte">Fons nets inventats</td><td data-etiqueta="Residus">12,4 kg</td><td data-etiqueta="Espècies">7</td><td data-etiqueta="Resultats"><span class="estat estat-ok"><span aria-hidden="true">✓</span> Registrats</span></td></tr>
+              <tr><th scope="row"><a href="#">Cens de nacres a l'Illa Inventada</a> <span class="text-2">· Sortida</span></th><td data-etiqueta="Data">06/09/2026</td><td data-etiqueta="Projecte">Cens del litoral inventat</td><td data-etiqueta="Residus">—</td><td data-etiqueta="Espècies">3</td><td data-etiqueta="Resultats"><span class="estat estat-ok"><span aria-hidden="true">✓</span> Registrats</span></td></tr>
+              <tr><th scope="row"><a href="#">Neteja del Port Inventat</a> <span class="text-2">· Sortida</span></th><td data-etiqueta="Data">20/12/2026</td><td data-etiqueta="Projecte">Fons nets inventats</td><td data-etiqueta="Residus">—</td><td data-etiqueta="Espècies">—</td><td data-etiqueta="Resultats"><span class="estat estat-neutre">Pendents</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="targeta" aria-labelledby="ra-doc-titol">
+          <h2 id="ra-doc-titol">Documents de recerca</h2>
+          <p class="text-2">Els que puja el responsable del departament. S'obren al navegador i cada obertura queda registrada.</p>
+          <table class="taula">
+            <thead><tr><th scope="col">Document</th><th scope="col">Data</th><th scope="col">Departament</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#">Informe de residus 2026 (inventat)</a></th><td data-etiqueta="Data">30/11/2026</td><td data-etiqueta="Departament">Medi ambient</td></tr>
+              <tr><th scope="row"><a href="#">Seguiment de la posidònia (inventat)</a></th><td data-etiqueta="Data">02/07/2026</td><td data-etiqueta="Departament">Medi ambient</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <aside class="demo nota-servidor" aria-label="Notes per a la implementació">
+          <span class="demo-titol">Al servidor (no és part de la pantalla)</span>
+          <ul>
+            <li>Accés: AC14 per rol i objecte (059, editable): Resp. cursos i sortides, Administrador i President; la junta, només consulta. Per URL sense AC14, «no trobat», com a tota l'administració. Sense sessió, la pàgina de sessió caducada.</li>
+            <li>Només consulta: cap formulari ni botó. Cada fila enllaça a la fitxa de resultats de l'activitat (T-M02-20b), que torna a comprovar AC14; un document s'obre per la vista de fitxers privats, que ho comprova i en deixa registre.</li>
+            <li>Cap persona a la pàgina ni a la resposta: ni participants, ni autors de fotos, ni qui ha registrat els resultats o pujat el document. Cap dada de salut (RN-M02-17); no es publica res (RN-M02-23).</li>
+            <li>Estats: buit (cada taula diu que encara no hi ha res), càrrega (esquelet), error d'una part (avís a la part; la resta es mostra). Tots, al sistema de disseny §6.33; la vista és <span class="codi">/gestio/medi-ambient/</span> (T-M02-64).</li>
+          </ul>
+        </aside>
+      </div>
+
       <div id="vista-buida" class="vista" hidden data-acces="admin secretaria cursos material tresorer instructor historia" data-molla="Mòdul">
         <div class="avis"><strong>Fora d'aquest prototip</strong>Aquest mòdul encara no té pantalla. Prova Activitats, Socis, Tresoreria o Usuaris i rols.</div>
       </div>
@@ -2560,7 +2608,7 @@
     secretaria: 'Secretaria: a Socis, sol·licituds, altes presencials, llistat i fitxa amb totes les dades, i consulta de quotes (059). A Pagaments (05a), només si cada soci té mètode. Altres pantalles (provisional): no gestiona cursos ni sortides.',
     historia: 'Dept. Història: a Socis, cap pantalla (059). Altres pantalles (provisional): només conferències i contingut històric.',
     president: 'President: a Socis, consulta i resol sol·licituds d\'alta, de canvi de tipus i de baixa, sense veure el document ni la data de naixement; no veu el llistat ni la fitxa (059). Les altres pantalles encara no estan adaptades a la 059.',
-    junta: 'Junta: a Socis, cap permís (059). Les altres pantalles encara no estan adaptades a la 059.',
+    junta: 'Junta: a Socis, cap permís (059). A Resultats ambientals, només consulta (AC14, P-545). Les altres pantalles encara no estan adaptades a la 059.',
     comunicacio: 'Resp. comunicació: comença sense cap permís (059).',
     botiga: 'Resp. botiga: comença sense cap permís (059).'
   };

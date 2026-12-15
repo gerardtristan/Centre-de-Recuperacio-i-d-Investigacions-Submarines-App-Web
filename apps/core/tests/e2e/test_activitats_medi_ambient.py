@@ -32,7 +32,8 @@ def test_the_manager_records_results_and_sees_the_project(
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    page.get_by_role("link", name="Resultats ambientals").click()
+    # T-DX-213: el menú també té «Resultats ambientals» (tota la junta); aquí, el de la fitxa.
+    page.get_by_role("main").get_by_role("link", name="Resultats ambientals").click()
     page.get_by_label("Residus recollits (kg)").fill("12,5")
     page.get_by_label("Espècies observades").fill("Nacra\nPop roquer")
     page.get_by_role("button", name="Desa els resultats").click()

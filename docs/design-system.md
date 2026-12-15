@@ -665,6 +665,11 @@ Del recurs Camilla (P-94, A): el flux d'inscripció per passos, amb la línia de
 - **Peça:** `templates/activities/_passos_inscripcio.html` amb la `tramite` de tres passos: «Activitat» (fet), el pas de dades i «Confirmació». `step` diu quin és l'actual (`aria-current="step"`): el 2 abans d'inscriure's, el 3 amb el pagament pendent (o el correu del convidat enviat) i tots fets amb la inscripció confirmada. `data_label`: «Requisits» (soci) o «Les teves dades» (convidat).
 - **On:** sota la capçalera de Convite (§6.24) a la inscripció del soci i a la del convidat.
 - **Del recurs no s'hi fa:** triar sessió i opcions (Comanda), que el pla no té; els passos només indiquen on és, i la inscripció i el pagament els fa el servidor.
+- **Edat del convidat (P-458, [decisió 115](decisions/115-respostes-del-propietari-del-14-12-2026.md); T-DX-212):** a la inscripció d'un convidat i a la presencial no hi ha cap casella «Soc major d'edat». La data de naixement (`birth_date`) és obligatòria i el servidor calcula l'edat contra l'edat mínima de l'activitat (la regla és del PILOT, RN-M02-35); el navegador no calcula res. Cap peça nova: el camp de data de `_camp.html` i l'Errata (§6.10).
+  - **Camp:** «Data de naixement», `type="date"`, amb l'ajuda «Per comprovar l'edat mínima de l'activitat. No es mostra a ningú més.». Al convidat, `autocomplete="bday"`; a la presencial, sense autocompletar (el navegador és el de qui atén).
+  - **Errors del camp:** buida, «Escriu la data de naixement.»; posterior a avui, «La data de naixement no pot ser posterior a avui.»; mal escrita, el missatge de data de sempre.
+  - **Estat «massa jove»:** el formulari torna amb l'Errata i, lligat al camp de la data (l'enllaç de l'Errata hi porta), «Aquesta activitat demana tenir com a mínim N anys el dia que comença. Amb aquesta data de naixement no s'hi pot inscriure.». N és l'edat mínima, que la fitxa pública ja ensenya. No diu l'edat calculada, ni quants anys falten, ni res de cap compte o persona que ja existeixi, i la inscripció no es crea.
+  - **Presencial:** el text de la secció diu a qui atén que demani la data de naixement; si la persona és massa jove, el mateix missatge, sense cap via per saltar-se'l.
 
 ### 6.27 Blocs de la web pública (T-M07-19, decisió 106)
 El catàleg tancat de l'[addenda de la 106](planning.md#M07-addenda-106) (RN-M07-15): qui edita la web tria blocs i variants d'una llista, mai colors, mides, tipografies ni HTML. Es fan per grups (Text, Mitjans, Disposició, Acció i Dades del club), una PR cadascun.
@@ -730,6 +735,16 @@ Per triar una persona de la plataforma sense ensenyar cap llista de persones: l'
   - Privacitat: cada cerca deixa una fila al registre d'activitat (qui, quan, quants resultats; mai el text).
   - En desar, el servidor torna a comprovar que l'id és d'una persona activa i no anonimitzada, i que qui desa té el permís. No es refia del camp ocult.
 - **Del que demana el propietari (decisió 112) no se'n fa cap excepció:** cap llista sencera ni suggeriment abans d'escriure, 3 lletres o el número, 10 resultats, només nom i número, «Cap coincidència» neutre, els quatre estats i la drecera.
+
+### 6.33 Resultats ambientals: la consulta de la junta (P-545, [decisió 115](decisions/115-respostes-del-propietari-del-14-12-2026.md); T-DX-213)
+Una pàgina de només consulta amb les dades de medi ambient de totes les activitats i sortides i els documents de recerca del responsable del departament. Cap peça nova: capçalera de pàgina, `dades-soci`, `taula` (amb `data-etiqueta`, que al mòbil passa a fitxes), `estat`, `avis` i l'esquelet (§15.5).
+- **Peces:** `templates/activities/_resultats_ambientals.html` (el cos) dins de `activities/environment_overview.html`, que serveix la vista `administration:environment_overview` (`/gestio/medi-ambient/`, T-M02-64 del PILOT).
+- **Contingut:** el resum (residus recollits, activitats amb resultats sobre el total, espècies diferents); la taula «Activitats i sortides» (activitat i tipus, data, projecte, residus, nombre d'espècies, «Registrats» o «Pendents»), que enllaça a la fitxa de resultats de cada una (T-M02-20b); la taula «Documents de recerca» (títol, data i departament), que obre el document per la vista de fitxers privats.
+- **Estats:** buit (cada taula diu que encara no hi ha res; sense resum); càrrega (l'esquelet de la forma de la pàgina i «Carregant els resultats…» per al lector de pantalla, B17); error d'una part (`avis-error` a la part que ha fallat; la resta es mostra); accés denegat (sense AC14, la resposta de sempre de l'administració: «no trobat», sense dir quin permís falta); sessió caducada (la pàgina comuna i, en tornar a entrar, s'hi torna).
+- **Contracte amb el servidor** (carril del PILOT): permís AC14 per rol i objecte, consulta per a la junta (059, editable); la vista dona `resum`, `activitats`, `documents` i, si un servei falla, `activitats_error` o `documents_error` (el comentari del parcial en té el detall). Els enllaços porten a pantalles que tornen a comprovar el permís; obrir un document deixa una fila al registre d'activitat.
+- **Privacitat:** cap persona: ni participants, ni autors de fotos, ni qui ha registrat els resultats, ni qui ha pujat el document. Cap dada de salut (RN-M02-17). Res no es publica (RN-M02-23).
+- **Navegació:** entrada «Resultats ambientals» al grup «Activitats» del menú de l'administració, per a qui té AC14 (la junta inclosa, amb «Cons.»). Dins de la fitxa d'una sortida, l'enllaç del mateix nom porta als resultats d'aquella sortida.
+- **Encara no:** filtres per any o per projecte i exportació; es farien si la junta els demana.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
