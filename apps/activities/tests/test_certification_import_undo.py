@@ -1,6 +1,8 @@
 """Lot i «desfer» de la importació de titulacions (T-M02-31; P-445; P-923, opció més conservadora).
 Només dades inventades: la mostra de `members.imports.cluber_sample`."""
 
+import html
+
 import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
@@ -74,6 +76,6 @@ def test_the_screen_lists_the_batch_and_undoes_it(imported, secretary):  # noqa:
     assert url in client.get(reverse("administration:certification_import")).content.decode()
     assert client.get(url).status_code == 405
     response = client.post(url, {"motiu": "Fitxer equivocat"}, follow=True)
-    assert "s'han esborrat 6 titulacions" in response.content.decode()
+    assert "s'han esborrat 6 titulacions" in html.unescape(response.content.decode())
     assert not DiverCertification.objects.exists()
     assert url not in response.content.decode()  # desfeta: ja no hi ha el formulari
