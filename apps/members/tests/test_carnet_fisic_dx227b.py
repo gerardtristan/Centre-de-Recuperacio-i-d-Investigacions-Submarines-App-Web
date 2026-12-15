@@ -1,10 +1,5 @@
-"""Número de carnet i carnet físic (T-DX-227b; decisió 119, punts 3 a 7).
-
-Tot va darrere de `members.cards.physical_and_number_enabled`, apagat: amb l'interruptor apagat no
-canvia res. Encès: el número de carnet «soci-versió»; amb un preu, la tria «També físic» després
-del carnet digital, un càrrec «carnet» (mai una quota), la comanda que el pagament marca com a
-pagada i la secretaria (P21) com a lliurada. Només dades inventades.
-"""
+"""Número de carnet i carnet físic (T-DX-227b; decisió 119, punts 3 a 7), darrere de
+l'interruptor `members.cards.physical_and_number_enabled`. Només dades inventades."""
 
 import pytest
 from django.core.exceptions import ValidationError
