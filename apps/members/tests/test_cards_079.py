@@ -263,7 +263,8 @@ class TestCaM01104Print:
         for markup in (
             '<section class="no-imprimeix" id="carnet-nou" aria-labelledby="carnet-nou-titol">',
             '<p class="enllacos no-imprimeix">',
-            '<div class="accions no-imprimeix">',
+            # T-DX-233 (P1-4): «Desa com a PDF», en una secció amb títol que no s'imprimeix.
+            '<section class="no-imprimeix" aria-labelledby="carnet-desa-titol">',
         ):
             assert markup in page
 

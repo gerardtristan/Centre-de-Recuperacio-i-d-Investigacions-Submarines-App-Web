@@ -781,3 +781,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
 | [T-DX-232](T-DX-232.md) | Paleta del tema clar: targetes més clares que el fons i planes (P1-1, P-980 A, decisió 118) | 15/12/2026 16:50 | 9162c55b | e2e nova | [A comprovar] |
+| [T-DX-233](T-DX-233.md) | Carnet: enllaços, secció «Desa'l o imprimeix-lo» i un sol «Mostra el QR» (P1-4) | 15/12/2026 16:40 | 41ef04b7 | e2e nova | [A comprovar] |
