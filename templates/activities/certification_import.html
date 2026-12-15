@@ -1,0 +1,75 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M02-31 (RN-M02-32; AC29 amb «Sí», al servidor; sense, «no trobat»): importació de titulacions des de l'exportació de socis de Cluber. Previsualitzar no escriu res; importar torna a llegir el fitxer i exigeix la mateixa empremta, i està apagat per configuració (només a producció, amb còpies). Es mostren el número de registre i el text de la titulació, mai el nom ni el document. Components existents: capçalera, avís, dades, taula i formulari. #}
+{% block title %}{% translate "Importació de titulacions de Cluber" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Titulacions" %}</p>
+    <h1>{% translate "Importació de titulacions de Cluber" %}</h1>
+    <p>{% translate "Llegeix les columnes «Titulacio;» i «Especialitats;» de l'exportació de socis de Cluber. Cada titulació que casa amb un nivell o una especialitat del catàleg s'importa sense verificar; la resta queda a revisar i es carrega a mà a la fitxa de titulacions de la persona." %}</p>
+  </header>
+  {% for message in messages %}
+    {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
+  {% endfor %}
+
+  {% if reception %}
+    <div class="avis avis-error" role="alert"><p>{{ reception }}</p></div>
+  {% elif rejection %}
+    <div class="avis avis-error" role="alert"><h2>{% translate "Fitxer rebutjat" %}</h2><p>{{ rejection }}</p></div>
+  {% elif done %}
+    <div class="avis avis-ok" role="status">
+      <h2>{% translate "Titulacions importades" %}</h2>
+      <p>{% blocktranslate count counter=done.loaded %}S'ha importat {{ counter }} titulació, sense verificar.{% plural %}S'han importat {{ counter }} titulacions, sense verificar.{% endblocktranslate %}
+      {% blocktranslate count counter=done.review %}{{ counter }} queda a revisar.{% plural %}{{ counter }} queden a revisar.{% endblocktranslate %}</p>
+      <p>{% translate "La importació queda al registre d'activitat. Per veure les que queden a revisar, torna a previsualitzar el mateix fitxer." %}</p>
+    </div>
+  {% elif result %}
+    <p class="avis avis-ok" role="status">{% translate "Previsualització feta: no s'ha importat res. El fitxer no s'ha desat." %}</p>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Registres llegits" %}</dt><dd>{{ result.counts.rows }}</dd></div>
+      <div><dt>{% translate "Titulacions noves" %}</dt><dd>{{ result.counts.new }}</dd></div>
+      <div><dt>{% translate "Ja hi són" %}</dt><dd>{{ result.counts.existing }}</dd></div>
+      <div><dt>{% translate "A revisar" %}</dt><dd>{{ result.counts.review }}</dd></div>
+    </dl>
+
+    <p>{% translate "Les «a revisar» no s'importen: la secretaria les carrega a mà amb el número de registre (la capçalera és el registre 1)." %}</p>
+    <table class="taula">
+      <caption>{% translate "Titulacions del fitxer" %}</caption>
+      <thead><tr><th scope="col">{% translate "Registre" %}</th><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Text de Cluber" %}</th><th scope="col">{% translate "Resultat" %}</th></tr></thead>
+      <tbody>
+        {% for row, kind, text, outcome, reason in items %}
+          <tr><th scope="row" class="cel-nom">{{ row }}</th><td data-etiqueta="{% translate 'Tipus' %}">{{ kind }}</td><td data-etiqueta="{% translate 'Text de Cluber' %}">{{ text|default:"—" }}</td>
+            <td data-etiqueta="{% translate 'Resultat' %}" class="cel-valor">{% if outcome == "review" %}<span class="estat estat-avis">{% translate "A revisar" %}</span> {{ reason }}{% elif outcome == "new" %}<span class="estat estat-ok">{% translate "Nova" %}</span>{% else %}{% translate "Ja hi és" %}{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="4">{% translate "Cap titulació al fitxer." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>{% translate "Aquesta previsualització queda al registre d'activitat, només amb els recomptes." %}</p>
+  {% endif %}
+
+  <form class="formulari targeta" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="camp">
+      <label for="id_fitxer">{% translate "Fitxer de Cluber" %}</label>
+      <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-describedby="ajuda-fitxer">
+      <p class="ajuda" id="ajuda-fitxer">{% translate "L'exportació de socis: CSV separat per «;» o Excel (.xlsx), d'1 MiB com a màxim. Només es llegeixen el número de soci, el document i les dues columnes de titulacions; la d'IBAN no es llegeix. Fora de producció, només fitxers inventats." %}</p>
+    </div>
+    {% if result and not result.rejected and result.counts.new %}
+      <input type="hidden" name="empremta" value="{{ result.fingerprint }}">
+      {% if allowed %}
+        <p>{% translate "Per importar, torna a triar el mateix fitxer: si no és el mateix, no s'importa res." %}</p>
+      {% else %}
+        <p>{% translate "La importació de titulacions de Cluber no està activada: només es fa a producció, amb còpies de seguretat." %}</p>
+      {% endif %}
+    {% endif %}
+    <div class="accions">
+      <button class="boto{% if not result or result.rejected or not result.counts.new or not allowed %} boto-principal{% endif %}" type="submit" name="accio" value="previsualitza">{% translate "Previsualitza" %}</button>
+      {% if allowed and result and not result.rejected and result.counts.new %}
+        <button class="boto boto-principal" type="submit" name="accio" value="importa">{% translate "Importa les titulacions" %}</button>
+      {% endif %}
+    </div>
+  </form>
+{% endblock %}

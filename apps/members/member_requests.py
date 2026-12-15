@@ -242,6 +242,8 @@ def downgrade_problem(member) -> str:
     """Per què aquest soci no pot demanar el pas a simpatitzant, o "" si pot (CA-M01-68 i 71)."""
     if member.status != Member.Status.ACTIVE or not member.type.full_rights:
         return _("Només un soci de ple dret actiu pot demanar el pas a simpatitzant.")
+    if open_leaves(member).exists():  # T-DX-224a (F6): pendent o programada
+        return _("Tens una baixa demanada: no pots demanar el pas a simpatitzant.")
     if accepted_downgrade(member) is not None:
         return _("Ja tens el pas a simpatitzant acceptat. S'aplicarà en la pròxima renovació.")
     from .instalments import has_unpaid_instalments

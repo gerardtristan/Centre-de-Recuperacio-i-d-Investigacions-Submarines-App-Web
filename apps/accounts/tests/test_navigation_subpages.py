@@ -39,6 +39,7 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    "administration:certification_import",  # T-M02-31, fins que DISSENY la pengi del menú
 }
 
 
