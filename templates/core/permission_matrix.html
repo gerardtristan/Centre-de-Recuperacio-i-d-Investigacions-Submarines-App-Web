@@ -6,15 +6,21 @@
 {% block content %}
   {# T-RP-03: editor de permisos dels rols (059 i 060; RN-RP-03 a 11), amb el disseny de l'Avisador (T-DX-19). Seguretat i privacitat: només M3b, protegit i exclusiu de l'administrador, comprovat al servidor (la resta de rols, també el President, «no trobat»). «Mostra el resum» i «Torna a la configuració inicial» no desen res; desar és un POST amb CSRF, nota, casella de revisió i un codi TOTP nou. Les files protegides no tenen cap control i una petició directa que les toqui es rebutja. Només surten noms d'usuari, rols i permisos, cap dada personal. #}
   <section class="avisador">
-    <h1>{% translate "Rols i permisos" %}</h1>
-    <p class="avisador-intro">{% translate "Què pot fer cada rol. Un canvi val per a tots els comptes que tenen el rol, a partir de la petició següent." %}</p>
+    {# T-DX-250 (auditoria T-DX-220, P2): la capçalera comuna, sense targeta, i la matriu a tota l'amplada #}
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{% translate "Seguretat i RGPD" %}</p>
+      <h1>{% translate "Rols i permisos" %}</h1>
+      <p>{% translate "Què pot fer cada rol. Un canvi val per a tots els comptes que tenen el rol, a partir de la petició següent." %}</p>
+    </header>
     {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
     {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
     <div class="avis avis-sistema">
       <strong>{% translate "Només l'Administrador edita els permisos" %}</strong>
       {% translate "Les files protegides no es poden canviar des d'aquí (decisió 059), i cap canvi no pot deixar la plataforma sense cap administrador operatiu." %}
     </div>
-    <form class="formulari" method="get" action="">
+    <form class="formulari barra-filtres" method="get" action="">
+      <fieldset class="filtres">
+      <legend class="visualment-amagat">{% translate "Filtres" %}</legend>
       <div class="camp">
         <label for="filtre-modul">{% translate "Mòdul" %}</label>
         <select id="filtre-modul" name="modul">
@@ -29,14 +35,15 @@
         </select>
         <p class="ajuda">{% translate "Al mòbil, tria un sol rol. Canviar el filtre descarta els canvis que no has desat." %}</p>
       </div>
+      </fieldset>
       <div class="accions"><button class="boto" type="submit">{% translate "Mostra" %}</button></div>
     </form>
-    <form class="formulari" method="post" action="" novalidate>
+    <form class="formulari avisador-formulari" method="post" action="" novalidate>
       {% csrf_token %}
       <input type="hidden" name="version" value="{{ version }}">
       <div class="avisador-cols">
         <div class="avisador-matriu" role="region" tabindex="0" aria-label="{% translate 'Matriu de permisos' %}">
-          <table class="taula">
+          <table class="taula taula-graella">
             <caption>{% blocktranslate with number=version %}Matriu de permisos, versió {{ number }}{% endblocktranslate %}</caption>
             <thead>
               <tr>
