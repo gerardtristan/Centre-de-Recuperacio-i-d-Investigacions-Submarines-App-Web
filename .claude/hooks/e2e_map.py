@@ -738,6 +738,12 @@ MAP = {
         "templates/previews/avaries_material.html",
         "templates/previews/publicar_activitat.html",
     ),
+    "test_formularis_publics_dx251.py": (
+        "templates/members/join.html",
+        "templates/website/contact.html",
+        "templates/website/newsletter.html",
+        "templates/website/newsletter_link.html",
+    ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),

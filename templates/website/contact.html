@@ -2,6 +2,7 @@
 {% load i18n static %}
 {# T-M07-11 (P-M07-D; RN-M07-07 i 08; CA-M07-11): contacte amb motiu. Només amb `website.contact_enabled` encès; si no, «no trobat». Dades mínimes (nom, correu i missatge, sense IP) i la política de privacitat. La resposta és sempre la mateixa i no diu res del correu. Robots: el camp «web» és un parany amagat (també als lectors de pantalla) i `started` porta l'hora signada; cap servei de tercers. Sense wireframe propi ni recurs assignat (T-M07-01; DX): segueix «Demana la llicència». #}
 {% block title %}{% translate "Contacte" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-estret{% endblock %}{# T-DX-251 (auditoria, P2): els formularis públics, a l'amplada de /entrar/ #}
 {% block titol_zona %}{% translate "Contacte" %}{% endblock %}
 {% block content %}
   <h1>{% translate "Escriu al club" %}</h1>

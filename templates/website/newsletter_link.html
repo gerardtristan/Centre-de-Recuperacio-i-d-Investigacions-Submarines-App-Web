@@ -2,6 +2,7 @@
 {% load i18n %}
 {# T-M07-13 (CA-M07-07 i 09) i T-M07-33 (108, C.5; wireframe `design/wireframes/butlleti-baixa.html`): les pàgines dels enllaços del correu del butlletí, sense sessió. Confirmar i donar-se de baixa demanen prémer el botó (POST, amb CSRF): obrir l'enllaç no fa res. La baixa és el primer botó i l'únic principal; les alternatives (P-428) van plegades a sota i no fan falta. La pàgina diu el mateix si la subscripció era activa o ja de baixa (RN-M07-08) i no mostra l'adreça. #}
 {% block title %}{% translate "Butlletí" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-estret{% endblock %}{# T-DX-251 (auditoria, P2): els formularis públics, a l'amplada de /entrar/ #}
 {% block titol_zona %}{% translate "Butlletí" %}{% endblock %}
 {% block content %}
   {% if unsubscribe_ask %}
