@@ -1,7 +1,7 @@
 # 085. Respostes del responsable a les preguntes pendents de T-M00 i T-M01
 
 - **Data:** 12/11/2026
-- **Estat:** Acceptada (responsable del projecte, 12/11/2026)
+- **Estat:** Acceptada (responsable del projecte, 12/11/2026). **Substituïda en el remitent per la [116](116-domini-del-correu-cris1954-cat.md)** (14/12/2026): els correus surten de cris@cris1954.cat (I-2 i advertiment 1).
 - **Origen:** document de preguntes agrupades per destinatari de l'11/11/2026 (codis J, T, S, G, A i I).
 
 ## Qui respon
