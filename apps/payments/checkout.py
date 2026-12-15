@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.accounts.models import Account
@@ -58,6 +59,12 @@ logger = logging.getLogger(__name__)
 # tanqui, i una confirmació que arribi tard es processa com qualsevol altra.
 PENDING, IN_PROGRESS, PAID, FAILED, CLOSED = "pending", "in_progress", "paid", "failed", "closed"
 TIMED_OUT = "timed_out"
+# P-982 (opció A, decisió 117; P0-5, F3): una targeta sense confirmació del banc passats els minuts
+# de l'ajust. «No tornis a pagar»: cap botó ni intent nou fins que el tresorer el decideixi.
+CARD_REVIEW = "card_review"
+CARD = PaymentAttempt.Method.CARD
+CARD_REVIEW_ENABLED = "payments.card_unconfirmed_review_enabled"  # D2: apagat
+CARD_REVIEW_MINUTES = "payments.card_unconfirmed_minutes"
 
 
 class NotOwnCharge(attempts.ChargeNotPayable):
@@ -94,6 +101,8 @@ def payment_status(charge: Charge) -> PaymentStatus:
     if stored.status != Charge.Status.PENDING:
         return PaymentStatus(CLOSED, last)
     status = last.status if last else None
+    if _card_under_review(last):
+        return PaymentStatus(CARD_REVIEW, last)
     if status == S.IN_PROGRESS and _timed_out(last):
         return PaymentStatus(TIMED_OUT, last)
     if status in (S.IN_PROGRESS, S.SENT_TO_BANK):
@@ -109,6 +118,50 @@ def _timed_out(attempt: PaymentAttempt) -> bool:
     if attempt.method != BIZUM:
         return False
     return attempt.created_at <= timezone.now() - timedelta(minutes=attempt.ui_timeout_minutes)
+
+
+def _card_under_review(attempt: PaymentAttempt | None) -> bool:
+    """P-982, amb l'interruptor encès: l'últim intent és una targeta «a revisar», o «en curs» des
+    de fa més minuts dels de l'ajust (l'escombrada encara no hi ha passat). Apagat, mai."""
+    waiting = attempt is not None and attempt.method == CARD
+    if not waiting or attempt.status not in (S.IN_PROGRESS, S.TO_REVIEW):
+        return False
+    if not business_settings.get(CARD_REVIEW_ENABLED):
+        return False
+    return attempt.status == S.TO_REVIEW or attempt.created_at <= _card_limit()
+
+
+def _card_limit():
+    return timezone.now() - timedelta(minutes=business_settings.get(CARD_REVIEW_MINUTES))
+
+
+def review_unconfirmed_cards() -> int:
+    """P-982 (opció A): l'escombrada de la cua. Amb l'interruptor encès, cada intent amb targeta
+    «en curs» de fa més minuts dels de l'ajust passa a «a revisar», amb el motiu i l'avís al
+    tresorer (`processing.mark_for_review`). Cap reintent ni cap diner: una notificació que arribi
+    després es tracta com la de qualsevol intent «a revisar» (`processing.settle`). Torna quants."""
+    if not business_settings.get(CARD_REVIEW_ENABLED):
+        return 0
+    minutes = business_settings.get(CARD_REVIEW_MINUTES)
+    reason = _(
+        "Pagament amb targeta sense confirmació del banc passats %(minutes)s minuts. Comprova "
+        "l'ordre al proveïdor abans de decidir; al soci se li ha dit que no torni a pagar."
+    ) % {"minutes": minutes}
+    stale = PaymentAttempt.objects.filter(method=CARD, status=S.IN_PROGRESS)
+    done = 0
+    for pk, charge_id in stale.filter(created_at__lte=_card_limit()).values_list("pk", "charge_id"):
+        try:
+            with transaction.atomic():
+                # El càrrec i després l'intent, com `processing.settle`: una notificació espera.
+                Charge.objects.select_for_update().get(pk=charge_id)
+                attempt = PaymentAttempt.objects.select_for_update().get(pk=pk)
+                if attempt.status != S.IN_PROGRESS:
+                    continue
+                processing.mark_for_review(attempt, None, reason)
+                done += 1
+        except Exception:  # un error en un intent no atura els altres; es torna a provar
+            logger.exception("No s'ha pogut deixar a revisar l'intent %s", pk)
+    return done
 
 
 def transfer_iban() -> str:
@@ -235,6 +288,8 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
         if not _owns(actor, stored):
             raise NotOwnCharge
         by, payer = _payer(actor)
+        if _card_under_review(stored.attempts.order_by("-created_at", "-pk").first()):
+            raise attempts.AttemptInProgress  # P-982: «no tornis a pagar»
         if method == TRANSFER:
             return _start_transfer(stored, by, payer)
         provider = get_provider()

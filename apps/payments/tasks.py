@@ -22,6 +22,14 @@ def safety_net(timestamp: int) -> None:
     processing.safety_net()
 
 
+# Cada 5 minuts: les targetes sense confirmació del banc passen a «a revisar» (P-982, opció A;
+# no fa res amb l'interruptor apagat).
+@app.periodic(cron="*/5 * * * *")
+@app.task(name="payments.review_unconfirmed_cards", queue="maintenance")
+def review_unconfirmed_cards(timestamp: int) -> None:
+    checkout.review_unconfirmed_cards()
+
+
 # Cada dia, de matinada: caduca els mandats sense cobraments en 36 mesos (T-M05a-15; RN-M05a-08).
 @app.periodic(cron="40 4 * * *")
 @app.task(name="payments.expire_mandates", queue="maintenance")

@@ -8,9 +8,9 @@
     <span class="tramite-marca" aria-hidden="true">1</span><span>{% translate "Tria com pagar" %}</span>
     <span class="visualment-amagat">{% if state == 'pending' %}{% translate "(ara)" %}{% else %}{% translate "(fet)" %}{% endif %}</span>
   </li>
-  <li class="tramite-pas {% if state == 'in_progress' %}es-actual{% elif state == 'paid' %}es-fet{% elif state == 'failed' or state == 'timed_out' %}es-avis{% endif %}"{% if state == 'in_progress' or state == 'failed' or state == 'timed_out' %} aria-current="step"{% endif %}>
+  <li class="tramite-pas {% if state == 'in_progress' or state == 'card_review' %}es-actual{% elif state == 'paid' %}es-fet{% elif state == 'failed' or state == 'timed_out' %}es-avis{% endif %}"{% if state == 'in_progress' or state == 'card_review' or state == 'failed' or state == 'timed_out' %} aria-current="step"{% endif %}>
     <span class="tramite-marca" aria-hidden="true">{% if state == 'failed' or state == 'timed_out' %}!{% else %}2{% endif %}</span><span>{% translate "Confirmació del proveïdor" %}</span>
-    <span class="visualment-amagat">{% if state == 'in_progress' %}{% translate "(ara)" %}{% elif state == 'paid' %}{% translate "(fet)" %}{% elif state == 'failed' or state == 'timed_out' %}{% translate "(no s'ha completat)" %}{% endif %}</span>
+    <span class="visualment-amagat">{% if state == 'in_progress' or state == 'card_review' %}{% translate "(ara)" %}{% elif state == 'paid' %}{% translate "(fet)" %}{% elif state == 'failed' or state == 'timed_out' %}{% translate "(no s'ha completat)" %}{% endif %}</span>
   </li>
   <li class="tramite-pas {% if state == 'paid' %}es-fet es-final{% endif %}">
     <span class="tramite-marca" aria-hidden="true">{% if state == 'paid' %}✓{% else %}3{% endif %}</span><span>{% translate "Pagament completat" %}</span>
