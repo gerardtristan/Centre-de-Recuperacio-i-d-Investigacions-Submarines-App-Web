@@ -10,8 +10,8 @@ RN-M02-32; AC29, P-459 i decisió 105).
 La Junta té AC29 de només consulta: no en carrega ni en verifica cap. Sense el permís, «no
 trobat». Ningú no carrega ni verifica les seves pròpies titulacions (conflicte d'interès, com a
 la fitxa del soci, S-M01-22). Tot queda al registre d'activitat, només amb identificadors (cap
-nom ni número). La importació des de Cluber continua esperant la mostra (Q-23). La pantalla és
-`views/admin_certifications.py` (T-M02-52b).
+nom ni número). La importació des de Cluber és `certification_import.py` (T-M02-31). La pantalla
+és `views/admin_certifications.py` (T-M02-52b).
 """
 
 from django.core.exceptions import ValidationError

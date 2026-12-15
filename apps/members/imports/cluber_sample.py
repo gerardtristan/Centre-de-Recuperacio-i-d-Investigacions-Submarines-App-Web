@@ -20,6 +20,21 @@ SAMPLE_QUOTAS = (
     ("Quota familiar 50€.", "50"),  # cap tipus amb aquest preu: pendent
     ("Quota juvenil 35€", "35"),  # pel nom si hi ha el tipus «Juvenil»
 )
+# Titulacions inventades (T-M02-31; P-945): les proves de la importació de titulacions creen el
+# catàleg amb aquests noms. Cel·les buides, majúscules, accents, diverses en una cel·la i noms
+# que no casen amb el catàleg (queden «a revisar»).
+SAMPLE_LEVELS = ("Bussejador Inventat Una Estrella", "Bussejador Inventat Dues Estrelles")
+SAMPLE_SPECIALITIES = ("Nitrox Inventat", "Fotografia Submarina Inventada")
+SAMPLE_TITLES = (
+    ("", ""),
+    ("Bussejador Inventat Una Estrella", "Nitrox Inventat"),
+    ("BUSSEJADOR INVENTAT DUES ESTRELLES", ""),
+    (
+        "bussejador inventat una estrella, Bussejador Inventat Dues Estrelles",
+        "Fotografía submarina inventada / Especialitat Inexistent Inventada",
+    ),
+    ("Titulació Inventada Desconeguda", ""),
+)
 NAMES = ("Àngels", "Jordi", "Núria", "Pere", "Mònica", "Ferran", "Laia", "Iñaki")
 
 
@@ -44,6 +59,7 @@ def sample_records(count=40):
     rows = []
     for n in range(1, count + 1):
         quota, total = SAMPLE_QUOTAS[n % len(SAMPLE_QUOTAS)]
+        levels, specialities = SAMPLE_TITLES[n % len(SAMPLE_TITLES)]
         rows.append(
             {
                 "Nº Soci": str(n),
@@ -68,6 +84,8 @@ def sample_records(count=40):
                 "Data d'inscripció": "" if n % 6 == 0 else f"{n % 28 + 1}/{n % 12 + 1}/2010",
                 "Data de Naixament": "" if n % 4 == 0 else f"{n % 28 + 1:02d}/05/1980",
                 "Edat": "46",
+                "Titulacio;": levels,
+                "Especialitats;": specialities,
                 "idInterno": f"cl-{n:05d}",
                 cluber.IMAGE_CONSENT: "Sí" if n % 2 else "No",
             }
