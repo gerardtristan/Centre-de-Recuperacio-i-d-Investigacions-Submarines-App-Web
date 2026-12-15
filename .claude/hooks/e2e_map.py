@@ -783,6 +783,11 @@ MAP = {
         "templates/previews/fotos.html",
         "static/css/fototeca.css",
     ),
+    "test_calendari_dia_dx258.py": (
+        "templates/previews/calendari_dia.html",
+        "static/css/asueto.css",
+        "apps/previews/screens/calendari_dia.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
