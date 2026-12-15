@@ -4,14 +4,15 @@
 .teletipo { padding: var(--e-4); background: var(--c-superficie); border-radius: var(--r-xl); }
 .teletipo h1 { margin-top: var(--e-4); }  /* sota l'etiqueta «En construcció» */
 .teletipo-app { display: grid; gap: var(--e-4); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.teletipo-lateral { padding: var(--e-2); border-radius: var(--r-l); background: var(--c-lateral-fons); color: var(--c-lateral-text); }
+/* T-DX-255: la llista, a la superfície estàndard (abans, fosca dins la targeta grisa) */
+.teletipo-lateral { padding: var(--e-2); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-fons); }
 .teletipo-converses { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-1); }
 .teletipo-fila {
   display: flex; align-items: center; gap: var(--e-2); inline-size: 100%; min-block-size: var(--tactil);
   padding: var(--e-1) var(--e-3); border: 0; border-radius: var(--r-m); background: transparent;
   color: inherit; font: inherit; text-align: start;
 }
-.teletipo-fila[aria-current] { background: var(--c-lateral-text); color: var(--c-lateral-fons); }
+.teletipo-fila[aria-current] { background: var(--c-pindola); box-shadow: inset var(--v-activa) 0 0 var(--c-accent); }
 .teletipo-fila-t { display: grid; flex: 1; min-inline-size: 0; font-weight: var(--p-semi); }
 .teletipo-fila-t small { font-size: var(--t-xs); font-weight: var(--p-normal); }
 .teletipo-compte {
@@ -41,6 +42,10 @@
 
 @media (min-width: 600px) {
   .teletipo { padding: var(--e-5); }
+}
+/* T-DX-255: J i K només amb teclat; al mòbil o en pantalla tàctil, la drecera no es diu */
+@media (max-width: 599px), (hover: none) {
+  .teletipo-drecera { display: none; }
 }
 @media (min-width: 1024px) {
   .teletipo-app { grid-template-columns: calc(var(--e-8) * 4) minmax(0, 1fr); align-items: start; }

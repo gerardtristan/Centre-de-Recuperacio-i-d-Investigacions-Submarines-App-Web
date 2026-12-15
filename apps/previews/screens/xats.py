@@ -6,7 +6,7 @@ TITLE = _("Xats")
 CONTEXT = {
     # Converses d'exemple: per activitat (només hi entren els inscrits i qui la gestiona) i generals
     "chats": [
-        {"name": _("Sortida de dissabte"), "kind": _("Activitat"), "unread": 3, "current": True},
+        {"name": _("Sortida de dissabte"), "kind": _("Activitat"), "unread": 2, "current": True},
         {"name": _("Curs d'iniciació"), "kind": _("Activitat"), "unread": 0, "current": False},
         {"name": _("Secretaria del club"), "kind": _("General"), "unread": 1, "current": False},
     ],
