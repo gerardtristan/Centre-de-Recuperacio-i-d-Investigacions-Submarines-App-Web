@@ -66,6 +66,7 @@ figure { margin: 0; }
    de desbordar a 320 px (trobat a la T-DX-14 amb una llicència declarada pel soci): ho fa sol, és text */
 .taula td .estat { white-space: normal; }
 .taula .cel-nom { text-align: left; font-weight: var(--p-semi); font-size: var(--t-m); }
+.taula .cel-nom .text-2 { font-weight: var(--p-normal); font-size: var(--t-s); }  /* T-DX-247: la segona línia del nom (una nota, una descripció) no és negreta */
 .taula td.cel-accions > .accions { justify-content: flex-end; }
 .taula td.cel-accions::before { content: none; }
 /* T-DX-78: la fila buida (una cel·la amb colspan i sense etiqueta) va a l'esquerra (V13), i un

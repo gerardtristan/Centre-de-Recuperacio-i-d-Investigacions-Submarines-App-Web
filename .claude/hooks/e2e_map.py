@@ -725,6 +725,10 @@ MAP = {
         "templates/previews/blocs_web.html",
         "templates/previews/selector_persones.html",
     ),
+    "test_projectes_dx247.py": (
+        "apps/previews/screens/projectes.py",
+        "templates/previews/projectes.html",
+    ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),

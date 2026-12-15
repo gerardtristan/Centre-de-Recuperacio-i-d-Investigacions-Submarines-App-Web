@@ -227,10 +227,10 @@ Entrar, codi de doble factor, seguretat del compte, verificar el correu, canviar
 | Verificació del carnet | Funcional | Autentico |
 | Pagament de convidat | Funcional | Tramite |
 | Portada | En construcció | Oleaje, Desfile, Eclipse |
-| Projectes | En construcció | Vistazo, Desfile |
+| Projectes | En construcció | Desfile; Vistazo, retirat a la T-DX-247 (una `taula` amb estat, responsable i darrera actualització) |
 | Sortides i cursos, una activitat | En construcció | Marcador, Camilla, Comanda, Convite |
 | Preguntes freqüents (`/ajuda/`) | Funcional (T-M07-09) | Recoveco |
-| Notícies (`/noticies/`) | Funcional (T-M07-08); les fotos, darrere de `website.public_images_enabled`, apagat | Llista: Vistazo (la finestra de foto) quan s'encengui l'interruptor de les fotos; fins llavors, targetes en `graella-targetes`. Detall: article de lectura, sense recurs; Pregon, només a l'editor (vista prèvia en compartir). T-DX-147 |
+| Notícies (`/noticies/`) | Funcional (T-M07-08); les fotos, darrere de `website.public_images_enabled`, apagat | Llista: Vistazo (la finestra de foto) quan s'encengui l'interruptor de les fotos (retirat a la T-DX-247: la finestra no funciona amb el dit; caldrà una altra peça); fins llavors, targetes en `graella-targetes`. Detall: article de lectura, sense recurs; Pregon, només a l'editor (vista prèvia en compartir). T-DX-147 |
 | Contacte (`/contacte/`) | Funcional (T-M07-11), apagat fins que s'encén `website.contact_enabled` | Cap, de moment (T-DX-119): formulari, Errata i textos legals del sistema, com «Demana la llicència». Quan l'ajuda pública tingui preguntes, Recoveco al costat del formulari (`amb-columna-lateral`), perquè qui escriu trobi abans la resposta |
 | Butlletí | En construcció | Marcador |
 
@@ -307,7 +307,7 @@ Fet el 24/11/2026 amb `master` a `ef4c05b4`, per encàrrec del propietari del ma
 | Oleaje | Funcional (portada del soci) i en construcció (`portada_publica`) | Portada de la web pública (07), amb el carril del 07 | encàrrec del 07 |
 | Eclipse | Funcional (selector de tema) | — | — |
 | Duermevela | Funcional (motor de tema) | — | — |
-| Vistazo | En construcció (`projectes`) | Departament d'Història (11), més endavant | — |
+| Vistazo | Retirat (T-DX-247; auditoria T-DX-220, P2): la imatge només sortia en passar-hi el ratolí | — | — |
 | Recoveco | Funcional (textos d'ajuda de la fitxa, el perfil i els ajustos) i en construcció (`ajuda`) | Ajuda de la web pública (07), amb el carril del 07 | encàrrec del 07 |
 | Apoderado | En construcció (`avisos_junta`) | Avisos de la junta (01). Fora de la fase 2 | — |
 | Gastos | En construcció (`finances_ambit`) | Marge d'una activitat i despeses (09). Finances per àmbit: el servei de l'informe per departament existeix (T-M09-14), però no té pantalla; en construcció fins que el pilot la faci | T-DX-106, T-DX-107 |
