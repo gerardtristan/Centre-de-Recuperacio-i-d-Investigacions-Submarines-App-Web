@@ -1,16 +1,10 @@
 """Número de carnet i carnet físic (decisió 119, punts 3 a 7; T-DX-227b; RN-M01-25).
 
-Tot va darrere de l'ajust `members.cards.physical_and_number_enabled`, que neix apagat i no
-s'encén a producció sense la resposta de la junta (P-999). Apagat, no canvia res.
-
-- **Número de carnet:** número de soci i versió del carnet («504-2»), calculat de
-  `MemberCard.version`, sense cap camp nou. La verificació pública no el mostra (RN-M01-26).
-- **Carnet físic:** després d'emetre el digital, el soci pot triar «També físic» si l'ajust del
-  preu no és 0. Es crea un càrrec del tipus «carnet» amb el servei de càrrecs de la 00, al
-  departament de l'ajust (buit: «General»), que es paga com un pagament puntual: mai per
-  domiciliació (017 i 058; les remeses només agafen quotes).
-- **Comanda:** `on_charge_paid` (subscriptor de `charge.paid`) hi posa la data de pagament, i la
-  secretaria, amb P21, la marca com a lliurada; totes dues coses deixen registre.
+Tot va darrere de l'ajust `members.cards.physical_and_number_enabled`, apagat (no s'encén a
+producció sense la junta, P-999). El número de carnet és «soci-versió», de `MemberCard.version`;
+la verificació pública no el mostra (RN-M01-26). El físic és un càrrec «carnet» (servei de
+càrrecs de la 00, departament de l'ajust o «General»), pagament puntual i mai domiciliació (017
+i 058). `on_charge_paid` marca la comanda com a pagada i la secretaria (P21), com a lliurada.
 """
 
 from django.core.exceptions import ValidationError

@@ -84,15 +84,11 @@ def test_switched_off_nothing_changes(make_admin):  # noqa: F811
 
 
 def test_switched_on_the_card_shows_its_number_and_a_new_card_a_new_number(switch_on):
+    """Amb el preu a 0, el físic no s'ofereix: el carnet nou torna a «El meu carnet»."""
     member, client, _account = member_with_card()
     assert f"{member.member_number}-1" in client.get(reverse(CARD)).content.decode()
-    client.post(reverse(RENEW), {"entenc": "1"})
-    assert f"{member.member_number}-2" in client.get(reverse(CARD)).content.decode()
-
-
-def test_with_price_zero_the_physical_card_is_not_offered(switch_on):
-    _member, client, _account = member_with_card()
     assert client.post(reverse(RENEW), {"entenc": "1"}).url == reverse(CARD)
+    assert f"{member.member_number}-2" in client.get(reverse(CARD)).content.decode()
     assert client.get(reverse(PHYSICAL)).status_code == 404
 
 
