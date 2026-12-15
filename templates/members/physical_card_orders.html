@@ -17,7 +17,7 @@
         {% for row in rows %}
           <tr>
             <th scope="row" class="cel-nom">{{ row.order.card.member.person }}</th>
-            <td data-etiqueta="{% translate 'Carnet' %}" class="codi">{{ row.number }}{% if row.order.card.revoked_at %} <span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Revocat" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Carnet' %}"><span class="codi">{{ row.number }}</span>{% if row.order.card.revoked_at %} <span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Revocat" %}</span>{% endif %}</td>
             <td data-etiqueta="{% translate 'Pagat el' %}">{{ row.order.paid_at|date:"d/m/Y" }}</td>
             <td data-etiqueta="{% translate 'Lliurar abans del' %}">{{ row.deliver_by|date:"d/m/Y" }}</td>
             <td><form method="post" action="{% url 'administration:physical_card_delivered' row.order.pk %}">{% csrf_token %}<button class="boto boto-petit" type="submit">{% translate "Marca com a lliurat" %}<span class="visualment-amagat"> · {{ row.number }}</span></button></form></td>
