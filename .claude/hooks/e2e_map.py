@@ -703,6 +703,11 @@ MAP = {
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
     ),
+    "test_guardades_dx252.py": (
+        "templates/previews/guardades.html",
+        "templates/previews/_marcador_targeta.html",
+        "static/css/marcador.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
