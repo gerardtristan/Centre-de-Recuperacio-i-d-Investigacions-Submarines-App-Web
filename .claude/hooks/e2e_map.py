@@ -802,6 +802,12 @@ MAP = {
         "static/css/cartola.css",
         "apps/previews/screens/pendents_antiguitat.py",
     ),
+    "test_safata_avisos_dx302.py": (
+        "templates/previews/avisos_junta.html",
+        "apps/previews/screens/avisos_junta.py",
+        "static/css/baliza.css",
+        "static/css/apoderado.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",

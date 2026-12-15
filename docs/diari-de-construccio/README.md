@@ -812,3 +812,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-259](T-DX-259.md) | Factures sense formulari mentre la facturació és desactivada (auditoria P2) | 15/12/2026 23:00 | d3ccc722 | e2e nova | [A comprovar] |
 | [T-DX-300](T-DX-300.md) | Finances per àmbit, la taula primer i l'anell plegat (auditoria P2) | 15/12/2026 23:33 | 5ebf8c4f | e2e nova | [A comprovar] |
 | [T-DX-301](T-DX-301.md) | Pendents per antiguitat, una fila per càrrec i els trams com a filtre (auditoria P2) | 15/12/2026 23:03 | 6fd80a16 | e2e nova | [A comprovar] |
+| [T-DX-302](T-DX-302.md) | Una sola safata d'avisos i novetats, amb un sol botó principal (auditoria P2) | 15/12/2026 23:34 | a02476bf | e2e nova | [A comprovar] |

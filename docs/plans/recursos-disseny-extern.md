@@ -321,7 +321,7 @@ Fet el 24/11/2026 amb `master` a `ef4c05b4`, per encàrrec del propietari del ma
 | Teletipo | Funcional (drecera de la conciliació) i en construcció (`xats`) | Xats (10), després | — |
 | Amanuense | En construcció (`xats`) | Xats (10), després | — |
 | Solape | Enlloc (cap CSS) | Xocs del calendari de l'administració (02). El pla no té encavalcaments: primer al sistema de disseny i a la pantalla en construcció del calendari | T-DX-113 |
-| Baliza | Funcional (pista del carnet) i en construcció (`novetats`) | — | — |
+| Baliza | Funcional (pista del carnet); la pantalla `novetats` es va retirar a la T-DX-302 (les novetats són a `avisos-junta`) | — | — |
 | Parrilla | Funcional (reixa de l'inici de l'administració) i en construcció (`dashboard`) | Dashboard (08), quan el pilot en faci la pantalla | T-DX-115 |
 | Probador | En construcció (`editor_web`) | Editor de la web (07), amb el carril del 07 | T-DX-114 (encàrrec del 07) |
 | Fototeca | En construcció (`fotos`) | Biblioteca de fotos de la web (07), amb el carril del 07 | encàrrec del 07 |

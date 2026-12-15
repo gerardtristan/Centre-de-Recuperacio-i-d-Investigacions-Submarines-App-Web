@@ -988,8 +988,8 @@ Com es fa una pantalla del carril de disseny que encara no funciona (etiqueta i 
 
 ### T-DX-09 Baliza: novetats i avisos
 Del recurs Baliza ([pla dels recursos externs](plans/recursos-disseny-extern.md)): la baliza al costat del que és nou, la nota que s'obre i la píndola amb el comptador. Lloc: el centre d'avisos del soci (P-98, resposta C).
-- **Peça:** `static/css/baliza.css`. `baliza-pindola` (comptador «N novetats per descobrir»), `baliza-punt` (la baliza, de `--c-accent`, amb **un sol batec en aparèixer**, no continu, D20) i `baliza-item` (un `details` per novetat: la nota i «Entès» s'obren a sota; les vistes, amb ✓ i el text secundari).
-- **Pantalla:** `/en-construccio/novetats/`, «Novetats i avisos», a l'àrea del soci, amb tres novetats d'exemple.
+- **Peça:** `static/css/baliza.css`. `baliza-pindola` (una píndola amb text) i `baliza-punt` (la baliza, de `--c-accent`, amb **un sol batec en aparèixer**, no continu, D20). Les fa servir la pista del carnet. `baliza-item` es va treure a la T-DX-302: cada novetat és un `apoderado-avis` (T-DX-42).
+- **Pantalla:** retirada a la T-DX-302 (auditoria T-DX-220, P2): «Novetats» feia la mateixa feina que «Avisos de la junta», i les novetats, amb data, són ara una secció d'«Avisos i novetats» (T-DX-42).
 - **Quan funcioni:** una novetat no mostrarà mai dades d'una altra persona, i el navegador només recordarà quins identificadors s'han vist (pla dels recursos externs). «Entès» i les preferències (Avisador) són d'aquella tasca.
 - **Del recurs no s'hi fa:** el batec continu (D20), el marc que ensenya un element de la pantalla ni «Amagar consells».
 
@@ -1125,7 +1125,7 @@ Del recurs Deposito ([pla dels recursos externs](plans/recursos-disseny-extern.m
 ### T-DX-42 Apoderado: avisos i textos legals
 Del recurs Apoderado ([pla dels recursos externs](plans/recursos-disseny-extern.md)): l'avís que passa a llegit en obrir-lo, el que demana confirmar la lectura amb un toc i queda confirmat amb el dia i l'hora, i l'acceptació que no es fa dues vegades. Lloc: l'àrea del soci (01), per confirmar la lectura dels avisos de la junta i acceptar els textos legals (P-91, resposta A); les autoritzacions d'activitat són de la 02.
 - **Peça:** `static/css/apoderado.css`. `apoderado-avis` (un `details` per avís, amb `es-confirmar`, `es-confirmat` o `es-llegit`; l'estat és una `estat` amb text: «Cal confirmar», «✓ Confirmat», «Llegit») i `apoderado-legal` (la versió acceptada amb la data o, amb `es-nou`, la casella «He llegit i accepto» i «Acceptar»).
-- **Pantalla:** `/en-construccio/avisos-junta/`, «Avisos i textos legals», a l'àrea del soci, amb tres avisos i dos textos legals d'exemple. Tot dins de `fieldset disabled`.
+- **Pantalla:** `/en-construccio/avisos-junta/`, «Avisos i novetats», a l'àrea del soci, amb tres avisos, dues novetats de la plataforma (amb data; «Nova» o «Vista», i «Entès») i dos textos legals d'exemple. Una sola safata i un sol `boto-principal`, el de confirmar la lectura (T-DX-302). Tot dins de `fieldset disabled`.
 - **Quan funcioni:** cada confirmació i cada acceptació guarda la versió del text, el canal i l'hora (T-M01-08) i només s'hi afegeixen files; una acceptació no es pot fer dues vegades; cap dada de salut.
 - **Del recurs no s'hi fa:** la signatura amb el dit, el calendari de proves ni l'assistència amb percentatge (no són d'aquest lloc; les autoritzacions, a la 02), ni la barra de pestanyes de telèfon.
 ### T-DX-40 Seguir i Monograma: social
