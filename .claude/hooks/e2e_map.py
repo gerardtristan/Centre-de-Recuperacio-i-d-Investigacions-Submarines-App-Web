@@ -217,6 +217,11 @@ MAP = {
         "apps/activities/views/member_certifications.py",
         "templates/activities/my_certifications.html",
     ),
+    "test_importacio_titulacions.py": (
+        "apps/activities/certification_import.py",
+        "apps/activities/views/admin_certification_import.py",
+        "templates/activities/certification_import.html",
+    ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
         "apps/activities/card_photos.py",
@@ -721,6 +726,11 @@ MAP = {
         "templates/members/request_detail.html",
         "templates/members/requests_list.html",
         "templates/members/_requests_table.html",
+    ),
+    "test_canvi_tipus_suplement_dx221.py": (
+        "apps/members/member_requests.py",
+        "apps/members/views/personal_requests.py",
+        "templates/members/personal_change_type.html",
     ),
     "test_politiques_079.py": (
         "apps/members/policies.py",
