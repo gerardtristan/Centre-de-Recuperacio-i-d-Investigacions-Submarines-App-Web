@@ -175,6 +175,13 @@ MAP = {
         "apps/activities/views/public_pages.py",
         "templates/activities/public_*.html",
     ),
+    "test_activitats_requisits_fitxa.py": (
+        "apps/activities/views/public_pages.py",
+        "apps/activities/views/member_enrolment.py",
+        "apps/activities/requirements.py",
+        "templates/activities/public_detail.html",
+        "templates/activities/member_enrol.html",
+    ),
     "test_activitats_meves.py": (
         "apps/activities/views/my_activities.py",
         "templates/activities/my_activities.html",
