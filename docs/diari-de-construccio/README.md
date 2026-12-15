@@ -792,3 +792,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-241](T-DX-241.md) | Pestanyes del dashboard al mòbil, en files (auditoria P2) | 15/12/2026 20:10 | 93b88668 | e2e adaptada | [A comprovar] |
 | [T-DX-242](T-DX-242.md) | Dashboard: «Què vol dir?» plegat (auditoria P2) | 15/12/2026 20:30 | d14a0a24 | e2e adaptada | [A comprovar] |
 | [T-DX-243](T-DX-243.md) | Web pública: paraules llargues que no desborden (auditoria P2) | 15/12/2026 21:00 | a026fc3a | e2e nova | [A comprovar] |
+| [T-DX-244](T-DX-244.md) | Capçalera pública: «Fes-te soci» i «Entra» (auditoria P2) | 15/12/2026 21:40 | b75ce84c | 5 unitàries, e2e nova | [A comprovar] |

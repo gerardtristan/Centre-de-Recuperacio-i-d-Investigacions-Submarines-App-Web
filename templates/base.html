@@ -57,6 +57,8 @@
     {# Menú de la web pública (T-DX-170): el que desa WP9, per a qui no ha entrat. Una pantalla el pot treure amb el bloc buit. #}
     {% if not user.is_authenticated %}{% block menu_public %}{% menu_public %}{% endblock %}{% endif %}
     {% if not user.is_authenticated %}{% include "_eclipse.html" %}{% endif %}
+    {# T-DX-244 (auditoria, P2): «Entra» i «Fes-te soci» per a qui no ha entrat; ni a l'entrada ni a l'administració. #}
+    {% if not user.is_authenticated %}{% load join_nav %}{% public_actions as accions %}{% if accions %}<div class="capcalera-accions">{% if accions.join %}<a class="boto boto-petit" href="{% url 'members:join' %}">{% translate "Fes-te soci" %}</a>{% endif %}<a class="boto boto-petit boto-text" href="{% url 'accounts:login' %}">{% translate "Entra" %}</a></div>{% endif %}{% endif %}
     {% if user.is_authenticated and user.kind == "personal" %}{% include "members/_personal_nav.html" %}{% endif %}
   </header>
   {# Menú construït al servidor segons els permisos del compte; `admin_nav` és buit fora d'una sessió d'administració. #}
