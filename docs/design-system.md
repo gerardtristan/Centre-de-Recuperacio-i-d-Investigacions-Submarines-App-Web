@@ -297,7 +297,7 @@ Tots són a `tokens.css` (components compartits) o a l'estil de cada pàgina (es
 
 | Component | Classe | Regles |
 |---|---|---|
-| Botó | `boto`, `boto-principal`, `boto-text`, `boto-petit` | Mínim 44 × 44 px. Un sol `boto-principal` per vista o bloc. Els desactivats porten `aria-disabled` i vora discontínua |
+| Botó | `boto`, `boto-principal`, `boto-text`, `boto-petit`, `boto-perill` | Mínim 44 × 44 px. Un sol `boto-principal` per vista o bloc. Els desactivats porten `aria-disabled` i vora discontínua. `boto-perill` (T-DX-237, P1-13) és el de l'acció que no es desfà («Sol·licita la baixa», «Sol·licita l'esborrat»): fons `--c-error-fons`, text `--c-error-text` i vora `--c-error`, mai daurat; fa de principal del seu formulari i no n'hi ha cap altre al costat |
 | Botó de Google i separador «o» (T-DX-195) | `boto boto-google`, `separador-o` | Només per entrar amb Google; colors i espais de les pautes de Google amb tokens `--google-*`; vegeu §6.31 |
 | Selector de tema | `selector-tema` (+ `neu-selector` a la pública i als socis; + `selector-lateral` a la barra fosca de l'administració) | Control segmentat amb botons de ràdio; vegeu §7 |
 | Avatar | `avatar` (+ `neu-anell` només sobre `--c-fons`; + `avatar-portada` sobre el degradat) | Inicials en Barlow Condensed 700 i `--c-text`; és decoratiu (`aria-hidden`), perquè el nom ja hi és en text |

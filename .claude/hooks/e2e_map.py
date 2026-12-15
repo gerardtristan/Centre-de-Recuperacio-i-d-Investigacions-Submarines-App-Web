@@ -177,6 +177,11 @@ MAP = {
         "apps/activities/forms.py",
         "templates/activities/activity_form.html",
     ),
+    "test_boto_perill_dx237.py": (
+        "static/css/tokens.css",
+        "templates/members/personal_leave.html",
+        "templates/members/personal_erase.html",
+    ),
     "test_activitats_cost_material.py": (
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
