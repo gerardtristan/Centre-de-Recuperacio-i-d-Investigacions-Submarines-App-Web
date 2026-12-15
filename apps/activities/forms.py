@@ -9,12 +9,13 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import persons
 from apps.core.charges import euros
 from apps.core.models import Department, Person
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
-from . import catalogue, extensions, permissions, sessions
+from . import catalogue, extensions, guests, permissions, sessions
 from .models import (
     Activity,
     CertificationLevel,
@@ -312,35 +313,49 @@ class MaterialCostForm(forms.Form):
     )  # fmt: skip
 
 
+def birth_date_field(**attrs):
+    """Data de naixement d'un no soci (T-M02-63; RN-M02-35; P-458): obligatòria i mai futura."""
+    field = date_field(
+        _("Data de naixement"), help_text=guests.BIRTH_DATE_HELP,
+        validators=[persons.check_birth_date],
+    )  # fmt: skip
+    field.error_messages["required"] = guests.BIRTH_DATE_REQUIRED
+    field.widget.attrs.update(attrs)
+    return field
+
+
+def check_age(form, activity, birth_date, field="birth_date") -> bool:
+    """L'error «massa jove» de `guests.too_young`, lligat al camp de la data (WCAG 3.3.1)."""
+    message = guests.too_young(activity, birth_date) if birth_date else ""
+    if message:
+        form.add_error(field, message)
+    return not message
+
+
 class GuestEnrolmentForm(forms.Form):
-    """Inscripció d'un convidat (T-M02-14; RN-M02-35; CA-M02-10, 11 i 37): dades mínimes, i la
-    data de naixement només si l'activitat té edat mínima; si no, la casella «Soc major d'edat»
-    (T-M02-34). Les regles i els textos legals vigents els comprova `guests.enrol_guest`."""
+    """Inscripció presencial d'un convidat (T-M02-14; RN-M02-35; CA-M02-10 i 11): dades mínimes i
+    la data de naixement, sempre (T-M02-63; P-458). Les regles i els textos legals vigents els
+    torna a comprovar `guests.enrol_guest`."""
 
     first_name = forms.CharField(label=_("Nom"), max_length=100)
     last_name = forms.CharField(label=_("Cognoms"), max_length=150)
     contact_email = forms.EmailField(label=_("Correu electrònic"), max_length=254)
     phone = forms.CharField(label=_("Telèfon (opcional)"), max_length=30, required=False)
-    birth_date = date_field(_("Data de naixement"))
-    adult_declared = forms.BooleanField(
-        label=_("Declaració «Soc major d'edat»"), required=False,
-        error_messages={"required": _("Cal confirmar que ets major d'edat.")},
-    )  # fmt: skip
+    birth_date = birth_date_field()  # sense autocompletar: el navegador és el de qui atén
     accept_privacy = forms.BooleanField(
-        label=_("Política de privacitat"), required=False,
+        label=_("Política de privacitat"),
         error_messages={"required": _("Cal acceptar la política de privacitat.")},
     )  # fmt: skip
 
-    def __init__(self, data=None, *, min_age, prefix=None):
+    def __init__(self, data=None, *, activity, prefix=None):
         super().__init__(data, prefix=prefix)
+        self.activity = activity
         self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36
-        if min_age:
-            del self.fields["adult_declared"]
-        else:
-            del self.fields["birth_date"]
-        for name in ("adult_declared", "accept_privacy"):
-            if name in self.fields:
-                self.fields[name].required = True
+
+    def clean(self):
+        cleaned = super().clean()
+        check_age(self, self.activity, cleaned.get("birth_date"))
+        return cleaned
 
 
 class PlaceForm(forms.Form):

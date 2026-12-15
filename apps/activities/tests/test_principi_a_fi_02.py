@@ -59,11 +59,9 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
     today = timezone.localdate()
     day = today + datetime.timedelta(days=30)
     manager, secretary = make_admin(R.COURSES_MANAGER), make_admin(R.SECRETARY)
-    for kind, content in (
-        ("privacy", "Política inventada."),
-        (guests.ADULT, guests.ADULT_PROPOSAL),
-    ):
-        LegalText.objects.get_or_create(kind=kind, version=1, defaults={"content": content})
+    LegalText.objects.get_or_create(
+        kind="privacy", version=1, defaults={"content": "Política inventada."}
+    )
 
     # 1. Un lloc amb preu estàndard i una sortida que en pren el preu, publicada.
     cove = catalogue.create_place(by=manager, name="Cala inventada")
@@ -98,12 +96,12 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
     licence.refresh_from_db()
     filing.mark_active(licence, "F-0001", actor=secretary)
 
-    # 3. El soci s'inscriu (sense avís) i el convidat, amb «Soc major d'edat» (amb avís).
+    # 3. El soci s'inscriu (sense avís) i el convidat, amb la data de naixement (amb avís).
     own = enrolment.enrol(outing, member.person, channel="account", actor=member)
     guest = guests.enrol_guest(
         outing, {"first_name": "Mar", "last_name": "Convidada",
                  "contact_email": "mar@example.org", "accept_privacy": True,
-                 "adult_declared": True},
+                 "birth_date": datetime.date(1990, 5, 1)},
     )  # fmt: skip
     assert (own.status, own.price_cents, own.requirements_warning) == (S.PENDING_PAYMENT, 4500, "")
     assert (guest.status, guest.price_cents) == (S.PENDING_PAYMENT, 6000)

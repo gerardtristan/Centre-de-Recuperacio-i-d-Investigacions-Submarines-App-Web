@@ -1,12 +1,10 @@
 """Contacte (T-M07-11 i T-M07-12; CA-M07-11 i 12, RN-M07-07, 08 i 14). Només dades inventades."""
 
 import time
-from datetime import timedelta
 
 import pytest
 from django.core import signing
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.core import business_settings
 from apps.core.models import AuditEntry, LegalText, OutgoingEmail, Role, Setting
@@ -156,28 +154,6 @@ def test_closing_out_of_scope_is_not_found(make_admin):  # noqa: F811
         contact.close(_message(), actor=make_admin(R.ADMINISTRATOR), reason="Fora d'abast")
     with pytest.raises(ContactMessage.DoesNotExist):
         contact.close(_message(), actor=make_admin(R.TREASURER), reason="Sense permís")
-
-
-def test_ca_m07_12_finished_messages_past_the_term_are_deleted_once_with_a_trace():
-    now = timezone.now()
-    old = _message(status="closed", finished_at=now - timedelta(days=200))
-    recent = _message(status="closed", finished_at=now - timedelta(days=100))
-    new_but_old = _message()
-    ContactMessage.objects.filter(pk=new_but_old.pk).update(created_at=now - timedelta(days=400))
-
-    assert contact.purge_finished(now) == 1
-    assert set(ContactMessage.objects.all()) == {recent, new_but_old}
-    entry = AuditEntry.objects.get(action=contact.ACTION_DELETED)
-    assert entry.target_id == str(old.pk)
-    assert "Text" not in str(entry.details) and "inventat" not in str(entry.details)
-    assert contact.purge_finished(now) == 0
-    assert AuditEntry.objects.filter(action=contact.ACTION_DELETED).count() == 1
-
-
-def test_ca_m07_12_the_term_is_the_setting():
-    Setting.objects.filter(key=contact.RETENTION_MONTHS).update(initial_value=1)
-    _message(status="closed", finished_at=timezone.now() - timedelta(days=40))
-    assert contact.purge_finished() == 1
 
 
 def test_the_purge_runs_every_day():

@@ -15,6 +15,7 @@ STANDALONE = {
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    "administration:environment_overview",  # T-M02-64 (P-545); DISSENY hi posa l'entrada
     "administration:login",
     "administration:login_totp",
     "administration:logout",
@@ -39,6 +40,10 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    # T-M07-48 (decisió 115): s'obren des de «Dades bloquejades». Fins que DISSENY les pengi
+    # d'aquesta entrada del menú (`navigation.py`), cap entrada no es marca.
+    "administration:website_contact_blocked",
+    "administration:website_contact_blocked_detail",
 }
 
 
