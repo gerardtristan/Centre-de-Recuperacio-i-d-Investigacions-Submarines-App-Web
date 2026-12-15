@@ -771,3 +771,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-223](T-DX-223.md) | Falsa «sessió caducada» quan un soci obre l'administració (auditoria P0-3, F4) | 15/12/2026 15:50 | cad02bc1 | 1 nova; 2 e2e | [A comprovar] |
 | [T-DX-221](T-DX-221.md) | Canvi de tipus sense bucle: amb el canvi aprovat, el suplement amb el venciment i un sol «Paga ara» (auditoria P0-1, F1) | 15/12/2026 16:04 | 96a9f31b | 88 unitàries (5 noves) i 2 e2e (1 nova) | [A comprovar] |
 | [T-DX-222](T-DX-222.md) | Inici del soci: un sol estat i un sol «Paga ara» (auditoria P0-2, F2 i F11) | 15/12/2026 16:04 | 675d9a22 | 6 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |
+| [T-DX-225](T-DX-225.md) | Les pàgines de compte i de convidat porten a l'inici qui ja ha entrat (auditoria P1-7, F13) | 15/12/2026 16:13 | a3be67f4 | 17 noves; 3 e2e | [A comprovar] |
