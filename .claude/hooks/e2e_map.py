@@ -178,9 +178,7 @@ MAP = {
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
-    "test_sense_relleu_dx240.py": (
-        "static/css/tokens.css",
-    ),
+    "test_sense_relleu_dx240.py": ("static/css/tokens.css",),
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
