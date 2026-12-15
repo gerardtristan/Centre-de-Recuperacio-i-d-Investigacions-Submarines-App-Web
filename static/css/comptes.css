@@ -84,6 +84,17 @@ figure { margin: 0; }
   /* T-DX-88: les accions d'un formulari (`.accions`, flex) també van a la dreta de la columna */
   .taula td.cel-accions > .accions { justify-content: flex-end; }
 }
+/* T-DX-250: una taula que no s'apila mai (una matriu de files × columnes). Va dins d'una regió que es
+   desplaça de costat (`role="region"`, `tabindex="0"` i `aria-label`), que és qui en controla l'amplada. */
+.taula.taula-graella { display: table; inline-size: auto; min-inline-size: 100%; }
+.taula-graella thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: table-header-group; }
+.taula-graella tbody { display: table-row-group; }
+.taula.taula-graella caption { display: table-caption; }  /* més avall, `.taula caption` la fa bloc */
+.taula-graella tr { display: table-row; padding: 0; }
+.taula-graella th { text-align: left; padding: var(--e-2) var(--e-3); border-bottom: var(--v-fina) solid var(--c-linia-forta); vertical-align: middle; }
+.taula-graella th[scope="row"], .taula-graella td { display: table-cell; padding: var(--e-2) var(--e-3); border-bottom: var(--v-fina) solid color-mix(in oklab, var(--c-superficie), var(--c-text) 16%); vertical-align: middle; }
+.taula-graella td::before { content: none; }
+.taula-graella .cel-nom { font-size: var(--t-s); }
 /* T-DX-88: a partir de 1024 px, el text d'un botó d'una fila no es parteix («Marca tramitada») */
 @media (min-width: 1024px) { .taula td.cel-accions .boto { white-space: nowrap; } }
 
