@@ -39,8 +39,8 @@
       {% else %}
         <p class="parrilla-xifra {% if block.unit == 'cents' %}import{% else %}xifra-viva{% endif %}">{{ block.value }}</p>
       {% endif %}
-      <p class="text-2"><strong>{% translate "Què vol dir?" %}</strong> {{ block.definition }}</p>
-      {% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}
+      {# T-DX-242 (auditoria, P2 «Dashboard»): la definició, plegada, perquè la xifra domini; sense JavaScript. #}
+      <details class="parrilla-definicio"><summary>{% translate "Què vol dir?" %}</summary><p class="text-2">{{ block.definition }}</p>{% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}</details>
     </section>
   {% empty %}
     <p class="text-2">{% translate "Aquest panell encara no té cap bloc." %}</p>

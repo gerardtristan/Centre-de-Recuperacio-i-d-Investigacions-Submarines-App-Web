@@ -23,6 +23,10 @@
 }
 .parrilla-treure { margin-inline-start: auto; }
 .parrilla-tirador { position: absolute; inset-inline-end: 0; inset-block-end: 0; cursor: nwse-resize; }
+/* «Què vol dir?» plegat (T-DX-242): la definició d'un indicador, a sota de la xifra; l'àrea tàctil al resum */
+.parrilla-definicio summary { padding-block: calc((var(--tactil) - 1lh) / 2); color: var(--c-text-2); font-size: var(--t-s); font-weight: var(--p-semi); cursor: pointer; }
+.parrilla-definicio[open] summary { color: var(--c-text); }
+.parrilla-definicio p { margin: 0 0 var(--e-2); }
 .parrilla-xifra { margin: 0; font-family: var(--f-titol); font-size: var(--t-3xl); line-height: var(--a-titol); }
 .parrilla .parrilla-peu { margin: 0; font-size: var(--t-s); }
 /* Barres: la més alta = 100; el color és el marí (acció secundària), mai un color d'estat */

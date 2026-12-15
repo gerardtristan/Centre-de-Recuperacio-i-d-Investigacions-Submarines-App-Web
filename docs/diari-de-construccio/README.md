@@ -790,3 +790,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-239](T-DX-239.md) | El meu perfil sense la columna d'ajuda (P1-3, P-985 A) | 15/12/2026 19:05 | e7e7d654 | e2e nova | [A comprovar] |
 | [T-DX-240](T-DX-240.md) | Sense relleu: botons, camps i selectors plans (CF1b, decisió 118) | 15/12/2026 19:40 | d2470ad1 | e2e nova | [A comprovar] |
 | [T-DX-241](T-DX-241.md) | Pestanyes del dashboard al mòbil, en files (auditoria P2) | 15/12/2026 20:10 | 93b88668 | e2e adaptada | [A comprovar] |
+| [T-DX-242](T-DX-242.md) | Dashboard: «Què vol dir?» plegat (auditoria P2) | 15/12/2026 20:30 | d14a0a24 | e2e adaptada | [A comprovar] |
