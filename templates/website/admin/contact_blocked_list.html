@@ -1,0 +1,39 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# Decisió 115 (RN-M07-07): missatges de contacte bloquejats (LOPDGDD, art. 32). Seguretat i privacitat: el servidor exigeix WP11 (`website.contact_blocked.view`, d'inici només l'Administrador; no M13, perquè no són dades econòmiques) (sense permís, «no trobat»); la llista només mostra el motiu, les dates i l'estat, mai el nom, el correu ni el text; el contingut només surt a la fitxa, després d'escriure un motiu que queda al registre d'activitat. #}
+{% block title %}{% translate "Missatges de contacte bloquejats" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Protecció de dades" %}</p>
+    <h1>{% translate "Missatges de contacte bloquejats" %}</h1>
+    <p class="text-2">{% translate "Missatges respostos o tancats que han passat el termini de conservació. Es guarden només per a reclamacions o requeriments legals fins que s'anonimitzen: cada consulta queda al registre amb el motiu." %}</p>
+  </header>
+  {% if items %}
+    <table class="taula">
+      <caption>{% blocktranslate count total=items|length %}{{ total }} missatge{% plural %}{{ total }} missatges{% endblocktranslate %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Motiu" %}</th>
+          <th scope="col">{% translate "Rebut el" %}</th>
+          <th scope="col">{% translate "Respost o tancat el" %}</th>
+          <th scope="col">{% translate "Estat" %}</th>
+          <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ item.reason.name }}</th>
+            <td data-etiqueta="{% translate 'Rebut el' %}">{{ item.created_at|date:"d/m/Y" }}</td>
+            <td data-etiqueta="{% translate 'Respost o tancat el' %}">{{ item.finished_at|date:"d/m/Y" }}</td>
+            <td data-etiqueta="{% translate 'Estat' %}">{% include "website/admin/_contact_status.html" with status=item.status label=item.get_status_display %}</td>
+            <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:website_contact_blocked_detail' item.pk %}">{% blocktranslate with reason=item.reason.name %}Consulta: {{ reason }}{% endblocktranslate %}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-2">{% translate "No hi ha cap missatge bloquejat." %}</p>
+  {% endif %}
+{% endblock %}
