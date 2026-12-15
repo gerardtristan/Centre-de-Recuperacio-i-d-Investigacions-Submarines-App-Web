@@ -703,6 +703,11 @@ MAP = {
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
     ),
+    "test_factures_dx259.py": (
+        "templates/previews/factures.html",
+        "static/css/emisor.css",
+        "apps/previews/screens/factures.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",

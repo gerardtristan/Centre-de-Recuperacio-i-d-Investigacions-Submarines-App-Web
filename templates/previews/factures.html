@@ -12,7 +12,9 @@
       <strong>{% translate "La facturació està desactivada" %}</strong>
       {% translate "Fins que la junta l'activi, el justificant de cada pagament és el rebut. Què es factura i amb quin IVA ho ha de dir la gestoria." %}
     </div>
+    {# T-DX-259: amb la facturació desactivada no hi ha cap formulari actiu, només com serà la factura #}
     <div class="emisor-cols">
+      {% if invoicing_enabled %}
       <form class="formulari" method="get" action="">
         <fieldset disabled class="emisor-form">
           <legend class="visualment-amagat">{% translate "Factura d'un càrrec (exemple)" %}</legend>
@@ -46,8 +48,9 @@
           </div>
         </fieldset>
       </form>
+      {% endif %}
       <article class="emisor-full" aria-labelledby="emisor-full-t">
-        <h2 id="emisor-full-t">{% translate "Factura" %}</h2>
+        <h2 id="emisor-full-t">{% translate "Com serà una factura" %}</h2>
         <dl class="dades-soci">
           <div><dt>{% translate "Número" %}</dt><dd>{% translate "L'assigna el servei homologat" %}</dd></div>
           <div><dt>{% translate "Emissor" %}</dt><dd>C.R.I.S. · <span class="a-validar">{% translate "dades fiscals del club" %}</span></dd></div>
