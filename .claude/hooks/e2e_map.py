@@ -119,9 +119,7 @@ MAP = {
         "static/css/eclipse.css",
         "templates/_eclipse.html",
     ),
-    "test_botons_opcio_dx230.py": (
-        "static/css/tokens.css",
-    ),
+    "test_botons_opcio_dx230.py": ("static/css/tokens.css",),
     "test_pwa_079.py": (
         "static/js/service-worker.js",
         "static/js/carnet-copia.js",
