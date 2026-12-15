@@ -343,6 +343,10 @@ def fees_view(request):
         "fee": roster.fee_state(loaded),
         "rows": [_fee_row(fee) for fee in fees],
     }
+    # T-DX-224a (F10): el que es fa amb una retornada ho decideix la tresoreria (T-M05b-12).
+    context["returned"] = any(
+        r["fee"].charge.status == Charge.Status.RETURNED for r in context["rows"]
+    )
     return render(request, "members/personal_fees.html", context)
 
 

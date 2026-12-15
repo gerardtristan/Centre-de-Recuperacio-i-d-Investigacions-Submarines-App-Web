@@ -26,12 +26,14 @@ def preview_url(context, name):
 
 @register.simple_tag(takes_context=True)
 def has_pending_fee(context):
-    """Si el soci de la sessió té alguna quota pendent de pagar (una consulta, només les seves)."""
+    """Si el soci de la sessió té alguna quota pendent de pagar (una consulta, només les seves).
+    Una de retornada també ho és (T-DX-224a, F10), com a «Esborra el compte»."""
     user = context.get("user")
     if not getattr(user, "is_authenticated", False) or getattr(user, "kind", None) != "personal":
         return False  # el compte d'administrador no és la porta del soci (decisions 015 i 018)
     return AnnualFee.objects.filter(
-        member__person_id=user.person_id, charge__status=Charge.Status.PENDING
+        member__person_id=user.person_id,
+        charge__status__in=(Charge.Status.PENDING, Charge.Status.RETURNED),
     ).exists()
 
 
