@@ -1,13 +1,28 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M01-17: canvi a ple dret (C6; HU-M01-09; P-M01-B pas 1; wireframe socis.html#canvi-tipus). L'import és la diferència entre quotes (Q-049 de la 072), calculat com el càrrec que es crea en aprovar-lo; venç els dies de VC-53 després (RN-M01-76; ajust, T-M01-32). Amb una quota sense pagar no es pot demanar (RN-M01-75).  T-M01-45 (5): el títol és el de l'entrada del menú, «Canvi de tipus», també per al soci de ple dret, i el de la sol·licitud pendent té la mateixa forma que el de la baixa. #}
+{# T-M01-17: canvi a ple dret (C6; HU-M01-09; P-M01-B pas 1; wireframe socis.html#canvi-tipus). L'import és la diferència entre quotes (Q-049 de la 072), calculat com el càrrec que es crea en aprovar-lo; venç els dies de VC-53 després (RN-M01-76; ajust, T-M01-32). Amb una quota sense pagar no es pot demanar (RN-M01-75). T-DX-221 (F1): amb el canvi aprovat i el suplement per pagar, abans de mirar els impagats, l'import, el venciment i un sol «Paga ara» (la pantalla de pagament del 05b torna a comprovar que el càrrec és seu); vençut, continua viu fins que la secretaria l'anul·la (RN-M01-76, CA-M01-75).  T-M01-45 (5): el títol és el de l'entrada del menú, «Canvi de tipus», també per al soci de ple dret, i el de la sol·licitud pendent té la mateixa forma que el de la baixa. #}
 {% block title %}{% translate "Canvi de tipus" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio">{% translate "Sol·licituds" %}</p>
   <h1>{% translate "Canvi de tipus" %}</h1>
   {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
 
-  {% if pending %}
+  {% if awaiting %}
+    <section class="targeta" aria-labelledby="suplement-titol">
+      {% with fee=awaiting.supplement_fee date=awaiting.supplement_fee.due_on|date:"d/m/Y" %}
+      {% if awaiting_overdue %}
+        <h2 id="suplement-titol">{% translate "El suplement ha vençut" %}</h2>
+        <p>{% blocktranslate with amount=awaiting_amount %}El canvi a ple dret és aprovat, però el suplement de {{ amount }} va vèncer el {{ date }}.{% endblocktranslate %}</p>
+        <p class="text-2">{% translate "Encara el pots pagar: el canvi es farà efectiu quan es confirmi el pagament. Si abans la secretaria l'anul·la, el canvi no es farà i, si vols, en podràs demanar un altre." %}</p>
+      {% else %}
+        <h2 id="suplement-titol">{% translate "Paga el suplement del canvi" %}</h2>
+        <p>{% blocktranslate with amount=awaiting_amount %}El canvi a ple dret és aprovat: paga el suplement de {{ amount }} abans del {{ date }}.{% endblocktranslate %}</p>
+        <p class="text-2">{% translate "El canvi es farà efectiu quan es confirmi el pagament." %}</p>
+      {% endif %}
+      <div class="accions"><a class="boto boto-principal" href="{% url 'payments:charge' fee.charge_id %}">{% translate "Paga ara" %}<span class="visualment-amagat"> · {{ fee.charge.concept }}</span></a></div>
+      {% endwith %}
+    </section>
+  {% elif pending %}
     <section class="targeta" aria-labelledby="pendent-titol">
       <h2 id="pendent-titol">{% translate "Ja tens una sol·licitud de canvi de tipus pendent" %}</h2>
       <p>{% blocktranslate with date=pending.created_at|date:"d/m/Y" %}La vas enviar el {{ date }}. La secretaria la revisarà.{% endblocktranslate %}</p>
