@@ -46,7 +46,7 @@ def test_card_with_qr_print_and_new_card(page, live_server, builder, member, rev
     page.emulate_media(media="print")
     expect(qr).to_be_visible()
     expect(page.get_by_role("button", name="Desa com a PDF")).to_be_hidden()
-    expect(page.get_by_role("button", name="Demana un carnet nou")).to_be_hidden()
+    expect(page.get_by_role("button", name="Sí, demana el carnet nou")).to_be_hidden()
     expect(page.get_by_role("navigation", name="Compte personal")).to_be_hidden()
     folder = CAPTURES / request.node.name
     page.screenshot(path=folder / "carnet-impressio.png", full_page=True)
@@ -60,9 +60,14 @@ def test_card_with_qr_print_and_new_card(page, live_server, builder, member, rev
     expect(page.get_by_role("heading", name="Vàlid", exact=True)).to_be_visible()
     review("verificacio-valida")
 
-    # Carnet nou a petició del soci, amb el teclat: l'anterior deixa de valer.
+    # Carnet nou a petició del soci, amb el teclat: l'anterior deixa de valer. Decisió 119: avís
+    # i doble confirmació (la casella i el botó).
     page.goto(f"{live_server.url}/socis/carnet/")
-    page.get_by_role("button", name="Demana un carnet nou").focus()
+    expect(page.get_by_text("deixarà de valer al moment")).to_be_visible()
+    page.get_by_label("Entenc que el carnet actual deixarà de valer").focus()
+    page.keyboard.press("Space")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Sí, demana el carnet nou")).to_be_focused()
     page.keyboard.press("Enter")
     expect(page.get_by_text("Tens un carnet nou")).to_be_visible()
     review("carnet-nou")
