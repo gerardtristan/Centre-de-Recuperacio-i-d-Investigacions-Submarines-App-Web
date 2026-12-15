@@ -486,7 +486,7 @@ class JoinAcceptance(AppendOnlyModel):
       pare, la mare o el tutor legal amb les dades de la mateixa sol·licitud). Mai no es desa com
       a acceptació del menor el que ha acceptat el representant. Excepció (T-M01-41, RN-M01-78):
       el butlletí i les imatges d'un menor de 14 a 17 anys els accepta el mateix menor
-      («sol·licitant») [A validar: assessor de protecció de dades, Q-016].
+      («sol·licitant»; Q-016, 085 A-5 i 115).
     - **Per a qui:** el sol·licitant de la sol·licitud. A propòsit, no hi ha cap clau cap a
       `Person`: si el document coincidia amb una persona existent, l'acceptació no se li atribueix
       (RN-M01-66); la T-M01-14 decideix què se'n fa quan l'administració hagi comprovat la
