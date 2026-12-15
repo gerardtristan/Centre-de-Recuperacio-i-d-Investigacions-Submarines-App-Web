@@ -215,14 +215,14 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=30)
-# Remitent: l'adreça del club, que també rep les respostes (decisió 085, I-2; substitueix el
-# remitent sense bústia de cris1954.cat de la 019). Per enviar des de cris.es, el proveïdor de
-# correu ha de tenir aquest domini autenticat (SPF i DKIM): condició de producció.
+# Remitent: l'adreça del club, cris@cris1954.cat, que també rep les respostes (decisió 116, que
+# substitueix el cris.es de la 085). El proveïdor de correu ha de tenir cris1954.cat autenticat
+# (SPF i DKIM): condició de producció.
 # El nom que es mostra es canvia amb la mateixa variable: "Nom <adreça>".
-EMAIL_FROM_TRANSACCIONAL = env("EMAIL_FROM_TRANSACCIONAL", default="C.R.I.S. <cris@cris.es>")
+EMAIL_FROM_TRANSACCIONAL = env("EMAIL_FROM_TRANSACCIONAL", default="C.R.I.S. <cris@cris1954.cat>")
 # NIF del club (decisió 085, J-6): surt al darrere del carnet. És una dada pública de l'entitat.
 CLUB_TAX_ID = env("CLUB_TAX_ID", default="V08591042")
-EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", default="cris@cris.es")
+EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", default="cris@cris1954.cat")
 DEFAULT_FROM_EMAIL = EMAIL_FROM_TRANSACCIONAL
 SERVER_EMAIL = EMAIL_FROM_TRANSACCIONAL
 # Intents d'enviament d'un correu abans de donar-lo per fallit (i esborrar-ne el cos).
