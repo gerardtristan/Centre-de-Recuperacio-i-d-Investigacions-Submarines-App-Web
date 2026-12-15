@@ -26,7 +26,7 @@
       </div>
       <input type="hidden" name="started" value="{{ started }}">
       <fieldset>
-        <legend>{% translate "Textos legals" %}</legend>
+        <legend>{% translate "Privacitat" %}</legend>
         {% translate "Accepto la" as intro %}{% translate "Política de privacitat" as label %}
         {% include "members/_acceptacio.html" with field=form.accept_privacy kind="privacy" label=label text=text intro=intro %}
       </fieldset>

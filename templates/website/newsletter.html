@@ -19,7 +19,7 @@
       {% include "_errata.html" %}
       {% include "accounts/_camp.html" with field=form.email %}
       <fieldset>
-        <legend>{% translate "Textos legals" %}</legend>
+        <legend>{% translate "Condicions del butlletí" %}</legend>
         {% translate "Accepto el text del" as intro %}{% translate "Butlletí del club" as label %}
         {% include "members/_acceptacio.html" with field=form.accept_newsletter kind="newsletter" label=label text=text intro=intro %}
       </fieldset>
