@@ -43,6 +43,7 @@ STANDALONE = {
     # d'aquesta entrada del menú (`navigation.py`), cap entrada no es marca.
     "administration:website_contact_blocked",
     "administration:website_contact_blocked_detail",
+    "administration:certification_import",  # T-M02-31, fins que DISSENY la pengi del menú
 }
 
 
