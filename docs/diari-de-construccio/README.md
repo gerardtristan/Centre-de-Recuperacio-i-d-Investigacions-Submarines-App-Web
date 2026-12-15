@@ -783,3 +783,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-232](T-DX-232.md) | Paleta del tema clar: targetes més clares que el fons i planes (P1-1, P-980 A, decisió 118) | 15/12/2026 16:50 | 9162c55b | e2e nova | [A comprovar] |
 | [T-DX-233](T-DX-233.md) | Carnet: enllaços, secció «Desa'l o imprimeix-lo» i un sol «Mostra el QR» (P1-4) | 15/12/2026 16:40 | 41ef04b7 | e2e nova | [A comprovar] |
 | [T-DX-234](T-DX-234.md) | Taula apilada al mòbil: un interval de dates es llegeix junt (P1-8) | 15/12/2026 17:05 | 0cce50bb | e2e nova | [A comprovar] |
+| [T-DX-235](T-DX-235.md) | Zona de la capçalera a la web pública i 404 «No existeix o no hi tens accés» (P1-9, P-990 A) | 15/12/2026 17:05 | 42a4a28a | unitària i e2e | [A comprovar] |

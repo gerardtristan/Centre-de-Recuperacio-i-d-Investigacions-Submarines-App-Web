@@ -32,6 +32,13 @@ def test_not_found_page_without_session_and_in_both_areas(
         page.goto(f"{live_server.url}{path}")
         expect(page.get_by_role("heading", name=NOT_FOUND)).to_be_visible()
         expect(page.get_by_text("Administració")).to_have_count(0)
+        # T-DX-235 (P1-9, P-990 A): sense sessió és la web pública: el nom del club a la capçalera,
+        # el mateix text per a «no existeix» i «no hi tens accés», i camins a les pàgines públiques.
+        expect(page.locator(".capcalera-compte .titol-zona")).to_have_text("C.R.I.S.")
+        expect(page.get_by_text("No existeix o no hi tens accés.")).to_be_visible()
+        expect(
+            page.get_by_role("main").get_by_role("link", name="Cursos i sortides")
+        ).to_be_visible()
     review("404-sense-sessio")
     page.get_by_role("link", name="Tornar a l'inici").focus()
     page.keyboard.press("Enter")
@@ -45,6 +52,8 @@ def test_not_found_page_without_session_and_in_both_areas(
     page_checks.expect(404, "/socis/quotes/987654/")
     page.goto(f"{live_server.url}/socis/quotes/987654/")
     expect(page.get_by_role("heading", name=NOT_FOUND)).to_be_visible()
+    expect(page.locator(".capcalera-compte .titol-zona")).to_have_text("Àrea de socis")
+    expect(page.get_by_role("main").get_by_role("link", name="Cursos i sortides")).to_have_count(0)
     review("404-area-de-socis")
     page.context.clear_cookies()
 
