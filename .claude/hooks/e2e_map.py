@@ -703,6 +703,11 @@ MAP = {
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
     ),
+    "test_calendari_dx304.py": (
+        "templates/previews/calendari.html",
+        "static/css/horario.css",
+        "apps/previews/screens/calendari.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
