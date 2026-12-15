@@ -8,51 +8,49 @@
   <section class="en-construccio-bloc cartola" aria-describedby="ec-pendents_antiguitat">
     {% include "_en_construccio.html" with id="ec-pendents_antiguitat" %}
     <h1>{{ screen_title }}</h1>
-    <p class="cartola-intro">{% translate "Càrrecs pendents i retornats de cada soci, segons els dies que fa que es van crear. Pantalla proposada: el pla encara no la té, i els trams són d'exemple." %}</p>
+    <p class="cartola-intro">{% translate "Càrrecs pendents i retornats, del més antic al més nou." %}</p>
     <ul class="deposito-comptadors" aria-label="{% translate 'Totals per tram' %}">
       {% for band in bands %}
       <li{% if band.late %} class="es-pendent"{% endif %}><b>{{ band.amount }}</b><span>{% blocktranslate with label=band.label count n=band.count %}{{ n }} càrrec · {{ label }}{% plural %}{{ n }} càrrecs · {{ label }}{% endblocktranslate %}</span></li>
       {% endfor %}
     </ul>
-    <form class="formulari" method="get" action="">
-      <fieldset disabled class="cartola-barra">
+    {# T-DX-301: els trams i l'estat, a la barra de filtres comuna; una fila per càrrec #}
+    <form class="formulari barra-filtres" method="get" action="">
+      <fieldset disabled class="filtres">
         <legend class="visualment-amagat">{% translate "Filtres (exemple)" %}</legend>
-        <div class="segmentat" role="group" aria-label="{% translate 'Estat del càrrec' %}">
-          <label><input class="visualment-amagat" type="radio" name="estat" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Tots" %}</span></label>
-          <label><input class="visualment-amagat" type="radio" name="estat"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Pendents" %}</span></label>
-          <label><input class="visualment-amagat" type="radio" name="estat"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Retornats" %}</span></label>
+        <div class="camp">
+          <label for="cartola-tram">{% translate "Antiguitat" %}</label>
+          <select id="cartola-tram"><option>{% translate "Tots els trams" %}</option>{% for band in bands %}<option>{{ band.label }}</option>{% endfor %}</select>
         </div>
-        <button type="button" class="boto">{% translate "Exporta CSV" %}</button>
+        <div class="camp">
+          <label for="cartola-estat">{% translate "Estat" %}</label>
+          <select id="cartola-estat"><option>{% translate "Pendents i retornats" %}</option><option>{% translate "Pendents" %}</option><option>{% translate "Retornats" %}</option></select>
+        </div>
       </fieldset>
+      <div class="accions">
+        <button type="button" class="boto" disabled>{% translate "Exporta CSV" %}</button>
+      </div>
     </form>
-    <div class="cartola-matriu" role="region" tabindex="0" aria-label="{% translate 'Càrrecs per soci i tram' %}">
+    <div class="cartola-matriu" role="region" tabindex="0" aria-label="{% translate 'Càrrecs per antiguitat' %}">
       <table class="taula">
         <caption>{% translate "Exemple amb quatre socis inventats" %}</caption>
         <thead>
           <tr>
             <th scope="col">{% translate "Soci" %}</th>
-            {% for band in bands %}<th scope="col">{{ band.label }}</th>{% endfor %}
+            <th scope="col">{% translate "Concepte" %}</th>
+            <th scope="col" class="cel-import">{% translate "Import" %}</th>
+            <th scope="col" class="cel-import">{% translate "Dies" %}</th>
+            <th scope="col">{% translate "Estat" %}</th>
           </tr>
         </thead>
         <tbody>
-          {% for row in rows %}
+          {% for charge in charges %}
           <tr>
-            <th scope="row" class="cel-nom"><span class="codi">{{ row.number }}</span> {{ row.name }}</th>
-            {% for cell in row.cells %}
-            <td data-etiqueta="{{ cell.band }}">
-              {% if cell.charges %}
-              <ul class="cartola-fitxes">
-                {% for charge in cell.charges %}
-                <li>
-                  <span>{{ charge.concept }}</span>
-                  <span class="import">{{ charge.amount }}</span>
-                  <span class="estat {{ charge.status.css }}"><span aria-hidden="true">{{ charge.status.symbol }}</span> {{ charge.status.label }}</span>
-                </li>
-                {% endfor %}
-              </ul>
-              {% else %}<span class="cartola-buit">—<span class="visualment-amagat"> {% translate "cap càrrec" %}</span></span>{% endif %}
-            </td>
-            {% endfor %}
+            <th scope="row" class="cel-nom"><span class="codi">{{ charge.number }}</span> {{ charge.name }}</th>
+            <td data-etiqueta="{% translate 'Concepte' %}">{{ charge.concept }}</td>
+            <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ charge.amount }}</span></td>
+            <td data-etiqueta="{% translate 'Dies' %}" class="cel-import">{{ charge.days }}</td>
+            <td data-etiqueta="{% translate 'Estat' %}"><span class="estat {{ charge.status.css }}"><span aria-hidden="true">{{ charge.status.symbol }}</span> {{ charge.status.label }}</span></td>
           </tr>
           {% endfor %}
         </tbody>
