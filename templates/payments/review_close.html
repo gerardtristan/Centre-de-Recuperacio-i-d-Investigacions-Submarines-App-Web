@@ -1,41 +1,59 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M05b-16b i 16c: decidir un intent «a revisar» (097, P-82 opció C). Seguretat i privacitat, al servidor: B6 amb edició (sense, «no trobat»); només un intent «a revisar»; decisió i nota obligatòries; POST amb CSRF. «Pagat» registra el pagament només si el càrrec és pendent (mai dos pagaments); «Fallit» no mou diners. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
-{% block title %}{% translate "Tanca un pagament a revisar" %} · C.R.I.S.{% endblock %}
+{# T-M05b-16b i 16c; P0-6b (auditoria F5): revisar un intent «a revisar» (097, P-82 opció C). Seguretat i privacitat, al servidor: B6 amb edició (sense, «no trobat»); només un intent «a revisar»; decisió i nota obligatòries; POST amb CSRF. «Marca com a pagat» registra el pagament i demana M14: sense, el botó no surt («Això ho fa el tresorer») i el servidor rebutja «pagat» igualment. Mai dos pagaments. «Marca com a fallit» no mou diners. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{% block title %}{% translate "Revisa un pagament" %} · C.R.I.S.{% endblock %}
 {% block content %}
-  {# T-DX-69 (§5.3): com el mandat (T-DX-65): a l'escriptori, les dades i el formulari a 40rem i, al costat, el resum d'errors (Errata, primer al DOM i amb el focus). Només disposició. #}
+  {# T-DX-69 (§5.3): a l'escriptori, les dades i el formulari a 40rem i, al costat, el resum d'errors (Errata). #}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
-    <h1>{% translate "Tanca un pagament a revisar" %}</h1>
+    <h1>{% translate "Revisa un pagament" %}</h1>
   </header>
   {% with attempt=row.attempt %}
   <div class="amb-columna-lateral lateral-formulari">
     {% include "_errata.html" %}
     <div class="columna-principal">
-    <section class="targeta" aria-labelledby="intent-titol">
-      <h2 id="intent-titol">{{ attempt.charge.concept }}</h2>
+    <section class="targeta" aria-label="{% translate 'El pagament' %}">
       <dl class="dades-soci">
-        <div><dt>{% translate "Número de càrrec" %}</dt><dd class="codi">{{ attempt.charge_id }}</dd></div>
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=attempt.charge.concept number=attempt.charge_id %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
         {% if row.payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ row.payer }}</dd></div>{% endif %}
         <div><dt>{% translate "Mètode" %}</dt><dd>{{ attempt.get_method_display }}</dd></div>
-        <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ row.amount }}</span></dd></div>
-        <div><dt>{% translate "Motiu" %}</dt><dd>{{ attempt.review_reason }}</dd></div>
+        <div><dt>{% translate "Per què és a revisar" %}</dt><dd>{{ attempt.review_reason }}</dd></div>
       </dl>
+      <table class="taula">
+        <caption>{% translate "Què s'esperava i què ha notificat el proveïdor" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Dada" %}</th>
+            <th scope="col">{% translate "Esperat" %}</th>
+            <th scope="col">{% translate "Notificat" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="cel-nom">{% translate "Import" %}</th>
+            <td data-etiqueta="{% translate 'Esperat' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+            <td data-etiqueta="{% translate 'Notificat' %}" class="cel-import"><span class="import">{{ notified_amount|default:"—" }}</span></td>
+          </tr>
+          <tr>
+            <th scope="row" class="cel-nom">{% translate "Ordre" %}</th>
+            <td data-etiqueta="{% translate 'Esperat' %}"><span class="codi">{{ attempt.provider_order_id|default:"—" }}</span></td>
+            <td data-etiqueta="{% translate 'Notificat' %}"><span class="codi">{{ notified.order_id|default:"—" }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+      {% if not notified %}<p class="text-2">{% translate "Cap notificació desada per a aquesta ordre: comprova l'import i l'estat al proveïdor." %}</p>{% endif %}
     </section>
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_review_close' attempt.pk %}" novalidate>
       {% csrf_token %}
-      <p>{% translate "Comprova l'ordre al proveïdor i tria què ha passat. «Pagat» registra el pagament del càrrec, el rebut i l'ingrés; «Fallit» el tanca sense moure cap diner. Si el proveïdor l'ha cobrat però el càrrec ja estava pagat, tria «Fallit» i fes-ne la devolució. L'intent surt de la llista «a revisar» i passa a «Tancats»." %}</p>
-      <fieldset>
-        <legend>{{ form.outcome.label }}</legend>
-        {% for radio in form.outcome %}<label class="casella" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
-        {% if not can_pay %}<p class="text-2">{% translate "«Pagat» no està disponible: registra un pagament i cal el permís de registrar pagaments a mà." %}</p>{% endif %}
-        {{ form.outcome.errors }}
-      </fieldset>
+      <p>{% translate "Comprova l'ordre al proveïdor i marca què ha passat. «Marca com a pagat» registra el pagament del càrrec, el rebut i l'ingrés; «Marca com a fallit» no mou cap diner. Si el proveïdor l'ha cobrat però el càrrec ja estava pagat, marca'l com a fallit i fes-ne la devolució." %}</p>
       {% include "accounts/_camp.html" with field=form.note %}
-      <div class="accions">
-        <button class="boto boto-principal" type="submit">{% translate "Sí, tanca'l" %}</button>
-        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+      <div class="deposito-accions" id="{{ form.outcome.id_for_label }}" tabindex="-1">
+        {% if can_pay %}<button class="boto boto-principal" type="submit" name="outcome" value="paid">{% translate "Marca com a pagat" %}</button>
+        {% else %}<p class="text-2">{% translate "Això ho fa el tresorer: marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà." %}</p>{% endif %}
+        <button class="boto" type="submit" name="outcome" value="failed">{% translate "Marca com a fallit" %}</button>
+        <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
       </div>
+      {% if form.outcome.errors %}<div class="avis avis-error" role="alert">{{ form.outcome.errors|join:" " }}</div>{% endif %}
     </form>
     </div>
   </div>

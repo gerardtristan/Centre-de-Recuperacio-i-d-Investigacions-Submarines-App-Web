@@ -1986,3 +1986,14 @@ noves:
       És un text legal que veurà el públic (LSSI i RGPD): no es publica amb dades inventades ni incompletes. El text del
       web anterior descriu un altre lloc i unes altres galetes, i publicar-lo informaria malament.
     data: 2026-12-15
+  P-935:
+    opcions:
+      A: "«Lliga-la a un càrrec» només amb M14 i les guardes del pagament a mà (càrrec pendent, import igual), i «Descarta-la» amb motiu com una entrada del registre, sense moure diners."
+      B: "Només «Descarta-la» amb motiu; si s'ha cobrat, el tresorer fa un pagament a mà."
+      C: "Cap acció: es comprova al proveïdor i es registra amb un pagament a mà (com ara)."
+      D: "Lligar-la automàticament al càrrec pendent amb el mateix import."
+    recomanada: A
+    perque: >-
+      Treu la notificació de la llista amb un rastre i, quan el proveïdor ha cobrat, registra el pagament amb les
+      mateixes guardes que un pagament a mà (mai dos pagaments). D lliga diners sense ningú que ho miri.
+    data: 2026-12-15

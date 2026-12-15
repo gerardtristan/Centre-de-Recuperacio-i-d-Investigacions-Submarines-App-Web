@@ -383,8 +383,8 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     assert page.evaluate(FILTER_COLUMNS_JS) == 2  # els camps i, al costat, els botons
     shoot_screen(page, folder, "pagaments")
 
-    page.get_by_role("link", name="Tanca").click()
-    page.get_by_role("button", name="Sí, tanca'l").click()
+    page.get_by_role("link", name="Revisa").click()
+    page.get_by_role("button", name="Marca com a fallit").click()
     expect(page.locator("[data-errata]")).to_be_focused()
     assert_header(page)
     assert_form_layout(page, errata=True)

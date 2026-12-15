@@ -1,12 +1,12 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M05b-16: llistat de pagaments i «a revisar» del tresorer. Permís B6 al servidor. El filtre és amb GET. «Tanca» (T-M05b-16b) només surt amb B6 amb edició, però el control és al servidor (la ruta de tancament demana el permís); tancar no mou diners. El nom del pagador només arriba al context amb P4 (P-247), i la nota d'un tancament, amb P4 o B6 amb edició; amagar-los aquí no és el control. Cap IBAN ni dada de targeta. #}
+{# T-M05b-16: llistat de pagaments i «a revisar» del tresorer. Permís B6 al servidor. El filtre és amb GET. «Revisa» (T-M05b-16b; P0-6b) només surt amb B6 amb edició, però el control és al servidor (la ruta de tancament demana el permís); tancar no mou diners. El nom del pagador només arriba al context amb P4 (P-247), i la nota d'un tancament, amb P4 o B6 amb edició; amagar-los aquí no és el control. Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Pagaments" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
-    <h1>{% translate "Pagaments i «a revisar»" %}</h1>
+    <h1>{% translate "Llistat de pagaments" %}</h1>
   </header>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
@@ -41,7 +41,7 @@
             <td data-etiqueta="{% translate 'Mètode' %}" class="cel-valor">{{ attempt.get_method_display }}</td>
             <td data-etiqueta="{% translate 'Motiu' %}">{{ attempt.review_reason }}{% if attempt.closure_outcome == "undecided" %} <span class="text-2">{% translate "(tancat sense decisió, T-M05b-16b)" %}</span>{% endif %}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
-            {% if can_close %}<td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_review_close' attempt.pk %}">{% translate "Tanca" %}</a></td>{% endif %}
+            {% if can_close %}<td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_review_close' attempt.pk %}">{% translate "Revisa" %}</a></td>{% endif %}
           </tr>
         {% endwith %}{% endfor %}
       </tbody>
@@ -101,6 +101,8 @@
         {% endwith %}{% endfor %}
       </tbody>
     </table>
+    {# P-935 (D2, irreversible): lligar-la a un càrrec o descartar-la encara no es pot fer des d'aquí. #}
+    <p class="text-2">{% translate "Comprova l'ordre al proveïdor. Si s'ha cobrat, registra-ho amb un pagament a mà al càrrec. Lligar-la a un càrrec o descartar-la des d'aquí encara no és possible." %}</p>
   {% endif %}
 
   {% if receipts %}

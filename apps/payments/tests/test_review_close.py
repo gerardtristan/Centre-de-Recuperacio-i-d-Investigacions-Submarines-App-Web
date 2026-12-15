@@ -275,7 +275,7 @@ def test_paid_needs_the_manual_payment_permission(make_admin, to_review):  # noq
     admin = make_admin(R.ADMINISTRATOR)
     client = client_for(admin)
     page = client.get(close_url(to_review)).content.decode()
-    assert "«Pagat» no està disponible" in page and 'value="paid"' not in page
+    assert "Això ho fa el tresorer" in page and 'value="paid"' not in page
     response = client.post(close_url(to_review), {"outcome": PAID, "note": NOTE})
     assert response.status_code == 200 and not ReviewClosure.objects.exists()
     with pytest.raises(Http404):

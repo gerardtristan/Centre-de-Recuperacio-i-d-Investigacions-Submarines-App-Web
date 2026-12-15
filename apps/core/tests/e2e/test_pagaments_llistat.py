@@ -41,7 +41,7 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
     # Hi arriba pel menú (T-DX-47): l'entrada només surt amb B6.
     entry = menu_entry(page, "Pagaments: llistat")
     entry.click()
-    expect(page.get_by_role("heading", name="Pagaments i «a revisar»")).to_be_visible()
+    expect(page.get_by_role("heading", name="Llistat de pagaments")).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:payments_list')}")
     expect(entry).to_have_attribute("aria-current", "page")
     to_review = page.get_by_role("table", name="1 intent de pagament a revisar")
@@ -57,24 +57,27 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
 
 
 def test_treasurer_closes_an_attempt_to_review(page, live_server, transactional_db, review):
-    """T-M05b-16b i 16c: «Tanca», la pàgina de confirmació amb la decisió i la nota obligatòries, i
-    l'intent «fallit» passa a «Tancats» sense moure diners."""
+    """T-M05b-16b i 16c; P0-6b: «Revisa», la pàgina amb l'esperat i el notificat, la nota
+    obligatòria, i l'intent «fallit» passa a «Tancats» sense moure diners."""
     person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     attempt(person, "Quota 2027 (prova)", S.TO_REVIEW)
     treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
-    page.get_by_role("link", name="Tanca").click()
-    expect(page.get_by_role("heading", name="Tanca un pagament a revisar")).to_be_visible()
-    page.get_by_role("button", name="Sí, tanca'l").click()
+    review("pagaments-llistat")
+    page.get_by_role("link", name="Revisa").click()
+    expect(page.get_by_role("heading", name="Revisa un pagament")).to_be_visible()
+    compared = page.get_by_role("table", name="Què s'esperava i què ha notificat el proveïdor")
+    expect(compared).to_contain_text("90,00 €")
+    expect(page.get_by_role("button", name="Marca com a pagat")).to_be_visible()
+    review("revisar-pagament")
+    page.get_by_role("button", name="Marca com a fallit").click()
     expect(page.get_by_text("Cal una nota per tancar-lo.").first).to_be_visible()
-    expect(page.get_by_text("Tria si s'ha pagat o ha fallat.").first).to_be_visible()
     review("tancar-a-revisar")
 
-    page.get_by_label("Fallit: no s'ha cobrat.").check()
     page.get_by_label("Nota").fill("Ordre denegada al proveïdor (prova)")
-    page.get_by_role("button", name="Sí, tanca'l").click()
+    page.get_by_role("button", name="Marca com a fallit").click()
     expect(page.get_by_text("Intent tancat com a fallit. No s'ha mogut cap diner.")).to_be_visible()
     expect(page.get_by_text("No hi ha cap pagament a revisar.")).to_be_visible()
     closed = page.get_by_role(
@@ -120,3 +123,19 @@ def test_treasurer_marks_an_unpaid_saved_card_fee_as_reviewed(
     page.get_by_role("button", name="Sí, revisada").click()
     expect(page.get_by_text("Càrrec revisat. No s'ha mogut cap diner.")).to_be_visible()
     expect(page.get_by_text("No hi ha cap pagament a revisar.")).to_be_visible()
+
+
+def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactional_db, review):
+    """P0-6b (F5): l'administrador (B6 amb edició, sense M14) no té «Marca com a pagat»: la pàgina
+    diu que ho fa el tresorer. El servidor el rebutja igualment (`test_revisar_pagament.py`)."""
+    person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
+    attempt(person, "Quota 2027 (prova)", S.TO_REVIEW)
+    admin = make_admin("administracio.prova", "administrator")
+
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
+    page.get_by_role("link", name="Revisa").click()
+    expect(page.get_by_text("Això ho fa el tresorer")).to_be_visible()
+    expect(page.get_by_role("button", name="Marca com a pagat")).to_have_count(0)
+    expect(page.get_by_role("button", name="Marca com a fallit")).to_be_visible()
+    review("revisar-sense-m14")
