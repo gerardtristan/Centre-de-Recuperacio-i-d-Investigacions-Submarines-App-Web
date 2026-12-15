@@ -141,9 +141,7 @@ MAP = {
         "templates/emails/avis-canvi-permisos.*",
         "static/css/avisador.css",
     ),
-    "test_taula_apilada_dx234.py": (
-        "static/css/comptes.css",
-    ),
+    "test_taula_apilada_dx234.py": ("static/css/comptes.css",),
     "test_rols.py": (
         "apps/core/roles.py",
         "apps/core/admin_urls.py",
