@@ -319,7 +319,7 @@ class JoinForm(forms.Form):
             "adult": _("Telèfon"),
         }.get(self.state, _("Telèfon de la persona menor (opcional)"))
         # Qui dona els opcionals: el representant d'un menor de 14 anys (Q-044, opció A); a
-        # partir dels 14, el mateix menor (RN-M01-78) [A validar: assessor, Q-016].
+        # partir dels 14, el mateix menor (RN-M01-78; Q-016, 085 A-5 i 115).
         if self.state == "under14":
             self.optional_intro = (
                 _(

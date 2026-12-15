@@ -2,7 +2,7 @@
 
 - **Data:** 15/12/2026
 - **Estat:** Acceptada (sí escrit del propietari del 15/12/2026).
-- **Completa:** l'[auditoria del disseny](../plans/auditoria-disseny-2026-12.md) (T-DX-220), apartats 6 a 8, i la [115](115-respostes-del-propietari-del-14-12-2026.md) (P-61, terminis). La 118 (paleta del tema clar, P-980) és de la sessió DISSENY, i la 119 (carnet nou o físic, P-984) és de la sessió REVISIÓ DE DISSENY: cadascuna la registra la seva sessió.
+- **Completa:** l'[auditoria del disseny](../plans/auditoria-disseny-2026-12.md) (T-DX-220), apartats 6 a 8, i la [115](115-respostes-del-propietari-del-14-12-2026.md) (P-61, terminis). La 118 (paleta del tema clar, P-980) és de la sessió DISSENY, i la [119](119-carnet-nou-amb-numero-nou-i-carnet-fisic.md) (carnet nou o físic, P-984) és de la sessió REVISIÓ DE DISSENY: cadascuna la registra la seva sessió.
 
 ## Context
 

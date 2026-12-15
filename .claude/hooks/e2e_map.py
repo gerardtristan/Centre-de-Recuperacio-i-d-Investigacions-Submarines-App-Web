@@ -215,6 +215,11 @@ MAP = {
         "apps/activities/views/member_certifications.py",
         "templates/activities/my_certifications.html",
     ),
+    "test_importacio_titulacions.py": (
+        "apps/activities/certification_import.py",
+        "apps/activities/views/admin_certification_import.py",
+        "templates/activities/certification_import.html",
+    ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
         "apps/activities/card_photos.py",
@@ -720,12 +725,22 @@ MAP = {
         "templates/members/requests_list.html",
         "templates/members/_requests_table.html",
     ),
+    "test_canvi_tipus_suplement_dx221.py": (
+        "apps/members/member_requests.py",
+        "apps/members/views/personal_requests.py",
+        "templates/members/personal_change_type.html",
+    ),
     "test_politiques_079.py": (
         "apps/members/policies.py",
         "apps/members/views/personal_policies.py",
         "templates/members/accept_policies.html",
         "templates/members/cluber_preview.html",
         "static/js/textos-legals.js",
+    ),
+    "test_textos_legals_junta.py": (
+        "apps/core/legal_texts/*",
+        "apps/core/consents.py",
+        "templates/members/_join_variable.html",
     ),
     "test_quotes_079.py": (
         "apps/members/fees.py",

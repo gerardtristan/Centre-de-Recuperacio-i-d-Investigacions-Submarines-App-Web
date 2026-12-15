@@ -1,0 +1,76 @@
+Qui és el responsable del tractament
+Centre de Recuperació i d'Investigacions Submarines (C.R.I.S.), NIF G61454070, Moll de la Vela, 1, 08930 Sant Adrià de Besòs (Barcelona). Correu de contacte per a qualsevol qüestió de protecció de dades: cris@cris1954.cat.
+
+Per a què fem servir les teves dades i amb quina base legal (RGPD, art. 6)
+- Gestionar la teva condició de soci (alta, quotes, carnet, canvis de tipus, baixa i avisos de servei): identificació, contacte, data de naixement, tipus de soci, quotes i pagaments. Base: la relació associativa que tens amb el club (6.1.b).
+- Gestionar les inscripcions a activitats i cursos i les llicències, també de persones que no són sòcies: identificació, contacte, data de naixement (per comprovar l'edat mínima), nivell, titulacions i llicència. Base: la inscripció o la llicència que demanes (6.1.b).
+- Tramitar la llicència federativa quan la demanes: les dades que la federació demana per expedir-la. Base: 6.1.b.
+- Guardar la foto del carnet d'una titulació que ens envies perquè la tramitem amb la federació. Base: la teva petició (6.1.b).
+- Cobrar les quotes per domiciliació, si la tries: titular i IBAN, que només guardem xifrat al mandat. Base: 6.1.b.
+- Complir les obligacions comptables i fiscals: quotes, rebuts, factures i pagaments. Base: obligació legal (6.1.c).
+- Permetre que qualsevol persona amb el codi del teu carnet en comprovi la validesa (per exemple, un centre de busseig): només si és vàlid, el teu número de soci i el teu nom de pila. Base: forma part del carnet de soci (6.1.b).
+- Respondre els missatges que ens envies des del formulari de contacte: nom, correu i el missatge. Base: l'interès legítim de respondre el que ens demanes (6.1.f) i, si ens demanes informació per fer-te soci o inscriure't, 6.1.b.
+- Enviar-te el butlletí del club: correu. Base: el teu consentiment (6.1.a). Vegeu també «Comunicacions comercials».
+- Publicar fotos o vídeos on se't pugui reconèixer: imatge. Base: el teu consentiment (6.1.a).
+- Mantenir la seguretat de la plataforma i el registre de qui fa cada canvi en les dades de socis i en els diners: dades de connexió i registre d'activitat. Base: l'interès legítim del club a protegir les dades i els diners (6.1.f).
+
+Camps opcionals del perfil
+El telèfon fix i l'adreça desglossada (codi postal, població i província) són opcionals. Serveixen per contactar-te quan no respons al mòbil, per enviar-te correspondència postal i per omplir els tràmits que demanen l'adreça per parts (la llicència federativa o, si fas un donatiu deduïble, la declaració de donatius). Base: el teu consentiment (6.1.a), que retires esborrant el camp des del perfil.
+
+Si és obligatori donar les dades
+Les dades que el formulari marca com a obligatòries són necessàries per fer-te soci, inscriure't o tramitar la llicència: sense elles no ho podem fer. Les opcionals i els consentiments (butlletí i imatges) no són mai una condició: si no els dones, no canvia res.
+
+Què no recollim
+Cap dada de salut. L'IBAN només el guardem xifrat al mandat de domiciliació i només si tries aquest mètode.
+
+D'on surten les dades quan no ens les dones tu (RGPD, art. 14)
+- De l'antiga eina de gestió del club (Cluber), si ja eres soci: identificació, contacte, tipus de soci, quotes i mandats. En la teva primera entrada a la plataforma et demanem que acceptis aquesta política.
+- Del pare, la mare o el tutor legal, si ets menor: les teves dades i les seves.
+- D'una altra persona que t'inscriu a una activitat o et fa l'alta (per exemple, un familiar): les dades del formulari. Qui ens dona dades d'una altra persona declara que hi està autoritzat i que l'ha informada d'aquesta política.
+- De la federació, l'estat de la teva llicència federativa.
+
+Qui més veu les dades
+Dins del club, només les persones que les necessiten per a la seva funció, segons el seu rol. Fora del club, només:
+- els proveïdors que treballen per encàrrec nostre, amb contracte d'encarregat del tractament i dins la Unió Europea: el servidor (Hetzner), l'emmagatzematge de fitxers (Scaleway, França), el correu electrònic (Brevo, França) i el proveïdor de pagaments amb targeta, Bizum i domiciliació;
+- el banc del club, per a les domiciliacions i les transferències;
+- la federació (FECDAS), quan tramitem la teva llicència;
+- les administracions públiques, només quan una llei ens hi obliga (per exemple, Hisenda).
+No transferim cap dada fora de la Unió Europea.
+
+Quant de temps les guardem
+Les dades es guarden actives mentre calen per a la finalitat; després, bloquejades (només per atendre reclamacions o requeriments legals) fins que prescriuen les responsabilitats; i després s'anonimitzen. Mai per sempre. Cada termini és un ajust que el club pot fixar; els valors d'inici són:
+- Dades de soci: mentre ets soci. Després de la baixa, bloquejades fins que prescriuen les responsabilitats que se'n puguin derivar, i després anonimitzades.
+- Registres econòmics (quotes, rebuts, factures, cobraments i moviments): 6 anys (Codi de comerç, art. 30). No s'eliminen mai: les dades personals que hi surten es bloquegen i, passat el termini, s'anonimitzen.
+- Missatges de contacte: 1 any des que es responen o es tanquen; després, bloquejats fins a 3 anys més (LOPDGDD, art. 32 i 72); després, anonimitzats.
+- Foto del carnet d'una titulació: 3 mesos.
+- Butlletí: mentre hi estiguis subscrit. Quan et dones de baixa, en guardem només la traça, sense el correu.
+- Consentiments: la prova de quina versió de cada text vas acceptar i quan, mentre dura el tractament i, bloquejada, fins que prescriuen les responsabilitats.
+- Registre d'activitat: com els registres que descriu. En esborrar una persona, el que la identifica se substitueix per una referència.
+Les còpies de seguretat poden conservar una dada esborrada fins que caduquen.
+
+Els teus drets
+Pots demanar accedir a les teves dades, rectificar-les, suprimir-les, oposar-t'hi, limitar-ne el tractament i la portabilitat (RGPD, art. 15 a 22). És gratuït i et responem en el termini d'un mes. Pots fer-ho:
+- des del teu perfil: corregir el telèfon i l'adreça, descarregar les teves dades, demanar que s'esborrin i donar o retirar els consentiments;
+- o escrivint a cris@cris1954.cat. Si no podem saber qui ets, et podem demanar que ho acreditis.
+Esborrar les dades vol dir desactivar els comptes i anonimitzar les dades personals; els registres econòmics es conserven bloquejats el temps legal.
+
+Retirar el consentiment
+Pots retirar el consentiment del butlletí o de les imatges en qualsevol moment, tan fàcilment com el vas donar: des del perfil, amb l'enllaç de baixa de cada butlletí o escrivint a cris@cris1954.cat. La retirada no afecta el que s'havia fet abans.
+
+Reclamar
+Si creus que no hem tractat bé les teves dades, pots presentar una reclamació a l'Agència Espanyola de Protecció de Dades (www.aepd.es) o a l'Autoritat Catalana de Protecció de Dades (apdcat.gencat.cat). Abans, si vols, escriu-nos a cris@cris1954.cat i ho mirarem.
+
+Menors
+Per als menors de 14 anys, consent el pare, la mare o el tutor legal, i els avisos del club arriben al seu correu. Des dels 14 anys, el mateix menor dona i retira els consentiments opcionals (butlletí i imatges), també des del seu perfil si té compte propi (LOPDGDD, art. 7); si no té correu propi, els avisos continuen arribant al representant. L'alta d'un menor i les obligacions econòmiques que se'n deriven les autoritza i les assumeix el seu representant.
+
+Comunicacions comercials (LSSI, art. 21 i 22)
+Els avisos de servei (rebuts, renovacions, recordatoris i canvis de la teva condició de soci o de les teves inscripcions) no són publicitat. El butlletí només te l'enviem si hi has donat el consentiment o, si ets soci o has pagat una activitat, un curs o una llicència en els últims 12 mesos (termini configurable), per informar-te d'activitats semblants del club (LSSI, art. 21.2), sempre que no t'hi hagis oposat. T'hi pots oposar quan ens dones les dades i en qualsevol moment, gratuïtament, amb l'enllaç de baixa que porta cada butlletí o escrivint a cris@cris1954.cat.
+
+Galetes
+La plataforma només fa servir galetes tècniques, necessàries per al servei que demanes, que no necessiten consentiment (LSSI, art. 22.2): la de la sessió, la de seguretat dels formularis (CSRF) i una d'auxiliar, sense dades personals, que permet avisar-te que la sessió ha caducat. Al navegador també es desa, sense enviar-ho enlloc, el tema (clar o fosc) i altres preferències de la pantalla. No fem servir galetes d'analítica ni de publicitat. Si una pàgina mostra un vídeo de YouTube, no es carrega res de YouTube fins que prems el vídeo, i abans t'avisem que YouTube pot desar galetes.
+
+Decisions automatitzades
+No prenem cap decisió basada únicament en un tractament automatitzat que tingui efectes jurídics sobre tu.
+
+Canvis
+Si aquesta política canvia, en publicarem una versió nova a la plataforma, amb el número de versió i la data.

@@ -22,7 +22,7 @@ T-M01-41 (072: Q-011, Q-017, Q-031 i Q-044; 074: punts 13 a 16, RN-M01-78):
 - Butlletí i imatges (OPTIONAL_TEXTS): caselles opcionals, desmarcades, només si hi ha un text
   vigent publicat d'aquell tipus. Una casella marcada és una acceptació més de la sol·licitud: la
   dona el representant d'un menor de 14 anys i, a partir dels 14, la mateixa persona (posició del
-  responsable, [A validar: assessor de protecció de dades, Q-016] abans de posar-ho en servei).
+  responsable; Q-016 resolta per la 085, A-5, i confirmada per la 115).
   En aprovar l'alta passen a `core.Consent` (`admissions`), excepte el butlletí d'un menor de
   14 anys, que es queda a la sol·licitud (072: les imatges són l'única excepció a la Q-044).
 - Menors: el correu i el telèfon del representant són obligatoris; els del menor, opcionals.
@@ -71,6 +71,7 @@ IN_PERSON_PERMISSION = "members.create_in_person"  # P2
 # assessor de protecció de dades**. No es publiquen amb cap migració: els publica
 # l'administrador com a text legal amb versió (M12); les proves i l'ordre de dades de prova els
 # fan servir tal com són. Canviar-los és publicar-ne una versió nova, no tocar aquest fitxer.
+# La versió vigent és la de la junta (decisió 115, T-M01-16b): `apps/core/legal_texts/`.
 OPTIONAL_TEXT_CONTENT = {
     "newsletter": (
         "Vull rebre per correu electrònic el butlletí del C.R.I.S., amb notícies i activitats "
@@ -261,8 +262,8 @@ def submit(
         )
         kinds = (*GENERAL_TEXTS, GUARDIAN_TEXT) if minor else GENERAL_TEXTS
         # Opcionals: només les caselles marcades (mai per defecte). Un menor de 14 anys, pel
-        # representant (Q-044, opció A); de 14 a 17, el mateix menor (RN-M01-78) [A validar:
-        # assessor de protecció de dades, Q-016].
+        # representant (Q-044, opció A); de 14 a 17, el mateix menor (RN-M01-78;
+        # Q-016, 085 A-5 i 115).
         optional_by = (
             JoinAcceptance.AcceptedBy.GUARDIAN
             if age < fee_rules.FULL_TYPE_MIN_AGE

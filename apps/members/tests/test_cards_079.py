@@ -173,7 +173,7 @@ class TestCaM0188KeyRotation:
             assert qr_path_data(page) is None
             assert "Demana un carnet nou" in page
 
-            response = client.post(reverse(RENEW))
+            response = client.post(reverse(RENEW), {"entenc": "1"})
             assert response.status_code == 303
             new = MemberCard.objects.get(member=member, revoked_at__isnull=True)
             assert (new.key_id, new.version) == ("k2", 2)
@@ -378,7 +378,7 @@ class TestOwnRequest:
         member = paid_member()
         cards.issue_card(member, by=SYSTEM)
         client, _account = personal_client(member)
-        client.post(reverse(RENEW))
+        client.post(reverse(RENEW), {"entenc": "1"})
         assert services.verify_card(other_token)["valid"] is True
         assert MemberCard.objects.filter(member=other).count() == 1
         assert MemberCard.objects.filter(member=member).count() == 2

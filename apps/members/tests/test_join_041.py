@@ -195,7 +195,9 @@ class TestOptionalConsents:
     def test_in_person_form_has_them_too(self, optional, sec):
         client = admin_client(sec)
         html = client.get(reverse(IN_PERSON)).content.decode()
-        assert 'name="accept_newsletter"' in html and "Q-16 i Q-028" in html
+        assert 'name="accept_newsletter"' in html
+        # T-M01-16b: textos aprovats per la junta (115); ja no porten la marca «A validar».
+        assert "Q-16 i Q-028" not in html and "(Q-16)" not in html
         assert client.post(reverse(IN_PERSON), data(accept_newsletter="on")).status_code == 303
         acceptance = JoinAcceptance.objects.get(legal_text__kind=NEWSLETTER)
         assert (acceptance.channel, acceptance.recorded_by) == ("in_person", sec)

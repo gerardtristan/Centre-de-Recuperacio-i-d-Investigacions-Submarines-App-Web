@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n vigencia %}
-{# T-M06-06 i T-M06-08 (vistes v3): «La meva llicència» (LC1; HU-M06-01 i 03). Només les llicències de la persona de la sessió. Demanar-la crea el càrrec i porta a la pantalla de pagament del 05b; «Ja en tinc una» la registra sense càrrec ni tramitació (RN-M06-14). Sense wireframe propi (T-M06-01): segueix «Les meves quotes». Ni el document ni cap dada de salut (RN-M06-15). #}
+{# T-M06-06 i T-M06-08 (vistes v3): «La meva llicència» (LC1; HU-M06-01 i 03). Només les llicències de la persona de la sessió. Demanar-la crea el càrrec i porta a la pantalla de pagament del 05b; «Ja en tinc una» la registra sense càrrec ni tramitació (RN-M06-14). Sense wireframe propi (T-M06-01): segueix «Les meves quotes». Ni el document ni cap dada de salut (RN-M06-15). T-DX-224b (F9): sense cap llicència del 06, la del registre mínim del 01, la mateixa que l'inici; sense cap oferta, cap targeta buida (només la frase), i «Registra-la» és el botó principal. #}
 {% block title %}{% translate "La meva llicència" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio">{% translate "Llicència" %}</p>
@@ -42,13 +42,19 @@
         {% endwith %}{% endfor %}
       </tbody>
     </table>
+  {% elif record %}
+    <dl class="dades-soci">
+      <div><dt>{% translate "Tipus" %}</dt><dd>{{ record.licence_type }}</dd></div>
+      <div><dt>{% translate "Caduca" %}</dt><dd>{% if record.declared_expires_on %}{% blocktranslate with date=record.declared_expires_on|date:"d/m/Y" %}{{ date }}, declarada per tu i pendent que la secretaria la confirmi{% endblocktranslate %}{% elif record.expires_on %}<time datetime="{{ record.expires_on|date:'Y-m-d' }}">{{ record.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Desconeguda" %}{% endif %}</dd></div>
+    </dl>
+    {% if record.expires_on %}{% vigencia record.expires_on "llicencia" %}{% endif %}
   {% else %}
     <p>{% translate "Encara no tens cap llicència a la plataforma." %}</p>
   {% endif %}
 
+  {% if offer %}
   <section class="targeta" aria-labelledby="demana-titol">
     <h2 id="demana-titol">{% translate "Demana o renova la llicència" %}</h2>
-    {% if offer %}
       <dl class="dades-soci">{# T-DX-89: preu per tipus, alineat amb el formulari #}
         {% for row in offer %}<div><dt>{{ row.type.name }}</dt><dd><span class="import">{{ row.amount }}</span></dd></div>{% endfor %}
       </dl>
@@ -58,10 +64,10 @@
         {% for field in request_form %}{% include "accounts/_camp.html" %}{% endfor %}
         <div class="accions"><button class="boto boto-principal" type="submit" name="demana" value="1">{% translate "Demana-la i paga" %}</button></div>
       </form>
-    {% else %}
-      <p>{% translate "Ara mateix no hi ha cap llicència que puguis demanar des d'aquí." %}</p>
-    {% endif %}
   </section>
+  {% else %}
+  <p>{% translate "Ara mateix no hi ha cap llicència que puguis demanar des d'aquí." %}</p>
+  {% endif %}
 
   <section class="targeta" aria-labelledby="ja-titol">
     <h2 id="ja-titol">{% translate "Ja en tinc una" %}</h2>
@@ -70,7 +76,7 @@
       {% csrf_token %}
       {% with form=declare_form %}{% include "_errata.html" %}{% endwith %}
       {% for field in declare_form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <div class="accions"><button class="boto" type="submit" name="declara" value="1">{% translate "Registra-la" %}</button></div>
+      <div class="accions"><button class="boto{% if not offer %} boto-principal{% endif %}" type="submit" name="declara" value="1">{% translate "Registra-la" %}</button></div>
     </form>
   </section>
 {% endblock %}
