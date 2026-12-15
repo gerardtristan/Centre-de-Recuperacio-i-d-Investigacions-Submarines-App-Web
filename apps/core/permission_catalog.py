@@ -1872,6 +1872,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         _("Motius de contacte i a qui arriba cada un"),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # Decisió 115 (P-486): els missatges bloquejats no són dades econòmiques i no van amb M13
+    # (minimització); «qui pot…» és un permís editable, d'inici només l'Administrador.
+    _perm(
+        "website.contact_blocked.view",
+        "WP11",
+        _("Consultar els missatges de contacte bloquejats, amb motiu"),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
     # Addenda 106 (T-M07-21): la configuració inicial de l'actual WP1.
     _perm(
         "website.chrome",

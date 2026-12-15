@@ -1,6 +1,6 @@
 """Conservació dels missatges de contacte (decisió 115; P-486, P-620 A, P-623; RN-M07-07,
 CA-M07-12): a la safata fins a `website.contact_retention_months` (12) després de respondre'ls o
-tancar-los, bloquejats `website.contact_blocked_months` (36) més, només per a qui té M13, i
+tancar-los, bloquejats `website.contact_blocked_months` (36) més, només per a qui té WP11, i
 després anonimitzats, no esborrats. Només dades inventades."""
 
 import datetime
@@ -25,6 +25,7 @@ pytestmark = pytest.mark.django_db
 R = Role.Code
 SECOND = datetime.timedelta(seconds=1)
 BLOCKED_LIST = reverse("administration:website_contact_blocked")
+LOCKED_DATA = reverse("administration:locked_data")
 
 
 def _blocked_url(message):
@@ -122,20 +123,25 @@ def test_with_no_blocking_term_they_are_anonymised_right_after_the_retention(mak
     assert contact.anonymise_expired(now) == 1
 
 
-def test_only_m13_sees_the_blocked_messages_and_each_look_is_recorded(make_admin, limits):  # noqa: F811
+def test_only_wp11_sees_the_blocked_messages_and_each_look_is_recorded(make_admin, limits):  # noqa: F811
     blocked_since, _anonymise_since = limits
     message = _message(
         status="answered", answer="Resposta inventada", finished_at=blocked_since - SECOND
     )
     active = _message(status="closed", finished_at=blocked_since + SECOND)
-    # La Secretaria té la safata (WP5), però no M13.
-    secretary = admin_client(make_admin(R.SECRETARY))
-    for url in (BLOCKED_LIST, _blocked_url(message)):
-        assert secretary.get(url).status_code == 404
-    assert secretary.post(_blocked_url(message), {"reason": "Prova"}).status_code == 404
+    # La Secretaria té la safata (WP5) i el Tresorer, M13 (dades bloquejades econòmiques): cap
+    # dels dos no té WP11 (decisió 115, minimització).
+    for role in (R.SECRETARY, R.TREASURER):
+        other = admin_client(make_admin(role))
+        for url in (BLOCKED_LIST, _blocked_url(message)):
+            assert other.get(url).status_code == 404
+        assert other.post(_blocked_url(message), {"reason": "Prova"}).status_code == 404
+    page = admin_client(make_admin(R.TREASURER)).get(LOCKED_DATA).content.decode()
+    assert BLOCKED_LIST not in page
 
     admin = make_admin(R.ADMINISTRATOR)
     client = admin_client(admin)
+    assert BLOCKED_LIST in client.get(LOCKED_DATA).content.decode()
     page = client.get(BLOCKED_LIST).content.decode()
     assert "Quotes" in page and "Nom Inventat" not in page and "inventat@example.com" not in page
     assert client.get(_blocked_url(active)).status_code == 404
@@ -158,12 +164,13 @@ def test_only_m13_sees_the_blocked_messages_and_each_look_is_recorded(make_admin
     )
 
 
-def test_the_service_checks_m13_and_the_reason_again(make_admin, limits):  # noqa: F811
+def test_the_service_checks_wp11_and_the_reason_again(make_admin, limits):  # noqa: F811
     message = _message(status="closed", finished_at=limits[0] - SECOND)
-    with pytest.raises(PermissionDenied):
-        contact.consult_blocked(message, by=make_admin(R.SECRETARY), reason="Prova")
+    for role in (R.SECRETARY, R.TREASURER):
+        with pytest.raises(PermissionDenied):
+            contact.consult_blocked(message, by=make_admin(role), reason="Prova")
     with pytest.raises(ValidationError):
-        contact.consult_blocked(message, by=make_admin(R.TREASURER), reason=" ")
+        contact.consult_blocked(message, by=make_admin(R.ADMINISTRATOR), reason=" ")
 
 
 # --- La migració de dades (`website/0036`) --------------------------------------------------

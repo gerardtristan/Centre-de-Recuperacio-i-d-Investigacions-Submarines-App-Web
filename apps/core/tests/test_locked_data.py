@@ -20,7 +20,7 @@ from apps.members.tests.test_privacy import leaks
 pytestmark = pytest.mark.django_db
 
 LIST, DETAIL = "administration:locked_data", "administration:locked_data_detail"
-REASON = "Requeriment de la gestoria per a l'exercici 2026 (prova inventada)"
+REASON = "Requeriment legal per a l'exercici 2026 (prova inventada)"
 
 
 def identity_of(person):
@@ -225,3 +225,11 @@ class TestRetention085:
         from apps.core import tasks
 
         assert tasks.destroy_expired_locked_data.name == "core.destroy_expired_locked_data"
+
+
+def test_the_reason_help_names_no_gestoria():
+    """Decisió 115: el club no té gestoria."""
+    from apps.core.views.locked_data import ConsultForm
+
+    help_text = str(ConsultForm.base_fields["reason"].help_text)
+    assert "gestoria" not in help_text and "un requeriment legal o una reclamació" in help_text

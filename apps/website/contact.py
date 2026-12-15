@@ -9,7 +9,7 @@
   amb el nom del motiu, i la resposta al visitant, només amb el motiu i la resposta.
 - Conservació (decisió 115; P-620 A, P-623): un missatge respost o tancat fa més de
   `website.contact_retention_months` queda **bloquejat** (LOPDGDD, art. 32): surt de la safata i
-  només el consulta, amb un motiu que queda al registre, qui té les dades bloquejades (M13). Passats
+  només el consulta, amb un motiu que queda al registre, qui té WP11 (`BLOCKED_PERMISSION`). Passats
   `website.contact_blocked_months` més, la tasca diària `anonymise_expired` el **anonimitza**: en
   queden el motiu, les dates i l'estat, i la traça al registre sense el contingut.
 
@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.accounts import limits
-from apps.core import audit, business_settings, locked_data, mail
+from apps.core import audit, business_settings, mail
 from apps.core.permissions import accounts_with_perm, active_role_codes, has_perm
 from apps.payments.expiry import months_after
 
@@ -36,6 +36,7 @@ ENABLED = "website.contact_enabled"
 RETENTION_MONTHS = "website.contact_retention_months"
 BLOCKED_MONTHS = "website.contact_blocked_months"
 PERMISSION = "website.contact"  # WP5
+BLOCKED_PERMISSION = "website.contact_blocked.view"  # WP11 (decisió 115)
 ACTION_ANSWERED = "website.contact_answered"
 ACTION_CLOSED = "website.contact_closed"
 NOTICE_TEMPLATE = "avis-missatge-contacte"
@@ -190,8 +191,8 @@ def blocked():
 
 
 def consult_blocked(message: ContactMessage, *, by, reason: str, request=None) -> ContactMessage:
-    """Com `locked_data.consult`: només amb M13 i amb un motiu, que queda al registre."""
-    if not locked_data.can_consult(by):
+    """Com `locked_data.consult`: només amb WP11 i amb un motiu, que queda al registre."""
+    if not has_perm(by, BLOCKED_PERMISSION):
         raise PermissionDenied
     reason = (reason or "").strip()
     if not reason:

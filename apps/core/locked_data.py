@@ -8,7 +8,7 @@ persona, `lock` en desa una còpia xifrada a `LockedIdentity`. Només si la pers
 càrrec: sense registres econòmics, no es conserva res.
 
 **Quins camps** (`FIELDS`): nom, cognoms i document, el mínim per identificar qui va pagar
-[A validar: gestoria, Q-14]. Cap correu, telèfon, adreça ni data de naixement.
+(decisió 115). Cap correu, telèfon, adreça ni data de naixement.
 
 **Consulta (RN-91).** `consult` només amb M13 (tresorer i administrador, protegit: no s'edita des
 de la matriu) i amb un motiu. Cada consulta queda al registre d'activitat amb el motiu i sense cap
@@ -47,7 +47,7 @@ VIEWED = "locked_data.viewed"
 DESTROYED = "locked_data.destroyed"
 DESTROY_ORIGIN = "core.destroy_expired_locked_data"
 RETENTION_YEARS = "core.locked_data_retention_years"
-# [A validar: gestoria, Q-14] El mínim que identifica qui va pagar.
+# El mínim que identifica qui va pagar (decisió 115; Q-14).
 FIELDS = ("first_name", "last_name", "id_document_type", "id_document_number")
 
 

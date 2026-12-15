@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# Decisió 115: consulta d'un missatge de contacte bloquejat (M13, com les dades bloquejades de la 00). Seguretat i privacitat: M13 al servidor (sense permís, «no trobat»); un GET només mostra el motiu, les dates, l'estat i el formulari; el nom, el correu, el text i la resposta només surten a la resposta d'un POST amb motiu, que queda al registre d'activitat (qui, quan i motiu, cap valor); la resposta no es desa a la memòria cau. Amagar el contingut no és cap control: el servei torna a comprovar M13 i el motiu. #}
+{# Decisió 115: consulta d'un missatge de contacte bloquejat (WP11, d'inici només l'Administrador). Seguretat i privacitat: WP11 al servidor (sense permís, «no trobat»); un GET només mostra el motiu, les dates, l'estat i el formulari; el nom, el correu, el text i la resposta només surten a la resposta d'un POST amb motiu, que queda al registre d'activitat (qui, quan i motiu, cap valor); la resposta no es desa a la memòria cau. Amagar el contingut no és cap control: el servei torna a comprovar WP11 i el motiu. #}
 {% block title %}{% translate "Missatge de contacte bloquejat" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">

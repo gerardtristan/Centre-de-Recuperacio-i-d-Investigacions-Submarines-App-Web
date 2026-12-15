@@ -1,11 +1,11 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# Decisió 115 (RN-M07-07): missatges de contacte bloquejats (LOPDGDD, art. 32). Seguretat i privacitat: el servidor exigeix M13, com les dades bloquejades de la 00 (sense permís, «no trobat»); la llista només mostra el motiu, les dates i l'estat, mai el nom, el correu ni el text; el contingut només surt a la fitxa, després d'escriure un motiu que queda al registre d'activitat. #}
+{# Decisió 115 (RN-M07-07): missatges de contacte bloquejats (LOPDGDD, art. 32). Seguretat i privacitat: el servidor exigeix WP11 (`website.contact_blocked.view`, d'inici només l'Administrador; no M13, perquè no són dades econòmiques) (sense permís, «no trobat»); la llista només mostra el motiu, les dates i l'estat, mai el nom, el correu ni el text; el contingut només surt a la fitxa, després d'escriure un motiu que queda al registre d'activitat. #}
 {% block title %}{% translate "Missatges de contacte bloquejats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio"><a href="{% url 'administration:locked_data' %}">{% translate "Dades bloquejades" %}</a></p>
+    <p class="etiqueta-seccio">{% translate "Protecció de dades" %}</p>
     <h1>{% translate "Missatges de contacte bloquejats" %}</h1>
     <p class="text-2">{% translate "Missatges respostos o tancats que han passat el termini de conservació. Es guarden només per a reclamacions o requeriments legals fins que s'anonimitzen: cada consulta queda al registre amb el motiu." %}</p>
   </header>

@@ -4,9 +4,9 @@
 - Safata (WP5, `website.contact`): els missatges dels motius que té algun rol del compte
   (`contact.visible_to`), filtrables per motiu; la fitxa, respondre i tancar amb motiu. Un missatge
   fora de l'abast és «no trobat», també en respondre'l o tancar-lo (ho tornen a mirar els serveis).
-- Bloquejats (decisió 115; M13 `core.locked_data.view`, com les dades bloquejades de la 00): la
+- Bloquejats (decisió 115; WP11 `website.contact_blocked.view`, com les dades bloquejades): la
   llista només mostra el motiu, les dates i l'estat; el contingut només surt a la resposta d'un POST
-  amb un motiu, que queda al registre. Sense M13, «no trobat».
+  amb un motiu, que queda al registre. Sense WP11, «no trobat».
 - Motius (WP8, `website.contact_reasons`): crear, canviar el nom, l'ordre i els rols que el reben,
   i activar-lo o desactivar-lo. No s'esborra: els missatges hi apunten (PROTECT). Cada canvi
   queda al registre amb el valor anterior.
@@ -26,7 +26,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from apps.core import audit, business_settings, locked_data
+from apps.core import audit, business_settings
 from apps.core.models import Role
 from apps.core.permissions import (
     active_role_codes,
@@ -137,7 +137,7 @@ def _act(request, pk, form_class, action, success):
 
 
 @never_cache
-@permission_required(locked_data.PERMISSION)
+@permission_required(contact.BLOCKED_PERMISSION)
 @require_GET
 def blocked_list_view(request):
     items = contact.blocked().order_by("finished_at", "pk")[:200]
@@ -145,7 +145,7 @@ def blocked_list_view(request):
 
 
 @never_cache
-@permission_required(locked_data.PERMISSION)
+@permission_required(contact.BLOCKED_PERMISSION)
 @require_http_methods(["GET", "POST"])
 def blocked_detail_view(request, pk):
     message = get_object_or_404(contact.blocked(), pk=pk)

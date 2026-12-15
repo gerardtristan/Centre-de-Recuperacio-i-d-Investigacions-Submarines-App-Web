@@ -4,7 +4,8 @@
   legal) a 10 (Llei 10/2010, art. 25; P-920). Substitueix la variable d'entorn
   `LOCKED_DATA_RETENTION_YEARS`, que en treu aquesta tasca.
 - Les cel·les de l'Administrador: l'apartat nou d'ajustos de la base comuna (AJ00, «Cons.»), el
-  termini (AJ00-1) i el bloqueig dels missatges de contacte (AJ07-14; l'ajust és de `website/0036`).
+  termini (AJ00-1), el bloqueig dels missatges de contacte (AJ07-14; l'ajust és de `website/0036`)
+  i la consulta dels missatges bloquejats (WP11).
 
 Una versió nova de la matriu (060). Patró de la 0094. Una migració no importa el catàleg: còpia
 fixa."""
@@ -17,6 +18,7 @@ CELLS = {
     "settings.section.core": {"administrator": "read"},
     "settings.edit.core.locked_data_retention_years": {"administrator": "all"},
     "settings.edit.website.contact_blocked_months": {"administrator": "all"},
+    "website.contact_blocked.view": {"administrator": "all"},
 }
 NOTE = "Conservació de dades: terminis com a ajustos (decisió 115; Q-14, P-412, P-486)."
 

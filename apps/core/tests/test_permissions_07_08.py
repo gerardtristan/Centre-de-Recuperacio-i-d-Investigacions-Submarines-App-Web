@@ -40,6 +40,7 @@ MATRIX = {
     "settings.edit.website.contact_enabled": ADMIN,
     "settings.edit.website.contact_retention_months": ADMIN,
     "settings.edit.website.contact_blocked_months": ADMIN,  # decisió 115 (P-486)
+    "website.contact_blocked.view": ADMIN,  # WP11, decisió 115 (P-486)
     "settings.edit.website.public_images_enabled": ADMIN,  # P-663
     "settings.edit.website.newsletter_alternatives": WP1,  # P-428 (T-M07-33)
     "settings.edit.website.join_followup_days": ADMIN,  # T-M07-35
