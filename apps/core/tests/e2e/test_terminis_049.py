@@ -99,10 +99,10 @@ def test_the_secretary_moves_amounts_between_instalments(page, live_server, pend
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_label("Codi de l'aplicació d'autenticació").fill(new_code())
     page.get_by_role("button", name="Desa els terminis").click()
-    expect(page.get_by_text(re.compile("han de continuar sumant 90,00"))).to_be_visible()
+    expect(page.get_by_text(re.compile("han de continuar sumant 96,00"))).to_be_visible()
     review("edita-terminis-suma")
 
-    page.get_by_label("Import del termini 1").fill("20,00")
+    page.get_by_label("Import del termini 1").fill("26,00")
     page.get_by_label("Import del termini 2").fill("35,00")
     page.get_by_label("Import del termini 3").fill("35,00")
     page.get_by_label("Contrasenya").fill(PASSWORD)
@@ -116,7 +116,7 @@ def test_the_secretary_moves_amounts_between_instalments(page, live_server, pend
         .select_related("charge")
         .order_by("instalment")
     ]
-    assert amounts == [2000, 3500, 3500]
+    assert amounts == [2600, 3500, 3500]  # 96 € (P-998 A)
 
 
 def test_the_secretary_chooses_instalments_for_an_in_person_join(
