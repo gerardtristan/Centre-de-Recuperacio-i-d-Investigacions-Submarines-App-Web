@@ -127,8 +127,9 @@ def assert_form_layout(page, errata=False):
 
 
 def test_member_forms_and_payment_layout(page, live_server, settings, builder, member):
-    """T-DX-65: el perfil i el mandat (amb errors: Errata al costat, primer al DOM i amb el focus)
-    a 40rem amb la columna lateral; la pantalla de pagament, amb els passos de Tramite al costat."""
+    """T-DX-65: el perfil (a 40rem, sense columna lateral des de la T-DX-239) i el mandat (amb
+    errors: Errata al costat, primer al DOM i amb el focus) a 40rem amb la columna lateral;
+    la pantalla de pagament, amb els passos de Tramite al costat."""
     settings.MANDATE_SIGNING_ENABLED = True
     settings.SEPA_CREDITOR_IDENTIFIER = "ES00ZZZ00000000"
     LegalText.objects.create(kind="sepa_mandate", version=1, content="Text del mandat (prova).")
@@ -163,7 +164,17 @@ def test_member_forms_and_payment_layout(page, live_server, settings, builder, m
 
     page.goto(f"{base}{reverse('members:profile')}")
     expect(page.locator(".boto-principal")).to_have_count(1)  # D19
-    assert_form_layout(page)
+    # T-DX-239 (P-985 A): sense columna d'ajuda; la columna principal continua a 40rem.
+    expect(page.locator(".columna-lateral")).to_have_count(0)
+    page.set_viewport_size({"width": 1280, "height": 900})
+    assert (
+        page.evaluate(
+            "() => document.querySelector('.columna-principal').getBoundingClientRect().width"
+        )
+        <= FORM_MAX
+    )
+    page.set_viewport_size({"width": 320, "height": 800})
+    assert page.evaluate(OVERFLOW_JS) <= 0
 
     page.goto(f"{base}{reverse('payments:mandate')}")
     page.get_by_role("button", name="Signa el mandat").click()

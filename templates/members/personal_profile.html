@@ -1,10 +1,9 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static textos %}
 {# T-M01-16: el meu perfil (C5; HU-M01-08; wireframe socis.html#perfil). Només les dades de la persona de la sessió. Canvi del correu d'entrada (RN-M01-79) i consentiments opcionals (Q-031) de la 074; el servidor ho torna a comprovar tot. La data de naixement que falta, a dalt (T-M01-35). Fora d'aquesta tasca: el canvi de tipus i la baixa (T-M01-17). Exportar i esborrar (T-M01-22) són a «Les meves dades», al final. #}
 {% block title %}{% translate "El meu perfil" %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/recoveco.css' %}">{% endblock %}
 {% block content %}
-  {# T-DX-65 (§5.3): capçalera comuna; a l'escriptori, les dades i els formularis a 40rem i, al costat, l'ajuda plegada. Només disposició: els camps, la vista i els POST són els mateixos. #}
+  {# T-DX-65 (§5.3): capçalera comuna; a l'escriptori, les dades i els formularis a 40rem (`lateral-formulari`, sense columna lateral des de la T-DX-239: l'ajuda és al costat del que explica i al menú, P-985 A). Només disposició: els camps, la vista i els POST són els mateixos. #}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Perfil" %}</p>
     {# Monograma (T-DX-18): l'avatar per defecte, a partir de la llavor del soci de la sessió; mai del nom. #}
@@ -36,6 +35,8 @@
       {% if member.member_number %}<div><dt>{% translate "Número de soci" %}</dt><dd class="codi">{{ member.member_number }}</dd></div>{% endif %}
       <div><dt>{% translate "Correu d'entrada" %}</dt><dd>{{ user.login }}</dd></div>
     </dl>
+    {# T-DX-239 (P-985 A): l'ajuda, al costat del que explica; abans era una columna a part. Text editable (T-M00-08e), pla i escapat. #}
+    {% text_ajuda "texts-members.ajuda-perfil-nom" as ajuda %}<p class="text-2">{{ ajuda.text|linebreaksbr }}</p>
 
     <h3>{% translate "Contacte" %}</h3>
     {{ form.non_field_errors }}
@@ -111,6 +112,7 @@
       {% empty %}
         <p>{% translate "No hi ha cap llicència registrada." %}</p>
       {% endfor %}
+      {% text_ajuda "texts-members.ajuda-perfil-llicencia" as ajuda %}<p class="text-2">{{ ajuda.text|linebreaksbr }}</p>
       {# T-M06 vistes v3: la llicència del 06 (demanar-la, renovar-la, «Ja en tinc una»). #}
       <p class="enllacos"><a href="{% url 'licences:mine' %}">{% translate "La meva llicència" %}</a></p>
     </section>
@@ -148,12 +150,5 @@
     <p><a href="{% url 'members:erase' %}">{% translate "Esborra el meu compte" %}</a></p>
   </section>
   </div>
-  <section class="columna-lateral" aria-labelledby="ajuda-titol">
-    <h2 class="etiqueta-seccio" id="ajuda-titol">{% translate "Ajuda" %}</h2>
-    {# T-M00-08e: les respostes són textos editables (àrea de socis); text pla, escapat. #}
-    {% load textos %}{% text_ajuda "texts-members.ajuda-perfil-nom" as ajuda %}
-    <details class="recoveco-p" name="ajuda" open><summary><span>{{ ajuda.question }}</span><span class="recoveco-mes" aria-hidden="true"></span></summary><div class="recoveco-resp"><p>{{ ajuda.text|linebreaksbr }}</p></div></details>
-    {% if member %}{% text_ajuda "texts-members.ajuda-perfil-llicencia" as ajuda %}<details class="recoveco-p" name="ajuda"><summary><span>{{ ajuda.question }}</span><span class="recoveco-mes" aria-hidden="true"></span></summary><div class="recoveco-resp"><p>{{ ajuda.text|linebreaksbr }}</p></div></details>{% endif %}
-  </section>
   </div>
 {% endblock %}

@@ -787,3 +787,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-236](T-DX-236.md) | Menú d'administració: l'entrada d'on s'obre cada pantalla, «Textos legals» i «Configuració» (P1-10) | 15/12/2026 17:20 | 15436178 | unitàries i e2e | [A comprovar] |
 | [T-DX-237](T-DX-237.md) | Botó de perill per a la baixa i per esborrar el compte (P1-13) | 15/12/2026 17:30 | cb1968b4 | e2e nova | [A comprovar] |
 | [T-DX-238](T-DX-238.md) | Navegació del soci: una sola llista, «Més» en cinc grups i l'ajuda al menú (P1-3) | 15/12/2026 18:30 | cf0044a0 | 4 unitàries noves, e2e nova | [A comprovar] |
+| [T-DX-239](T-DX-239.md) | El meu perfil sense la columna d'ajuda (P1-3, P-985 A) | 15/12/2026 19:05 | e7e7d654 | e2e nova | [A comprovar] |

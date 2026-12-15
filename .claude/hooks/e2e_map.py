@@ -702,6 +702,9 @@ MAP = {
         "templates/core/home.html",
         "static/css/oleaje.css",
     ),
+    "test_perfil_dx239.py": (
+        "templates/members/personal_profile.html",
+    ),
     "test_vigencia_admin.py": ("templates/members/_licence_records.html",),
     "test_oleaje.py": (
         "apps/members/templatetags/member_notices.py",
