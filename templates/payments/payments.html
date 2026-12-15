@@ -13,7 +13,7 @@
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
 
-  <h2>{% translate "A revisar" %}</h2>
+  <h2 id="pagaments-a-revisar">{% translate "A revisar" %}</h2>
   {% if not review and not charge_reviews and not events and not receipts %}
     <p>{% translate "No hi ha cap pagament a revisar." %}</p>
   {% endif %}
@@ -78,7 +78,7 @@
   {% endif %}
 
   {% if events %}
-    <table class="taula">
+    <table class="taula" id="notificacions-sense-intent">
       <caption>{% blocktranslate count total=events|length %}{{ total }} notificació del proveïdor sense cap intent que hi quadri{% plural %}{{ total }} notificacions del proveïdor sense cap intent que hi quadri{% endblocktranslate %}</caption>
       <thead>
         <tr>
@@ -104,7 +104,7 @@
   {% endif %}
 
   {% if receipts %}
-    <table class="taula">
+    <table class="taula" id="transferencies-sense-rebut">
       <caption>{% blocktranslate count total=receipts|length %}{{ total }} transferència conciliada sense rebut{% plural %}{{ total }} transferències conciliades sense rebut{% endblocktranslate %}</caption>
       <thead>
         <tr>
