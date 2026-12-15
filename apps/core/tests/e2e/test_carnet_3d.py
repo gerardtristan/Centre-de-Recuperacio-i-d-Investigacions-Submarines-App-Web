@@ -46,9 +46,8 @@ def test_card_flips_with_keyboard_and_hides_the_other_face(
     expect(front.get_by_text("Vàlid", exact=True)).to_be_visible()
     expect(page.locator(".carnet-davant svg.monograma")).to_have_attribute("aria-hidden", "true")
 
-    # La pista de Baliza: la primera vegada i prou.
-    hint = page.get_by_text("Toca el carnet per veure el QR")
-    expect(hint).to_be_visible()
+    # Sense pista (T-DX-233, P1-4): el botó ja diu «Mostra el QR».
+    expect(page.get_by_text("Toca el carnet per veure el QR")).to_have_count(0)
     folder = CAPTURES / request.node.name
     shots(page, folder, "davant")
 
@@ -62,7 +61,6 @@ def test_card_flips_with_keyboard_and_hides_the_other_face(
     expect(back).not_to_have_attribute("aria-hidden", "true")
     assert front.evaluate("e => e.inert") and not back.evaluate("e => e.inert")
     expect(page.get_by_role("img", name=QR)).to_be_visible()
-    expect(hint).to_be_hidden()
     shots(page, folder, "darrere")
     page.keyboard.press("Space")
     expect(page.get_by_role("button", name="Mostra el QR")).to_have_attribute(
@@ -72,11 +70,6 @@ def test_card_flips_with_keyboard_and_hides_the_other_face(
     # Un clic al carnet també el gira.
     page.locator("[data-carnet]").click()
     expect(page.get_by_role("button", name="Mostra el davant")).to_be_visible()
-
-    # La pista ja no torna a sortir.
-    page.reload()
-    expect(page.get_by_role("button", name="Mostra el QR")).to_be_visible()
-    expect(hint).to_be_hidden()
 
 
 def test_qr_anchor_tilt_reduced_motion_and_print(page, live_server, builder, member, request):
@@ -89,8 +82,6 @@ def test_qr_anchor_tilt_reduced_motion_and_print(page, live_server, builder, mem
     expect(page.get_by_role("img", name=QR)).to_be_visible()
     front, back = faces(page)
     expect(front).to_have_attribute("aria-hidden", "true")
-    # Amb #qr no surt la pista: ja es veu el QR.
-    expect(page.get_by_text("Toca el carnet per veure el QR")).to_be_hidden()
 
     # Inclinació amb el ratolí, fins a 6 graus, i en sortir torna al repòs.
     interior = page.locator(".carnet-interior")

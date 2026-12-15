@@ -38,7 +38,8 @@
       <picture class="logo-fosc"><source type="image/avif" srcset="{% static 'img/marca/cris-fosc-192.avif' %}"><source type="image/webp" srcset="{% static 'img/marca/cris-fosc-192.webp' %}"><img src="{% static 'img/marca/cris-fosc-192.png' %}" width="192" height="205" loading="lazy" decoding="async" alt="{% translate 'Logotip del C.R.I.S.' %}"></picture>
       <span class="titol-zona">{% translate "Àrea de socis" %}</span>
     </a>
-    {% if member %}{% has_pending_fee as pending %}{% may_request_new_card member as renew %}
+    {# T-DX-233 (P1-4): a la pàgina del carnet no surt; el botó del carnet ja és «Mostra el QR». #}
+    {% if member and current != "members:card" %}{% has_pending_fee as pending %}{% may_request_new_card member as renew %}
     <div class="ramillete-qr">
       <a class="boto ramillete-qr-mostra" href="{% url 'members:card' %}#qr">{% icona "qr-code" %}{% translate "Mostra el QR" %}</a>
       {% if pending or renew %}<button class="boto ramillete-qr-mes" type="button" aria-expanded="false" aria-controls="ramillete-qr-menu" aria-label="{% translate 'Més accions del carnet' %}" data-desplega="flotant">{% icona "chevron-down" %}</button>
