@@ -111,6 +111,9 @@ def type_change_problem(member) -> str:
     El pas contrari, de ple dret a simpatitzant, és `downgrade_problem`."""
     if member.status != Member.Status.ACTIVE or member.type.full_rights:
         return _("Només un soci simpatitzant actiu pot demanar el canvi a ple dret.")
+    # T-DX-221 (F1): el suplement d'un canvi aprovat no és «una quota sense pagar» més.
+    if awaiting_supplement(member) is not None:
+        return _("Ja tens el canvi a ple dret aprovat: falta pagar el suplement.")
     if has_unpaid_fees(member):  # RN-M01-75 (L-M01-04)
         return _(
             "Tens una quota sense pagar. Quan l'hagis pagada, podràs demanar el canvi a ple dret."
@@ -124,6 +127,21 @@ def type_change_problem(member) -> str:
     if target is not None and fees.supplement_cents(member, target) <= 0:
         return _("Ara no es pot demanar el canvi a ple dret.")
     return ""
+
+
+def awaiting_supplement(member) -> MemberRequest | None:
+    """El canvi a ple dret aprovat amb el suplement encara per pagar (Q-050), o `None`. Vençut,
+    continua viu fins que la secretaria l'anul·la (RN-M01-76, CA-M01-75)."""
+    return (
+        member.requests.filter(
+            kind=K.CHANGE_TYPE,
+            status=RS.APPROVED,
+            effective_on__isnull=True,
+            supplement_fee__charge__status__in=UNPAID_CHARGE,
+        )
+        .select_related("supplement_fee__charge", "requested_type")
+        .first()
+    )
 
 
 def target_type(*, full_rights, member=None):
@@ -224,6 +242,8 @@ def downgrade_problem(member) -> str:
     """Per què aquest soci no pot demanar el pas a simpatitzant, o "" si pot (CA-M01-68 i 71)."""
     if member.status != Member.Status.ACTIVE or not member.type.full_rights:
         return _("Només un soci de ple dret actiu pot demanar el pas a simpatitzant.")
+    if open_leaves(member).exists():  # T-DX-224a (F6): pendent o programada
+        return _("Tens una baixa demanada: no pots demanar el pas a simpatitzant.")
     if accepted_downgrade(member) is not None:
         return _("Ja tens el pas a simpatitzant acceptat. S'aplicarà en la pròxima renovació.")
     from .instalments import has_unpaid_instalments
