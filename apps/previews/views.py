@@ -26,4 +26,7 @@ def index(request):
     for name, module in discover():
         target = showcases if getattr(module, "MOSTRARI", False) else screens
         target.append((reverse(f"{namespace}:{name}"), module.TITLE))
-    return render(request, "previews/index.html", {"screens": screens, "showcases": showcases})
+    # T-DX-303: des de l'administració, amb la capçalera «Administració» i el seu menú
+    base = "base_admin.html" if namespace.startswith("administration") else "base.html"
+    context = {"screens": screens, "showcases": showcases, "base_template": base}
+    return render(request, "previews/index.html", context)

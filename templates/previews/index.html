@@ -1,18 +1,21 @@
-{% extends "base.html" %}
+{% extends base_template %}
 {% load i18n %}
 {% block title %}{% translate "Pantalles en construcció" %} · C.R.I.S.{% endblock %}
 {% block content %}
   {# Índex de les pantalles «En construcció» (design-system §16): es construeix sol a partir de apps/previews/screens. #}
-  <h1>{% translate "Pantalles en construcció" %}</h1>
-  <p>{% translate "Dissenys de pantalles que encara no funcionen. Només es poden mirar: no desen ni envien res, i el contingut és d'exemple." %}</p>
-  <ul>
+  {# T-DX-303 (auditoria T-DX-220, P2): la capçalera comuna i les llistes d'enllaços del sistema #}
+  <header class="capcalera-pagina">
+    <h1>{% translate "Pantalles en construcció" %}</h1>
+    <p class="text-2">{% translate "Dissenys de pantalles que encara no funcionen. Només es poden mirar: no desen ni envien res, i el contingut és d'exemple." %}</p>
+  </header>
+  <ul class="enllacos">
     {% for url, title in screens %}<li><a href="{{ url }}">{{ title }}</a></li>{% empty %}<li>{% translate "Encara no n'hi ha cap." %}</li>{% endfor %}
   </ul>
   {% if showcases %}
     {# T-DX-246 (auditoria T-DX-220, P2): els estats d'un component no són pantalles: van a part #}
     <h2>{% translate "Mostrari del sistema de disseny" %}</h2>
     <p>{% translate "No són pantalles de la plataforma: cada pàgina ensenya totes les formes d'un component, per revisar-ne el disseny." %}</p>
-    <ul>
+    <ul class="enllacos">
       {% for url, title in showcases %}<li><a href="{{ url }}">{{ title }}</a></li>{% endfor %}
     </ul>
   {% endif %}
