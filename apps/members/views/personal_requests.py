@@ -18,7 +18,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .. import fees, member_requests
 from .. import settings as member_settings
 from ..models import MemberRequest
-from .personal import _own_member_or_404, euros
+from .personal import _own_member_or_404, euros, unpaid_charges
 
 
 class LeaveForm(forms.Form):
@@ -63,13 +63,18 @@ def _change_type_page(request, member, *, error="", withdraw_form=None):
     problem = member_requests.type_change_problem(member)
     target = member_requests.target_type(full_rights=True, member=member)
     awaiting = member_requests.awaiting_supplement(member)  # T-DX-221 (F1)
+    pending = _pending(member, MemberRequest.Kind.CHANGE_TYPE)
     context = {
         "member": member,
         "awaiting": awaiting,
         "awaiting_amount": euros(awaiting.supplement_fee.charge.amount_cents) if awaiting else "",
         "awaiting_overdue": bool(awaiting)
         and member_requests.supplement_overdue(awaiting.supplement_fee),
-        "pending": _pending(member, MemberRequest.Kind.CHANGE_TYPE),
+        "pending": pending,
+        # T-DX-224a: el suplement que tindrà si s'aprova, amb el mateix càlcul (Q-049).
+        "pending_amount": euros(fees.supplement_cents(member, pending.requested_type))
+        if pending
+        else "",
         "problem": problem,
         "error": error,
         # C2: el mateix càlcul que crea el càrrec en aprovar-lo (Q-049).
@@ -145,5 +150,9 @@ def leave_view(request):
         "form": form,
         # Pendent o programada (RN-M01-74): no se'n pot demanar cap altra.
         "pending": member_requests.open_leaves(member).first(),
+        # T-DX-224a: la mateixa regla de «pendent» que «Esborra el compte» i l'inici (T-DX-222).
+        "has_unpaid": unpaid_charges(member.person).exists(),
+        "open_change": _pending(member, MemberRequest.Kind.CHANGE_TYPE),
+        "awaiting": member_requests.awaiting_supplement(member),
     }
     return render(request, "members/personal_leave.html", context)

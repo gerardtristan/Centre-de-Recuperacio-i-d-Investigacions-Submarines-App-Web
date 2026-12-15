@@ -28,9 +28,8 @@ EMAIL = "marina.prova@example.org"
 
 @pytest.fixture
 def pending(builder):
-    # Com a les proves unitàries: encès i amb l'import total igual a la quota (P-396, b).
+    # Com a les proves unitàries: encès; el total és la quota més el recàrrec (T-DX-228).
     set_value(values.INSTALMENTS_ENABLED, True)
-    set_value(values.INSTALMENTS_TOTAL, 9000)
     member = builder.approve(
         builder.submit(
             "Marina",
