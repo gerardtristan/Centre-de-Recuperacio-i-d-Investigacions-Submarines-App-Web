@@ -797,6 +797,11 @@ MAP = {
         "templates/previews/finances_ambit.html",
         "static/css/gastos.css",
     ),
+    "test_pendents_antiguitat_dx301.py": (
+        "templates/previews/pendents_antiguitat.html",
+        "static/css/cartola.css",
+        "apps/previews/screens/pendents_antiguitat.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
