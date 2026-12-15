@@ -8,36 +8,36 @@ persona, `lock` en desa una còpia xifrada a `LockedIdentity`. Només si la pers
 càrrec: sense registres econòmics, no es conserva res.
 
 **Quins camps** (`FIELDS`): nom, cognoms i document, el mínim per identificar qui va pagar
-[A validar: gestoria, Q-14]. Cap correu, telèfon, adreça ni data de naixement.
+(decisió 115). Cap correu, telèfon, adreça ni data de naixement.
 
 **Consulta (RN-91).** `consult` només amb M13 (tresorer i administrador, protegit: no s'edita des
 de la matriu) i amb un motiu. Cada consulta queda al registre d'activitat amb el motiu i sense cap
 valor. No hi ha cap altra lectura: ni llistat, ni cerca, ni exportació, ni la fitxa.
 
-**Termini (CA-19.5, RN-90; decisió 085, G-1).** Les dades bloquejades es destrueixen quan han
-passat `LOCKED_DATA_RETENTION_YEARS` anys (6) des del 31/12 de l'any de l'últim registre econòmic
+**Termini (CA-19.5, RN-90; decisions 085, G-1, i 115).** Les dades bloquejades es destrueixen quan
+han passat els anys de l'ajust `core.locked_data_retention_years` (6, de 6 a 10; AJ00-1, només
+l'Administrador) des del 31/12 de l'any de l'últim registre econòmic
 de la persona (càrrec creat o pagament fet). Els registres econòmics no s'esborren mai: queden
 lligats a la referència, sense cap dada personal (058, punt 7). Ho fa cada dia la tasca
 `core.destroy_expired_locked_data`, amb una entrada al registre.
 
-Base del termini, triada per l'equip per delegació del responsable i **sense validació d'una
-gestoria**: 6 anys de conservació de la documentació comptable (Codi de comerç, article 30, per
-analogia), que cobreix els 4 anys de prescripció tributària (Llei general tributària, article 66),
-i el bloqueig «només pel termini de prescripció» de la LOPDGDD (article 32). És configurable. Si el
-club registra mai donatius de 100 € o més, la Llei 10/2010 (articles 25 i 39) en demana 10 anys.
+Base del termini (decisió 115, definitiva; el club no té gestoria): 6 anys de conservació de la
+documentació comptable (Codi de comerç, article 30), que cobreix els 4 anys de prescripció
+tributària (Llei general tributària, article 66), i el bloqueig «només pel termini de prescripció»
+de la LOPDGDD (article 32). El mínim de l'ajust és el legal: no es pot posar menys. El màxim, 10:
+si el club registra mai donatius de 100 € o més, la Llei 10/2010 (articles 25 i 39) en demana 10.
 """
 
 import datetime
 import json
 
-from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import audit, charges, crypto
+from . import audit, business_settings, charges, crypto
 from .models import Charge, LockedIdentity, Payment, Person
 from .permissions import has_perm
 
@@ -46,7 +46,8 @@ LOCKED = "locked_data.locked"
 VIEWED = "locked_data.viewed"
 DESTROYED = "locked_data.destroyed"
 DESTROY_ORIGIN = "core.destroy_expired_locked_data"
-# [A validar: gestoria, Q-14] El mínim que identifica qui va pagar.
+RETENTION_YEARS = "core.locked_data_retention_years"
+# El mínim que identifica qui va pagar (decisió 115; Q-14).
 FIELDS = ("first_name", "last_name", "id_document_type", "id_document_number")
 
 
@@ -114,8 +115,8 @@ def consult(locked: LockedIdentity, *, by, reason: str, request=None) -> dict:
 
 
 def retention_years() -> int:
-    """Es llegeix a cada crida: és un valor de configuració."""
-    return int(settings.LOCKED_DATA_RETENTION_YEARS)
+    """Es llegeix a cada crida: és un ajust (decisió 115)."""
+    return business_settings.get(RETENTION_YEARS)
 
 
 def last_record_date(locked: LockedIdentity) -> datetime.date:
