@@ -18,7 +18,6 @@ BACKGROUNDS = {
     "light": ("#CCD0CF", "#9BA8AB", "#BCC3C4"),
     "dark": ("#11212D", "#253745", "#1B2C39"),
 }
-LLAUTO = "#f5c43a"
 
 
 def _lin(c):
@@ -86,8 +85,10 @@ def test_same_lightness_per_role(theme):
 def test_contrast_of_status_colours(theme):
     _, oklch = _palette(theme)
     for state in STATES:
-        tint = _oklch(oklch[state + "-fons"]) if state + "-fons" in oklch else _hex(LLAUTO)
-        grounds = [_hex(b) for b in BACKGROUNDS[theme]] + [tint]
+        # P-981 A (T-DX-231): el fons de l'avís és el pou neutre (`--c-superficie-2`), que ja és a
+        # BACKGROUNDS; els altres estats tenen el seu fons tenyit.
+        tint = [_oklch(oklch[state + "-fons"])] if state + "-fons" in oklch else []
+        grounds = [_hex(b) for b in BACKGROUNDS[theme]] + tint
         text, decor = _oklch(oklch[state + "-text"]), _oklch(oklch[state])
         assert min(_contrast(text, g) for g in grounds) >= 4.5, f"{theme} {state}: text"
         assert min(_contrast(decor, g) for g in grounds) >= 3, f"{theme} {state}: decoratiu"
