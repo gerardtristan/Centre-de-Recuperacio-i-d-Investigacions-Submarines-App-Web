@@ -779,3 +779,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
 | [T-DX-246](T-DX-246.md) | Mostrari: els blocs de la web i el selector de persones, a part de les pantalles en construcció (auditoria P2) | 15/12/2026 20:45 | 24b924d4 | 6 unitàries i e2e nova | [A comprovar] |
+| [T-DX-303](T-DX-303.md) | Índex de les pantalles en construcció amb la capçalera comuna (auditoria P2) | 15/12/2026 23:11 | 69b29f9a | e2e nova | [A comprovar] |
