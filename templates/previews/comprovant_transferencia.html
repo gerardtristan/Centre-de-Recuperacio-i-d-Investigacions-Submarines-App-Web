@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# T-DX-12 Deposito: pujar el comprovant d'una transferència i seguir-ne l'estat. Proposta (D1): el pla no el té. En construcció: res no es desa (design-system §16, T-DX-12). #}
   <section class="en-construccio-bloc formulari" aria-describedby="ec-comprovant">
@@ -16,11 +17,11 @@
     <p><span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "En revisió" %}</span></p>
     <fieldset disabled>
       <legend>{% translate "Envia un altre comprovant" %}</legend>
-      <div class="camp">
+      <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és una imatge ni un PDF. Tria un JPG, un PNG o un PDF.' %}"><div class="camp">
         <label for="comprovant-fitxer">{% translate "Comprovant (imatge o PDF)" %}</label>
         <input id="comprovant-fitxer" type="file" accept="image/jpeg,image/png,application/pdf" aria-describedby="comprovant-ajuda">
         <p class="ajuda" id="comprovant-ajuda">{% translate "Fins a 3 MB. Només el veieu tu i la tresoreria." %}</p>
-      </div>
+      </div></div>
       <p class="accions"><button class="boto boto-principal" type="button">{% translate "Envia el comprovant" %}</button></p>
     </fieldset>
     <p class="text-2">{% translate "El comprovant ajuda la tresoreria, però el pagament només es confirma quan la transferència arriba a l'extracte del banc del club." %}</p>

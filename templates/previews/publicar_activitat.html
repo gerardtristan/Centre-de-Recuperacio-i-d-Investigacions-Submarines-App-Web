@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/averia-publicar.css' %}"><link rel="stylesheet" href="{% static 'css/pregon-publicar.css' %}">{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/averia-publicar.css' %}"><link rel="stylesheet" href="{% static 'css/pregon-publicar.css' %}">{% endblock %}
 {% block content %}
   {# T-DX-31 Averia i Pregon: publicar una activitat. En construcció: contingut d'exemple, res no es desa ni es publica (design-system §16, T-DX-31). #}
   <section class="en-construccio-bloc averia" aria-describedby="ec-publicar-activitat">
@@ -28,11 +28,11 @@
           <p class="averia-etiqueta">{% translate "Preguntes d'una sortida" %}</p>
           {% for q in questions %}<div class="camp"><label for="averia-q{{ forloop.counter }}">{{ q.label }}</label><input id="averia-q{{ forloop.counter }}" type="text" value="{{ q.value }}"></div>{% endfor %}
         </div>
-        <div class="camp">
+        <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un JPG ni un PNG. Tria una imatge JPG o PNG.' %}"><div class="camp">
           <label for="averia-foto">{% translate "Imatge per compartir" %}</label>
           <input id="averia-foto" type="file" accept="image/jpeg,image/png" aria-describedby="averia-foto-ajuda">
           <p class="ajuda" id="averia-foto-ajuda">{% translate "JPG o PNG. Es redueix i se li treu la ubicació. Sense persones que es puguin reconèixer si no hi han donat el consentiment." %}</p>
-        </div>
+        </div></div>
         <div class="averia-accions">
           <button type="button" class="boto">{% translate "Desa l'esborrany" %}</button>
           <button type="button" class="boto boto-principal">{% translate "Publica" %}</button>

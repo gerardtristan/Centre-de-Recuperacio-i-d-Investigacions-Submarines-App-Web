@@ -564,7 +564,7 @@ img { max-width: 100%; display: block; }
 .boto-text:active { box-shadow: none; }
 .boto-petit { padding: var(--e-1) var(--e-3); font-size: var(--t-s); }
 .boto-gran { min-height: var(--tactil-gran); padding: 0 var(--e-6); font-size: var(--t-l); border-radius: var(--r-l); }
-.boto[aria-disabled="true"], .boto:disabled {
+.boto[aria-disabled="true"], .boto:disabled, .zm-tria-fitxer:has(:disabled) .boto {  /* T-DX-245: el «Tria un fitxer» d'un camp desactivat */
   color: var(--c-text-2); border-style: dashed; border-color: var(--c-linia-forta);
   background: transparent; box-shadow: none; cursor: not-allowed; transform: none;
 }

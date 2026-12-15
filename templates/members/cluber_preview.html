@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "Importació de Cluber: prova" %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 
 {% block content %}
@@ -115,11 +116,11 @@
     <p>{% translate "Fora de producció, només s'hi poden fer servir fitxers inventats o anonimitzats." %}</p>
     <form class="formulari targeta" method="post" enctype="multipart/form-data">
       {% csrf_token %}
-      <div class="camp">
+      <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un CSV ni un Excel (.xlsx). Tria el fitxer que exporta Cluber.' %}"><div class="camp">
         <label for="id_fitxer">{% translate "Fitxer CSV de Cluber" %}</label>
         <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-describedby="ajuda-fitxer">
         <p class="ajuda" id="ajuda-fitxer">{% translate "CSV separat per «;», en UTF-8 o Windows-1252, o Excel (.xlsx) sense macros ni fórmules, d'1 MiB com a màxim. D'un Excel es llegeix només el full que té les columnes de Cluber a la primera fila. Si porta una columna d'IBAN, es descarta sense desar-ne ni mostrar-ne cap valor." %}</p>
-      </div>
+      </div></div>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Valida el fitxer (prova)" %}</button></div>
     </form>
   {% endif %}
