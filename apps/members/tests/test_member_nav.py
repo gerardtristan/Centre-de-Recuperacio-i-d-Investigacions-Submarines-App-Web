@@ -78,3 +78,35 @@ def test_a_personal_account_without_member_sees_only_its_own_entries(login_as, p
     assert "Mostra el QR" not in nav and reverse("members:fees") not in nav
     for name in ("core:home", "members:profile", "accounts:security"):
         assert reverse(name) in nav
+
+
+GROUP_TITLE = re.compile(r'<p class="ramillete-grup-titol"[^>]*>([^<]+)</p>')
+
+
+def test_one_list_for_the_three_menus_in_five_groups(login_as):
+    """T-DX-238 (P1-3; P-985 A i P-986 A): el panell, el ventall i la navegació sense JavaScript
+    surten de la mateixa llista; «Més» té cinc grups, amb «Ajuda i tutorials» (/ajuda/)."""
+    member = make_member()
+    html = login_as(account_for(member), AREA_PERSONAL).get(reverse("core:home")).content.decode()
+    assert GROUP_TITLE.findall(html) == [
+        "El meu compte",
+        "Configuració",
+        "Tràmits",
+        "Documents",
+        "Ajuda",
+    ]
+    ventall = html[
+        html.index('<ul class="ramillete-menu"') : html.index('class="ramillete-lateral"')
+    ]
+    assert ventall.count('<details class="ramillete-grup"') == 5
+    plain = re.search(r'<nav class="navegacio-compte".*?</nav>', html, re.S).group(0)
+    panel = html[html.index('class="ramillete-lateral"') :]
+    for name in ("core:home", "members:card", "members:fees", "accounts:security", "website:help"):
+        assert f'href="{reverse(name)}"' in plain and f'href="{reverse(name)}"' in panel, name
+
+
+def test_without_member_there_are_no_member_procedures(login_as, personal_account):
+    html = login_as(personal_account, AREA_PERSONAL).get(reverse("core:home")).content.decode()
+    titles = GROUP_TITLE.findall(html)
+    assert "Tràmits" not in titles and titles[0] == "El meu compte" and titles[-1] == "Ajuda"
+    assert reverse("members:leave") not in html

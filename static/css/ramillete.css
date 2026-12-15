@@ -51,7 +51,8 @@
 /* El ventall: les opcions rares surten del botó, cap amunt, una darrere l'altra */
 .ramillete-menu {
   position: absolute; left: 50%; bottom: calc(100% + var(--e-4)); width: 15rem; margin: 0 0 0 -7.5rem; padding: 0; list-style: none;
-  display: flex; flex-direction: column-reverse; gap: var(--e-2); visibility: hidden; transition: visibility 0s var(--m-panell);
+  display: flex; flex-direction: column; gap: var(--e-2); visibility: hidden; transition: visibility 0s var(--m-panell);
+  /* T-DX-238 (P1-3): els cinc grups de «Més», en l'ordre de l'escriptori (abans, 9 entrades a l'inrevés) */
 }
 .ramillete.es-obert .ramillete-menu { visibility: visible; transition-delay: 0s; }
 .ramillete-menu > li { --n: 0; }
@@ -74,9 +75,16 @@
   transition-delay: calc(var(--n) * var(--m-escalonat));
 }
 @media (hover: hover) { .ramillete-item:hover { background: var(--c-superficie-2); } }
+/* T-DX-238: cada grup del ventall és un <details>: el títol és la pastilla i, obert, en surten les entrades */
+.ramillete-grup > summary { list-style: none; }
+.ramillete-grup > summary::-webkit-details-marker { display: none; }
+.ramillete-grup .ramillete-fletxa { margin-left: auto; transition: transform var(--m-rapid) var(--m-corba); }
+.ramillete-grup[open] .ramillete-fletxa { transform: rotate(180deg); }
+.ramillete-grup > ul { display: grid; gap: var(--e-1); margin: var(--e-1) 0 0; padding: 0 0 0 var(--e-4); list-style: none; }
+.ramillete-subitem { font-weight: var(--p-normal); box-shadow: none; }
 /* El vel darrere del ventall: una sola cosa en focus (B3) */
 .ramillete::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; background: color-mix(in oklch, var(--c-fons) 70%, transparent);
+  content: ""; position: fixed; inset: 0; z-index: -1; background: var(--c-fons);  /* T-DX-238: opac, el text de sota no es llegeix */
   opacity: 0; visibility: hidden; transition: opacity var(--m-panell), visibility 0s var(--m-panell);
 }
 .ramillete.es-obert::before { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -110,6 +118,8 @@
 /* Les entrades: icona i text; l'actual porta el fons de la zona, la barra daurada i la negreta (mai només el color) */
 .ramillete-entrades, .ramillete-entrades ul { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; }
 .ramillete-entrades ul { margin-top: var(--e-1); padding-left: var(--e-4); }
+/* T-DX-238: el títol de cada grup de «Més» al panell */
+.ramillete-grup-titol { margin: var(--e-3) 0 0 var(--e-4); font-size: var(--t-s); font-weight: var(--p-semi); color: color-mix(in srgb, var(--c-text-2) 55%, var(--c-text)); }
 .ramillete-entrades a, .ramillete-lateral-mes, .ramillete-qr-menu a {
   display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--tactil); padding: var(--e-1) var(--e-3);
   border: 0; border-radius: var(--r-m); background: transparent; color: var(--c-text); font: inherit; font-weight: var(--p-semi);

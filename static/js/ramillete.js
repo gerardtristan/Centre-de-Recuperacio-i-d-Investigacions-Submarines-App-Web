@@ -12,7 +12,11 @@
     var nav = document.querySelector('[data-ramillete]');
     if (!nav) return;
     var boto = nav.querySelector('.ramillete-boto');
-    var opcions = function () { return Array.prototype.slice.call(nav.querySelectorAll('.ramillete-item')); };
+    // T-DX-238: només les visibles (les entrades d'un grup tancat no es poden enfocar)
+    var opcions = function () {
+      return Array.prototype.slice.call(nav.querySelectorAll('.ramillete-item'))
+        .filter(function (el) { return el.getClientRects().length > 0; });
+    };
     document.documentElement.classList.add('ramillete-actiu');
 
     function obre() {
