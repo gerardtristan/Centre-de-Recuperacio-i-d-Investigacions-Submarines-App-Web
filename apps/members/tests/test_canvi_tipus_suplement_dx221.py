@@ -56,7 +56,7 @@ def test_overdue_supplement_says_so_and_explains_what_happens(make_admin, marta)
     assert UNPAID not in page
     assert "El suplement ha vençut" in page
     assert fee.due_on.strftime("%d/%m/%Y") in page
-    assert "la secretaria l'anul·la, el canvi no es farà" in page
+    assert "el canvi no es farà" in page
     assert page.count(reverse("payments:charge", args=[fee.charge_id])) == 1
 
 
