@@ -693,6 +693,11 @@ MAP = {
         "static/css/oleaje.css",
     ),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
+    "test_previsualitzacions_dx248.py": (
+        "static/css/en-construccio.css",
+        "templates/previews/avaries_material.html",
+        "templates/previews/publicar_activitat.html",
+    ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),

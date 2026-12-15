@@ -14,3 +14,8 @@
 }
 /* El contingut d'exemple es reconeix: els formularis van desactivats al servidor (fieldset disabled) */
 .en-construccio-bloc fieldset[disabled] { opacity: .85; }
+/* T-DX-248 (auditoria T-DX-220, P2): a la pantalla d'exemple, el principal es continua veient principal
+   (desactivat, no fa res); si no, tots els botons eren iguals i no se'n veia la jerarquia */
+.en-construccio-bloc fieldset[disabled] .boto-principal {
+  color: var(--c-accent-text); background: var(--c-accent); border-style: solid; border-color: var(--c-accent-vora);
+}

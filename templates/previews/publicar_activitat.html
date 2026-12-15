@@ -33,6 +33,10 @@
           <input id="averia-foto" type="file" accept="image/jpeg,image/png" aria-describedby="averia-foto-ajuda">
           <p class="ajuda" id="averia-foto-ajuda">{% translate "JPG o PNG. Es redueix i se li treu la ubicació. Sense persones que es puguin reconèixer si no hi han donat el consentiment." %}</p>
         </div></div>
+        {# T-DX-248 (auditoria, P2): les comprovacions, just damunt de «Publica» #}
+        <ul class="pregon-comprovacions" aria-label="{% translate 'Comprovacions' %}">
+          {% for c in checks %}<li class="estat {% if c.ok %}estat-ok{% else %}estat-avis{% endif %}"><span aria-hidden="true">{% if c.ok %}✓{% else %}!{% endif %}</span> {{ c.text }}</li>{% endfor %}
+        </ul>
         <div class="averia-accions">
           <button type="button" class="boto">{% translate "Desa l'esborrany" %}</button>
           <button type="button" class="boto boto-principal">{% translate "Publica" %}</button>
@@ -60,9 +64,6 @@
             <p class="pregon-text">{{ description|truncatechars:140 }}</p>
             <p class="pregon-domini">{{ url }}</p>
           </li>
-        </ul>
-        <ul class="pregon-comprovacions" aria-label="{% translate 'Comprovacions' %}">
-          {% for c in checks %}<li class="estat {% if c.ok %}estat-ok{% else %}estat-avis{% endif %}"><span aria-hidden="true">{% if c.ok %}✓{% else %}!{% endif %}</span> {{ c.text }}</li>{% endfor %}
         </ul>
       </aside>
     </div>
