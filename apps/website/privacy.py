@@ -11,8 +11,9 @@ bústia de rol no s'exporta ni s'esborra, i el resum de qui aprova diu quantes c
 - **Anonimització** (amb la persona ja anonimitzada, dins la transacció de la 00; opció
   conservadora, P-623): dels missatges, el nom passa a la referència, el correu a l'adreça
   anonimitzada i el text, la resposta i el motiu del tancament es buiden; un missatge nou es
-  tanca, i la purga diària (T-M07-12) l'esborra passat el termini. Les subscripcions es donen de
-  baixa i en queda només la traça (M07-12): l'estat, la versió del text i els esborrats.
+  tanca. No s'esborra (decisió 115): la fila queda amb el motiu, les dates i l'estat. Les
+  subscripcions es donen de baixa i en queda només la traça (M07-12): l'estat, la versió del text
+  i els esborrats.
 
 **Fotos de què és autora** (T-M07-45; P-849, decisió 111, provisional): les fotos de la web
 lligades a la persona (`MediaAsset.author_person`). A l'exportació, el text alternatiu, la data i si
@@ -197,6 +198,7 @@ def anonymise(person, *, by, request=None, known_addresses=(), contact_email="")
         if message.status == ContactMessage.Status.NEW:
             message.status = ContactMessage.Status.CLOSED
         message.finished_at = message.finished_at or timezone.now()
+        message.anonymised_at = timezone.now()  # la tasca de conservació ja no el torna a tocar
         message.save()
     for subscription in _subscriptions(person, addresses):
         newsletter.forget(subscription)

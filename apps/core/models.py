@@ -563,7 +563,7 @@ class ErasureRequest(models.Model):
 class LockedIdentity(models.Model):
     """Dades bloquejades d'una persona anonimitzada (T-M00-04; decisió 028, punt 2; 058, punt 7;
     CA-19.3, RN-91). En anonimitzar una persona que té registres econòmics, la identitat que hi
-    surt (`locked_data.FIELDS` [A validar: gestoria, Q-14]) es desa aquí, xifrada, abans de
+    surt (`locked_data.FIELDS`, decisió 115) es desa aquí, xifrada, abans de
     buidar-la de la persona. Només es llegeix amb M13 i un motiu (`locked_data.consult`), i cada
     lectura queda al registre d'activitat. Cap altra pantalla, cerca ni exportació no hi accedeix.
 
