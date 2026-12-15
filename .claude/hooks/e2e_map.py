@@ -720,6 +720,11 @@ MAP = {
         "templates/members/requests_list.html",
         "templates/members/_requests_table.html",
     ),
+    "test_canvi_tipus_suplement_dx221.py": (
+        "apps/members/member_requests.py",
+        "apps/members/views/personal_requests.py",
+        "templates/members/personal_change_type.html",
+    ),
     "test_politiques_079.py": (
         "apps/members/policies.py",
         "apps/members/views/personal_policies.py",

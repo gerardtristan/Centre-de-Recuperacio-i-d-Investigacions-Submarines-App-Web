@@ -768,3 +768,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M01-58](T-M01-58.md) | Canviar el ple dret i l'edat mínima d'un tipus amb socis: resum dels afectats, nota i registre; cap soci reescrit (P-375, decisió 115; P-950 nova; carril F) | 15/12/2026 00:06 | 8ed61d2b | 8 noves, 2 adaptades, 1 e2e nova | [A comprovar] |
 | [T-M00-17](T-M00-17.md) | Domini del correu: cris@cris1954.cat (decisió 116; P-955 i P-956 noves; carril G) | 15/12/2026 09:46 | 2e85b24a | 5 noves i 4 adaptades | [A comprovar] |
 | [T-M09-27-e2e](T-M09-27-e2e.md) | Prova e2e intermitent de la foto xifrada d'una despesa: «PNG» podia sortir per atzar al xifrat | 15/12/2026 10:10 | (vegeu la PR) | — | [A comprovar] |
+| [T-DX-221](T-DX-221.md) | Canvi de tipus sense bucle: amb el canvi aprovat, el suplement amb el venciment i un sol «Paga ara» (auditoria P0-1, F1) | 15/12/2026 16:04 | 96a9f31b | 88 unitàries (5 noves) i 2 e2e (1 nova) | [A comprovar] |
