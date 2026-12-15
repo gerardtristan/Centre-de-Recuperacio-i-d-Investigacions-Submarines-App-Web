@@ -55,16 +55,20 @@
 Els noms són en català, sense accents (vegeu §11). Cada color de zona i d'estat té tres tokens: el **decoratiu** (vores, punts, barres), el de **text** (text, etiquetes, enllaços) i el **fons tenyit**.
 
 ### 2.1 Superfícies, text i accions
+Paleta registrada a la [decisió 118](decisions/118-paleta-del-tema-clar.md) (P-980 A, T-DX-232). Els valors són els de `static/css/tokens.css`. Al tema clar, **la targeta és més clara que el fons** i plana: es distingeix pel to i per una vora fina, sense relleu. Al fosc ja ho era.
+
 | Token | Rol | Clar | Fosc |
 |---|---|---|---|
-| `--c-fons` | Fons de pàgina | `#f2f5f8` | `#08131e` |
-| `--c-superficie` / `--c-superficie-2` | Targetes / zones secundàries | `#ffffff` / `#f7f9fb` | `#0f1f2f` / `#132638` |
-| `--c-text` / `--c-text-2` | Text principal / secundari | `#0f1c2a` / `#566676` | `#e4edf5` / `#93a7b9` |
-| `--c-linia` | Línies separadores | `#dbe3ea` | `#22384d` |
-| `--c-linia-forta` | Vores de camps i botons (3:1) | `#7a8b9b` | `#5a7590` |
-| `--c-enllac`, `--c-focus` | Enllaços, informació i focus | `#0b5f8f` | `#74c4ea` |
-| `--c-accent` (`--c-accent-text`) | Acció principal i element actiu | `#f5c43a` (`#3d2e00`) | `#f5c43a` (`#2b2000`) |
-| `--c-caixa` / `--c-caixa-text` | Caixes grises dels wireframes | `#e3e8ed` / `#566676` | `#1b3044` / `#93a7b9` |
+| `--c-fons` | Fons de pàgina | `#CCD0CF` (`--boira`) | `#11212D` (`--abisme`) |
+| `--c-superficie` | Targetes | `#E4E8E7` (`--escuma`) | `#253745` (`--casc`) |
+| `--c-superficie-2` | Pous i zones secundàries; fons dels avisos | `#BCC3C4` | `#1B2C39` |
+| `--c-superficie-flotant` | Menús i diàlegs | `#DCE0DF` | `#304351` |
+| `--c-text` / `--c-text-2` | Text principal / secundari | `#11212D` / `#253745` | `#E6EAE9` / `#9BA8AB` |
+| `--c-linia` / `--c-linia-forta` | Línies / vores de camps i botons (≥ 3:1) | el text amb transparència (14 % / 68 %) | el text amb transparència (20 % / 48 %) |
+| `--c-enllac` | Enllaços | `#12384F` | `#8CC4E0` |
+| `--c-accent` (`--c-accent-text`) | Acció principal i entrada activa | `#f5c43a` (`#3d2e00`) | igual |
+
+**Contrastos al clar** (sobre el fons / sobre la targeta): text 10,6:1 / 13,3:1; text secundari 7,9:1 / 9,9:1; vora forta 5,8:1 / 7,3:1; vora del daurat 4,0:1 / 5,0:1; text marí 7,7:1 / 9,7:1.
 
 ### 2.2 Barra lateral (fosca als dos temes)
 | Token | Clar | Fosc |

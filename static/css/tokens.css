@@ -14,7 +14,8 @@
   --casc: #253745;        /* contenidors al fosc; text secundari al clar */
   --posidonia: #01614B;   /* accent marí / èxit (farciment) */
   --boira: #CCD0CF;       /* fons clar; text al fosc */
-  --pissarra: #9BA8AB;    /* contenidors al clar; text secundari al fosc */
+  --pissarra: #9BA8AB;    /* text secundari al fosc; detalls */
+  --escuma: #E4E8E7;      /* targetes al clar, més clares que la boira (P-980 A, decisió 118) */
   --pissarra-fosca: #4A5C6A; /* només vores i text gran: 4,45:1 sobre la boira, no arriba a 4,5:1 */
   --llauto: #f5c43a;      /* daurat: acció principal, element actiu, avisos */
   --llauto-text: #3d2e00; /* text sobre el daurat: 8,1:1 */
@@ -28,13 +29,13 @@
 
   /* Superfícies i text (contrast comprovat: text ≥ 4,5:1 i vores ≥ 3:1 sobre fons i contenidor) */
   --c-fons: var(--boira);
-  --c-superficie: var(--pissarra);
+  --c-superficie: var(--escuma);   /* decisió 118: la targeta destaca sobre el fons, sense relleu */
   --c-superficie-2: #BCC3C4;      /* pou intermedi */
   --c-superficie-flotant: #DCE0DF; /* menús, diàlegs, avisos (C6) */
-  --c-text: var(--abisme);        /* 10,6:1 fons · 6,7:1 contenidor */
-  --c-text-2: var(--casc);        /* 7,9:1 fons · 5,0:1 contenidor */
+  --c-text: var(--abisme);        /* 10,6:1 fons · 13,3:1 contenidor */
+  --c-text-2: var(--casc);        /* 7,9:1 fons · 9,9:1 contenidor */
   --c-linia: #AEB7B9;             /* decorativa */
-  --c-linia-forta: #3B4B57;       /* vores de camps i interruptors: 5,8:1 fons · 3,7:1 contenidor */
+  --c-linia-forta: #3B4B57;       /* vores de camps i interruptors: 5,8:1 fons · 7,3:1 contenidor */
   --c-enllac: #12384F;
   --c-focus: var(--abisme);
   --c-caixa: #B3BCBE;
@@ -48,7 +49,7 @@
   /* Marí: farciment d'èxit i acció secundària */
   --c-mari: var(--posidonia);
   --c-mari-sobre: #E9F6F1;        /* 6,7:1 */
-  --c-mari-text: #013F31;         /* text marí: 4,9:1 contenidor */
+  --c-mari-text: #013F31;         /* text marí: 9,7:1 contenidor */
   --c-grafic: var(--c-mari);      /* barres d'un gràfic (T-DX-179): ≥ 3:1 contenidor */
 
   /* Indicador actiu (subratllat elàstic): daurat amb vora fosca perquè es vegi sobre la boira */
@@ -86,7 +87,7 @@
 
   /* Relleu neumòrfic: una ombra fosca i una de clara del mateix to, per a cada superfície */
   --neu-fons-fosca: #A3AAAA;  --neu-fons-clara: #F0F2F1;
-  --neu-sup-fosca: #76848A;   --neu-sup-clara: #BAC5C7;
+  --neu-sup-fosca: #B3BBBC;   --neu-sup-clara: #FBFCFC;  /* decisió 118: per a la targeta clara */
   --c-llum-interior: rgba(255, 255, 255, .45);   /* fil de llum a la vora superior dels botons */
   --ombra-flotant: 0 18px 40px -18px rgba(17, 33, 45, .55), 0 4px 12px -6px rgba(17, 33, 45, .25);
   --ombra-carnet: 8px 18px 40px -18px rgba(17, 33, 45, .6), 2px 4px 12px -6px rgba(17, 33, 45, .3); /* T-DX-61: llum de dalt a l'esquerra (B11) */
@@ -495,13 +496,12 @@ img { max-width: 100%; display: block; }
 .neu-relleu-petit { background: var(--neu-base); box-shadow: var(--neu-relleu-petit); }
 .neu-enfonsat { background: var(--neu-base); box-shadow: var(--neu-enfonsat); }
 
-/* Targeta: placa en relleu, vora decorativa fina */
+/* Targeta: placa plana (decisió 118), més clara que el fons al tema clar, amb una vora fina */
 .targeta {
   background: var(--c-superficie);
-  border: var(--v-fina) solid color-mix(in oklab, var(--c-superficie), var(--c-text) 10%);
+  border: var(--v-fina) solid color-mix(in oklab, var(--c-superficie), var(--c-text) 14%);
   border-radius: var(--r-xl);
   padding: var(--e-5);
-  box-shadow: var(--neu-relleu-fons);
 }
 .targeta > h2, .targeta > h3, .targeta > header h2 { font-size: var(--t-xl); }
 

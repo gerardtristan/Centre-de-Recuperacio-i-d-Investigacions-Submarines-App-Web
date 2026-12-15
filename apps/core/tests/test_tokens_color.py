@@ -15,7 +15,7 @@ from django.conf import settings
 TOKENS = (Path(settings.BASE_DIR) / "static" / "css" / "tokens.css").read_text(encoding="utf-8")
 STATES = ("ok", "avis", "error", "info", "sistema")
 BACKGROUNDS = {
-    "light": ("#CCD0CF", "#9BA8AB", "#BCC3C4"),
+    "light": ("#CCD0CF", "#E4E8E7", "#BCC3C4"),  # fons, targeta (decisió 118) i pou
     "dark": ("#11212D", "#253745", "#1B2C39"),
 }
 
