@@ -770,3 +770,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-17](T-M00-17.md) | Domini del correu: cris@cris1954.cat (decisió 116; P-955 i P-956 noves; carril G) | 15/12/2026 09:46 | 2e85b24a | 5 noves i 4 adaptades | [A comprovar] |
 | [T-M09-27-e2e](T-M09-27-e2e.md) | Prova e2e intermitent de la foto xifrada d'una despesa: «PNG» podia sortir per atzar al xifrat | 15/12/2026 10:10 | (vegeu la PR) | — | [A comprovar] |
 | [T-M02-64-nucli](T-M02-64-nucli.md) | Documents de recerca a «Resultats ambientals» (P-545) i l'Administrador per defecte a la P-386 i la P-504 (decisió 115; P-922 nova; carril H) | 15/12/2026 15:50 | 802ab97e, 7d800063 | 15 noves, 3 adaptades, 1 e2e nova | [A comprovar] |
+| [T-M02-31-nucli](T-M02-31-nucli.md) | Lot i «desfer» de la importació de titulacions de Cluber (P-445; P-923 nova; carril H) | 15/12/2026 16:18 | cb12f1c0, b70f3b60 | 6 noves, 1 e2e ampliada | [A comprovar] |
