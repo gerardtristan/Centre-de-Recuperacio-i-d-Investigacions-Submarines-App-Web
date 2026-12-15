@@ -323,7 +323,6 @@ MAP = {
     ),
     "test_dashboard_dx115.py": (
         "templates/dashboard/*",
-        "static/js/pestanyes.js",
         "static/css/disposicio.css",
         "static/css/grafic.css",
         "templates/_grafic_barres.html",

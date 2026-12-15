@@ -849,6 +849,9 @@ img { max-width: 100%; display: block; }
   border-bottom: var(--v-fina) solid var(--c-linia);
 }
 .pestanyes::-webkit-scrollbar { display: none; }
+/* T-DX-241 (auditoria, P2 «Dashboard»): les pestanyes d'enllaços es parteixen en dues files quan no hi
+   caben, en lloc d'amagar-se en una tira que es desplaça sense barra: al mòbil es veuen totes. */
+nav.pestanyes { flex-wrap: wrap; overflow-x: visible; }
 .pestanya {
   flex: none; min-height: var(--tactil); padding: var(--e-2) var(--e-4) var(--e-3);
   border: 0; background: none; cursor: pointer;
