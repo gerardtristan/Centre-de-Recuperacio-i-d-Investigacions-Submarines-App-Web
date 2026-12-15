@@ -1975,3 +1975,14 @@ noves:
       legal que no ha de canviar sense la junta. Canviar-lo abans que la bústia nova rebi correu deixaria els visitants
       escrivint a una adreça que encara no es llegeix.
     data: 2026-12-15
+  P-998:
+    opcions:
+      A: "El recàrrec passa a 6 €: 90 + 6 = 96 € en tres terminis, com diu la 072."
+      B: "Sense recàrrec: el preu a terminis és la quota, 90 €."
+      C: "El preu a terminis és un altre tipus de quota, amb el seu preu propi."
+      D: "Una altra resposta del tresorer."
+    recomanada: A
+    perque: >-
+      Respecta la xifra que la junta ja va donar (96 €, 072) amb el càlcul nou (quota + recàrrec), i el recàrrec és un
+      ajust que el tresorer pot canviar. Mentre no es respongui, els terminis estan apagats.
+    data: 2026-12-15
