@@ -129,7 +129,7 @@
   {% if desk_form %}
     <section aria-labelledby="presencial-titol">
       <h2 id="presencial-titol">{% translate "Inscripció presencial d'un convidat" %}</h2>
-      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Un soci s'inscriu des del seu compte." %}</p>
+      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Demana-li la data de naixement: la plataforma comprova sola l'edat mínima de l'activitat. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Un soci s'inscriu des del seu compte." %}</p>
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
         {% with form=desk_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
