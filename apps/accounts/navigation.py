@@ -91,6 +91,8 @@ BASE_ROUTES = {
     "administration:attendance_sessions": ((("activities.attendance.record", READ),),),
     # T-M02-24b: AC20; l'instructor només hi veu les activitats on fa classe (ho filtra el servei).
     "administration:activity_reports": ((("activities.reports.view", READ),),),
+    # AC14 amb «Cons.» n'hi ha prou: la junta (P-545, decisió 115; T-M02-64, T-DX-213).
+    "administration:environment_overview": ((("activities.environment.manage", READ),),),
     # Només amb el permís (DX1), encara que SHOW_UNDER_CONSTRUCTION ensenyi les pantalles a tothom.
     "administration:previews:index": (((UNDER_CONSTRUCTION, READ),),),  # T-DX-50
     # T-AJ-02: n'hi ha prou amb veure un apartat d'ajustos (RN-RP-22).
@@ -243,6 +245,7 @@ ENTRIES = (
             "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
         ),
     ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
+    ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)
     (
         "administration:places",
         _("Llocs"),
@@ -485,6 +488,7 @@ GROUPS = (
             "administration:places",
             "administration:catalogue",
             "administration:activity_reports",  # T-M02-24b: DISSENY
+            "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:equipment_reports",  # 03: DISSENY
         ),
     ),

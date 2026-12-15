@@ -15,7 +15,6 @@ STANDALONE = {
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
-    "administration:environment_overview",  # T-M02-64 (P-545); DISSENY hi posa l'entrada
     "administration:login",
     "administration:login_totp",
     "administration:logout",
@@ -66,6 +65,8 @@ def test_every_admin_route_belongs_to_an_entry_or_is_standalone():
     [
         ("administration:payments_returns", "treasurer", "administration:payments_remittances"),
         ("administration:legal_texts", "administrator", "administration:settings"),
+        # T-DX-213 (P-545): la junta hi entra amb AC14 «Cons.»
+        ("administration:environment_overview", "board", "administration:environment_overview"),
         # T-DX-214: WP11, d'inici només l'Administrador (decisió 115).
         (
             "administration:website_contact_blocked",
