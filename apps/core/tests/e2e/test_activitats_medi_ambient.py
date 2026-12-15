@@ -32,7 +32,8 @@ def test_the_manager_records_results_and_sees_the_project(
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    page.get_by_role("link", name="Resultats ambientals").click()
+    # T-DX-213: el menú també té «Resultats ambientals» (tota la junta); aquí, el de la fitxa.
+    page.get_by_role("main").get_by_role("link", name="Resultats ambientals").click()
     page.get_by_label("Residus recollits (kg)").fill("12,5")
     page.get_by_label("Espècies observades").fill("Nacra\nPop roquer")
     page.get_by_role("button", name="Desa els resultats").click()
@@ -41,3 +42,26 @@ def test_the_manager_records_results_and_sees_the_project(
     page.get_by_role("link", name="Projecte «Projecte inventat de neteja»").click()
     expect(page.get_by_text("12,5 kg")).to_be_visible()
     review("fitxa-projecte")
+
+
+def test_the_board_reads_the_environmental_results(page, live_server, transactional_db, review):
+    """T-M02-64 (P-545, decisió 115): la junta (AC14 «Cons.») consulta els resultats de totes les
+    sortides, sense cap acció d'edició."""
+    from apps.activities import environment
+
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = an_outing(
+        manager, title="Neteja inventada del port",
+        outing_type=OutingType.objects.get(name="Medi ambient"),
+        subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
+    )  # fmt: skip
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.DONE)
+    environment.record_results(outing, by=manager, waste_grams=12500, species="Nacra\nPop roquer")
+    board = make_admin("junta.prova", "board")
+
+    login_admin(page, live_server.url, board.login)
+    page.goto(f"{live_server.url}{reverse('administration:environment_overview')}")
+    expect(page.get_by_role("heading", name="Resultats ambientals", level=1)).to_be_visible()
+    expect(page.get_by_role("link", name="Neteja inventada del port")).to_be_visible()
+    expect(page.locator("main form")).to_have_count(0)
+    review("resultats-ambientals-junta")

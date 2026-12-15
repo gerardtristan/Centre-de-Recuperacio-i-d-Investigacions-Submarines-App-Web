@@ -344,6 +344,12 @@ MAP = {
         "templates/members/membership_types.html",
         "static/css/tokens.css",
     ),
+    "test_tipus_amb_socis_58.py": (
+        "apps/members/types.py",
+        "apps/members/views/admin_types.py",
+        "templates/members/membership_type_edit.html",
+        "templates/members/membership_type_confirm.html",
+    ),
     "test_probador_editor.py": (
         "static/js/probador-previa.js",
         "static/css/editor-web.css",

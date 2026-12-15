@@ -124,6 +124,8 @@ urlpatterns = [
         environment.project_view,
         name="environmental_project",
     ),
+    # T-M02-64 (P-545): els resultats ambientals de totes les sortides, per consultar (AC14)
+    path("medi-ambient/", environment.overview_view, name="environment_overview"),
     # T-M02-18b: classes de reforç (proposta AC10b, decisió AC11)
     path("activitats/<int:pk>/reforc/", reinforcement.list_view, name="reinforcement_list"),
     path(

@@ -70,6 +70,8 @@ def test_every_admin_route_belongs_to_an_entry_or_is_standalone():
     [
         ("administration:payments_returns", "treasurer", "administration:payments_remittances"),
         ("administration:legal_texts", "administrator", "administration:settings"),
+        # T-DX-213 (P-545): la junta hi entra amb AC14 «Cons.»
+        ("administration:environment_overview", "board", "administration:environment_overview"),
     ],
 )
 def test_the_parent_entry_is_current_on_its_sub_page(login_as, make_admin, page, role, parent):  # noqa: F811
