@@ -20,6 +20,8 @@
   function acceptat(input, fitxer) {
     const regles = (input.accept || "").split(",").map(function (r) { return r.trim().toLowerCase(); }).filter(Boolean);
     if (!regles.length) return true;
+    // T-DX-245: el navegador no sempre en sap el tipus (HEIC a Windows): ho decideix el servidor
+    if (!fitxer.type && regles.some(function (r) { return !r.startsWith("."); })) return true;
     const nom = fitxer.name.toLowerCase();
     return regles.some(function (r) {
       if (r.startsWith(".")) return nom.endsWith(r);
@@ -88,7 +90,7 @@
 
     input.addEventListener("change", mostra);
     ["dragenter", "dragover"].forEach(function (tipus) {
-      zona.addEventListener(tipus, function (e) { e.preventDefault(); zona.classList.add("a-sobre"); });
+      zona.addEventListener(tipus, function (e) { e.preventDefault(); if (!input.matches(":disabled")) zona.classList.add("a-sobre"); });
     });
     ["dragleave", "dragend"].forEach(function (tipus) {
       zona.addEventListener(tipus, function () { zona.classList.remove("a-sobre"); });
@@ -96,7 +98,8 @@
     zona.addEventListener("drop", function (e) {
       e.preventDefault();
       zona.classList.remove("a-sobre");
-      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      // T-DX-245: un camp desactivat (o dins d'un fieldset desactivat) no rep cap fitxer
+      if (input.matches(":disabled") || !e.dataTransfer || !e.dataTransfer.files.length) return;
       const tria = new DataTransfer();
       tria.items.add(e.dataTransfer.files[0]);  // un fitxer per camp, com el camp mateix
       input.files = tria.files;

@@ -795,3 +795,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-243](T-DX-243.md) | Web pública: paraules llargues que no desborden (auditoria P2) | 15/12/2026 21:00 | a026fc3a | e2e nova | [A comprovar] |
 | [T-DX-244](T-DX-244.md) | Capçalera pública: «Fes-te soci» i «Entra» (auditoria P2) | 15/12/2026 21:40 | b75ce84c | 5 unitàries, e2e nova | [A comprovar] |
 | [T-DX-227a](T-DX-227a.md) | Carnet nou amb avís i doble confirmació (decisió 119, punts 1 i 2; auditoria P1-12) | 15/12/2026 16:56 | dae784d9 | 4 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |
+| [T-DX-245](T-DX-245.md) | «Tria un fitxer» en català a la importació de Cluber, a tres pantalles de tresoreria i pagaments i a dues en construcció (auditoria P2, CF3d) | 15/12/2026 20:20 | 4a7d8a5b | e2e nova | [A comprovar] |

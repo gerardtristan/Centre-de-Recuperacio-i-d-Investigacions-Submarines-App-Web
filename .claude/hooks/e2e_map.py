@@ -238,6 +238,15 @@ MAP = {
         "apps/activities/views/admin_certification_import.py",
         "templates/activities/certification_import.html",
     ),
+    "test_tria_fitxer_dx245.py": (
+        "static/js/zona-magnetica.js",
+        "templates/members/cluber_preview.html",
+        "templates/previews/comprovant_transferencia.html",
+        "templates/previews/publicar_activitat.html",
+        "templates/core/bank_statement.html",
+        "templates/payments/returns.html",
+        "templates/treasury/manual_payment.html",
+    ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
         "apps/activities/card_photos.py",
