@@ -1,5 +1,6 @@
-"""Inscripció de convidats i presencial de qui no és soci, i «Soc major d'edat» (T-M02-14 i
-T-M02-34; RN-M02-11 i 35; CA-M02-10, 11 i 37; decisió 021). Només dades inventades.
+"""Inscripció de convidats i presencial de qui no és soci, i l'edat amb la data de naixement
+(T-M02-14 i T-M02-63; RN-M02-11 i 35; CA-M02-10 i 11; decisions 021 i 115, P-458). Només dades
+inventades.
 """
 
 import datetime
@@ -7,6 +8,7 @@ import datetime
 import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
+from django.utils import timezone
 
 from apps.activities import enrolment, guests
 from apps.activities.models import Enrolment
@@ -44,13 +46,9 @@ def manager(make_admin):  # noqa: F811
 
 @pytest.fixture(autouse=True)
 def texts():
-    """Els textos vigents que demana el formulari (els publica l'administrador amb M12)."""
-    for kind, content in (
-        ("privacy", "Política inventada."),
-        (guests.ADULT, guests.ADULT_PROPOSAL),
-    ):
-        if not LegalText.objects.filter(kind=kind).exists():
-            LegalText.objects.create(kind=kind, version=1, content=content)
+    """El text vigent que demana el formulari (el publica l'administrador amb M12)."""
+    if not LegalText.objects.filter(kind="privacy").exists():
+        LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
 
 
 def data(**fields):
@@ -59,7 +57,7 @@ def data(**fields):
         "last_name": "Convidada",
         "contact_email": EMAIL,
         "accept_privacy": True,
-        "adult_declared": True,
+        "birth_date": datetime.date(1990, 5, 1),
         **fields,
     }
 
@@ -127,14 +125,6 @@ def test_minimum_data_and_privacy_are_required(manager, fields, message):
     assert not Enrolment.objects.exists() and not Person.objects.filter(origin="guest").exists()
 
 
-def test_with_a_minimum_age_the_birth_date_is_required(manager):
-    outing = an_open_outing(manager, open_to_non_members=True, min_age=18)
-    with pytest.raises(ValidationError, match="naixement"):
-        guests.enrol_guest(outing, data(), now=NOW)
-    row = guests.enrol_guest(outing, data(birth_date=datetime.date(1990, 5, 1)), now=NOW)
-    assert row.requirements_warning == ""
-
-
 def test_a_closed_activity_rejects_guests(manager):
     outing = an_open_outing(manager, open_to_non_members=True)
     with pytest.raises(enrolment.ActivityNotOpen):
@@ -188,7 +178,7 @@ def test_in_person_without_ac5_is_not_found(make_admin, manager, role):  # noqa:
 
 def test_without_the_published_texts_no_guest_can_enrol(manager, monkeypatch):
     outing = an_open_outing(manager, open_to_non_members=True)
-    monkeypatch.setattr(guests, "ADULT", "sense_cap_text_publicat")  # els textos no s'esborren
+    monkeypatch.setattr(guests, "PRIVACY", "sense_cap_text_publicat")  # els textos no s'esborren
     with pytest.raises(ValidationError, match="Torna-ho a provar"):
         guests.enrol_guest(outing, data(), now=NOW)
 
@@ -220,48 +210,65 @@ def test_p_457_an_ac5_accepts_a_guest_offer_and_the_guest_gets_the_link(manager)
     assert GuestLink.objects.get(charge=accepted.charge).person == waiting.person
 
 
-# --- T-M02-34: «Soc major d'edat» (RN-M02-35; CA-M02-37; P-33) -----------------------------------
+# --- T-M02-63: data de naixement obligatòria i edat mínima (RN-M02-35; P-458, decisió 115) -----
+
+START = datetime.date(2027, 6, 14)  # el dia que comença `an_outing`
 
 
-def adult_consent(person):
-    return Consent.objects.filter(person=person, legal_text__kind=guests.ADULT)
-
-
-def test_ca_m02_37_without_the_adult_box_a_guest_is_rejected(manager):
+@pytest.mark.parametrize("by_desk", [False, True])
+def test_t_m02_63_the_birth_date_is_required_without_a_minimum_age_too(
+    make_admin,  # noqa: F811
+    manager,
+    by_desk,
+):
     outing = an_open_outing(manager, open_to_non_members=True)
-    with pytest.raises(ValidationError, match="menors"):
-        guests.enrol_guest(outing, data(adult_declared=False), now=NOW)
+    desk = make_admin("treasurer") if by_desk else None
+    with pytest.raises(ValidationError, match="Escriu la data de naixement"):
+        guests.enrol_guest(outing, data(birth_date=None), by=desk, now=NOW)
     assert not Enrolment.objects.exists() and not Person.objects.filter(origin="guest").exists()
 
 
-def test_ca_m02_37_with_the_box_the_declaration_keeps_the_text_version_and_no_birth_date(manager):
+def test_t_m02_63_without_a_minimum_age_any_valid_date_is_accepted(manager):
     outing = an_open_outing(manager, open_to_non_members=True)
-
-    row = guests.enrol_guest(outing, data(), now=NOW)
-
-    consent = adult_consent(row.person).get()
-    assert consent.legal_text == LegalText.objects.get(kind=guests.ADULT, version=1)
-    assert consent.legal_text.content == guests.ADULT_PROPOSAL
-    assert (consent.channel, consent.action) == (Consent.Channel.WEB, Consent.Action.GRANTED)
-    assert row.person.birth_date is None
+    today = timezone.localdate()
+    row = guests.enrol_guest(outing, data(birth_date=today), now=NOW)  # avui encara no és futura
+    assert row.person.birth_date == today
 
 
-def test_in_person_the_desk_marks_the_box_after_asking(make_admin, manager):  # noqa: F811
-    outing = an_open_outing(manager, open_to_non_members=True)
-    desk = make_admin("treasurer")
-    with pytest.raises(ValidationError, match="menors"):
-        guests.enrol_guest(outing, data(adult_declared=False), by=desk, now=NOW)
-    row = guests.enrol_guest(outing, data(), by=desk, now=NOW)
-    consent = adult_consent(row.person).get()
-    assert (consent.channel, consent.recorded_by) == (Consent.Channel.IN_PERSON, desk)
-
-
-def test_with_a_minimum_age_the_birth_date_replaces_the_box(manager):
-    """RN-M01-53: amb edat mínima es demana la data de naixement i no cal la casella."""
+@pytest.mark.parametrize(
+    ("born", "accepted"),
+    [
+        (datetime.date(2009, 6, 14), True),  # fa 18 anys el mateix dia que comença
+        (datetime.date(2009, 6, 15), False),  # els fa l'endemà
+        (datetime.date(1990, 5, 1), True),
+    ],
+)
+def test_t_m02_63_the_age_counts_on_the_day_the_activity_starts(manager, born, accepted):
     outing = an_open_outing(manager, open_to_non_members=True, min_age=18)
-    born = datetime.date(1990, 5, 1)
-    row = guests.enrol_guest(outing, data(adult_declared=False, birth_date=born), now=NOW)
-    assert not adult_consent(row.person).exists()
+    assert outing.starts_on == START
+    if accepted:
+        assert guests.enrol_guest(outing, data(birth_date=born), now=NOW).person.birth_date == born
+        return
+    with pytest.raises(ValidationError) as error:
+        guests.enrol_guest(outing, data(birth_date=born), now=NOW)
+    message = error.value.messages[0]
+    assert "com a mínim 18 anys el dia que comença" in message and "17" not in message
+    assert not Enrolment.objects.exists() and not Person.objects.filter(origin="guest").exists()
+
+
+def test_t_m02_63_no_adult_declaration_is_asked_or_recorded(make_admin, manager):  # noqa: F811
+    """Ja no es demana ni es desa «Soc major d'edat»; el que ja s'hi va desar es queda."""
+    outing = an_open_outing(manager, open_to_non_members=True)
+    old = Person.objects.create(first_name="Antiga", origin="guest")
+    adult = LegalText.objects.create(kind=guests.ADULT, version=1, content=guests.ADULT_PROPOSAL)
+    Consent.objects.create(
+        person=old, legal_text=adult, action=Consent.Action.GRANTED, channel=Consent.Channel.WEB
+    )
+    for n, by in enumerate((None, make_admin("treasurer"))):
+        row = guests.enrol_guest(outing, data(contact_email=f"c{n}@example.org"), by=by, now=NOW)
+        kinds = Consent.objects.filter(person=row.person).values_list("legal_text__kind", flat=True)
+        assert set(kinds) == {"privacy"}
+    assert Consent.objects.filter(legal_text=adult).count() == 1
 
 
 def test_a_desk_guest_gets_the_guest_link_and_no_link_that_needs_a_session(manager):
