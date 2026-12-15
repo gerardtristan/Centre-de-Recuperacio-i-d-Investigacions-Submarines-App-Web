@@ -5,7 +5,7 @@
 {% block titol_zona %}{% translate "Activitats" %}{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% endblock %}
 {% block content %}
-  {# T-DX-109 Convite (P-99 A; design-system §6.24): la capçalera de la fitxa. El full de calendari és decoratiu (la data hi és en text); les places lliures hi aniran quan `public.py` les doni (T-M02-12). Sense «Afegeix al calendari»: el calendari només és de qui ja s'ha inscrit (RN-M02-25). #}
+  {# T-DX-109 Convite (P-99 A; design-system §6.24): la capçalera de la fitxa. El full de calendari és decoratiu (la data hi és en text). Sense «Afegeix al calendari»: el calendari només és de qui ja s'ha inscrit (RN-M02-25). #}
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
     {% translate "Preu de soci" as price_label %}{% if activity.open_to_non_members %}{% blocktranslate asvar price_note with price=activity.price_non_member %}{{ price }} sense ser soci{% endblocktranslate %}{% endif %}
     {% include "activities/_convite_cap.html" with price=activity.price_member with_type=True with_description=True %}
@@ -32,7 +32,7 @@
   </article>
   <h2>{% translate "Detalls" %}</h2>
   <dl class="dades-soci">
-    <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
+    <div><dt>{% translate "Places" %}</dt><dd>{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }} places{% plural %}Queden {{ n }} de {{ total }} places{% endblocktranslate %}</dd></div>
     <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
     {% if activity.min_level or activity.required_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level|default:activity.required_level }}</dd></div>{% endif %}
     {% if activity.specialities %}<div><dt>{% if activity.any_speciality %}{% translate "Cal alguna d'aquestes especialitats" %}{% else %}{% translate "Especialitats exigides" %}{% endif %}</dt><dd>{{ activity.specialities|join:", " }}</dd></div>{% endif %}
@@ -57,9 +57,9 @@
     </table>
   {% endif %}
   {% if activity.blocks %}
-    <h2>{% translate "Programa del dia" %}</h2>
-    <table class="taula">
-      <caption class="visualment-amagat">{% translate "Programa del dia" %}</caption>
+    {# P1-5a: un sol nom accessible; la taula pren el del títol en lloc de repetir-lo en un `caption`. #}
+    <h2 id="programa-titol">{% translate "Programa del dia" %}</h2>
+    <table class="taula" aria-labelledby="programa-titol">
       <thead><tr><th scope="col">{% translate "Hora" %}</th><th scope="col">{% translate "Què" %}</th><th scope="col">{% translate "Lloc" %}</th></tr></thead>
       <tbody>
         {% for block in activity.blocks %}
