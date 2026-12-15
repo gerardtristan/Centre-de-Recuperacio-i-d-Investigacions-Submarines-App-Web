@@ -9,7 +9,7 @@ CONTEXT = {
         "role": _("Tresoreria"),
         "area": _("Junta directiva"),
         "entity": "C.R.I.S.",
-        "email": "cris@cris.es",
+        "email": "cris@cris1954.cat",
         "web": "cris1954.cat",
     },
     "templates": [

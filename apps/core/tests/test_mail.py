@@ -193,14 +193,14 @@ def test_missing_catalan_template_is_an_error(monkeypatch):
 
 
 def test_delivery_uses_club_sender_and_reply_to(make_person):
-    """CA-A1, amb el remitent de la decisió 085 (I-2): els correus surten de cris@cris.es, que
-    també és l'adreça de resposta. Substitueix el remitent de cris1954.cat de la 019."""
+    """CA-A1, amb el remitent de la decisió 116: els correus surten de cris@cris1954.cat, que
+    també és l'adreça de resposta. Substitueix el cris@cris.es de la 085."""
     email = _queue_test(make_person())
     tasks.send_email(email_id=email.pk)
 
     [message] = django_mail.outbox
-    assert message.from_email == "C.R.I.S. <cris@cris.es>"
-    assert message.reply_to == ["cris@cris.es"]
+    assert message.from_email == "C.R.I.S. <cris@cris1954.cat>"
+    assert message.reply_to == ["cris@cris1954.cat"]
     assert message.to == ["anna@example.org"]
     assert message.subject == "Correu de prova de la plataforma del C.R.I.S."
     assert message.attachments == []
@@ -293,7 +293,7 @@ def test_changing_provider_is_only_configuration():
 
     assert [m.to for m in django_mail.outbox] == [["primer@example.org"]]
     assert [m.to for m in OtherProviderBackend.sent] == [["segon@example.org"]]
-    assert OtherProviderBackend.sent[0].reply_to == ["cris@cris.es"]
+    assert OtherProviderBackend.sent[0].reply_to == ["cris@cris1954.cat"]
 
 
 @pytest.mark.parametrize("module", [mail, tasks])

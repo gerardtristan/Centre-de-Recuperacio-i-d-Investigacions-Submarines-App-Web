@@ -140,7 +140,7 @@ def _lock_new(message, actor):
 
 @transaction.atomic
 def reply(message: ContactMessage, *, actor, answer: str) -> ContactMessage:
-    """Respondre per correu des de cris@cris.es (P-M07-D, 085), amb registre (RN-M07-14)."""
+    """Respondre per correu des de cris@cris1954.cat (P-M07-D, 116), amb registre (RN-M07-14)."""
     answer = (answer or "").strip()
     if not answer:
         raise ValidationError(_("Cal escriure la resposta."))
