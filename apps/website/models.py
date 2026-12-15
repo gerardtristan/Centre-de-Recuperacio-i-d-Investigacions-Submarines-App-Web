@@ -490,7 +490,8 @@ class ContactReason(models.Model):
 
 class ContactMessage(models.Model):
     """Missatge del formulari de contacte (M07-6). Sense IP (M07-12). `finished_at` és quan es
-    respon o es tanca: d'allà compta la conservació (RN-M07-07, P-620)."""
+    respon o es tanca: d'allà compta la conservació i després el bloqueig (RN-M07-07, P-620,
+    decisió 115)."""
 
     class Status(models.TextChoices):
         NEW = "new", _("Nou")
@@ -516,6 +517,8 @@ class ContactMessage(models.Model):
     closed_reason = models.CharField(_("motiu del tancament"), max_length=300, blank=True)
     created_at = models.DateTimeField(_("rebut el"), auto_now_add=True)
     finished_at = models.DateTimeField(_("respost o tancat el"), null=True, blank=True)
+    # Decisió 115: passat el bloqueig (o en l'esborrat RGPD, P-623), el contingut es buida.
+    anonymised_at = models.DateTimeField(_("anonimitzat el"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("missatge de contacte")

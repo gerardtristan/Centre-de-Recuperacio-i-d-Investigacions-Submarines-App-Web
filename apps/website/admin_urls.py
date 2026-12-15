@@ -82,6 +82,12 @@ urlpatterns = [
     path("web/contacte/<int:pk>/", views.message_view, name="website_contact_message"),
     path("web/contacte/<int:pk>/respon/", views.reply_view, name="website_contact_reply"),
     path("web/contacte/<int:pk>/tanca/", views.close_view, name="website_contact_close"),
+    path("web/contacte/bloquejats/", views.blocked_list_view, name="website_contact_blocked"),
+    path(
+        "web/contacte/bloquejats/<int:pk>/",
+        views.blocked_detail_view,
+        name="website_contact_blocked_detail",
+    ),
     path("web/contacte/motius/", views.reasons_view, name="website_contact_reasons"),
     path("web/contacte/motius/nou/", views.reason_edit_view, name="website_contact_reason_add"),
     path(

@@ -20,7 +20,7 @@ from apps.members.tests.test_privacy import leaks
 pytestmark = pytest.mark.django_db
 
 LIST, DETAIL = "administration:locked_data", "administration:locked_data_detail"
-REASON = "Requeriment de la gestoria per a l'exercici 2026 (prova inventada)"
+REASON = "Requeriment legal per a l'exercici 2026 (prova inventada)"
 
 
 def identity_of(person):
@@ -201,13 +201,35 @@ class TestRetention085:
         # Idempotent: tornar-la a executar no fa res.
         assert locked_data.destroy_expired(today=limit + datetime.timedelta(days=2)) == 0
 
-    def test_the_term_is_configurable(self, blocked, settings):
+    def test_the_term_is_a_setting_never_below_the_legal_minimum(self, blocked, make_admin):  # noqa: F811
+        """Decisió 115 (Q-14, P-412): un ajust de 6 a 10 anys que només edita l'Administrador."""
+        from apps.core import business_settings
+        from apps.core.models import Setting
+
         locked, _original = blocked
         year = locked_data.last_record_date(locked).year
-        settings.LOCKED_DATA_RETENTION_YEARS = 10
+        setting = Setting.objects.get(key=locked_data.RETENTION_YEARS)
+        assert (setting.module, setting.min_value, setting.max_value) == ("core", 6, 10)
+        admin = make_admin("administrator")
+        assert business_settings.can_edit(admin, setting)
+        assert not business_settings.can_edit(make_admin("treasurer"), setting)
+        for wrong in (5, 11):
+            with pytest.raises(ValidationError):
+                business_settings.change(locked_data.RETENTION_YEARS, wrong, admin)
+        assert locked_data.retention_years() == 6
+        business_settings.change(locked_data.RETENTION_YEARS, 10, admin)
         assert locked_data.expires_on(locked).year == year + 10
+        assert locked_data.destroy_expired(today=datetime.date(year + 7, 1, 1)) == 0
 
     def test_the_daily_task_is_registered(self):
         from apps.core import tasks
 
         assert tasks.destroy_expired_locked_data.name == "core.destroy_expired_locked_data"
+
+
+def test_the_reason_help_names_no_gestoria():
+    """Decisió 115: el club no té gestoria."""
+    from apps.core.views.locked_data import ConsultForm
+
+    help_text = str(ConsultForm.base_fields["reason"].help_text)
+    assert "gestoria" not in help_text and "un requeriment legal o una reclamació" in help_text
