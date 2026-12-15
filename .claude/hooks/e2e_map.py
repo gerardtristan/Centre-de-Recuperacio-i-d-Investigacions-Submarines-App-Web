@@ -703,6 +703,10 @@ MAP = {
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
     ),
+    "test_finances_ambit_dx300.py": (
+        "templates/previews/finances_ambit.html",
+        "static/css/gastos.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
