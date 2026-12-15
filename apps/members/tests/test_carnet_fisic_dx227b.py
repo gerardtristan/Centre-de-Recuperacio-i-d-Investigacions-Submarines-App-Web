@@ -30,8 +30,8 @@ def switch_on(make_admin):  # noqa: F811
 
 @pytest.fixture
 def priced(switch_on, make_admin):  # noqa: F811
-    treasurer = make_admin(R.TREASURER)
-    business_settings.change(values.PHYSICAL_CARD_PRICE, 1500, treasurer, "", timezone.localdate())
+    by = make_admin(R.TREASURER)
+    business_settings.change(values.PHYSICAL_CARD_PRICE, 1500, by, "Inventat", timezone.localdate())
 
 
 def member_with_card():
