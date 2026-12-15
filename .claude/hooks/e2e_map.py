@@ -775,6 +775,10 @@ MAP = {
         "static/css/teletipo.css",
         "apps/previews/screens/xats.py",
     ),
+    "test_reassignar_dx256.py": (
+        "templates/previews/reassignar.html",
+        "static/css/reasigna.css",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
