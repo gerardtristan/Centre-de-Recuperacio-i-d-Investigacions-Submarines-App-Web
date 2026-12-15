@@ -66,6 +66,7 @@ figure { margin: 0; }
 /* T-DX-78: la fila buida (una cel·la amb colspan i sense etiqueta) va a l'esquerra (V13), i un
    formulari dins d'una cel·la passa sota l'etiqueta, a tota l'amplada (V14) */
 .taula td[colspan]:not([data-etiqueta])::before { content: none; }
+.taula td[colspan]:not([data-etiqueta]) { text-align: start; }  /* T-DX-234: sense etiqueta, el text no va al final */
 /* T-DX-103: una cel·la sense valor (`cel-buida`) no surt a la taula apilada; a la taula, sí («—»). */
 .taula td.cel-buida { display: none; }
 .taula td > form { clear: both; text-align: start; }
