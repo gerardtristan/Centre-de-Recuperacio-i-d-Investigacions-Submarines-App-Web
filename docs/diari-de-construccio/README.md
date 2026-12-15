@@ -779,3 +779,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
 | [T-DX-245](T-DX-245.md) | «Tria un fitxer» en català a la importació de Cluber, a tres pantalles de tresoreria i pagaments i a dues en construcció (auditoria P2, CF3d) | 15/12/2026 20:20 | 4a7d8a5b | e2e nova | [A comprovar] |
+| [T-DX-248](T-DX-248.md) | Pantalles en construcció: el principal es veu principal; avaries sense metatext i publicar amb les comprovacions al costat del botó (auditoria P2) | 15/12/2026 21:00 | b292991d | e2e nova | [A comprovar] |
