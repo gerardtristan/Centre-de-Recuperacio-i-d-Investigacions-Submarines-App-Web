@@ -5,7 +5,7 @@
    de lliurament). Regla: els components només fan servir variables d'aquest fitxer.
    Noms: català sense accents. Prefixos: --c- color, --e- espai, --t- mida
    de text, --p- pes, --a- alçada de línia, --r- radi, --v- vora, --m- moviment,
-   --neu- relleu neumòrfic.
+   --neu- base de les peces (el relleu es va retirar: decisió 118).
    ========================================================================== */
 
 /* ---------- Primitius: la paleta (no es fan servir directament als components) ---------- */
@@ -85,10 +85,7 @@
      color. Text ≥ 4,7:1 sobre el fons, el contenidor i el pou; el --c-fons al damunt, 7,5:1. */
   --c-tipus-sortida: #003F46;  --c-tipus-curs: #233459;  --c-tipus-conferencia: #512910;  --c-tipus-medi: #203E1A;
 
-  /* Relleu neumòrfic: una ombra fosca i una de clara del mateix to, per a cada superfície */
-  --neu-fons-fosca: #A3AAAA;  --neu-fons-clara: #F0F2F1;
-  --neu-sup-fosca: #B3BBBC;   --neu-sup-clara: #FBFCFC;  /* decisió 118: per a la targeta clara */
-  --c-llum-interior: rgba(255, 255, 255, .45);   /* fil de llum a la vora superior dels botons */
+  --c-llum-interior: rgba(255, 255, 255, .45);   /* fil de llum de l'interruptor i del resguard */
   --ombra-flotant: 0 18px 40px -18px rgba(17, 33, 45, .55), 0 4px 12px -6px rgba(17, 33, 45, .25);
   --ombra-carnet: 8px 18px 40px -18px rgba(17, 33, 45, .6), 2px 4px 12px -6px rgba(17, 33, 45, .3); /* T-DX-61: llum de dalt a l'esquerra (B11) */
 
@@ -139,8 +136,6 @@
     --c-info: #8FC7E3;  --c-info-text: #8FC7E3;  --c-info-fons: #163446;
     --c-sistema: #C1B3F3; --c-sistema-text: #C1B3F3; --c-sistema-fons: #2F2B4D;
     --c-tipus-sortida: #78D5E0; --c-tipus-curs: #A8C4FF; --c-tipus-conferencia: #F4B390; --c-tipus-medi: #A5D39B;
-    --neu-fons-fosca: #08121A;  --neu-fons-clara: #1C3243;
-    --neu-sup-fosca: #182632;   --neu-sup-clara: #344B5C;
     --c-llum-interior: rgba(255, 255, 255, .08);
     --ombra-flotant: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 4px 12px -6px rgba(0, 0, 0, .5);
     --ombra-carnet: 8px 18px 40px -18px rgba(0, 0, 0, .75), 2px 4px 12px -6px rgba(0, 0, 0, .5);
@@ -187,8 +182,6 @@
   --c-info: #8FC7E3;  --c-info-text: #8FC7E3;  --c-info-fons: #163446;
   --c-sistema: #C1B3F3; --c-sistema-text: #C1B3F3; --c-sistema-fons: #2F2B4D;
   --c-tipus-sortida: #78D5E0; --c-tipus-curs: #A8C4FF; --c-tipus-conferencia: #F4B390; --c-tipus-medi: #A5D39B;
-  --neu-fons-fosca: #08121A;  --neu-fons-clara: #1C3243;
-  --neu-sup-fosca: #182632;   --neu-sup-clara: #344B5C;
   --c-llum-interior: rgba(255, 255, 255, .08);
   --ombra-flotant: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 4px 12px -6px rgba(0, 0, 0, .5);
   --ombra-carnet: 8px 18px 40px -18px rgba(0, 0, 0, .75), 2px 4px 12px -6px rgba(0, 0, 0, .5);
@@ -248,13 +241,15 @@
 
 /* ---------- Escales (iguals als dos temes) ---------- */
 :root {
-  /* Ombres compostes: es resolen amb els valors del tema actiu */
-  --neu-relleu-fons: 7px 7px 16px var(--neu-fons-fosca), -7px -7px 16px var(--neu-fons-clara);
-  --neu-relleu-fons-petit: 3px 3px 7px var(--neu-fons-fosca), -3px -3px 7px var(--neu-fons-clara);
-  --neu-enfonsat-fons: inset 3px 3px 7px var(--neu-fons-fosca), inset -3px -3px 7px var(--neu-fons-clara);
-  --neu-relleu-sup: 6px 6px 14px var(--neu-sup-fosca), -6px -6px 14px var(--neu-sup-clara);
-  --neu-relleu-sup-petit: 3px 3px 6px var(--neu-sup-fosca), -3px -3px 6px var(--neu-sup-clara);
-  --neu-enfonsat-sup: inset 3px 3px 6px var(--neu-sup-fosca), inset -3px -3px 6px var(--neu-sup-clara);
+  /* Relleu retirat (decisió 118; T-DX-240, auditoria CF1b): les peces són planes, amb vora fina.
+     Les variables es queden, a «none», perquè les fan servir els fulls de cada peça; mai en una llista
+     d'ombres (una llista amb «none» no és vàlida). */
+  --neu-relleu-fons: none;
+  --neu-relleu-fons-petit: none;
+  --neu-enfonsat-fons: none;
+  --neu-relleu-sup: none;
+  --neu-relleu-sup-petit: none;
+  --neu-enfonsat-sup: none;
 
   /* Tipografia (decisió 030) */
   --f-titol: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
@@ -489,8 +484,8 @@ img { max-width: 100%; display: block; }
 }
 
 /* ==========================================================================
-   Neumorfisme: relleu per defecte, enfonsat en prémer o als camps actius.
-   Cap estat s'indica només amb l'ombra: sempre hi ha text, marca o negreta.
+   Bases de les peces: planes des de la decisió 118 (T-DX-240). Cap estat s'indica
+   només amb l'ombra ni amb el color: sempre hi ha text, marca o negreta.
    ========================================================================== */
 .neu-relleu { background: var(--neu-base); box-shadow: var(--neu-relleu); }
 .neu-relleu-petit { background: var(--neu-base); box-shadow: var(--neu-relleu-petit); }
@@ -538,31 +533,29 @@ img { max-width: 100%; display: block; }
   border: var(--v-fina) solid color-mix(in oklab, var(--neu-base), var(--c-text) 14%);
   border-radius: var(--r-m);
   background: var(--neu-base); color: var(--c-text);
-  box-shadow: var(--neu-relleu-petit), inset 0 1px 0 var(--c-llum-interior);
+  box-shadow: none;
   font: inherit; font-weight: var(--p-semi); text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition-property: transform, box-shadow, background-color, color, border-color;
   transition-duration: var(--m-sortida);
   transition-timing-function: var(--m-corba);
 }
-.boto:hover { box-shadow: var(--neu-relleu), inset 0 1px 0 var(--c-llum-interior); }
-.boto:active { transform: scale(.97); box-shadow: var(--neu-enfonsat); }
+.boto:where(:hover) { background: color-mix(in oklab, var(--neu-base), var(--c-text) 7%); }  /* sense pes: les variants hi guanyen */
+.boto:active { transform: scale(.97); }
 .boto-principal {
   background: var(--c-accent); color: var(--c-accent-text);
   border-color: var(--c-accent-vora);
-  box-shadow: var(--neu-relleu-petit), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(61, 46, 0, .18);
 }
 .boto-principal:hover { background: color-mix(in oklab, var(--c-accent), white 8%); }
-.boto-principal:active { background: var(--c-accent-premut); box-shadow: inset 2px 2px 5px rgba(61, 46, 0, .35); }
+.boto-principal:active { background: var(--c-accent-premut); }
 /* T-DX-237 (P1-13): l'acció que no es desfà (la baixa, esborrar el compte) no és daurada: és de perill.
    Fa de principal del seu formulari; el text diu què passa i la confirmació és al servidor. */
 .boto-perill { background: var(--c-error-fons); color: var(--c-error-text); border-color: var(--c-error); }
 .boto-perill:hover { background: color-mix(in oklab, var(--c-error-fons), var(--c-error) 14%); }
 .boto-mari {
   background: var(--c-mari); color: var(--c-mari-sobre); border-color: var(--c-mari);
-  box-shadow: var(--neu-relleu-petit), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
-.boto-mari:active { box-shadow: inset 2px 2px 6px rgba(0, 0, 0, .35); }
+.boto-mari:hover { background: color-mix(in oklab, var(--c-mari), white 10%); }
 .boto-text { background: transparent; border-color: transparent; box-shadow: none; color: var(--c-enllac); }
 .boto-text:hover { box-shadow: none; background: var(--c-pindola); }
 .boto-text:active { box-shadow: none; }
@@ -656,7 +649,7 @@ img { max-width: 100%; display: block; }
   margin: 0; padding: 3px; min-inline-size: 0;
   border: var(--v-fina) solid color-mix(in oklab, var(--neu-base), var(--c-text) 14%);
   border-radius: var(--r-pastilla);
-  background: var(--neu-base); box-shadow: var(--neu-enfonsat);
+  background: var(--neu-base);
 }
 .selector-tema label, .segmentat label { display: flex; position: relative; cursor: pointer; }
 .selector-tema label::after {
@@ -677,10 +670,10 @@ img { max-width: 100%; display: block; }
 }
 .segmentat .opcio { min-height: var(--tactil); padding: 0 var(--e-4); font-size: var(--t-s); }
 .selector-tema .marca-activa, .segmentat .marca-activa { display: none; }
-/* Opció activa: surt en relleu + negreta + marca ✓ (mai només ombra) */
+/* Opció activa: la placa tenyida amb vora + negreta + marca ✓ (mai només el color) */
 .selector-tema input:checked + .opcio, .segmentat input:checked + .opcio {
   color: var(--c-text); font-weight: var(--p-negreta);
-  background: var(--neu-base); box-shadow: var(--neu-relleu-petit);
+  background: color-mix(in oklab, var(--neu-base), var(--c-text) 10%);
   border-color: color-mix(in oklab, var(--neu-base), var(--c-text) 18%);
 }
 .selector-tema input:checked + .opcio .marca-activa, .segmentat input:checked + .opcio .marca-activa { display: inline; color: var(--c-zona-text); }
@@ -961,7 +954,7 @@ iframe.zm-vista { height: calc(var(--e-8) * 6); }
   background:
     radial-gradient(140% 90% at 30% 0%, color-mix(in oklab, var(--neu-base), white 9%), transparent 60%),
     var(--neu-base);
-  box-shadow: var(--neu-relleu), inset 0 1px 0 var(--c-llum-interior), inset 0 -2px 0 rgba(0, 0, 0, .12);
+  box-shadow: inset 0 1px 0 var(--c-llum-interior), inset 0 -2px 0 rgba(0, 0, 0, .12);
 }
 .imp-cap { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: 44px; margin-bottom: var(--e-2); }
 .imp-cap img { width: 30px; height: auto; }
