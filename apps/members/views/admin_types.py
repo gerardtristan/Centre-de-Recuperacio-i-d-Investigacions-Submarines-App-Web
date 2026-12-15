@@ -1,7 +1,8 @@
 """Administració: tipus de soci (T-M01-52; 091, RN-M01-107). Seguretat: veure-la demana
 `settings.section.members` (sense permís, «no trobat»); els formularis només surten a qui pot
 editar, però el control és el servei (`apps.members.types`), que torna «no trobat» i deixa
-l'intent al registre."""
+l'intent al registre. D'un tipus amb socis, canviar el ple dret o l'edat mínima passa per un pas
+de confirmació amb el resum dels afectats (només recomptes) i una nota (P-375, T-M01-58)."""
 
 from decimal import Decimal
 
@@ -69,6 +70,24 @@ class EditTypeForm(TypeForm):
     )
 
 
+class ConfirmForm(forms.Form):
+    """El pas de confirmació d'un canvi de regles d'un tipus amb socis (P-375)."""
+
+    reason = forms.CharField(
+        label=gettext_lazy("Nota"),
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=gettext_lazy(
+            "Per què es canvia. Queda al registre amb el valor anterior i el nou."
+        ),
+    )
+    reviewed = forms.BooleanField(label=gettext_lazy("He revisat a quants socis afecta el canvi"))
+
+
+def _shown(value):
+    return (_("Sí") if value else _("No")) if isinstance(value, bool) else value
+
+
 def _view_or_404(request):
     if not types.can_view(request.user):
         raise Http404
@@ -119,16 +138,44 @@ def type_edit_view(request, pk):
     initial = {f: getattr(membership_type, f) for f in ("name", "full_rights", "min_age", "active")}
     form = EditTypeForm(request.POST or None, initial=initial)
     in_use = types.has_members(membership_type)
-    for name in ("full_rights", "min_age", "active") if in_use else ():
-        form.fields[name].disabled = True  # P-374 i P-375; el servei ho torna a comprovar
+    if in_use:
+        form.fields["active"].disabled = True  # P-374; el servei ho torna a comprovar
+    confirm = None
     if form.is_bound and form.is_valid():
-        saved = _save(
-            form,
-            lambda **data: types.update(membership_type, **data, by=request.user, request=request),
+        data = form.cleaned_data
+        rules = [
+            (form.fields[f].label, _shown(getattr(membership_type, f)), _shown(data[f]))
+            for f in types.RULE_FIELDS
+            if data[f] != getattr(membership_type, f)
+        ]
+        if in_use and rules:
+            confirm = ConfirmForm(request.POST if request.POST.get("step") == "confirm" else None)
+        if confirm is None or confirm.is_valid():
+            reason = confirm.cleaned_data["reason"] if confirm else ""
+            saved = _save(
+                form,
+                lambda **fields: types.update(
+                    membership_type, **fields, by=request.user, reason=reason, request=request
+                ),
+            )
+            if saved:
+                messages.success(request, _("Tipus desat. El canvi queda al registre."))
+                return redirect("administration:membership_types")
+            confirm = None  # l'error del servei va al formulari d'edició
+    if confirm is not None:
+        return render(
+            request,
+            "members/membership_type_confirm.html",
+            {
+                "type": membership_type,
+                "form": form,
+                "confirm": confirm,
+                "changes": rules,
+                "impact": types.impact(
+                    membership_type, full_rights=data["full_rights"], min_age=data["min_age"]
+                ),
+            },
         )
-        if saved:
-            messages.success(request, _("Tipus desat. El canvi queda al registre."))
-            return redirect("administration:membership_types")
     context = {
         "type": membership_type,
         "form": form,

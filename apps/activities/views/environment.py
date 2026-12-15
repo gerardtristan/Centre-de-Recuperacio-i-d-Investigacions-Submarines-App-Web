@@ -8,13 +8,16 @@ per la vista de fitxers privats, que torna a comprovar el permís i l'interrupto
 l'autor és per publicar-la a la web del club amb el seu nom de crèdit (P-845, decisió 111); una
 foto pujada amb el text antic, AC14 registra que l'autor ho ha tornat a autoritzar."""
 
+import logging
 from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -29,6 +32,8 @@ from ..forms import EnvironmentalResultForm
 from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
 from ..permissions import ENVIRONMENT, can
 from . import see_other
+
+logger = logging.getLogger(__name__)
 
 AUTHOR_HELP = gettext_lazy(
     "Si la foto es publica a la web, hi sortirà «Foto: nom de l'autor». Si no se sap, deixa-ho "
@@ -236,3 +241,40 @@ def photo_reauthorise_view(request, pk, photo_id):
     else:
         messages.success(request, _("Permís per a la web desat."))
     return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
+@permission_required(ENVIRONMENT)
+@require_GET
+def overview_view(request):
+    """Resultats ambientals de totes les sortides, per consultar-los (P-545, decisió 115;
+    T-M02-64): AC14, n'hi ha prou amb «Cons.» (la junta). Cap acció ni cap persona; els enllaços
+    porten a la fitxa de cada sortida, que torna a comprovar el permís."""
+    # shortcut: no hi ha cap model de documents de recerca; la llista, quan el nucli el tingui.
+    context = {"documents": [], "resum": None, "activitats": []}
+    try:
+        summary = environment.overview()
+    except DatabaseError:
+        logger.exception("Resultats ambientals: no s'han pogut carregar les sortides")
+        context["activitats_error"] = True
+        return render(request, "activities/environment_overview.html", context)
+    context["resum"] = {
+        "kilos": summary.total_kilos,
+        "amb_resultats": summary.with_results,
+        "total": len(summary.outings),
+        "especies": len(summary.species),
+    }
+    context["activitats"] = [
+        {
+            "titol": activity.title,
+            "url": reverse("administration:activity_environment", args=[activity.pk]),
+            "data": activity.starts_on,
+            "tipus": activity.get_kind_display(),
+            "projecte": activity.project.name if activity.project_id else "",
+            "kilos": environment.kilos(result.waste_grams) if result else "",
+            "especies": len(result.species.splitlines()) if result else 0,
+            "registrats": result is not None,
+        }
+        for activity, result in summary.outings
+    ]
+    return render(request, "activities/environment_overview.html", context)

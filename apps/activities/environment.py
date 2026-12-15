@@ -147,14 +147,12 @@ class ProjectSummary:
         return kilos(self.total_grams)
 
 
-def project_summary(project) -> ProjectSummary:
-    """Sortides del projecte, de la més recent a la més antiga, amb la suma de residus en grams
-    i totes les espècies observades, sense repetir."""
-    activities = (
-        project.activities.select_related("outing_type", "subtype", "environmental_result")
-        .order_by("-starts_on", "-pk")
-        .all()
-    )
+def _summarise(activities) -> ProjectSummary:
+    """Les sortides, de la més recent a la més antiga, amb la suma de residus en grams i totes
+    les espècies observades, sense repetir."""
+    activities = activities.select_related(
+        "outing_type", "subtype", "project", "environmental_result"
+    ).order_by("-starts_on", "-pk")
     rows, total, with_results, seen, species = [], 0, 0, set(), []
     for activity in activities:
         result = getattr(activity, "environmental_result", None)
@@ -169,4 +167,18 @@ def project_summary(project) -> ProjectSummary:
                 species.append(name)
     return ProjectSummary(
         tuple(rows), total, tuple(sorted(species, key=str.casefold)), with_results
+    )
+
+
+def project_summary(project) -> ProjectSummary:
+    return _summarise(project.activities.all())
+
+
+def overview() -> ProjectSummary:
+    """P-545 (decisió 115; T-M02-64): totes les sortides de medi ambient que no són esborrany ni
+    cancel·lades, per a la consulta de la junta. Cap persona."""
+    return _summarise(
+        Activity.objects.filter(
+            kind=Activity.Kind.OUTING, outing_type__is_environmental=True
+        ).exclude(status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED))
     )

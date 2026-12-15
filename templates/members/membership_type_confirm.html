@@ -1,0 +1,39 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M01-58 (P-375, decisió 115): confirmar el canvi del ple dret o de l'edat mínima d'un tipus amb socis. Seguretat i privacitat: el servidor exigeix el permís d'editar els tipus (sense, «no trobat»), i el servei torna a demanar la nota i a comprovar-ho tot en desar. El resum només dona recomptes: cap nom, número de soci ni data de naixement. No es reescriu cap soci. Res no es desa fins que es confirma. #}
+{% block title %}{{ type.name }} · {% translate "Tipus de soci" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio"><a href="{% url 'administration:membership_types' %}">{% translate "Tipus de soci" %}</a></p>
+  <h1>{{ type.name }}</h1>
+  <form class="formulari targeta" method="post" aria-labelledby="confirma-titol" novalidate>
+    {% csrf_token %}
+    <h2 id="confirma-titol">{% translate "Revisa el canvi" %}</h2>
+    <p>{% translate "Aquest tipus té socis. No es desa res fins que confirmes." %}</p>
+    <dl class="dades-soci">
+      {% for label, before, after in changes %}
+        <div><dt>{{ label }}</dt><dd>{{ before }} → {{ after }}</dd></div>
+      {% endfor %}
+    </dl>
+    <h3>{% translate "Socis del tipus, per estat" %}</h3>
+    <dl class="dades-soci">
+      {% for label, n in impact.by_status %}<div><dt>{{ label }}</dt><dd>{{ n }}</dd></div>{% endfor %}
+      {% if impact.pending_requests %}<div><dt>{% translate "Sol·licituds pendents cap a aquest tipus" %}</dt><dd>{{ impact.pending_requests }}</dd></div>{% endif %}
+    </dl>
+    <ul>
+      <li>{% translate "No es canvia el tipus ni l'estat de cap soci. La regla nova s'aplica d'ara endavant: a les altes, als canvis de tipus, als avisos de renovació i a les quotes que es generin." %}</li>
+      {% if impact.gains_full_rights %}<li>{% blocktranslate count n=impact.total %}{{ n }} soci passarà a ser de ple dret: rebrà l'avís de renovació i podrà demanar el pas a simpatitzant i, si està activat, pagar en terminis. El preu de la quota no canvia: es canvia als ajustos.{% plural %}{{ n }} socis passaran a ser de ple dret: rebran l'avís de renovació i podran demanar el pas a simpatitzant i, si està activat, pagar en terminis. El preu de la quota no canvia: es canvia als ajustos.{% endblocktranslate %}</li>{% endif %}
+      {% if impact.loses_full_rights %}<li>{% blocktranslate count n=impact.total %}{{ n }} soci deixarà de ser de ple dret: no rebrà l'avís de renovació ni podrà demanar el pas a simpatitzant ni pagar en terminis; podrà demanar el canvi a ple dret. El preu de la quota no canvia: es canvia als ajustos.{% plural %}{{ n }} socis deixaran de ser de ple dret: no rebran l'avís de renovació ni podran demanar el pas a simpatitzant ni pagar en terminis; podran demanar el canvi a ple dret. El preu de la quota no canvia: es canvia als ajustos.{% endblocktranslate %}</li>{% endif %}
+      {% if impact.min_age_raised %}<li>{% blocktranslate count n=impact.under_min_age with age=form.cleaned_data.min_age %}{{ n }} soci té avui menys de {{ age }} anys: conserva el tipus. La nova edat mínima només es comprova a les altes i als canvis de tipus que es demanin a partir d'ara.{% plural %}{{ n }} socis tenen avui menys de {{ age }} anys: conserven el tipus. La nova edat mínima només es comprova a les altes i als canvis de tipus que es demanin a partir d'ara.{% endblocktranslate %}</li>{% endif %}
+      {% if impact.no_birth_date %}<li>{% blocktranslate count n=impact.no_birth_date %}{{ n }} soci no té la data de naixement a la fitxa: no se sap si arriba a la nova edat.{% plural %}{{ n }} socis no tenen la data de naixement a la fitxa: no se sap si arriben a la nova edat.{% endblocktranslate %}</li>{% endif %}
+      {% if impact.min_age_lowered %}<li>{% blocktranslate with age=form.cleaned_data.min_age %}Cap soci no queda fora: a partir d'ara s'hi podran apuntar persones des dels {{ age }} anys.{% endblocktranslate %}</li>{% endif %}
+      {% if impact.pending_requests %}<li>{% translate "Les sol·licituds pendents es resolen tal com es van demanar." %}</li>{% endif %}
+    </ul>
+    {% for field in form %}{{ field.as_hidden }}{% endfor %}
+    {% if confirm.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {% for error in confirm.non_field_errors %}{{ error }} {% endfor %}</div>{% endif %}
+    {% for field in confirm %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit" name="step" value="confirm">{% translate "Desa el canvi" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:membership_type_edit' type.pk %}">{% translate "Cancel·la" %}</a>
+    </div>
+  </form>
+{% endblock %}
