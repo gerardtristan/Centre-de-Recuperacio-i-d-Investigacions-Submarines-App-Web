@@ -770,6 +770,11 @@ MAP = {
     ),
     "test_signatures_dx253.py": ("templates/previews/signatures.html",),
     "test_social_dx254.py": ("templates/previews/social.html",),
+    "test_xats_dx255.py": (
+        "templates/previews/xats.html",
+        "static/css/teletipo.css",
+        "apps/previews/screens/xats.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
