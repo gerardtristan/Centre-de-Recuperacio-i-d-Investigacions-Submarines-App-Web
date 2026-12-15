@@ -3,7 +3,7 @@
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/apoderado.css' %}">{% endblock %}
 {% block content %}
-  {# T-DX-42 Apoderado (P-91, A): confirmar la lectura dels avisos de la junta i acceptar els textos legals. En construcció: contingut d'exemple, res no es desa (design-system §16, T-DX-42). #}
+  {# T-DX-42 Apoderado (P-91, A): confirmar la lectura dels avisos de la junta i acceptar els textos legals; des de la T-DX-302, també les novetats de la plataforma (una sola safata, un sol botó principal). En construcció: contingut d'exemple, res no es desa (design-system §16, T-DX-42). #}
   <section class="en-construccio-bloc apoderado" aria-describedby="ec-avisos-junta">
     {% include "_en_construccio.html" with id="ec-avisos-junta" %}
     <h1>{{ screen_title }}</h1>
@@ -31,6 +31,25 @@
           {% endfor %}
         </ul>
       </section>
+      <section aria-labelledby="ap-novetats-h">
+        <h2 id="ap-novetats-h">{% translate "Novetats de la plataforma" %}</h2>
+        <ul class="apoderado-llista">
+          {% for item in news %}
+          <li>
+            <details class="apoderado-avis{% if not item.new %} es-llegit{% endif %}" id="{{ item.id }}">
+              <summary>
+                <span class="apoderado-avis-t">{{ item.title }}<small>{{ item.date }}</small></span>
+                {% if item.new %}<span class="estat estat-info">{% translate "Nova" %}</span>{% else %}<span class="estat estat-neutre">{% translate "Vista" %}</span>{% endif %}
+              </summary>
+              <div class="apoderado-avis-cos">
+                <p>{{ item.note }}</p>
+                {% if item.new %}<button type="button" class="boto">{% translate "Entès" %}</button>{% endif %}
+              </div>
+            </details>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
       <section aria-labelledby="ap-legals-h">
         <h2 id="ap-legals-h">{% translate "Textos legals" %}</h2>
         <ul class="apoderado-llista">
@@ -42,7 +61,7 @@
             {% else %}
             <p>{% translate "Hi ha una versió nova. Llegeix-la i accepta-la per continuar." %}</p>
             <label class="casella"><input type="checkbox"> {% blocktranslate with name=text.name %}He llegit i accepto «{{ name }}»{% endblocktranslate %}</label>
-            <button type="button" class="boto boto-principal">{% translate "Acceptar" %}</button>
+            <button type="button" class="boto">{% translate "Acceptar" %}</button>
             {% endif %}
           </li>
           {% endfor %}
