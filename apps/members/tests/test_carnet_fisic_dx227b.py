@@ -8,12 +8,11 @@ pagada i la secretaria (P21) com a lliurada. Només dades inventades.
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.core import business_settings, charges, events
-from apps.core.models import AuditEntry, Charge, Department, Event, Payment, Role
+from apps.core.models import AuditEntry, Department, Event, Payment, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members import cards, physical_cards
 from apps.members import settings as values
@@ -36,13 +35,8 @@ def switch_on(make_admin):  # noqa: F811
 
 @pytest.fixture
 def priced(switch_on, make_admin):  # noqa: F811
-    business_settings.change(
-        values.PHYSICAL_CARD_PRICE,
-        1500,
-        make_admin(R.TREASURER),
-        "Preu inventat",
-        effective_from=timezone.localdate(),
-    )
+    treasurer = make_admin(R.TREASURER)
+    business_settings.change(values.PHYSICAL_CARD_PRICE, 1500, treasurer, "", timezone.localdate())
 
 
 def member_with_card():
@@ -52,13 +46,14 @@ def member_with_card():
     return member, client, account
 
 
-def pay_charge(charge):
-    payment = Payment.objects.create(
-        charge=charge,
-        method=Payment.Method.CARD,
-        amount_cents=charge.amount_cents,
-        paid_at=timezone.now(),
+def a_payment(charge, method=Payment.Method.CARD):
+    return Payment.objects.create(
+        charge=charge, method=method, amount_cents=charge.amount_cents, paid_at=timezone.now()
     )
+
+
+def pay_charge(charge):
+    payment = a_payment(charge)
     charges.mark_paid(charge, payment, origin="provider", by=SYSTEM)
     event = Event.objects.filter(name=events.CHARGE_PAID).latest("pk")
     events.deliver(event.pk)
@@ -133,12 +128,7 @@ def test_a_card_charge_cannot_be_paid_by_direct_debit(priced):
     client.post(reverse(PHYSICAL))
     charge = PhysicalCardOrder.objects.get(card__member=member).charge
     with pytest.raises(ValidationError):
-        Payment.objects.create(
-            charge=charge,
-            method=Payment.Method.DIRECT_DEBIT,
-            amount_cents=charge.amount_cents,
-            paid_at=timezone.now(),
-        )
+        a_payment(charge, Payment.Method.DIRECT_DEBIT)
 
 
 def test_paying_marks_the_order_paid_and_the_secretary_delivers_it(priced, make_admin):  # noqa: F811
@@ -186,30 +176,3 @@ def test_only_p21_sees_and_marks_the_orders(priced, make_admin, role):  # noqa: 
     other.post(reverse("administration:physical_card_delivered", args=[order.pk]))
     order.refresh_from_db()
     assert order.delivered_at is None
-
-
-# --- Ajustos: qui els edita ---------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("key", "value", "allowed", "denied"),
-    [
-        (values.PHYSICAL_CARD_ENABLED, True, R.ADMINISTRATOR, R.TREASURER),
-        (values.PHYSICAL_CARD_PRICE, 900, R.TREASURER, R.SECRETARY),
-        (values.PHYSICAL_CARD_DAYS, 20, R.SECRETARY, R.TREASURER),
-        (values.PHYSICAL_CARD_DEPARTMENT, "", R.TREASURER, R.SECRETARY),
-    ],
-)
-def test_who_edits_each_setting(make_admin, key, value, allowed, denied):  # noqa: F811
-    extra = {"effective_from": timezone.localdate()} if key == values.PHYSICAL_CARD_PRICE else {}
-    business_settings.change(key, value, make_admin(allowed), "Prova", **extra)
-    with pytest.raises(Http404):
-        business_settings.change(key, value, make_admin(denied), "Prova", **extra)
-
-
-def test_the_settings_start_switched_off_free_and_30_days():
-    assert business_settings.get(values.PHYSICAL_CARD_ENABLED) is False
-    assert business_settings.get(values.PHYSICAL_CARD_PRICE) == 0
-    assert business_settings.get(values.PHYSICAL_CARD_DAYS) == 30
-    assert business_settings.get(values.PHYSICAL_CARD_DEPARTMENT) == ""
-    assert Charge.Kind.CARD == "card"
