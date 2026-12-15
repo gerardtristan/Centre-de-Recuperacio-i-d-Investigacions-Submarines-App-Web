@@ -4,6 +4,9 @@
 - Safata (WP5, `website.contact`): els missatges dels motius que té algun rol del compte
   (`contact.visible_to`), filtrables per motiu; la fitxa, respondre i tancar amb motiu. Un missatge
   fora de l'abast és «no trobat», també en respondre'l o tancar-lo (ho tornen a mirar els serveis).
+- Bloquejats (decisió 115; WP11 `website.contact_blocked.view`, com les dades bloquejades): la
+  llista només mostra el motiu, les dates i l'estat; el contingut només surt a la resposta d'un POST
+  amb un motiu, que queda al registre. Sense WP11, «no trobat».
 - Motius (WP8, `website.contact_reasons`): crear, canviar el nom, l'ordre i els rols que el reben,
   i activar-lo o desactivar-lo. No s'esborra: els missatges hi apunten (PROTECT). Cada canvi
   queda al registre amb el valor anterior.
@@ -25,7 +28,14 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.core import audit, business_settings
 from apps.core.models import Role
-from apps.core.permissions import active_role_codes, has_perm, request_permissions, require_perm
+from apps.core.permissions import (
+    active_role_codes,
+    has_perm,
+    permission_required,
+    request_permissions,
+    require_perm,
+)
+from apps.core.views.locked_data import ConsultForm
 
 from . import contact, newsletter
 from .models import ContactMessage, ContactReason, Newsletter
@@ -124,6 +134,32 @@ def _act(request, pk, form_class, action, success):
         return redirect(INBOX)
     key = "reply_form" if form_class is ReplyForm else "close_form"
     return _message_page(request, message, **{key: form})
+
+
+@never_cache
+@permission_required(contact.BLOCKED_PERMISSION)
+@require_GET
+def blocked_list_view(request):
+    items = contact.blocked().order_by("finished_at", "pk")[:200]
+    return render(request, "website/admin/contact_blocked_list.html", {"items": items})
+
+
+@never_cache
+@permission_required(contact.BLOCKED_PERMISSION)
+@require_http_methods(["GET", "POST"])
+def blocked_detail_view(request, pk):
+    message = get_object_or_404(contact.blocked(), pk=pk)
+    form = ConsultForm(request.POST if request.method == "POST" else None)
+    shown = None
+    if form.is_valid():
+        try:
+            shown = contact.consult_blocked(
+                message, by=request.user, reason=form.cleaned_data["reason"], request=request
+            )
+        except ValidationError as exc:
+            form.add_error("reason", exc)
+    context = {"message": message, "form": form, "shown": shown}
+    return render(request, "website/admin/contact_blocked_detail.html", context)
 
 
 @never_cache
