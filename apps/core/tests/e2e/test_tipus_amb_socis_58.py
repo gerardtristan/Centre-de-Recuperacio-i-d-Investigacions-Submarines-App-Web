@@ -39,4 +39,8 @@ def test_a_type_with_members_confirms_the_new_minimum_age(
     page.get_by_role("button", name="Desa el canvi").click()
     expect(page.get_by_text("Tipus desat. El canvi queda al registre.")).to_be_visible()
     entry = AuditEntry.objects.get(action=types.CHANGED)
-    assert (entry.old_value, entry.new_value, entry.reason) == (14, 16, "Acord inventat de la junta")
+    assert (entry.old_value, entry.new_value, entry.reason) == (
+        14,
+        16,
+        "Acord inventat de la junta",
+    )
