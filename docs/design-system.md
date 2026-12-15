@@ -733,12 +733,12 @@ Per triar una persona de la plataforma sense ensenyar cap llista de persones: l'
 
 ### 6.33 Resultats ambientals: la consulta de la junta (P-545, [decisió 115](decisions/115-respostes-del-propietari-del-14-12-2026.md); T-DX-213)
 Una pàgina de només consulta amb les dades de medi ambient de totes les activitats i sortides i els documents de recerca del responsable del departament. Cap peça nova: capçalera de pàgina, `dades-soci`, `taula` (amb `data-etiqueta`, que al mòbil passa a fitxes), `estat`, `avis` i l'esquelet (§15.5).
-- **Peces:** `templates/activities/_resultats_ambientals.html` (el cos, compartit amb la vista prèvia) dins de `activities/environment_overview.html`. Vista prèvia amb dades inventades i tots els estats: `/en-construccio/resultats-ambientals/`.
+- **Peces:** `templates/activities/_resultats_ambientals.html` (el cos) dins de `activities/environment_overview.html`, que serveix la vista `administration:environment_overview` (`/gestio/medi-ambient/`, T-M02-64 del PILOT).
 - **Contingut:** el resum (residus recollits, activitats amb resultats sobre el total, espècies diferents); la taula «Activitats i sortides» (activitat i tipus, data, projecte, residus, nombre d'espècies, «Registrats» o «Pendents»), que enllaça a la fitxa de resultats de cada una (T-M02-20b); la taula «Documents de recerca» (títol, data i departament), que obre el document per la vista de fitxers privats.
 - **Estats:** buit (cada taula diu que encara no hi ha res; sense resum); càrrega (l'esquelet de la forma de la pàgina i «Carregant els resultats…» per al lector de pantalla, B17); error d'una part (`avis-error` a la part que ha fallat; la resta es mostra); accés denegat (sense AC14, la resposta de sempre de l'administració: «no trobat», sense dir quin permís falta); sessió caducada (la pàgina comuna i, en tornar a entrar, s'hi torna).
 - **Contracte amb el servidor** (carril del PILOT): permís AC14 per rol i objecte, consulta per a la junta (059, editable); la vista dona `resum`, `activitats`, `documents` i, si un servei falla, `activitats_error` o `documents_error` (el comentari del parcial en té el detall). Els enllaços porten a pantalles que tornen a comprovar el permís; obrir un document deixa una fila al registre d'activitat.
 - **Privacitat:** cap persona: ni participants, ni autors de fotos, ni qui ha registrat els resultats, ni qui ha pujat el document. Cap dada de salut (RN-M02-17). Res no es publica (RN-M02-23).
-- **Navegació:** entrada «Resultats ambientals» al menú de l'administració per a qui té AC14 (la junta inclosa), quan la vista existeixi.
+- **Navegació:** entrada «Resultats ambientals» al grup «Activitats» del menú de l'administració, per a qui té AC14 (la junta inclosa, amb «Cons.»). Dins de la fitxa d'una sortida, l'enllaç del mateix nom porta als resultats d'aquella sortida.
 - **Encara no:** filtres per any o per projecte i exportació; es farien si la junta els demana.
 
 ## 7. Temes clar i fosc
