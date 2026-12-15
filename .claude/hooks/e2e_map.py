@@ -128,6 +128,9 @@ MAP = {
         "templates/members/personal_card.html",
         "templates/core/install_help_iphone.html",
     ),
+    "test_color_avisos_dx231.py": (
+        "static/css/tokens.css",
+    ),
     "test_comptes_emergencia.py": (
         "apps/accounts/emergency.py",
         "templates/accounts/_avis_emergencia.html",
