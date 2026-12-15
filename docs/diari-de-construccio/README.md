@@ -769,3 +769,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-17](T-M00-17.md) | Domini del correu: cris@cris1954.cat (decisió 116; P-955 i P-956 noves; carril G) | 15/12/2026 09:46 | 2e85b24a | 5 noves i 4 adaptades | [A comprovar] |
 | [T-M09-27-e2e](T-M09-27-e2e.md) | Prova e2e intermitent de la foto xifrada d'una despesa: «PNG» podia sortir per atzar al xifrat | 15/12/2026 10:10 | (vegeu la PR) | — | [A comprovar] |
 | [T-DX-233](T-DX-233.md) | Carnet: enllaços, secció «Desa'l o imprimeix-lo» i un sol «Mostra el QR» (P1-4) | 15/12/2026 16:40 | 41ef04b7 | e2e nova | [A comprovar] |
+| [T-DX-238](T-DX-238.md) | Navegació del soci: una sola llista, «Més» en cinc grups i l'ajuda al menú (P1-3) | 15/12/2026 18:30 | cf0044a0 | 4 unitàries noves, e2e nova | [A comprovar] |
