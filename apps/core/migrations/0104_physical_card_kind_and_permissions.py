@@ -61,23 +61,11 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name="charge",
             name="kind",
-            field=models.CharField(
-                choices=[
-                    ("fee", "Quota"),
-                    ("enrolment", "Inscripció"),
-                    ("licence", "Llicència"),
-                    ("card", "Carnet físic"),
-                ],
-                max_length=10,
-                verbose_name="tipus",
-            ),
+            field=models.CharField(choices=[("fee", "Quota"), ("enrolment", "Inscripció"), ("licence", "Llicència"), ("card", "Carnet físic")], max_length=10, verbose_name="tipus"),
         ),
         migrations.AddConstraint(
             model_name="charge",
-            constraint=models.CheckConstraint(
-                condition=models.Q(("kind__in", ["fee", "enrolment", "licence", "card"])),
-                name="charge_kind_valid",
-            ),
+            constraint=models.CheckConstraint(condition=models.Q(kind__in=["fee", "enrolment", "licence", "card"]), name="charge_kind_valid"),
         ),
         migrations.RunPython(load, unload),
-    ]
+    ]  # fmt: skip
