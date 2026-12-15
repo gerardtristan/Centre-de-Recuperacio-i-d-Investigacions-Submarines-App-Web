@@ -1943,3 +1943,24 @@ noves:
       pot deixar un pas a simpatitzant acceptat que no s'aplica mai o un suplement pagat per un tipus que ja no és de
       ple dret.
     data: 2026-12-14
+  P-955:
+    opcions:
+      A: "Per defecte, cris@cris1954.cat (la bústia del club de la 116); es canvia amb EMAIL_ALERT_TO."
+      B: "Cap adreça per defecte a producció: EMAIL_ALERT_TO obligatòria en desplegar."
+      C: "Continua sent cris@cris.es (decisió 084)."
+    recomanada: A
+    perque: >-
+      La 116 diu que el domini del correu del club és cris1954.cat, i l'avís ha d'arribar a una bústia que existeixi;
+      B obliga a recordar una variable més en desplegar, i C enviaria l'avís a un domini que el club diu que no és el seu.
+    data: 2026-12-15
+  P-956:
+    opcions:
+      A: "No es toquen: la secretaria canvia «Contacte» des de l'editor quan la bústia nova rebi correu, i la junta revisa l'avís legal i les galetes."
+      B: "Es canvien ara a cris@cris1954.cat a les tres pàgines inicials."
+      C: "Només es canvia «Contacte»; l'avís legal i les galetes, quan la junta els revisi."
+    recomanada: A
+    perque: >-
+      És contingut del club copiat del web actual i s'edita des de l'editor sense tocar codi; l'avís legal és un text
+      legal que no ha de canviar sense la junta. Canviar-lo abans que la bústia nova rebi correu deixaria els visitants
+      escrivint a una adreça que encara no es llegeix.
+    data: 2026-12-15
