@@ -802,3 +802,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-249](T-DX-249.md) | Solapas: la tira de les fitxes obertes, només a les fitxes (auditoria P2) | 15/12/2026 21:15 | 7fde4a9d | e2e nova | [A comprovar] |
 | [T-DX-250](T-DX-250.md) | Matriu de permisos a tota l'amplada, sense targeta i, al mòbil, en graella (auditoria P2) | 15/12/2026 21:35 | 394eee91 | e2e nova | [A comprovar] |
 | [T-DX-251](T-DX-251.md) | Fer-se soci, contacte i butlletí a l'amplada de l'entrada (auditoria P2) | 15/12/2026 22:00 | 936c9bd2 | e2e nova | [A comprovar] |
+| [T-DX-252](T-DX-252.md) | Activitats guardades sense la cinta daurada ni el fons gris (auditoria P2) | 15/12/2026 22:24 | 9044ab8e | e2e nova | [A comprovar] |
