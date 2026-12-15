@@ -39,10 +39,6 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
-    # T-M07-48 (decisió 115): s'obren des de «Dades bloquejades». Fins que DISSENY les pengi
-    # d'aquesta entrada del menú (`navigation.py`), cap entrada no es marca.
-    "administration:website_contact_blocked",
-    "administration:website_contact_blocked_detail",
 }
 
 
@@ -69,9 +65,24 @@ def test_every_admin_route_belongs_to_an_entry_or_is_standalone():
     [
         ("administration:payments_returns", "treasurer", "administration:payments_remittances"),
         ("administration:legal_texts", "administrator", "administration:settings"),
+        # T-DX-214: WP11, d'inici només l'Administrador (decisió 115).
+        (
+            "administration:website_contact_blocked",
+            "administrator",
+            "administration:website_contact_blocked",
+        ),
     ],
 )
 def test_the_parent_entry_is_current_on_its_sub_page(login_as, make_admin, page, role, parent):  # noqa: F811
     response = login_as(make_admin(role), AREA_ADMIN).get(reverse(page))
     assert response.status_code == 200
     assert f'<a href="{reverse(parent)}" aria-current="page">' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_the_blocked_contact_entry_needs_wp11(login_as, make_admin):  # noqa: F811
+    """T-DX-214 (decisió 115): sense WP11, l'entrada no surt (i la pantalla és «no trobat»)."""
+    url = reverse("administration:website_contact_blocked")
+    home = reverse("administration:home")
+    assert url in login_as(make_admin("administrator"), AREA_ADMIN).get(home).content.decode()
+    assert url not in login_as(make_admin("treasurer"), AREA_ADMIN).get(home).content.decode()
