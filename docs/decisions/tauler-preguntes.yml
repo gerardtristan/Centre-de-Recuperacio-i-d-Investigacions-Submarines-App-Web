@@ -2060,4 +2060,11 @@ noves:
       El número de soci no canvia mai des de l'app (RN-M01-90), i la versió ja existeix i canvia a cada carnet nou: és
       la manera més senzilla que l'antic deixi de valer per a qui el llegeix. El preu, el termini i el departament són
       ajustos que la junta pot canviar.
+  P-935:
+      A: "«Lliga-la a un càrrec» només amb M14 i les guardes del pagament a mà (càrrec pendent, import igual), i «Descarta-la» amb motiu com una entrada del registre, sense moure diners."
+      B: "Només «Descarta-la» amb motiu; si s'ha cobrat, el tresorer fa un pagament a mà."
+      C: "Cap acció: es comprova al proveïdor i es registra amb un pagament a mà (com ara)."
+      D: "Lligar-la automàticament al càrrec pendent amb el mateix import."
+      Treu la notificació de la llista amb un rastre i, quan el proveïdor ha cobrat, registra el pagament amb les
+      mateixes guardes que un pagament a mà (mai dos pagaments). D lliga diners sense ningú que ho miri.
     data: 2026-12-15

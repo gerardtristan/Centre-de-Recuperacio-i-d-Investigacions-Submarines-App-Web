@@ -82,15 +82,18 @@ def _register(request, form) -> bool:
     return True
 
 
-def _page(request, form=None, *, file_preview=None, file_error=None, status=200):
-    pending = (
-        DirectDebitItem.objects.filter(
-            status=DirectDebitItem.Status.RETURNED,
-            attempt__charge__status=Charge.Status.RETURNED,
-        )
-        .select_related("attempt__charge", "mandate__member")
-        .order_by("returned_on", "pk")
+def pending_returns():
+    """«Per decidir»: rebuts retornats amb la quota encara retornada (també el comptador de la
+    safata «Per revisar», P0-6a)."""
+    return DirectDebitItem.objects.filter(
+        status=DirectDebitItem.Status.RETURNED,
+        attempt__charge__status=Charge.Status.RETURNED,
     )
+
+
+def _page(request, form=None, *, file_preview=None, file_error=None, status=200):
+    pending = pending_returns().select_related("attempt__charge", "mandate__member")
+    pending = pending.order_by("returned_on", "pk")
     context = {
         "form": form or ReturnForm(),
         "pending": [(item, returns.can_retry(item)) for item in pending],
