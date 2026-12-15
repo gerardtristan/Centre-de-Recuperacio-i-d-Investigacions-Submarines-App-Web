@@ -124,3 +124,4 @@ Una decisió no s'edita per canviar-la: se'n crea una de nova que la substitueix
 | [118](118-paleta-del-tema-clar.md) | Paleta del tema clar: targetes `#E4E8E7` més clares que el fons `#CCD0CF`, planes i amb una vora fina; la resta de la paleta i el tema fosc no canvien (P-980 A) | Acceptada (propietari, 15/12/2026) |
 
 Contradiccions i decisions que ha de validar la junta: [pendents.md](pendents.md).
+| [119](119-carnet-nou-amb-numero-nou-i-carnet-fisic.md) | Carnet nou amb número nou i carnet físic (P-984, opció A, provisional): avís que l'actual deixa de valer, doble confirmació i primer el digital; darrere d'un interruptor apagat, número de carnet = número de soci i versió, tria «També físic» amb preu i termini com a ajustos, càrrec puntual i comanda que la secretaria marca com a lliurada. Amplia RN-M01-25 (D1) | Acceptada provisionalment (propietari, 15/12/2026); P-999 (valors), junta |

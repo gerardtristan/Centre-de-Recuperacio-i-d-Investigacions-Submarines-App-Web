@@ -767,6 +767,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M02-31](T-M02-31.md) | Importació de titulacions des de Cluber: previsualització, a revisar, sense duplicats i apagada per configuració (P-945) | 15/12/2026 04:08 | 3d05968e | (vegeu la PR) | [A comprovar] |
 | [T-M07-48](T-M07-48.md) | Conservació dels missatges de contacte (actius, bloquejats i anonimitzats) i termini dels registres econòmics com a ajust (decisió 115; carril B) | 14/12/2026 23:56 | 135ce2ee | 10 noves i 1 e2e nova | [A comprovar] |
 | [T-M02-63](T-M02-63.md) | Data de naixement obligatòria a la inscripció del no soci i a la presencial, i edat contra l'edat mínima de l'activitat; fora «Soc major d'edat» (P-458, decisió 115; carril C) | 14/12/2026 23:59 | 271e0127 | 15231 | [A comprovar] |
+| [T-M01-16b](T-M01-16b.md) | Textos legals: versió de la junta revisada contra l'RGPD (art. 13 i 14) i la LSSI (art. 21 i 22), publicada com a versió nova (decisió 115; carril D) | 15/12/2026 07:53 | 8fa80e8d | 19 noves i 1 e2e nova | [A comprovar] |
 | [T-M02-64](T-M02-64.md) | Resultats ambientals per consultar a l'administració, amb AC14 «Cons.»; els documents de recerca, pendents del nucli (P-545, decisió 115; carril C) | 15/12/2026 00:08 | 1a95c581 | 15228 | [A comprovar] |
 | [T-M01-58](T-M01-58.md) | Canviar el ple dret i l'edat mínima d'un tipus amb socis: resum dels afectats, nota i registre; cap soci reescrit (P-375, decisió 115; P-950 nova; carril F) | 15/12/2026 00:06 | 8ed61d2b | 8 noves, 2 adaptades, 1 e2e nova | [A comprovar] |
 | [T-M00-17](T-M00-17.md) | Domini del correu: cris@cris1954.cat (decisió 116; P-955 i P-956 noves; carril G) | 15/12/2026 09:46 | 2e85b24a | 5 noves i 4 adaptades | [A comprovar] |
@@ -793,3 +794,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-242](T-DX-242.md) | Dashboard: «Què vol dir?» plegat (auditoria P2) | 15/12/2026 20:30 | d14a0a24 | e2e adaptada | [A comprovar] |
 | [T-DX-243](T-DX-243.md) | Web pública: paraules llargues que no desborden (auditoria P2) | 15/12/2026 21:00 | a026fc3a | e2e nova | [A comprovar] |
 | [T-DX-244](T-DX-244.md) | Capçalera pública: «Fes-te soci» i «Entra» (auditoria P2) | 15/12/2026 21:40 | b75ce84c | 5 unitàries, e2e nova | [A comprovar] |
+| [T-DX-227a](T-DX-227a.md) | Carnet nou amb avís i doble confirmació (decisió 119, punts 1 i 2; auditoria P1-12) | 15/12/2026 16:56 | dae784d9 | 4 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |

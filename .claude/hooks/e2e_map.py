@@ -761,6 +761,11 @@ MAP = {
         "templates/members/cluber_preview.html",
         "static/js/textos-legals.js",
     ),
+    "test_textos_legals_junta.py": (
+        "apps/core/legal_texts/*",
+        "apps/core/consents.py",
+        "templates/members/_join_variable.html",
+    ),
     "test_quotes_079.py": (
         "apps/members/fees.py",
         "apps/payments/returns.py",
