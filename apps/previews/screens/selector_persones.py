@@ -4,6 +4,8 @@ amb persones inventades. La cerca de veritat la fa el servidor (T-M02-61 i T-M07
 from django.utils.translation import gettext_lazy as _
 
 TITLE = _("Selector de persones")
+# T-DX-246 (auditoria, P2): els estats d'un component, no una pantalla; surt a part a l'índex
+MOSTRARI = True
 
 _TRES = [
     {"id": 101, "nom": "Marta Puig Inventada", "numero": "0412"},
@@ -11,7 +13,8 @@ _TRES = [
     {"id": 103, "nom": "Martina Roca Inventada", "numero": ""},  # no és sòcia: sense número
 ]
 _DEU = [
-    {"id": 200 + i, "nom": f"Persona inventada {i}", "numero": f"{500 + i:04d}"} for i in range(10)
+    {"id": 200 + i, "nom": f"Persona inventada {i}", "numero": f"{500 + i:04d}"}
+    for i in range(1, 11)
 ]
 
 CONTEXT = {

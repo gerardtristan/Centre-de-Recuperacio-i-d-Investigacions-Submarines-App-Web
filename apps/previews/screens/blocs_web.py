@@ -79,6 +79,8 @@ ACTIVITATS = [
 ]
 
 TITLE = _("Blocs de la web")
+# T-DX-246 (auditoria, P2): mostrari dels blocs de l'editor, no una pantalla; a part a l'índex
+MOSTRARI = True
 CONTEXT = {
     "groups": [
         {
