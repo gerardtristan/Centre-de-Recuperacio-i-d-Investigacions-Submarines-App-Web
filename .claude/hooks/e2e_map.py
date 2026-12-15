@@ -812,6 +812,11 @@ MAP = {
         "templates/previews/index.html",
         "apps/previews/views.py",
     ),
+    "test_calendari_dx304.py": (
+        "templates/previews/calendari.html",
+        "static/css/horario.css",
+        "apps/previews/screens/calendari.py",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",

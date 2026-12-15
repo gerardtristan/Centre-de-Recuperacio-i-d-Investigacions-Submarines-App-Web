@@ -814,3 +814,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-301](T-DX-301.md) | Pendents per antiguitat, una fila per càrrec i els trams com a filtre (auditoria P2) | 15/12/2026 23:03 | 6fd80a16 | e2e nova | [A comprovar] |
 | [T-DX-302](T-DX-302.md) | Una sola safata d'avisos i novetats, amb un sol botó principal (auditoria P2) | 15/12/2026 23:34 | a02476bf | e2e nova | [A comprovar] |
 | [T-DX-303](T-DX-303.md) | Índex de les pantalles en construcció amb la capçalera comuna (auditoria P2) | 15/12/2026 23:11 | 69b29f9a | e2e nova | [A comprovar] |
+| [T-DX-304](T-DX-304.md) | El calendari, una agenda per dies també a l'escriptori (auditoria P2) | 15/12/2026 23:13 | 7944e08a | e2e nova | [A comprovar] |
