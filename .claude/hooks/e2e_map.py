@@ -769,6 +769,7 @@ MAP = {
         "static/css/marcador.css",
     ),
     "test_signatures_dx253.py": ("templates/previews/signatures.html",),
+    "test_social_dx254.py": ("templates/previews/social.html",),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
