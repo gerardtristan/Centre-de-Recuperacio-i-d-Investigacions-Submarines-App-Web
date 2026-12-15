@@ -15,12 +15,10 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.core.models import Charge
-
 from .. import fees, member_requests
 from .. import settings as member_settings
 from ..models import MemberRequest
-from .personal import _own_member_or_404, euros
+from .personal import _own_member_or_404, euros, unpaid_charges
 
 
 class LeaveForm(forms.Form):
@@ -152,10 +150,8 @@ def leave_view(request):
         "form": form,
         # Pendent o programada (RN-M01-74): no se'n pot demanar cap altra.
         "pending": member_requests.open_leaves(member).first(),
-        # T-DX-224a: la mateixa regla de «pendent» que «Esborra el compte» (P-71 oberta).
-        "has_unpaid": member.person.charges.filter(
-            status__in=(Charge.Status.PENDING, Charge.Status.RETURNED)
-        ).exists(),
+        # T-DX-224a: la mateixa regla de «pendent» que «Esborra el compte» i l'inici (T-DX-222).
+        "has_unpaid": unpaid_charges(member.person).exists(),
         "open_change": _pending(member, MemberRequest.Kind.CHANGE_TYPE),
         "awaiting": member_requests.awaiting_supplement(member),
     }
