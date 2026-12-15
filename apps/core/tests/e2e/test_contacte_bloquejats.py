@@ -25,12 +25,17 @@ def test_the_administrator_consults_a_blocked_contact_message(
     privacy, _ = LegalText.objects.get_or_create(
         kind="privacy", version=1, defaults={"content": "Política inventada"}
     )
-    ContactMessage.objects.create(
+    finished = timezone.now() - datetime.timedelta(days=500)
+    message = ContactMessage.objects.create(
         reason=ContactReason.objects.get(name="Quotes"), name="Laia Inventada",
         email="visitant.inventat@example.org", body="Quan es paga la quota d'enguany?",
         privacy_text=privacy, status="answered", answer="Al març (resposta inventada).",
-        finished_at=timezone.now() - datetime.timedelta(days=500),
+        finished_at=finished,
     )  # fmt: skip
+    # created_at és auto_now_add: s'endarrereix a part perquè la captura sigui versemblant
+    ContactMessage.objects.filter(pk=message.pk).update(
+        created_at=finished - datetime.timedelta(days=3)
+    )
     admin = make_admin("administracio.prova", "administrator")
     login_admin(page, live_server.url, admin.login)
 
