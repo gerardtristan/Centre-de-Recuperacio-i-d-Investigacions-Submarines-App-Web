@@ -1,5 +1,5 @@
 """Inscripció d'un no soci: des del web, amb la sessió del compte personal (T-M02-54; decisió
-108, C.1), i la inscripció presencial (T-M02-14 i T-M02-34; RN-M02-35; CA-M02-37; P-458).
+108, C.1), i la inscripció presencial (T-M02-14 i T-M02-63; RN-M02-35; P-458, decisió 115).
 El servei té les seves proves a `test_guests.py`. Només dades inventades."""
 
 import html
@@ -9,7 +9,6 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
-from apps.activities import guests
 from apps.activities.models import Enrolment
 from apps.core.models import Consent, LegalText, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -28,9 +27,8 @@ def manager(make_admin):  # noqa: F811
 
 
 def publish(*kinds):
-    contents = {"privacy": "Política inventada.", guests.ADULT: guests.ADULT_PROPOSAL}
     for kind in kinds:
-        LegalText.objects.create(kind=kind, version=1, content=contents[kind])
+        LegalText.objects.create(kind=kind, version=1, content="Política inventada.")
 
 
 def url(activity):
@@ -39,7 +37,7 @@ def url(activity):
 
 def post_data(**fields):
     data = {"first_name": "Mar", "last_name": "Convidada", "contact_email": EMAIL,
-            "adult_declared": "on", "accept_privacy": "on", **fields}  # fmt: skip
+            "birth_date": "1990-05-01", "accept_privacy": "on", **fields}  # fmt: skip
     return {k: v for k, v in data.items() if v is not None}
 
 
@@ -94,8 +92,8 @@ def test_ca_m02_10_a_non_public_activity_is_not_found(client, manager):
     assert client.get(url(draft)).status_code == 404
 
 
-def test_t_m02_14_in_person_the_desk_marks_the_boxes(login_as, manager):
-    publish("privacy", guests.ADULT)
+def test_t_m02_14_in_person_the_desk_enrols_a_guest(login_as, manager):
+    publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True)
     client = login_as(manager, AREA_ADMIN)
     detail = reverse("administration:activity_detail", args=[outing.pk])
@@ -113,7 +111,7 @@ def test_t_m02_14_in_person_the_desk_marks_the_boxes(login_as, manager):
 
 
 def test_t_m02_14_the_desk_needs_ac5(login_as, make_admin, manager):  # noqa: F811
-    publish("privacy", guests.ADULT)
+    publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True)
     client = login_as(make_admin(Role.Code.SECRETARY), AREA_ADMIN)
     detail = reverse("administration:activity_detail", args=[outing.pk])
@@ -126,7 +124,7 @@ def test_t_m07_36_a_guest_can_say_no_at_the_desk(login_as, manager):
     # A la web, el no soci s'inscriu amb sessió (T-M02-54): la casella hi és a member_enrolment.
     from apps.website import clients
 
-    publish("privacy", guests.ADULT)
+    publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True)
     desk = login_as(manager, AREA_ADMIN)
     detail = reverse("administration:activity_detail", args=[outing.pk])
@@ -134,3 +132,52 @@ def test_t_m07_36_a_guest_can_say_no_at_the_desk(login_as, manager):
     data = {f"presencial-{k}": v for k, v in post_data(contact_email=other).items()}
     desk.post(detail, {**data, f"presencial-{clients.FIELD}": "on", "inscripcio_presencial": "1"})
     assert clients.objected(other)
+
+
+# --- T-M02-63: la data de naixement a la presencial (RN-M02-35; P-458) ---------------------------
+
+
+def desk_post(client, outing, **fields):
+    detail = reverse("administration:activity_detail", args=[outing.pk])
+    data = {f"presencial-{k}": v for k, v in post_data(**fields).items()}
+    return client.post(detail, {**data, "inscripcio_presencial": "1"})
+
+
+def test_t_m02_63_the_desk_form_asks_the_birth_date_and_no_adult_box(login_as, manager):
+    publish("privacy")
+    outing = an_open_outing(manager, open_to_non_members=True)
+    client = login_as(manager, AREA_ADMIN)
+    text = html.unescape(
+        client.get(reverse("administration:activity_detail", args=[outing.pk])).content.decode()
+    )
+    assert 'name="presencial-birth_date"' in text and "major d'edat" not in text
+    assert "No es mostra a ningú més." in text and 'autocomplete="bday"' not in text
+
+
+@pytest.mark.parametrize(
+    ("birth_date", "message"),
+    [
+        (None, "Escriu la data de naixement."),
+        ("2999-01-01", "La data de naixement no pot ser posterior a avui."),
+        ("2009-06-15", "demana tenir com a mínim 18 anys el dia que comença"),
+    ],
+)
+def test_t_m02_63_the_desk_errors_are_on_the_birth_date(login_as, manager, birth_date, message):
+    publish("privacy")
+    outing = an_open_outing(manager, open_to_non_members=True, min_age=18)
+    response = desk_post(login_as(manager, AREA_ADMIN), outing, birth_date=birth_date)
+    assert response.status_code == 200
+    assert any(message in error for error in response.context["desk_form"].errors["birth_date"])
+    assert message in html.unescape(response.content.decode())
+    assert (
+        not Enrolment.objects.exists() and not Person.objects.filter(contact_email=EMAIL).exists()
+    )
+
+
+def test_t_m02_63_the_desk_enrols_on_the_exact_birthday(login_as, manager):
+    publish("privacy")
+    outing = an_open_outing(manager, open_to_non_members=True, min_age=18)  # comença el 14/06/2027
+    assert (
+        desk_post(login_as(manager, AREA_ADMIN), outing, birth_date="2009-06-14").status_code == 303
+    )
+    assert Enrolment.objects.get().person.birth_date.isoformat() == "2009-06-14"
