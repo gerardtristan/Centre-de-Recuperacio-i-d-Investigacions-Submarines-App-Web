@@ -213,7 +213,7 @@ def preview(data: bytes, *, by) -> Preview:
     have = {(p, "level", level) for p, level, _ in held}
     have |= {(p, "speciality", speciality) for p, _, speciality in held}
     for row, *fields in records_:
-        if not fields:
+        if fields[0] is None:  # no té el nombre de camps de la capçalera
             result.items.append(Item(row, "", "", REVIEW, "field_count"))
             continue
         person_id, problem = people.get(row, (None, ""))

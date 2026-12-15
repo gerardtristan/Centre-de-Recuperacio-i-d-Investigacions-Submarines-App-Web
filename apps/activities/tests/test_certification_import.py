@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import Http404
 from django.urls import reverse
+from django.utils.html import escape
 
 from apps.activities import certification_import as importer
 from apps.activities.models import CertificationLevel, DiverCertification, TrainingCatalogueEntry
@@ -16,13 +17,17 @@ from apps.activities.tests.helpers import general
 from apps.core.models import AuditEntry, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
+from apps.members.imports import cluber, xlsx
 from apps.members.imports import cluber_sample as sample
 from apps.members.models import Member, MembershipType
+from apps.members.tests.test_cluber_xlsx_081 import as_rows, workbook_bytes
+from apps.members.views.admin import BODY_CEILING
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
 S = DiverCertification.Source
 URL = "administration:certification_import"
+HEAD = 'Nº Soci;Document d\'Identitat;"Titulacio;"\r\n'.encode()
 
 
 @pytest.fixture
@@ -210,3 +215,88 @@ def test_without_ac29_with_yes_nothing_is_found(make_admin, role):  # noqa: F811
     assert admin_client(account).get(reverse(URL)).status_code == 404
     with pytest.raises(Http404):  # el servei també ho comprova
         importer.preview(a_file(1), by=account)
+
+
+@pytest.mark.parametrize(
+    ("data", "code"),
+    [
+        (b"\x81", "encoding"),
+        (HEAD + b"\x00", "malformed"),
+        ('"Nº Soci"x;Document'.encode(), "malformed"),
+        (b"", "empty"),
+        (HEAD, "no_rows"),
+        (xlsx.ZIP_MAGIC + b"no es un zip", "xlsx_invalid"),
+    ],
+)
+def test_an_unreadable_file_is_rejected(secretary, data, code):
+    assert importer.preview(data, by=secretary).rejected == code
+
+
+def test_the_limits_of_size_and_rows(secretary, monkeypatch):
+    monkeypatch.setattr(cluber, "MAX_ROWS", 1)
+    assert importer.preview(a_file(2), by=secretary).rejected == "too_many_rows"
+    monkeypatch.setattr(cluber, "MAX_BYTES", 10)
+    assert importer.preview(a_file(1), by=secretary).rejected == "too_large"
+
+
+def test_a_row_with_other_fields_and_an_xlsx(catalogue, secretary):
+    person(1)
+    data = HEAD + b"\r\n1;;x;y\r\n1;;Nitrox Inventat\r\n"
+    assert results(importer.preview(data, by=secretary)) == [
+        (2, "", "", "review", "field_count"),
+        (3, "level", "Nitrox Inventat", "review", "no_title"),
+    ]
+    headers = sample.real_headers()
+    book = workbook_bytes(headers, as_rows(sample.sample_records(1), headers))
+    assert importer.preview(book, by=secretary).counts["new"] == 2
+
+
+@pytest.mark.parametrize("text", ["0", "000", "abc", "²", "12345678901", "9999999999", " 1"])
+def test_an_odd_member_number_finds_nobody(text):
+    assert importer._number(text) is None
+    assert importer._number("007") == 7
+
+
+def test_the_confirmation_rejects_a_bad_file_and_skips_a_title_loaded_meanwhile(
+    catalogue, secretary, settings, monkeypatch
+):
+    levels, _ = catalogue
+    settings.CLUBER_CERTIFICATIONS_IMPORT_ALLOWED = True
+    with pytest.raises(ValidationError, match="Titulacio"):
+        importer.confirm(HEAD.replace(b';"Titulacio;"', b""), by=secretary, fingerprint="x")
+    owner = person(1)
+    data = a_file(1)
+    real = importer.preview
+
+    def preview_then_loaded(*args, **kwargs):
+        result = real(*args, **kwargs)  # una altra importació la carrega entremig
+        DiverCertification.objects.create(person=owner, level=levels[0], source=S.DECLARED)
+        return result
+
+    monkeypatch.setattr(importer, "preview", preview_then_loaded)
+    counts = importer.confirm(data, by=secretary, fingerprint=real(data, by=secretary).fingerprint)
+    assert counts["new"] == 2 and counts["loaded"] == 1
+    assert DiverCertification.objects.filter(person=owner).count() == 2
+
+
+def test_the_screen_rejects_what_it_cannot_receive(secretary, monkeypatch):
+    client, url = admin_client(secretary), reverse(URL)
+    upload = SimpleUploadedFile("cluber.csv", a_file(1), content_type="text/csv")
+    response = client.post(url, {"fitxer": upload}, CONTENT_LENGTH=str(BODY_CEILING + 1))
+    assert response.status_code == 413
+    assert client.post(url, {}).status_code == 400
+    two = [SimpleUploadedFile(f"{n}.csv", a_file(1), content_type="text/csv") for n in "ab"]
+    assert client.post(url, {"fitxer": two}).status_code == 400
+    broken = client.generic("POST", url, b"x", content_type="multipart/form-data; boundary=")
+    assert broken.status_code == 400
+
+
+def test_the_screen_shows_a_rejection_and_the_confirmation_error(catalogue, secretary):
+    client, url = admin_client(secretary), reverse(URL)
+    bad = SimpleUploadedFile("cluber.csv", b"\x81", content_type="text/csv")
+    page = client.post(url, {"fitxer": bad, "accio": "previsualitza"}).content.decode()
+    assert str(escape(cluber.MESSAGES["encoding"])) in page and "Titulacions del fitxer" not in page
+    upload = SimpleUploadedFile("cluber.csv", a_file(1), content_type="text/csv")
+    page = client.post(url, {"fitxer": upload, "accio": "importa"}).content.decode()
+    assert "no està activada" in page and "Titulacions del fitxer" in page
+    assert not DiverCertification.objects.exists()
