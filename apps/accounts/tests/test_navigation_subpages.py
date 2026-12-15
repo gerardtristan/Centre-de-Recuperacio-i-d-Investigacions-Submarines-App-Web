@@ -39,6 +39,10 @@ STANDALONE = {
     "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    # T-M07-48 (decisió 115): s'obren des de «Dades bloquejades». Fins que DISSENY les pengi
+    # d'aquesta entrada del menú (`navigation.py`), cap entrada no es marca.
+    "administration:website_contact_blocked",
+    "administration:website_contact_blocked_detail",
 }
 
 

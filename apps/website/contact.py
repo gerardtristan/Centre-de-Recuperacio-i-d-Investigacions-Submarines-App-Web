@@ -7,8 +7,11 @@
   un compte només veu els motius que tenen algun dels seus rols (`ContactReason.roles`, WP8).
 - Correus (T-M07-13b), sempre a la cua: l'avís als comptes del motiu en desar un missatge, només
   amb el nom del motiu, i la resposta al visitant, només amb el motiu i la resposta.
-- `purge_finished`: la tasca diària; esborra els missatges acabats fa més de
-  `website.contact_retention_months` i en deixa la traça al registre sense el contingut.
+- Conservació (decisió 115; P-620 A, P-623): un missatge respost o tancat fa més de
+  `website.contact_retention_months` queda **bloquejat** (LOPDGDD, art. 32): surt de la safata i
+  només el consulta, amb un motiu que queda al registre, qui té WP11 (`BLOCKED_PERMISSION`). Passats
+  `website.contact_blocked_months` més, la tasca diària `anonymise_expired` el **anonimitza**: en
+  queden el motiu, les dates i l'estat, i la traça al registre sense el contingut.
 
 Les pantalles de la safata i dels motius (WP8) s'inclouen a `accounts/admin_urls.py`.
 """
@@ -16,7 +19,7 @@ Les pantalles de la safata i dels motius (WP8) s'inclouen a `accounts/admin_urls
 import time
 
 from django.core import signing
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -31,18 +34,21 @@ from .models import ContactMessage
 
 ENABLED = "website.contact_enabled"
 RETENTION_MONTHS = "website.contact_retention_months"
+BLOCKED_MONTHS = "website.contact_blocked_months"
 PERMISSION = "website.contact"  # WP5
+BLOCKED_PERMISSION = "website.contact_blocked.view"  # WP11 (decisió 115)
 ACTION_ANSWERED = "website.contact_answered"
 ACTION_CLOSED = "website.contact_closed"
 NOTICE_TEMPLATE = "avis-missatge-contacte"
 REPLY_TEMPLATE = "resposta-contacte"
-ACTION_DELETED = "website.contact_deleted"
+ACTION_ANONYMISED = "website.contact_anonymised"
+ACTION_BLOCKED_VIEWED = "website.contact_blocked_viewed"
 # Seguretat (M07-6, «Es queden al codi»): un humà no omple el formulari en menys de 3 segons, i
 # un formulari obert fa més d'un dia es torna a carregar.
 MIN_SECONDS = 3
 MAX_AGE = 24 * 3600
 _SALT = "website.contact.started"
-# El motiu del tancament queda al registre després d'esborrar el missatge (CA-M07-12): la
+# El motiu del tancament queda al registre després d'anonimitzar el missatge (CA-M07-12): la
 # pantalla de la safata (torn del nucli) el mostra com a ajuda del camp.
 CLOSE_REASON_HELP = gettext_lazy("No hi escriguis dades del visitant.")
 
@@ -115,7 +121,8 @@ def visible_to(account):
     if not has_perm(account, PERMISSION):
         return ContactMessage.objects.none()
     roles = active_role_codes(account)
-    return ContactMessage.objects.filter(reason__roles__code__in=roles).distinct()
+    found = ContactMessage.objects.filter(reason__roles__code__in=roles)
+    return found.exclude(finished_at__lt=_blocked_since()).distinct()
 
 
 def _lock_new(message, actor):
@@ -172,18 +179,44 @@ def close(message: ContactMessage, *, actor, reason: str) -> ContactMessage:
     return message
 
 
-def purge_finished(now=None) -> int:
-    """CA-M07-12. Idempotent: un missatge esborrat ja no hi és. Torna quants n'ha esborrat."""
+def _blocked_since(now=None):
+    """Un missatge acabat abans d'aquesta data ja no és a la safata: és bloquejat o anonimitzat."""
+    return months_after(now or timezone.now(), -business_settings.get(RETENTION_MONTHS))
+
+
+def blocked():
+    """Els missatges bloquejats: fora del termini de conservació i encara sense anonimitzar."""
+    found = ContactMessage.objects.filter(finished_at__lt=_blocked_since())
+    return found.filter(anonymised_at__isnull=True).select_related("reason")
+
+
+def consult_blocked(message: ContactMessage, *, by, reason: str, request=None) -> ContactMessage:
+    """Com `locked_data.consult`: només amb WP11 i amb un motiu, que queda al registre."""
+    if not has_perm(by, BLOCKED_PERMISSION):
+        raise PermissionDenied
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Escriu el motiu de la consulta."))
+    audit.record(ACTION_BLOCKED_VIEWED, actor=by, target=message, reason=reason, request=request)
+    return message
+
+
+def anonymise_expired(now=None) -> int:
+    """La tasca diària (CA-M07-12, decisió 115). Idempotent. Torna quants n'ha anonimitzat."""
     now = now or timezone.now()
-    cutoff = months_after(now, -business_settings.get(RETENTION_MONTHS))
+    cutoff = months_after(_blocked_since(now), -business_settings.get(BLOCKED_MONTHS))
     actor = audit.system("website.contact_retention")
-    deleted = 0
-    for message in ContactMessage.objects.filter(finished_at__lt=cutoff):
+    done = 0
+    for message in ContactMessage.objects.filter(
+        finished_at__lt=cutoff, anonymised_at__isnull=True
+    ):
         with transaction.atomic():
+            message.name = message.email = message.body = message.answer = ""
+            message.closed_reason, message.anonymised_at = "", now
+            message.save()
             audit.record(
-                ACTION_DELETED, actor=actor, target=message,
+                ACTION_ANONYMISED, actor=actor, target=message,
                 details={"status": message.status, "finished_at": message.finished_at.isoformat()},
             )  # fmt: skip
-            message.delete()
-        deleted += 1
-    return deleted
+        done += 1
+    return done

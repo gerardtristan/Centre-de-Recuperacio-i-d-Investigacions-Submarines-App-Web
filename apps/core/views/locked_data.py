@@ -18,15 +18,16 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .. import locked_data
-from ..permissions import permission_required
+from ..permissions import has_perm, permission_required
 
 
 class ConsultForm(forms.Form):
     reason = forms.CharField(
         label=gettext_lazy("Motiu de la consulta"),
         help_text=gettext_lazy(
-            "Obligatori. Per a quina obligació legal les consultes (per exemple, una inspecció o "
-            "un requeriment de la gestoria). Queda al registre d'activitat amb el teu compte."
+            "Obligatori. Per a quina obligació legal les consultes (per exemple, una inspecció, "
+            "un requeriment legal o una reclamació). Queda al registre d'activitat amb el teu "
+            "compte."
         ),
         max_length=2000,
         widget=forms.Textarea(attrs={"rows": 3}),
@@ -34,13 +35,19 @@ class ConsultForm(forms.Form):
     )
 
 
+# Decisió 115: l'enllaç als missatges de contacte bloquejats (WP11; la 00 no importa el 07).
+CONTACT_BLOCKED_PERMISSION = "website.contact_blocked.view"
+
+
 @never_cache
 @permission_required(locked_data.PERMISSION)
 @require_GET
 def locked_data_list_view(request):
-    return render(
-        request, "core/locked_data_list.html", {"items": locked_data.locked_people()[:200]}
-    )
+    context = {
+        "items": locked_data.locked_people()[:200],
+        "contact_blocked": has_perm(request.user, CONTACT_BLOCKED_PERMISSION),
+    }
+    return render(request, "core/locked_data_list.html", context)
 
 
 @never_cache

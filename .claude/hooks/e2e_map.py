@@ -300,6 +300,12 @@ MAP = {
         "apps/website/newsletter.py",
         "templates/website/admin/newsletter*.html",
     ),
+    "test_contacte_bloquejats.py": (  # T-M07-48 (decisió 115)
+        "apps/website/contact.py",
+        "apps/website/admin_views.py",
+        "templates/website/admin/contact_blocked_*.html",
+        "templates/core/locked_data_list.html",
+    ),
     "test_contacte_admin.py": (
         "apps/website/admin_views.py",
         "apps/website/admin_urls.py",
