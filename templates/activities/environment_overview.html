@@ -1,0 +1,13 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# P-545 (decisió 115; AC14, només consulta; design-system §6.33): els resultats ambientals de totes les activitats i sortides i els documents de recerca del departament, per a la junta i qui té AC14. La vista (carril del PILOT) exigeix AC14 per rol i objecte; sense permís, la pàgina de sempre d'accés denegat, i sense sessió, l'entrada. Cap persona a la pàgina; no es publica res. #}
+{% block title %}{% translate "Resultats ambientals" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+    <h1>{% translate "Resultats ambientals" %}</h1>
+    <p class="text-2">{% translate "Només consulta. Aquests resultats no es publiquen." %}</p>
+  </header>
+  {% include "activities/_resultats_ambientals.html" %}
+{% endblock %}

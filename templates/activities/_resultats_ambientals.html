@@ -1,0 +1,76 @@
+{% load i18n %}{% comment %}Resultats ambientals (P-545, decisió 115; AC14 només consulta; design-system §6.33). El cos de
+   la pàgina, compartit per la vista real (`activities/environment_overview.html`) i la vista
+   prèvia. Context (el prepara la vista del PILOT; cap persona):
+   - resum: {kilos, amb_resultats, total, especies}, o None si hi ha error;
+   - activitats: llista de {titol, url, data, tipus, projecte, kilos, especies, registrats};
+   - documents: llista de {titol, url, data, departament};
+   - activitats_error / documents_error: el servei d'aquella part ha fallat (la resta es mostra);
+   - pre: prefix dels id (per si surt més d'un cop a la pàgina);
+   - carregant: l'esquelet de la forma de les taules (B17), mentre una part triga.
+   Cap nom de participant, d'autor ni de qui ho ha registrat. Els enllaços porten a la fitxa de
+   resultats (AC14) i a la vista de fitxers privats, que tornen a comprovar el permís i en deixen
+   registre. Cap acció: ni formulari ni botó.{% endcomment %}
+{% if carregant %}
+  <div class="esquelet-bloc" aria-busy="true">
+    <span class="visualment-amagat" role="status">{% translate "Carregant els resultats…" %}</span>
+    <span class="esquelet esquelet-titol"></span><span class="esquelet"></span><span class="esquelet"></span><span class="esquelet esquelet-curt"></span>
+  </div>
+{% else %}
+  {% if resum %}
+    <dl class="dades-soci">
+      <div><dt>{% translate "Residus recollits" %}</dt><dd>{{ resum.kilos|default:"—" }}</dd></div>
+      <div><dt>{% translate "Activitats amb resultats" %}</dt><dd>{{ resum.amb_resultats }} / {{ resum.total }}</dd></div>
+      <div><dt>{% translate "Espècies diferents observades" %}</dt><dd>{{ resum.especies }}</dd></div>
+    </dl>
+  {% endif %}
+
+  <section aria-labelledby="{{ pre|default:"ra" }}-activitats-titol">
+    <h2 id="{{ pre|default:"ra" }}-activitats-titol">{% translate "Activitats i sortides" %}</h2>
+    {% if activitats_error %}
+      <div class="avis avis-error" role="alert"><strong>{% translate "No s'han pogut carregar les activitats." %}</strong> {% translate "Torna-ho a provar d'aquí a una estona." %}</div>
+    {% else %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Dades de medi ambient de cada activitat i sortida" %}</caption>
+        <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Projecte" %}</th><th scope="col">{% translate "Residus" %}</th><th scope="col">{% translate "Espècies" %}</th><th scope="col">{% translate "Resultats" %}</th></tr></thead>
+        <tbody>
+          {% for fila in activitats %}
+            <tr>
+              <th scope="row" class="cel-nom"><a href="{{ fila.url }}">{{ fila.titol }}</a> <span class="text-2">{{ fila.tipus }}</span></th>
+              <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ fila.data|date:'Y-m-d' }}">{{ fila.data|date:"d/m/Y" }}</time></td>
+              <td data-etiqueta="{% translate 'Projecte' %}">{{ fila.projecte|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Residus' %}">{{ fila.kilos|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Espècies' %}">{{ fila.especies|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Resultats' %}">{% if fila.registrats %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Registrats" %}</span>{% else %}<span class="estat estat-neutre">{% translate "Pendents" %}</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">{% translate "Encara no hi ha cap activitat ni sortida amb dades de medi ambient." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="{{ pre|default:"ra" }}-documents-titol">
+    <h2 id="{{ pre|default:"ra" }}-documents-titol">{% translate "Documents de recerca" %}</h2>
+    <p class="text-2">{% translate "Els que puja el responsable del departament. S'obren al navegador i cada obertura queda registrada." %}</p>
+    {% if documents_error %}
+      <div class="avis avis-error" role="alert"><strong>{% translate "No s'han pogut carregar els documents." %}</strong> {% translate "Torna-ho a provar d'aquí a una estona." %}</div>
+    {% else %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Documents de recerca del departament" %}</caption>
+        <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Departament" %}</th></tr></thead>
+        <tbody>
+          {% for document in documents %}
+            <tr>
+              <th scope="row" class="cel-nom"><a href="{{ document.url }}">{{ document.titol }}</a></th>
+              <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.data|date:'Y-m-d' }}">{{ document.data|date:"d/m/Y" }}</time></td>
+              <td data-etiqueta="{% translate 'Departament' %}">{{ document.departament }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">{% translate "Encara no hi ha cap document de recerca." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+{% endif %}
