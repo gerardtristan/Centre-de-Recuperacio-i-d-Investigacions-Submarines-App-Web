@@ -62,8 +62,13 @@ def _change_type_page(request, member, *, error="", withdraw_form=None):
         return render(request, "members/personal_downgrade.html", context)
     problem = member_requests.type_change_problem(member)
     target = member_requests.target_type(full_rights=True, member=member)
+    awaiting = member_requests.awaiting_supplement(member)  # T-DX-221 (F1)
     context = {
         "member": member,
+        "awaiting": awaiting,
+        "awaiting_amount": euros(awaiting.supplement_fee.charge.amount_cents) if awaiting else "",
+        "awaiting_overdue": bool(awaiting)
+        and member_requests.supplement_overdue(awaiting.supplement_fee),
         "pending": _pending(member, MemberRequest.Kind.CHANGE_TYPE),
         "problem": problem,
         "error": error,
