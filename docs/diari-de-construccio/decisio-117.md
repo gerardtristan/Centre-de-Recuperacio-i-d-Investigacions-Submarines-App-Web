@@ -10,6 +10,8 @@
 - Decisió 117 i la seva fila a l'índex de les decisions.
 - `pendents.md`: P-980 a P-993 passen a «Resolts».
 - Tauler: se'n treuen les 14 entrades.
+- Respostes de la nit del 15/12/2026: P-998 (96 € en total, amb 6 € de recàrrec) i P-999 (valors del carnet físic) passen a «Resolts», provisionals, amb els interruptors apagats. El text «96 € sense recàrrec» es corregeix a la 115, a `pendents.md` (P-61), a `fase1-pendents-externs.md` i a la 117.
+- Inclou la prova e2e dels missatges de contacte bloquejats amb una data de recepció versemblant (T-M07-48).
 
 ## Decisions i perquè
 - La 118 (paleta, P-980) i la 119 (carnet nou o físic, P-984) les escriuen la sessió DISSENY i la REVISIÓ DE DISSENY, segons el repartiment de números acordat el 15/12/2026.
