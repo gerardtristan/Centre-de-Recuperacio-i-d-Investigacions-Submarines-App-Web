@@ -5,6 +5,7 @@ from django.urls import path
 
 from .views import admin_activities as activities
 from .views import admin_catalogue as entries
+from .views import admin_certification_import as certification_import
 from .views import admin_certifications as certifications
 from .views import admin_filings as filings
 from .views import admin_places as places
@@ -42,6 +43,12 @@ urlpatterns = [
         "titulacions/persona/<int:person_id>/",
         certifications.person_certifications_view,
         name="person_certifications",
+    ),
+    # T-M02-31 (AC29 amb «Sí»): importació de titulacions des de Cluber.
+    path(
+        "titulacions/importacio-cluber/",
+        certification_import.certification_import_view,
+        name="certification_import",
     ),
     # T-M02-45b: «Titulacions i llicències per tramitar» (primera estrella; AC26).
     path("homologacions/curs/", filings.course_filings_view, name="course_filings"),
