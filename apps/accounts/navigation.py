@@ -45,6 +45,7 @@ BASE_ROUTES = {
     "administration:locked_data": ((("core.locked_data.view", READ),),),  # M13 (T-M00-04)
     # WP11 (decisió 115; T-DX-214): no va amb M13, per minimització.
     "administration:website_contact_blocked": ((("website.contact_blocked.view", READ),),),
+    "administration:legal_texts": ((("core.legal_texts.publish", READ),),),  # M12 (T-DX-236)
     "administration:treasury_accounts": ((("treasury.view", READ),),),  # T1 (T-M04-15)
     "administration:treasury_movements": ((("treasury.view", READ),),),
     "administration:treasury_reconciliation": ((("treasury.view", READ),),),  # T1 (T-M04-15)
@@ -112,6 +113,7 @@ ENTRIES = (
             "administration:website_page_editor",
             "administration:website_page_editor_action",
             "administration:website_page_versions",
+            "administration:website_page_editors",  # T-DX-236 (P1-10): s'obre des de la llista
         ),
     ),  # T-DX-160 (part 2): l'editor i les versions marquen «Pàgines»
     (
@@ -243,6 +245,12 @@ ENTRIES = (
             "administration:activity_edit",
             "administration:activity_environment",  # T-M02-20b: s'obre des de la fitxa
             "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
+            # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
+            "administration:activity_participants",
+            "administration:activity_schedule",
+            "administration:activity_margin",
+            "administration:activity_margin_planned",
+            "administration:activity_margin_close",
         ),
     ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
     ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)
@@ -290,7 +298,7 @@ ENTRIES = (
     (
         "administration:activity_reports",
         _("Informes d'activitats"),
-        ("administration:activity_participants", "administration:activity_schedule"),
+        (),
     ),  # T-M02-24b; text i lloc provisionals per a DISSENY
     (
         "administration:membership_types",
@@ -317,14 +325,8 @@ ENTRIES = (
     (
         "administration:expenses_without_invoice",
         _("Despeses sense factura"),
-        # El marge d'una activitat no té entrada pròpia (porta l'activitat a l'adreça): penja
-        # d'aquí fins que l'enllaci la fitxa de l'activitat (vistes del 02). Lloc: DISSENY.
-        (
-            "administration:activity_margin",
-            "administration:activity_margin_planned",
-            "administration:activity_margin_close",
-            "administration:expense_documents",  # T-M09-04b: documents d'una despesa
-        ),
+        # El marge d'una activitat ja penja de «Cursos i sortides»: l'enllaça la fitxa (T-DX-236).
+        ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
     (
         "administration:margin_periods",
@@ -450,10 +452,10 @@ ENTRIES = (
         (
             "administration:settings_section",
             "administration:setting_detail",
-            "administration:legal_texts",  # s'obren des dels ajustos
-            "administration:legal_text_detail",
         ),
     ),
+    # T-DX-236 (P1-10): entrada pròpia; abans era filla d'«Ajustos» i no sortia al menú (M12).
+    ("administration:legal_texts", _("Textos legals"), ("administration:legal_text_detail",)),
     (
         "administration:previews:index",
         _("Pantalles en construcció"),
@@ -552,10 +554,11 @@ GROUPS = (
         ),
     ),  # T-DX-140 a 145
     (
-        _("Ajustos"),
+        _("Configuració"),  # T-DX-236: no «Ajustos › Ajustos»
         "settings",
         (
             "administration:settings",
+            "administration:legal_texts",  # T-DX-236 (P1-10)
             "administration:equipment_usage_rates",  # T-M03-22; lloc per revisar amb DISSENY
             "administration:previews:index",
         ),
@@ -611,6 +614,14 @@ class AdminNav:
     def solts(self) -> tuple[tuple[Entry, str], ...]:
         """Les entrades soltes sota «Inici», amb la icona (T-DX-144)."""
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
+
+    @property
+    def settings_extras(self) -> tuple[Entry, ...]:
+        """T-DX-236 (P1-10): les altres entrades del grup «Configuració» que el compte veu, perquè
+        l'índex d'ajustos i el menú tinguin la mateixa llista."""
+        names = next(names for _label, _icon, names in GROUPS if "administration:settings" in names)
+        skip = {"administration:settings", "administration:previews:index"}
+        return tuple(e for e in self.entries if e.name in names and e.name not in skip)
 
     @property
     def groups(self) -> tuple[Group, ...]:

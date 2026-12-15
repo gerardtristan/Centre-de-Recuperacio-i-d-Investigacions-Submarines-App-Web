@@ -283,7 +283,9 @@ def test_administrator_reviews_and_publishes_a_legal_text(page, live_server, rev
     admin = make_admin("admin.prova", "administrator")
     login_admin(page, live_server.url, admin.login)
     menu_entry(page, "Ajustos").click()
-    page.get_by_role("link", name="Textos legals").click()
+    page.get_by_role("main").get_by_role(
+        "link", name="Textos legals"
+    ).click()  # també al menú (T-DX-236)
     expect(page.get_by_role("heading", name="Textos legals")).to_be_visible()
     review("legals-llista")
 

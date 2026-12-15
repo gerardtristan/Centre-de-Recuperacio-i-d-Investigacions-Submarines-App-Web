@@ -35,8 +35,6 @@ STANDALONE = {
     "administration:website_page_restore",
     # T-M07-20a: patrons i blocs compartits des de l'editor, només POST.
     "administration:website_page_library",
-    # T-M07-26b-2: qui edita una pàgina (des de la llista de pàgines; només l'administrador).
-    "administration:website_page_editors",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
 }
@@ -64,7 +62,8 @@ def test_every_admin_route_belongs_to_an_entry_or_is_standalone():
     ("page", "role", "parent"),
     [
         ("administration:payments_returns", "treasurer", "administration:payments_remittances"),
-        ("administration:legal_texts", "administrator", "administration:settings"),
+        # T-DX-236 (P1-10): «Textos legals» té entrada pròpia al grup «Configuració».
+        ("administration:legal_texts", "administrator", "administration:legal_texts"),
         # T-DX-213 (P-545): la junta hi entra amb AC14 «Cons.»
         ("administration:environment_overview", "board", "administration:environment_overview"),
         # T-DX-214: WP11, d'inici només l'Administrador (decisió 115).
@@ -88,3 +87,31 @@ def test_the_blocked_contact_entry_needs_wp11(login_as, make_admin):  # noqa: F8
     home = reverse("administration:home")
     assert url in login_as(make_admin("administrator"), AREA_ADMIN).get(home).content.decode()
     assert url not in login_as(make_admin("treasurer"), AREA_ADMIN).get(home).content.decode()
+
+
+@pytest.mark.django_db
+def test_screens_opened_from_an_activity_mark_its_list(login_as, make_admin):  # noqa: F811
+    """T-DX-236 (P1-10): els participants, l'horari i el marge s'obren des de la fitxa de
+    l'activitat i marquen «Cursos i sortides», no «Informes» ni «Despeses sense factura»."""
+    from apps.activities.tests.helpers import an_outing
+
+    admin = make_admin("administrator")
+    activity = an_outing(admin)
+    client = login_as(admin, AREA_ADMIN)
+    current = f'<a href="{reverse("administration:activities")}" aria-current="page">'
+    for name in ("activity_participants", "activity_schedule", "activity_margin"):
+        response = client.get(reverse(f"administration:{name}", args=[activity.pk]))
+        assert response.status_code == 200, name
+        assert current in response.content.decode(), name
+
+
+@pytest.mark.django_db
+def test_the_settings_index_lists_the_same_entries_as_the_menu_group(login_as, make_admin):  # noqa: F811
+    """T-DX-236 (P1-10): el grup es diu «Configuració» i l'índex d'ajustos enllaça, a més dels
+    apartats, les altres entrades del grup que el compte veu (textos legals, cost d'ús)."""
+    html = login_as(make_admin("administrator"), AREA_ADMIN).get(reverse("administration:settings"))
+    html = html.content.decode()
+    main = html[html.index("<main") : html.index("</main>")]
+    for name in ("administration:legal_texts", "administration:equipment_usage_rates"):
+        assert f'href="{reverse(name)}"' in main, name
+    assert "Configuració" in html

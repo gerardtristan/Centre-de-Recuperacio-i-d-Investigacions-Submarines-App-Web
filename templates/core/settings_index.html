@@ -6,9 +6,10 @@
   <p class="etiqueta-seccio">{% translate "Configuració" %}</p>
   <h1>{% translate "Ajustos" %}</h1>
   <p class="text-2">{% translate "Valors de negoci que es canvien des d'aquí, sense tocar el codi. Cada canvi queda a l'historial amb qui l'ha fet i el valor anterior." %}</p>
-  <ul>
+  {# T-DX-236 (P1-10): una sola llista. Després dels apartats, les altres entrades del grup «Configuració» del menú (textos legals, cost d'ús del material), les mateixes que el menú i amb el mateix permís; i «Llocs», que al menú és a «Activitats». #}
+  <ul class="enllacos-legals">
     {% for code, label in sections %}<li><a href="{% url 'administration:settings_section' code %}">{{ label }}</a></li>{% endfor %}
     {% if places %}<li><a href="{% url 'administration:places' %}">{% translate "Llocs" %}</a></li>{% endif %}
-    {% if legal %}<li><a href="{% url 'administration:legal_texts' %}">{% translate "Textos legals" %}</a></li>{% endif %}
+    {% for entry in admin_nav.settings_extras %}<li><a href="{{ entry.url }}">{{ entry.label }}</a></li>{% endfor %}
   </ul>
 {% endblock %}
