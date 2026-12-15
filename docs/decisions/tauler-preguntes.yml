@@ -1941,6 +1941,58 @@ noves:
       (Llei 10/2010, art. 25, si registra donatius de 100 € o més); C permetria guardar-les «per sempre», contra la
       decisió 115, i B no deixaria aplicar els 10 anys sense tocar codi.
     data: 2026-12-14
+  P-940:
+    opcions:
+      A: "Les dades de l'avís legal de la web actual: NIF G61454070 i Moll de la Vela, 1, 08930 Sant Adrià de Besòs."
+      B: "Unes altres dades (les dona la junta) en una versió nova."
+      C: "Només el nom i el correu, sense NIF ni adreça."
+    recomanada: A
+    perque: >-
+      Són les que el club ja publica a la seva web, i l'RGPD (art. 13.1.a) demana identificar el responsable; C
+      compliria el mínim però deixaria la política més pobra que l'avís legal. Canviar-les és publicar una versió nova.
+    data: 2026-12-15
+  P-941:
+    opcions:
+      A: "Bloquejades 3 anys després de la baixa (LOPDGDD, art. 72; CCCat, art. 121-21) i després anonimitzades, com a ajust."
+      B: "Bloquejades 6 anys, com els registres econòmics."
+      C: "Bloquejades 1 any."
+      D: "Com ara: només s'anonimitzen si la persona ho demana."
+    recomanada: A
+    perque: >-
+      3 anys és el termini de prescripció de les reclamacions de quotes (CCCat, 121-21) i de les infraccions més
+      greus (LOPDGDD, 72); el que surt als registres econòmics ja té els 6 anys. D va contra la 115 («mai per sempre»).
+    data: 2026-12-15
+  P-942:
+    opcions:
+      A: "La categoria ara i una versió nova amb el nom quan se signi el contracte, abans del nivell 1."
+      B: "Posar ja el nom del candidat."
+      C: "Només la categoria, sempre."
+    recomanada: A
+    perque: >-
+      L'art. 13.1.e admet categories, però dir el nom és més transparent; B podria dir un proveïdor que al final no
+      es contracta.
+    data: 2026-12-15
+  P-943:
+    opcions:
+      A: "A la secretaria o demanant-los a cris@cris1954.cat."
+      B: "Un enllaç al PDF dels estatuts a la web pública quan hi sigui, en una versió nova."
+      C: "Adjuntar-los al correu de benvinguda."
+    recomanada: B
+    perque: >-
+      Qui accepta els estatuts els hauria de poder llegir abans; mentre la web no els tingui, A és el que es pot fer
+      sense inventar cap enllaç.
+    data: 2026-12-15
+  P-944:
+    opcions:
+      A: "Cap avís: n'hi ha prou amb la clàusula de la política (qui dona les dades declara que l'ha informada)."
+      B: "El primer correu que rep la persona (rebut o inscripció) porta un paràgraf amb el responsable i l'enllaç a la política."
+      C: "Un correu específic d'informació en el moment de l'alta o la inscripció."
+      D: "No deixar fer l'alta ni la inscripció d'un adult per una altra persona."
+    recomanada: B
+    perque: >-
+      L'art. 14.3.b permet informar en la primera comunicació, i el rebut ja s'envia: no cal cap correu nou. A deixa
+      la càrrega a qui omple el formulari i D treu un servei útil (familiars).
+    data: 2026-12-15
   P-950:
     opcions:
       A: "No: mentre hi hagi un canvi de tipus en curs que el toqui (pendent, pas a simpatitzant acceptat i no aplicat, o canvi a ple dret amb el suplement per pagar), el ple dret del tipus no es canvia (com s'ha construït); l'edat mínima, sí."

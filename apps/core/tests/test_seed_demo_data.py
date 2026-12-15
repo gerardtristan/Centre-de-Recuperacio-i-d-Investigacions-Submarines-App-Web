@@ -18,7 +18,7 @@ from apps.accounts import totp
 from apps.accounts.models import Account, TotpDevice
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import guests
-from apps.core import audit
+from apps.core import audit, consents
 from apps.core.management.commands.seed_demo_data import (
     ADMIN_LOGIN,
     PASSWORD,
@@ -244,10 +244,14 @@ def test_t_m01_27_fees_cards_licences_texts_and_consents(cluber_path):
     assert services.licence_record(declared.member.person).expires_on is None
 
     for kind, content in OPTIONAL_TEXT_CONTENT.items():
-        assert LegalText.objects.get(kind=kind).content == content
-    # Decisió 085 (G-4): textos definitius, sense marques pendents.
-    assert "A validar" not in LegalText.objects.get(kind="images").content
-    assert "xarxes socials" in LegalText.objects.get(kind="images").content
+        assert LegalText.objects.get(kind=kind, version=1).content == content
+    # T-M01-16b: la versió de la junta (decisió 115) és la vigent, sense marques pendents.
+    for kind, content in consents.board_texts().items():
+        current = consents.current_text(kind)
+        assert current.content == consents.normalise(content)
+        assert current.note == consents.BOARD_NOTE
+    assert "A validar" not in consents.current_text("images").content
+    assert "xarxes socials" in consents.current_text("images").content
     # T-M02-34 (P-458): a local, la proposta de «Soc major d'edat» publicada perquè el formulari
     # de convidats del 02 funcioni; a producció no hi ha cap versió fins que la junta la validi.
     assert LegalText.objects.get(kind=guests.ADULT).content == guests.ADULT_PROPOSAL
