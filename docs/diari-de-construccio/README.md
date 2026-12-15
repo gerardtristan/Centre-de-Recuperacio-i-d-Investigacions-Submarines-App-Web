@@ -769,3 +769,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M00-17](T-M00-17.md) | Domini del correu: cris@cris1954.cat (decisió 116; P-955 i P-956 noves; carril G) | 15/12/2026 09:46 | 2e85b24a | 5 noves i 4 adaptades | [A comprovar] |
 | [T-M09-27-e2e](T-M09-27-e2e.md) | Prova e2e intermitent de la foto xifrada d'una despesa: «PNG» podia sortir per atzar al xifrat | 15/12/2026 10:10 | (vegeu la PR) | — | [A comprovar] |
 | [T-DX-232](T-DX-232.md) | Paleta del tema clar: targetes més clares que el fons i planes (P1-1, P-980 A, decisió 118) | 15/12/2026 16:50 | 9162c55b | e2e nova | [A comprovar] |
+| [T-DX-240](T-DX-240.md) | Sense relleu: botons, camps i selectors plans (CF1b, decisió 118) | 15/12/2026 19:40 | d2470ad1 | e2e nova | [A comprovar] |
