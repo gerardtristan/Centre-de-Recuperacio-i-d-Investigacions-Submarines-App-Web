@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.core import business_settings
 from apps.core.charges import euros
-from apps.members.services import is_member
+from apps.members.services import is_member, licence_record
 from apps.website import clients
 
 from . import prices, services
@@ -136,6 +136,8 @@ def mine_view(request):
     ]
     context = {
         "licences": licences,
+        # T-DX-224b (F9): sense cap llicència del 06, el registre mínim del 01, com l'inici.
+        "record": None if licences else licence_record(person),
         "offer": _offer(types, person, today),
         "request_form": request_form,
         "declare_form": declare_form,

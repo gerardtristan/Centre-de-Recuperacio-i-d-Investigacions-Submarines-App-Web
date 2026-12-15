@@ -60,6 +60,7 @@ from .sessions import (
     pending_next,
     safe_next,
     second_factor_done,
+    signed_in_member_goes_to,
     start_pending,
 )
 
@@ -315,6 +316,7 @@ def verify_email_link_view(request, token):
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def verify_email_view(request):
     """CA-04.2: el compte personal s'activa quan es confirma el correu. Amb un POST, perquè
     obrir l'enllaç no ho faci sol."""
@@ -422,6 +424,7 @@ def _verification_resent_message():
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def password_reset_request_view(request):
     """CA-04.3 i CA-M01-48: la mateixa resposta per a qualsevol adreça (compte actiu,
     pendent, desactivat, d'administrador, inexistent o limitat), amb els límits de RN-M01-58."""
@@ -437,6 +440,7 @@ def password_reset_request_view(request):
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def resend_verification_view(request):
     """RN-M01-59: només amb l'estat que deixa la contrasenya correcta d'un compte pendent;
     mentre dura, amb els límits de RN-M01-58 (066). L'adreça no ve mai del navegador.
@@ -469,6 +473,7 @@ def password_reset_link_view(request, token):
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def password_reset_view(request):
     """CA-04.4: un enllaç caducat o ja utilitzat no permet canviar la contrasenya."""
     token = request.session.get(email_links.RESET_SESSION_KEY, "")
@@ -492,6 +497,7 @@ def invitation_link_view(request, token):
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def invitation_view(request):
     """079 (RN-M01-87, CA-M01-90): crear el compte personal amb la invitació de l'alta aprovada.
     Només amb un POST. Un enllaç desconegut, caducat, ja fet servir, d'una persona que ja té

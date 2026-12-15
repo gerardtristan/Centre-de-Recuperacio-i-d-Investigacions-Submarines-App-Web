@@ -43,6 +43,8 @@ BASE_ROUTES = {
     "administration:gdpr_requests": ((("core.gdpr.handle", READ),),),  # M11 (T-M01-22)
     "administration:guest_links": ((("core.guest_links.manage", READ),),),  # M5 (T-M00-02)
     "administration:locked_data": ((("core.locked_data.view", READ),),),  # M13 (T-M00-04)
+    # WP11 (decisió 115; T-DX-214): no va amb M13, per minimització.
+    "administration:website_contact_blocked": ((("website.contact_blocked.view", READ),),),
     "administration:treasury_accounts": ((("treasury.view", READ),),),  # T1 (T-M04-15)
     "administration:treasury_movements": ((("treasury.view", READ),),),
     "administration:treasury_reconciliation": ((("treasury.view", READ),),),  # T1 (T-M04-15)
@@ -89,6 +91,8 @@ BASE_ROUTES = {
     "administration:attendance_sessions": ((("activities.attendance.record", READ),),),
     # T-M02-24b: AC20; l'instructor només hi veu les activitats on fa classe (ho filtra el servei).
     "administration:activity_reports": ((("activities.reports.view", READ),),),
+    # AC14 amb «Cons.» n'hi ha prou: la junta (P-545, decisió 115; T-M02-64, T-DX-213).
+    "administration:environment_overview": ((("activities.environment.manage", READ),),),
     # Només amb el permís (DX1), encara que SHOW_UNDER_CONSTRUCTION ensenyi les pantalles a tothom.
     "administration:previews:index": (((UNDER_CONSTRUCTION, READ),),),  # T-DX-50
     # T-AJ-02: n'hi ha prou amb veure un apartat d'ajustos (RN-RP-22).
@@ -241,6 +245,7 @@ ENTRIES = (
             "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
         ),
     ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
+    ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)
     (
         "administration:places",
         _("Llocs"),
@@ -423,6 +428,11 @@ ENTRIES = (
         ("administration:locked_data_detail",),
     ),
     (
+        "administration:website_contact_blocked",
+        _("Missatges de contacte bloquejats"),
+        ("administration:website_contact_blocked_detail",),
+    ),  # T-DX-214 (T-M07-48)
+    (
         "administration:accounts",
         _("Comptes d'administrador"),
         (
@@ -478,6 +488,7 @@ GROUPS = (
             "administration:places",
             "administration:catalogue",
             "administration:activity_reports",  # T-M02-24b: DISSENY
+            "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:equipment_reports",  # 03: DISSENY
         ),
     ),
@@ -518,6 +529,7 @@ GROUPS = (
             "administration:guest_links",
             "administration:gdpr_requests",
             "administration:locked_data",
+            "administration:website_contact_blocked",  # T-DX-214
             "administration:accounts",
             "administration:orphans",
             "administration:permission_matrix",

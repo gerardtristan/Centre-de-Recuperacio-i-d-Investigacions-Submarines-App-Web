@@ -68,7 +68,7 @@ def test_criteri_six_links_and_more_with_a_submenu_and_an_external_link(editor, 
         "//exemple.cat/",
         "/\\exemple.cat/",
         "/no-existeix-aquesta-ruta/",
-        "mailto:cris@cris.es",
+        "mailto:cris@cris1954.cat",
         "https://",
     ],
 )

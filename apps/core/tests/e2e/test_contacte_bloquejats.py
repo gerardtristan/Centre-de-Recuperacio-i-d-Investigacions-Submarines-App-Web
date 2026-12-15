@@ -35,7 +35,8 @@ def test_the_administrator_consults_a_blocked_contact_message(
     login_admin(page, live_server.url, admin.login)
 
     page.goto(f"{live_server.url}{reverse('administration:locked_data')}")
-    page.get_by_role("link", name="Missatges de contacte bloquejats").click()
+    # T-DX-214: el menú també hi porta; aquí, l'enllaç de la pàgina.
+    page.get_by_role("main").get_by_role("link", name="Missatges de contacte bloquejats").click()
     expect(page.get_by_role("heading", name="Missatges de contacte bloquejats")).to_be_visible()
     expect(page.get_by_text("Laia Inventada")).to_have_count(0)
     review("llista")

@@ -31,9 +31,8 @@ def set_value(key, value):
 
 @pytest.fixture
 def on():
-    """Encès, amb l'import total igual a la quota de ple dret (P-396, punt b) i 6 € de recàrrec."""
+    """Encès, amb 6 € de recàrrec: el total és la quota (90 €) més el recàrrec (T-DX-228)."""
     set_value(values.INSTALMENTS_ENABLED, True)
-    set_value(values.INSTALMENTS_TOTAL, 9000)
     set_value(values.INSTALMENTS_SURCHARGE, 600)
 
 
@@ -67,7 +66,7 @@ def loaded(member):
 
 def test_off_by_default_with_the_provisional_amounts():
     assert values.instalments_enabled() is False
-    assert values.instalments_total_cents() == 9600
+    assert values.instalments_total_cents(9000) == 9000  # sense recàrrec (T-DX-228)
     assert values.instalments_unpaid_days() == 30
 
 
@@ -82,9 +81,8 @@ def test_off_by_default_with_the_provisional_amounts():
 def test_the_plan_adds_the_surcharge_and_gives_the_spare_cents_to_the_first(
     total, surcharge, expected
 ):
-    set_value(values.INSTALMENTS_TOTAL, total)
     set_value(values.INSTALMENTS_SURCHARGE, surcharge)
-    amounts = instalments.plan(values.instalments_total_cents())
+    amounts = instalments.plan(values.instalments_total_cents(total))
     assert amounts == expected and sum(amounts) == total + surcharge
 
 
@@ -123,18 +121,6 @@ def test_chosen_late_the_first_instalment_is_due_on_the_day_of_the_choice(on):
     fee = annual(make_member(status=S.PENDING), date(2027, 1, 31))
     dues = [due for _cents, due in instalments.schedule(fee, today=date(2027, 2, 10))]
     assert dues == [date(2027, 2, 10), date(2027, 3, 10), date(2027, 4, 10)]
-
-
-def test_on_not_offered_if_the_fee_amount_is_not_the_instalments_total(on):
-    """P-396 (b): triar no pot canviar el que deu el soci."""
-    member = make_member(status=S.PENDING)
-    fee = annual(member)
-    assert instalments.can_choose(fee)
-    set_value(values.INSTALMENTS_TOTAL, 9600)
-    assert not instalments.can_choose(fee)
-    with pytest.raises(ValidationError):
-        instalments.choose(fee, by=account_for(member))
-    assert not plan_of(member)
 
 
 @pytest.mark.parametrize(
