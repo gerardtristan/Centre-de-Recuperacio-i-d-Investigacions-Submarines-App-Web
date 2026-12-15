@@ -1,34 +1,28 @@
-{% load i18n static icones payments_nav member_nav monograma website_nav %}{% comment %}Ramillete (T-DX-08 i T-DX-59; design-system §6.12): la navegació de l'àrea del soci a totes les mides.
-   Fins a 1023 px, una barra a baix amb les pàgines que més es fan servir i un botó central «Més» que
-   s'obre en ventall amb la resta (B15). A partir de 1024 px, un panell lateral clar i flotant amb el
-   logotip, «Mostra el QR», totes les entrades i el compte. Cada mida té la seva llista (l'altra no es
-   veu ni es llegeix). Es construeix al servidor amb el compte de la sessió, amb els mateixos enllaços i
-   condicions que _personal_nav.html (la navegació sense JavaScript); amagar un enllaç no és cap control.
-   Un sol «Surt» per pantalla: a la capçalera fins a 1023 px i al panell a partir de 1024 px (T-M01-46).{% endcomment %}{% mandate_signing_enabled as mandate_on %}{% newsletter_enabled as newsletter_on %}{% url "activities:mine" as activitats_url %}{% with current=request.resolver_match.view_name member=user.person.member %}{% if current != "members:accept_policies" %}
+{% load i18n static icones member_nav monograma %}{% comment %}Ramillete (T-DX-08 i T-DX-59; design-system §6.12): la navegació de l'àrea del soci a totes les mides.
+   T-DX-238 (P1-3; P-985 A i P-986 A): una sola llista per als tres menús, `{% member_navigation %}`
+   (apps/members/navigation.py), en el mateix ordre a totes les mides: Inici, Activitats, Carnet i
+   Quotes, i «Més» amb cinc grups (El meu compte, Configuració, Tràmits, Documents i Ajuda).
+   Fins a 1023 px, la barra a baix amb «Més» al mig, que obre el ventall amb els cinc grups; cada grup
+   s'obre al seu lloc. A partir de 1024 px, el panell lateral amb el logotip, «Mostra el QR», les
+   entrades, «Més» amb els grups i el compte. Es construeix al servidor amb el compte de la sessió;
+   amagar un enllaç no és cap control.
+   Un sol «Surt» per pantalla: a la capçalera fins a 1023 px i al panell a partir de 1024 px (T-M01-46).{% endcomment %}{% member_navigation as nav %}{% with current=request.resolver_match.view_name member=user.person.member %}{% if current != "members:accept_policies" %}
 <nav class="ramillete" aria-label="{% translate 'Àrea de socis' %}" data-ramillete>
-  {# Mòbil i tauleta: la barra. «Activitats» porta a «Les meves activitats» (T-DX-95); «El meu perfil» passa al ventall. Sense soci (cap carnet ni quotes), la segona pestanya va després de «Més», que queda al centre igualment (V4). #}
+  {# Mòbil i tauleta: la barra, amb «Més» al mig, i el ventall amb els grups de «Més». #}
   <ul class="ramillete-barra">
-    <li><a class="ramillete-pestanya" href="{% url 'core:home' %}"{% if current == "core:home" %} aria-current="page"{% endif %}>{% icona "house" "icona-nav" %}{% translate "Inici" %}</a></li>
-    {% if member %}{% if activitats_url %}<li><a class="ramillete-pestanya" href="{{ activitats_url }}"{% if current == "activities:mine" or current == "activities:member_enrol" %} aria-current="page"{% endif %}>{% icona "calendar-days" "icona-nav" %}{% translate "Activitats" %}</a></li>
-    {% else %}<li><a class="ramillete-pestanya" href="{% url 'members:profile' %}"{% if current == "members:profile" or current == "members:declare_expiry" or current == "members:consent" or current == "members:change_email" or current == "members:birth_date" or current == "members:erase" or current == "members:export_data" or current == "licences:mine" %} aria-current="page"{% endif %}>{% icona "user" "icona-nav" %}{% translate "Perfil" %}</a></li>{% endif %}{% endif %}
+    {% for e in nav.bar_start %}<li><a class="ramillete-pestanya" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon "icona-nav" %}{{ e.short }}</a></li>{% endfor %}
     <li class="ramillete-accio">
       <button class="ramillete-boto" type="button" aria-expanded="false" aria-controls="ramillete-menu" aria-label="{% translate 'Més opcions' %}">{% icona "plus" "icona-nav" %}</button>
       <ul class="ramillete-menu" id="ramillete-menu">
-        {% if activitats_url %}<li><a class="ramillete-item" href="{% url 'members:profile' %}"{% if current == "members:profile" or current == "members:declare_expiry" or current == "members:consent" or current == "members:change_email" or current == "members:birth_date" or current == "members:erase" or current == "members:export_data" or current == "licences:mine" %} aria-current="page"{% endif %}>{% icona "user" %}{% translate "El meu perfil" %}</a></li>{% endif %}
-        {% if member %}<li><a class="ramillete-item" href="{% url 'payments:fee_method' %}"{% if current == "payments:fee_method" or current == "payments:saved_card" or current == "payments:saved_card_remove" %} aria-current="page"{% endif %}>{% icona "credit-card" %}{% translate "Com pago la quota" %}</a></li>
-        {% if mandate_on %}<li><a class="ramillete-item" href="{% url 'payments:mandate' %}"{% if current == "payments:mandate" or current == "payments:mandate_revoke" %} aria-current="page"{% endif %}>{% icona "file-signature" %}{% translate "Mandat de domiciliació" %}</a></li>{% endif %}
-        <li><a class="ramillete-item" href="{% url 'members:change_type' %}"{% if current == "members:change_type" or current == "members:change_type_withdraw" %} aria-current="page"{% endif %}>{% icona "repeat" %}{% translate "Canvi de tipus" %}</a></li>
-        <li><a class="ramillete-item" href="{% url 'members:leave' %}"{% if current == "members:leave" %} aria-current="page"{% endif %}>{% icona "door-open" %}{% translate "Baixa" %}</a></li>{% endif %}
-        <li><a class="ramillete-item" href="{% url 'activities:my_certifications' %}"{% if current == "activities:my_certifications" or current == "activities:my_certification_photo" %} aria-current="page"{% endif %}>{% icona "badge-check" %}{% translate "Les meves titulacions" %}</a></li>
-        <li><a class="ramillete-item" href="{% url 'invoicing:my_invoices' %}"{% if current == "invoicing:my_invoices" %} aria-current="page"{% endif %}>{% icona "file-down" %}{% translate "Les meves factures" %}</a></li>
-        {% if newsletter_on %}<li><a class="ramillete-item" href="{% url 'website:my_newsletter' %}"{% if current == "website:my_newsletter" %} aria-current="page"{% endif %}>{% icona "mail" %}{% translate "Butlletí" %}</a></li>{% endif %}{# T-DX-148 #}
-        <li><a class="ramillete-item" href="{% url 'accounts:security' %}"{% if current == "accounts:security" or current == "accounts:totp_enrol" or current == "accounts:totp_disable" %} aria-current="page"{% endif %}>{% icona "shield-check" %}{% translate "Seguretat i aparença" %}</a></li>
+        {% for g in nav.groups %}<li>
+          <details class="ramillete-grup"{% if g.current %} open{% endif %}>
+            <summary class="ramillete-item">{% icona g.icon %}{{ g.label }}{% icona "chevron-down" "ramillete-fletxa" %}</summary>
+            <ul>{% for e in g.entries %}<li><a class="ramillete-item ramillete-subitem" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}</a></li>{% endfor %}</ul>
+          </details>
+        </li>{% endfor %}
       </ul>
     </li>
-    {% if member %}<li><a class="ramillete-pestanya" href="{% url 'members:card' %}"{% if current == "members:card" or current == "members:card_renew" %} aria-current="page"{% endif %}>{% icona "id-card" "icona-nav" %}{% translate "Carnet" %}</a></li>
-    <li><a class="ramillete-pestanya" href="{% url 'members:fees' %}"{% if current == "members:fees" or current == "members:fee_detail" or current == "members:fee_instalments" or current == "payments:charge" or current == "payments:pay_card" or current == "payments:pay_bizum" or current == "payments:pay_transfer" or current == "payments:attempt_status" or current == "payments:receipt" %} aria-current="page"{% endif %}>{% icona "receipt" "icona-nav" %}{% translate "Quotes" %}</a></li>
-    {% else %}{% if activitats_url %}<li><a class="ramillete-pestanya" href="{{ activitats_url }}"{% if current == "activities:mine" or current == "activities:member_enrol" %} aria-current="page"{% endif %}>{% icona "calendar-days" "icona-nav" %}{% translate "Activitats" %}</a></li>
-    {% else %}<li><a class="ramillete-pestanya" href="{% url 'members:profile' %}"{% if current == "members:profile" or current == "members:declare_expiry" or current == "members:consent" or current == "members:change_email" or current == "members:birth_date" or current == "members:erase" or current == "members:export_data" or current == "licences:mine" %} aria-current="page"{% endif %}>{% icona "user" "icona-nav" %}{% translate "Perfil" %}</a></li>{% endif %}{% endif %}
+    {% for e in nav.bar_end %}<li><a class="ramillete-pestanya" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon "icona-nav" %}{{ e.short }}</a></li>{% endfor %}
   </ul>
 
   {# Escriptori: el panell lateral. La capçalera no es veu (ramillete.css). #}
@@ -49,26 +43,14 @@
       </ul>{% endif %}
     </div>{% endif %}
     <ul class="ramillete-entrades">
-      <li><a href="{% url 'core:home' %}"{% if current == "core:home" %} aria-current="page"{% endif %}>{% icona "house" %}{% translate "Inici" %}</a></li>
-      {% if activitats_url %}<li><a href="{{ activitats_url }}"{% if current == "activities:mine" or current == "activities:member_enrol" %} aria-current="page"{% endif %}>{% icona "calendar-days" %}{% translate "Activitats" %}</a></li>{% endif %}
-      {% if member %}<li><a href="{% url 'members:fees' %}"{% if current == "members:fees" or current == "members:fee_detail" or current == "members:fee_instalments" or current == "payments:charge" or current == "payments:pay_card" or current == "payments:pay_bizum" or current == "payments:pay_transfer" or current == "payments:attempt_status" or current == "payments:receipt" %} aria-current="page"{% endif %}>{% icona "receipt" %}{% translate "Les meves quotes" %}</a></li>
-      <li><a href="{% url 'payments:fee_method' %}"{% if current == "payments:fee_method" or current == "payments:saved_card" or current == "payments:saved_card_remove" %} aria-current="page"{% endif %}>{% icona "credit-card" %}{% translate "Com pago la quota" %}</a></li>
-      {% if mandate_on %}<li><a href="{% url 'payments:mandate' %}"{% if current == "payments:mandate" or current == "payments:mandate_revoke" %} aria-current="page"{% endif %}>{% icona "file-signature" %}{% translate "Mandat de domiciliació" %}</a></li>{% endif %}
-      <li><a href="{% url 'members:card' %}"{% if current == "members:card" or current == "members:card_renew" %} aria-current="page"{% endif %}>{% icona "id-card" %}{% translate "El meu carnet" %}</a></li>{% endif %}
-      <li><a href="{% url 'members:profile' %}"{% if current == "members:profile" or current == "members:declare_expiry" or current == "members:consent" or current == "members:change_email" or current == "members:birth_date" or current == "members:erase" or current == "members:export_data" or current == "licences:mine" %} aria-current="page"{% endif %}>{% icona "user" %}{% translate "El meu perfil" %}</a></li>
+      {% for e in nav.main %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}</a></li>{% endfor %}
       {# «Més» ja surt obert si la pàgina actual hi és, perquè es vegi on ets. #}
-      <li>{% if current == "activities:my_certifications" or current == "activities:my_certification_photo" or current == "invoicing:my_invoices" or current == "website:my_newsletter" or current == "members:change_type" or current == "members:change_type_withdraw" or current == "members:leave" or current == "accounts:security" or current == "accounts:totp_enrol" or current == "accounts:totp_disable" %}
-        <button class="ramillete-lateral-mes" type="button" aria-expanded="true" aria-controls="ramillete-lateral-mes" data-desplega>{% icona "ellipsis" %}{% translate "Més" %}{% icona "chevron-down" "ramillete-fletxa" %}</button>
-        <ul id="ramillete-lateral-mes">{% else %}
-        <button class="ramillete-lateral-mes" type="button" aria-expanded="false" aria-controls="ramillete-lateral-mes" data-desplega>{% icona "ellipsis" %}{% translate "Més" %}{% icona "chevron-down" "ramillete-fletxa" %}</button>
-        <ul id="ramillete-lateral-mes" hidden>{% endif %}
-          {% if member %}<li><a href="{% url 'members:change_type' %}"{% if current == "members:change_type" or current == "members:change_type_withdraw" %} aria-current="page"{% endif %}>{% icona "repeat" %}{% translate "Canvi de tipus" %}</a></li>
-          <li><a href="{% url 'members:leave' %}"{% if current == "members:leave" %} aria-current="page"{% endif %}>{% icona "door-open" %}{% translate "Baixa" %}</a></li>{% endif %}
-          <li><a href="{% url 'activities:my_certifications' %}"{% if current == "activities:my_certifications" or current == "activities:my_certification_photo" %} aria-current="page"{% endif %}>{% icona "badge-check" %}{% translate "Les meves titulacions" %}</a></li>
-          <li><a href="{% url 'invoicing:my_invoices' %}"{% if current == "invoicing:my_invoices" %} aria-current="page"{% endif %}>{% icona "file-down" %}{% translate "Les meves factures" %}</a></li>
-          {% if newsletter_on %}<li><a href="{% url 'website:my_newsletter' %}"{% if current == "website:my_newsletter" %} aria-current="page"{% endif %}>{% icona "mail" %}{% translate "Butlletí" %}</a></li>{% endif %}{# T-DX-148 #}
-          <li><a href="{% url 'accounts:security' %}"{% if current == "accounts:security" or current == "accounts:totp_enrol" or current == "accounts:totp_disable" %} aria-current="page"{% endif %}>{% icona "shield-check" %}{% translate "Seguretat i aparença" %}</a></li>
-        </ul>
+      <li>
+        <button class="ramillete-lateral-mes" type="button" aria-expanded="{% if nav.more_current %}true{% else %}false{% endif %}" aria-controls="ramillete-lateral-mes" data-desplega>{% icona "ellipsis" %}{% translate "Més" %}{% icona "chevron-down" "ramillete-fletxa" %}</button>
+        <div id="ramillete-lateral-mes"{% if not nav.more_current %} hidden{% endif %}>
+          {% for g in nav.groups %}<p class="ramillete-grup-titol" id="ramillete-grup-{{ forloop.counter }}">{{ g.label }}</p>
+          <ul aria-labelledby="ramillete-grup-{{ forloop.counter }}">{% for e in g.entries %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}</a></li>{% endfor %}</ul>{% endfor %}
+        </div>
       </li>
     </ul>
     {# El compte: només el nom de pila, el número i l'avatar del soci de la sessió. #}

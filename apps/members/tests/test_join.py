@@ -254,7 +254,8 @@ class TestWebForm:
 
     def test_legal_texts_open_in_a_window_and_stay_readable_without_javascript(self, texts):
         html = visitor().get(reverse(PUBLIC)).content.decode()
-        assert "<details" not in html
+        # Els textos legals mai en un <details>; el menú del soci sí que en fa servir (T-DX-238).
+        assert "<details" not in html[html.index("<main") :]
         assert "js/textos-legals.js" in html
         for kind in TEXT_KINDS:
             # Text sencer a la secció de la mateixa pàgina (mai una pàgina nova).
