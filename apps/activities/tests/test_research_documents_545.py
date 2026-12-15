@@ -51,7 +51,9 @@ def test_ac14_uploads_and_the_board_reads_it_with_no_person(manager, department,
     assert file.storage_key.startswith("recerca/")
     with storages["private"].open(file.storage_key, "rb") as handle:
         assert PDF not in handle.read()  # xifrat
-    assert AuditEntry.objects.filter(action=research_documents.UPLOADED, actor=manager).exists()
+    assert AuditEntry.objects.filter(
+        action=research_documents.UPLOADED, actor_account=manager
+    ).exists()
 
     board_account = make_admin(Role.Code.BOARD)
     board = admin_client(board_account)
@@ -65,7 +67,7 @@ def test_ac14_uploads_and_the_board_reads_it_with_no_person(manager, department,
     assert str(manager.person) not in page  # ni qui l'ha pujat
     opened = board.get(file_url)
     assert opened.status_code == 200 and opened.content == PDF
-    assert AuditEntry.objects.filter(action="files.opened", actor=board_account).exists()
+    assert AuditEntry.objects.filter(action="files.opened", actor_account=board_account).exists()
     # Amb «Cons.», ni la pantalla de pujar ni el POST.
     assert board.get(UPLOAD).status_code == 404
     assert post(board, department).status_code == 404

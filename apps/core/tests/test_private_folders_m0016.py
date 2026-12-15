@@ -67,7 +67,9 @@ def _at_root(storage, person, kind):
 
 
 def test_the_folders_are_the_ones_in_the_migration():
-    assert {k: v for k, v in files.KIND_PREFIXES.items() if k != K.PAYMENT_PROOF} == FOLDERS
+    # Els documents de recerca (P-545) neixen amb la seva carpeta: cap fitxer a l'arrel per moure.
+    born_in_folder = {K.PAYMENT_PROOF, K.RESEARCH_DOCUMENT}
+    assert {k: v for k, v in files.KIND_PREFIXES.items() if k not in born_in_folder} == FOLDERS
     assert migration.FOLDERS == FOLDERS
 
 

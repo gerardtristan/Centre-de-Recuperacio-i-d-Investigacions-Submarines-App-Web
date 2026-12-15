@@ -11,6 +11,7 @@ from apps.core.models import Role, RolePermission
 from apps.core.permissions import scope_for
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
+pytestmark = pytest.mark.django_db
 R = Role.Code
 migration = importlib.import_module("apps.core.migrations.0099_administrator_default_settings_115")
 
