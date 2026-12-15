@@ -1930,3 +1930,16 @@ noves:
       (Llei 10/2010, art. 25, si registra donatius de 100 € o més); C permetria guardar-les «per sempre», contra la
       decisió 115, i B no deixaria aplicar els 10 anys sense tocar codi.
     data: 2026-12-14
+  P-950:
+    opcions:
+      A: "No: mentre hi hagi un canvi de tipus en curs que el toqui (pendent, pas a simpatitzant acceptat i no aplicat, o canvi a ple dret amb el suplement per pagar), el ple dret del tipus no es canvia (com s'ha construït); l'edat mínima, sí."
+      B: "Sí, i cada canvi en curs conserva el sentit que tenia en demanar-se (caldria guardar-lo a la sol·licitud)."
+      C: "Sí, i els canvis en curs que el toquen es cancel·len amb avís al soci."
+      D: "Sí, sense cap tracte especial."
+    recomanada: A
+    perque: >-
+      És l'única opció que no canvia res a cap soci real: la secretaria resol o espera els canvis en curs i després canvia
+      el ple dret. B demana un camp nou i regles noves; C cancel·la sol·licituds de socis per una decisió d'ajustos; D
+      pot deixar un pas a simpatitzant acceptat que no s'aplica mai o un suplement pagat per un tipus que ja no és de
+      ple dret.
+    data: 2026-12-14

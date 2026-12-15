@@ -103,7 +103,7 @@ def test_ca_m01_125_a_type_created_like_supporter_admits_a_10_year_old(make_admi
 
 
 class TestEdit:
-    def test_a_type_with_members_only_changes_its_name(self, make_admin):  # noqa: F811
+    def test_with_members_the_name_needs_no_confirmation(self, make_admin):  # noqa: F811
         make_member(type_code="full")
         client = admin_client(make_admin("administrator"))
         data = {"name": "Ple dret", "full_rights": "on", "min_age": "14", "active": "on"}
@@ -111,17 +111,13 @@ class TestEdit:
         assert full().name == "Soci de ple dret"
         entry = AuditEntry.objects.get(action=types.CHANGED)
         assert (entry.field, entry.old_value) == ("name", "Ple dret")
-        treasurer = make_admin("treasurer")
-        for posted, change in (
-            ({"min_age": "16"}, {"min_age": 16}),
-            ({"active": ""}, {"active": False}),
-            ({"full_rights": ""}, {"full_rights": False}),
-        ):
-            client.post(reverse(EDIT, args=[full().pk]), {**data, **posted})  # camps desactivats
-            rules = {"full_rights": True, "min_age": 14, "active": True, **change}
-            with pytest.raises(ValidationError):  # i el servei ho rebutja
-                types.update(full(), name="Ple dret", **rules, by=treasurer)
-        assert (full().min_age, full().active, full().full_rights) == (14, True, True)
+        client.post(reverse(EDIT, args=[full().pk]), {**data, "active": ""})  # camp desactivat
+        with pytest.raises(ValidationError):  # i el servei ho rebutja (P-374)
+            types.update(
+                full(), name="Ple dret", full_rights=True, min_age=14, active=False,
+                by=make_admin("treasurer"),
+            )  # fmt: skip
+        assert full().active
 
     def test_a_type_without_members_is_deactivated(self, make_admin):  # noqa: F811
         client = admin_client(make_admin("treasurer"))
@@ -185,11 +181,13 @@ class TestInUse:
         types.update(full(), name="Ple dret", **{**rules, "active": False}, by=admin)
         assert not full().active
 
-    def test_rule_fields_are_not_editable_on_screen_with_members(self, make_admin):  # noqa: F811
+    def test_only_active_is_locked_on_screen_with_members(self, make_admin):  # noqa: F811
         make_member(type_code="full")
         html = admin_client(make_admin("administrator")).get(reverse(EDIT, args=[full().pk]))
-        for name in ("full_rights", "min_age", "active"):
-            assert re.search(rf'<input[^>]*name="{name}"[^>]*disabled', html.content.decode())
+        html = html.content.decode()
+        assert re.search(r'<input[^>]*name="active"[^>]*disabled', html)  # P-374
+        for name in ("full_rights", "min_age"):  # P-375: amb el pas de confirmació
+            assert not re.search(rf'<input[^>]*name="{name}"[^>]*disabled', html)
 
 
 def test_section_edit_alone_does_not_edit_types(make_admin):  # noqa: F811
