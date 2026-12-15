@@ -112,7 +112,9 @@ def test_fields_are_at_least_16px():
     # Els camps hereten la lletra del cos (--t-m, 16 px) i cap regla de pàgina no la redueix.
     tokens = (STATIC / "css" / "tokens.css").read_text(encoding="utf-8")
     assert "--t-m: 1rem;" in tokens
-    assert re.search(r"\.camp input, \.camp select, \.camp textarea \{[^}]*font: inherit;", tokens)
+    # T-DX-230: les caselles i els botons d'opció no són pous (`:not(...)`), però també hereten.
+    field = r"\.camp input(?::not\([^)]*\))?, \.camp select, \.camp textarea \{[^}]*font: inherit;"
+    assert re.search(field, tokens)
     pages = (STATIC / "css" / "comptes.css").read_text(encoding="utf-8")
     assert not re.search(r"\.camp (?:input|select|textarea)[^{]*\{[^}]*font-size", pages)
 
