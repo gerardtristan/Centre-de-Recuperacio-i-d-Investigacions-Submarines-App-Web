@@ -2,6 +2,7 @@
 {% load i18n static %}
 {# T-M07-13 (P-M07-E; RN-M07-06 i 08; CA-M07-06 i 10): subscriure's al butlletí. Només amb `website.newsletter_enabled` encès; si no, «no trobat». Només el correu i el text del butlletí vigent; la resposta és la mateixa si el correu ja hi era, si no hi era o si s'havia donat de baixa. Recurs del mapa (§6.5): Marcador és per a «avisa'm quan s'obri» d'una activitat; aquí, `formulari` i `avis`. #}
 {% block title %}{% translate "Butlletí" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-estret{% endblock %}{# T-DX-251 (auditoria, P2): els formularis públics, a l'amplada de /entrar/ #}
 {% block titol_zona %}{% translate "Butlletí" %}{% endblock %}
 {% block content %}
   <h1>{% translate "Rep el butlletí del club" %}</h1>

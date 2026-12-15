@@ -259,7 +259,7 @@ A l'ordinador, les pantalles aprofiten l'amplada amb **el mateix ordre que al m�
 |---|---|---|---|---|
 | `cos-compte` | 28rem | `--amplada-tauleta` (45rem) | `--amplada-max` (1200 px) | Àrea del soci, fitxes i formularis |
 | `cos-compte cos-ample` | 28rem | `--amplada-ample` (1440 px) | `--amplada-ample` | Llistats de l'administració i conciliació |
-| `cos-compte cos-estret` | `--amplada-estreta` (28rem), centrat a totes les mides | | | Entrada, codi TOTP, recuperació, invitació, sessió caducada, verificació del carnet, 403 i 404 |
+| `cos-compte cos-estret` | `--amplada-estreta` (28rem), centrat a totes les mides | | | Entrada, codi TOTP, recuperació, invitació, sessió caducada, verificació del carnet, 403 i 404; i els formularis públics: fer-se soci, contacte i butlletí (T-DX-251) |
 
 Dins del cos, un paràgraf no passa de `--amplada-text` (68ch), i un `formulari` o una llista `dades-soci` de `--amplada-formulari` (40rem), alineats a l'esquerra: l'etiqueta no queda lluny del seu valor. El cos és un contenidor (`container: cos`): les peces de sota s'adapten a l'amplada de la columna on són, no a la de la finestra (C8).
 
