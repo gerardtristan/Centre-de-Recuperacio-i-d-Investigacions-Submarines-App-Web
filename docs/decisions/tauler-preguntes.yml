@@ -1986,6 +1986,17 @@ noves:
       És un text legal que veurà el públic (LSSI i RGPD): no es publica amb dades inventades ni incompletes. El text del
       web anterior descriu un altre lloc i unes altres galetes, i publicar-lo informaria malament.
     data: 2026-12-15
+  P-998:
+    opcions:
+      A: "El recàrrec passa a 6 €: 90 + 6 = 96 € en tres terminis, com diu la 072."
+      B: "Sense recàrrec: el preu a terminis és la quota, 90 €."
+      C: "El preu a terminis és un altre tipus de quota, amb el seu preu propi."
+      D: "Una altra resposta del tresorer."
+    recomanada: A
+    perque: >-
+      Respecta la xifra que la junta ja va donar (96 €, 072) amb el càlcul nou (quota + recàrrec), i el recàrrec és un
+      ajust que el tresorer pot canviar. Mentre no es respongui, els terminis estan apagats.
+    data: 2026-12-15
   P-999:
     opcions:
       A: "La junta fixa el preu del físic, el termini d'entrega i el departament; el número de carnet és «número de soci-versió» (per exemple «0123-2»)."

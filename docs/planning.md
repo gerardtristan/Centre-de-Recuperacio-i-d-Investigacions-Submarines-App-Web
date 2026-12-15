@@ -1347,7 +1347,7 @@ Qualsevol altre conflicte es comunica al responsable.
   - cal un número d'ordre a la clau d'`AnnualFee` (`(member, period, kind, n)`), que construeix la T-M01-14.
 - **Pagament en tres terminis ([P-61](decisions/pendents.md)):**
   - el primer en l'alta o la renovació; els altres dos, repartits equitativament dins dels 12 mesos;
-  - **la secretaria pot editar l'import i la data de cada termini mentre no té cap pagament, amb un permís propi i un motiu obligatori, i l'historial guarda el valor anterior**; amb un pagament, només anul·lar i crear-ne un de nou; els terminis sempre sumen el preu a terminis, 96 € (072, quarta instrucció, punt 2) (canviar el total és anul·lar i tornar a generar);
+  - **la secretaria pot editar l'import i la data de cada termini mentre no té cap pagament, amb un permís propi i un motiu obligatori, i l'historial guarda el valor anterior**; amb un pagament, només anul·lar i crear-ne un de nou; els terminis sempre sumen el preu a terminis (072, quarta instrucció, punt 2) (canviar el total és anul·lar i tornar a generar); **precisió (15/12/2026, [117](decisions/README.md), P-991 A, provisional):** el preu a terminis ja no és un ajust a part: és la quota més el recàrrec, tots dos ajustos (T-DX-228). Amb la quota de ple dret i el recàrrec d'avui no surten els 96 € de la 072, i quin dels dos canvia és la [P-998](decisions/pendents.md); fins que es respongui, l'interruptor dels terminis es queda apagat;
   - el càlcul exacte de les dates i l'edició es fixen a la T-M01-18;
   - un termini impagat deixa el soci en suspens.
 
