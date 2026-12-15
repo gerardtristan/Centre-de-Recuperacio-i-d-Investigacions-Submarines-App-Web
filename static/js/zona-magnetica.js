@@ -20,6 +20,8 @@
   function acceptat(input, fitxer) {
     const regles = (input.accept || "").split(",").map(function (r) { return r.trim().toLowerCase(); }).filter(Boolean);
     if (!regles.length) return true;
+    // T-DX-245: el navegador no sempre en sap el tipus (HEIC a Windows): ho decideix el servidor
+    if (!fitxer.type && regles.some(function (r) { return !r.startsWith("."); })) return true;
     const nom = fitxer.name.toLowerCase();
     return regles.some(function (r) {
       if (r.startsWith(".")) return nom.endsWith(r);

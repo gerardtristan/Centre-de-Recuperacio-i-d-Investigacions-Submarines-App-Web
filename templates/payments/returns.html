@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money %}
+{% load i18n payments_money static %}
 {# T-M05b-12 i 27, retornats (P-M05b-F; B4). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B4 (sense, «no trobat»); registrar i decidir, B4 amb edició i POST amb CSRF (sense, els formularis no arriben a l'HTML i el servidor respon «no trobat»). Cap IBAN ni nom: número de soci, concepte i import. Un rebut sense cap reintent possible no surt a «Per decidir»: l'alternativa ja s'ha aplicat en registrar-lo (P-292). Fitxer del banc (pain.002, T-M05b-12b): pujar-lo i confirmar-lo, B4 amb edició al servidor; el testimoni de la confirmació va signat i el servei torna a comprovar cada rebut. #}
 {% block title %}{% translate "Retornats" %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -78,11 +79,11 @@
         {% csrf_token %}
         <h2 id="fitxer-titol">{% translate "Importa el fitxer de retornats del banc" %}</h2>
         {% if file_error %}<div class="avis avis-error" role="alert">{{ file_error }}</div>{% endif %}
-        <div class="camp">
+        <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un XML. Tria el fitxer de retornats que dona el banc.' %}"><div class="camp">
           <label for="id_fitxer_retornats">{% translate "Fitxer de retornats (XML)" %}</label>
           <input type="file" id="id_fitxer_retornats" name="fitxer" accept=".xml,application/xml" required aria-describedby="ajuda-fitxer-retornats">
           <p class="ajuda" id="ajuda-fitxer-retornats">{% translate "El fitxer de rebuts retornats que dona el banc (pain.002), d'1 MB com a màxim. Primer en veuràs la previsualització. El fitxer no es desa. Fora de producció, només fitxers inventats." %}</p>
-        </div>
+        </div></div>
         <div class="accions"><button class="boto" type="submit">{% translate "Previsualitza" %}</button></div>
       </form>
     {% endif %}

@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# P-12 (RN-72 de la 00; 072, Q-037 i Q-038): registrar a mà el pagament d'un càrrec pendent, en efectiu o presencial. Sense wireframe propi: segueix les pantalles de tresoreria de dos passos. Seguretat: M14 amb edició i P10 al servidor (sense, «no trobat»), POST amb CSRF, motiu obligatori i dos passos: el primer mostra l'import, qui paga, el compte, la data de cobrament (mai futura) i el motiu, i el segon registra exactament això (testimoni signat; el compte i el motiu ja no s'hi poden canviar). El servei ho torna a comprovar tot (permís amb el càrrec, compte, motiu, estat, pagament en curs i conflicte d'interès): amagar el formulari no és cap control. Només el nom i el número del soci; cap altra dada personal. #}
 {% block title %}{% translate "Registra un pagament a mà" %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Tresoreria" %}</p>
@@ -31,11 +32,11 @@
           <div><dt>{% translate "Data de cobrament" %}</dt><dd>{{ confirmed.paid_on|date:"d/m/Y" }}</dd></div>
           <div><dt>{% translate "Motiu" %}</dt><dd>{{ confirmed.reason }}</dd></div>
         </dl>
-        <div class="camp">
+        <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un PDF ni una imatge. Tria un PDF, un JPG, un PNG, un WebP o un HEIC.' %}"><div class="camp">
           <label for="id_comprovant">{% translate "Comprovant (opcional)" %}</label>
           <input type="file" id="id_comprovant" name="proof" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp,image/heic" aria-describedby="ajuda-comprovant">
           <p class="ajuda" id="ajuda-comprovant">{% blocktranslate with mb=max_mb %}Una foto o un PDF del rebut o del justificant, de {{ mb }} MB com a màxim. Queda privat: només l'obre qui pot registrar pagaments a mà.{% endblocktranslate %}</p>
-        </div>
+        </div></div>
         <div class="avis avis-avis" role="alert"><strong>{% translate "Confirma el pagament" %}</strong>{% blocktranslate with person=charge.person account=confirmed.account.name %}Es registraran {{ amount }} pagats per {{ person }}, que entraran a «{{ account }}». Queda al registre d'activitat amb el motiu.{% endblocktranslate %}</div>
         <div class="accions">
           <button class="boto boto-principal" type="submit">{% translate "Sí, registra el pagament" %}</button>

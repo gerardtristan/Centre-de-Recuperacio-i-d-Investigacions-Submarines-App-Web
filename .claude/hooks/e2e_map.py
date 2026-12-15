@@ -225,6 +225,9 @@ MAP = {
         "templates/members/cluber_preview.html",
         "templates/previews/comprovant_transferencia.html",
         "templates/previews/publicar_activitat.html",
+        "templates/core/bank_statement.html",
+        "templates/payments/returns.html",
+        "templates/treasury/manual_payment.html",
     ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",

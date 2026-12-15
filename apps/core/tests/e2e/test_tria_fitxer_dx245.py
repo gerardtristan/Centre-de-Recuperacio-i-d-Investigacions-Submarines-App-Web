@@ -9,9 +9,11 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from apps.core import audit, charges
+from apps.core.models import Person
 from conftest import PASSWORD
 
-from .conftest import login_admin
+from .conftest import login_admin, make_admin
 
 pytestmark = pytest.mark.e2e
 
@@ -66,3 +68,37 @@ def test_previews_say_choose_a_file_and_a_disabled_field_takes_no_drop(
     zone = page.locator("[data-zona-magnetica]")
     expect(zone.locator(".zm-tria-fitxer .boto")).to_have_text("Tria un fitxer")
     review("publicar-tria-un-fitxer")
+
+
+def test_treasury_screens_say_choose_a_file_in_catalan(page, live_server, transactional_db, review):
+    """L'extracte del banc, els retornats i el comprovant d'un pagament a mà (pantalles del PILOT,
+    que ho ha demanat). Un HEIC del qual el navegador no sap el tipus no es rebutja: ho decideix el
+    servidor."""
+    payer = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
+    fee = charges.create_charge(
+        payer, kind="fee", amount_cents=9000, concept="Quota a mà (prova)", origin="proves",
+        by=audit.system("proves-e2e"),
+    )  # fmt: skip
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    for name, shot in (("bank_statement", "extracte"), ("payments_returns", "retornats")):
+        page.goto(f"{live_server.url}{reverse(f'administration:{name}')}")
+        expect(page.locator("[data-zona-magnetica] .zm-tria-fitxer .boto")).to_have_text(
+            "Tria un fitxer"
+        )
+        review(f"{shot}-tria-un-fitxer")
+
+    page.goto(
+        f"{live_server.url}{reverse('administration:treasury_manual_payment', args=[fee.pk])}"
+    )
+    page.get_by_label("Compte on entra").select_option(label="Caixa")
+    page.get_by_label("Motiu").fill("Pagament en efectiu a la seu (prova)")
+    page.get_by_role("button", name="Revisa el pagament").click()
+    zone = page.locator("[data-zona-magnetica]")
+    expect(zone.locator(".zm-tria-fitxer .boto")).to_have_text("Tria un fitxer")
+    page.get_by_label("Comprovant (opcional)").set_input_files(
+        files=[{"name": "rebut.heic", "mimeType": "", "buffer": b"inventat"}]
+    )
+    expect(zone).to_have_class(re.compile("te-fitxer"))
+    expect(zone.locator(".zm-resum")).to_contain_text("rebut.heic")
+    review("pagament-a-ma-tria-un-fitxer")
