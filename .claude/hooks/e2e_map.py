@@ -109,6 +109,10 @@ MAP = {
         "templates/members/_card_renew.html",
         "static/js/carnet.js",
     ),
+    "test_carnet_dx233.py": (
+        "templates/members/personal_card.html",
+        "static/css/comptes.css",
+    ),
     "test_duermevela.py": (
         "static/js/tema.js",
         "static/js/eclipse.js",
