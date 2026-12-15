@@ -26,6 +26,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.accounts import limits
 from apps.accounts.models import Account
 from apps.accounts.security import client_ip
+from apps.accounts.sessions import signed_in_member_goes_to
 from apps.core import business_settings, consents
 from apps.core.models import Consent
 
@@ -103,6 +104,7 @@ class NewsletterForm(forms.Form):
 @never_cache
 @switched_on(newsletter.ENABLED)
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to("website:my_newsletter")  # F13 (T-DX-225): ja té la seva pàgina
 def newsletter_view(request):
     text = consents.current_text(newsletter.TEXT_KIND)
     if request.method == "GET" and request.session.pop(SUBSCRIBED_KEY, False):

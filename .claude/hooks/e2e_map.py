@@ -222,6 +222,11 @@ MAP = {
         "apps/activities/views/member_certifications.py",
         "templates/activities/my_certifications.html",
     ),
+    "test_importacio_titulacions.py": (
+        "apps/activities/certification_import.py",
+        "apps/activities/views/admin_certification_import.py",
+        "templates/activities/certification_import.html",
+    ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
         "apps/activities/card_photos.py",

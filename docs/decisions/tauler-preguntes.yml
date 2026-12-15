@@ -1908,6 +1908,17 @@ noves:
       Un menor exempt no hauria de poder generar un càrrec de 55 € amb un clic. Si la junta vol C o D, es fa per
       configuració.
     data: 2026-12-15
+  P-945:
+    opcions:
+      A: "Diverses titulacions per cel·la (separades per «,», «;», «/» o un salt de línia), comparades sense majúscules ni accents amb els nivells («Titulacio;») i les especialitats («Especialitats;») del catàleg; la que no casa, a revisar."
+      B: "Una sola titulació per cel·la, comparada igual; la resta, a revisar."
+      C: "Com A i, a més, una taula d'equivalències editable a «Ajustos» (per exemple, una abreviatura de Cluber → un nivell del catàleg)."
+      D: "No importar-les: la secretaria les carrega totes a mà."
+    recomanada: A
+    perque: >-
+      A casa els noms escrits de maneres diferents sense inventar res: el que no casa queda a revisar i es
+      carrega a mà. Si l'exportació real porta abreviatures, C s'hi afegeix sense canviar res del que ja hi ha.
+    data: 2026-12-15
   P-920:
     opcions:
       A: "Conservació d'1 a 24 mesos (com ara) i bloqueig de 0 a 36 mesos."
@@ -1963,4 +1974,15 @@ noves:
       És contingut del club copiat del web actual i s'edita des de l'editor sense tocar codi; l'avís legal és un text
       legal que no ha de canviar sense la junta. Canviar-lo abans que la bústia nova rebi correu deixaria els visitants
       escrivint a una adreça que encara no es llegeix.
+    data: 2026-12-15
+  P-996:
+    opcions:
+      A: "Les dues pàgines queden en esborrany fins que la junta doni el NIF, el codi postal, la inscripció registral i el representant i validi el text."
+      B: "Es publiquen ara amb «[A validar]» on falta una dada."
+      C: "Es publiquen ara sense les dades que falten."
+      D: "Es torna al text del web anterior fins a la revisió."
+    recomanada: A
+    perque: >-
+      És un text legal que veurà el públic (LSSI i RGPD): no es publica amb dades inventades ni incompletes. El text del
+      web anterior descriu un altre lloc i unes altres galetes, i publicar-lo informaria malament.
     data: 2026-12-15
