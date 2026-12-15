@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 15/12/2026 16:15 | c43fd1fa | 263 unitàries (7 noves) i 22 e2e | [A comprovar] |
+| 15/12/2026 16:15 | a9e04091 | 263 unitàries (7 noves) i 22 e2e | [A comprovar] |
 
 **En tres línies:** primera de les dues PR de la [P1-6 de l'auditoria de disseny](../plans/auditoria-disseny-2026-12.md). Un soci amb la baixa demanada podia demanar el pas a simpatitzant (F6), i una quota retornada no comptava com a pendent ni deia què se'n faria (F10). A més, la baixa i el canvi de tipus demanats no deien quin era el seu estat. Està apilada sobre la T-DX-221, perquè toca els mateixos fitxers.
 
@@ -18,7 +18,7 @@
 - Un «Paga ara» de debò per a una quota retornada demana tocar els pagaments: també és del carril B.
 
 ## Com se sap que funciona
-- Primer les proves que reprodueixen els errors, en un commit propi (`c51c0c5c`): 6 de 7 fallaven.
+- Primer les proves que reprodueixen els errors, en un commit propi (`59c81913`): 6 de 7 fallaven.
 - Després de l'arreglo: les proves noves i les de les sol·licituds, les quotes, el ventall, la renovació i el canvi de tipus, 263 passades. E2E de les pantalles tocades (quotes, revisió de pantalles, navegació del soci, pas a simpatitzant, terminis, canvi de tipus i accessibilitat del 05b): 22 en verd. `test_admin_payments_and_remittances` va fallar una vegada a la tanda i passa tota sola: no toca cap fitxer d'aquesta tasca. Ruff i `makemigrations --check` nets.
 
 ## Seguretat i privacitat
