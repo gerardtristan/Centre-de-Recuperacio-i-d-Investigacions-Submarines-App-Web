@@ -799,3 +799,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-246](T-DX-246.md) | Mostrari: els blocs de la web i el selector de persones, a part de les pantalles en construcció (auditoria P2) | 15/12/2026 20:45 | 24b924d4 | 6 unitàries i e2e nova | [A comprovar] |
 | [T-DX-247](T-DX-247.md) | Projectes en una taula amb estat, responsable i darrera actualització; Vistazo retirat (auditoria P2) | 15/12/2026 20:55 | 1bc4a042 | e2e nova | [A comprovar] |
 | [T-DX-248](T-DX-248.md) | Pantalles en construcció: el principal es veu principal; avaries sense metatext i publicar amb les comprovacions al costat del botó (auditoria P2) | 15/12/2026 21:00 | b292991d | e2e nova | [A comprovar] |
+| [T-DX-249](T-DX-249.md) | Solapas: la tira de les fitxes obertes, només a les fitxes (auditoria P2) | 15/12/2026 21:15 | 7fde4a9d | e2e nova | [A comprovar] |
