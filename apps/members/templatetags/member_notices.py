@@ -87,7 +87,8 @@ def _todo(member, method, today) -> dict:
     retornats, amb la mateixa regla que «Esborra el compte» (`unpaid_charges`), i les
     sol·licituds obertes (el canvi de tipus, la baixa i el suplement amb el venciment). La quota
     que es cobrarà per domiciliació no porta «Paga ara»: la domiciliació només és de quotes
-    recurrents (decisió 017); un retornat sempre el porta (alternativa de pagament)."""
+    recurrents (decisió 017). Un retornat tampoc: el tresorer decideix el reintent o el pagament
+    alternatiu, i només llavors torna a «pendent» (05b, P-M05b-F i RN-M05b-14)."""
     from apps.core.charges import euros
     from apps.core.models import Charge
 
@@ -122,7 +123,7 @@ def _todo(member, method, today) -> dict:
                 and fee.kind in recurring,
             }
         )
-    payable = [row for row in rows if not row["by_debit"]]
+    payable = [row for row in rows if not (row["by_debit"] or row["returned"])]
     for row in rows:
         row["primary"] = bool(payable) and row is payable[0]
     open_requests = member.requests.filter(
