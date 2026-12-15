@@ -25,7 +25,7 @@ El 15/12/2026, la sessió REVISIÓ DE DISSENY va fer l'auditoria T-DX-220. N'han
 | P-987 | Els requisits es mostren abans d'inscriure's, a la fitxa de l'activitat, inclosa la llicència vigent el dia de l'activitat. | P0-4 |
 | P-988 | La fitxa diu «Queden N de M places», i hi ha un text de cancel·lació per a cada tipus d'activitat, editable a «Ajustos». | P1-5 |
 | P-989 | La pàgina de factures diu on és el rebut de la quota i quins pagaments tenen factura, amb un text configurable. La facturació no canvia. | P1-6 |
-| P-991 | El total del pagament a terminis es calcula (quota + recàrrec) i deixa de ser un ajust a part. Com que la P-61 ja és resposta (96 € en tres terminis, sense recàrrec, [115](115-respostes-del-propietari-del-14-12-2026.md)), l'opció de terminis es pot encendre. | REVISIÓ (01) |
+| P-991 | El total del pagament a terminis es calcula (quota + recàrrec) i deixa de ser un ajust a part. Com que la P-61 ja és resposta (96 € en tres terminis, sense recàrrec, [115](115-respostes-del-propietari-del-14-12-2026.md)), l'opció de terminis es pot encendre. **Les xifres no lliguen**, però: la quota de ple dret és de 90 €, i 90 + 0 no fa 96. Fins que el propietari ho aclareixi (pregunta nova de la REVISIÓ DE DISSENY), la regla diu «quota + recàrrec» sense cap xifra i l'interruptor dels terminis continua apagat (D2, diners). | REVISIÓ (01) |
 | P-992 | Els 11 ajustos sense nom tenen etiqueta i entrada al catàleg, assignada només a qui ja té «Sí» a tot l'apartat. | P1-2a |
 | P-993 | Un menor exempt de quota no pot demanar el ple dret. La pantalla diu per què i qui ho pot fer. | REVISIÓ (01) |
 | P-980, P-981, P-985, P-986, P-990 | Opció A, que el propietari ha respost a la sessió DISSENY. | DISSENY |
