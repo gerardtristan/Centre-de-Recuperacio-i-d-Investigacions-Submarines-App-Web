@@ -30,6 +30,8 @@ MEMBERS = [
     ("Jana", "Bonítol", "supporter", "active", False),
     ("Eloi", "Orada", "supporter", "active", True),
     ("Ramon", "Aranya", "full", "active", False),
+    ("Pere", "Sargo", "full", "active", False),
+    ("Lluc", "Esparrall", "full", "active", False),
     ("Gal·la", "Moll", "full", "pending", False),  # aprovat, quota sense pagar
     ("Dani", "Sorell", "supporter", "pending", False),
     ("Rut", "Mòlla", "full", "unpaid", False),

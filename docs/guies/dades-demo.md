@@ -52,7 +52,7 @@ No poden entrar, però surten a les llistes, les fitxes i les inscripcions. Tots
 
 | Grup | Qui |
 |---|---|
-| Socis actius | Laia Mero Prova (simpatitzant, `simpatitzant.pagat@…`), Marta Rap Prova (impagat, `impagat@…`), Anna Pop Prova (baixa programada), Mia Donzella Prova (10 anys, sense correu propi), Pol Pop Prova (16 anys, sense correu propi), Quim Rajada, Mireia Gerret, Carlota Cavallot, Nil Alatxa, Marc Clòtxina, Jana Bonítol (simpatitzant), Ramon Aranya |
+| Socis actius | Laia Mero Prova (simpatitzant, `simpatitzant.pagat@…`), Marta Rap Prova (impagat, `impagat@…`), Anna Pop Prova (baixa programada), Mia Donzella Prova (10 anys, sense correu propi), Pol Pop Prova (16 anys, sense correu propi), Quim Rajada, Mireia Gerret, Carlota Cavallot, Nil Alatxa, Marc Clòtxina, Jana Bonítol (simpatitzant), Ramon Aranya, Pere Sargo, Lluc Esparrall |
 | Importats de Cluber | Núria Corball Cluber (llicència amb caducitat desconeguda) |
 | Socis pendents (quota sense pagar) | Gal·la Moll, Dani Sorell |
 | Socis impagats (quota retornada) | Rut Mòlla, Hug Garota |
