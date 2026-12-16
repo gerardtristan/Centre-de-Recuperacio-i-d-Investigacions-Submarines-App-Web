@@ -32,6 +32,11 @@ PEOPLE_SEARCH_PER_HOUR = "members.people_search_per_hour"
 INVOICES_RECEIPT_NOTICE = "members.invoices_receipt_notice"
 # T-DX-229 (P-993, opció A): interruptor apagat fins que respongui la junta.
 EXEMPT_FULL_RIGHTS_BLOCKED = "members.exempt_full_rights_blocked"
+# Decisió 119 (T-DX-227b): número de carnet i carnet físic (`members/0031`, permisos `core/0104`).
+PHYSICAL_CARD_ENABLED = "members.cards.physical_and_number_enabled"  # apagat
+PHYSICAL_CARD_PRICE = "members.cards.physical_price_cents"  # 0: «També físic» no surt
+PHYSICAL_CARD_DAYS = "members.cards.physical_delivery_days"
+PHYSICAL_CARD_DEPARTMENT = "members.cards.physical_department"  # buit: «General»
 
 
 def price_key(membership_type) -> str:

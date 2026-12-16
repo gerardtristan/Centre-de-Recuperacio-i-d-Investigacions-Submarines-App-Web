@@ -1007,6 +1007,37 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL, R.TREASURER: _ALL},
         touches_money=True,
     ),
+    # Decisió 119 (T-DX-227b): el número de carnet i el carnet físic (`members.cards.*`); cel·les a
+    # `core/0104`. Preu i departament, el tresorer; termini, la secretaria; interruptor, l'admin.
+    _perm(
+        "settings.edit.members.cards.physical_and_number_enabled",
+        "AJ01-15",
+        _("Número de carnet i carnet físic (interruptor)"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.members.cards.physical_price_cents",
+        "AJ01-16",
+        _("Preu del carnet físic"),
+        requires=("settings.section.members",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
+    _perm(
+        "settings.edit.members.cards.physical_delivery_days",
+        "AJ01-17",
+        _("Termini d'entrega del carnet físic (dies)"),
+        requires=("settings.section.members",),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.members.cards.physical_department",
+        "AJ01-18",
+        _("Departament del càrrec del carnet físic"),
+        requires=("settings.section.members",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(

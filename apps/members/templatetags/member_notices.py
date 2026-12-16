@@ -91,6 +91,7 @@ def _todo(member, method, today) -> dict:
     alternatiu, i només llavors torna a «pendent» (05b, P-M05b-F i RN-M05b-14)."""
     from apps.core.charges import euros
     from apps.core.models import Charge
+    from apps.payments.checkout import CARD_REVIEW, payment_status
 
     from .. import member_requests
     from ..models import AnnualFee, MemberRequest
@@ -109,6 +110,8 @@ def _todo(member, method, today) -> dict:
     for charge in charges:
         fee = fees.get(charge.pk)
         returned = charge.status == Charge.Status.RETURNED
+        # T-DX-261 (P0-5, P-982): una targeta sense confirmar no es torna a pagar des de l'inici.
+        card_review = not returned and payment_status(charge).state == CARD_REVIEW
         rows.append(
             {
                 "charge": charge,
@@ -116,6 +119,7 @@ def _todo(member, method, today) -> dict:
                 "due_on": fee.due_on if fee else None,
                 "overdue": fee is not None and fee.due_on < today,
                 "returned": returned,
+                "card_review": card_review,
                 "supplement": fee is not None and fee.pk in supplements,
                 "by_debit": not returned
                 and method == "direct_debit"
@@ -123,7 +127,7 @@ def _todo(member, method, today) -> dict:
                 and fee.kind in recurring,
             }
         )
-    payable = [row for row in rows if not (row["by_debit"] or row["returned"])]
+    payable = [r for r in rows if not (r["by_debit"] or r["returned"] or r["card_review"])]
     for row in rows:
         row["primary"] = bool(payable) and row is payable[0]
     open_requests = member.requests.filter(

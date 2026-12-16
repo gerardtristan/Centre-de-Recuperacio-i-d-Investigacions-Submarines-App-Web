@@ -41,6 +41,13 @@ class MembersConfig(AppConfig):
 
         for name in licence_copy.NAMES:
             events.subscribe(name, licence_copy.on_licence_event)
+        # Decisió 119 (T-DX-227b): el càrrec del carnet físic pagat marca la comanda com a pagada.
+        from . import physical_cards
+
+        events.subscribe(events.CHARGE_PAID, physical_cards.on_charge_paid)
+        business_settings.register_check(
+            member_settings.PHYSICAL_CARD_DEPARTMENT, physical_cards.check_department
+        )
 
         core_privacy.register(
             "socis",

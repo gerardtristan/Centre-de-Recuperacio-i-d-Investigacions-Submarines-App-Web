@@ -66,6 +66,11 @@ EDITORS = {
     # T-DX-229 (P-989 i P-993; AJ01-13 i 14): el text, com el del carnet; l'interruptor, diners.
     values.INVOICES_RECEIPT_NOTICE: {"secretary", "administrator"},
     values.EXEMPT_FULL_RIGHTS_BLOCKED: {"administrator", "treasurer"},
+    # T-DX-227b (decisió 119; AJ01-15 a 18): carnet físic.
+    values.PHYSICAL_CARD_ENABLED: {"administrator"},
+    values.PHYSICAL_CARD_PRICE: {"treasurer", "administrator"},
+    values.PHYSICAL_CARD_DAYS: {"secretary", "administrator"},
+    values.PHYSICAL_CARD_DEPARTMENT: {"treasurer", "administrator"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -92,6 +97,10 @@ def test_the_01_values_are_settings_with_their_initial_values():
             key=values.INVOICES_RECEIPT_NOTICE
         ).initial_value,  # T-DX-229 (P-989)
         values.EXEMPT_FULL_RIGHTS_BLOCKED: False,  # T-DX-229 (P-993): apagat (D2, diners)
+        values.PHYSICAL_CARD_ENABLED: False,  # T-DX-227b: apagat (D2, diners)
+        values.PHYSICAL_CARD_PRICE: 0,  # amb 0, «També físic» no surt
+        values.PHYSICAL_CARD_DAYS: 30,
+        values.PHYSICAL_CARD_DEPARTMENT: "",  # buit: General
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)
