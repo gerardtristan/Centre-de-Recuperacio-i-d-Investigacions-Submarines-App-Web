@@ -40,7 +40,7 @@ def unload(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("core", "0102_invoices_notice_exempt_switch_permissions"),
-        ("members", "0028_card_back_domain_116"),
+        ("members", "0029_instalments_surcharge_p998"),
     ]
 
     operations = [migrations.RunPython(load, unload)]
