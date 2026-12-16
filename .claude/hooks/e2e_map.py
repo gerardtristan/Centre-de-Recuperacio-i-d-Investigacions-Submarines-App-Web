@@ -935,7 +935,7 @@ MAP = {
         "apps/payments/remittance_views.py",
         "apps/payments/providers/__init__.py",
     ),
-    # P2 dashboard (T-DX-220): una sola adreça, títols sense enllaç, inscripcions per mes, safata de contacte i saldos negatius.
+    # P2 dashboard (T-DX-220): una adreça, títols sense enllaç, inscripcions per mes, saldos.
     "test_dashboard_p2.py": (
         "apps/dashboard/views.py",
         "apps/dashboard/panels.py",
