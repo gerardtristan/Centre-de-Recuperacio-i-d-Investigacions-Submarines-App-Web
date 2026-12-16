@@ -658,7 +658,7 @@ def _apply_leave(locked, *, by, request=None) -> None:
         member,
         effective_on,
         by=by,
-        reason=_("Baixa amb data efectiva %(date)s (RN-M01-20).") % {"date": date},
+        reason=_("Baixa amb data efectiva %(date)s.") % {"date": date},
     )
     _change_status(
         member,

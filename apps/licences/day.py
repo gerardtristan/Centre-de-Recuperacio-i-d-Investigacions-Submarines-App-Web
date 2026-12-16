@@ -23,7 +23,7 @@ from .services import notify_refund
 
 ACTION_LAPSED = "licences.lapsed"
 SYSTEM = audit.system("licences.lapse_overdue")
-REASON = "No tramitada a temps (RN-M06-20)"
+REASON = "No tramitada a temps"  # RN-M06-20
 
 
 def lapse_overdue(today: datetime.date | None = None) -> int:

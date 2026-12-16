@@ -62,7 +62,7 @@ def on_payment_saved(sender, instance: Payment, created: bool, **kwargs) -> None
             raise ValidationError(attempts.MANUAL_IN_FLIGHT) from None
         # P-137 (opció per defecte): una targeta o un Bizum encara en curs ocupa l'únic lloc del
         # càrrec. El càrrec queda pagat igualment; el rebut, no, i el tresorer ho veu al registre.
-        reason = "P-137: pagament confirmat amb un altre intent en curs; sense rebut"
+        reason = "Pagament confirmat amb un altre intent en curs; sense rebut"
         audit.record(RECEIPT_PENDING, actor=by, target=charge, reason=reason)
         return
     receipts.issue(attempt)

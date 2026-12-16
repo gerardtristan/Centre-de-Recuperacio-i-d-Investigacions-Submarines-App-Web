@@ -17,7 +17,7 @@ Aprovar:
     `fees.issue_annual_fee` (número d'ordre de la P-54, sortida E), venciment el dia de
     l'aprovació; passa a actiu quan es confirma el pagament (`services.on_fee_paid`);
   - un exempt per edat (068, P-57 opció 1) passa a «actiu» en aprovar-lo, sense quota ni càrrec
-    de 0 €, amb el motiu «Sense quota exigible (RN-M01-65)» i amb carnet (Q-001, Q-002).
+    de 0 €, amb el motiu «Sense quota exigible» (RN-M01-65) i amb carnet (Q-001, Q-002).
 - **Acceptacions (Q-044):** les del sol·licitant passen a `core.Consent` amb la versió exacta que
   va acceptar i la referència a la sol·licitud; les del representant es queden a la sol·licitud,
   excepte el consentiment d'imatges d'un menor de 14 anys, que va a la persona del menor amb el
@@ -99,7 +99,7 @@ APPROVED = "members.join_request.approved"
 REJECTED = "members.join_request.rejected"
 MEMBER_CREATED = "members.member_created"
 REJECTION_TEMPLATE = "alta-rebutjada"
-EXEMPT_REASON = "Sense quota exigible (RN-M01-65)"
+EXEMPT_REASON = "Sense quota exigible"  # RN-M01-65
 
 S = Member.Status
 R = MemberRequest.Status
