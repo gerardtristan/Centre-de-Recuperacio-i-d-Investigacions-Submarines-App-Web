@@ -87,3 +87,11 @@ def test_other_roles_get_not_found(make_admin, page):  # noqa: F811
         assert client.get(url(page)).status_code == 404
         assert client.post(url(page), {}).status_code == 404
         assert url(page) not in client.get(reverse("administration:website_pages")).content.decode()
+
+
+def test_the_screen_names_permissions_in_words_and_links_the_matrix(admin, scoped, page):
+    """P1-2b (auditoria T-DX-220, fila «/gestio/web/pagines/N/editors/»): cap «WP1a» ni «WP1b», i
+    l'enllaç a la matriu de permisos, on es donen."""
+    html = admin_client(admin).get(url(page)).content.decode()
+    assert "WP1" not in html
+    assert reverse("administration:permission_matrix") in html

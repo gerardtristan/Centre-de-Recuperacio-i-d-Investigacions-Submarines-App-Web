@@ -63,8 +63,10 @@ from django.utils.translation import gettext as _
 
 from apps.core import business_settings, files
 from apps.core.charges import euros
+from apps.core.models import Setting
 
 from . import enrolment, environment_photos
+from .apps import CANCELLATION_TEXT
 from .models import Activity, EnvironmentalPhoto
 
 S = Activity.Status
@@ -139,6 +141,8 @@ class PublicActivity:
     # P-683 (blocs del 07): el preu que veu un visitant, en cèntims, i la primera foto publicable.
     price_cents: int | None = None
     photo: PublicPhoto | None = None
+    # P-988 A (P1-5b): la política de cancel·lació del tipus (un ajust); buida, no surt.
+    cancellation_text: str = ""
 
 
 def _public(today):
@@ -194,7 +198,15 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         sessions=sessions,
         blocks=blocks,
         price_cents=_visitor_price(activity),
+        cancellation_text=_cancellation_text(activity.kind) if detail else "",
     )
+
+
+def _cancellation_text(kind: str) -> str:
+    try:
+        return business_settings.get(f"{CANCELLATION_TEXT}.{kind}").strip()
+    except Setting.DoesNotExist:  # un tipus sense ajust (encara) no té text
+        return ""
 
 
 def _visitor_price(activity) -> int | None:
