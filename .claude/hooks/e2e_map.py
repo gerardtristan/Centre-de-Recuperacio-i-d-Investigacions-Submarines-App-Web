@@ -920,6 +920,13 @@ MAP = {
         "templates/core/setting_detail.html",
         "templates/core/settings_section.html",
     ),
+    # P0-5 (T-DX-220): pagament amb targeta que no es confirma (P-982 A), interruptor apagat.
+    "test_pagament_targeta_no_confirmada.py": (
+        "apps/payments/checkout.py",
+        "apps/payments/tasks.py",
+        "templates/payments/_status.html",
+        "templates/payments/_tramite.html",
+    ),
 }
 
 SECONDS = {
