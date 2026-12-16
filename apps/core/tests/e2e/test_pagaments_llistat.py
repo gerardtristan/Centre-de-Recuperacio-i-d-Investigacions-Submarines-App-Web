@@ -136,7 +136,7 @@ def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactiona
 
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
-    page.get_by_role("link", name="Revisa").click()
+    page.get_by_role("link", name="Revisa").first.click()
     expect(page.get_by_text("Això ho fa el tresorer")).to_be_visible()
     expect(page.get_by_role("button", name="Marca com a pagat")).to_have_count(0)
     expect(page.get_by_role("button", name="Marca com a fallit")).to_be_visible()
