@@ -134,8 +134,11 @@ CREDITOR_FORMAT = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{3}[A-Z0-9]{1,28}")
 
 
 def creditor_identifier() -> str:
-    """El vigent: el de l'ajust, o el de la variable d'entorn si l'ajust és buit."""
-    return business_settings.get(CREDITOR_IDENTIFIER) or settings.SEPA_CREDITOR_IDENTIFIER
+    """El vigent: el de l'ajust, o el de la variable d'entorn si l'ajust és buit. Sense espais i
+    en majúscules, com es desa l'ajust: s'ha de poder comparar amb el dels mandats (T-DX-270)."""
+    return normalise_creditor(
+        business_settings.get(CREDITOR_IDENTIFIER) or settings.SEPA_CREDITOR_IDENTIFIER
+    )
 
 
 def normalise_creditor(value):
