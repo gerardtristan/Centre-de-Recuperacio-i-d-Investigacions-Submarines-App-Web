@@ -207,6 +207,7 @@ MAP = {
         "apps/activities/reports.py",
         "templates/activities/report*.html",
     ),
+    "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
