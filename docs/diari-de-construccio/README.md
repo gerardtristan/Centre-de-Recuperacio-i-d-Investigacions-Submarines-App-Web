@@ -837,3 +837,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P1-5b cancel·lació](P1-5b-cancellacio.md) | La fitxa pública diu la política de cancel·lació del tipus (P-988 A) | 16/12/2026 07:08 | e33967df | 4 noves; 1 e2e ampliada | [A comprovar] |
 | [P2 mandat](P2-mandat-sense-configuracio.md) | El mandat no explica al soci la configuració del club que falta | 16/12/2026 07:15 | cc8142c2 | 1 adaptada; 1 e2e adaptada | [A comprovar] |
 | [P1-2b permisos](P1-2b-codis-permisos.md) | La matriu de permisos i «Qui edita» sense codis interns | 16/12/2026 07:27 | 556a2698 | 2 noves; 1 e2e adaptada | [A comprovar] |
+| [T-DX-306](T-DX-306.md) | «Documents de recerca» al menú d'administració, només amb AC14 d'edició (P-545) | 16/12/2026 03:51 | ed59be26 | e2e nova | [A comprovar] |
+| [T-DX-307](T-DX-307.md) | «Tria un fitxer» a la importació de titulacions i al document de recerca; desfer, botó de perill (CF3d) | 16/12/2026 04:25 | 54d3b0e1 | e2e nova | [A comprovar] |
