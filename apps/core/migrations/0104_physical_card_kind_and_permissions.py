@@ -50,9 +50,8 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    # shortcut: depèn de la 0102 només per provar-la; abans de pujar-la, de la 0103 del PILOT.
     dependencies = [
-        ("core", "0102_invoices_notice_exempt_switch_permissions"),
+        ("core", "0103_settings_choice_labels_card_unconfirmed"),
         ("treasury", "0019_moviments_casats"),
     ]
 
