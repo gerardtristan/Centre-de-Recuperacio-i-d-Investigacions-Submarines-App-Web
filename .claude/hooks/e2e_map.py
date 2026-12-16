@@ -214,6 +214,11 @@ MAP = {
         "apps/activities/reports.py",
         "templates/activities/report*.html",
     ),
+    "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
+    "test_tria_fitxer_dx307.py": (
+        "templates/activities/certification_import.html",
+        "templates/activities/research_document_form.html",
+    ),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
