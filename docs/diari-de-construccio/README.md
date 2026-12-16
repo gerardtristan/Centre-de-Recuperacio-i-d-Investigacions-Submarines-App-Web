@@ -826,3 +826,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-306](T-DX-306.md) | «Documents de recerca» al menú d'administració, només amb AC14 d'edició (P-545) | 16/12/2026 03:51 | ed59be26 | e2e nova | [A comprovar] |
 | [T-DX-307](T-DX-307.md) | «Tria un fitxer» a la importació de titulacions i al document de recerca; desfer, botó de perill (CF3d) | 16/12/2026 04:25 | 54d3b0e1 | e2e nova | [A comprovar] |
 | [T-DX-227b](T-DX-227b.md) | Número de carnet i carnet físic darrere d'un interruptor apagat (decisió 119, punts 3 a 7) | 15/12/2026 17:10 | 0393b648 | 16 noves | [A comprovar] |
+| [T-DX-261](T-DX-261.md) | L'inici del soci no posa «Paga ara» a un càrrec amb una targeta sense confirmar i diu «No tornis a pagar», darrere de l'interruptor apagat de la P-982 (auditoria F3, P0-5) | 16/12/2026 07:06 | 81c381aa | 39 unitàries (3 noves) i 3 e2e | [A comprovar] |
