@@ -933,6 +933,15 @@ MAP = {
         "apps/payments/payment_admin_views.py",
         "templates/payments/review_close.html",
     ),
+    # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
+    "test_codis_fora_p12b.py": (
+        "apps/dashboard/indicators.py",
+        "apps/core/views/audit.py",
+        "templates/core/audit_log.html",
+        "templates/payments/payments.html",
+        "apps/payments/remittance_views.py",
+        "apps/payments/providers/__init__.py",
+    ),
 }
 
 SECONDS = {
