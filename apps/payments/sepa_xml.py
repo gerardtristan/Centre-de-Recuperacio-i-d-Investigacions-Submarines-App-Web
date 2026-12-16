@@ -17,7 +17,6 @@ import xml.etree.ElementTree as ET
 from decimal import Decimal
 
 from defusedxml.ElementTree import fromstring
-from django.conf import settings
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
@@ -28,7 +27,7 @@ from apps.core.permissions import has_perm
 from . import crypto
 from .checkout import transfer_iban
 from .guards import requires_charges
-from .mandates import validate_iban
+from .mandates import creditor_identifier, validate_iban
 from .models import DirectDebitItem, DirectDebitRemittance, SepaMandate
 
 FILE_FORMAT = "pain.008.001.02"
@@ -184,7 +183,7 @@ def remittance_file(remittance: DirectDebitRemittance, actor) -> bytes:
     if remittance.status != DirectDebitRemittance.Status.NOTIFIED:
         raise RemittanceNotReady(remittance.status)
     # El compte que rep les remeses és el de les transferències (P-235).
-    creditor, creditor_iban = settings.SEPA_CREDITOR_IDENTIFIER, transfer_iban()
+    creditor, creditor_iban = creditor_identifier(), transfer_iban()
     if not creditor or not creditor_iban:
         raise NotConfigured
     items = list(

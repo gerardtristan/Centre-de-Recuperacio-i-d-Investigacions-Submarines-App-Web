@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block cos_classe %}cos-estret{% endblock %}
+{# T-DX-265 (P-944, opció B; RGPD, art. 13 i 14): la política de privacitat vigent, l'enllaç de l'avís del primer correu d'una persona que pot haver donat d'alta o inscrit una altra. #}
+{# Seguretat i privacitat: pàgina pública (declarada a PUBLIC_ROUTES). Només el text publicat (M12), amb la versió; no llegeix ni mostra cap dada de la sessió ni del compte; cap formulari. Sense cap versió publicada, «no trobat». #}
+{% block title %}{% translate "Política de privacitat" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <section class="textos-legals" aria-labelledby="politica-titol">
+    <h1 id="politica-titol">{% translate "Política de privacitat" %}</h1>
+    <p class="text-2">{% blocktranslate with version=text.version day=text.published_at|date:"d/m/Y" %}Versió {{ version }}, publicada el {{ day }}.{% endblocktranslate %}</p>
+    <article>{{ text.content|linebreaks }}</article>
+  </section>
+  <p class="enllacos"><a href="{% url 'core:home' %}">{% translate "Tornar a l'inici" %}</a></p>
+{% endblock %}

@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 
 from . import views
-from .views import guest, pwa
+from .views import guest, legal_texts, pwa
 
 app_name = "core"
 
@@ -19,6 +19,8 @@ urlpatterns = [
     path("convidat/<str:token>/", guest.guest_link_view, name="guest_link"),
     # Ajuda per instal·lar-la a l'iPhone (041; 079, A-28; T-M01-45): pública, només text.
     path("ajuda/iphone/", pwa.install_help_iphone, name="install_help_iphone"),
+    # La política de privacitat vigent (T-DX-265; P-944, B): pública, l'enllaç dels correus.
+    path("politica-de-privacitat/", legal_texts.privacy_view, name="privacy"),
 ]
 
 # Emmagatzematge local que imita Scaleway: només fora de producció (decisió 010).
