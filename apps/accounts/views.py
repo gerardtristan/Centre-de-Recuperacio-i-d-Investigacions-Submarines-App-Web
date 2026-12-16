@@ -11,7 +11,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_not_required
-from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
@@ -53,6 +52,7 @@ from .security import (
     serialized_attempts,
 )
 from .sessions import (
+    ENTRY_CHROME,
     clear_pending,
     complete_login,
     delete_session_hint,
@@ -71,10 +71,6 @@ logger = logging.getLogger("cris.security")
 NAMESPACE = {AREA_PERSONAL: "accounts", AREA_ADMIN: "administration"}
 HOME = {AREA_PERSONAL: "core:home", AREA_ADMIN: "administration:home"}
 BAD_CODE = _("El codi no és correcte.")
-# MILLORES A1: una pantalla d'entrada no pinta cap menú ni barra lateral encara que hi hagi una
-# sessió oberta d'una altra àrea: la plantilla base veu un usuari anònim i cap menú d'administració.
-# La sessió oberta no es toca. El context de la vista preval sobre els processadors de context.
-ENTRY_CHROME = {"user": AnonymousUser(), "admin_nav": None}
 
 
 def _url(area, name):
@@ -365,7 +361,7 @@ def verify_email_view(request):
     if state == "invalid":
         request.session.pop(email_links.VERIFY_SESSION_KEY, None)
     # T-M01-53: si el compte es va crear en aquest navegador, l'entrada torna on volia anar.
-    context = {"state": state, "form": form, "texts": texts,
+    context = {**ENTRY_CHROME, "state": state, "form": form, "texts": texts,
                "next": request.session.get("signup_next", "")}  # fmt: skip
     return _same_origin_referrer(render(request, "accounts/verify_email.html", context))
 
@@ -448,9 +444,11 @@ def password_reset_request_view(request):
     if request.method == "POST" and form.is_valid():
         email_links.request_password_reset(request, form.cleaned_data["email"])
         return render(
-            request, "accounts/password_reset_request.html", {"sent": _reset_sent_message()}
+            request,
+            "accounts/password_reset_request.html",
+            {**ENTRY_CHROME, "sent": _reset_sent_message()},
         )
-    return render(request, "accounts/password_reset_request.html", {"form": form})
+    return render(request, "accounts/password_reset_request.html", {**ENTRY_CHROME, "form": form})
 
 
 @login_not_required
@@ -475,7 +473,7 @@ def resend_verification_view(request):
     return render(
         request,
         "accounts/resend_verification.html",
-        {"message": message, "sent": bool(sent), "expired": not sent},
+        {**ENTRY_CHROME, "message": message, "sent": bool(sent), "expired": not sent},
     )
 
 
@@ -499,7 +497,11 @@ def password_reset_view(request):
         request.session.pop(email_links.RESET_SESSION_KEY, None)
     state = "done" if result.done else "ready" if result.account else "invalid"
     return _same_origin_referrer(
-        render(request, "accounts/password_reset.html", {"state": state, "form": result.form})
+        render(
+            request,
+            "accounts/password_reset.html",
+            {**ENTRY_CHROME, "state": state, "form": result.form},
+        )
     )
 
 
@@ -525,7 +527,11 @@ def invitation_view(request):
     if state != "ready":
         request.session.pop(invitations.SESSION_KEY, None)
     return _same_origin_referrer(
-        render(request, "accounts/invitation.html", {"state": state, "form": result.form})
+        render(
+            request,
+            "accounts/invitation.html",
+            {**ENTRY_CHROME, "state": state, "form": result.form},
+        )
     )
 
 
