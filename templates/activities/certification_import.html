@@ -72,4 +72,36 @@
       {% endif %}
     </div>
   </form>
+
+  {# P-445 i P-923: desfer una importació esborra les seves titulacions, amb motiu i registre; si alguna ja s'ha verificat o té una foto o una tramitació, el servidor no desfà res. Només amb la importació activada. #}
+  {% if batches %}
+    <section aria-labelledby="importacions-titol">
+      <h2 id="importacions-titol">{% translate "Importacions fetes" %}</h2>
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Importacions de titulacions de Cluber" %}</caption>
+        <thead><tr><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Importades" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Desfer" %}</th></tr></thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr>
+              <th scope="row" class="cel-nom"><time datetime="{{ batch.confirmed_at|date:'c' }}">{{ batch.confirmed_at|date:"d/m/Y H:i" }}</time></th>
+              <td data-etiqueta="{% translate 'Importades' %}">{{ batch.new_count }}</td>
+              <td data-etiqueta="{% translate 'Estat' %}">{% if batch.status == "undone" %}<span class="estat estat-neutre">{% translate "Desfeta" %}</span>{% else %}<span class="estat estat-ok">{% translate "Feta" %}</span>{% endif %}</td>
+              <td data-etiqueta="{% translate 'Desfer' %}">
+                {% if allowed and batch.status == "confirmed" %}
+                  <form class="formulari" method="post" action="{% url 'administration:certification_import_undo' batch.pk %}">
+                    {% csrf_token %}
+                    <div class="camp">
+                      <label for="motiu-{{ batch.pk }}">{% translate "Motiu" %}</label>
+                      <input type="text" id="motiu-{{ batch.pk }}" name="motiu" maxlength="300" required>
+                    </div>
+                    <div class="accions"><button class="boto" type="submit">{% translate "Desfés la importació" %}</button></div>
+                  </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
 {% endblock %}

@@ -15,6 +15,8 @@ STANDALONE = {
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    # P-545: sense entrada fins que DISSENY la pengi de «Resultats ambientals» (navigation.py).
+    "administration:research_document_upload",
     "administration:login",
     "administration:login_totp",
     "administration:logout",
@@ -40,6 +42,7 @@ STANDALONE = {
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
     "administration:certification_import",  # T-M02-31, fins que DISSENY la pengi del menú
+    "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
 }
 
 

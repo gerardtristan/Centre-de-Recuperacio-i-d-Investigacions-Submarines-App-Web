@@ -1105,6 +1105,7 @@ class PrivateFile(models.Model):
         GRANT_PACKAGE = "grant_package", _("Paquet de justificació d'un ajut")
         CERTIFICATION_PHOTO = "certification_photo", _("Foto del carnet d'una titulació")  # 104
         ENVIRONMENT_PHOTO = "environment_photo", _("Foto d'una sortida de medi ambient")  # P-41
+        RESEARCH_DOCUMENT = "research_document", _("Document de recerca")  # P-545 (115)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     storage_key = models.CharField(_("clau a l'emmagatzematge"), max_length=100, unique=True)
@@ -1140,6 +1141,7 @@ class PrivateFile(models.Model):
                         "grant_package",
                         "certification_photo",
                         "environment_photo",
+                        "research_document",
                     ]
                 ),
                 name="private_file_kind_valid",
@@ -1206,6 +1208,7 @@ class ImportBatch(UndeletableModel):
         BANK_STATEMENT = "bank_statement", _("Extracte bancari")
         LICENCES = "licences", _("Llicències del 01")  # pas únic del 06 (P-M06-H, T-M06-14)
         EQUIPMENT = "equipment", _("Inventari de material")  # càrrega inicial del 03 (T-M03-17)
+        CERTIFICATIONS = "certifications", _("Titulacions de Cluber")  # T-M02-31 (decisió 115)
 
     class Status(models.TextChoices):
         PREVIEW = "preview", _("Previsualització")
@@ -1249,7 +1252,9 @@ class ImportBatch(UndeletableModel):
         verbose_name_plural = _("lots d'importació")
         constraints = [
             models.CheckConstraint(
-                condition=Q(kind__in=["cluber", "bank_statement", "licences", "equipment"]),
+                condition=Q(
+                    kind__in=["cluber", "bank_statement", "licences", "equipment", "certifications"]
+                ),
                 name="importbatch_kind_valid",
             ),
             models.CheckConstraint(
