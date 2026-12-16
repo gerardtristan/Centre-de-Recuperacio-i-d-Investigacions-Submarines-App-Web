@@ -178,8 +178,9 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
         finally:
             self.migrate_back(leaves)  # sense perdre les dades de les migracions
         after = dict(Setting.objects.filter(module="payments").values_list("key", "pk"))
-        # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982, +1 decisió 121
-        assert after == before and len(after) == 17
+        # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982, +1 decisió 121,
+        # +1 P-935 (T-DX-266)
+        assert after == before and len(after) == 18
         # RN-M05b-24: un Bizum que ja era en curs en desplegar conserva els 15 minuts.
         assert Attempt.objects.get(pk=bizum.pk).ui_timeout_minutes == 15
 
