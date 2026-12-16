@@ -1,4 +1,4 @@
-"""T-DX-269: la carpeta temporal dels fitxers privats de les proves s'esborra quan acaba el procés."""
+"""T-DX-269: la carpeta temporal dels fitxers privats de les proves s'esborra en acabar."""
 
 import os
 import subprocess
@@ -13,7 +13,7 @@ SCRIPT = (
 
 def test_la_carpeta_de_fitxers_de_proves_no_queda_al_disc():
     env = {**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings.test"}
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 (ordre fixa d'aquesta prova)
         [sys.executable, "-c", SCRIPT], capture_output=True, text=True, env=env, check=True
     )
     folder = Path(result.stdout.strip())
