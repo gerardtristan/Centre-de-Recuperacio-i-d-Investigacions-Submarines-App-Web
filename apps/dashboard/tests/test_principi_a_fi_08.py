@@ -72,7 +72,7 @@ def test_ca_m08_02_no_personal_data_of_the_seed_in_any_panel_or_period(seeded):
         for panel in PANELS:
             for period in views.PERIODS:
                 url = reverse("administration:dashboard_panel", args=[panel])
-                response = client.get(url, {"periode": period})
+                response = client.get(url, {"periode": period}, follow=True)  # general: 302
                 assert response.status_code == 200, (login, panel, period)
                 html = response.content.decode()
                 assert not _leaks(html, values), (login, panel, period, _leaks(html, values))

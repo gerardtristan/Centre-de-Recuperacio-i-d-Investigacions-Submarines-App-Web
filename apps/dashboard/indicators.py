@@ -97,6 +97,7 @@ GRANTS = ("grants.view", "administration:grants_calendar")  # AJ3
 TREASURY = ("treasury.view", "administration:treasury_accounts")  # T1
 WITHOUT_INVOICE = ("expenses.pay", "administration:expenses_without_invoice")  # MG2
 MANDATES = ("payments.mandates.view", "administration:payments_campaign")  # A4
+CONTACT = ("website.contact", "administration:website_contact")  # WP5, la safata de contacte
 
 
 def _i(code, panels, name, definition, source, unit, kind, detail=("", "")):
@@ -177,7 +178,8 @@ CATALOG = _catalog(
          "període."),
        "activities.stats", "percent", "people", ACTIVITY_REPORTS),
     _i("weekly_enrolments", ("activity",), _("Inscripcions per setmana"),
-       _("Inscripcions confirmades de cada setmana del període."),
+       _("Inscripcions confirmades de cada setmana del període; si el període té massa "
+         "setmanes, de cada mes."),
        "activities.stats", "count", "people", ACTIVITY_REPORTS),
     _i("equipment_in_use", ("activity",), _("Material en ús"),
        _("Equips en ús (lliurats i no retornats) o assignats avui, segons l'estoc del material; "
@@ -203,7 +205,7 @@ CATALOG = _catalog(
        "website.counts", "count", "people"),
     _i("pending_contact_messages", ("communication",), _("Missatges de contacte pendents"),
        _("Missatges del formulari de contacte que encara no s'han respost."),
-       "website.counts", "count", "other"),
+       "website.counts", "count", "other", CONTACT),
     _i("conference_attendees", ("communication",), _("Assistents a conferències"),
        _("Assistents a les conferències fetes dins del període (quan existeixi l'11)."),
        "history.attendees", "count", "people"),
