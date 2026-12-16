@@ -23,8 +23,9 @@ from django.urls import reverse
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
-from apps.core import audit
-from apps.core.models import AuditEntry, Charge, Person, Role
+from apps.core import audit, business_settings
+from apps.core import charges as core_charges
+from apps.core.models import AuditEntry, Charge, Department, Person, Role
 from apps.core.permissions import has_perm
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_access import PUBLIC_ROUTES, _routes
@@ -36,10 +37,19 @@ from apps.members import (
     licences,
     member_edit,
     member_requests,
+    physical_cards,
     services,
 )
+from apps.members import settings as member_settings
 from apps.members.fee_rules import local_today
-from apps.members.models import LicenceRecord, Member, MemberRequest, MembershipType
+from apps.members.models import (
+    LicenceRecord,
+    Member,
+    MemberCard,
+    MemberRequest,
+    MembershipType,
+    PhysicalCardOrder,
+)
 from apps.members.permissions import ACTIONS, OWN, PUBLIC, ROUTES
 from conftest import PASSWORD
 
@@ -67,6 +77,7 @@ OBJECT_FOR_ROUTE = {
     "administration:member_request_detail": "leave",
     "administration:fee_payment_reviewed": "fee",  # 079 (A-17): el paràmetre és una quota
     "administration:membership_type_edit": "membership_type",  # T-M01-52
+    "administration:physical_card_delivered": "physical_order",  # T-DX-227b
 }
 _numbers = iter(range(500, 10_000))
 
@@ -156,7 +167,29 @@ def world(make_admin):  # noqa: F811
             own, period=2026, due_on=datetime.date(2026, 3, 1), by=issuer
         ),
         personal=personal,
+        physical_order=a_physical_order(other, own, issuer, make_admin(Role.Code.ADMINISTRATOR)),
     )
+
+
+def a_physical_order(member, own, by, admin):
+    """T-DX-227b: interruptor encès amb preu, un carnet per al soci propi (la tria del físic
+    no fa 404) i una comanda sense pagar d'un altre (la ruta de lliurar tampoc)."""
+    business_settings.change(member_settings.PHYSICAL_CARD_ENABLED, True, admin)
+    business_settings.change(
+        member_settings.PHYSICAL_CARD_PRICE, 1500, admin, "Preu inventat", local_today()
+    )
+    MemberCard.objects.create(member=own, token_hash="1" * 64, version=1)
+    card = MemberCard.objects.create(member=member, token_hash="0" * 64, version=1)
+    charge = core_charges.create_charge(
+        member.person,
+        kind=Charge.Kind.CARD,
+        amount_cents=1500,
+        concept="Carnet físic inventat",
+        origin=physical_cards.ORIGIN,
+        by=by,
+        department=Department.objects.get(name=Department.GENERAL),
+    )
+    return PhysicalCardOrder.objects.create(card=card, charge=charge, delivery_days=30)
 
 
 def account_for(make_admin, world, who):  # noqa: F811

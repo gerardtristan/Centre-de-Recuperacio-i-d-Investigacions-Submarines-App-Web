@@ -57,3 +57,9 @@ def test_p982_unconfirmed_card_payment_says_do_not_pay_again(
     capture("1-targeta-no-confirmada")
     attempt.refresh_from_db()
     assert attempt.status == PaymentAttempt.Status.TO_REVIEW
+
+    # T-DX-261: l'inici diu el mateix i no hi posa «Paga ara» per a aquest càrrec.
+    page.goto(f"{base_url}/")
+    expect(page.locator("main")).to_contain_text(DONT_PAY)
+    expect(page.locator("main").get_by_role("link", name="Paga ara")).to_have_count(0)
+    capture("2-inici-targeta-no-confirmada")
