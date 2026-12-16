@@ -912,6 +912,14 @@ MAP = {
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
     ),
+    # P1-2a (T-DX-220): ajustos sense codis i els 11 ajustos sense nom (P-992 A).
+    "test_ajustos_sense_codis_992.py": (
+        "apps/core/views/business_settings.py",
+        "apps/core/business_settings.py",
+        "apps/core/permission_catalog.py",
+        "templates/core/setting_detail.html",
+        "templates/core/settings_section.html",
+    ),
 }
 
 SECONDS = {
