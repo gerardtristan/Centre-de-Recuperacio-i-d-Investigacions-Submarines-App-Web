@@ -63,6 +63,7 @@ ROUTES = {
     "members:fee_instalments": OWN,  # T-M01-49: triar els terminis d'una quota pròpia
     "members:card": OWN,
     "members:card_renew": OWN,
+    "members:card_physical": OWN,  # decisió 119: el carnet físic del propi carnet
     "members:change_type": OWN,
     # 079 (RN-M01-93, punt 4): retirar el pas a simpatitzant propi mentre és pendent. Només POST.
     "members:change_type_withdraw": OWN,
@@ -83,6 +84,9 @@ ROUTES = {
     "administration:member_invite": _both((M2, WRITE), (P4, READ)),
     # 079 (A-21, RN-M01-92): revocar el carnet d'un soci amb motiu.
     "administration:member_card_revoke": _both((P21, WRITE), (P4, READ)),
+    # Decisió 119 (punt 6): les comandes de carnet físic, amb P21 (la secretaria).
+    "administration:physical_card_orders": _both((P21, WRITE), (P4, READ)),
+    "administration:physical_card_delivered": _both((P21, WRITE), (P4, READ)),
     # 081, punt 24 (P-52): restabliment presencial del doble factor del compte personal.
     "administration:member_totp_reset": _both((M2, WRITE), (P4, READ)),
     # 081, punt 16: C1 el comprova el servei (`birth_date.can_check`).

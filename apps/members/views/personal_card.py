@@ -21,13 +21,15 @@ Decisió 079 (RN-M01-85 i 92):
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .. import cards, services
+from .. import cards, physical_cards, services
 from .. import settings as member_settings
 from ..cards import CardNotAllowed
 from ..fee_rules import local_today
@@ -63,6 +65,7 @@ def card_view(request):
         "can_request": cards.may_request_new_card(loaded),
         "offline_copy_days": cards.OFFLINE_COPY_DAYS,
         "club_tax_id": settings.CLUB_TAX_ID,
+        "card_number": physical_cards.card_number(card),  # decisió 119: amb l'interruptor
     }
     return render(request, "members/personal_card.html", context)
 
@@ -85,6 +88,30 @@ def card_renew_view(request):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, _("Tens un carnet nou. El codi QR de l'anterior ja no és vàlid."))
+        # Decisió 119 (punt 4): primer el digital; després, la tria del físic si es pot.
+        if physical_cards.can_order(cards.load_member(member.pk)):
+            return redirect("members:card_physical")
     response = redirect("members:card")
     response.status_code = 303
     return response
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def card_physical_view(request):
+    """Decisió 119 (punt 4): «Només digital» o «També físic» per al carnet vigent del soci de la
+    sessió. Sense oferta (interruptor apagat o preu 0) o ja demanat, «no trobat»."""
+    member = _own_member_or_404(request)
+    loaded = cards.load_member(member.pk)
+    if not physical_cards.can_order(loaded):
+        raise Http404
+    if request.method == "POST":
+        try:
+            created = physical_cards.order(member, by=request.user, request=request)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            return redirect("payments:charge", created.charge_id)
+    card = cards.active_card(loaded)
+    context = {"offer": physical_cards.offer(), "card_number": physical_cards.card_number(card)}
+    return render(request, "members/personal_card_physical.html", context)
