@@ -64,6 +64,20 @@ def test_the_list_links_to_the_close_page(treasurer, to_review):  # noqa: F811
     assert close_url(to_review) in html(client_for(treasurer))
 
 
+def test_the_full_list_also_links_a_row_to_review(treasurer, to_review):  # noqa: F811
+    # La taula «Tots els intents» porta el mateix «Revisa» que la de dalt (dues vegades al total).
+    page = html(client_for(treasurer))
+    assert page.count(f'href="{close_url(to_review)}"') == 2
+    done = reviews.close(to_review, outcome=FAILED, note=NOTE, by=treasurer)
+    assert done and close_url(to_review) not in html(client_for(treasurer))  # ja no és «a revisar»
+
+
+def test_the_full_list_has_no_review_link_without_edit(treasurer, to_review, monkeypatch):  # noqa: F811
+    # Amagar-lo no és el control (la ruta demana B6 amb edició); aquí només es veu que no surt.
+    monkeypatch.setattr(payment_admin_views, "has_perm", lambda *args, **kwargs: False)
+    assert close_url(to_review) not in html(client_for(treasurer))
+
+
 def test_service_refuses_without_the_permission(make_admin, to_review):  # noqa: F811
     with pytest.raises(Http404):
         reviews.close(to_review, outcome=FAILED, note=NOTE, by=make_admin(R.SECRETARY))
