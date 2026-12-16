@@ -1105,6 +1105,24 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL},
     ),
+    # P-982 (decisió 117; P0-5 de l'auditoria del disseny): el pagament amb targeta que no es
+    # confirma. L'interruptor i els minuts, el Tresorer i l'Administrador (com AJ5b-10).
+    _perm(
+        "settings.edit.payments.card_unconfirmed_review_enabled",
+        "AJ5b-13",
+        _("Passar a revisar un pagament amb targeta que el banc no confirma"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
+    _perm(
+        "settings.edit.payments.card_unconfirmed_minutes",
+        "AJ5b-14",
+        _("Minuts sense confirmació del banc abans de passar un pagament amb targeta a revisar"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
     _perm(
         "settings.edit.payments.max_direct_debit_attempts",
         "AJ5b-5",
@@ -1213,7 +1231,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.licences.first_licence_type",
         "AJ06-5",
-        _("Tipus de la primera llicència d'un alumne nou (P-530)"),
+        _("Tipus de la primera llicència d'un alumne nou"),
         requires=("settings.section.licences",),
         initial={R.SECRETARY: _ALL, R.TREASURER: _ALL},
         touches_money=True,
@@ -1826,7 +1844,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.activities.included_licence_expense_category",
         "AJ02-11",
-        _("Categoria de despesa de la primera llicència inclosa al curs (VC-60)"),
+        _("Categoria de despesa de la primera llicència inclosa al curs"),
         requires=("settings.section.activities",),
         initial={R.TREASURER: _ALL},
         touches_money=True,
@@ -1834,7 +1852,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.activities.homologation_department",
         "AJ02-12",
-        _("Departament de l'ingrés d'una homologació (VC-61)"),
+        _("Departament de l'ingrés d'una homologació"),
         requires=("settings.section.activities",),
         initial={R.TREASURER: _ALL},
         touches_money=True,
@@ -1843,9 +1861,26 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.activities.reminder_days_before",
         "AJ02-23",
-        _("Dies abans d'una sessió o sortida que surt el recordatori (VC-23)"),
+        _("Dies abans d'una sessió o sortida que surt el recordatori"),
         requires=("settings.section.activities",),
         initial={R.SECRETARY: _ALL},
+    ),
+    # P-992 (decisió 117): sense cap cel·la nova; l'edita qui ja té «Sí» a tot l'apartat, i
+    # l'administrador la pot donar a l'editor de la matriu.
+    _perm(
+        "settings.edit.activities.environment_photos_enabled",
+        "AJ02-26",
+        _("Fotos de les sortides de medi ambient (opció de la junta)"),
+        requires=("settings.section.activities",),
+        touches_personal_data=True,
+    ),
+    # P-988 (decisió 117): el text de cancel·lació de cada tipus d'activitat
+    # (`activities.cancellation_text.<tipus>`, família del 02). Sense cap cel·la (P-992).
+    _perm(
+        "settings.edit.activities.cancellation_text",
+        "AJ02-27",
+        _("Política de cancel·lació"),
+        requires=("settings.section.activities",),
     ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
@@ -2054,6 +2089,69 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # P-992 (decisió 117): deu ajustos de la web sense nom ni permís propi. Sense cap cel·la nova:
+    # els edita qui ja té «Sí» a tot l'apartat, i l'administrador els pot donar a l'editor.
+    _perm(
+        "settings.edit.website.youtube_enabled",
+        "AJ07-15",
+        _("Vídeos de YouTube a la web"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.youtube_notice",
+        "AJ07-16",
+        _("Avís abans de carregar un vídeo de YouTube"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.video_upload_enabled",
+        "AJ07-17",
+        _("Pujar vídeos propis a la web"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.autosave_seconds",
+        "AJ07-18",
+        _("Segons entre desades automàtiques de l'editor de la web"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.upload_max_mb",
+        "AJ07-19",
+        _("Mida màxima d'un fitxer pujat a la web (MB)"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.pdf_uploads_enabled",
+        "AJ07-20",
+        _("Pujar PDF a la web"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.news_page_size",
+        "AJ07-21",
+        _("Notícies per pàgina"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.unknown_author",
+        "AJ07-22",
+        _("Autor que es mostra quan no se sap qui ha fet la foto"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.join_emails_enabled",
+        "AJ07-23",
+        _("Correus de seguiment per fer-se soci"),
+        requires=("settings.section.website",),
+    ),
+    _perm(
+        "settings.edit.website.client_exception_enabled",
+        "AJ07-24",
+        _("Excepció de client al butlletí (qui no és soci i ha pagat)"),
+        requires=("settings.section.website",),
+        touches_personal_data=True,
+    ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
     # DB1 dona només xifres agregades, mai cap dada personal ni cap pantalla de detall.
     _perm(
@@ -2100,7 +2198,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.dashboard.min_group_size",
         "AJ08-2",
-        _("Mida mínima d'un grup al dashboard (P-487)"),
+        _("Mida mínima d'un grup al dashboard"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
@@ -2121,14 +2219,14 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "settings.edit.dashboard.weekly_max_weeks",
         "AJ08-5",
-        _("Màxim de setmanes de les inscripcions per setmana al dashboard (P-833)"),
+        _("Màxim de setmanes de les inscripcions per setmana al dashboard"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.dashboard.total_rounding_step",
         "AJ08-6",
-        _("Pas d'arrodoniment dels totals amb grups amagats al dashboard (P-847)"),
+        _("Pas d'arrodoniment dels totals amb grups amagats al dashboard"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

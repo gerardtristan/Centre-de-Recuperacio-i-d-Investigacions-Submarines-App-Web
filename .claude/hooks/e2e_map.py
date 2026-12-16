@@ -1026,6 +1026,21 @@ MAP = {
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
     ),
+    # P1-2a (T-DX-220): ajustos sense codis i els 11 ajustos sense nom (P-992 A).
+    "test_ajustos_sense_codis_992.py": (
+        "apps/core/views/business_settings.py",
+        "apps/core/business_settings.py",
+        "apps/core/permission_catalog.py",
+        "templates/core/setting_detail.html",
+        "templates/core/settings_section.html",
+    ),
+    # P0-5 (T-DX-220): pagament amb targeta que no es confirma (P-982 A), interruptor apagat.
+    "test_pagament_targeta_no_confirmada.py": (
+        "apps/payments/checkout.py",
+        "apps/payments/tasks.py",
+        "templates/payments/_status.html",
+        "templates/payments/_tramite.html",
+    ),
 }
 
 SECONDS = {
