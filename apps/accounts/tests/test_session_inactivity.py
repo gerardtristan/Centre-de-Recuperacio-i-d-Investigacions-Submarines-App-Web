@@ -187,3 +187,31 @@ def test_no_template_polls_without_marking_the_request_as_automatic():
             if polling.search(line) and "X-CRIS-Automatica" not in line:
                 offenders.append(f"{path.name}: {line.strip()}")
     assert offenders == []
+
+
+def test_a_member_with_a_session_who_opens_the_administration_is_not_told_it_expired(
+    login_as, personal_account
+):
+    """F4 (auditoria de disseny, P0-3): la sessió del soci és vàlida, però no serveix per a
+    l'administració. Ha d'anar a l'entrada d'administració sense «La sessió ha caducat», i la
+    galeta auxiliar no s'esborra (si no, la caducitat de debò ja no s'avisaria)."""
+    client = login_as(personal_account, "personal")
+    client.get(reverse(PERSONAL_HOME))
+    assert client.cookies[SESSION_HINT_COOKIE].value == "1"
+
+    response = client.get(reverse(ADMIN_HOME))
+    assert response.status_code == 302
+    assert response["Location"].startswith(reverse("administration:login"))
+    assert SESSION_HINT_COOKIE not in response.cookies
+
+    htmx = client.get(reverse(ADMIN_HOME), headers={"HX-Request": "true"})
+    assert htmx.status_code == 401
+    assert htmx["HX-Redirect"] == reverse("administration:login")
+
+    # La sessió del soci continua oberta i, si caduca de debò, encara s'avisa.
+    assert client.get(reverse(PERSONAL_HOME)).status_code == 200
+    _expire_on_the_server(client)
+    _browser_drops_the_session_cookie(client)
+    expired = client.get(reverse(PERSONAL_HOME))
+    assert expired.status_code == 401
+    assert EXPIRED in expired.content.decode()

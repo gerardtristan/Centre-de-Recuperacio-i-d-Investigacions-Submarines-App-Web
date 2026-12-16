@@ -27,6 +27,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.forms import RecoveryRequestForm
+from apps.accounts.sessions import is_signed_in_member
 
 from .. import guest_links
 from ..charges import euros
@@ -65,6 +66,10 @@ def guest_link_view(request, token):
 def guest_view(request):
     link = guest_links.for_request(request)
     if link is None:
+        if is_signed_in_member(request):
+            # F13 (T-DX-225): un soci paga des de l'àrea de socis; «Demana un enllaç nou» no és
+            # per a ell. Un enllaç que funciona s'obre igual (pot pagar el d'una altra persona).
+            return redirect("core:home")
         return _private(render(request, "core/guest.html", {"state": "invalid"}))
     context = {
         "state": "open",

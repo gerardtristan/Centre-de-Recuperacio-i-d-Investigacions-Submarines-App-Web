@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n vigencia %}
-{# T-M01-16: les meves quotes (C8; CA-M01-12; L-M01-09). Només les quotes del soci de la sessió. L'estat general és el de la T-M01-15 (070); sense regla (pagaments parcials, P-61), no es mostra res. El rebut és del 05b (RN-M05b-19). #}
+{# T-M01-16: les meves quotes (C8; CA-M01-12; L-M01-09). Només les quotes del soci de la sessió. L'estat general és el de la T-M01-15 (070); sense regla (pagaments parcials, P-61), no es mostra res. El rebut és del 05b (RN-M05b-19). T-DX-224a (F10): una pendent té «Paga ara» (la pantalla de pagament del 05b torna a comprovar que el càrrec és seu); una retornada no es pot pagar fins que la tresoreria decideix el reintent o l'alternativa (T-M05b-12), i la pàgina ho diu. #}
 {% block title %}{% translate "Les meves quotes" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio">{% translate "Quotes" %}</p>
@@ -20,11 +20,12 @@
             <th scope="row" class="cel-nom">{{ row.fee.charge.concept }}{% if row.fee.period|stringformat:"s" not in row.fee.charge.concept %} <span class="text-2">({{ row.fee.period }})</span>{% endif %}</th>
             <td data-etiqueta="{% translate 'Import' %}">{{ row.amount }}</td>
             <td data-etiqueta="{% translate 'Estat' %}">{% include "members/_charge_status.html" with charge=row.fee.charge paid_on=row.paid_on %}</td>
-            <td class="cel-accions"><a href="{% url 'members:fee_detail' row.fee.pk %}">{% translate "Detall" %}<span class="visualment-amagat"> · {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a></td>
+            <td class="cel-accions">{% if row.fee.charge.status == "pending" %}<a class="boto boto-principal" href="{% url 'payments:charge' row.fee.charge_id %}">{% translate "Paga ara" %}<span class="visualment-amagat"> · {{ row.fee.charge.concept }}</span></a> {% endif %}<a href="{% url 'members:fee_detail' row.fee.pk %}">{% translate "Detall" %}<span class="visualment-amagat"> · {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a></td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
+    {% if returned %}<div class="avis avis-avis"><strong>{% translate "El banc ha retornat el rebut d'una quota." %}</strong> {% translate "La tresoreria decidirà si el torna a passar pel banc o si t'envia per correu un enllaç per pagar-lo." %}</div>{% endif %}
   {% else %}
     <p>{% translate "Encara no tens cap quota." %}</p>
   {% endif %}

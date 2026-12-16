@@ -255,7 +255,7 @@ def erase_view(request):
                 )
                 return redirect("members:erase")
             _reauth_failed(form, error)
-    unpaid = person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
+    unpaid = unpaid_charges(person)
     context = {
         "form": form,
         "pending": pending,
@@ -309,6 +309,12 @@ def declare_expiry_view(request, record_id):
     return _render_profile(request, declare_form=form)
 
 
+def unpaid_charges(person):
+    """Què compta com a «pendent de pagar» a «Esborra el compte» i a l'inici (T-DX-222): tots
+    els càrrecs de la persona pendents o retornats. No resol la P-71 (quota «al corrent»)."""
+    return person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
+
+
 def _fee_row(fee):
     payments = active_payments(fee.charge)
     paid_on = None
@@ -343,6 +349,10 @@ def fees_view(request):
         "fee": roster.fee_state(loaded),
         "rows": [_fee_row(fee) for fee in fees],
     }
+    # T-DX-224a (F10): el que es fa amb una retornada ho decideix la tresoreria (T-M05b-12).
+    context["returned"] = any(
+        r["fee"].charge.status == Charge.Status.RETURNED for r in context["rows"]
+    )
     return render(request, "members/personal_fees.html", context)
 
 
