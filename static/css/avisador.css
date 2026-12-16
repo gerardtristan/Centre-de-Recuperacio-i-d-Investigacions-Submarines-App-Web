@@ -8,7 +8,7 @@
 .cos-compte .formulari.avisador-formulari { max-width: none; }
 .avisador-matriu .taula-graella .cel-nom {
   position: sticky; inset-inline-start: 0; z-index: 1;
-  min-inline-size: 12rem; max-inline-size: 20rem; background: var(--c-fons);
+  min-inline-size: var(--matriu-permis-min); max-inline-size: var(--matriu-permis-max); background: var(--c-fons);
 }
 .avisador .avis { margin-bottom: var(--e-5); }
 .avisador .avisador-cols { min-width: 0; gap: var(--e-5); }
@@ -19,8 +19,8 @@
 .avisador-abans { display: block; font-size: var(--t-xs); color: var(--c-text-2); }
 .avisador .es-protegida .cel-nom { color: var(--c-text-2); }
 /* T-DX-309: la insígnia «Protegit» d'una fila protegida es veu sense desplaçar la matriu: es parteix
-   en l'amplada que queda al costat del permís fix (12rem al mòbil) */
-.avisador .es-protegida td .estat { max-inline-size: max(8rem, calc(100cqi - 12rem - 4 * var(--e-3))); border-radius: var(--r-s); }  /* partida en línies, la píndola feia un oval */
+   en l'amplada que queda al costat del permís fix (`--matriu-permis-min`) */
+.avisador .es-protegida td .estat { max-inline-size: max(var(--matriu-insignia-min), calc(100cqi - var(--matriu-permis-min) - 4 * var(--e-3))); border-radius: var(--r-s); }  /* partida en línies, la píndola feia un oval */
 .avisador-lateral { display: grid; gap: var(--e-4); align-items: start; min-width: 0; }
 .avisador-lateral h2 { font-size: var(--t-l); margin: 0 0 var(--e-2); }
 .avisador-lateral h3 { font-size: var(--t-s); margin: var(--e-4) 0 var(--e-1); }
