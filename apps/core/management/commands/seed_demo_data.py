@@ -41,6 +41,7 @@ from apps.accounts.models import Account, TotpDevice
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
+from apps.activities import demo_rich_activities as activities_rich_activities
 from apps.activities import guests
 from apps.core import audit, charges, consents
 from apps.core.crypto import encrypt
@@ -205,7 +206,8 @@ class Command(BaseCommand):
         rich = counts["rich"]
         out(
             f"Ampliació: {rich['members']} socis més, {rich['others']} persones que no són "
-            f"sòcies i {rich['certs']} titulacions."
+            f"sòcies, {rich['certs']} titulacions, {rich['activities']} activitats i "
+            f"{rich['enrolments']} inscripcions més."
         )
         out("")
         out(f"Administració: {reverse('administration:login')}  (contrasenya: {PASSWORD})")
@@ -406,4 +408,16 @@ class Command(BaseCommand):
         certifications = activities_rich.load_certifications(
             secretary=secretary, cat=catalogue, members=active, others=others
         )
-        return {"members": len(cases) - len(others), "others": len(others), "certs": certifications}
+        made = activities_rich_activities.create(
+            manager=accounts[Role.Code.COURSES_MANAGER],
+            instructor=accounts[Role.Code.INSTRUCTOR],
+            cat=catalogue,
+            members=active,
+            guests=others,
+        )
+        return {
+            "members": len(cases) - len(others),
+            "others": len(others),
+            "certs": certifications,
+            **made,
+        }
