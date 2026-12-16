@@ -237,6 +237,16 @@ def remittance_file_view(request, remittance_id):
     except sepa_xml.MandateNoLongerActive as error:
         references = ", ".join(error.args[0])
         messages.error(request, _("Hi ha mandats que ja no són actius: %s.") % references)
+    except sepa_xml.CreditorChanged as error:  # T-DX-268, P-1000
+        references = ", ".join(error.args[0])
+        messages.error(
+            request,
+            _(
+                "Hi ha mandats signats amb un altre identificador de creditor: %s. El fitxer no "
+                "surt fins que el tresorer decideixi com es comunica el canvi al banc."
+            )
+            % references,
+        )
     except tuple(FILE_ERRORS) as error:
         messages.error(request, FILE_ERRORS[type(error)])
     else:

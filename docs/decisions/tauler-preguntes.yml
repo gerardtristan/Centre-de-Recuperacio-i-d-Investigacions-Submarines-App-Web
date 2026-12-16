@@ -1764,3 +1764,15 @@ noves:
       Compleix el que diu el pla (l'administrador canvia aquests ajustos) i no dona res més del que cal. B obre també
       els ajustos d'activitats que avui només consulta, i C deixa ajustos que ningú no pot tocar fins que algú ho noti.
     data: 2026-12-16
+  P-1000:
+    opcions:
+      A: "El fitxer no surt si algun mandat es va signar amb un altre identificador; la pantalla en diu les referències (com ara, T-DX-268)."
+      B: "El fitxer porta el bloc de modificació del mandat (AmdmntInd) amb l'identificador original, perquè el banc accepti el canvi."
+      C: "Cap comprovació: el tresorer s'encarrega de comunicar el canvi al banc abans de la remesa."
+      D: "Una altra resposta del tresorer o del banc."
+    recomanada: A
+    perque: >-
+      Mentre no se sàpiga com ho vol el banc, A no cobra res que el banc pugui rebutjar i diu exactament quins
+      mandats ho impedeixen. B és la solució de l'estàndard SEPA, però s'ha de provar amb el banc; C deixa el risc
+      a la memòria d'una persona.
+    data: 2026-12-16
