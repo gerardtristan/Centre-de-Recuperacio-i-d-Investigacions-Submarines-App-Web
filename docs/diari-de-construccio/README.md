@@ -856,3 +856,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [MIL-C4a](MIL-C4a.md) | Dades de demostració riques (1/2): més socis en cada estat, persones que no són sòcies, catàleg, llocs i titulacions | 16/12/2026 22:40 | 44d1c1ab | 1 nova (i les 35 del seed, en verd) | [A comprovar] |
 | [MIL-C4b](MIL-C4b.md) | Dades de demostració riques (2/2): activitats de tots els tipus i estats amb inscrits, resultats i titulacions del club | 16/12/2026 22:40 | e3f659cc | 1 ampliada (i les del seed, en verd) | [A comprovar] |
 | [MILLORES-E](MILLORES-E.md) | Cap menú a les pantalles d'entrada per correu, de recuperació, d'invitació i de crear el compte | 17/12/2026 00:19 | 28af942a | 24 noves | [A comprovar] |
+| [T-MIL-D1](T-MIL-D1.md) | Tres enllaços a quotes i tresoreria: nom del soci, «Moviments» per compte i «Importa un extracte» | 17/12/2026 | (vegeu la PR) | 4 noves | [A comprovar] |

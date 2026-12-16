@@ -53,7 +53,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.core import audit, charges
 from apps.core.charges import euros
-from apps.core.imports import statement_lines
+from apps.core.imports import bank_statement, statement_lines
 from apps.core.models import AuditEntry, Department
 from apps.core.permissions import has_perm, permission_required
 
@@ -401,6 +401,7 @@ def reconciliation_view(request):
         "can_reconcile": has_perm(request.user, reconciliation.RECONCILE, write=True),
         "can_exclude": has_perm(request.user, reconciliation.EXCLUDE, write=True),
         "can_review": has_perm(request.user, reconciliation.REVIEW),
+        "can_import": has_perm(request.user, bank_statement.PERMISSION),
     }
     return render(request, "treasury/reconciliation.html", context)
 
