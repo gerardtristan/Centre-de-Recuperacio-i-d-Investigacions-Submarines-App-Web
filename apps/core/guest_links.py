@@ -89,7 +89,7 @@ def _usable(link: GuestLink) -> bool:
     )
 
 
-def _issue(charge: Charge, *, by, request=None) -> GuestLink:
+def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
     """Dins d'una transacció, amb el càrrec bloquejat: dues peticions alhora deixen un sol
     enllaç que funciona. El testimoni en clar no surt d'aquí: només va al correu."""
     charge = (
@@ -127,11 +127,12 @@ def _issue(charge: Charge, *, by, request=None) -> GuestLink:
             "link": settings.PUBLIC_SITE_URL + reverse("core:guest_link", args=[token]),
             "days": VALIDITY.days,
         },
+        third_party=third_party,
     )
     return link
 
 
-def create(person, obj, purpose=PAYMENT, *, by, request=None) -> GuestLink:
+def create(person, obj, purpose=PAYMENT, *, by, request=None, third_party=False) -> GuestLink:
     """Genera l'enllaç de convidat del càrrec pendent `obj` i l'envia al correu de contacte de
     `person` (CA-02.1). Si el càrrec ja en tenia un, el nou el deixa sense efecte (CA-02.5).
 
@@ -144,7 +145,7 @@ def create(person, obj, purpose=PAYMENT, *, by, request=None) -> GuestLink:
     if obj.person_id != person.pk:
         raise ValidationError(_("El càrrec no és d'aquesta persona."))
     with transaction.atomic():
-        return _issue(obj, by=by, request=request)
+        return _issue(obj, by=by, request=request, third_party=third_party)
 
 
 def resend(link: GuestLink, *, by, request=None) -> GuestLink:
