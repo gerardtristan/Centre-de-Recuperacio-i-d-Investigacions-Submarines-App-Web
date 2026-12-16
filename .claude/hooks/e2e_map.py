@@ -207,6 +207,7 @@ MAP = {
         "apps/activities/reports.py",
         "templates/activities/report*.html",
     ),
+    "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
