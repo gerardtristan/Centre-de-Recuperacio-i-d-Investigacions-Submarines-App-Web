@@ -33,7 +33,7 @@ def a_person():
 
 
 def test_the_notice_is_an_editable_text_with_its_setting_and_a_valid_default():
-    setting = Setting.objects.get(key=texts.NOTICE)  # el crea `core/0105`
+    setting = Setting.objects.get(key=texts.NOTICE)  # el crea `core/0106`
     assert (setting.module, setting.value_type, setting.initial_value) == (
         "texts-members",
         "text",

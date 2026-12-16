@@ -26,6 +26,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0104_physical_card_kind_and_permissions")]
+    dependencies = [("core", "0105_creditor_identifier_permissions")]
 
     operations = [migrations.RunPython(load, unload)]
