@@ -193,3 +193,13 @@ class TestFilters:
             {"step": "initial", "version": permission_matrix.latest_version()},
         )
         assert len(response.context["changes"]) == 1
+
+
+def test_no_internal_codes_on_the_screen(session):
+    """P1-2b (auditoria T-DX-220, CF-CODIS): la matriu diu el permís en paraules, sense «DX1»,
+    «M2» ni el número de la decisió que la protegeix."""
+    html = session.get(URL).content.decode()
+    assert "Crear i editar perfils d" in html  # l'apòstrof surt escapat
+    for code in ('class="codi">M2<', 'class="codi">DX1<', "059", 'aria-label="M2 ·'):
+        assert code not in html
+    assert "Administrador</span></td>" in html  # la fila protegida, sense «(059, punt 4.13)»

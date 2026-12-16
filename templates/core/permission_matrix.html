@@ -16,7 +16,7 @@
     {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
     <div class="avis avis-sistema">
       <strong>{% translate "Només l'Administrador edita els permisos" %}</strong>
-      {% translate "Les files protegides no es poden canviar des d'aquí (decisió 059), i cap canvi no pot deixar la plataforma sense cap administrador operatiu." %}
+      {% translate "Les files protegides no es poden canviar des d'aquí, i cap canvi no pot deixar la plataforma sense cap administrador operatiu." %}
     </div>
     <form class="formulari barra-filtres" method="get" action="">
       <fieldset class="filtres">
@@ -54,13 +54,13 @@
             <tbody>
               {% for row in rows %}
               <tr{% if row.perm.protected %} class="es-protegida"{% endif %}>
-                <th scope="row" class="cel-nom"><span class="codi">{{ row.perm.ref }}</span> {{ row.perm.description }}</th>
+                <th scope="row" class="cel-nom">{{ row.perm.description }}</th>
                 {% if row.perm.protected %}
-                <td colspan="{{ roles|length }}" data-etiqueta=""><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% blocktranslate with rule=row.perm.protected_by %}Protegit: només l'Administrador ({{ rule }}){% endblocktranslate %}</span></td>
+                <td colspan="{{ roles|length }}" data-etiqueta=""><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Protegit: només l'Administrador" %}</span></td>
                 {% else %}
                 {% for cell in row.cells %}
                 <td data-etiqueta="{{ cell.role }}"{% if cell.before %} class="es-canviada"{% endif %}>
-                  <select name="{{ cell.name }}" aria-label="{{ row.perm.ref }} · {{ cell.role }}">
+                  <select name="{{ cell.name }}" aria-label="{{ row.perm.description }} · {{ cell.role }}">
                     {% for value, label in cell.options %}<option value="{{ value }}"{% if value == cell.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
                   </select>
                   {% if cell.before %}<span class="avisador-abans">{% blocktranslate with before=cell.before %}abans: {{ before }}{% endblocktranslate %}</span>{% endif %}
@@ -77,7 +77,7 @@
             <h2 id="avisador-paraules">{% translate "En paraules" %}</h2>
             {% if changes %}
             <ul class="avisador-resum">
-              {% for cell in changes %}<li>{% blocktranslate with role=cell.role ref=cell.ref permission=cell.permission before=cell.before after=cell.after %}{{ role }} · {{ ref }} {{ permission }}: {{ before }} → {{ after }}{% endblocktranslate %}{% if cell.sensitive %} <strong>{% translate "(diners, dades personals o camp sensible)" %}</strong>{% endif %}</li>{% endfor %}
+              {% for cell in changes %}<li>{% blocktranslate with role=cell.role permission=cell.permission before=cell.before after=cell.after %}{{ role }} · {{ permission }}: {{ before }} → {{ after }}{% endblocktranslate %}{% if cell.sensitive %} <strong>{% translate "(diners, dades personals o camp sensible)" %}</strong>{% endif %}</li>{% endfor %}
             </ul>
             <h3>{% blocktranslate count n=affected|length %}{{ n }} compte afectat{% plural %}{{ n }} comptes afectats{% endblocktranslate %}</h3>
             <ul class="avisador-resum">
