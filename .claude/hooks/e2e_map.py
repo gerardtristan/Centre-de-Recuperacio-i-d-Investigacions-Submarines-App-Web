@@ -212,6 +212,7 @@ MAP = {
         "templates/activities/certification_import.html",
         "templates/activities/research_document_form.html",
     ),
+    "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
