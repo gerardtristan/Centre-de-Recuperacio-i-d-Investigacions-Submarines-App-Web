@@ -187,6 +187,16 @@ def test_home_with_personal_session(personal_account, login_as):
 
 
 @pytest.mark.django_db
+def test_home_without_member_says_why_it_is_empty(personal_account, login_as):
+    """Un compte personal sense fitxa de soci no veu la pàgina buida: li diu que encara no és
+    soci i li porta a «Fes-te soci»."""
+    client = login_as(personal_account, "personal")
+    html = client.get(reverse("core:home")).content.decode()
+    assert "Encara no ets soci" in html
+    assert reverse("members:join") in html
+
+
+@pytest.mark.django_db
 def test_each_account_greets_only_its_own_person(make_person, login_as):
     """Cada compte veu el nom de la seva persona i mai el d'una altra (revisió de la
     T-M01-38). Una persona sense compte creada primer fa que els ids de compte i de persona

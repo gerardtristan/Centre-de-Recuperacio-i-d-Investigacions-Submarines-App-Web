@@ -80,6 +80,14 @@
       </section>
     </div>
   {% endif %}
+  {% if not soci %}
+    {# Un compte personal sense fitxa de soci (p. ex. creat de zero) no es queda amb la pàgina buida: se li diu per què i què pot fer. #}
+    <section aria-labelledby="sense-soci-titol">
+      <h2 id="sense-soci-titol">{% translate "Encara no ets soci" %}</h2>
+      <p>{% translate "Aquest compte encara no té cap fitxa de soci, per això aquí no hi ha quota ni carnet." %}</p>
+      <p class="accions"><a class="boto boto-principal" href="{% url 'members:join' %}">{% translate "Fes-te soci" %}</a></p>
+    </section>
+  {% endif %}
   {% birth_date_notice %}
   {# «Activitats per a tu» (programa de l'escriptori, PR 5) anirà aquí, entre els pendents i la part de baix. #}
   {% if soci %}
