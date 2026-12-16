@@ -17,6 +17,7 @@ from apps.activities.models import (
     TrainingCatalogueEntry,
     TrainingCataloguePrice,
 )
+from apps.core import business_settings
 from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
@@ -191,3 +192,27 @@ def test_t_m02_50b_without_ac28_no_field_and_the_value_is_kept(client_of, make_a
     ).delete()
     page = main_of(client_of(make_admin(R.COURSES_MANAGER)).get(detail(entry)).content.decode())
     assert "primera llicència" not in page
+
+
+KEY = "activities.default_requirements_mode"
+SETTING_URL = reverse("administration:setting_detail", args=["activities", KEY])
+
+
+def test_millores_c1_general_mode_is_shown_with_a_link_to_the_setting(client_of, manager):
+    """«El de l'ajust general»: la pàgina diu el valor real i enllaça la fitxa de l'ajust."""
+    page = main_of(client_of(manager).get(LIST).content.decode())
+    assert "L'ajust general ara és: <strong>Avís</strong>" in page
+    assert f'href="{SETTING_URL}"' in page and "Canvia'l" in page
+    business_settings.change(KEY, "block", manager, "Prova.")
+    assert "ara és: <strong>Bloqueig</strong>" in main_of(
+        client_of(manager).get(LIST).content.decode()
+    )
+
+
+def test_millores_c1_without_the_settings_permission_there_is_no_link(client_of, manager):
+    RolePermission.objects.filter(
+        role__code=R.COURSES_MANAGER, permission_code="settings.section.activities"
+    ).delete()
+    page = main_of(client_of(manager).get(LIST).content.decode())
+    assert "ara és: <strong>Avís</strong>" in page  # el valor és de context, no una dada protegida
+    assert SETTING_URL not in page and "Canvia'l" not in page
