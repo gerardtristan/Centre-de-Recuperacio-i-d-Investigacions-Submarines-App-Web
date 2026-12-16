@@ -848,3 +848,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-997](P-997-administrador-ajustos.md) | L'administrador edita els 12 ajustos que la P-992 va deixar sense cel·la (AJ02-26, AJ02-27 i AJ07-15 a 24), amb `core/0107` | 16/12/2026 16:52 | 1ec67cc5 | 3 unitàries noves, 2 adaptades; 1 e2e nova | [A comprovar] |
 | [T-DX-269](T-DX-269.md) | La carpeta temporal dels fitxers de les proves s'esborra en acabar (n'havien quedat 33 GB i el disc es va omplir) | 16/12/2026 17:52 | 6f0e9e29 | 1 nova | [A comprovar] |
 | [T-DX-268](T-DX-268.md) | La remesa no surt si un mandat té un altre identificador de creditor (D2, P-1000; decisió 121) | 16/12/2026 18:06 | 0ee3f164 | 2 noves | [A comprovar] |
+| [MILLORES-A1](MILLORES-A1.md) | Les pantalles d'entrada no pinten cap menú i qui ja ha entrat a la mateixa àrea va al seu inici | 16/12/2026 22:35 | bf9d63a2 | 10 noves | [A comprovar] |
