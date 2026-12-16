@@ -41,6 +41,7 @@
 
   <h2 id="tipus">{% translate "Tipus de sortida" %}</h2>
   <p class="text-2">{% translate "El mode de requisits d'un tipus el copien les sortides noves; les ja creades no canvien." %}</p>
+  <p class="text-2">{% blocktranslate with mode=general_mode.label %}L'ajust general ara és: <strong>{{ mode }}</strong>.{% endblocktranslate %}{% if general_mode.url %} <a href="{{ general_mode.url }}">{% if general_mode.can_edit %}{% translate "Canvia'l" %}{% else %}{% translate "Mira'l" %}{% endif %}</a>{% endif %}</p>
   <table class="taula">
     <caption class="visualment-amagat">{% translate "Tipus de sortida" %}</caption>
     <thead>
