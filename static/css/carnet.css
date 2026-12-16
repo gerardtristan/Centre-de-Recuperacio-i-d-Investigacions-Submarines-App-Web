@@ -96,7 +96,6 @@
 .carnet-gira[aria-pressed="true"] .carnet-gira-qr { opacity: 0; transform: scale(.6); filter: blur(var(--e-1)); }
 .carnet-gira[aria-pressed="false"] .carnet-text-davant,
 .carnet-gira[aria-pressed="true"] .carnet-text-qr { display: none; }
-.carnet-pista { margin: 0; }
 
 /* ---------- Més contrast: sense degradat, reflex ni ombra; vora plena ---------- */
 @media (prefers-contrast: more) {

@@ -24,7 +24,8 @@ def test_the_profile_shows_the_default_and_then_the_edited_help(make_admin):  # 
     business_settings.change(key, EDITED, make_admin("secretary"))
     page = client.get(reverse("members:profile")).content.decode()
     assert "Escriu a la secretaria &amp; la junta.<br>T&#x27;hi respondrem." in page
-    assert "Com canvio el nom o el document?" in page
+    # T-DX-239 (P-985 A): la resposta, al costat de les dades; sense la columna «Ajuda».
+    assert 'id="ajuda-titol"' not in page
 
 
 def test_the_member_edit_screen_shows_the_edited_help(make_admin):  # noqa: F811

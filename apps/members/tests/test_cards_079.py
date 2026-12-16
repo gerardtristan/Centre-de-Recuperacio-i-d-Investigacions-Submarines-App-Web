@@ -171,7 +171,8 @@ class TestCaM0188KeyRotation:
             page = client.get(reverse(CARD)).content.decode()
             assert "El codi QR d'aquest carnet no es pot mostrar" in page
             assert qr_path_data(page) is None
-            assert "Demana un carnet nou" in page
+            # T-DX-233: la secció «carnet nou» (el desplegable del QR ja no surt al carnet)
+            assert 'id="carnet-nou"' in page and reverse(RENEW) in page
 
             response = client.post(reverse(RENEW), {"entenc": "1"})
             assert response.status_code == 303
@@ -263,7 +264,8 @@ class TestCaM01104Print:
         for markup in (
             '<section class="no-imprimeix" id="carnet-nou" aria-labelledby="carnet-nou-titol">',
             '<p class="enllacos no-imprimeix">',
-            '<div class="accions no-imprimeix">',
+            # T-DX-233 (P1-4): «Desa com a PDF», en una secció amb títol que no s'imprimeix.
+            '<section class="no-imprimeix" aria-labelledby="carnet-desa-titol">',
         ):
             assert markup in page
 

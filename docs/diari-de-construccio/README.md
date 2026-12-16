@@ -758,6 +758,8 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-212](T-DX-212.md) | Edat del convidat: fora la casella «Soc major d'edat», data de naixement obligatòria i estat «massa jove» (P-458) | 14/12/2026 23:24 | 5c390a8d | verifica en verd (9641dfce) | [A comprovar] |
 | [T-DX-213](T-DX-213.md) | «Resultats ambientals», la consulta de la junta (P-545): parcial, pàgina, entrada del menú (AC14) i wireframe | 15/12/2026 00:07 | 246759c7 | 91 i `verifica` (1 e2e intermitent) | [A comprovar] |
 | [T-DX-214](T-DX-214.md) | Menú: els missatges de contacte bloquejats, només per a qui té WP11 | 15/12/2026 04:40 | a48b204b | menú (55) i `verifica` en verd (bb8f8f2e) | [A comprovar] |
+| [T-DX-230](T-DX-230.md) | Botons d'opció dins d'un camp: al costat del text, no pous (P0-7) | 15/12/2026 16:05 | a503212a | e2e nova | [A comprovar] |
+| [T-DX-231](T-DX-231.md) | Color dels avisos: fons neutre i barra ambre (P0-8, P-981 A) | 15/12/2026 16:19 | 6def480c | e2e nova | [A comprovar] |
 | [T-M02-62](T-M02-62.md) | Cerca de la persona autora: límit per compte i hora (ajust, 30), registre de cerques sense el text i POST amb CSRF (P-895, decisió 113; carril B) | 08/12/2026 12:36 | 1550da38 | 6 noves, 13 adaptades, 1 e2e nova i 1 adaptada | [A comprovar] |
 | [T-M00-16](T-M00-16.md) | Una carpeta privada per a cada tipus que es desa dins d'una transacció (despeses, titulacions, fotos de l'entorn, factures emeses), neteja dels orfes a cada carpeta i migració dels de l'arrel (P-900 B, decisió 114; carril B) | 09/12/2026 00:05 | d5049a5c | 8 noves (14 casos) i 7 adaptades | [A comprovar] |
 | [decisio-115](decisio-115.md) | Respostes del propietari del 14/12/2026: el club no té gestoria, conservació de dades, «qui pot…» i opcions per defecte confirmades | 14/12/2026 23:40 | 1bf91be2 | cap (document) | [A comprovar] |
@@ -782,7 +784,41 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-260](T-DX-260.md) | Recàrrec dels terminis a 6 € (90 + 6 = 96 €), només si no s'ha editat; els terminis continuen apagats (P-998, opció A, provisional) | 15/12/2026 21:35 | 11b9f7b4 | 2981 unitàries i 8 e2e | [A comprovar] |
 | [T-DX-226](T-DX-226.md) | Avís legal i política de galetes d'aquesta plataforma, en esborrany (auditoria P1-11; P-996 nova) | 15/12/2026 16:20 | c8377b85 | 7 noves | [A comprovar] |
 | [T-DX-226b](T-DX-226b.md) | Formació sense cartells ni índex repetits i galeria sense text alternatiu com a títol ni desbordament (auditoria P1-11) | 15/12/2026 16:45 | 0b149f5c | 5 noves, 1 adaptada | [A comprovar] |
+| [T-DX-232](T-DX-232.md) | Paleta del tema clar: targetes més clares que el fons i planes (P1-1, P-980 A, decisió 118) | 15/12/2026 16:50 | 9162c55b | e2e nova | [A comprovar] |
+| [T-DX-233](T-DX-233.md) | Carnet: enllaços, secció «Desa'l o imprimeix-lo» i un sol «Mostra el QR» (P1-4) | 15/12/2026 16:40 | 41ef04b7 | e2e nova | [A comprovar] |
+| [T-DX-234](T-DX-234.md) | Taula apilada al mòbil: un interval de dates es llegeix junt (P1-8) | 15/12/2026 17:05 | 0cce50bb | e2e nova | [A comprovar] |
+| [T-DX-235](T-DX-235.md) | Zona de la capçalera a la web pública i 404 «No existeix o no hi tens accés» (P1-9, P-990 A) | 15/12/2026 17:05 | 42a4a28a | unitària i e2e | [A comprovar] |
+| [T-DX-236](T-DX-236.md) | Menú d'administració: l'entrada d'on s'obre cada pantalla, «Textos legals» i «Configuració» (P1-10) | 15/12/2026 17:20 | 15436178 | unitàries i e2e | [A comprovar] |
+| [T-DX-237](T-DX-237.md) | Botó de perill per a la baixa i per esborrar el compte (P1-13) | 15/12/2026 17:30 | cb1968b4 | e2e nova | [A comprovar] |
+| [T-DX-238](T-DX-238.md) | Navegació del soci: una sola llista, «Més» en cinc grups i l'ajuda al menú (P1-3) | 15/12/2026 18:30 | cf0044a0 | 4 unitàries noves, e2e nova | [A comprovar] |
+| [T-DX-239](T-DX-239.md) | El meu perfil sense la columna d'ajuda (P1-3, P-985 A) | 15/12/2026 19:05 | e7e7d654 | e2e nova | [A comprovar] |
+| [T-DX-240](T-DX-240.md) | Sense relleu: botons, camps i selectors plans (CF1b, decisió 118) | 15/12/2026 19:40 | d2470ad1 | e2e nova | [A comprovar] |
+| [T-DX-241](T-DX-241.md) | Pestanyes del dashboard al mòbil, en files (auditoria P2) | 15/12/2026 20:10 | 93b88668 | e2e adaptada | [A comprovar] |
+| [T-DX-242](T-DX-242.md) | Dashboard: «Què vol dir?» plegat (auditoria P2) | 15/12/2026 20:30 | d14a0a24 | e2e adaptada | [A comprovar] |
+| [T-DX-243](T-DX-243.md) | Web pública: paraules llargues que no desborden (auditoria P2) | 15/12/2026 21:00 | a026fc3a | e2e nova | [A comprovar] |
+| [T-DX-244](T-DX-244.md) | Capçalera pública: «Fes-te soci» i «Entra» (auditoria P2) | 15/12/2026 21:40 | b75ce84c | 5 unitàries, e2e nova | [A comprovar] |
 | [T-DX-227a](T-DX-227a.md) | Carnet nou amb avís i doble confirmació (decisió 119, punts 1 i 2; auditoria P1-12) | 15/12/2026 16:56 | dae784d9 | 4 noves, 2 adaptades; 1 e2e adaptada | [A comprovar] |
+| [T-DX-245](T-DX-245.md) | «Tria un fitxer» en català a la importació de Cluber, a tres pantalles de tresoreria i pagaments i a dues en construcció (auditoria P2, CF3d) | 15/12/2026 20:20 | 4a7d8a5b | e2e nova | [A comprovar] |
+| [T-DX-246](T-DX-246.md) | Mostrari: els blocs de la web i el selector de persones, a part de les pantalles en construcció (auditoria P2) | 15/12/2026 20:45 | 24b924d4 | 6 unitàries i e2e nova | [A comprovar] |
+| [T-DX-247](T-DX-247.md) | Projectes en una taula amb estat, responsable i darrera actualització; Vistazo retirat (auditoria P2) | 15/12/2026 20:55 | 1bc4a042 | e2e nova | [A comprovar] |
+| [T-DX-248](T-DX-248.md) | Pantalles en construcció: el principal es veu principal; avaries sense metatext i publicar amb les comprovacions al costat del botó (auditoria P2) | 15/12/2026 21:00 | b292991d | e2e nova | [A comprovar] |
+| [T-DX-249](T-DX-249.md) | Solapas: la tira de les fitxes obertes, només a les fitxes (auditoria P2) | 15/12/2026 21:15 | 7fde4a9d | e2e nova | [A comprovar] |
+| [T-DX-250](T-DX-250.md) | Matriu de permisos a tota l'amplada, sense targeta i, al mòbil, en graella (auditoria P2) | 15/12/2026 21:35 | 394eee91 | e2e nova | [A comprovar] |
+| [T-DX-251](T-DX-251.md) | Fer-se soci, contacte i butlletí a l'amplada de l'entrada (auditoria P2) | 15/12/2026 22:00 | 936c9bd2 | e2e nova | [A comprovar] |
+| [T-DX-252](T-DX-252.md) | Activitats guardades sense la cinta daurada ni el fons gris (auditoria P2) | 15/12/2026 22:24 | 9044ab8e | e2e nova | [A comprovar] |
+| [T-DX-253](T-DX-253.md) | Signatures de correu sense «Veure el codi» (auditoria P2) | 15/12/2026 22:43 | a0a96836 | e2e nova | [A comprovar] |
+| [T-DX-254](T-DX-254.md) | Social: l'avatar sense «llavor a l'atzar» i el triat dit amb text (auditoria P2) | 15/12/2026 22:35 | 0e102b29 | e2e nova | [A comprovar] |
+| [T-DX-255](T-DX-255.md) | Xats a la superfície estàndard, sense la drecera al mòbil i amb el comptador quadrat (auditoria P2) | 15/12/2026 22:40 | 5914d9da | e2e nova | [A comprovar] |
+| [T-DX-256](T-DX-256.md) | Reassignar sessions a dos terços i un terç, sense hores partides (auditoria P2) | 15/12/2026 22:46 | 7392fdf7 | e2e nova | [A comprovar] |
+| [T-DX-257](T-DX-257.md) | Fotos, una pantalla d'administració amb el detall plegat (auditoria P2) | 15/12/2026 23:33 | dd6812ab | e2e nova | [A comprovar] |
+| [T-DX-258](T-DX-258.md) | Calendari d'un dia amb un títol concret i els noms sota la franja al mòbil (auditoria P2) | 15/12/2026 23:00 | e2d508d8 | e2e nova | [A comprovar] |
+| [T-DX-259](T-DX-259.md) | Factures sense formulari mentre la facturació és desactivada (auditoria P2) | 15/12/2026 23:00 | d3ccc722 | e2e nova | [A comprovar] |
+| [T-DX-300](T-DX-300.md) | Finances per àmbit, la taula primer i l'anell plegat (auditoria P2) | 15/12/2026 23:33 | 5ebf8c4f | e2e nova | [A comprovar] |
+| [T-DX-301](T-DX-301.md) | Pendents per antiguitat, una fila per càrrec i els trams com a filtre (auditoria P2) | 15/12/2026 23:03 | 6fd80a16 | e2e nova | [A comprovar] |
+| [T-DX-302](T-DX-302.md) | Una sola safata d'avisos i novetats, amb un sol botó principal (auditoria P2) | 15/12/2026 23:34 | a02476bf | e2e nova | [A comprovar] |
+| [T-DX-303](T-DX-303.md) | Índex de les pantalles en construcció amb la capçalera comuna (auditoria P2) | 15/12/2026 23:11 | 69b29f9a | e2e nova | [A comprovar] |
+| [T-DX-304](T-DX-304.md) | El calendari, una agenda per dies també a l'escriptori (auditoria P2) | 15/12/2026 23:13 | 7944e08a | e2e nova | [A comprovar] |
+| [T-DX-305](T-DX-305.md) | Famílies de pantalla al sistema de disseny (auditoria CF6) | 15/12/2026 22:37 | d6140816 | prova nova | [A comprovar] |
 | [T-DX-262](T-DX-262.md) | Llavor: cada escenari dels diners (remesa, retorns, mandat caducat i revocat) amb un soci inventat propi; els socis de la revisió es queden en el seu estat (auditoria F18, P2 «Llavor») | 16/12/2026 01:58 | 8bf59392 | 141 (1 nova, 1 adaptada) i 1 e2e | [A comprovar] |
 | [T-DX-229](T-DX-229.md) | Un soci exempt de quota per edat no passa a ple dret, darrere d'un interruptor apagat, i «Les meves factures» diu on és el rebut amb un text editable; catàleg AJ01-13 i 14 i `core/0102` (auditoria F7; P-993 i P-989, opció A) | 15/12/2026 17:57 | 7cc661e0 | 7121 unitàries (6 noves) i 15 e2e | [A comprovar] |
 | [T-DX-227b](T-DX-227b.md) | Número de carnet i carnet físic darrere d'un interruptor apagat (decisió 119, punts 3 a 7) | 15/12/2026 17:10 | 0393b648 | 16 noves | [A comprovar] |

@@ -29,6 +29,7 @@ NAMES = (
     "wallet",
     "upload",
     "settings",
+    "circle-help",  # T-DX-238: «Ajuda» al menú del soci (P-985 A)
     "globe",  # Web pública (T-DX-140)
     "layout-dashboard",  # Dashboard (T-DX-144)
     "mail",  # Butlletí a l'àrea del soci (T-DX-148)

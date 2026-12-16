@@ -22,12 +22,13 @@
       </section>
       <section aria-labelledby="seguir-avatar-h">
         <h2 id="seguir-avatar-h">{% translate "El teu avatar" %}</h2>
-        <p class="text-2">{% translate "Es dibuixa a partir d'una llavor a l'atzar, mai del teu nom. Aviat, també amb fauna marina." %}</p>
+        <p class="text-2">{% translate "Es genera a l'atzar, mai a partir del teu nom. Aviat, també amb fauna marina." %}</p>
         <ul class="seguir-variants">
           {% for seed in variants %}
           <li><label class="seguir-variant"><input class="visualment-amagat" type="radio" name="avatar"{% if forloop.first %} checked{% endif %}>{% monograma seed %}<span class="visualment-amagat">{% blocktranslate with n=forloop.counter %}Variant {{ n }}{% endblocktranslate %}</span></label></li>
           {% endfor %}
         </ul>
+        <p class="text-2" id="seguir-triat">{% translate "Avatar triat: la variant 1." %}</p>{# T-DX-254: el triat també amb text, no només amb la vora #}
         <button type="button" class="boto boto-petit">{% translate "Una altra variant" %}</button>
       </section>
       <section aria-labelledby="seguir-socis-h">

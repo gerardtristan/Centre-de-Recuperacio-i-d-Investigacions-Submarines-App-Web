@@ -129,6 +129,8 @@ def test_only_wp11_sees_the_blocked_messages_and_each_look_is_recorded(make_admi
         status="answered", answer="Resposta inventada", finished_at=blocked_since - SECOND
     )
     active = _message(status="closed", finished_at=blocked_since + SECOND)
+    # Un cos que no surt enlloc més de la pàgina (el menú té «Textos legals», T-DX-236)
+    ContactMessage.objects.filter(pk=message.pk).update(body="Cos inventat del missatge")
     # La Secretaria té la safata (WP5) i el Tresorer, M13 (dades bloquejades econòmiques): cap
     # dels dos no té WP11 (decisió 115, minimització).
     for role in (R.SECRETARY, R.TREASURER):
@@ -146,7 +148,7 @@ def test_only_wp11_sees_the_blocked_messages_and_each_look_is_recorded(make_admi
     assert "Quotes" in page and "Nom Inventat" not in page and "inventat@example.com" not in page
     assert client.get(_blocked_url(active)).status_code == 404
     page = client.get(_blocked_url(message)).content.decode()
-    assert "Nom Inventat" not in page and "Text" not in page
+    assert "Nom Inventat" not in page and "Cos inventat del missatge" not in page
     page = client.post(_blocked_url(message), {"reason": " "}).content.decode()
     assert "Nom Inventat" not in page and not AuditEntry.objects.filter(
         action=contact.ACTION_BLOCKED_VIEWED

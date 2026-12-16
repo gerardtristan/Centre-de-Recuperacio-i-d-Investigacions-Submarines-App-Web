@@ -65,6 +65,26 @@ def test_404_is_the_same_without_session_whatever_the_address(client):
     assert body(client.get("/no-existeix/")) == body(client.get(f"/{ADMIN}/una-altra/"))
 
 
+@pytest.mark.django_db
+def test_404_without_session_names_the_club_and_links_to_public_pages(client):
+    """T-DX-235 (P1-9, P-990 A): el nom del club a la capçalera, el text que no diu si l'adreça
+    existeix, i «Contacte» només si el formulari és obert (l'enllaç no és cap control)."""
+    from apps.core.models import Setting
+    from apps.website import contact
+
+    html = client.get("/no-existeix/").content.decode()
+    assert '<span class="titol-zona">C.R.I.S.</span>' in html
+    assert "No existeix o no hi tens accés." in html
+    # Només el cos: els menús públics de la capçalera i del peu (WP9) no compten.
+    main = html[html.index("<main") : html.index("</main>")]
+    assert f'href="{reverse("activities:public_list")}"' in main
+    assert f'href="{reverse("website:contact")}"' not in main
+    Setting.objects.filter(key=contact.ENABLED).update(initial_value=True)
+    html = client.get("/no-existeix/").content.decode()
+    main = html[html.index("<main") : html.index("</main>")]
+    assert f'href="{reverse("website:contact")}"' in main
+
+
 def test_404_in_the_personal_area_is_the_same_for_a_missing_address_and_a_foreign_object(
     login_as, personal_account
 ):

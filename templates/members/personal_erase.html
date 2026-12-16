@@ -30,7 +30,7 @@
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Sol·licita l'esborrat" %}</button></div>
+      <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Sol·licita l'esborrat" %}</button></div>
     </form>
   {% endif %}
   <p><a href="{% url 'members:profile' %}">{% translate "Torna al perfil" %}</a></p>

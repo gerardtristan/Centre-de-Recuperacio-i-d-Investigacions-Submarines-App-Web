@@ -25,6 +25,12 @@ def test_the_treasurer_opens_the_dashboard(page, live_server, transactional_db, 
     expect(page.get_by_role("heading", name="Panell General")).to_be_visible()
     expect(page.get_by_text("Què vol dir?").first).to_be_visible()
     review("dashboard-general")
+    # T-DX-242: «Què vol dir?» és plegat i la definició s'obre amb el resum (sense JavaScript).
+    definition = page.get_by_text("Socis amb l'estat «actiu» el darrer dia del període.")
+    expect(definition).to_be_hidden()
+    page.locator("summary", has_text="Què vol dir?").first.click()
+    expect(definition).to_be_visible()
+    assert page.locator("summary", has_text="Què vol dir?").first.bounding_box()["height"] >= 44
     page.locator("main").get_by_role("link", name="Econòmic", exact=True).click()
     page.get_by_label("Període").select_option("quarter")
     page.get_by_role("button", name="Mostra").click()
