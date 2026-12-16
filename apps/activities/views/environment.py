@@ -27,7 +27,7 @@ from apps.core import business_settings
 from apps.core.permissions import permission_required
 from apps.members import services as people
 
-from .. import environment, environment_photos
+from .. import environment, environment_photos, research_documents
 from ..forms import EnvironmentalResultForm
 from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
 from ..permissions import ENVIRONMENT, can
@@ -250,8 +250,12 @@ def overview_view(request):
     """Resultats ambientals de totes les sortides, per consultar-los (P-545, decisió 115;
     T-M02-64): AC14, n'hi ha prou amb «Cons.» (la junta). Cap acció ni cap persona; els enllaços
     porten a la fitxa de cada sortida, que torna a comprovar el permís."""
-    # shortcut: no hi ha cap model de documents de recerca; la llista, quan el nucli el tingui.
     context = {"documents": [], "resum": None, "activitats": []}
+    try:
+        context["documents"] = research_documents.for_overview()
+    except DatabaseError:
+        logger.exception("Resultats ambientals: no s'han pogut carregar els documents")
+        context["documents_error"] = True
     try:
         summary = environment.overview()
     except DatabaseError:
@@ -278,3 +282,34 @@ def overview_view(request):
         for activity, result in summary.outings
     ]
     return render(request, "activities/environment_overview.html", context)
+
+
+class ResearchDocumentForm(forms.Form):
+    title = forms.CharField(label=gettext_lazy("Títol"), max_length=200)
+    department = forms.ModelChoiceField(
+        label=gettext_lazy("Departament"), queryset=research_documents.departments()
+    )
+    document = forms.FileField(label=gettext_lazy("Document (PDF)"))
+
+
+@never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_http_methods(["GET", "POST"])
+def research_document_upload_view(request):
+    """P-545 (RN-M02-60): el responsable del departament (AC14 amb edició) puja un document de
+    recerca; surt a la consulta de resultats ambientals. Desat, torna aquí amb el missatge (la
+    consulta no en mostra). El servei torna a comprovar el permís."""
+    form = ResearchDocumentForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            research_documents.upload(
+                data["document"], title=data["title"], department=data["department"],
+                by=request.user, request=request,
+            )  # fmt: skip
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Document desat."))
+            return see_other("administration:research_document_upload")
+    return render(request, "activities/research_document_form.html", {"form": form})

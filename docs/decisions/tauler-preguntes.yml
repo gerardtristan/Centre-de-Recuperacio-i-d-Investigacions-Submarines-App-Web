@@ -1786,6 +1786,29 @@ noves:
       (Llei 10/2010, art. 25, si registra donatius de 100 € o més); C permetria guardar-les «per sempre», contra la
       decisió 115, i B no deixaria aplicar els 10 anys sense tocar codi.
     data: 2026-12-14
+  P-922:
+    opcions:
+      A: "AC14 amb edició, com els resultats ambientals (responsable de cursos i sortides, administrador i president d'inici); la junta només els veu. Editable a l'app."
+      B: "Un permís propi «Pujar documents de recerca», d'inici només l'Administrador."
+      C: "Només l'Administrador, sense permís editable."
+      D: "Qualsevol rol amb AC14, també la junta amb «Cons.»."
+    recomanada: A
+    perque: >-
+      Qui registra els resultats ambientals és qui fa la recerca, i el permís ja s'edita a l'app (regla general «qui
+      pot…» de la 115). B afegeix una fila a la matriu sense cap diferència pràctica avui; C va contra la regla
+      general; D trenca «la junta només consulta» de la RN-M02-60.
+    data: 2026-12-15
+  P-923:
+    opcions:
+      A: "No es desfà res: la pantalla diu que es corregeixin a mà a la fitxa de titulacions de cada persona."
+      B: "Es desfan les que no s'han tocat i es deixen les verificades, amb foto o amb tramitació."
+      C: "Es desfà tot, també les verificades (no les que tenen foto o tramitació, que no es poden esborrar)."
+      D: "Desfer només es pot fer el mateix dia de la importació."
+    recomanada: A
+    perque: >-
+      «Desfer» ha de tornar exactament on s'era; si una persona ja hi ha treballat, B deixa un lot a mitges que no
+      es pot tornar a importar net, i C esborra feina feta. A no perd res i el cas és rar: la importació real es
+      fa una sola vegada, a producció. D afegeix un termini que ningú no ha demanat.
   P-940:
     opcions:
       A: "Les dades de l'avís legal de la web actual: NIF G61454070 i Moll de la Vela, 1, 08930 Sant Adrià de Besòs."

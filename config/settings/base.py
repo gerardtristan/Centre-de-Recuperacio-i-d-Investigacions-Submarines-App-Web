@@ -23,6 +23,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Plantilles dels ginys de Django, que `templates/django/forms/` pot substituir (CF3d).
+    "django.forms",
     # Cua de tasques sobre PostgreSQL (decisió 012). Abans de les apps que hi registren tasques.
     "procrastinate.contrib.django",
     "apps.core",
@@ -79,6 +81,10 @@ TEMPLATES = [
         },
     },
 ]
+
+# Els formularis es pinten amb el motor de plantilles del projecte: així `templates/django/forms/`
+# substitueix les plantilles dels ginys de Django (CF3d: l'opció buida dels desplegables).
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 # Una sola base de dades PostgreSQL. Format: postgres://usuari:contrasenya@host:port/nom
 DATABASES = {"default": env.db("DATABASE_URL")}

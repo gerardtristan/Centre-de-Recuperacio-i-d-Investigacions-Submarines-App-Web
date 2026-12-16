@@ -196,6 +196,8 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
         "templates/activities/project_detail.html",
+        "apps/activities/research_documents.py",  # P-545
+        "templates/activities/research_document_form.html",
     ),
     "test_activitats_fotos_medi_ambient.py": (
         "apps/activities/views/environment.py",
@@ -916,6 +918,12 @@ MAP = {
         "apps/grants/services.py",
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
+    ),
+    # CF3d: l'opció buida dels desplegables («Tria…», «Cap»; mai «---------»).
+    "test_opcio_buida_cf3d.py": (
+        "templates/django/forms/*",
+        "config/settings/base.py",
+        "apps/treasury/entry_views.py",
     ),
 }
 

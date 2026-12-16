@@ -94,10 +94,12 @@ class TransferForm(forms.Form):
     source = forms.ModelChoiceField(
         TreasuryAccount.objects.filter(active=True, kind__in=OWN).order_by("name"),
         label=_("Des del compte"),
+        empty_label=_("Tria un compte"),
     )
     destination = forms.ModelChoiceField(
         TreasuryAccount.objects.filter(active=True, kind__in=OWN).order_by("name"),
         label=_("Cap al compte"),
+        empty_label=_("Tria un compte"),
     )
     amount = _euros(_("Import (€)"), "0.01")
     value_date = _date(_("Data de valor"))
@@ -110,6 +112,7 @@ class CashCountForm(forms.Form):
             "name"
         ),
         label=_("Caixa"),
+        empty_label=_("Tria una caixa"),
     )
     counted = _euros(_("Import comptat (€)"), "0")
     counted_on = _date(_("Data de l'arqueig"))

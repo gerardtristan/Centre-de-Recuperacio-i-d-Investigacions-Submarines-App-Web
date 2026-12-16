@@ -17,8 +17,9 @@
 - Els fitxers pujats es comproven pel contingut i per la mida (`validate_upload`; checklist C10).
 - L'exportació RGPD caduca als `GDPR_EXPORT_RETENTION_DAYS` dies i la tasca diària l'esborra.
 - Cada tipus que es desa dins d'una transacció va a la seva carpeta (`KIND_PREFIXES`: comprovants,
-  despeses, titulacions, fotos de l'entorn i factures emeses); si la transacció es desfà després de
-  desar-ne un, la tasca diària n'esborra el fitxer sense fila (`purge_orphan_files`; P-12c, P-900).
+  despeses, titulacions, fotos de l'entorn, documents de recerca i factures emeses); si la
+  transacció es desfà després de desar-ne un, la tasca diària n'esborra el fitxer sense fila
+  (`purge_orphan_files`; P-12c, P-900).
 - En un esborrat RGPD, els fitxers de la persona sense obligació legal s'esborren (RN-B8):
   `expire_owner_files`: l'exportació RGPD i les fotos de titulacions. Un tipus amb obligació
   legal (factures, justificants) no ha d'entrar a `ERASABLE_KINDS`: es bloqueja amb el seu mòdul.
@@ -79,6 +80,7 @@ _KIND_PERMISSION = {
     PrivateFile.Kind.ISSUED_INVOICE: "expenses.invoices.issue",  # MG9; el client, amb el personal
     PrivateFile.Kind.CERTIFICATION_PHOTO: "activities.card_photos.view",  # AC24 (RN-M02-48)
     PrivateFile.Kind.ENVIRONMENT_PHOTO: "activities.environment.manage",  # AC14 (T-M02-20; P-41)
+    PrivateFile.Kind.RESEARCH_DOCUMENT: "activities.environment.manage",  # AC14 (P-545, RN-M02-60)
 }
 
 # Xifrats a l'aplicació abans de desar-los (051 i 104): mai URL signada.
@@ -91,6 +93,7 @@ ENCRYPTED_KINDS = frozenset(
         PrivateFile.Kind.GRANT_PACKAGE,
         PrivateFile.Kind.CERTIFICATION_PHOTO,
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
+        PrivateFile.Kind.RESEARCH_DOCUMENT,
     }
 )
 # El titular (qui l'ha pujat) no el torna a obrir amb el compte personal (RN-M09-23).
@@ -103,6 +106,7 @@ _ADMIN_ONLY_KINDS = frozenset(
         # La foto d'una sortida és del club: el propietari és qui l'ha pujat, que no l'obre amb
         # el compte personal (T-M02-20; P-41).
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
+        PrivateFile.Kind.RESEARCH_DOCUMENT,  # també és del club (P-545)
     }
 )
 
@@ -121,6 +125,7 @@ KIND_PREFIXES = {
     PrivateFile.Kind.EXPENSE_MASKED_COPY: "despeses/",
     PrivateFile.Kind.CERTIFICATION_PHOTO: "titulacions/",
     PrivateFile.Kind.ENVIRONMENT_PHOTO: "fotos-entorn/",
+    PrivateFile.Kind.RESEARCH_DOCUMENT: "recerca/",
     PrivateFile.Kind.ISSUED_INVOICE: "factures/",
 }
 # Marge tècnic d'integritat, no de negoci: mai no es toca un fitxer d'una pujada en curs.
