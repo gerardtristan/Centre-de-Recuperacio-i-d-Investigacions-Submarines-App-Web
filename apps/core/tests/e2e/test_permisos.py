@@ -25,7 +25,7 @@ def test_administrator_changes_a_permission(page, live_server, texts, review):
     page.get_by_label("Rol", exact=True).select_option(label="Secretaria")
     page.get_by_role("button", name="Mostra", exact=True).click()
 
-    page.get_by_label("M7 · Secretaria").select_option(label="Sí")
+    page.get_by_label("Mantenir la llista de departaments · Secretaria").select_option(label="Sí")
     page.get_by_role("button", name="Mostra el resum").click()
     expect(page.get_by_text("abans: —")).to_be_visible()
     expect(page.get_by_text("sara.prova")).to_be_visible()
@@ -38,5 +38,7 @@ def test_administrator_changes_a_permission(page, live_server, texts, review):
     page.get_by_label("He revisat el resum i els comptes afectats").check()
     page.get_by_role("button", name="Desa els canvis").click()
     expect(page.get_by_text("Desada la versió")).to_be_visible()
-    expect(page.get_by_label("M7 · Secretaria")).to_have_value("all")
+    expect(page.get_by_label("Mantenir la llista de departaments · Secretaria")).to_have_value(
+        "all"
+    )
     review("permisos-desat")
