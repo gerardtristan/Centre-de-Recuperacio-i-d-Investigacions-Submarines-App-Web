@@ -21,11 +21,17 @@ RENEWAL_NOTICE_MONTHS = "members.renewal_notice_months"
 # T-M01-49 (097, P-61): pagament a terminis, una família amb un sol permís (`members/0024`).
 INSTALMENTS = "members.instalments"
 INSTALMENTS_ENABLED = f"{INSTALMENTS}.enabled"
-INSTALMENTS_TOTAL = f"{INSTALMENTS}.total_cents"  # provisional: falta la junta (097)
+# T-DX-228 (P-991, opció A): ja no es fa servir; el total és la quota més el recàrrec. La fila
+# es queda (té historial): treure-la és esborrar dades.
+INSTALMENTS_TOTAL = f"{INSTALMENTS}.total_cents"
 INSTALMENTS_SURCHARGE = f"{INSTALMENTS}.surcharge_cents"  # provisional: falta la junta (097)
 INSTALMENTS_UNPAID_DAYS = f"{INSTALMENTS}.unpaid_candidate_days"  # també la quota anual (P-400)
 # T-M02-62 (P-895, decisió 113): cerques del selector per compte i hora (`members/0027`).
 PEOPLE_SEARCH_PER_HOUR = "members.people_search_per_hour"
+# T-DX-229 (P-989, opció A): on és el rebut de la quota i quins pagaments tenen factura.
+INVOICES_RECEIPT_NOTICE = "members.invoices_receipt_notice"
+# T-DX-229 (P-993, opció A): interruptor apagat fins que respongui la junta.
+EXEMPT_FULL_RIGHTS_BLOCKED = "members.exempt_full_rights_blocked"
 
 
 def price_key(membership_type) -> str:
@@ -96,9 +102,9 @@ def instalments_enabled() -> bool:
     return business_settings.get(INSTALMENTS_ENABLED)
 
 
-def instalments_total_cents() -> int:
-    """Import dels tres terminis amb el recàrrec sumat (P-396)."""
-    return business_settings.get(INSTALMENTS_TOTAL) + business_settings.get(INSTALMENTS_SURCHARGE)
+def instalments_total_cents(fee_cents: int) -> int:
+    """Import dels tres terminis: la quota més el recàrrec (T-DX-228; P-991, opció A)."""
+    return fee_cents + business_settings.get(INSTALMENTS_SURCHARGE)
 
 
 def instalments_unpaid_days() -> int:
@@ -107,3 +113,11 @@ def instalments_unpaid_days() -> int:
 
 def people_search_per_hour() -> int:
     return business_settings.get(PEOPLE_SEARCH_PER_HOUR)
+
+
+def invoices_receipt_notice() -> str:
+    return business_settings.get(INVOICES_RECEIPT_NOTICE)
+
+
+def exempt_full_rights_blocked() -> bool:
+    return business_settings.get(EXEMPT_FULL_RIGHTS_BLOCKED)

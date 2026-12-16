@@ -1,5 +1,7 @@
 # Textos legals de l'alta: esborrany
 
+> **Substituït (15/12/2026, T-M01-16b).** La versió de la junta ([decisió 115](../decisions/115-respostes-del-propietari-del-14-12-2026.md), punt 4), revisada contra l'RGPD (art. 13 i 14) i la LSSI (art. 21 i 22), és a [`apps/core/legal_texts/`](../../apps/core/legal_texts/) i la publica `python manage.py publica_textos_junta <usuari>`. Aquest esborrany es conserva com a historial; no s'edita.
+
 > **ESBORRANY. NO VIGENT. A VALIDAR: gestoria i assessor de protecció de dades** (i la junta, per als textos que aprova). **No es pot publicar ni fer servir en producció** (checklist H1). Respon a la Q-028 (Q-16), segons la [decisió 072](../decisions/072-respostes-del-responsable-a-la-ronda-1-de-pendents.md).
 >
 > Cada text es publica a la plataforma com un text legal versionat (T-M01-08). Les dades del club que l'equip no té van marcades **[A validar]** i no s'han d'inventar. Els terminis remeten a l'esborrany de [terminis de conservació](terminis-de-conservacio.md), que tampoc no és vigent.

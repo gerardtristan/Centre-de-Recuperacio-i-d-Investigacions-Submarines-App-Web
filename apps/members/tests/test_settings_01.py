@@ -63,6 +63,9 @@ EDITORS = {
     passkeys.MAX_SETTING: {"administrator"},
     # T-M02-62 (P-895, decisió 113; AJ01-12): límit de privacitat, l'administrador.
     values.PEOPLE_SEARCH_PER_HOUR: {"administrator"},
+    # T-DX-229 (P-989 i P-993; AJ01-13 i 14): el text, com el del carnet; l'interruptor, diners.
+    values.INVOICES_RECEIPT_NOTICE: {"secretary", "administrator"},
+    values.EXEMPT_FULL_RIGHTS_BLOCKED: {"administrator", "treasurer"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -78,13 +81,17 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.CLASSIC_MEMBER_YEARS: 0,
         values.INSTALMENTS_ENABLED: False,  # T-M01-49: apagat
         values.INSTALMENTS_TOTAL: 9600,  # 3 × 32 €, provisional (097)
-        values.INSTALMENTS_SURCHARGE: 0,  # provisional (097)
+        values.INSTALMENTS_SURCHARGE: 600,  # provisional (P-998 A)
         values.INSTALMENTS_UNPAID_DAYS: 30,
         values.RENEWAL_NOTICE_MONTHS: 1,  # T-M01-43e (abans, l'entorn)
         google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)
         passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
         passkeys.MAX_SETTING: 10,
         values.PEOPLE_SEARCH_PER_HOUR: 30,  # T-M02-62 (P-895, decisió 113)
+        values.INVOICES_RECEIPT_NOTICE: Setting.objects.get(
+            key=values.INVOICES_RECEIPT_NOTICE
+        ).initial_value,  # T-DX-229 (P-989)
+        values.EXEMPT_FULL_RIGHTS_BLOCKED: False,  # T-DX-229 (P-993): apagat (D2, diners)
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)
