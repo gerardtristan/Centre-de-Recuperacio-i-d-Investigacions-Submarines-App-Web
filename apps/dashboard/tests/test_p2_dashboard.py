@@ -1,7 +1,7 @@
-"""Auditoria de disseny, P2 del dashboard (T-DX-220): una sola adreça per al panell general,
-«Què vol dir?» plegat, el títol de les inscripcions segons l'agrupació (F16) i una sola línia si
-totes les files són amagades, l'enllaç a la safata de contacte i els saldos negatius en text.
-Només dades inventades."""
+"""Auditoria de disseny, P2 del dashboard (T-DX-220): una sola adreça per al panell general, els
+títols sense enllaç (el plegat de «Què vol dir?» és la T-DX-242 del DISSENY), el títol de les
+inscripcions segons l'agrupació (F16) i una sola línia si totes les files són amagades, l'enllaç a
+la safata de contacte i els saldos negatius en text. Només dades inventades."""
 
 import datetime
 from types import SimpleNamespace
@@ -47,10 +47,8 @@ def test_the_redirect_keeps_the_permission(make_admin):  # noqa: F811
     assert admin_client(make_admin(R.INSTRUCTOR)).get(panel_url("general")).status_code == 404
 
 
-def test_what_it_means_is_folded_and_the_titles_are_plain(make_admin):  # noqa: F811
+def test_the_titles_are_plain_and_the_detail_is_a_link_below(make_admin):  # noqa: F811
     page = main_of(admin_client(make_admin(R.SECRETARY)).get(URL).content.decode())
-    assert "<summary>Què vol dir?</summary>" in page
-    assert "<strong>Què vol dir?</strong>" not in page
     assert '<h2 id="bloc-active_members">Socis actius</h2>' in page  # sense enllaç al títol
     members = reverse("administration:members_list")
     assert f'<a href="{members}">Veure el detall' in page

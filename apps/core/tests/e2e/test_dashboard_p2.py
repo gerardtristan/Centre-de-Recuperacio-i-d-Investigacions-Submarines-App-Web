@@ -1,5 +1,5 @@
 """Auditoria de disseny, P2 del dashboard (T-DX-220) al navegador: /gestio/dashboard/general/ porta
-a /gestio/dashboard/; «Què vol dir?» plegat; «Inscripcions per mes» amb una sola línia quan totes
+a /gestio/dashboard/; els títols sense enllaç; «Inscripcions per mes» amb una sola línia quan totes
 les files són amagades; els missatges de contacte enllacen a la safata; un saldo negatiu ho diu en
 text. Captures a 1280 i 390 px. Només dades inventades."""
 
@@ -38,9 +38,6 @@ def test_p2_dashboard(page, live_server, transactional_db, capture, monkeypatch)
     general = reverse("administration:dashboard_panel", args=["general"])
     page.goto(f"{live_server.url}{general}?periode=year")
     assert page.url == f"{live_server.url}{reverse('administration:dashboard')}?periode=year"
-    what = page.locator("summary", has_text="Què vol dir?").first
-    expect(what).to_be_visible()
-    expect(page.get_by_text("Socis amb l'estat «actiu»")).to_be_hidden()  # plegat
     expect(page.get_by_role("heading", name="Socis actius", exact=True)).to_be_visible()
     capture("general")
 
