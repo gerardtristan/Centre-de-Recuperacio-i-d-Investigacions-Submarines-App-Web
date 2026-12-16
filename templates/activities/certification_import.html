@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# T-M02-31 (RN-M02-32; AC29 amb «Sí», al servidor; sense, «no trobat»): importació de titulacions des de l'exportació de socis de Cluber. Previsualitzar no escriu res; importar torna a llegir el fitxer i exigeix la mateixa empremta, i està apagat per configuració (només a producció, amb còpies). Es mostren el número de registre i el text de la titulació, mai el nom ni el document. Components existents: capçalera, avís, dades, taula i formulari. #}
 {% block title %}{% translate "Importació de titulacions de Cluber" %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -52,11 +53,12 @@
 
   <form class="formulari targeta" method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <div class="camp">
+    {# T-DX-307 (auditoria CF3d; T-DX-245): «Tria un fitxer» en català, i s'hi pot deixar el fitxer arrossegant-lo; sense JavaScript, el camp de sempre #}
+    <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un CSV ni un Excel. Tria l’exportació de socis de Cluber.' %}"><div class="camp">
       <label for="id_fitxer">{% translate "Fitxer de Cluber" %}</label>
       <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-describedby="ajuda-fitxer">
       <p class="ajuda" id="ajuda-fitxer">{% translate "L'exportació de socis: CSV separat per «;» o Excel (.xlsx), d'1 MiB com a màxim. Només es llegeixen el número de soci, el document i les dues columnes de titulacions; la d'IBAN no es llegeix. Fora de producció, només fitxers inventats." %}</p>
-    </div>
+    </div></div>
     {% if result and not result.rejected and result.counts.new %}
       <input type="hidden" name="empremta" value="{{ result.fingerprint }}">
       {% if allowed %}
@@ -94,7 +96,7 @@
                       <label for="motiu-{{ batch.pk }}">{% translate "Motiu" %}</label>
                       <input type="text" id="motiu-{{ batch.pk }}" name="motiu" maxlength="300" required>
                     </div>
-                    <div class="accions"><button class="boto" type="submit">{% translate "Desfés la importació" %}</button></div>
+                    <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Desfés la importació" %}</button></div>{# T-DX-307: esborra titulacions i no es pot desfer (T-DX-237) #}
                   </form>
                 {% else %}—{% endif %}
               </td>
