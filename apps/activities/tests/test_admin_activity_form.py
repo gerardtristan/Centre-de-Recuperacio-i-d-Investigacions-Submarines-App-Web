@@ -2,13 +2,16 @@
 una sortida amb el lloc, el preu estàndard i el motiu (AC7, AC21; RN-M02-40 i 41; CA-M02-01 a 03 i
 43). Només dades inventades."""
 
+from types import SimpleNamespace
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import catalogue, states
-from apps.activities.models import Activity
+from apps.activities.forms import automatic_title
+from apps.activities.models import Activity, TrainingCatalogueEntry
 from apps.core.models import Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
@@ -158,3 +161,44 @@ def test_cancelled_activity_has_no_edit_link_and_cannot_be_saved(client_of, mana
     assert response.status_code == 200
     activity.refresh_from_db()
     assert activity.title == "Abans"
+
+
+def test_millores_c3_the_automatic_title_joins_the_level_and_the_place():
+    level, place = SimpleNamespace(name="B1 estrella"), SimpleNamespace(name="Illes Medes")
+    assert automatic_title(level, place) == "B1 estrella · Illes Medes"
+    assert automatic_title(level, None) == "B1 estrella"
+    assert automatic_title(None, place) == "Illes Medes"
+    assert automatic_title(None, None) == ""
+
+
+def test_millores_c3_an_empty_title_is_made_from_the_level_and_the_place(client_of, manager):
+    level = catalogue.create_level(by=manager, name="B1 estrella (inventat)", rank=31)
+    place = a_place(manager)
+    client = client_of(manager)
+    data = outing_post(manager, place, title="", min_level=level.pk)
+    assert client.post(ADD_OUTING, data).status_code == 303
+    assert Activity.objects.get().title == f"B1 estrella (inventat) · {place.name}"
+    Activity.objects.all().delete()
+    assert client.post(ADD_OUTING, outing_post(manager, place, title="")).status_code == 303
+    assert Activity.objects.get().title == place.name
+    Activity.objects.all().delete()
+    kept = outing_post(manager, place, title="El meu títol", min_level=level.pk)
+    assert client.post(ADD_OUTING, kept).status_code == 303
+    assert Activity.objects.get().title == "El meu títol"
+
+
+def test_millores_c3_a_course_takes_the_level_of_its_catalogue_entry(client_of, manager):
+    entry = an_entry(manager)
+    course = {
+        "catalogue_entry": entry.pk, "title": "", "starts_on": "2027-06-14",
+        "ends_on": "2027-06-15", "registration_closes_at": "2027-06-10T20:00",
+        "responsible": manager.person_id,
+    }  # fmt: skip
+    client = client_of(manager)
+    response = client.post(ADD_COURSE, course)  # ni nivell ni lloc: segueix demanant el títol
+    assert response.status_code == 200 and not Activity.objects.exists()
+    assert "Escriu un títol, o tria un nivell o un lloc" in response.content.decode()
+    star = catalogue.create_level(by=manager, name="Una estrella (inventat)", rank=32)
+    TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=star)
+    assert client.post(ADD_COURSE, course).status_code == 303
+    assert Activity.objects.get().title == "Una estrella (inventat)"
