@@ -11,6 +11,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_not_required
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
@@ -60,6 +61,7 @@ from .sessions import (
     pending_next,
     safe_next,
     second_factor_done,
+    session_area_is_valid,
     signed_in_member_goes_to,
     start_pending,
 )
@@ -69,6 +71,10 @@ logger = logging.getLogger("cris.security")
 NAMESPACE = {AREA_PERSONAL: "accounts", AREA_ADMIN: "administration"}
 HOME = {AREA_PERSONAL: "core:home", AREA_ADMIN: "administration:home"}
 BAD_CODE = _("El codi no és correcte.")
+# MILLORES A1: una pantalla d'entrada no pinta cap menú ni barra lateral encara que hi hagi una
+# sessió oberta d'una altra àrea: la plantilla base veu un usuari anònim i cap menú d'administració.
+# La sessió oberta no es toca. El context de la vista preval sobre els processadors de context.
+ENTRY_CHROME = {"user": AnonymousUser(), "admin_nav": None}
 
 
 def _url(area, name):
@@ -100,6 +106,8 @@ def _code_failed(request, area, account):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def login_view(request, area):
+    if request.method == "GET" and session_area_is_valid(request, area):
+        return redirect(HOME[area])  # qui ja ha entrat a aquesta àrea no necessita l'entrada
     google.forget(request)  # T-M01-54: sortir del flux de Google no deixa res a la sessió
     form = LoginForm(area, request.POST or None)
     error = None
@@ -128,6 +136,7 @@ def login_view(request, area):
         request,
         "accounts/login.html",
         {
+            **ENTRY_CHROME,
             "form": form,
             "error": error,
             "area": area,
@@ -178,7 +187,11 @@ def login_totp_view(request, area):
             clear_pending(request)
             return redirect(_url(area, "login"))
         error = BAD_CODE
-    return render(request, "accounts/login_totp.html", {"form": form, "error": error, "area": area})
+    return render(
+        request,
+        "accounts/login_totp.html",
+        {**ENTRY_CHROME, "form": form, "error": error, "area": area},
+    )
 
 
 @login_not_required
@@ -226,6 +239,7 @@ def totp_enrol_view(request):
         request,
         "accounts/totp_enrol.html",
         {
+            **ENTRY_CHROME,
             "form": form,
             "error": error,
             "qr_svg": totp.qr_svg(totp.provisioning_uri(device)),
@@ -269,7 +283,9 @@ def temporary_password_change_view(request):
                 account.save(update_fields=["password", "password_temporary_until", "updated_at"])
             complete_login(request, account, area)
             return redirect(safe_next(request, next_url) or reverse(HOME[area]))
-    return render(request, "accounts/temporary_password_change.html", {"form": form})
+    return render(
+        request, "accounts/temporary_password_change.html", {**ENTRY_CHROME, "form": form}
+    )
 
 
 @login_not_required
