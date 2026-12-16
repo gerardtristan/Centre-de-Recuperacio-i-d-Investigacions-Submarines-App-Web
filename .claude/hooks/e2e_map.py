@@ -905,6 +905,15 @@ MAP = {
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
     ),
+    # P0-6a i P0-6b (T-DX-220): la safata «Per revisar» i el tancament d'un pagament a revisar.
+    "test_safata_per_revisar.py": (
+        "apps/payments/templatetags/payments_safata.py",
+        "templates/payments/_safata.html",
+        "templates/accounts/admin_home.html",
+        "apps/payments/return_views.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/review_close.html",
+    ),
 }
 
 SECONDS = {
