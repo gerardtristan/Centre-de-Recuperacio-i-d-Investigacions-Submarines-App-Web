@@ -835,3 +835,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-305](T-DX-305.md) | Famílies de pantalla al sistema de disseny (auditoria CF6) | 15/12/2026 22:37 | d6140816 | prova nova | [A comprovar] |
 | [T-DX-229](T-DX-229.md) | Un soci exempt de quota per edat no passa a ple dret, darrere d'un interruptor apagat, i «Les meves factures» diu on és el rebut amb un text editable; catàleg AJ01-13 i 14 i `core/0102` (auditoria F7; P-993 i P-989, opció A) | 15/12/2026 17:57 | 7cc661e0 | 7121 unitàries (6 noves) i 15 e2e | [A comprovar] |
 | [P1-5b cancel·lació](P1-5b-cancellacio.md) | La fitxa pública diu la política de cancel·lació del tipus (P-988 A) | 16/12/2026 07:08 | e33967df | 4 noves; 1 e2e ampliada | [A comprovar] |
+| [P2 mandat](P2-mandat-sense-configuracio.md) | El mandat no explica al soci la configuració del club que falta | 16/12/2026 07:15 | cc8142c2 | 1 adaptada; 1 e2e adaptada | [A comprovar] |

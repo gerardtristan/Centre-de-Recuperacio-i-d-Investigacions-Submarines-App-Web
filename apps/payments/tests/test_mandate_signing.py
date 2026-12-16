@@ -84,7 +84,8 @@ class TestAvailability:
         settings.SEPA_CREDITOR_IDENTIFIER = ""
         response = browser.get(URL)
         html = response.content.decode()
-        assert "Encara no disponible" in html
+        assert "La domiciliació encara no està disponible" in html
+        assert "creditor" not in html.lower()  # P2 (T-DX-220): cap configuració del club al soci
         assert "P-45" not in html and "a-validar" not in html  # V17: cap marca interna al soci
         sign(browser)
         assert not SepaMandate.objects.exists()
