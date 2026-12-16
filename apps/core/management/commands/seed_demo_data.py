@@ -343,19 +343,24 @@ class Command(BaseCommand):
             with_cluber_batch=with_cluber_batch,
         )
         # Pagaments (T-M05b-17): el mandat caducat va abans de cap altre mandat (vegeu el mòdul).
-        payments_demo.expired_mandate(admin=admin, review=review)
+        payments_demo.expired_mandate(
+            admin=admin, secretary=accounts[Role.Code.SECRETARY], password=PASSWORD
+        )
         # Tresoreria (T-M04-18): moviments, liquidacions, extractes, conciliació i remeses.
         treasury = treasury_demo.create(
             treasurer=accounts[Role.Code.TREASURER],
             secretary=accounts[Role.Code.SECRETARY],
             admin=admin,
-            review=review,
             password=PASSWORD,
         )
         # Pagaments (T-M05b-17): intents, notificacions, remesa liquidada, retornats, devolució,
         # convidats i mandats.
         payments = payments_demo.create(
-            treasurer=accounts[Role.Code.TREASURER], admin=admin, review=review
+            treasurer=accounts[Role.Code.TREASURER],
+            secretary=accounts[Role.Code.SECRETARY],
+            admin=admin,
+            review=review,
+            password=PASSWORD,
         )
         accounts[Role.Code.INSTRUCTOR] = self._instructor(accounts, admin)
         # Activitats (T-M02-25): catàleg, llocs, activitats en cada estat, inscrits i avaluacions.
