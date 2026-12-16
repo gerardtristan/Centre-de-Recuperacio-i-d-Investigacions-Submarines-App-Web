@@ -1038,6 +1038,21 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
+    # T-DX-267 (P-941 A, decisió 120): RGPD. L'Administrador [A validar: junta] (`core/0109`).
+    _perm(
+        "settings.edit.members.left_profile_lock_years",
+        "AJ01-19",
+        _("Anys que les dades del perfil queden bloquejades després de la baixa"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.members.left_profile_anonymise_enabled",
+        "AJ01-20",
+        _("Anonimitzar les dades del perfil al cap dels anys bloquejades"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(

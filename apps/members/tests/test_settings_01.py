@@ -71,6 +71,9 @@ EDITORS = {
     values.PHYSICAL_CARD_PRICE: {"treasurer", "administrator"},
     values.PHYSICAL_CARD_DAYS: {"secretary", "administrator"},
     values.PHYSICAL_CARD_DEPARTMENT: {"treasurer", "administrator"},
+    # T-DX-267 (P-941 A, decisió 120; AJ01-19 i 20): RGPD, l'administrador.
+    values.LEFT_PROFILE_LOCK_YEARS: {"administrator"},
+    values.LEFT_PROFILE_ANONYMISE_ENABLED: {"administrator"},
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -101,6 +104,8 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.PHYSICAL_CARD_PRICE: 0,  # amb 0, «També físic» no surt
         values.PHYSICAL_CARD_DAYS: 30,
         values.PHYSICAL_CARD_DEPARTMENT: "",  # buit: General
+        values.LEFT_PROFILE_LOCK_YEARS: 3,  # T-DX-267 (P-941 A)
+        values.LEFT_PROFILE_ANONYMISE_ENABLED: False,  # T-DX-267: apagat (D2, RGPD)
     }
     prices = Setting.objects.filter(key__in=[FULL_PRICE, SUPPORTER_PRICE])
     assert all(s.affects_money and s.effective_dated for s in prices)

@@ -31,16 +31,30 @@ tria un per un. No hi surten:
 les dates del soci; l'historial d'estats (només el motiu); les correccions de la data d'alta i
 les acceptacions de l'alta (sense dades personals pròpies); els registres de llicència; i les
 quotes, els recordatoris, els càrrecs i els pagaments, que queden **bloquejats** (028, punt 2).
+
+**Al cap del termini després de la baixa** (`anonymise_left_profiles`; T-DX-267, P-941 A,
+decisió 120): les dades del perfil d'un exsoci queden «bloquejades» els anys de l'ajust
+`members.left_profile_lock_years` (3) després de la baixa, és a dir, es conserven tal com són, amb
+les regles d'accés de sempre [A validar], i l'endemà del termini la tasca diària les anonimitza amb
+el mateix servei de l'esborrat (`privacy.anonymise_person`) i amb les mateixes condicions
+(`erasure.blockers`). Darrere de l'interruptor `members.left_profile_anonymise_enabled`, apagat:
+RGPD i irreversible (D2).
 """
 
+import datetime
+
+from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.core import audit
+from apps.core import audit, erasure
+from apps.core import privacy as core_privacy
+from apps.core.models import ErasureRequest, Person
 
 from . import cards, member_requests
+from . import settings as values
 from .models import AnnualFee, Member, MemberCard, MemberRequest, MemberStatusChange
 from .services import _change_status
 
@@ -359,3 +373,60 @@ def audit_targets(person) -> dict[str, list[int]]:
         targets["members.membercard"] = list(member.cards.values_list("pk", flat=True))
         targets["members.licencerecord"] = list(member.licence_records.values_list("pk", flat=True))
     return targets
+
+
+# --- Al cap del termini després de la baixa (T-DX-267; P-941 A, decisió 120) ---------------
+
+LEFT_PROFILE_ORIGIN = "members.anonymise_left_profiles"
+LEFT_PROFILE_ANONYMISED = "members.left_profile_anonymised"
+
+
+def _years_before(day: datetime.date, years: int) -> datetime.date:
+    try:
+        return day.replace(year=day.year - years)
+    except ValueError:  # 29/2 d'un any que no és de traspàs
+        return day.replace(year=day.year - years, day=28)
+
+
+def _due(cutoff: datetime.date):
+    """Exsocis amb la baixa anterior al límit i la persona encara activa. Una sol·licitud
+    pendent (una readmissió, per exemple) o una d'esborrat pendent la deixen per a qui l'atén."""
+    return (
+        Member.objects.filter(
+            status=Member.Status.LEFT, left_on__lt=cutoff, person__status=Person.Status.ACTIVE
+        )
+        .exclude(person__member_requests__status=RS.PENDING)
+        .exclude(person__erasure_requests__status=ErasureRequest.Status.PENDING)
+    )
+
+
+def anonymise_left_profiles(today: datetime.date | None = None) -> dict:
+    """Anonimitza els exsocis amb el termini vençut, cadascun en la seva transacció, i en torna
+    el recompte. No n'anonimitza cap que l'esborrat a petició rebutjaria (`erasure.blockers`:
+    càrrecs pendents o retornats, l'últim administrador operatiu…); aquests, «skipped», es tornen
+    a mirar l'endemà. Actua el sistema: no hi ha permís ni conflicte d'interès a comprovar.
+    Idempotent: una persona anonimitzada ja no surt. Apagat l'interruptor, no fa res."""
+    if not values.left_profile_anonymise_enabled():
+        return {"enabled": False, "anonymised": 0, "skipped": 0}
+    years = values.left_profile_lock_years()
+    cutoff = _years_before(today or timezone.localdate(), years)
+    actor = audit.system(LEFT_PROFILE_ORIGIN)
+    anonymised = skipped = 0
+    for person_id in list(_due(cutoff).order_by("pk").values_list("person_id", flat=True)):
+        with transaction.atomic():
+            person = Person.objects.select_for_update().get(pk=person_id)
+            # Es torna a mirar amb la persona bloquejada: pot haver canviat des de la llista.
+            if not _due(cutoff).filter(person=person).exists():
+                continue
+            if erasure.blockers(person):
+                skipped += 1
+                continue
+            person = core_privacy.anonymise_person(person, by=actor)
+            audit.record(
+                LEFT_PROFILE_ANONYMISED,
+                actor=actor,
+                target=person,
+                details={"reference": person.anonymous_ref, "lock_years": years},
+            )
+        anonymised += 1
+    return {"enabled": True, "anonymised": anonymised, "skipped": skipped}
