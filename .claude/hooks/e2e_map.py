@@ -947,6 +947,12 @@ MAP = {
         "apps/dashboard/views.py",
         "apps/dashboard/panels.py",
         "templates/dashboard/dashboard.html",
+    # P2 carril B (T-DX-220): conciliació i moviments sense codis, fitxes que filtren, projectes amb insígnia.
+    "test_p2_carril_b.py": (
+        "templates/treasury/reconciliation.html",
+        "templates/treasury/movements.html",
+        "apps/treasury/views.py",
+        "templates/activities/project_detail.html",
     ),
 }
 
