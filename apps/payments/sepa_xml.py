@@ -53,6 +53,12 @@ class MandateNoLongerActive(Exception):
     L-M05b-03, [P-236](docs/decisions/pendents.md)). Porta les referències, mai l'IBAN."""
 
 
+class CreditorChanged(Exception):
+    """P-1000 (opció per defecte, la conservadora; decisió 121): un mandat de la remesa es va
+    signar amb un altre identificador de creditor. Sense el bloc de modificació del mandat
+    (`AmdmntInd`), el banc podria rebutjar el cobrament. Porta les referències, mai l'IBAN."""
+
+
 class InvalidFile(Exception):
     """El fitxer no compleix l'esquema. El missatge no porta cap IBAN."""
 
@@ -194,6 +200,9 @@ def remittance_file(remittance: DirectDebitRemittance, actor) -> bytes:
     stale = [i.mandate.reference for i in items if i.mandate.status != SepaMandate.Status.ACTIVE]
     if stale:
         raise MandateNoLongerActive(stale)
+    moved = [i.mandate.reference for i in items if i.mandate.creditor_identifier != creditor]
+    if moved:
+        raise CreditorChanged(moved)
     content = build(remittance, items, creditor=creditor, creditor_iban=creditor_iban)
     check(content)
     remittance.file_hash = hashlib.sha256(content).hexdigest()

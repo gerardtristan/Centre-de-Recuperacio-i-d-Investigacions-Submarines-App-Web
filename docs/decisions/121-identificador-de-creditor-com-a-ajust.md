@@ -34,7 +34,7 @@ Es fa servir a tres llocs:
 
 El fitxer de la remesa no porta la informació de modificació del mandat (`AmdmntInd`, amb l'identificador original). Si l'identificador canvia quan ja hi ha mandats signats, el banc podria rebutjar els cobraments d'aquests mandats. Aquest risc ja existia amb la variable d'entorn.
 
-Fins que es resolgui, l'identificador no es canvia si hi ha mandats actius sense parlar-ne abans amb el banc. Com s'ha de resoldre (rebutjar el fitxer, o afegir-hi la informació de modificació) va a una pregunta nova. [A validar: tresorer i banc]
+Fins que es resolgui, l'identificador no es canvia si hi ha mandats actius sense parlar-ne abans amb el banc. Com s'ha de resoldre (rebutjar el fitxer, o afegir-hi la informació de modificació) és la [P-1000](pendents.md). Mentrestant, la T-DX-268 aplica l'opció conservadora: el fitxer no surt si algun mandat es va signar amb un altre identificador. [A validar: tresorer i banc]
 
 ## Conseqüències
 

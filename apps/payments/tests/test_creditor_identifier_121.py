@@ -106,6 +106,8 @@ def test_the_campaign_is_ready_with_the_setting_alone(settings, make_admin):  # 
 def test_the_remittance_file_carries_the_setting(settings, make_admin, remittance, treasurer):  # noqa: F811
     settings.SEPA_CREDITOR_IDENTIFIER = ""
     set_value(make_admin, OURS)
+    # Mandats signats després del canvi: amb un altre identificador, no surt (T-DX-268, P-1000).
+    SepaMandate.objects.update(creditor_identifier=OURS)
     root = sepa_xml.fromstring(sepa_xml.remittance_file(remittance, treasurer))
     scheme = "p:CstmrDrctDbtInitn/p:PmtInf/p:CdtrSchmeId/p:Id/p:PrvtId/p:Othr/p:Id"
     assert root.findtext(scheme, namespaces=NS) == OURS

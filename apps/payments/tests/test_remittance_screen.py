@@ -118,3 +118,18 @@ def test_esborrany_sense_fitxer_i_avisos_que_falten(client, signer, text, treasu
         reverse("administration:payments_remittance_notices", args=[remittance.pk]), follow=True
     )
     assert "cal avisar-los per una altra via" in response.content.decode()
+
+
+def test_t_dx_268_amb_un_altre_creditor_no_hi_ha_fitxer_i_ho_diu(client, fees, treasurer, settings):
+    """P-1000: el creditor ha canviat després de signar els mandats; el fitxer no surt i la
+    pantalla diu quins mandats, sense cap IBAN."""
+    remittance = remittances.build_remittance("2026-12", collection_date(), treasurer)
+    settings.SEPA_CREDITOR_IDENTIFIER = "ES10ZZZG00000000"  # inventat
+    url = reverse("administration:payments_remittance_file", args=[remittance.pk])
+
+    html = client.post(url, follow=True).content.decode()
+
+    assert "signats amb un altre identificador de creditor" in html
+    assert iban(1) not in html
+    remittance.refresh_from_db()
+    assert not remittance.file_hash
