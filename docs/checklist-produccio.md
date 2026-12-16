@@ -111,10 +111,31 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 ### G. Correu
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |
 |---|---|---|---|---|
-| G1 | SPF, DKIM i DMARC | Perquè els correus de la plataforma (rebuts, carnets, avisos, butlletins) no acabin a brossa. Es configuren a **cris.es**, que és el domini remitent des de la decisió 085 (els correus surten de cris@cris.es, que també rep les respostes); cal l'accés al DNS de cris.es i no trencar el correu actual del club | Comprovador de correu | 2 |
+| G1 | SPF, DKIM i DMARC | Perquè els correus de la plataforma (rebuts, carnets, avisos, butlletins) no acabin a brossa. Es configuren a **cris1954.cat**, el domini remitent des de la [116](decisions/116-domini-del-correu-cris1954-cat.md) (els correus surten de cris@cris1954.cat, que també rep les respostes). Ho fa el propietari quan es prepari el nivell 1 (resposta del 16/12/2026), amb els [passos de G1](#g1-passos), sense trencar el correu actual del club | Brevo marca el domini «autenticat» i un correu de prova arriba amb SPF o DKIM i DMARC «pass» ([passos](#g1-passos)) | 2 |
 | G2 | Plantilles i enllaç de baixa | Butlletins només amb consentiment i amb enllaç de baixa | Prova | 2 |
-| G3 | Correu de confirmació del mandat | En signar un mandat, el soci rep un correu des de cris1954.cat (resposta a cris@cris.es) amb la referència del mandat, l'ID de creditor, la data de signatura i com revocar-lo. Si l'envia Stripe o la plataforma és [A validar] | Prova de principi a fi en mode de proves; revisió del text amb la junta | 3 · N1 |
+| G3 | Correu de confirmació del mandat | En signar un mandat, el soci rep un correu des de cris1954.cat (resposta a cris@cris1954.cat, [116](decisions/116-domini-del-correu-cris1954-cat.md)) amb la referència del mandat, l'ID de creditor, la data de signatura i com revocar-lo. Si l'envia Stripe o la plataforma és [A validar] | Prova de principi a fi en mode de proves; revisió del text amb la junta | 3 · N1 |
 | G4 | Esborrar la targeta guardada també al proveïdor | Quan el soci esborra la targeta guardada, la plataforma demana al proveïdor que n'esborri la referència (operació de l'adaptador, T-M05a-27; [P-402](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) | Prova amb el proveïdor real en mode de proves | 3 · N1 |
+
+<a id="g1-passos"></a>
+#### G1: passos per autenticar cris1954.cat a Brevo
+
+Els fa el propietari quan es prepari el nivell 1 (resposta del 16/12/2026). Calen l'accés al compte de Brevo del club i al tauler DNS de cris1954.cat (on és el DNS: [A validar: junta, P-25]). Els valors exactes dels registres els genera Brevo per a cada compte: es copien del tauler de Brevo i no s'escriuen enlloc més ([font: ajuda de Brevo](https://help.brevo.com/hc/en-us/articles/12163873383186)).
+
+1. **A Brevo:** «Senders, Domains & Dedicated IPs» → «Domains» → afegir `cris1954.cat` → «Authenticate» i triar la configuració manual. Brevo mostra els registres que cal crear.
+2. **Al DNS de cris1954.cat**, crear els registres que mostra Brevo:
+   | Registre | Tipus | Nom (host) | Valor |
+   |---|---|---|---|
+   | Codi de Brevo | TXT | `@` (el domini) | `brevo-code:…` (el que dona Brevo) |
+   | DKIM | CNAME (dos registres) o TXT (un registre), el que ofereixi Brevo | `brevo1._domainkey` i `brevo2._domainkey` (CNAME), o el nom que doni Brevo (TXT) | El destí o la clau que dona Brevo |
+   | DMARC | TXT | `_dmarc` | Per començar, `v=DMARC1; p=none; rua=mailto:cris@cris1954.cat` (només informes). Quan els informes surtin bé unes setmanes, es passa a `p=quarantine` |
+3. **SPF:** Brevo no el demana per autenticar el domini, perquè el DMARC passa amb el DKIM alineat. Si el domini ja té un registre SPF (el del servei que rep el correu de cris@cris1954.cat), **no se'n crea un segon**: un domini només pot tenir un registre `v=spf1`. Si Brevo en proposa un, s'afegeix el seu `include:` al registre que ja hi ha.
+4. **Abans de tocar res:** apuntar els registres MX, SPF i DMARC que ja hi ha (per no trencar la bústia de cris@cris1954.cat) i, si n'hi ha un de DMARC, editar-lo en lloc de crear-ne un altre (Brevo dona error amb dos).
+5. **Comprovar:**
+   - a Brevo, «Authenticate» → «Verify»: el domini queda «autenticat» (el DNS pot trigar fins a 48 hores);
+   - des d'un terminal: `nslookup -type=TXT cris1954.cat`, `nslookup -type=CNAME brevo1._domainkey.cris1954.cat` (o el TXT del DKIM) i `nslookup -type=TXT _dmarc.cris1954.cat` tornen els valors creats;
+   - enviar un correu de prova de la plataforma (entorn de proves, adreça inventada que sigui d'un compte de correu propi) i mirar-ne l'original: `dkim=pass` amb `d=cris1954.cat` i `dmarc=pass`;
+   - la bústia de cris@cris1954.cat continua rebent correu (enviar-n'hi un des de fora).
+6. **Apuntar-ho:** data, qui ho ha fet i el resultat de les comprovacions, a la fila G1 d'aquesta checklist en passar la porta 2.
 
 ### H. Legal i privacitat
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |
