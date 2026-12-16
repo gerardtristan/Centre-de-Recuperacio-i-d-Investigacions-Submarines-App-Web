@@ -14,6 +14,7 @@ no s'encén a producció sense la P-42).
   butlletí: els correus de servei no en depenen.
 - `send_confirmation`: el correu de confirmació (T-M07-13b), sempre a la cua, amb l'enllaç i
   res més; la vista hi aplica abans el límit per destinatari.
+- `request_from_join`: el mateix des de l'aprovació d'una alta (P-994, T-DX-264).
 """
 
 import secrets
@@ -97,6 +98,24 @@ def send_confirmation(subscription: NewsletterSubscription) -> None:
     mail.queue_email(
         CONFIRMATION_TEMPLATE, to=subscription.email, context={"link": link, "hours": hours}
     )
+
+
+def request_from_join(email: str, *, legal_text) -> NewsletterSubscription | None:
+    """P-994 (decisió 120, opció A, provisional): l'alta aprovada amb el butlletí acceptat demana
+    la doble confirmació, com la web (`subscribe` i `send_confirmation`), amb la versió que la
+    persona va acceptar. Amb `website.newsletter_enabled` apagat no fa res. Un enllaç pendent que
+    encara val no se'n torna a enviar; una baixa anterior torna a demanar confirmació (`forget`)."""
+    if not business_settings.get(ENABLED):
+        return None
+    pending = (
+        NewsletterSubscription.objects.filter(email=normalise(email), status=Status.PENDING)
+        .values_list("token", flat=True)
+        .first()
+    )
+    subscription, needs = subscribe(email, legal_text=legal_text)
+    if needs and subscription.token != pending:  # `subscribe` conserva el testimoni vigent
+        send_confirmation(subscription)
+    return subscription
 
 
 def _by_token(token: str):
