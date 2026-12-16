@@ -848,3 +848,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-269](T-DX-269.md) | La carpeta temporal dels fitxers de les proves s'esborra en acabar (n'havien quedat 33 GB i el disc es va omplir) | 16/12/2026 17:52 | 6f0e9e29 | 1 nova | [A comprovar] |
 | [T-DX-268](T-DX-268.md) | La remesa no surt si un mandat té un altre identificador de creditor (D2, P-1000; decisió 121) | 16/12/2026 18:06 | 0ee3f164 | 2 noves | [A comprovar] |
 | [MIL-C4a](MIL-C4a.md) | Dades de demostració riques (1/2): més socis en cada estat, persones que no són sòcies, catàleg, llocs i titulacions | 16/12/2026 22:40 | 44d1c1ab | 1 nova (i les 35 del seed, en verd) | [A comprovar] |
+| [MIL-C4b](MIL-C4b.md) | Dades de demostració riques (2/2): activitats de tots els tipus i estats amb inscrits, resultats i titulacions del club | 16/12/2026 22:40 | e3f659cc | 1 ampliada (i les del seed, en verd) | [A comprovar] |
