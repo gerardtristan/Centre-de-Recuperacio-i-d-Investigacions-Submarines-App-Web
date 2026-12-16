@@ -935,7 +935,7 @@ MAP = {
         "apps/payments/remittance_views.py",
         "apps/payments/providers/__init__.py",
     ),
-    # P2 carril B (T-DX-220): conciliació i moviments sense codis, fitxes que filtren, projectes amb insígnia.
+    # P2 carril B (T-DX-220): conciliació i moviments sense codis, projectes amb insígnia.
     "test_p2_carril_b.py": (
         "templates/treasury/reconciliation.html",
         "templates/treasury/movements.html",
