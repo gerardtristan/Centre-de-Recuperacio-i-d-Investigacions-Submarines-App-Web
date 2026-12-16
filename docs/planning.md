@@ -7550,8 +7550,8 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | AC27 | «Inclou la primera llicència» d'una fitxa del catàleg: veure ([104](decisions/104-fotos-de-titulacions-homologacio-a-fecdas-i-primera-estrella.md), P-426) | — | Sí | Sí | — | Sí | — | Sí | Sí | — | Nou (104) |
 | AC28 | «Inclou la primera llicència»: veure i editar (versió nova amb data d'entrada en vigor i nota) | — | — | Sí | — | Sí | — | Sí | Sí | — | Nou (104); com AC6; demana AC27 (RN-RP-03) |
 | AC29 | Titulacions: carregar a mà i verificar (RN-M02-32; [P-459](decisions/pendents.md)) | — | Sí | Sí | — | — | — | Sí | — | Cons. | Nou (105) |
-| AJ02-26 | Editar `activities.environment_photos_enabled`: fotos de les sortides de medi ambient (opció de la junta) | — | — | — | — | — | — | — | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-992): cap cel·la; l'edita qui té «Sí» a AJ02 (cap rol d'inici) |
-| AJ02-27 | Editar `activities.cancellation_text.<tipus>`: política de cancel·lació (VC-72) | — | — | — | — | — | — | — | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-988 i P-992): cap cel·la; l'edita qui té «Sí» a AJ02 (cap rol d'inici) |
+| AJ02-26 | Editar `activities.environment_photos_enabled`: fotos de les sortides de medi ambient (opció de la junta) | — | — | — | — | — | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-992); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici); Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ02-27 | Editar `activities.cancellation_text.<tipus>`: política de cancel·lació (VC-72) | — | — | — | — | — | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-988 i P-992); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici); Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
 
 ### 11 Conferències i contingut històric (mòdul pendent)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7621,16 +7621,16 @@ Files WP1 a WP8 de [M07-4](#M07-4-rols), aprovades pel propietari el 24/11/2026;
 
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AJ07-15 | Editar `website.youtube_enabled`: vídeos de YouTube a la web | — | — | — | — | — | — | — | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-992): cap cel·la; l'edita qui té «Sí» a AJ07 (cap rol d'inici) |
-| AJ07-16 | Editar `website.youtube_notice`: avís abans de carregar un vídeo de YouTube | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-17 | Editar `website.video_upload_enabled`: pujar vídeos propis a la web | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-18 | Editar `website.autosave_seconds`: segons entre desades automàtiques de l'editor de la web | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-19 | Editar `website.upload_max_mb`: mida màxima d'un fitxer pujat a la web (MB) | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-20 | Editar `website.pdf_uploads_enabled`: pujar PDF a la web | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-21 | Editar `website.news_page_size`: notícies per pàgina | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-22 | Editar `website.unknown_author`: autor que es mostra quan no se sap qui ha fet la foto | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-23 | Editar `website.join_emails_enabled`: correus de seguiment per fer-se soci | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
-| AJ07-24 | Editar `website.client_exception_enabled`: excepció de client al butlletí (qui no és soci i ha pagat) | — | — | — | — | — | — | — | — | — | Nou (117, P-992): cap cel·la; com AJ07-15 |
+| AJ07-15 | Editar `website.youtube_enabled`: vídeos de YouTube a la web | — | — | — | — | — | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-992); també l'edita qui té «Sí» a AJ07 (els altres rols, cap d'inici); Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-16 | Editar `website.youtube_notice`: avís abans de carregar un vídeo de YouTube | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-17 | Editar `website.video_upload_enabled`: pujar vídeos propis a la web | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-18 | Editar `website.autosave_seconds`: segons entre desades automàtiques de l'editor de la web | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-19 | Editar `website.upload_max_mb`: mida màxima d'un fitxer pujat a la web (MB) | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-20 | Editar `website.pdf_uploads_enabled`: pujar PDF a la web | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-21 | Editar `website.news_page_size`: notícies per pàgina | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-22 | Editar `website.unknown_author`: autor que es mostra quan no se sap qui ha fet la foto | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-23 | Editar `website.join_emails_enabled`: correus de seguiment per fer-se soci | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
+| AJ07-24 | Editar `website.client_exception_enabled`: excepció de client al butlletí (qui no és soci i ha pagat) | — | — | — | — | — | — | Sí | — | — | Nou (117, P-992); com AJ07-15; Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
 
 ### 08 Dashboard
 Abast precisat a [M08-4](#M08-4-rols) (secció aprovada pel propietari el 24/11/2026), sense codis nous; DB1 és `dashboard.view` i DB2, `dashboard.actions` (T-M07-02).
