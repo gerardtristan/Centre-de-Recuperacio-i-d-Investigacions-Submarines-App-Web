@@ -21,7 +21,8 @@ from .base import (
 # Codi de configuració → classe. El proveïdor real s'hi afegeix amb la T-M05a-05.
 REGISTRY = {"fake": "apps.payments.providers.fake.FakeProvider"}
 # Noms per a les pantalles (P1-2b): el codi és una dada interna. Un codi sense nom surt tal com és.
-NAMES = {"fake": _("Proveïdor de proves")}
+# «sepa_remittance» (treasury.SEPA_REMITTANCE) és el codi de les liquidacions de les remeses.
+NAMES = {"fake": _("Proveïdor de proves"), "sepa_remittance": _("Remeses SEPA")}
 STATUS_LABELS = {
     PAID: _("Pagat"),
     DENIED: _("Denegat"),

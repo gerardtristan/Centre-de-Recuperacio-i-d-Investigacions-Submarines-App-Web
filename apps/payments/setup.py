@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 
 from apps.treasury import services as treasury
 
-from .providers import REGISTRY
+from .providers import NAMES, REGISTRY
 
 
 def ensure_transit_account(*, apps, plan=None, **kwargs):
@@ -25,4 +25,6 @@ def ensure_transit_account(*, apps, plan=None, **kwargs):
         apps.get_model("treasury", "TreasuryAccount")
     except LookupError:  # migració enrere fins abans de la tresoreria
         return
-    treasury.create_transit_account(code, _("Trànsit del proveïdor «%(code)s»") % {"code": code})
+    # P2 (T-DX-220): el nom del proveïdor, no el codi; un codi sense nom surt tal com és.
+    name = _("Trànsit: %(name)s") % {"name": NAMES.get(code, code)}
+    treasury.create_transit_account(code, name)
