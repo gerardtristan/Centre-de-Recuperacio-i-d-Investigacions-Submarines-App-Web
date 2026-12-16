@@ -11,13 +11,16 @@ CA-M02-01 i 26; AC6).
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.core import business_settings
 from apps.core.charges import euros
-from apps.core.permissions import permission_required
+from apps.core.models import Setting
+from apps.core.permissions import permission_required, request_permissions
 
 from .. import catalogue
 from ..forms import CataloguePriceForm, EntryForm, OutingTypeForm, ProjectForm, SubtypeForm
@@ -29,6 +32,7 @@ from ..models import (
     TrainingCatalogueEntry,
 )
 from ..permissions import CATALOGUE, FIRST_LICENCE_VIEW, can
+from ..services import REQUIREMENTS_MODE_KEY
 from . import see_other
 
 
@@ -83,8 +87,23 @@ def catalogue_view(request):
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
         "modes": RequirementsMode.choices,
         "forms": forms_,
+        "general_mode": _general_mode(request),
     }
     return render(request, "activities/catalogue.html", context)
+
+
+def _general_mode(request) -> dict:
+    """El valor real de l'ajust general (VC-24) i, només a qui veu l'apartat d'ajustos, l'enllaç a
+    la seva fitxa (el servidor ja protegeix la fitxa; això només evita un enllaç que dona 404)."""
+    setting = Setting.objects.get(key=REQUIREMENTS_MODE_KEY)
+    perms = request_permissions(request)
+    can_view = business_settings.can_view(request.user, setting.module, perms=perms)
+    return {
+        "label": business_settings.display_value(setting, business_settings.get(setting.key)),
+        "url": can_view
+        and reverse("administration:setting_detail", args=[setting.module, setting.key]),
+        "can_edit": business_settings.can_edit(request.user, setting, perms=perms),
+    }
 
 
 def _post_classification(request, post, forms_) -> bool:

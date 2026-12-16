@@ -132,6 +132,11 @@ def test_a_pending_fee_shows_the_flat_strip_with_pay_now(
     expect(quota).to_contain_text("90,00")
     expect(quota.get_by_role("link", name="Paga ara")).to_have_count(0)
     expect(quota.get_by_role("link", name="El meu carnet")).to_have_count(0)
-    expect(pay).to_have_class(re.compile(r"boto-principal"))
+    # MILLORES A2: la fila sencera és l'enllaç, amb «Paga ara →» a la dreta com a botó principal.
+    expect(pay.locator(".boto-principal")).to_have_count(1)
+    expect(strip.get_by_role("link")).to_have_count(1)
     review("portada-pendent")
     all_widths(page, request, "inici-pendent")
+    # Un clic al text de la fila (no al botó) porta a la pantalla de pagament de sempre.
+    pay.click(position={"x": 8, "y": 8})
+    expect(page).to_have_url(re.compile(r"/pagaments/"))
