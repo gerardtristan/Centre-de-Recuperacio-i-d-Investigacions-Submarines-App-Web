@@ -33,7 +33,7 @@
 }
 .fototeca-foto input:checked ~ .fototeca-marca { background: var(--c-mari); color: var(--c-mari-sobre); box-shadow: none; }
 .fototeca-nom { font-size: var(--t-xs); color: var(--c-text-2); overflow-wrap: anywhere; }
-.fototeca-detall h2 { margin: 0; font-size: var(--t-l); }
+.fototeca-detall h2 { display: inline; margin: 0; font-size: var(--t-l); }
 .fototeca-etiquetes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
 /* Les «fotos»: degradats en OKLCH dels tokens (C7), amb una bombolla de llum */
 .fotos-to-1 { background: radial-gradient(circle at 75% 25%, var(--c-caustica), transparent 30%), linear-gradient(160deg in oklch, var(--c-mari), var(--c-info)); }

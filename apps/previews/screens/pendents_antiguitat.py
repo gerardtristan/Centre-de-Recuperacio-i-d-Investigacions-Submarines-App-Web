@@ -1,6 +1,9 @@
 """T-DX-21 Cartola: càrrecs pendents i retornats per antiguitat. Pantalla proposada: el pla no la té
 (D1), i els trams de dies són els del recurs, d'exemple. Contingut inventat; els imports ja surten
-formatats, i quan funcioni el servidor els calcularà en cèntims."""
+formatats, i quan funcioni el servidor els calcularà en cèntims.
+
+T-DX-301 (auditoria T-DX-220, P2): una fila per càrrec, de la més antiga a la més nova, i els trams
+com a filtre."""
 
 from django.utils.translation import gettext_lazy as _
 
@@ -17,36 +20,28 @@ BANDS = [
 ]
 
 
-def _charge(concept, amount, status):
-    return {"concept": concept, "amount": amount, "status": status}
-
-
-def _row(number, name, *cells):
-    """Un soci (número i nom de pila inventats) i, per a cada tram, els seus càrrecs."""
+def _charge(number, name, concept, amount, days, status):
+    """Un càrrec d'un soci (número i nom de pila inventats) i els dies que fa que es va crear."""
     return {
         "number": number,
         "name": name,
-        "cells": [
-            {"band": band["label"], "charges": charges}
-            for band, charges in zip(BANDS, cells, strict=True)
-        ],
+        "concept": concept,
+        "amount": amount,
+        "days": days,
+        "status": status,
     }
 
 
 CONTEXT = {
     "bands": BANDS,
-    "rows": [
-        _row(
-            "0275",
-            "Núria",
-            [_charge(_("Sortida a les Medes"), "45,00 €", PENDING)],
-            [],
-            [_charge(_("Quota anual 2026"), "85,00 €", RETURNED)],
-        ),
-        _row("0388", "Pau", [], [_charge(_("Quota anual 2026"), "85,00 €", RETURNED)], []),
-        _row("0412", "Marta", [_charge(_("Quota anual 2026"), "85,00 €", PENDING)], [], []),
-        _row(
-            "0501", "Arnau", [], [_charge(_("Llicència federativa 2026"), "72,00 €", PENDING)], []
-        ),
-    ],
+    "charges": sorted(
+        [
+            _charge("0275", "Núria", _("Sortida a les Medes"), "45,00 €", 12, PENDING),
+            _charge("0275", "Núria", _("Quota anual 2026"), "85,00 €", 74, RETURNED),
+            _charge("0388", "Pau", _("Quota anual 2026"), "85,00 €", 45, RETURNED),
+            _charge("0412", "Marta", _("Quota anual 2026"), "85,00 €", 25, PENDING),
+            _charge("0501", "Arnau", _("Llicència federativa 2026"), "72,00 €", 38, PENDING),
+        ],
+        key=lambda charge: -charge["days"],
+    ),
 }
