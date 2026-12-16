@@ -1894,3 +1894,14 @@ noves:
       Treu la notificació de la llista amb un rastre i, quan el proveïdor ha cobrat, registra el pagament amb les
       mateixes guardes que un pagament a mà (mai dos pagaments). D lliga diners sense ningú que ho miri.
     data: 2026-12-15
+  P-936:
+    opcions:
+      A: "Les dues paraules, com ara: «menys de N» per a un grup petit i «amagat» per a un grup que s'amaga perquè no se'n dedueixi un altre, amb una nota a «Què vol dir?»."
+      B: "Una sola paraula, «amagat», per a tots dos casos; la regla RN-M08-02 canvia el text."
+      C: "Una sola paraula, «menys de N», també per als grups grans amagats (seria fals per a aquests)."
+      D: "Un guió «—» per a tots dos, amb l'explicació a «Què vol dir?»."
+    recomanada: A
+    perque: >-
+      Diuen dues coses diferents i totes dues protegeixen dades personals (decisió 105); la confusió de l'auditoria la
+      treu la nota de «Què vol dir?» sense canviar la regla. C diria una cosa falsa.
+    data: 2026-12-16
