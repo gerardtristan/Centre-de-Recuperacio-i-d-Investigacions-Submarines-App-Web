@@ -505,11 +505,11 @@ Mentre DISSENY treballa, aquesta sessió no toca els seus fitxers. Per a les PR 
 - **Web pública.**
   - Capçalera amb «Cursos i sortides», «Fes-te soci» i «Entra».
   - Les activitats properes a la portada.
-  - El preu de la quota abans del compte.
+  - ~~El preu de la quota abans del compte.~~ No: es manté la 108, punt 1 (propietari, 16/12/2026; [120](../decisions/120-respostes-del-propietari-del-16-12-2026.md), P-995).
   - Les places lliures, què inclou i la cancel·lació (P-988).
   - Un bateig que es pugui reservar.
   - «Avisa'm» quan una activitat és tancada.
-- **Mandat.** L'identificador de creditor des d'«Ajustos», i no mostrar la configuració del club al soci.
+- **Mandat.** L'identificador de creditor des d'«Ajustos» (sí del propietari del 16/12/2026; decisió 121, T-DX-263), i no mostrar la configuració del club al soci.
 - **Llavor.** Un soci de prova propi per a cada estat (F17, F18). Tornar a capturar el 502 amb les polítiques acceptades i els 403 de l'instructor sense DEBUG.
 
 ### 7.1 Canvis exactes per al DISSENY
