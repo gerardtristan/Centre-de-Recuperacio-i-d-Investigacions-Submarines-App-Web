@@ -12,7 +12,7 @@
   {% include "_errata.html" %}
   <div class="columna-principal">
   <section class="targeta" aria-labelledby="liquidacio-titol">
-    <h2 id="liquidacio-titol" class="codi">{{ settlement.provider_code }} · {{ settlement.external_id }}</h2>
+    <h2 id="liquidacio-titol">{{ settlement.provider_name }} · {{ settlement.settled_on|date:"d/m/Y" }} <span class="codi">{{ settlement.external_id }}</span></h2>
     <dl class="dades-soci">
       <div><dt>{% translate "Data de l'abonament" %}</dt><dd>{{ settlement.settled_on|date:"d/m/Y" }}</dd></div>
       <div><dt>{% translate "Net" %}</dt><dd><span class="import">{{ net }}</span></dd></div>

@@ -29,7 +29,7 @@
     <tbody>
       {% for row in rows %}{% with settlement=row.settlement %}
         <tr>
-          <th scope="row" class="cel-nom"><time datetime="{{ settlement.settled_on|date:'Y-m-d' }}">{{ settlement.settled_on|date:"d/m/Y" }}</time> <span class="codi">{{ settlement.provider_code }} · {{ settlement.external_id }}</span></th>
+          <th scope="row" class="cel-nom"><time datetime="{{ settlement.settled_on|date:'Y-m-d' }}">{{ settlement.settled_on|date:"d/m/Y" }}</time> {{ settlement.provider_name }} · <span class="codi">{{ settlement.external_id }}</span></th>
           <td data-etiqueta="{% translate 'Origen' %}">{{ settlement.get_source_display }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">
             {% if settlement.status == "reconciled" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ settlement.get_status_display }}</span>

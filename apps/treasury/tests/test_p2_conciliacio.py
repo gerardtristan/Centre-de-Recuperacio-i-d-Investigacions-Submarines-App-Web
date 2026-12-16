@@ -77,6 +77,16 @@ class TestProviderNames:
         assert "Liquidació Proveïdor de proves · " in html and "LIQ-001" in html
         assert "fake ·" not in html
 
+    def test_the_settlements_list_shows_the_name_and_keeps_the_id_as_code(self, two, treasurer):
+        sr.received()
+        html = main_of(
+            client_for(treasurer)
+            .get(reverse("administration:treasury_settlements"))
+            .content.decode()
+        )
+        assert 'Proveïdor de proves · <span class="codi">LIQ-001</span>' in html
+        assert "fake" not in html
+
     def test_the_sepa_remittance_code_has_a_name(self):
         assert ProviderSettlement(provider_code="sepa_remittance").provider_name == "Remeses SEPA"
         assert ProviderSettlement(provider_code="nou").provider_name == "nou"  # sense nom, el codi

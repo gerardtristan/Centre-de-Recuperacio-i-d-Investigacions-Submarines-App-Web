@@ -67,3 +67,4 @@
   $ pytest -m e2e apps/core/tests/e2e/test_p2_carril_b.py apps/core/tests/e2e/test_accessibilitat_tresoreria.py apps/core/tests/e2e/test_tresoreria_entrades.py -q
   5 passed
   ```
+- Afegit després (PILOT): les cinc plantilles de liquidacions que encara mostraven el codi (`settlements.html`, `review.html`, `settlement_confirm.html`, `settlement_review_close.html`, `match_movements.html`) diuen el nom del proveïdor; només l'identificador de l'abonament queda en lletra de codi, i el títol de «tanca» porta la data (fila /gestio/tresoreria/revisar/liquidacio/3/tanca/). Prova: `test_the_settlements_list_shows_the_name_and_keeps_the_id_as_code`; `apps/treasury/tests`: 644 passed.
