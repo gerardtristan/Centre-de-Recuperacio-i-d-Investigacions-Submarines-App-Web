@@ -1169,6 +1169,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
+    # Decisió 121 (RN-M05a-04): l'identificador de creditor del banc. Com els països (AJ5b-10);
+    # toca diners: és el que porten els mandats nous i el fitxer de la remesa.
+    _perm(
+        "settings.edit.payments.sepa_creditor_identifier",
+        "AJ5b-15",
+        _("Identificador de creditor SEPA del club"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
     # P-131 (095; VC-14, A7): els mètodes actius del proveïdor. Només l'Administrador, amb un
     # codi TOTP nou i nota; avisa el tresorer. Les claus i els secrets, a les variables d'entorn.
     _perm(

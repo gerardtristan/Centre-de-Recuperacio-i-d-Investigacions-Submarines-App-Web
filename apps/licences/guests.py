@@ -67,5 +67,8 @@ def request_as_guest(
             person, licence_type, starts_on, actor=audit.ANONYMOUS, today=today
         )
         if send_link:
-            guest_links.create(person, licence.charge, by=LINK_ACTOR, request=request)
+            # T-DX-265 (P-944, B): qui omple el formulari pot no ser la persona.
+            guest_links.create(
+                person, licence.charge, by=LINK_ACTOR, request=request, third_party=True
+            )
     return licence

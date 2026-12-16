@@ -8,11 +8,12 @@ anterior), en català (P-49), vigent des que es publica. El servei torna a compr
 
 from django import forms
 from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.translation import get_language, gettext_lazy
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -97,3 +98,15 @@ def legal_text_detail_view(request, kind):
         .order_by("-version", "language"),
     }
     return render(request, "core/legal_text_detail.html", context)
+
+
+@login_not_required
+@require_GET
+def privacy_view(request):
+    """La política de privacitat vigent, pública (T-DX-265; P-944, B): l'enllaç de l'avís del
+    primer correu d'una persona que pot haver donat d'alta o inscrit una altra. Només el text
+    publicat; sense cap versió, «no trobat»."""
+    text = consents.current_text("privacy", get_language())
+    if text is None:
+        raise Http404
+    return render(request, "core/privacy.html", {"text": text})
