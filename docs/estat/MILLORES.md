@@ -1,6 +1,6 @@
 # Estat de la sessió MILLORES (16/12/2026)
 
-Sessió que agafa el document del propietari «Problemes Plataforma CRIS» (16 pàgines, captures de la demo) i en fa les millores que són petites i segures, amb PR petites i el CI com a porta. Les peticions grans o que contradiuen una decisió no es construeixen: són preguntes A a D al tauler (P-1100 a P-1111). Les noves que he afegit jo van marcades amb **NOVA**.
+Sessió que agafa el document del propietari «Problemes Plataforma CRIS» (16 pàgines, captures de la demo) i en fa les millores que són petites i segures, amb PR petites i el CI com a porta. Les peticions grans o que contradiuen una decisió no es construeixen: són preguntes A a D al tauler (P-1100 a P-1114). Les noves que he afegit jo van marcades amb **NOVA**.
 
 Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR i nota. Les PR de la sessió porten el títol «MILLORES · …».
 
@@ -10,15 +10,16 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 
 | Tasca | Estat | Data | PR | Nota |
 |---|---|---|---|---|
-| A1 (document p. 1) Inici de sessió: cap menú ni barra lateral a les pantalles d'entrada; qui ja ha entrat va al seu inici | en curs | 16/12/2026 | — | Carril A. `risc:alt` (autenticació). Causa: `login_view` no redirigeix i `base.html` pinta el menú si hi ha una sessió d'administració vàlida |
-| A2 (p. 14) «Què has de fer ara»: tota la fila és l'enllaç, amb «Ves-hi» a la dreta | en curs | 16/12/2026 | — | Carril A. `risc:baix` |
-| B1 (p. 1) La safata «Per revisar» no mostra els comptadors a 0; si tot és a 0, diu «Res per revisar ara» | en curs | 16/12/2026 | — | Carril B. `risc:baix`. **NOVA** (l'estat «tot al dia») |
-| B2 (p. 2) Les files «A revisar» del llistat complet d'intents porten el botó «Revisa» | en curs | 16/12/2026 | — | Carril B. `risc:baix` |
-| B3 (p. 3) Botó per registrar un pagament a mà | per fer | — | — | Només si és trivial; si no, és una pregunta (veure l'informe del carril B) |
-| C1 (p. 6) «El de l'ajust general»: es diu quin és el valor i hi ha un enllaç a l'ajust | en curs | 16/12/2026 | — | Carril C. `risc:baix`. El ressaltat de l'ajust és per a DISSENY |
-| C2 (p. 5) Participants: el nom enllaça a la fitxa del soci, només amb el permís que ja la protegeix | en curs | 16/12/2026 | — | Carril C. El pop-up és un pas posterior |
-| C3 (p. 6) Títol automàtic amb el nivell i el lloc si el nom és buit | en curs | 16/12/2026 | — | Carril C |
-| C4 (p. 15) Dades de demostració riques i llistat de comptes de demostració (tot inventat) | en curs | 16/12/2026 | — | Carril C |
+| A1 (document p. 1) Inici de sessió: cap menú ni barra lateral a les pantalles d'entrada; qui ja ha entrat va al seu inici | feta | 16/12/2026 | #821 | `risc:alt` (autenticació), fusionada amb el CI verd. Falten `/entrar/correu/`, la recuperació de contrasenya i el registre, que encara pinten el menú si hi ha una sessió d'una altra àrea oberta (per a DISSENY: una base d'entrada sense menú) |
+| A2 (p. 14) «Què has de fer ara»: tota la fila és l'enllaç, amb «Paga ara →» o «Ves-hi →» a la dreta | feta | 16/12/2026 | #830 (#824) | `risc:baix`. Peça nova `franja-fila` (`oleaje.css`, `design-system.md` §6.5): per a DISSENY. Text de la dreta: P-1113 |
+| B1 (p. 1) La safata «Per revisar» no mostra els comptadors a 0; si tot és a 0, diu «Res per revisar ara.» | feta | 16/12/2026 | #830 (#828) | `risc:baix`. **NOVA** (l'estat «tot al dia») |
+| B2 (p. 2) Les files «A revisar» del llistat complet d'intents porten el botó «Revisa» | feta | 16/12/2026 | #830 (#828) | `risc:baix` |
+| B3 (p. 3) Botó per registrar un pagament a mà | bloquejada | — | — | Són diners: P-1112 |
+| C1 (p. 6) «El de l'ajust general»: es diu quin és el valor i hi ha un enllaç a l'ajust | feta | 16/12/2026 | #830 (#820) | `risc:baix`. El ressaltat de l'ajust és per a DISSENY |
+| C2 (p. 5) Participants: el nom enllaça a la fitxa del soci, només amb el permís que ja la protegeix | feta | 16/12/2026 | #830 (#822) | El pop-up és un pas posterior: P-1114 |
+| C3 (p. 6) Títol automàtic amb el nivell i el lloc si el nom és buit | feta | 16/12/2026 | #830 (#823) | Només a l'activitat; a la fitxa del catàleg el nom és la identitat i no s'ha tocat |
+| C4a (p. 15) Dades de demostració riques (1/2): 19 socis i 4 no socis inventats, titulacions, catàleg i la guia `docs/guies/dades-demo.md` | feta | 16/12/2026 | #830 (#826) | Tot inventat (`@example.org`); el seed no omple ajustos ni encén interruptors |
+| C4b (p. 15) Dades de demostració riques (2/2): 17 activitats de tots els estats i els seus inscrits | en curs | 16/12/2026 | #831 | CI en curs. Una web «ja viva» a la demo: P-1110 |
 
 ## Ja fet a `master` (no s'ha de fer res)
 
@@ -45,6 +46,9 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 | P-1109 | L'editor de pàgines: nivell «WordPress» | A (carrusel i mapa sense tercers) |
 | P-1110 | Una web ja viva a la demo i d'on surten les fotos | A (només demo i staging) |
 | P-1111 | Què es registra d'una sortida de medi ambient | A |
+| P-1112 | Un botó per registrar un pagament a mà | A (enllaç a cada càrrec pendent, amb M14) |
+| P-1113 | Text de la dreta de les files de «Què has de fer ara» | A (ja construïda) |
+| P-1114 | Pop-up del perfil als participants | A (diàleg amb permís, `risc:mitja`) |
 
 ## Per a DISSENY o el PILOT (no ho he tocat: són fitxers d'altres sessions)
 
