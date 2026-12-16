@@ -214,6 +214,7 @@ MAP = {
     ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
+    "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",

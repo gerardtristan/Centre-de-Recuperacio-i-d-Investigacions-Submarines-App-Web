@@ -829,3 +829,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-309](T-DX-309.md) | La insígnia «Protegit» de la matriu de permisos es veu al mòbil | 16/12/2026 07:50 | 43cf05d8 | e2e nova | [A comprovar] |
 | [T-DX-227b](T-DX-227b.md) | Número de carnet i carnet físic darrere d'un interruptor apagat (decisió 119, punts 3 a 7) | 15/12/2026 17:10 | 0393b648 | 16 noves | [A comprovar] |
 | [T-DX-261](T-DX-261.md) | L'inici del soci no posa «Paga ara» a un càrrec amb una targeta sense confirmar i diu «No tornis a pagar», darrere de l'interruptor apagat de la P-982 (auditoria F3, P0-5) | 16/12/2026 07:06 | 81c381aa | 39 unitàries (3 noves) i 3 e2e | [A comprovar] |
+| [T-DX-310](T-DX-310.md) | «Carnets físics» i «Importació de titulacions» al menú | 16/12/2026 08:58 | 5820cd05 | e2e nova | [A comprovar] |
