@@ -15,7 +15,8 @@ Decisió 079 (RN-M01-85 i 92):
   al servidor.
 - **Carnet nou a petició del soci** (RN-M01-25): POST a `card_renew`; revoca l'actual i n'emet
   un amb una versió nova. També serveix quan el QR ja no es pot mostrar (carnet anterior a la
-  079 o clau retirada) o quan la secretaria l'ha revocat.
+  079 o clau retirada) o quan la secretaria l'ha revocat. Amb un carnet vigent, demana la
+  casella «Entenc que el carnet actual deixarà de valer» (decisió 119, punts 1 i 2).
 """
 
 from django.conf import settings
@@ -71,6 +72,13 @@ def card_view(request):
 def card_renew_view(request):
     """Carnet nou a petició del soci (RN-M01-25): només el del soci de la sessió."""
     member = _own_member_or_404(request)
+    # Decisió 119 (punt 1): amb un carnet vigent, cap carnet nou sense la casella marcada.
+    if request.POST.get("entenc") != "1" and cards.active_card(cards.load_member(member.pk)):
+        messages.error(
+            request,
+            _("Per demanar un carnet nou, marca «Entenc que el carnet actual deixarà de valer»."),
+        )
+        return redirect("members:card")
     try:
         cards.request_new_card(member, by=request.user, request=request)
     except CardNotAllowed as error:

@@ -2,8 +2,9 @@
 
 - Publicar un text crea la versió següent del seu tipus; les anteriors no canvien (CA-17.2).
 - Donar o retirar un consentiment afegeix una fila; l'estat és el de l'última (CA-17.3).
-- Q-16 és oberta: no hi ha llista fixa de tipus i una versió nova no obliga a tornar a donar
-  el consentiment; `has_consent` mira l'última fila, de qualsevol versió.
+- Una versió nova no obliga a tornar a donar el consentiment (Q-029): `has_consent` mira
+  l'última fila, de qualsevol versió, i cada consentiment queda lligat a la versió acceptada.
+- La versió de la junta (decisió 115) és a `legal_texts/`; la publica `publish_board_texts`.
 - Decisió 061: una traducció és una fila més de la versió vigent; si no n'hi ha, es mostra el
   català. Publicar traduccions i decidir si cal una fila nova en acceptar la mateixa versió en
   una altra llengua queda per a la primera traducció real (P-49).
@@ -13,6 +14,7 @@ l'alta presencial, P2); publicar, aquí mateix (M12).
 """
 
 import hashlib
+from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -112,6 +114,30 @@ def publish_text(kind: str, content: str, *, by, note: str = "") -> LegalText:
         details={"kind": kind, "version": text.version},
     )
     return text
+
+
+# Versió de la junta (decisió 115, punt 4; T-M01-16b): un fitxer per tipus, `<tipus>.txt`.
+BOARD_TEXTS_DIR = Path(__file__).resolve().parent / "legal_texts"
+BOARD_NOTE = (
+    "Versió aprovada per la junta (decisió 115, 14/12/2026), revisada contra l'RGPD (art. 13 i "
+    "14) i la LSSI (art. 21 i 22) a la T-M01-16b."
+)
+
+
+def board_texts() -> dict[str, str]:
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(BOARD_TEXTS_DIR.glob("*.txt"))}
+
+
+@transaction.atomic
+def publish_board_texts(*, by) -> list[LegalText]:
+    """Publica com a versió nova cada text de la junta que encara no és el vigent. Tornar-ho a
+    fer no publica res: les versions anteriors i els consentiments que s'hi van donar no canvien."""
+    published = []
+    for kind, content in board_texts().items():
+        current = current_text(kind)
+        if current is None or current.content != normalise(content):
+            published.append(publish_text(kind, content, by=by, note=BOARD_NOTE))
+    return published
 
 
 def current_text(kind: str, language: str | None = None) -> LegalText | None:

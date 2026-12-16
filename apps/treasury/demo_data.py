@@ -19,6 +19,7 @@ from apps.core import audit, charges, consents, persons
 from apps.core.imports import bank_statement, statement_lines
 from apps.core.models import Charge, ImportBatch, Payment, Person
 from apps.members import admissions, fees, join
+from apps.members import services as member_services
 from apps.members.models import MemberRequest, MembershipType
 from apps.payments import mandates, preferences, remittances
 
@@ -96,16 +97,16 @@ def _card_payment(charge, system):
     )
 
 
-def _new_member(secretary):
+def _new_member(secretary, n=1, first="Quim", last="Rap Remesa", email=None):
     """Alta presencial aprovada (P2 i P3), amb la primera quota pendent i vençuda avui."""
     request = join.submit(
         {
-            "first_name": "Quim",
-            "last_name": "Rap Remesa",
+            "first_name": first,
+            "last_name": last,
             "id_document_type": Person.DocumentType.PASSPORT,
-            "id_document_number": "PROVAR01",
-            "contact_email": "remesa.sense.correu@example.org",
-            "phone": "+34 600 000 199",  # inventat; sense correu, el telèfon és l'únic contacte
+            "id_document_number": f"PROVAR{n:02d}",
+            "contact_email": email or "remesa.sense.correu@example.org",
+            "phone": f"+34 600 000 {200 - n}",  # inventat; sense correu, l'únic contacte
             "address": "",
             "birth_date": datetime.date(1980, 5, 20),
             "membership_type": MembershipType.objects.get(code="full"),
@@ -122,7 +123,26 @@ def _new_member(secretary):
     )
 
 
-def create(*, treasurer, secretary, admin, review, password) -> dict:
+def _personal(member, password) -> Account:
+    account = Account.objects.create_personal(member.person, member.person.contact_email, password)
+    email_links.confirm_email(tokens.make_token(account, tokens.VERIFY_EMAIL))  # compte actiu
+    return account
+
+
+def paid_member(secretary, password, n, first, last, email):
+    """Un soci propi per a un escenari dels diners (F18): actiu, amb la primera quota pagada amb
+    targeta i apuntada al trànsit, i el compte personal actiu. Així els socis de la revisió (01)
+    es queden en l'estat que diu la seva etiqueta."""
+    system = audit.system(ORIGIN)
+    member = _new_member(secretary, n, first, last, email)
+    fee = member.fees.get()
+    services.record_income(_card_payment(fee.charge, system), origin="provider", by=system)
+    member_services.on_fee_paid(fee.pk)
+    member.refresh_from_db()
+    return member, _personal(member, password)
+
+
+def create(*, treasurer, secretary, admin, password) -> dict:
     """Crea les dades de la tresoreria. Qui crida ja és dins d'una transacció. Torna un resum."""
     system = audit.system(ORIGIN)
     today = timezone.localdate()
@@ -238,17 +258,18 @@ def create(*, treasurer, secretary, admin, review, password) -> dict:
         )
         preferences.set_preference(member, "direct_debit", by=account)
 
-    by_label = {case.label: case for case in review.cases}
-    for n, label in enumerate(
+    # Dos socis propis amb la quota de l'any vinent domiciliada; els pagaments en retornen els
+    # dos rebuts (AM04 i MD01).
+    for n, (first, last, email) in enumerate(
         [
-            "Ple dret pagat, llicència amb caducitat coneguda, carnet vàlid",
-            "Canvi a ple dret pendent",
+            ("Txell", "Llobarro Remesa", "remesa.reintent@example.org"),
+            ("Martí", "Pop Remesa", "remesa.mandat.bloquejat@example.org"),
         ],
         start=1,
     ):
-        case = by_label[label]
-        fees.issue_annual_fee(case.member, period=today.year + 1, due_on=today, by=system)
-        direct_debit(case.member, case.person.accounts.get(login=case.login), n)
+        member, account = paid_member(secretary, password, n + 1, first, last, email)
+        fees.issue_annual_fee(member, period=today.year + 1, due_on=today, by=system)
+        direct_debit(member, account, n)
     # Un dia de marge: si la mitjanit passa durant la llavor, el termini de l'avís previ es
     # torna a calcular amb el dia nou i la data d'ahir ja no hi arribaria (CI de la #641).
     collection = remittances.earliest_collection_date(today) + datetime.timedelta(days=1)
@@ -256,9 +277,7 @@ def create(*, treasurer, secretary, admin, review, password) -> dict:
 
     # Un soci nou amb la primera quota per domiciliació, que després es queda sense adreça.
     member = _new_member(secretary)
-    account = Account.objects.create_personal(member.person, member.person.contact_email, password)
-    email_links.confirm_email(tokens.make_token(account, tokens.VERIFY_EMAIL))  # compte actiu
-    direct_debit(member, account, 3)
+    direct_debit(member, _personal(member, password), 3)
     persons.update(member.person, by=secretary, contact_email="")
     draft = remittances.build_remittance(f"{today.year + 1}-b", collection, treasurer)
 

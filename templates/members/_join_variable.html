@@ -37,7 +37,7 @@
   {% endif %}
 
   <fieldset>
-    <legend>{% translate "Textos legals" %}{% if form.in_person %} <span class="a-validar">{% translate "A validar: quins textos són obligatoris (Q-16)" %}</span>{% endif %}</legend>
+    <legend>{% translate "Textos legals" %}</legend>
     <p class="text-2">{% translate "Cal acceptar cada text. Pots obrir-los per llegir-los." %}</p>
     {% for kind, label, text, field in form.general_acceptances %}
       {% include "members/_acceptacio.html" with intro=form.accept_intro %}
@@ -50,7 +50,7 @@
   {# Consentiments opcionals (Q-031): desmarcats i separats dels obligatoris; només amb text vigent. #}
   {% if form.optional_acceptances %}
     <fieldset>
-      <legend>{% translate "Consentiments opcionals" %}{% if form.in_person %} <span class="a-validar">{% translate "A validar: textos provisionals (Q-16 i Q-028)" %}</span>{% endif %}</legend>
+      <legend>{% translate "Consentiments opcionals" %}</legend>
       <p class="text-2">{% translate "No són obligatoris: sense marcar-los també es pot ser soci." %}</p>
       {% for kind, label, text, field in form.optional_acceptances %}
         {% include "members/_acceptacio.html" with intro=form.optional_intro optional=True %}
