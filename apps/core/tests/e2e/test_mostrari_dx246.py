@@ -10,7 +10,8 @@ from conftest import PASSWORD
 
 pytestmark = pytest.mark.e2e
 
-LOADED_JS = "img => img.complete && img.naturalWidth > 0"
+# Una diapositiva que s'amaga mentre la prova avança no ha de carregar la foto (lazy).
+LOADED_JS = "img => !img.checkVisibility() || (img.complete && img.naturalWidth > 0)"
 
 
 def test_showcases_are_apart_and_their_photos_load(
@@ -37,12 +38,13 @@ def test_showcases_are_apart_and_their_photos_load(
     after.get_by_role("link", name="Blocs de la web").click()
     expect(page.locator(".en-construccio")).to_have_text("Mostrari")
     # les amagades (una altra diapositiva) no es carreguen fins que es mostren
-    photos = page.locator("main img:visible")
-    assert photos.count() > 0
-    for i in range(photos.count()):
-        photo = photos.nth(i)
-        photo.scroll_into_view_if_needed()
-        page.wait_for_function(LOADED_JS, arg=photo.element_handle())
+    # Les visibles es prenen una sola vegada: `:visible` amb `nth` es tornava a calcular a cada
+    # foto i, si canviava la diapositiva, l'índex ja no existia (CI de la #776).
+    photos = page.locator("main img:visible").element_handles()
+    assert photos
+    for photo in photos:
+        photo.evaluate("img => img.scrollIntoView({block: 'center'})")
+        page.wait_for_function(LOADED_JS, arg=photo)
 
     page.goto(f"{live_server.url}/en-construccio/selector-persones/")
     expect(page.locator(".en-construccio")).to_have_text("Mostrari")
