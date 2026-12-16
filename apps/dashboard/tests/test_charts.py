@@ -77,8 +77,7 @@ def test_ca_m08_11_without_rows_it_says_there_is_no_data(make_admin, monkeypatch
     response, page = _page(make_admin, monkeypatch, {}, Cell(0, SHOWN))
     assert response.context["blocks"][0]["breakdowns"][0]["files"] == []
     assert "Sense dades en aquest període." in page
-    # «Què vol dir?» fa servir el plegable de la taula (auditoria P2): es mira el text del gràfic.
-    assert "grafic-files" not in page and "Veure-ho en una taula" not in page
+    assert "grafic-files" not in page and "grafic-taula" not in page
 
 
 @pytest.mark.django_db

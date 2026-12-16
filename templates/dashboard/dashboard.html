@@ -45,12 +45,8 @@
         <p class="parrilla-xifra {% if block.unit == 'cents' %}import{% else %}xifra-viva{% endif %}">{{ block.value }}</p>
       {% endif %}
       {% if block.link %}<p class="text-2"><a href="{{ block.link }}">{% translate "Veure el detall" %}<span class="visualment-amagat"> de «{{ block.name }}»</span></a></p>{% endif %}
-      {# Auditoria P2: la definició, plegada perquè la xifra domini; el plegable és el de la taula del gràfic (§6.30). #}
-      <details class="grafic-taula">
-        <summary>{% translate "Què vol dir?" %}</summary>
-        <p class="text-2">{{ block.definition }}</p>
-        {% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}
-      </details>
+      <p class="text-2"><strong>{% translate "Què vol dir?" %}</strong> {{ block.definition }}</p>
+      {% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}
     </section>
   {% empty %}
     <p class="text-2">{% translate "Aquest panell encara no té cap bloc." %}</p>
