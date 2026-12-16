@@ -20,6 +20,10 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 | C3 (p. 6) Títol automàtic amb el nivell i el lloc si el nom és buit | feta | 16/12/2026 | #830 (#823) | Només a l'activitat; a la fitxa del catàleg el nom és la identitat i no s'ha tocat |
 | C4a (p. 15) Dades de demostració riques (1/2): 19 socis i 4 no socis inventats, titulacions, catàleg i la guia `docs/guies/dades-demo.md` | feta | 16/12/2026 | #830 (#826) | Tot inventat (`@example.org`); el seed no omple ajustos ni encén interruptors |
 | C4b (p. 15) Dades de demostració riques (2/2): 17 activitats de tots els estats i els seus inscrits | en curs | 16/12/2026 | #831 | CI en curs. Una web «ja viva» a la demo: P-1110 |
+| E1 (p. 1, continuació) L'entrada per correu, «He oblidat la contrasenya», la invitació, confirmar i reenviar el correu i crear el compte tampoc no pinten menú | en curs | 17/12/2026 | lot 4 (#835) | `risc:alt` (autenticació). `ENTRY_CHROME` passa a `sessions.py`. «Com instal·lar a l'iPhone» no s'ha tocat |
+| D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | en curs | 17/12/2026 | lot 4 (#836) | `risc:baix` |
+| D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | en curs | 17/12/2026 | lot 4 (#836) | El filtre per compte ja existia |
+| D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | en curs | 17/12/2026 | lot 4 (#836) | `risc:baix` |
 
 ## Ja fet a `master` (no s'ha de fer res)
 
@@ -61,6 +65,5 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 ## Queda per a la següent volta (sense preguntes; reversible)
 
 - Altes pendents: una fitxa de detall amb tota la informació de la sol·licitud (p. 11).
-- Quotes i impagats: el nom del soci com a enllaç a la fitxa (p. 9). Conciliació: enllaç a la importació de l'extracte (p. 10). Comptes i saldos: enllaç per compte als moviments (p. 9).
 - Calendari d'ajuts: les pantalles que falten del 09 (alta de convocatòria, fitxa amb documents, accions i estat; p. 10). El model i els serveis ja existeixen; és una tasca gran i els fitxers són privats i xifrats (`risc:alt`).
 - **NOVA:** que l'«Inici» de l'administració i el de l'àrea de socis usin el mateix patró «fila sencera + Ves-hi» que A2.
