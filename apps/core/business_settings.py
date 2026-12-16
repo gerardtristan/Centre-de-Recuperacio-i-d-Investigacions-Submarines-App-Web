@@ -121,6 +121,12 @@ def can_edit(user, setting: Setting, *, perms=None) -> bool:
     )
 
 
+def choice_labels(setting: Setting) -> dict:
+    """Les opcions d'un ajust de llista, en ordre: `[codi, nom]` (P1-2a, decisió 117: el nom en
+    català és una dada) o, si encara no en té, només el codi. Es desa el codi."""
+    return dict(c if isinstance(c, list) else (c, c) for c in setting.choices)
+
+
 def _in_range(setting: Setting, number: int) -> bool:
     return (setting.min_value is None or number >= setting.min_value) and (
         setting.max_value is None or number <= setting.max_value
@@ -178,7 +184,7 @@ def validate_value(setting: Setting, value) -> None:
                     _("Ha de ser una adreça web que comenci per https://.")
                 ) from None
     elif kind == T.CHOICE:
-        if value not in setting.choices:
+        if value not in choice_labels(setting):
             raise ValidationError(_("El valor no és cap de les opcions permeses."))
     elif kind == T.DAY_MONTH:
         number = _day_month_number(value)
@@ -318,6 +324,8 @@ def display_value(setting: Setting, value) -> str:
         return f"{sign}{euros},{cents:02d} €"
     if setting.value_type == T.BOOLEAN:
         return _("sí") if value else _("no")
+    if setting.value_type == T.CHOICE:
+        return str(choice_labels(setting).get(value, value))
     if setting.value_type == T.DAY_MONTH and _day_month_number(value):
         return f"{int(value[3:])}/{int(value[:2])}"
     if isinstance(value, list):

@@ -1,5 +1,7 @@
 from django.apps import AppConfig
 
+CANCELLATION_TEXT = "activities.cancellation_text"  # P-988: `.<tipus d'activitat>`
+
 
 class ActivitiesConfig(AppConfig):
     name = "apps.activities"
@@ -37,6 +39,8 @@ class ActivitiesConfig(AppConfig):
         from . import catalogue
 
         business_settings.register_check(catalogue.TARGET_AGENCY_KEY, catalogue.check_target_agency)
+        # P-988 (decisió 117): un text de cancel·lació per tipus; la fila diu el nom del tipus.
+        business_settings.register_family(CANCELLATION_TEXT, _kind_name)
 
         # RN-M02-56 (T-M02-43): amb VC-56 apagat, cap foto de carnet no s'obre.
         from apps.core import files
@@ -87,6 +91,12 @@ class ActivitiesConfig(AppConfig):
                 describe=privacy.describe,
             ),
         )
+
+
+def _kind_name(kind):
+    from .models import Activity
+
+    return dict(Activity.Kind.choices).get(kind, kind)
 
 
 def _on_role_saved(sender, instance, **kwargs):
