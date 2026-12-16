@@ -144,7 +144,11 @@ def _once(enrolment, kind, template, context) -> bool:
     try:
         with transaction.atomic():
             ReminderSent.objects.create(enrolment=enrolment, session=None, kind=kind)
-            mail.queue_email(template, to=to, person=enrolment.person, context=context)
+            # T-DX-265 (P-944, B): convidat o taulell, l'avís de l'RGPD al primer correu.
+            third_party = enrolment.channel != Enrolment.Channel.ACCOUNT
+            mail.queue_email(
+                template, to=to, person=enrolment.person, context=context, third_party=third_party
+            )
     except IntegrityError:
         return False
     return True

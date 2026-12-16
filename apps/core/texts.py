@@ -28,6 +28,7 @@ from functools import partial
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 from django.utils import dateformat, translation
 from django.utils.functional import lazy
 from django.utils.translation import gettext as _
@@ -247,6 +248,34 @@ EMAILS = {
 }
 TEMPLATES = frozenset(e.template for e in EMAILS.values())
 
+# T-DX-265 (P-944, opció B; decisió 120; RGPD, art. 14.3.b): el paràgraf que `mail` afegeix al
+# final del primer correu d'una persona les dades de la qual pot haver donat una altra (l'alta
+# «per a una altra persona» o presencial, la inscripció o la llicència de convidat). Un sol bloc
+# de text pla, sense assumpte; `{enllac}` porta a la política de privacitat vigent.
+NOTICE = f"{SECTION}.avis-dades-d-una-altra-persona"
+PARAGRAPHS = {
+    NOTICE: EmailText(
+        "",
+        gettext_lazy(
+            "Avís de protecció de dades al primer correu (dades donades per una altra persona)"
+        ),
+        gettext_lazy(
+            "Protecció de dades: el responsable de les teves dades és el C.R.I.S. Si ens les ha "
+            "donat una altra persona (per exemple, un familiar que t'ha fet l'alta o t'ha "
+            "inscrit), a la política de privacitat hi trobaràs quines dades tenim, per a què les "
+            "fem servir i com exercir els teus drets:\n{enllac}"
+        ),
+        {
+            "enllac": Var(
+                gettext_lazy("enllaç a la política de privacitat"),
+                "https://cris1954.cat/politica-de-privacitat/",
+                lambda c: settings.PUBLIC_SITE_URL + reverse("core:privacy"),
+            )
+        },
+        required=("enllac",),
+    ),
+}
+
 
 @dataclass(frozen=True)
 class HelpText:
@@ -285,7 +314,7 @@ HELP = {
 
 
 def text_entry(key: str):
-    return EMAILS.get(key) or HELP[key]
+    return EMAILS.get(key) or PARAGRAPHS.get(key) or HELP[key]
 
 
 _VAR = re.compile(r"\{([a-z_]+)\}")
@@ -308,17 +337,9 @@ def validate(key: str, value: str) -> None:
     if key in HELP:
         _validate_help(value)
         return
-    entry = EMAILS[key]
-    subject, _sep, body = value.partition("\n")
-    if not subject.strip() or not body.strip():
-        raise ValidationError(
-            _("La primera línia és l'assumpte i, a sota, el cos del correu: calen tots dos.")
-        )
-    if len(subject.strip()) > SUBJECT_MAX:
-        raise ValidationError(
-            _("L'assumpte (la primera línia) pot tenir com a màxim %(max)s caràcters.")
-            % {"max": SUBJECT_MAX}
-        )
+    entry = text_entry(key)
+    if key in EMAILS:
+        _validate_subject(value)
     if _TAG.search(value):
         raise ValidationError(_("El text no pot portar etiquetes HTML: s'envia com a text pla."))
     missing = [f"{{{name}}}" for name in entry.required if f"{{{name}}}" not in value]
@@ -336,6 +357,19 @@ def validate(key: str, value: str) -> None:
         )
 
 
+def _validate_subject(value: str) -> None:
+    subject, _sep, body = value.partition("\n")
+    if not subject.strip() or not body.strip():
+        raise ValidationError(
+            _("La primera línia és l'assumpte i, a sota, el cos del correu: calen tots dos.")
+        )
+    if len(subject.strip()) > SUBJECT_MAX:
+        raise ValidationError(
+            _("L'assumpte (la primera línia) pot tenir com a màxim %(max)s caràcters.")
+            % {"max": SUBJECT_MAX}
+        )
+
+
 def _validate_help(value: str) -> None:
     if _TAG.search(value):
         raise ValidationError(_("El text no pot portar etiquetes HTML: es mostra com a text pla."))
@@ -345,7 +379,7 @@ def _validate_help(value: str) -> None:
 
 def is_editable(setting) -> bool:
     # Per la clau i no per l'àrea: un text d'una àrea nova també té vista prèvia i ajuda.
-    return setting.key in EMAILS or setting.key in HELP
+    return setting.key in EMAILS or setting.key in PARAGRAPHS or setting.key in HELP
 
 
 def normalise_lines(value):
@@ -367,7 +401,7 @@ def normalise(key: str, value):
 def register() -> None:
     from . import business_settings
 
-    for key in EMAILS | HELP:
+    for key in EMAILS | PARAGRAPHS | HELP:
         business_settings.register_check(
             key, partial(validate, key), normalise=partial(normalise, key)
         )
@@ -397,8 +431,14 @@ def help_text(key: str) -> str:
             "La resposta del plafó «Ajuda» de la pantalla. Text pla, sense HTML ni variables. Si "
             "el deixes buit, torna el text per defecte."
         )
-    entry = EMAILS[key]
+    entry = text_entry(key)
     names = ", ".join(f"{{{n}}} ({v.label})" for n, v in entry.vars.items())
+    if key in PARAGRAPHS:
+        return _(
+            "El paràgraf que s'afegeix al final del primer correu d'una persona les dades de la "
+            "qual pot haver donat una altra. Text pla, sense HTML. Variables obligatòries: "
+            "%(vars)s. Si el deixes buit, torna el text per defecte."
+        ) % {"vars": names}
     text = _(
         "La primera línia és l'assumpte i la resta, el cos del correu. Text pla, sense HTML. "
         "Variables: %(vars)s. Si el deixes buit, torna el text per defecte."
@@ -409,7 +449,7 @@ def help_text(key: str) -> str:
     return text
 
 
-def _fill(text: str, values: dict) -> tuple[str, str]:
+def _substitute(text: str, values: dict) -> str:
     # Una sola passada: el valor d'una variable no es torna a interpretar. Una variable sense
     # valor es queda com és: un correu no deixa mai de sortir per un text.
     def value(match):
@@ -418,8 +458,11 @@ def _fill(text: str, values: dict) -> tuple[str, str]:
         logger.warning("Variable sense valor en un text de correu: %s", match.group(1))
         return match.group(0)
 
-    text = _VAR.sub(value, normalise_lines(text))
-    subject, _sep, body = text.partition("\n")
+    return _VAR.sub(value, normalise_lines(text))
+
+
+def _fill(text: str, values: dict) -> tuple[str, str]:
+    subject, _sep, body = _substitute(text, values).partition("\n")
     return " ".join(subject.split()), body.strip("\n") + "\n"
 
 
@@ -428,8 +471,11 @@ def preview(key: str, value: str) -> tuple[str, str]:
     resposta. No desa res."""
     if key in HELP:
         return str(HELP[key].question), normalise_lines(value or str(HELP[key].default)).strip()
-    entry = EMAILS[key]
-    return _fill(value or str(entry.default), {n: str(v.sample) for n, v in entry.vars.items()})
+    entry = text_entry(key)
+    samples = {n: str(v.sample) for n, v in entry.vars.items()}
+    if key in PARAGRAPHS:
+        return str(entry.label), _substitute(value or str(entry.default), samples).strip()
+    return _fill(value or str(entry.default), samples)
 
 
 def render_email(template: str, context: dict, language: str) -> tuple[str, str, str]:
@@ -452,3 +498,13 @@ def render_email(template: str, context: dict, language: str) -> tuple[str, str,
         values = {name: str(var.get(context)) for name, var in entry.vars.items()}
     subject, body = _fill(text, values)
     return subject, body, language
+
+
+def notice(language: str) -> str:
+    """El paràgraf `NOTICE` a punt d'afegir al cos d'un correu (T-DX-265). Com `render_email`:
+    l'editat és en català; el per defecte, en la llengua del correu si en té traducció."""
+    entry = PARAGRAPHS[NOTICE]
+    with translation.override(language):
+        text = _edited(NOTICE) or str(entry.default)
+        values = {name: str(var.get({})) for name, var in entry.vars.items()}
+    return _substitute(text, values).strip("\n") + "\n"

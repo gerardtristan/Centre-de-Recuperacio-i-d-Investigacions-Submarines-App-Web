@@ -54,7 +54,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    # Provisional: la dependència final és ("core", "0106_third_party_notice_text").
-    dependencies = [("core", "0104_physical_card_kind_and_permissions")]
+    dependencies = [("core", "0106_third_party_notice_text")]
 
     operations = [migrations.RunPython(load, unload)]

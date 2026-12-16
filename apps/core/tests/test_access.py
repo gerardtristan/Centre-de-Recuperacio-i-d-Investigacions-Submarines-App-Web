@@ -14,6 +14,8 @@ PUBLIC_ROUTES = {
     "core:service_worker",
     # Ajuda per instal·lar la web a l'iPhone (041; T-M01-45): només text, cap dada.
     "core:install_help_iphone",
+    # La política de privacitat vigent (T-DX-265; P-944, B): el text publicat, cap dada.
+    "core:privacy",
     # Enllaç signat local (imita Scaleway fora de producció): l'enllaç és la credencial.
     "core:local_private_file",
     "accounts:login",
