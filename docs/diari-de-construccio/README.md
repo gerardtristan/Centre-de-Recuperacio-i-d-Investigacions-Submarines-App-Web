@@ -854,3 +854,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [MIL-C3](MIL-C3.md) | Activitat: el títol, si queda buit, es fa amb el nivell i el lloc | 16/12/2026 22:40 | a05603f2 | 3 noves | [A comprovar] |
 | [MILLORES-A2](MILLORES-A2.md) | «Què has de fer ara» a l'inici del soci: cada fila és un sol enllaç amb «Paga ara →» o «Ves-hi →» a la dreta | 16/12/2026 23:20 | 2df37703 | 4 noves | [A comprovar] |
 | [MIL-C4a](MIL-C4a.md) | Dades de demostració riques (1/2): més socis en cada estat, persones que no són sòcies, catàleg, llocs i titulacions | 16/12/2026 22:40 | 44d1c1ab | 1 nova (i les 35 del seed, en verd) | [A comprovar] |
+| [T-MIL-D1](T-MIL-D1.md) | Tres enllaços a quotes i tresoreria: nom del soci, «Moviments» per compte i «Importa un extracte» | 17/12/2026 | (vegeu la PR) | 4 noves | [A comprovar] |
