@@ -912,6 +912,12 @@ MAP = {
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
     ),
+    # CF3d: l'opció buida dels desplegables («Tria…», «Cap»; mai «---------»).
+    "test_opcio_buida_cf3d.py": (
+        "templates/django/forms/*",
+        "config/settings/base.py",
+        "apps/treasury/entry_views.py",
+    ),
 }
 
 SECONDS = {
