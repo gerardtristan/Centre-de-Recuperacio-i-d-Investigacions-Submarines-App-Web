@@ -1776,3 +1776,27 @@ noves:
       mandats ho impedeixen. B és la solució de l'estàndard SEPA, però s'ha de provar amb el banc; C deixa el risc
       a la memòria d'una persona.
     data: 2026-12-16
+  P-1001:
+    opcions:
+      A: "El tresorer tria el compte (caixa o un compte bancari), com al pagament a mà (com ara, T-DX-266)."
+      B: "Sempre el compte de trànsit del proveïdor, com un cobrament que arriba per la notificació, i després la liquidació."
+      C: "No es lliga cap notificació: el tresorer registra el pagament a mà i descarta la notificació."
+      D: "Una altra resposta del tresorer."
+    recomanada: B
+    perque: >-
+      El diner d'un cobrament del proveïdor arriba al compte de trànsit i la liquidació el passa al banc: B fa que la
+      conciliació quadri sense que ningú ho hagi de recordar. A és el que hi ha construït (darrere d'un interruptor
+      apagat), però pot posar el diner a un compte on encara no és.
+    data: 2026-12-16
+  P-1002:
+    opcions:
+      A: "D'1 a 6 anys (com ara, T-DX-267)."
+      B: "De 3 a 6 anys: mai menys del termini de la P-941 A."
+      C: "Fix a 3 anys, sense ajust."
+      D: "Una altra resposta de la junta o de l'assessor de protecció de dades."
+    recomanada: B
+    perque: >-
+      Els 3 anys de la P-941 A són el termini de prescripció que justifica conservar les dades; baixar-lo
+      anonimitza l'endemà, sense marxa enrere. B deixa allargar-lo fins als 6 dels registres econòmics i no permet
+      escurçar-lo per error.
+    data: 2026-12-16
