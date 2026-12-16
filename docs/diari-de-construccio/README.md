@@ -849,3 +849,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-268](T-DX-268.md) | La remesa no surt si un mandat té un altre identificador de creditor (D2, P-1000; decisió 121) | 16/12/2026 18:06 | 0ee3f164 | 2 noves | [A comprovar] |
 | [MILLORES-A1](MILLORES-A1.md) | Les pantalles d'entrada no pinten cap menú i qui ja ha entrat a la mateixa àrea va al seu inici | 16/12/2026 22:35 | bf9d63a2 | 10 noves | [A comprovar] |
 | [MIL-C1](MIL-C1.md) | Catàleg: la pàgina diu quin és «l'ajust general» dels requisits i enllaça la seva fitxa | 16/12/2026 22:40 | 389f1cc6 | 2 noves | [A comprovar] |
+| [MIL-C2](MIL-C2.md) | Participants: el nom enllaça la fitxa del soci, només amb el permís de la llista de socis | 16/12/2026 22:40 | e79d4b59 | 1 nova | [A comprovar] |
