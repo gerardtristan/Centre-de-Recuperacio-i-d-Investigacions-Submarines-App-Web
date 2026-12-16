@@ -29,7 +29,12 @@ def test_m08_6_the_settings_with_their_ranges():
     assert (period.module, period.value_type, period.initial_value) == (
         "dashboard", "choice", "year",
     )  # fmt: skip
-    assert period.choices == ["month", "quarter", "year", "last_12_months"]
+    assert [code for code, _label in period.choices] == [
+        "month",
+        "quarter",
+        "year",
+        "last_12_months",
+    ]
 
 
 def test_ca_m08_07_low_occupancy_follows_the_setting(make_admin):  # noqa: F811

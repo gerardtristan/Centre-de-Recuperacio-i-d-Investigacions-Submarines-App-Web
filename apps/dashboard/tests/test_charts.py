@@ -167,7 +167,7 @@ def test_p847_only_the_administrator_edits_the_rounding_step(make_admin):  # noq
     detail = reverse("administration:setting_detail", args=["dashboard", key])
     admin = admin_client(make_admin(Role.Code.ADMINISTRATOR))
     page = admin.get(section).content.decode()
-    assert "arrodoniment dels totals amb grups amagats al dashboard (P-847)" in page
+    assert "arrodoniment dels totals amb grups amagats al dashboard" in page
     assert admin.post(detail, {"value": "10", "note": "Prova"}).status_code == 302
     assert privacy.total_rounding_step() == 10
     assert privacy.suppress({"A": 12, "B": 1}, 3, privacy.total_rounding_step())[1].label(3) == (

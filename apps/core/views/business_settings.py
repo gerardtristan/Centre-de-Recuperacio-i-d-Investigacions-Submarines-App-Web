@@ -57,7 +57,7 @@ def _range(setting):
         )
     if setting.max_length:
         return _("fins a %s caràcters") % setting.max_length
-    return ", ".join(map(str, setting.choices)) or "—"
+    return ", ".join(service.choice_labels(setting).values()) or "—"
 
 
 def _label(key, perm):
@@ -121,7 +121,7 @@ class ValueForm(forms.Form):
             )
             initial = "1" if current else "0"
         elif kind == T.CHOICE:
-            field = forms.ChoiceField(choices=[(c, c) for c in setting.choices])
+            field = forms.ChoiceField(choices=service.choice_labels(setting).items())
         elif kind == T.DAY_MONTH:
             field.help_text = _("Mes i dia, MM-DD (per exemple, 10-01).")
         elif kind == T.INTEGER_LIST:
