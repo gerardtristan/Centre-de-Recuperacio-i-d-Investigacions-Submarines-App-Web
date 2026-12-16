@@ -41,6 +41,8 @@ STANDALONE = {
     "administration:website_photo",
     "administration:certification_import",  # T-M02-31, fins que DISSENY la pengi del menú
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
+    "administration:physical_card_orders",  # T-DX-227b, fins que DISSENY la pengi del menú
+    "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
 }
 
 
