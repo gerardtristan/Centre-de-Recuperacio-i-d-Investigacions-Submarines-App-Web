@@ -122,8 +122,8 @@ class TestIncome:
     @pytest.mark.parametrize(
         ("method", "account"),
         [
-            (M.CARD, "Trànsit del proveïdor «fake»"),  # el de `migrate` (T-M04-17)
-            (M.BIZUM, "Trànsit del proveïdor «fake»"),
+            (M.CARD, "Trànsit: Proveïdor de proves"),  # el de `migrate` (T-M04-17)
+            (M.BIZUM, "Trànsit: Proveïdor de proves"),
             (M.DIRECT_DEBIT, "Remeses SEPA"),
             (M.TRANSFER, "Banc principal"),
         ],

@@ -394,6 +394,13 @@ class ProviderSettlement(UndeletableModel):
     def __str__(self):
         return f"{self.provider_code} {self.external_id}"
 
+    @property
+    def provider_name(self):
+        """El nom del proveïdor per a les pantalles (P2, T-DX-220): el codi és intern."""
+        from apps.payments.providers import NAMES  # el 05 depèn de la 04: importació tardana
+
+        return NAMES.get(self.provider_code, self.provider_code)
+
 
 class SettlementItem(AppendOnlyModel):
     """Una partida de la liquidació: un cobrament (un pagament només és en una liquidació),

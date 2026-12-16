@@ -39,6 +39,7 @@
         <th scope="col">{% translate "Departament" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
         <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        {% if can_reverse %}<th scope="col">{% translate "Acció" %}</th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -49,11 +50,13 @@
           <td data-etiqueta="{% translate 'Tipus' %}" class="cel-valor">{{ movement.get_kind_display }}</td>
           <td data-etiqueta="{% translate 'Concepte' %}" class="cel-valor">{{ movement.concept }}{% if row.proof %} <a class="boto boto-text boto-petit" href="{% url 'administration:private_file' row.proof %}">{% translate "Comprovant" %}</a>{% endif %}</td>
           <td data-etiqueta="{% translate 'Departament' %}" class="cel-valor">{% if movement.cost_centre %}{{ movement.cost_centre.full_name }}{% elif movement.department %}{{ movement.department.name }}{% else %}—{% endif %}</td>
-          <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Anul·lat" %}</span>{% else %}<span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "Vigent" %}</span>{% if row.reversible %} <a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la…" %}</a>{% endif %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Anul·lat" %}</span>{% else %}<span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "Vigent" %}</span>{% endif %}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import {% if movement.direction == 'in' %}import-entrada{% else %}import-sortida{% endif %}">{{ row.amount }}</span></td>
+          {# P2 (T-DX-220): «Anul·la…» a la seva columna, no dins de l'estat. #}
+          {% if can_reverse %}<td data-etiqueta="{% translate 'Acció' %}">{% if row.reversible and not movement.is_reversed %}<a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la…" %}</a>{% else %}—{% endif %}</td>{% endif %}
         </tr>
       {% endwith %}{% empty %}
-        <tr><td colspan="7">{% translate "Cap moviment amb aquests filtres." %}</td></tr>
+        <tr><td colspan="{% if can_reverse %}8{% else %}7{% endif %}">{% translate "Cap moviment amb aquests filtres." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
