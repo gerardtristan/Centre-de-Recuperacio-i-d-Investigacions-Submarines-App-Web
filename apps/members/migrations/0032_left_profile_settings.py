@@ -7,7 +7,7 @@
 - `members.left_profile_anonymise_enabled` (interruptor, apagat): encès, la tasca diària
   anonimitza els exsocis amb el termini vençut. RGPD i irreversible (D2): no s'encén a producció.
 
-Els permisos, `core/0109`."""
+Els permisos, `core/0108`."""
 
 from django.db import migrations
 
@@ -31,7 +31,7 @@ def unload(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0109_left_profile_settings_permissions"),
+        ("core", "0108_left_profile_settings_permissions"),
         ("members", "0031_physical_card_order"),
     ]
 

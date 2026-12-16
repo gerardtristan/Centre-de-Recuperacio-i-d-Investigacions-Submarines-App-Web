@@ -44,8 +44,7 @@ def unload(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        # shortcut: depèn de la 0106 només per provar-la; abans de pujar-la, de la 0108 de la T-DX-266.
-        ("core", "0106_third_party_notice_text"),
+        ("core", "0107_settings_admin_cells_p997"),  # P-997 (PILOT)
     ]
 
     operations = [migrations.RunPython(load, unload)]
