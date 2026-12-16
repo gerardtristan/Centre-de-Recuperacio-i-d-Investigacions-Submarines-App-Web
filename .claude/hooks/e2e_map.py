@@ -212,6 +212,7 @@ MAP = {
         "templates/activities/certification_import.html",
         "templates/activities/research_document_form.html",
     ),
+    "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
