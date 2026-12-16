@@ -1753,14 +1753,3 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-997:
-    opcions:
-      A: "L'administrador, «Sí» a les 12 cel·les (AJ02-26, AJ02-27 i AJ07-15 a AJ07-24), amb una migració de la matriu; els altres rols, com ara."
-      B: "L'administrador, «Sí» a tot l'apartat d'ajustos d'activitats i de la web, com diu la regla de la 115."
-      C: "Cap canvi: l'administrador ho dona des de l'editor de la matriu quan calgui."
-      D: "Una altra assignació (per exemple, la política de cancel·lació també al responsable de cursos i sortides)."
-    recomanada: A
-    perque: >-
-      Compleix el que diu el pla (l'administrador canvia aquests ajustos) i no dona res més del que cal. B obre també
-      els ajustos d'activitats que avui només consulta, i C deixa ajustos que ningú no pot tocar fins que algú ho noti.
-    data: 2026-12-16
