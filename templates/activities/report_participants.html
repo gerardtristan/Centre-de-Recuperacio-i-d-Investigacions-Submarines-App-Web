@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-24b (AC20 amb objecte; C3): participants d'una activitat. Les columnes les decideix el servei: l'instructor, només els confirmats amb nom, titulacions i llicència vigent; la resta, també l'estat, la llista d'espera, el canal i els requisits; el preu, només amb AC19. Cap dada de contacte. El CSV porta noms: es baixa amb un POST i queda al registre. #}
+{# T-M02-24b (AC20 amb objecte; C3): participants d'una activitat. Les columnes les decideix el servei: l'instructor, només els confirmats amb nom, titulacions i llicència vigent; la resta, també l'estat, la llista d'espera, el canal i els requisits; el preu, només amb AC19. Cap dada de contacte. El CSV porta noms: es baixa amb un POST i queda al registre. El nom enllaça la fitxa del soci només amb el permís de la llista de socis (MILLORES C2); el CSV i la impressió no canvien. #}
 {% block title %}{% translate "Participants" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -17,8 +17,8 @@
     <caption class="visualment-amagat">{% translate "Participants de l'activitat" %}</caption>
     <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
     <tbody>
-      {% for cells in rows %}
-        <tr>{% for header, cell in cells %}{% if forloop.first %}<th scope="row" class="cel-nom">{{ cell }}</th>{% else %}<td data-etiqueta="{{ header }}">{{ cell }}</td>{% endif %}{% endfor %}</tr>
+      {% for cells, member_pk in rows %}
+        <tr>{% for header, cell in cells %}{% if forloop.first %}<th scope="row" class="cel-nom">{% if member_pk %}<a href="{% url 'administration:member_detail' member_pk %}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</th>{% else %}<td data-etiqueta="{{ header }}">{{ cell }}</td>{% endif %}{% endfor %}</tr>
       {% empty %}
         <tr><td colspan="{{ headers|length }}">{% translate "Encara no hi ha cap participant." %}</td></tr>
       {% endfor %}
