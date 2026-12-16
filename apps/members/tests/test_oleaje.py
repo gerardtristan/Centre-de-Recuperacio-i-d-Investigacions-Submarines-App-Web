@@ -29,6 +29,11 @@ def summary(html):
     )
 
 
+def todo(html):
+    """El bloc «Què has de fer ara» (T-DX-222)."""
+    return html.split('class="avis avis-avis franja-estat"', 1)[1].split("</div>", 1)[0]
+
+
 def home(login_as, member, email="anna.soci@example.org"):
     account = account_for(member, email)
     return login_as(account, AREA_PERSONAL).get(reverse(HOME)).content.decode()
@@ -59,25 +64,27 @@ def test_a_pending_fee_shows_pending_the_strip_and_no_countdown(login_as):
     html = home(login_as, member)
     block = summary(html)
     assert "Pendent" in block and "vigencia" not in block
-    strip = html.split('class="avis avis-avis franja-estat"', 1)[1].split("</div>", 1)[0]
-    assert "1 pagament pendent" in strip and "Quota 2026" in strip and "90,00" in strip
+    strip = todo(html)
+    assert "Què has de fer ara" in strip and "Quota 2026" in strip and "90,00" in strip
     assert reverse("payments:charge", args=[fee.charge_id]) in strip
     assert "Encara no has fet cap pagament." in html
 
 
 def test_a_pending_fee_not_yet_due_without_card_makes_pay_now_the_main_action(login_as):
     """V20: la quota pendent que encara no ha vençut surt com a pendent, amb l'import i el
-    venciment (no «—»); sense carnet, el botó principal
-    és «Paga ara», al costat de l'import (D19)."""
+    venciment (no «—»). T-DX-222 (F2): un sol «Paga ara», el principal, a «Què has de fer ara»;
+    la targeta de la quota ja no el repeteix."""
     member = make_member()
     fee = add_fee(member, period=local_today().year + 1)
     html = home(login_as, member)
     block = summary(html)
     assert "Pendent" in block and "90,00" in block and "venç el 01/01/" in block
-    assert block.count("boto-principal") == 1 and reverse("members:card") not in block
-    assert reverse("payments:charge", args=[fee.charge_id]) in block
-    strip = html.split('class="avis avis-avis franja-estat"', 1)[1].split("</div>", 1)[0]
-    assert "boto-principal" not in strip
+    assert "boto-principal" not in block and reverse("members:card") not in block
+    assert "Paga ara" not in block
+    strip = todo(html)
+    assert strip.count("boto-principal") == 1
+    assert reverse("payments:charge", args=[fee.charge_id]) in strip
+    assert html.split("<main", 1)[1].count("Paga ara") == 1  # el menú en té una de pròpia
 
 
 def test_without_card_and_with_a_pending_fee_the_card_block_says_when_it_arrives(login_as):

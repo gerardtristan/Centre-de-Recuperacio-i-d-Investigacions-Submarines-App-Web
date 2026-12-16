@@ -75,7 +75,11 @@ class LoginRequiredMiddleware:
 
     def handle_no_permission(self, request, area):
         login_url = reverse(LOGIN_URL_NAMES[area])
-        expired = session_expired(request) or had_session(request)
+        # F4 (T-DX-223): amb una sessió vàlida de l'altra entrada no ha caducat res; la galeta
+        # auxiliar només compta si ja no hi ha cap sessió.
+        expired = session_expired(request) or (
+            had_session(request) and not request.user.is_authenticated
+        )
         # Una petició d'HTMX no ha d'encastar la pàgina d'entrada dins d'un fragment:
         # HTMX llegeix HX-Redirect i porta tota la pàgina a l'entrada. Si la sessió ha caducat,
         # torna a carregar la pàgina actual (d'aquest lloc), que ja explica què ha passat.

@@ -64,7 +64,7 @@ def test_the_photos_are_put_in_when_they_are_in_the_library(admin):
     initial_pages.load(admin, {"qui-som-tres-bussejadors-historics.jpg": key})
     first = PageDraft.objects.get(page__slug="inici").blocks[0]
     assert first["kind"] == "image_text" and first["media"] == key
-    images = [b for b in PageDraft.objects.get(page__slug="formacio").blocks
+    images = [b for b in PageDraft.objects.get(page__slug="galeria-d-activitats").blocks
               if b["kind"] == "image"]  # fmt: skip
     assert images and all("media" not in b for b in images)  # sense la foto, el camp buit
 

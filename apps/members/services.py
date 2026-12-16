@@ -553,6 +553,17 @@ def active_member_person_ids() -> set[int]:
     )
 
 
+def person_ids_by_member_number(numbers) -> dict[int, int]:
+    """Número de soci → id de la persona, de qualsevol estat del soci i només de persones no
+    anonimitzades, en una sola consulta. Per a la importació de titulacions de Cluber (T-M02-31),
+    que troba la persona com la importació de socis."""
+    return dict(
+        Member.objects.filter(
+            member_number__in=numbers, person__status=Person.Status.ACTIVE
+        ).values_list("member_number", "person_id")
+    )
+
+
 def active_members_for_mandates() -> list[MemberSummary]:
     """Socis actius per a la campanya de mandats (P-M05a-E), per número. Ni pendents, ni
     impagats, ni de baixa, ni persones anonimitzades."""

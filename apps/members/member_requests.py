@@ -67,7 +67,7 @@ from apps.core.models import Charge
 from apps.core.permissions import has_perm
 from apps.core.persons import age_on
 
-from . import cards, fees, recipients
+from . import cards, fees, recipients, validity
 from . import settings as values
 from .fee_rules import local_today
 from .models import AnnualFee, FeeReminder, Member, MemberRequest, MembershipType
@@ -111,6 +111,11 @@ def type_change_problem(member) -> str:
     El pas contrari, de ple dret a simpatitzant, és `downgrade_problem`."""
     if member.status != Member.Status.ACTIVE or member.type.full_rights:
         return _("Només un soci simpatitzant actiu pot demanar el canvi a ple dret.")
+    if exempt_blocks_full_rights(member):
+        return _(
+            "Ara estàs exempt de quota per edat i no pots demanar el canvi a ple dret. Si el "
+            "necessites, parla amb la secretaria del club, que és qui el pot tramitar."
+        )
     # T-DX-221 (F1): el suplement d'un canvi aprovat no és «una quota sense pagar» més.
     if awaiting_supplement(member) is not None:
         return _("Ja tens el canvi a ple dret aprovat: falta pagar el suplement.")
@@ -242,6 +247,8 @@ def downgrade_problem(member) -> str:
     """Per què aquest soci no pot demanar el pas a simpatitzant, o "" si pot (CA-M01-68 i 71)."""
     if member.status != Member.Status.ACTIVE or not member.type.full_rights:
         return _("Només un soci de ple dret actiu pot demanar el pas a simpatitzant.")
+    if open_leaves(member).exists():  # T-DX-224a (F6): pendent o programada
+        return _("Tens una baixa demanada: no pots demanar el pas a simpatitzant.")
     if accepted_downgrade(member) is not None:
         return _("Ja tens el pas a simpatitzant acceptat. S'aplicarà en la pròxima renovació.")
     from .instalments import has_unpaid_instalments
@@ -391,6 +398,14 @@ def reject(member_request, *, by, reason, request=None) -> MemberRequest:
     return member_request
 
 
+def exempt_blocks_full_rights(member) -> bool:
+    """T-DX-229 (P-993, opció A): amb l'interruptor encès, un soci exempt de quota per edat avui
+    (Q-002) no passa a ple dret. Apagat, no compta."""
+    return values.exempt_full_rights_blocked() and validity.exempt_now(
+        cards.load_member(member.pk), local_today()
+    )
+
+
 def has_unpaid_fees(member) -> bool:
     return AnnualFee.objects.filter(member=member, charge__status__in=UNPAID_CHARGE).exists()
 
@@ -428,6 +443,10 @@ def approve_type_change(member_request, *, by, reason="", request=None) -> Annua
                     "El soci té alguna quota sense pagar: el canvi a ple dret no es pot aprovar "
                     "fins que la pagui."
                 )
+            )
+        if exempt_blocks_full_rights(member):
+            raise RequestNotAllowed(
+                _("El soci és exempt de quota per edat: ara no pot passar a ple dret.")
             )
         today = local_today()
         fee = fees.issue_type_change_supplement(

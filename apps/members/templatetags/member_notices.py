@@ -78,4 +78,64 @@ def member_home(context):
         and not loaded.joined_on_is_approximate
         and years >= classic,
         "licence": services.licence_record(loaded.person),
+        "todo": _todo(member, method, today),
+    }
+
+
+def _todo(member, method, today) -> dict:
+    """«Què has de fer ara» (T-DX-222; auditoria P0-2, F2 i F11): tots els càrrecs pendents o
+    retornats, amb la mateixa regla que «Esborra el compte» (`unpaid_charges`), i les
+    sol·licituds obertes (el canvi de tipus, la baixa i el suplement amb el venciment). La quota
+    que es cobrarà per domiciliació no porta «Paga ara»: la domiciliació només és de quotes
+    recurrents (decisió 017). Un retornat tampoc: el tresorer decideix el reintent o el pagament
+    alternatiu, i només llavors torna a «pendent» (05b, P-M05b-F i RN-M05b-14)."""
+    from apps.core.charges import euros
+    from apps.core.models import Charge
+
+    from .. import member_requests
+    from ..models import AnnualFee, MemberRequest
+    from ..views.personal import unpaid_charges
+
+    K, RS = MemberRequest.Kind, MemberRequest.Status
+    recurring = (AnnualFee.Kind.ANNUAL, AnnualFee.Kind.INSTALMENT)
+    charges = list(unpaid_charges(member.person).order_by("created_at", "pk"))
+    fees = {f.charge_id: f for f in AnnualFee.objects.filter(charge__in=charges)}
+    supplements = set(
+        member.requests.filter(kind=K.CHANGE_TYPE, supplement_fee__isnull=False).values_list(
+            "supplement_fee_id", flat=True
+        )
+    )
+    rows = []
+    for charge in charges:
+        fee = fees.get(charge.pk)
+        returned = charge.status == Charge.Status.RETURNED
+        rows.append(
+            {
+                "charge": charge,
+                "amount": euros(charge.amount_cents),
+                "due_on": fee.due_on if fee else None,
+                "overdue": fee is not None and fee.due_on < today,
+                "returned": returned,
+                "supplement": fee is not None and fee.pk in supplements,
+                "by_debit": not returned
+                and method == "direct_debit"
+                and fee is not None
+                and fee.kind in recurring,
+            }
+        )
+    payable = [row for row in rows if not (row["by_debit"] or row["returned"])]
+    for row in rows:
+        row["primary"] = bool(payable) and row is payable[0]
+    open_requests = member.requests.filter(
+        kind__in=(K.CHANGE_TYPE, K.LEAVE), status=RS.PENDING
+    ).select_related("requested_type")
+    scheduled = member_requests.open_leaves(member).filter(status=RS.APPROVED).first()
+    downgrade = member_requests.accepted_downgrade(member)
+    requests = list(open_requests)
+    return {
+        "charges": rows,
+        "requests": requests,
+        "scheduled_leave": scheduled,
+        "downgrade": downgrade,
+        "any": bool(rows or requests or scheduled or downgrade),
     }

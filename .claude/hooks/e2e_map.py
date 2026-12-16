@@ -189,6 +189,8 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
         "templates/activities/project_detail.html",
+        "apps/activities/research_documents.py",  # P-545
+        "templates/activities/research_document_form.html",
     ),
     "test_activitats_fotos_medi_ambient.py": (
         "apps/activities/views/environment.py",
@@ -214,6 +216,11 @@ MAP = {
     "test_meves_titulacions.py": (
         "apps/activities/views/member_certifications.py",
         "templates/activities/my_certifications.html",
+    ),
+    "test_importacio_titulacions.py": (
+        "apps/activities/certification_import.py",
+        "apps/activities/views/admin_certification_import.py",
+        "templates/activities/certification_import.html",
     ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
@@ -731,6 +738,11 @@ MAP = {
         "templates/members/accept_policies.html",
         "templates/members/cluber_preview.html",
         "static/js/textos-legals.js",
+    ),
+    "test_textos_legals_junta.py": (
+        "apps/core/legal_texts/*",
+        "apps/core/consents.py",
+        "templates/members/_join_variable.html",
     ),
     "test_quotes_079.py": (
         "apps/members/fees.py",

@@ -7,9 +7,11 @@ factor és correcte, de manera que un compte d'administrador sense TOTP no pot f
 
 import logging
 import time
+from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth import login, logout, update_session_auth_hash
+from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -17,7 +19,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from apps.core import audit
 
 from .models import Account
-from .security import AREA_ADMIN, KIND_BY_AREA, client_ip, reset_failures
+from .security import AREA_ADMIN, AREA_PERSONAL, KIND_BY_AREA, client_ip, reset_failures
 
 logger = logging.getLogger("cris.security")
 
@@ -152,6 +154,28 @@ def session_area_is_valid(request, area: str) -> bool:
             logout(request)
             return False
     return True
+
+
+def is_signed_in_member(request) -> bool:
+    """Té una sessió vàlida de l'àrea de socis (no la d'administració)."""
+    return session_area_is_valid(request, AREA_PERSONAL)
+
+
+def signed_in_member_goes_to(url_name: str = "core:home"):
+    """F13 (T-DX-225): una pàgina pública d'entrada, d'enllaç del correu o de recuperació no té
+    sentit per a qui ja ha entrat a l'àrea de socis («Anar a l'entrada», «Crear el compte»): el
+    porta a `url_name`, el seu inici per defecte, sense fer res més."""
+
+    def decorator(view):
+        @wraps(view)
+        def wrapper(request, *args, **kwargs):
+            if is_signed_in_member(request):
+                return redirect(url_name)
+            return view(request, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 def idle_seconds(area: str) -> int:

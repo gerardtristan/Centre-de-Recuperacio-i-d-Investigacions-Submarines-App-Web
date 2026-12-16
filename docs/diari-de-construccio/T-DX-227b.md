@@ -9,8 +9,8 @@
 ## Què s'ha fet
 - `apps/members/physical_cards.py`: el número de carnet, l'oferta (preu i termini), la comanda amb el seu càrrec, el subscriptor de `charge.paid` i el «lliurat», amb registre d'activitat.
 - `core.Charge.Kind.CARD` («Carnet físic»). Les remeses només agafen quotes i `Payment.save` rebutja la domiciliació si el càrrec no és una quota, de manera que el carnet no es pot domiciliar.
-- `PhysicalCardOrder` i quatre ajustos a `members/0029`: l'interruptor, el preu (0 cèntims, amb data d'entrada en vigor), el termini (30 dies) i el departament (buit vol dir «General»).
-- Permisos dels ajustos al catàleg (AJ01-13 a 16) i cel·les a `core/0104`, amb el tipus de càrrec nou: preu i departament, Tresorer i Administrador; termini, Secretaria i Administrador; interruptor, Administrador.
+- `PhysicalCardOrder` i quatre ajustos a `members/0031`: l'interruptor, el preu (0 cèntims, amb data d'entrada en vigor), el termini (30 dies) i el departament (buit vol dir «General»).
+- Permisos dels ajustos al catàleg (AJ01-15 a 18) i cel·les a `core/0104`, amb el tipus de càrrec nou: preu i departament, Tresorer i Administrador; termini, Secretaria i Administrador; interruptor, Administrador.
 - Pantalles: `/socis/carnet/fisic/` («Només digital» o «També físic», amb preu i termini abans de confirmar); el número a «El meu carnet»; `/gestio/socis/carnets-fisics/` (comandes pagades per lliurar, amb P21 i P4).
 
 ## Decisions i perquè

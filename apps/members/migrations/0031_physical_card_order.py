@@ -36,7 +36,7 @@ def unload(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("core", "0104_physical_card_kind_and_permissions"),
-        ("members", "0028_card_back_domain_116"),
+        ("members", "0030_invoices_notice_exempt_switch"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

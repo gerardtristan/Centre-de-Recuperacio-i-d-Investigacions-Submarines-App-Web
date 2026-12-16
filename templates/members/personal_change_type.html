@@ -26,6 +26,7 @@
     <section class="targeta" aria-labelledby="pendent-titol">
       <h2 id="pendent-titol">{% translate "Ja tens una sol·licitud de canvi de tipus pendent" %}</h2>
       <p>{% blocktranslate with date=pending.created_at|date:"d/m/Y" %}La vas enviar el {{ date }}. La secretaria la revisarà.{% endblocktranslate %}</p>
+      <p>{% blocktranslate with old=member.type.name|lower new=pending.requested_type.name|lower %}De {{ old }} a {{ new }}.{% endblocktranslate %} {% blocktranslate count days=supplement_days with amount=pending_amount %}Si l'aprova, el suplement serà de {{ amount }} i tindràs {{ days }} dia per pagar-lo. El canvi es farà efectiu quan es confirmi el pagament.{% plural %}Si l'aprova, el suplement serà de {{ amount }} i tindràs {{ days }} dies per pagar-lo. El canvi es farà efectiu quan es confirmi el pagament.{% endblocktranslate %}</p>
     </section>
   {% elif problem %}
     <section class="targeta" aria-labelledby="no-titol">

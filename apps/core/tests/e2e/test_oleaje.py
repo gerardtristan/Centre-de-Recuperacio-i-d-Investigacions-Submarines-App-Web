@@ -1,5 +1,5 @@
 """Oleaje a la portada de l'àrea del soci (T-DX-17 i T-DX-60): la capçalera amb la vora en ona i, a
-sota, sobre el fons de la pàgina, la quota i el carnet en petit; la franja de pendents només si n'hi
+sota, sobre el fons de la pàgina, la quota i el carnet en petit; «Què has de fer ara» només si n'hi
 ha. El contrast del text de l'inici és de 4,5:1 o més als dos temes."""
 
 import re
@@ -121,17 +121,17 @@ def test_a_pending_fee_shows_the_flat_strip_with_pay_now(
     page.goto(f"{live_server.url}/")
     strip = page.locator(".franja-estat")
     expect(strip).to_have_attribute("role", "status")
-    expect(strip).to_contain_text("1 pagament pendent")
+    expect(strip).to_contain_text("Què has de fer ara")
     pay = strip.get_by_role("link", name="Paga ara")
     assert pay.bounding_box()["height"] >= 56  # §6.5: «Paga ara» de 56 px
     assert page.locator(".boto-principal").count() == 1  # D19
-    # V20: la quota diu que és pendent i, sense carnet, el botó principal és «Paga ara», al costat
-    # de l'import (B13); el de la franja és el normal.
+    # T-DX-222 (F2): un sol «Paga ara», el principal, a «Què has de fer ara»; la quota diu que és
+    # pendent i no el repeteix.
     quota = page.locator(".inici-quota")
     expect(quota).to_contain_text("Pendent")
     expect(quota).to_contain_text("90,00")
-    expect(quota.get_by_role("link", name="Paga ara")).to_have_class(re.compile(r"boto-principal"))
+    expect(quota.get_by_role("link", name="Paga ara")).to_have_count(0)
     expect(quota.get_by_role("link", name="El meu carnet")).to_have_count(0)
-    expect(pay).not_to_have_class(re.compile(r"boto-principal"))
+    expect(pay).to_have_class(re.compile(r"boto-principal"))
     review("portada-pendent")
     all_widths(page, request, "inici-pendent")

@@ -1,6 +1,6 @@
 """Decisió 119 (T-DX-227b): el tipus de càrrec «carnet» (el carnet físic, un pagament puntual) i
-els permisos dels quatre ajustos `members.cards.*` (catàleg: AJ01-13 a AJ01-16). Una versió nova
-de la matriu (060), amb el patró de la 0096. Els ajustos els crea `members/0029`."""
+els permisos dels quatre ajustos `members.cards.*` (catàleg: AJ01-15 a AJ01-18). Una versió nova
+de la matriu (060), amb el patró de la 0096. Els ajustos els crea `members/0031`."""
 
 from django.db import migrations, models
 from django.db.models import Max
@@ -50,9 +50,9 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    # shortcut: depèn de la 0098 només per provar-la; abans de pujar-la, de la 0103 del PILOT.
+    # shortcut: depèn de la 0102 només per provar-la; abans de pujar-la, de la 0103 del PILOT.
     dependencies = [
-        ("core", "0098_retention_settings_115"),
+        ("core", "0102_invoices_notice_exempt_switch_permissions"),
         ("treasury", "0019_moviments_casats"),
     ]
 

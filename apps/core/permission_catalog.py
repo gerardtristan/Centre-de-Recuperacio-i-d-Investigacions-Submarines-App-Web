@@ -990,18 +990,35 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # T-DX-229 (auditoria de disseny, P-989, opció A): un text, com el del carnet.
+    _perm(
+        "settings.edit.members.invoices_receipt_notice",
+        "AJ01-13",
+        _("Text de «Les meves factures» sobre el rebut de la quota"),
+        requires=("settings.section.members",),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
+    # T-DX-229 (P-993, opció A): l'interruptor, apagat; és sobre diners (D2).
+    _perm(
+        "settings.edit.members.exempt_full_rights_blocked",
+        "AJ01-14",
+        _("Un soci exempt de quota per edat no pot passar a ple dret"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL, R.TREASURER: _ALL},
+        touches_money=True,
+    ),
     # Decisió 119 (T-DX-227b): el número de carnet i el carnet físic (`members.cards.*`); cel·les a
     # `core/0104`. Preu i departament, el tresorer; termini, la secretaria; interruptor, l'admin.
     _perm(
         "settings.edit.members.cards.physical_and_number_enabled",
-        "AJ01-13",
+        "AJ01-15",
         _("Número de carnet i carnet físic (interruptor)"),
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.members.cards.physical_price_cents",
-        "AJ01-14",
+        "AJ01-16",
         _("Preu del carnet físic"),
         requires=("settings.section.members",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
@@ -1009,14 +1026,14 @@ PERMISSIONS: tuple[Permission, ...] = (
     ),
     _perm(
         "settings.edit.members.cards.physical_delivery_days",
-        "AJ01-15",
+        "AJ01-17",
         _("Termini d'entrega del carnet físic (dies)"),
         requires=("settings.section.members",),
         initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.members.cards.physical_department",
-        "AJ01-16",
+        "AJ01-18",
         _("Departament del càrrec del carnet físic"),
         requires=("settings.section.members",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
@@ -1126,13 +1143,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL},
     ),
-    # P-123 (095): qui l'edita no és al pla; el Tresorer, com els codis del banc [P-386].
+    # P-123 (095): el Tresorer, com els codis del banc; i l'Administrador (P-386, 115).
     _perm(
         "settings.edit.payments.mandate_countries",
         "AJ5b-10",
         _("Països de l'IBAN admesos al mandat"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-131 (095; VC-14, A7): els mètodes actius del proveïdor. Només l'Administrador, amb un
     # codi TOTP nou i nota; avisa el tresorer. Les claus i els secrets, a les variables d'entorn.
@@ -1673,7 +1690,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-M1",
         _("Llindar de l'avís de marge baix"),
         requires=("settings.section.margin",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # RN-M09-28: el canvi només s'aplica als períodes que es creen després.
     _perm(
@@ -1683,7 +1700,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.margin",),
         initial={R.TREASURER: _ALL},
     ),
-    # Ajuts (09; T-M09-26; RN-M09A-06 i 19): VC-36 i VC-37, el tresorer.
+    # Ajuts (09; T-M09-26; RN-M09A-06 i 19): VC-36 i VC-37, el tresorer i l'administrador (P-504).
     _perm(
         "settings.section.grants",
         "AJ09-A",
@@ -1696,14 +1713,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-A1",
         _("Dies dels avisos de tancament i de justificació dels ajuts"),
         requires=("settings.section.grants",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.grants.requirement_reminder_days",
         "AJ09-A2",
         _("Dies dels avisos dels requeriments d'esmena"),
         requires=("settings.section.grants",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # Activitats (02; M02-6, «Valors configurables»; T-M02-28): «Cons.» per als rols que hi editen
     # algun valor. VC-21 el tresorer; VC-22 i VC-24 el responsable de cursos i sortides (VC-24,

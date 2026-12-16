@@ -3,14 +3,14 @@ quarta instrucció, punt 2). Construït **apagat**: sense l'ajust `members.insta
 ningú no els pot triar i no es crea cap termini. Opcions per defecte: P-396.
 
 - `can_choose(fee)`: una quota anual pendent, sense cap pagament ni cap intent que la pugui
-  cobrar, d'un soci de ple dret pendent o actiu, sense cap pas a simpatitzant pendent ni
-  acceptat, i amb el mateix import que l'ajust de l'import total (si el preu del tipus és un
-  altre, triar canviaria el que deu el soci). Una quota anual només es genera a l'alta, a la
+  cobrar, d'un soci de ple dret pendent o actiu, i sense cap pas a simpatitzant pendent ni
+  acceptat. Una quota anual només es genera a l'alta, a la
   renovació i al primer pagament d'un menor a qui s'acaba l'exempció (Q-003): punts 3 i 4.
 - `choose(fee, by)`: el soci, des de la seva àrea, anul·la la quota anual amb motiu i se'n creen
   els tres terminis sobre càrrecs nous. El primer venç el dia de la quota o avui, si ja ha
   passat; els altres, un i dos mesos després (J-9: «tres terminis mensuals»).
-- `plan(total)`: l'import de cada termini (total + recàrrec); els cèntims que sobren, al primer.
+- `plan(total)`: l'import de cada termini; els cèntims que sobren, al primer. El total és la
+  quota més el recàrrec (T-DX-228; P-991, opció A).
 - El candidat a «impagat» per un termini el calcula `fees.unpaid_candidates`, el mateix que per
   a la quota anual (T-M01-18d).
 
@@ -25,7 +25,7 @@ from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from apps.core import audit, business_settings, charges
+from apps.core import audit, charges
 from apps.core.models import Charge
 
 from . import fees
@@ -49,7 +49,7 @@ def schedule(fee, today=None) -> list[tuple[int, datetime.date]]:
     from apps.payments.expiry import months_after
 
     first = max(fee.due_on, today or local_today())
-    amounts = plan(values.instalments_total_cents())
+    amounts = plan(values.instalments_total_cents(fee.charge.amount_cents))
     return [(cents, months_after(first, n)) for n, cents in enumerate(amounts)]
 
 
@@ -63,7 +63,6 @@ def can_choose(fee) -> bool:
         values.instalments_enabled()
         and fee.kind == K.ANNUAL
         and fee.charge.status == Charge.Status.PENDING
-        and fee.charge.amount_cents == business_settings.get(values.INSTALMENTS_TOTAL)
         and not charges.active_payments(fee.charge)
         and member.type.full_rights
         and member.status in (S.PENDING, S.ACTIVE)

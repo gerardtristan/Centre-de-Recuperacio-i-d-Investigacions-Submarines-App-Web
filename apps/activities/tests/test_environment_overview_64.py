@@ -63,7 +63,11 @@ def test_without_ac14_it_is_not_found_and_a_member_is_refused(login_as, make_adm
     assert treasurer.get(URL).status_code == 404
     assert Client().get(URL).status_code == 302  # sense sessió, a l'entrada
     personal = login_as(a_member(), AREA_PERSONAL)
-    assert personal.get(URL).status_code == 401  # un soci: l'administració no és la seva àrea
+    # Un soci: l'administració no és la seva àrea; va a l'entrada d'administració, sense
+    # «La sessió ha caducat» (T-DX-223, F4).
+    response = personal.get(URL)
+    assert response.status_code == 302
+    assert response["Location"].startswith(reverse("administration:login"))
 
 
 def test_only_get(login_as, make_admin):  # noqa: F811
