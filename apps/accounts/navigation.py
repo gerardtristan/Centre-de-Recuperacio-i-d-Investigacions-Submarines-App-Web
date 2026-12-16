@@ -93,6 +93,8 @@ BASE_ROUTES = {
     "administration:activity_reports": ((("activities.reports.view", READ),),),
     # AC14 amb «Cons.» n'hi ha prou: la junta (P-545, decisió 115; T-M02-64, T-DX-213).
     "administration:environment_overview": ((("activities.environment.manage", READ),),),
+    # Pujar un document de recerca, només AC14 amb edició (P-545, RN-M02-60; T-DX-306).
+    "administration:research_document_upload": ((("activities.environment.manage", WRITE),),),
     # Només amb el permís (DX1), encara que SHOW_UNDER_CONSTRUCTION ensenyi les pantalles a tothom.
     "administration:previews:index": (((UNDER_CONSTRUCTION, READ),),),  # T-DX-50
     # T-AJ-02: n'hi ha prou amb veure un apartat d'ajustos (RN-RP-22).
@@ -246,6 +248,7 @@ ENTRIES = (
         ),
     ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
     ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)
+    ("administration:research_document_upload", _("Documents de recerca"), ()),  # T-DX-306
     (
         "administration:places",
         _("Llocs"),
@@ -489,6 +492,7 @@ GROUPS = (
             "administration:catalogue",
             "administration:activity_reports",  # T-M02-24b: DISSENY
             "administration:environment_overview",  # T-DX-213 (P-545)
+            "administration:research_document_upload",  # T-DX-306 (P-545): AC14 amb edició
             "administration:equipment_reports",  # 03: DISSENY
         ),
     ),
