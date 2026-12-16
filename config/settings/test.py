@@ -1,6 +1,8 @@
 """Proves automàtiques. Només dades inventades."""
 
+import atexit
 import os
+import shutil
 import tempfile
 
 from cryptography.fernet import Fernet
@@ -19,12 +21,15 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # Correu en memòria de Django: cap correu surt de les proves.
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
-# Fitxers privats en una carpeta temporal, fora del repositori.
+# Fitxers privats en una carpeta temporal, fora del repositori, que s'esborra en acabar les
+# proves (T-DX-269: sense esborrar-la, n'havien quedat 5.070, 33 GB, i el disc es va omplir).
+PRIVATE_TEST_FILES = tempfile.mkdtemp(prefix="cris-fitxers-proves-")
+atexit.register(shutil.rmtree, PRIVATE_TEST_FILES, ignore_errors=True)
 STORAGES = {
     **STORAGES,  # noqa: F405
     "private": {
         "BACKEND": "apps.core.files.LocalSignedStorage",
-        "OPTIONS": {"location": tempfile.mkdtemp(prefix="cris-fitxers-proves-")},
+        "OPTIONS": {"location": PRIVATE_TEST_FILES},
     },
 }
 
