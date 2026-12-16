@@ -22,5 +22,11 @@ def screen_view(name, module):
 def index(request):
     # Mateix espai de noms que l'índex: «previews» o «administration:previews».
     namespace = request.resolver_match.namespace
-    screens = [(reverse(f"{namespace}:{name}"), module.TITLE) for name, module in discover()]
-    return render(request, "previews/index.html", {"screens": screens})
+    screens, showcases = [], []
+    for name, module in discover():
+        target = showcases if getattr(module, "MOSTRARI", False) else screens
+        target.append((reverse(f"{namespace}:{name}"), module.TITLE))
+    # T-DX-303: des de l'administració, amb la capçalera «Administració» i el seu menú
+    base = "base_admin.html" if namespace.startswith("administration") else "base.html"
+    context = {"screens": screens, "showcases": showcases, "base_template": base}
+    return render(request, "previews/index.html", context)

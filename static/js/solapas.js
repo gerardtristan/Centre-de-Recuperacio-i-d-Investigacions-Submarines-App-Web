@@ -6,6 +6,8 @@
    - Arrossegar per ordenar (també Alt+← i Alt+→), × per tancar (en tancar l'activa, s'obre la de
      la dreta o, si era l'última, la de l'esquerra), un punt si la fitxa té canvis sense desar i,
      quan no hi caben, les que menys s'han fet servir passen al menú «+N».
+   - T-DX-249: la tira només surt a les fitxes (les pàgines amb la meta); a la resta, la llista
+     es queda desada i torna a sortir en obrir una fitxa.
    Cada pestanya és un enllaç: el servidor torna a comprovar el permís en obrir la fitxa. */
 (function () {
   'use strict';
@@ -41,6 +43,9 @@
     }
     estat.llista.forEach(function (s) { if (s.url === aqui) s.us = ++estat.torn; });
     desa(estat);
+    // T-DX-249 (auditoria T-DX-220, P2): la tira només surt en una fitxa; en una altra pantalla,
+    // les pestanyes es queden desades però no hi surten, perquè allà no hi tenen res a veure
+    if (!meta) return;
     var bruta = false;
 
     function tanca(url) {

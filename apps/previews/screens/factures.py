@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 TITLE = _("Factures")
 
 CONTEXT = {
+    "invoicing_enabled": False,  # RN-M09-19: desactivada fins que respongui la gestoria
     "charge": {
         "concept": _("Lloguer de material · Sortida a les Medes"),
         "amount": "120,00 €",

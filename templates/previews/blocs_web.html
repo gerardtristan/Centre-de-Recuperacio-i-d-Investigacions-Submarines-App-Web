@@ -5,7 +5,7 @@
 {% block content %}
   {# T-M07-19: el catàleg de blocs (design-system §6.27). Cada bloc amb la seva plantilla real; contingut d'exemple. #}
   <section class="en-construccio-bloc" aria-describedby="ec-blocs-web">
-    {% include "_en_construccio.html" with id="ec-blocs-web" %}
+    {% include "_en_construccio.html" with id="ec-blocs-web" mostrari=True %}
     <h1>{{ screen_title }}</h1>
     {% for group in groups %}
       <section class="blocs-pagina" aria-label="{{ group.name }}">

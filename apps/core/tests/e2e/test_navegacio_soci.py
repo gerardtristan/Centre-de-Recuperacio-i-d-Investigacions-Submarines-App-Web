@@ -146,7 +146,8 @@ def test_split_button_and_more_with_the_keyboard(
     expect(panel.get_by_role("link", name="Baixa")).to_be_visible()
     page.screenshot(path=CAPTURES / request.node.name / "mes-obert-1280.png")
     page.keyboard.press("Tab")
-    expect(panel.get_by_role("link", name="Canvi de tipus")).to_be_focused()
+    # T-DX-238: la primera entrada del primer grup, «El meu compte».
+    expect(panel.get_by_role("link", name="El meu perfil")).to_be_focused()
     page.keyboard.press("Escape")
     expect(more).to_have_attribute("aria-expanded", "false")
     expect(panel.get_by_role("link", name="Baixa")).to_be_hidden()

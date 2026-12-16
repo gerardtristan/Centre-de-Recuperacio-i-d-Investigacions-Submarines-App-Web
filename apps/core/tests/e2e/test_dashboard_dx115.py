@@ -1,5 +1,5 @@
-"""Revisió del dashboard amb Parrilla (T-DX-115, B, C i D): a 320 px la pestanya del panell actual
-es veu sense desplaçar la tira, i a 1280 px una targeta amb gràfics ocupa tota la fila (abans, en
+"""Revisió del dashboard amb Parrilla (T-DX-115, B, C i D): al mòbil es veuen totes les pestanyes
+(T-DX-241: es parteixen en files), i a 1280 px una targeta amb gràfics ocupa tota la fila (abans, en
 una columna de tres, partia les etiquetes i estirava les altres targetes). Dades inventades."""
 
 import pytest
@@ -18,15 +18,28 @@ def _members_panel(page, live_server):
     page.goto(f"{live_server.url}{reverse('administration:dashboard_panel', args=['members'])}")
 
 
-def test_the_current_panel_tab_is_on_screen_at_320(page, live_server, transactional_db):
-    page.set_viewport_size({"width": 320, "height": 800})
+@pytest.mark.parametrize("width", [320, 390])
+def test_every_panel_tab_is_on_screen_on_a_phone(page, live_server, transactional_db, width):
+    """T-DX-241 (auditoria, P2 «Dashboard»): les pestanyes es parteixen en files; cap no queda
+    fora de la pantalla ni amagada en una tira que es desplaça sense barra."""
+    page.set_viewport_size({"width": width, "height": 800})
     _members_panel(page, live_server)
     strip = page.locator("nav.pestanyes")
-    current = strip.locator('[aria-current="page"]')
-    page.wait_for_load_state("load")
-    s, c = strip.bounding_box(), current.bounding_box()
-    assert s["x"] - 1 <= c["x"] and c["x"] + c["width"] <= s["x"] + s["width"] + 1
-    assert page.evaluate("window.scrollY") == 0  # només es mou la tira, no la pàgina
+    s = strip.bounding_box()
+    tabs = strip.locator("a.pestanya")
+    assert tabs.count() >= 5
+    for i in range(tabs.count()):
+        t = tabs.nth(i).bounding_box()
+        assert s["x"] - 1 <= t["x"] and t["x"] + t["width"] <= s["x"] + s["width"] + 1, i
+        assert t["height"] >= 44
+    assert strip.evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+def test_dashboard_tabs_review(page, live_server, transactional_db, review):
+    """T-DX-241: les captures de la tira de pestanyes a 1280, 390 i 320 px."""
+    _members_panel(page, live_server)
+    review("pestanyes-socis")
 
 
 def test_a_card_with_charts_takes_the_whole_row_at_1280(page, live_server, transactional_db):

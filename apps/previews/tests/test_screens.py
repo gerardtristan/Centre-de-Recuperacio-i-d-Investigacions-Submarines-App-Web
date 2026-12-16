@@ -15,7 +15,7 @@ SCREENS = [name for name, _ in discover()]
 
 
 def test_there_is_at_least_one_screen():
-    assert "novetats" in SCREENS
+    assert "avisos_junta" in SCREENS
 
 
 def test_a_screen_that_already_works_is_no_longer_under_construction():
@@ -26,7 +26,8 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
     conciliació (T-M04-14) i els pagaments (T-M05b-16) ja tenen la seva llista «a revisar».
     El dashboard és a `/gestio/dashboard/` (T-DX-146). La portada, l'editor de la web i l'ajuda
     ja són funcionals (T-M07-16). El gràfic de barres és al dashboard (T-M08-11, T-DX-202). Els
-    resultats ambientals són a `/gestio/medi-ambient/` (T-M02-64, T-DX-213)."""
+    resultats ambientals són a `/gestio/medi-ambient/` (T-M02-64, T-DX-213). Les novetats van a
+    la safata d'«Avisos i novetats» (T-DX-302)."""
     for name in (
         "rols_permisos",
         "activitats",
@@ -40,6 +41,7 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
         "ajuda",
         "grafics",
         "resultats_ambientals",
+        "novetats",
     ):
         assert name not in SCREENS
 

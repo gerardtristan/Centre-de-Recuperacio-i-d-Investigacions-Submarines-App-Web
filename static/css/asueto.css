@@ -38,6 +38,14 @@
   color: var(--c-avis-text); border-color: var(--c-avis);
   background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--c-avis), transparent 65%) 0 var(--v-plena), transparent var(--v-plena) var(--e-2)), var(--c-superficie-2);
 }
+/* T-DX-258: al mòbil, el nom no cap a la barra («Re…»): la barra queda buida i el nom va a sota,
+   a tota l'amplada; a partir de 600 px, el nom torna a la barra */
+.asueto-etiqueta { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--c-text-2); }
+@media (max-width: 599px) {
+  .asueto-barra { min-block-size: var(--e-4); }
+  .asueto-barra-t { display: none; }
+}
+@media (min-width: 600px) { .asueto-etiqueta { display: none; } }
 .c17 { grid-column-start: 1; } .c18 { grid-column-start: 2; } .c19 { grid-column-start: 3; }
 .c20 { grid-column-start: 4; } .c21 { grid-column-start: 5; } .c22 { grid-column-start: 6; }
 .s1 { grid-column-end: span 1; } .s2 { grid-column-end: span 2; } .s3 { grid-column-end: span 3; }

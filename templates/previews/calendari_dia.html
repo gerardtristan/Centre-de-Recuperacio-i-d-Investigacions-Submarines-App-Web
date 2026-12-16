@@ -7,7 +7,7 @@
   {# T-DX-29 Asueto: el dia concret i les seves excepcions. En construcció: contingut d'exemple, res no es desa ni es mou (design-system §16, T-DX-29). #}
   <section class="en-construccio-bloc asueto" aria-describedby="ec-calendari-dia">
     {% include "_en_construccio.html" with id="ec-calendari-dia" %}
-    <h1>{{ screen_title }}</h1>
+    <h1>{{ heading }}</h1>{# T-DX-258: el títol diu què passa aquest dia #}
     <p class="asueto-dia"><strong>{{ day }}</strong> · {{ usual }}</p>
     <fieldset disabled class="asueto-excepcio">
       <legend class="visualment-amagat">{% translate "Excepció d'aquest dia" %}</legend>
@@ -28,10 +28,10 @@
       <ol class="asueto-hores">{% for h in hours %}<li>{{ h }}</li>{% endfor %}</ol>
       <div class="asueto-franja asueto-habitual c17 s6"></div>
       <div class="asueto-franja asueto-obert c17 s2"><span class="asueto-nansa"></span><span class="asueto-nansa"></span></div>
-      {% for act in acts %}<div class="asueto-barra {{ act.start }} {{ act.span }}{% if not act.fits %} es-fora{% endif %}">{{ act.title }}</div>{% endfor %}
+      {% for act in acts %}<div class="asueto-barra {{ act.start }} {{ act.span }}{% if not act.fits %} es-fora{% endif %}"><span class="asueto-barra-t">{{ act.title }}</span></div><span class="asueto-etiqueta">{{ act.title }} · {{ act.hours }}</span>{% endfor %}
     </div>
 
-    <h2>{% blocktranslate count n=2 %}{{ n }} activitat ja no hi cap{% plural %}{{ n }} activitats ja no hi caben{% endblocktranslate %}</h2>
+    <h2>{% translate "Activitats d'aquest dia" %}</h2>
     <fieldset disabled class="asueto-llista">
       <legend class="visualment-amagat">{% translate "Activitats d'aquest dia" %}</legend>
       <ul>

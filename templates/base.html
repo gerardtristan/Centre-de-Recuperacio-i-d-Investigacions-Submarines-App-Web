@@ -48,7 +48,8 @@
       {# Logotip (T-DX-51): 192 px, AVIF o WebP amb PNG de reserva. «lazy»: el del tema que no es veu (display: none) no es descarrega. #}
       <picture class="logo-clar"><source type="image/avif" srcset="{% static 'img/marca/cris-clar-192.avif' %}"><source type="image/webp" srcset="{% static 'img/marca/cris-clar-192.webp' %}"><img src="{% static 'img/marca/cris-clar-192.png' %}" width="192" height="205" loading="lazy" decoding="async" alt="{% translate 'Logotip del C.R.I.S.' %}"></picture>
       <picture class="logo-fosc"><source type="image/avif" srcset="{% static 'img/marca/cris-fosc-192.avif' %}"><source type="image/webp" srcset="{% static 'img/marca/cris-fosc-192.webp' %}"><img src="{% static 'img/marca/cris-fosc-192.png' %}" width="192" height="205" loading="lazy" decoding="async" alt="{% translate 'Logotip del C.R.I.S.' %}"></picture>
-      <span class="titol-zona">{% block titol_zona %}{% translate "Àrea de socis" %}{% endblock %}</span>
+      {# T-DX-235 (P1-9): sense sessió, la web pública; la capçalera diu el nom del club, no «Àrea de socis». #}
+      <span class="titol-zona">{% block titol_zona %}{% if user.is_authenticated %}{% translate "Àrea de socis" %}{% else %}C.R.I.S.{% endif %}{% endblock %}</span>
     </a>
     {# El botó només es mostra amb JavaScript (menu-admin.js); sense, la barra lateral es veu sempre. #}
     {% if admin_nav %}<button class="boto boto-petit boto-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" hidden><span aria-hidden="true">☰</span> {% translate "Menú" %}</button>{% endif %}
@@ -56,6 +57,8 @@
     {# Menú de la web pública (T-DX-170): el que desa WP9, per a qui no ha entrat. Una pantalla el pot treure amb el bloc buit. #}
     {% if not user.is_authenticated %}{% block menu_public %}{% menu_public %}{% endblock %}{% endif %}
     {% if not user.is_authenticated %}{% include "_eclipse.html" %}{% endif %}
+    {# T-DX-244 (auditoria, P2): «Entra» i «Fes-te soci» per a qui no ha entrat; ni a l'entrada ni a l'administració. #}
+    {% if not user.is_authenticated %}{% load join_nav %}{% public_actions as accions %}{% if accions %}<div class="capcalera-accions">{% if accions.join %}<a class="boto boto-petit" href="{% url 'members:join' %}">{% translate "Fes-te soci" %}</a>{% endif %}<a class="boto boto-petit boto-text" href="{% url 'accounts:login' %}">{% translate "Entra" %}</a></div>{% endif %}{% endif %}
     {% if user.is_authenticated and user.kind == "personal" %}{% include "members/_personal_nav.html" %}{% endif %}
   </header>
   {# Menú construït al servidor segons els permisos del compte; `admin_nav` és buit fora d'una sessió d'administració. #}

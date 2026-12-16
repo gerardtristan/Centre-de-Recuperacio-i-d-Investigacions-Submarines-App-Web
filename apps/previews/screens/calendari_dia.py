@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 TITLE = _("Calendari d'un dia")
 
 CONTEXT = {
+    "heading": _("Dimecres 14/04: 2 activitats no hi caben"),
     "day": _("Dimecres 14/04/2027 · Local del club"),
     "usual": _("Horari habitual: de 17:00 a 23:00"),
     "hours": ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"],

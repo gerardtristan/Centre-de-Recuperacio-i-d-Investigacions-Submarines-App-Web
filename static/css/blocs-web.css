@@ -16,7 +16,7 @@
 .blocs-pagina > *, .blocs-pagina > [data-bloc] > * { grid-column: text; }
 .blocs-pagina > .bloc-amplada-wide, .blocs-pagina > [data-bloc] > .bloc-amplada-wide { grid-column: wide; }
 .blocs-pagina > .bloc-amplada-full, .blocs-pagina > [data-bloc] > .bloc-amplada-full { grid-column: full; }
-.bloc { margin: 0; min-inline-size: 0; }
+.bloc { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }  /* T-DX-243: una adreça o una paraula llarga (també al títol) es parteix i no desborda */
 .bloc h2, .bloc h3 { margin: 0; text-wrap: balance; }
 .bloc-heading { text-wrap: balance; }
 .bloc-text, .bloc-list { display: grid; gap: var(--e-3); }

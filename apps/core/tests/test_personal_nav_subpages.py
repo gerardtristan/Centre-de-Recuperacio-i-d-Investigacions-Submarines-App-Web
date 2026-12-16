@@ -63,10 +63,9 @@ def test_the_entry_of_the_section_is_current_on_its_sub_pages(
     name, *args = route
     html = render(template, member_account, reverse(name, args=args))
     links = set(current_links(html))
-    if template.endswith("_personal_nav.html") and entry == "accounts:security":
-        assert links == set()  # la navegació sense JavaScript no té «Seguretat i aparença»
-    else:
-        assert links == {reverse(entry)}
+    # T-DX-238 (P1-3): els dos menús surten de la mateixa llista; també la navegació sense
+    # JavaScript té «Seguretat i aparença».
+    assert links == {reverse(entry)}
 
 
 @pytest.mark.parametrize("template", NAVS)
