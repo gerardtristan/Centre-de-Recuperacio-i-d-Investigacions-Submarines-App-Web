@@ -6,12 +6,14 @@ La pantalla mostra el número de registre i el text de la titulació, mai el nom
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http.multipartparser import MultiPartParserError
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.core.models import ImportBatch
 from apps.core.permissions import permission_required
 from apps.members.imports import cluber
 from apps.members.views.admin import (
@@ -24,6 +26,7 @@ from apps.members.views.admin import (
 
 from .. import certification_import as importer
 from ..permissions import CERTIFICATIONS
+from . import see_other
 
 KIND_LABELS = {"level": _("Nivell"), "speciality": _("Especialitat"), "": "—"}
 
@@ -75,6 +78,7 @@ def _page(request, *, result=None, reception=None, done=None, status=200):
         "result": result,
         "done": done,
         "allowed": importer.is_allowed(),
+        "batches": importer.batches(),
     }
     if result is not None and result.rejected:
         code = result.rejected
@@ -85,3 +89,28 @@ def _page(request, *, result=None, reception=None, done=None, status=200):
             for i in result.items
         ]
     return render(request, "activities/certification_import.html", context, status=status)
+
+
+@never_cache
+@require_POST
+@permission_required(CERTIFICATIONS, write=True)
+def certification_import_undo_view(request, pk):
+    """Desfà una importació (P-445, P-923), amb motiu; el servei torna a comprovar-ho tot."""
+    batch = get_object_or_404(ImportBatch, pk=pk, kind=ImportBatch.Kind.CERTIFICATIONS)
+    try:
+        count = importer.undo(
+            batch, by=request.user, reason=request.POST.get("motiu", ""), request=request
+        )
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+    else:
+        messages.success(
+            request,
+            ngettext(
+                "Importació desfeta: s'ha esborrat %(count)s titulació.",
+                "Importació desfeta: s'han esborrat %(count)s titulacions.",
+                count,
+            )
+            % {"count": count},
+        )
+    return see_other("administration:certification_import")
