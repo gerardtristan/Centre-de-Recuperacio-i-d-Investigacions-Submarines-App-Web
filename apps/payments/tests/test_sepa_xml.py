@@ -119,3 +119,17 @@ def test_amb_el_nivell_1_no_hi_ha_fitxer(remittance, treasurer, settings):  # no
     settings.PAYMENTS_LIVE_CHARGES_ALLOWED = False
     with pytest.raises(LiveChargesNotAllowed):
         sepa_xml.remittance_file(remittance, treasurer)
+
+
+def test_t_dx_268_un_mandat_amb_un_altre_creditor_atura_el_fitxer(remittance, treasurer, settings):  # noqa: F811
+    """P-1000 (opció per defecte, la conservadora): si l'identificador de creditor ha canviat
+    després de signar un mandat (decisió 121), el fitxer no surt: sense el bloc de modificació
+    (`AmdmntInd`), el banc podria rebutjar el cobrament. Porta les referències, mai l'IBAN."""
+    settings.SEPA_CREDITOR_IDENTIFIER = "ES10ZZZG00000000"  # inventat, amb els dígits bons
+    with pytest.raises(sepa_xml.CreditorChanged) as error:
+        sepa_xml.remittance_file(remittance, treasurer)
+
+    expected = [m.reference for m in SepaMandate.objects.order_by("pk")]
+    assert sorted(error.value.args[0]) == sorted(expected)
+    remittance.refresh_from_db()
+    assert remittance.file_hash == ""
