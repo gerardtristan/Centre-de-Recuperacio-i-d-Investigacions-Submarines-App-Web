@@ -53,7 +53,7 @@ El propietari **aprova els textos actuals com a versió de la junta**, amb una c
 |---|---|
 | [P-458](pendents.md) | **No hi ha casella «Soc major d'edat».** La data de naixement és obligatòria a la inscripció de convidats i presencials, i l'edat es calcula sola contra l'edat mínima de l'activitat. Canvia la RN-M02-35. DISSENY adapta les pantalles |
 | [P-426](pendents.md) | **Sí:** el curs de primera estrella inclou la primera llicència |
-| [P-61](pendents.md) | **Sí:** 96 € en tres terminis, sense recàrrec; l'opció es pot encendre (T-M01-49) |
+| [P-61](pendents.md) | **Sí:** 96 € en total en tres terminis, amb 6 € de recàrrec sobre la quota de 90 € (correcció del propietari del 15/12/2026, P-998, [117](117-respostes-del-propietari-del-15-12-2026.md); deia «sense recàrrec»). L'opció (T-M01-49) queda apagada fins que el tresorer i la junta ho confirmin per escrit |
 | Textos dels recordatoris de quota | Els corregeix la junta amb el tresorer des d'«Ajustos». **Cap tasca** |
 | [P-376](pendents.md) | Qui crea, edita i desactiva els tipus de soci: **permís editable a l'app; per defecte, l'Administrador** |
 | [P-375](pendents.md) | El ple dret i l'edat mínima d'un tipus amb socis **es poden canviar**, amb el **resum dels socis afectats, nota obligatòria i registre** |

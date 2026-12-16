@@ -111,6 +111,16 @@ def test_the_form_has_the_honeypot_and_the_signed_time(client, enabled, privacy)
     assert 'name="web"' in page and 'name="started"' in page
 
 
+def test_the_consent_shows_plain_text_and_the_version_only_in_the_window(client, enabled, privacy):
+    """P2 de T-DX-220: la casella i la llegenda, sense «Textos legals (versió N)»; la versió és al
+    títol de la finestra que obre el text."""
+    page = client.get(URL).content.decode()
+    label = page.split('<label class="casella">', 1)[1].split("</label>", 1)[0]
+    assert "versió" not in label and "Política de privacitat" in label
+    assert "<legend>Privacitat</legend>" in page
+    assert "(versió 1)" in page.split('id="text-privacy-titol"', 1)[1].split("</h3>", 1)[0]
+
+
 def _message(reason="Quotes", **fields):
     privacy = LegalText.objects.get_or_create(kind="privacy", version=1, defaults={"content": "P"})
     return ContactMessage.objects.create(

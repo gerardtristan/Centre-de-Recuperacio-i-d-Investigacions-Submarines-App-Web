@@ -9,7 +9,7 @@ Només dades de `public.py`: cap nom de participant ni cap nota del lloc.{% endc
     <span class="convite-setmana">{{ activity.starts_on|date:"D" }}</span>
   </div>
   <div>
-    <p class="etiqueta-seccio">{{ activity.kind_label }}{% if with_type %} · {{ activity.type_label }}{% endif %}</p>
+    <p class="etiqueta-seccio">{{ activity.kind_label }}{% if with_type and activity.type_label != activity.kind_label %} · {{ activity.type_label }}{% endif %}</p>
     <h1 id="convite-titol">{{ activity.title }}</h1>
     {% if with_description and activity.description %}<p class="convite-entrada">{{ activity.description|linebreaksbr }}</p>{% endif %}
   </div>

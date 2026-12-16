@@ -165,7 +165,7 @@ def confirm(settlement: ProviderSettlement, *, by, statement_line=None) -> Provi
         if fee:
             services.record_fee(item.payment, fee, by=by)
     concept = _("Liquidació %(provider)s %(id)s") % {
-        "provider": settlement.provider_code,
+        "provider": settlement.provider_name,
         "id": settlement.external_id,
     }
     services.transfer_legs(

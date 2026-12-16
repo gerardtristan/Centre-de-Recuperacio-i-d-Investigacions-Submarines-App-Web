@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n icones %}
+{% load i18n icones payments_safata %}
 {# Inici de l'administració. Les seccions són les mateixes entrades del menú comú (T-M01-46): les calcula el servidor #}
 {# amb els permisos del compte i aquí no se'n duplica la llista. Un enllaç no és cap control: cada vista torna a #}
 {# comprovar el permís. El compte actiu, l'estat del TOTP i «Surt» són a la barra lateral, com a totes les pantalles. #}
@@ -9,6 +9,7 @@
 {% block content %}
   <h1>{% translate "Administració del C.R.I.S." %}</h1>
   {% include "accounts/_avis_emergencia.html" %}
+  {% safata_per_revisar %}{# P0-6a (P-983 = A): els comptadors, només amb el permís de cada pantalla #}
   <p>{% blocktranslate with username=user.get_username %}Has entrat com a {{ username }}.{% endblocktranslate %}</p>
   {% if admin_nav.groups %}
     {# T-DX-62: les mateixes entrades del menú, agrupades com al menú, en targetes (reixa de Parrilla, sense arrossegar ni desar). Cap xifra nova. #}

@@ -188,7 +188,7 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         any_speciality=activity.specialities_rule == "any",
         min_age=activity.min_age,
         licence_required=activity.licence_required,
-        registration_open=activity.status == S.OPEN,
+        registration_open=enrolment.is_open(activity),  # P0-4: també la data límit
         registration_closes_at=activity.registration_closes_at,
         forecast_url=_forecast_url(activity),
         sessions=sessions,

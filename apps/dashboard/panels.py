@@ -27,6 +27,7 @@ import logging
 from dataclasses import dataclass
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.activities import stats as activity_stats
 from apps.core import business_settings
@@ -378,7 +379,8 @@ def panel(name, starts_on, ends_on, now=None) -> dict[str, Block]:
 
 def text(code, value, min_size) -> str:
     """Una xifra o una cel·la, per mostrar-la: imports en euros amb dos decimals (RN-M08-04),
-    percentatges amb «%» i les cel·les amagades com diu `privacy.Cell.label`."""
+    percentatges amb «%», els imports negatius amb «(en negatiu)» i les cel·les amagades com diu
+    `privacy.Cell.label`."""
     if isinstance(value, privacy.Cell):
         if value.state != privacy.SHOWN:
             return value.label(min_size)
@@ -387,5 +389,8 @@ def text(code, value, min_size) -> str:
         return "—"
     unit = CATALOG[code].unit
     if unit == "cents":
+        # Un import negatiu (un saldo, un marge) ho diu en text: el signe sol es perd i no té barra.
+        if value < 0:
+            return _("%(amount)s (en negatiu)") % {"amount": euros(value)}
         return euros(value)
     return f"{value} %" if unit == "percent" else str(value)

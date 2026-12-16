@@ -4,6 +4,8 @@ M02-8; CA-M02-06, 12, 13, 28 i 29).
 - Àrea personal: sessió obligatòria (el middleware) i la persona és sempre la del compte; cap
   identificador de persona a la URL. El servei (`enrolment.enrol`, canal `account`) torna a
   comprovar que el compte és el personal d'aquesta persona.
+- Una activitat tancada (P0-4) torna a la fitxa, tret que la persona ja hi sigui inscrita (llavors
+  hi veu la seva inscripció).
 - Abans d'inscriure's, la persona veu el preu que li toca i els requisits: un requisit que bloqueja
   no deixa enviar res; un avís s'enregistra a la inscripció perquè el revisi el responsable.
 - Amb càrrec, porta a la pantalla de pagament del 05b; gratuïta, confirmada; plena, a la llista
@@ -79,6 +81,8 @@ def member_enrol_view(request, pk):
     activity = get_object_or_404(Activity, pk=pk)
     live = Enrolment.objects.filter(activity=activity, person=person, status__in=Enrolment.LIVE)
     current = live.select_related("charge").first()
+    if current is None and not info.registration_open:
+        return redirect("activities:public_detail", pk)  # P0-4: tancada, ningú no entra al pas 2
     member = is_member(person)
     ask = not member and person.birth_date is None
     form = _form(

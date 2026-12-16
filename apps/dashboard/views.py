@@ -19,7 +19,7 @@ import datetime
 from django.conf import settings
 from django.core.cache import cache
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -57,6 +57,9 @@ COLUMNS = {
     "grants_granted": _("Departament"),
     "treasury_balances": _("Compte"),
 }
+# Quan totes les files d'un desglossament queden amagades pels grups petits, una sola línia en lloc
+# d'una fila «menys de N» per setmana o per mes (auditoria de disseny, P2).
+ALL_HIDDEN = {"weekly_enrolments": _("Massa poques inscripcions per mostrar-les.")}
 
 
 def _month_end(day: datetime.date) -> datetime.date:
@@ -132,6 +135,20 @@ def _key_label(code, key, type_names, label=""):
     return key
 
 
+def _all_hidden(code, breakdown) -> str:
+    cells = breakdown.cells.values()
+    if cells and all(cell.state != privacy.SHOWN for cell in cells):
+        return ALL_HIDDEN.get(code, "")
+    return ""
+
+
+def _panel_url(code) -> str:
+    """El panell general és a /gestio/dashboard/, i només allà (auditoria de disseny, P2)."""
+    if code == "general":
+        return reverse("administration:dashboard")
+    return reverse("administration:dashboard_panel", args=[code])
+
+
 def _row(request, perms, block, min_size, type_names):
     indicator = CATALOG[block.code]
     link = ""
@@ -148,12 +165,14 @@ def _row(request, perms, block, min_size, type_names):
             "label": BREAKDOWN_LABELS.get(breakdown.label, ""),
             "files": _files(block.code, breakdown, min_size, type_names, top),
             "total": panels.text(block.code, breakdown.total, min_size),
+            "all_hidden": _all_hidden(block.code, breakdown),
         }
         for number, breakdown in enumerate(block.breakdowns, 1)
     ]
     return {
         "code": block.code,
-        "name": indicator.name,
+        # El títol diu l'agrupació de debò: per mes, «Inscripcions per mes» (auditoria, F16).
+        "name": BREAKDOWN_LABELS[panels.MONTHLY] if monthly else indicator.name,
         "definition": indicator.definition,
         "help": indicator.help_text(),
         "unit": indicator.unit,
@@ -161,16 +180,20 @@ def _row(request, perms, block, min_size, type_names):
         "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
         "breakdowns": breakdowns,
         "column": _("Mes") if monthly else COLUMNS.get(block.code, ""),
-        # El títol del gràfic repetiria el de la targeta; per mes, en canvia («per mes», P-833).
-        "hide_title": len(breakdowns) == 1 and not monthly,
+        # El títol del gràfic repetiria el de la targeta (també per mes, que ja el diu, P-833).
+        "hide_title": len(breakdowns) == 1,
         "link": link,
     }
 
 
 @never_cache
 @require_GET
-def dashboard_view(request, panel="general"):
+def dashboard_view(request, panel=None):
     require_perm(request, VIEW)
+    if panel == "general":  # una sola adreça: /gestio/dashboard/general/ porta a /gestio/dashboard/
+        query = request.GET.urlencode()
+        return redirect(_panel_url(panel) + (f"?{query}" if query else ""))
+    panel = panel or "general"
     if panel not in PANELS:
         raise Http404
     period = request.GET.get("periode")
@@ -181,7 +204,8 @@ def dashboard_view(request, panel="general"):
     perms = request_permissions(request)
     type_names = dict(MembershipType.objects.values_list("code", "name"))
     context = {
-        "panels": PANELS,
+        "tabs": [(code, name, _panel_url(code)) for code, name in PANELS.items()],
+        "action": _panel_url(panel),
         "panel": panel,
         "panel_name": PANELS[panel],
         "periods": PERIODS,

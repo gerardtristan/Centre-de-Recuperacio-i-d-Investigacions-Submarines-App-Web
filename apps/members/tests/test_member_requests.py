@@ -540,7 +540,7 @@ def test_leave_cancels_later_unpaid_fees_and_keeps_earlier_ones(make_admin, mart
     statuses = dict(AnnualFee.objects.values_list("period", "charge__status"))
     assert statuses == {2026: Charge.Status.PENDING, 2099: Charge.Status.CANCELLED}
     later.refresh_from_db()
-    assert "RN-M01-20" in later.cancel_reason
+    assert later.cancel_reason.startswith("Baixa amb data efectiva")  # sense el codi (P1-2b)
     card = MemberCard.objects.get(member=member)
     assert card.revoked_at is not None and "Baixa" in card.revoked_reason
     revoked = entries(cards.CARD_REVOKED).get()

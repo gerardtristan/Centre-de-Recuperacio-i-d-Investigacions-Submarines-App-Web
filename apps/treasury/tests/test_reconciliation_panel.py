@@ -51,10 +51,11 @@ def test_the_title_says_what_is_left_and_the_counters_come_from_the_same_lines(t
     reconciliation.exclude(done, reason="D'una altra entitat (prova)", by=treasurer)
     html = main_of(client_for(treasurer).get(PAGE).content.decode())
     assert "Queden 2 línies per conciliar" in html  # pendent + proposada
-    assert '<li class="es-pendent"><b>1</b><span>pendent</span>' in html
-    assert "<b>1</b><span>proposada</span>" in html
-    assert "<b>0</b><span>conciliades</span>" in html
-    assert "<b>2</b><span>excloses</span>" in html
+    # P2 (T-DX-220): cada fitxa és un enllaç que filtra (test_p2_conciliacio.py)
+    assert '<li class="es-pendent"><a href="?estat=pending"><b>1</b> <span>pendent</span>' in html
+    assert "<b>1</b> <span>proposada</span>" in html
+    assert "<b>0</b> <span>conciliades</span>" in html
+    assert "<b>2</b> <span>excloses</span>" in html
 
 
 def test_nothing_left_and_no_panel_without_lines(treasurer):

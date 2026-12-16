@@ -26,7 +26,7 @@ def test_anyone_lists_and_opens_an_activity(page, live_server, transactional_db,
     page.goto(f"{live_server.url}{reverse('activities:public_list')}")
     expect(page.get_by_role("heading", name="Cursos i sortides")).to_be_visible()
     review("activitats-public-llistat")
-    page.get_by_label("Classe").select_option(value="outing")
+    page.get_by_label("Tipus").select_option(value="outing")
     page.get_by_role("button", name="Filtra").click()
     expect(page.get_by_text("Curs públic inventat")).to_have_count(0)
     page.get_by_role("link", name=re.compile("^Més informació")).click()

@@ -45,8 +45,8 @@
             {% elif entry.actor_kind == "system" %}{% translate "Sistema" %} · {{ entry.actor_origin }}
             {% else %}{% translate "Sense identificar" %}{% endif %}
           </td>
-          <td data-etiqueta="{% translate 'Acció' %}" class="cel-valor">{{ entry.action }}</td>
-          <td data-etiqueta="{% translate 'Objecte' %}" class="cel-valor">{% if entry.target_type %}{{ entry.target_type }} {{ entry.target_id }}{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Acció' %}" class="cel-valor">{{ row.action }}</td>
+          <td data-etiqueta="{% translate 'Objecte' %}" class="cel-valor">{% if entry.target_type %}{{ row.target }} {{ entry.target_id }}{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Camp' %}" class="cel-valor">{{ entry.field|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Valor anterior' %}" class="cel-valor">{{ row.old|default_if_none:"—" }}</td>
           <td data-etiqueta="{% translate 'Valor nou' %}" class="cel-valor">{{ row.new|default_if_none:"—" }}</td>

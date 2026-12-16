@@ -118,7 +118,8 @@ def test_the_page_says_month_in_the_column_and_the_labels(enrol, make_admin):  #
     assert block["column"] == "Mes"
     (breakdown,) = block["breakdowns"]
     assert breakdown["label"] == "Inscripcions per mes"
-    assert block["hide_title"] is False  # el títol diu «per mes»: no repeteix el de la targeta
+    assert block["name"] == "Inscripcions per mes"  # la targeta ja ho diu (auditoria, F16)
+    assert block["hide_title"] is True  # el títol del gràfic la repetiria
     labels = [row[0] for row in breakdown["files"]]
     assert len(labels) == 12
     assert labels[1] == date_format(datetime.date(year, 2, 1), "YEAR_MONTH_FORMAT")

@@ -110,9 +110,9 @@ def blocking_reason() -> str | None:
     if not settings.MANDATE_SIGNING_ENABLED:
         return gettext("La signatura del mandat no està activada: no es pot obrir ni enviar res.")
     if not settings.SEPA_CREDITOR_IDENTIFIER:
-        return gettext("Falta l'identificador de creditor del banc (RN-M05a-04).")
+        return gettext("Falta l'identificador de creditor del banc.")  # RN-M05a-04
     if consents.current_text(INVITATION_TEXT) is None:
-        return gettext("Falta publicar el text de la invitació (T-M05a-01).")
+        return gettext("Falta publicar el text de la invitació.")  # T-M05a-01
     return None
 
 

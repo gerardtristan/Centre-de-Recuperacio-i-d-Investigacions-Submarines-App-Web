@@ -126,7 +126,7 @@ class TestScreen:
         transfer = Attempt.objects.get(method=TRANSFER)
         assert transfer.status == S.ABANDONED
         assert Attempt.objects.get(pk=start.attempt_id).status == S.IN_PROGRESS
-        entry = AuditEntry.objects.get(reason="P-136: un altre mètode")
+        entry = AuditEntry.objects.get(reason="Pagat amb un altre mètode")
         assert entry.action == "payments.attempt_status_changed"
         assert entry.target_id == str(transfer.pk)
 
@@ -174,7 +174,7 @@ class TestReconciled:
         assert not Attempt.objects.filter(method=TRANSFER).exists()
         assert not Receipt.objects.exists()
         entry = AuditEntry.objects.get(action=transfers.RECEIPT_PENDING)
-        assert entry.reason.startswith("P-137")
+        assert entry.reason.startswith("Pagament confirmat amb un altre intent")
 
     def test_other_payments_are_left_alone(self, charge):
         attempt = attempts.create_attempt(charge, Attempt.Method.CARD)

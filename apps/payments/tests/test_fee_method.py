@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_PERSONAL
@@ -194,6 +195,32 @@ def test_domiciliacio_amb_mandat_mostra_la_referencia(sign, client_of, member):
     client_of.post(URL, {"method": "direct_debit"})
 
     assert mandate.reference in client_of.get(URL).content.decode()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [SepaMandate.Status.BLOCKED, SepaMandate.Status.EXPIRED, SepaMandate.Status.REVOKED],
+)
+def test_f8_amb_el_mandat_inactiu_la_pantalla_diu_el_mateix_que_el_servei(
+    sign, client_of, member, status
+):
+    # Auditoria del disseny, F8 (T-DX-220): el servei torna «sense mètode» (P-195; L-M05a-06) i
+    # la pantalla no pot dir «Ara pagues per domiciliació».
+    mandate = sign()
+    client_of.post(URL, {"method": "direct_debit"})
+    revoked = (
+        {"revoked_at": timezone.now(), "revoked_reason": "prova"} if status == "revoked" else {}
+    )
+    SepaMandate.objects.filter(pk=mandate.pk).update(status=status, **revoked)
+
+    html = client_of.get(URL).content.decode()
+    assert preferences.fee_payment_method(member) is None
+    assert "Ara pagues la quota per" not in html
+    label = SepaMandate.Status(status).label
+    assert f'El mandat <span class="codi">{mandate.reference}</span> està {label}' in html
+    assert "Tria un altre mètode o signa un mandat nou." in html
+    assert 'value="direct_debit" required checked' not in html
+    assert "ES55" not in html  # cap IBAN, ni emmascarat
 
 
 @pytest.mark.parametrize("status", [Member.Status.PENDING, Member.Status.LEFT])
