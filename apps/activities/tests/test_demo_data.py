@@ -103,4 +103,5 @@ def test_t_m02_25_the_command_loads_the_module_data_once(cluber_path):  # noqa: 
     run(cluber_path=cluber_path)  # ara ja carrega les del 02 (T-M02-25, nucli)
     with pytest.raises(CommandError, match="només es carreguen un cop"):
         call()
-    assert Activity.objects.count() == 5
+    # Les cinc del 02; l'ampliació (MILLORES C4) no porta «de prova» al títol.
+    assert Activity.objects.filter(title__contains="de prova").count() == 5
