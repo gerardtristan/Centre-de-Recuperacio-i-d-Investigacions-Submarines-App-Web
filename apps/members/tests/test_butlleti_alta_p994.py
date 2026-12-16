@@ -8,9 +8,9 @@ import pytest
 
 from apps.core import consents
 from apps.core.models import Setting
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members import admissions
 from apps.members.models import MemberRequest
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.tests.test_join import texts  # noqa: F401 (fixture)
 from apps.members.tests.test_join_041 import NEWSLETTER, optional, post, sec  # noqa: F401
 from apps.website import newsletter
