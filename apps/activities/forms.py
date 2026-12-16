@@ -121,6 +121,11 @@ def _keep(queryset, model, pk):
     return (queryset | model.objects.filter(pk=pk)).distinct() if pk else queryset
 
 
+def automatic_title(level, place) -> str:
+    """El títol que es fa sol quan queda buit (MILLORES C3): «Nivell · Lloc», amb el que hi hagi."""
+    return " · ".join(item.name for item in (level, place) if item)[:140]
+
+
 class ActivityForm(forms.Form):
     """Crear o editar un curs o una sortida. En una activitat nova, les places i els preus es
     poden deixar en blanc: es copien de la fitxa del catàleg (curs) o del lloc (sortida)."""
@@ -141,7 +146,10 @@ class ActivityForm(forms.Form):
         label=_("Projecte"), queryset=EnvironmentalProject.objects.none(), required=False,
         help_text=_("Només per a les sortides de medi ambient. És opcional."),
     )  # fmt: skip
-    title = forms.CharField(label=_("Títol"), max_length=140)
+    title = forms.CharField(
+        label=_("Títol"), max_length=140, required=False,
+        help_text=_("Si ho deixes buit, es farà amb el nivell i el lloc."),
+    )  # fmt: skip
     description = forms.CharField(label=_("Descripció o objectiu"), required=False, widget=_text())
     starts_on = date_field(_("Data d'inici"))
     ends_on = date_field(_("Data de final"))
@@ -273,6 +281,14 @@ class ActivityForm(forms.Form):
     def clean(self):
         data = super().clean()
         place = data.get("place")
+        if not data.get("title") and "title" not in self.errors:
+            entry = data.get("catalogue_entry") or (self.activity and self.activity.catalogue_entry)
+            level = (entry and entry.official_level) or data.get("min_level")
+            data["title"] = automatic_title(level, place)
+            if not data["title"]:
+                self.add_error(
+                    "title", _("Escriu un títol, o tria un nivell o un lloc perquè es faci sol.")
+                )
         blank = data.get("price_member_cents") is None or data.get("price_non_member_cents") is None
         if (
             self.activity is None

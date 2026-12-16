@@ -160,10 +160,9 @@ def test_the_primary_pay_now_is_the_first_charge_that_can_be_paid(member_client)
     pending = add_fee(member, period=local_today().year + 2)
     strip = todo(page(client))
     assert strip.count("Paga ara") == 1
-    assert (
-        f'class="boto boto-gran boto-principal" '
-        f'href="{reverse("payments:charge", args=[pending.charge_id])}"' in strip
-    )
+    # MILLORES A2: la fila sencera és l'enllaç, i «Paga ara» principal hi és a dins.
+    link = strip.split(f'href="{reverse("payments:charge", args=[pending.charge_id])}"', 1)[1]
+    assert 'class="boto boto-gran boto-principal"' in link.split("</a>", 1)[0]
 
 
 def test_the_same_rule_as_erase_the_account_any_unpaid_charge_counts(member_client):

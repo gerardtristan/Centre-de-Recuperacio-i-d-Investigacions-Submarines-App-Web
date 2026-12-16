@@ -40,6 +40,7 @@ from django.utils import timezone
 from apps.accounts.models import Account, TotpDevice
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import demo_data as activities_demo
+from apps.activities import demo_rich as activities_rich
 from apps.activities import guests
 from apps.core import audit, charges, consents
 from apps.core.crypto import encrypt
@@ -50,6 +51,7 @@ from apps.licences import services as licences
 from apps.licences import types as licence_types
 from apps.licences.models import LicenceType, ValidityRule
 from apps.members import demo_data
+from apps.members import demo_rich as members_rich
 from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.payments import demo_data as payments_demo
 from apps.treasury import demo_data as treasury_demo
@@ -199,6 +201,11 @@ class Command(BaseCommand):
         out(
             f"Mòdul 07: {website['messages']} missatges de contacte, "
             f"{website['subscriptions']} subscripcions al butlletí i un butlletí en esborrany."
+        )
+        rich = counts["rich"]
+        out(
+            f"Ampliació: {rich['members']} socis més, {rich['others']} persones que no són "
+            f"sòcies i {rich['certs']} titulacions."
         )
         out("")
         out(f"Administració: {reverse('administration:login')}  (contrasenya: {PASSWORD})")
@@ -379,4 +386,24 @@ class Command(BaseCommand):
         counts["website"] = website_demo.create(
             secretary=accounts[Role.Code.SECRETARY], admin=admin
         )
+        counts["rich"] = self._rich(accounts, admin, activities, review)
         return counts, review
+
+    def _rich(self, accounts, admin, department, review) -> dict:
+        """Ampliació de la demostració (MILLORES C4): més socis en cada estat, persones que no ho
+        són, catàleg, llocs i titulacions. Al final, perquè no canviï cap número dels casos de
+        la revisió; els socis nous surten a la llista de casos de l'àrea personal."""
+        secretary, treasurer = accounts[Role.Code.SECRETARY], accounts[Role.Code.TREASURER]
+        cases = members_rich.create(
+            secretary=secretary, treasurer=treasurer, admin=admin, password=PASSWORD
+        )
+        review.cases.extend(cases)
+        catalogue = activities_rich.create_catalogue(
+            manager=accounts[Role.Code.COURSES_MANAGER], department=department
+        )
+        active = [c.person for c in cases if c.member and c.member.status == "active"]
+        others = [c.person for c in cases if c.member is None]
+        certifications = activities_rich.load_certifications(
+            secretary=secretary, cat=catalogue, members=active, others=others
+        )
+        return {"members": len(cases) - len(others), "others": len(others), "certs": certifications}

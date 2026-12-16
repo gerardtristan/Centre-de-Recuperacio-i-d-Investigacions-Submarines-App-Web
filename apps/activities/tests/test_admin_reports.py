@@ -81,3 +81,25 @@ def test_the_activity_detail_links_the_reports(login_as, world):  # noqa: F811
     detail = reverse("administration:activity_detail", args=[world.course.pk])
     body = page(login_as(world.manager, AREA_ADMIN), detail)
     assert all(url in body for url in urls(world.course))
+
+
+def test_millores_c2_the_name_links_the_member_sheet_only_with_the_members_permission(
+    login_as,
+    world,  # noqa: F811
+    make_admin,  # noqa: F811
+):
+    from apps.members.models import Member
+
+    participants, _schedule = urls(world.course)
+    sheet = reverse("administration:member_detail", args=[world.paid.person.member.pk])
+    treasurer = page(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), participants)
+    assert f'<a href="{sheet}">Alumna Prova</a>' in treasurer
+    manager = page(login_as(world.manager, AREA_ADMIN), participants)  # sense «Socis: llista»
+    assert "Alumna Prova" in manager and sheet not in manager
+    teacher = page(login_as(world.teacher, AREA_ADMIN), participants)  # l'instructor, com sempre
+    assert "Alumna Prova" in teacher and sheet not in teacher
+    Member.objects.filter(person=world.waiting.person).delete()  # un convidat: cap fitxa de soci
+    treasurer = page(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), participants)
+    assert "Espera Prova" in treasurer and ">Espera Prova</a>" not in treasurer
+    csv = login_as(world.manager, AREA_ADMIN).post(participants).content.decode("utf-8-sig")
+    assert "Alumna Prova" in csv and "<a" not in csv
