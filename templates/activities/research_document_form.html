@@ -1,6 +1,7 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# P-545 (decisió 115; RN-M02-60): el responsable del departament (AC14 amb edició; permís editable) puja un document de recerca, que surt a «Resultats ambientals». Només PDF; es desa xifrat i s'obre per la vista de fitxers privats, que torna a comprovar AC14 i ho registra. No es publica. Cap peça nova: capçalera de pàgina i formulari. #}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Puja un document de recerca" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -13,7 +14,11 @@
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% for field in form %}
-      {% include "accounts/_camp.html" %}
+      {% if field.name == "document" %}{# T-DX-307 (CF3d; T-DX-245): «Tria un fitxer»; sense JavaScript, el camp de sempre #}
+        <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}">{% include "accounts/_camp.html" %}</div>
+      {% else %}
+        {% include "accounts/_camp.html" %}
+      {% endif %}
     {% endfor %}
     <div class="accions">
       <button class="boto" type="submit">{% translate "Desa el document" %}</button>
