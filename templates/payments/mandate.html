@@ -58,10 +58,8 @@
   {% elif not active %}
     <section class="targeta" aria-labelledby="no-disponible-titol">
       <h2 id="no-disponible-titol">{% translate "Encara no es pot signar el mandat" %}</h2>
-      <p>{% translate "Falta el text del mandat aprovat o l'identificador de creditor del club. Mentrestant, pots pagar la quota amb targeta, Bizum o transferència." %}</p>
-      <dl class="dades-soci">
-        <div><dt>{% translate "Identificador de creditor" %}</dt><dd>{% if creditor %}<span class="codi">{{ creditor }}</span>{% else %}{% translate "Encara no disponible" %}{% endif %}</dd></div>
-      </dl>
+      {# Auditoria P2 (T-DX-220): al soci no se li explica la configuració del club que falta. #}
+      <p>{% translate "La domiciliació encara no està disponible. Mentrestant, pots pagar la quota amb targeta, Bizum o transferència." %}</p>
     </section>
   {% endif %}
   </div>
