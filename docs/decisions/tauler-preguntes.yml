@@ -2084,3 +2084,15 @@ noves:
       la manera més senzilla que l'antic deixi de valer per a qui el llegeix. El preu, el termini i el departament són
       ajustos que la junta pot canviar.
     data: 2026-12-15
+  P-994:
+    opcions:
+      A: "En aprovar l'alta, l'acceptació del butlletí crea una subscripció pendent i s'envia el correu de confirmació (doble confirmació, com a la web)."
+      B: "En aprovar l'alta, la subscripció es crea ja confirmada: el soci ja ha acceptat el text del butlletí al formulari, amb el correu verificat."
+      C: "Com ara: només el consentiment; el soci es subscriu ell mateix des de l'avís de l'inici."
+      D: "Una altra resposta de la junta."
+    recomanada: A
+    perque: >-
+      El soci ja ha dit que sí al formulari, i amb la C no rebria el butlletí sense tornar-ho a demanar. La doble
+      confirmació és la mateixa que fa servir la web i prova que el correu és seu; la B se la salta en una alta
+      presencial, on el correu l'ha escrit la secretaria.
+    data: 2026-12-16
