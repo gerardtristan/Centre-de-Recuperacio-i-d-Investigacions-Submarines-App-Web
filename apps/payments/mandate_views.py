@@ -81,7 +81,7 @@ def mandate_view(request):
         raise Http404
     person = account.person
     text = consents.current_text(MANDATE_TEXT, language_for(person))
-    creditor = settings.SEPA_CREDITOR_IDENTIFIER
+    creditor = mandates.creditor_identifier()
     minutes = settings.MANDATE_REAUTH_MINUTES
     form = None
     # Amb un mandat actiu, el formulari (canviar l'IBAN) només surt quan el soci el demana.
