@@ -39,7 +39,7 @@
             <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{{ attempt.charge.concept }}</td>
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{{ row.payer }}</td>{% endif %}
             <td data-etiqueta="{% translate 'Mètode' %}" class="cel-valor">{{ attempt.get_method_display }}</td>
-            <td data-etiqueta="{% translate 'Motiu' %}">{{ attempt.review_reason }}{% if attempt.closure_outcome == "undecided" %} <span class="text-2">{% translate "(tancat sense decisió, T-M05b-16b)" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Motiu' %}">{{ attempt.review_reason }}{% if attempt.closure_outcome == "undecided" %} <span class="text-2">{% translate "(tancat sense decisió)" %}</span>{% endif %}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
             {% if can_close %}<td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_review_close' attempt.pk %}">{% translate "Revisa" %}</a></td>{% endif %}
           </tr>
@@ -93,8 +93,8 @@
         {% for row in events %}{% with event=row.event %}
           <tr>
             <th scope="row" class="cel-nom"><time datetime="{{ event.received_at|date:'c' }}">{{ event.received_at|date:"d/m/Y H:i" }}</time></th>
-            <td data-etiqueta="{% translate 'Proveïdor' %}" class="cel-valor">{{ event.provider_code }}</td>
-            <td data-etiqueta="{% translate 'Tipus' %}" class="cel-valor">{{ event.event_type|default:"—" }}</td>
+            <td data-etiqueta="{% translate 'Proveïdor' %}" class="cel-valor">{{ row.provider }}</td>
+            <td data-etiqueta="{% translate 'Tipus' %}" class="cel-valor">{{ row.type|default:"—" }}</td>
             <td data-etiqueta="{% translate 'Ordre' %}" class="cel-valor"><span class="codi">{{ event.order_id|default:"—" }}</span></td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount|default:"—" }}</span></td>
           </tr>

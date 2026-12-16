@@ -64,7 +64,7 @@ def _close(attempt_id: int, limit) -> int:
             return 0
         actor = audit.system("payments.transfer_reminders")
         attempts.transition(
-            attempt, S.EXPIRED, by=actor, reason="RN-M05b-09: la transferència no ha arribat"
+            attempt, S.EXPIRED, by=actor, reason="La transferència no ha arribat"
         )
         sent = _send(attempt.charge)
         audit.record(SENT, actor=actor, target=attempt, details={"email_sent": sent})

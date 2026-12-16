@@ -41,7 +41,7 @@ class RemittanceForm(forms.Form):
     period = forms.CharField(
         label=gettext_lazy("Període"),
         max_length=20,
-        help_text=gettext_lazy("Una etiqueta per trobar-la, per exemple «2026-12» (P-230)."),
+        help_text=gettext_lazy("Una etiqueta per trobar-la, per exemple «2026-12»."),  # P-230
     )
     collection_date = forms.DateField(
         label=gettext_lazy("Data de cobrament"),

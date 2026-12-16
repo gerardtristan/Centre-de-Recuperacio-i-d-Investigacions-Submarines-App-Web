@@ -20,7 +20,7 @@ from .models import SepaMandate
 
 # VC-13: es queda al codi (regla SEPA, no és un valor de negoci editable) [A verificar: banc].
 EXPIRY_MONTHS = 36
-REASON = "36 mesos sense cap cobrament (RN-M05a-08)"
+REASON = "36 mesos sense cap cobrament"  # RN-M05a-08
 ACTOR = audit.system("payments.expire_mandates")
 
 

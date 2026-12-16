@@ -28,7 +28,7 @@ from apps.core.charges import euros
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required
 
-from . import reviews
+from . import providers, reviews
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
 VIEW = "payments.view"  # B6
@@ -127,7 +127,12 @@ def payments_view(request):
         "closed_shown": CLOSED_SHOWN,
         "can_close": can_close,
         "events": [
-            {"event": e, "amount": euros(e.amount_cents) if e.amount_cents is not None else ""}
+            {
+                "event": e,
+                "amount": euros(e.amount_cents) if e.amount_cents is not None else "",
+                "provider": providers.NAMES.get(e.provider_code, e.provider_code),
+                "type": providers.STATUS_LABELS.get(e.event_type, e.event_type),
+            }
             for e in events
         ],
         "receipts": receipts,

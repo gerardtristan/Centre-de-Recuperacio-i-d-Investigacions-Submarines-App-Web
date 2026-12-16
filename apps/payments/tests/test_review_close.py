@@ -305,7 +305,7 @@ def test_a_16b_closure_is_still_open_and_can_be_decided(treasurer, to_review):  
     )
     page = html(client_for(treasurer))
     assert "1 intent de pagament a revisar" in page
-    assert "(tancat sense decisió, T-M05b-16b)" in page and "(tancat sense decisió)" in page
+    assert page.count("(tancat sense decisió)") == 2 and "T-M05b-16b" not in page
     assert close_url(to_review) in page
     reviews.close(to_review, outcome=FAILED, note=NOTE, by=treasurer)
     page = html(client_for(treasurer))
