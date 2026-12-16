@@ -817,3 +817,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-303](T-DX-303.md) | Índex de les pantalles en construcció amb la capçalera comuna (auditoria P2) | 15/12/2026 23:11 | 69b29f9a | e2e nova | [A comprovar] |
 | [T-DX-304](T-DX-304.md) | El calendari, una agenda per dies també a l'escriptori (auditoria P2) | 15/12/2026 23:13 | 7944e08a | e2e nova | [A comprovar] |
 | [T-DX-305](T-DX-305.md) | Famílies de pantalla al sistema de disseny (auditoria CF6) | 15/12/2026 22:37 | d6140816 | prova nova | [A comprovar] |
+| [T-DX-262](T-DX-262.md) | Llavor: cada escenari dels diners (remesa, retorns, mandat caducat i revocat) amb un soci inventat propi; els socis de la revisió es queden en el seu estat (auditoria F18, P2 «Llavor») | 16/12/2026 01:58 | 8bf59392 | 141 (1 nova, 1 adaptada) i 1 e2e | [A comprovar] |

@@ -111,16 +111,19 @@ def _case(review, label):
     return case, case.person.accounts.get(login=case.login)
 
 
-def expired_mandate(*, admin, review) -> None:
+def expired_mandate(*, admin, secretary, password) -> None:
     """Un mandat caducat (RN-M05a-08): signat avui i, sense cap cobrament, caducat amb la tasca
-    diària en la data dels 36 mesos. Abans de cap altre mandat: la tasca els mira tots."""
+    diària en la data dels 36 mesos. Abans de cap altre mandat: la tasca els mira tots. Té un soci
+    propi (F18), no un de la revisió."""
     text = consents.publish_text("sepa_mandate", treasury_demo.SEPA_TEXT, by=admin)
-    case, account = _case(review, "Baixa pendent")
-    mandate = _sign(case.member, account, 41, text)
+    member, account = treasury_demo.paid_member(
+        secretary, password, 4, "Gina", "Serrà Mandat", "mandat.caducat@example.org"
+    )
+    mandate = _sign(member, account, 41, text)
     expiry.expire_mandates(expiry.expires_on(mandate))
 
 
-def create(*, treasurer, admin, review) -> dict:
+def create(*, treasurer, secretary, admin, review, password) -> dict:
     """Crea les dades dels pagaments. Qui crida ja és dins d'una transacció. Torna un resum."""
     activities = Department.objects.get(name="Activitats (prova)")
     guests = list(
@@ -191,11 +194,13 @@ def create(*, treasurer, admin, review) -> dict:
         returns.register_return(second, "MD01", by=treasurer),  # mandat bloquejat
     )
 
-    # Un mandat revocat pel mateix soci (P-M05a-C).
-    case, account = _case(review, "Canvi aprovat, suplement pendent")
+    # Un mandat revocat pel mateix soci (P-M05a-C), un soci propi (F18).
+    member, account = treasury_demo.paid_member(
+        secretary, password, 5, "Iu", "Donzella Mandat", "mandat.revocat@example.org"
+    )
     legal = LegalText.objects.filter(kind="sepa_mandate").latest("version")
-    _sign(case.member, account, 42, legal)
-    mandates.revoke_mandate(case.member, by=account)
+    _sign(member, account, 42, legal)
+    mandates.revoke_mandate(member, by=account)
 
     return {
         "attempts": PaymentAttempt.objects.count(),

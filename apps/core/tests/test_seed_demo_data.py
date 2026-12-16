@@ -32,7 +32,7 @@ from apps.members.imports import cluber
 from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.members.models import AnnualFee, LicenceRecord, Member, MemberCard, MemberRequest
 from apps.payments import remittances
-from apps.payments.models import DirectDebitRemittance
+from apps.payments.models import DirectDebitItem, DirectDebitRemittance, SepaMandate
 
 pytestmark = pytest.mark.django_db
 DEV = override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
@@ -159,8 +159,7 @@ def test_t_m01_27_members_of_every_review_case(cluber_path):
     assert member("simpatitzant.pagat@example.org").type.code == "supporter"
     for email in ("simpatitzant.pagat@example.org", "ple.dret.pagat@example.org"):
         assert member(email).status == S.ACTIVE
-        # La primera, pagada; Pau en té una altra de l'any vinent a la remesa (T-M04-18).
-        assert member(email).fees.order_by("pk").first().charge.status == Charge.Status.PAID
+        assert member(email).fees.get().charge.status == Charge.Status.PAID
     exempt = member("exempt.edat@example.org")
     assert exempt.status == S.ACTIVE and not exempt.fees.exists()
     imported = Member.objects.filter(person__origin=Person.Origin.CLUBER_IMPORT)
@@ -328,3 +327,29 @@ def test_t_m02_30_the_demo_instructor_is_a_member_with_a_technical_licence(clube
     assert services.is_member(teacher)
     assert sessions.instructor_problems(teacher, timezone.localdate()) == []
     assert Session.objects.filter(instructors=teacher).exists()
+
+
+@DEV
+def test_dx262_review_members_stay_in_the_state_of_their_label(cluber_path):
+    """F18 (auditoria de 12/2026): la quota de l'any vinent, els mandats, les remeses, els retorns,
+    el mandat revocat i el caducat de la tresoreria i dels pagaments van a socis inventats propis.
+    Cap soci de la revisió no en porta cap, i els escenaris hi continuen tots."""
+    today = timezone.localdate()
+    run(cluber_path=cluber_path)
+    review = Member.objects.filter(
+        person__contact_email__in=[
+            "ple.dret.pagat@example.org",
+            "canvi.pendent@example.org",
+            "suplement.pendent@example.org",
+            "baixa.pendent@example.org",
+        ]
+    )
+    assert review.count() == 4
+    assert not SepaMandate.objects.filter(member__in=review).exists()
+    assert not AnnualFee.objects.filter(member__in=review, period=today.year + 1).exists()
+
+    assert set(SepaMandate.objects.values_list("status", flat=True)) == set(
+        SepaMandate.Status.values
+    )
+    assert SepaMandate.objects.count() == 5
+    assert DirectDebitItem.objects.count() == 3  # dos a la remesa liquidada, un a l'esborrany
