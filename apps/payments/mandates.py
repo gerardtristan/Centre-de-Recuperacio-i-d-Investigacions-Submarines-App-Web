@@ -126,6 +126,36 @@ def validate_mandate_iban(value: str) -> str:
     return iban
 
 
+# Decisió 121 (RN-M05a-04): l'identificador de creditor és un ajust. Buit, el de la variable
+# d'entorn. Els mandats signats es queden el que tenien (`SepaMandate.creditor_identifier`).
+CREDITOR_IDENTIFIER = "payments.sepa_creditor_identifier"
+# País, dos dígits de control, tres caràcters del sufix i l'identificador nacional (EPC262-08).
+CREDITOR_FORMAT = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{3}[A-Z0-9]{1,28}")
+
+
+def creditor_identifier() -> str:
+    """El vigent: el de l'ajust, o el de la variable d'entorn si l'ajust és buit."""
+    return business_settings.get(CREDITOR_IDENTIFIER) or settings.SEPA_CREDITOR_IDENTIFIER
+
+
+def normalise_creditor(value):
+    return re.sub(r"\s+", "", value).upper() if isinstance(value, str) else value
+
+
+def check_creditor(value: str) -> None:
+    """La comprovació de l'ajust: buit (la variable d'entorn) o format i dígits de control
+    (ISO 7064, mòdul 97-10, com l'IBAN; el sufix no hi compta)."""
+    if not value:
+        return
+    if CREDITOR_FORMAT.fullmatch(value):
+        digits = "".join(str(int(char, 36)) for char in value[7:] + value[:4])
+        if int(digits) % 97 == 1:
+            return
+    raise ValidationError(
+        gettext("L'identificador de creditor no és vàlid. Copia'l tal com el dona el banc.")
+    )
+
+
 def next_reference(member: Member) -> str:
     """La referència que tindrà el mandat següent del soci (RN-M05a-03): mai se'n reutilitza
     cap, perquè els mandats no s'esborren."""
