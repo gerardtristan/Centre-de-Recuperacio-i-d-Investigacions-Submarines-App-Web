@@ -40,7 +40,8 @@ def test_treasurer_sees_the_counters_and_reaches_the_list(
     tray = page.get_by_role("region", name="Per revisar")
     expect(tray.get_by_role("link", name="1 pagament a revisar")).to_be_visible()
     expect(tray.get_by_role("link", name="1 notificació sense intent")).to_be_visible()
-    expect(tray.get_by_role("link", name="0 retornats per decidir")).to_be_visible()
+    # Un comptador a 0 no surt.
+    expect(tray.get_by_role("link", name="0 retornats per decidir")).to_have_count(0)
     tray.get_by_role("link", name="1 notificació sense intent").click()
     expect(page.get_by_role("heading", name="Llistat de pagaments")).to_be_visible()
     expect(page.locator("#notificacions-sense-intent")).to_be_in_viewport()
