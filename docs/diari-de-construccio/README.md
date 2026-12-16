@@ -826,3 +826,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-306](T-DX-306.md) | «Documents de recerca» al menú d'administració, només amb AC14 d'edició (P-545) | 16/12/2026 03:51 | ed59be26 | e2e nova | [A comprovar] |
 | [T-DX-307](T-DX-307.md) | «Tria un fitxer» a la importació de titulacions i al document de recerca; desfer, botó de perill (CF3d) | 16/12/2026 04:25 | 54d3b0e1 | e2e nova | [A comprovar] |
 | [T-DX-308](T-DX-308.md) | La fitxa d'un ajust, de la família «Fitxes», i fora `clau-partible` (auditoria CF3e) | 16/12/2026 06:52 | 4bacab9c | e2e nova | [A comprovar] |
+| [T-DX-309](T-DX-309.md) | La insígnia «Protegit» de la matriu de permisos es veu al mòbil | 16/12/2026 07:50 | 43cf05d8 | e2e nova | [A comprovar] |
