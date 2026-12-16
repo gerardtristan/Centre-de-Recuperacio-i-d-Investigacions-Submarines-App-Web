@@ -2,7 +2,7 @@
 {% load i18n static %}
 {# P-M08-A i B (DB1; RN-M08-01 a 05, 08, 09 i 11): un panell del dashboard. Només xifres agregades: cap nom, correu ni document. Els grups petits ja arriben amagats del servidor («menys de N»). Un bloc enllaça al detall només si el compte té el permís del mòdul, i el mòdul el torna a comprovar. Cada desglossament és un gràfic de barres amb la taula alternativa (T-M08-11, design-system §6.30); una xifra amagada no té barra. #}
 {% block title %}{% translate "Dashboard" %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><script src="{% static 'js/pestanyes.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}">{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Dashboard" %}</p>
@@ -45,8 +45,8 @@
         <p class="parrilla-xifra {% if block.unit == 'cents' %}import{% else %}xifra-viva{% endif %}">{{ block.value }}</p>
       {% endif %}
       {% if block.link %}<p class="text-2"><a href="{{ block.link }}">{% translate "Veure el detall" %}<span class="visualment-amagat"> de «{{ block.name }}»</span></a></p>{% endif %}
-      <p class="text-2"><strong>{% translate "Què vol dir?" %}</strong> {{ block.definition }}</p>
-      {% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}
+      {# T-DX-242 (auditoria, P2 «Dashboard»): la definició, plegada, perquè la xifra domini; sense JavaScript. #}
+      <details class="parrilla-definicio"><summary>{% translate "Què vol dir?" %}</summary><p class="text-2">{{ block.definition }}</p>{% if block.help %}<p class="text-2">{{ block.help }}</p>{% endif %}</details>
     </section>
   {% empty %}
     <p class="text-2">{% translate "Aquest panell encara no té cap bloc." %}</p>

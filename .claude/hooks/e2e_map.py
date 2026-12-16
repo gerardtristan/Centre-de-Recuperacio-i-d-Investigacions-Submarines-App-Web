@@ -109,12 +109,17 @@ MAP = {
         "templates/members/_card_renew.html",
         "static/js/carnet.js",
     ),
+    "test_carnet_dx233.py": (
+        "templates/members/personal_card.html",
+        "static/css/comptes.css",
+    ),
     "test_duermevela.py": (
         "static/js/tema.js",
         "static/js/eclipse.js",
         "static/css/eclipse.css",
         "templates/_eclipse.html",
     ),
+    "test_botons_opcio_dx230.py": ("static/css/tokens.css",),
     "test_pwa_079.py": (
         "static/js/service-worker.js",
         "static/js/carnet-copia.js",
@@ -128,11 +133,17 @@ MAP = {
         "templates/members/personal_card.html",
         "templates/core/install_help_iphone.html",
     ),
+    "test_color_avisos_dx231.py": ("static/css/tokens.css",),
     "test_comptes_emergencia.py": (
         "apps/accounts/emergency.py",
         "templates/accounts/_avis_emergencia.html",
         "templates/accounts/admin_accounts.html",
         "templates/accounts/admin_home.html",
+    ),
+    "test_paleta_clara_dx232.py": ("static/css/tokens.css",),
+    "test_matriu_permisos_dx250.py": (
+        "templates/core/permission_matrix.html",
+        "static/css/avisador.css",
     ),
     "test_permisos.py": (
         "apps/core/permission_matrix.py",
@@ -141,6 +152,7 @@ MAP = {
         "templates/emails/avis-canvi-permisos.*",
         "static/css/avisador.css",
     ),
+    "test_taula_apilada_dx234.py": ("static/css/comptes.css",),
     "test_rols.py": (
         "apps/core/roles.py",
         "apps/core/admin_urls.py",
@@ -152,15 +164,25 @@ MAP = {
         "templates/accounts/login.html",
         "templates/accounts/admin_accounts.html",
     ),
+    "test_menu_admin_dx236.py": (
+        "apps/accounts/navigation.py",
+        "templates/core/settings_index.html",
+    ),
     "test_activitats_crear.py": (
         "apps/activities/views/*",
         "apps/activities/forms.py",
         "templates/activities/activity_form.html",
     ),
+    "test_boto_perill_dx237.py": (
+        "static/css/tokens.css",
+        "templates/members/personal_leave.html",
+        "templates/members/personal_erase.html",
+    ),
     "test_activitats_cost_material.py": (
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
+    "test_sense_relleu_dx240.py": ("static/css/tokens.css",),
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
@@ -228,6 +250,15 @@ MAP = {
         "apps/activities/certification_import.py",
         "apps/activities/views/admin_certification_import.py",
         "templates/activities/certification_import.html",
+    ),
+    "test_tria_fitxer_dx245.py": (
+        "static/js/zona-magnetica.js",
+        "templates/members/cluber_preview.html",
+        "templates/previews/comprovant_transferencia.html",
+        "templates/previews/publicar_activitat.html",
+        "templates/core/bank_statement.html",
+        "templates/payments/returns.html",
+        "templates/treasury/manual_payment.html",
     ),
     "test_fotos_titulacions.py": (
         "apps/activities/views/card_photos.py",
@@ -337,7 +368,6 @@ MAP = {
     ),
     "test_dashboard_dx115.py": (
         "templates/dashboard/*",
-        "static/js/pestanyes.js",
         "static/css/disposicio.css",
         "static/css/grafic.css",
         "templates/_grafic_barres.html",
@@ -686,13 +716,43 @@ MAP = {
         "templates/core/home.html",
         "static/css/oleaje.css",
     ),
+    "test_perfil_dx239.py": ("templates/members/personal_profile.html",),
     "test_vigencia_admin.py": ("templates/members/_licence_records.html",),
     "test_oleaje.py": (
         "apps/members/templatetags/member_notices.py",
         "templates/core/home.html",
         "static/css/oleaje.css",
     ),
+    "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
+    "test_capcalera_publica_dx244.py": (
+        "templates/base.html",
+        "apps/members/templatetags/join_nav.py",
+        "static/css/comptes.css",
+    ),
+    "test_mostrari_dx246.py": (
+        "apps/previews/views.py",
+        "apps/previews/screens/*.py",
+        "templates/previews/index.html",
+        "templates/_en_construccio.html",
+        "templates/previews/blocs_web.html",
+        "templates/previews/selector_persones.html",
+    ),
+    "test_projectes_dx247.py": (
+        "apps/previews/screens/projectes.py",
+        "templates/previews/projectes.html",
+    ),
+    "test_previsualitzacions_dx248.py": (
+        "static/css/en-construccio.css",
+        "templates/previews/avaries_material.html",
+        "templates/previews/publicar_activitat.html",
+    ),
+    "test_formularis_publics_dx251.py": (
+        "templates/members/join.html",
+        "templates/website/contact.html",
+        "templates/website/newsletter.html",
+        "templates/website/newsletter_link.html",
+    ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),
@@ -711,6 +771,60 @@ MAP = {
         "static/css/ramillete.css",
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
+    ),
+    "test_guardades_dx252.py": (
+        "templates/previews/guardades.html",
+        "templates/previews/_marcador_targeta.html",
+        "static/css/marcador.css",
+    ),
+    "test_signatures_dx253.py": ("templates/previews/signatures.html",),
+    "test_social_dx254.py": ("templates/previews/social.html",),
+    "test_xats_dx255.py": (
+        "templates/previews/xats.html",
+        "static/css/teletipo.css",
+        "apps/previews/screens/xats.py",
+    ),
+    "test_reassignar_dx256.py": (
+        "templates/previews/reassignar.html",
+        "static/css/reasigna.css",
+    ),
+    "test_fotos_dx257.py": (
+        "templates/previews/fotos.html",
+        "static/css/fototeca.css",
+    ),
+    "test_calendari_dia_dx258.py": (
+        "templates/previews/calendari_dia.html",
+        "static/css/asueto.css",
+        "apps/previews/screens/calendari_dia.py",
+    ),
+    "test_factures_dx259.py": (
+        "templates/previews/factures.html",
+        "static/css/emisor.css",
+        "apps/previews/screens/factures.py",
+    ),
+    "test_finances_ambit_dx300.py": (
+        "templates/previews/finances_ambit.html",
+        "static/css/gastos.css",
+    ),
+    "test_pendents_antiguitat_dx301.py": (
+        "templates/previews/pendents_antiguitat.html",
+        "static/css/cartola.css",
+        "apps/previews/screens/pendents_antiguitat.py",
+    ),
+    "test_safata_avisos_dx302.py": (
+        "templates/previews/avisos_junta.html",
+        "apps/previews/screens/avisos_junta.py",
+        "static/css/baliza.css",
+        "static/css/apoderado.css",
+    ),
+    "test_index_en_construccio_dx303.py": (
+        "templates/previews/index.html",
+        "apps/previews/views.py",
+    ),
+    "test_calendari_dx304.py": (
+        "templates/previews/calendari.html",
+        "static/css/horario.css",
+        "apps/previews/screens/calendari.py",
     ),
     "test_solapas.py": (
         "static/js/solapas.js",

@@ -4,7 +4,7 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
 {% block content %}
-  {# T-DX-23 Horario: el calendari general del soci. En construcció: contingut d'exemple, res no es desa (design-system §16, T-DX-23). #}
+  {# T-DX-23 Horario: el calendari general del soci; des de la T-DX-304, una agenda per dies també a l'escriptori. En construcció: contingut d'exemple, res no es desa (design-system §16, T-DX-23). #}
   <section class="en-construccio-bloc horario" aria-describedby="ec-calendari">
     {% include "_en_construccio.html" with id="ec-calendari" %}
     <header class="horario-cap">
@@ -30,16 +30,13 @@
     </aside>
 
     <div class="horario-graella">
-      <ol class="horario-hores" aria-hidden="true">
-        {% for hour in hours %}<li>{{ hour }}</li>{% endfor %}
-      </ol>
       <ol class="horario-dies">
         {% for day in days %}
         <li class="horario-dia">
           <h2>{{ day.name }}</h2>
           <ul class="horario-actes">
             {% for act in day.acts %}
-            <li class="horario-acte {{ act.start }} {{ act.span }}{% if act.enrolled %} es-inscrit{% endif %}{% if act.clash %} es-xoc{% endif %}">
+            <li class="horario-acte{% if act.enrolled %} es-inscrit{% endif %}{% if act.clash %} es-xoc{% endif %}">
               <span class="xip">{{ act.kind }}</span>
               <strong>{{ act.title }}</strong>
               <span class="horario-dades">{{ act.hours }}<span class="horario-lloc"> · {{ act.place }}</span></span>
@@ -49,7 +46,6 @@
             {% empty %}
             <li class="horario-buit">{% translate "Cap activitat" %}</li>
             {% endfor %}
-            {% for clash in day.clashes %}<li class="horario-tope {{ clash.start }} {{ clash.span }}" aria-hidden="true"></li>{% endfor %}
           </ul>
         </li>
         {% endfor %}

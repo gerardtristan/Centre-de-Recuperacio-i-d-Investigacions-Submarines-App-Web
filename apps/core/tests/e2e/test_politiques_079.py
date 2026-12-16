@@ -59,7 +59,7 @@ def test_imported_member_accepts_the_policies_at_first_login(page, live_server, 
     expect(page.get_by_text("Ja pots fer servir l'àrea de socis.")).to_be_visible()
     expect(page.get_by_role("heading", name="El meu perfil")).to_be_visible()
     assert Consent.objects.filter(person=person, action=Consent.Action.GRANTED).count() == 2
-    # T-DX-76 (V4): sense soci, la barra té Inici, «Més» i Perfil, amb «Més» al centre.
+    # T-DX-76 (V4): sense soci, «Més» al centre de la barra (T-DX-238: Inici, «Més» i Activitats).
     review("perfil-sense-soci")
     page.set_viewport_size({"width": 390, "height": 844})
     more = page.locator(".ramillete-boto").bounding_box()

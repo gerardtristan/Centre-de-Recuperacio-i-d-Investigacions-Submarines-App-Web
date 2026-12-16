@@ -3,10 +3,9 @@
    - Gir: el botó [data-carnet-gira] o un clic al carnet. La cara amagada, «aria-hidden» i «inert».
      Un clic durant el gir el desfà (és una transició de CSS, B9). Amb #qr, obre pel darrere.
    - Inclinació: només amb ratolí, sense moviment reduït, fins a 6 graus (--rx i --ry).
-   - Pista: només la primera vegada; el navegador en recorda només un identificador (P-98). */
+   Sense pista (T-DX-233, P1-4): el botó «Mostra el QR» ja ho diu, i la pista el repetia. */
 (function () {
   'use strict';
-  var PISTA = 'cris-pista-carnet';
   var MAX_GRAUS = 6;
 
   function prepara() {
@@ -16,7 +15,6 @@
     var interior = escena.querySelector('.carnet-interior');
     var davant = escena.querySelector('.carnet-davant');
     var darrere = escena.querySelector('.carnet-darrere');
-    var pista = document.querySelector('[data-carnet-pista]');
     var ratoli = window.matchMedia('(hover: hover) and (pointer: fine)');
     var redueix = window.matchMedia('(prefers-reduced-motion: reduce)');
     var girantFins = 0;
@@ -45,7 +43,6 @@
       girantFins = performance.now() + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-gir')) || 0);
       reposa();
       mostra(!escena.classList.contains('es-girat'));
-      if (pista) pista.hidden = true;
     }
 
     // La cara inicial (també el darrere, amb #qr) es posa sense gir: la transició, després.
@@ -72,16 +69,6 @@
       interior.style.setProperty('--rx', (-y * 2 * MAX_GRAUS).toFixed(2) + 'deg');
     });
     escena.addEventListener('pointerleave', reposa);
-
-    // La pista, una sola vegada. Sense poder-ho recordar, no surt (no es repetiria a cada visita).
-    if (pista && !escena.classList.contains('es-girat')) {
-      try {
-        if (!window.localStorage.getItem(PISTA)) {
-          window.localStorage.setItem(PISTA, 'vista');
-          pista.hidden = false;
-        }
-      } catch (error) { /* sense emmagatzematge: sense pista */ }
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prepara);

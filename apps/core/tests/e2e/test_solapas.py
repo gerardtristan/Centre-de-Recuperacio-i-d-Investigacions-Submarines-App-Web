@@ -105,3 +105,18 @@ def test_unsaved_changes_mark_the_tab_and_closing_asks_first(
     page.get_by_role("button", name=f"Tanca Soci {member.member_number}").click()
     expect(page.get_by_role("heading", level=1, name=str(member.person))).to_be_visible()
     expect(tabs(page)).to_have_count(1)
+
+
+def test_the_strip_only_shows_on_a_file(page, live_server, secretary, member, review, page_checks):
+    """T-DX-249 (auditoria T-DX-220, P2): fora d'una fitxa, la tira no surt (les pestanyes «Soci 501
+    / Canvi de tipus 8» sortien a pantalles que no hi tenien res a veure); en tornar a una fitxa,
+    hi són."""
+    login_admin(page, live_server.url, secretary.login)
+    open_member(page, live_server, member)
+    expect(tabs(page)).to_have_text([f"Soci {member.member_number}"])
+    page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/socis/")
+    expect(page.get_by_role("navigation", name="Fitxes obertes")).to_be_hidden()
+    assert f"Soci {member.member_number}" in page.evaluate(STORED)  # desada, no oblidada
+    review("llista-sense-tira")
+    open_member(page, live_server, member)
+    expect(tabs(page)).to_have_text([f"Soci {member.member_number}"])

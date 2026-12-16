@@ -40,8 +40,17 @@ def test_mobile_bar_and_the_more_fan(page, live_server, builder, member, review,
 
     more.click()
     expect(more).to_have_attribute("aria-expanded", "true")
-    # Amb «Activitats» a la barra, «El meu perfil» és el primer del ventall (T-DX-95).
-    expect(bar(page).get_by_role("link", name="El meu perfil")).to_be_focused()
+    # T-DX-238 (P1-3, P-986 A): cinc grups, en l'ordre de l'escriptori; el primer rep el focus.
+    groups = bar(page).locator(".ramillete-grup > summary")
+    expect(groups).to_have_text(["El meu compte", "Configuració", "Tràmits", "Documents", "Ajuda"])
+    expect(groups.first).to_be_focused()
+    # El vel és opac: el text de sota no es llegeix (abans, un 70 %).
+    veil = page.evaluate(
+        "getComputedStyle(document.querySelector('.ramillete'), '::before').backgroundColor"
+    )
+    assert "/ " not in veil and "rgba" not in veil, veil
+    groups.nth(3).click()  # «Documents» s'obre al seu lloc
+    expect(bar(page).get_by_role("link", name="Les meves factures")).to_be_visible()
     review("ventall-obert")
     page.set_viewport_size(MOBILE)  # la captura acaba a 1280 px
     page.keyboard.press("Escape")
@@ -79,3 +88,27 @@ def test_tablet_keeps_the_bar_and_without_javascript_the_header(
     expect(plain.get_by_role("navigation", name="Compte personal", exact=True)).to_be_visible()
     expect(plain.get_by_role("navigation", name="Àrea de socis")).to_be_hidden()
     context.close()
+
+
+def test_desktop_more_groups_help_and_public_activities(
+    page, live_server, builder, member, review, page_checks
+):
+    """T-DX-238 (P1-3; P-985 A i P-986 A): al panell, «Més» té els mateixos cinc grups, amb
+    «Ajuda i tutorials»; «Activitats» queda marcada també a la pàgina pública de les activitats."""
+    page.set_viewport_size({"width": 1280, "height": 900})
+    login_personal(page, live_server, builder, member)
+    panel = page.get_by_role("navigation", name="Àrea de socis").locator(".ramillete-lateral")
+    entries = panel.locator(".ramillete-entrades > li > a")
+    expect(entries).to_have_text(["Inici", "Activitats", "El meu carnet", "Les meves quotes"])
+    panel.get_by_role("button", name="Més", exact=True).click()
+    expect(panel.locator(".ramillete-grup-titol")).to_have_text(
+        ["El meu compte", "Configuració", "Tràmits", "Documents", "Ajuda"]
+    )
+    review("panell-mes-agrupat")
+    panel.get_by_role("link", name="Ajuda i tutorials").click()
+    expect(page).to_have_url(f"{live_server.url}/ajuda/")
+    expect(panel.get_by_role("link", name="Ajuda i tutorials")).to_have_attribute(
+        "aria-current", "page"
+    )
+    page.goto(f"{live_server.url}/activitats/")
+    expect(panel.get_by_role("link", name="Activitats")).to_have_attribute("aria-current", "page")

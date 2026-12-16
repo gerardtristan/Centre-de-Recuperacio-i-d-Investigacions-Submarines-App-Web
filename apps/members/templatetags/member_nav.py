@@ -8,7 +8,7 @@ from django.urls import NoReverseMatch, reverse
 from apps.core.models import Charge
 from apps.core.under_construction import can_see
 
-from .. import cards
+from .. import cards, navigation
 from ..models import AnnualFee
 
 register = template.Library()
@@ -40,3 +40,13 @@ def may_request_new_card(member):
     """«Demana un carnet nou», amb la mateixa regla que la pàgina del carnet (`cards`). `member`
     és el soci de la sessió (`user.person.member`); la vista ho torna a comprovar en demanar-lo."""
     return bool(member) and cards.may_request_new_card(cards.load_member(member.pk))
+
+
+@register.simple_tag(takes_context=True)
+def member_navigation(context):
+    """T-DX-238: la llista única dels tres menús del soci (`apps/members/navigation.py`), una
+    vegada per petició."""
+    request = context["request"]
+    if not hasattr(request, "_cris_member_nav"):
+        request._cris_member_nav = navigation.build(request)
+    return request._cris_member_nav

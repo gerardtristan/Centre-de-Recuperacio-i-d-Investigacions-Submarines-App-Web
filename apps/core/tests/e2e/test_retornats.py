@@ -50,7 +50,8 @@ def test_treasurer_registers_a_return_and_confirms_the_retry(
     page.get_by_label("Comissió de retorn (€)").fill("3,00")
     page.get_by_role("button", name="Registra el retorn").click()
 
-    expect(page.get_by_role("status")).to_contain_text("Proposta: reintent")
+    # T-DX-245: el formulari del fitxer porta la seva zona amb role=status (buida fins que es tria)
+    expect(page.locator(".avis[role=status]")).to_contain_text("Proposta: reintent")
     expect(page.get_by_role("button", name="Reintent (intent 2)")).to_be_visible()
     review("retornats-per-decidir")
     expect(page.locator('#barra-lateral [aria-current="page"]')).to_have_text(
@@ -58,7 +59,7 @@ def test_treasurer_registers_a_return_and_confirms_the_retry(
     )  # T-DX-76
     page.get_by_role("button", name="Reintent (intent 2)").click()
 
-    expect(page.get_by_role("status")).to_contain_text("remesa següent")
+    expect(page.locator(".avis[role=status]")).to_contain_text("remesa següent")
     expect(page.get_by_text("No hi ha cap retorn per decidir.")).to_be_visible()
 
 
@@ -79,5 +80,5 @@ def test_treasurer_uploads_the_bank_returns_file(
     review("retornats-fitxer-previsualitzacio")
     page.get_by_role("button", name="Confirma els retorns").click()
 
-    expect(page.get_by_role("status")).to_contain_text("Fitxer registrat: 1 retorn.")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Fitxer registrat: 1 retorn.")
     expect(page.get_by_text("No hi ha cap retorn per decidir.")).to_be_visible()

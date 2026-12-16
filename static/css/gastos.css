@@ -2,8 +2,9 @@
    per àmbit. Del recurs: l'anell de segments amb el total al mig, la llegenda per àmbit i el canvi de
    mes. L'anell és SVG amb atributs (sense style=); els colors, de tokens.css, i cada àmbit també surt
    en text a la llegenda i a la taula (mai només color). Sense moviment. */
-.gastos { padding: var(--e-5); background: var(--c-superficie); border-radius: var(--r-xl); }
-.gastos h1 { margin-top: 0; }
+.gastos { display: grid; gap: var(--e-4); }  /* T-DX-300: sense el fons gris al voltant */
+.gastos h1 { margin: 0; }
+.gastos .gastos-mes { margin-bottom: 0; }
 .gastos .gastos-mes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin-bottom: var(--e-4); }
 .gastos-mes-nom { margin: 0; min-width: 0; font-weight: var(--p-semi); }
 .gastos-mes-nav { display: flex; align-items: center; gap: var(--e-2); margin-inline-end: auto; }
