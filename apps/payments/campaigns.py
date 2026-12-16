@@ -26,6 +26,7 @@ from apps.members import recipients
 from apps.members.models import Member
 from apps.members.services import active_members_for_mandates
 
+from . import mandates
 from .models import (
     FeeMethod,
     FeePaymentPreference,
@@ -71,7 +72,7 @@ def _require_signing() -> None:
 def open_campaign(name: str, *, by) -> MandateCampaign:
     _require_signing()
     text = consents.current_text(INVITATION_TEXT)
-    if not settings.SEPA_CREDITOR_IDENTIFIER or text is None:
+    if not mandates.creditor_identifier() or text is None:
         raise NotReady
     with transaction.atomic():
         # Bloqueja les obertes perquè dues obertures alhora no en deixin dues.
@@ -109,7 +110,7 @@ def blocking_reason() -> str | None:
     """Per què no es pot obrir ni enviar cap campanya ara, per a la pantalla; None si es pot."""
     if not settings.MANDATE_SIGNING_ENABLED:
         return gettext("La signatura del mandat no està activada: no es pot obrir ni enviar res.")
-    if not settings.SEPA_CREDITOR_IDENTIFIER:
+    if not mandates.creditor_identifier():
         return gettext("Falta l'identificador de creditor del banc.")  # RN-M05a-04
     if consents.current_text(INVITATION_TEXT) is None:
         return gettext("Falta publicar el text de la invitació.")  # T-M05a-01
