@@ -5,6 +5,8 @@ que també comprova els camps i el conflicte d'interès: amagar un enllaç no é
 Sense permís, sempre «no trobat».
 """
 
+from datetime import timedelta
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
@@ -19,9 +21,18 @@ from apps.accounts.security import AREA_ADMIN, WRONG_CODE, WRONG_PASSWORD, confi
 from apps.core import charges
 from apps.core.models import Charge, Person
 from apps.core.permissions import permission_required, request_permissions, require_perm
-from apps.members import admissions, birth_date, cards, fees, instalments, member_edit, roster
+from apps.members import (
+    admissions,
+    birth_date,
+    cards,
+    fees,
+    instalments,
+    member_edit,
+    physical_cards,
+    roster,
+)
 from apps.members.forms import FeeResolveForm, InstalmentsEditForm
-from apps.members.models import AnnualFee, Member
+from apps.members.models import AnnualFee, Member, PhysicalCardOrder
 from apps.members.services import OwnMemberChange, ensure_not_own_member
 
 
@@ -227,6 +238,51 @@ def member_card_revoke_view(request, pk):
                 ),
             )
     return _to_detail(member)
+
+
+# --- Comandes de carnet físic (decisió 119, punt 6; T-DX-227b) -------------------------------
+
+
+def _physical_cards_on(request):
+    require_perm(request, roster.LIST)
+    if not physical_cards.enabled():
+        raise Http404
+
+
+@never_cache
+@permission_required(cards.REVOKE_PERMISSION, write=True)
+@require_http_methods(["GET"])
+def physical_card_orders_view(request):
+    """Les comandes pagades per lliurar, amb P21 i P4, darrere de l'interruptor."""
+    _physical_cards_on(request)
+    rows = [
+        {
+            "order": order,
+            "number": physical_cards.card_number(order.card),
+            "deliver_by": order.paid_at + timedelta(days=order.delivery_days),
+        }
+        for order in physical_cards.to_deliver()
+    ]
+    return render(request, "members/physical_card_orders.html", {"rows": rows})
+
+
+@never_cache
+@permission_required(cards.REVOKE_PERMISSION, write=True)
+@require_POST
+def physical_card_delivered_view(request, pk):
+    """Marca la comanda com a lliurada; el servei ho torna a comprovar i ho registra."""
+    _physical_cards_on(request)
+    try:
+        physical_cards.mark_delivered(
+            get_object_or_404(PhysicalCardOrder, pk=pk), by=request.user, request=request
+        )
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Carnet físic marcat com a lliurat."))
+    response = redirect("administration:physical_card_orders")
+    response.status_code = 303
+    return response
 
 
 # --- Eximir o anul·lar una quota (T-M01-40) ---------------------------------------------------
