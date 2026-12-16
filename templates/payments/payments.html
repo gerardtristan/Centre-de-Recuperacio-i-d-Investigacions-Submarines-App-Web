@@ -87,6 +87,7 @@
           <th scope="col">{% translate "Tipus" %}</th>
           <th scope="col">{% translate "Ordre" %}</th>
           <th scope="col" class="cel-import">{% translate "Import" %}</th>
+          {% if event_actions and can_close %}<th scope="col">{% translate "Acció" %}</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -97,12 +98,14 @@
             <td data-etiqueta="{% translate 'Tipus' %}" class="cel-valor">{{ row.type|default:"—" }}</td>
             <td data-etiqueta="{% translate 'Ordre' %}" class="cel-valor"><span class="codi">{{ event.order_id|default:"—" }}</span></td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount|default:"—" }}</span></td>
+            {% if event_actions and can_close %}<td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_event_review' event.pk %}">{% translate "Revisa" %}<span class="visualment-amagat"> · {{ event.order_id|default:_("notificació") }}</span></a></td>{% endif %}
           </tr>
         {% endwith %}{% endfor %}
       </tbody>
     </table>
-    {# P-935 (D2, irreversible): lligar-la a un càrrec o descartar-la encara no es pot fer des d'aquí. #}
-    <p class="text-2">{% translate "Comprova l'ordre al proveïdor. Si s'ha cobrat, registra-ho amb un pagament a mà al càrrec. Lligar-la a un càrrec o descartar-la des d'aquí encara no és possible." %}</p>
+    {# P-935 A (decisió 120, provisional; T-DX-266): amb l'interruptor encès, «Revisa» porta a lligar-la o descartar-la; apagat (D2, irreversible), cap acció. #}
+    {% if event_actions %}<p class="text-2">{% translate "Comprova l'ordre al proveïdor. Lliga-la al càrrec que s'ha cobrat o descarta-la amb un motiu." %}</p>
+    {% else %}<p class="text-2">{% translate "Comprova l'ordre al proveïdor. Si s'ha cobrat, registra-ho amb un pagament a mà al càrrec. Lligar-la a un càrrec o descartar-la des d'aquí encara no és possible." %}</p>{% endif %}
   {% endif %}
 
   {% if receipts %}

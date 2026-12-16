@@ -14,25 +14,36 @@ substitueix per la referència). El canvi d'estat de l'intent porta un motiu fix
 
 Un càrrec «a revisar» sense intent (P-406: la targeta guardada que no arriba a cobrar una quota) és
 una entrada del registre sobre el càrrec (`processing.TO_REVIEW`). Es tanca amb una nota afegint-ne
-una altra sobre la primera (`CHARGE_CLOSED`): no s'esborra ni es canvia res."""
+una altra sobre la primera (`CHARGE_CLOSED`): no s'esborra ni es canvia res.
+
+Una notificació «a revisar» sense intent (P-935 A, decisió 120, provisional; T-DX-266), només
+amb l'interruptor `EVENT_ACTIONS` encès: es lliga a un càrrec amb el pagament a mà (M14 i les
+seves guardes, `treasury.services.record_manual_payment`) si és un cobrament del mateix import, o
+es descarta amb un motiu, que no mou cap diner. Una decisió per notificació
+(`ProviderEventDecision`)."""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from apps.core import audit, charges
+from apps.core import audit, business_settings, charges
 from apps.core.charges import MANUAL_PAYMENT
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm
+from apps.treasury import services as treasury
 
 from . import attempts, processing
-from .models import PaymentAttempt, ReviewClosure, ReviewCode
+from .models import PaymentAttempt, ProviderEvent, ProviderEventDecision, ReviewClosure, ReviewCode
+from .providers.base import PAID
 
 VIEW = "payments.view"  # B6
 CLOSED = "payments.review_closed"
 CHARGE_CLOSED = "payments.charge_review_closed"  # P-406
 CHARGE, ENTRY = Charge._meta.label_lower, AuditEntry._meta.label_lower
+EVENT_ACTIONS = "payments.unmatched_notification_actions_enabled"  # P-935 (D2): apagat
+EVENT_LINKED = "payments.unmatched_event_linked"
+EVENT_DISCARDED = "payments.unmatched_event_discarded"
 MAX_NOTE = 500
 S = PaymentAttempt.Status
 OUTCOME = ReviewClosure.Outcome
@@ -145,3 +156,65 @@ def _check_paid(attempt, charge, by) -> None:
         charges.check_manual_payment(charge, by, deciding=attempt)
     except ValidationError as error:
         raise PaidRefused(" ".join(error.messages)) from None
+
+
+def event_actions_enabled() -> bool:
+    return bool(business_settings.get(EVENT_ACTIONS))
+
+
+def open_events():
+    """Les notificacions «a revisar» sense intent que ningú no ha lligat ni descartat."""
+    return ProviderEvent.objects.filter(
+        result=ProviderEvent.Result.TO_REVIEW, decision__isnull=True
+    ).order_by("-received_at", "-pk")
+
+
+def _lock_open(event, by) -> ProviderEvent:
+    """Amb l'interruptor encès i B6 amb edició; la notificació bloquejada i encara oberta (dos
+    clics alhora: el segon espera i la troba decidida)."""
+    if not event_actions_enabled() or not has_perm(by, VIEW, write=True):
+        raise Http404
+    locked = ProviderEvent.objects.select_for_update().get(pk=event.pk)
+    if not open_events().filter(pk=locked.pk).exists():
+        raise NotClosable
+    return locked
+
+
+def link_event(event, charge, *, account, reason: str, by) -> ProviderEventDecision:
+    """«Lliga-la a un càrrec»: el pagament a mà del càrrec (M14, motiu, càrrec pendent i no seu,
+    cap altre intent que el pugui cobrar, l'ingrés al compte triat), només si la notificació és
+    un cobrament del mateix import i moneda. Tot o res."""
+    reason = _note(reason)
+    with transaction.atomic():
+        locked = _lock_open(event, by)
+        if not can_record_paid(by, charge):
+            raise Http404
+        charge = Charge.objects.select_for_update().get(pk=charge.pk)
+        if locked.event_type != PAID:
+            raise PaidRefused(_("Només es lliga una notificació de pagament cobrat («Pagat»)."))
+        if (locked.amount_cents, locked.currency) != (charge.amount_cents, charge.currency):
+            raise PaidRefused(_("L'import notificat no és el del càrrec: no es pot lligar."))
+        try:
+            movement = treasury.record_manual_payment(charge, account=account, reason=reason, by=by)
+        except ValidationError as error:
+            raise PaidRefused(" ".join(error.messages)) from None
+        decision = ProviderEventDecision.objects.create(
+            event=locked, outcome=ProviderEventDecision.Outcome.LINKED,
+            payment_id=movement.payment_id, decided_by=by,
+        )  # fmt: skip
+        details = {"event": locked.pk, "charge": charge.pk, "payment": movement.payment_id}
+        audit.record(EVENT_LINKED, actor=by, target=decision, reason=reason, details=details)
+    return decision
+
+
+def discard_event(event, *, reason: str, by) -> ProviderEventDecision:
+    """«Descarta-la»: surt de la llista amb el motiu al registre. No mou cap diner."""
+    reason = _note(reason)
+    with transaction.atomic():
+        locked = _lock_open(event, by)
+        decision = ProviderEventDecision.objects.create(
+            event=locked, outcome=ProviderEventDecision.Outcome.DISCARDED, decided_by=by
+        )
+        details = {"event": locked.pk}
+        audit.record(EVENT_DISCARDED, actor=by, target=decision, reason=reason, details=details)
+    return decision

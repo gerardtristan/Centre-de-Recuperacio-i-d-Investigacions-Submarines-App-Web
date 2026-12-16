@@ -10,7 +10,7 @@ from apps.core.charges import RETURNS
 from apps.core.permissions import has_perm
 from apps.payments import payment_admin_views as views
 from apps.payments import return_views, reviews
-from apps.payments.models import PaymentAttempt, ProviderEvent
+from apps.payments.models import PaymentAttempt
 
 register = template.Library()
 
@@ -22,9 +22,7 @@ def safata_per_revisar(context):
     if has_perm(user, views.VIEW):
         to_review = PaymentAttempt.objects.filter(status=PaymentAttempt.Status.TO_REVIEW)
         counters["review"] = to_review.count() + reviews.open_charge_reviews().count()
-        counters["events"] = ProviderEvent.objects.filter(
-            result=ProviderEvent.Result.TO_REVIEW
-        ).count()
+        counters["events"] = reviews.open_events().count()
         counters["receipts"] = views.transfers_without_receipt().count()
     if has_perm(user, RETURNS):
         counters["returns"] = return_views.pending_returns().count()

@@ -18,15 +18,18 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import OuterRef, Subquery
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.core.charges import euros
+from apps.core.charges import MANUAL_PAYMENT, euros
 from apps.core.models import AuditEntry, Charge, Payment
-from apps.core.permissions import has_perm, permission_required
+from apps.core.permissions import has_perm, permission_required, require_perm
+from apps.members.roster import FEES
+from apps.treasury import services as treasury
 
 from . import providers, reviews
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
@@ -103,9 +106,7 @@ def payments_view(request):
     for row in closed:
         row["note"] = notes.get(str(row["closure"].pk), "")
     # Les «error» no: la xarxa de seguretat les torna a provar (T-M05b-05).
-    events = ProviderEvent.objects.filter(result=ProviderEvent.Result.TO_REVIEW).order_by(
-        "-received_at"
-    )
+    events = reviews.open_events()
     receipts = [
         {"charge": c, "amount": euros(c.amount_cents), "payer": c.person if names else None}
         for c in transfers_without_receipt()
@@ -126,21 +127,23 @@ def payments_view(request):
         "closed_total": closures.count(),
         "closed_shown": CLOSED_SHOWN,
         "can_close": can_close,
-        "events": [
-            {
-                "event": e,
-                "amount": euros(e.amount_cents) if e.amount_cents is not None else "",
-                "provider": providers.NAMES.get(e.provider_code, e.provider_code),
-                "type": providers.STATUS_LABELS.get(e.event_type, e.event_type),
-            }
-            for e in events
-        ],
+        "event_actions": reviews.event_actions_enabled(),  # P-935 (D2): apagat
+        "events": [_event_row(e) for e in events],
         "receipts": receipts,
         "form": form,
         "page": page,
         "rows": [_row(a, names) for a in page],
     }
     return render(request, "payments/payments.html", context)
+
+
+def _event_row(event):
+    return {
+        "event": event,
+        "amount": euros(event.amount_cents) if event.amount_cents is not None else "",
+        "provider": providers.NAMES.get(event.provider_code, event.provider_code),
+        "type": providers.STATUS_LABELS.get(event.event_type, event.event_type),
+    }
 
 
 def _notes(closure_ids) -> dict[str, str]:
@@ -271,3 +274,85 @@ def charge_review_close_view(request, entry_id):
         return redirect("administration:payments_list")
     [row] = _charge_rows([entry], has_perm(request.user, NAMES))
     return render(request, "payments/charge_review_close.html", {"row": row, "form": form})
+
+
+REASON_HELP = _(
+    "Què has comprovat al proveïdor. Queda al registre d'activitat. No hi posis dades personals: "
+    "l'ordre ja identifica el cas."
+)
+
+
+class EventLinkForm(forms.Form):
+    charge = forms.IntegerField(
+        label=_("Número de càrrec"),
+        min_value=1,
+        error_messages={"required": _("Escriu el número del càrrec.")},
+    )
+    account = forms.ModelChoiceField(
+        label=_("Compte on han entrat els diners"),
+        queryset=treasury.manual_payment_accounts(),
+        error_messages={"required": _("Tria el compte.")},
+    )
+    reason = forms.CharField(
+        label=_("Motiu"),
+        max_length=reviews.MAX_NOTE,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=REASON_HELP,
+        error_messages={"required": _("Cal un motiu per lligar-la.")},
+    )
+
+
+class EventDiscardForm(forms.Form):
+    reason = forms.CharField(
+        label=_("Motiu"),
+        max_length=reviews.MAX_NOTE,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=REASON_HELP,
+        error_messages={"required": _("Cal un motiu per descartar-la.")},
+    )
+
+
+@never_cache
+@permission_required(VIEW, write=True)
+@require_http_methods(["GET", "POST"])
+def event_review_view(request, event_id):
+    """P-935 A (decisió 120, provisional; T-DX-266): lligar a un càrrec o descartar una notificació
+    sense intent. Amb l'interruptor apagat, «no trobat». Lligar-la demana M14 (sense, «no
+    trobat»); els serveis tornen a comprovar els permisos i les guardes."""
+    if not reviews.event_actions_enabled():
+        raise Http404
+    event = get_object_or_404(reviews.open_events(), pk=event_id)
+    can_link = has_perm(request.user, MANUAL_PAYMENT, write=True)
+    action = request.POST.get("accio")
+    if action == "lliga" and not can_link:
+        raise Http404
+    link = EventLinkForm(request.POST if action == "lliga" else None, prefix="lliga")
+    discard = EventDiscardForm(request.POST if action == "descarta" else None, prefix="descarta")
+    try:
+        if action == "lliga" and link.is_valid():
+            data = link.cleaned_data
+            charge = Charge.objects.filter(pk=data["charge"]).first()
+            if charge is None:
+                link.add_error("charge", gettext("No hi ha cap càrrec amb aquest número."))
+            else:
+                if getattr(charge, "annual_fee", None) is not None:
+                    require_perm(request, FEES)  # com el pagament a mà d'una quota
+                reviews.link_event(
+                    event, charge, account=data["account"], reason=data["reason"], by=request.user
+                )
+                messages.success(
+                    request, gettext("Notificació lligada: s'ha registrat el pagament del càrrec.")
+                )
+                return redirect("administration:payments_list")
+        elif action == "descarta" and discard.is_valid():
+            reviews.discard_event(event, reason=discard.cleaned_data["reason"], by=request.user)
+            messages.success(request, gettext("Notificació descartada. No s'ha mogut cap diner."))
+            return redirect("administration:payments_list")
+    except reviews.NotClosable:
+        messages.error(request, gettext("Aquesta notificació ja està lligada o descartada."))
+        return redirect("administration:payments_list")
+    except reviews.PaidRefused as refused:
+        link.add_error("charge", str(refused))
+    context = {"row": _event_row(event), "link": link, "discard": discard, "can_link": can_link}
+    context["form"] = discard if action == "descarta" else link  # el resum d'errors (Errata)
+    return render(request, "payments/event_review.html", context)

@@ -17,6 +17,11 @@ urlpatterns = [
         payment_admin_views.charge_review_close_view,
         name="payments_charge_review_close",
     ),  # P-406
+    path(
+        "pagaments/revisar/notificacio/<int:event_id>/",
+        payment_admin_views.event_review_view,
+        name="payments_event_review",
+    ),  # P-935 A (T-DX-266)
     path("pagaments/mandats/", admin_views.mandates_view, name="payments_mandates"),
     path(
         "pagaments/mandats/<int:mandate_id>/revoca/",

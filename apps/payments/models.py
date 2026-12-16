@@ -104,6 +104,51 @@ class ProviderEvent(UndeletableModel):
         super().save(*args, update_fields=update_fields, **kwargs)
 
 
+class ProviderEventDecision(AppendOnlyModel):
+    """P-935 A (decisió 120, provisional; T-DX-266): què ha fet el tresorer d'una notificació «a
+    revisar» sense intent (`reviews.link_event` i `discard_event`). Una per notificació: no es
+    lliga dues vegades ni es lliga una descartada. «Lligada» porta el pagament a mà que s'hi ha
+    registrat. El motiu és al registre d'activitat. Només INSERT, també a la base de dades."""
+
+    class Outcome(models.TextChoices):
+        LINKED = "linked", _("Lligada a un càrrec")
+        DISCARDED = "discarded", _("Descartada")
+
+    event = models.OneToOneField(
+        ProviderEvent,
+        on_delete=models.PROTECT,
+        related_name="decision",
+        verbose_name=_("notificació"),
+    )
+    outcome = models.CharField(_("decisió"), max_length=10, choices=Outcome.choices)
+    payment = models.OneToOneField(
+        "core.Payment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("pagament"),
+    )
+    decided_by = models.ForeignKey(
+        "accounts.Account",
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("decidit per"),
+    )
+    decided_at = models.DateTimeField(_("decidit el"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("decisió sobre una notificació sense intent")
+        verbose_name_plural = _("decisions sobre notificacions sense intent")
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(outcome="linked", payment__isnull=False)
+                | Q(outcome="discarded", payment__isnull=True),
+                name="provider_event_decision_payment",
+            )
+        ]
+
+
 class AttemptLocked(Exception):
     """El que identifica un intent (càrrec, mètode, import, clau, qui l'ha iniciat) no canvia
     mai, i no hi ha canvis ni altes en bloc."""

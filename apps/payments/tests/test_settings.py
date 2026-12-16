@@ -22,6 +22,7 @@ from apps.payments import (
     processing,
     remittances,
     returns,
+    reviews,
     transfer_reminders,
 )
 from apps.payments.models import PaymentAttempt as Attempt
@@ -75,6 +76,7 @@ def test_vc_17_values_come_from_the_migration_with_their_ranges():
         (checkout.WINDOW, 7, 0, 60),  # P-302 (T-M05b-15a)
         (mandates.CREDITOR_IDENTIFIER, "", None, None),  # decisió 121
         (transfer_reminders.DAYS, 30, 7, 60),  # VC-16 (T-M05b-22c)
+        (reviews.EVENT_ACTIONS, False, None, None),  # P-935 (T-DX-266)
     ]
     assert not any(s.affects_money or s.effective_dated for s in rows)
 
