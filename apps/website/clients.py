@@ -60,7 +60,9 @@ def object_to(email: str) -> None:
     per aquesta via. Es desa encara que l'interruptor sigui apagat. Una alta que ja tenia per
     aquesta via es dona de baixa: el «no» val també després d'haver pagat."""
     if email and email.strip():
-        ClientObjection.objects.get_or_create(email_hash=_hash(email))
+        objection, created = ClientObjection.objects.get_or_create(email_hash=_hash(email))
+        if not created:  # la data és la de l'últim «no» (`objected_since`)
+            ClientObjection.objects.filter(pk=objection.pk).update(at=timezone.now())
         from .newsletter import forget  # el butlletí importa aquest mòdul
 
         client = NewsletterSubscription.objects.filter(basis=NewsletterSubscription.Basis.CLIENT)
@@ -85,6 +87,13 @@ def object_to_person(person) -> None:
     """Com `object_to`, amb tots els correus de la persona (`_emails`)."""
     for email in _emails(person):
         object_to(email)
+
+
+def objected_since(person, since) -> bool:
+    """Un «no» d'algun correu de la persona després de `since`: aprovar una alta no reactiva el
+    butlletí de qui se n'ha donat de baixa després de sol·licitar-la (propietari, 17/12/2026)."""
+    hashes = set().union(*map(_hashes, _emails(person)))
+    return ClientObjection.objects.filter(email_hash__in=hashes, at__gt=since).exists()
 
 
 def _hashes(email: str) -> set[str]:
