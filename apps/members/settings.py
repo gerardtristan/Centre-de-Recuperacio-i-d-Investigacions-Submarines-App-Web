@@ -37,6 +37,10 @@ PHYSICAL_CARD_ENABLED = "members.cards.physical_and_number_enabled"  # apagat
 PHYSICAL_CARD_PRICE = "members.cards.physical_price_cents"  # 0: «També físic» no surt
 PHYSICAL_CARD_DAYS = "members.cards.physical_delivery_days"
 PHYSICAL_CARD_DEPARTMENT = "members.cards.physical_department"  # buit: «General»
+# T-DX-267 (P-941 A, decisió 120): anys bloquejades les dades del perfil després de la baixa i
+# l'interruptor de l'anonimització al cap del termini (apagat: RGPD, D2). `members/0032`.
+LEFT_PROFILE_LOCK_YEARS = "members.left_profile_lock_years"
+LEFT_PROFILE_ANONYMISE_ENABLED = "members.left_profile_anonymise_enabled"
 
 
 def price_key(membership_type) -> str:
@@ -126,3 +130,11 @@ def invoices_receipt_notice() -> str:
 
 def exempt_full_rights_blocked() -> bool:
     return business_settings.get(EXEMPT_FULL_RIGHTS_BLOCKED)
+
+
+def left_profile_lock_years() -> int:
+    return business_settings.get(LEFT_PROFILE_LOCK_YEARS)
+
+
+def left_profile_anonymise_enabled() -> bool:
+    return business_settings.get(LEFT_PROFILE_ANONYMISE_ENABLED)

@@ -4,7 +4,7 @@ import logging
 
 from procrastinate.contrib.django import app
 
-from . import fees, licence_copy, member_requests
+from . import fees, licence_copy, member_requests, privacy
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +38,14 @@ def daily_fees(timestamp: int) -> None:
 @app.task(name="members.daily_leaves", queue="maintenance")
 def daily_leaves(timestamp: int) -> None:
     member_requests.apply_due_leaves()
+
+
+# Cada dia, després de les baixes: anonimitza els exsocis amb el termini de bloqueig vençut
+# (T-DX-267; P-941 A, decisió 120). Apagat l'interruptor, no fa res i ho diu al registre.
+@app.periodic(cron="50 5 * * *")
+@app.task(name="members.anonymise_left_profiles", queue="maintenance")
+def anonymise_left_profiles(timestamp: int) -> None:
+    logger.info("members.anonymise_left_profiles: %s", privacy.anonymise_left_profiles())
 
 
 # Cada dia, després de les tasques del 06 (03:20 i 03:25): la còpia de la llicència contra el 06
