@@ -48,7 +48,7 @@ def unload(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("core", "0109_unmatched_notification_actions_permissions"),
-        ("payments", "0031_sepa_creditor_identifier_setting"),
+        ("payments", "0032_creditor_identifier_money"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

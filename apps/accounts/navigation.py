@@ -215,7 +215,11 @@ ENTRIES = (
     (
         "administration:join_requests",
         _("Altes pendents"),
-        ("administration:join_approve", "administration:join_reject"),
+        (
+            "administration:join_request_detail",
+            "administration:join_approve",
+            "administration:join_reject",
+        ),
     ),
     ("administration:join_in_person", _("Alta presencial"), ()),
     (

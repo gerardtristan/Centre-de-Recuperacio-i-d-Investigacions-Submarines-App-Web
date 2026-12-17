@@ -62,9 +62,13 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 - El menú del carnet a l'àrea de soci amb un sol element («Demana un carnet nou»): que surti directament. Document p. 15. Fitxer `_ramillete.html`.
 - **NOVA:** una marca de versió a la demo («commit i data de la desplegada») perquè qui prova sàpiga si veu l'última versió.
 
+## Volta 3 (17/12/2026)
+
+- **Fet:** la fitxa d'una alta pendent (`socis/altes/<id>/`, enllaç «Veure tota la sol·licitud» a cada targeta): dades de la persona, sol·licitud, representant, textos legals acceptats (versió, qui i quan), altres sol·licituds i un avís que l'alta no porta fitxers. Mateixos permisos que la llista (C1 data de naixement, C2 document i adreça). `risc:alt` (toca la taula de permisos de rutes; només lectura).
+- **Pregunta nova:** P-1115 (fitxers adjunts a l'alta; A: cap, com ara).
+
 ## Queda per a la següent volta (sense preguntes; reversible)
 
-- Altes pendents: una fitxa de detall amb tota la informació de la sol·licitud (p. 11).
 - Calendari d'ajuts: les pantalles que falten del 09 (alta de convocatòria, fitxa amb documents, accions i estat; p. 10). El model i els serveis ja existeixen; és una tasca gran i els fitxers són privats i xifrats (`risc:alt`).
 - **NOVA:** que l'«Inici» de l'administració i el de l'àrea de socis usin el mateix patró «fila sencera + Ves-hi» que A2.
 
