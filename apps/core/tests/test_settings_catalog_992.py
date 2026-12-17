@@ -28,15 +28,45 @@ def test_every_saved_setting_has_its_edit_permission_in_the_catalog():
     assert missing == []
 
 
-def test_the_new_entries_add_no_cell_so_only_the_whole_section_edits_them():
-    """P-992 A: «assignada només a qui ja té "Sí" a tot l'apartat»; la matriu no canvia."""
-    new = ["activities.environment_photos_enabled", "website.youtube_enabled",
-           "website.client_exception_enabled", "website.join_emails_enabled"]  # fmt: skip
-    for key in new:
+P_997 = ["activities.environment_photos_enabled", "activities.cancellation_text.course",
+         "website.youtube_enabled", "website.youtube_notice", "website.video_upload_enabled",
+         "website.autosave_seconds", "website.upload_max_mb", "website.pdf_uploads_enabled",
+         "website.news_page_size", "website.unknown_author", "website.join_emails_enabled",
+         "website.client_exception_enabled"]  # fmt: skip
+
+
+def test_the_new_entries_need_the_section_and_only_the_administrator_has_the_cell():
+    """P-992 A (catàleg) i P-997 A (16/12/2026): l'administrador, «Sí» a les 12 cel·les."""
+    for key in P_997:
         perm = permissions.CATALOG[service.permission_code(key)]
-        assert not perm.initial and not perm.protected
+        assert perm.initial == {R.ADMINISTRATOR: "all"} and not perm.protected, key
         assert perm.requires == (service.section_code(key.split(".")[0]),)
-        assert not RolePermission.objects.filter(permission_code=perm.code).exists()
+        cells = RolePermission.objects.filter(permission_code=perm.code)
+        assert [(c.role.code, c.scope) for c in cells] == [(R.ADMINISTRATOR, "all")], key
+
+
+def test_p_997_the_administrator_edits_the_twelve_settings_and_no_other_role_does(make_admin):
+    admin = make_admin(R.ADMINISTRATOR)
+    others = [make_admin(role) for role in R.values if role != R.ADMINISTRATOR]
+    for key in P_997:
+        setting = Setting.objects.get(key=key)
+        assert service.can_edit(admin, setting), key
+        assert not any(service.can_edit(user, setting) for user in others), key
+
+
+def test_p_997_the_migration_reverse_removes_only_its_cells_and_load_is_idempotent():
+    from importlib import import_module
+
+    from django.apps import apps as django_apps
+
+    migration = import_module("apps.core.migrations.0107_settings_admin_cells_p997")
+    total = RolePermission.objects.count()
+    migration.unload(django_apps, None)
+    assert RolePermission.objects.count() == total - 12
+    assert not RolePermission.objects.filter(permission_code__in=migration.CODES).exists()
+    migration.load(django_apps, None)
+    migration.load(django_apps, None)
+    assert RolePermission.objects.count() == total
 
 
 def test_every_choice_setting_names_each_option_in_catalan():
@@ -100,8 +130,7 @@ def test_p_988_a_cancellation_text_per_activity_kind_with_one_permission():
         assert setting.max_length == 500
         assert service.permission_code(setting.key) == "settings.edit.activities.cancellation_text"
     perm = permissions.CATALOG["settings.edit.activities.cancellation_text"]
-    assert perm.description == "Política de cancel·lació" and not perm.initial
-    assert not RolePermission.objects.filter(permission_code=perm.code).exists()
+    assert perm.description == "Política de cancel·lació"
 
 
 def test_p_988_the_row_says_the_kind_and_an_empty_text_is_valid(make_admin):
