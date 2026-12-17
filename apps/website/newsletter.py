@@ -100,13 +100,16 @@ def send_confirmation(subscription: NewsletterSubscription) -> None:
     )
 
 
-def request_from_join(email: str, *, legal_text) -> NewsletterSubscription | None:
+def request_from_join(person, *, legal_text, since) -> NewsletterSubscription | None:
     """P-994 (decisió 120, opció A, provisional): l'alta aprovada amb el butlletí acceptat demana
-    la doble confirmació, com la web (`subscribe` i `send_confirmation`), amb la versió que la
-    persona va acceptar. Amb `website.newsletter_enabled` apagat no fa res. Un enllaç pendent que
-    encara val no se'n torna a enviar; una baixa anterior torna a demanar confirmació (`forget`)."""
-    if not business_settings.get(ENABLED):
+    la doble confirmació al correu de contacte, com la web (`subscribe` i `send_confirmation`),
+    amb la versió que la persona va acceptar (`since`, quan la va acceptar). Amb
+    `website.newsletter_enabled` apagat no fa res. Un enllaç pendent que encara val no se'n torna
+    a enviar; una baixa anterior a l'acceptació torna a demanar confirmació (`forget`), i una de
+    posterior guanya: no fa res (propietari, 17/12/2026, punt 3)."""
+    if not business_settings.get(ENABLED) or clients.objected_since(person, since):
         return None
+    email = person.contact_email
     pending = (
         NewsletterSubscription.objects.filter(email=normalise(email), status=Status.PENDING)
         .values_list("token", flat=True)
