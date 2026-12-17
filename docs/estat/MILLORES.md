@@ -10,7 +10,7 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 
 | Tasca | Estat | Data | PR | Nota |
 |---|---|---|---|---|
-| A1 (document p. 1) Inici de sessió: cap menú ni barra lateral a les pantalles d'entrada; qui ja ha entrat va al seu inici | feta | 16/12/2026 | #821 | `risc:alt` (autenticació), fusionada amb el CI verd. Falten `/entrar/correu/`, la recuperació de contrasenya i el registre, que encara pinten el menú si hi ha una sessió d'una altra àrea oberta (per a DISSENY: una base d'entrada sense menú) |
+| A1 (document p. 1) Inici de sessió: cap menú ni barra lateral a les pantalles d'entrada; qui ja ha entrat va al seu inici | feta | 16/12/2026 | #821 | `risc:alt` (autenticació), fusionada amb el CI verd. La resta de pantalles d'entrada, a la E1 (#837). |
 | A2 (p. 14) «Què has de fer ara»: tota la fila és l'enllaç, amb «Paga ara →» o «Ves-hi →» a la dreta | feta | 16/12/2026 | #830 (#824) | `risc:baix`. Peça nova `franja-fila` (`oleaje.css`, `design-system.md` §6.5): per a DISSENY. Text de la dreta: P-1113 |
 | B1 (p. 1) La safata «Per revisar» no mostra els comptadors a 0; si tot és a 0, diu «Res per revisar ara.» | feta | 16/12/2026 | #830 (#828) | `risc:baix`. **NOVA** (l'estat «tot al dia») |
 | B2 (p. 2) Les files «A revisar» del llistat complet d'intents porten el botó «Revisa» | feta | 16/12/2026 | #830 (#828) | `risc:baix` |
@@ -19,11 +19,11 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 | C2 (p. 5) Participants: el nom enllaça a la fitxa del soci, només amb el permís que ja la protegeix | feta | 16/12/2026 | #830 (#822) | El pop-up és un pas posterior: P-1114 |
 | C3 (p. 6) Títol automàtic amb el nivell i el lloc si el nom és buit | feta | 16/12/2026 | #830 (#823) | Només a l'activitat; a la fitxa del catàleg el nom és la identitat i no s'ha tocat |
 | C4a (p. 15) Dades de demostració riques (1/2): 19 socis i 4 no socis inventats, titulacions, catàleg i la guia `docs/guies/dades-demo.md` | feta | 16/12/2026 | #830 (#826) | Tot inventat (`@example.org`); el seed no omple ajustos ni encén interruptors |
-| C4b (p. 15) Dades de demostració riques (2/2): 17 activitats de tots els estats i els seus inscrits | en curs | 16/12/2026 | #831 | CI en curs. Una web «ja viva» a la demo: P-1110 |
-| E1 (p. 1, continuació) L'entrada per correu, «He oblidat la contrasenya», la invitació, confirmar i reenviar el correu i crear el compte tampoc no pinten menú | en curs | 17/12/2026 | lot 4 (#835) | `risc:alt` (autenticació). `ENTRY_CHROME` passa a `sessions.py`. «Com instal·lar a l'iPhone» no s'ha tocat |
-| D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | en curs | 17/12/2026 | lot 4 (#836) | `risc:baix` |
-| D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | en curs | 17/12/2026 | lot 4 (#836) | El filtre per compte ja existia |
-| D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | en curs | 17/12/2026 | lot 4 (#836) | `risc:baix` |
+| C4b (p. 15) Dades de demostració riques (2/2): 17 activitats de tots els estats i els seus inscrits | feta | 16/12/2026 | #837 | Una web «ja viva» a la demo: P-1110 |
+| E1 (p. 1, continuació) L'entrada per correu, «He oblidat la contrasenya», la invitació, confirmar i reenviar el correu i crear el compte tampoc no pinten menú | feta | 17/12/2026 | #837 | `risc:alt` (autenticació). `ENTRY_CHROME` passa a `sessions.py`. «Com instal·lar a l'iPhone» no s'ha tocat |
+| D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | feta | 17/12/2026 | #837 | `risc:baix` |
+| D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | feta | 17/12/2026 | #837 | El filtre per compte ja existia |
+| D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | feta | 17/12/2026 | #837 | `risc:baix` |
 
 ## Ja fet a `master` (no s'ha de fer res)
 
@@ -67,3 +67,10 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 - Altes pendents: una fitxa de detall amb tota la informació de la sol·licitud (p. 11).
 - Calendari d'ajuts: les pantalles que falten del 09 (alta de convocatòria, fitxa amb documents, accions i estat; p. 10). El model i els serveis ja existeixen; és una tasca gran i els fitxers són privats i xifrats (`risc:alt`).
 - **NOVA:** que l'«Inici» de l'administració i el de l'àrea de socis usin el mateix patró «fila sencera + Ves-hi» que A2.
+
+## Com ha anat (per a la propera volta)
+
+- Dues voltes, 14 tasques o parts, fusionades en tres tongades (#821 i els lots #830 i #837); cap ha trencat res a `master`. El lot 3 (#831) va entrar dins el #837.
+- Un fallo d'e2e va ser meu (D1: el nom del soci ara surt dues vegades com a enllaç; ho va dir el CI i vaig arreglar la prova) i un altre era inestable (`test_periodes`, va passar en repetir-lo).
+- El CI sencer triga uns 40 minuts i cada fusió d'una altra sessió deixa la PR «darrere» i el reinicia. Va servir agrupar les PR en lots apilats i demanar a les altres sessions que no fusionessin mentre passava el CI.
+- No s'han fet captures a 1280 i 390 px de cap pantalla nova (la màquina va justa), llevat de «Què has de fer ara»: els diaris ho diuen.
