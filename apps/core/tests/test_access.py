@@ -14,6 +14,8 @@ PUBLIC_ROUTES = {
     "core:service_worker",
     # Ajuda per instal·lar la web a l'iPhone (041; T-M01-45): només text, cap dada.
     "core:install_help_iphone",
+    # La política de privacitat vigent (T-DX-265; P-944, B): el text publicat, cap dada.
+    "core:privacy",
     # Enllaç signat local (imita Scaleway fora de producció): l'enllaç és la credencial.
     "core:local_private_file",
     "accounts:login",
@@ -182,6 +184,16 @@ def test_home_with_personal_session(personal_account, login_as):
     response = client.get(reverse("core:home"))
     assert response.status_code == 200
     assert "Plataforma del C.R.I.S." in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_home_without_member_says_why_it_is_empty(personal_account, login_as):
+    """Un compte personal sense fitxa de soci no veu la pàgina buida: li diu que encara no és
+    soci i li porta a «Fes-te soci»."""
+    client = login_as(personal_account, "personal")
+    html = client.get(reverse("core:home")).content.decode()
+    assert "Encara no ets soci" in html
+    assert reverse("members:join") in html
 
 
 @pytest.mark.django_db

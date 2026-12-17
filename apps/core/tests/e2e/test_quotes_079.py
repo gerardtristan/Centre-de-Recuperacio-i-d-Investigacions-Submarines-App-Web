@@ -88,7 +88,7 @@ def test_renewal_notice_without_address_is_listed(page, live_server, builder, re
     heading = page.get_by_role("heading", name="Avís de renovació sense adreça")
     expect(heading).to_be_visible()
     review("avis-renovacio-sense-adreca")
-    page.get_by_role("link", name="Jordi Prova").click()
+    page.get_by_role("link", name="Jordi Prova").first.click()
     expect(page.get_by_role("heading", name="Jordi Prova")).to_be_visible()
 
 

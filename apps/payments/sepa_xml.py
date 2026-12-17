@@ -17,7 +17,6 @@ import xml.etree.ElementTree as ET
 from decimal import Decimal
 
 from defusedxml.ElementTree import fromstring
-from django.conf import settings
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
@@ -28,7 +27,7 @@ from apps.core.permissions import has_perm
 from . import crypto
 from .checkout import transfer_iban
 from .guards import requires_charges
-from .mandates import validate_iban
+from .mandates import creditor_identifier, normalise_creditor, validate_iban
 from .models import DirectDebitItem, DirectDebitRemittance, SepaMandate
 
 FILE_FORMAT = "pain.008.001.02"
@@ -52,6 +51,12 @@ class NotConfigured(Exception):
 class MandateNoLongerActive(Exception):
     """Un mandat de la remesa ja no és actiu (revocat o bloquejat després de l'avís previ;
     L-M05b-03, [P-236](docs/decisions/pendents.md)). Porta les referències, mai l'IBAN."""
+
+
+class CreditorChanged(Exception):
+    """P-1000 (opció per defecte, la conservadora; decisió 121): un mandat de la remesa es va
+    signar amb un altre identificador de creditor. Sense el bloc de modificació del mandat
+    (`AmdmntInd`), el banc podria rebutjar el cobrament. Porta les referències, mai l'IBAN."""
 
 
 class InvalidFile(Exception):
@@ -184,7 +189,7 @@ def remittance_file(remittance: DirectDebitRemittance, actor) -> bytes:
     if remittance.status != DirectDebitRemittance.Status.NOTIFIED:
         raise RemittanceNotReady(remittance.status)
     # El compte que rep les remeses és el de les transferències (P-235).
-    creditor, creditor_iban = settings.SEPA_CREDITOR_IDENTIFIER, transfer_iban()
+    creditor, creditor_iban = creditor_identifier(), transfer_iban()
     if not creditor or not creditor_iban:
         raise NotConfigured
     items = list(
@@ -195,6 +200,13 @@ def remittance_file(remittance: DirectDebitRemittance, actor) -> bytes:
     stale = [i.mandate.reference for i in items if i.mandate.status != SepaMandate.Status.ACTIVE]
     if stale:
         raise MandateNoLongerActive(stale)
+    moved = [
+        i.mandate.reference
+        for i in items
+        if normalise_creditor(i.mandate.creditor_identifier) != creditor
+    ]
+    if moved:
+        raise CreditorChanged(moved)
     content = build(remittance, items, creditor=creditor, creditor_iban=creditor_iban)
     check(content)
     remittance.file_hash = hashlib.sha256(content).hexdigest()

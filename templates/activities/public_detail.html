@@ -5,15 +5,25 @@
 {% block titol_zona %}{% translate "Activitats" %}{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% endblock %}
 {% block content %}
-  {# T-DX-109 Convite (P-99 A; design-system §6.24): la capçalera de la fitxa. El full de calendari és decoratiu (la data hi és en text); les places lliures hi aniran quan `public.py` les doni (T-M02-12). Sense «Afegeix al calendari»: el calendari només és de qui ja s'ha inscrit (RN-M02-25). #}
+  {# T-DX-109 Convite (P-99 A; design-system §6.24): la capçalera de la fitxa. El full de calendari és decoratiu (la data hi és en text). Sense «Afegeix al calendari»: el calendari només és de qui ja s'ha inscrit (RN-M02-25). #}
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
     {% translate "Preu de soci" as price_label %}{% if activity.open_to_non_members %}{% blocktranslate asvar price_note with price=activity.price_non_member %}{{ price }} sense ser soci{% endblocktranslate %}{% endif %}
     {% include "activities/_convite_cap.html" with price=activity.price_member with_type=True with_description=True %}
     {% if activity.registration_open %}
-      <div class="convite-accions">
-        <a class="boto boto-principal boto-gran" href="{% url 'activities:member_enrol' activity.pk %}">{% translate "Inscriu-te com a soci" %}</a>
-        {% if activity.open_to_non_members %}<a class="boto" href="{% url 'activities:guest_enrol' activity.pk %}">{% translate "Inscriu-te sense ser soci" %}</a>{% endif %}
-      </div>
+      {# P0-4 (P-987 A): a qui ha entrat, els requisits que li falten, abans del botó. És el mateix càlcul que la inscripció, que el torna a fer i rebutja la de qui no compleix en mode «bloqueja». #}
+      {% if check and not check.met %}
+        <div class="avis {% if check.allowed %}avis-avis{% else %}avis-error{% endif %}" role="status">
+          <strong>{% translate "Requisits que et falten" %}</strong>
+          <ul>{% for item in check.checks %}{% if not item.met %}<li>{{ item.label }}{% if item.detail %}. {{ item.detail }}{% endif %}</li>{% endif %}{% endfor %}</ul>
+          {% if check.allowed %}{% translate "Et pots inscriure igualment: el responsable ho revisarà." %}{% else %}{% translate "No compleixes algun requisit d'aquesta activitat i no t'hi pots inscriure. Si creus que és un error, escriu al responsable." %}{% endif %}
+        </div>
+      {% endif %}
+      {% if not check or check.allowed %}
+        <div class="convite-accions">
+          <a class="boto boto-principal boto-gran" href="{% url 'activities:member_enrol' activity.pk %}">{% translate "Inscriu-te com a soci" %}</a>
+          {% if activity.open_to_non_members and not member %}<a class="boto" href="{% url 'activities:guest_enrol' activity.pk %}">{% translate "Inscriu-te sense ser soci" %}</a>{% endif %}
+        </div>
+      {% endif %}
       {# T-M02-54 (decisió 108, C.1): inscriure's, també sense ser soci, demana entrar amb el compte personal. #}
       {% if not user.is_authenticated %}<p class="text-2">{% translate "Per inscriure't cal entrar amb el teu compte personal. En acabar, tornaràs a aquesta activitat." %}</p>{% endif %}
     {% else %}
@@ -22,12 +32,13 @@
   </article>
   <h2>{% translate "Detalls" %}</h2>
   <dl class="dades-soci">
-    <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
+    <div><dt>{% translate "Places" %}</dt><dd>{% if activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }} places{% plural %}Queden {{ n }} de {{ total }} places{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</dd></div>
     <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
     {% if activity.min_level or activity.required_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level|default:activity.required_level }}</dd></div>{% endif %}
     {% if activity.specialities %}<div><dt>{% if activity.any_speciality %}{% translate "Cal alguna d'aquestes especialitats" %}{% else %}{% translate "Especialitats exigides" %}{% endif %}</dt><dd>{{ activity.specialities|join:", " }}</dd></div>{% endif %}
     {% if activity.min_age %}<div><dt>{% translate "Edat mínima" %}</dt><dd>{% blocktranslate count years=activity.min_age %}{{ years }} any{% plural %}{{ years }} anys{% endblocktranslate %}</dd></div>{% endif %}
     {% if activity.licence_required %}<div><dt>{% translate "Llicència" %}</dt><dd>{% translate "Cal una llicència federativa vigent" %}</dd></div>{% endif %}
+    {% if activity.cancellation_text %}<div><dt>{% translate "Cancel·lació" %}</dt><dd>{{ activity.cancellation_text|linebreaksbr }}</dd></div>{% endif %}
     {% if activity.forecast_url %}<div><dt>{% translate "Previsió marítima" %}</dt><dd><a href="{{ activity.forecast_url }}" rel="noopener noreferrer">{% translate "Obre la previsió" %}</a></dd></div>{% endif %}
   </dl>
   {% if activity.sessions %}
@@ -47,9 +58,9 @@
     </table>
   {% endif %}
   {% if activity.blocks %}
-    <h2>{% translate "Programa del dia" %}</h2>
-    <table class="taula">
-      <caption class="visualment-amagat">{% translate "Programa del dia" %}</caption>
+    {# P1-5a: un sol nom accessible; la taula pren el del títol en lloc de repetir-lo en un `caption`. #}
+    <h2 id="programa-titol">{% translate "Programa del dia" %}</h2>
+    <table class="taula" aria-labelledby="programa-titol">
       <thead><tr><th scope="col">{% translate "Hora" %}</th><th scope="col">{% translate "Què" %}</th><th scope="col">{% translate "Lloc" %}</th></tr></thead>
       <tbody>
         {% for block in activity.blocks %}

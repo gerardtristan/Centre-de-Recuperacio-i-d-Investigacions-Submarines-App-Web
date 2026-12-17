@@ -1753,346 +1753,165 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-980:
+  P-1000:
     opcions:
-      A: "Targetes més clares que el fons i sense relleu, amb la paleta registrada com a decisió."
-      B: "Mantenir la paleta d'ara i només documentar-la."
-      C: "Tornar als valors del §2.1 (fons #f2f5f8 i targetes blanques)."
-      D: "Fer només el tema fosc."
+      A: "El fitxer no surt si algun mandat es va signar amb un altre identificador; la pantalla en diu les referències (com ara, T-DX-268)."
+      B: "El fitxer porta el bloc de modificació del mandat (AmdmntInd) amb l'identificador original, perquè el banc accepti el canvi."
+      C: "Cap comprovació: el tresorer s'encarrega de comunicar el canvi al banc abans de la remesa."
+      D: "Una altra resposta del tresorer o del banc."
     recomanada: A
     perque: >-
-      És el que ja fa bé el tema fosc: la targeta destaca sobre el fons. B deixa el gris sobre gris a totes les
-      pantalles; C perd la identitat dels tokens nous; D treu una tria que el soci ja té.
-    data: 2026-12-15
-  P-981:
+      Mentre no se sàpiga com ho vol el banc, A no cobra res que el banc pugui rebutjar i diu exactament quins
+      mandats ho impedeixen. B és la solució de l'estàndard SEPA, però s'ha de provar amb el banc; C deixa el risc
+      a la memòria d'una persona.
+    data: 2026-12-16
+  P-1100:
     opcions:
-      A: "Fons neutre amb barra o vora ambre; el daurat només per a l'acció principal i l'entrada activa."
-      B: "Avís daurat però més clar."
-      C: "Mantenir-ho com ara."
-      D: "Avisos en vermell."
+      A: "Tres nivells: el preu de l'activitat mana; si no n'hi ha, el del lloc (opcional); si no, el preu base del centre. Cap migració: els preus de lloc existents es mantenen."
+      B: "Només el centre té preu: el lloc el perd (migració dels preus actuals al centre)."
+      C: "Es manté tot com ara: preu per lloc."
+      D: "Una altra combinació."
     recomanada: A
     perque: >-
-      Si un avís és del mateix color que el botó principal, sembla un botó i el principal perd el sentit. B ho
-      redueix però no ho resol; D barreja l'avís amb l'error.
-    data: 2026-12-15
-  P-982:
+      Dona el que es demana (el centre com a preu base per al marge) sense trencar els preus que ja existeixen ni obligar a migrar diners; el preu segueix sent una dada amb data d'entrada en vigor, nota i avís al tresorer.
+    data: 2026-12-16
+  P-1101:
     opcions:
-      A: "Passats N minuts (ajust), «No tornis a pagar: ho revisem» i l'intent passa a «a revisar» amb avís al tresorer, sense reintent."
-      B: "Com A, però amb «Torna-ho a provar» quan el proveïdor confirma que no s'ha cobrat."
-      C: "Reintent lliure en qualsevol moment."
-      D: "Cap canvi: el tresorer ho mira a mà."
+      A: "No es pot publicar un curs sense instructor; es pot desar com a esborrany. A la fitxa, «Afegeix un instructor» porta a assignar un soci amb llicència tècnica (no es crea una persona a mig formulari)."
+      B: "No es pot ni desar sense instructor."
+      C: "Com ara: només un avís, però visible a la fitxa i a la safata «Per revisar»."
+      D: "Una altra regla."
     recomanada: A
     perque: >-
-      A no pot cobrar dues vegades i dona una sortida al soci. B és millor quan l'adaptador pugui consultar l'estat
-      de l'ordre al proveïdor (P-44, P-45). C pot cobrar dues vegades i D deixa el soci encallat, com al document
-      del propietari.
-    data: 2026-12-15
-  P-983:
+      Evita cursos publicats sense ningú al capdavant i no bloqueja qui encara prepara el curs. Crear un instructor «sobre la marxa» saltaria el requisit de soci actiu amb llicència.
+    data: 2026-12-16
+  P-1102:
     opcions:
-      A: "Safata «Per revisar» amb comptadors a l'inici de l'administració, visible només amb el permís, més el correu que ja hi ha."
-      B: "Només el correu, ampliat a tots els casos."
-      C: "Una notificació al mòbil."
-      D: "Cap canvi."
+      A: "El lloc té latitud i longitud opcionals (amb enllaç «Obre al mapa», sense mapa incrustat) i el formulari del lloc deixa crear un centre nou al moment. El lloc continua obligatori a les sortides; als cursos ja és opcional."
+      B: "A més de A, el lloc és opcional també a les sortides."
+      C: "Només el centre nou al moment; sense coordenades."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      El tresorer ha de veure què té pendent quan entra, sense dependre del correu. La safata no canvia qui pot
-      validar (matriu de la 059). C necessita una peça nova i D és el problema del document.
-    data: 2026-12-15
-  P-984:
+      El lloc a les sortides és el que permet avisos, horaris i el marge; les coordenades opcionals no obliguen ningú i obren les funcions futures sense dependre de cap proveïdor fora de la UE.
+    data: 2026-12-16
+  P-1103:
     opcions:
-      A: "El flux del document del propietari: avís que l'antic deixa de valer, doble confirmació, número i dates nous al digital, tria entre digital o també físic (preu configurable) i termini d'entrega; darrere d'un interruptor apagat."
-      B: "Carnet nou sense canviar el número: només es revoca l'antic."
-      C: "El físic només a la secretaria, fora de la plataforma."
-      D: "No fer res ara."
+      A: "Els nivells són una llista editable (dada) i els requisits de la fitxa es trien d'una llista acumulable: edat mínima, titulació prèvia i llicència vigent. «Més de N immersions» no surt fins que hi hagi bitàcola."
+      B: "A més de A, un camp «immersions declarades» al perfil del soci (el soci l'escriu; no es verifica)."
+      C: "Com ara: text lliure."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      A és el que demana el propietari, i canviar el número és l'única manera que l'antic deixi de valer a qui el
-      llegeixi. El mòdul 01 és congelat: cal una decisió numerada. El preu i el termini són ajustos.
-    data: 2026-12-15
-  P-985:
+      Reaprofita el que l'activitat ja valida i evita escriure a mà el que el sistema pot comprovar. Comptar immersions sense bitàcola seria una dada que ningú no pot verificar.
+    data: 2026-12-16
+  P-1104:
     opcions:
-      A: "Entrada «Ajuda» a «Més» amb `/ajuda/` i els tutorials (vídeos més endavant), sense la columna del perfil."
-      B: "Mantenir la columna i afegir la secció."
-      C: "Només un enllaç a la web pública."
-      D: "Cap canvi."
+      A: "Un botó «Accepta els requisits» a la fila del participant, amb motiu obligatori i una fila al registre d'activitat; el permís és editable (per defecte, el responsable de cursos i sortides i l'administrador)."
+      B: "Només el responsable de cursos i sortides."
+      C: "No: es resol corregint les dades de la persona."
+      D: "Una altra regla."
     recomanada: A
     perque: >-
-      Les pàgines ja existeixen; només falta portar-hi el soci. La columna de 2 preguntes no ajuda a cap tasca del
-      perfil.
-    data: 2026-12-15
-  P-986:
+      Resol el cas real (un instructor accepta una excepció) deixant rastre de qui i per què, i el permís es pot ajustar des de la matriu.
+    data: 2026-12-16
+  P-1105:
     opcions:
-      A: "4 o 5 entrades al ventall i «Més» agrupat en El meu compte, Configuració, Tràmits, Documents i Ajuda."
-      B: "Les 9 entrades d'ara, però ordenades."
-      C: "Un menú de pantalla sencera."
-      D: "Cap canvi."
+      A: "El soci declara una titulació (agència, nivell, any, sense foto); queda «pendent de verificar» i en mode «bloqueja» no compta fins que la secretaria la verifica. La secretaria pot crear una homologació a mà per a una sola persona."
+      B: "Només la secretaria les carrega, com ara; el soci només les veu."
+      C: "A més de A, el soci adjunta una foto del carnet de la titulació (cal encendre VC-56)."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      Les tasques freqüents a la vista i les rares agrupades. Es fa el mateix ordre al mòbil i a l'escriptori, amb
-      una sola llista per als tres menús.
-    data: 2026-12-15
-  P-987:
+      El model ja ho preveu i la verificació humana protegeix els requisits; deixar la foto fora respecta VC-56 fins que el propietari digui que sí.
+    data: 2026-12-16
+  P-1106:
     opcions:
-      A: "A la fitxa, abans del botó, el que falta a aquell soci, inclosa la llicència vigent el dia de l'activitat."
-      B: "Només al pas 2 de la inscripció, com ara."
-      C: "Bloquejar sempre la inscripció."
-      D: "Un avís per correu després d'inscriure's."
+      A: "El soci pot cancel·lar si la inscripció no té cap pagament fet, o fins a una data límit que és un ajust; en cas contrari, una sol·licitud a la secretaria. Cap devolució automàtica."
+      B: "Sempre, i es proposa una devolució al tresorer segons la política de cancel·lació de l'activitat."
+      C: "Mai des de l'app: només per correu a la secretaria."
+      D: "Una altra regla."
     recomanada: A
     perque: >-
-      El soci ho ha de saber abans de decidir. El mode «avisa» o «bloqueja» continua sent l'ajust de cada activitat,
-      i el servidor continua comprovant-ho.
-    data: 2026-12-15
-  P-988:
+      Cobreix el cas fàcil sense tocar diners; les devolucions, que són irreversibles, segueixen passant pel tresorer.
+    data: 2026-12-16
+  P-1107:
     opcions:
-      A: "«Queden N de M places» i un text de cancel·lació per tipus d'activitat, editable a «Ajustos»."
-      B: "Només les places lliures."
-      C: "Res."
-      D: "Només «Completa» quan no queden places."
+      A: "Només l'administrador, amb TOTP, nota i registre; la contrasenya temporal la genera el sistema, es mostra una sola vegada i s'ha de canviar al primer accés; el doble factor és obligatori."
+      B: "L'administrador escriu la contrasenya inicial (política de contrasenya i canvi obligatori al primer accés)."
+      C: "Com ara: només des del servidor."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      És el que mostren els centres que competeixen pel mateix soci. El text de cancel·lació no pot contradir les
-      regles de devolució del pla: el redacta la junta.
-    data: 2026-12-15
-  P-989:
+      Si l'administrador escriu la contrasenya, la coneix; amb A ningú no la coneix excepte qui ha de començar a usar el compte, i és el mateix patró que el restabliment.
+    data: 2026-12-16
+  P-1108:
     opcions:
-      A: "La pàgina diu on és el rebut de la quota i quins pagaments tenen factura (text configurable); cap canvi de facturació."
-      B: "Generar una factura per a cada quota (`billing.enabled_charge_kinds`)."
-      C: "Amagar «Les meves factures» quan és buida."
-      D: "Cap canvi."
+      A: "Pantalla de només lectura a «Socis» amb nom, correu, activitats i pagaments, sota un permís nou editable (per defecte, administrador i tresorer); no és un tipus de soci i no s'edita; s'anonimitza segons la P-941."
+      B: "Només es veuen com a pagador a tresoreria, com ara."
+      C: "A més de A, es poden convertir en soci des del llistat."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      Si les quotes porten factura o no és una pregunta fiscal per a la gestoria. Mentrestant, A treu la confusió
-      sense tocar res.
-    data: 2026-12-15
-  P-990:
+      Dona el control que es demana sense inventar un tipus de soci nou i amb el permís i el termini de conservació ja decidits.
+    data: 2026-12-16
+  P-1109:
     opcions:
-      A: "Es manté el 404, amb el text «No existeix o no hi tens accés»."
-      B: "403 «No hi tens accés»."
-      C: "El 404 d'ara."
-      D: "Redirigir a l'inici."
+      A: "Dos blocs nous sense tercers: «Carrusel d'imatges» i «Mapa» (imatge estàtica amb enllaç), i un commutador de mida (mòbil, tauleta, escriptori) a la vista prèvia. Les variants segueixen tancades (106)."
+      B: "Canviar la 106 perquè l'editor tingui estils lliures i HTML (decisió nova, risc alt)."
+      C: "Com ara."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      A no revela si la pàgina existeix (com el pagament d'una altra persona) i no enganya qui hi té un enllaç. B
-      revela que la pàgina existeix.
-    data: 2026-12-15
-  P-991:
+      Cobreix el que ara falta de veritat (slider i mapa) sense obrir la porta a pàgines trencades ni a serveis de fora de la UE.
+    data: 2026-12-16
+  P-1110:
     opcions:
-      A: "El total es calcula (quota + recàrrec) i deixa de ser un ajust a part; cap pagament a terminis fins a la resposta."
-      B: "Mana el total i el recàrrec se'n calcula."
-      C: "Mana el recàrrec i el total es comprova en desar."
-      D: "Cap canvi."
+      A: "A la demo i al staging, `seed_demo_data` publica les pàgines inicials i encén la portada; a producció no es toca res. Les fotos són només les ja publicades a cris1954.cat."
+      B: "A més de A, afegir fotos de les carpetes del Drive del club, amb autor i permís (decisió nova que amplia la 107; sense persones identificables)."
+      C: "Deixar-ho com ara."
+      D: "Com A, però amb una ordre explícita (`seed_demo_data --web-viva`) en lloc de fer-ho sempre; a producció no es toca res."
     recomanada: A
     perque: >-
-      Dues dades que han de lligar no poden ser dos ajustos independents: un es calcula de l'altre. Mentre no
-      lliguin, es pot cobrar una xifra diferent de la que diu l'altre ajust.
-    data: 2026-12-15
-  P-992:
+      Fa que qui prova l'app vegi una web amb contingut sense encendre res a producció; la 107 diu que l'excepció de fotos no s'amplia sense una decisió, i les carpetes personals poden contenir cares i noms.
+    data: 2026-12-16
+  P-1111:
     opcions:
-      A: "Etiqueta i entrada al catàleg, assignada només a qui ja té «Sí» a tot l'apartat; la resta de la matriu no canvia."
-      B: "Donar-ne l'edició a l'administrador."
-      C: "Treure aquests ajustos de la pantalla."
-      D: "Cap canvi."
+      A: "Tres blocs clars al formulari i adjunts (documents o fotos de la sortida, privats) en lloc de tres camps seguits; la pàgina agregada passa a una taula amb filtre per projecte i any."
+      B: "Camps de dades configurables des d'«Ajustos» (kg, nombre d'exemplars, mostres…), de manera que cada projecte decideix què es registra."
+      C: "Com ara."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      Cada valor ha de tenir nom i permís (regla «Valors i llistes de negoci»). A no dona cap permís nou; qui més
-      n'ha d'editar ho decideix el propietari amb la matriu de la 059.
-    data: 2026-12-15
-  P-993:
+      Millora el que veu qui omple el formulari sense muntar un model de dades; B és més flexible però és una peça gran que convé decidir amb qui fa la recerca.
+    data: 2026-12-16
+  P-1112:
     opcions:
-      A: "No; la pantalla diu per què i qui ho pot fer."
-      B: "Sí, amb el suplement."
-      C: "Sí, sense suplement fins que deixi de ser exempt."
-      D: "Ho decideix la secretaria cas per cas."
+      A: "Enllaç «Registra un pagament a mà» a cada càrrec pendent del llistat de pagaments i de quotes, només amb el permís M14 i amb els mateixos motius i registre."
+      B: "Un botó general al llistat de pagaments que demana primer el soci i el càrrec."
+      C: "Deixar-ho a la fitxa del soci, com ara."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      Un menor exempt no hauria de poder generar un càrrec de 55 € amb un clic. Si la junta vol C o D, es fa per
-      configuració.
-    data: 2026-12-15
-  P-945:
+      Reaprofita la pantalla i el permís que ja hi ha i posa l'acció on la persona ja és mirant el càrrec; no cal cap pantalla nova ni cap permís nou.
+    data: 2026-12-16
+  P-1113:
     opcions:
-      A: "Diverses titulacions per cel·la (separades per «,», «;», «/» o un salt de línia), comparades sense majúscules ni accents amb els nivells («Titulacio;») i les especialitats («Especialitats;») del catàleg; la que no casa, a revisar."
-      B: "Una sola titulació per cel·la, comparada igual; la resta, a revisar."
-      C: "Com A i, a més, una taula d'equivalències editable a «Ajustos» (per exemple, una abreviatura de Cluber → un nivell del catàleg)."
-      D: "No importar-les: la secretaria les carrega totes a mà."
+      A: "«Paga ara →» als càrrecs i «Ves-hi →» a les sol·licituds."
+      B: "«Ves-hi →» a tot."
+      C: "«Paga ara →» a tot."
+      D: "Un altre text."
     recomanada: A
     perque: >-
-      A casa els noms escrits de maneres diferents sense inventar res: el que no casa queda a revisar i es
-      carrega a mà. Si l'exportació real porta abreviatures, C s'hi afegeix sense canviar res del que ja hi ha.
-    data: 2026-12-15
-  P-920:
+      «Paga ara» diu què passarà abans de fer clic, i els e2e de pagament ja hi confien; «Ves-hi» és millor quan el destí no és un pagament.
+    data: 2026-12-16
+  P-1114:
     opcions:
-      A: "Conservació d'1 a 24 mesos (com ara) i bloqueig de 0 a 36 mesos."
-      B: "Conservació d'1 a 24 mesos i bloqueig de 0 a 60 mesos."
-      C: "Valors fixos: 12 mesos i 36 mesos, sense marge."
+      A: "Un diàleg amb la fitxa resumida del participant (nom, tipus de soci, titulacions, requisits), obert des del nom, amb el permís comprovat al servidor."
+      B: "Deixar-ho com un enllaç a la fitxa completa (com ara)."
+      C: "Obrir la fitxa en una pestanya nova."
+      D: "Una altra opció."
     recomanada: A
     perque: >-
-      El bloqueig només es justifica fins que prescriuen les infraccions (LOPDGDD, art. 72: 3 anys), i la decisió 115
-      diu «el màxim que la llei permet, mai per sempre»: B el deixaria allargar sense base. C treu la possibilitat
-      d'escurçar-lo si el club ho decideix. Amb 0, el missatge s'anonimitza just en acabar la conservació.
-    data: 2026-12-14
-  P-921:
-    opcions:
-      A: "De 6 a 10 anys."
-      B: "De 6 a 6 anys (fix, només canvia amb una decisió)."
-      C: "Com a mínim 6, sense màxim."
-    recomanada: A
-    perque: >-
-      6 és el mínim legal (Codi de comerç, art. 30) i 10 el termini més llarg que una llei pot demanar al club
-      (Llei 10/2010, art. 25, si registra donatius de 100 € o més); C permetria guardar-les «per sempre», contra la
-      decisió 115, i B no deixaria aplicar els 10 anys sense tocar codi.
-    data: 2026-12-14
-  P-922:
-    opcions:
-      A: "AC14 amb edició, com els resultats ambientals (responsable de cursos i sortides, administrador i president d'inici); la junta només els veu. Editable a l'app."
-      B: "Un permís propi «Pujar documents de recerca», d'inici només l'Administrador."
-      C: "Només l'Administrador, sense permís editable."
-      D: "Qualsevol rol amb AC14, també la junta amb «Cons.»."
-    recomanada: A
-    perque: >-
-      Qui registra els resultats ambientals és qui fa la recerca, i el permís ja s'edita a l'app (regla general «qui
-      pot…» de la 115). B afegeix una fila a la matriu sense cap diferència pràctica avui; C va contra la regla
-      general; D trenca «la junta només consulta» de la RN-M02-60.
-    data: 2026-12-15
-  P-923:
-    opcions:
-      A: "No es desfà res: la pantalla diu que es corregeixin a mà a la fitxa de titulacions de cada persona."
-      B: "Es desfan les que no s'han tocat i es deixen les verificades, amb foto o amb tramitació."
-      C: "Es desfà tot, també les verificades (no les que tenen foto o tramitació, que no es poden esborrar)."
-      D: "Desfer només es pot fer el mateix dia de la importació."
-    recomanada: A
-    perque: >-
-      «Desfer» ha de tornar exactament on s'era; si una persona ja hi ha treballat, B deixa un lot a mitges que no
-      es pot tornar a importar net, i C esborra feina feta. A no perd res i el cas és rar: la importació real es
-      fa una sola vegada, a producció. D afegeix un termini que ningú no ha demanat.
-  P-940:
-    opcions:
-      A: "Les dades de l'avís legal de la web actual: NIF G61454070 i Moll de la Vela, 1, 08930 Sant Adrià de Besòs."
-      B: "Unes altres dades (les dona la junta) en una versió nova."
-      C: "Només el nom i el correu, sense NIF ni adreça."
-    recomanada: A
-    perque: >-
-      Són les que el club ja publica a la seva web, i l'RGPD (art. 13.1.a) demana identificar el responsable; C
-      compliria el mínim però deixaria la política més pobra que l'avís legal. Canviar-les és publicar una versió nova.
-    data: 2026-12-15
-  P-941:
-    opcions:
-      A: "Bloquejades 3 anys després de la baixa (LOPDGDD, art. 72; CCCat, art. 121-21) i després anonimitzades, com a ajust."
-      B: "Bloquejades 6 anys, com els registres econòmics."
-      C: "Bloquejades 1 any."
-      D: "Com ara: només s'anonimitzen si la persona ho demana."
-    recomanada: A
-    perque: >-
-      3 anys és el termini de prescripció de les reclamacions de quotes (CCCat, 121-21) i de les infraccions més
-      greus (LOPDGDD, 72); el que surt als registres econòmics ja té els 6 anys. D va contra la 115 («mai per sempre»).
-    data: 2026-12-15
-  P-942:
-    opcions:
-      A: "La categoria ara i una versió nova amb el nom quan se signi el contracte, abans del nivell 1."
-      B: "Posar ja el nom del candidat."
-      C: "Només la categoria, sempre."
-    recomanada: A
-    perque: >-
-      L'art. 13.1.e admet categories, però dir el nom és més transparent; B podria dir un proveïdor que al final no
-      es contracta.
-    data: 2026-12-15
-  P-943:
-    opcions:
-      A: "A la secretaria o demanant-los a cris@cris1954.cat."
-      B: "Un enllaç al PDF dels estatuts a la web pública quan hi sigui, en una versió nova."
-      C: "Adjuntar-los al correu de benvinguda."
-    recomanada: B
-    perque: >-
-      Qui accepta els estatuts els hauria de poder llegir abans; mentre la web no els tingui, A és el que es pot fer
-      sense inventar cap enllaç.
-    data: 2026-12-15
-  P-944:
-    opcions:
-      A: "Cap avís: n'hi ha prou amb la clàusula de la política (qui dona les dades declara que l'ha informada)."
-      B: "El primer correu que rep la persona (rebut o inscripció) porta un paràgraf amb el responsable i l'enllaç a la política."
-      C: "Un correu específic d'informació en el moment de l'alta o la inscripció."
-      D: "No deixar fer l'alta ni la inscripció d'un adult per una altra persona."
-    recomanada: B
-    perque: >-
-      L'art. 14.3.b permet informar en la primera comunicació, i el rebut ja s'envia: no cal cap correu nou. A deixa
-      la càrrega a qui omple el formulari i D treu un servei útil (familiars).
-    data: 2026-12-15
-  P-950:
-    opcions:
-      A: "No: mentre hi hagi un canvi de tipus en curs que el toqui (pendent, pas a simpatitzant acceptat i no aplicat, o canvi a ple dret amb el suplement per pagar), el ple dret del tipus no es canvia (com s'ha construït); l'edat mínima, sí."
-      B: "Sí, i cada canvi en curs conserva el sentit que tenia en demanar-se (caldria guardar-lo a la sol·licitud)."
-      C: "Sí, i els canvis en curs que el toquen es cancel·len amb avís al soci."
-      D: "Sí, sense cap tracte especial."
-    recomanada: A
-    perque: >-
-      És l'única opció que no canvia res a cap soci real: la secretaria resol o espera els canvis en curs i després canvia
-      el ple dret. B demana un camp nou i regles noves; C cancel·la sol·licituds de socis per una decisió d'ajustos; D
-      pot deixar un pas a simpatitzant acceptat que no s'aplica mai o un suplement pagat per un tipus que ja no és de
-      ple dret.
-    data: 2026-12-14
-  P-955:
-    opcions:
-      A: "Per defecte, cris@cris1954.cat (la bústia del club de la 116); es canvia amb EMAIL_ALERT_TO."
-      B: "Cap adreça per defecte a producció: EMAIL_ALERT_TO obligatòria en desplegar."
-      C: "Continua sent cris@cris.es (decisió 084)."
-    recomanada: A
-    perque: >-
-      La 116 diu que el domini del correu del club és cris1954.cat, i l'avís ha d'arribar a una bústia que existeixi;
-      B obliga a recordar una variable més en desplegar, i C enviaria l'avís a un domini que el club diu que no és el seu.
-    data: 2026-12-15
-  P-956:
-    opcions:
-      A: "No es toquen: la secretaria canvia «Contacte» des de l'editor quan la bústia nova rebi correu, i la junta revisa l'avís legal i les galetes."
-      B: "Es canvien ara a cris@cris1954.cat a les tres pàgines inicials."
-      C: "Només es canvia «Contacte»; l'avís legal i les galetes, quan la junta els revisi."
-    recomanada: A
-    perque: >-
-      És contingut del club copiat del web actual i s'edita des de l'editor sense tocar codi; l'avís legal és un text
-      legal que no ha de canviar sense la junta. Canviar-lo abans que la bústia nova rebi correu deixaria els visitants
-      escrivint a una adreça que encara no es llegeix.
-    data: 2026-12-15
-  P-996:
-    opcions:
-      A: "Les dues pàgines queden en esborrany fins que la junta doni el NIF, el codi postal, la inscripció registral i el representant i validi el text."
-      B: "Es publiquen ara amb «[A validar]» on falta una dada."
-      C: "Es publiquen ara sense les dades que falten."
-      D: "Es torna al text del web anterior fins a la revisió."
-    recomanada: A
-    perque: >-
-      És un text legal que veurà el públic (LSSI i RGPD): no es publica amb dades inventades ni incompletes. El text del
-      web anterior descriu un altre lloc i unes altres galetes, i publicar-lo informaria malament.
-    data: 2026-12-15
-  P-998:
-    opcions:
-      A: "El recàrrec passa a 6 €: 90 + 6 = 96 € en tres terminis, com diu la 072."
-      B: "Sense recàrrec: el preu a terminis és la quota, 90 €."
-      C: "El preu a terminis és un altre tipus de quota, amb el seu preu propi."
-      D: "Una altra resposta del tresorer."
-    recomanada: A
-    perque: >-
-      Respecta la xifra que la junta ja va donar (96 €, 072) amb el càlcul nou (quota + recàrrec), i el recàrrec és un
-      ajust que el tresorer pot canviar. Mentre no es respongui, els terminis estan apagats.
-    data: 2026-12-15
-  P-999:
-    opcions:
-      A: "La junta fixa el preu del físic, el termini d'entrega i el departament; el número de carnet és «número de soci-versió» (per exemple «0123-2»)."
-      B: "Els mateixos valors, però el número de carnet és un comptador propi del club, independent del número de soci."
-      C: "Només el carnet digital nou; el físic queda fora de la plataforma (secretaria)."
-      D: "Una altra resposta de la junta."
-    recomanada: A
-    perque: >-
-      El número de soci no canvia mai des de l'app (RN-M01-90), i la versió ja existeix i canvia a cada carnet nou: és
-      la manera més senzilla que l'antic deixi de valer per a qui el llegeix. El preu, el termini i el departament són
-      ajustos que la junta pot canviar.
-    data: 2026-12-15
-  P-994:
-    opcions:
-      A: "En aprovar l'alta, l'acceptació del butlletí crea una subscripció pendent i s'envia el correu de confirmació (doble confirmació, com a la web)."
-      B: "En aprovar l'alta, la subscripció es crea ja confirmada: el soci ja ha acceptat el text del butlletí al formulari, amb el correu verificat."
-      C: "Com ara: només el consentiment; el soci es subscriu ell mateix des de l'avís de l'inici."
-      D: "Una altra resposta de la junta."
-    recomanada: A
-    perque: >-
-      El soci ja ha dit que sí al formulari, i amb la C no rebria el butlletí sense tornar-ho a demanar. La doble
-      confirmació és la mateixa que fa servir la web i prova que el correu és seu; la B se la salta en una alta
-      presencial, on el correu l'ha escrit la secretaria.
+      Estalvia anar i tornar entre pantalles quan només es vol saber qui és una persona; el permís es continua comprovant al servidor i els convidats no hi surten.
     data: 2026-12-16

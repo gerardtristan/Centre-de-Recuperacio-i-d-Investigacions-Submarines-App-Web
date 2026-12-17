@@ -10,25 +10,28 @@
     <p class="etiqueta-seccio">{% translate "Tresoreria · Conciliació" %}</p>
     <h1>{% if open %}{% blocktranslate count n=open %}Queda {{ n }} línia per conciliar{% plural %}Queden {{ n }} línies per conciliar{% endblocktranslate %}{% else %}{% translate "No queda cap línia per conciliar" %}{% endif %}</h1>
     <p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa; només el tresorer confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>
-    {% if can_review %}<div class="accions"><a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a></div>{% endif %}
+    {# MIL-D: la importació de l'extracte demana el seu propi permís (M9); aquí només s'hi enllaça. #}
+    {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
-  {# Deposito (§6.17): els comptadors, de la mateixa consulta que la llista. #}
-  <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la conciliació' %}">
-    <li{% if counts.pending %} class="es-pendent"{% endif %}><b>{{ counts.pending }}</b><span>{% blocktranslate count n=counts.pending %}pendent{% plural %}pendents{% endblocktranslate %}</span></li>
-    <li><b>{{ counts.proposed }}</b><span>{% blocktranslate count n=counts.proposed %}proposada{% plural %}proposades{% endblocktranslate %}</span></li>
-    <li><b>{{ counts.reconciled }}</b><span>{% blocktranslate count n=counts.reconciled %}conciliada{% plural %}conciliades{% endblocktranslate %}</span></li>
-    <li><b>{{ counts.excluded }}</b><span>{% blocktranslate count n=counts.excluded %}exclosa{% plural %}excloses{% endblocktranslate %}</span></li>
+  {# Deposito (§6.17): els comptadors, de la mateixa consulta que la llista, sempre del total. Cada fitxa filtra la llista per estat (P2, T-DX-220; el patró d'enllaç de payments/_safata.html); la vista només accepta els estats del model. #}
+  <ul class="deposito-comptadors" aria-label="{% translate 'Filtra per estat' %}">
+    <li{% if counts.pending %} class="es-pendent"{% endif %}><a href="?estat=pending"{% if status == "pending" %} aria-current="true"{% endif %}><b>{{ counts.pending }}</b> <span>{% blocktranslate count n=counts.pending %}pendent{% plural %}pendents{% endblocktranslate %}</span></a></li>
+    <li><a href="?estat=proposed"{% if status == "proposed" %} aria-current="true"{% endif %}><b>{{ counts.proposed }}</b> <span>{% blocktranslate count n=counts.proposed %}proposada{% plural %}proposades{% endblocktranslate %}</span></a></li>
+    <li><a href="?estat=reconciled"{% if status == "reconciled" %} aria-current="true"{% endif %}><b>{{ counts.reconciled }}</b> <span>{% blocktranslate count n=counts.reconciled %}conciliada{% plural %}conciliades{% endblocktranslate %}</span></a></li>
+    <li><a href="?estat=excluded"{% if status == "excluded" %} aria-current="true"{% endif %}><b>{{ counts.excluded }}</b> <span>{% blocktranslate count n=counts.excluded %}exclosa{% plural %}excloses{% endblocktranslate %}</span></a></li>
   </ul>
+  {% if status %}<p class="enllacos"><a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Mostra totes les línies" %}</a></p>{% endif %}
+  {% if rows and not can_reconcile %}<p class="text-2">{% translate "Només el tresorer confirma les conciliacions: amb el teu rol les pots consultar, però no confirmar-les." %}</p>{% endif %}
 
   {% if rows %}
   <div class="conciliacio" data-conciliacio>
    <div class="conciliacio-taula">
     {% if can_reconcile %}<p class="teletipo-drecera text-2 conciliacio-pista" data-panell-pista hidden>{% blocktranslate %}<kbd>J</kbd> i <kbd>K</kbd> per passar de línia; <kbd>Esc</kbd> per tancar el panell.{% endblocktranslate %}</p>{% endif %}
     <table class="taula">
-      <caption>{% translate "Línies de l'extracte, de la més recent a la més antiga per data de valor" %}</caption>
+      <caption>{% if status %}{% blocktranslate with estat=status_label %}Línies en estat «{{ estat }}», de la més recent a la més antiga per data de valor{% endblocktranslate %}{% else %}{% translate "Línies de l'extracte, de la més recent a la més antiga per data de valor" %}{% endif %}</caption>
       <thead>
         <tr>
           <th scope="col">{% translate "Data de valor" %}</th>
@@ -54,7 +57,7 @@
             </td>
             <td data-etiqueta="{% translate 'Càrrecs' %}" class="col-carrecs">
               {% if row.state.proposed_settlement %}
-                {% with settlement=row.state.proposed_settlement %}<span>{% translate "Liquidació" %} <span class="codi">{{ settlement.provider_code }} · {{ settlement.external_id }}</span></span>{% endwith %}
+                {% with settlement=row.state.proposed_settlement %}<span>{% translate "Liquidació" %} {{ settlement.provider_name }} · <span class="codi">{{ settlement.external_id }}</span></span>{% endwith %}
               {% elif row.reconciliation.matched_movements.all %}
                 <ul>
                   {% for movement in row.reconciliation.matched_movements.all %}<li>{{ movement.get_kind_display }} · {{ movement.concept }}</li>{% endfor %}
@@ -157,7 +160,7 @@
    {% endif %}
   </div>
   {% else %}
-    <p>{% translate "No hi ha cap línia d'extracte per conciliar. Primer cal importar l'extracte del banc." %}</p>
+    <p>{% if status %}{% translate "Cap línia en aquest estat." %}{% else %}{% translate "No hi ha cap línia d'extracte per conciliar. Primer cal importar l'extracte del banc." %}{% endif %}</p>
   {% endif %}
   <p class="enllacos"><a href="{% url 'administration:treasury_accounts' %}">{% translate "Torna als comptes i saldos" %}</a></p>
 {% endblock %}

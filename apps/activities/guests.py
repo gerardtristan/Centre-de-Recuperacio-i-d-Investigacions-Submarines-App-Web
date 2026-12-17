@@ -111,5 +111,6 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
             locked, person, channel=channel, actor=actor, now=now, request=request
         )
         if row.charge_id:
-            guest_links.create(person, row.charge, by=LINK_ACTOR, request=request)
+            # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
+            guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
     return row

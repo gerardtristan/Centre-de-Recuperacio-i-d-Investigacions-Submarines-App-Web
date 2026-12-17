@@ -40,7 +40,7 @@
     {% if settlements %}
       <h2>{% translate "Liquidacions rebudes amb aquest net" %}</h2>
       <ul>
-        {% for item in settlements %}<li><a href="{% url 'administration:treasury_confirm_settlement_line' line.pk %}?liquidacio={{ item.settlement.pk }}"{% if panell %} hx-get="{% url 'administration:treasury_confirm_settlement_line' line.pk %}?liquidacio={{ item.settlement.pk }}" hx-target="#panell-linia-cos"{% endif %}>{% translate "Liquidació" %} <span class="codi">{{ item.settlement.provider_code }} · {{ item.settlement.external_id }}</span></a> · <time datetime="{{ item.settlement.settled_on|date:'Y-m-d' }}">{{ item.settlement.settled_on|date:"d/m/Y" }}</time> · <span class="import">{{ item.net }}</span></li>{% endfor %}
+        {% for item in settlements %}<li><a href="{% url 'administration:treasury_confirm_settlement_line' line.pk %}?liquidacio={{ item.settlement.pk }}"{% if panell %} hx-get="{% url 'administration:treasury_confirm_settlement_line' line.pk %}?liquidacio={{ item.settlement.pk }}" hx-target="#panell-linia-cos"{% endif %}>{% translate "Liquidació" %} {{ item.settlement.provider_name }} · <span class="codi">{{ item.settlement.external_id }}</span></a> · <time datetime="{{ item.settlement.settled_on|date:'Y-m-d' }}">{{ item.settlement.settled_on|date:"d/m/Y" }}</time> · <span class="import">{{ item.net }}</span></li>{% endfor %}
       </ul>
     {% endif %}
     {% if found %}

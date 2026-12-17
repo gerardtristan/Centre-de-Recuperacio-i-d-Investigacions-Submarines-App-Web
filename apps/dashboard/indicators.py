@@ -97,6 +97,7 @@ GRANTS = ("grants.view", "administration:grants_calendar")  # AJ3
 TREASURY = ("treasury.view", "administration:treasury_accounts")  # T1
 WITHOUT_INVOICE = ("expenses.pay", "administration:expenses_without_invoice")  # MG2
 MANDATES = ("payments.mandates.view", "administration:payments_campaign")  # A4
+CONTACT = ("website.contact", "administration:website_contact")  # WP5, la safata de contacte
 
 
 def _i(code, panels, name, definition, source, unit, kind, detail=("", "")):
@@ -113,28 +114,28 @@ CATALOG = _catalog(
        _("Socis amb la data d'alta dins del període."),
        "members.stats", "count", "people", MEMBERS),
     _i("unpaid_members", ("general", "members"), _("Socis impagats"),
-       _("Socis amb l'estat «impagat» el darrer dia del període (RN-M01-07)."),
+       _("Socis amb l'estat «impagat» el darrer dia del període."),  # RN-M01-07
        "members.stats", "count", "people", FEES),
+    # RN-M02-07: les places ocupades.
     _i("free_places", ("general",), _("Places lliures a les properes activitats"),
        _("Places totals menys places ocupades (inscripcions pendents de pagament, confirmades "
-         "i amb la plaça oferta, RN-M02-07) de les activitats obertes que comencen després "
-         "d'avui."),
+         "i amb la plaça oferta) de les activitats obertes que comencen després d'avui."),
        "activities.stats", "count", "other", ACTIVITY_REPORTS),
     _i("low_occupancy", ("general",), _("Activitats obertes amb poca ocupació"),
        _("Activitats obertes amb l'ocupació (inscripcions confirmades / places) per sota de "
-         "l'ajust d'ocupació baixa del dashboard (RN-M08-07)."),
+         "l'ajust d'ocupació baixa del dashboard."),  # RN-M08-07
        "activities.low_occupancy_count", "count", "other", ACTIVITY_REPORTS),
     _i("licences_to_renew", ("general", "members"), _("Llicències per renovar"),
        _("Llicències vigents que caduquen dins dels dies de «per renovar» de les "
-         "llicències (VC-41)."),
+         "llicències."),  # VC-41
        "licences.expiring", "count", "people", LICENCES),
     _i("equipment_to_review", ("general",), _("Material per revisar"),
        _("Equips que no són de baixa amb la revisió vençuda o dins dels dies d'avís de les "
-         "revisions del material (RN-M03-15)."),
+         "revisions del material."),  # RN-M03-15
        "equipment.stock", "count", "other", EQUIPMENT_REVIEWS),
     _i("grants_closing", ("general",), _("Ajuts que tanquen aviat"),
        _("Dates del calendari dels ajuts (tancaments, respostes previstes, justificacions i "
-         "requeriments) d'avui fins al tram d'avís més llarg dels ajuts (VC-36)."),
+         "requeriments) d'avui fins al tram d'avís més llarg dels ajuts."),  # VC-36
        "grants.calendar", "count", "other", GRANTS),
     # Econòmic
     _i("activity_margin", ("economic",), _("Marge de les activitats realitzades"),
@@ -177,11 +178,12 @@ CATALOG = _catalog(
          "període."),
        "activities.stats", "percent", "people", ACTIVITY_REPORTS),
     _i("weekly_enrolments", ("activity",), _("Inscripcions per setmana"),
-       _("Inscripcions confirmades de cada setmana del període."),
+       _("Inscripcions confirmades de cada setmana del període; si el període té massa "
+         "setmanes, de cada mes."),
        "activities.stats", "count", "people", ACTIVITY_REPORTS),
     _i("equipment_in_use", ("activity",), _("Material en ús"),
-       _("Equips en ús (lliurats i no retornats) o assignats avui, segons l'estoc del material "
-         "(CA-M03-15); només surt per al període en curs."),
+       _("Equips en ús (lliurats i no retornats) o assignats avui, segons l'estoc del material; "
+         "només surt per al període en curs."),  # CA-M03-15
        "equipment.stock", "count", "other", EQUIPMENT_STOCK),
     # Socis
     _i("joins_and_leaves", ("members",), _("Altes i baixes per mes"),
@@ -203,7 +205,7 @@ CATALOG = _catalog(
        "website.counts", "count", "people"),
     _i("pending_contact_messages", ("communication",), _("Missatges de contacte pendents"),
        _("Missatges del formulari de contacte que encara no s'han respost."),
-       "website.counts", "count", "other"),
+       "website.counts", "count", "other", CONTACT),
     _i("conference_attendees", ("communication",), _("Assistents a conferències"),
        _("Assistents a les conferències fetes dins del període (quan existeixi l'11)."),
        "history.attendees", "count", "people"),

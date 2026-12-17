@@ -20,7 +20,7 @@
       <h2 id="tria-liquidacio">{% translate "Més d'una liquidació té aquest import. Quina és?" %}</h2>
       <div role="radiogroup" aria-labelledby="tria-liquidacio">
         {% for choice in choices %}
-          <label class="casella"><input type="radio" name="liquidacio" value="{{ choice.settlement.pk }}" required> <span><strong class="codi">{{ choice.settlement.provider_code }} · {{ choice.settlement.external_id }}</strong><br><span class="text-2">{% blocktranslate with day=choice.settlement.settled_on|date:"d/m/Y" net=choice.net %}Abonament del {{ day }}, net {{ net }}{% endblocktranslate %}</span></span></label>
+          <label class="casella"><input type="radio" name="liquidacio" value="{{ choice.settlement.pk }}" required> <span><strong>{{ choice.settlement.provider_name }}</strong> · <span class="codi">{{ choice.settlement.external_id }}</span><br><span class="text-2">{% blocktranslate with day=choice.settlement.settled_on|date:"d/m/Y" net=choice.net %}Abonament del {{ day }}, net {{ net }}{% endblocktranslate %}</span></span></label>
         {% endfor %}
       </div>
       <div class="accions">
@@ -31,7 +31,7 @@
   {% else %}
   <dl class="dades-soci">
     {% if line %}<div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept }} · <span class="import">{{ amount }}</span></dd></div>{% endif %}
-    <div><dt>{% translate "Abonament" %}</dt><dd>{{ settlement.settled_on|date:"d/m/Y" }} <span class="codi">{{ settlement.provider_code }} · {{ settlement.external_id }}</span></dd></div>
+    <div><dt>{% translate "Abonament" %}</dt><dd>{{ settlement.settled_on|date:"d/m/Y" }} {{ settlement.provider_name }} · <span class="codi">{{ settlement.external_id }}</span></dd></div>
     <div><dt>{% translate "Cobraments" %}</dt><dd>{{ items }}</dd></div>
     {% if line %}<div><dt>{% translate "Brut" %}</dt><dd><span class="import">{{ gross }}</span></dd></div>{% endif %}
     <div><dt>{% translate "Comissions" %}</dt><dd><span class="import">{{ fees }}</span></dd></div>

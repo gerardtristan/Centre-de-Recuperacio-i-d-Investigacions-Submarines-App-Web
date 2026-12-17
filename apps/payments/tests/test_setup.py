@@ -30,7 +30,7 @@ def test_migrate_creates_the_transit_account_of_a_newly_configured_provider(sett
     settings.PAYMENTS_PROVIDER = "nou_proveidor"
     call_command("migrate", verbosity=0, skip_checks=True)
     call_command("migrate", verbosity=0, skip_checks=True)
-    assert transits("nou_proveidor").get().name == "Trànsit del proveïdor «nou_proveidor»"
+    assert transits("nou_proveidor").get().name == "Trànsit: nou_proveidor"
 
 
 @pytest.mark.parametrize("code", ["", "desconegut"])

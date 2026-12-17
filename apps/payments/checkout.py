@@ -177,7 +177,7 @@ def _abandon_waiting_transfer(charge: Charge, actor) -> None:
     a revisar per tornar-la (LT6)."""
     waiting = PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS, method=TRANSFER)
     for attempt in waiting:
-        attempts.transition(attempt, S.ABANDONED, by=actor, reason="P-136: un altre mètode")
+        attempts.transition(attempt, S.ABANDONED, by=actor, reason="Pagat amb un altre mètode")
 
 
 def _start_transfer(charge: Charge, actor, payer: dict) -> PaymentStart:

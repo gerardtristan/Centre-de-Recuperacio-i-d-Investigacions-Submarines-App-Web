@@ -300,6 +300,7 @@ def submit(
     to = receipt_address(data)
     if send_receipt and to:
         # A l'adreça escrita i sense cap dada de la persona: el mateix text tant si el document
-        # ja existia com si no (CA-M01-02).
-        mail.queue_email(RECEIPT_TEMPLATE, to=to)
+        # ja existia com si no (CA-M01-02). Si no és «per a mi», amb l'avís de l'RGPD, art. 14
+        # (T-DX-265; P-944, B): les dades les pot haver donat una altra persona.
+        mail.queue_email(RECEIPT_TEMPLATE, to=to, third_party=not for_self)
     return JoinOutcome(join_request, created, bool(warning))

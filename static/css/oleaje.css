@@ -55,4 +55,15 @@
 .franja-estat .boto { box-shadow: none; }
 @container cos (min-width: 34rem) {
   .franja-estat-llista li { grid-template-columns: minmax(0, 1fr) auto; }
+  .franja-estat-llista li.franja-estat-fila { display: block; }
+  .franja-fila { grid-template-columns: minmax(0, 1fr) auto; }
 }
+/* MILLORES A2: la fila sencera és un sol enllaç; «Paga ara» o «Ves-hi» és l'aspecte de botó d'un span (no cap botó dins l'enllaç). */
+.franja-fila {
+  display: grid; gap: var(--e-3); align-items: center;
+  padding: var(--e-3); margin: calc(-1 * var(--e-3)); border-radius: var(--r-m);
+  color: inherit; text-decoration: none;
+}
+.franja-fila:hover { background: color-mix(in oklab, var(--c-avis-fons), var(--c-text) 6%); }
+.franja-fila:hover .boto:not(.boto-principal) { background: color-mix(in oklab, var(--neu-base), var(--c-text) 7%); }
+.franja-fila:hover .boto-principal { background: color-mix(in oklab, var(--c-accent), white 8%); }

@@ -394,8 +394,8 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     assert page.evaluate(FILTER_COLUMNS_JS) == 2  # els camps i, al costat, els botons
     shoot_screen(page, folder, "pagaments")
 
-    page.get_by_role("link", name="Tanca").click()
-    page.get_by_role("button", name="Sí, tanca'l").click()
+    page.get_by_role("link", name="Revisa").first.click()
+    page.get_by_role("button", name="Marca com a fallit").click()
     expect(page.locator("[data-errata]")).to_be_focused()
     assert_header(page)
     assert_form_layout(page, errata=True)
@@ -562,9 +562,9 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
 
     title = page.get_by_role("heading", level=1)
     expect(title).to_have_text("Queden 3 línies per conciliar")
-    summary = page.get_by_role("list", name="Resum de la conciliació")
-    expect(summary).to_contain_text("2pendents")
-    expect(summary).to_contain_text("1proposada")
+    summary = page.get_by_role("list", name="Filtra per estat")
+    expect(summary).to_contain_text("2 pendents")
+    expect(summary).to_contain_text("1 proposada")
     panel = page.locator("[data-panell]")
     expect(panel).to_be_hidden()  # sense cap línia oberta, la taula fa tota l'amplada (T-DX-73)
     expect(page.get_by_text("per passar de línia")).to_be_visible()

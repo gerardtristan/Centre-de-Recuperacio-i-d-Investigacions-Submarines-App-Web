@@ -197,6 +197,13 @@ MAP = {
         "apps/activities/views/public_pages.py",
         "templates/activities/public_*.html",
     ),
+    "test_activitats_requisits_fitxa.py": (
+        "apps/activities/views/public_pages.py",
+        "apps/activities/views/member_enrolment.py",
+        "apps/activities/requirements.py",
+        "templates/activities/public_detail.html",
+        "templates/activities/member_enrol.html",
+    ),
     "test_activitats_meves.py": (
         "apps/activities/views/my_activities.py",
         "templates/activities/my_activities.html",
@@ -1033,6 +1040,43 @@ MAP = {
         "apps/grants/services.py",
         "templates/grants/responsible.html",
         "templates/grants/_missatges.html",
+    ),
+    # CF3d: l'opció buida dels desplegables («Tria…», «Cap»; mai «---------»).
+    "test_opcio_buida_cf3d.py": (
+        "templates/django/forms/*",
+        "config/settings/base.py",
+        "apps/treasury/entry_views.py",
+    ),
+    # P0-6a i P0-6b (T-DX-220): la safata «Per revisar» i el tancament d'un pagament a revisar.
+    "test_safata_per_revisar.py": (
+        "apps/payments/templatetags/payments_safata.py",
+        "templates/payments/_safata.html",
+        "templates/accounts/admin_home.html",
+        "apps/payments/return_views.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/review_close.html",
+    ),
+    # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
+    "test_codis_fora_p12b.py": (
+        "apps/dashboard/indicators.py",
+        "apps/core/views/audit.py",
+        "templates/core/audit_log.html",
+        "templates/payments/payments.html",
+        "apps/payments/remittance_views.py",
+        "apps/payments/providers/__init__.py",
+    ),
+    # P2 dashboard (T-DX-220): una adreça, títols sense enllaç, inscripcions per mes, saldos.
+    "test_dashboard_p2.py": (
+        "apps/dashboard/views.py",
+        "apps/dashboard/panels.py",
+        "templates/dashboard/dashboard.html",
+    ),
+    # P2 carril B (T-DX-220): conciliació i moviments sense codis, projectes amb insígnia.
+    "test_p2_carril_b.py": (
+        "templates/treasury/reconciliation.html",
+        "templates/treasury/movements.html",
+        "apps/treasury/views.py",
+        "templates/activities/project_detail.html",
     ),
     # P1-2a (T-DX-220): ajustos sense codis i els 11 ajustos sense nom (P-992 A).
     "test_ajustos_sense_codis_992.py": (

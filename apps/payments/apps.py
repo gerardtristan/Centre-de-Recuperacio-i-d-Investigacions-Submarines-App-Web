@@ -44,6 +44,12 @@ class PaymentsConfig(AppConfig):
             mandates.check_countries,
             normalise=business_settings.canonical_list,
         )
+        # Decisió 121: l'identificador de creditor.
+        business_settings.register_check(
+            mandates.CREDITOR_IDENTIFIER,
+            mandates.check_creditor,
+            normalise=mandates.normalise_creditor,
+        )
 
         # P-131: la configuració del proveïdor demana un codi TOTP nou per desar-la.
         from . import providers

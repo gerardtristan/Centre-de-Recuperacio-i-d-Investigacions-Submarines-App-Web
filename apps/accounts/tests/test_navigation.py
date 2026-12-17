@@ -178,7 +178,8 @@ def test_admin_home_lists_the_same_entries_as_the_menu(login_as, make_admin):  #
     botó sense estil (T-M01-45, punt 4)."""
     response = login_as(make_admin("treasurer"), AREA_ADMIN).get(reverse("administration:home"))
     html = response.content.decode()
-    main = re.search(r"<main.*</main>", html, re.S).group(0)
+    # La safata «Per revisar» (P0-6a) són tasques, no el menú: es compara només la graella.
+    main = re.search(r'<div class="graella-targetes inici-admin">.*?</div>\s', html, re.S)[0]
     loose = {reverse(name) for name in SOLTS}  # T-DX-144: les soltes no són de cap grup
     in_menu = [url for url in menu_links(response)[1:] if url not in loose]  # tot menys «Inici»
     assert re.findall(r'<a href="([^"]+)"', main) == in_menu

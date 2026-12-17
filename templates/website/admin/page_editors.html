@@ -5,7 +5,7 @@
 {% block content %}
   <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
   <h1>{% blocktranslate with title=page.title %}Qui edita «{{ title }}»{% endblocktranslate %}</h1>
-  <p class="text-2">{% translate "Només per als comptes amb WP1a o WP1b «per pàgina». Qui té «Sí» ja pot editar totes les pàgines." %}</p>
+  <p class="text-2">{% translate "Només per als comptes que poden editar o publicar pàgines «per pàgina». Qui té «Sí» ja pot editar totes les pàgines." %} <a href="{% url 'administration:permission_matrix' %}">{% translate "Matriu de permisos" %}</a></p>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 
@@ -36,14 +36,14 @@
       <div class="accions"><button class="boto" type="submit">{% translate "Mostra el resum" %}</button></div>
     </form>
   {% elif not current %}
-    <p>{% translate "Cap compte no té WP1a ni WP1b «per pàgina»: es dona a la matriu de permisos." %}</p>
+    <p>{% translate "Cap compte no pot editar ni publicar pàgines «per pàgina»: es dona a la matriu de permisos." %}</p>
   {% endif %}
 
   {% if change %}
     <section class="targeta" aria-labelledby="resum-titol">
       <h2 id="resum-titol">{% translate "Què canviarà" %}</h2>
       <ul>
-        <li>{% if change.0 %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} podrà editar (i, si té WP1b, publicar) «{{ title }}».{% endblocktranslate %}{% else %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} ja no podrà editar ni publicar «{{ title }}».{% endblocktranslate %}{% endif %}</li>
+        <li>{% if change.0 %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} podrà editar (i, si pot publicar pàgines, publicar) «{{ title }}».{% endblocktranslate %}{% else %}{% blocktranslate with username=change.1.login title=page.title %}{{ username }} ja no podrà editar ni publicar «{{ title }}».{% endblocktranslate %}{% endif %}</li>
         <li>{% translate "Té efecte a la petició següent del compte." %}</li>
       </ul>
       <h3>{% translate "1 compte afectat" %}</h3>

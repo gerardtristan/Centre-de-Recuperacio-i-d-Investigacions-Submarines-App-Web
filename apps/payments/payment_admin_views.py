@@ -28,7 +28,7 @@ from apps.core.charges import euros
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required
 
-from . import reviews
+from . import providers, reviews
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
 VIEW = "payments.view"  # B6
@@ -127,7 +127,12 @@ def payments_view(request):
         "closed_shown": CLOSED_SHOWN,
         "can_close": can_close,
         "events": [
-            {"event": e, "amount": euros(e.amount_cents) if e.amount_cents is not None else ""}
+            {
+                "event": e,
+                "amount": euros(e.amount_cents) if e.amount_cents is not None else "",
+                "provider": providers.NAMES.get(e.provider_code, e.provider_code),
+                "type": providers.STATUS_LABELS.get(e.event_type, e.event_type),
+            }
             for e in events
         ],
         "receipts": receipts,
@@ -162,10 +167,10 @@ class CloseForm(forms.Form):
                 c for c in self.fields["outcome"].choices if c[0] != ReviewClosure.Outcome.PAID
             ]
 
+    # P0-6b: arriba del botó que es prem («Marca com a pagat» o «Marca com a fallit»).
     outcome = forms.ChoiceField(
         label=_("Què ha passat"),
         choices=[(o.value, OUTCOME_LABELS[o]) for o in ReviewClosure.OUTCOMES],
-        widget=forms.RadioSelect,
         error_messages={"required": _("Tria si s'ha pagat o ha fallat.")},
     )
     note = forms.CharField(
@@ -214,7 +219,26 @@ def review_close_view(request, attempt_id):
             return redirect("administration:payments_list")
     context = {"row": _row(attempt, has_perm(request.user, NAMES)), "form": form}
     context["can_pay"] = can_pay
+    # P0-6b: el que ha notificat el proveïdor per a l'ordre, al costat del que s'esperava.
+    notified = _notified(attempt)
+    context["notified"] = notified
+    if notified and notified.amount_cents is not None:
+        context["notified_amount"] = euros(notified.amount_cents)
     return render(request, "payments/review_close.html", context)
+
+
+def _notified(attempt):
+    """La notificació més recent de l'ordre de l'intent (com la casa `processing`: proveïdor i
+    ordre), o `None` si no n'hi ha cap (per exemple, la xarxa de seguretat l'ha consultada)."""
+    if not attempt.provider_order_id:
+        return None
+    return (
+        ProviderEvent.objects.filter(
+            provider_code=attempt.provider_code, order_id=attempt.provider_order_id
+        )
+        .order_by("-received_at", "-pk")
+        .first()
+    )
 
 
 class ChargeReviewForm(forms.Form):

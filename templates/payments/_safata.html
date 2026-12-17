@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Safata «Per revisar» (P0-6a; P-983 = A): els comptadors de Deposito (§6.17), cadascun només si el servidor l'ha calculat amb el permís de la pantalla on porta. Un enllaç no és cap control: la pantalla torna a demanar el permís. Només xifres. Un comptador a 0 no es mostra; si tots són a 0, una sola frase sense enllaços (l'amagat és visual: el permís es torna a comprovar a cada pantalla). #}
+{% if counters %}
+  <section class="targeta" aria-labelledby="per-revisar">
+    <h2 id="per-revisar">{% translate "Per revisar" %}</h2>
+    {% if counters.review or counters.events or counters.receipts or counters.returns %}
+    <ul class="deposito-comptadors">
+      {% if counters.review %}<li class="es-pendent"><a href="{% url 'administration:payments_list' %}#pagaments-a-revisar"><b>{{ counters.review }}</b> <span>{% blocktranslate count n=counters.review %}pagament a revisar{% plural %}pagaments a revisar{% endblocktranslate %}</span></a></li>{% endif %}
+      {% if counters.events %}<li class="es-pendent"><a href="{% url 'administration:payments_list' %}#notificacions-sense-intent"><b>{{ counters.events }}</b> <span>{% blocktranslate count n=counters.events %}notificació sense intent{% plural %}notificacions sense intent{% endblocktranslate %}</span></a></li>{% endif %}
+      {% if counters.receipts %}<li class="es-pendent"><a href="{% url 'administration:payments_list' %}#transferencies-sense-rebut"><b>{{ counters.receipts }}</b> <span>{% blocktranslate count n=counters.receipts %}transferència sense rebut{% plural %}transferències sense rebut{% endblocktranslate %}</span></a></li>{% endif %}
+      {% if counters.returns %}<li class="es-pendent"><a href="{% url 'administration:payments_returns' %}"><b>{{ counters.returns }}</b> <span>{% blocktranslate count n=counters.returns %}retornat per decidir{% plural %}retornats per decidir{% endblocktranslate %}</span></a></li>{% endif %}
+    </ul>
+    {% else %}
+    <p>{% translate "Res per revisar ara." %}</p>
+    {% endif %}
+  </section>
+{% endif %}

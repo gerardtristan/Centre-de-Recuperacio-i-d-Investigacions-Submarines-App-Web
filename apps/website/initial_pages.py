@@ -76,5 +76,5 @@ def load(actor, photos: dict | None = None) -> dict:
                             **target)  # fmt: skip
             made["links"] += 1
     if menus.current_chrome() is None:
-        menus.save_chrome(actor=actor, note="Pàgines inicials (T-M07-37)", **CHROME)
+        menus.save_chrome(actor=actor, note="Pàgines inicials", **CHROME)
     return made

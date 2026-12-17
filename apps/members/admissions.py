@@ -17,7 +17,7 @@ Aprovar:
     `fees.issue_annual_fee` (número d'ordre de la P-54, sortida E), venciment el dia de
     l'aprovació; passa a actiu quan es confirma el pagament (`services.on_fee_paid`);
   - un exempt per edat (068, P-57 opció 1) passa a «actiu» en aprovar-lo, sense quota ni càrrec
-    de 0 €, amb el motiu «Sense quota exigible (RN-M01-65)» i amb carnet (Q-001, Q-002).
+    de 0 €, amb el motiu «Sense quota exigible» (RN-M01-65) i amb carnet (Q-001, Q-002).
 - **Acceptacions (Q-044):** les del sol·licitant passen a `core.Consent` amb la versió exacta que
   va acceptar i la referència a la sol·licitud; les del representant es queden a la sol·licitud,
   excepte el consentiment d'imatges d'un menor de 14 anys, que va a la persona del menor amb el
@@ -99,7 +99,7 @@ APPROVED = "members.join_request.approved"
 REJECTED = "members.join_request.rejected"
 MEMBER_CREATED = "members.member_created"
 REJECTION_TEMPLATE = "alta-rebutjada"
-EXEMPT_REASON = "Sense quota exigible (RN-M01-65)"
+EXEMPT_REASON = "Sense quota exigible"  # RN-M01-65
 
 S = Member.Status
 R = MemberRequest.Status
@@ -295,6 +295,30 @@ def _grant_applicant_acceptances(join_request, *, by, request) -> int:
     return len(accepted)
 
 
+def _request_newsletter(join_request, person) -> bool:
+    """P-994 (decisió 120, opció A, provisional): el butlletí que el sol·licitant va acceptar
+    demana la doble confirmació al seu correu de contacte, només amb el butlletí encès (ho mira
+    el servei del 07). El del representant d'un menor de 14 anys es queda a la sol·licitud (Q-044),
+    i sense correu propi no s'hi envia res (no es fa servir el del representant)."""
+    from apps.website import newsletter
+
+    acceptance = (
+        JoinAcceptance.objects.filter(
+            request=join_request,
+            accepted_by=JoinAcceptance.AcceptedBy.APPLICANT,
+            legal_text__kind=newsletter.TEXT_KIND,
+        )
+        .select_related("legal_text")
+        .first()
+    )
+    if acceptance is None or not person.contact_email:
+        return False
+    subscription = newsletter.request_from_join(
+        person.contact_email, legal_text=acceptance.legal_text
+    )
+    return subscription is not None
+
+
 def _update_contact(join_request, *, by, request) -> list[str]:
     """Q-042: només si qui aprova ho ha triat i la sol·licitud porta contacte nou."""
     values = {}
@@ -372,6 +396,7 @@ def approve_join(
         birth_copied = person.birth_date is None and persons.set_birth_date(
             person, current.birth_date, by=by, request=request, source="join_request"
         )
+        newsletter_requested = _request_newsletter(current, person)
 
         audit.record(
             APPROVED,
@@ -391,6 +416,7 @@ def approve_join(
                 "annual_fee_id": fee.pk if fee else None,
                 "consents_granted": granted,
                 "contact_updated": contact,
+                "newsletter_requested": newsletter_requested,
             },
             request=request,
         )

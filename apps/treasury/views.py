@@ -53,7 +53,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.core import audit, charges
 from apps.core.charges import euros
-from apps.core.imports import statement_lines
+from apps.core.imports import bank_statement, statement_lines
 from apps.core.models import AuditEntry, Department
 from apps.core.permissions import has_perm, permission_required
 
@@ -182,7 +182,13 @@ def movements_view(request):
         for m in page
     ]
     can_export = has_perm(request.user, EXPORT)
-    context = {"form": form, "page": page, "rows": rows, "can_export": can_export}
+    context = {
+        "form": form,
+        "page": page,
+        "rows": rows,
+        "can_export": can_export,
+        "can_reverse": can_reverse,
+    }
     return render(request, "treasury/movements.html", context)
 
 
@@ -358,7 +364,11 @@ def reconciliation_view(request):
         .prefetch_related("proposed_charges__person")
         .order_by("-statement_line__value_date", "-statement_line__pk")
     )
-    page = Paginator(states, PER_PAGE).get_page(request.GET.get("pagina"))
+    S = StatementLineState.Status
+    # P2 (T-DX-220): les fitxes dels comptadors filtren; els comptadors són sempre del total.
+    status = request.GET.get("estat") if request.GET.get("estat") in S.values else None
+    listed = states.filter(status=status) if status else states
+    page = Paginator(listed, PER_PAGE).get_page(request.GET.get("pagina"))
     counts = dict(states.order_by().values_list("status").annotate(Count("pk")))
     live = {
         found.statement_line_id: found
@@ -381,8 +391,9 @@ def reconciliation_view(request):
         }
         for state in page
     ]
-    S = StatementLineState.Status
     context = {
+        "status": status,
+        "status_label": S(status).label if status else "",
         "page": page,
         "rows": rows,
         "counts": {status: counts.get(status, 0) for status in S.values},
@@ -390,6 +401,7 @@ def reconciliation_view(request):
         "can_reconcile": has_perm(request.user, reconciliation.RECONCILE, write=True),
         "can_exclude": has_perm(request.user, reconciliation.EXCLUDE, write=True),
         "can_review": has_perm(request.user, reconciliation.REVIEW),
+        "can_import": has_perm(request.user, bank_statement.PERMISSION),
     }
     return render(request, "treasury/reconciliation.html", context)
 

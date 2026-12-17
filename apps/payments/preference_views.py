@@ -91,7 +91,8 @@ def fee_method_view(request):
         FeeMethod.SAVED_CARD if FeeMethod.SAVED_CARD in offered else FeeMethod.DIRECT_DEBIT
     )
     preference = preferences.current(member)
-    chosen = preference.method if preference else None
+    # El mètode que val és el del servei (F8): amb el mandat inactiu, cap (P-195; L-M05a-06).
+    chosen = preferences.fee_payment_method(member)
     options = [
         {
             "value": method,
@@ -104,6 +105,7 @@ def fee_method_view(request):
     ]
     context = {
         "preference": preference,
+        "method": chosen,
         "mandate": preferences.active_mandate(member),
         "options": options,
     }

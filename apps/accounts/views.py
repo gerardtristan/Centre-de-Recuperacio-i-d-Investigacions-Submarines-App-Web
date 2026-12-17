@@ -52,6 +52,7 @@ from .security import (
     serialized_attempts,
 )
 from .sessions import (
+    ENTRY_CHROME,
     clear_pending,
     complete_login,
     delete_session_hint,
@@ -60,6 +61,7 @@ from .sessions import (
     pending_next,
     safe_next,
     second_factor_done,
+    session_area_is_valid,
     signed_in_member_goes_to,
     start_pending,
 )
@@ -100,6 +102,8 @@ def _code_failed(request, area, account):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def login_view(request, area):
+    if request.method == "GET" and session_area_is_valid(request, area):
+        return redirect(HOME[area])  # qui ja ha entrat a aquesta àrea no necessita l'entrada
     google.forget(request)  # T-M01-54: sortir del flux de Google no deixa res a la sessió
     form = LoginForm(area, request.POST or None)
     error = None
@@ -128,6 +132,7 @@ def login_view(request, area):
         request,
         "accounts/login.html",
         {
+            **ENTRY_CHROME,
             "form": form,
             "error": error,
             "area": area,
@@ -178,7 +183,11 @@ def login_totp_view(request, area):
             clear_pending(request)
             return redirect(_url(area, "login"))
         error = BAD_CODE
-    return render(request, "accounts/login_totp.html", {"form": form, "error": error, "area": area})
+    return render(
+        request,
+        "accounts/login_totp.html",
+        {**ENTRY_CHROME, "form": form, "error": error, "area": area},
+    )
 
 
 @login_not_required
@@ -226,6 +235,7 @@ def totp_enrol_view(request):
         request,
         "accounts/totp_enrol.html",
         {
+            **ENTRY_CHROME,
             "form": form,
             "error": error,
             "qr_svg": totp.qr_svg(totp.provisioning_uri(device)),
@@ -269,7 +279,9 @@ def temporary_password_change_view(request):
                 account.save(update_fields=["password", "password_temporary_until", "updated_at"])
             complete_login(request, account, area)
             return redirect(safe_next(request, next_url) or reverse(HOME[area]))
-    return render(request, "accounts/temporary_password_change.html", {"form": form})
+    return render(
+        request, "accounts/temporary_password_change.html", {**ENTRY_CHROME, "form": form}
+    )
 
 
 @login_not_required
@@ -349,7 +361,7 @@ def verify_email_view(request):
     if state == "invalid":
         request.session.pop(email_links.VERIFY_SESSION_KEY, None)
     # T-M01-53: si el compte es va crear en aquest navegador, l'entrada torna on volia anar.
-    context = {"state": state, "form": form, "texts": texts,
+    context = {**ENTRY_CHROME, "state": state, "form": form, "texts": texts,
                "next": request.session.get("signup_next", "")}  # fmt: skip
     return _same_origin_referrer(render(request, "accounts/verify_email.html", context))
 
@@ -432,9 +444,11 @@ def password_reset_request_view(request):
     if request.method == "POST" and form.is_valid():
         email_links.request_password_reset(request, form.cleaned_data["email"])
         return render(
-            request, "accounts/password_reset_request.html", {"sent": _reset_sent_message()}
+            request,
+            "accounts/password_reset_request.html",
+            {**ENTRY_CHROME, "sent": _reset_sent_message()},
         )
-    return render(request, "accounts/password_reset_request.html", {"form": form})
+    return render(request, "accounts/password_reset_request.html", {**ENTRY_CHROME, "form": form})
 
 
 @login_not_required
@@ -459,7 +473,7 @@ def resend_verification_view(request):
     return render(
         request,
         "accounts/resend_verification.html",
-        {"message": message, "sent": bool(sent), "expired": not sent},
+        {**ENTRY_CHROME, "message": message, "sent": bool(sent), "expired": not sent},
     )
 
 
@@ -483,7 +497,11 @@ def password_reset_view(request):
         request.session.pop(email_links.RESET_SESSION_KEY, None)
     state = "done" if result.done else "ready" if result.account else "invalid"
     return _same_origin_referrer(
-        render(request, "accounts/password_reset.html", {"state": state, "form": result.form})
+        render(
+            request,
+            "accounts/password_reset.html",
+            {**ENTRY_CHROME, "state": state, "form": result.form},
+        )
     )
 
 
@@ -509,7 +527,11 @@ def invitation_view(request):
     if state != "ready":
         request.session.pop(invitations.SESSION_KEY, None)
     return _same_origin_referrer(
-        render(request, "accounts/invitation.html", {"state": state, "form": result.form})
+        render(
+            request,
+            "accounts/invitation.html",
+            {**ENTRY_CHROME, "state": state, "form": result.form},
+        )
     )
 
 

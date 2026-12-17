@@ -123,7 +123,7 @@ def test_ca_m08_14_opening_every_panel_writes_nothing(make_admin):  # noqa: F811
     with CaptureQueriesContext(connection) as queries:
         for panel in ("general", "economic", "activity", "members", "communication"):
             url = reverse("administration:dashboard_panel", args=[panel])
-            assert client.get(url).status_code == 200
+            assert client.get(url, follow=True).status_code == 200  # general: 302 a l'adreça única
     writes = [
         q["sql"]
         for q in queries

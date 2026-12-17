@@ -34,7 +34,7 @@ from . import email_links, limits, tokens
 from .forms import RecoveryRequestForm
 from .models import Account
 from .security import AREA_PERSONAL
-from .sessions import complete_login, start_pending
+from .sessions import ENTRY_CHROME, complete_login, start_pending
 from .views import _no_referrer, _same_origin_referrer
 
 USED = "auth.email_login_used"
@@ -63,7 +63,7 @@ def email_login_request_view(request):
     _enabled()
     if request.method == "GET" and request.session.pop(SENT_KEY, False):
         minutes = int(tokens.EMAIL_LOGIN.max_age.total_seconds() // 60)
-        context = {"sent": True, "minutes": minutes}
+        context = {**ENTRY_CHROME, "sent": True, "minutes": minutes}
         return render(request, "accounts/email_login_request.html", context)
     form = RecoveryRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -73,7 +73,7 @@ def email_login_request_view(request):
         response = redirect("accounts:email_login_request")
         response.status_code = 303
         return response
-    return render(request, "accounts/email_login_request.html", {"form": form})
+    return render(request, "accounts/email_login_request.html", {**ENTRY_CHROME, "form": form})
 
 
 @login_not_required
@@ -94,7 +94,7 @@ def email_login_view(request):
     if request.user.is_authenticated:
         # Revisió H: un enllaç no substitueix mai una sessió oberta (ni la d'un altre compte).
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
-        return render(request, "accounts/email_login.html", {"state": "signed_in"})
+        return render(request, "accounts/email_login.html", {**ENTRY_CHROME, "state": "signed_in"})
     form = RecoveryRequestForm(request.POST or None)
     if request.method == "POST":
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
@@ -125,7 +125,7 @@ def email_login_view(request):
         request.session.pop(email_links.LOGIN_SESSION_KEY, None)
     # Revisió H: el correu emmascarat, perquè ningú no entri sense saber-ho al compte d'un altre.
     masked = mask_email(account.login) if state == "ready" else ""
-    context = {"state": state, "masked": masked, "form": RecoveryRequestForm()}
+    context = {**ENTRY_CHROME, "state": state, "masked": masked, "form": RecoveryRequestForm()}
     context["ask_email"] = state == "ready" and not _asked_here(request, account)
     response = render(request, "accounts/email_login.html", context)
     return _same_origin_referrer(response)

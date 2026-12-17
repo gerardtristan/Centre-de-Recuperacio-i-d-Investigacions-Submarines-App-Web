@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{# T-M02-11 (M02-8; CA-M02-06, 12, 13, 28 i 29): inscripció des de l'àrea personal. La persona és sempre la del compte. Abans d'enviar veu el preu que li toca i els requisits: un que bloqueja no deixa inscriure's; un avís queda a la inscripció perquè el revisi el responsable. Amb càrrec, porta a pagar (05b). Cap dada d'altres persones. #}
+{# T-M02-11 (M02-8; CA-M02-06, 12, 13, 28 i 29): inscripció des de l'àrea personal. La persona és sempre la del compte. Abans d'enviar veu el preu que li toca i els requisits: un que bloqueja no deixa inscriure's; un avís queda a la inscripció perquè el revisi el responsable. Amb càrrec, porta a pagar (05b). Una activitat tancada no arriba aquí (P0-4: la vista torna a la fitxa). Cap dada d'altres persones. #}
 {% block title %}{% translate "Inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% endblock %}
 {% block content %}
@@ -19,8 +19,6 @@
     </div>
   {% elif not can_enrol %}
     <div class="avis avis-avis" role="status">{% translate "Aquesta activitat és només per a socis." %}</div>
-  {% elif not activity.registration_open %}
-    <div class="avis avis-avis" role="status">{% translate "Aquesta activitat no té les inscripcions obertes." %}</div>
   {% else %}
     {% if check.checks %}
       <section aria-labelledby="requisits-titol">

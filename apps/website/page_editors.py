@@ -47,7 +47,7 @@ def _check(by, note: str) -> str:
 def assign(page: Page, account: Account, *, by, note: str) -> PageEditor:
     note = _check(by, note)
     if account not in candidates():
-        raise ValidationError(_("Aquest compte no té WP1a ni WP1b «per pàgina»."))
+        raise ValidationError(_("Aquest compte no pot editar ni publicar pàgines «per pàgina»."))
     editor, created = PageEditor.objects.get_or_create(page=page, account=account)
     if not created:
         raise ValidationError(_("No s'ha desat res: ja la tenia assignada."))

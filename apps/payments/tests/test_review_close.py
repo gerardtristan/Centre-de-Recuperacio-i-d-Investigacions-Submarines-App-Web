@@ -64,6 +64,20 @@ def test_the_list_links_to_the_close_page(treasurer, to_review):  # noqa: F811
     assert close_url(to_review) in html(client_for(treasurer))
 
 
+def test_the_full_list_also_links_a_row_to_review(treasurer, to_review):  # noqa: F811
+    # La taula «Tots els intents» porta el mateix «Revisa» que la de dalt (dues vegades al total).
+    page = html(client_for(treasurer))
+    assert page.count(f'href="{close_url(to_review)}"') == 2
+    done = reviews.close(to_review, outcome=FAILED, note=NOTE, by=treasurer)
+    assert done and close_url(to_review) not in html(client_for(treasurer))  # ja no és «a revisar»
+
+
+def test_the_full_list_has_no_review_link_without_edit(treasurer, to_review, monkeypatch):  # noqa: F811
+    # Amagar-lo no és el control (la ruta demana B6 amb edició); aquí només es veu que no surt.
+    monkeypatch.setattr(payment_admin_views, "has_perm", lambda *args, **kwargs: False)
+    assert close_url(to_review) not in html(client_for(treasurer))
+
+
 def test_service_refuses_without_the_permission(make_admin, to_review):  # noqa: F811
     with pytest.raises(Http404):
         reviews.close(to_review, outcome=FAILED, note=NOTE, by=make_admin(R.SECRETARY))
@@ -275,7 +289,7 @@ def test_paid_needs_the_manual_payment_permission(make_admin, to_review):  # noq
     admin = make_admin(R.ADMINISTRATOR)
     client = client_for(admin)
     page = client.get(close_url(to_review)).content.decode()
-    assert "«Pagat» no està disponible" in page and 'value="paid"' not in page
+    assert "Això ho fa el tresorer" in page and 'value="paid"' not in page
     response = client.post(close_url(to_review), {"outcome": PAID, "note": NOTE})
     assert response.status_code == 200 and not ReviewClosure.objects.exists()
     with pytest.raises(Http404):
@@ -305,7 +319,7 @@ def test_a_16b_closure_is_still_open_and_can_be_decided(treasurer, to_review):  
     )
     page = html(client_for(treasurer))
     assert "1 intent de pagament a revisar" in page
-    assert "(tancat sense decisió, T-M05b-16b)" in page and "(tancat sense decisió)" in page
+    assert page.count("(tancat sense decisió)") == 2 and "T-M05b-16b" not in page
     assert close_url(to_review) in page
     reviews.close(to_review, outcome=FAILED, note=NOTE, by=treasurer)
     page = html(client_for(treasurer))

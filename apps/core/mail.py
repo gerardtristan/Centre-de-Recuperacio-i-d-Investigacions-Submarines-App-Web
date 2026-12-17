@@ -194,13 +194,22 @@ def _check_headers(headers) -> None:
 
 
 def queue_email(
-    template: str, *, to: str, person: Person | None = None, context=None, headers=None
+    template: str,
+    *,
+    to: str,
+    person: Person | None = None,
+    context=None,
+    headers=None,
+    third_party: bool = False,
 ) -> OutgoingEmail | None:
     """Genera el correu i el posa a la cua. Torna el registre de l'enviament, o `None` si la
     persona és anonimitzada (RN-A14).
 
     `person` decideix la llengua; sense persona (p. ex. un correu de prova), el català.
     `headers`: només les de `ALLOWED_HEADERS` (la baixa d'un clic, T-M07-33).
+    `third_party` (T-DX-265; P-944, opció B): les dades de la persona les pot haver donat una
+    altra. Si és el primer correu de la persona (o no n'hi ha, com al rebut de l'alta, que surt
+    un sol cop), s'hi afegeix el paràgraf editable `texts.NOTICE` (RGPD, art. 14.3.b).
     """
     if not _TEMPLATE_NAME.match(template):
         raise ValueError(f"Nom de plantilla no vàlid: «{template}».")
@@ -222,6 +231,9 @@ def queue_email(
     else:
         language = _template_language(template, wanted)
         subject, body_text, body_html = _render(template, language, context)
+    if third_party and (person is None or not OutgoingEmail.objects.filter(person=person).exists()):
+        # Només al text: cap correu amb part HTML no el demana (la del correu de prova).
+        body_text = body_text.rstrip("\n") + "\n\n" + texts.notice(language)
 
     # La tasca s'importa aquí: `tasks` importa aquest mòdul.
     from .tasks import send_email

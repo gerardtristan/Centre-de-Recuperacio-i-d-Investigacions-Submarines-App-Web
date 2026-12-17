@@ -12,15 +12,18 @@
 from datetime import datetime, time, timedelta
 
 from django import forms
+from django.apps import apps
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from ..audit import Action as A
 from ..models import AuditEntry, Person
 from ..permissions import has_perm, request_permissions
 
@@ -29,6 +32,91 @@ MEMBER_ENTRIES = "members.audit.view"  # P20
 MEMBER_ACTION_PREFIX = "members."
 PER_PAGE = 50
 HIDDEN = _("ocult")
+
+# Accions en paraules (P1-2b). shortcut: les que no hi són surten amb la clau; s'hi afegeixen a
+# mesura que surtin al registre, o cada mòdul hi registrarà les seves si en calen moltes més.
+ACTION_LABELS = {
+    A.LOGIN_SUCCEEDED: _("Ha entrat"),
+    A.LOGIN_FAILED: _("Entrada fallida"),
+    A.ACCOUNT_LOCKED: _("Compte bloquejat per intents"),
+    A.IP_BLOCKED: _("Adreça bloquejada per intents"),
+    A.LOGOUT: _("Ha sortit"),
+    A.TOTP_ENROLLED: _("Ha activat el doble factor"),
+    A.TOTP_RESET: _("Doble factor restablert"),
+    A.TOTP_DISABLED: _("Doble factor desactivat"),
+    A.RESET_NOTICE: _("Avís de restabliment enviat"),
+    A.RECOVERY_CODE_USED: _("Ha fet servir un codi de recuperació"),
+    A.EMAIL_VERIFIED: _("Correu verificat"),
+    A.LOGIN_EMAIL_CHANGED: _("Correu d'entrada canviat"),
+    A.EMAIL_LINK_SENT: _("Enllaç d'entrada enviat"),
+    A.EMAIL_LINK_LIMITED: _("Enllaç d'entrada limitat"),
+    A.PASSWORD_RESET: _("Contrasenya restablerta"),
+    A.PASSWORD_RESET_BY_ADMIN: _("Contrasenya restablerta per un administrador"),
+    A.PASSWORD_CHANGED: _("Contrasenya canviada"),
+    A.ROLE_ASSIGNED: _("Rol assignat"),
+    A.ROLE_REMOVED: _("Rol retirat"),
+    A.PERMISSION_CHANGED: _("Permís canviat"),
+    A.ADMIN_ACCOUNT_DISABLED: _("Compte d'administrador desactivat"),
+    A.FILE_URL_ISSUED: _("Enllaç a un fitxer"),
+    A.FILE_DELETED: _("Fitxer esborrat"),
+    A.FILE_OPENED: _("Fitxer obert"),
+    A.FILE_MOVED: _("Fitxer mogut"),
+    A.EMAIL_LIMIT_ALERT: _("Avís del límit diari de correus"),
+    A.CLUBER_PREVIEW: _("Importació de Cluber: vista prèvia"),
+    A.CLUBER_IMPORT_CONFIRMED: _("Importació de Cluber confirmada"),
+    A.BANK_STATEMENT_PREVIEW: _("Extracte del banc: vista prèvia"),
+    A.BANK_STATEMENT_CONFIRMED: _("Extracte del banc confirmat"),
+    A.BANK_STATEMENT_UNDONE: _("Extracte del banc desfet"),
+    A.JOIN_REQUEST_CREATED: _("Sol·licitud d'alta"),
+    A.JOIN_REQUEST_LIMITED: _("Sol·licitud d'alta limitada"),
+    A.MEMBERS_EXPORTED: _("Llista de socis exportada"),
+    A.PROFILE_UPDATED: _("Perfil actualitzat pel soci"),
+    A.ERASURE_REQUESTED: _("Esborrat de dades demanat"),
+    A.ERASURE_APPROVED: _("Esborrat de dades aprovat"),
+    A.ERASURE_REJECTED: _("Esborrat de dades rebutjat"),
+    A.ERASURE_EXECUTED: _("Dades esborrades"),
+    A.ERASURE_OWN_REJECTED: _("Esborrat propi rebutjat"),
+    A.EXPORT_REQUESTED: _("Còpia de les dades demanada"),
+    A.ACCOUNT_DISABLED_BY_ERASURE: _("Compte desactivat per l'esborrat"),
+    A.PERSONAL_AREA_NOT_FOUND: _("Accés a una fitxa d'un altre soci"),
+    "persons.updated": _("Dades de la persona canviades"),
+    "members.member_created": _("Soci creat"),
+    "members.status_changed": _("Estat del soci canviat"),
+    "members.type_changed": _("Tipus de soci canviat"),
+    "members.join_request.approved": _("Alta aprovada"),
+    "members.join_request.rejected": _("Alta rebutjada"),
+    "members.card.issued": _("Carnet emès"),
+    "members.card.revoked": _("Carnet revocat"),
+    "members.fee.generated": _("Quota generada"),
+    "charges.created": _("Càrrec creat"),
+    "charges.status_changed": _("Estat del càrrec canviat"),
+    "settings.changed": _("Ajust canviat"),
+    "settings.change_denied": _("Canvi d'ajust denegat"),
+    "website.page_review_requested": _("Revisió d'una pàgina demanada"),
+    "website.page_published": _("Pàgina publicada"),
+    "website.page_retired": _("Pàgina retirada"),
+    "website.page_recovered": _("Pàgina recuperada"),
+    "website.chrome_saved": _("Menú i peu de la web desats"),
+}
+
+
+def action_label(action: str) -> str:
+    return ACTION_LABELS.get(action, action)
+
+
+def target_label(target_type: str) -> str:
+    """«core.setting» → «Ajust», amb el nom del model; un tipus desconegut, tal com és."""
+    try:
+        return capfirst(apps.get_model(target_type)._meta.verbose_name)
+    except (LookupError, ValueError):
+        return target_type
+
+
+def _value(value):
+    if isinstance(value, bool):
+        return _("Sí") if value else _("No")
+    return value
+
 
 # Camps amb permís de camp: el valor només el veu qui té el permís (C1, C2).
 _FIELD_PERMISSIONS = {
@@ -75,9 +163,10 @@ class AuditFilterForm(forms.Form):
     def __init__(self, data, *, visible):
         super().__init__(data)
         # Només els valors que el lector ja pot veure: un valor manipulat és «opció no vàlida».
-        for name in ("action", "target_type"):
+        for name, label in (("action", action_label), ("target_type", target_label)):
             values = visible.exclude(**{name: ""}).order_by(name).values_list(name, flat=True)
-            self.fields[name].choices = [("", _("Totes"))] + [(v, v) for v in values.distinct()]
+            choices = [(v, label(v)) for v in values.distinct()]
+            self.fields[name].choices = [("", _("Totes"))] + choices
 
     def clean(self):
         data = super().clean()
@@ -128,8 +217,10 @@ def _row(entry, *, perms, user, show_ip):
     hidden = code is not None and not has_perm(user, code, permissions=perms)
     return {
         "entry": entry,
-        "old": HIDDEN if hidden and entry.old_value is not None else entry.old_value,
-        "new": HIDDEN if hidden and entry.new_value is not None else entry.new_value,
+        "action": action_label(entry.action),
+        "target": target_label(entry.target_type),
+        "old": HIDDEN if hidden and entry.old_value is not None else _value(entry.old_value),
+        "new": HIDDEN if hidden and entry.new_value is not None else _value(entry.new_value),
         "ip": entry.ip_address if show_ip else None,
     }
 
