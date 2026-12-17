@@ -1947,3 +1947,13 @@ noves:
     perque: >-
       Estalvia anar i tornar entre pantalles quan només es vol saber qui és una persona; el permís es continua comprovant al servidor i els convidats no hi surten.
     data: 2026-12-16
+  P-1115:
+    opcions:
+      A: "Cap fitxer adjunt: qui revisa l'alta mira el document original en persona i marca la casella (com ara)."
+      B: "Un fitxer opcional (foto del document) xifrat, només visible per a qui té el permís de document, i esborrat en resoldre l'alta."
+      C: "Un fitxer obligatori per a menors, xifrat i amb el mateix esborrat."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Una còpia del document d'identitat és una dada personal sensible que ara no es guarda; evitar-la és el més segur i la casella de comprovació ja deixa constància. Si es vol, B es construiria darrere d'un interruptor apagat.
+    data: 2026-12-17
