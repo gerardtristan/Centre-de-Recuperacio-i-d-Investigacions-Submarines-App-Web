@@ -38,6 +38,7 @@
           <div><dt>{% translate "Soci existent" %}</dt><dd>{% blocktranslate with number=row.former.member_number|default:"—" status=row.former.get_status_display %}Número {{ number }} · {{ status }}{% endblocktranslate %}</dd></div>
         {% endif %}
       </dl>
+      <p><a href="{% url 'administration:join_request_detail' jr.pk %}">{% translate "Veure tota la sol·licitud" %}</a> <span class="text-2">{% translate "(dades, textos acceptats i historial)" %}</span></p>
 
       {% if row.matches %}
         <div class="avis avis-avis" role="note">

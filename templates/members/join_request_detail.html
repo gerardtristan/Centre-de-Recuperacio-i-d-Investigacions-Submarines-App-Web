@@ -1,0 +1,103 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# Fitxa d'una alta pendent (volta 3 de MILLORES): tot el que s'ha escrit i acceptat, per poder-la mirar abans d'aprovar-la. Mateixos permisos que la llista: P3a per veure-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Aprovar i rebutjar es fa a la llista. #}
+{% block title %}{% blocktranslate with name=row.person %}Alta: {{ name }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
+{% block solapa %}<meta name="cris-solapa" content="{% translate 'Alta pendent' %} {{ row.request.pk }}">{% endblock %}
+{% block content %}
+  {% with jr=row.request person=row.person %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Altes pendents" %}</p>
+    <h1>{{ person }} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de revisar" %}</span></h1>
+  </header>
+
+  {% if row.matches or row.similar or row.birth_conflict %}
+    <div class="avis avis-avis" role="note">
+      <strong>{% translate "Revisa abans d'aprovar" %}</strong>
+      {% if "document" in row.matches %}{% translate "El document coincideix amb el d'una persona que ja és a la plataforma: les dades de sota són les d'aquella persona, no les que ha escrit qui ha enviat l'alta." %}{% endif %}
+      {% if "email" in row.matches %}{% translate "El correu coincideix amb el d'una altra persona." %}{% endif %}
+      {% if "name_phone" in row.matches %}{% translate "El nom i el telèfon coincideixen amb els d'una altra persona." %}{% endif %}
+      {% if row.similar %}{% translate "Hi ha persones amb el mateix nom, cognoms i data de naixement." %}{% endif %}
+      {% if row.birth_conflict %}{% translate "La data de naixement de la sol·licitud no és la que ja té la persona." %}{% endif %}
+      {% translate "No es fusiona sol. El detall i les caselles de comprovació són a la llista d'altes." %}
+    </div>
+  {% endif %}
+
+  <section class="targeta altes-targeta" aria-labelledby="alta-dades">
+    <h2 id="alta-dades">{% translate "Dades de la persona" %}</h2>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Nom i cognoms" %}</dt><dd>{{ person }}</dd></div>
+      {% if show_birth_date %}<div><dt>{% translate "Data de naixement" %}</dt><dd>{{ row.birth_date|date:"d/m/Y"|default:_("Falta") }}</dd></div>{% endif %}
+      {% if row.age_band %}<div><dt>{% translate "Edat" %}</dt><dd>{{ row.age_band.label }}</dd></div>{% endif %}
+      {% if show_identity %}<div><dt>{% translate "Document" %}</dt><dd class="codi">{{ row.document|default:"—" }}</dd></div>{% endif %}
+      <div><dt>{% translate "Correu" %}</dt><dd>{{ person.contact_email|default:"—" }}</dd></div>
+      <div><dt>{% translate "Telèfon" %}</dt><dd>{{ person.phone|default:"—" }}</dd></div>
+      {% if show_identity %}
+        <div><dt>{% translate "Adreça" %}</dt><dd>{{ person.address|default:"—" }}{% if person.postal_code or person.city %}<br>{{ person.postal_code }} {{ person.city }}{% if person.province %} ({{ person.province }}){% endif %}{% endif %}</dd></div>
+      {% endif %}
+      {% if row.former %}
+        <div><dt>{% translate "Soci existent" %}</dt><dd><a href="{% url 'administration:member_detail' row.former.pk %}">{% blocktranslate with number=row.former.member_number|default:"—" status=row.former.get_status_display %}Número {{ number }} · {{ status }}{% endblocktranslate %}</a></dd></div>
+      {% endif %}
+    </dl>
+    {% if row.new_contact %}
+      <p class="text-2">{% blocktranslate with email=jr.new_contact_email|default:"—" phone=jr.new_contact_phone|default:"—" %}Contacte nou escrit a la sol·licitud: {{ email }} · {{ phone }}{% endblocktranslate %}</p>
+    {% endif %}
+  </section>
+
+  <section class="targeta altes-targeta" aria-labelledby="alta-sollicitud">
+    <h2 id="alta-sollicitud">{% translate "Sol·licitud" %}</h2>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Tipus demanat" %}</dt><dd>{{ jr.requested_type.name }}</dd></div>
+      <div><dt>{% translate "Enviada" %}</dt><dd><time datetime="{{ jr.created_at|date:'c' }}">{{ jr.created_at|date:"d/m/Y H:i" }}</time> · {{ jr.get_channel_display }}</dd></div>
+      {% if jr.request_reason %}<div><dt>{% translate "Motiu" %}</dt><dd>{{ jr.request_reason|linebreaksbr }}</dd></div>{% endif %}
+    </dl>
+    {% if jr.guardian_last_name %}
+      <h3>{% translate "Pare, mare o tutor legal" %}</h3>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Nom" %}</dt><dd>{{ jr.guardian_first_name }} {{ jr.guardian_last_name }}</dd></div>
+        {% if row.guardian_document %}<div><dt>{% translate "Document" %}</dt><dd class="codi">{{ row.guardian_document }}</dd></div>{% endif %}
+        <div><dt>{% translate "Correu" %}</dt><dd>{{ jr.guardian_email|default:"—" }}</dd></div>
+        <div><dt>{% translate "Telèfon" %}</dt><dd>{{ jr.guardian_phone|default:"—" }}</dd></div>
+      </dl>
+    {% endif %}
+  </section>
+
+  <section class="targeta altes-targeta" aria-labelledby="alta-acceptacions">
+    <h2 id="alta-acceptacions">{% translate "Textos legals acceptats" %}</h2>
+    {% if acceptances %}
+      <table class="taula">
+        <thead><tr><th scope="col">{% translate "Text" %}</th><th scope="col">{% translate "Versió" %}</th><th scope="col">{% translate "Qui l'accepta" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
+        <tbody>
+          {% for label, a in acceptances %}
+            <tr>
+              <td data-etiqueta="{% translate 'Text' %}">{{ label }}</td>
+              <td data-etiqueta="{% translate 'Versió' %}">{{ a.legal_text.version }}</td>
+              <td data-etiqueta="{% translate 'Acceptat per' %}">{{ a.get_accepted_by_display }}</td>
+              <td data-etiqueta="{% translate 'Data' %}">{{ a.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-2">{% translate "Aquesta alta no té cap acceptació registrada." %}</p>
+    {% endif %}
+  </section>
+
+  <section class="targeta altes-targeta" aria-labelledby="alta-fitxers">
+    <h2 id="alta-fitxers">{% translate "Fitxers adjunts" %}</h2>
+    <p>{% translate "L'alta no porta cap fitxer: la plataforma no desa còpies del document d'identitat. La comprovació es fa mirant el document original i marcant la casella en aprovar-la." %}</p>
+  </section>
+
+  {% if history %}
+    <section class="targeta altes-targeta" aria-labelledby="alta-historial">
+      <h2 id="alta-historial">{% translate "Altres sol·licituds d'aquesta persona" %}</h2>
+      <ul>
+        {% for other in history %}
+          <li>{{ other.get_kind_display }} · {{ other.get_status_display }} · {{ other.created_at|date:"d/m/Y" }}{% if other.requested_type %} · {{ other.requested_type.name }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <p class="enllacos"><a href="{% url 'administration:join_requests' %}#alta-{{ jr.pk }}">{% if can_resolve %}{% translate "Torna a la llista per aprovar-la o rebutjar-la" %}{% else %}{% translate "Torna a les altes pendents" %}{% endif %}</a></p>
+  {% endwith %}
+{% endblock %}
