@@ -115,8 +115,8 @@ def test_every_menu_route_has_no_parameters_and_a_declared_permission():
 
 def test_every_admin_screen_carries_the_menu_the_account_and_the_logout(login_as, make_admin):  # noqa: F811
     account = make_admin(
-        "administrator", "treasurer", username="marta.adm"
-    )  # M9 només el té el tresorer
+        "administrator", "treasurer", "secretary", username="marta.adm"
+    )  # M9 només el té el tresorer; P21 (carnets físics, T-DX-310), la secretaria
     RolePermission.objects.create(  # DX1 no el té cap rol d'entrada (P-90; T-DX-50)
         role=Role.objects.get(code="administrator"), permission_code=UNDER_CONSTRUCTION, scope="all"
     )

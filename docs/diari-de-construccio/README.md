@@ -839,8 +839,11 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P1-2b permisos](P1-2b-codis-permisos.md) | La matriu de permisos i «Qui edita» sense codis interns | 16/12/2026 07:27 | 556a2698 | 2 noves; 1 e2e adaptada | [A comprovar] |
 | [T-DX-306](T-DX-306.md) | «Documents de recerca» al menú d'administració, només amb AC14 d'edició (P-545) | 16/12/2026 03:51 | ed59be26 | e2e nova | [A comprovar] |
 | [T-DX-307](T-DX-307.md) | «Tria un fitxer» a la importació de titulacions i al document de recerca; desfer, botó de perill (CF3d) | 16/12/2026 04:25 | 54d3b0e1 | e2e nova | [A comprovar] |
+| [T-DX-308](T-DX-308.md) | La fitxa d'un ajust, de la família «Fitxes», i fora `clau-partible` (auditoria CF3e) | 16/12/2026 06:52 | 4bacab9c | e2e nova | [A comprovar] |
+| [T-DX-309](T-DX-309.md) | La insígnia «Protegit» de la matriu de permisos es veu al mòbil | 16/12/2026 07:50 | 43cf05d8 | e2e nova | [A comprovar] |
 | [T-DX-227b](T-DX-227b.md) | Número de carnet i carnet físic darrere d'un interruptor apagat (decisió 119, punts 3 a 7) | 15/12/2026 17:10 | 0393b648 | 16 noves | [A comprovar] |
 | [T-DX-261](T-DX-261.md) | L'inici del soci no posa «Paga ara» a un càrrec amb una targeta sense confirmar i diu «No tornis a pagar», darrere de l'interruptor apagat de la P-982 (auditoria F3, P0-5) | 16/12/2026 07:06 | 81c381aa | 39 unitàries (3 noves) i 3 e2e | [A comprovar] |
+| [T-DX-310](T-DX-310.md) | «Carnets físics» i «Importació de titulacions» al menú | 16/12/2026 08:58 | 5820cd05 | e2e nova | [A comprovar] |
 | [decisio-120](decisio-120.md) | Respostes del propietari del 16/12/2026: tauler (17 preguntes), PR de regles #808, creditor com a ajust (121), 108.1 es manté (P-995), P-997 nova i tasques T-DX-264 a 267 | 16/12/2026 15:46 | d51e2fc5 | cap (document) | [A comprovar] |
 | [T-DX-264](T-DX-264.md) | El butlletí acceptat a l'alta demana la doble confirmació en aprovar-la, darrere de `website.newsletter_enabled` (apagat; P-994 A, decisió 120, auditoria F17) | 16/12/2026 15:55 | 4fc9a55a | 9 unitàries (8 noves) | [A comprovar] |
 | [T-DX-263](T-DX-263.md) | L'identificador de creditor és un ajust d'«Ajustos»; buit, la variable d'entorn (decisió 121, RN-M05a-04) | 16/12/2026 15:47 | 9dd81927 | 15 noves | [A comprovar] |
