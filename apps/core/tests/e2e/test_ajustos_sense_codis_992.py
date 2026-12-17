@@ -33,3 +33,16 @@ def test_the_settings_speak_catalan_and_hide_the_key(page, live_server, transact
     page.get_by_text("Detalls tècnics").click()
     expect(key).to_be_visible()
     review("fitxa-mode-requisits")
+
+
+def test_p_997_the_administrator_changes_a_website_setting(
+    page, live_server, transactional_db, review
+):
+    """P-997 A: l'administrador, sense cap altre rol, edita els ajustos de la web sense cel·la."""
+    admin = make_admin("admin.prova", "administrator")
+    login_admin(page, live_server.url, admin.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:settings_section', args=['website'])}")
+    page.get_by_role("link", name="Canvia: Vídeos de YouTube a la web").click()
+    expect(page.get_by_label("Valor nou")).to_be_visible()
+    review("fitxa-youtube-administrador")

@@ -40,16 +40,24 @@ def test_the_treasurer_sees_every_counter(make_admin, pending):  # noqa: F811
     assert 'id="per-revisar"' in page
     assert "<b>2</b> <span>pagaments a revisar</span>" in page
     assert "<b>1</b> <span>notificació sense intent</span>" in page
-    assert "<b>0</b> <span>transferències sense rebut</span>" in page
-    assert "<b>0</b> <span>retornats per decidir</span>" in page
-    assert reverse("administration:payments_returns") in page
+    assert "transferències sense rebut" not in page  # un comptador a 0 no es mostra
+    assert "retornats per decidir" not in page and "Res per revisar ara." not in page
     assert "Núria" not in page  # només xifres
+
+
+def test_with_everything_at_zero_the_tray_says_so_without_links(make_admin):  # noqa: F811
+    page = home(make_admin(R.TREASURER))
+    assert 'id="per-revisar"' in page and "Res per revisar ara." in page
+    tray = page.split('id="per-revisar"')[1].split("</section>")[0]
+    assert "<b>0</b>" not in page and "<ul" not in tray
+    assert reverse("administration:payments_returns") not in page
 
 
 def test_each_counter_needs_the_permission_of_its_screen(make_admin, pending):  # noqa: F811
     admin = make_admin(R.ADMINISTRATOR)  # B6 sí, B4 no (matriu inicial de la 059)
     page = home(admin)
     assert "pagaments a revisar" in page and "retornats per decidir" not in page
+    assert "Res per revisar ara." not in page
     assert client_for(admin).get(reverse("administration:payments_returns")).status_code == 404
 
 

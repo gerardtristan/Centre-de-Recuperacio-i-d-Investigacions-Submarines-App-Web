@@ -48,6 +48,7 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
     expect(to_review).to_contain_text("L'import de la notificació no quadra (prova)")
     expect(to_review).to_contain_text("Pere Prova Inventat")
     review("pagaments-a-revisar")
+    expect(page.get_by_role("link", name="Revisa")).to_have_count(2)  # A revisar i Tots els intents
 
     page.get_by_label("Estat").select_option(label="En curs")
     page.get_by_role("button", name="Filtra").click()
@@ -66,7 +67,8 @@ def test_treasurer_closes_an_attempt_to_review(page, live_server, transactional_
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
     review("pagaments-llistat")
-    page.get_by_role("link", name="Revisa").click()
+    # N'hi ha un a cada taula (A revisar i Tots els intents).
+    page.get_by_role("link", name="Revisa").first.click()
     expect(page.get_by_role("heading", name="Revisa un pagament")).to_be_visible()
     compared = page.get_by_role("table", name="Què s'esperava i què ha notificat el proveïdor")
     expect(compared).to_contain_text("90,00 €")
@@ -134,7 +136,7 @@ def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactiona
 
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
-    page.get_by_role("link", name="Revisa").click()
+    page.get_by_role("link", name="Revisa").first.click()
     expect(page.get_by_text("Això ho fa el tresorer")).to_be_visible()
     expect(page.get_by_role("button", name="Marca com a pagat")).to_have_count(0)
     expect(page.get_by_role("button", name="Marca com a fallit")).to_be_visible()

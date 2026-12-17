@@ -14,7 +14,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.charges import euros
-from apps.core.permissions import permission_required
+from apps.core.permissions import has_perm, permission_required, request_permissions
+from apps.members import roster
 
 from .. import reports
 from ..models import Activity
@@ -46,7 +47,9 @@ def participants_view(request, pk):
     if request.method == "POST":
         content = reports.participants_csv(activity, viewer=request.user, request=request)
         return _csv(content, f"participants-activitat-{activity.pk}.csv")
-    headers, rows = reports.participants_report(activity, viewer=request.user, request=request)
+    headers, rows, member_ids = reports.participants_table(
+        activity, viewer=request.user, request=request
+    )
     # A la pantalla, el preu en euros (B18); el CSV el deixa en cèntims, per fer-hi càlculs.
     if (cents := _("Preu (cèntims)")) in headers:
         i = headers.index(cents)
@@ -54,7 +57,14 @@ def participants_view(request, pk):
         rows = [[*c[:i], "—" if c[i] is None else euros(c[i]), *c[i + 1 :]] for c in rows]
     # Cada cel·la amb la seva capçalera: a 390 px la taula es llegeix per targetes (data-etiqueta).
     rows = [list(zip(headers, cells, strict=True)) for cells in rows]
-    context = {"activity": activity, "headers": headers, "rows": rows}
+    # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.
+    linked = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
+    links = [linked and pk for pk in member_ids]
+    context = {
+        "activity": activity,
+        "headers": headers,
+        "rows": list(zip(rows, links, strict=True)),
+    }
     return render(request, "activities/report_participants.html", context)
 
 
