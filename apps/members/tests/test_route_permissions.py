@@ -72,6 +72,7 @@ OBJECT_FOR_PARAM = {
     "fee_pk": "fee",  # T-M01-40: una quota del soci «other»
 }
 OBJECT_FOR_ROUTE = {
+    "administration:join_request_detail": "join_request",
     "administration:join_approve": "join_request",
     "administration:join_reject": "join_request",
     "administration:member_request_detail": "leave",
