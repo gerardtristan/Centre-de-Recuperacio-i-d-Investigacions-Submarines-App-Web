@@ -9,6 +9,7 @@ urlpatterns = [
     path("importacions/cluber/", admin.cluber_preview_view, name="cluber_preview"),
     path("socis/altes/", admin.join_requests_view, name="join_requests"),
     path("socis/altes/nova/", admin.join_in_person_view, name="join_in_person"),
+    path("socis/altes/<int:pk>/", admin.join_request_detail_view, name="join_request_detail"),
     path("socis/altes/<int:pk>/aprova/", admin.join_approve_view, name="join_approve"),
     path("socis/altes/<int:pk>/rebutja/", admin.join_reject_view, name="join_reject"),
     path("socis/", admin.members_list_view, name="members_list"),

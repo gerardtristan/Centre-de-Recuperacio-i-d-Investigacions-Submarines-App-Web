@@ -76,7 +76,10 @@ def test_vc_17_values_come_from_the_migration_with_their_ranges():
         (mandates.CREDITOR_IDENTIFIER, "", None, None),  # decisió 121
         (transfer_reminders.DAYS, 30, 7, 60),  # VC-16 (T-M05b-22c)
     ]
-    assert not any(s.affects_money or s.effective_dated for s in rows)
+    # Decisió 121, modificada el 17/12/2026: l'identificador de creditor és un valor de diners.
+    assert [s.key for s in rows if s.affects_money or s.effective_dated] == [
+        mandates.CREDITOR_IDENTIFIER
+    ]
 
 
 @pytest.mark.parametrize(

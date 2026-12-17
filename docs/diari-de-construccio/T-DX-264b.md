@@ -13,7 +13,7 @@
 
 ## Decisions i perquè
 - El límit és la data de l'acceptació a la sol·licitud (`JoinAcceptance.created_at`): una baixa anterior continua demanant la doble confirmació, com ja feia la T-DX-264, perquè la casella de l'alta és un «sí» més nou.
-- Es fa servir l'empremta del «no» perquè la baixa ja no guarda el correu (`forget`): és l'única traça d'una baixa lligada al correu, i és el que ja fa servir l'excepció de client perquè un pagament no torni a donar d'alta qui ha dit que no.
+- Es fa servir l'empremta del «no» perquè la baixa ja no guarda el correu (`forget`): és l'única traça d'una baixa lligada al correu, i és el que ja fa servir l'excepció de client perquè un pagament no torni a donar d'alta qui ha dit que no. Compta qualsevol «no», també la casella de no rebre informació del 02 i del 06: és la [P-1004](../decisions/pendents.md) (opció per defecte A, la conservadora).
 
 ## Problemes trobats
 - `ClientObjection` es creava una sola vegada (`get_or_create`) amb la data del primer «no». Sense actualitzar-la, una segona baixa posterior a la sol·licitud no es veia. Ho cobreix la segona prova.
@@ -30,5 +30,5 @@
   ```
 
 ## Què queda
-- L'aprovació encara dona el consentiment del butlletí de la 00 amb l'acceptació de la sol·licitud (`_grant_applicant_acceptances`), encara que la persona l'hagi retirat després. No s'ha tocat: és una regla de consentiments (RGPD) i la decideix el propietari.
-- Què passa si la persona es torna a subscriure després de la baixa i abans de l'aprovació: avui la baixa posterior a la sol·licitud guanya igualment i l'aprovació no fa res; la subscripció que ella mateixa ha demanat segueix el seu curs a la web.
+- L'aprovació encara dona el consentiment del butlletí de la 00 amb l'acceptació de la sol·licitud (`_grant_applicant_acceptances`), encara que la persona l'hagi retirat després. No s'ha tocat: la Q-044 de la 072 (congelada) diu que l'aprovació dona les acceptacions del sol·licitant. És la [P-1003](../decisions/pendents.md), que decideix el propietari.
+- Què passa si la persona es torna a subscriure després de la baixa i abans de l'aprovació: avui la baixa posterior a la sol·licitud guanya igualment i l'aprovació no fa res; la subscripció que ella mateixa ha demanat segueix el seu curs a la web. És la [P-1005](../decisions/pendents.md) (opció per defecte A).

@@ -5,10 +5,11 @@ La tasca crida el servei d'esborrat que ja hi ha (`privacy.anonymise_person`) am
 condicions (`erasure.blockers`). Només dades inventades.
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.core import audit, business_settings, charges
@@ -163,18 +164,25 @@ def test_it_is_idempotent_an_anonymised_one_is_not_touched_again():
 
 def test_the_term_is_read_from_the_setting(make_admin):  # noqa: F811
     switch()
-    member = left("Joana", date(2025, 12, 1))
+    member = left("Joana", timezone.localdate() - timedelta(days=3 * 365 + 180))
+    business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, 4, make_admin("administrator"))
     assert run()["anonymised"] == 0
-    business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, 1, make_admin("administrator"))
+    business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, 3, make_admin("administrator"))
     assert run()["anonymised"] == 1
     assert is_anonymised(member)
 
 
-@pytest.mark.parametrize("years", [0, 7])
-def test_the_term_is_between_1_and_6_years(make_admin, years):  # noqa: F811
+@pytest.mark.parametrize("years", [0, 1, 2, 7])
+def test_the_term_is_between_3_and_6_years_p_1002(make_admin, years):  # noqa: F811
     with pytest.raises(ValidationError):
         business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, years, make_admin("administrator"))
     assert values.left_profile_lock_years() == 3
+
+
+@pytest.mark.parametrize("years", [3, 6])
+def test_3_and_6_years_are_accepted_p_1002(make_admin, years):  # noqa: F811
+    business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, years, make_admin("administrator"))
+    assert values.left_profile_lock_years() == years
 
 
 def test_the_daily_task_calls_the_service():

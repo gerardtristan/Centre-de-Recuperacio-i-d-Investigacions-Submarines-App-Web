@@ -502,61 +502,103 @@ def _pending_joins():
     )
 
 
+def _join_row(join_request, user, perms, *, birth_date, identity, today):
+    """Les dades d'una alta pendent; la llista i la fitxa en fan servir la mateixa."""
+    person = join_request.person
+    return {
+        "request": join_request,
+        "person": person,
+        "former": getattr(person, "member", None),
+        "own": join_request.person_id == user.person_id,
+        # Sense C2, una alta que demana comprovar el document no mostra cap casella
+        # (075, CA-M01-86); el servei ho torna a comprovar.
+        "blocker": admissions.approval_blocker(join_request)
+        or admissions.document_blocker(join_request, identity),
+        "identity_check": admissions.needs_identity_check(join_request),
+        "guardian_check": admissions.needs_guardian_check(join_request),
+        "new_contact": bool(join_request.new_contact_email or join_request.new_contact_phone),
+        "matches": sorted({w.get("match") for w in join_request.duplicate_warning}),
+        # 079 (A-15): persones amb el mateix nom, cognoms i data de naixement que un
+        # menor sense document. Només el que cal per revisar-ho: si és soci i el número.
+        "similar": [
+            getattr(other, "member", None) for other in admissions.similar_minors(join_request)
+        ],
+        "birth_conflict": admissions.birth_date_conflict(join_request),
+        "birth_date": join_request.birth_date if birth_date else None,
+        # Sense C1, només la franja (CA-M01-45, RN-M01-48). `age_band` només llegeix
+        # `birth_date`, que a l'alta és a la sol·licitud.
+        "age_band": None if birth_date else persons.age_band(join_request, today),
+        "document": roster.document_label(person) if identity else "",
+        "guardian_document": (
+            f"{join_request.get_guardian_id_document_type_display()} "
+            f"{join_request.guardian_id_document_number}"
+            if identity and join_request.guardian_id_document_number
+            else ""
+        ),
+    }
+
+
+def _join_flags(request):
+    perms = request_permissions(request)
+    return perms, {
+        "can_resolve": has_perm(request.user, admissions.APPROVE_PERMISSION, permissions=perms),
+        "show_birth_date": has_perm(request.user, "members.field.birth_date", permissions=perms),
+        "show_identity": has_perm(request.user, "members.field.identity", permissions=perms),
+    }
+
+
 @never_cache
 @permission_required(REQUESTS_VIEW)
 @require_GET
 def join_requests_view(request):
-    perms = request_permissions(request)
-    can_resolve = has_perm(request.user, admissions.APPROVE_PERMISSION, permissions=perms)
-    birth_date = has_perm(request.user, "members.field.birth_date", permissions=perms)
-    identity = has_perm(request.user, "members.field.identity", permissions=perms)
+    perms, context = _join_flags(request)
     today = local_today()
-    rows = []
-    for join_request in _pending_joins():
-        person = join_request.person
-        rows.append(
-            {
-                "request": join_request,
-                "person": person,
-                "former": getattr(person, "member", None),
-                "own": join_request.person_id == request.user.person_id,
-                # Sense C2, una alta que demana comprovar el document no mostra cap casella
-                # (075, CA-M01-86); el servei ho torna a comprovar.
-                "blocker": admissions.approval_blocker(join_request)
-                or admissions.document_blocker(join_request, identity),
-                "identity_check": admissions.needs_identity_check(join_request),
-                "guardian_check": admissions.needs_guardian_check(join_request),
-                "new_contact": bool(
-                    join_request.new_contact_email or join_request.new_contact_phone
-                ),
-                "matches": sorted({w.get("match") for w in join_request.duplicate_warning}),
-                # 079 (A-15): persones amb el mateix nom, cognoms i data de naixement que un
-                # menor sense document. Només el que cal per revisar-ho: si és soci i el número.
-                "similar": [
-                    getattr(other, "member", None)
-                    for other in admissions.similar_minors(join_request)
-                ],
-                "birth_conflict": admissions.birth_date_conflict(join_request),
-                "birth_date": join_request.birth_date if birth_date else None,
-                # Sense C1, només la franja (CA-M01-45, RN-M01-48). `age_band` només llegeix
-                # `birth_date`, que a l'alta és a la sol·licitud.
-                "age_band": None if birth_date else persons.age_band(join_request, today),
-                "document": roster.document_label(person) if identity else "",
-                "guardian_document": (
-                    f"{join_request.get_guardian_id_document_type_display()} "
-                    f"{join_request.guardian_id_document_number}"
-                    if identity and join_request.guardian_id_document_number
-                    else ""
-                ),
-            }
+    context["rows"] = [
+        _join_row(
+            jr,
+            request.user,
+            perms,
+            birth_date=context["show_birth_date"],
+            identity=context["show_identity"],
+            today=today,
         )
-    context = {
-        "rows": rows,
-        "can_resolve": can_resolve,
-        "show_birth_date": birth_date,
-        "show_identity": identity,
-    }
+        for jr in _pending_joins()
+    ]
     return render(request, "members/join_requests.html", context)
+
+
+@never_cache
+@permission_required(REQUESTS_VIEW)
+@require_GET
+def join_request_detail_view(request, pk):
+    """Fitxa d'una alta pendent: tot el que s'ha escrit i acceptat, perquè qui l'ha de resoldre la
+    pugui mirar sense haver-la d'aprovar primer (volta 3 de MILLORES). Mateixos permisos que la
+    llista: P3a per veure-la, C1 per la data de naixement i C2 per document i adreça."""
+    perms, context = _join_flags(request)
+    join_request = get_object_or_404(
+        _pending_joins().prefetch_related("acceptances__legal_text"), pk=pk
+    )
+    row = _join_row(
+        join_request,
+        request.user,
+        perms,
+        birth_date=context["show_birth_date"],
+        identity=context["show_identity"],
+        today=local_today(),
+    )
+    context.update(
+        row=row,
+        acceptances=[
+            (LEGAL_LABELS.get(a.legal_text.kind, a.legal_text.kind), a)
+            for a in join_request.acceptances.all()
+        ],
+        # Altres sol·licituds de la mateixa persona (cap és aquesta), de la més recent a l'antiga.
+        history=MemberRequest.objects.filter(person=join_request.person)
+        .exclude(pk=join_request.pk)
+        .select_related("requested_type")
+        .order_by("-created_at", "-id"),
+    )
+    return render(request, "members/join_request_detail.html", context)
 
 
 def _back_to_requests():
