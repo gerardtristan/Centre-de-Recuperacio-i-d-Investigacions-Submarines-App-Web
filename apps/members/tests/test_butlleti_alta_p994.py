@@ -123,3 +123,29 @@ def test_14_to_17_own_acceptance_uses_the_minor_own_email(optional, sec, enabled
     approve(by=sec, guardian_checked=True)
     assert NewsletterSubscription.objects.get().email == EMAIL  # el seu, no el del representant
     assert confirmations() == [EMAIL]
+
+
+def test_an_unsubscribe_after_the_request_is_respected(optional, sec, enabled):  # noqa: F811
+    """Ordre del propietari del 17/12/2026, punt 3: qui es dona de baixa després de sol·licitar
+    l'alta no rep la confirmació en aprovar-la, ni torna a quedar pendent."""
+    first, _ = newsletter.subscribe(EMAIL, legal_text=consents.current_text(NEWSLETTER))
+    newsletter.confirm(first.token)
+    post(accept_newsletter="on")
+    newsletter.unsubscribe(first.token)
+    approve(by=sec)
+    assert not NewsletterSubscription.objects.filter(email=EMAIL).exists()
+    assert confirmations() == []
+
+
+def test_a_second_unsubscribe_after_the_request_is_respected(optional, sec, enabled):  # noqa: F811
+    """La baixa anterior a la sol·licitud no tapa una altra baixa posterior."""
+    text = consents.current_text(NEWSLETTER)
+    first, _ = newsletter.subscribe(EMAIL, legal_text=text)
+    newsletter.unsubscribe(first.token)
+    post(accept_newsletter="on")
+    again, _ = newsletter.subscribe(EMAIL, legal_text=text)
+    newsletter.confirm(again.token)
+    newsletter.unsubscribe(again.token)
+    approve(by=sec)
+    assert not NewsletterSubscription.objects.filter(email=EMAIL).exists()
+    assert confirmations() == []
