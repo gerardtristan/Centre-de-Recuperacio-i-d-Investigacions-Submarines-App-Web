@@ -17,9 +17,11 @@ una entrada del registre sobre el càrrec (`processing.TO_REVIEW`). Es tanca amb
 una altra sobre la primera (`CHARGE_CLOSED`): no s'esborra ni es canvia res.
 
 Una notificació «a revisar» sense intent (P-935 A, decisió 120, provisional; T-DX-266), només
-amb l'interruptor `EVENT_ACTIONS` encès: es lliga a un càrrec amb el pagament a mà (M14 i les
-seves guardes, `treasury.services.record_manual_payment`) si és un cobrament del mateix import, o
-es descarta amb un motiu, que no mou cap diner. Una decisió per notificació
+amb l'interruptor `EVENT_ACTIONS` encès: es lliga a un càrrec si és un cobrament del mateix import
+(M14 i les guardes del pagament a mà), o es descarta amb un motiu, que no mou cap diner. Lligar-la
+(P-1001, resposta del propietari del 17/12/2026: el compte de trànsit del proveïdor) obre l'intent
+de l'ordre notificada i el paga com una notificació (`processing.pay`): l'ingrés va al trànsit del
+proveïdor i la liquidació el troba per l'ordre i el passa al banc. Una decisió per notificació
 (`ProviderEventDecision`)."""
 
 from django.core.exceptions import ValidationError
@@ -31,7 +33,6 @@ from apps.core import audit, business_settings, charges
 from apps.core.charges import MANUAL_PAYMENT
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm
-from apps.treasury import services as treasury
 
 from . import attempts, processing
 from .models import PaymentAttempt, ProviderEvent, ProviderEventDecision, ReviewClosure, ReviewCode
@@ -180,10 +181,11 @@ def _lock_open(event, by) -> ProviderEvent:
     return locked
 
 
-def link_event(event, charge, *, account, reason: str, by) -> ProviderEventDecision:
-    """«Lliga-la a un càrrec»: el pagament a mà del càrrec (M14, motiu, càrrec pendent i no seu,
-    cap altre intent que el pugui cobrar, l'ingrés al compte triat), només si la notificació és
-    un cobrament del mateix import i moneda. Tot o res."""
+def link_event(event, charge, *, reason: str, by) -> ProviderEventDecision:
+    """«Lliga-la a un càrrec»: amb M14 i les guardes del pagament a mà (càrrec pendent i no seu,
+    cap altre intent que el pugui cobrar), només si la notificació és un cobrament del mateix
+    import i moneda amb una referència del proveïdor. El càrrec es paga com amb una notificació:
+    intent, pagament, ingrés al trànsit del proveïdor i rebut (P-1001). Tot o res."""
     reason = _note(reason)
     with transaction.atomic():
         locked = _lock_open(event, by)
@@ -194,15 +196,37 @@ def link_event(event, charge, *, account, reason: str, by) -> ProviderEventDecis
             raise PaidRefused(_("Només es lliga una notificació de pagament cobrat («Pagat»)."))
         if (locked.amount_cents, locked.currency) != (charge.amount_cents, charge.currency):
             raise PaidRefused(_("L'import notificat no és el del càrrec: no es pot lligar."))
+        # La liquidació el troba per l'ordre (o la transacció): sense, es quedaria al trànsit.
+        order = locked.order_id or locked.transaction_id
+        if not order:
+            raise PaidRefused(
+                _("La notificació no porta cap referència del proveïdor: no es pot lligar.")
+            )
         try:
-            movement = treasury.record_manual_payment(charge, account=account, reason=reason, by=by)
+            charges.check_manual_payment(charge, by)
         except ValidationError as error:
             raise PaidRefused(" ".join(error.messages)) from None
+        # La notificació no diu si era targeta o Bizum; tots dos entren al mateix trànsit (RN-T08).
+        attempt = attempts.create_attempt(charge, PaymentAttempt.Method.CARD)
+        attempt = attempts.transition(attempt, S.IN_PROGRESS, by=by)
+        attempt.provider_code, attempt.provider_order_id = locked.provider_code, order
+        attempt.provider_transaction_id = locked.transaction_id
+        fields = ["provider_code", "provider_order_id", "provider_transaction_id", "updated_at"]
+        attempt.save(update_fields=fields)
+        payment = processing.pay(
+            attempt,
+            charge,
+            by=by,
+            status=PAID,
+            reference=order,
+            reason=_("Notificació %(id)s lligada pel tresorer") % {"id": locked.pk},
+            origin=Payment.Origin.TREASURER_DECISION,
+        )
         decision = ProviderEventDecision.objects.create(
             event=locked, outcome=ProviderEventDecision.Outcome.LINKED,
-            payment_id=movement.payment_id, decided_by=by,
+            payment=payment, decided_by=by,
         )  # fmt: skip
-        details = {"event": locked.pk, "charge": charge.pk, "payment": movement.payment_id}
+        details = {"event": locked.pk, "charge": charge.pk, "payment": payment.pk}
         audit.record(EVENT_LINKED, actor=by, target=decision, reason=reason, details=details)
     return decision
 

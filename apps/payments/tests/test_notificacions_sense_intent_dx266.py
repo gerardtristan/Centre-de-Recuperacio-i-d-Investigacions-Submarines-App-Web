@@ -1,20 +1,26 @@
-"""T-DX-266 (P-935 A, provisional: ho confirma el tresorer; decisió 120). Una notificació del
-proveïdor «a revisar» sense intent es pot lligar a un càrrec (només amb M14 i les guardes del
-pagament a mà: càrrec pendent, import igual) o descartar amb un motiu, que queda al registre.
+"""T-DX-266 (P-935 A, provisional: ho confirma el tresorer; decisió 120; P-1001: el compte de
+trànsit del proveïdor, resposta del propietari del 17/12/2026). Una notificació del proveïdor «a
+revisar» sense intent es pot lligar a un càrrec (només amb M14 i les guardes del pagament a mà:
+càrrec pendent, import igual) com un cobrament del proveïdor, amb l'ingrés al seu trànsit que la
+liquidació passa al banc, o descartar amb un motiu, que queda al registre.
 Tot darrere de l'interruptor `payments.unmatched_notification_actions_enabled`, apagat (D2,
 irreversible: diners). Només dades inventades."""
+
+from datetime import timedelta
 
 import pytest
 from django.db import connection
 from django.db.utils import DatabaseError
 from django.http import Http404
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core import business_settings, charges, permissions
 from apps.core.models import AppendOnlyError, AuditEntry, Charge, Payment, Setting
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.payments import privacy, reviews
-from apps.payments.models import ProviderEvent, ProviderEventDecision
+from apps.payments import privacy, reviews, settlements
+from apps.payments.models import ProviderEvent, ProviderEventDecision, Receipt
+from apps.payments.providers import fake
 from apps.payments.tests.test_payments_list import (  # noqa: F401 (fixture)
     MANAGEMENT_ROLES,
     SYSTEM,
@@ -24,7 +30,9 @@ from apps.payments.tests.test_payments_list import (  # noqa: F401 (fixture)
     html,
     person,
 )
-from apps.treasury.models import TreasuryAccount
+from apps.treasury import settlements as treasury_settlements
+from apps.treasury.balances import balances
+from apps.treasury.models import Movement, TreasuryAccount
 from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
@@ -52,17 +60,17 @@ def charge(person):  # noqa: F811
 
 
 @pytest.fixture
-def cash():
-    return TreasuryAccount.objects.get(name="Caixa")
+def transit():
+    return TreasuryAccount.objects.get(kind="transit", provider_code="fake")
 
 
 def url(event):
     return reverse("administration:payments_event_review", args=[event.pk])
 
 
-def link(account, event, charge, cash, reason=REASON):
-    data = {"accio": "lliga", "lliga-charge": charge.pk, "lliga-account": cash.pk}
-    return client_for(account).post(url(event), {**data, "lliga-reason": reason})
+def link(account, event, charge, reason=REASON):
+    data = {"accio": "lliga", "lliga-charge": charge.pk, "lliga-reason": reason}
+    return client_for(account).post(url(event), data)
 
 
 def discard(account, event, reason=REASON):
@@ -88,14 +96,13 @@ def test_off_the_list_has_no_action_and_the_page_does_not_exist(
     make_admin,  # noqa: F811
     event,
     charge,
-    cash,
 ):
     treasurer = make_admin(R.TREASURER)
     page = html(client_for(treasurer))
     assert url(event) not in page
     assert "Lligar-la a un càrrec o descartar-la des d'aquí encara no és possible." in page
     assert client_for(treasurer).get(url(event)).status_code == 404
-    assert link(treasurer, event, charge, cash).status_code == 404
+    assert link(treasurer, event, charge).status_code == 404
     assert discard(treasurer, event).status_code == 404
     assert not ProviderEventDecision.objects.exists() and not Payment.objects.exists()
     with pytest.raises(Http404):
@@ -117,20 +124,27 @@ def test_on_the_list_offers_review(make_admin, switch_on, event):  # noqa: F811
     assert "Lliga-la al càrrec que s'ha cobrat o descarta-la amb un motiu." in page
 
 
-def test_the_treasurer_links_it_with_one_manual_payment(
+def test_the_treasurer_links_it_as_a_provider_payment_into_the_transit(
     make_admin,  # noqa: F811
     switch_on,
     event,
     charge,
-    cash,
+    transit,
 ):
     treasurer = make_admin(R.TREASURER)
     text = main_of(client_for(treasurer).get(url(event)).content.decode())
     assert ">Lliga-la a un càrrec</button>" in text and ">Descarta-la</button>" in text
-    response = link(treasurer, event, charge, cash)
+    # P-1001: el diner va sempre al trànsit del proveïdor; no es tria cap compte.
+    assert 'name="lliga-account"' not in text and "Compte on han entrat" not in text
+    response = link(treasurer, event, charge)
     assert response.status_code == 302
     payment = Payment.objects.get()
-    assert (payment.charge, payment.method, payment.reason) == (charge, "manual", REASON)
+    assert (payment.charge, payment.method) == (charge, "card")
+    assert payment.origin == Payment.Origin.TREASURER_DECISION
+    assert payment.provider_reference == event.order_id
+    income = Movement.objects.get(payment=payment, kind=Movement.Kind.INCOME)
+    assert (income.account, income.amount_cents) == (transit, 9000)
+    assert Receipt.objects.filter(attempt__charge=charge, attempt__status="paid").count() == 1
     charge.refresh_from_db()
     assert charge.status == Charge.Status.PAID
     decision = ProviderEventDecision.objects.get()
@@ -142,49 +156,86 @@ def test_the_treasurer_links_it_with_one_manual_payment(
     assert not reviews.open_events().exists()
     assert url(event) not in html(client_for(treasurer))
     # Una segona vegada (doble clic): ja no és oberta, cap pagament més.
-    assert link(treasurer, event, charge, cash).status_code == 404
+    assert link(treasurer, event, charge).status_code == 404
     with pytest.raises(reviews.NotClosable):
-        reviews.link_event(event, charge, account=cash, reason=REASON, by=treasurer)
+        reviews.link_event(event, charge, reason=REASON, by=treasurer)
     assert Payment.objects.count() == 1
 
 
-def _refused(treasurer, event, charge, cash, message):
-    response = link(treasurer, event, charge, cash)
+def test_a_linked_payment_is_settled_from_the_transit_to_the_bank(
+    make_admin,  # noqa: F811
+    switch_on,
+    event,
+    charge,
+    transit,
+):
+    """La liquidació del proveïdor el troba per l'ordre i el passa al banc: el trànsit, a zero."""
+    treasurer = make_admin(R.TREASURER)
+    reviews.link_event(event, charge, reason=REASON, by=treasurer)
+    fake.reset()
+    try:
+        on = timezone.localdate() - timedelta(days=1)
+        fake.FakeProvider().settle(
+            [(event.order_id, 9000)], fees_cents=50, settled_on=on, external_id="LIQ-266"
+        )
+        [settlement] = settlements.import_settlements()
+    finally:
+        fake.reset()
+    assert settlement.status == settlement.Status.RECEIVED
+    treasury_settlements.confirm(settlement, by=treasurer)
+    assert balances(timezone.localdate()).get(pk=transit.pk).balance_cents == 0
+
+
+def test_a_notification_without_any_provider_reference_is_refused(
+    make_admin,  # noqa: F811
+    switch_on,
+    charge,
+):
+    """Sense ordre ni transacció, la liquidació no el trobaria: el diner es quedaria al trànsit."""
+    blind = ProviderEvent.objects.create(
+        provider_code="fake", payload_hash="8" * 64, event_type="paid", amount_cents=9000,
+        currency="EUR", result=ProviderEvent.Result.TO_REVIEW,
+    )  # fmt: skip
+    message = "La notificació no porta cap referència del proveïdor: no es pot lligar."
+    _refused(make_admin(R.TREASURER), blind, charge, message)
+
+
+def _refused(treasurer, event, charge, message):
+    response = link(treasurer, event, charge)
     assert response.status_code == 200
     assert message in main_of(response.content.decode())
     assert not Payment.objects.exists() and not ProviderEventDecision.objects.exists()
 
 
-def test_a_different_amount_is_refused(make_admin, switch_on, event, person, cash):  # noqa: F811
+def test_a_different_amount_is_refused(make_admin, switch_on, event, person):  # noqa: F811
     charge = fee(person, amount=8000)
     message = "L&#x27;import notificat no és el del càrrec: no es pot lligar."
-    _refused(make_admin(R.TREASURER), event, charge, cash, message)
+    _refused(make_admin(R.TREASURER), event, charge, message)
 
 
-def test_a_charge_that_is_not_pending_is_refused(make_admin, switch_on, event, charge, cash):  # noqa: F811
+def test_a_charge_that_is_not_pending_is_refused(make_admin, switch_on, event, charge):  # noqa: F811
     charges.cancel(charge, "Anul·lat (prova)", by=SYSTEM)
     message = "Només es registra a mà el pagament d&#x27;un càrrec pendent."
-    _refused(make_admin(R.TREASURER), event, charge, cash, message)
+    _refused(make_admin(R.TREASURER), event, charge, message)
 
 
 def test_a_notification_that_is_not_a_payment_is_refused(
     make_admin,  # noqa: F811
     switch_on,
     charge,
-    cash,
 ):
     denied = ProviderEvent.objects.create(
         provider_code="fake", payload_hash="7" * 64, event_type="denied", amount_cents=9000,
         currency="EUR", result=ProviderEvent.Result.TO_REVIEW,
     )  # fmt: skip
     message = "Només es lliga una notificació de pagament cobrat («Pagat»)."
-    _refused(make_admin(R.TREASURER), denied, charge, cash, message)
+    _refused(make_admin(R.TREASURER), denied, charge, message)
 
 
-def test_an_unknown_charge_number(make_admin, switch_on, event, cash):  # noqa: F811
+def test_an_unknown_charge_number(make_admin, switch_on, event):  # noqa: F811
     missing = Charge(pk=987654)
     message = "No hi ha cap càrrec amb aquest número."
-    _refused(make_admin(R.TREASURER), event, missing, cash, message)
+    _refused(make_admin(R.TREASURER), event, missing, message)
 
 
 def test_without_m14_the_treasurer_does_it_and_the_server_refuses(
@@ -192,18 +243,17 @@ def test_without_m14_the_treasurer_does_it_and_the_server_refuses(
     switch_on,
     event,
     charge,
-    cash,
 ):
     admin = make_admin(R.ADMINISTRATOR)  # B6 amb edició, sense M14
     text = main_of(client_for(admin).get(url(event)).content.decode())
     assert "Això ho fa el tresorer" in text and ">Lliga-la a un càrrec</button>" not in text
-    assert link(admin, event, charge, cash).status_code == 404
+    assert link(admin, event, charge).status_code == 404
     assert not Payment.objects.exists() and not ProviderEventDecision.objects.exists()
     charge.refresh_from_db()
     assert charge.status == Charge.Status.PENDING
 
 
-def test_discard_needs_a_reason_and_leaves_a_record(make_admin, switch_on, event, charge, cash):  # noqa: F811
+def test_discard_needs_a_reason_and_leaves_a_record(make_admin, switch_on, event, charge):  # noqa: F811
     admin = make_admin(R.ADMINISTRATOR)  # descartar no mou diners: B6 amb edició n'hi ha prou
     response = discard(admin, event, reason="  ")
     assert response.status_code == 200
@@ -217,7 +267,7 @@ def test_discard_needs_a_reason_and_leaves_a_record(make_admin, switch_on, event
     assert entry.reason == REASON and entry.details == {"event": event.pk}
     assert not reviews.open_events().exists() and not Payment.objects.exists()
     # Una descartada no es lliga després ni es torna a descartar.
-    assert link(make_admin(R.TREASURER), event, charge, cash).status_code == 404
+    assert link(make_admin(R.TREASURER), event, charge).status_code == 404
     with pytest.raises(reviews.NotClosable):
         reviews.discard_event(event, reason=REASON, by=admin)
     assert ProviderEventDecision.objects.count() == 1
@@ -236,11 +286,8 @@ def test_rgpd_the_reason_of_a_link_is_among_the_payer_targets(
     switch_on,
     event,
     charge,
-    cash,
     person,  # noqa: F811
 ):
-    decision = reviews.link_event(
-        event, charge, account=cash, reason=REASON, by=make_admin(R.TREASURER)
-    )
+    decision = reviews.link_event(event, charge, reason=REASON, by=make_admin(R.TREASURER))
     targets = privacy.audit_targets(person)
     assert targets[ProviderEventDecision._meta.label_lower] == [decision.pk]

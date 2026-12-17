@@ -107,8 +107,9 @@ class ProviderEvent(UndeletableModel):
 class ProviderEventDecision(AppendOnlyModel):
     """P-935 A (decisió 120, provisional; T-DX-266): què ha fet el tresorer d'una notificació «a
     revisar» sense intent (`reviews.link_event` i `discard_event`). Una per notificació: no es
-    lliga dues vegades ni es lliga una descartada. «Lligada» porta el pagament a mà que s'hi ha
-    registrat. El motiu és al registre d'activitat. Només INSERT, també a la base de dades."""
+    lliga dues vegades ni es lliga una descartada. «Lligada» porta el pagament que s'hi ha
+    registrat (P-1001: un cobrament del proveïdor, amb l'ingrés al seu trànsit). El motiu és al
+    registre d'activitat. Només INSERT, també a la base de dades."""
 
     class Outcome(models.TextChoices):
         LINKED = "linked", _("Lligada a un càrrec")

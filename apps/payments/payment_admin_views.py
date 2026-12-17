@@ -29,7 +29,6 @@ from apps.core.charges import MANUAL_PAYMENT, euros
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.members.roster import FEES
-from apps.treasury import services as treasury
 
 from . import providers, reviews
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
@@ -288,11 +287,6 @@ class EventLinkForm(forms.Form):
         min_value=1,
         error_messages={"required": _("Escriu el número del càrrec.")},
     )
-    account = forms.ModelChoiceField(
-        label=_("Compte on han entrat els diners"),
-        queryset=treasury.manual_payment_accounts(),
-        error_messages={"required": _("Tria el compte.")},
-    )
     reason = forms.CharField(
         label=_("Motiu"),
         max_length=reviews.MAX_NOTE,
@@ -337,9 +331,7 @@ def event_review_view(request, event_id):
             else:
                 if getattr(charge, "annual_fee", None) is not None:
                     require_perm(request, FEES)  # com el pagament a mà d'una quota
-                reviews.link_event(
-                    event, charge, account=data["account"], reason=data["reason"], by=request.user
-                )
+                reviews.link_event(event, charge, reason=data["reason"], by=request.user)
                 messages.success(
                     request, gettext("Notificació lligada: s'ha registrat el pagament del càrrec.")
                 )

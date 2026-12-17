@@ -254,11 +254,12 @@ def pay(
     reference: str,
     reason: str = "",
     origin: str = Payment.Origin.PROVIDER,
-) -> None:
+) -> Payment:
     """CA-M05b-03: intent i càrrec «pagat», pagament, ingrés amb departament i, si és una
     quota, l'avís al 01 (`members.on_fee_paid`, que activa el soci i n'emet el carnet). Qui crida
     té el càrrec i l'intent bloquejats, en aquest ordre, i el càrrec és pendent: `settle` o la
-    decisió del tresorer (`reviews.close`, amb `reason` i l'origen «treasurer_decision»)."""
+    decisió del tresorer (`reviews.close` o `reviews.link_event`, amb `reason` i l'origen
+    «treasurer_decision»)."""
     attempt = attempts.transition(attempt, S.PAID, by=by, reason=reason)
     # T-M05b-30: la decisió del tresorer (`origin`) queda al pagament, amb qui i el motiu.
     payment = charges.record_payment(
@@ -276,6 +277,7 @@ def pay(
     fee = getattr(charge, "annual_fee", None)
     if fee is not None:
         members.on_fee_paid(fee.pk)
+    return payment
 
 
 def _keep(attempt, fact: str) -> str:
