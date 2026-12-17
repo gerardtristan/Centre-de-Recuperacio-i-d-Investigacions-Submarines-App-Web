@@ -10,8 +10,8 @@
 - `apps/members/migrations/0033_left_profile_lock_min_3.py`: el `min_value` de l'ajust passa de 1 a 3; la inversa el torna a 1.
 - `docs/decisions/pendents.md`:
   - a «Resolts», la P-1000 (A, decisió 121), la P-1001 (el compte de trànsit del proveïdor) i la P-1002 (de 3 a 6);
-  - obertes, la P-1003, la P-1004 i la P-1005 (T-DX-264b).
-- `docs/decisions/tauler-preguntes.yml`: la P-1000 surt de «noves» i hi entren la P-1003, la P-1004 i la P-1005, amb les opcions A a D i la recomanació.
+  - obertes, la P-1003, la P-1004 i la P-1005 (T-DX-264b) i la P-1006 (T-DX-266: amb quin mètode consta un pagament lligat).
+- `docs/decisions/tauler-preguntes.yml`: la P-1000 surt de «noves» i hi entren la P-1003 a la P-1006, amb les opcions A a D i la recomanació.
 
 ## Decisions i perquè
 - **P-1001.** La resposta diu «A, el compte de trànsit del proveïdor». Al tauler, la lletra A era «el tresorer tria el compte» i el compte de trànsit era la B. Es construeix el que diu el text (la recomanació), i la discrepància queda [A validar] a la fila de resolts. El codi és a la T-DX-266 (#818), darrere d'un interruptor apagat.

@@ -1786,6 +1786,17 @@ noves:
       La persona ja té la seva doble confirmació en marxa. B li enviaria un segon correu, i C saltaria la doble
       confirmació.
     data: 2026-12-17
+  P-1006:
+    opcions:
+      A: "Consta com a targeta (com ara, T-DX-266)."
+      B: "El tresorer tria targeta o Bizum en lligar-la, amb el motiu."
+      C: "Es pren el mètode de la liquidació del proveïdor quan arriba, i fins llavors consta com a «per confirmar»."
+      D: "Una altra resposta del tresorer."
+    recomanada: B
+    perque: >-
+      El tresorer veu el cobrament al portal del proveïdor i el mètode decideix la comissió. A pot posar una comissió
+      de targeta a un Bizum; C és el més exacte, però demana un estat nou del pagament.
+    data: 2026-12-17
   P-1100:
     opcions:
       A: "Tres nivells: el preu de l'activitat mana; si no n'hi ha, el del lloc (opcional); si no, el preu base del centre. Cap migració: els preus de lloc existents es mantenen."
