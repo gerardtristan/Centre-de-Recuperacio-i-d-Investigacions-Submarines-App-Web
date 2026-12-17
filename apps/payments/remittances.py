@@ -37,6 +37,7 @@ from apps.treasury.models import StatementLineState
 
 from . import attempts, campaigns, receipts
 from .guards import requires_charges
+from .mandates import creditor_identifier, normalise_creditor
 from .models import (
     DirectDebitItem,
     DirectDebitRemittance,
@@ -58,6 +59,8 @@ NO_MANDATE = _("Sense mandat actiu")
 NOT_DIRECT_DEBIT = _("No ha triat la domiciliació")
 IN_PROGRESS = _("Té un pagament en curs o en una altra remesa")
 EXHAUSTED = _("Intents esgotats")
+# P-1000 A (T-DX-270): sense el bloc de modificació del mandat, el banc el podria rebutjar.
+CREDITOR_CHANGED = _("Mandat signat amb un altre identificador de creditor")
 
 
 class PrenotificationTooLate(Exception):
@@ -119,6 +122,7 @@ def preview(collection_date: date) -> Preview:
         ).values_list("attempt__charge_id", flat=True)
     )
     limit = max_attempts()
+    creditor = creditor_identifier()  # buit: el fitxer no surt (`NotConfigured`)
     result = Preview()
     for fee in fees:
         mandate = mandates.get(fee.member_id)
@@ -128,6 +132,8 @@ def preview(collection_date: date) -> Preview:
             result.excluded.append((fee, ERASED))
         elif mandate is None:
             result.excluded.append((fee, NO_MANDATE))
+        elif creditor and normalise_creditor(mandate.creditor_identifier) != creditor:
+            result.excluded.append((fee, CREDITOR_CHANGED))
         elif fee.member_id not in debit:
             result.excluded.append((fee, NOT_DIRECT_DEBIT))
         elif fee.charge_id in busy:
