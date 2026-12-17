@@ -66,6 +66,21 @@ No poden entrar, però surten a les llistes, les fitxes i les inscripcions. Tots
 - Titulacions declarades i importades de socis i d'alguna persona que no ho és: unes verificades i d'altres per verificar (secretaria, «Titulacions…» a la fitxa).
 - Llocs de sortida i d'entrenament amb noms genèrics i preu, i un tipus de sortida nou («Bateig de mar»).
 
+## Activitats
+Totes porten «(prova)» al títol; les dates són relatives al dia que es carrega l'ordre.
+
+| Tipus | Estats que hi ha |
+|---|---|
+| Sortides d'immersió | oberta, plena amb llista d'espera, tancada a inscripcions, en esborrany, cancel·lada i feta |
+| Sèniors, jornada oberta i bateig de mar | oberta (la jornada i el bateig, amb convidats que no són socis) |
+| Medi ambient | dues sortides fetes amb els resultats (residus i espècies, inventats) |
+| Curs de Bussejador 1 estrella | un acabat (alumnes avaluats, tres aptes amb certificat i titulació del club, i un no apte) i un d'obert amb llista d'espera |
+| Curs de Bussejador 2 estrelles | en marxa |
+| Curs de Bussejador 3 estrelles | en esborrany |
+| Especialitats | una oberta (orientació) i una cancel·lada (fotografia) |
+
+Les inscripcions són d'uns quants socis actius, uns amb el pagament fet i d'altres pendents.
+
 ## Què no fa
 - No omple cap ajust amb valors reals del club: els ajustos queden amb els valors inicials i es canvien des de l'app (amb registre).
 - No publica res a la web ni encén cap interruptor.

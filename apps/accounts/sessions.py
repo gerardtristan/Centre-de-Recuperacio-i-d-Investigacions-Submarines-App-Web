@@ -11,6 +11,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.models import AnonymousUser
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
@@ -22,6 +23,11 @@ from .models import Account
 from .security import AREA_ADMIN, AREA_PERSONAL, KIND_BY_AREA, client_ip, reset_failures
 
 logger = logging.getLogger("cris.security")
+
+# MILLORES A1: una pantalla d'entrada no pinta cap menú ni barra lateral encara que hi hagi una
+# sessió oberta d'una altra àrea: la plantilla base veu un usuari anònim i cap menú d'administració.
+# La sessió oberta no es toca. El context de la vista preval sobre els processadors de context.
+ENTRY_CHROME = {"user": AnonymousUser(), "admin_nav": None}
 
 # V-01. Decisió 081, punt 22: la pantalla «La sessió ha caducat» per inactivitat fa servir
 # aquests mateixos temps (no n'hi ha cap altre): 30 minuts a l'administració, que veu les dades
