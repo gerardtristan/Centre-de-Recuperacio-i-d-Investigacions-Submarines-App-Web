@@ -86,6 +86,7 @@
   --c-tipus-sortida: #003F46;  --c-tipus-curs: #233459;  --c-tipus-conferencia: #512910;  --c-tipus-medi: #203E1A;
 
   --c-llum-interior: rgba(255, 255, 255, .45);   /* fil de llum de l'interruptor i del resguard */
+  --c-ombra-fina: rgba(0, 0, 0, .12);            /* fil d'ombra a sota d'una peça en relleu (la impressora) */
   --ombra-flotant: 0 18px 40px -18px rgba(17, 33, 45, .55), 0 4px 12px -6px rgba(17, 33, 45, .25);
   --ombra-carnet: 8px 18px 40px -18px rgba(17, 33, 45, .6), 2px 4px 12px -6px rgba(17, 33, 45, .3); /* T-DX-61: llum de dalt a l'esquerra (B11) */
 
@@ -310,6 +311,9 @@
   --icona-nav: 1.5rem;          /* T-DX-58: icones de la navegació del mòbil */
   --icona-gruix: 1.75;           /* T-DX-58: gruix del traç (C9: segueix el pes del text) */
   --carnet-amplada: 22rem;
+  --matriu-permis-min: 12rem;    /* matriu de permisos: la columna fixa del permís, mínim i màxim, i la insígnia «Protegit» */
+  --matriu-permis-max: 20rem;
+  --matriu-insignia-min: 8rem;
   --carnet-proporcio: 1.586;   /* 85,6 × 54 mm */
   --dock-alcada: 64px;
   --dock-carnet: 60px;
@@ -957,7 +961,7 @@ iframe.zm-vista { height: calc(var(--e-8) * 6); }
   background:
     radial-gradient(140% 90% at 30% 0%, color-mix(in oklab, var(--neu-base), white 9%), transparent 60%),
     var(--neu-base);
-  box-shadow: inset 0 1px 0 var(--c-llum-interior), inset 0 -2px 0 rgba(0, 0, 0, .12);
+  box-shadow: inset 0 1px 0 var(--c-llum-interior), inset 0 -2px 0 var(--c-ombra-fina);
 }
 .imp-cap { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: 44px; margin-bottom: var(--e-2); }
 .imp-cap img { width: 30px; height: auto; }
