@@ -1139,7 +1139,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_money=True,
     ),
     # P-935 A (decisió 120, provisional; T-DX-266): lligar a un càrrec o descartar una
-    # notificació sense intent. Com l'interruptor de la P0-5 (AJ5b-13). Les cel·les, `core/0108`.
+    # notificació sense intent. Com l'interruptor de la P0-5 (AJ5b-13). Les cel·les, `core/0109`.
     _perm(
         "settings.edit.payments.unmatched_notification_actions_enabled",
         "AJ5b-16",

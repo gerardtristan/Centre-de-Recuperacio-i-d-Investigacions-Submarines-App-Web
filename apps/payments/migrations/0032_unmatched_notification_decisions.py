@@ -4,7 +4,7 @@ del proveïdor sense intent.
 - `ProviderEventDecision`: una decisió per notificació; només s'hi afegeixen files, també amb una
   consulta SQL directa, com els tancaments d'«a revisar» (0022).
 - `payments.unmatched_notification_actions_enabled`: l'interruptor, apagat (D2, irreversible:
-  diners; no s'encén a producció sense la resposta del tresorer). Les cel·les, `core/0108`."""
+  diners; no s'encén a producció sense la resposta del tresorer). Les cel·les, `core/0109`."""
 
 import django.db.models.deletion
 from django.conf import settings
@@ -47,7 +47,7 @@ def unload(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0108_unmatched_notification_actions_permissions"),
+        ("core", "0109_unmatched_notification_actions_permissions"),
         ("payments", "0031_sepa_creditor_identifier_setting"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
