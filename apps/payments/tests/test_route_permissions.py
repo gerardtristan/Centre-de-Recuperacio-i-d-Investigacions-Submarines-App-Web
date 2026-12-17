@@ -272,7 +272,7 @@ SERVICE_CHECKS = {
     ),
     reviews.link_event: (
         B6,
-        lambda by: reviews.link_event(None, None, account=None, reason="x", by=by),
+        lambda by: reviews.link_event(None, None, reason="x", by=by),
     ),
     reviews.discard_event: (B6, lambda by: reviews.discard_event(None, reason="x", by=by)),
 }
