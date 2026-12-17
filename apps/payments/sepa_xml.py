@@ -27,7 +27,7 @@ from apps.core.permissions import has_perm
 from . import crypto
 from .checkout import transfer_iban
 from .guards import requires_charges
-from .mandates import creditor_identifier, validate_iban
+from .mandates import creditor_identifier, normalise_creditor, validate_iban
 from .models import DirectDebitItem, DirectDebitRemittance, SepaMandate
 
 FILE_FORMAT = "pain.008.001.02"
@@ -200,7 +200,11 @@ def remittance_file(remittance: DirectDebitRemittance, actor) -> bytes:
     stale = [i.mandate.reference for i in items if i.mandate.status != SepaMandate.Status.ACTIVE]
     if stale:
         raise MandateNoLongerActive(stale)
-    moved = [i.mandate.reference for i in items if i.mandate.creditor_identifier != creditor]
+    moved = [
+        i.mandate.reference
+        for i in items
+        if normalise_creditor(i.mandate.creditor_identifier) != creditor
+    ]
     if moved:
         raise CreditorChanged(moved)
     content = build(remittance, items, creditor=creditor, creditor_iban=creditor_iban)

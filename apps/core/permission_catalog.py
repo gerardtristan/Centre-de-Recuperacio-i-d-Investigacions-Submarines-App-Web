@@ -1038,6 +1038,21 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
+    # T-DX-267 (P-941 A, decisió 120): RGPD. L'Administrador [A validar: junta] (`core/0109`).
+    _perm(
+        "settings.edit.members.left_profile_lock_years",
+        "AJ01-19",
+        _("Anys que les dades del perfil queden bloquejades després de la baixa"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.members.left_profile_anonymise_enabled",
+        "AJ01-20",
+        _("Anonimitzar les dades del perfil al cap dels anys bloquejades"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(
@@ -1885,22 +1900,24 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.activities",),
         initial={R.SECRETARY: _ALL},
     ),
-    # P-992 (decisió 117): sense cap cel·la nova; l'edita qui ja té «Sí» a tot l'apartat, i
-    # l'administrador la pot donar a l'editor de la matriu.
+    # P-992 (decisió 117): l'edita qui té «Sí» a tot l'apartat; P-997 A (16/12/2026): i
+    # l'administrador, amb la cel·la (`core/0107`).
     _perm(
         "settings.edit.activities.environment_photos_enabled",
         "AJ02-26",
         _("Fotos de les sortides de medi ambient (opció de la junta)"),
         requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     # P-988 (decisió 117): el text de cancel·lació de cada tipus d'activitat
-    # (`activities.cancellation_text.<tipus>`, família del 02). Sense cap cel·la (P-992).
+    # (`activities.cancellation_text.<tipus>`, família del 02). Cel·la: l'administrador (P-997 A).
     _perm(
         "settings.edit.activities.cancellation_text",
         "AJ02-27",
         _("Política de cancel·lació"),
         requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
@@ -2109,67 +2126,77 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
-    # P-992 (decisió 117): deu ajustos de la web sense nom ni permís propi. Sense cap cel·la nova:
-    # els edita qui ja té «Sí» a tot l'apartat, i l'administrador els pot donar a l'editor.
+    # P-992 (decisió 117): deu ajustos de la web sense nom ni permís propi; els edita qui té «Sí»
+    # a tot l'apartat. P-997 A (16/12/2026): i l'administrador, amb la cel·la (`core/0107`).
     _perm(
         "settings.edit.website.youtube_enabled",
         "AJ07-15",
         _("Vídeos de YouTube a la web"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.youtube_notice",
         "AJ07-16",
         _("Avís abans de carregar un vídeo de YouTube"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.video_upload_enabled",
         "AJ07-17",
         _("Pujar vídeos propis a la web"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.autosave_seconds",
         "AJ07-18",
         _("Segons entre desades automàtiques de l'editor de la web"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.upload_max_mb",
         "AJ07-19",
         _("Mida màxima d'un fitxer pujat a la web (MB)"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.pdf_uploads_enabled",
         "AJ07-20",
         _("Pujar PDF a la web"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.news_page_size",
         "AJ07-21",
         _("Notícies per pàgina"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.unknown_author",
         "AJ07-22",
         _("Autor que es mostra quan no se sap qui ha fet la foto"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.join_emails_enabled",
         "AJ07-23",
         _("Correus de seguiment per fer-se soci"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.client_exception_enabled",
         "AJ07-24",
         _("Excepció de client al butlletí (qui no és soci i ha pagat)"),
         requires=("settings.section.website",),
+        initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     # --- 08 Dashboard (M08-4; RN-RP-16) -------------------------------------------------------
