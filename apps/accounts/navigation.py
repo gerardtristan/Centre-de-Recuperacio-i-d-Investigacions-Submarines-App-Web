@@ -94,6 +94,8 @@ BASE_ROUTES = {
     "administration:activity_reports": ((("activities.reports.view", READ),),),
     # AC14 amb «Cons.» n'hi ha prou: la junta (P-545, decisió 115; T-M02-64, T-DX-213).
     "administration:environment_overview": ((("activities.environment.manage", READ),),),
+    # Importar titulacions de Cluber: AC29 amb edició (T-M02-31; T-DX-310).
+    "administration:certification_import": ((("activities.certifications.manage", WRITE),),),
     # Pujar un document de recerca, només AC14 amb edició (P-545, RN-M02-60; T-DX-306).
     "administration:research_document_upload": ((("activities.environment.manage", WRITE),),),
     # Només amb el permís (DX1), encara que SHOW_UNDER_CONSTRUCTION ensenyi les pantalles a tothom.
@@ -184,6 +186,8 @@ ENTRIES = (
             "administration:website_newsletter_send",
         ),
     ),  # T-DX-145
+    ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
+    ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
     (
         "administration:members_list",
         _("Llistat de socis"),
@@ -480,6 +484,8 @@ GROUPS = (
             "administration:licence_bulk_confirm",
             "administration:licences",
             "administration:licences_prices",
+            "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
+            "administration:certification_import",  # T-DX-310 (T-M02-31)
             "administration:membership_types",
         ),
     ),
@@ -574,7 +580,10 @@ SOLTS = {"administration:dashboard": "layout-dashboard"}
 
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
-SWITCHES = {"administration:website_newsletters": "website.newsletter_enabled"}
+SWITCHES = {
+    "administration:website_newsletters": "website.newsletter_enabled",
+    "administration:physical_card_orders": "members.cards.physical_and_number_enabled",  # T-DX-310
+}
 
 _REQUEST_CACHE_ATTR = "_cris_admin_nav"
 
