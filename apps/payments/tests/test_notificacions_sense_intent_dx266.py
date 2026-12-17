@@ -118,6 +118,12 @@ def test_the_page_needs_b6_with_edit(make_admin, switch_on, event, role):  # noq
     assert response.status_code == (200 if role in (R.TREASURER, R.ADMINISTRATOR) else 404)
 
 
+def test_the_review_page_marks_the_payments_list_in_the_menu(make_admin, switch_on, event):  # noqa: F811
+    response = client_for(make_admin(R.TREASURER)).get(url(event))
+    parent = reverse("administration:payments_list")
+    assert f'<a href="{parent}" aria-current="page">' in response.content.decode()
+
+
 def test_on_the_list_offers_review(make_admin, switch_on, event):  # noqa: F811
     page = html(client_for(make_admin(R.TREASURER)))
     assert f'href="{url(event)}"' in page
