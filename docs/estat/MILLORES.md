@@ -1,0 +1,76 @@
+# Estat de la sessió MILLORES (16/12/2026)
+
+Sessió que agafa el document del propietari «Problemes Plataforma CRIS» (16 pàgines, captures de la demo) i en fa les millores que són petites i segures, amb PR petites i el CI com a porta. Les peticions grans o que contradiuen una decisió no es construeixen: són preguntes A a D al tauler (P-1100 a P-1114). Les noves que he afegit jo van marcades amb **NOVA**.
+
+Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR i nota. Les PR de la sessió porten el títol «MILLORES · …».
+
+**Una advertència sobre la demo que va provar el propietari.** Diverses coses que el document diu que «no hi són» ja són a `master` (per exemple, la safata «Per revisar» amb la revisió d'un pagament, i «Documents de recerca» al menú d'Activitats, T-DX-306). La demo que es va provar sembla anterior a `master`. **NOVA:** convé que la demo digui de quin commit és (vegeu «Per a DISSENY o el PILOT»).
+
+## Tasques de la sessió
+
+| Tasca | Estat | Data | PR | Nota |
+|---|---|---|---|---|
+| A1 (document p. 1) Inici de sessió: cap menú ni barra lateral a les pantalles d'entrada; qui ja ha entrat va al seu inici | feta | 16/12/2026 | #821 | `risc:alt` (autenticació), fusionada amb el CI verd. La resta de pantalles d'entrada, a la E1 (#837). |
+| A2 (p. 14) «Què has de fer ara»: tota la fila és l'enllaç, amb «Paga ara →» o «Ves-hi →» a la dreta | feta | 16/12/2026 | #830 (#824) | `risc:baix`. Peça nova `franja-fila` (`oleaje.css`, `design-system.md` §6.5): per a DISSENY. Text de la dreta: P-1113 |
+| B1 (p. 1) La safata «Per revisar» no mostra els comptadors a 0; si tot és a 0, diu «Res per revisar ara.» | feta | 16/12/2026 | #830 (#828) | `risc:baix`. **NOVA** (l'estat «tot al dia») |
+| B2 (p. 2) Les files «A revisar» del llistat complet d'intents porten el botó «Revisa» | feta | 16/12/2026 | #830 (#828) | `risc:baix` |
+| B3 (p. 3) Botó per registrar un pagament a mà | bloquejada | — | — | Són diners: P-1112 |
+| C1 (p. 6) «El de l'ajust general»: es diu quin és el valor i hi ha un enllaç a l'ajust | feta | 16/12/2026 | #830 (#820) | `risc:baix`. El ressaltat de l'ajust és per a DISSENY |
+| C2 (p. 5) Participants: el nom enllaça a la fitxa del soci, només amb el permís que ja la protegeix | feta | 16/12/2026 | #830 (#822) | El pop-up és un pas posterior: P-1114 |
+| C3 (p. 6) Títol automàtic amb el nivell i el lloc si el nom és buit | feta | 16/12/2026 | #830 (#823) | Només a l'activitat; a la fitxa del catàleg el nom és la identitat i no s'ha tocat |
+| C4a (p. 15) Dades de demostració riques (1/2): 19 socis i 4 no socis inventats, titulacions, catàleg i la guia `docs/guies/dades-demo.md` | feta | 16/12/2026 | #830 (#826) | Tot inventat (`@example.org`); el seed no omple ajustos ni encén interruptors |
+| C4b (p. 15) Dades de demostració riques (2/2): 17 activitats de tots els estats i els seus inscrits | feta | 16/12/2026 | #837 | Una web «ja viva» a la demo: P-1110 |
+| E1 (p. 1, continuació) L'entrada per correu, «He oblidat la contrasenya», la invitació, confirmar i reenviar el correu i crear el compte tampoc no pinten menú | feta | 17/12/2026 | #837 | `risc:alt` (autenticació). `ENTRY_CHROME` passa a `sessions.py`. «Com instal·lar a l'iPhone» no s'ha tocat |
+| D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | feta | 17/12/2026 | #837 | `risc:baix` |
+| D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | feta | 17/12/2026 | #837 | El filtre per compte ja existia |
+| D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | feta | 17/12/2026 | #837 | `risc:baix` |
+
+## Ja fet a `master` (no s'ha de fer res)
+
+| Petició | On és |
+|---|---|
+| Revisar un pagament amb context (esperat i notificat, nota, «Marca com a pagat» amb M14) | P0-6b, `templates/payments/review_close.html` |
+| Afegir un document de recerca i entrada al menú | T-DX-306 (#782) |
+| Una fitxa d'activitat única amb sessions i programa editables | T-M02-06a i c1 a c4 |
+| Les pàgines i les fotos de cris1954.cat | decisions 106 i 107, `apps/website/initial_pages.json` (carregades com a esborrany; la portada és darrere d'un interruptor apagat) |
+
+## Preguntes al propietari (tauler, A a D amb recomanació)
+
+| ID | Pregunta | Recomanació |
+|---|---|---|
+| P-1100 | Preu per sortida: al lloc o al centre | A: tres nivells (activitat, lloc, centre) |
+| P-1101 | Instructor obligatori a cada curs | A: per publicar |
+| P-1102 | Llocs: ubicació, centre nou al moment, camps no obligatoris | A |
+| P-1103 | Nivells en llista i requisits acumulables | A |
+| P-1104 | Acceptar els requisits que falten a un participant | A |
+| P-1105 | Titulacions que declara el soci i homologació manual | A |
+| P-1106 | El soci es dona de baixa d'una activitat | A |
+| P-1107 | Crear comptes d'administrador des de l'app | A (contrasenya temporal generada) |
+| P-1108 | Llistat de persones sense fitxa de soci | A |
+| P-1109 | L'editor de pàgines: nivell «WordPress» | A (carrusel i mapa sense tercers) |
+| P-1110 | Una web ja viva a la demo i d'on surten les fotos | A (només demo i staging) |
+| P-1111 | Què es registra d'una sortida de medi ambient | A |
+| P-1112 | Un botó per registrar un pagament a mà | A (enllaç a cada càrrec pendent, amb M14) |
+| P-1113 | Text de la dreta de les files de «Què has de fer ara» | A (ja construïda) |
+| P-1114 | Pop-up del perfil als participants | A (diàleg amb permís, `risc:mitja`) |
+
+## Per a DISSENY o el PILOT (no ho he tocat: són fitxers d'altres sessions)
+
+- La matriu de permisos: que una cel·la amb «Sí» tingui un color o una caixa diferent (i una icona, perquè el color sol no és accessible). Document p. 12. Fitxers de la #800.
+- L'inici d'administració: els enllaços en llista com a botons i la targeta «Aparença» fora del final de la pàgina (la T-DX-05b la va posar a l'inici). Document p. 4. Decisió del propietari del 16/11.
+- Ressaltar l'element al qual duu un avís o un enllaç («highlight»), amb una peça nova al sistema de disseny. Document p. 1 i p. 6.
+- El menú del carnet a l'àrea de soci amb un sol element («Demana un carnet nou»): que surti directament. Document p. 15. Fitxer `_ramillete.html`.
+- **NOVA:** una marca de versió a la demo («commit i data de la desplegada») perquè qui prova sàpiga si veu l'última versió.
+
+## Queda per a la següent volta (sense preguntes; reversible)
+
+- Altes pendents: una fitxa de detall amb tota la informació de la sol·licitud (p. 11).
+- Calendari d'ajuts: les pantalles que falten del 09 (alta de convocatòria, fitxa amb documents, accions i estat; p. 10). El model i els serveis ja existeixen; és una tasca gran i els fitxers són privats i xifrats (`risc:alt`).
+- **NOVA:** que l'«Inici» de l'administració i el de l'àrea de socis usin el mateix patró «fila sencera + Ves-hi» que A2.
+
+## Com ha anat (per a la propera volta)
+
+- Dues voltes, 14 tasques o parts, fusionades en tres tongades (#821 i els lots #830 i #837); cap ha trencat res a `master`. El lot 3 (#831) va entrar dins el #837.
+- Un fallo d'e2e va ser meu (D1: el nom del soci ara surt dues vegades com a enllaç; ho va dir el CI i vaig arreglar la prova) i un altre era inestable (`test_periodes`, va passar en repetir-lo).
+- El CI sencer triga uns 40 minuts i cada fusió d'una altra sessió deixa la PR «darrere» i el reinicia. Va servir agrupar les PR en lots apilats i demanar a les altres sessions que no fusionessin mentre passava el CI.
+- No s'han fet captures a 1280 i 390 px de cap pantalla nova (la màquina va justa), llevat de «Què has de fer ara»: els diaris ho diuen.

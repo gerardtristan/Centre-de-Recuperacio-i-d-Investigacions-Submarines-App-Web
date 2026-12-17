@@ -310,8 +310,11 @@ def test_t_m02_25_the_seed_loads_the_activities_with_the_courses_manager(cluber_
     output = run(cluber_path=cluber_path)
     manager = Account.objects.get(login="cursos-demo")
     assert manager.role_assignments.filter(role__code="courses_manager").exists()
-    assert Activity.objects.filter(responsible=manager.person).count() == 5
-    assert Enrolment.objects.count() == 4
+    # Les cinc activitats del 02 (T-M02-25); l'ampliació (MILLORES C4) no porta «de prova» al títol.
+    assert (
+        Activity.objects.filter(responsible=manager.person, title__contains="de prova").count() == 5
+    )
+    assert Enrolment.objects.filter(activity__title__contains="de prova").count() == 4
     assert "Mòdul 02: 3 fitxes del catàleg, 5 activitats i 4 inscripcions." in output
 
 

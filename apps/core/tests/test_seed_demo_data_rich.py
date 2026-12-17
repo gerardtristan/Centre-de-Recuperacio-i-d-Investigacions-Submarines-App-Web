@@ -10,9 +10,12 @@ from django.test import override_settings
 
 from apps.accounts.models import Account
 from apps.activities.models import (
+    Activity,
     CertificationAgency,
     CertificationLevel,
     DiverCertification,
+    Enrolment,
+    EnvironmentalResult,
     OutingType,
     Place,
     TrainingCatalogueEntry,
@@ -69,6 +72,21 @@ def test_the_rich_demo_data(output):
     assert TrainingCatalogueEntry.objects.filter(kind="speciality").count() >= 4
     assert Place.objects.count() >= 8
     assert OutingType.objects.filter(name__startswith="Bateig").exists()
+
+    # Activitats de tots els tipus i estats (MILLORES C4, segona part).
+    status = {a.status for a in Activity.objects.filter(title__contains="(prova)")}
+    assert status == {s.value for s in Activity.Status} - {Activity.Status.CLOSED}
+    kinds = {a.kind for a in Activity.objects.filter(status="done", title__contains="(prova)")}
+    assert kinds == {"course", "outing"}
+    assert Enrolment.objects.filter(status="waitlisted").exists()
+    assert Enrolment.objects.filter(status="pending_payment").exists()
+    assert Enrolment.objects.filter(person__in=guests).exists()  # convidats inscrits
+    assert EnvironmentalResult.objects.count() >= 2
+    assert certifications.filter(source="club_course").count() >= 3  # titulacions del club
+    assert Activity.objects.filter(
+        title__contains="(prova)", outing_type__name="Bateig de mar (prova)"
+    )  # noqa: E501
+    assert "activitats" in output and "inscripcions més" in output
 
     guide = GUIDE.read_text(encoding="utf-8")  # la guia diu tots els comptes
     assert PASSWORD in guide
