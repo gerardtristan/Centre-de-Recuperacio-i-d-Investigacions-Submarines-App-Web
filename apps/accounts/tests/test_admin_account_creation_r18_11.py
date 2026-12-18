@@ -16,6 +16,7 @@ from unittest import mock
 
 import pyotp
 import pytest
+from django.conf import settings
 from django.contrib.auth import password_validation
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
@@ -25,14 +26,15 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
-from apps.accounts import totp
+from apps.accounts import admin_creation_views as creation
+from apps.accounts import totp, views
 from apps.accounts.models import Account, FailedLogin, TotpDevice
 from apps.accounts.security import AREA_ADMIN, GENERIC_ERROR, new_temporary_password
 from apps.core import audit, roles
 from apps.core.models import AccountRole, AuditEntry, OutgoingEmail, Person
 from apps.core.models import Role as RoleModel
 from apps.core.tests import conftest as core_conftest
-from conftest import NEW_PASSWORD, PASSWORD
+from conftest import NEW_PASSWORD, PASSWORD, CommittedDataTestCase, run_together
 
 pytestmark = pytest.mark.django_db
 
@@ -78,12 +80,21 @@ def data(person, username=USERNAME, email="", role_codes=(R.SECRETARY,), **extra
     return {**posted, **extra}
 
 
+def seen(client, *people):
+    """El selector ha ensenyat aquestes persones a la sessió: només així es poden triar (F2)."""
+    session = client.session
+    session[creation.SHOWN_PEOPLE] = [person.pk for person in people]
+    session.save()
+
+
 def review(client, person, **kwargs):
+    seen(client, person)
     return client.post(reverse(CREATE), {"step": "details", **data(person, **kwargs)})
 
 
 def confirm(client, person, actor, *, note=NOTE, code=None, reviewed="on", steps=0, **kwargs):
     code = code_for(actor, steps) if code is None else code
+    seen(client, person)
     extra = {"step": "confirm", "note": note, "code": code, "reviewed": reviewed}
     if not reviewed:
         del extra["reviewed"]
@@ -162,6 +173,7 @@ class TestTwoSteps:
 
     def test_change_the_data_goes_back_without_validating_or_saving(self, admin, login_as, person):
         client = login_as(admin, AREA_ADMIN)
+        seen(client, person)
         page = client.post(reverse(CREATE), {"step": "edit", **data(person)})
         assert page.context["review"] is False
         assert USERNAME in page.content.decode()
@@ -270,20 +282,44 @@ class TestCreation:
         client = login_as(admin, AREA_ADMIN)
         done = confirm(client, person, admin)
         credential = done.context["credential"]
-        # Un refresc torna a enviar un codi TOTP ja gastat: no crea res i no torna a mostrar res.
+        # Un refresc torna a enviar el mateix POST, amb el codi TOTP ja gastat: el servidor el
+        # rebutja (res no es crea ni es regenera) i la resposta no porta la contrasenya ni el codi.
+        spent = done.wsgi_request.POST["code"]
         again = client.post(reverse(CREATE), done.wsgi_request.POST.dict())
         assert again.status_code == 200
+        assert again.templates[0].name != "accounts/admin_account_created.html"
+        # Les dades ja no són vàlides (el nom i la persona ja tenen compte): es rebutgen abans
+        # de mirar el codi, que per tant no es torna a gastar ni compta com a intent.
+        assert again.context["form"].has_error("username")
+        assert again.context["form"].has_error("person")
+        assert not again.context["form"].has_error("code")
+        admin.refresh_from_db()
+        assert admin.failed_login_count == 0
         assert credential not in again.content.decode()
+        assert f'value="{spent}"' not in again.content.decode()
         assert Account.objects.filter(login=USERNAME).count() == 1
+        assert created().check_password(credential)
+        assert AuditEntry.objects.filter(action=audit.Action.ADMIN_ACCOUNT_CREATED).count() == 1
         # Tornar a la pantalla (enrere) o a la llista tampoc.
         assert credential not in client.get(reverse(CREATE)).content.decode()
         assert credential not in client.get(reverse("administration:accounts")).content.decode()
         assert credential not in json.dumps(dict(client.session), default=str)
 
+    def test_going_back_cannot_show_the_credential_again(self, admin, login_as, person):
+        """F4: amb «Enrere» el navegador pot restaurar la pàgina de la memòria (bfcache) malgrat
+        `no-store`; un JS propi, sense codi en línia, en treu la credencial en veure-ho."""
+        html = confirm(login_as(admin, AREA_ADMIN), person, admin).content.decode()
+        assert '<script src="/static/js/credencial.js" defer></script>' in html
+        assert "<script>" not in html  # CSP: cap codi en línia
+        assert html.count("data-credencial") == 2  # la contrasenya i el botó de copiar
+        script = (settings.BASE_DIR / "static/js/credencial.js").read_text(encoding="utf-8")
+        assert "pageshow" in script and "persisted" in script and "[data-credencial]" in script
+
     def test_the_credential_is_in_no_record_log_email_session_or_table(
         self, admin, login_as, person, caplog, django_capture_on_commit_callbacks
     ):
         caplog.set_level(logging.DEBUG)
+        Account.objects.filter(pk=admin.pk).update(notification_email="anna@example.org")
         client = login_as(admin, AREA_ADMIN)
         with django_capture_on_commit_callbacks(execute=True):  # els avisos de rol, a la cua
             done = confirm(
@@ -501,6 +537,116 @@ class TestRules:
         assert TotpDevice.objects.get(account=admin).last_used_step is None
 
 
+class TestPersonSelector:
+    """F2: una persona només es pot triar si el selector (amb el seu mínim de lletres, límit i
+    registre) l'ha ensenyada a aquesta sessió: cap altre id no es resol ni dona nom."""
+
+    def post(self, client, step, person, admin, steps=0):
+        extra = {"note": NOTE, "code": code_for(admin, steps), "reviewed": "on"}
+        return client.post(reverse(CREATE), {"step": step, **data(person), **extra})
+
+    @pytest.mark.parametrize("step", ["edit", "details", "confirm"])
+    def test_an_id_the_selector_never_showed_gives_no_name_and_creates_nothing(
+        self, admin, login_as, make_person, step
+    ):
+        stranger = make_person("Nuria", "Pujolras")
+        client = login_as(admin, AREA_ADMIN)
+        page = self.post(client, step, stranger, admin)
+        html = page.content.decode()
+        assert "Nuria" not in html and "Pujolras" not in html
+        assert page.context["review"] is False
+        if step != "edit":
+            assert page.context["form"].errors["person"] == ["Tria la persona del compte."]
+        assert created() is None
+        admin.refresh_from_db()
+        assert admin.failed_login_count == 0  # ni un codi gastat
+
+    def test_an_unseen_id_looks_the_same_whoever_it_is(self, admin, login_as, make_person):
+        """Cap diferència entre una persona que existeix, una amb compte i una que no hi és."""
+        client = login_as(admin, AREA_ADMIN)
+        other = make_person("Nuria", "Pujolras")
+        gone = make_person("Esborrada", "Prova")
+        Person.objects.filter(pk=gone.pk).delete()
+        errors = [
+            self.post(client, "details", who, admin).context["form"].errors["person"]
+            for who in (other, gone, admin.person)
+        ]
+        assert errors[0] == errors[1] == errors[2] == ["Tria la persona del compte."]
+
+    def test_a_search_opens_exactly_the_people_it_returned(self, admin, login_as, make_person):
+        shown = make_person("Nuria", "Pujolras")
+        hidden = make_person("Pere", "Altre")
+        client = login_as(admin, AREA_ADMIN)
+        assert "Nuria" in client.post(reverse(SEARCH), {"q": "Nuria"}).content.decode()
+        assert client.session[creation.SHOWN_PEOPLE] == [shown.pk]
+        assert "Nuria" in self.post(client, "edit", shown, admin).content.decode()
+        assert "Pere" not in self.post(client, "edit", hidden, admin).content.decode()
+        assert self.post(client, "details", shown, admin).context["review"] is True
+
+    def test_a_search_too_short_or_refused_shows_nobody(self, admin, login_as, make_person):
+        make_person("Nuria", "Pujolras")
+        client = login_as(admin, AREA_ADMIN)
+        client.post(reverse(SEARCH), {"q": "Nu"})
+        assert not client.session.get(creation.SHOWN_PEOPLE)
+
+    def test_the_selector_is_still_logged(self, admin, login_as, make_person):
+        make_person("Nuria", "Pujolras")
+        client = login_as(admin, AREA_ADMIN)
+        client.post(reverse(SEARCH), {"q": "Nuria"})
+        assert AuditEntry.objects.filter(action="members.people_search").count() == 1
+
+
+class TestReservedAndEmergency:
+    @pytest.mark.parametrize("username", ["a-1.admin", "A-9001.Admin", "a-123456.admin"])
+    def test_the_name_the_gdpr_erasure_gives_is_reserved(self, admin, login_as, person, username):
+        """F3: l'anonimització posa `a-NNNN.admin` al compte esborrat; si algú el tingués ja, la
+        bloquejaria (el nom d'usuari és únic)."""
+        page = review(login_as(admin, AREA_ADMIN), person, username=username)
+        assert page.context["form"].has_error("username")
+        with pytest.raises(ValidationError):
+            roles.create_admin_account(person, username, role_codes=[R.BOARD], by=admin, note=NOTE)
+        assert created(username.lower()) is None
+
+    @pytest.mark.parametrize("username", ["a-x.admin", "a-1.admins", "ba-1.admin", "a1.admin"])
+    def test_similar_names_are_fine(self, admin, person, username):
+        account, _ = roles.create_admin_account(
+            person, username, role_codes=[R.BOARD], by=admin, note=NOTE
+        )
+        assert account.login == username
+
+    def test_an_emergency_account_cannot_create_accounts(self, make_admin, login_as, person):
+        emergency = make_admin(R.ADMINISTRATOR, emergency=True)
+        with pytest.raises(Http404):
+            roles.create_admin_account(
+                person, USERNAME, role_codes=[R.BOARD], by=emergency, note=NOTE
+            )
+        client = login_as(emergency, AREA_ADMIN)
+        assert client.get(reverse(CREATE)).status_code == 404
+        assert review(client, person).status_code == 404
+        assert confirm(client, person, emergency).status_code == 404
+        assert client.post(reverse(SEARCH), {"q": "Marta"}).status_code == 404
+        assert created() is None
+        emergency.refresh_from_db()
+        assert emergency.failed_login_count == 0  # ni un codi gastat
+
+    def test_the_new_pending_account_gets_no_role_notice_but_the_administrators_do(
+        self, admin, make_admin, person, django_capture_on_commit_callbacks
+    ):
+        """F7: el correu de notificació del compte nou encara no està verificat."""
+        Account.objects.filter(pk=admin.pk).update(notification_email="anna@example.org")
+        with django_capture_on_commit_callbacks(execute=True):
+            roles.create_admin_account(
+                person,
+                USERNAME,
+                role_codes=[R.SECRETARY],
+                by=admin,
+                note=NOTE,
+                notification_email="avisos@example.org",
+            )
+        sent = OutgoingEmail.objects.filter(template=roles.ROLE_NOTICE_TEMPLATE)
+        assert list(sent.values_list("to_address", flat=True)) == ["anna@example.org"]
+
+
 class TestFirstAccess:
     @pytest.fixture
     def new_account(self, admin, person):
@@ -620,3 +766,182 @@ class TestFirstAccess:
         assert USERNAME in html
         assert "Pendent del primer accés" in html
         assert reverse(CREATE) in html
+
+    def reach_the_password_change(self, client, account, credential):
+        """Entra amb la credencial temporal i dona d'alta el doble factor: només falta el canvi."""
+        assert self.log_in(client, credential)["Location"] == reverse(ENROL)
+        client.get(reverse(ENROL))
+        device = TotpDevice.objects.get(account=account)
+        enrolled = client.post(reverse(ENROL), {"code": pyotp.TOTP(totp.secret_of(device)).now()})
+        assert enrolled.context["continue_url"] == reverse(CHANGE)
+        return enrolled
+
+    def change(self, client, password=NEW_PASSWORD):
+        return client.post(reverse(CHANGE), {"new_password1": password, "new_password2": password})
+
+    def test_the_second_factor_flag_without_a_device_does_not_open_the_password_change(
+        self, client, new_account
+    ):
+        """T1: ni amb `second_factor` posat a la sessió es pot canviar la contrasenya (i activar
+        el compte) sense un dispositiu TOTP donat d'alta."""
+        account, credential = new_account
+        assert self.log_in(client, credential)["Location"] == reverse(ENROL)
+        session = client.session
+        session["pending_auth"]["second_factor"] = True
+        session.save()
+        assert not TotpDevice.objects.filter(account=account, confirmed_at__isnull=False).exists()
+        assert client.get(reverse(CHANGE))["Location"] == reverse(LOGIN)
+        assert self.change(client)["Location"] == reverse(LOGIN)
+        account.refresh_from_db()
+        assert account.status == Account.Status.PENDING
+        assert account.check_password(credential)
+        assert "_auth_user_id" not in client.session
+        assert not AuditEntry.objects.filter(action=audit.Action.ADMIN_ACCOUNT_ACTIVATED).exists()
+
+    def test_it_comes_back_through_the_totp_step_when_the_enrolment_was_left_half_done(
+        self, client, new_account
+    ):
+        """T3: si el primer accés es deixa a mig fer, el següent demana el codi del doble
+        factor (`login_totp_view`, `_finish`) i després el canvi forçat de contrasenya."""
+        account, credential = new_account
+        self.reach_the_password_change(client, account, credential)
+        client.cookies.clear()  # es tanca el navegador sense canviar la contrasenya
+        account.refresh_from_db()
+        assert account.status == Account.Status.PENDING and account.has_totp
+        assert self.log_in(client, credential)["Location"] == reverse(CODE)
+        wrong = client.post(reverse(CODE), {"code": "000000"})
+        assert wrong.status_code == 200 and "_auth_user_id" not in client.session
+        step = client.post(reverse(CODE), {"code": code_for(account, 1)})
+        assert step["Location"] == reverse(CHANGE)
+        assert "_auth_user_id" not in client.session
+        assert self.change(client)["Location"] == reverse("administration:home")
+        account.refresh_from_db()
+        assert account.status == Account.Status.ACTIVE and account.check_password(NEW_PASSWORD)
+
+    def test_a_recovery_code_on_a_pending_account_still_ends_in_the_forced_change(
+        self, client, new_account
+    ):
+        account, credential = new_account
+        codes = self.reach_the_password_change(client, account, credential).context["codes"]
+        client.cookies.clear()
+        assert self.log_in(client, credential)["Location"] == reverse(CODE)
+        used = client.post(reverse(CODE), {"code": codes[0]})
+        assert used["Location"] == reverse(ENROL)  # el factor s'esborra: es torna a donar d'alta
+        assert "_auth_user_id" not in client.session
+        account.refresh_from_db()
+        assert account.status == Account.Status.PENDING and not account.has_totp
+        client.get(reverse(ENROL))
+        device = TotpDevice.objects.get(account=account)
+        again = client.post(reverse(ENROL), {"code": pyotp.TOTP(totp.secret_of(device)).now()})
+        assert again.context["continue_url"] == reverse(CHANGE)
+        assert self.change(client)["Location"] == reverse("administration:home")
+        account.refresh_from_db()
+        assert account.status == Account.Status.ACTIVE
+        # El codi gastat no torna a servir.
+        client.post(reverse("administration:logout"))
+        assert self.log_in(client, NEW_PASSWORD)["Location"] == reverse(CODE)
+        assert client.post(reverse(CODE), {"code": codes[0]}).status_code == 200
+
+    @pytest.mark.parametrize("change", ["disabled", "expired", "reset"])
+    def test_a_change_that_lands_during_the_first_access_is_not_overwritten(
+        self, client, admin, new_account, change
+    ):
+        """F1: l'activació bloqueja el compte i torna a comprovar l'estat: una desactivació, la
+        caducitat de la temporal o un restabliment que arribin entremig guanyen."""
+        account, credential = new_account
+        self.reach_the_password_change(client, account, credential)
+        real = views.pending_account
+
+        def read_then_change(request, area):
+            found = real(request, area)  # el compte ja s'ha llegit...
+            updates = {
+                "disabled": {"status": Account.Status.DISABLED},
+                "expired": {"password_temporary_until": timezone.now() - timedelta(seconds=1)},
+                "reset": {"password": "pbkdf2_sha256$1$x$y"},
+            }[change]
+            Account.objects.filter(pk=account.pk).update(**updates)  # ...i ara canvia
+            return found
+
+        with mock.patch.object(views, "pending_account", read_then_change):
+            response = self.change(client)
+        assert response["Location"] == reverse(LOGIN)
+        assert "_auth_user_id" not in client.session
+        account.refresh_from_db()
+        assert account.status == (
+            Account.Status.DISABLED if change == "disabled" else Account.Status.PENDING
+        )
+        assert not account.check_password(NEW_PASSWORD)
+        assert not AuditEntry.objects.filter(action=audit.Action.ADMIN_ACCOUNT_ACTIVATED).exists()
+        assert not AuditEntry.objects.filter(action=audit.Action.PASSWORD_CHANGED).exists()
+
+    def test_activating_the_account_warns_the_other_active_administrators(
+        self, client, admin, new_account, django_capture_on_commit_callbacks
+    ):
+        """F5: el primer accés d'un compte nou és un fet de seguretat: s'avisa els altres
+        administradors, amb hora i IP i sense cap secret."""
+        account, credential = new_account
+        Account.objects.filter(pk=admin.pk).update(notification_email="anna@example.org")
+        Account.objects.filter(pk=account.pk).update(notification_email="nou@example.org")
+        self.reach_the_password_change(client, account, credential)
+        with django_capture_on_commit_callbacks(execute=True):
+            done = client.post(
+                reverse(CHANGE),
+                {"new_password1": NEW_PASSWORD, "new_password2": NEW_PASSWORD},
+                REMOTE_ADDR="203.0.113.7",
+            )
+        assert done["Location"] == reverse("administration:home")
+        mails = OutgoingEmail.objects.filter(template=roles.ACTIVATION_NOTICE_TEMPLATE)
+        assert [mail.to_address for mail in mails] == ["anna@example.org"]  # no al compte nou
+        body = mails.get().body_text
+        assert USERNAME in body and "203.0.113.7" in body
+        for secret in (credential, NEW_PASSWORD):
+            assert secret not in body and secret not in mails.get().subject
+
+
+class TestSimultaneous(CommittedDataTestCase):
+    """Amb PostgreSQL real i un fil per connexió (vegeu `CommittedDataTestCase`)."""
+
+    def test_two_creations_at_once_cannot_pass_the_hourly_limit(self):
+        """El servei bloqueja el compte de qui crea abans de comptar: de dues creacions alhora
+        quan només en queda una, la segona espera, ho torna a comptar i és refusada."""
+        by = Account.objects.create_admin(
+            Person.objects.create(first_name="Anna", origin="in_person"), "anna.simultania"
+        )
+        AccountRole.objects.create(
+            admin_account=by, role=RoleModel.objects.get(code=R.ADMINISTRATOR)
+        )
+
+        def person(number):
+            return Person.objects.create(first_name=f"Persona{number}", origin="in_person")
+
+        for number in range(roles.ADMIN_CREATION_LIMIT - 1):
+            roles.create_admin_account(
+                person(number), f"compte.{number}", role_codes=[R.BOARD], by=by, note=NOTE
+            )
+        newcomers = [person(10), person(11)]
+
+        def create(number):
+            def run():
+                try:
+                    roles.create_admin_account(
+                        newcomers[number],
+                        f"simultani.{number}",
+                        role_codes=[R.BOARD],
+                        by=by,
+                        note=NOTE,
+                    )
+                except ValidationError as error:
+                    return error.messages
+                return "created"
+
+            return run
+
+        results = run_together([create(0), create(1)])
+
+        assert results.count("created") == 1
+        assert [r for r in results if r != "created"] == [[str(roles.CREATION_LIMITED)]]
+        assert Account.objects.filter(login__startswith="simultani.").count() == 1
+        done = AuditEntry.objects.filter(
+            action=audit.Action.ADMIN_ACCOUNT_CREATED, actor_account=by
+        )
+        assert done.count() == roles.ADMIN_CREATION_LIMIT

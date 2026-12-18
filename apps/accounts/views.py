@@ -268,6 +268,16 @@ def temporary_password_change_view(request):
         else:
             next_url = pending_next(request)
             with transaction.atomic():
+                # Es llegeix bloquejat: una desactivació, un restabliment o la caducitat de la
+                # temporal que hagin arribat des de la lectura de dalt guanyen (RN-M01-108).
+                locked = Account.objects.select_for_update().get(pk=account.pk)
+                if (
+                    locked.status != account.status
+                    or locked.password != account.password
+                    or locked.temporary_password_expired(timezone.now())
+                ):
+                    clear_pending(request)
+                    return redirect(_url(area, "login"))
                 audit.record(
                     audit.Action.PASSWORD_CHANGED,
                     actor=account,
@@ -292,6 +302,7 @@ def temporary_password_change_view(request):
                     )
                     account.status = Account.Status.ACTIVE
                     fields.append("status")
+                    roles.notify_admin_activated(account, ip=client_ip(request))
                 account.save(update_fields=fields)
             complete_login(request, account, area)
             return redirect(safe_next(request, next_url) or reverse(HOME[area]))

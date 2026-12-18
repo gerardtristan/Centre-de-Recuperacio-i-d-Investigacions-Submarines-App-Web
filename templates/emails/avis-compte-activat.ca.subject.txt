@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "Avís: un compte d'administrador nou del C.R.I.S. ha fet el primer accés" %}

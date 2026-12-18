@@ -46,6 +46,7 @@ SESSIONS_END = gettext_lazy(
 ALREADY_DONE = gettext_lazy("No s'ha desat res: el canvi ja estava fet.")
 ROLE_NOTICE_TEMPLATE = "avis-canvi-rol"
 DEACTIVATION_NOTICE_TEMPLATE = "avis-desactivacio-admin"
+ACTIVATION_NOTICE_TEMPLATE = "avis-compte-activat"
 
 
 class AlreadyDone(ValidationError):
@@ -178,12 +179,22 @@ def _notify_role_change(account, role, *, by, assigned: bool, note: str) -> None
         .select_related("person")
         .distinct()
     )
+    if assigned:  # RN-M01-108: el correu d'un compte pendent encara no s'ha fet servir per a res
+        recipients = recipients.exclude(status=Account.Status.PENDING)
     queue_notice(ROLE_NOTICE_TEMPLATE, recipients, context)
+
+
+def notify_admin_activated(account, *, ip: str) -> None:
+    """RN-M01-108: un compte d'administrador nou ha fet el primer accés i és actiu. S'avisa els
+    altres administradors, amb la hora i la IP i cap secret."""
+    context = {"username": account.login, "when": timezone.now(), "ip": ip}
+    recipients = administrators_to_notify(exclude=account).select_related("person")
+    queue_notice(ACTIVATION_NOTICE_TEMPLATE, recipients, context)
 
 
 def _ensure_can_manage_accounts(by) -> None:
     # Sense permís, «no trobat» (CA-RP-03). M3 és protegit i exclusiu de l'administrador.
-    if not has_perm(by, "core.accounts.manage"):
+    if not has_perm(by, "core.accounts.manage", write=True):
         raise Http404
 
 
@@ -511,6 +522,8 @@ def create_admin_account(
     `assign_role` (avís i registre de RN-RP-08 i RN-RP-09); el correu de notificació només
     serveix per a avisos. Nota obligatòria; límit de creacions per hora."""
     _ensure_can_manage_accounts(by)
+    if by.is_emergency:  # un compte d'emergència és per recuperar l'accés, no per crear-ne
+        raise Http404
     if not (note or "").strip():
         raise ValidationError(_("Cal una nota per crear un compte d'administrador."))
     Account.objects.select_for_update().get(pk=by.pk)  # un sol torn per al límit

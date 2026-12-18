@@ -69,6 +69,16 @@ def test_administrator_creates_an_administrator_account(page, live_server, texts
     expect(page.get_by_role("button", name="Copia la contrasenya")).to_be_visible()
     review("creat")
 
+    # «Enrere» pot restaurar la pàgina de la memòria del navegador (`pageshow` amb `persisted`):
+    # llavors la credencial i el botó de copiar se'n van; una càrrega normal no els toca.
+    show = "window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: %s}))"
+    page.evaluate(show % "false")
+    expect(page.locator(".credencial code")).to_have_text(credential)
+    page.evaluate(show % "true")
+    expect(page.locator(".credencial")).to_have_count(0)
+    expect(page.get_by_role("button", name="Copia la contrasenya")).to_have_count(0)
+    assert credential not in page.content()
+
     # Tornar a la pantalla no la torna a mostrar.
     page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/comptes/")
     expect(page.get_by_role("rowheader", name=USERNAME)).to_be_visible()

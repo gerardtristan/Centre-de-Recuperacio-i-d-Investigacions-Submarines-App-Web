@@ -149,6 +149,7 @@ MAP = {
         "templates/accounts/admin_account_create.html",
         "templates/accounts/admin_account_created.html",
         "templates/accounts/admin_accounts.html",
+        "static/js/credencial.js",
         "templates/accounts/temporary_password_change.html",
         "templates/accounts/totp_enrol.html",
     ),

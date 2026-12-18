@@ -25,13 +25,23 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models import Person
 from apps.core.normalization import normalize_email
 
-validate_username = RegexValidator(
+_username_format = RegexValidator(
     r"^[a-z0-9][a-z0-9._-]{2,49}$",
     _(
         "El nom d'usuari ha de tenir entre 3 i 50 caràcters: lletres sense accents, xifres, "
         "punts, guions o guions baixos."
     ),
 )
+# El nom que l'anonimització RGPD posa al compte d'administrador esborrat (`privacy.py`): si algú
+# el tingués ja, l'esborrat no es podria fer (el nom d'usuari és únic).
+_username_reserved = RegexValidator(
+    r"^a-\d+\.admin$", _("Aquest nom d'usuari està reservat."), inverse_match=True
+)
+
+
+def validate_username(value):
+    _username_format(value)
+    _username_reserved(value)
 
 
 def normalize_login(value: str) -> str:

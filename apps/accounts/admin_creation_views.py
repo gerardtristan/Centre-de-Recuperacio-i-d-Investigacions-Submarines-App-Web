@@ -15,6 +15,7 @@ correu (RN-16, RN-17). Un refresc torna a enviar un codi TOTP ja gastat i no cre
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import OperationalError
+from django.http import Http404
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -32,14 +33,17 @@ from .models import Account, normalize_login, validate_username
 from .security import AREA_ADMIN, TEMPORARY_PASSWORD_VALIDITY, WRONG_CODE, confirm_code
 
 MANAGE = "core.accounts.manage"
+# Les persones que el selector ha ensenyat a aquesta sessió: només aquestes es poden triar, de
+# manera que la cerca (3 lletres, límit per hora, registre) no es pot esquivar amb un id escrit.
+SHOWN_PEOPLE = "admin_creation_people"
+SHOWN_LIMIT = 50
+PICK_PERSON = _("Tria la persona del compte.")
 
 
 class AccountDetailsForm(forms.Form):
     # La persona la tria el selector (només nom i número, des de 3 lletres; decisió 112); aquí
     # arriba un id que el servidor torna a comprovar com qualsevol altre.
-    person = forms.IntegerField(
-        widget=forms.HiddenInput, error_messages={"required": _("Tria la persona del compte.")}
-    )
+    person = forms.IntegerField(widget=forms.HiddenInput, error_messages={"required": PICK_PERSON})
     username = forms.CharField(
         label=_("Nom d'usuari"),
         max_length=50,
@@ -68,13 +72,16 @@ class AccountDetailsForm(forms.Form):
         help_text=_("Els mateixos rols que es poden assignar des de «Rols» d'un compte."),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, shown=(), **kwargs):
         super().__init__(*args, **kwargs)
+        self.shown = set(shown)
         # Els rols de gestió, com a «Assigna un rol» (`roles.assign_role`).
         self.role_choices = list(Role.objects.filter(is_management=True).order_by("pk"))
         self.fields["roles"].choices = [(role.code, str(role)) for role in self.role_choices]
 
     def clean_person(self):
+        if self.cleaned_data["person"] not in self.shown:  # mai una persona que no s'ha cercat
+            raise ValidationError(PICK_PERSON)
         person = people.selectable_person(self.cleaned_data["person"])
         if person is None:
             raise ValidationError(_("Cal una persona activa de la plataforma."))
@@ -110,12 +117,17 @@ def _written(post):
     }
 
 
+def _shown(request):
+    return request.session.get(SHOWN_PEOPLE, [])
+
+
 def _page(request, form, *, review):
     chosen = set(form["roles"].value() or [])
     try:
-        triada = people.person_choice(int(form["person"].value() or 0))
+        pk = int(form["person"].value() or 0)
     except (TypeError, ValueError):
-        triada = None
+        pk = 0
+    triada = people.person_choice(pk) if pk in _shown(request) else None
     context = {
         "form": form,
         "review": review,
@@ -164,19 +176,27 @@ def _create(request, form):
     return None
 
 
+def _creator_only(request):
+    """Qui hi pot entrar: M3 (amb escriptura) i mai un compte d'emergència (404)."""
+    if request.user.is_emergency:
+        raise Http404
+
+
 @never_cache
-@permission_required(MANAGE)
+@permission_required(MANAGE, write=True)
 @require_http_methods(["GET", "POST"])
 def account_create_view(request):
+    _creator_only(request)
     step = request.POST.get("step", "") if request.method == "POST" else ""
+    shown = _shown(request)
     if step == "confirm":
-        form = AccountConfirmForm(request.POST)
+        form = AccountConfirmForm(request.POST, shown=shown)
         if form.is_valid() and (done := _create(request, form)) is not None:
             return done
         # Si el que falla són les dades (algú les ha tocat), es torna al primer pas.
         return _page(request, form, review=not any(name in form.errors for name in DETAILS))
     if step == "details":
-        form = AccountDetailsForm(request.POST)
+        form = AccountDetailsForm(request.POST, shown=shown)
         if form.is_valid():
             return _page(request, AccountConfirmForm(initial=_written(request.POST)), review=True)
         return _page(request, form, review=False)
@@ -186,10 +206,14 @@ def account_create_view(request):
 
 
 @never_cache
-@permission_required(MANAGE)
+@permission_required(MANAGE, write=True)
 @require_POST
 def person_search_view(request):
     """El selector de la persona (decisió 112, §6.32), amb M3. La cerca i els seus límits
-    (3 lletres o el número, 10 resultats, només nom i número, registre) són del servei."""
+    (3 lletres o el número, 10 resultats, només nom i número, registre) són del servei; el que
+    torna és el que després es pot triar."""
+    _creator_only(request)
     context = people.search_people(request.POST.get("q", ""), account=request.user)
+    found = [row["id"] for row in context["resultats"]]
+    request.session[SHOWN_PEOPLE] = [*_shown(request), *found][-SHOWN_LIMIT:]
     return render(request, "_selector_persones_resultats.html", context)
