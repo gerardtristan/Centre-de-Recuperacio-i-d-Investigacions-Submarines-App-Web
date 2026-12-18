@@ -849,6 +849,11 @@ MAP = {
         "static/css/horario.css",
         "apps/previews/screens/calendari.py",
     ),
+    "test_solapes_390_dx317.py": (
+        "static/css/solapas.css",
+        "static/js/solapas.js",
+        "templates/base.html",
+    ),
     "test_solapas.py": (
         "static/js/solapas.js",
         "static/css/solapas.css",
