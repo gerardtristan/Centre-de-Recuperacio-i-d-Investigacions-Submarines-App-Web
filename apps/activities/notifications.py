@@ -23,6 +23,7 @@ from django.utils.translation import gettext as _
 
 from apps.accounts.invitations import has_active_personal_account
 from apps.core import audit, business_settings, charges, mail
+from apps.core.permissions import accounts_with_perm
 from apps.members import recipients
 
 from . import permissions
@@ -129,6 +130,7 @@ CONFIRMED = "confirmacio-inscripcio"
 PAYMENT = "termini-pagament"
 OFFER = "oferta-placa"
 CANCELLED = "cancellacio-inscripcio"
+LEAVE_REQUEST = "sollicitud-baixa-activitat"  # R18-10 (RN-M02-67)
 CHANGE = "canvi-programa"
 MESSAGE = "missatge-activitat"
 MAX_SUBJECT = 120
@@ -184,6 +186,25 @@ def notify_cancelled(enrolment, *, by_club, reason="") -> bool:
     context = {"title": enrolment.activity.title, "by_club": by_club,
                "reason": reason if by_club else ""}  # fmt: skip
     return _once(enrolment, ReminderSent.Kind.CANCELLED, CANCELLED, context)
+
+
+def notify_leave_request(enrolment, reason, *, paid) -> int:
+    """R18-10 (RN-M02-67): la sol·licitud de baixa d'un soci fora de termini, a qui pot cancel·lar
+    en nom del participant (AC5; surt de la matriu vigent, mai d'un rol escrit al codi)."""
+    context = {
+        "title": enrolment.activity.title, "starts_on": enrolment.activity.starts_on,
+        "name": f"{enrolment.person.first_name} {enrolment.person.last_name}".strip(),
+        "reason": reason, "paid": paid,
+    }  # fmt: skip
+    sent = 0
+    for account in accounts_with_perm(permissions.ENROL_IN_PERSON, write=True):
+        if account.notification_email:
+            mail.queue_email(
+                LEAVE_REQUEST, to=account.notification_email, person=account.person,
+                context=context,
+            )  # fmt: skip
+            sent += 1
+    return sent
 
 
 def _live_rows(activity, session=None):

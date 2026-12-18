@@ -1938,6 +1938,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.activities",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # P-1106 (decisió 126; RN-M02-67; VC-73): els dies abans de l'inici fins als quals el soci
+    # cancel·la una inscripció pagada. Cel·la: l'administrador; els altres rols, cap d'inici.
+    _perm(
+        "settings.edit.activities.member_cancel_deadline_days",
+        "AJ02-28",
+        _("Dies per cancel·lar una inscripció pagada (el soci)"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.

@@ -111,6 +111,7 @@ TEMPLATE_PRIORITIES = {
     "termini-pagament": _Priority.CONFIRMATION,  # RN-M02-08 i 19 (T-M02-21b)
     "oferta-placa": _Priority.CONFIRMATION,  # RN-M02-09 i 19 (T-M02-21b)
     "cancellacio-inscripcio": _Priority.CONFIRMATION,  # RN-M02-12, 13 i 19 (T-M02-21b)
+    "sollicitud-baixa-activitat": _Priority.CONFIRMATION,  # RN-M02-67, a qui inscriu a mà (R18-10)
     "canvi-programa": _Priority.CONFIRMATION,  # RN-M02-18, CA-M02-20 (T-M02-21b)
     "missatge-activitat": _Priority.CONFIRMATION,  # AC15, als inscrits (T-M02-21b)
     "resultat-curs": _Priority.CONFIRMATION,  # P-M02-F pas 5, a l'alumne (T-M02-21)
