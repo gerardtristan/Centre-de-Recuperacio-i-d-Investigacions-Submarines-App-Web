@@ -68,7 +68,7 @@
   {% else %}
     <form class="formulari targeta" method="post" enctype="multipart/form-data" action="{% url 'administration:bank_statement' %}" aria-labelledby="puja-titol">
       {% csrf_token %}
-      <h2 id="puja-titol">{% translate "Importar un extracte" %}</h2>
+      <h2 id="puja-titol">{% translate "Importa un extracte" %}</h2>
       <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un CSV ni un Norma 43. Tria l’extracte que dona el banc.' %}"><div class="camp">
         <label for="id_fitxer">{% translate "Fitxer de l'extracte del banc (CSV o Norma 43)" %}</label>
         <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv,.n43,.txt" required aria-describedby="ajuda-fitxer">

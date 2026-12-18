@@ -12,7 +12,7 @@ from apps.accounts import tokens
 from apps.accounts.models import Account
 from apps.core.models import Person
 
-from .conftest import PASSWORD
+from .conftest import PASSWORD, login_visitor
 
 pytestmark = pytest.mark.e2e
 
@@ -48,3 +48,17 @@ def test_a_member_enters_with_a_link_by_email(
     review("entrada-correu-boto")
     page.get_by_role("button", name="Entra").click()
     expect(page.get_by_role("button", name="Surt").first).to_be_visible()
+
+
+def test_a_signed_in_member_does_not_see_the_email_login_form(
+    page, live_server, texts, settings, review
+):
+    """R18-01a: amb una sessió oberta, «Entra amb un enllaç pel correu» porta a l'inici, com la
+    resta de pantalles d'entrada."""
+    settings.PERSONAL_EMAIL_LOGIN_ENABLED = True
+    login_visitor(page, live_server.url)
+    expect(page).to_have_url(f"{live_server.url}/fer-se-soci/")
+    page.goto(f"{live_server.url}{reverse('accounts:email_login_request')}")
+    expect(page).to_have_url(f"{live_server.url}/")
+    expect(page.get_by_role("button", name="Envia'm l'enllaç")).to_have_count(0)
+    review("entrada-correu-amb-sessio")

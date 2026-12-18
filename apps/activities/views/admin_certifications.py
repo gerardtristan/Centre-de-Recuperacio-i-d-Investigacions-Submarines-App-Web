@@ -57,6 +57,10 @@ class LoadForm(forms.Form):
     issued_on = forms.DateField(
         label=_("Data"), required=False, widget=forms.DateInput(attrs={"type": "date"})
     )
+    verified = forms.BooleanField(
+        label=_("Ja he comprovat el carnet: deixa-la verificada"), required=False,
+        help_text=_("Homologació a mà: queda verificada per tu, amb la data d'avui."),
+    )  # fmt: skip
 
 
 @never_cache
@@ -86,7 +90,13 @@ def person_certifications_view(request, person_id):
             except ValidationError as error:
                 form.add_error(None, error)
             else:
-                messages.success(request, _("Titulació carregada: queda sense verificar."))
+                done = form.cleaned_data["verified"]
+                messages.success(
+                    request,
+                    _("Titulació carregada i verificada.")
+                    if done
+                    else _("Titulació carregada: queda sense verificar."),
+                )
                 return see_other("administration:person_certifications", person.pk)
     rows = [
         {"certification": c, "origin": certifications.ORIGIN_LABELS[certifications.origin(c)],

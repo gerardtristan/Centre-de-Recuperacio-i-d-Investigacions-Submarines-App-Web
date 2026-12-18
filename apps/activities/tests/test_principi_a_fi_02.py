@@ -134,10 +134,13 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
 
 def a_course(manager, instructor, today, day, places):
     from apps.activities import sessions
-    from apps.activities.models import Session
+    from apps.activities.models import CertificationLevel, Session
 
+    level, _created = CertificationLevel.objects.get_or_create(
+        name="Nivell inventat", defaults={"rank": 10}
+    )
     entry = catalogue.create_entry(
-        by=manager, kind="course", name="Curs inventat", level="Nivell inventat",
+        by=manager, kind="course", name="Curs inventat", level=level,
         default_places=places, price_member_cents=12000, price_non_member_cents=15000,
         department=general(), today=today,
     )  # fmt: skip
@@ -168,12 +171,11 @@ def enrol_and_pay(activity, account):
 @pytest.mark.django_db
 def test_f2_2_course_sessions_assessment_outcome_certificate_and_club_title(make_admin):  # noqa: F811
     from apps.activities import assessment, certificates, certifications
-    from apps.activities.models import CertificationLevel, DiverCertification
+    from apps.activities.models import DiverCertification
 
     today = timezone.localdate()
     day = today + datetime.timedelta(days=30)
     manager, instructor = make_admin(R.COURSES_MANAGER), make_admin(R.INSTRUCTOR)
-    CertificationLevel.objects.create(name="Nivell inventat", rank=10)
     course, practice = a_course(manager, instructor, today, day, places=4)
 
     # 1. Dos alumnes s'inscriuen i paguen pel proveïdor fictici: confirmats per `charge.paid`.

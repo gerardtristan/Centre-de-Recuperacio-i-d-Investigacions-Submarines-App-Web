@@ -690,6 +690,15 @@ def fees_view(request):
     page = Paginator(fees.rows_for_review(data, today, candidates), PER_PAGE).get_page(
         request.GET.get("pagina")
     )
+    # P-1112 (126): «Registra un pagament a mà» a cada càrrec pendent del soci, només amb M14
+    # (la ruta ho torna a demanar, i el servei, les guardes). L'usuari ja té P10: veu la pantalla.
+    perms = request_permissions(request)
+    for member, _state in page:
+        member.manual_fees = [
+            fee
+            for fee in (*member.annual_fees, *member.instalment_fees)
+            if charges.can_record_manual_payment(request.user, fee.charge, permissions=perms)
+        ]
     to_review = []
     for fee in fees.payments_to_review():  # 079 (A-17, RN-M01-89)
         payments = charges.active_payments(fee.charge)
@@ -710,6 +719,7 @@ def fees_view(request):
         "to_review": to_review,
         "can_review": has_perm(request.user, fees.EDIT_PERMISSION, write=True),
         "can_list": has_perm(request.user, roster.LIST),
+        "filtered": any(data.values()),  # R18-01b: l'estat buit no culpa uns filtres que no hi són
         # Només els candidats que surten en aquesta pàgina.
         "candidates": candidates & {m.pk for m, _fee in page},
     }

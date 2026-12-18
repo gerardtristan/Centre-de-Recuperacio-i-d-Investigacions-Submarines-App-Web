@@ -188,6 +188,7 @@ ENTRIES = (
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
     ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
+    ("administration:non_members", _("Persones sense fitxa de soci"), ()),  # R18-12 (P-1108)
     (
         "administration:members_list",
         _("Llistat de socis"),
@@ -486,6 +487,7 @@ GROUPS = (
         "users",
         (
             "administration:members_list",
+            "administration:non_members",  # R18-12 (P-1108): només lectura, P24
             "administration:join_requests",
             "administration:join_in_person",
             "administration:member_requests",

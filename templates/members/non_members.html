@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# R18-12 (P-1108; RN-M01-109): persones sense fitxa de soci. Només lectura, permís P24 (el servidor el demana; aquí no hi ha cap acció). Només nom, correu, activitats i pagaments: mai document, data de naixement, telèfon ni adreça. Una persona anonimitzada surt amb la seva referència i sense correu. #}
+{% block title %}{% translate "Persones sense fitxa de soci" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Socis" %}</p>
+    <h1>{% translate "Persones sense fitxa de soci" %}</h1>
+    <p class="text-2">{% translate "Alumnes, convidats, llicències d'un dia i comptes que no són socis. Només es consulta: no és un tipus de soci i no es pot editar ni convertir en soci des d'aquí." %}</p>
+  </header>
+
+  <table class="taula">
+    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} persona{% plural %}{{ total }} persones{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Persona" %}</th>
+        <th scope="col">{% translate "Correu" %}</th>
+        <th scope="col">{% translate "Activitats" %}</th>
+        <th scope="col">{% translate "Pagaments" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for person in page %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ person }}</th>
+          <td data-etiqueta="{% translate 'Correu' %}">{% if person.status == "active" and person.contact_email %}{{ person.contact_email }}{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Activitats' %}">{% for enrolment in person.activity_enrolments.all %}{% if not forloop.first %}<br>{% endif %}{{ enrolment.activity.title }} <span class="text-2">({{ enrolment.get_status_display }})</span>{% empty %}—{% endfor %}</td>
+          <td data-etiqueta="{% translate 'Pagaments' %}">{% for charge in person.charges.all %}{% if not forloop.first %}<br>{% endif %}{{ charge.concept }} · <span class="import">{{ charge.amount_cents|euros }}</span> {% include "members/_charge_status.html" %}{% empty %}—{% endfor %}</td>
+        </tr>
+      {% empty %}
+        <tr><td>{% translate "Cap persona sense fitxa de soci." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
+      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
+      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici de l'administració" %}</a></p>
+{% endblock %}
