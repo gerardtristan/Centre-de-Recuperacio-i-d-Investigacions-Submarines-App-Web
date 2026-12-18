@@ -374,18 +374,46 @@ class GuestEnrolmentForm(forms.Form):
         return cleaned
 
 
+def _coordinate_field(label, limit):
+    """Latitud o longitud d'un lloc (RN-M02-63): opcional, decimal amb coma o punt."""
+    return forms.DecimalField(
+        label=label,
+        required=False,
+        localize=True,
+        min_value=-limit,
+        max_value=limit,
+        widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+        error_messages={
+            "invalid": _("Escriu un nombre, per exemple 41,385064."),
+            "min_value": _("Ha de ser com a mínim %(limit_value)s."),
+            "max_value": _("Ha de ser com a màxim %(limit_value)s."),
+        },
+    )
+
+
 class PlaceForm(forms.Form):
-    """Nom i notes d'un lloc (RN-M02-38), amb els camps que hi afegeixen altres mòduls
-    (`extensions.register_place_section`; el 03, el centre habitual)."""
+    """Nom, notes i ubicació d'un lloc (RN-M02-38 i 63), amb els camps que hi afegeixen altres
+    mòduls (`extensions.register_place_section`; el 03, el centre habitual)."""
 
     name = forms.CharField(label=_("Nom"), max_length=120)
     notes = forms.CharField(
         label=_("Notes internes"), max_length=1000, required=False, widget=_text(3),
         help_text=_("Sense dades personals ni de salut. No surten mai al públic."),
     )  # fmt: skip
+    latitude = _coordinate_field(_("Latitud"), 90)
+    longitude = _coordinate_field(_("Longitud"), 180)
 
     def __init__(self, data=None, *, viewer, place=None):
-        initial = {"name": place.name, "notes": place.notes} if place else None
+        initial = (
+            {
+                "name": place.name,
+                "notes": place.notes,
+                "latitude": place.latitude,
+                "longitude": place.longitude,
+            }
+            if place
+            else None
+        )
         super().__init__(data, initial=initial)
         self.sections = []
         for section in extensions.place_sections():
