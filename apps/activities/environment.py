@@ -25,6 +25,7 @@ from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -147,12 +148,20 @@ class ProjectSummary:
         return kilos(self.total_grams)
 
 
-def _summarise(activities) -> ProjectSummary:
-    """Les sortides, de la més recent a la més antiga, amb la suma de residus en grams i totes
-    les espècies observades, sense repetir."""
+# R18-15 (P-1111, RN-M02-68): l'ordre de la pàgina agregada. «data» és el de sempre.
+OVERVIEW_ORDERS = {
+    "data": ("-starts_on", "-pk"),
+    "residus": (F("environmental_result__waste_grams").desc(nulls_last=True), "-starts_on", "-pk"),
+    "projecte": (F("project__name").asc(nulls_last=True), "-starts_on", "-pk"),
+}
+
+
+def _summarise(activities, order=OVERVIEW_ORDERS["data"]) -> ProjectSummary:
+    """Les sortides (per defecte, de la més recent a la més antiga), amb la suma de residus en
+    grams i totes les espècies observades, sense repetir."""
     activities = activities.select_related(
         "outing_type", "subtype", "project", "environmental_result"
-    ).order_by("-starts_on", "-pk")
+    ).order_by(*order)
     rows, total, with_results, seen, species = [], 0, 0, set(), []
     for activity in activities:
         result = getattr(activity, "environmental_result", None)
@@ -174,11 +183,24 @@ def project_summary(project) -> ProjectSummary:
     return _summarise(project.activities.all())
 
 
-def overview() -> ProjectSummary:
+def _overview_scope():
+    return Activity.objects.filter(
+        kind=Activity.Kind.OUTING, outing_type__is_environmental=True
+    ).exclude(status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED))
+
+
+def overview(*, project=None, year=None, order="data") -> ProjectSummary:
     """P-545 (decisió 115; T-M02-64): totes les sortides de medi ambient que no són esborrany ni
-    cancel·lades, per a la consulta de la junta. Cap persona."""
-    return _summarise(
-        Activity.objects.filter(
-            kind=Activity.Kind.OUTING, outing_type__is_environmental=True
-        ).exclude(status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED))
-    )
+    cancel·lades, per a la consulta de la junta. Cap persona. R18-15 (RN-M02-68): amb filtre per
+    projecte (pk) i any, i amb ordre; els totals són els de les sortides que es veuen."""
+    scope = _overview_scope()
+    if project is not None:
+        scope = scope.filter(project=project)
+    if year is not None:
+        scope = scope.filter(starts_on__year=year)
+    return _summarise(scope, OVERVIEW_ORDERS[order])
+
+
+def overview_years() -> list[int]:
+    """Els anys que tenen alguna sortida a la consulta, el més recent primer (el filtre per any)."""
+    return [day.year for day in _overview_scope().dates("starts_on", "year", order="DESC")]

@@ -108,6 +108,12 @@ urlpatterns = [
         environment.photo_upload_view,
         name="activity_environment_photo",
     ),
+    # R18-15 (P-1111, RN-M02-68): adjunts privats (PDF) d'una sortida de medi ambient
+    path(
+        "activitats/<int:pk>/medi-ambient/adjunts/",
+        environment.attachment_upload_view,
+        name="activity_environment_attachment",
+    ),
     # T-M02-61 (P-880 B): el selector de l'autor de la foto
     path(
         "activitats/<int:pk>/medi-ambient/fotos/autor/",

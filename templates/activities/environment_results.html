@@ -1,7 +1,7 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». #}
-{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endblock %}
+{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. R18-15 (P-1111, RN-M02-68): el formulari té tres blocs (residus, espècies observades i observacions) i hi ha adjunts privats (PDF) de la sortida: es veuen amb AC14, s'obren per la vista de fitxers privats i només es pugen amb edició quan la sortida ja s'ha fet. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». #}
+{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script><script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Resultats ambientals" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -26,10 +26,58 @@
       {% csrf_token %}
       <h2>{% if result %}{% translate "Corregeix els resultats" %}{% else %}{% translate "Registra els resultats" %}{% endif %}</h2>
       {% include "_errata.html" %}
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="targeta formulari">
+        <h3>{% translate "Residus" %}</h3>
+        <p class="text-2">{% translate "Els quilos de residus recollits a la sortida, amb fins a tres decimals (per exemple, 12,5). Si no s'han pesat, deixa-ho buit." %}</p>
+        {% include "accounts/_camp.html" with field=form.kilos %}
+      </div>
+      <div class="targeta formulari">
+        <h3>{% translate "Espècies observades" %}</h3>
+        <p class="text-2">{% translate "Les espècies que s'han vist durant la sortida. En desar, es treuen les línies buides i les repetides." %}</p>
+        {% include "accounts/_camp.html" with field=form.species %}
+      </div>
+      <div class="targeta formulari">
+        <h3>{% translate "Observacions" %}</h3>
+        <p class="text-2">{% translate "Una nota lliure sobre la sortida: què s'ha trobat i com ha anat. No es publica." %}</p>
+        {% include "accounts/_camp.html" with field=form.observations %}
+      </div>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa els resultats" %}</button></div>
     </form>
   {% endif %}
+  <section class="targeta" aria-labelledby="titol-adjunts">
+    <h2 id="titol-adjunts">{% translate "Adjunts privats" %}</h2>
+    <p class="text-2">{% translate "Documents (PDF) d'aquesta sortida. Són privats: només els veu qui té accés als resultats ambientals, s'obren amb registre i no es publiquen enlloc. Cap dada de salut." %}{% if photos is None %} {% translate "Les fotos de la sortida es pugen a part i només quan la junta ho activa (drets d'imatge)." %}{% endif %}</p>
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Adjunts de la sortida" %}</caption>
+      <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
+      <tbody>
+        {% for document in attachments %}
+          <tr>
+            <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
+            <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">{% translate "Encara no hi ha cap adjunt." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if attachment_form %}
+      <form class="formulari" method="post" enctype="multipart/form-data" action="{% url 'administration:activity_environment_attachment' activity.pk %}" novalidate>
+        {% csrf_token %}
+        <h3>{% translate "Afegeix un adjunt" %}</h3>
+        {% for field in attachment_form %}
+          {% if field.name == "document" %}
+            <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}">{% include "accounts/_camp.html" %}</div>
+          {% else %}
+            {% include "accounts/_camp.html" %}
+          {% endif %}
+        {% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa l'adjunt" %}</button></div>
+      </form>
+    {% elif not_yet %}
+      <p class="text-2">{% translate "Els adjunts es pugen quan la sortida ja s'ha fet." %}</p>
+    {% endif %}
+  </section>
   {% if photos is not None %}
     <section class="targeta" aria-labelledby="titol-fotos">
       <h2 id="titol-fotos">{% translate "Fotos de la sortida" %}</h2>

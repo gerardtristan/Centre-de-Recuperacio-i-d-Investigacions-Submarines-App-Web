@@ -946,6 +946,12 @@ class ResearchDocument(models.Model):
         verbose_name=_("pujat per"),
     )  # fmt: skip
     uploaded_at = models.DateTimeField(_("pujat"), auto_now_add=True)
+    # R18-15 (P-1111, RN-M02-68): l'adjunt privat d'una sortida de medi ambient és un document de
+    # recerca lligat a la sortida. Buit, és un document del departament (P-545).
+    activity = models.ForeignKey(
+        Activity, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="research_documents", verbose_name=_("sortida"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("document de recerca")
