@@ -1797,3 +1797,43 @@ noves:
       El tresorer veu el cobrament al portal del proveïdor i el mètode decideix la comissió. A pot posar una comissió
       de targeta a un Bizum; C és el més exacte, però demana un estat nou del pagament.
     data: 2026-12-17
+  P-1116:
+    opcions:
+      A: "Com ara: un curs sense cap sessió es pot publicar; només es refusa si alguna sessió no té instructor."
+      B: "Un curs necessita almenys una sessió amb instructor per publicar-se."
+      C: "Es pot publicar sense sessions i sense instructor (només avís)."
+      D: "Una altra regla."
+    recomanada: B
+    perque: >-
+      Un curs publicat sense cap sessió no té ningú al capdavant ni res a inscriure; B tanca el forat sense bloquejar l'esborrany.
+    data: 2026-12-18
+  P-1117:
+    opcions:
+      A: "Com ara: el soci declara, la secretaria verifica; ningú no esborra."
+      B: "El soci pot retirar una declaració que encara no s'ha verificat, i la secretaria pot rebutjar-ne una amb motiu."
+      C: "B, i un interruptor a «Ajustos» per apagar les titulacions declarades."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Una declaració equivocada ha de poder desaparèixer sense tocar la base de dades, i com que la resposta de la 126 és provisional fins que ho confirmi la secretaria, un interruptor permet apagar la funció.
+    data: 2026-12-18
+  P-1118:
+    opcions:
+      A: "Hi surten totes les persones sense fitxa de soci, també les d'administració."
+      B: "Només alumnes, convidats i llicències d'un dia: les persones amb compte d'administrador no hi surten."
+      C: "B, i un filtre per veure les d'administració."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El llistat és per seguir alumnes i convidats i els seus pagaments; el personal d'administració sense fitxa de soci no és el públic d'aquesta pantalla.
+    data: 2026-12-18
+  P-1119:
+    opcions:
+      A: "Com ara: l'enllaç «Obre al mapa» només a l'administració i OpenStreetMap com a format al codi."
+      B: "A més, el servei de mapes és un ajust (l'URL amb marcadors de latitud i longitud)."
+      C: "A més de B, l'enllaç surt a la web pública a la pàgina de cada sortida."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
+    data: 2026-12-18
