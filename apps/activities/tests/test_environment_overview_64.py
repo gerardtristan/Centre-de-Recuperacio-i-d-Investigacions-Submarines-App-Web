@@ -54,7 +54,8 @@ def test_the_board_reads_all_outings_no_person(login_as, make_admin, manager, pr
     assert response.context["documents"] == []
     page = html.unescape(response.content.decode())
     assert "Responsable Prova" not in page  # cap persona: ni el responsable ni qui registra
-    assert "<form" not in page.split("<main", 1)[-1]  # cap acció d'edició
+    # cap acció d'edició: l'únic formulari és el de filtres (R18-15), per GET
+    assert 'method="post"' not in page.split("<main", 1)[-1].lower()
     assert pending.title in page
 
 
