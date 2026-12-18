@@ -3,7 +3,14 @@ l'espai de noms `administration` (sessió d'administració i TOTP)."""
 
 from django.urls import path
 
-from .views import admin, admin_licences, admin_member_edit, admin_requests, admin_types
+from .views import (
+    admin,
+    admin_licences,
+    admin_member_edit,
+    admin_non_members,
+    admin_requests,
+    admin_types,
+)
 
 urlpatterns = [
     path("importacions/cluber/", admin.cluber_preview_view, name="cluber_preview"),
@@ -14,6 +21,8 @@ urlpatterns = [
     path("socis/altes/<int:pk>/rebutja/", admin.join_reject_view, name="join_reject"),
     path("socis/", admin.members_list_view, name="members_list"),
     path("socis/exporta/", admin.members_export_view, name="members_export"),
+    # R18-12 (P-1108; RN-M01-109): les persones sense fitxa de soci, només lectura (P24).
+    path("socis/sense-fitxa/", admin_non_members.non_members_view, name="non_members"),
     # T-M01-52: tipus de soci (091, RN-M01-107), amb els permisos dels ajustos de socis.
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),
