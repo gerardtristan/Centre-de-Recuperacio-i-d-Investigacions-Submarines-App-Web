@@ -214,6 +214,12 @@ MAP = {
         "apps/activities/reports.py",
         "templates/activities/report*.html",
     ),
+    "test_acceptar_requisits_r18_08.py": (  # R18-08 (P-1104, RN-M02-65, AC30)
+        "apps/activities/requirement_acceptance.py",
+        "apps/activities/views/requirement_acceptance.py",
+        "templates/activities/requirements_accept.html",
+        "templates/activities/report_participants.html",
+    ),
     "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
     "test_tria_fitxer_dx307.py": (
         "templates/activities/certification_import.html",
