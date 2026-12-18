@@ -12,6 +12,7 @@ amb versions, que avisa el tresorer i la junta (RN-AJ-04). La pantalla és de la
 """
 
 import datetime
+from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -48,6 +49,8 @@ PLACE_CREATED = "activities.place.created"
 PLACE_UPDATED = "activities.place.updated"
 PLACE_PRICE_CHANGED = "activities.place.price_changed"
 PLACE_NOTES_MAX = 1000
+UNCHANGED = object()  # `update_place`: la ubicació no es toca
+_MICRODEGREE = Decimal("0.000001")  # 6 decimals: ~0,1 m, el que guarda el model
 
 PRICE_FIELDS = ("price_member_cents", "price_non_member_cents", "reinforcement_price_cents")
 VERSION_FIELDS = (*PRICE_FIELDS, "includes_first_licence")  # RN-M02-57
@@ -445,6 +448,30 @@ def check_outing_classification(outing_type, subtype=None, project=None) -> None
         raise ValidationError(_("Només les sortides de medi ambient tenen subtipus i projecte."))
 
 
+def _coordinate(value, limit, label):
+    """RN-M02-63: una coordenada decimal entre `-limit` i `limit`, arrodonida a 6 decimals."""
+    if value is None or str(value).strip() == "":
+        return None
+    try:
+        number = Decimal(str(value).strip().replace(",", "."))
+    except InvalidOperation:
+        number = None
+    if number is None or not number.is_finite() or abs(number) > limit:
+        raise ValidationError(
+            _("La %(name)s ha de ser un nombre entre -%(limit)s i %(limit)s.")
+            % {"name": label, "limit": limit}
+        )
+    return number.quantize(_MICRODEGREE)
+
+
+def _location(latitude, longitude) -> dict:
+    """La ubicació d'un lloc: tots dos camps o cap (RN-M02-63)."""
+    lat, lon = _coordinate(latitude, 90, _("latitud")), _coordinate(longitude, 180, _("longitud"))
+    if (lat is None) != (lon is None):
+        raise ValidationError(_("Posa la latitud i la longitud, o cap de les dues."))
+    return {"latitude": lat, "longitude": lon}
+
+
 def _place_fields(name, notes, *, exclude=None) -> dict:
     name = _name(name)
     if Place.objects.filter(name__iexact=name).exclude(pk=exclude).exists():
@@ -455,26 +482,44 @@ def _place_fields(name, notes, *, exclude=None) -> dict:
     return {"name": name, "notes": notes}
 
 
-def create_place(*, by, name, notes="", request=None) -> Place:
-    """RN-M02-38: un lloc nou, actiu, sense preu estàndard fins que se n'hi posa un."""
+def _logged(value):
+    """Les coordenades van al registre com a text («41.385064»): el JSON no té decimals."""
+    return None if value is None else format(value, "f")
+
+
+def create_place(*, by, name, notes="", latitude=None, longitude=None, request=None) -> Place:
+    """RN-M02-38: un lloc nou, actiu, sense preu estàndard fins que se n'hi posa un. La ubicació
+    és opcional (RN-M02-63)."""
     permissions.require(by, permissions.PLACES_MANAGE)
+    fields = {**_place_fields(name, notes), **_location(latitude, longitude)}
     with transaction.atomic():
-        place = Place.objects.create(created_by=by, **_place_fields(name, notes))
+        place = Place.objects.create(created_by=by, **fields)
         audit.record(PLACE_CREATED, actor=by, target=place, request=request)
     return place
 
 
 @transaction.atomic
-def update_place(place, *, by, name, notes="", request=None) -> list[str]:
-    """Canvia el nom o les notes; el registre guarda el valor anterior (RN-M02-38)."""
+def update_place(
+    place, *, by, name, notes="", latitude=UNCHANGED, longitude=UNCHANGED, request=None
+) -> list[str]:
+    """Canvia el nom, les notes o la ubicació; el registre guarda el valor anterior (RN-M02-38 i
+    63). Sense `latitude` ni `longitude`, la ubicació es queda com és."""
     permissions.require(by, permissions.PLACES_MANAGE)
     locked = Place.objects.select_for_update().get(pk=place.pk)
     new = _place_fields(name, notes, exclude=locked.pk)
+    if latitude is not UNCHANGED or longitude is not UNCHANGED:
+        keep = {"latitude": locked.latitude, "longitude": locked.longitude}
+        asked = {"latitude": latitude, "longitude": longitude}
+        new |= _location(**{k: keep[k] if v is UNCHANGED else v for k, v in asked.items()})
     changes = {k: (getattr(locked, k), v) for k, v in new.items() if getattr(locked, k) != v}
     if changes:
         Place.objects.filter(pk=locked.pk).update(**new)
+        logged = {
+            k: tuple(_logged(x) if k in ("latitude", "longitude") else x for x in values)
+            for k, values in changes.items()
+        }
         audit.record_changes(
-            PLACE_UPDATED, actor=by, target=locked, changes=changes, request=request
+            PLACE_UPDATED, actor=by, target=locked, changes=logged, request=request
         )
     return sorted(changes)
 

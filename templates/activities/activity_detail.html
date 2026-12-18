@@ -79,7 +79,7 @@
       {% if activity.project %}<div><dt>{% translate "Projecte" %}</dt><dd>{{ activity.project.name }}</dd></div>{% endif %}
       <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
       <div><dt>{% translate "Data límit d'inscripció" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
-      <div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place.name|default:"—" }}</dd></div>
+      <div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place.name|default:"—" }}{% if activity.place.map_url %} · {% include "activities/_place_map_link.html" with place=activity.place %}{% endif %}</dd></div>
       {% if activity.meeting_point %}<div><dt>{% translate "Punt de trobada" %}</dt><dd>{{ activity.meeting_point }}</dd></div>{% endif %}
       <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
       <div><dt>{% translate "Preu de soci" %}</dt><dd class="import">{{ price_member }}</dd></div>
