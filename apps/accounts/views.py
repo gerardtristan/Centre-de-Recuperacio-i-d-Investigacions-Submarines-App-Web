@@ -256,6 +256,7 @@ def temporary_password_change_view(request):
         account is None
         or not second_factor_done(request)
         or not account.must_change_password
+        or not account.has_totp  # el doble factor és obligatori abans de la sessió (015)
         or account.temporary_password_expired(timezone.now())
     ):
         clear_pending(request)
@@ -276,7 +277,22 @@ def temporary_password_change_view(request):
                 )
                 form.save(commit=False)
                 account.password_temporary_until = None
-                account.save(update_fields=["password", "password_temporary_until", "updated_at"])
+                fields = ["password", "password_temporary_until", "updated_at"]
+                if account.status == Account.Status.PENDING:
+                    # RN-M01-108: el primer accés d'un compte creat per un administrador l'activa,
+                    # amb el doble factor ja donat d'alta i la contrasenya pròpia.
+                    audit.record(
+                        audit.Action.ADMIN_ACCOUNT_ACTIVATED,
+                        actor=account,
+                        target=account,
+                        field="status",
+                        old=Account.Status.PENDING,
+                        new=Account.Status.ACTIVE,
+                        request=request,
+                    )
+                    account.status = Account.Status.ACTIVE
+                    fields.append("status")
+                account.save(update_fields=fields)
             complete_login(request, account, area)
             return redirect(safe_next(request, next_url) or reverse(HOME[area]))
     return render(

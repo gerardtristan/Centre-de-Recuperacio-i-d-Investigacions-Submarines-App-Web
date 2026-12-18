@@ -213,6 +213,17 @@ class Account(AbstractBaseUser, PermissionsMixin):
         return self.password_temporary_until is not None and self.password_temporary_until <= now
 
     @property
+    def awaiting_first_access(self):
+        """RN-M01-108: compte d'administrador creat per un altre administrador que encara no ha
+        fet el primer accés: «pendent», amb la contrasenya temporal. Només aquest compte pendent
+        pot entrar (per canviar la contrasenya i activar el doble factor)."""
+        return (
+            self.kind == self.Kind.ADMIN
+            and self.status == self.Status.PENDING
+            and self.password_temporary_until is not None
+        )
+
+    @property
     def has_totp(self):
         device = getattr(self, "totp_device", None)
         return device is not None and device.confirmed_at is not None

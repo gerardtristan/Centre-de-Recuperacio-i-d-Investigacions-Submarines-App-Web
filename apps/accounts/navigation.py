@@ -36,6 +36,7 @@ BASE_ROUTES = {
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
+    "administration:account_create": ((("core.accounts.manage", READ),),),  # M3 (R18-11, P-1107)
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
@@ -458,6 +459,7 @@ ENTRIES = (
             "administration:account_deactivate",  # T-RP-02d
         ),
     ),
+    ("administration:account_create", _("Crea un compte d'administrador"), ()),  # R18-11 (P-1107)
     ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
@@ -551,6 +553,7 @@ GROUPS = (
             "administration:locked_data",
             "administration:website_contact_blocked",  # T-DX-214
             "administration:accounts",
+            "administration:account_create",  # R18-11 (P-1107)
             "administration:orphans",
             "administration:permission_matrix",
             "administration:audit_log",

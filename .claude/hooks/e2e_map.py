@@ -140,6 +140,18 @@ MAP = {
         "templates/accounts/admin_accounts.html",
         "templates/accounts/admin_home.html",
     ),
+    "test_crear_compte_administrador_r18_11.py": (  # R18-11 (P-1107)
+        "apps/accounts/admin_creation_views.py",
+        "apps/accounts/admin_urls.py",
+        "apps/accounts/security.py",
+        "apps/accounts/sessions.py",
+        "apps/core/roles.py",
+        "templates/accounts/admin_account_create.html",
+        "templates/accounts/admin_account_created.html",
+        "templates/accounts/admin_accounts.html",
+        "templates/accounts/temporary_password_change.html",
+        "templates/accounts/totp_enrol.html",
+    ),
     "test_paleta_clara_dx232.py": ("static/css/tokens.css",),
     "test_matriu_permisos_dx250.py": (
         "templates/core/permission_matrix.html",

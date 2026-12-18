@@ -8,20 +8,22 @@ el de CA-08.4 al compte restablert, sí que s'envia.
 """
 
 from dataclasses import dataclass
+from datetime import timedelta
 
+from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.accounts.models import Account, RecoveryCode, TotpDevice
+from apps.accounts.models import Account, RecoveryCode, TotpDevice, normalize_login
 from apps.accounts.security import TEMPORARY_PASSWORD_VALIDITY, new_temporary_password
 
 from . import audit, mail
-from .models import AccountRole, Role
+from .models import AccountRole, AuditEntry, Person, Role
 from .permission_catalog import ADMINISTRATOR_ONLY, CATALOG
 from .permissions import has_perm
 
@@ -450,3 +452,123 @@ def validate_role_permissions(role_code: str, cells: dict[str, str]) -> None:
                 )
     if errors:
         raise ValidationError(errors)
+
+
+# --- Crear un compte d'administrador (P-1107; RN-M01-108; decisió 126) ----------------------------
+
+# Regla de seguretat, no de negoci (com els límits de V-01): els comptes que un administrador pot
+# crear a l'hora. Queda al codi i es compta amb el registre d'activitat.
+ADMIN_CREATION_LIMIT = 5
+ADMIN_CREATION_WINDOW = timedelta(hours=1)
+CREATION_LIMITED = gettext_lazy(
+    "S'han creat massa comptes d'administrador en l'última hora. Torna-ho a provar més tard."
+)
+USERNAME_TAKEN = gettext_lazy("Aquest nom d'usuari ja està en ús.")
+PERSON_HAS_ADMIN = gettext_lazy("Aquesta persona ja té un compte d'administrador.")
+
+
+def creation_limited(by: Account) -> bool:
+    """Ja ha creat `ADMIN_CREATION_LIMIT` comptes d'administrador en l'última hora."""
+    recent = AuditEntry.objects.filter(
+        action=audit.Action.ADMIN_ACCOUNT_CREATED,
+        actor_account=by,
+        created_at__gt=timezone.now() - ADMIN_CREATION_WINDOW,
+    )
+    return recent.count() >= ADMIN_CREATION_LIMIT
+
+
+def _valid_credential(account: Account) -> str:
+    """Una credencial temporal que també compleix les regles de V-01 (AUTH_PASSWORD_VALIDATORS)."""
+    for _attempt in range(10):
+        credential = new_temporary_password()
+        try:
+            password_validation.validate_password(credential, account)
+        except ValidationError:
+            continue
+        return credential
+    raise RuntimeError("No s'ha pogut generar una credencial temporal vàlida.")
+
+
+@transaction.atomic
+def create_admin_account(
+    person: Person,
+    username: str,
+    *,
+    role_codes,
+    by: Account,
+    note: str,
+    notification_email: str = "",
+) -> tuple[Account, str]:
+    """Crea un compte d'administrador per a una persona que ja té perfil (M3, protegit;
+    RN-M01-108). Torna el compte i la credencial temporal, que el sistema genera i que es mostra
+    una sola vegada a qui el crea: no es desa en clar, no va al registre ni a cap correu (RN-16 i
+    RN-17), i qui el crea ni la tria ni la pot tornar a veure (si es perd, un altre administrador
+    restableix el compte).
+
+    El compte neix «pendent», amb la credencial temporal (caduca com la del restabliment, V-01):
+    al primer accés en canvia la contrasenya i dona d'alta el doble factor (`views`, 015). Mentre
+    és pendent no compta com a administrador operatiu (RN-RP-13). Els rols s'assignen amb
+    `assign_role` (avís i registre de RN-RP-08 i RN-RP-09); el correu de notificació només
+    serveix per a avisos. Nota obligatòria; límit de creacions per hora."""
+    _ensure_can_manage_accounts(by)
+    if not (note or "").strip():
+        raise ValidationError(_("Cal una nota per crear un compte d'administrador."))
+    Account.objects.select_for_update().get(pk=by.pk)  # un sol torn per al límit
+    if creation_limited(by):
+        raise ValidationError(CREATION_LIMITED)
+    # Una persona activa i no tècnica (mai l'anonimitzada ni la d'un compte d'emergència).
+    person = (
+        Person.objects.select_for_update()
+        .filter(pk=person.pk, status=Person.Status.ACTIVE)
+        .exclude(origin=Person.Origin.TECHNICAL)
+        .first()
+    )
+    if person is None:
+        raise ValidationError(_("Cal una persona activa de la plataforma."))
+    if Account.objects.filter(person=person, kind=Account.Kind.ADMIN).exists():
+        raise ValidationError(PERSON_HAS_ADMIN)
+    codes = set(role_codes)
+    chosen = list(Role.objects.filter(code__in=codes, is_management=True))
+    if not chosen or len(chosen) != len(codes):
+        raise ValidationError(_("Tria almenys un rol dels que es poden assignar."))
+
+    login = normalize_login(username)
+    if Account.objects.filter(login=login).exists():
+        raise ValidationError(USERNAME_TAKEN)
+    expires = timezone.now() + TEMPORARY_PASSWORD_VALIDITY
+    account = Account(
+        person=person,
+        kind=Account.Kind.ADMIN,
+        login=login,
+        notification_email=notification_email,
+        status=Account.Status.PENDING,
+        password_temporary_until=expires,
+    )
+    credential = _valid_credential(account)
+    account.set_password(credential)
+    try:
+        account.full_clean(exclude=["password"])
+        with transaction.atomic():  # una carrera amb el mateix nom no ha de tombar la transacció
+            account.save()
+    except ValidationError as exc:
+        raise ValidationError(list(exc.messages)) from None
+    except IntegrityError:
+        raise ValidationError(USERNAME_TAKEN) from None
+    # Què ha passat i per a qui; mai la credencial (CA-14.4, RN-52).
+    audit.record(
+        audit.Action.ADMIN_ACCOUNT_CREATED,
+        actor=by,
+        target=account,
+        field="status",
+        new=Account.Status.PENDING,
+        reason=note,
+        details={
+            "username": account.login,
+            "person_id": person.pk,
+            "roles": sorted(codes),
+            "temporary_until": expires.isoformat(),
+        },
+    )
+    for code in sorted(codes):
+        assign_role(account, code, by=by, note=note)
+    return account, credential
