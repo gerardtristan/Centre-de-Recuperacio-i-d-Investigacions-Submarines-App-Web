@@ -23,8 +23,16 @@ from apps.core.models import Setting
 from apps.core.permissions import permission_required, request_permissions
 
 from .. import catalogue
-from ..forms import CataloguePriceForm, EntryForm, OutingTypeForm, ProjectForm, SubtypeForm
+from ..forms import (
+    CataloguePriceForm,
+    EntryForm,
+    LevelForm,
+    OutingTypeForm,
+    ProjectForm,
+    SubtypeForm,
+)
 from ..models import (
+    CertificationLevel,
     EnvironmentalProject,
     EnvironmentalSubtype,
     OutingType,
@@ -63,9 +71,10 @@ def _attempt(request, form, action, success) -> bool:
 @permission_required(CATALOGUE, write=True)
 @require_http_methods(["GET", "POST"])
 def catalogue_view(request):
-    """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient i els
-    projectes (T-M02-05c): crear-ne, activar o desactivar tipus i subtipus i canviar el mode de
-    requisits d'un tipus (RN-M02-29; les sortides ja creades no canvien)."""
+    """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient, els
+    projectes (T-M02-05c) i la llista de nivells (RN-M02-64): crear-ne, activar o desactivar tipus,
+    subtipus i nivells i canviar el mode de requisits d'un tipus (RN-M02-29; les sortides ja
+    creades no canvien)."""
     post = request.POST if request.method == "POST" else None
     general_mode = _general_mode(request)
     forms_ = {
@@ -74,6 +83,7 @@ def catalogue_view(request):
         ),
         "subtipus": SubtypeForm(post if post and "nou_subtipus" in post else None),
         "projecte": ProjectForm(post if post and "nou_projecte" in post else None),
+        "nivell": LevelForm(post if post and "nou_nivell" in post else None),
     }
     if post is not None and _post_classification(request, post, forms_):
         return see_other("administration:catalogue")
@@ -88,6 +98,7 @@ def catalogue_view(request):
         "types": OutingType.objects.select_related("default_department").order_by("name"),
         "subtypes": EnvironmentalSubtype.objects.order_by("name"),
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
+        "levels": CertificationLevel.objects.select_related("agency").order_by("rank"),
         "modes": RequirementsMode.choices,
         "forms": forms_,
         "general_mode": general_mode,
@@ -116,7 +127,9 @@ def _post_classification(request, post, forms_) -> bool:
     """Una acció sobre els tipus, els subtipus o els projectes. Torna si s'ha desat."""
     who = {"by": request.user, "request": request}
     if "actiu" in post:
-        model = OutingType if post.get("classe") == "tipus" else EnvironmentalSubtype
+        model = {"tipus": OutingType, "nivell": CertificationLevel}.get(
+            post.get("classe"), EnvironmentalSubtype
+        )
         obj = get_object_or_404(model, pk=post.get("id"))
         catalogue.set_active(obj, post["actiu"] == "1", **who)
         messages.success(request, _("Desat. Les sortides ja creades no canvien."))
@@ -134,6 +147,7 @@ def _post_classification(request, post, forms_) -> bool:
         "tipus": lambda data: catalogue.create_outing_type(**who, **data),
         "subtipus": lambda data: catalogue.create_subtype(**who, **data),
         "projecte": lambda data: catalogue.create_project(**who, **data),
+        "nivell": lambda data: catalogue.create_level(**who, **data),
     }
     key = next((key for key in actions if f"nou_{key}" in post), None)
     return key is not None and _attempt(request, forms_[key], actions[key], _("Creat."))

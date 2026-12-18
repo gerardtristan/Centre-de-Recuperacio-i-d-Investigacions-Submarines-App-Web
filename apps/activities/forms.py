@@ -18,6 +18,7 @@ from apps.website import clients
 from . import catalogue, extensions, guests, permissions, sessions
 from .models import (
     Activity,
+    CertificationAgency,
     CertificationLevel,
     EnvironmentalProject,
     EnvironmentalSubtype,
@@ -119,6 +120,9 @@ def responsible_people():
 def _keep(queryset, model, pk):
     """El que l'activitat ja té triat s'hi manté encara que ara estigui desactivat."""
     return (queryset | model.objects.filter(pk=pk)).distinct() if pk else queryset
+
+
+COPIED_REQUIREMENT = _("Si no hi poses res, es copia de la fitxa del catàleg.")
 
 
 def automatic_title(level, place) -> str:
@@ -258,6 +262,9 @@ class ActivityForm(forms.Form):
                 self.fields["catalogue_entry"].queryset = TrainingCatalogueEntry.objects.filter(
                     active=True
                 ).order_by("kind", "name")
+                for name in ("min_age", "min_level", "licence_required"):
+                    field = self.fields[name]  # RN-M02-64: els requisits de la fitxa es copien
+                    field.help_text = f"{field.help_text} {COPIED_REQUIREMENT}".strip()
             else:
                 self.fields["max_places"].required = True
                 self.fields["max_places"].help_text = ""
@@ -308,8 +315,10 @@ class ActivityForm(forms.Form):
         data = dict(self.cleaned_data)
         if self.activity is None:
             blank = [*self.COPIED, *self.OPTIONAL_DEFAULTS, "specialities_rule", "place"]
-            if self.kind == Activity.Kind.COURSE:
-                blank.append("min_age")  # en blanc, la de la fitxa del catàleg
+            if self.kind == Activity.Kind.COURSE:  # en blanc, els de la fitxa del catàleg
+                blank += ("min_age", "min_level")
+                if not data.get("licence_required"):
+                    del data["licence_required"]
             for name in blank:
                 if name in data and data[name] in (None, ""):
                     del data[name]
@@ -477,9 +486,31 @@ class EntryForm(forms.ModelForm):
         self.fields["department"].queryset = _keep(
             Department.objects.filter(active=True), Department, entry and entry.department_id
         )
+        for name in ("level", "min_level"):  # la llista de nivells (RN-M02-64)
+            self.fields[name].queryset = _keep(
+                CertificationLevel.objects.filter(active=True), CertificationLevel,
+                entry and getattr(entry, f"{name}_id"),
+            ).order_by("rank")  # fmt: skip
 
     def _post_clean(self):
         pass  # sense validar ni tocar el model: les regles són als serveis
+
+
+class LevelForm(forms.ModelForm):
+    """Nivell nou de la llista de nivells (AC6; RN-M02-64). `catalogue.create_level` ho torna a
+    comprovar i dona els missatges."""
+
+    class Meta:
+        model = CertificationLevel
+        fields = ("name", "rank", "agency")
+        help_texts = {"rank": _("Un ordre més alt és un nivell més alt. Cada nivell té el seu.")}
+
+    def __init__(self, data=None):
+        super().__init__(data, prefix="nivell")
+        self.fields["agency"].queryset = CertificationAgency.objects.filter(active=True)
+
+    def _post_clean(self):
+        pass  # sense validar ni tocar el model: les regles són al servei
 
 
 class OutingTypeForm(forms.ModelForm):

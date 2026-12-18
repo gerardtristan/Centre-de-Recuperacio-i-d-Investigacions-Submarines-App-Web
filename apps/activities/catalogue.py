@@ -58,13 +58,16 @@ VERSION_FIELDS = (*PRICE_FIELDS, "includes_first_licence")  # RN-M02-57
 EDITABLE_FIELDS = (
     "name",
     "level",
+    "level_note",
     "description",
-    "requirements",
     "default_places",
     "open_to_non_members",
     "department",
     "default_requirements_mode",
     "min_age",
+    "min_level",
+    "licence_required",
+    "requirements",
 )
 INITIAL_PRICE_NOTE = "Preu inicial de la fitxa."
 
@@ -115,6 +118,17 @@ def check_min_age(value) -> int | None:
     return value
 
 
+def _level(value, current=None):
+    """Un nivell de la llista de nivells, actiu (o el que la fitxa ja tenia), o cap (RN-M02-64)."""
+    if value is None:
+        return None
+    if not isinstance(value, CertificationLevel):
+        raise ValidationError(_("Tria un nivell de la llista de nivells."))
+    if not value.active and value != current:
+        raise ValidationError(_("Aquest nivell està desactivat."))
+    return value
+
+
 def _places(value) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValidationError(_("Les places han de ser un enter més gran que zero."))
@@ -132,12 +146,15 @@ def create_entry(
     price_non_member_cents,
     department,
     reinforcement_price_cents=None,
-    level="",
+    level=None,
+    level_note="",
     description="",
     requirements="",
     open_to_non_members=False,
     default_requirements_mode="",
     min_age=None,
+    min_level=None,
+    licence_required=False,
     today=None,
     request=None,
 ) -> TrainingCatalogueEntry:
@@ -151,7 +168,8 @@ def create_entry(
     entry = TrainingCatalogueEntry.objects.create(
         kind=kind,
         name=name,
-        level=(level or "").strip(),
+        level=_level(level),
+        level_note=(level_note or "").strip(),
         description=description or "",
         requirements=requirements or "",
         default_places=_places(default_places),
@@ -161,6 +179,8 @@ def create_entry(
         open_to_non_members=bool(open_to_non_members),
         default_requirements_mode=_mode(default_requirements_mode),
         min_age=check_min_age(min_age),
+        min_level=_level(min_level),
+        licence_required=bool(licence_required),
         department=department,
     )
     TrainingCataloguePrice.objects.create(
@@ -209,16 +229,18 @@ def update_entry(entry, *, by, request=None, **fields) -> list[str]:
         fields["default_requirements_mode"] = _mode(fields["default_requirements_mode"])
     if "min_age" in fields:
         fields["min_age"] = check_min_age(fields["min_age"])
+    for name in ("level", "min_level"):
+        if name in fields:
+            fields[name] = _level(fields[name], getattr(locked, name))
+    if "licence_required" in fields:
+        fields["licence_required"] = bool(fields["licence_required"])
     if "department" in fields and not getattr(fields["department"], "active", False):
         raise ValidationError(_("Cal triar un departament actiu."))
     changes = {}
     for name, value in fields.items():
         old = getattr(locked, name)
         if old != value:
-            changes[name] = (
-                old.pk if name == "department" else old,
-                value.pk if name == "department" else value,
-            )
+            changes[name] = (getattr(old, "pk", old), getattr(value, "pk", value))
             setattr(locked, name, value)
     if changes:
         locked.save(update_fields=[*changes, "updated_at"])
