@@ -1,0 +1,51 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# P-935 A (decisió 120, provisional; T-DX-266): una notificació del proveïdor «a revisar» sense intent. Seguretat i privacitat, al servidor: només amb l'interruptor encès (si no, «no trobat»); B6 amb edició; només una notificació oberta; motiu obligatori; POST amb CSRF. «Lliga-la a un càrrec» registra el pagament com un cobrament del proveïdor, amb l'ingrés al seu trànsit (P-1001), i demana M14: sense, el formulari no surt («Això ho fa el tresorer») i el servidor el rebutja igualment; les guardes (càrrec pendent i no propi, import i moneda iguals, notificació «Pagat») són del servei. «Descarta-la» no mou diners. La notificació no té cap dada personal: ni IBAN ni targeta. #}
+{% block title %}{% translate "Revisa una notificació" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
+    <h1>{% translate "Revisa una notificació" %}</h1>
+  </header>
+  {% with event=row.event %}
+  <div class="amb-columna-lateral lateral-formulari">
+    {% include "_errata.html" %}
+    <div class="columna-principal">
+    <section class="targeta" aria-label="{% translate 'La notificació' %}">
+      <dl class="dades-soci">
+        <div><dt>{% translate "Rebuda" %}</dt><dd><time datetime="{{ event.received_at|date:'c' }}">{{ event.received_at|date:"d/m/Y H:i" }}</time></dd></div>
+        <div><dt>{% translate "Proveïdor" %}</dt><dd>{{ row.provider }}</dd></div>
+        <div><dt>{% translate "Tipus" %}</dt><dd>{{ row.type|default:"—" }}</dd></div>
+        <div><dt>{% translate "Ordre" %}</dt><dd class="codi">{{ event.order_id|default:"—" }}</dd></div>
+        <div><dt>{% translate "Import" %}</dt><dd class="import">{{ row.amount|default:"—" }}</dd></div>
+      </dl>
+      <p class="text-2">{% translate "No quadra amb cap intent de pagament. Comprova l'ordre al proveïdor abans de decidir." %}</p>
+    </section>
+    {% if can_link %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_event_review' event.pk %}" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Lliga-la a un càrrec" %}</h2>
+      <p>{% translate "Si el proveïdor l'ha cobrat, registra'n el pagament al càrrec: ha de ser pendent i del mateix import. Es fa el pagament, el rebut i l'ingrés al compte de trànsit del proveïdor, com un cobrament que arriba per la notificació; la liquidació el passa després al banc." %}</p>
+      {% include "accounts/_camp.html" with field=link.charge %}
+      {% include "accounts/_camp.html" with field=link.reason %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit" name="accio" value="lliga">{% translate "Lliga-la a un càrrec" %}</button>
+      </div>
+    </form>
+    {% else %}
+    <p class="text-2">{% translate "Això ho fa el tresorer: lligar-la a un càrrec registra un pagament i demana el permís de registrar pagaments a mà." %}</p>
+    {% endif %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_event_review' event.pk %}" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Descarta-la" %}</h2>
+      <p>{% translate "Si no correspon a cap cobrament del club, descarta-la: surt de la llista i el motiu queda al registre. No es mou cap diner." %}</p>
+      {% include "accounts/_camp.html" with field=discard.reason %}
+      <div class="accions">
+        <button class="boto" type="submit" name="accio" value="descarta">{% translate "Descarta-la" %}</button>
+        <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+      </div>
+    </form>
+    </div>
+  </div>
+  {% endwith %}
+{% endblock %}

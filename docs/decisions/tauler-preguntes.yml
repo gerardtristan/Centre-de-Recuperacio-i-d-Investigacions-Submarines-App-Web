@@ -1753,18 +1753,50 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-1000:
+  P-1003:
     opcions:
-      A: "El fitxer no surt si algun mandat es va signar amb un altre identificador; la pantalla en diu les referències (com ara, T-DX-268)."
-      B: "El fitxer porta el bloc de modificació del mandat (AmdmntInd) amb l'identificador original, perquè el banc accepti el canvi."
-      C: "Cap comprovació: el tresorer s'encarrega de comunicar el canvi al banc abans de la remesa."
-      D: "Una altra resposta del tresorer o del banc."
+      A: "Una retirada o un «no» posteriors a la sol·licitud guanyen: l'aprovació no dona el consentiment del butlletí (excepció a la Q-044, amb decisió nova i edició del pla)."
+      B: "Cap canvi: l'aprovació dona les acceptacions de la sol·licitud (Q-044), i la persona s'ha de tornar a donar de baixa."
+      C: "L'aprovació no dona mai el consentiment del butlletí: només el dona la doble confirmació per correu."
+      D: "Una altra resposta del propietari o de l'assessor de protecció de dades."
     recomanada: A
     perque: >-
-      Mentre no se sàpiga com ho vol el banc, A no cobra res que el banc pugui rebutjar i diu exactament quins
-      mandats ho impedeixen. B és la solució de l'estàndard SEPA, però s'ha de provar amb el banc; C deixa el risc
-      a la memòria d'una persona.
-    data: 2026-12-16
+      La retirada és l'última voluntat de la persona (RGPD, art. 7.3), i la T-DX-264b ja la respecta per al correu.
+      B torna a tractar dades sense un consentiment vigent. C és més net, però canvia més la regla aprovada.
+    data: 2026-12-17
+  P-1004:
+    opcions:
+      A: "Qualsevol «no» posterior a la sol·licitud: una baixa del butlletí o la casella de no rebre informació del 02 i del 06 (com ara, T-DX-264b)."
+      B: "Només una baixa del butlletí."
+      C: "Només una baixa del butlletí o una retirada del consentiment des del perfil."
+      D: "Una altra resposta del propietari."
+    recomanada: A
+    perque: >-
+      És la més conservadora: davant del dubte, no s'envia res a qui ha dit que no. B i C enviarien la confirmació a
+      qui ha marcat que no vol rebre informació.
+    data: 2026-12-17
+  P-1005:
+    opcions:
+      A: "L'aprovació no hi fa res: la subscripció que la persona ha demanat a la web segueix el seu curs (com ara, T-DX-264b)."
+      B: "L'aprovació envia igualment la confirmació si la persona s'ha tornat a subscriure."
+      C: "L'aprovació dona la subscripció per activa sense confirmació."
+      D: "Una altra resposta del propietari."
+    recomanada: A
+    perque: >-
+      La persona ja té la seva doble confirmació en marxa. B li enviaria un segon correu, i C saltaria la doble
+      confirmació.
+    data: 2026-12-17
+  P-1006:
+    opcions:
+      A: "Consta com a targeta (com ara, T-DX-266)."
+      B: "El tresorer tria targeta o Bizum en lligar-la, amb el motiu."
+      C: "Es pren el mètode de la liquidació del proveïdor quan arriba, i fins llavors consta com a «per confirmar»."
+      D: "Una altra resposta del tresorer."
+    recomanada: B
+    perque: >-
+      El tresorer veu el cobrament al portal del proveïdor i el mètode decideix la comissió. A pot posar una comissió
+      de targeta a un Bizum; C és el més exacte, però demana un estat nou del pagament.
+    data: 2026-12-17
   P-1100:
     opcions:
       A: "Tres nivells: el preu de l'activitat mana; si no n'hi ha, el del lloc (opcional); si no, el preu base del centre. Cap migració: els preus de lloc existents es mantenen."
@@ -1915,3 +1947,13 @@ noves:
     perque: >-
       Estalvia anar i tornar entre pantalles quan només es vol saber qui és una persona; el permís es continua comprovant al servidor i els convidats no hi surten.
     data: 2026-12-16
+  P-1115:
+    opcions:
+      A: "Cap fitxer adjunt: qui revisa l'alta mira el document original en persona i marca la casella (com ara)."
+      B: "Un fitxer opcional (foto del document) xifrat, només visible per a qui té el permís de document, i esborrat en resoldre l'alta."
+      C: "Un fitxer obligatori per a menors, xifrat i amb el mateix esborrat."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Una còpia del document d'identitat és una dada personal sensible que ara no es guarda; evitar-la és el més segur i la casella de comprovació ja deixa constància. Si es vol, B es construiria darrere d'un interruptor apagat.
+    data: 2026-12-17

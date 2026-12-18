@@ -72,6 +72,7 @@ ROUTES = {
     "administration:cluber_preview": _both((P18, READ)),
     "administration:join_in_person": _both((P2, WRITE)),
     "administration:join_requests": _both((P3A, READ)),
+    "administration:join_request_detail": _both((P3A, READ)),
     "administration:join_approve": _both((P3, WRITE)),
     "administration:join_reject": _both((P3, WRITE)),
     "administration:members_list": _both((P4, READ)),

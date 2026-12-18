@@ -16,7 +16,7 @@ from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
 from . import processing
-from .models import FeePaymentPreference, ReviewClosure, SepaMandate
+from .models import FeePaymentPreference, ProviderEventDecision, ReviewClosure, SepaMandate
 
 REASON = "esborrat de dades personals (L-M05a-06)"
 
@@ -73,9 +73,12 @@ def audit_targets(person) -> dict:
         target_type=Charge._meta.label_lower,
         target_id__in=[str(pk) for pk in person.charges.values_list("pk", flat=True)],
     )
+    # P-935 (T-DX-266): el motiu d'una notificació lligada a un càrrec seu.
+    linked = ProviderEventDecision.objects.filter(payment__charge__person=person)
     return {
         ReviewClosure._meta.label_lower: list(closures.values_list("pk", flat=True)),
         AuditEntry._meta.label_lower: list(reviews.values_list("pk", flat=True)),
+        ProviderEventDecision._meta.label_lower: list(linked.values_list("pk", flat=True)),
     }
 
 

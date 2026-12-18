@@ -215,7 +215,11 @@ ENTRIES = (
     (
         "administration:join_requests",
         _("Altes pendents"),
-        ("administration:join_approve", "administration:join_reject"),
+        (
+            "administration:join_request_detail",
+            "administration:join_approve",
+            "administration:join_reject",
+        ),
     ),
     ("administration:join_in_person", _("Alta presencial"), ()),
     (
@@ -387,7 +391,11 @@ ENTRIES = (
     (
         "administration:payments_list",
         _("Pagaments: llistat"),
-        ("administration:payments_review_close", "administration:payments_charge_review_close"),
+        (
+            "administration:payments_review_close",
+            "administration:payments_charge_review_close",
+            "administration:payments_event_review",  # T-DX-266
+        ),
     ),  # T-DX-47
     (
         "administration:payments_remittances",

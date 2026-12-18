@@ -314,7 +314,7 @@ def _request_newsletter(join_request, person) -> bool:
     if acceptance is None or not person.contact_email:
         return False
     subscription = newsletter.request_from_join(
-        person.contact_email, legal_text=acceptance.legal_text
+        person, legal_text=acceptance.legal_text, since=acceptance.created_at
     )
     return subscription is not None
 
