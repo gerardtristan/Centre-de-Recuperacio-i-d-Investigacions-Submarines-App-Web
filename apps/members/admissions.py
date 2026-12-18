@@ -266,18 +266,30 @@ def _check_approvable(
     return similar
 
 
-def _grant_applicant_acceptances(join_request, *, by, request) -> int:
+def _grant_applicant_acceptances(join_request, person, *, by, request) -> tuple[int, bool]:
     """Q-044: les acceptacions del sol·licitant, amb la versió que va acceptar. Excepció (072,
-    opció A, l'única excepció; T-M01-41): el consentiment d'imatges que el representant dona
-    per a un menor de 14 anys va a la persona del menor, amb el representant com a qui el dona.
-    Les altres acceptacions del representant, també el butlletí, es queden a la sol·licitud."""
+    opció A; T-M01-41): el consentiment d'imatges que el representant dona per a un menor de 14
+    anys va a la persona del menor, amb el representant com a qui el dona. Les altres
+    acceptacions del representant, també el butlletí, es queden a la sol·licitud. Excepció de la
+    decisió 122 (P-1003 A): el butlletí no hi passa si algun correu de `person` hi ha dit «no»
+    després d'acceptar-lo a la sol·licitud (P-1004 A), com a `_request_newsletter`. Torna
+    quantes n'ha donat i si s'ha deixat el butlletí."""
+    from apps.website import clients, newsletter
+
     by_guardian = JoinAcceptance.AcceptedBy.GUARDIAN
     accepted = JoinAcceptance.objects.filter(
         Q(accepted_by=JoinAcceptance.AcceptedBy.APPLICANT)
         | Q(accepted_by=by_guardian, legal_text__kind=GUARDIAN_CONSENT_TEXT),
         request=join_request,
     ).select_related("legal_text", "recorded_by")
+    granted, withheld = 0, False
     for acceptance in accepted:
+        if acceptance.legal_text.kind == newsletter.TEXT_KIND and clients.objected_since(
+            person, acceptance.created_at
+        ):
+            withheld = True
+            continue
+        granted += 1
         consents.grant_accepted(
             join_request.person,
             acceptance.legal_text,
@@ -292,7 +304,7 @@ def _grant_applicant_acceptances(join_request, *, by, request) -> int:
                 else Consent.GivenBy.PERSON
             ),
         )
-    return len(accepted)
+    return granted, withheld
 
 
 def _request_newsletter(join_request, person) -> bool:
@@ -389,13 +401,14 @@ def approve_join(
             _change_status(member, S.ACTIVE, by=by, effective_on=today, reason=EXEMPT_REASON)
         else:
             fee = fees.issue_annual_fee(member, period=today.year, due_on=today, by=by)
-        granted = _grant_applicant_acceptances(current, by=by, request=request)
         contact = _update_contact(current, by=by, request=request) if update_contact else []
         # 079 (RN-M01-88, punt 7): la data de la sol·licitud passa a la persona si no en té.
         person = Person.objects.get(pk=member.person_id)
         birth_copied = person.birth_date is None and persons.set_birth_date(
             person, current.birth_date, by=by, request=request, source="join_request"
         )
+        # Amb el contacte ja actualitzat: el «no» es busca als mateixos correus que el butlletí.
+        granted, withheld = _grant_applicant_acceptances(current, person, by=by, request=request)
         newsletter_requested = _request_newsletter(current, person)
 
         audit.record(
@@ -417,6 +430,7 @@ def approve_join(
                 "consents_granted": granted,
                 "contact_updated": contact,
                 "newsletter_requested": newsletter_requested,
+                "newsletter_withheld": withheld,  # decisió 122 (P-1003 A)
             },
             request=request,
         )
