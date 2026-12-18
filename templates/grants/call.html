@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M09A-18 (AJ3; CA1; P-M09A-A, pas 1; RN-M09A-14): la fitxa d'una convocatòria amb les dades, els documents que demana i les seves sol·licituds. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); editar i copiar a l'edició següent només amb AJ1, per POST amb CSRF, i els serveis ho tornen a comprovar. L'enllaç a les bases és extern: la plataforma no el visita i s'obre sense passar-hi la pàgina d'origen. Cap dada personal. #}
+{# T-M09A-18 (AJ3; CA1; P-M09A-A, pas 1; RN-M09A-14): la fitxa d'una convocatòria amb les dades, els documents que demana i les seves sol·licituds. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); editar i copiar a l'edició següent només amb AJ1, revisar l'elegibilitat amb AJ2 i crear una sol·licitud amb AJ4 (T-M09A-19), per POST amb CSRF, i els serveis ho tornen a comprovar. L'enllaç a les bases és extern: la plataforma no el visita i s'obre sense passar-hi la pàgina d'origen. Cap dada personal. #}
 {% block title %}{{ call.name }} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -18,6 +18,7 @@
       </form>
     </div>
   {% endif %}
+  {% if can_apply and call.eligibility_status != "not_eligible" %}<p><a class="boto boto-principal" href="{% url 'administration:grant_application_new' call.pk %}">{% translate "Sol·licitud nova" %}</a></p>{% endif %}
 
   <section class="targeta" aria-labelledby="titol-dades">
     <h2 id="titol-dades">{% translate "Dades" %}</h2>
@@ -35,8 +36,22 @@
       {% if call.previous_edition %}<div><dt>{% translate "Edició anterior" %}</dt><dd><a href="{% url 'administration:grant_call' call.previous_edition.pk %}">{{ call.previous_edition }}</a></dd></div>{% endif %}
     </dl>
     {% if call.eligibility_requirements %}<h3>{% translate "Requisits d'elegibilitat" %}</h3><p>{{ call.eligibility_requirements|linebreaksbr }}</p>{% endif %}
+    {% if call.eligibility_status != "pending" %}<h3>{% translate "Revisió de l'elegibilitat" %}</h3><p>{% blocktranslate with who=call.eligibility_reviewed_by.person day=call.eligibility_reviewed_at|date:"d/m/Y" %}{{ who }}, el {{ day }}:{% endblocktranslate %} {{ call.eligibility_notes|linebreaksbr }}</p>{% endif %}
     {% if call.justification_format %}<h3>{% translate "Format de la justificació" %}</h3><p>{{ call.justification_format|linebreaksbr }}</p>{% endif %}
   </section>
+
+  {% if eligibility_form %}
+    <section class="targeta" aria-labelledby="titol-elegibilitat">
+      <h2 id="titol-elegibilitat">{% translate "Revisa l'elegibilitat" %}</h2>
+      <p class="text-2">{% translate "La plataforma no ho decideix mai: llegeix les bases i mira cada requisit." %}</p>
+      <form class="formulari" method="post" action="{% url 'administration:grant_call_eligibility' call.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "accounts/_camp.html" with field=eligibility_form.status %}
+        {% include "accounts/_camp.html" with field=eligibility_form.notes %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa la revisió" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
 
   <section class="targeta" aria-labelledby="titol-documents">
     <h2 id="titol-documents">{% translate "Documents requerits" %}</h2>
@@ -45,7 +60,7 @@
 
   <section class="targeta" aria-labelledby="titol-sollicituds">
     <h2 id="titol-sollicituds">{% translate "Sol·licituds" %}</h2>
-    <ul>{% for application in applications %}<li>{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %} {% include "grants/_estat.html" %}</li>{% empty %}<li>{% translate "Encara no n'hi ha cap." %}</li>{% endfor %}</ul>
+    <ul>{% for application in applications %}<li><a href="{% url 'administration:grant_application' application.pk %}">{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %}</a> {% include "grants/_estat.html" %}</li>{% empty %}<li>{% translate "Encara no n'hi ha cap." %}</li>{% endfor %}</ul>
   </section>
   <p class="enllacos"><a href="{% url 'administration:grants' %}">{% translate "Torna a les convocatòries" %}</a></p>
 {% endblock %}

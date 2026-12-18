@@ -23,7 +23,7 @@
           <td data-etiqueta="{% translate 'Tancament' %}">{% if call.closes_on %}<time datetime="{{ call.closes_on|date:'Y-m-d' }}">{{ call.closes_on|date:"d/m/Y" }}</time>{% else %}{% translate "Oberta tot l'any" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Elegibilitat' %}">{% include "grants/_elegibilitat.html" %}</td>
           <td data-etiqueta="{% translate 'Sol·licituds' %}">
-            {% for application in call.applications.all %}<p>{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %} {% include "grants/_estat.html" %}</p>{% empty %}{% translate "Cap" %}{% endfor %}
+            {% for application in call.applications.all %}<p><a href="{% url 'administration:grant_application' application.pk %}">{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %}</a> {% include "grants/_estat.html" %}</p>{% empty %}{% translate "Cap" %}{% endfor %}
           </td>
         </tr>
       {% empty %}
