@@ -96,7 +96,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-07 P-1103: nivells en llista i requisits acumulables | en revisió (lot) | 18/12/2026 | #854 | `risc:mitja`. Migració `activities/0033` (renumerada al lot; el text antic es conserva) |
 | R18-08 P-1104: acceptar els requisits (AC30) | en revisió | 19/12/2026 | #861 | `risc:alt` (permís). Permís `activities.requirements.accept` (`core/0111`); `activities/0034`. El botó surt per a tot el que ja és a «Requisits per revisar»; en mode `block` no hi ha inscripcions incompletes |
 | R18-09 P-1105: titulacions declarades pel soci | en revisió (lot) | 18/12/2026 | #855 | `risc:alt`. Homologació a mà amb AC29 (no AC25 com deia la regla: el pla es corregeix). Esborrar una declaració equivocada i un interruptor: P-1117 |
-| R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | per fer | — | — | `risc:alt` (diners) |
+| R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | en revisió | 19/12/2026 | #863 | `risc:alt` (diners). Ajust `activities.member_cancel_deadline_days` (`activities/0035`; defecte 0) i permís AJ02-28 (`core/0112`). Amb pagament, només proposta de devolució; la sol·licitud de baixa va per correu a qui té AC5 i queda al registre |
 | R18-11 P-1107: crear comptes d'administrador des de l'app | en revisió | 18/12/2026 | #856 | `risc:alt` (autenticació). Revisió de seguretat independent abans de fusionar |
 | R18-12 P-1108: llistat de persones sense fitxa de soci (P24) | en revisió (lot) | 18/12/2026 | #848 | `risc:alt` (permís i dades personals). El permís és P24: P23 ja és el dels terminis de quota. Les persones d'administració hi surten: P-1118 |
 | R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | per fer | — | — | — |
