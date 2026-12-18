@@ -78,3 +78,26 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 - Un fallo d'e2e va ser meu (D1: el nom del soci ara surt dues vegades com a enllaç; ho va dir el CI i vaig arreglar la prova) i un altre era inestable (`test_periodes`, va passar en repetir-lo).
 - El CI sencer triga uns 40 minuts i cada fusió d'una altra sessió deixa la PR «darrere» i el reinicia. Va servir agrupar les PR en lots apilats i demanar a les altres sessions que no fusionessin mentre passava el CI.
 - No s'han fet captures a 1280 i 390 px de cap pantalla nova (la màquina va justa), llevat de «Què has de fer ara»: els diaris ho diuen.
+
+## Respostes del propietari del 18/12/2026 (decisió 126)
+
+El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que les construeix la sessió REVISIÓ (la sessió MILLORES queda aturada). Regles del pla i decisió: [126](../decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md). Una PR per tasca; l'estat es manté aquí (una línia per tasca).
+
+| Tasca | Estat | Data | PR | Nota |
+|---|---|---|---|---|
+| R18-00 Regles del pla, decisió 126, pendents i tauler | en curs | 18/12/2026 | — | `risc:alt`; només documentació |
+| R18-01 Captures a 1280 i 390 px de les pantalles de les #821, #830, #837 i #840 | en curs | 18/12/2026 | — | Si hi ha errors, arreglar-los (màxim 3 intents) |
+| R18-02 P-1112: «Registra un pagament a mà» a cada càrrec pendent (M14) | per fer | — | — | `risc:alt` (diners) |
+| R18-03 P-1114: diàleg amb la fitxa resumida del participant | per fer | — | — | `risc:mitja` |
+| R18-04 P-1101: un curs no es publica sense instructor | per fer | — | — | — |
+| R18-05 P-1102: lloc amb coordenades opcionals i centre nou al moment | per fer | — | — | — |
+| R18-06 P-1100: preu base per sortida del centre (tres nivells) | per fer | — | — | `risc:alt` (diners, migració) |
+| R18-07 P-1103: nivells en llista i requisits acumulables | per fer | — | — | — |
+| R18-08 P-1104: acceptar els requisits (AC30) | per fer | — | — | `risc:alt` (permís) |
+| R18-09 P-1105: titulacions declarades pel soci | per fer | — | — | — |
+| R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | per fer | — | — | `risc:alt` (diners) |
+| R18-11 P-1107: crear comptes d'administrador des de l'app | per fer | — | — | `risc:alt` (autenticació) |
+| R18-12 P-1108: llistat de persones sense fitxa de soci (P23) | per fer | — | — | `risc:alt` (permís i dades personals) |
+| R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | per fer | — | — | — |
+| R18-14 P-1110: web viva a la demo i al staging (mai a producció) | per fer | — | — | — |
+| R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | per fer | — | — | — |
