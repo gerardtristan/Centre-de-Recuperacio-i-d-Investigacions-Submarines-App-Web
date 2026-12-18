@@ -325,7 +325,7 @@ Tots són a `tokens.css` (components compartits) o a l'estil de cada pàgina (es
 | Peces neumòrfiques | `neu-relleu`, `neu-selector`, `neu-pastilla`, `neu-anell` | Retirades: planes des de la decisió 118 (§6.4) |
 | Targeta | `targeta` | Superfície, vora i radi gran |
 | Etiqueta de secció | `etiqueta-seccio` | Majúscules de 12 px en el color de text de la zona |
-| Estat | `estat` + `estat-ok`, `estat-avis`, `estat-error`, `estat-info`, `estat-sistema`, `estat-neutre` | Símbol (`aria-hidden`) + text + color + vora |
+| Estat | `estat` + `estat-ok`, `estat-avis`, `estat-error`, `estat-info`, `estat-sistema`, `estat-neutre` | Símbol (`aria-hidden`) + text + color + vora. Una línia: a la taula de veritat (a partir de 1024 px) la pastilla no es parteix (T-DX-318); només a la taula apilada o en un espai estret el text llarg passa a la línia següent |
 | Avís | `avis` + `avis-ok`, `avis-avis`, `avis-error`, `avis-sistema` | Barra a l'esquerra i títol en negreta. `avis-avis`: fons neutre i barra ambre (P-981 A, §2.3) |
 | Llista d'enllaços (T-DX-233) | `enllacos`, `enllacos-legals` | Un enllaç per línia, amb l'àrea tàctil, i cada un de l'amplada del seu text (`justify-items: start`): no es pot clicar el buit de la columna |
 | Xip | `xip` | Tipus d'element (Sortida, Curs) |

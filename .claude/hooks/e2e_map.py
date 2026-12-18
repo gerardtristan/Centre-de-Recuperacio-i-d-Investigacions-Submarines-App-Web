@@ -286,6 +286,11 @@ MAP = {
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
+    "test_pastilla_dx318.py": (
+        "static/css/comptes.css",
+        "static/css/tokens.css",
+        "templates/activities/_activity_status.html",
+    ),
     "test_activitats_admin.py": (
         "apps/activities/views/*",
         "apps/activities/admin_urls.py",
