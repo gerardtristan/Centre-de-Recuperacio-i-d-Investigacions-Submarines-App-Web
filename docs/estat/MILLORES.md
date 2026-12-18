@@ -92,7 +92,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-03 P-1114: diàleg amb la fitxa resumida del participant | per fer | — | — | `risc:mitja` |
 | R18-04 P-1101: un curs no es publica sense instructor | en revisió (lot) | 18/12/2026 | #849 | `risc:mitja`. Un curs sense cap sessió es publica: P-1116 |
 | R18-05 P-1102: lloc amb coordenades opcionals i centre nou al moment | en revisió (lot) | 18/12/2026 | #850 | `risc:alt` (migració `activities/0032`, només columnes opcionals). L'enllaç «Obre al mapa» és només a l'administració: P-1119 |
-| R18-06 P-1100: preu base per sortida del centre (tres nivells) | en revisió | 19/12/2026 | [PR] | `risc:alt` (diners, migració `equipment/0013`, taula nova). Base: lot #857; arrossega els commits del lot. Provisional [A validar: tresorer] |
+| R18-06 P-1100: preu base per sortida del centre (tres nivells) | en revisió | 19/12/2026 | #862 | `risc:alt` (diners, migració `equipment/0013`, taula nova). Base: lot #857; arrossega els commits del lot. Provisional [A validar: tresorer] |
 | R18-07 P-1103: nivells en llista i requisits acumulables | en revisió (lot) | 18/12/2026 | #854 | `risc:mitja`. Migració `activities/0033` (renumerada al lot; el text antic es conserva) |
 | R18-08 P-1104: acceptar els requisits (AC30) | per fer | — | — | `risc:alt` (permís) |
 | R18-09 P-1105: titulacions declarades pel soci | en revisió (lot) | 18/12/2026 | #855 | `risc:alt`. Homologació a mà amb AC29 (no AC25 com deia la regla: el pla es corregeix). Esborrar una declaració equivocada i un interruptor: P-1117 |
