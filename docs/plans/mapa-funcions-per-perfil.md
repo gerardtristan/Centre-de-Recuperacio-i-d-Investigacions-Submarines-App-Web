@@ -27,6 +27,7 @@
 - **Clics:** comptats des de l'Inici del perfil, a l'escriptori, amb els grups del menú plegats (a l'administració s'obre el grup, 1 clic, i després l'entrada, 1 clic). Al mòbil de l'administració s'hi suma 1 (obrir el menú). A l'àrea del soci, les entrades principals són 1 clic; les de «Més» són 2 a l'escriptori i 3 al mòbil (obrir «Més», obrir el grup, entrar). Una pantalla que només s'obre des d'una altra suma 1 clic per nivell.
 - **Marques:** **E** repetida o escampada · **A** amagada o difícil de trobar · **L** menú massa llarg · **N** nom confús · **F** falta alguna cosa segons `docs/planning.md` o el document del propietari.
 - **Què no cobreix:** no he mirat cada vista una a una (l'inventari de «funcions que falten» ve de buscar el servei i la ruta; cada fila de 6.4 cita la pregunta o la nota d'estat que ho explica). Les pantalles del 10, 11, 12 i 13 (missatges, Història, idees noves i botiga) no existeixen encara.
+- **Preguntes P-1100 a P-1115:** el propietari les ha respost totes amb l'opció A el 18/12/2026 ([decisió 126](../decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), PR #845). On aquest document diu «falta (P-11xx)», vol dir «decidit i per construir» (ho construeix la sessió REVISIÓ, en PR petites); no vol dir «sense resposta».
 - **Dues zones, dos comptes:** una persona amb funcions d'administració té un compte personal (àrea de socis) i un d'administrador (entrada `/gestio/`, amb el doble factor). Aquí, cada perfil d'administració s'ha descrit només amb el compte d'administrador; el compte personal d'aquella mateixa persona és el del perfil «soci».
 
 ## 2. Els perfils
@@ -525,10 +526,10 @@ Segons `docs/planning.md` i `docs/estat/*.md`, **sense pantalla** a `master`. É
 
 | Funció | Mòdul | Perfil | Estat |
 |---|---|---|---|
-| Sortir d'una activitat; cancel·lar una inscripció | 02 | Soci, secretaria | Bloquejada: P-1106 (servei fet) |
+| Sortir d'una activitat; cancel·lar una inscripció | 02 | Soci, secretaria | Decidida (P-1106 A, decisió 126; provisional fins al tresorer); servei fet |
 | Llista d'espera: moure gent i oferir places | 02 | Resp. cursos | No construïda |
 | Devolució d'un pagament | 05b | Tresorer | No construïda (servei fet) |
-| Botó de pagament a mà al llistat de pagaments | 04 / 05b | Tresorer | Parcial: només des de la fitxa del soci (P-1112) |
+| Botó de pagament a mà al llistat de pagaments | 04 / 05b | Tresorer | Parcial: només des de la fitxa del soci; P-1112 A decidida (enllaç a cada càrrec pendent) |
 | Cancel·lar una llicència; decidir-ne la devolució | 06 | Secretaria, tresorer | No construïda |
 | Importació final de Cluber (confirmar i desfer) | 01 | Administrador | Parcial: només prova |
 | Inventari, estoc, assignar, lliurar i retornar, revisions | 03 | Resp. material | No construïda (serveis fets) |
@@ -537,9 +538,9 @@ Segons `docs/planning.md` i `docs/estat/*.md`, **sense pantalla** a `master`. É
 | Factures i rectificatives | 09 | Tresorer | No construïda; facturació apagada |
 | Ordenar i amagar blocs del dashboard | 08 | Junta | No construïda (P-647) |
 | Safata d'avisos dins l'app | 01, 02, 03 | Tothom | Bloquejada: cap tasca no la crea |
-| Crear comptes d'administrador | 00 | Administrador | Bloquejada: P-1107 |
-| Llistat de no socis amb els seus pagaments | 01 / 04 | Tresorer | Bloquejada: P-1108 |
-| Titulacions que declara el soci; acceptar requisits que falten | 02 | Soci, secretaria | Bloquejada: P-1104, P-1105 |
+| Crear comptes d'administrador | 00 | Administrador | Decidida (P-1107 A; RN-M01-108) |
+| Llistat de no socis amb els seus pagaments | 01 / 04 | Tresorer | Decidida (P-1108 A; RN-M01-109, permís P23) |
+| Titulacions que declara el soci; acceptar requisits que falten | 02 | Soci, secretaria | Decidida (P-1104 A i P-1105 A; RN-M02-65 i 66) |
 
 ### 6.5 Les peticions del document «Problemes Plataforma CRIS»
 
