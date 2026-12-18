@@ -11,7 +11,7 @@
     <h1>{{ row.label }}</h1>
   </header>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
-  <dl class="dades-soci">
+  <dl class="dades-soci" id="valor">
     <div><dt>{% translate "Vigent" %}</dt><dd>{{ row.current }}</dd></div>
     {% if row.scheduled %}<div><dt>{% translate "Programat" %}</dt><dd>{% blocktranslate with value=row.scheduled date=row.scheduled_from|date:"d/m/Y" %}{{ value }} des del {{ date }}{% endblocktranslate %}</dd></div>{% endif %}
     <div><dt>{% translate "Inicial" %}</dt><dd>{{ row.initial }}</dd></div>
