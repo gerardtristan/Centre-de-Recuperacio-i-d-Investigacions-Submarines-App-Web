@@ -1,0 +1,27 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# R18-08 (P-1104; RN-M02-65; AC30): acceptar els requisits que falten a una inscripció, amb motiu obligatori (mai dades de salut). Només afecta aquesta inscripció: no canvia cap dada de la persona ni cap titulació. El servidor comprova AC30 i que hi hagi alguna cosa per acceptar; el que s'accepta i el motiu queden al registre d'activitat. #}
+{% block title %}{% translate "Accepta els requisits" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Participants" %}</p>
+    <h1>{{ enrolment.person.first_name }} {{ enrolment.person.last_name }}</h1>
+    <p class="text-2">{{ activity.title }}</p>
+  </header>
+  {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+  <section aria-labelledby="requisits-titol">
+    <h2 id="requisits-titol">{% translate "Què falta" %}</h2>
+    <ul>{% for line in missing %}<li>{{ line }}</li>{% endfor %}</ul>
+    <p class="ajuda">{% translate "Només afecta aquesta inscripció: no canvia cap dada de la persona ni cap titulació." %}</p>
+  </section>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    <div class="camp">
+      <label for="requisits-motiu">{% translate "Motiu" %}</label>
+      <textarea id="requisits-motiu" name="motiu" rows="4" required maxlength="{{ max_reason }}" aria-describedby="requisits-ajuda">{{ data.motiu|default:"" }}</textarea>
+      <p class="ajuda" id="requisits-ajuda">{{ reason_help }}</p>
+    </div>
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Accepta els requisits" %}</button></div>
+  </form>
+  <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Torna als participants" %}</a></p>
+{% endblock %}

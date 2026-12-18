@@ -18,6 +18,7 @@ from .views import (
     outcomes,
     reinforcement,
     reports,
+    requirement_acceptance,
 )
 
 urlpatterns = [
@@ -96,6 +97,12 @@ urlpatterns = [
         name="activity_participants",
     ),
     path("activitats/<int:pk>/horari/", reports.schedule_view, name="activity_schedule"),
+    # R18-08 (P-1104; RN-M02-65; AC30): acceptar, amb motiu, els requisits que falten a una fila
+    path(
+        "activitats/<int:pk>/participants/<int:enrolment_pk>/accepta-requisits/",
+        requirement_acceptance.accept_view,
+        name="activity_accept_requirements",
+    ),
     # T-M02-20b: resultats ambientals d'una sortida i fitxa de projecte (AC14)
     path(
         "activitats/<int:pk>/medi-ambient/",
