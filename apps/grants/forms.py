@@ -22,6 +22,12 @@ class CallForm(forms.ModelForm):
         help_text=_("Sense tancament, oberta tot l'any i sense avisos de tancament."),
     )
     max_amount_cents = EuroField(label=_("Import màxim"), required=False, help_text=_("En euros."))
+    rules_url = forms.URLField(
+        label=_("Enllaç a les bases"),
+        required=False,
+        assume_scheme="https",
+        help_text=_("La plataforma no el visita."),
+    )
     eligible_expenses_from = date_field(_("Despeses subvencionables des de"), required=False)
     eligible_expenses_to = date_field(_("Despeses subvencionables fins a"), required=False)
     justification_due_on = date_field(_("Data de justificació"), required=False)
@@ -39,7 +45,6 @@ class CallForm(forms.ModelForm):
             "body": _("Organisme"),
             "name": _("Nom de la convocatòria"),
             "edition_label": _("Edició"),
-            "rules_url": _("Enllaç a les bases"),
             "eligibility_requirements": _("Requisits d'elegibilitat"),
             "max_resolution_days": _("Termini màxim de resolució (dies)"),
             "justification_format": _("Format de la justificació"),
@@ -48,7 +53,6 @@ class CallForm(forms.ModelForm):
         }
         help_texts = {
             "edition_label": _("Per distingir les edicions, per exemple 2027."),
-            "rules_url": _("La plataforma no el visita."),
             "eligibility_requirements": NO_PERSONAL_DATA,
             "max_resolution_days": _("Només si l'organisme el publica."),
             "justification_format": NO_PERSONAL_DATA,

@@ -87,12 +87,12 @@ def test_la_llista_i_la_fitxa_mostren_les_sollicituds_amb_l_estat(
     client = login_as(make_admin(R.BOARD), AREA_ADMIN)
     html = main_of(client.get(LIST).content.decode())
     assert "Medi marí" in html and f"Núm. {application.pk}" in html and "Detectada" in html
-    assert "Oberta tot l&#x27;any" in html
+    assert "Oberta tot l'any" in html
     page = client.get(reverse("administration:grant_call", args=[call.pk]))
     html = main_of(page.content.decode())
     assert "Memòria del projecte" in html and "Pressupost" in html
     assert f"Núm. {application.pk}" in html and "90 dies" in html
-    assert "Copia a l&#x27;edició següent" in html
+    assert "Copia a l'edició següent" in html
 
 
 def test_copiar_a_l_edicio_seguent_sense_dates(login_as, treasurer, call):
@@ -117,7 +117,7 @@ def test_sense_aj3_ni_aj1_no_es_troba(login_as, make_admin, call, role):
     for name in ("grant_call", "grant_call_edit", "grant_call_copy"):
         url = reverse(f"administration:{name}", args=[call.pk])
         assert client.get(url).status_code in (404, 405)
-        assert client.post(url, FORM).status_code == 404
+        assert client.post(url, FORM).status_code in (404, 405)  # la fitxa només és GET
     assert client.get(LIST).status_code == 404
     assert client.post(NEW, FORM).status_code == 404
     assert GrantCall.objects.count() == 1

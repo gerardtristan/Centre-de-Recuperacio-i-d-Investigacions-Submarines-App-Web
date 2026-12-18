@@ -28,7 +28,7 @@
       <div><dt>{% translate "Bases" %}</dt><dd>{% if call.rules_url %}<a href="{{ call.rules_url }}" rel="noopener noreferrer" target="_blank">{% translate "Obre les bases" %}</a>{% else %}—{% endif %}</dd></div>
       <div><dt>{% translate "Elegibilitat" %}</dt><dd>{% include "grants/_elegibilitat.html" %}</dd></div>
       <div><dt>{% translate "Termini màxim de resolució" %}</dt><dd>{% if call.max_resolution_days %}{% blocktranslate count days=call.max_resolution_days %}{{ days }} dia{% plural %}{{ days }} dies{% endblocktranslate %}{% else %}{% translate "No publicat" %}{% endif %}</dd></div>
-      <div><dt>{% translate "Despeses subvencionables" %}</dt><dd>{{ call.eligible_expenses_from|date:"d/m/Y"|default:"—" }} – {{ call.eligible_expenses_to|date:"d/m/Y"|default:"—" }}</dd></div>
+      <div><dt>{% translate "Despeses subvencionables" %}</dt><dd>{% if call.eligible_expenses_from or call.eligible_expenses_to %}{{ call.eligible_expenses_from|date:"d/m/Y"|default:"…" }} – {{ call.eligible_expenses_to|date:"d/m/Y"|default:"…" }}{% else %}—{% endif %}</dd></div>
       <div><dt>{% translate "Data de justificació" %}</dt><dd>{{ call.justification_due_on|date:"d/m/Y"|default:"—" }}</dd></div>
       <div><dt>{% translate "Termini d'esmena" %}</dt><dd>{% if call.amendment_term_days %}{% blocktranslate count days=call.amendment_term_days %}{{ days }} dia{% plural %}{{ days }} dies{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
       <div><dt>{% translate "Accepta comprovants amb l'IBAN tapat" %}</dt><dd>{{ call.get_accepts_masked_proofs_display }}</dd></div>
