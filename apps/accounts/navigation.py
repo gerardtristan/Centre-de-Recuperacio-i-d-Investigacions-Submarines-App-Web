@@ -271,7 +271,11 @@ ENTRIES = (
     (
         "administration:places",
         _("Llocs"),
-        ("administration:place_add", "administration:place_detail"),
+        (
+            "administration:place_add",
+            "administration:place_detail",
+            "administration:equipment_centre_prices",
+        ),
     ),  # T-M02-39; text i lloc per revisar amb DISSENY
     (
         "administration:catalogue",
