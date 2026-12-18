@@ -1753,39 +1753,6 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-1003:
-    opcions:
-      A: "Una retirada o un «no» posteriors a la sol·licitud guanyen: l'aprovació no dona el consentiment del butlletí (excepció a la Q-044, amb decisió nova i edició del pla)."
-      B: "Cap canvi: l'aprovació dona les acceptacions de la sol·licitud (Q-044), i la persona s'ha de tornar a donar de baixa."
-      C: "L'aprovació no dona mai el consentiment del butlletí: només el dona la doble confirmació per correu."
-      D: "Una altra resposta del propietari o de l'assessor de protecció de dades."
-    recomanada: A
-    perque: >-
-      La retirada és l'última voluntat de la persona (RGPD, art. 7.3), i la T-DX-264b ja la respecta per al correu.
-      B torna a tractar dades sense un consentiment vigent. C és més net, però canvia més la regla aprovada.
-    data: 2026-12-17
-  P-1004:
-    opcions:
-      A: "Qualsevol «no» posterior a la sol·licitud: una baixa del butlletí o la casella de no rebre informació del 02 i del 06 (com ara, T-DX-264b)."
-      B: "Només una baixa del butlletí."
-      C: "Només una baixa del butlletí o una retirada del consentiment des del perfil."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      És la més conservadora: davant del dubte, no s'envia res a qui ha dit que no. B i C enviarien la confirmació a
-      qui ha marcat que no vol rebre informació.
-    data: 2026-12-17
-  P-1005:
-    opcions:
-      A: "L'aprovació no hi fa res: la subscripció que la persona ha demanat a la web segueix el seu curs (com ara, T-DX-264b)."
-      B: "L'aprovació envia igualment la confirmació si la persona s'ha tornat a subscriure."
-      C: "L'aprovació dona la subscripció per activa sense confirmació."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      La persona ja té la seva doble confirmació en marxa. B li enviaria un segon correu, i C saltaria la doble
-      confirmació.
-    data: 2026-12-17
   P-1006:
     opcions:
       A: "Consta com a targeta (com ara, T-DX-266)."
