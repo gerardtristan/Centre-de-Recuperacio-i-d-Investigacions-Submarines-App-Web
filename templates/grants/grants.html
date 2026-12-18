@@ -1,0 +1,34 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-18 (AJ3; CA1, CA4): les convocatòries d'ajut amb les seves sol·licituds i l'estat de cadascuna. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); el botó «Convocatòria nova» només amb AJ1, que la vista torna a comprovar. Cap dada personal: les sol·licituds surten pel número i l'estat. #}
+{% block title %}{% translate "Ajuts" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Ajuts" %}</p>
+    <h1>{% translate "Convocatòries d'ajut" %}</h1>
+    <p class="text-2">{% translate "Les convocatòries que vigila el club i l'estat de cada sol·licitud." %}</p>
+  </header>
+  {% include "grants/_missatges.html" %}
+  <div class="accions">
+    {% if can_edit %}<a class="boto boto-principal" href="{% url 'administration:grant_call_new' %}">{% translate "Convocatòria nova" %}</a>{% endif %}
+    <a class="boto" href="{% url 'administration:grants_calendar' %}">{% translate "Calendari d'ajuts" %}</a>
+  </div>
+  <table class="taula">
+    <caption>{% translate "De la que tanca més tard a les que no tenen tancament." %}</caption>
+    <thead><tr><th scope="col">{% translate "Convocatòria" %}</th><th scope="col">{% translate "Tancament" %}</th><th scope="col">{% translate "Elegibilitat" %}</th><th scope="col">{% translate "Sol·licituds" %}</th></tr></thead>
+    <tbody>
+      {% for call in calls %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:grant_call' call.pk %}">{{ call.name }}{% if call.edition_label %} {{ call.edition_label }}{% endif %}</a><br><span class="text-2">{{ call.body }}</span></th>
+          <td data-etiqueta="{% translate 'Tancament' %}">{% if call.closes_on %}<time datetime="{{ call.closes_on|date:'Y-m-d' }}">{{ call.closes_on|date:"d/m/Y" }}</time>{% else %}{% translate "Oberta tot l'any" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Elegibilitat' %}">{% include "grants/_elegibilitat.html" %}</td>
+          <td data-etiqueta="{% translate 'Sol·licituds' %}">
+            {% for application in call.applications.all %}<p>{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %} {% include "grants/_estat.html" %}</p>{% empty %}{% translate "Cap" %}{% endfor %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Encara no hi ha cap convocatòria." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

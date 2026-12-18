@@ -9,28 +9,34 @@ enviar-lo (la versió 1 la justifica; les següents, amb un requeriment obert). 
 
 Responsable d'una sol·licitud (T-M09A-17; P-800, RN-RP-12; AJ4 sobre la sol·licitud): triar-ne
 un altre entre qui pot ser-ho, amb una nota opcional. Sense AJ4 (o, la Junta, si no és seva),
-«no trobat». `services.change_responsible` ho torna a comprovar."""
+«no trobat». `services.change_responsible` ho torna a comprovar.
+
+Ajuts i convocatòries (T-M09A-18; P-M09A-A, pas 1; AJ3 per veure-les, AJ1 per crear-les, editar-les
+i copiar-les a l'edició següent). Sense el permís, «no trobat»; `services.save_call` i
+`services.copy_call` ho tornen a comprovar."""
 
 import datetime
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 
 from . import package, services
 from .calendar import calendar
+from .forms import CallForm
 from .justification import JUSTIFY
-from .models import GrantApplication, GrantRequirement
+from .models import GrantApplication, GrantCall, GrantRequirement
 
 VIEW = "grants.view"  # AJ3
 
@@ -180,3 +186,64 @@ def responsible_view(request, pk):
             return redirect("administration:grant_responsible", application.pk)
     context = {"application": application, "form": form, "valid": valid}
     return render(request, "grants/responsible.html", context)
+
+
+@never_cache
+@require_GET
+def grants_view(request):
+    """Les convocatòries, de la que tanca més tard a la que no té tancament, amb les seves
+    sol·licituds i l'estat de cadascuna (AJ3)."""
+    perms = request_permissions(request)
+    require_perm(request, VIEW)
+    calls = GrantCall.objects.prefetch_related("applications").order_by(
+        F("closes_on").desc(nulls_last=True), "-pk"
+    )
+    context = {
+        "calls": calls,
+        "can_edit": has_perm(request.user, services.CALLS, write=True, permissions=perms),
+    }
+    return render(request, "grants/grants.html", context)
+
+
+@never_cache
+@require_GET
+def call_view(request, pk):
+    """La fitxa d'una convocatòria: les dades, els documents que demana i les sol·licituds."""
+    perms = request_permissions(request)
+    require_perm(request, VIEW)
+    call = get_object_or_404(GrantCall.objects.select_related("previous_edition"), pk=pk)
+    context = {
+        "call": call,
+        "max_amount": None if call.max_amount_cents is None else euros(call.max_amount_cents),
+        "applications": call.applications.order_by("pk"),
+        "can_edit": has_perm(request.user, services.CALLS, write=True, permissions=perms),
+    }
+    return render(request, "grants/call.html", context)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def call_form_view(request, pk=None):
+    require_perm(request, services.CALLS, write=True)
+    call = get_object_or_404(GrantCall, pk=pk) if pk else GrantCall()
+    form = CallForm(request.POST or None, instance=call)
+    if request.method == "POST" and form.is_valid():
+        try:
+            documents = form.document_names()
+            call = services.save_call(form.instance, documents=documents, by=request.user)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Convocatòria desada."))
+            return redirect("administration:grant_call", call.pk)
+    return render(request, "grants/call_form.html", {"form": form, "call": call})
+
+
+@require_POST
+def call_copy_view(request, pk):
+    """RN-M09A-14: la convocatòria de l'edició següent, sense dates; s'obre per posar-les-hi."""
+    require_perm(request, services.CALLS, write=True)
+    call = get_object_or_404(GrantCall, pk=pk)
+    copy = services.copy_call(call, by=request.user)
+    messages.success(request, _("Convocatòria copiada. Posa-hi les dates de l'edició nova."))
+    return redirect("administration:grant_call_edit", copy.pk)

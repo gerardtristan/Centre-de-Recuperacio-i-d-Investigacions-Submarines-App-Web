@@ -1,0 +1,4 @@
+{# Elegibilitat d'una convocatòria amb símbol, text i color (B8; design-system §6.3). #}
+{% if call.eligibility_status == "eligible" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ call.get_eligibility_status_display }}</span>
+{% elif call.eligibility_status == "not_eligible" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ call.get_eligibility_status_display }}</span>
+{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ call.get_eligibility_status_display }}</span>{% endif %}

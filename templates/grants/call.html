@@ -1,0 +1,51 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-18 (AJ3; CA1; P-M09A-A, pas 1; RN-M09A-14): la fitxa d'una convocatòria amb les dades, els documents que demana i les seves sol·licituds. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); editar i copiar a l'edició següent només amb AJ1, per POST amb CSRF, i els serveis ho tornen a comprovar. L'enllaç a les bases és extern: la plataforma no el visita i s'obre sense passar-hi la pàgina d'origen. Cap dada personal. #}
+{% block title %}{{ call.name }} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Convocatòria d'ajut" %}</p>
+    <h1>{{ call.name }}{% if call.edition_label %} {{ call.edition_label }}{% endif %}</h1>
+    <p class="text-2">{{ call.body }}</p>
+  </header>
+  {% include "grants/_missatges.html" %}
+  {% if can_edit %}
+    <div class="accions">
+      <a class="boto" href="{% url 'administration:grant_call_edit' call.pk %}">{% translate "Edita la convocatòria" %}</a>
+      <form method="post" action="{% url 'administration:grant_call_copy' call.pk %}">
+        {% csrf_token %}
+        <button class="boto" type="submit">{% translate "Copia a l'edició següent" %}</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <section class="targeta" aria-labelledby="titol-dades">
+    <h2 id="titol-dades">{% translate "Dades" %}</h2>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Obertura" %}</dt><dd>{{ call.opens_on|date:"d/m/Y"|default:"—" }}</dd></div>
+      <div><dt>{% translate "Tancament" %}</dt><dd>{% if call.closes_on %}{{ call.closes_on|date:"d/m/Y" }}{% else %}{% translate "Oberta tot l'any" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Import màxim" %}</dt><dd>{% if max_amount %}<span class="import">{{ max_amount }}</span>{% else %}—{% endif %}</dd></div>
+      <div><dt>{% translate "Bases" %}</dt><dd>{% if call.rules_url %}<a href="{{ call.rules_url }}" rel="noopener noreferrer" target="_blank">{% translate "Obre les bases" %}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>{% translate "Elegibilitat" %}</dt><dd>{% include "grants/_elegibilitat.html" %}</dd></div>
+      <div><dt>{% translate "Termini màxim de resolució" %}</dt><dd>{% if call.max_resolution_days %}{% blocktranslate count days=call.max_resolution_days %}{{ days }} dia{% plural %}{{ days }} dies{% endblocktranslate %}{% else %}{% translate "No publicat" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Despeses subvencionables" %}</dt><dd>{{ call.eligible_expenses_from|date:"d/m/Y"|default:"—" }} – {{ call.eligible_expenses_to|date:"d/m/Y"|default:"—" }}</dd></div>
+      <div><dt>{% translate "Data de justificació" %}</dt><dd>{{ call.justification_due_on|date:"d/m/Y"|default:"—" }}</dd></div>
+      <div><dt>{% translate "Termini d'esmena" %}</dt><dd>{% if call.amendment_term_days %}{% blocktranslate count days=call.amendment_term_days %}{{ days }} dia{% plural %}{{ days }} dies{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
+      <div><dt>{% translate "Accepta comprovants amb l'IBAN tapat" %}</dt><dd>{{ call.get_accepts_masked_proofs_display }}</dd></div>
+      {% if call.previous_edition %}<div><dt>{% translate "Edició anterior" %}</dt><dd><a href="{% url 'administration:grant_call' call.previous_edition.pk %}">{{ call.previous_edition }}</a></dd></div>{% endif %}
+    </dl>
+    {% if call.eligibility_requirements %}<h3>{% translate "Requisits d'elegibilitat" %}</h3><p>{{ call.eligibility_requirements|linebreaksbr }}</p>{% endif %}
+    {% if call.justification_format %}<h3>{% translate "Format de la justificació" %}</h3><p>{{ call.justification_format|linebreaksbr }}</p>{% endif %}
+  </section>
+
+  <section class="targeta" aria-labelledby="titol-documents">
+    <h2 id="titol-documents">{% translate "Documents requerits" %}</h2>
+    <ul>{% for document in call.documents.all %}<li>{{ document.name }}</li>{% empty %}<li>{% translate "La convocatòria no en demana cap." %}</li>{% endfor %}</ul>
+  </section>
+
+  <section class="targeta" aria-labelledby="titol-sollicituds">
+    <h2 id="titol-sollicituds">{% translate "Sol·licituds" %}</h2>
+    <ul>{% for application in applications %}<li>{% blocktranslate with ref=application.pk %}Núm. {{ ref }}{% endblocktranslate %} {% include "grants/_estat.html" %}</li>{% empty %}<li>{% translate "Encara no n'hi ha cap." %}</li>{% endfor %}</ul>
+  </section>
+  <p class="enllacos"><a href="{% url 'administration:grants' %}">{% translate "Torna a les convocatòries" %}</a></p>
+{% endblock %}

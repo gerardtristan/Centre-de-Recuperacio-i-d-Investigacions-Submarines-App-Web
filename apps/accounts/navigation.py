@@ -76,6 +76,7 @@ BASE_ROUTES = {
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
+    "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
     "administration:payments_remittances": ((("payments.remittances", READ),),),  # B3
@@ -349,6 +350,16 @@ ENTRIES = (
         ),
     ),  # T-M09-16; text i lloc revisats per DISSENY (#494)
     (
+        "administration:grants",
+        _("Ajuts"),
+        (
+            "administration:grant_call_new",
+            "administration:grant_call",
+            "administration:grant_call_edit",
+            "administration:grant_call_copy",
+        ),
+    ),  # T-M09A-18; lloc: DISSENY
+    (
         "administration:grants_calendar",
         _("Calendari d'ajuts"),
         ("administration:grant_justification", "administration:grant_responsible"),
@@ -524,6 +535,7 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:margin_periods",
+            "administration:grants",
             "administration:grants_calendar",
         ),
     ),

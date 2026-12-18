@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-18 (AJ1; P-M09A-A, pas 1): donar d'alta o editar una convocatòria. Sense wireframe propi; només components existents. Seguretat: AJ1 al servidor (sense, «no trobat»), POST amb CSRF i el servei ho torna a comprovar; cada canvi queda al registre amb el valor anterior. Privacitat: els camps lliures demanen no escriure-hi dades personals (RN-M09A-15). La còpia de les bases no es puja: encara no hi ha cap lloc privat per guardar-la (D2). #}
+{% block title %}{% if call.pk %}{% translate "Edita la convocatòria" %}{% else %}{% translate "Convocatòria nova" %}{% endif %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Ajuts" %}</p>
+    <h1>{% if call.pk %}{% translate "Edita la convocatòria" %}{% else %}{% translate "Convocatòria nova" %}{% endif %}</h1>
+    {% if call.pk %}<p class="text-2">{{ call }}</p>{% endif %}
+  </header>
+  {% include "grants/_missatges.html" %}
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <p class="ajuda">{% translate "Cada canvi queda al registre d'activitat amb el valor anterior." %}</p>
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Desa la convocatòria" %}</button>
+      <a class="boto boto-text" href="{% if call.pk %}{% url 'administration:grant_call' call.pk %}{% else %}{% url 'administration:grants' %}{% endif %}">{% translate "Cancel·la" %}</a>
+    </div>
+  </form>
+{% endblock %}

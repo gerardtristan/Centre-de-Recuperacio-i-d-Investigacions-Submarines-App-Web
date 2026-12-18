@@ -1,0 +1,6 @@
+{% load i18n %}
+{# Estat d'una sol·licitud d'ajut amb símbol, text i color (B8; design-system §6.3). #}
+{% if application.status == "granted" or application.status == "justified" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ application.get_status_display }}</span>
+{% elif application.status == "denied" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ application.get_status_display }}</span>
+{% elif application.status == "preparing" or application.status == "submitted" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ application.get_status_display }}</span>
+{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ application.get_status_display }}</span>{% endif %}
