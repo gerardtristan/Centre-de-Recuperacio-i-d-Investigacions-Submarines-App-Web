@@ -69,9 +69,9 @@ def test_ca_m02_04_a_copy_364_days_later(manager, make_admin):  # noqa: F811
     original = a_course(manager, description="Descripció inventada.")
     pool = a_place(manager, prices=None)
     a_session(original, manager, 14, 9, teacher, place=pool)
-    a_session(original, manager, 15, 10, place=pool)
+    states.publish(original, by=manager, now=BEFORE_DEADLINE)  # RN-M02-62: cal un instructor
+    a_session(original, manager, 15, 10, place=pool)  # i es pot afegir una sessió sense (L-M02-05)
     sessions.set_programme(original, blocks(pool), by=manager)
-    states.publish(original, by=manager, now=BEFORE_DEADLINE)
 
     new_start = original.starts_on + datetime.timedelta(days=364)
     copy = duplicate.duplicate(original, new_start, by=manager)

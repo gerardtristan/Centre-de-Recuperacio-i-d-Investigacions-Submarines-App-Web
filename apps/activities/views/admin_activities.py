@@ -334,6 +334,12 @@ def _detail(
         .values_list("pk", flat=True)
     )
     editable = states.is_editable(activity) and has_perm(request.user, MANAGE, write=True)
+    # RN-M02-62 (R18-04): un curs en esborrany no es publica si una sessió no té instructor
+    unassigned = (
+        list(states.sessions_missing_instructor(activity).values_list("pk", flat=True))
+        if activity.status == S.DRAFT
+        else []
+    )
     edited = session_form if session_form is not None and session_form.prefix != "sessio" else None
     session_rows = []
     for session in activity.sessions.select_related("place").prefetch_related("instructors"):
@@ -341,6 +347,7 @@ def _detail(
             "session": session,
             "instructors": list(session.instructors.all()),
             "needs_instructor": session.pk in without_instructor,
+            "unassigned": session.pk in unassigned,
         }
         if editable and not session.cancelled:  # T-M02-06c4
             mine = edited is not None and edited.prefix == f"sessio-{session.pk}"
@@ -353,6 +360,8 @@ def _detail(
         "standard": _standard(activity),
         "session_rows": session_rows,
         "needs_instructor": bool(without_instructor),
+        "first_unassigned": unassigned[0] if unassigned and editable else None,
+        "blocks_publish": bool(unassigned),
         "blocks": activity.programme_blocks.select_related("place"),
         "specialities": [entry.name for entry in activity.required_specialities.all()],
         "any_speciality": activity.specialities_rule == SpecialitiesRule.ANY,
