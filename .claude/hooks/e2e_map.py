@@ -219,6 +219,11 @@ MAP = {
         "templates/activities/certification_import.html",
         "templates/activities/research_document_form.html",
     ),
+    "test_marca_versio_dx316.py": (
+        "templates/base.html",
+        "apps/core/version.py",
+        "static/css/tokens.css",
+    ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
     "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),

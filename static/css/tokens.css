@@ -434,6 +434,9 @@ img { max-width: 100%; display: block; }
 .salt:focus { transform: none; }
 
 .codi { font-family: var(--f-codi); font-weight: var(--p-normal); font-size: 0.95em; overflow-wrap: anywhere; } /* T-DX-48: una clau o referència llarga no desborda a 320 px */
+/* T-DX-316 (§6.35): marca de versió al peu, discreta, només a la demo i al servidor de proves */
+.marca-versio { margin: var(--e-5) var(--e-4); font-size: var(--t-xs); color: var(--c-text-2); text-align: center; }
+@media (min-width: 1024px) { .amb-barra-lateral > .marca-versio { grid-column: 1 / -1; } }
 /* T-DX-57 (§15.4, D7): xifres tabulars amb la lletra del text; el monoespai és per a codis (número de soci, referència, rebut) */
 .import { font-weight: var(--p-mitja); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Sentit d'un moviment (T-M04-15, B8): el color acompanya el signe «+» o «−», mai sol */

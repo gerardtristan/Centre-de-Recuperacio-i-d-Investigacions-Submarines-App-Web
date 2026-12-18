@@ -777,6 +777,14 @@ Una pàgina de només consulta amb les dades de medi ambient de totes les activi
 - **Navegació:** entrada «Resultats ambientals» al grup «Activitats» del menú de l'administració, per a qui té AC14 (la junta inclosa, amb «Cons.»). Dins de la fitxa d'una sortida, l'enllaç del mateix nom porta als resultats d'aquella sortida.
 - **Encara no:** filtres per any o per projecte i exportació; es farien si la junta els demana.
 
+### 6.35 Marca de versió (T-DX-316, respostes del propietari del 18/12/2026)
+Una línia petita al peu de la pàgina amb el commit curt i la data, perquè qui prova la demo sàpiga quina versió veu: «Versió a1b2c3d · 18/12/2026». Una sola classe, `marca-versio` (a `tokens.css`), amb `--t-xs` i `--c-text-2`; el commit va amb `codi`. Va al final del `body`, després del peu públic, a totes les pàgines que estenen `base.html` (entrada, web, soci i administració); a l'administració de 1024 px o més ocupa tota la fila de la quadrícula, sota el menú lateral i el contingut.
+- **On és encesa:** només al servidor de proves (`config/settings/staging.py`: `SHOW_VERSION_STAMP` per defecte `True`). A producció i en local, apagada; qui la vulgui en local posa `SHOW_VERSION_STAMP=1`.
+- **D'on surt el valor:** de les variables d'entorn `APP_COMMIT` i `APP_BUILT_AT`. `deploy/proves/arrenca.ps1` les escriu a `local/adreca.env` amb el commit i la data del Git del portàtil (`git log -1`); sense Git, o sense commit vàlid (4 a 40 xifres hexadecimals), no es mostra res. Una data amb caràcters estranys es descarta i es queda només el commit (`apps/core/version.py`).
+- **Seguretat i privacitat:** el commit i la data d'un desplegament no són dades personals ni secrets. La plantilla escapa el valor i el servidor el valida abans de mostrar-lo.
+- **Estats:** apagada o sense commit, la línia no existeix (cap espai buit). Amb el menú inferior del soci, el `body` ja reserva l'espai del menú: la marca queda a sobre.
+- **Encara no:** versió de l'aplicació (etiqueta) ni enllaç al commit; només el que cal per saber què s'està provant.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
