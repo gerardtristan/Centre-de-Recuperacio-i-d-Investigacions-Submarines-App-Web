@@ -291,6 +291,10 @@ MAP = {
         "static/css/tokens.css",
         "templates/activities/_activity_status.html",
     ),
+    "test_objectius_dx320.py": (
+        "static/css/tokens.css",
+        "templates/core/setting_detail.html",
+    ),
     "test_activitats_admin.py": (
         "apps/activities/views/*",
         "apps/activities/admin_urls.py",

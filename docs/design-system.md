@@ -821,7 +821,7 @@ Falta [A validar]:
 
 ## 9. Accessibilitat (mínims dels wireframes)
 - Focus visible a tot arreu: contorn de 3 px de `--c-focus`, groc a la barra lateral.
-- Objectius tàctils de 44 px com a mínim. Cap acció depèn de passar el ratolí per sobre: els menús i els desplegables s'obren amb un clic o amb el teclat.
+- Objectius tàctils de 44 px com a mínim, i mai per sota de 24 px (`--tactil-minim`, WCAG 2.5.8; T-DX-320): la casella i el botó de ràdio (`.casella`, `.camp`, i qualsevol d'una pantalla sense classe), el resum d'un `details` sense estil propi (`summary`) i l'enllaç del camí de la capçalera (`.etiqueta-seccio a`). Els botons de ràdio del selector de tema són ocults (`visualment-amagat`): l'objectiu és l'etiqueta. Cap acció depèn de passar el ratolí per sobre: els menús i els desplegables s'obren amb un clic o amb el teclat.
 - Estats mai només amb color (§6.3); els símbols porten `aria-hidden` i el text és el que es llegeix.
 - Enllaç «Salta al contingut», `lang="ca"`, etiquetes visibles als camps, `caption` a la taula i `aria-live` al recompte de resultats i a la descripció del rol.
 - `prefers-reduced-motion`: el moviment del compte personal (entrada, ona i gir) s'anul·la (§4.1). Cap informació depèn del moviment.

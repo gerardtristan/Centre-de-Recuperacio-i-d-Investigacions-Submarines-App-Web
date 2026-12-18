@@ -293,6 +293,7 @@
   --selector-icona: 0.75rem;
   --tactil: 44px;
   --tactil-gran: 56px;
+  --tactil-minim: 24px;         /* T-DX-320: l'objectiu més petit que es dona per bo (WCAG 2.5.8): caselles, resums i camins */
   --amplada-max: 1200px;
   --amplada-ample: 1440px;      /* T-DX-57: llistats de l'administració i conciliació */
   --amplada-tauleta: 45rem;     /* T-DX-57: el cos a la tauleta */
@@ -511,6 +512,12 @@ img { max-width: 100%; display: block; }
   font-size: var(--t-s); font-weight: var(--p-semi);
 }
 .etiqueta-seccio::before { content: ""; width: var(--e-4); height: 2px; border-radius: 2px; background: currentColor; }
+/* T-DX-320: l'enllaç del camí (un enllaç dins l'etiqueta) fa, com a mínim, l'objectiu més petit */
+.etiqueta-seccio a { display: inline-flex; align-items: center; min-height: var(--tactil-minim); }
+/* T-DX-320: una casella o un botó de ràdio sense classe de la peça (un formulari de Django per defecte) i un resum sense estil propi
+   fan, com a mínim, 24 px; les peces amb mida pròpia (`.casella`, `.camp`) hi guanyen per especificitat; els ocults, no. */
+:where(input[type="checkbox"], input[type="radio"]):not(.visualment-amagat) { width: var(--tactil-minim); height: var(--tactil-minim); }
+summary { min-height: var(--tactil-minim); }
 
 .caixa-imatge {
   position: relative; overflow: hidden;
@@ -796,12 +803,12 @@ img { max-width: 100%; display: block; }
   display: flex; gap: var(--e-2); align-items: center; min-height: var(--tactil); font-weight: var(--p-normal);
 }
 .camp label:not(.casella) > :is(input[type="radio"], input[type="checkbox"]):not(.visualment-amagat) {
-  flex-shrink: 0; width: var(--icona); height: var(--icona); margin: 0; accent-color: var(--c-mari);
+  flex-shrink: 0; width: var(--tactil-minim); height: var(--tactil-minim); margin: 0; accent-color: var(--c-mari);
 }
 /* T-DX-207: el mateix aire a dalt i a baix de l'etiqueta: una casella d'una línia fa els 44 px amb el text al mig, i una
    de dues o més línies, el mateix aire, perquè l'espai entre caselles no depengui de quantes línies té l'etiqueta. */
 .casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); padding-block: calc((var(--tactil) - 1lh) / 2); }
-.casella input { width: var(--icona); height: var(--icona); margin: var(--e-1) 0 0; accent-color: var(--c-mari); }  /* sense el marge lateral del navegador: el quadre, a la vora dels camps (T-DX-206) */
+.casella input { width: var(--tactil-minim); height: var(--tactil-minim); margin: 0; accent-color: var(--c-mari); }  /* sense el marge lateral del navegador: el quadre, a la vora dels camps (T-DX-206) */
 /* T-DX-206: l'ajuda d'una casella, com la d'un camp (--t-s), sagnada sota el text de l'etiqueta i pujada dins
    l'aire de sota de l'etiqueta (T-DX-207), perquè no quedi a mig camí de la casella següent; els clics passen a l'etiqueta. */
 .casella-ajuda { margin: calc(var(--e-2) * -1) 0 0; padding-inline-start: calc(var(--icona) + var(--e-2)); font-size: var(--t-s); color: var(--c-text-2); pointer-events: none; }
