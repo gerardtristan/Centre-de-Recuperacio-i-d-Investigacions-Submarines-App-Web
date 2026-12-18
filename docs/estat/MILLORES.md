@@ -24,7 +24,7 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 | D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | feta | 17/12/2026 | #837 | `risc:baix` |
 | D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | feta | 17/12/2026 | #837 | El filtre per compte ja existia |
 | D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | feta | 17/12/2026 | #837 | `risc:baix` |
-| R18-09 (P-1105, RN-M02-66) El soci declara una titulació (agència, nivell, any, sense foto) i la secretaria fa una homologació a mà d'una persona | en curs | 18/12/2026 | (a la PR) | `risc:alt` (dades personals i requisits). Sense migració ni interruptor; no encén res a producció |
+| R18-09 (P-1105, RN-M02-66) El soci declara una titulació (agència, nivell, any, sense foto) i la secretaria fa una homologació a mà d'una persona | en curs | 18/12/2026 | #855 | `risc:alt` (dades personals i requisits). Sense migració ni interruptor; no encén res a producció |
 
 ## Ja fet a `master` (no s'ha de fer res)
 
