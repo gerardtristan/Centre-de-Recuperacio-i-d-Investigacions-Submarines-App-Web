@@ -23,6 +23,7 @@ al registre d'activitat amb l'estat anterior, el nou, qui l'ha fet i el motiu.
 **Concrecions d'implementació** (dins de les regles; al diari de la T-M02-03b)
 
 - Publicar és només `draft → open` i demana que la data límit d'inscripció encara no hagi passat.
+  Un curs no es publica si alguna sessió viva no té instructor (RN-M02-62, R18-04).
   `registration_closed → open` és reobrir, amb les seves condicions.
 - Reobrir demana una data límit futura que no passi del dia d'inici (és el que vol dir «abans de
   l'inici»); es pot donar en reobrir.
@@ -191,6 +192,14 @@ def _check_places(activity) -> None:
         raise ValidationError(_("Hi ha un lloc desactivat: tria'n un d'actiu abans de publicar."))
 
 
+def sessions_missing_instructor(activity):
+    """RN-M02-62: les sessions vives d'un curs sense cap instructor, per ordre. Una sortida no en
+    demana (continua l'avís de la fitxa) i un curs sense cap sessió no en té de pendents."""
+    if activity.kind != K.COURSE:
+        return activity.sessions.none()
+    return activity.sessions.filter(cancelled=False, instructors__isnull=True).order_by("starts_at")
+
+
 # --- Passos del responsable (AC7) -----------------------------------------------------------------
 
 
@@ -209,6 +218,13 @@ def publish(activity, *, by, now=None, request=None) -> Activity:
             _("La data límit d'inscripció ja ha passat: canvia-la abans de publicar.")
         )
     _check_places(locked)
+    if sessions_missing_instructor(locked).exists():
+        raise ValidationError(
+            _(
+                "No es pot publicar el curs: hi ha sessions sense instructor. "
+                "Afegeix un instructor a cada sessió abans de publicar-lo."
+            )
+        )
     _apply(locked, S.OPEN, actor=by, now=now, request=request)
     return _refresh(activity, locked)
 
