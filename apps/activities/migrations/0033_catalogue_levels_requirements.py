@@ -28,7 +28,7 @@ def unlink_levels(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("activities", "0031_cancellation_texts")]
+    dependencies = [("activities", "0032_place_location")]
 
     operations = [
         migrations.RenameField("trainingcatalogueentry", "level", "level_note"),
