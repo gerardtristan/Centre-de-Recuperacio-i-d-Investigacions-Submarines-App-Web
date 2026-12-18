@@ -112,13 +112,19 @@ def _with_people(*, manager, instructor, beginners, pool, open_outing, participa
         running,
         by=manager,
         kind=Session.Kind.POOL,
-        starts_at=_at(days(-2), 18),
-        ends_at=_at(days(-2), 20),
+        starts_at=_at(days(3), 18),
+        ends_at=_at(days(3), 20),
         place=pool,
         is_practice=True,
-        instructors=_teachers(instructor, days(-2)),
+        instructors=_teachers(instructor, days(3)),
     )
     states.publish(running, by=manager, now=_at(days(-30), 10))
+    # shortcut: cap servei porta una sessió al passat; l'instructor de prova és soci d'avui i el
+    # curs no es publica sense instructor (R18-04), així que la data es porta enrere després.
+    Session.objects.filter(pk=practice.pk).update(
+        starts_at=_at(days(-2), 18), ends_at=_at(days(-2), 20)
+    )
+    practice.refresh_from_db()
     students = [
         _paid(_desk(running, person, manager=manager, now=_at(days(-20), 10)))
         for person in (third, fourth)

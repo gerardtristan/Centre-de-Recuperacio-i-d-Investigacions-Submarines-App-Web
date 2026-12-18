@@ -4,6 +4,7 @@ i el permís al servidor. Només dades inventades."""
 
 import datetime
 import html
+import re
 
 import pytest
 from django.urls import reverse
@@ -229,6 +230,11 @@ def test_r18_01b_the_empty_mode_option_says_the_value_of_the_general_setting(cli
     option = '<option value=""{}>El de l\'ajust general ({})</option>'
     assert page.count(option.format("", "Avís")) == OutingType.objects.count()
     assert page.count(option.format(" selected", "Avís")) == 1  # el formulari de crear un tipus
-    assert '<option value="" selected>Cap</option>' not in page
+    # La llista d'agències dels nivells de titulació (R18-07) també té un «Cap» propi: només
+    # compta el selector del mode d'un tipus.
+    mode_selects = re.findall(
+        r'<select[^>]*name="(?:mode|default_requirements_mode)".*?</select>', page, re.S
+    )
+    assert mode_selects and not any(">Cap<" in select for select in mode_selects)
     business_settings.change(KEY, "block", manager, "Prova.")
     assert shown().count("El de l'ajust general (Bloqueig)") == OutingType.objects.count() + 1
