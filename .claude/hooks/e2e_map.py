@@ -421,6 +421,15 @@ MAP = {
         "templates/website/blocs/image.html",
         "templates/website/blocs/gallery.html",
     ),
+    "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
+        "apps/website/blocks.py",
+        "apps/website/editor_forms.py",
+        "apps/website/media.py",
+        "apps/website/render.py",
+        "static/js/carrusel-web.js",
+        "templates/website/blocs/carousel.html",
+        "templates/website/blocs/map.html",
+    ),
     "test_editor_web_principi_a_fi.py": (
         "apps/website/editor.py",
         "apps/website/editor_views.py",
