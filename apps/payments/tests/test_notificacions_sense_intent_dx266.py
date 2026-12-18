@@ -68,8 +68,10 @@ def url(event):
     return reverse("administration:payments_event_review", args=[event.pk])
 
 
-def link(account, event, charge, reason=REASON):
+def link(account, event, charge, reason=REASON, method="card"):
     data = {"accio": "lliga", "lliga-charge": charge.pk, "lliga-reason": reason}
+    if method is not None:
+        data["lliga-method"] = method
     return client_for(account).post(url(event), data)
 
 
@@ -158,13 +160,15 @@ def test_the_treasurer_links_it_as_a_provider_payment_into_the_transit(
     assert decision.decided_by == treasurer
     entry = AuditEntry.objects.get(action=reviews.EVENT_LINKED)
     assert entry.reason == REASON and entry.actor_account == treasurer
-    assert entry.details == {"event": event.pk, "charge": charge.pk, "payment": payment.pk}
+    assert entry.details == {
+        "event": event.pk, "charge": charge.pk, "payment": payment.pk, "method": "card",
+    }  # fmt: skip
     assert not reviews.open_events().exists()
     assert url(event) not in html(client_for(treasurer))
     # Una segona vegada (doble clic): ja no és oberta, cap pagament més.
     assert link(treasurer, event, charge).status_code == 404
     with pytest.raises(reviews.NotClosable):
-        reviews.link_event(event, charge, reason=REASON, by=treasurer)
+        reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
     assert Payment.objects.count() == 1
 
 
@@ -177,7 +181,7 @@ def test_a_linked_payment_is_settled_from_the_transit_to_the_bank(
 ):
     """La liquidació del proveïdor el troba per l'ordre i el passa al banc: el trànsit, a zero."""
     treasurer = make_admin(R.TREASURER)
-    reviews.link_event(event, charge, reason=REASON, by=treasurer)
+    reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
     fake.reset()
     try:
         on = timezone.localdate() - timedelta(days=1)
@@ -294,6 +298,69 @@ def test_rgpd_the_reason_of_a_link_is_among_the_payer_targets(
     charge,
     person,  # noqa: F811
 ):
-    decision = reviews.link_event(event, charge, reason=REASON, by=make_admin(R.TREASURER))
+    decision = reviews.link_event(
+        event, charge, reason=REASON, method="card", by=make_admin(R.TREASURER)
+    )
     targets = privacy.audit_targets(person)
     assert targets[ProviderEventDecision._meta.label_lower] == [decision.pk]
+
+
+# T-DX-266b (P-1006 B, resposta del propietari del 18/12/2026): el tresorer tria targeta o Bizum.
+
+
+def test_the_form_asks_card_or_bizum_with_none_chosen(make_admin, switch_on, event):  # noqa: F811
+    text = main_of(client_for(make_admin(R.TREASURER)).get(url(event)).content.decode())
+    assert text.count('name="lliga-method"') == 2
+    assert 'value="card"' in text and 'value="bizum"' in text
+    assert "checked" not in text  # cap opció triada: el tresorer l'ha de triar
+    for other in ("transfer", "direct_debit", "saved_card", "manual"):
+        assert f'value="{other}"' not in text
+
+
+@pytest.mark.parametrize("method", [None, "", "transfer", "manual", "saved_card", "direct_debit"])
+def test_no_method_or_another_one_is_a_form_error_and_nothing_is_written(
+    make_admin,  # noqa: F811
+    switch_on,
+    event,
+    charge,
+    method,
+):
+    response = link(make_admin(R.TREASURER), event, charge, method=method)
+    assert response.status_code == 200
+    assert "Tria si s&#x27;ha cobrat amb targeta o amb Bizum." in main_of(response.content.decode())
+    assert not Payment.objects.exists() and not ProviderEventDecision.objects.exists()
+    assert not Movement.objects.exists() and reviews.open_events().exists()
+
+
+@pytest.mark.parametrize("method", [None, "", "transfer", "manual", "saved_card", "direct_debit"])
+def test_the_service_refuses_any_other_method(make_admin, switch_on, event, charge, method):  # noqa: F811
+    with pytest.raises(ValueError, match="targeta o amb Bizum"):
+        reviews.link_event(event, charge, reason=REASON, method=method, by=make_admin(R.TREASURER))
+    assert not Payment.objects.exists() and not ProviderEventDecision.objects.exists()
+    assert not Movement.objects.exists() and reviews.open_events().exists()
+
+
+def test_the_reason_is_still_required(make_admin, switch_on, event, charge):  # noqa: F811
+    response = link(make_admin(R.TREASURER), event, charge, reason=" ", method="bizum")
+    assert "Cal un motiu per lligar-la." in main_of(response.content.decode())
+    assert not Payment.objects.exists()
+
+
+def test_a_bizum_is_recorded_as_bizum_into_the_same_transit(
+    make_admin,  # noqa: F811
+    switch_on,
+    event,
+    charge,
+    transit,
+):
+    """El mètode queda al pagament, a l'intent i al registre; el compte és el mateix trànsit."""
+    treasurer = make_admin(R.TREASURER)
+    assert link(treasurer, event, charge, method="bizum").status_code == 302
+    payment = Payment.objects.get()
+    assert payment.method == "bizum"
+    attempt = Receipt.objects.get(attempt__charge=charge).attempt
+    assert (attempt.method, attempt.status) == ("bizum", "paid")
+    income = Movement.objects.get(payment=payment, kind=Movement.Kind.INCOME)
+    assert (income.account, income.amount_cents) == (transit, 9000)
+    entry = AuditEntry.objects.get(action=reviews.EVENT_LINKED)
+    assert entry.details["method"] == "bizum" and entry.reason == REASON

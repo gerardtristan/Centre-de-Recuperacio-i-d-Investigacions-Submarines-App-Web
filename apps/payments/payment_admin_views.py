@@ -287,6 +287,17 @@ class EventLinkForm(forms.Form):
         min_value=1,
         error_messages={"required": _("Escriu el número del càrrec.")},
     )
+    # P-1006 B: sense cap opció triada d'entrada; el tresorer el veu al portal del proveïdor.
+    method = forms.ChoiceField(
+        label=_("Com s'ha cobrat"),
+        choices=[(method.value, method.label) for method in reviews.LINK_METHODS],
+        widget=forms.RadioSelect,
+        help_text=_("Mira-ho al portal del proveïdor: el pagament consta amb aquest mètode."),
+        error_messages={
+            "required": _("Tria si s'ha cobrat amb targeta o amb Bizum."),
+            "invalid_choice": _("Tria si s'ha cobrat amb targeta o amb Bizum."),
+        },
+    )
     reason = forms.CharField(
         label=_("Motiu"),
         max_length=reviews.MAX_NOTE,
@@ -331,7 +342,9 @@ def event_review_view(request, event_id):
             else:
                 if getattr(charge, "annual_fee", None) is not None:
                     require_perm(request, FEES)  # com el pagament a mà d'una quota
-                reviews.link_event(event, charge, reason=data["reason"], by=request.user)
+                reviews.link_event(
+                    event, charge, reason=data["reason"], method=data["method"], by=request.user
+                )
                 messages.success(
                     request, gettext("Notificació lligada: s'ha registrat el pagament del càrrec.")
                 )
