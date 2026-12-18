@@ -71,7 +71,7 @@ def test_administrator_creates_an_administrator_account(page, live_server, texts
 
     # Tornar a la pantalla no la torna a mostrar.
     page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/comptes/")
-    expect(page.get_by_text(USERNAME)).to_be_visible()
+    expect(page.get_by_role("rowheader", name=USERNAME)).to_be_visible()
     expect(page.get_by_text("Pendent del primer accés")).to_be_visible()
     assert credential not in page.content()
     review("llista")
@@ -91,7 +91,7 @@ def test_the_new_account_makes_its_first_access(page, live_server, texts, review
     expect(page.get_by_role("heading", name="Activa el doble factor")).to_be_visible()
     review("doble-factor")
     secret = totp.secret_of(TotpDevice.objects.get(account=account))
-    page.get_by_label("Codi").fill(pyotp.TOTP(secret).now())
+    page.get_by_role("textbox", name="Codi").fill(pyotp.TOTP(secret).now())
     page.get_by_role("button", name="Activar").click()
     expect(page.get_by_role("heading", name="Codis de recuperació")).to_be_visible()
     page.get_by_role("link", name="Ja els he guardat").click()
