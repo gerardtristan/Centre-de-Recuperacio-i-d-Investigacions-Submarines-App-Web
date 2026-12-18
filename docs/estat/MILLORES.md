@@ -24,7 +24,7 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 | D1 (p. 9) «Quotes i impagats»: el nom del soci enllaça la fitxa, només amb el permís de la llista de socis | feta | 17/12/2026 | #837 | `risc:baix` |
 | D2 (p. 9) «Comptes i saldos»: «Moviments» a cada compte, ja filtrat | feta | 17/12/2026 | #837 | El filtre per compte ja existia |
 | D3 (p. 10) «Conciliació»: «Importa un extracte» a la capçalera, només amb el permís de la importació | feta | 17/12/2026 | #837 | `risc:baix` |
-| R18-07 (P-1103, RN-M02-64) Nivells de la fitxa del catàleg en llista editable i requisits acumulables (edat mínima, titulació prèvia, llicència) | en curs | 18/12/2026 | (a la PR) | `risc:mitja`. Migració `activities/0032` (si la #850 es fusiona abans, passa a 0033). La llista de nivells s'edita a la pàgina del catàleg |
+| R18-07 (P-1103, RN-M02-64) Nivells de la fitxa del catàleg en llista editable i requisits acumulables (edat mínima, titulació prèvia, llicència) | en curs | 18/12/2026 | #854 | `risc:mitja`. Migració `activities/0032` (si la #850 es fusiona abans, passa a 0033). La llista de nivells s'edita a la pàgina del catàleg |
 
 ## Ja fet a `master` (no s'ha de fer res)
 
