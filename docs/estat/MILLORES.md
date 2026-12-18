@@ -100,4 +100,4 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-12 P-1108: llistat de persones sense fitxa de soci (P24) | per fer | — | — | `risc:alt` (permís i dades personals) |
 | R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | per fer | — | — | — |
 | R18-14 P-1110: web viva a la demo i al staging (mai a producció) | per fer | — | — | — |
-| R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | feta (PR oberta) | 18/12/2026 | PR de la branca `tasca/R18-15-medi-ambient-blocs-i-adjunts` | `risc:alt` (migració `activities/0034`, depèn de la 0031: en rebasar, de la 0033). Adjunts només PDF; les fotos, per la via de l'interruptor AJ02-26. Diari: `R18-15.md` |
+| R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | feta (PR oberta) | 18/12/2026 | #860 | `risc:alt` (migració `activities/0034`, depèn de la 0031: en rebasar, de la 0033). Adjunts només PDF; les fotos, per la via de l'interruptor AJ02-26. Diari: `R18-15.md` |
