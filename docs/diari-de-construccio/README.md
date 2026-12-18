@@ -870,3 +870,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-271](T-DX-271.md) | L'identificador de creditor és un valor de diners: nota obligatòria, data d'entrada en vigor, registre amb el valor anterior i avís al tresorer (decisió 121, modificada el 17/12/2026; `payments/0032`) | 17/12/2026 08:19 | 03bf8c48 | 6 noves | [A comprovar] |
 | [R18-00](R18-00-regles-i-decisio-126.md) | Decisió 126 i regles del pla per a les respostes del propietari del 18/12/2026 (P-1100 a P-1115): només documentació | 18/12/2026 20:05 | (vegeu la PR) | Només documentació | [A comprovar] |
 | [T-DX-318](T-DX-318.md) | La pastilla «Tancada a inscripcions» en una sola línia | 18/12/2026 23:58 | 9a5d3445 | e2e nova | [A comprovar] |
+| [T-DX-319](T-DX-319.md) | L'entrada d'administració sense el menú ni el peu de la web pública | 18/12/2026 23:58 | 5e7f9910 | e2e nova | [A comprovar] |
