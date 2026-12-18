@@ -37,10 +37,25 @@ class TrainingCatalogueEntry(models.Model):
 
     kind = models.CharField(_("catàleg"), max_length=10, choices=Kind.choices)
     name = models.CharField(_("nom"), max_length=120)
-    # Nivell que dona o requereix [A verificar: FECDAS]; la llista de nivells és de la T-M02-29.
-    level = models.CharField(_("nivell"), max_length=60, blank=True)
+    # RN-M02-64 (P-1103): el nivell que dona el curs, triat de la llista editable de nivells. El
+    # text lliure d'abans és `level_note`: es conserva com a nota.
+    level = models.ForeignKey(
+        "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("nivell"),
+        help_text=_("El que dona aquest curs, de la llista de nivells."),
+    )  # fmt: skip
+    level_note = models.CharField(_("nota sobre el nivell"), max_length=60, blank=True)
     description = models.TextField(_("descripció"), blank=True)
-    requirements = models.TextField(_("requisits"), blank=True)
+    # Els requisits que l'activitat valida i copia en crear-se (RN-M02-27, 29 i 33; RN-M02-64):
+    # edat mínima (`min_age`), titulació prèvia (`min_level`) i llicència vigent. El text lliure
+    # d'abans és una nota, sense cap comprovació.
+    min_level = models.ForeignKey(
+        "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("titulació prèvia (nivell mínim)"),
+        help_text=_("Compleix qui té aquest nivell o un de més alt."),
+    )  # fmt: skip
+    licence_required = models.BooleanField(_("cal llicència vigent"), default=False)
+    requirements = models.TextField(_("altres requisits (nota)"), blank=True)
     default_places = models.PositiveSmallIntegerField(_("places per defecte"))
     # Preu inicial de la fitxa. El preu vigent en una data surt de les versions
     # (`TrainingCataloguePrice`, `catalogue.price_on`): aquests camps no es toquen en canviar-lo.
