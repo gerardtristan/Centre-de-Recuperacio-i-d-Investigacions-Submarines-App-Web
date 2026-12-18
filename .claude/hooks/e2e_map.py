@@ -737,6 +737,12 @@ MAP = {
         "static/css/oleaje.css",
     ),
     "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
+    "test_entrada_admin_dx319.py": (
+        "templates/accounts/login.html",
+        "templates/accounts/login_totp.html",
+        "templates/accounts/session_expired.html",
+        "templates/website/_chrome_peu.html",
+    ),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
     "test_capcalera_publica_dx244.py": (
         "templates/base.html",
