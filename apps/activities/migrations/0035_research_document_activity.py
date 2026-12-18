@@ -9,7 +9,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    dependencies = [("activities", "0031_cancellation_texts")]
+    dependencies = [("activities", "0034_enrolment_requirements_acceptance")]
 
     operations = [
         migrations.AddField(
