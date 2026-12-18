@@ -220,6 +220,10 @@ MAP = {
         "templates/activities/research_document_form.html",
     ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
+    "test_matriu_color_dx313.py": (
+        "static/css/avisador.css",
+        "templates/core/permission_matrix.html",
+    ),
     "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
     "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),
     "test_activitats_medi_ambient.py": (
