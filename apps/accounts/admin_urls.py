@@ -2,7 +2,7 @@
 
 from django.urls import include, path
 
-from . import views
+from . import admin_creation_views, views
 from .security import AREA_ADMIN
 
 app_name = "administration"
@@ -10,6 +10,13 @@ app_name = "administration"
 urlpatterns = [
     path("", views.admin_home, name="home"),
     path("comptes/", views.admin_accounts_view, name="accounts"),
+    # P-1107 (RN-M01-108): crear un compte d'administrador, amb M3 (protegit, només l'admin.).
+    path("comptes/nou/", admin_creation_views.account_create_view, name="account_create"),
+    path(
+        "comptes/nou/persona/",
+        admin_creation_views.person_search_view,
+        name="account_create_person_search",
+    ),
     path(
         "comptes/<int:pk>/restablir/",
         views.reset_credentials_view,
