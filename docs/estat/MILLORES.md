@@ -94,7 +94,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-05 P-1102: lloc amb coordenades opcionals i centre nou al moment | en revisió (lot) | 18/12/2026 | #850 | `risc:alt` (migració `activities/0032`, només columnes opcionals). L'enllaç «Obre al mapa» és només a l'administració: P-1119 |
 | R18-06 P-1100: preu base per sortida del centre (tres nivells) | per fer | — | — | `risc:alt` (diners, migració) |
 | R18-07 P-1103: nivells en llista i requisits acumulables | en revisió (lot) | 18/12/2026 | #854 | `risc:mitja`. Migració `activities/0033` (renumerada al lot; el text antic es conserva) |
-| R18-08 P-1104: acceptar els requisits (AC30) | per fer | — | — | `risc:alt` (permís) |
+| R18-08 P-1104: acceptar els requisits (AC30) | en revisió | 19/12/2026 | #861 | `risc:alt` (permís). Permís `activities.requirements.accept` (`core/0111`); `activities/0034`. El botó surt per a tot el que ja és a «Requisits per revisar»; en mode `block` no hi ha inscripcions incompletes |
 | R18-09 P-1105: titulacions declarades pel soci | en revisió (lot) | 18/12/2026 | #855 | `risc:alt`. Homologació a mà amb AC29 (no AC25 com deia la regla: el pla es corregeix). Esborrar una declaració equivocada i un interruptor: P-1117 |
 | R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | per fer | — | — | `risc:alt` (diners) |
 | R18-11 P-1107: crear comptes d'administrador des de l'app | en revisió | 18/12/2026 | #856 | `risc:alt` (autenticació). Revisió de seguretat independent abans de fusionar |
