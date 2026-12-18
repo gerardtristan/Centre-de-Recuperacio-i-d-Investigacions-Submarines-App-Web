@@ -34,7 +34,7 @@ from . import email_links, limits, tokens
 from .forms import RecoveryRequestForm
 from .models import Account
 from .security import AREA_PERSONAL
-from .sessions import ENTRY_CHROME, complete_login, start_pending
+from .sessions import ENTRY_CHROME, complete_login, signed_in_member_goes_to, start_pending
 from .views import _no_referrer, _same_origin_referrer
 
 USED = "auth.email_login_used"
@@ -59,6 +59,7 @@ def _enabled():
 @login_not_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@signed_in_member_goes_to()
 def email_login_request_view(request):
     _enabled()
     if request.method == "GET" and request.session.pop(SENT_KEY, False):

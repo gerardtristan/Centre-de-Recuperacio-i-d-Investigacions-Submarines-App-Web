@@ -78,3 +78,25 @@ def test_a_working_guest_link_still_opens_for_a_signed_in_member(member_session,
     response = open_link(member_session, token)
     assert response.status_code == 200
     assert "Curs Open Water" in response.content.decode()
+
+
+@pytest.fixture
+def email_login_on(settings):
+    settings.PERSONAL_EMAIL_LOGIN_ENABLED = True
+
+
+def test_the_email_login_page_sends_a_signed_in_member_home(member_session, email_login_on):
+    """R18-01a: «Entra amb un enllaç pel correu» tampoc no és per a qui ja ha entrat."""
+    response = member_session.get(reverse("accounts:email_login_request"))
+    assert response.status_code == 302
+    assert response["Location"] == HOME
+
+
+def test_the_email_login_page_is_the_usual_one_without_a_session(client, email_login_on):
+    assert client.get(reverse("accounts:email_login_request")).status_code == 200
+
+
+def test_an_admin_session_still_sees_the_email_login_page(login_as, admin_account, email_login_on):
+    """L'àrea d'administració és separada: la seva sessió no és la d'un soci."""
+    client = login_as(admin_account, "admin")
+    assert client.get(reverse("accounts:email_login_request")).status_code == 200

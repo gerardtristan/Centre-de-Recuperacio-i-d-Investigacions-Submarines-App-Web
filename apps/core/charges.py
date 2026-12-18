@@ -299,6 +299,17 @@ def check_manual_payment(locked: Charge, by, **context) -> None:
         guard(locked, **context)
 
 
+def can_record_manual_payment(account, charge: Charge, *, permissions=None) -> bool:
+    """P-1112 (126): surt l'enllaç «Registra un pagament a mà»? M14 amb el càrrec, pendent i no
+    propi, com `record_manual_payment`. Només ajuda a no ensenyar un enllaç que respondria «no
+    trobat»: la ruta i el servei ho tornen a comprovar (la ruta d'una quota demana també P10)."""
+    return (
+        charge.status == S.PENDING
+        and charge.person_id != account.person_id
+        and has_perm(account, MANUAL_PAYMENT, charge, write=True, permissions=permissions)
+    )
+
+
 @transaction.atomic
 def record_manual_payment(charge: Charge, *, reason: str, by, paid_on=None, proof=None) -> Payment:
     """P-12 (RN-72; 072, Q-037 i Q-038): pendent → pagat per un pagament en efectiu o presencial

@@ -293,7 +293,8 @@ def create_course(
     *, by, catalogue_entry, today=None, request=None, required_specialities=(), **data
 ) -> Activity:
     """Crea un curs en esborrany a partir d'una fitxa del catàleg. El que no es doni es copia de
-    la fitxa: places, preus vigents avui, si és oberta a no socis i departament."""
+    la fitxa: places, preus vigents avui, si és oberta a no socis, departament i els requisits
+    estructurats (edat mínima, nivell mínim i llicència; RN-M02-64)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(data, EDITABLE_FIELDS[Activity.Kind.COURSE])
     if catalogue_entry is None:
@@ -309,6 +310,14 @@ def create_course(
     data.setdefault("open_to_non_members", catalogue_entry.open_to_non_members)
     data.setdefault("department", catalogue_entry.department)
     data.setdefault("min_age", catalogue_entry.min_age)
+    data.setdefault("licence_required", catalogue_entry.licence_required)
+    if data.get("min_level") is None and catalogue_entry.min_level_id:  # RN-M02-64
+        if not catalogue_entry.min_level.active:
+            raise ValidationError(
+                _("El nivell que demana la fitxa del catàleg («%(level)s») està desactivat.")
+                % {"level": catalogue_entry.min_level}
+            )
+        data["min_level"] = catalogue_entry.min_level
     _require_fields(data, _REQUIRED)
     data = _clean(_defaults(data, catalogue_entry.default_requirements_mode)) | standard
     # RN-M02-57: la còpia de «Inclou la primera llicència» de la versió vigent (la fitxa sola, no)

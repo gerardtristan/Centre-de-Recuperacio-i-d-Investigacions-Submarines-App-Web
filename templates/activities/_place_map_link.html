@@ -1,0 +1,1 @@
+{% load i18n %}{# R18-05 (RN-M02-63): només un enllaç a una pàgina de mapes pública; mai un mapa incrustat ni cap script de tercers. #}{% if place.map_url %}<a href="{{ place.map_url }}" target="_blank" rel="noopener noreferrer">{% translate "Obre al mapa" %}<span class="visualment-amagat"> ({% translate "s'obre en una pestanya nova" %})</span></a>{% endif %}

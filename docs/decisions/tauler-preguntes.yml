@@ -1753,39 +1753,6 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-1003:
-    opcions:
-      A: "Una retirada o un «no» posteriors a la sol·licitud guanyen: l'aprovació no dona el consentiment del butlletí (excepció a la Q-044, amb decisió nova i edició del pla)."
-      B: "Cap canvi: l'aprovació dona les acceptacions de la sol·licitud (Q-044), i la persona s'ha de tornar a donar de baixa."
-      C: "L'aprovació no dona mai el consentiment del butlletí: només el dona la doble confirmació per correu."
-      D: "Una altra resposta del propietari o de l'assessor de protecció de dades."
-    recomanada: A
-    perque: >-
-      La retirada és l'última voluntat de la persona (RGPD, art. 7.3), i la T-DX-264b ja la respecta per al correu.
-      B torna a tractar dades sense un consentiment vigent. C és més net, però canvia més la regla aprovada.
-    data: 2026-12-17
-  P-1004:
-    opcions:
-      A: "Qualsevol «no» posterior a la sol·licitud: una baixa del butlletí o la casella de no rebre informació del 02 i del 06 (com ara, T-DX-264b)."
-      B: "Només una baixa del butlletí."
-      C: "Només una baixa del butlletí o una retirada del consentiment des del perfil."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      És la més conservadora: davant del dubte, no s'envia res a qui ha dit que no. B i C enviarien la confirmació a
-      qui ha marcat que no vol rebre informació.
-    data: 2026-12-17
-  P-1005:
-    opcions:
-      A: "L'aprovació no hi fa res: la subscripció que la persona ha demanat a la web segueix el seu curs (com ara, T-DX-264b)."
-      B: "L'aprovació envia igualment la confirmació si la persona s'ha tornat a subscriure."
-      C: "L'aprovació dona la subscripció per activa sense confirmació."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      La persona ja té la seva doble confirmació en marxa. B li enviaria un segon correu, i C saltaria la doble
-      confirmació.
-    data: 2026-12-17
   P-1006:
     opcions:
       A: "Consta com a targeta (com ara, T-DX-266)."
@@ -1797,3 +1764,92 @@ noves:
       El tresorer veu el cobrament al portal del proveïdor i el mètode decideix la comissió. A pot posar una comissió
       de targeta a un Bizum; C és el més exacte, però demana un estat nou del pagament.
     data: 2026-12-17
+  P-1116:
+    opcions:
+      A: "Com ara: un curs sense cap sessió es pot publicar; només es refusa si alguna sessió no té instructor."
+      B: "Un curs necessita almenys una sessió amb instructor per publicar-se."
+      C: "Es pot publicar sense sessions i sense instructor (només avís)."
+      D: "Una altra regla."
+    recomanada: B
+    perque: >-
+      Un curs publicat sense cap sessió no té ningú al capdavant ni res a inscriure; B tanca el forat sense bloquejar l'esborrany.
+    data: 2026-12-18
+  P-1117:
+    opcions:
+      A: "Com ara: el soci declara, la secretaria verifica; ningú no esborra."
+      B: "El soci pot retirar una declaració que encara no s'ha verificat, i la secretaria pot rebutjar-ne una amb motiu."
+      C: "B, i un interruptor a «Ajustos» per apagar les titulacions declarades."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Una declaració equivocada ha de poder desaparèixer sense tocar la base de dades, i com que la resposta de la 126 és provisional fins que ho confirmi la secretaria, un interruptor permet apagar la funció.
+    data: 2026-12-18
+  P-1118:
+    opcions:
+      A: "Hi surten totes les persones sense fitxa de soci, també les d'administració."
+      B: "Només alumnes, convidats i llicències d'un dia: les persones amb compte d'administrador no hi surten."
+      C: "B, i un filtre per veure les d'administració."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El llistat és per seguir alumnes i convidats i els seus pagaments; el personal d'administració sense fitxa de soci no és el públic d'aquesta pantalla.
+    data: 2026-12-18
+  P-1119:
+    opcions:
+      A: "Com ara: l'enllaç «Obre al mapa» només a l'administració i OpenStreetMap com a format al codi."
+      B: "A més, el servei de mapes és un ajust (l'URL amb marcadors de latitud i longitud)."
+      C: "A més de B, l'enllaç surt a la web pública a la pàgina de cada sortida."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
+  P-1120:
+    opcions:
+      A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
+      B: "Només la fase A: moure i canviar el nom d'entrades, sense pantalles noves."
+      C: "Tot a la vegada, en una sola PR gran."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És el que demana el propietari (cada pestanya, una pantalla completa) i es pot desfer entrada per entrada; fer-ho per grups manté les PR petites i amb captures mirades.
+    data: 2026-12-18
+  P-1121:
+    opcions:
+      A: "Una cua de feina per perfil a l'Inici, començant per la secretaria i el tresorer; el menú deixa de repetir-se."
+      B: "Només afegir la cua i deixar el menú en targetes."
+      C: "Deixar l'Inici com ara."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
+    data: 2026-12-18
+  P-1122:
+    opcions:
+      A: "La junta té el Dashboard en lectura (una fila de la matriu inicial i la migració de dades)."
+      B: "La junta només el veu quan l'administrador l'hi dona (com ara, però amb l'avís al tauler)."
+      C: "Cap canvi."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      El dashboard és l'eina de seguiment de la junta; no mostra dades personals (veure el dashboard no dona accés a cap dada personal) i es pot treure editant la matriu.
+    data: 2026-12-18
+  P-1123:
+    opcions:
+      A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
+      B: "Només «Què has de fer ara» a l'Inici."
+      C: "Deixar-ho com ara (el pagament només a «Les meves activitats»)."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
+    data: 2026-12-18
+  P-1124:
+    opcions:
+      A: "La secretaria veu «Enllaços de convidat» (enviar i revocar), amb el registre de sempre."
+      B: "Només veure'ls, sense enviar-ne ni revocar-ne."
+      C: "Només l'administrador, com ara."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
+    data: 2026-12-18

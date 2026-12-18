@@ -63,7 +63,7 @@
             <form method="post" class="accions">
               {% csrf_token %}<input type="hidden" name="id" value="{{ type.pk }}">
               <div class="camp"><label class="visualment-amagat" for="mode-{{ type.pk }}">{% blocktranslate with name=type.name %}Mode de requisits de «{{ name }}»{% endblocktranslate %}</label>
-              <select id="mode-{{ type.pk }}" name="mode"><option value="">{% translate "El de l'ajust general" %}</option>{% for value, label in modes %}<option value="{{ value }}"{% if value == type.default_requirements_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+              <select id="mode-{{ type.pk }}" name="mode"><option value="">{{ general_mode.choice }}</option>{% for value, label in modes %}<option value="{{ value }}"{% if value == type.default_requirements_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
               <button class="boto boto-petit" type="submit">{% translate "Desa" %}<span class="visualment-amagat">: {{ type.name }}</span></button>
             </form>
           </td>
@@ -111,6 +111,37 @@
     {% csrf_token %}
     {% with form=forms.subtipus %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
     <div class="accions"><button class="boto" type="submit" name="nou_subtipus" value="1">{% translate "Crea el subtipus" %}</button></div>
+  </form>
+
+  <h2 id="nivells">{% translate "Nivells de titulació" %}</h2>
+  <p class="text-2">{% translate "La llista que fan servir les fitxes del catàleg i les activitats. Un ordre més alt és un nivell més alt." %}</p>
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Nivells de titulació" %}</caption>
+    <thead><tr><th scope="col">{% translate "Nivell" %}</th><th scope="col">{% translate "Ordre" %}</th><th scope="col">{% translate "Agència o federació" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
+    <tbody>
+      {% for level in levels %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ level.name }}</th>
+          <td data-etiqueta="{% translate 'Ordre' %}">{{ level.rank }}</td>
+          <td data-etiqueta="{% translate 'Agència o federació' %}">{{ level.agency|default:"—" }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">
+            <form method="post" class="accions">
+              {% csrf_token %}<input type="hidden" name="classe" value="nivell"><input type="hidden" name="id" value="{{ level.pk }}">
+              {% include "activities/_place_status.html" with place=level %}
+              {% if level.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ level.name }}</span></button>
+              {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ level.name }}</span></button>{% endif %}
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Encara no hi ha cap nivell." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form class="formulari" method="post" action="#nivells" novalidate>
+    {% csrf_token %}
+    {% with form=forms.nivell %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+    <div class="accions"><button class="boto" type="submit" name="nou_nivell" value="1">{% translate "Crea el nivell" %}</button></div>
   </form>
 
   <h2 id="projectes">{% translate "Projectes de medi ambient" %}</h2>
