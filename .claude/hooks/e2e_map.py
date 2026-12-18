@@ -305,6 +305,21 @@ MAP = {
         "templates/activities/activity_detail.html",
         "templates/activities/place_detail.html",
     ),
+    "test_activitats_preu_base_centre.py": (
+        "apps/activities/catalogue.py",
+        "apps/activities/extensions.py",
+        "apps/equipment/centre_prices.py",
+        "apps/equipment/views.py",
+        "templates/activities/places.html",
+        "templates/equipment/centre_prices.html",
+    ),
+    "test_medi_ambient_blocs_adjunts_r18_15.py": (
+        "apps/activities/environment.py",
+        "apps/activities/research_documents.py",
+        "apps/activities/views/environment.py",
+        "templates/activities/_resultats_ambientals.html",
+        "templates/activities/environment_results.html",
+    ),
     "test_activitats_cataleg.py": (
         "apps/activities/views/admin_catalogue.py",
         "apps/activities/forms.py",
