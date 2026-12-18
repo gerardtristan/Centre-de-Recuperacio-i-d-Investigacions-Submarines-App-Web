@@ -2,7 +2,7 @@
 {% load i18n %}
 {# Fitxa d'una alta pendent (volta 3 de MILLORES): tot el que s'ha escrit i acceptat, per poder-la mirar abans d'aprovar-la. Mateixos permisos que la llista: P3a per veure-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Aprovar i rebutjar es fa a la llista. #}
 {% block title %}{% blocktranslate with name=row.person %}Alta: {{ name }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
-{% block solapa %}<meta name="cris-solapa" content="{% translate 'Alta pendent' %} {{ row.request.pk }}">{% endblock %}
+{% block solapa %}<meta name="cris-solapa" content="{% blocktranslate with name=row.person %}Alta: {{ name }}{% endblocktranslate %}">{% endblock %}
 {% block content %}
   {% with jr=row.request person=row.person %}
   <header class="capcalera-pagina">
@@ -82,10 +82,8 @@
     {% endif %}
   </section>
 
-  <section class="targeta altes-targeta" aria-labelledby="alta-fitxers">
-    <h2 id="alta-fitxers">{% translate "Fitxers adjunts" %}</h2>
-    <p>{% translate "L'alta no porta cap fitxer: la plataforma no desa còpies del document d'identitat. La comprovació es fa mirant el document original i marcant la casella en aprovar-la." %}</p>
-  </section>
+  {# R18-01b (P-1115, A): una sola frase en lloc d'una targeta; la casella només hi és si la fitxa en porta (document coincident o representant). #}
+  <p class="text-2">{% if row.identity_check or row.guardian_check %}{% translate "L'alta no porta cap fitxer: qui la revisa mira el document original en persona i marca la casella de comprovació en aprovar-la." %}{% else %}{% translate "L'alta no porta cap fitxer: qui la revisa mira el document original en persona." %}{% endif %}</p>
 
   {% if history %}
     <section class="targeta altes-targeta" aria-labelledby="alta-historial">

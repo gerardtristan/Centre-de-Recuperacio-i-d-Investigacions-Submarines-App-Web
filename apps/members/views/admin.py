@@ -719,6 +719,7 @@ def fees_view(request):
         "to_review": to_review,
         "can_review": has_perm(request.user, fees.EDIT_PERMISSION, write=True),
         "can_list": has_perm(request.user, roster.LIST),
+        "filtered": any(data.values()),  # R18-01b: l'estat buit no culpa uns filtres que no hi són
         # Només els candidats que surten en aquesta pàgina.
         "candidates": candidates & {m.pk for m, _fee in page},
     }

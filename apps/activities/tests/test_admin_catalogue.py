@@ -3,6 +3,7 @@ CA-M02-01 i 26). Els serveis ja tenen les seves proves a `test_catalogue.py`; aq
 i el permís al servidor. Només dades inventades."""
 
 import datetime
+import html
 
 import pytest
 from django.urls import reverse
@@ -216,3 +217,18 @@ def test_millores_c1_without_the_settings_permission_there_is_no_link(client_of,
     page = main_of(client_of(manager).get(LIST).content.decode())
     assert "ara és: <strong>Avís</strong>" in page  # el valor és de context, no una dada protegida
     assert SETTING_URL not in page and "Canvia'l" not in page
+
+
+def test_r18_01b_the_empty_mode_option_says_the_value_of_the_general_setting(client_of, manager):
+    """A cada tipus i al formulari de crear-ne un: «El de l'ajust general (Avís)», no «Cap»."""
+
+    def shown():
+        return html.unescape(main_of(client_of(manager).get(LIST).content.decode()))
+
+    page = shown()
+    option = '<option value=""{}>El de l\'ajust general ({})</option>'
+    assert page.count(option.format("", "Avís")) == OutingType.objects.count()
+    assert page.count(option.format(" selected", "Avís")) == 1  # el formulari de crear un tipus
+    assert '<option value="" selected>Cap</option>' not in page
+    business_settings.change(KEY, "block", manager, "Prova.")
+    assert shown().count("El de l'ajust general (Bloqueig)") == OutingType.objects.count() + 1

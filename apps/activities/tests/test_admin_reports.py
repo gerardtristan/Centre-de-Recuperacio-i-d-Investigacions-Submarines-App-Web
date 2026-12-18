@@ -103,3 +103,16 @@ def test_millores_c2_the_name_links_the_member_sheet_only_with_the_members_permi
     assert "Espera Prova" in treasurer and ">Espera Prova</a>" not in treasurer
     csv = login_as(world.manager, AREA_ADMIN).post(participants).content.decode("utf-8-sig")
     assert "Alumna Prova" in csv and "<a" not in csv
+
+
+def test_r18_01b_an_empty_cell_is_marked_so_the_stacked_table_does_not_show_its_label(
+    login_as,
+    world,  # noqa: F811
+):
+    """Al mòbil, una cel·la sense valor no ensenya l'etiqueta sola; la que en té, sí."""
+    participants, _schedule = urls(world.course)
+    body = page(login_as(world.manager, AREA_ADMIN), participants)
+    label = "Posició a la llista d'espera"
+    assert f'<td data-etiqueta="{label}" class="cel-buida"></td>' in body  # un confirmat
+    assert f'<td data-etiqueta="{label}">1</td>' in body  # el de la llista d'espera
+    assert '<td data-etiqueta="Canal" class="cel-buida"' not in body

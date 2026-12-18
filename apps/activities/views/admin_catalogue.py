@@ -67,8 +67,11 @@ def catalogue_view(request):
     projectes (T-M02-05c): crear-ne, activar o desactivar tipus i subtipus i canviar el mode de
     requisits d'un tipus (RN-M02-29; les sortides ja creades no canvien)."""
     post = request.POST if request.method == "POST" else None
+    general_mode = _general_mode(request)
     forms_ = {
-        "tipus": OutingTypeForm(post if post and "nou_tipus" in post else None),
+        "tipus": OutingTypeForm(
+            post if post and "nou_tipus" in post else None, general_choice=general_mode["choice"]
+        ),
         "subtipus": SubtypeForm(post if post and "nou_subtipus" in post else None),
         "projecte": ProjectForm(post if post and "nou_projecte" in post else None),
     }
@@ -87,7 +90,7 @@ def catalogue_view(request):
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
         "modes": RequirementsMode.choices,
         "forms": forms_,
-        "general_mode": _general_mode(request),
+        "general_mode": general_mode,
     }
     return render(request, "activities/catalogue.html", context)
 
@@ -98,8 +101,11 @@ def _general_mode(request) -> dict:
     setting = Setting.objects.get(key=REQUIREMENTS_MODE_KEY)
     perms = request_permissions(request)
     can_view = business_settings.can_view(request.user, setting.module, perms=perms)
+    label = business_settings.display_value(setting, business_settings.get(setting.key))
     return {
-        "label": business_settings.display_value(setting, business_settings.get(setting.key)),
+        "label": label,
+        # R18-01b: la mateixa opció buida a la taula i al formulari de crear un tipus.
+        "choice": _("El de l'ajust general (%(mode)s)") % {"mode": label},
         "url": can_view
         and reverse("administration:setting_detail", args=[setting.module, setting.key]),
         "can_edit": business_settings.can_edit(request.user, setting, perms=perms),
