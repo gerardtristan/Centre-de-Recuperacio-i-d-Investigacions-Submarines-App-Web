@@ -70,7 +70,7 @@
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td>{% translate "Cap soci coincideix amb els filtres." %}</td></tr>
+        <tr><td>{% if filtered %}{% translate "Cap soci coincideix amb els filtres." %}{% else %}{% translate "Encara no hi ha cap quota." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

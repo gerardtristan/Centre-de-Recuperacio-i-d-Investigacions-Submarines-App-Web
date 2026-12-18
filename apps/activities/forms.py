@@ -461,9 +461,14 @@ class OutingTypeForm(forms.ModelForm):
         model = OutingType
         fields = ("name", "default_department", "is_environmental", "default_requirements_mode")
 
-    def __init__(self, data=None):
+    def __init__(self, data=None, *, general_choice=None):
         super().__init__(data, prefix="tipus")
         self.fields["default_department"].queryset = Department.objects.filter(active=True)
+        if general_choice:  # R18-01b: l'opció buida diu el valor de l'ajust, com a l'edició
+            self.fields["default_requirements_mode"].choices = [
+                ("", general_choice),
+                *RequirementsMode.choices,
+            ]
 
 
 class SubtypeForm(forms.ModelForm):

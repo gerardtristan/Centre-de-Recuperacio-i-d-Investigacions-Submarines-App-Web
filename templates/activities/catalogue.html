@@ -63,7 +63,7 @@
             <form method="post" class="accions">
               {% csrf_token %}<input type="hidden" name="id" value="{{ type.pk }}">
               <div class="camp"><label class="visualment-amagat" for="mode-{{ type.pk }}">{% blocktranslate with name=type.name %}Mode de requisits de «{{ name }}»{% endblocktranslate %}</label>
-              <select id="mode-{{ type.pk }}" name="mode"><option value="">{% translate "El de l'ajust general" %}</option>{% for value, label in modes %}<option value="{{ value }}"{% if value == type.default_requirements_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+              <select id="mode-{{ type.pk }}" name="mode"><option value="">{{ general_mode.choice }}</option>{% for value, label in modes %}<option value="{{ value }}"{% if value == type.default_requirements_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
               <button class="boto boto-petit" type="submit">{% translate "Desa" %}<span class="visualment-amagat">: {{ type.name }}</span></button>
             </form>
           </td>
