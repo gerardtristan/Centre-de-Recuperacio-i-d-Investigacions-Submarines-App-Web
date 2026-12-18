@@ -100,5 +100,5 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-11 P-1107: crear comptes d'administrador des de l'app | en revisió | 18/12/2026 | #856 | `risc:alt` (autenticació). Revisió de seguretat independent abans de fusionar |
 | R18-12 P-1108: llistat de persones sense fitxa de soci (P24) | en revisió (lot) | 18/12/2026 | #848 | `risc:alt` (permís i dades personals). El permís és P24: P23 ja és el dels terminis de quota. Les persones d'administració hi surten: P-1118 |
 | R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | per fer | — | — | — |
-| R18-14 P-1110: web viva a la demo i al staging (mai a producció) | per fer | — | — | — |
+| R18-14 P-1110: web viva a la demo i al staging (mai a producció) | feta | 18/12/2026 | #859 | `risc:baix`; CI per comprovar |
 | R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | per fer | — | — | — |
