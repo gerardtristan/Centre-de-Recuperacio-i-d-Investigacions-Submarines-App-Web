@@ -1957,3 +1957,53 @@ noves:
     perque: >-
       Una còpia del document d'identitat és una dada personal sensible que ara no es guarda; evitar-la és el més segur i la casella de comprovació ja deixa constància. Si es vol, B es construiria darrere d'un interruptor apagat.
     data: 2026-12-17
+  P-1120:
+    opcions:
+      A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
+      B: "Només la fase A: moure i canviar el nom d'entrades, sense pantalles noves."
+      C: "Tot a la vegada, en una sola PR gran."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És el que demana el propietari (cada pestanya, una pantalla completa) i es pot desfer entrada per entrada; fer-ho per grups manté les PR petites i amb captures mirades.
+    data: 2026-12-18
+  P-1121:
+    opcions:
+      A: "Una cua de feina per perfil a l'Inici, començant per la secretaria i el tresorer; el menú deixa de repetir-se."
+      B: "Només afegir la cua i deixar el menú en targetes."
+      C: "Deixar l'Inici com ara."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
+    data: 2026-12-18
+  P-1122:
+    opcions:
+      A: "La junta té el Dashboard en lectura (una fila de la matriu inicial i la migració de dades)."
+      B: "La junta només el veu quan l'administrador l'hi dona (com ara, però amb l'avís al tauler)."
+      C: "Cap canvi."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      El dashboard és l'eina de seguiment de la junta; no mostra dades personals (veure el dashboard no dona accés a cap dada personal) i es pot treure editant la matriu.
+    data: 2026-12-18
+  P-1123:
+    opcions:
+      A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
+      B: "Només «Què has de fer ara» a l'Inici."
+      C: "Deixar-ho com ara (el pagament només a «Les meves activitats»)."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
+    data: 2026-12-18
+  P-1124:
+    opcions:
+      A: "La secretaria veu «Enllaços de convidat» (enviar i revocar), amb el registre de sempre."
+      B: "Només veure'ls, sense enviar-ne ni revocar-ne."
+      C: "Només l'administrador, com ara."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
+    data: 2026-12-18
