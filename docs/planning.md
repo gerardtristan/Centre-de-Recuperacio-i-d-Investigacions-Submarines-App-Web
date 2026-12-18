@@ -1362,7 +1362,7 @@ Qualsevol altre conflicte es comunica al responsable.
   - cap compte personal abans dels 14 anys;
   - el representant comprova la seva identitat davant la secretaria abans d'aprovar l'alta;
   - les dades de contacte noves d'una persona que ja existeix es desen a la sol·licitud;
-  - només les acceptacions del sol·licitant passen a `core.Consent`;
+  - només les acceptacions del sol·licitant passen a `core.Consent`; **excepció ([122](decisions/122-retirada-del-butlleti-posterior-a-la-sollicitud.md), 18/12/2026):** el butlletí no hi passa si la persona ha dit «no» (baixa del butlletí o casella de no rebre informació del 02 i del 06) després de sol·licitar l'alta;
   - les sol·licituds no caduquen;
   - les dades del representant es conserven mentre la persona sigui sòcia.
 - **Camps opcionals del perfil ([P-58](decisions/pendents.md), resolta; T-M01-16):**
