@@ -260,6 +260,7 @@ ENTRIES = (
             "administration:activity_participants",
             "administration:activity_schedule",
             "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
+            "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
             "administration:activity_margin",
             "administration:activity_margin_planned",
             "administration:activity_margin_close",

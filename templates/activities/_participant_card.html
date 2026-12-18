@@ -1,0 +1,13 @@
+{% load i18n %}
+{# R18-03 (P-1114): el diàleg de la llista de participants. HTMX en posa aquest tros dins del <dialog> de la llista i `fitxa-participant.js` l'obre; Esc o «Tanca» el tanquen i el focus torna al nom. #}
+<div class="dialeg-cap">
+  <h2 id="fitxa-participant-titol">{{ card.name }}</h2>
+  <button type="button" class="boto boto-text boto-tanca" data-tanca aria-label="{% translate 'Tanca' %}"><svg class="icona-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+</div>
+<div class="dialeg-cos">
+  {% include "activities/_participant_card_dades.html" %}
+</div>
+<div class="dialeg-peu">
+  <a class="boto" href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}<span class="visualment-amagat">: {{ card.name }}</span></a>
+  <button type="button" class="boto boto-text" data-tanca>{% translate "Tanca" %}</button>
+</div>
