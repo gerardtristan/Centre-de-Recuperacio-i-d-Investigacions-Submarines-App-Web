@@ -2,7 +2,7 @@
 
 - **Data:** 18/12/2026
 - **Estat:** Acceptada (sí escrit del propietari del 18/12/2026). Les respostes que ha de confirmar el tresorer, la secretaria, el responsable de medi ambient o la junta són **provisionals** i ho diuen.
-- **Completa:** la [120](120-respostes-del-propietari-del-16-12-2026.md) (respostes del 16/12) i la [117](117-respostes-del-propietari-del-15-12-2026.md). No canvia cap decisió anterior: afegeix regles noves al pla (RN-M02-61 a 68, RN-M01-108 i 109, RN-M07-27) i dos permisos (AC30 i P23).
+- **Completa:** la [120](120-respostes-del-propietari-del-16-12-2026.md) (respostes del 16/12) i la [117](117-respostes-del-propietari-del-15-12-2026.md). No canvia cap decisió anterior: afegeix regles noves al pla (RN-M02-61 a 68, RN-M01-108 i 109, RN-M07-27) i dos permisos (AC30 i P24).
 
 ## Context
 
@@ -21,7 +21,7 @@ La sessió MILLORES va treballar el document del propietari «Problemes Platafor
    - **P-1105 (RN-M02-66):** el soci declara una titulació (agència, nivell, any, sense foto); queda «pendent de verificar»; en mode `block` no compta fins que la secretaria la verifica. La secretaria pot crear una homologació a mà per a una persona.
    - **P-1106 (RN-M02-67, VC-73):** el soci cancel·la si la inscripció no té cap pagament fet o fins a un termini que és un ajust; si no, demana la baixa a la secretaria. Cap devolució automàtica.
    - **P-1107 (RN-M01-108):** l'administrador crea comptes d'administrador des de l'app, amb TOTP, nota i registre; la contrasenya temporal la genera el sistema, es mostra una sola vegada i s'ha de canviar al primer accés; el doble factor és obligatori. Mai no va per correu.
-   - **P-1108 (RN-M01-109, permís P23):** pantalla de només lectura de les persones sense fitxa de soci, sota un permís nou editable (per defecte, administrador i tresorer); no és un tipus de soci; s'anonimitza segons la P-941.
+   - **P-1108 (RN-M01-109, permís P24):** pantalla de només lectura de les persones sense fitxa de soci, sota un permís nou editable (per defecte, administrador i tresorer); no és un tipus de soci; s'anonimitza segons la P-941.
    - **P-1109 (RN-M07-27):** dos blocs nous sense tercers, «Carrusel d'imatges» i «Mapa» (imatge estàtica amb enllaç), i un commutador de mida a la vista prèvia. Les variants continuen tancades (106).
    - **P-1111 (RN-M02-68):** tres blocs clars al formulari de medi ambient i adjunts privats; la pàgina agregada és una taula amb filtre per projecte i any.
    - **P-1112, P-1113, P-1114, P-1115 i P-1110:** no canvien cap regla del pla (un enllaç, un text, un diàleg amb el permís que ja hi havia, cap fitxer, i dades de la demo).

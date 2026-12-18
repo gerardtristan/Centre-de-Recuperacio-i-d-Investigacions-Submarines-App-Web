@@ -8,7 +8,7 @@
 
 ## Què s'ha fet
 - `docs/decisions/126-…md`: la decisió, amb la font i les respostes provisionals (tresorer, secretaria, medi ambient i junta).
-- `docs/planning.md`: RN-M02-61 a 68 (preu en tres nivells, instructor, llocs, nivells i requisits, acceptar requisits, titulacions declarades, baixa d'una activitat, medi ambient), RN-M01-108 (comptes d'administrador des de l'app) i RN-M01-109 (llistat de persones sense fitxa de soci), RN-M07-27 (carrusel i mapa), els permisos P23 i AC30, l'ajust VC-73 amb la cel·la AJ02-28.
+- `docs/planning.md`: RN-M02-61 a 68 (preu en tres nivells, instructor, llocs, nivells i requisits, acceptar requisits, titulacions declarades, baixa d'una activitat, medi ambient), RN-M01-108 (comptes d'administrador des de l'app) i RN-M01-109 (llistat de persones sense fitxa de soci), RN-M07-27 (carrusel i mapa), els permisos P24 i AC30, l'ajust VC-73 amb la cel·la AJ02-28.
 - `docs/decisions/pendents.md` i `tauler-preguntes.yml`: les 16 preguntes passen a «Resolts» i el tauler en perd les opcions.
 
 ## Decisions i perquè

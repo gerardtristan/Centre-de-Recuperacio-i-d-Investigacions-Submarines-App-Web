@@ -97,7 +97,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-09 P-1105: titulacions declarades pel soci | per fer | — | — | — |
 | R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | per fer | — | — | `risc:alt` (diners) |
 | R18-11 P-1107: crear comptes d'administrador des de l'app | per fer | — | — | `risc:alt` (autenticació) |
-| R18-12 P-1108: llistat de persones sense fitxa de soci (P23) | per fer | — | — | `risc:alt` (permís i dades personals) |
+| R18-12 P-1108: llistat de persones sense fitxa de soci (P24) | per fer | — | — | `risc:alt` (permís i dades personals) |
 | R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | per fer | — | — | — |
 | R18-14 P-1110: web viva a la demo i al staging (mai a producció) | per fer | — | — | — |
 | R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | per fer | — | — | — |
