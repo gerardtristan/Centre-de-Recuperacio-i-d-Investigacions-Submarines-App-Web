@@ -16,6 +16,9 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 - `register_material_cost_calculator(calculator)`: qui calcula el cost de material estàndard per
   participant d'una activitat (el 03, RN-M03-25). El 02 el copia a l'activitat (RN-M02-43); sense
   calculador, el cost queda buit. Només n'hi pot haver un (part de la T-M02-40).
+- `register_base_price_provider(provider)`: qui dona el preu base per sortida del centre habitual
+  d'un lloc, tercer nivell del preu estàndard d'una sortida (el 03, RN-M02-61; R18-06). Sense
+  proveïdor, el tercer nivell no hi és. Només n'hi pot haver un.
 
 **Senyals** (de Django, enviats dins la mateixa transacció que el canvi)
 
@@ -103,6 +106,7 @@ _detail_sections: dict[str, DetailSection] = {}
 _place_sections: dict[str, PlaceSection] = {}
 _closing_checks: list[Callable[..., list[str]]] = []
 _material_cost: list[Callable[..., int]] = []
+_base_price: list[Callable[..., object]] = []
 
 
 def _is_a(section, kind) -> None:
@@ -187,3 +191,18 @@ def register_material_cost_calculator(calculator: Callable[..., int]) -> None:
 def standard_material_cost(activity) -> int | None:
     """RN-M02-43: el cost de material estàndard per participant, o `None` sense calculador."""
     return _material_cost[0](activity) if _material_cost else None
+
+
+def register_base_price_provider(provider: Callable[..., object]) -> None:
+    """`provider(place, on)` torna el preu base vigent en `on` (amb `price_member_cents` i
+    `price_non_member_cents`), o `None` si el lloc no en té."""
+    if not callable(provider):
+        raise ImproperlyConfigured("El proveïdor del preu base ha de ser una funció.")
+    if _base_price and _base_price[0] is not provider:
+        raise ImproperlyConfigured("Ja hi ha un proveïdor del preu base.")
+    _base_price[:] = [provider]
+
+
+def base_price(place, on):
+    """RN-M02-61, nivell 3: el preu base del centre habitual del lloc, o `None` sense proveïdor."""
+    return _base_price[0](place, on) if _base_price else None
