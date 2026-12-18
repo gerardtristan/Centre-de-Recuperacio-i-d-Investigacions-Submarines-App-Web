@@ -12,7 +12,8 @@ from apps.core import audit, charges
 from apps.core.models import Person
 from apps.members.models import AnnualFee
 from apps.members.tests.test_roster import make_member
-from apps.payments import processing
+from apps.payments import attempts, processing
+from apps.payments.models import PaymentAttempt
 
 from .conftest import login_admin, make_admin
 
@@ -37,6 +38,10 @@ def _data():
         origin="members", by=SYSTEM,
     )  # fmt: skip
     audit.record(processing.TO_REVIEW, actor=SYSTEM, target=entry, reason="Sense cobrar (prova)")
+    # Un intent fallit del mateix càrrec: surt a «Tots els intents» i el càrrec continua pendent.
+    attempt = attempts.create_attempt(entry, PaymentAttempt.Method.CARD)
+    attempts.transition(attempt, PaymentAttempt.Status.IN_PROGRESS, by=SYSTEM)
+    attempts.transition(attempt, PaymentAttempt.Status.FAILED, by=SYSTEM)
     return fee, entry
 
 
@@ -49,10 +54,11 @@ def test_the_treasurer_opens_the_manual_payment_from_both_lists(
 
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
     link = page.get_by_role("link", name=LINK)
-    expect(link).to_have_count(1)  # el càrrec «a revisar» sense intent; la quota no té cap intent
-    expect(link).to_have_attribute(
-        "href", reverse("administration:treasury_manual_payment", args=[entry.pk])
-    )
+    expect(link).to_have_count(2)  # «A revisar» i «Tots els intents»: el mateix càrrec pendent
+    for each in link.all():
+        expect(each).to_have_attribute(
+            "href", reverse("administration:treasury_manual_payment", args=[entry.pk])
+        )
     review("pagaments-enllac")
 
     page.goto(f"{live_server.url}{reverse('administration:fees')}")
