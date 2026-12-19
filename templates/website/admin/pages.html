@@ -4,10 +4,11 @@
 {% block title %}{% translate "Pàgines de la web" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
+    <p class="etiqueta-seccio">{% translate "Pàgines i destacades" %}</p>
     <h1>{% translate "Pàgines" %}</h1>
-    <p class="text-2">{% translate "Els canvis es desen en un esborrany; el públic veu l'última versió publicada." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Els canvis es desen en un esborrany; el públic veu l'última versió publicada." %}</p>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <table class="taula">
     <caption>{% translate "Per ordre del menú." %}</caption>

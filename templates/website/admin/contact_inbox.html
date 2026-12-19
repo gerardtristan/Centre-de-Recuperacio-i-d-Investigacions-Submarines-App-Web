@@ -4,10 +4,11 @@
 {% block title %}{% translate "Contacte" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
+    <p class="etiqueta-seccio">{% translate "Contacte" %}</p>
     <h1>{% translate "Missatges de contacte" %}</h1>
-    <p class="text-2">{% translate "Els missatges dels motius que t'arriben. Els resposts i els tancats s'esborren passat el termini de conservació." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Els missatges dels motius que t'arriben. Els resposts i els tancats s'esborren passat el termini de conservació." %}</p>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
