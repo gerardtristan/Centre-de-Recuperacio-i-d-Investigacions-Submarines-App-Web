@@ -12,7 +12,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 |---|---|---|---|---|---|
 | [ENC-001](#enc-001) | PILOT | Bloqueja deixar Cluber | Pantalla per llançar la importació final de Cluber | — | — |
 | [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | — |
-| [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | P-1200 | — |
+| [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | P-1200, ENC-003 | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
@@ -46,7 +46,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** la peça «safata d'avisos» al sistema de disseny (document i CSS) i el wireframe de les dues zones: el soci (inici i menú) i l'administració (inici). Estats: sense avisos, amb avisos sense llegir, llegit, error i sessió caducada.
 - **On:** `docs/design-system.md`, `static/css/`, les plantilles d'inici del soci i de l'administració. Hi ha una pantalla en construcció que es pot reaprofitar (`/gestio/en-construccio/`, «avisos»).
 - **Criteris d'acceptació:** wireframe a 1280, 390 i 320 px, clar i fosc; un avís no ensenya dades d'una altra persona; el comptador no diu res a qui no té avisos.
-- **Regla o pregunta:** **espera P-1200**. Si la resposta és B o C, l'encàrrec es tanca sense fer.
+- **Regla o pregunta:** P-1200 = A (19/12/2026). **Fet a la #885** (T-DX-336): peça `safata` al sistema de disseny (§6.36), dos wireframes (`/en-construccio/safata-avisos/` i `safata-avisos-admin`) amb els cinc estats, i «Avisos per a tu» a la safata sencera («Avisos i novetats»). Per a l'ENC-004: obrir un avís no el marca com a llegit (és «Marca com a llegit», un POST); el comptador no existeix sense avisos; el compte personal i el d'administrador no barregen avisos; una sessió caducada porta a la pantalla de sempre.
 
 <a id="enc-004"></a>
 ## ENC-004 · per a PILOT · important
