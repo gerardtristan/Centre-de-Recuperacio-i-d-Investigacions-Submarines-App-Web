@@ -129,16 +129,13 @@ def test_the_settings_index_lists_the_types_with_the_other_configuration(
 def test_three_names_that_were_mistaken_for_others(login_as, make_admin):  # noqa: F811
     """T-DX-327: «Elements sense responsable», «Sol·licituds de canvi i baixa» (les altes són a
     «Altes pendents») i «Llicències per confirmar (fitxa)» (no és «Llicències per confirmar»
-    del 06): el menú i la pantalla de destí diuen el mateix."""
+    del 06): el menú i la pantalla de destí diuen el mateix. Des de la T-DX-331, els dos últims
+    són pestanyes («Canvis i baixes», «De la fitxa») i el títol de la pantalla continua sent el
+    nom llarg."""
     client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
     response = client.get(reverse("administration:home"))
     labels = [e.label for g in response.context["admin_nav"].groups for e in g.entries]
-    for label in (
-        "Elements sense responsable",
-        "Sol·licituds de canvi i baixa",
-        "Llicències per confirmar (fitxa)",
-    ):
-        assert label in labels
+    assert "Elements sense responsable" in labels
     for old in (
         "Sense responsable",
         "Sol·licituds de socis",

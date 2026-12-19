@@ -5,9 +5,10 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Socis" %}</p>
+    <p class="etiqueta-seccio">{% translate "Llicències" %}</p>
     <h1>{% translate "Llicències per confirmar (fitxa)" %}</h1>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {# Deposito (T-DX-16): el comptador del panell de revisió, amb la llista que la vista ja dona. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if records %} class="es-pendent"{% endif %}><b>{{ records|length }}</b><span>{% blocktranslate count n=records|length %}registre per confirmar{% plural %}registres per confirmar{% endblocktranslate %}</span></li>

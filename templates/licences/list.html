@@ -9,6 +9,7 @@
     <h1>{% translate "Llicències federatives" %}</h1>
     <p class="text-2">{% translate "Totes les llicències, amb l'estat que tenen avui. Les pagades són les que falten per tramitar a la federació." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

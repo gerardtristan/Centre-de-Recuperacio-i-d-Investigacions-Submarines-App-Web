@@ -125,8 +125,9 @@ def test_three_clearer_names(page, live_server, transactional_db, request):
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-noms")
     menu = groups_and_entries(sidebar)
-    assert "Llicències per confirmar (fitxa)" in menu["Persones"]
-    assert "Sol·licituds de canvi i baixa" in menu["Persones"]
+    # T-DX-331: les dues pantalles són pestanyes d'«Altes i sol·licituds» i de «Llicències»
+    assert {"Altes i sol·licituds", "Llicències"} <= set(menu["Persones"])
+    assert "Llicències per confirmar (fitxa)" not in menu["Persones"]
     assert "Elements sense responsable" in menu["Accés i RGPD"]
     sidebar.get_by_role("link", name="Elements sense responsable").click()
     expect(page).to_have_title("Elements sense responsable · C.R.I.S.")

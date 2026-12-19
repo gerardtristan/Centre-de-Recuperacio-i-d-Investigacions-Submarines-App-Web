@@ -69,6 +69,8 @@ BASE_ROUTES = {
     "administration:bank_statement": ((("core.bank_statement.import", READ),),),  # M9 (T-M00-01)
     "administration:payments_list": ((("payments.view", READ),),),  # B6 (T-M05b-16)
     "administration:licences": ((("licences.list", READ),),),  # LC4 (T-M06-09)
+    # LC5 (T-M06-24b; T-DX-331): pestanya de «Llicències»; la vista demana LC5 amb edició.
+    "administration:licences_unconfirmed": ((("licences.file", WRITE),),),
     "administration:activities": ((("activities.manage", READ),),),  # AC7 (T-M02-06)
     "administration:places": ((("activities.places.view", READ),),),  # AC21 (T-M02-39)
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
@@ -243,10 +245,13 @@ ENTRIES = (
             "administration:licences_activate",
             "administration:licences_file",
             "administration:licences_export",
-            "administration:licences_unconfirmed",  # T-M06-24b
-            "administration:licences_confirm",
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
+    (
+        "administration:licences_unconfirmed",
+        _("Llicències per confirmar"),
+        ("administration:licences_confirm",),
+    ),  # T-M06-24b; T-DX-331: pestanya «Per confirmar» de «Llicències»
     ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
     (
         "administration:activities",
@@ -501,6 +506,30 @@ ENTRIES = (
     ),  # T-DX-50
 )
 
+# Fase B del mapa de funcions (T-DX-331; P-1120 A, 19/12/2026): entrades germanes que són pestanyes
+# d'una sola entrada del menú. Cada pestanya és una pantalla completa (una ruta de `ENTRIES`); la
+# clau és la ruta que el grup posa a la llista, i l'entrada del menú porta a la primera pestanya que
+# el compte veu. Cap permís no canvia: una pestanya que el compte no veu no hi surt, i cada vista
+# continua comprovant el seu permís.
+TAB_SETS = {
+    "administration:join_requests": (
+        _("Altes i sol·licituds"),
+        (
+            ("administration:join_requests", _("Altes")),
+            ("administration:member_requests", _("Canvis i baixes")),
+            ("administration:join_in_person", _("Alta presencial")),
+        ),
+    ),
+    "administration:licences": (
+        _("Llicències"),
+        (
+            ("administration:licences", _("Llistat")),
+            ("administration:licences_unconfirmed", _("Per confirmar")),
+            ("administration:licence_bulk_confirm", _("De la fitxa")),
+        ),
+    ),
+}
+
 # T-DX-62 (sistema de disseny §6.1): el menú en 6 grups plegables (B15 i B16), en l'ordre de
 # ENTRIES; «Inici» queda solt a dalt. Un grup sense cap entrada visible no surt.
 GROUPS = (
@@ -510,11 +539,8 @@ GROUPS = (
         (
             "administration:members_list",
             "administration:non_members",  # R18-12 (P-1108): només lectura, P24
-            "administration:join_requests",
-            "administration:join_in_person",
-            "administration:member_requests",
-            "administration:licence_bulk_confirm",
-            "administration:licences",
+            "administration:join_requests",  # T-DX-331: «Altes i sol·licituds» (3 pestanyes)
+            "administration:licences",  # T-DX-331: «Llicències» (3 pestanyes)
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
             "administration:guest_links",  # T-DX-325: de «Seguretat i RGPD»; envia la secretaria
         ),
@@ -637,6 +663,13 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Tab:
+    label: str
+    url: str
+    current: bool
+
+
+@dataclass(frozen=True)
 class Group:
     label: str
     icon: str
@@ -681,10 +714,39 @@ class AdminNav:
         """Els grups amb alguna entrada visible, en l'ordre del menú (T-DX-62)."""
         by_name = {entry.name: entry for entry in self.entries}
         groups = (
-            Group(label, icon, tuple(by_name[n] for n in names if n in by_name))
+            Group(label, icon, tuple(_group_entries(names, by_name)))
             for label, icon, names in GROUPS
         )
         return tuple(group for group in groups if group.entries)
+
+    @property
+    def tabs(self) -> tuple[Tab, ...]:
+        """Les pestanyes de l'entrada de la pantalla actual que el compte veu (T-DX-331); res si
+        la pantalla no és de cap conjunt o el compte només en veu una (no hi ha res on canviar)."""
+        by_name = {entry.name: entry for entry in self.entries}
+        for _label, tab_routes in TAB_SETS.values():
+            tabs = tuple(
+                Tab(text, by_name[route].url, by_name[route].current)
+                for route, text in tab_routes
+                if route in by_name
+            )
+            if len(tabs) > 1 and any(tab.current for tab in tabs):
+                return tabs
+        return ()
+
+
+def _group_entries(names, by_name):
+    """Les entrades d'un grup que el compte veu; un conjunt de pestanyes és una sola entrada, amb
+    el nom del conjunt, que porta a la primera pestanya visible i és l'actual en qualsevol."""
+    for name in names:
+        if name not in TAB_SETS:
+            if name in by_name:
+                yield by_name[name]
+            continue
+        label, tab_routes = TAB_SETS[name]
+        shown = [by_name[route] for route, _text in tab_routes if route in by_name]
+        if shown:
+            yield Entry(shown[0].name, shown[0].url, label, any(e.current for e in shown))
 
 
 def route_needs(name):

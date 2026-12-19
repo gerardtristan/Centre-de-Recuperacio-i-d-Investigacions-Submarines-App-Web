@@ -9,6 +9,7 @@
     <h1>{% translate "Llicències per confirmar" %}</h1>
     <p class="text-2">{% translate "Llicències passades dels registres de la fitxa del soci sense data de caducitat. Fins que no tenen data, no reben avisos ni compten com a vigents per a les activitats." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if licences %} class="es-pendent"{% endif %}><b>{{ licences|length }}</b><span>{% blocktranslate count n=licences|length %}llicència per confirmar{% plural %}llicències per confirmar{% endblocktranslate %}</span></li>
   </ul>
