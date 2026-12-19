@@ -916,3 +916,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-02](CAT-02.md) | Catàleg al detall: 364 funcions en sis àrees, connexions, índex per perfil (docs; P-1202, P-1203) | 19/12/2026 21:13 | (aquest commit) | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
+| [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
+| [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |

@@ -80,6 +80,44 @@ def test_the_strip_is_reachable_with_the_keyboard(page, live_server, texts):
     expect(page).to_have_title(re.compile("^Sol·licituds de canvi i baixa"))
 
 
+@pytest.mark.parametrize(
+    ("entry", "tabs", "titles", "shot"),
+    [
+        (
+            "Pàgines i destacades",
+            ["Pàgines", "Activitats destacades"],
+            ["^Pàgines de la web", "^Activitats destacades"],
+            "web-pagines",
+        ),
+        (
+            "Ajuda de la web",
+            ["Preguntes freqüents", "Tutorials"],
+            ["^Preguntes freqüents", "^Tutorials"],
+            "web-ajuda",
+        ),
+        ("Contacte", ["Missatges", "Motius"], ["^Contacte", "^Motius de contacte"], "web-contacte"),
+    ],
+    ids=["pagines", "ajuda", "contacte"],  # ASCII: el nom de la carpeta de captures en surt
+)
+def test_the_web_tabs_are_whole_pages(page, live_server, texts, review, entry, tabs, titles, shot):
+    """T-DX-333: les entrades germanes de la «Web pública» són pestanyes d'una sola entrada."""
+    admin = make_admin("admin.faseb", "administrator")
+    login_admin(page, live_server.url, admin.login)
+    # El grup, pel seu nom: «Contacte» també és dins del text d'un altre grup.
+    page.locator("#barra-lateral summary", has_text="Web pública").click()
+    menu_entry(page, entry).click()
+    expect(page).to_have_title(re.compile(titles[0]))
+    expect(strip(page).get_by_role("link")).to_have_text(tabs)
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text(tabs[0])
+    review(f"pestanyes-{shot}-1")
+
+    strip(page).get_by_role("link", name=tabs[1], exact=True).click()
+    expect(page).to_have_title(re.compile(titles[1]))
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text(tabs[1])
+    expect(page.locator("#barra-lateral").locator('a[aria-current="page"]')).to_have_text(entry)
+    review(f"pestanyes-{shot}-2")
+
+
 def test_the_returns_tabs_are_two_whole_pages(page, live_server, texts, review):
     """T-DX-332: «Remeses i retornats» (la remesa i el retornat, abans només des de les remeses)."""
     admin = make_admin("admin.faseb", "administrator", "treasurer")

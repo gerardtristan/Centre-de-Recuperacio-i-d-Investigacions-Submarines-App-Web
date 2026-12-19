@@ -259,7 +259,7 @@ MAP = {
     "test_ressaltat_dx315.py": (
         "static/css/tokens.css",
         "templates/payments/payments.html",
-        "templates/payments/_safata.html",
+        "templates/accounts/_cua_de_feina.html",
         "templates/activities/catalogue.html",
     ),
     "test_marca_versio_dx316.py": (
@@ -868,6 +868,11 @@ MAP = {
         "templates/members/_birth_date_notice.html",
         "templates/members/personal_profile.html",
     ),
+    "test_inici_cua_de_feina.py": (
+        "apps/accounts/work_queue.py",
+        "templates/accounts/_cua_de_feina.html",
+        "templates/accounts/admin_home.html",
+    ),
     "test_pestanyes_fase_b.py": (
         "apps/accounts/navigation.py",
         "templates/accounts/_pestanyes_entrada.html",
@@ -1228,8 +1233,8 @@ MAP = {
     ),
     # P0-6a i P0-6b (T-DX-220): la safata «Per revisar» i el tancament d'un pagament a revisar.
     "test_safata_per_revisar.py": (
-        "apps/payments/templatetags/payments_safata.py",
-        "templates/payments/_safata.html",
+        "apps/accounts/work_queue.py",
+        "templates/accounts/_cua_de_feina.html",
         "templates/accounts/admin_home.html",
         "apps/payments/return_views.py",
         "apps/payments/payment_admin_views.py",

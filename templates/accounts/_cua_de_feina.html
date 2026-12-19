@@ -1,0 +1,20 @@
+{% load i18n %}
+{# Cua de feina de l'Inici d'administració (T-DX-334; P-1121 A): xifres que porten a la llista on s'atenen, només les que el compte pot obrir (`apps/accounts/work_queue.py`). Reutilitza els comptadors de Deposito (§6.17). Una xifra a 0 no surt; si totes són a 0, una sola frase sense enllaços. Només xifres: cap nom ni import. L'amagat és visual: la pantalla de destí torna a comprovar el permís. #}
+<section class="targeta" aria-labelledby="cua-de-feina">
+  <h2 id="cua-de-feina">{% translate "Per fer ara" %}</h2>
+  {% if queue.items %}
+  <ul class="deposito-comptadors">
+    {% for item in queue.items %}<li class="es-pendent"><a href="{{ item.url }}"><b>{{ item.count }}</b> <span>{{ item.text }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{% translate "Res pendent ara." %}</p>
+  {% endif %}
+</section>
+{% if queue.shortcuts %}
+{# Accions habituals (revisió de la #881): el que el perfil comença, a un clic de l'Inici; les mateixes entrades del menú i amb el mateix criteri de permisos que les xifres. #}
+<section class="targeta" aria-labelledby="accions-habituals">
+  <h2 id="accions-habituals">{% translate "Accions habituals" %}</h2>
+  <p class="accions">{% for entry in queue.shortcuts %}<a class="boto" href="{{ entry.url }}">{{ entry.label }}</a>{% endfor %}</p>
+</section>
+{% endif %}

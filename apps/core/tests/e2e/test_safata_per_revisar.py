@@ -37,7 +37,7 @@ def test_treasurer_sees_the_counters_and_reaches_the_list(
 
     login_admin(page, live_server.url, treasurer.login)
     review("inici-tresorer")
-    tray = page.get_by_role("region", name="Per revisar")
+    tray = page.get_by_role("region", name="Per fer ara")
     expect(tray.get_by_role("link", name="1 pagament a revisar")).to_be_visible()
     expect(tray.get_by_role("link", name="1 notificació sense intent")).to_be_visible()
     # Un comptador a 0 no surt.
@@ -47,9 +47,13 @@ def test_treasurer_sees_the_counters_and_reaches_the_list(
     expect(page.locator("#notificacions-sense-intent")).to_be_in_viewport()
 
 
-def test_without_the_permission_there_is_no_tray(page, live_server, transactional_db, review):
+def test_without_the_permission_there_are_no_payment_counters(
+    page, live_server, transactional_db, review
+):
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
     expect(page.get_by_role("heading", name="Administració del C.R.I.S.")).to_be_visible()
     review("inici-sense-permis")
-    expect(page.get_by_role("region", name="Per revisar")).to_have_count(0)
+    tray = page.get_by_role("region", name="Per fer ara")
+    expect(tray).to_be_visible()  # la cua de la secretaria, sense els comptadors de pagaments
+    expect(tray.get_by_role("link", name="pagament a revisar")).to_have_count(0)
