@@ -7,9 +7,10 @@ from django.utils.translation import gettext_lazy as _
 from apps.activities.forms import EuroField, date_field
 from apps.core.models import Department, Person
 from apps.treasury.models import CostCentre
+from apps.treasury.services import manual_payment_accounts
 
-from .models import GrantCall
-from .services import CALL_FIELDS
+from .models import GrantCall, GrantRequirement
+from .services import CALL_FIELDS, responsible_people
 
 NO_PERSONAL_DATA = _("No hi escriguis dades personals de socis ni participants.")
 
@@ -135,3 +136,93 @@ class EligibilityForm(forms.Form):
             "sol·licituds detectades o en preparació."
         ),
     )
+
+
+# T-M09A-20: les accions de la fitxa d'una sol·licitud després de presentar-la. Els serveis tornen a
+# comprovar el permís, l'estat i les dates.
+def _reason(label, required=True):
+    return forms.CharField(
+        label=label,
+        required=required,
+        max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text=NO_PERSONAL_DATA,
+    )
+
+
+class ReasonForm(forms.Form):
+    """Tancar-la des de «denegada» o «justificada» (AJ8; nota opcional)."""
+
+    reason = _reason(_("Nota (opcional)"), required=False)
+
+
+class UndoForm(forms.Form):
+    """AJ9: desfer l'últim canvi d'estat, sempre amb motiu."""
+
+    reason = _reason(_("Motiu"))
+
+
+class CopyForm(forms.Form):
+    """P-M09A-G: la convocatòria on es copia la sol·licitud denegada."""
+
+    call = forms.ModelChoiceField(label=_("Convocatòria"), queryset=GrantCall.objects.none())
+
+    def __init__(self, *args, application, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["call"].queryset = GrantCall.objects.exclude(pk=application.call_id).order_by(
+            "-pk"
+        )
+
+
+class RequirementForm(forms.Form):
+    """AJ13 (CA-M09A-17 i 25): un requeriment de l'organisme o del club."""
+
+    origin = forms.ChoiceField(label=_("Origen"), choices=GrantRequirement.Origin.choices)
+    origin_reason = _reason(_("Motiu del club"), required=False)
+    received_on = date_field(_("Rebut o obert el"))
+    due_on = date_field(
+        _("Data límit"),
+        required=False,
+        help_text=_("Si la deixes buida, la calcula el termini d'esmena de la convocatòria."),
+    )
+    description = _reason(_("Què demana"))
+    responsible = forms.ModelChoiceField(
+        label=_("Persona responsable"),
+        queryset=Person.objects.none(),
+        help_text=_("Rep els avisos fins que es respon."),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["origin_reason"].help_text = _("Obligatori si és del club.")
+        self.fields["responsible"].queryset = responsible_people().order_by(
+            "first_name", "last_name", "pk"
+        )
+
+
+class AnswerForm(forms.Form):
+    answered_on = date_field(_("Respost el"))
+
+
+class DueForm(forms.Form):
+    """RN-M09A-22: canviar la data límit d'un requeriment, amb motiu."""
+
+    due_on = date_field(_("Data límit nova"))
+    reason = _reason(_("Motiu"))
+
+
+class ExtensionForm(forms.Form):
+    """RN-M09A-20: la pròrroga de la justificació d'aquesta sol·licitud, amb motiu."""
+
+    extended_to = date_field(_("Justificació fins al"))
+    reason = _reason(_("Motiu"))
+
+
+class IncomeForm(forms.Form):
+    """AJ6 (RN-M09A-09): un ingrés de l'ajut (bestreta o saldo)."""
+
+    amount_cents = EuroField(label=_("Import rebut"), help_text=_("En euros."))
+    account = forms.ModelChoiceField(
+        label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
+    )
+    value_date = date_field(_("Data de valor"))

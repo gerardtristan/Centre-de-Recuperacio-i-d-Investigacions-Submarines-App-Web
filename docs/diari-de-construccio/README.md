@@ -910,3 +910,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09A-19](T-M09A-19.md) | Ajuts: sol·licitud nova, revisió de l'elegibilitat i fitxa de la sol·licitud fins a «presentada» (ordre del propietari del 18/12/2026) | 18/12/2026 22:25 | de711176, 166aea23 | 11 unitàries noves, 1 adaptada i 1 e2e | [A comprovar] |
 | [T-DX-329](T-DX-329.md) | «Convocatòries d'ajut», una entrada del menú | 19/12/2026 06:57 | 4fa5510c | e2e nova | [A comprovar] |
 | [T-DX-330](T-DX-330.md) | Carrusel de la web: un scrollend endarrerit ja no desfà el moviment | 19/12/2026 07:29 | 90858d27 | e2e nova | [A comprovar] |
+| [T-M09A-20](T-M09A-20.md) | Ajuts: accions de la sol·licitud presentada (tancar, desfer, copiar, requeriments d'esmena, pròrroga i ingrés; ordre del propietari del 18/12/2026) | 19/12/2026 05:55 | e9ea4f4e, 5e8bef10 | 21 unitàries noves i 1 e2e | [A comprovar] |

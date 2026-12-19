@@ -21,7 +21,7 @@ def bank():
 
 
 def record(application, by, bank, amount=120000):
-    return income.record_income(
+    return income.record_grant_income(
         application, amount_cents=amount, account=bank, value_date=date(2027, 7, 1), by=by
     )
 
