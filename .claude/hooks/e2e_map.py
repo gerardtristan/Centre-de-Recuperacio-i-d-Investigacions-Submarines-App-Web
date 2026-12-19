@@ -239,6 +239,13 @@ MAP = {
         "templates/activities/member_cancel.html",
         "templates/activities/my_activities.html",
     ),
+    "test_dialeg_participant_r18_03.py": (  # R18-03 (P-1114, decisió 126)
+        "apps/activities/views/reports.py",
+        "apps/activities/reports.py",
+        "templates/activities/_participant_card*.html",
+        "templates/activities/participant_card.html",
+        "static/js/fitxa-participant.js",
+    ),
     "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
     "test_tria_fitxer_dx307.py": (
         "templates/activities/certification_import.html",
