@@ -14,7 +14,7 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.members.models import Member, MemberRequest
 from apps.members.tests.test_admissions import a_person, a_request, a_type
-from apps.website.models import ContactMessage, ContactReason
+from apps.website.models import ContactMessage, ContactReason, Page
 
 pytestmark = pytest.mark.django_db
 HOME = reverse("administration:home")
@@ -160,3 +160,26 @@ def test_an_account_with_two_roles_sees_both_queues(make_admin):  # noqa: F811
     page = home(account)
     assert "<b>1</b> <span>alta pendent</span>" in page
     assert "graella-targetes" not in page
+
+
+def test_the_president_sees_the_joins_and_changes_and_keeps_the_cards(make_admin):  # noqa: F811
+    a_request(a_person("Pendent", "Una"))
+    a_change()
+    account = make_admin(R.PRESIDENT)
+    found = queue(account)
+    assert found["alta pendent"] == (1, reverse("administration:join_requests"))
+    assert found["sol·licitud de canvi o baixa"][0] == 1
+    assert 'class="graella-targetes inici-admin"' in home(account)  # encara no té la cua sencera
+
+
+def test_the_web_manager_sees_the_pages_in_draft_that_the_list_shows(make_admin):  # noqa: F811
+    Page.objects.create(slug="prova-esborrany", title="Prova en esborrany")
+    Page.objects.create(slug="prova-publicada", title="Prova publicada", status="published")
+    account = make_admin(R.COMMUNICATIONS_MANAGER)
+    drafts = Page.objects.filter(status=Page.Status.DRAFT).count()
+    found = queue(account)
+    count, url = next(v for k, v in found.items() if k.startswith("pàgin"))
+    assert count == drafts and url == reverse("administration:website_pages")
+    listed = admin_client(account).get(url).content.decode()
+    assert "Prova en esborrany" in listed
+    assert 'id="accions-habituals"' in home(account)

@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 from apps.core.models import LegalText
 from apps.members.tests.test_admissions import a_person, a_request
 from apps.payments.models import ProviderEvent
-from apps.website.models import ContactMessage, ContactReason
+from apps.website.models import ContactMessage, ContactReason, Page
 
 from .conftest import login_admin, make_admin
 
@@ -75,3 +75,26 @@ def test_an_empty_queue_says_so_without_links(page, live_server, transactional_d
     expect(tray(page).get_by_text("Res pendent ara.")).to_be_visible()
     expect(tray(page).get_by_role("link")).to_have_count(0)
     review("inici-buit")
+
+
+def test_the_president_has_the_joins_and_changes(page, live_server, transactional_db, review):
+    """T-DX-335: el president veu les altes i els canvis que decideix (encara amb targetes)."""
+    a_request(a_person("Pendent", "Presidència"))
+    president = make_admin("presidencia.prova", "president")
+    login_admin(page, live_server.url, president.login)
+    expect(tray(page).get_by_role("link")).to_have_text(["1 alta pendent"])
+    review("inici-president")
+
+
+def test_the_web_manager_has_the_drafts_and_her_shortcuts(
+    page, live_server, transactional_db, review
+):
+    """T-DX-335: la web veu les pàgines en esborrany i les seves accions habituals."""
+    Page.objects.create(slug="prova-esborrany", title="Prova en esborrany")
+    web = make_admin("web.prova", "communications_manager")
+    login_admin(page, live_server.url, web.login)
+    expect(tray(page).get_by_role("link", name="en esborrany")).to_be_visible()
+    expect(page.get_by_role("region", name="Accions habituals").get_by_role("link")).to_have_text(
+        ["Pàgines", "Notícies"]
+    )
+    review("inici-web")
