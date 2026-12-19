@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/apoderado.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
+{% block content %}
+  {# T-DX-336 (ENC-003; P-1200 = A): la safata d'avisos de l'àrea del soci. En construcció: contingut d'exemple, res no es desa (design-system §6.36 i §16). Quan funcioni, vegeu ENC-004. #}
+  <section class="en-construccio-bloc safata-pantalla" aria-describedby="ec-safata-avisos">
+    {% include "_en_construccio.html" with id="ec-safata-avisos" %}
+    <h1>{{ screen_title }}</h1>
+    <p>{% translate "Un avís és un missatge del club per al teu compte, dins la plataforma: un per compte, llegit o no. Surt a l'Inici, sota «Què has de fer ara», i al menú." %}</p>
+    <fieldset disabled class="apoderado-cos">
+      <legend class="visualment-amagat">{% translate "Safata d'avisos (exemple)" %}</legend>
+      <section aria-labelledby="sa-inici-h">
+        <h2 id="sa-inici-h">{% translate "L'Inici" %}</h2>
+        {% include "previews/_safata_estats.html" %}
+      </section>
+      <section aria-labelledby="sa-menu-h">
+        <h2 id="sa-menu-h">{% translate "El menú" %}</h2>
+        <p>{% translate "L'entrada «Avisos» és el primer element de «El meu compte», dins de «Més». El comptador és el número; a «Més» només hi ha el punt, perquè avisi sense obrir-lo. Amb tot llegit, res de tot això no hi és." %}</p>
+        <ul class="safata-estats">
+          <li><figure class="safata-estat">
+            <ul class="safata-menu">
+              <li><span>{% translate "Més" %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span></span></li>
+              <li aria-current="page"><span>{% translate "Avisos" %}</span><span class="baliza-pindola safata-comptador">{{ unread|length }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span></li>
+              <li><span>{% translate "Perfil" %}</span></li>
+              <li><span>{% translate "Seguretat" %}</span></li>
+            </ul>
+            <figcaption>{% translate "Amb avisos sense llegir" %}</figcaption>
+          </figure></li>
+          <li><figure class="safata-estat">
+            <ul class="safata-menu">
+              <li><span>{% translate "Més" %}</span></li>
+              <li aria-current="page"><span>{% translate "Avisos" %}</span></li>
+              <li><span>{% translate "Perfil" %}</span></li>
+              <li><span>{% translate "Seguretat" %}</span></li>
+            </ul>
+            <figcaption>{% translate "Sense avisos, o tot llegit" %}</figcaption>
+          </figure></li>
+        </ul>
+      </section>
+      <section aria-labelledby="sa-regles-h">
+        <h2 id="sa-regles-h">{% translate "Què no fa mai un avís" %}</h2>
+        <ul class="safata-regles">
+          <li>{% translate "No porta dades d'una altra persona: ni nom, ni import, ni document. És del compte que el rep." %}</li>
+          <li>{% translate "No fa soroll sense motiu: el comptador i el punt només existeixen si hi ha avisos sense llegir (cap «0», cap text amagat)." %}</li>
+          <li>{% translate "No s'esborra en llegir-lo: marcar-lo com a llegit el treu de l'Inici i del comptador, però continua a la safata." %}</li>
+          <li>{% translate "L'enllaç que porta no dona accés a res: la pantalla de destí torna a comprovar el permís." %}</li>
+        </ul>
+        <p>{% translate "La safata sencera, amb els avisos per a tu, els de la junta i les novetats, és la pantalla «Avisos i novetats»." %}</p>
+      </section>
+    </fieldset>
+  </section>
+{% endblock %}
