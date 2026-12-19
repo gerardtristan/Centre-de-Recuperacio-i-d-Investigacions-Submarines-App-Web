@@ -27,7 +27,7 @@ def test_treasurer_excludes_a_proposed_line_and_undoes_it(
     lines(treasurer, (9000, f"TRANSF {transfer_reference(quota)} L INVENTADA"))
 
     login_admin(page, live_server.url, treasurer.login)
-    menu_entry(page, "Tresoreria: conciliació").click()  # T-DX-62: dins del seu grup
+    menu_entry(page, "Conciliació").click()  # T-DX-62: dins del seu grup
     row = page.get_by_role("row", name="02/11/2026")
     expect(row).to_contain_text("Proposada")
 

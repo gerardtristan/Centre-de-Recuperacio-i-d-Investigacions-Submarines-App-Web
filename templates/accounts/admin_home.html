@@ -11,13 +11,15 @@
   {% include "accounts/_avis_emergencia.html" %}
   {% safata_per_revisar %}{# P0-6a (P-983 = A): els comptadors, només amb el permís de cada pantalla #}
   <p>{% blocktranslate with username=user.get_username %}Has entrat com a {{ username }}.{% endblocktranslate %}</p>
-  {% if admin_nav.groups %}
+  {# T-DX-314 (document del propietari, p. 4): les entrades són botons, no text blau subratllat; i un compte que només té entrades soltes (el Dashboard) no diu que no té accés a res. #}
+  {% if admin_nav.solts or admin_nav.groups %}
+    {% if admin_nav.solts %}<p class="accions inici-admin-solts">{% for entry, icon in admin_nav.solts %}<a class="boto boto-principal" href="{{ entry.url }}">{% icona icon %} {{ entry.label }}</a>{% endfor %}</p>{% endif %}
     {# T-DX-62: les mateixes entrades del menú, agrupades com al menú, en targetes (reixa de Parrilla, sense arrossegar ni desar). Cap xifra nova. #}
     <div class="graella-targetes inici-admin">
       {% for group in admin_nav.groups %}<section class="targeta inici-admin-grup" aria-labelledby="grup-{{ forloop.counter }}">
         <h2 id="grup-{{ forloop.counter }}">{% icona group.icon %} {{ group.label }}</h2>
-        <ul class="enllacos">
-          {% for entry in group.entries %}<li><a href="{{ entry.url }}">{{ entry.label }}</a></li>
+        <ul class="inici-admin-botons">
+          {% for entry in group.entries %}<li><a class="boto" href="{{ entry.url }}">{{ entry.label }}</a></li>
           {% endfor %}
         </ul>
       </section>
@@ -26,10 +28,4 @@
   {% else %}
     <p>{% translate "Aquest compte encara no té accés a cap secció. Parla-ho amb un administrador del club." %}</p>
   {% endif %}
-  {# El tema és una preferència del dispositiu (T-DX-05b): l'administració no té cap altra pàgina de configuració del compte. #}
-  <section class="targeta" aria-labelledby="aparenca">
-    <h2 id="aparenca">{% translate "Aparença" %}</h2>
-    <p>{% translate "Per defecte, la plataforma fa servir el tema clar o fosc del teu dispositiu («Sistema»). La tria es desa en aquest dispositiu." %}</p>
-    {% include "_selector_tema.html" %}
-  </section>
 {% endblock %}

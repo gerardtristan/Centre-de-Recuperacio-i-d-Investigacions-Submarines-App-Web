@@ -76,6 +76,7 @@ BASE_ROUTES = {
     # MG1 amb l'abast «tot»: amb «les seves activitats» no es pot registrar sense repartiment.
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
+    "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
@@ -226,13 +227,13 @@ ENTRIES = (
     ("administration:join_in_person", _("Alta presencial"), ()),
     (
         "administration:member_requests",
-        _("Sol·licituds de socis"),
+        _("Sol·licituds de canvi i baixa"),
         ("administration:member_request_detail",),
     ),
     # T-DX-100: un nom que no es confongui amb «Llicències per confirmar» del 06.
     (
         "administration:licence_bulk_confirm",
-        _("Llicències de la fitxa per confirmar"),
+        _("Llicències per confirmar (fitxa)"),
         (),
     ),
     (
@@ -246,7 +247,7 @@ ENTRIES = (
             "administration:licences_confirm",
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
-    ("administration:licences_prices", _("Llicències: tipus i preus"), ()),  # T-M06-02 (v2)
+    ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
     (
         "administration:activities",
         _("Cursos i sortides"),
@@ -336,10 +337,10 @@ ENTRIES = (
     # T-DX-49: les pantalles que s'obren des d'una entrada la deixen marcada com a actual.
     (
         "administration:equipment_reports",
-        _("Material: informes"),
+        _("Informes"),
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
-    ("administration:equipment_usage_rates", _("Cost d'ús del material"), ()),  # T-M03-22; DISSENY
+    ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
         "administration:expenses_without_invoice",
@@ -357,12 +358,9 @@ ENTRIES = (
         ),
     ),  # T-M09-16; text i lloc revisats per DISSENY (#494)
     (
-        "administration:grants_calendar",
-        _("Calendari d'ajuts"),
+        "administration:grants",
+        _("Convocatòries d'ajut"),  # el títol de la pantalla; no es confon amb el calendari
         (
-            "administration:grant_justification",
-            "administration:grant_responsible",
-            "administration:grants",  # T-M09A-18: convocatòries (l'entrada pròpia, DISSENY)
             "administration:grant_call_new",
             "administration:grant_call",
             "administration:grant_call_edit",
@@ -371,10 +369,15 @@ ENTRIES = (
             "administration:grant_application_new",
             "administration:grant_application",
         ),
+    ),  # T-M09A-18; entrada pròpia i les seves pantalles (T-DX-329)
+    (
+        "administration:grants_calendar",
+        _("Calendari d'ajuts"),
+        ("administration:grant_justification", "administration:grant_responsible"),
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
-        _("Tresoreria: comptes i saldos"),
+        _("Comptes i saldos"),
         (
             "administration:treasury_transfer",
             "administration:treasury_cash_count",
@@ -384,12 +387,12 @@ ENTRIES = (
     ),
     (
         "administration:treasury_movements",
-        _("Tresoreria: moviments"),
+        _("Moviments"),
         ("administration:treasury_export", "administration:treasury_reverse"),
     ),
     (
         "administration:treasury_reconciliation",
-        _("Tresoreria: conciliació"),
+        _("Conciliació"),
         (
             "administration:treasury_confirm_line",
             "administration:treasury_undo_reconciliation",
@@ -409,7 +412,7 @@ ENTRIES = (
     ),  # T-M04-22; lloc: DISSENY (T-DX-118)
     (
         "administration:payments_list",
-        _("Pagaments: llistat"),
+        _("Pagaments"),
         (
             "administration:payments_review_close",
             "administration:payments_charge_review_close",
@@ -418,7 +421,7 @@ ENTRIES = (
     ),  # T-DX-47
     (
         "administration:payments_remittances",
-        _("Pagaments: remeses"),
+        _("Remeses"),
         (
             "administration:payments_remittance",
             "administration:payments_remittance_file",
@@ -434,16 +437,16 @@ ENTRIES = (
     ),  # T-DX-47
     (
         "administration:payments_mandates",
-        _("Pagaments: mètodes i mandats"),
+        _("Mètodes i mandats"),
         ("administration:payments_mandate_revoke",),
     ),  # T-DX-43
-    ("administration:payments_campaign", _("Pagaments: campanya de mandats"), ()),  # T-DX-46
+    ("administration:payments_campaign", _("Campanya de mandats"), ()),  # T-DX-46
     (
         "administration:bank_statement",
-        _("Tresoreria: extracte bancari"),
+        _("Extracte bancari"),
         ("administration:bank_statement_confirm", "administration:bank_statement_undo"),
     ),
-    ("administration:cluber_preview", _("Importació de Cluber: prova"), ()),
+    ("administration:cluber_preview", _("Importació de Cluber (prova)"), ()),
     (
         "administration:guest_links",
         _("Enllaços de convidat"),
@@ -478,7 +481,7 @@ ENTRIES = (
         ),
     ),
     ("administration:account_create", _("Crea un compte d'administrador"), ()),  # R18-11 (P-1107)
-    ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
+    ("administration:orphans", _("Elements sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
     (
@@ -502,7 +505,7 @@ ENTRIES = (
 # ENTRIES; «Inici» queda solt a dalt. Un grup sense cap entrada visible no surt.
 GROUPS = (
     (
-        _("Socis"),
+        _("Persones"),  # T-DX-328: abans «Socis»; hi són també els no socis i els convidats
         "users",
         (
             "administration:members_list",
@@ -512,10 +515,8 @@ GROUPS = (
             "administration:member_requests",
             "administration:licence_bulk_confirm",
             "administration:licences",
-            "administration:licences_prices",
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
-            "administration:certification_import",  # T-DX-310 (T-M02-31)
-            "administration:membership_types",
+            "administration:guest_links",  # T-DX-325: de «Seguretat i RGPD»; envia la secretaria
         ),
     ),
     (
@@ -525,33 +526,24 @@ GROUPS = (
             "administration:activities",
             "administration:attendance_sessions",
             "administration:filings",
+            "administration:certification_import",  # T-DX-310 (T-M02-31); T-DX-323: de Socis
             "administration:places",
             "administration:catalogue",
             "administration:activity_reports",  # T-M02-24b: DISSENY
             "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:research_document_upload",  # T-DX-306 (P-545): AC14 amb edició
-            "administration:equipment_reports",  # 03: DISSENY
         ),
     ),
     (
-        _("Quotes i tresoreria"),
-        "coins",
-        (
-            "administration:fees",
-            "administration:treasury_accounts",
-            "administration:treasury_movements",
-            "administration:treasury_reconciliation",
-            "administration:treasury_structure",
-            "administration:expense_new",
-            "administration:expenses_without_invoice",
-            "administration:margin_periods",
-            "administration:grants_calendar",
-        ),
+        _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
+        "sliders-horizontal",
+        ("administration:equipment_reports", "administration:equipment_usage_rates"),
     ),
     (
-        _("Pagaments"),
+        _("Cobraments"),  # T-DX-324: els diners, en tres grups per feina (mapa, §7.2)
         "credit-card",
         (
+            "administration:fees",
             "administration:payments_list",
             "administration:payments_remittances",
             "administration:payments_mandates",
@@ -559,23 +551,25 @@ GROUPS = (
         ),
     ),
     (
-        _("Importacions"),
-        "upload",
-        ("administration:bank_statement", "administration:cluber_preview"),
+        _("Tresoreria"),
+        "coins",
+        (
+            "administration:treasury_accounts",
+            "administration:treasury_movements",
+            "administration:treasury_reconciliation",
+            "administration:bank_statement",
+            "administration:treasury_structure",
+        ),
     ),
     (
-        _("Seguretat i RGPD"),
-        "shield-check",
+        _("Despeses i ajuts"),
+        "receipt",
         (
-            "administration:guest_links",
-            "administration:gdpr_requests",
-            "administration:locked_data",
-            "administration:website_contact_blocked",  # T-DX-214
-            "administration:accounts",
-            "administration:account_create",  # R18-11 (P-1107)
-            "administration:orphans",
-            "administration:permission_matrix",
-            "administration:audit_log",
+            "administration:expense_new",
+            "administration:expenses_without_invoice",
+            "administration:margin_periods",
+            "administration:grants",  # T-DX-329
+            "administration:grants_calendar",
         ),
     ),
     (
@@ -594,12 +588,28 @@ GROUPS = (
         ),
     ),  # T-DX-140 a 145
     (
+        _("Accés i RGPD"),  # T-DX-325: abans «Seguretat i RGPD»
+        "shield-check",
+        (
+            "administration:gdpr_requests",
+            "administration:locked_data",
+            "administration:website_contact_blocked",  # T-DX-214
+            "administration:accounts",
+            "administration:account_create",  # R18-11 (P-1107)
+            "administration:orphans",
+            "administration:permission_matrix",
+            "administration:audit_log",
+        ),
+    ),
+    (
         _("Configuració"),  # T-DX-236: no «Ajustos › Ajustos»
         "settings",
         (
             "administration:settings",
             "administration:legal_texts",  # T-DX-236 (P1-10)
-            "administration:equipment_usage_rates",  # T-M03-22; lloc per revisar amb DISSENY
+            "administration:membership_types",  # T-DX-326: de «Socis»
+            "administration:licences_prices",  # T-DX-326: de «Socis»
+            "administration:cluber_preview",  # T-DX-326: del grup «Importacions», que desapareix
             "administration:previews:index",
         ),
     ),

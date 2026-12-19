@@ -293,6 +293,7 @@
   --selector-icona: 0.75rem;
   --tactil: 44px;
   --tactil-gran: 56px;
+  --tactil-minim: 24px;         /* T-DX-320: l'objectiu més petit que es dona per bo (WCAG 2.5.8): caselles, resums i camins */
   --amplada-max: 1200px;
   --amplada-ample: 1440px;      /* T-DX-57: llistats de l'administració i conciliació */
   --amplada-tauleta: 45rem;     /* T-DX-57: el cos a la tauleta */
@@ -433,7 +434,18 @@ img { max-width: 100%; display: block; }
 }
 .salt:focus { transform: none; }
 
+/* T-DX-315 (§6.34): el destí d'un enllaç amb àncora es veu. Una vora d'accent i un fons suau, sense moviment: l'avís «tens 3 pagaments a revisar» porta a l'element, i l'element es nota.
+   El contenidor principal i el salt al contingut no es ressalten: la pàgina sencera no és «un element». */
+:target:not(main) {
+  outline: var(--v-activa) solid var(--c-accent-vora); outline-offset: var(--e-1); border-radius: var(--r-m);
+  background-color: var(--c-pindola); scroll-margin-top: calc(var(--capcalera-alcada) + var(--e-4));
+}
+:is(h1, h2, h3):target + .taula { outline: var(--v-activa) solid var(--c-accent-vora); outline-offset: var(--e-1); }
+
 .codi { font-family: var(--f-codi); font-weight: var(--p-normal); font-size: 0.95em; overflow-wrap: anywhere; } /* T-DX-48: una clau o referència llarga no desborda a 320 px */
+/* T-DX-316 (§6.35): marca de versió al peu, discreta, només a la demo i al servidor de proves */
+.marca-versio { margin: var(--e-5) var(--e-4); font-size: var(--t-xs); color: var(--c-text-2); text-align: center; }
+@media (min-width: 1024px) { .amb-barra-lateral > .marca-versio { grid-column: 1 / -1; } }
 /* T-DX-57 (§15.4, D7): xifres tabulars amb la lletra del text; el monoespai és per a codis (número de soci, referència, rebut) */
 .import { font-weight: var(--p-mitja); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Sentit d'un moviment (T-M04-15, B8): el color acompanya el signe «+» o «−», mai sol */
@@ -511,6 +523,12 @@ img { max-width: 100%; display: block; }
   font-size: var(--t-s); font-weight: var(--p-semi);
 }
 .etiqueta-seccio::before { content: ""; width: var(--e-4); height: 2px; border-radius: 2px; background: currentColor; }
+/* T-DX-320: l'enllaç del camí (un enllaç dins l'etiqueta) fa, com a mínim, l'objectiu més petit */
+.etiqueta-seccio a { display: inline-flex; align-items: center; min-height: var(--tactil-minim); }
+/* T-DX-320: una casella o un botó de ràdio sense classe de la peça (un formulari de Django per defecte) i un resum sense estil propi
+   fan, com a mínim, 24 px; les peces amb mida pròpia (`.casella`, `.camp`) hi guanyen per especificitat; els ocults, no. */
+:where(input[type="checkbox"], input[type="radio"]):not(.visualment-amagat) { width: var(--tactil-minim); height: var(--tactil-minim); }
+summary { min-height: var(--tactil-minim); }
 
 .caixa-imatge {
   position: relative; overflow: hidden;
@@ -796,15 +814,15 @@ img { max-width: 100%; display: block; }
   display: flex; gap: var(--e-2); align-items: center; min-height: var(--tactil); font-weight: var(--p-normal);
 }
 .camp label:not(.casella) > :is(input[type="radio"], input[type="checkbox"]):not(.visualment-amagat) {
-  flex-shrink: 0; width: var(--icona); height: var(--icona); margin: 0; accent-color: var(--c-mari);
+  flex-shrink: 0; width: var(--tactil-minim); height: var(--tactil-minim); margin: 0; accent-color: var(--c-mari);
 }
 /* T-DX-207: el mateix aire a dalt i a baix de l'etiqueta: una casella d'una línia fa els 44 px amb el text al mig, i una
    de dues o més línies, el mateix aire, perquè l'espai entre caselles no depengui de quantes línies té l'etiqueta. */
 .casella { display: flex; gap: var(--e-2); align-items: flex-start; min-height: var(--tactil); padding-block: calc((var(--tactil) - 1lh) / 2); }
-.casella input { width: var(--icona); height: var(--icona); margin: var(--e-1) 0 0; accent-color: var(--c-mari); }  /* sense el marge lateral del navegador: el quadre, a la vora dels camps (T-DX-206) */
+.casella input { width: var(--tactil-minim); height: var(--tactil-minim); margin: 0; accent-color: var(--c-mari); }  /* sense el marge lateral del navegador: el quadre, a la vora dels camps (T-DX-206) */
 /* T-DX-206: l'ajuda d'una casella, com la d'un camp (--t-s), sagnada sota el text de l'etiqueta i pujada dins
    l'aire de sota de l'etiqueta (T-DX-207), perquè no quedi a mig camí de la casella següent; els clics passen a l'etiqueta. */
-.casella-ajuda { margin: calc(var(--e-2) * -1) 0 0; padding-inline-start: calc(var(--icona) + var(--e-2)); font-size: var(--t-s); color: var(--c-text-2); pointer-events: none; }
+.casella-ajuda { margin: calc(var(--e-2) * -1) 0 0; padding-inline-start: calc(var(--tactil-minim) + var(--e-2)); font-size: var(--t-s); color: var(--c-text-2); pointer-events: none; }
 /* Selector de persones amb cerca (T-DX-205, P-880 = B, decisió 112; design-system §6.32). La interfície no filtra res:
    el mínim de 3 lletres o el número, els 10 resultats i el permís els aplica el servidor. */
 .selector-persones { display: grid; gap: var(--e-2); min-inline-size: 0; max-inline-size: var(--amplada-formulari); /* T-DX-209: com els camps d'un formulari */ margin: 0; padding: 0; border: 0; }

@@ -6,6 +6,9 @@
 {% block zona %}{% if area == "admin" %}admin{% else %}soci{% endif %}{% endblock %}
 {% block titol_zona %}{% if area == "admin" %}{% translate "Administració" %}{% else %}{% translate "Àrea de socis" %}{% endif %}{% endblock %}
 {% block inici %}{{ login_url }}{% endblock %}
+{# T-DX-319 (revisió 18/12): l'entrada d'administració no porta el menú ni el peu de la web pública (el menú és de qui visita la web). #}
+{% block menu_public %}{% if area != "admin" %}{{ block.super }}{% endif %}{% endblock %}
+{% block peu_public %}{% if area != "admin" %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
   <h1>{% translate "La sessió ha caducat" %}</h1>
   <div class="avis avis-avis" role="alert">{% translate "Per seguretat, torna a entrar. Si estaves omplint un formulari, no s'ha desat." %}</div>

@@ -134,6 +134,11 @@ switch ($Tunel) {
         & docker compose @Perfils rm -sf tunel tunel-fix *> $null
     }
 }
+# La marca de versió del peu (T-DX-316): el commit curt i la data d'aquest portàtil. Sense Git, no hi és.
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $versio = (& git log -1 --format='%h|%cd' --date=format:'%d/%m/%Y') -split '\|'
+    if ($LASTEXITCODE -eq 0 -and $versio.Count -eq 2) { $Adreces += @("APP_COMMIT=$($versio[0])", "APP_BUILT_AT=$($versio[1])") }
+}
 Desa 'adreca.env' $Adreces
 
 # 6. Aplicació, base de dades, cua, bústia i Caddy

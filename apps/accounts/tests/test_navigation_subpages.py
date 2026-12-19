@@ -112,10 +112,11 @@ def test_screens_opened_from_an_activity_mark_its_list(login_as, make_admin):  #
 @pytest.mark.django_db
 def test_the_settings_index_lists_the_same_entries_as_the_menu_group(login_as, make_admin):  # noqa: F811
     """T-DX-236 (P1-10): el grup es diu «Configuració» i l'índex d'ajustos enllaça, a més dels
-    apartats, les altres entrades del grup que el compte veu (textos legals, cost d'ús)."""
+    apartats, les altres entrades del grup que el compte veu (textos legals). El cost d'ús és des de
+    la T-DX-322 al grup «Material» i ja no hi surt."""
     html = login_as(make_admin("administrator"), AREA_ADMIN).get(reverse("administration:settings"))
     html = html.content.decode()
     main = html[html.index("<main") : html.index("</main>")]
-    for name in ("administration:legal_texts", "administration:equipment_usage_rates"):
-        assert f'href="{reverse(name)}"' in main, name
+    assert f'href="{reverse("administration:legal_texts")}"' in main
+    assert f'href="{reverse("administration:equipment_usage_rates")}"' not in main
     assert "Configuració" in html

@@ -251,7 +251,27 @@ MAP = {
         "templates/activities/certification_import.html",
         "templates/activities/research_document_form.html",
     ),
+    "test_inici_admin_botons_dx314.py": (
+        "templates/accounts/admin_home.html",
+        "templates/accounts/_admin_nav.html",
+        "static/css/comptes.css",
+    ),
+    "test_ressaltat_dx315.py": (
+        "static/css/tokens.css",
+        "templates/payments/payments.html",
+        "templates/payments/_safata.html",
+        "templates/activities/catalogue.html",
+    ),
+    "test_marca_versio_dx316.py": (
+        "templates/base.html",
+        "apps/core/version.py",
+        "static/css/tokens.css",
+    ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
+    "test_matriu_color_dx313.py": (
+        "static/css/avisador.css",
+        "templates/core/permission_matrix.html",
+    ),
     "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
     "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),
     "test_activitats_medi_ambient.py": (
@@ -384,6 +404,15 @@ MAP = {
     "test_activitats_duplicar.py": (
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
+    ),
+    "test_pastilla_dx318.py": (
+        "static/css/comptes.css",
+        "static/css/tokens.css",
+        "templates/activities/_activity_status.html",
+    ),
+    "test_objectius_dx320.py": (
+        "static/css/tokens.css",
+        "templates/core/setting_detail.html",
     ),
     "test_activitats_admin.py": (
         "apps/activities/views/*",
@@ -834,6 +863,12 @@ MAP = {
         "templates/members/_birth_date_notice.html",
         "templates/members/personal_profile.html",
     ),
+    "test_menu_fase_a.py": (
+        "apps/accounts/navigation.py",
+        "templates/accounts/_admin_nav.html",
+        "templates/accounts/admin_home.html",
+        "static/css/comptes.css",
+    ),
     "test_navegacio.py": (
         "apps/accounts/navigation.py",
         "static/js/menu-admin.js",
@@ -854,6 +889,12 @@ MAP = {
         "static/css/oleaje.css",
     ),
     "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
+    "test_entrada_admin_dx319.py": (
+        "templates/accounts/login.html",
+        "templates/accounts/login_totp.html",
+        "templates/accounts/session_expired.html",
+        "templates/website/_chrome_peu.html",
+    ),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
     "test_capcalera_publica_dx244.py": (
         "templates/base.html",
@@ -955,6 +996,11 @@ MAP = {
         "templates/previews/calendari.html",
         "static/css/horario.css",
         "apps/previews/screens/calendari.py",
+    ),
+    "test_solapes_390_dx317.py": (
+        "static/css/solapas.css",
+        "static/js/solapas.js",
+        "templates/base.html",
     ),
     "test_solapas.py": (
         "static/js/solapas.js",

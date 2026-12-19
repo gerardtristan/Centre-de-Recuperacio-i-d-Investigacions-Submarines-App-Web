@@ -39,7 +39,7 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
 
     login_admin(page, live_server.url, treasurer.login)
     # Hi arriba pel menú (T-DX-47): l'entrada només surt amb B6.
-    entry = menu_entry(page, "Pagaments: llistat")
+    entry = menu_entry(page, "Pagaments")
     entry.click()
     expect(page.get_by_role("heading", name="Llistat de pagaments")).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:payments_list')}")

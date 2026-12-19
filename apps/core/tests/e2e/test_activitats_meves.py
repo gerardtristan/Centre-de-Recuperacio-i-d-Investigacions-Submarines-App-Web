@@ -41,6 +41,8 @@ def test_a_member_sees_her_activities(page, live_server, transactional_db, revie
     page.goto(f"{live_server.url}{reverse('activities:mine')}")
     expect(page.get_by_role("heading", name="Sortida inventada meva")).to_be_visible()
     expect(page.get_by_text("Pendent de pagament")).to_be_visible()
+    # T-DX-321: el catàleg és a un clic també amb inscripcions.
+    expect(page.get_by_role("link", name="Mira els cursos i les sortides")).to_be_visible()
     review("meves-activitats")
 
 

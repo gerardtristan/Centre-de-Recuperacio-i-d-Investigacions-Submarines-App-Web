@@ -36,11 +36,9 @@
     {% if member and current != "members:card" %}{% has_pending_fee as pending %}{% may_request_new_card member as renew %}
     <div class="ramillete-qr">
       <a class="boto ramillete-qr-mostra" href="{% url 'members:card' %}#qr">{% icona "qr-code" %}{% translate "Mostra el QR" %}</a>
-      {% if pending or renew %}<button class="boto ramillete-qr-mes" type="button" aria-expanded="false" aria-controls="ramillete-qr-menu" aria-label="{% translate 'Més accions del carnet' %}" data-desplega="flotant">{% icona "chevron-down" %}</button>
-      <ul class="ramillete-qr-menu" id="ramillete-qr-menu" hidden>
-        {% if pending %}<li><a href="{% url 'members:fees' %}">{% icona "wallet" %}{% translate "Paga ara" %}</a></li>{% endif %}
-        {% if renew %}<li><a href="{% url 'members:card' %}#carnet-nou">{% icona "rotate-ccw" %}{% translate "Demana un carnet nou" %}</a></li>{% endif %}
-      </ul>{% endif %}
+      {# T-DX-312 (document del propietari, p. 15): les accions del carnet són directes. Un menú amb un sol element no ho és: pagar o demanar un carnet nou no surten mai alhora (RN-M01-25), i cada una és un enllaç. #}
+      {% if pending %}<a class="boto boto-petit ramillete-qr-accio" href="{% url 'members:fees' %}">{% icona "wallet" %}{% translate "Paga ara" %}</a>{% endif %}
+      {% if renew %}<a class="boto boto-petit ramillete-qr-accio" href="{% url 'members:card' %}#carnet-nou">{% icona "rotate-ccw" %}{% translate "Demana un carnet nou" %}</a>{% endif %}
     </div>{% endif %}
     <ul class="ramillete-entrades">
       {% for e in nav.main %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}</a></li>{% endfor %}
