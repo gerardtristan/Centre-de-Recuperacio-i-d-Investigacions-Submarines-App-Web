@@ -1056,6 +1056,12 @@ MAP = {
         "apps/payments/payment_admin_views.py",
         "templates/payments/review_close.html",
     ),
+    # T-DX-266b (P-1006 B): targeta o Bizum en lligar una notificació sense intent.
+    "test_notificacio_lligada_dx266b.py": (
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/event_review.html",
+    ),
     # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
     "test_codis_fora_p12b.py": (
         "apps/dashboard/indicators.py",
