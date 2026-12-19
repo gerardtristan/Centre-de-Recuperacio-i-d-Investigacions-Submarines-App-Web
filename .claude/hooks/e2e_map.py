@@ -807,6 +807,12 @@ MAP = {
         "templates/members/_birth_date_notice.html",
         "templates/members/personal_profile.html",
     ),
+    "test_menu_fase_a.py": (
+        "apps/accounts/navigation.py",
+        "templates/accounts/_admin_nav.html",
+        "templates/accounts/admin_home.html",
+        "static/css/comptes.css",
+    ),
     "test_navegacio.py": (
         "apps/accounts/navigation.py",
         "static/js/menu-admin.js",

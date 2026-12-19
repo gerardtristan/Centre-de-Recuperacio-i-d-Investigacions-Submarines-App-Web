@@ -153,6 +153,7 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
         [
             "Socis",
             "Activitats",
+            "Material",  # T-DX-322
             "Quotes i tresoreria",
             "Pagaments",
             "Importacions",

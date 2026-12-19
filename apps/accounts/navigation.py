@@ -335,10 +335,10 @@ ENTRIES = (
     # T-DX-49: les pantalles que s'obren des d'una entrada la deixen marcada com a actual.
     (
         "administration:equipment_reports",
-        _("Material: informes"),
+        _("Informes"),
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
-    ("administration:equipment_usage_rates", _("Cost d'ús del material"), ()),  # T-M03-22; DISSENY
+    ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
         "administration:expenses_without_invoice",
@@ -518,8 +518,12 @@ GROUPS = (
             "administration:activity_reports",  # T-M02-24b: DISSENY
             "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:research_document_upload",  # T-DX-306 (P-545): AC14 amb edició
-            "administration:equipment_reports",  # 03: DISSENY
         ),
+    ),
+    (
+        _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
+        "sliders-horizontal",
+        ("administration:equipment_reports", "administration:equipment_usage_rates"),
     ),
     (
         _("Quotes i tresoreria"),
@@ -587,7 +591,6 @@ GROUPS = (
         (
             "administration:settings",
             "administration:legal_texts",  # T-DX-236 (P1-10)
-            "administration:equipment_usage_rates",  # T-M03-22; lloc per revisar amb DISSENY
             "administration:previews:index",
         ),
     ),

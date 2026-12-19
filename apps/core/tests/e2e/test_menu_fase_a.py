@@ -1,0 +1,50 @@
+"""El menú d'administració després de la fase A del mapa de funcions per perfil
+(`docs/plans/mapa-funcions-per-perfil.md` §7.2 i §8.1): els grups i els noms de les entrades, amb
+tots els grups oberts, a 1280 i 390 px. Només dades inventades."""
+
+import pytest
+from django.conf import settings
+from playwright.sync_api import expect
+
+from .conftest import CAPTURES, login_admin, make_admin
+
+pytestmark = pytest.mark.e2e
+
+ADMIN = settings.ADMIN_URL_PATH
+OPEN_ALL = "document.querySelectorAll('#barra-lateral details').forEach((d) => { d.open = true; })"
+
+
+def groups_and_entries(sidebar):
+    """{nom del grup: [noms de les entrades]} tal com es veu al menú."""
+    return sidebar.evaluate(
+        """(nav) => Object.fromEntries([...nav.querySelectorAll('details')].map((d) => [
+            d.querySelector('summary').textContent.trim(),
+            [...d.querySelectorAll('a')].map((a) => a.textContent.trim()),
+        ]))"""
+    )
+
+
+def shoot_menu(page, live_server, request, name):
+    """El menú sencer (tots els grups oberts) a 1280 i a 390 px, per a la revisió."""
+    sidebar = page.locator("#barra-lateral")
+    folder = CAPTURES / request.node.name
+    for width in (1280, 390):
+        page.set_viewport_size({"width": width, "height": 1900})
+        page.goto(f"{live_server.url}/{ADMIN}/")
+        if width < 600:
+            page.get_by_role("button", name="Menú").click()
+        page.evaluate(OPEN_ALL)
+        sidebar.screenshot(path=folder / f"{name}-{width}.png")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    return sidebar
+
+
+def test_the_material_group_has_its_two_entries(page, live_server, transactional_db, request):
+    """T-DX-322: «Material» (Informes i Cost d'ús) és un grup, entre «Activitats» i els diners."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-material")
+    menu = groups_and_entries(sidebar)
+    assert menu["Material"] == ["Informes", "Cost d'ús"]
+    assert "Informes" not in menu["Activitats"]
+    expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")

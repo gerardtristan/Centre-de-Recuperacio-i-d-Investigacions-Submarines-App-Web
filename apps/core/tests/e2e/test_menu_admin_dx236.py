@@ -31,7 +31,7 @@ def test_the_menu_marks_where_a_screen_opens_from(page, live_server, transaction
     expect(current).to_have_text("Ajustos")
     main = page.get_by_role("main")
     expect(main.get_by_role("link", name="Textos legals")).to_be_visible()
-    expect(main.get_by_role("link", name="Cost d'ús del material")).to_be_visible()
+    expect(main.get_by_role("link", name="Cost d'ús")).to_have_count(0)  # T-DX-322: és a «Material»
     review("menu-ajustos")
 
     menu_entry(page, "Textos legals").click()
