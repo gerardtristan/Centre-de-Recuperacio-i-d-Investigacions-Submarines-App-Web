@@ -887,3 +887,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-321](T-DX-321.md) | «Les meves activitats» ensenya sempre l'enllaç al catàleg | 19/12/2026 02:09 | 6f900802 | e2e nova | [A comprovar] |
 | [T-DX-322](T-DX-322.md) | El menú té un grup «Material» | 19/12/2026 02:17 | f9d50d55 | e2e nova | [A comprovar] |
 | [T-DX-323](T-DX-323.md) | «Importació de titulacions» és a «Activitats» | 19/12/2026 02:23 | f4785386 | e2e nova | [A comprovar] |
+| [T-DX-324](T-DX-324.md) | Els diners del menú, en tres grups per feina | 19/12/2026 02:30 | 8f6bba3a | e2e nova | [A comprovar] |
