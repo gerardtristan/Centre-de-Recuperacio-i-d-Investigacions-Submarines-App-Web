@@ -544,7 +544,7 @@ TAB_SETS = {
         (
             ("administration:licences", _("Llistat")),
             ("administration:licences_unconfirmed", _("Per confirmar")),
-            ("administration:licence_bulk_confirm", _("De la fitxa")),
+            ("administration:licence_bulk_confirm", _("Registres de la fitxa")),
         ),
     ),
 }

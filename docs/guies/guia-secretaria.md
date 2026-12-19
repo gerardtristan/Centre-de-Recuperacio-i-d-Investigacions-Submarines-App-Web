@@ -45,7 +45,7 @@ A **Altes i sol·licituds**, pestanya **Canvis i baixes** (menú «Persones»), 
 - Ningú no pot resoldre una sol·licitud seva.
 
 ## 6. Llicències de la fitxa per confirmar
-A **Llicències**, pestanya **De la fitxa** (menú «Persones»), surten les caducitats d'any natural que cal confirmar. Marca les correctes i prem **Confirma les seleccionades**.
+A **Llicències**, pestanya **Registres de la fitxa** (menú «Persones»), surten les caducitats d'any natural que cal confirmar. Marca les correctes i prem **Confirma les seleccionades**.
 
 La tramitació a la federació, els venciments i la resta del mòdul de llicències són a la [guia de llicències](guia-secretaria-llicencies.md).
 

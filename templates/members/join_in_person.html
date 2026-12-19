@@ -13,15 +13,15 @@
   {% else %}
     {% if done %}
       {% if done.already_pending %}
-        <div class="avis avis-avis" role="status"><strong>{% translate "No s'ha creat cap sol·licitud nova" %}</strong>{% translate "Aquesta persona ja té una sol·licitud d'alta pendent. Revisa-la a Sol·licituds." %}</div>
+        <div class="avis avis-avis" role="status"><strong>{% translate "No s'ha creat cap sol·licitud nova" %}</strong>{% translate "Aquesta persona ja té una sol·licitud d'alta pendent. Revisa-la a Altes i sol·licituds, pestanya Altes." %}</div>
       {% else %}
-        <div class="avis avis-ok" role="status"><strong>{% translate "Sol·licitud desada" %}</strong>{% translate "Queda pendent de revisar a Sol·licituds." %}</div>
+        <div class="avis avis-ok" role="status"><strong>{% translate "Sol·licitud desada" %}</strong>{% translate "Queda pendent de revisar a Altes i sol·licituds, pestanya Altes." %}</div>
         {% if done.duplicate %}
           <div class="avis avis-avis" role="status"><strong>{% translate "Possible duplicat" %}</strong>{% translate "Coincideix el document, el correu o el nom i el telèfon amb una persona registrada. La sol·licitud porta l'avís: revisa-ho abans d'aprovar-la." %}</div>
         {% endif %}
       {% endif %}
     {% endif %}
-    <p class="text-2">{% translate "La sol·licitud queda pendent de revisar a Sol·licituds." %}</p>
+    <p class="text-2">{% translate "La sol·licitud queda pendent de revisar a Altes i sol·licituds, pestanya Altes." %}</p>
     <div class="amb-columna-lateral lateral-formulari">
       {% include "_errata.html" %}
       <div class="columna-principal">{% include "members/_join_form.html" with in_person=True errata_outside=True %}</div>
