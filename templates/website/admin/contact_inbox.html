@@ -13,9 +13,6 @@
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
-  {% if can_manage_reasons %}
-    <div class="accions"><a class="boto boto-text" href="{% url 'administration:website_contact_reasons' %}">{% translate "Motius de contacte" %}</a></div>
-  {% endif %}
 
   {% if reasons %}
     <form class="formulari barra-filtres" method="get" action="{% url 'administration:website_contact' %}" novalidate>

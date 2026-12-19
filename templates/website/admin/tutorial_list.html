@@ -6,10 +6,10 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Ajuda de la web" %}</p>
     <h1>{% translate "Tutorials" %}</h1>
-    {% if can_write %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_tutorial_add' %}">{% translate "Tutorial nou" %}</a></div>{% endif %}{# T-DX-151: l'acció del llistat, a la capçalera (§5.3) #}
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
   <p class="text-2">{% translate "A l'ajuda només surten els publicats. Un tutorial retirat no s'esborra: es pot tornar a publicar." %}</p>
+  {% if can_write %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_tutorial_add' %}">{% translate "Tutorial nou" %}</a></div>{% endif %}{# T-DX-333: l'acció del llistat, sota la tira i abans de la llista (§6.1, pestanyes d'una entrada) #}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
