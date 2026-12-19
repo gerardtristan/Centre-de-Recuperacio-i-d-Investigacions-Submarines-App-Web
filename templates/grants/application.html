@@ -5,8 +5,9 @@
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Sol·licitud d'ajut" %}</p>
-    <h1>{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %}</h1>
-    <p class="text-2"><a href="{% url 'administration:grant_call' call.pk %}">{{ call }}</a> · {% include "grants/_estat.html" %}</p>
+    {# L'estat va dins del títol, com a la fitxa d'una alta: sense «·» que quedi sol a 390 px. #}
+    <h1>{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %} {% include "grants/_estat.html" %}</h1>
+    <p class="text-2"><a href="{% url 'administration:grant_call' call.pk %}">{{ call }}</a></p>
   </header>
   {% include "grants/_missatges.html" %}
 
