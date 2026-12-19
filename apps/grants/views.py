@@ -406,7 +406,7 @@ def _post_after_submission(request, application, action):
             application, **_cleaned(ExtensionForm(data)), by=by
         )
     else:
-        income.record_income(application, **_cleaned(IncomeForm(data)), by=by)
+        income.record_grant_income(application, **_cleaned(IncomeForm(data)), by=by)
     messages.success(request, DONE[action])
     return None
 

@@ -61,7 +61,7 @@ def test_t_m09a_13_from_the_call_to_the_linked_expenses(make_admin):  # noqa: F8
 
     # L'ingrés de l'ajut: a la 04, al departament, sense cap activitat (RN-M09-08).
     bank = TreasuryAccount.objects.get(name="Banc principal")
-    advance = income.record_income(
+    advance = income.record_grant_income(
         granted, amount_cents=120000, account=bank, value_date=datetime.date(2027, 7, 1),
         by=treasurer,
     )  # fmt: skip
