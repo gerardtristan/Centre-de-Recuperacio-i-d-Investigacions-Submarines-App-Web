@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 19/12/2026 23:50 | c6d018a7 | 42 unitàries noves; `tools/verifica.py` [A comprovar] | [A comprovar] |
+| 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves; `tools/verifica.py` [A comprovar] | [A comprovar] |
 
 **En tres línies:** la cua de feina de l'Inici d'administració (T-DX-334, #881) vol dir a la secretaria i al tresorer quantes coses els esperen. Quatre d'aquestes xifres no existien: homologacions pendents, socis impagats, remeses per enviar i línies del banc sense conciliar. Ara cada app que té les dades en sap dir el nombre, i només a qui pot obrir la llista.
 
