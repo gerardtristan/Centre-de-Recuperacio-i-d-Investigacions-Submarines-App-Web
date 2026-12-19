@@ -1,0 +1,3 @@
+{% load i18n %}{# Pestanyes d'una entrada del menú (T-DX-331; mapa de funcions §7.2, fase B; sistema de disseny §6, «Pestanyes»). Cada pestanya és una pantalla completa: un enllaç, sense JavaScript. #}
+{# El servidor només dibuixa les pestanyes dels permisos del compte (apps/accounts/navigation.py, `AdminNav.tabs`); amagar-ne una no és cap control: cada vista torna a comprovar el seu permís. Amb una sola pestanya visible no es dibuixa res. #}
+{% with tabs=admin_nav.tabs %}{% if tabs %}<nav class="pestanyes" aria-label="{% translate "Pestanyes d'aquesta secció" %}">{% for tab in tabs %}<a class="pestanya" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}</nav>{% endif %}{% endwith %}

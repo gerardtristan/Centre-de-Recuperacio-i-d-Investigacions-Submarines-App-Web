@@ -59,12 +59,10 @@ def test_admin_menu_follows_the_permissions_and_logs_out_with_the_keyboard(
     expect(page.get_by_role("link", name="Registre d'activitat")).to_have_count(0)
     expect(page.get_by_role("link", name="Comptes d'administrador")).to_have_count(0)
     # P-193 (095, B): la Secretaria té A4 «Cons.» (només «té mètode: sí/no»), i per tant l'entrada.
-    expect(page.get_by_role("link", name="Mètodes i mandats").first).to_be_visible()
+    expect(page.get_by_role("link", name="Mandats i campanya").first).to_be_visible()
     expect(page.get_by_role("link", name="Conciliació", exact=True)).to_have_count(0)  # T1
-    # A4 «Cons.»
-    expect(page.get_by_role("link", name="Campanya de mandats").first).to_be_visible()
     expect(page.get_by_role("link", name="Pagaments", exact=True)).to_have_count(0)  # B6
-    expect(page.get_by_role("link", name="Remeses", exact=True)).to_have_count(0)  # B3
+    expect(page.get_by_role("link", name="Remeses i retornats")).to_have_count(0)  # B3
     expect(page.get_by_role("link", name="Pantalles en construcció")).to_have_count(0)  # DX1
     menu_entry(page, "Llistat de socis").click()
     expect(page.get_by_role("heading", name="Llistat de socis")).to_be_visible()
