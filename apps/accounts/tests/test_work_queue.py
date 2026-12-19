@@ -172,14 +172,11 @@ def test_the_president_sees_the_joins_and_changes_and_keeps_the_cards(make_admin
     assert 'class="graella-targetes inici-admin"' in home(account)  # encara no té la cua sencera
 
 
-def test_the_web_manager_sees_the_pages_in_draft_that_the_list_shows(make_admin):  # noqa: F811
+def test_the_web_manager_has_no_queue_yet_and_keeps_the_cards(make_admin):  # noqa: F811
+    """Els missatges de contacte són de la secretaria (WP5) i una pàgina sense publicar és un
+    inventari, no feina: sense xifres reals, una cua que diu «Res pendent ara» enganyaria."""
+    a_message()
     Page.objects.create(slug="prova-esborrany", title="Prova en esborrany")
-    Page.objects.create(slug="prova-publicada", title="Prova publicada", status="published")
     account = make_admin(R.COMMUNICATIONS_MANAGER)
-    drafts = Page.objects.filter(status=Page.Status.DRAFT).count()
-    found = queue(account)
-    count, url = next(v for k, v in found.items() if k.startswith("pàgin"))
-    assert count == drafts and url == reverse("administration:website_pages")
-    listed = admin_client(account).get(url).content.decode()
-    assert "Prova en esborrany" in listed
-    assert 'id="accions-habituals"' in home(account)
+    assert 'id="cua-de-feina"' not in home(account)
+    assert 'class="graella-targetes inici-admin"' in home(account)

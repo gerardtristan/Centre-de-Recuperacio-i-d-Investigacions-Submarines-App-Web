@@ -52,10 +52,10 @@ PROFILES = {
     R.TREASURER: ("review", "events", "receipts", "returns", "no_invoice"),
     # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
     R.ADMINISTRATOR: ("review", "events", "receipts"),
-    # T-DX-335: dos perfils amb part de la cua (president: altes i canvis; web: missatges i
-    # pàgines en esborrany). Els falta alguna font: no són a COMPLETE.
+    # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
+    # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
+    # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
     R.PRESIDENT: ("joins", "changes"),
-    R.COMMUNICATIONS_MANAGER: ("contact", "drafts"),
 }
 # Les pantalles que cada perfil comença més sovint, a un clic de l'Inici (revisió de la #881): el
 # que l'Inici d'abans ja portava en un clic, que la cua (el que espera) no cobreix.
@@ -66,7 +66,6 @@ SHORTCUTS = {
         "administration:payments_list",
         "administration:expense_new",
     ),
-    R.COMMUNICATIONS_MANAGER: ("administration:website_pages", "administration:website_news"),
 }
 # Un compte només perd les targetes del menú si TOTS els seus rols tenen la cua sencera: un rol
 # sense cua (material, cursos…) continua necessitant-les.
@@ -84,8 +83,8 @@ def sources() -> dict[str, Source]:
     from apps.members.models import MemberRequest
     from apps.payments import payment_admin_views, return_views, reviews
     from apps.payments.models import PaymentAttempt
-    from apps.website import contact, pages
-    from apps.website.models import ContactMessage, Page
+    from apps.website import contact
+    from apps.website.models import ContactMessage
 
     pending = MemberRequest.Status.PENDING
     return {
@@ -123,11 +122,6 @@ def sources() -> dict[str, Source]:
             lambda account: (
                 contact.visible_to(account).filter(status=ContactMessage.Status.NEW).count()
             ),
-        ),
-        "drafts": Source(
-            "administration:website_pages",
-            ngettext_lazy("pàgina en esborrany", "pàgines en esborrany", "n"),
-            lambda account: pages.editable(account).filter(status=Page.Status.DRAFT).count(),
         ),
         "review": Source(
             "administration:payments_list",
