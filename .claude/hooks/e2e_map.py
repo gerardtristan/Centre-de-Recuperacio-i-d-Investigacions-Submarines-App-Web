@@ -224,6 +224,12 @@ MAP = {
         "templates/accounts/_admin_nav.html",
         "static/css/comptes.css",
     ),
+    "test_ressaltat_dx315.py": (
+        "static/css/tokens.css",
+        "templates/payments/payments.html",
+        "templates/payments/_safata.html",
+        "templates/activities/catalogue.html",
+    ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_matriu_color_dx313.py": (
         "static/css/avisador.css",

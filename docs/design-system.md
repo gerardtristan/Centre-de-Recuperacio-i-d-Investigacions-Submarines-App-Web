@@ -777,6 +777,15 @@ Una pàgina de només consulta amb les dades de medi ambient de totes les activi
 - **Navegació:** entrada «Resultats ambientals» al grup «Activitats» del menú de l'administració, per a qui té AC14 (la junta inclosa, amb «Cons.»). Dins de la fitxa d'una sortida, l'enllaç del mateix nom porta als resultats d'aquella sortida.
 - **Encara no:** filtres per any o per projecte i exportació; es farien si la junta els demana.
 
+### 6.34 Ressaltat de destinació (T-DX-315, document del propietari, p. 1 i 6)
+Quan un enllaç porta a una part d'una pàgina (`pàgina/#àncora`), l'element de destí es veu: una vora d'accent de `--v-activa` (`--c-accent-vora`) amb un fons suau (`--c-pindola`) i, en arribar, el navegador el deixa sota la capçalera (`scroll-margin-top`). Cap peça nova, cap classe i cap moviment: és una regla global de `tokens.css` sobre `:target`, així que qualsevol element amb `id` que un enllaç apunti queda ressaltat sense fer res més.
+- **Excepció:** `main` (el salt «Vés al contingut» porta a `#contingut`) no es ressalta; la pàgina sencera no és «un element».
+- **Un títol:** si l'àncora és un títol (`h1`, `h2` o `h3`) i el que hi ha just a sota és una `taula`, la taula també porta la vora: l'avís «3 pagaments a revisar» ressalta el títol i la taula que ha de mirar la persona.
+- **Com es fa servir:** posa un `id` a l'element on ha d'aterrar l'enllaç i afegeix `#id` a l'enllaç. Avui: els comptadors de la safata «Per revisar» (`payments/_safata.html` → `payments/payments.html`) i l'enllaç «Canvia'l» o «Mira'l» de l'ajust general de requisits del catàleg d'activitats (→ `#valor`, la llista de dades de la fitxa de l'ajust).
+- **Seguretat i privacitat:** és només presentació. Un `id` no dona accés a res; el servidor continua exigint el permís de la pàgina de destí, i l'enllaç ja només es mostra a qui el pot obrir.
+- **Estats:** sense àncora a l'adreça, res no es ressalta; amb una àncora que no existeix a la pàgina, tampoc (el navegador no troba cap destí). Amb «Reduir moviment» no canvia res, perquè no hi ha cap animació. La vora és un `outline`: no afegeix ni amplada ni desplaçament, i a 390 px no fa aparèixer cap barra horitzontal (ho comprova l'e2e).
+- **Contrast:** la vora és `--c-accent-vora` (4,0:1 sobre la boira al clar; el daurat al fosc), el mateix valor que les vores d'accent d'altres peces.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
