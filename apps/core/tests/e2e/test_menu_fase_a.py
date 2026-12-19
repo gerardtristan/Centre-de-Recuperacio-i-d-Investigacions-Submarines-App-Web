@@ -87,6 +87,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Despesa nova",
         "Despeses sense factura",
         "Tancament de períodes",
+        "Convocatòries d'ajut",  # T-DX-329
         "Calendari d'ajuts",
     ]
     assert "Quotes i tresoreria" not in menu
