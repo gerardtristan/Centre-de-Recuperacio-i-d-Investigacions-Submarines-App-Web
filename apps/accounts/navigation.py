@@ -226,13 +226,13 @@ ENTRIES = (
     ("administration:join_in_person", _("Alta presencial"), ()),
     (
         "administration:member_requests",
-        _("Sol·licituds de socis"),
+        _("Sol·licituds de canvi i baixa"),
         ("administration:member_request_detail",),
     ),
     # T-DX-100: un nom que no es confongui amb «Llicències per confirmar» del 06.
     (
         "administration:licence_bulk_confirm",
-        _("Llicències de la fitxa per confirmar"),
+        _("Llicències per confirmar (fitxa)"),
         (),
     ),
     (
@@ -466,7 +466,7 @@ ENTRIES = (
         ),
     ),
     ("administration:account_create", _("Crea un compte d'administrador"), ()),  # R18-11 (P-1107)
-    ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
+    ("administration:orphans", _("Elements sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
     (

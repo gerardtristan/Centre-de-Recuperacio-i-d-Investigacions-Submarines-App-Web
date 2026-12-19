@@ -92,7 +92,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
 
 
 def test_access_and_rgpd_and_guest_links(page, live_server, transactional_db, request):
-    """T-DX-325: «Accés i RGPD» al lloc de «Seguretat i RGPD»; els enllaços de convidat, a «Socis»."""
+    """T-DX-325: «Accés i RGPD» i els enllaços de convidat amb «Socis»."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-acces")
@@ -116,3 +116,15 @@ def test_the_types_are_configuration(page, live_server, transactional_db, reques
     )
     assert "Tipus de soci" not in menu["Socis"]
 
+
+def test_three_clearer_names(page, live_server, transactional_db, request):
+    """T-DX-327: els tres noms que es confonien, al menú."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-noms")
+    menu = groups_and_entries(sidebar)
+    assert "Llicències per confirmar (fitxa)" in menu["Socis"]
+    assert "Sol·licituds de canvi i baixa" in menu["Socis"]
+    assert "Elements sense responsable" in menu["Accés i RGPD"]
+    sidebar.get_by_role("link", name="Elements sense responsable").click()
+    expect(page).to_have_title("Elements sense responsable · C.R.I.S.")
