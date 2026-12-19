@@ -5,6 +5,7 @@ entrades germanes que passen a ser pestanyes d'una sola entrada del menú d'admi
 import re
 
 import pytest
+from django.template.loader import get_template
 from django.urls import reverse
 
 from apps.accounts.navigation import GROUPS, TAB_SETS
@@ -120,3 +121,15 @@ def test_every_tab_route_is_in_the_menu_list_of_its_group():
         assert tabs[0][0] == key
         assert len({route for route, _text in tabs}) == len(tabs)
         assert not ({route for route, _text in tabs[1:]} & names)
+
+
+def test_the_in_person_page_does_not_send_to_an_entry_that_no_longer_exists(login_as, make_admin):  # noqa: F811
+    """T-DX-331 (revisió de la #878): els missatges de l'alta presencial deien «revisar a
+    Sol·licituds», una entrada que ja no existeix; ara diuen on és de veritat."""
+    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    page = client.get(reverse("administration:join_in_person")).content.decode()
+    assert "Altes i sol·licituds, pestanya Altes" in page
+    # També els missatges de després de desar, que només surten amb una alta feta
+    source = get_template("members/join_in_person.html").template.source
+    assert "a Sol·licituds" not in source
+    assert source.count("Altes i sol·licituds, pestanya Altes") == 3

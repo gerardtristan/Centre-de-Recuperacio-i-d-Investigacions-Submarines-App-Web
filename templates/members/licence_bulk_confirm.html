@@ -16,7 +16,7 @@
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
-  <p class="text-2">{% translate "Registres de llicència sense data de caducitat (per exemple, els importats de Cluber). Marca només les llicències d'any natural: caducaran el 31/12 de l'any que triïs. Les altres, corregeix-les una a una des de la fitxa del soci." %}</p>
+  <p class="text-2">{% translate "Registres de llicència sense data de caducitat (per exemple, els importats de Cluber). Marca només les llicències d'any natural: caducaran el 31/12 de l'any que triïs. Les altres, corregeix-les una a una des de la fitxa del soci. Les que ja són al mòdul de llicències són a la pestanya «Per confirmar»." %}</p>
   {% if records %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
