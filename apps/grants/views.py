@@ -13,7 +13,12 @@ un altre entre qui pot ser-ho, amb una nota opcional. Sense AJ4 (o, la Junta, si
 
 Ajuts i convocatòries (T-M09A-18; P-M09A-A, pas 1; AJ3 per veure-les, AJ1 per crear-les, editar-les
 i copiar-les a l'edició següent). Sense el permís, «no trobat»; `services.save_call` i
-`services.copy_call` ho tornen a comprovar."""
+`services.copy_call` ho tornen a comprovar.
+
+Sol·licituds (T-M09A-19; P-M09A-A pas 2, B i C): crear-ne una des de la convocatòria (AJ4), la
+revisió de l'elegibilitat (AJ2) i la fitxa (AJ3) amb l'estat, la història, els documents i els
+canvis fins a «presentada» (AJ4; la Junta, només les seves). Els serveis ho tornen a comprovar i
+responen «no trobat» sense el permís."""
 
 import datetime
 
@@ -30,15 +35,18 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core.charges import euros
+from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
 
 from . import package, services
 from .calendar import calendar
-from .forms import CallForm
+from .forms import ApplicationForm, CallForm, EligibilityForm, SubmitForm
 from .justification import JUSTIFY
-from .models import GrantApplication, GrantCall, GrantRequirement
+from .models import ApplicationDocument, GrantApplication, GrantCall, GrantRequirement
 
 VIEW = "grants.view"  # AJ3
+S = GrantApplication.Status
+LABELS = dict(S.choices)
 
 
 def _month(value: str, today: datetime.date) -> datetime.date:
@@ -67,7 +75,6 @@ def calendar_view(request):
         "next": _shift(first, 1),
         "events": calendar(first, last),
         "upcoming": calendar(today, datetime.date.max),  # totes les dates a partir d'avui
-        "can_justify": has_perm(request.user, JUSTIFY),
     }
     return render(request, "grants/calendar.html", context)
 
@@ -212,13 +219,30 @@ def call_view(request, pk):
     perms = request_permissions(request)
     require_perm(request, VIEW)
     call = get_object_or_404(GrantCall.objects.select_related("previous_edition"), pk=pk)
+    can_review = has_perm(request.user, services.ELIGIBILITY, write=True, permissions=perms)
     context = {
         "call": call,
         "max_amount": None if call.max_amount_cents is None else euros(call.max_amount_cents),
         "applications": call.applications.order_by("pk"),
         "can_edit": has_perm(request.user, services.CALLS, write=True, permissions=perms),
+        "can_apply": has_perm(request.user, services.PREPARE, write=True, permissions=perms),
+        "eligibility_form": EligibilityForm() if can_review else None,
     }
     return render(request, "grants/call.html", context)
+
+
+@require_POST
+def call_eligibility_view(request, pk):
+    """P-M09A-B (AJ2): una persona marca la convocatòria elegible o no, amb les notes."""
+    require_perm(request, services.ELIGIBILITY, write=True)
+    call = get_object_or_404(GrantCall, pk=pk)
+    form = EligibilityForm(request.POST)
+    if form.is_valid():
+        services.review_eligibility(call, **form.cleaned_data, by=request.user)
+        messages.success(request, _("Elegibilitat revisada."))
+    else:
+        messages.error(request, _("Tria el resultat i escriu les notes de la revisió."))
+    return redirect("administration:grant_call", call.pk)
 
 
 @never_cache
@@ -247,3 +271,98 @@ def call_copy_view(request, pk):
     copy = services.copy_call(call, by=request.user)
     messages.success(request, _("Convocatòria copiada. Posa-hi les dates de l'edició nova."))
     return redirect("administration:grant_call_edit", copy.pk)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def application_new_view(request, pk):
+    """P-M09A-A, pas 2 (AJ4): la Junta només en pot crear de què sigui responsable."""
+    scope = require_perm(request, services.PREPARE, write=True)
+    call = get_object_or_404(GrantCall, pk=pk)
+    people = services.responsible_people()
+    if scope == SCOPE_OWN_APPLICATIONS:
+        people = people.filter(pk=request.user.person_id)
+    form = ApplicationForm(request.POST or None, people=people)
+    if request.method == "POST" and form.is_valid():
+        try:
+            application = services.create_application(call, **form.cleaned_data, by=request.user)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Sol·licitud creada."))
+            return redirect("administration:grant_application", application.pk)
+    return render(request, "grants/application_new.html", {"form": form, "call": call})
+
+
+def _post_application(request, application):
+    """Les accions de la fitxa. Els serveis comproven el permís (AJ4 sobre la sol·licitud) i
+    responen «no trobat» sense."""
+    action = request.POST.get("action")
+    if action == "ready":
+        document = get_object_or_404(
+            ApplicationDocument, pk=request.POST.get("document") or None, application=application
+        )
+        ready = request.POST.get("ready") == "1"
+        services.set_document_ready(document, ready=ready, by=request.user)
+        return None
+    if action == "add_document":
+        services.add_document(application, name=request.POST.get("name", ""), by=request.user)
+        return None
+    if action == "prepare":
+        services.transition(application, S.PREPARING, by=request.user)
+        return None
+    if action == "close":
+        reason = request.POST.get("reason", "")
+        services.transition(application, S.CLOSED, by=request.user, reason=reason)
+        return None
+    if action == "submit":
+        form = SubmitForm(request.POST)
+        if form.is_valid():
+            services.transition(application, S.SUBMITTED, by=request.user, **form.cleaned_data)
+            return None
+        return form
+    raise Http404
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def application_view(request, pk):
+    """La fitxa d'una sol·licitud (AJ3): l'estat, la història, els documents requerits i els
+    canvis d'estat fins a «presentada» (AJ4)."""
+    perms = request_permissions(request)
+    require_perm(request, VIEW)
+    application = get_object_or_404(
+        GrantApplication.objects.select_related("call", "responsible", "department"), pk=pk
+    )
+    submit_form = None
+    if request.method == "POST":
+        try:
+            submit_form = _post_application(request, application)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        if submit_form is None:
+            return redirect("administration:grant_application", application.pk)
+        messages.error(request, _("Falten dades per presentar-la."))
+    user = request.user
+    can_prepare = has_perm(user, services.PREPARE, application, write=True, permissions=perms)
+    context = {
+        "application": application,
+        "call": application.call,
+        "documents": application.documents.all(),
+        "transitions": [
+            {"item": item, "from": LABELS[item.from_status], "to": LABELS[item.to_status]}
+            for item in application.transitions.select_related("actor__person")
+        ],
+        "denial_notes": services.denial_notes_for(application),
+        "amounts": {
+            name: euros(value)
+            for name in ("amount_requested_cents", "amount_granted_cents")
+            if (value := getattr(application, name)) is not None
+        },
+        "can_prepare": can_prepare,
+        "editable": can_prepare and application.status in services.EDITABLE_DOCUMENTS,
+        "submit_form": submit_form or SubmitForm(),
+        "can_justify": has_perm(user, JUSTIFY, permissions=perms),
+        "today": timezone.localdate(),
+    }
+    return render(request, "grants/application.html", context)

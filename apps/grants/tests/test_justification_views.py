@@ -102,10 +102,13 @@ def test_without_aj7_not_found(granted, make_admin, role):  # noqa: F811
 
 
 def test_the_calendar_links_a_granted_application(granted, treasurer):  # noqa: F811
+    """T-M09A-19: el calendari enllaça a la fitxa de la sol·licitud, que enllaça a la
+    justificació."""
     GrantCall.objects.filter(pk=granted.call_id).update(
         justification_due_on=timezone.localdate() + datetime.timedelta(days=10)
     )
-    html = main_of(
-        admin_client(treasurer).get(reverse("administration:grants_calendar")).content.decode()
-    )
-    assert url(granted) in html
+    client = admin_client(treasurer)
+    html = main_of(client.get(reverse("administration:grants_calendar")).content.decode())
+    record = reverse("administration:grant_application", args=[granted.pk])
+    assert record in html
+    assert url(granted) in main_of(client.get(record).content.decode())

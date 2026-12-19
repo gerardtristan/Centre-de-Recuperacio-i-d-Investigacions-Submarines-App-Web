@@ -367,6 +367,9 @@ ENTRIES = (
             "administration:grant_call",
             "administration:grant_call_edit",
             "administration:grant_call_copy",
+            "administration:grant_call_eligibility",  # T-M09A-19
+            "administration:grant_application_new",
+            "administration:grant_application",
         ),
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
