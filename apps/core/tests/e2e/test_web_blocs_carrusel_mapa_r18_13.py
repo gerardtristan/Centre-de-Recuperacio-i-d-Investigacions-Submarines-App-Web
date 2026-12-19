@@ -51,6 +51,12 @@ def _page(president, slug="carrusel-i-mapa"):
 
 
 def _loaded(page):
+    # Les fotos són `loading="lazy"` i les diapositives queden fora de la pista visible: amb la
+    # màquina carregada el navegador trigava a demanar-les (T-DX-330). Aquí no es prova la càrrega
+    # mandrosa, només que es veuen: es demanen totes de seguida.
+    page.evaluate(
+        "() => document.querySelectorAll('figure img').forEach(i => { i.loading = 'eager'; })"
+    )
     for img in page.locator("figure img").all():
         page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle())
 
@@ -123,6 +129,29 @@ def test_the_public_carousel_moves_without_autoplay_and_the_map_is_a_safe_link(
     expect(link).to_contain_text("Obre el mapa")
     expect(page.locator("iframe")).to_have_count(0)
     assert set(hosts) == {live_server.url.split("/")[2]}  # res fora del servidor propi
+
+
+def test_a_late_scrollend_does_not_undo_the_move_in_progress(page, live_server, transactional_db):
+    """T-DX-330: un `scrollend` d'un desplaçament anterior (la volta, instantània) pot arribar
+    quan ja corre el suau a la foto següent; no ha de donar el moviment per acabat ni tornar a
+    marcar la foto de partida: la fletxa esquerra següent s'ha d'interpretar des de la foto de
+    destí. Es reprodueix de manera determinista amb l'esdeveniment disparat a mà, en una tasca."""
+    president = make_admin("presidencia.prova", "president")
+    web, blocks, _keys_ = _page(president)
+    pages.publish_page(web, blocks, president)
+    page.goto(f"{live_server.url}/carrusel-i-mapa/")
+    _loaded(page)
+    shown = page.evaluate(
+        """() => {
+            const track = document.querySelector("[data-carrusel-pista]");
+            document.querySelector("[data-carrusel-seguent]").click(); // suau: 1 -> 2
+            track.dispatchEvent(new Event("scrollend")); // l'endarrerit d'abans
+            track.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+            const point = '[data-carrusel-punt][aria-current="true"]';
+            return document.querySelector(point).dataset.text;
+        }"""
+    )
+    assert shown == "Imatge 1 de 4"  # de la 2 a la 1; sense l'arreglo, de la 1 a la 4
 
 
 def test_prefers_reduced_motion_moves_the_carousel_at_once(

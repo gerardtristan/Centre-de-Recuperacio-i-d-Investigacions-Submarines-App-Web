@@ -909,3 +909,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-03](R18-03.md) | El nom d'un participant obre una fitxa resumida en un diàleg (tipus de soci, titulacions amb AC29 i requisits), amb el permís comprovat al servidor (P-1114, decisió 126) | 19/12/2026 01:00 | 3885f833 | 11 unitàries noves i 2 e2e | [A comprovar] |
 | [T-M09A-19](T-M09A-19.md) | Ajuts: sol·licitud nova, revisió de l'elegibilitat i fitxa de la sol·licitud fins a «presentada» (ordre del propietari del 18/12/2026) | 18/12/2026 22:25 | de711176, 166aea23 | 11 unitàries noves, 1 adaptada i 1 e2e | [A comprovar] |
 | [T-DX-329](T-DX-329.md) | «Convocatòries d'ajut», una entrada del menú | 19/12/2026 06:57 | 4fa5510c | e2e nova | [A comprovar] |
+| [T-DX-330](T-DX-330.md) | Carrusel de la web: un scrollend endarrerit ja no desfà el moviment | 19/12/2026 07:29 | 90858d27 | e2e nova | [A comprovar] |
