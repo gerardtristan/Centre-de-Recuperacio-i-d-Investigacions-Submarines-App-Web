@@ -83,6 +83,7 @@ BASE_ROUTES = {
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
     "administration:payments_remittances": ((("payments.remittances", READ),),),  # B3
+    "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
     "administration:payments_mandates": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-14)
     "administration:payments_campaign": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-13b)
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
@@ -433,13 +434,17 @@ ENTRIES = (
             "administration:payments_remittance_notices",
             "administration:payments_remittance_sent",
             "administration:payments_remittance_settle",
-            # Els retornats s'obren des de les remeses (V19).
-            "administration:payments_returns",
+        ),
+    ),  # T-DX-47
+    (
+        "administration:payments_returns",
+        _("Retornats"),
+        (
             "administration:payments_returns_file",
             "administration:payments_returns_file_confirm",
             "administration:payments_return_decision",
         ),
-    ),  # T-DX-47
+    ),  # T-M05b-12; T-DX-332: pestanya «Retornats» (abans, s'obria des de les remeses)
     (
         "administration:payments_mandates",
         _("Mètodes i mandats"),
@@ -520,6 +525,20 @@ TAB_SETS = {
             ("administration:join_in_person", _("Alta presencial")),
         ),
     ),
+    "administration:payments_remittances": (
+        _("Remeses i retornats"),
+        (
+            ("administration:payments_remittances", _("Remeses")),
+            ("administration:payments_returns", _("Retornats")),
+        ),
+    ),
+    "administration:payments_mandates": (
+        _("Mandats i campanya"),
+        (
+            ("administration:payments_mandates", _("Mètodes i mandats")),
+            ("administration:payments_campaign", _("Campanya de mandats")),
+        ),
+    ),
     "administration:licences": (
         _("Llicències"),
         (
@@ -571,9 +590,8 @@ GROUPS = (
         (
             "administration:fees",
             "administration:payments_list",
-            "administration:payments_remittances",
-            "administration:payments_mandates",
-            "administration:payments_campaign",
+            "administration:payments_remittances",  # T-DX-332: «Remeses i retornats» (2 pestanyes)
+            "administration:payments_mandates",  # T-DX-332: «Mandats i campanya» (2 pestanyes)
         ),
     ),
     (

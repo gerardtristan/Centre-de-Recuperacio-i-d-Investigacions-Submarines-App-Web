@@ -4,10 +4,11 @@
 {% block title %}{% translate "Campanya de mandats" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
+    <p class="etiqueta-seccio">{% translate "Mandats i campanya" %}</p>
     <h1>{% translate "Campanya de mandats" %}</h1>
     <p class="text-2">{% translate "Cada soci actiu tria com pagarà la quota abans de la primera remesa." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

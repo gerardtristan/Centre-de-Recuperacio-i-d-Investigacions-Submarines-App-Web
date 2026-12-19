@@ -21,6 +21,11 @@ STRIP = re.compile(r'<nav class="pestanyes" aria-label="[^"]*">(.*?)</nav>', re.
 TAB = re.compile(r'<a class="pestanya" href="([^"]+)"( aria-current="page")?>([^<]+)</a>')
 
 
+def ALL_TABS(make_admin):  # noqa: N802, F811
+    """Un compte amb tots els permisos de les pestanyes: administrador i tresorer (B3, B4)."""
+    return make_admin(Role.Code.ADMINISTRATOR, Role.Code.TREASURER)
+
+
 @pytest.fixture(autouse=True)
 def texts(make_admin):  # noqa: F811
     """Textos legals vigents: sense, «Alta presencial» respon 503 en lloc del formulari."""
@@ -44,7 +49,7 @@ def menu(response):
 def test_the_people_group_has_one_entry_per_job_not_one_per_screen(login_as, make_admin):  # noqa: F811
     """T-DX-331: «Altes i sol·licituds» i «Llicències» són una entrada cada una; les pantalles que
     hi ha dins ja no són entrades del menú."""
-    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
     response = client.get(reverse("administration:home"))
     entries = menu(response)["Persones"]
     assert "Altes i sol·licituds" in entries and "Llicències" in entries
@@ -64,7 +69,7 @@ def test_the_people_group_has_one_entry_per_job_not_one_per_screen(login_as, mak
 def test_each_tab_is_a_whole_page_with_the_strip_and_itself_marked(login_as, make_admin):  # noqa: F811
     """T-DX-331: cada pestanya és una pantalla; totes porten la mateixa tira, en el mateix ordre,
     i només la de la pantalla porta `aria-current="page"` (no només el color)."""
-    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
     for _label, tabs in TAB_SETS.values():
         expected = [(reverse(route), str(text)) for route, text in tabs]
         for route, _text in tabs:
@@ -76,13 +81,13 @@ def test_each_tab_is_a_whole_page_with_the_strip_and_itself_marked(login_as, mak
 def test_the_strip_is_only_on_the_tab_pages_not_on_their_sub_pages(login_as, make_admin):  # noqa: F811
     """T-DX-331: la fitxa d'una alta (una subpàgina) no repeteix la tira; el menú continua
     marcant l'entrada d'on s'obre."""
-    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
     assert strip_of(client, "administration:members_list") == []
     assert strip_of(client, "administration:home") == []
 
 
 def test_the_menu_marks_the_entry_on_every_one_of_its_tabs(login_as, make_admin):  # noqa: F811
-    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
     for label, tabs in TAB_SETS.values():
         for route, _text in tabs:
             response = client.get(reverse(route))

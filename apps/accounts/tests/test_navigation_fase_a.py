@@ -67,9 +67,8 @@ def test_money_is_in_three_groups_by_job():
     assert group("Cobraments") == (
         "administration:fees",
         "administration:payments_list",
-        "administration:payments_remittances",
-        "administration:payments_mandates",
-        "administration:payments_campaign",
+        "administration:payments_remittances",  # T-DX-332: «Remeses i retornats»
+        "administration:payments_mandates",  # T-DX-332: «Mandats i campanya»
     )
     assert "administration:bank_statement" in group("Tresoreria")
     assert "Importacions" not in labels
@@ -87,7 +86,8 @@ def test_no_entry_repeats_its_group_in_the_name(login_as, make_admin):  # noqa: 
     client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
     response = client.get(reverse("administration:home"))
     labels = [e.label for g in response.context["admin_nav"].groups for e in g.entries]
-    assert {"Remeses", "Moviments", "Conciliació", "Extracte bancari"} <= set(labels)
+    # T-DX-332: «Remeses» i «Retornats» són les pestanyes de «Remeses i retornats»
+    assert {"Remeses i retornats", "Moviments", "Conciliació", "Extracte bancari"} <= set(labels)
     assert not [label for label in labels if label.startswith(("Tresoreria:", "Pagaments:"))]
 
 
