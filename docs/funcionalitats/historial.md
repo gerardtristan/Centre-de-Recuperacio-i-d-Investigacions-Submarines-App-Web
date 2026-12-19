@@ -1,0 +1,200 @@
+# Historial de canvis de l'app
+
+Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a dalt. Cada línia porta el número de la PR (el canvi al codi) i, quan n'hi ha, l'enllaç a l'entrada del [diari de construcció](../diari-de-construccio/README.md), on hi ha el detall tècnic i les captures.
+
+Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
+
+## 19/12/2026
+
+**Funcions noves**
+- Ajuts: una sol·licitud presentada es pot tancar, desfer, copiar, respondre un requeriment, demanar una pròrroga i registrar-ne l'ingrés (#875, [T-M09A-20](../diari-de-construccio/T-M09A-20.md)).
+- Ajuts: es registra si l'ajut s'ha concedit o denegat, amb la resolució de l'organisme desada com a fitxer privat i xifrat (#876, [T-M09A-20b](../diari-de-construccio/T-M09A-20b.md)).
+- Ajuts: pantalla «Convocatòries d'ajut» per donar-ne d'alta, editar-les i copiar-les a l'edició de l'any següent (#868, [T-M09A-18](../diari-de-construccio/T-M09A-18.md)); i sol·licitud nova, amb la revisió de l'elegibilitat, fins a «presentada» (#870, [T-M09A-19](../diari-de-construccio/T-M09A-19.md)).
+- El soci pot cancel·lar una inscripció a una activitat o demanar-ne la baixa (#863, [R18-10](../diari-de-construccio/R18-10.md)).
+- El nom d'un participant obre una fitxa resumida, sense sortir de la llista (#864, [R18-03](../diari-de-construccio/R18-03.md)).
+- L'administrador pot crear comptes d'administrador des de l'app, amb una contrasenya temporal (#856, [R18-11](../diari-de-construccio/R18-11.md)).
+- L'editor de la web té dos blocs nous: «Carrusel d'imatges» i «Mapa» (#858, [R18-13](../diari-de-construccio/R18-13.md)).
+- Medi ambient: tres blocs de dades, adjunts privats i una taula de resultats que es pot filtrar (#860, [R18-15](../diari-de-construccio/R18-15.md)).
+- Botó «Accepta els requisits» a la fila de cada participant que no els compleix (#861, [R18-08](../diari-de-construccio/R18-08.md)).
+- Cada centre de busseig té un preu base per sortida, que fa servir el preu d'una sortida (#862, [R18-06](../diari-de-construccio/R18-06.md)).
+- Llistat de persones que no són sòcies (alumnes, convidats), només per consultar (#848, [R18-12](../diari-de-construccio/R18-12.md)).
+- Un lloc de sortida pot tenir ubicació, i es pot crear el centre de busseig al moment (#850, [R18-05](../diari-de-construccio/R18-05.md)).
+- «Registra un pagament a mà» surt a cada càrrec pendent dels llistats de pagaments i de quotes (#851, [R18-02](../diari-de-construccio/R18-02.md)).
+- La fitxa d'un curs del catàleg té els nivells en llista i requisits que se sumen (#854, [R18-07](../diari-de-construccio/R18-07.md)).
+- El soci pot declarar una titulació que té, i la secretaria la dona per bona a mà (#855, [R18-09](../diari-de-construccio/R18-09.md)).
+
+**Millores de la interfície**
+- El menú d'administració s'ha reordenat en nou grups per feina (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD i Configuració), amb noms més clars; i s'ha fet la part visual del document del propietari: matriu de permisos amb color, botons a l'inici d'administració, ressaltat de l'element on porta un avís i marca de versió a la demo (#871, [T-DX-312](../diari-de-construccio/T-DX-312.md) a [T-DX-330](../diari-de-construccio/T-DX-330.md)).
+- «Entra amb un enllaç pel correu» porta el soci que ja ha entrat al seu inici (#852, [R18-01a](../diari-de-construccio/R18-01a.md)); i petits arreglos a participants, alta, conciliació, quotes i catàleg (#853, [R18-01b](../diari-de-construccio/R18-01b.md)).
+
+**Canvis de com funciona**
+- Un curs no es pot publicar si no té instructor (#849, [R18-04](../diari-de-construccio/R18-04.md)).
+- Aprovar una alta no apunta al butlletí qui després hi ha dit que no (#847, #872, decisió 122, [T-DX-264c](../diari-de-construccio/T-DX-264c.md)).
+
+**Coses que s'han apagat o encès**
+- A la demostració i al servidor de proves, la web ja surt viva: les pàgines inicials publicades i la portada encesa. A producció no canvia res (#859, [R18-14](../diari-de-construccio/R18-14.md)).
+- En lligar una notificació del proveïdor sense intent, el tresorer tria si era targeta o Bizum; continua darrere d'un interruptor apagat (#867, [T-DX-266b](../diari-de-construccio/T-DX-266b.md)).
+
+## 18/12/2026
+
+**Canvis de com funciona**
+- El propietari va respondre les 16 preguntes del document «Problemes Plataforma CRIS» (P-1100 a P-1115); les regles noves són al pla, i el que s'ha construït amb elles surt el 19/12 (#845, decisió 126, [R18-00](../diari-de-construccio/R18-00-regles-i-decisio-126.md)).
+
+## 17/12/2026
+
+**Funcions noves**
+- La fitxa d'una alta pendent mostra les dades, els textos que ha acceptat la persona i l'historial (#840).
+- El tresorer podrà lligar al compte de trànsit, o descartar, una notificació del proveïdor que no té cap intent de pagament (#818, [T-DX-266](../diari-de-construccio/T-DX-266.md)).
+- El perfil d'un exsoci es bloqueja i, passat el termini, s'anonimitza sol (#819, [T-DX-267](../diari-de-construccio/T-DX-267.md)).
+
+**Millores de la interfície**
+- Les pantalles d'entrada, alta, recuperació i entrada per correu no pinten cap menú, i qui ja ha entrat va al seu inici (#821, #835).
+- Enllaços nous: a la fitxa del soci, als moviments d'un compte i a la importació de l'extracte (#836).
+- «Què has de fer ara» del soci: cada fila és un sol enllaç amb «Paga ara →» o «Ves-hi →» (#824).
+- La safata «Per revisar» amaga els comptadors a zero, i el llistat de pagaments porta «Revisa» a cada fila (#828).
+- El catàleg diu quin és l'ajust general dels requisits i hi enllaça (#820); el nom del participant enllaça la fitxa del soci (#822); el títol d'una activitat buit es fa amb el nivell i el lloc (#823).
+- La fitxa d'un ajust és més clara, la marca «Protegit» de la matriu es veu al mòbil i «Carnets físics» i «Importació de titulacions» surten al menú (#799, #800, #801, [T-DX-308](../diari-de-construccio/T-DX-308.md) a [T-DX-310](../diari-de-construccio/T-DX-310.md)).
+- Dades de demostració més riques: socis, persones, catàleg, titulacions, activitats i inscrits (#826, #831, [MIL-C4a](../diari-de-construccio/MIL-C4a.md), [MIL-C4b](../diari-de-construccio/MIL-C4b.md)).
+
+**Canvis de com funciona**
+- L'identificador de creditor SEPA es canvia com un valor de diners: amb nota, registre i avís al tresorer (#842, decisió 121, [T-DX-271](../diari-de-construccio/T-DX-271.md)).
+- Les dades d'un exsoci queden bloquejades 6 anys després de la baixa (abans, 3) (#843, P-1002).
+- Si una persona s'ha donat de baixa del butlletí després de demanar l'alta, aprovar l'alta no li torna a enviar la confirmació (#844, [T-DX-264b](../diari-de-construccio/T-DX-264b.md)).
+- Un mandat amb un altre identificador de creditor no entra a cap remesa (#825, [T-DX-270](../diari-de-construccio/T-DX-270.md)).
+- L'administrador pot editar els 12 ajustos que no tenien ningú assignat (#832, #833).
+
+**Coses que s'han apagat o encès**
+- Lligar o descartar notificacions sense intent (#818) i anonimitzar sol el perfil d'un exsoci (#819): fets, però apagats fins que es respongui (P-935, P-1002).
+
+## 16/12/2026
+
+**Funcions noves**
+- Importació de titulacions des de Cluber per lots, amb l'opció de desfer-la (#738, [T-M02-31](../diari-de-construccio/T-M02-31-nucli.md)).
+- Carnet físic i número de carnet (#781, [T-DX-227b](../diari-de-construccio/T-DX-227b.md)).
+- Abans d'apuntar-se, la persona veu els requisits de l'activitat (#791).
+- L'inici de l'administració té la safata «Per revisar» amb el que cal mirar (#792, [P0-6a](../diari-de-construccio/T-DX-220-P0-6a.md)).
+- Revisar un pagament ensenya l'import esperat i el que ha notificat el proveïdor (#793, [P0-6b](../diari-de-construccio/T-DX-220-P0-6b.md)).
+- Activitats públiques amb el filtre «Tipus», les places lliures i el programa (#795), i la política de cancel·lació a la fitxa (#803).
+- La conciliació es pot filtrar, i els orígens i els proveïdors surten amb el seu nom (#796).
+- L'identificador de creditor SEPA és un ajust que es canvia des de l'app (#812, [T-DX-263](../diari-de-construccio/T-DX-263.md)).
+- El primer correu a una persona donada d'alta per una altra porta l'avís de protecció de dades (#813, [T-DX-265](../diari-de-construccio/T-DX-265.md)).
+- «Documents de recerca» al menú d'administració (#782, [T-DX-306](../diari-de-construccio/T-DX-306.md)).
+- L'inici d'un compte sense fitxa de soci explica per què és buit (#817).
+
+**Millores de la interfície**
+- Aspecte més net: botons i camps plans, paleta del tema clar nova i avisos amb fons neutre i barra ambre (#740, #741, #742, #750).
+- El carnet té un sol «Mostra el QR» i una secció «Desa'l o imprimeix-lo» (#743).
+- Al mòbil, les taules s'apilen i les paraules llargues es parteixen; els formularis públics fan l'amplada de l'entrada (#744, #753, #761).
+- Web pública: «C.R.I.S.» a la capçalera, botons «Fes-te soci» i «Entra», i la pàgina d'error diu «No existeix o no hi tens accés» (#745, #754).
+- El menú d'administració marca la pantalla d'on s'ha obert cada fitxa, i «Textos legals» és dins de «Configuració» (#746).
+- La baixa, esborrar el compte i desfer una importació porten un botó de perill (#747, #783).
+- El menú del soci és una sola llista, amb «Més» en cinc grups, i el perfil ja no té la columna d'ajuda (#748, #749).
+- Dashboard: pestanyes en files al mòbil, «Què vol dir?» plegat, títols sense enllaç i una sola adreça (#751, #752, #797).
+- Fora els codis interns de les pantalles: ajustos, dashboard, pagaments, remeses, registre, matriu de permisos i «Qui edita» (#778, #794, #805); la matriu fa tota l'amplada i al mòbil és una graella (#760).
+- Els desplegables diuen «Tria…» o «Cap», la casella del consentiment no diu «(versió N)» i «Tria un fitxer» és en català (#787, #790, #755).
+- «Com pago la quota» quan el mandat no és actiu, i el mandat no explica al soci la configuració que li falta al club (#789, #804).
+- Revisió de les pantalles en construcció (#756 a #759, #762 a #774).
+
+**Canvis de com funciona**
+- Un soci exempt de quota no passa a ple dret si s'encén l'interruptor, i les factures porten el text del rebut (#777, [T-DX-229](../diari-de-construccio/T-DX-229.md)).
+- L'inici no posa «Paga ara» a una quota amb un pagament amb targeta encara per confirmar (#785, [T-DX-261](../diari-de-construccio/T-DX-261.md)).
+- Qui accepta el butlletí en fer-se soci ha de confirmar-ho pel correu (#811, [T-DX-264](../diari-de-construccio/T-DX-264.md)).
+- La remesa no surt si un mandat té un altre identificador de creditor (#816, [T-DX-268](../diari-de-construccio/T-DX-268.md)).
+- La demostració té un soci de prova per a cada estat (#736, [T-DX-262](../diari-de-construccio/T-DX-262.md)).
+- Respostes del propietari i regles noves al pla: decisions 117 i 120, valors VC-70 a VC-72 i passos per autenticar el correu a Brevo (#788, #807, #808, #809).
+
+**Coses que s'han apagat o encès**
+- Apagats en arribar: el carnet físic (#781), un pagament amb targeta que el banc no confirma passa a revisar (#779, P-982) i el bloqueig del ple dret dels exempts (#777).
+
+## 15/12/2026
+
+**Funcions noves**
+- Importació de titulacions des de Cluber (#716, [T-M02-31](../diari-de-construccio/T-M02-31.md)).
+- «Resultats ambientals»: la junta consulta les dades de medi ambient de totes les sortides (#709, #712, [T-M02-64](../diari-de-construccio/T-M02-64.md)).
+- Es pot canviar el ple dret i l'edat mínima d'un tipus de soci que ja té socis (#710, [T-M01-58](../diari-de-construccio/T-M01-58.md)).
+- Carnet nou amb un avís i doble confirmació (#727, [T-DX-227a](../diari-de-construccio/T-DX-227a.md)).
+- Avís legal i política de galetes, en esborrany (#722), i textos legals revisats contra l'RGPD i la LSSI (#733).
+- El termini de conservació dels missatges de contacte és un ajust (#707, [T-M07-48](../diari-de-construccio/T-M07-48.md)).
+
+**Millores de la interfície**
+- Revisió del disseny (lots A-1 i A-2): canvi de tipus sense bucle, l'inici del soci amb un sol estat i un sol «Paga ara», un soci que obre l'administració no veu «La sessió ha caducat», qui ja ha entrat va a l'inici, estats del soci, llicència i titulacions més clars (#717 a #721, #726, #730).
+- Les pàgines inicials de la web, sense repeticions (#723); l'edat del convidat sense la casella «Soc major d'edat» (#706); menú dels missatges de contacte bloquejats (#715).
+
+**Canvis de com funciona**
+- La data de naixement és obligatòria per a un no soci i a l'alta presencial, en lloc de la casella «Soc major d'edat» (#708, [T-M02-63](../diari-de-construccio/T-M02-63.md)).
+- Els correus surten de cris@cris1954.cat (#704, #713, decisió 116).
+- Terminis: el total és la quota més el recàrrec, que és de 6 € (96 € en tres terminis); provisional i apagat (#728, #732, #734).
+- Respostes del propietari del 14/12 i el 15/12 i regles al pla: decisions 115, 116 i 119 (#703, #711, #724, #731).
+
+## 09/12/2026
+
+**Canvis de com funciona**
+- Els fitxers privats es desen en una carpeta per tipus, i els que queden sense fitxa s'esborren sols (#700, [T-M00-16](../diari-de-construccio/T-M00-16.md), decisió 114).
+
+## 08/12/2026
+
+**Funcions noves**
+- Un selector de persones amb cerca, per triar la persona autora d'una foto (#685, #686, #690, [T-M02-61](../diari-de-construccio/T-M02-61.md)).
+- La portada de la web, sense activitats, enllaça al butlletí (#694, [T-M07-46](../diari-de-construccio/T-M07-46.md)).
+- Entrar amb Google al servidor de proves del portàtil (#688, [T-M01-57](../diari-de-construccio/T-M01-57.md)).
+
+**Millores de la interfície**
+- L'etiqueta «En construcció» va a la seva línia al mòbil (#689).
+
+**Canvis de com funciona**
+- Al dashboard, un total d'1 a 4 amb un grup amagat diu «menys de 5» (#687, [T-M08-16](../diari-de-construccio/T-M08-16.md)).
+- La cerca de persones té un límit per compte i hora i queda al registre (#691, [T-M02-62](../diari-de-construccio/T-M02-62.md)).
+- Cada dia s'esborren els comprovants de transferència que han quedat sense pagament (#693).
+- Respostes del propietari i regles: decisions 112 i 113 (#683, #684, #692, #695).
+
+## 07/12/2026
+
+**Funcions noves**
+- Dashboard: quan hi ha grups amagats per privacitat, el total surt aproximat («≈», múltiple de 5) (#677, [T-M08-15](../diari-de-construccio/T-M08-15.md)).
+- Permís de la persona per publicar la seva foto a la web, i autor de cada foto (#679); l'estat avisa quan cal tornar-lo a autoritzar (#681, [T-M02-60](../diari-de-construccio/T-M02-60.md)).
+- Vídeo propi servit per trossos, crèdits de les fotos i avís de YouTube (#670, [T-M07-40](../diari-de-construccio/T-M07-40.md), [T-M07-41](../diari-de-construccio/T-M07-41.md)); «Fotos: A i B» al peu de la galeria (#673).
+- Excepció de client de 12 mesos i correu de benvinguda informatiu (#672, [T-M07-42](../diari-de-construccio/T-M07-42.md), [T-M07-43](../diari-de-construccio/T-M07-43.md)).
+
+**Millores de la interfície**
+- L'avís del vídeo en una placa, la columna «Xifra» a la dreta i caselles amb l'ajuda i l'espai iguals (#671, #678, #680, #682).
+
+**Canvis de com funciona**
+- La prova d'acceleració i les fusions automàtiques valen fins que comenci la producció (#676).
+- Respostes del propietari del 07/12 i regles de les decisions 109 a 111 (#658, #674, #675).
+
+**Coses que s'han apagat o encès**
+- L'excepció de client i la benvinguda (#672) i el vídeo propi i YouTube (#670) arriben apagats.
+
+## 06/12/2026
+
+**Funcions noves**
+- Entrar amb Google i amb una clau d'accés (#644, [T-M01-54](../diari-de-construccio/T-M01-54.md), [T-M01-55](../diari-de-construccio/T-M01-55.md)); la clau d'accés compta com a doble factor (#660, [T-M01-55c](../diari-de-construccio/T-M01-55c.md)).
+- Dashboard amb gràfics accessibles i la taula al costat, també inscripcions per mes (#657, #663, #664, #667, [T-M08-11](../diari-de-construccio/T-M08-11.md)).
+- Editor de la web: blocs d'imatge, galeria, imatge amb text, vídeo, fitxer i dades del club (#642, #643).
+- Web pública: pàgines inicials, portada, baixa del butlletí d'un sol clic, cerca a Google (SEO) i protecció de continguts (CSP) (#637).
+- Menú del peu a la web pública; destacades i «Menú, capçalera i peu» al menú d'administració (#647, #648).
+- Responsable de cada ajut sota el calendari i «Sense responsable» al menú (#650, #656).
+
+**Millores de la interfície**
+- La pàgina publicada i la vista prèvia amb la columna dels blocs, la foto real al selector de fotos i el menú públic a 1024 i 320 px (#645, #653, #662).
+- «Continua amb Google» segons les pautes de Google (#661); dashboard en graella (#665); revisions dels lots 2 i 3 (#641, #646, #655).
+- Fora les pantalles «en construcció» de la portada, l'editor i l'ajuda (#654, #668); plegable d'alternatives en donar-se de baixa del butlletí (#651).
+
+**Canvis de com funciona**
+- Assignar un rol a un compte en tanca les sessions obertes (#660).
+- Les hores es mostren en hora local (#644, #650).
+- Respostes del propietari del 06/12: decisions 109 i 110 (#659, #667).
+
+**Coses que s'han apagat o encès**
+- Google i les claus d'accés arriben apagats (Ajustos).
+
+## 05/12/2026
+
+**Funcions noves**
+- El text de la capçalera i del peu de la web es desa i es veu a la web pública (#636).
+
+---
+
+No s'hi apunten les PR que només són de documentació, de proves o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873).
+
+**Revisat fins a la PR #876, commit `34e94f4b`** (19/12/2026).
