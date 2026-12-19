@@ -81,7 +81,7 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
     la federació i el de no soci hi afegeix el recàrrec."""
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
-    entry = menu_entry(page, "Llicències: tipus i preus")
+    entry = menu_entry(page, "Tipus i preus de llicència")
     entry.click()
     expect(page.get_by_role("heading", name="Tipus i preus de llicència")).to_be_visible()
     page.get_by_label("Nom").fill("Aficionat anual (inventat)")

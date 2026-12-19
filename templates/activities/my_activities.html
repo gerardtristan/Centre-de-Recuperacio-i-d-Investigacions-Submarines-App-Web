@@ -43,8 +43,10 @@
       {% for html in row.sections %}{{ html }}{% endfor %}
     </section>
   {% endwith %}{% empty %}
-    <p>{% translate "Encara no t'has inscrit a cap activitat." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les sortides" %}</a></p>
+    <p>{% translate "Encara no t'has inscrit a cap activitat." %}</p>
   {% endfor %}
+  {# T-DX-321: el catàleg és sempre a un clic, també amb inscripcions (mapa de funcions §8.1, PR 0). #}
+  <p><a class="boto" href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les sortides" %}</a></p>
   {% if attended %}
     <h2>{% translate "Historial" %}</h2>
     <ul>

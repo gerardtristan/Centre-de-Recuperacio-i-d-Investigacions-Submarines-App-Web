@@ -894,3 +894,11 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-15](R18-15.md) | Sortida de medi ambient: tres blocs al formulari de resultats, adjunts privats (PDF) i pàgina agregada filtrada per projecte i any, amb ordre i totals (P-1111, decisió 126; `activities/0034`) | 18/12/2026 23:48 | 931cced5 | 21 unitàries noves, 2 e2e noves, 2 adaptades | [A comprovar] |
 | [R18-08](R18-08.md) | «Accepta els requisits» a la fila de cada participant, amb motiu obligatori i registre; permís nou AC30 (P-1104, RN-M02-65; `activities/0034`, `core/0111`) | 19/12/2026 00:15 | 5e14faa4 | 12 unitàries (18 casos) i 2 e2e | [A comprovar] |
 | [R18-06](R18-06.md) | Preu base per sortida del centre de busseig, tercer nivell del preu estàndard d'una sortida després del de l'activitat i el del lloc (P-1100, RN-M02-61; `equipment/0013`) | 19/12/2026 00:19 | (vegeu la PR) | 33 unitàries noves i 1 e2e | [A comprovar] |
+| [T-DX-321](T-DX-321.md) | «Les meves activitats» ensenya sempre l'enllaç al catàleg | 19/12/2026 02:09 | 6f900802 | e2e nova | [A comprovar] |
+| [T-DX-322](T-DX-322.md) | El menú té un grup «Material» | 19/12/2026 02:17 | f9d50d55 | e2e nova | [A comprovar] |
+| [T-DX-323](T-DX-323.md) | «Importació de titulacions» és a «Activitats» | 19/12/2026 02:23 | f4785386 | e2e nova | [A comprovar] |
+| [T-DX-324](T-DX-324.md) | Els diners del menú, en tres grups per feina | 19/12/2026 02:30 | 8f6bba3a | e2e nova | [A comprovar] |
+| [T-DX-325](T-DX-325.md) | «Accés i RGPD» i els enllaços de convidat amb les persones | 19/12/2026 02:33 | f4454d6d | e2e nova | [A comprovar] |
+| [T-DX-326](T-DX-326.md) | Els tipus i la prova de Cluber són a «Configuració» | 19/12/2026 02:39 | cead9282 | e2e nova | [A comprovar] |
+| [T-DX-327](T-DX-327.md) | Tres noms que es confonien, aclarits | 19/12/2026 02:46 | ece1ca27 | e2e nova | [A comprovar] |
+| [T-DX-328](T-DX-328.md) | El grup «Socis» és «Persones»; el menú, en nou grups | 19/12/2026 02:53 | 640ccd1d | e2e nova | [A comprovar] |

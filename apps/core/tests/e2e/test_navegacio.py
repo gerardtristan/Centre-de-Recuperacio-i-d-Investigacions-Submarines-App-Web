@@ -59,12 +59,12 @@ def test_admin_menu_follows_the_permissions_and_logs_out_with_the_keyboard(
     expect(page.get_by_role("link", name="Registre d'activitat")).to_have_count(0)
     expect(page.get_by_role("link", name="Comptes d'administrador")).to_have_count(0)
     # P-193 (095, B): la Secretaria té A4 «Cons.» (només «té mètode: sí/no»), i per tant l'entrada.
-    expect(page.get_by_role("link", name="Pagaments: mètodes i mandats").first).to_be_visible()
-    expect(page.get_by_role("link", name="Tresoreria: conciliació")).to_have_count(0)  # T1
+    expect(page.get_by_role("link", name="Mètodes i mandats").first).to_be_visible()
+    expect(page.get_by_role("link", name="Conciliació", exact=True)).to_have_count(0)  # T1
     # A4 «Cons.»
-    expect(page.get_by_role("link", name="Pagaments: campanya de mandats").first).to_be_visible()
-    expect(page.get_by_role("link", name="Pagaments: llistat")).to_have_count(0)  # B6
-    expect(page.get_by_role("link", name="Pagaments: remeses")).to_have_count(0)  # B3
+    expect(page.get_by_role("link", name="Campanya de mandats").first).to_be_visible()
+    expect(page.get_by_role("link", name="Pagaments", exact=True)).to_have_count(0)  # B6
+    expect(page.get_by_role("link", name="Remeses", exact=True)).to_have_count(0)  # B3
     expect(page.get_by_role("link", name="Pantalles en construcció")).to_have_count(0)  # DX1
     menu_entry(page, "Llistat de socis").click()
     expect(page.get_by_role("heading", name="Llistat de socis")).to_be_visible()
@@ -100,7 +100,7 @@ def test_admin_menu_follows_the_permissions_and_logs_out_with_the_keyboard(
     stops = tab_until(page, logout)
     assert stops[-1] == "Surt"
     # T-DX-62: amb els grups plegats, del solt «Inici» als noms dels grups i, al final, «Surt»
-    assert stops.index("Inici") < stops.index("Socis") < len(stops) - 1
+    assert stops.index("Inici") < stops.index("Persones") < len(stops) - 1
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Entrada d'administració")).to_be_visible()
     # La sessió és tancada: l'inici torna a demanar l'entrada.
@@ -151,28 +151,29 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
     groups = sidebar.locator(".lateral-grup")
     expect(groups.locator("summary")).to_have_text(
         [
-            "Socis",
+            "Persones",
             "Activitats",
-            "Quotes i tresoreria",
-            "Pagaments",
-            "Importacions",
-            "Seguretat i RGPD",
+            "Material",  # T-DX-322
+            "Cobraments",
+            "Tresoreria",
+            "Despeses i ajuts",
             "Web pública",  # T-DX-140 a 145
+            "Accés i RGPD",
             "Configuració",  # T-DX-236 (P1-10)
         ]
     )
     # T-DX-144: «Dashboard», solt sota «Inici», amb la seva icona
     expect(sidebar.locator(".lateral-solt")).to_have_text(["Inici", "Dashboard"])
     expect(sidebar.locator(".lateral-grup details[open]")).to_have_count(1)
-    expect(sidebar.locator(".lateral-grup.es-actual summary")).to_have_text("Quotes i tresoreria")
+    expect(sidebar.locator(".lateral-grup.es-actual summary")).to_have_text("Tresoreria")
     review("menu-agrupat")
 
     page.set_viewport_size({"width": 800, "height": 900})
     page.goto(f"{live_server.url}/{ADMIN}/")
     width = sidebar.evaluate("(b) => b.getBoundingClientRect().width")
     assert 60 <= width <= 90, width  # carril de --lateral-carril
-    socis = sidebar.locator(".lateral-grup", has_text="Socis").locator("summary")
-    expect(socis).to_have_accessible_name("Socis")
+    socis = sidebar.locator(".lateral-grup", has_text="Persones").locator("summary")
+    expect(socis).to_have_accessible_name("Persones")
     socis.click()
     expect(sidebar.get_by_role("link", name="Llistat de socis")).to_be_visible()
     expect(sidebar.get_by_role("link", name="Llistat de socis")).to_be_focused()
