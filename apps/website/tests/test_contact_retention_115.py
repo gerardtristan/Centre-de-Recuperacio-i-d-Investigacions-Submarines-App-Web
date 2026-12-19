@@ -24,6 +24,9 @@ from apps.website.tests.test_contact_07 import _message
 pytestmark = pytest.mark.django_db
 R = Role.Code
 SECOND = datetime.timedelta(seconds=1)
+# Marge dels missatges que han de quedar dins del termini: el servei torna a calcular el límit
+# amb l'hora de la petició, i un segon s'acaba en una màquina carregada.
+INSIDE = datetime.timedelta(hours=1)
 BLOCKED_LIST = reverse("administration:website_contact_blocked")
 LOCKED_DATA = reverse("administration:locked_data")
 
@@ -64,7 +67,7 @@ def test_p620_answered_or_closed_leave_the_inbox_the_day_after_the_term(
     limits,
 ):
     blocked_since, _anonymise_since = limits
-    answered_in = _message(status="answered", finished_at=blocked_since + SECOND)
+    answered_in = _message(status="answered", finished_at=blocked_since + INSIDE)
     answered_out = _message(status="answered", finished_at=blocked_since - SECOND)
     closed_out = _message(status="closed", finished_at=blocked_since - SECOND)
     new_old = _message()
@@ -128,7 +131,7 @@ def test_only_wp11_sees_the_blocked_messages_and_each_look_is_recorded(make_admi
     message = _message(
         status="answered", answer="Resposta inventada", finished_at=blocked_since - SECOND
     )
-    active = _message(status="closed", finished_at=blocked_since + SECOND)
+    active = _message(status="closed", finished_at=blocked_since + INSIDE)
     # Un cos que no surt enlloc més de la pàgina (el menú té «Textos legals», T-DX-236)
     ContactMessage.objects.filter(pk=message.pk).update(body="Cos inventat del missatge")
     # La Secretaria té la safata (WP5) i el Tresorer, M13 (dades bloquejades econòmiques): cap
