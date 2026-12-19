@@ -883,3 +883,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-314](T-DX-314.md) | L'inici d'administració amb botons i l'aparença a la barra lateral | 19/12/2026 00:05 | 74561791 | e2e nova | [A comprovar] |
 | [T-DX-315](T-DX-315.md) | L'element on porta un avís o un enllaç es ressalta | 19/12/2026 00:05 | c9d65d7f | e2e nova | [A comprovar] |
 | [T-DX-316](T-DX-316.md) | Marca de versió al peu, només a la demo i al staging | 18/12/2026 23:59 | 410bd7a8 | e2e nova | [A comprovar] |
+| [T-DX-318](T-DX-318.md) | La pastilla «Tancada a inscripcions» en una sola línia | 18/12/2026 23:58 | 9a5d3445 | e2e nova | [A comprovar] |
+| [T-DX-319](T-DX-319.md) | L'entrada d'administració sense el menú ni el peu de la web pública | 18/12/2026 23:58 | 5e7f9910 | e2e nova | [A comprovar] |
+| [T-DX-320](T-DX-320.md) | Caselles, resums i camí d'almenys 24 px al mòbil | 18/12/2026 23:59 | f8188802 | e2e nova | [A comprovar] |
+| [T-DX-317](T-DX-317.md) | Amb tres pestanyes obertes la pàgina ja no s'eixampla al mòbil | 19/12/2026 00:08 | 0a6b84b1 | e2e nova | [A comprovar] |

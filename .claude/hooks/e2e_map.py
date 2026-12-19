@@ -358,6 +358,15 @@ MAP = {
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
+    "test_pastilla_dx318.py": (
+        "static/css/comptes.css",
+        "static/css/tokens.css",
+        "templates/activities/_activity_status.html",
+    ),
+    "test_objectius_dx320.py": (
+        "static/css/tokens.css",
+        "templates/core/setting_detail.html",
+    ),
     "test_activitats_admin.py": (
         "apps/activities/views/*",
         "apps/activities/admin_urls.py",
@@ -804,6 +813,12 @@ MAP = {
         "static/css/oleaje.css",
     ),
     "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
+    "test_entrada_admin_dx319.py": (
+        "templates/accounts/login.html",
+        "templates/accounts/login_totp.html",
+        "templates/accounts/session_expired.html",
+        "templates/website/_chrome_peu.html",
+    ),
     "test_menu_public.py": ("static/css/menu-public.css", "templates/website/_menu_public.html"),
     "test_capcalera_publica_dx244.py": (
         "templates/base.html",
@@ -905,6 +920,11 @@ MAP = {
         "templates/previews/calendari.html",
         "static/css/horario.css",
         "apps/previews/screens/calendari.py",
+    ),
+    "test_solapes_390_dx317.py": (
+        "static/css/solapas.css",
+        "static/js/solapas.js",
+        "templates/base.html",
     ),
     "test_solapas.py": (
         "static/js/solapas.js",
