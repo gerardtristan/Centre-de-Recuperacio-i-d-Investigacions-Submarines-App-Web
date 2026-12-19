@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n static %}
+{% load i18n static icones %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/apoderado.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
 {% block content %}
@@ -16,23 +16,29 @@
       </section>
       <section aria-labelledby="sa-menu-h">
         <h2 id="sa-menu-h">{% translate "El menú" %}</h2>
-        <p>{% translate "Una entrada solta, «Avisos», sota «Inici», amb el comptador. Amb tot llegit, sense comptador." %}</p>
+        <p>{% translate "Una entrada solta, «Avisos», darrere d'«Inici» i abans de «Dashboard», amb el número. Al mòbil el menú és un desplegable: el botó «Menú» porta el punt perquè el número no queda amagat fins que s'obre. Amb tot llegit, res de tot això no hi és." %}</p>
         <ul class="safata-estats">
           <li><figure class="safata-estat">
             <ul class="safata-menu">
               <li><span>{% translate "Inici" %}</span></li>
               <li aria-current="page"><span>{% translate "Avisos" %}</span><span class="baliza-pindola safata-comptador">{{ unread|length }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span></li>
+              <li><span>{% translate "Dashboard" %}</span></li>
               <li><span>{% translate "Persones" %}</span></li>
             </ul>
-            <figcaption>{% translate "Amb avisos sense llegir" %}</figcaption>
+            <figcaption>{% translate "Escriptori: amb avisos sense llegir" %}</figcaption>
           </figure></li>
           <li><figure class="safata-estat">
             <ul class="safata-menu">
               <li><span>{% translate "Inici" %}</span></li>
               <li aria-current="page"><span>{% translate "Avisos" %}</span></li>
+              <li><span>{% translate "Dashboard" %}</span></li>
               <li><span>{% translate "Persones" %}</span></li>
             </ul>
-            <figcaption>{% translate "Sense avisos, o tot llegit" %}</figcaption>
+            <figcaption>{% translate "Escriptori: sense avisos, o tot llegit" %}</figcaption>
+          </figure></li>
+          <li><figure class="safata-estat">
+            <p class="accions"><span class="boto boto-petit">{% icona "menu" %} {% translate "Menú" %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span></span></p>
+            <figcaption>{% translate "Mòbil: el botó «Menú» porta el punt (el desplegable de dins és el de l'escriptori)." %}</figcaption>
           </figure></li>
         </ul>
       </section>

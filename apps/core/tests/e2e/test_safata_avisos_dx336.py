@@ -36,12 +36,21 @@ def check_states(page):
     expect(states.nth(3).get_by_role("alert")).to_contain_text("No hem pogut carregar els avisos")
     expect(states.nth(4).get_by_role("heading")).to_have_text("La sessió ha caducat")
     expect(states.nth(4).locator(".safata-fila, .safata-comptador")).to_have_count(0)
-    # El comptador del menú és un número i no «0»; el lector de pantalla en sent el significat.
-    menu = page.locator(".safata-menu")
+
+
+def check_menu(page, numbers, dots):
+    """El número és un número (mai «0») i porta el significat com a text amagat; els punts són
+    elements amb mida; i cap element de la resta de la pàgina fa soroll sense avisos."""
+    menu = page.locator("section[aria-labelledby=sa-menu-h]")
     counters = menu.locator(".safata-comptador")
-    expect(counters).to_have_count(1)
-    expect(counters).to_contain_text(re.compile(r"^[1-9]"))
-    expect(counters.locator(".visualment-amagat")).to_have_text("avisos sense llegir")
+    expect(counters).to_have_count(numbers)
+    for i in range(numbers):
+        expect(counters.nth(i)).to_contain_text(re.compile(r"^[1-9]"))
+        expect(counters.nth(i).locator(".visualment-amagat")).to_have_text("avisos sense llegir")
+    expect(menu.locator(".baliza-punt")).to_have_count(dots)
+    for i in range(dots):
+        assert menu.locator(".baliza-punt").nth(i).bounding_box()["width"] > 0
+    return menu
 
 
 def test_member_wireframe_has_five_states_and_a_silent_counter(
@@ -52,10 +61,16 @@ def test_member_wireframe_has_five_states_and_a_silent_counter(
     page.goto(f"{live_server.url}/en-construccio/safata-avisos/")
     expect(page.get_by_role("heading", level=1)).to_have_text("Safata d'avisos: àrea del soci")
     check_states(page)
-    # El punt de «Més» es veu (el punt és un element amb mida) i només hi és amb avisos.
-    dot = page.locator(".safata-menu .baliza-punt")
+    # Punt a «El meu compte» i a «Més» (escriptori), número a les dues entrades «Avisos».
+    menu = check_menu(page, numbers=2, dots=2)
+    # El «+» del mòbil porta el punt amb anell, i el seu nom ho diu; sense avisos, el nom de sempre.
+    dot = menu.locator(".safata-punt")
     expect(dot).to_have_count(1)
     assert dot.bounding_box()["width"] > 0
+    expect(menu.get_by_label("Més opcions · hi ha avisos sense llegir")).to_have_count(1)
+    quiet = menu.locator("figure.safata-estat").nth(3)  # la barra sense avisos
+    expect(quiet.locator(".safata-punt, .baliza-punt, .safata-comptador")).to_have_count(0)
+    expect(quiet.get_by_label("Més opcions", exact=True)).to_have_count(1)
     review("safata-avisos-soci")
 
 
@@ -69,6 +84,8 @@ def test_admin_wireframe_is_inside_the_administration(page, live_server, setting
         "Safata d'avisos: Inici d'administració"
     )
     check_states(page)
+    menu = check_menu(page, numbers=1, dots=1)  # el punt és al botó «Menú» del mòbil
+    expect(menu.locator(".boto .baliza-punt")).to_have_count(1)
     review("safata-avisos-admin")
 
 

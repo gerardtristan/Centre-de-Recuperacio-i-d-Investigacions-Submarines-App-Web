@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static icones %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/apoderado.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
 {% block content %}
@@ -16,25 +16,70 @@
       </section>
       <section aria-labelledby="sa-menu-h">
         <h2 id="sa-menu-h">{% translate "El menú" %}</h2>
-        <p>{% translate "L'entrada «Avisos» és el primer element de «El meu compte», dins de «Més». El comptador és el número; a «Més» només hi ha el punt, perquè avisi sense obrir-lo. Amb tot llegit, res de tot això no hi és." %}</p>
+        <p>{% translate "«Avisos» és el primer element de «El meu compte», dins de «Més». Com que és dos nivells endins, cada contenidor tancat del camí porta un punt, i l'entrada porta el número. Amb tot llegit, res de tot això no hi és." %}</p>
+        <h3 class="safata-subtitol">{% translate "Mòbil i tauleta (fins a 1023 px)" %}</h3>
         <ul class="safata-estats">
           <li><figure class="safata-estat">
+            <div class="safata-barra"><ul class="ramillete-barra">
+              <li><span class="ramillete-pestanya" aria-current="page">{% icona "house" "icona-nav" %}{% translate "Inici" %}</span></li>
+              <li><span class="ramillete-pestanya">{% icona "calendar-days" "icona-nav" %}{% translate "Activitats" %}</span></li>
+              <li class="ramillete-accio"><span class="ramillete-boto safata-punt-amfitrio" role="img" aria-label="{% translate 'Més opcions · hi ha avisos sense llegir' %}">{% icona "plus" "icona-nav" %}<span class="safata-punt" aria-hidden="true"></span></span></li>
+              <li><span class="ramillete-pestanya">{% icona "id-card" "icona-nav" %}{% translate "Carnet" %}</span></li>
+              <li><span class="ramillete-pestanya">{% icona "receipt" "icona-nav" %}{% translate "Quotes" %}</span></li>
+            </ul></div>
+            <figcaption>{% translate "1 · La barra: el «+» porta un punt amb anell (el punt d'accent no es veuria sobre el botó d'accent). El nom del botó diu «hi ha avisos sense llegir». Amb el botó obert el punt s'amaga: el ventall ja porta el rastre." %}</figcaption>
+          </figure></li>
+          <li><figure class="safata-estat">
             <ul class="safata-menu">
-              <li><span>{% translate "Més" %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span></span></li>
+              <li><span class="safata-grup">{% translate "El meu compte" %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span></span>{% icona "chevron-down" %}</li>
+              <li><span>{% translate "Configuració" %}</span>{% icona "chevron-down" %}</li>
+              <li><span>{% translate "Tràmits" %}</span>{% icona "chevron-down" %}</li>
+              <li><span>{% translate "Documents" %}</span>{% icona "chevron-down" %}</li>
+              <li><span>{% translate "Ajuda" %}</span>{% icona "chevron-down" %}</li>
+            </ul>
+            <figcaption>{% translate "2 · El ventall de «Més»: els grups són tancats, i «El meu compte» porta el punt." %}</figcaption>
+          </figure></li>
+          <li><figure class="safata-estat">
+            <ul class="safata-menu">
+              <li><span class="safata-grup">{% translate "El meu compte" %}</span>{% icona "chevron-down" %}</li>
               <li aria-current="page"><span>{% translate "Avisos" %}</span><span class="baliza-pindola safata-comptador">{{ unread|length }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span></li>
               <li><span>{% translate "Perfil" %}</span></li>
               <li><span>{% translate "Seguretat" %}</span></li>
             </ul>
-            <figcaption>{% translate "Amb avisos sense llegir" %}</figcaption>
+            <figcaption>{% translate "3 · El grup obert: «Avisos» porta el número (el punt del grup ja no cal: s'ha vist)." %}</figcaption>
+          </figure></li>
+          <li><figure class="safata-estat">
+            <div class="safata-barra"><ul class="ramillete-barra">
+              <li><span class="ramillete-pestanya" aria-current="page">{% icona "house" "icona-nav" %}{% translate "Inici" %}</span></li>
+              <li><span class="ramillete-pestanya">{% icona "calendar-days" "icona-nav" %}{% translate "Activitats" %}</span></li>
+              <li class="ramillete-accio"><span class="ramillete-boto safata-punt-amfitrio" role="img" aria-label="{% translate 'Més opcions' %}">{% icona "plus" "icona-nav" %}</span></li>
+              <li><span class="ramillete-pestanya">{% icona "id-card" "icona-nav" %}{% translate "Carnet" %}</span></li>
+              <li><span class="ramillete-pestanya">{% icona "receipt" "icona-nav" %}{% translate "Quotes" %}</span></li>
+            </ul></div>
+            <figcaption>{% translate "4 · Sense avisos, o tot llegit: la barra de sempre, sense punt i amb el nom de sempre." %}</figcaption>
+          </figure></li>
+        </ul>
+        <h3 class="safata-subtitol">{% translate "Escriptori (a partir de 1024 px)" %}</h3>
+        <ul class="safata-estats">
+          <li><figure class="safata-estat">
+            <ul class="safata-menu">
+              <li><span>{% icona "house" %}{% translate "Inici" %}</span></li>
+              <li><span>{% icona "calendar-days" %}{% translate "Activitats" %}</span></li>
+              <li><span>{% icona "id-card" %}{% translate "El meu carnet" %}</span></li>
+              <li><span>{% icona "receipt" %}{% translate "Les meves quotes" %}</span></li>
+              <li><span>{% translate "Més" %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span></span>{% icona "chevron-down" %}</li>
+            </ul>
+            <figcaption>{% translate "5 · El panell, amb «Més» tancat: el punt hi és." %}</figcaption>
           </figure></li>
           <li><figure class="safata-estat">
             <ul class="safata-menu">
-              <li><span>{% translate "Més" %}</span></li>
-              <li aria-current="page"><span>{% translate "Avisos" %}</span></li>
+              <li><span>{% translate "Més" %}</span>{% icona "chevron-down" %}</li>
+              <li><span class="safata-grup">{% translate "El meu compte" %}</span></li>
+              <li aria-current="page"><span>{% translate "Avisos" %}</span><span class="baliza-pindola safata-comptador">{{ unread|length }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span></li>
               <li><span>{% translate "Perfil" %}</span></li>
               <li><span>{% translate "Seguretat" %}</span></li>
             </ul>
-            <figcaption>{% translate "Sense avisos, o tot llegit" %}</figcaption>
+            <figcaption>{% translate "6 · «Més» obert: els grups ja hi són oberts, així que només l'entrada porta el número." %}</figcaption>
           </figure></li>
         </ul>
       </section>
