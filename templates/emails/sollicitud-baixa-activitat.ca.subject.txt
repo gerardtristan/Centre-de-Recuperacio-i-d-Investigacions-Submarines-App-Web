@@ -1,0 +1,1 @@
+{% load i18n %}{# R18-10 (P-1106; RN-M02-67): TEXT PROVISIONAL [A validar: secretaria i tresorer]. #}{% blocktranslate %}Sol·licitud de baixa: {{ title }}{% endblocktranslate %}

@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from .. import assessment, attendance, certificates, extensions, ics
+from .. import assessment, attendance, certificates, extensions, ics, member_cancellation
 from ..models import Activity, Enrolment, Session
 
 
@@ -72,12 +72,18 @@ def my_activities_view(request):
                 row.activity, place=extensions.PLACE_PERSONAL, viewer=request.user, person=person
             )
         ]
+        guest = row.channel == Enrolment.Channel.GUEST
+        leave = None if guest else member_cancellation.route(row)
         rows.append(
             {
                 "enrolment": row,
                 "live": row.status in Enrolment.LIVE,
                 "certificate": certificates.certificate(row),
                 "progress": _has_practices(row),
+                # R18-10 (RN-M02-67): cancel·lar o demanar la baixa; un convidat, cap de les dues.
+                "leave": leave,
+                "leave_requested": leave == member_cancellation.REQUEST
+                and member_cancellation.requested(row),
                 "sections": sections,
             }
         )

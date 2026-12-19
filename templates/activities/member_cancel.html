@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# R18-10 (P-1106; RN-M02-67; AC4): el soci cancel·la la seva inscripció o, fora de termini, demana la baixa. La pantalla explica què passarà abans de res; el servidor decideix la via (cancel·lar o sol·licitud), no el formulari. Cap devolució automàtica: amb un pagament fet, només es crea una proposta per al tresorer. El motiu és text lliure: l'ajuda diu que no hi vagi cap dada de salut. #}
+{% block title %}{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %}</h1>
+  <p class="text-2">{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
+  {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+  <section class="targeta" aria-labelledby="que-titol">
+    <h2 id="que-titol">{% translate "Què passarà" %}</h2>
+    {% if route == to_cancel %}
+      <ul>
+        <li>{% translate "La inscripció es cancel·la i la plaça queda lliure per a la llista d'espera." %}</li>
+        {% if paid %}
+          <li>{% blocktranslate %}Ja has pagat {{ amount }}: es crea una proposta de devolució per al tresorer. La devolució no és automàtica: el tresorer la revisarà i en rebràs notícia.{% endblocktranslate %}</li>
+        {% else %}
+          <li>{% translate "No has pagat res: no hi ha cap devolució." %}</li>
+        {% endif %}
+      </ul>
+    {% else %}
+      <ul>
+        <li>{% translate "Ja no pots cancel·lar aquesta inscripció directament: el termini ha passat o l'activitat ja ha començat." %}</li>
+        <li>{% translate "Envia una sol·licitud a la secretaria amb el motiu. No és una cancel·lació: la inscripció continua fins que la secretaria et respongui." %}</li>
+        {% if paid %}<li>{% translate "Ja l'has pagada: qualsevol devolució la decideix el tresorer." %}</li>{% endif %}
+      </ul>
+    {% endif %}
+  </section>
+  <form class="targeta formulari" method="post" novalidate>
+    {% csrf_token %}
+    <div class="camp">
+      <label for="baixa-motiu">{% if route == to_cancel %}{% translate "Motiu (opcional)" %}{% else %}{% translate "Motiu" %}{% endif %}</label>
+      <textarea id="baixa-motiu" name="motiu" rows="4" maxlength="{{ max_reason }}" aria-describedby="baixa-ajuda"{% if route != to_cancel %} required{% endif %}>{{ data.motiu|default:"" }}</textarea>
+      <p class="ajuda" id="baixa-ajuda">{{ reason_help }}</p>
+    </div>
+    <div class="accions"><button class="boto boto-perill" type="submit">{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Envia la sol·licitud de baixa" %}{% endif %}</button></div>
+  </form>
+  <p class="enllacos"><a href="{% url 'activities:mine' %}">{% translate "Torna a les meves activitats" %}</a></p>
+{% endblock %}

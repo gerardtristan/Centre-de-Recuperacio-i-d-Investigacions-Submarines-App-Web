@@ -1903,3 +1903,33 @@ noves:
     perque: >-
       Un centre desactivat no s'ha d'usar per a sortides noves; les sortides ja creades no es toquen.
     data: 2026-12-19
+  P-1136:
+    opcions:
+      A: "Com ara: correu a qui té AC5 i entrada al registre; sense pantalla pròpia."
+      B: "A més, la secretaria rep el correu (se li dona AC5 des de la matriu, que és una dada)."
+      C: "Una pantalla «Sol·licituds de baixa» a l'administració, amb la decisió i el motiu, i B."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Una sol·licitud que només és un correu es perd fàcilment; una safata amb estat, qui l'ha tractada i el motiu deixa constància, com a «Per revisar». Dona diners (devolucions), així que la decisió ha de quedar escrita.
+    data: 2026-12-19
+  P-1137:
+    opcions:
+      A: "Com ara: només qui té «Socis: llista» i AC20 (tresorer i administrador)."
+      B: "Donar «Socis: llista» al responsable de cursos (veuria també la fitxa completa del soci)."
+      C: "Un permís nou, només per al diàleg (tipus, titulacions i requisits, sense la resta de la fitxa), per al responsable de cursos i l'instructor de la seva activitat."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      El responsable de cursos i l'instructor necessiten saber si un participant té la titulació i els requisits, no les dades de contacte; un permís propi dona això sense obrir la fitxa del soci. Els permisos són dades i es poden editar a la matriu.
+    data: 2026-12-19
+  P-1138:
+    opcions:
+      A: "Com ara: el motiu es queda al registre d'activitat quan s'anonimitza la persona."
+      B: "En anonimitzar una persona, es neteja el motiu lliure de les seves inscripcions al registre d'activitat (queda la referència «A-NNNN» i l'acció)."
+      C: "No es copia el motiu al registre: només la referència a la inscripció."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Un text lliure pot dir qui és la persona o parlar de la seva salut; el registre ha de conservar l'acció i la referència, no el text. Cal fer-ho abans de tenir dades reals.
+    data: 2026-12-19
