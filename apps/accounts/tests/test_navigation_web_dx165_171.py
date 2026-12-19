@@ -15,10 +15,15 @@ MENU = f'href="{reverse("administration:website_menu")}"'
 
 
 def test_the_president_sees_both_entries(make_admin):  # noqa: F811
-    html = admin_client(make_admin(Role.Code.PRESIDENT)).get(reverse("administration:home"))
-    html = html.content.decode()
-    assert FEATURED in html and "Activitats destacades" in html
+    """T-DX-333: «Activitats destacades» és una pestanya de «Pàgines i destacades»; el president
+    veu l'entrada, obre la pantalla de les destacades i hi té la tira amb les dues pestanyes."""
+    client = admin_client(make_admin(Role.Code.PRESIDENT))
+    html = client.get(reverse("administration:home")).content.decode()
+    assert "Pàgines i destacades" in html
     assert MENU in html and "Menú, capçalera i peu" in html
+    page = client.get(reverse("administration:website_featured"))
+    assert page.status_code == 200
+    assert FEATURED in page.content.decode()
 
 
 def test_a_per_page_account_does_not_see_the_featured_entry(scoped):  # noqa: F811
