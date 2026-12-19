@@ -1753,17 +1753,6 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-1006:
-    opcions:
-      A: "Consta com a targeta (com ara, T-DX-266)."
-      B: "El tresorer tria targeta o Bizum en lligar-la, amb el motiu."
-      C: "Es pren el mètode de la liquidació del proveïdor quan arriba, i fins llavors consta com a «per confirmar»."
-      D: "Una altra resposta del tresorer."
-    recomanada: B
-    perque: >-
-      El tresorer veu el cobrament al portal del proveïdor i el mètode decideix la comissió. A pot posar una comissió
-      de targeta a un Bizum; C és el més exacte, però demana un estat nou del pagament.
-    data: 2026-12-17
   P-1116:
     opcions:
       A: "Com ara: un curs sense cap sessió es pot publicar; només es refusa si alguna sessió no té instructor."
