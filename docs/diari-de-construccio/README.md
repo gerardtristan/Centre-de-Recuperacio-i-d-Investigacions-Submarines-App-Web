@@ -890,3 +890,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-324](T-DX-324.md) | Els diners del menú, en tres grups per feina | 19/12/2026 02:30 | 8f6bba3a | e2e nova | [A comprovar] |
 | [T-DX-325](T-DX-325.md) | «Accés i RGPD» i els enllaços de convidat amb les persones | 19/12/2026 02:33 | f4454d6d | e2e nova | [A comprovar] |
 | [T-DX-326](T-DX-326.md) | Els tipus i la prova de Cluber són a «Configuració» | 19/12/2026 02:39 | cead9282 | e2e nova | [A comprovar] |
+| [T-DX-327](T-DX-327.md) | Tres noms que es confonien, aclarits | 19/12/2026 02:46 | ece1ca27 | e2e nova | [A comprovar] |
