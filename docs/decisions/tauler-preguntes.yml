@@ -1253,6 +1253,26 @@ opcions:
     perque: >-
       És un ajust que es pot canviar en qualsevol moment, però encendre'l obre la llicència d'un dia a persones de fora i a producció no s'encén res sense el sí. Amb A, les dades inicials es poden desplegar sense decidir-ho ara.
     data: 2026-12-19
+  P-1202:
+    opcions:
+      A: "Els blocs compartits demanen WP9, com diu la matriu (el codi canvia; la matriu no)."
+      B: "Es queda WP1a amb l'abast complet, i WP9 passa a dir només «Menús, capçalera i peu» (canvia la matriu del pla)."
+      C: "Calen tots dos permisos, WP1a i WP9."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La matriu és el que l'administrador veu i edita: si un permís diu que governa una cosa, l'ha de governar. A no canvia cap regla del pla i avui no canvia res per a ningú, perquè els rols inicials de WP1a i WP9 són els mateixos.
+    data: 2026-12-19
+  P-1203:
+    opcions:
+      A: "Primer es busca la persona (selector del 00); si hi és, s'inscriu amb el seu preu; si no, el formulari de convidat."
+      B: "Es queda com ara: la inscripció presencial només és per a convidats nous; un soci s'inscriu des de la seva àrea."
+      C: "Com ara, però el formulari demana el document per trobar la persona que ja existeix."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      AC5 parla d'inscriure «una altra persona», no només un convidat nou. A evita persones duplicades i el preu equivocat sense demanar dades de més; C demana el document a tothom només per trobar-lo.
+    data: 2026-12-19
 noves:
   P-444:
     opcions:

@@ -1,0 +1,720 @@
+# D. Despeses, marge, ajuts i facturació
+
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+
+Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despesa nova, Despeses sense factura, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
+
+## Despeses
+
+<a id="d-01"></a>
+### D-01 · Registrar una despesa
+
+- **Qui:** Tresorer, Administrador i President (MG1, veure i editar). El Responsable de cursos i sortides té MG1 «només les seves activitats», però la pantalla i el servei demanen l'abast «tot»: no la pot fer (no li surt al menú).
+- **On:** Despeses i ajuts → Despesa nova (`/gestio/despeses/nova/`)
+- **Entra i surt:** proveïdor (de la llista d'actius), número i data de la factura, categoria, descripció, import i IVA en euros (es desen en cèntims), departament. Surt una despesa «per pagar» i «sense factura»; amb MG2 torna a «Despeses sense factura» (D-02), sense, als documents de la despesa (D-03). La data pot ser d'un període tancat.
+- **Estats:** despesa nova «per pagar». No crea cap moviment a la tresoreria (això ho fa D-07).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `avis-despesa-sense-factura` a l'adreça de notificació de qui té MG2 amb edició (d'inici Tresorer i Administrador; P-473), només amb la referència interna.
+- **Registre d'activitat:** `expenses.expense_recorded` (tots els camps).
+- **Estat:** funciona.
+- **Depèn de:** D-09 (cal almenys un proveïdor actiu, i no es poden crear des de l'app); B (Estructura: departaments i centres de cost).
+- **Alimenta:** D-02; D-03; D-07; D-16; D-18 (llista de control); D-35.
+
+<a id="d-02"></a>
+### D-02 · Despeses sense factura
+
+- **Qui:** Tresorer i Administrador (MG2, veure i editar). El botó «Registra una despesa» només surt amb MG1.
+- **On:** Despeses i ajuts → Despeses sense factura (`/gestio/despeses/sense-factura/`)
+- **Entra i surt:** filtre per departament. Surt la llista de despeses vives (no anul·lades) sense factura o amb la factura marcada il·legible, la més antiga primer, amb el total i l'anell per departament; cada fila enllaça als documents (D-03).
+- **Estats:** — (només lectura)
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-01; D-04.
+- **Alimenta:** D-03; F (Dashboard: indicadors «Despeses sense factura» i el seu import, servei `without_invoice_totals`).
+
+<a id="d-03"></a>
+### D-03 · Adjuntar la factura o el comprovant del banc d'una despesa
+
+- **Qui:** la factura, qui té MG1 amb abast «tot» (Tresorer, Administrador, President); el comprovant del banc, qui té MG2 (Tresorer, Administrador). Obrir-los: només C5 (Tresorer i Junta, protegit per la 051; l'Administrador mai). La Junta té C5 però no MG1 ni MG2, i per tant no arriba a aquesta pantalla.
+- **On:** Despeses sense factura → una despesa → Documents (`/gestio/despeses/<id>/documents/`); obrir el fitxer, la vista de fitxers privats (A).
+- **Entra i surt:** un PDF, JPG o PNG. Es desa xifrat (fitxer privat «factura de despesa» o «comprovant del banc»). Si ja n'hi ha un de llegible, es rebutja; si l'anterior era il·legible, el substitueix i tanca la marca. Cada fitxer nou torna a demanar la còpia emmascarada (D-05).
+- **Estats:** la despesa no canvia d'estat; surt de «sense factura» quan té factura llegible. Una despesa anul·lada no rep documents.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.document_attached`; si substitueix un il·legible, `expenses.document_replaced`. Cada obertura del fitxer, al registre dels fitxers privats (A).
+- **Estat:** funciona.
+- **Depèn de:** D-01; A (Fitxers privats).
+- **Alimenta:** D-02; D-14 (una despesa repartida sense factura bloqueja el tancament); D-18; D-36.
+
+<a id="d-04"></a>
+### D-04 · Marcar un document de despesa com a il·legible
+
+- **Qui:** qui té MG2 i C5 alhora: d'inici, només el Tresorer.
+- **On:** Documents d'una despesa (`/gestio/despeses/<id>/documents/`), acció «il·legible».
+- **Entra i surt:** el motiu (obligatori). Es crea una marca d'il·legible (la despesa no es modifica); el document torna a comptar com a pendent.
+- **Estats:** marca oberta fins que es puja un document nou (D-03).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `avis-document-illegible` a qui l'havia pujat (adreça de notificació dels seus comptes d'administrador actius), sense document ni enllaç.
+- **Registre d'activitat:** `expenses.document_marked_illegible`.
+- **Estat:** funciona.
+- **Depèn de:** D-03.
+- **Alimenta:** D-02; D-36 (la despesa queda exclosa del paquet); D-44 (avís si era en un paquet enviat).
+
+<a id="d-05"></a>
+### D-05 · Còpia amb l'IBAN emmascarat o «no cal emmascarar»
+
+- **Qui:** qui té MG2 i C5 alhora: d'inici, només el Tresorer.
+- **On:** Documents d'una despesa (`/gestio/despeses/<id>/documents/`), accions «còpia emmascarada», «no cal» i «sí que cal».
+- **Entra i surt:** el tresorer puja a mà la còpia amb l'IBAN tapat (la plataforma no el detecta sola, P-550), o marca que el document no porta dades bancàries de cap persona física (compte del club o d'una empresa). Estat del document: emmascarat, no cal o pendent.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.masked_copy_attached`; `expenses.masking_not_needed` (amb el valor anterior).
+- **Estat:** funciona.
+- **Depèn de:** D-03.
+- **Alimenta:** D-36 (sense la còpia que cal, la despesa queda exclosa del paquet).
+
+<a id="d-06"></a>
+### D-06 · Corregir una despesa per pagar
+
+- **Qui:** MG1 amb abast «tot» (Tresorer, Administrador, President).
+- **On:** sense pantalla (servei `update_expense`).
+- **Entra i surt:** qualsevol camp de D-01; cada camp canviat queda al registre amb el valor anterior.
+- **Estats:** només «per pagar»; una de pagada o anul·lada no es toca (s'anul·la i se'n fa una de nova).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.expense_changed`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-01.
+- **Alimenta:** D-07.
+
+<a id="d-07"></a>
+### D-07 · Pagar una despesa
+
+- **Qui:** Tresorer i Administrador (MG2, veure i editar).
+- **On:** sense pantalla (servei `expenses.pay`).
+- **Entra i surt:** el compte de la tresoreria i la data de valor. Surt un moviment de despesa a la tresoreria amb el mateix import, departament i centre de cost (el concepte no porta el nom del proveïdor). Dins un període tancat, la tresoreria ho rebutja i no es desa res.
+- **Estats:** despesa «per pagar» → «pagada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.expense_paid`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-01; D-20; B (Moviments: el servei de la tresoreria que crea el moviment de despesa).
+- **Alimenta:** B (Moviments i conciliació); D-18 (despesa pagada sense conciliar); D-23 (les despeses compten per la data de valor del pagament).
+
+<a id="d-08"></a>
+### D-08 · Anul·lar una despesa
+
+- **Qui:** Tresorer i Administrador (MG2, veure i editar).
+- **On:** sense pantalla (servei `expenses.annul`).
+- **Entra i surt:** el motiu (obligatori) i, si estava pagada, la data del contramoviment (per defecte avui; no pot ser d'un període tancat). Surt la fila d'anul·lació i, si estava pagada, el contramoviment a la tresoreria; el moviment original no canvia.
+- **Estats:** «per pagar» o «pagada» → «anul·lada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** indirectament, D-44.
+- **Registre d'activitat:** `expenses.expense_annulled` (amb el motiu).
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-07; B (Anul·lar un moviment).
+- **Alimenta:** B (Moviments); D-44; D-10 (una despesa anul·lada deixa de comptar al marge).
+
+<a id="d-09"></a>
+### D-09 · Categories de despesa i proveïdors
+
+- **Qui:** Tresorer i Administrador (MG14, veure i editar) segons la matriu.
+- **On:** no trobat al codi: no hi ha pantalla ni servei per crear o editar categories o proveïdors.
+- **Entra i surt:** les categories inicials les crea la instal·lació (Embarcació, Aire, Lloguer, Instructor, Taxa, Instal·lacions, Altres); proveïdors, cap. Una categoria pot ser «lloguer de material» (és la factura del centre de lloguer al marge, D-10).
+- **Estats:** activa o inactiva (camp).
+- **Ajustos i interruptors:** el llindar de marge baix, que MG14 també anomena, és un ajust que es canvia a Ajustos (D-12).
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** sense pantalla (servei fet). Només hi ha les dades; no hi ha cap servei.
+- **Depèn de:** —
+- **Alimenta:** D-01 (la llista de proveïdors i categories); D-11; D-13 (categoria de la llicència inclosa).
+
+## Marge d'una activitat
+
+<a id="d-10"></a>
+### D-10 · Veure el marge d'una activitat (previst, real i congelat)
+
+- **Qui:** Tresorer, Administrador i President (MG6, veure i editar); Junta (MG6, veure); Responsable de cursos i sortides (MG6, només les seves activitats).
+- **On:** Activitats → Cursos i sortides → fitxa → «Marge de l'activitat» (`/gestio/marges/<id>/`)
+- **Entra i surt:** surt, mentre l'activitat no és tancada, el marge **previst** (ingressos de les inscripcions vives, costos previstos o reals per categoria, lloguer del centre o la seva estimació, cost de material) i, si ja és finalitzada, el **real** que es congelaria (ingressos de la tresoreria menys devolucions i retornats, comissions, repartiments, cost d'ús del material, participants). Tancada: el marge congelat, la data i els «ajustos posteriors». Percentatge amb un decimal i marge per participant.
+- **Estats:** — (només lectura)
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** C (Inscripcions: preus i estats de les inscripcions vives); C (Passar llista: participants); C (Cost d'ús del material i estimació de lloguer); B (Moviments: ingressos, devolucions, retornats i comissions dels cobraments de les inscripcions); D-11; D-16.
+- **Alimenta:** D-12; D-14.
+
+<a id="d-11"></a>
+### D-11 · Costos previstos d'una activitat
+
+- **Qui:** Tresorer i Administrador (MG5, veure i editar); Responsable de cursos i sortides (MG5, només les seves activitats).
+- **On:** fitxa del marge (`/gestio/marges/<id>/`), formulari «Costos previstos» (desa a `/gestio/marges/<id>/previst/`).
+- **Entra i surt:** categoria i import previst en euros (un per categoria; tornar-lo a desar el substitueix). Esborrar-ne un: servei fet sense botó.
+- **Estats:** només mentre l'activitat no és tancada econòmicament.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** pot disparar D-12.
+- **Registre d'activitat:** `margins.planned_cost_set` (amb el valor anterior); `margins.planned_cost_removed` (servei sense pantalla).
+- **Estat:** funciona.
+- **Depèn de:** D-09.
+- **Alimenta:** D-10; D-12.
+
+<a id="d-12"></a>
+### D-12 · Avís de marge baix
+
+- **Qui:** El sistema, en desar un cost previst (D-11) o el de la llicència inclosa (D-13).
+- **On:** —
+- **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu.
+- **Estats:** —
+- **Ajustos i interruptors:** `margin.low_margin_threshold_cents` (llindar; 0 € d'inici; l'editen Tresorer i Administrador a Ajustos → Marges i períodes).
+- **Avisos i correus:** `avis-marge-baix` al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). L'avís dins l'app encara no hi és.
+- **Registre d'activitat:** `margins.low_margin_alert_sent`.
+- **Estat:** funciona.
+- **Depèn de:** D-10; D-11; D-13; F (Ajustos).
+- **Alimenta:** —
+
+<a id="d-13"></a>
+### D-13 · Cost previst de la primera llicència inclosa en un curs
+
+- **Qui:** El sistema, quan les activitats avisen que s'ha creat una llicència inclosa al curs (esdeveniment intern `first_licence_included`).
+- **On:** —
+- **Entra i surt:** suma el preu de la federació de la llicència (versió vigent el dia d'inici) al cost previst de l'activitat, a la categoria de l'ajust. Si l'activitat és tancada o l'ajust no té categoria, no toca res i ho deixa al registre perquè ho vegi el tresorer.
+- **Estats:** —
+- **Ajustos i interruptors:** `activities.included_licence_expense_category` (quina categoria de despesa; si és buit, no se suma res).
+- **Avisos i correus:** pot disparar D-12.
+- **Registre d'activitat:** `margins.planned_cost_set` (motiu «llicència inclosa») o, si no es pot, l'acció «cost no previst» de les activitats.
+- **Estat:** funciona.
+- **Depèn de:** C (Primera llicència inclosa en un curs); C (Preus de llicència); D-09.
+- **Alimenta:** D-10; D-12.
+
+<a id="d-14"></a>
+### D-14 · Tancar econòmicament una activitat (congelar el marge)
+
+- **Qui:** Tresorer i Administrador (MG7, veure i editar).
+- **On:** fitxa del marge (`/gestio/marges/<id>/`), «Tanca l'activitat» (`/gestio/marges/<id>/tanca/`)
+- **Entra i surt:** cap dada. La pantalla mostra els motius que ho impedeixen: inscripcions pendents de pagament, places ofertes sense resposta, propostes de devolució pendents, material pendent (C) i despeses repartides a l'activitat sense factura. Si no n'hi ha, es calcula el marge real i es congela (fila que no es modifica).
+- **Estats:** activitat «finalitzada» → «tancada econòmicament» (no es torna a obrir des d'aquí).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `margins.activity_closed`, i el de les activitats en marcar-la tancada.
+- **Estat:** funciona.
+- **Depèn de:** D-10; D-03; C (Cancel·lacions i propostes de devolució; Material pendent; finalitzar l'activitat).
+- **Alimenta:** D-15; D-16 (ja no es pot tornar a repartir); D-18; D-23; F (Dashboard: «Marge de les activitats realitzades»).
+
+<a id="d-15"></a>
+### D-15 · Recalcular el marge d'una activitat d'un període reobert
+
+- **Qui:** Tresorer i Administrador (MG7).
+- **On:** sense pantalla (servei `recompute_margin`).
+- **Entra i surt:** només si el període del tancament original s'ha reobert (D-19). Surt un marge congelat nou que substitueix l'anterior, amb el motiu de la reobertura, sense els moviments que van arribar tard.
+- **Estats:** el marge anterior queda «substituït».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `margins.margin_recomputed`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-14; D-19.
+- **Alimenta:** D-23.
+
+<a id="d-16"></a>
+### D-16 · Repartir una despesa entre activitats
+
+- **Qui:** Tresorer i Administrador (MG3, veure i editar).
+- **On:** sense pantalla (servei `allocation.allocate`).
+- **Entra i surt:** la despesa, les activitats i el criteri: per participants (assistents o, sense llista, confirmades), a parts iguals o a mà. Els cèntims sobrants van a les activitats amb més participants. La suma no pot passar de l'import; el que no es reparteix queda al departament. Tornar a repartir substitueix l'anterior, excepte si alguna part ja és d'una activitat tancada.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.expense_allocated` (repartiment anterior i nou).
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-01; C (Passar llista: participants).
+- **Alimenta:** D-10 (costos reals i factura del centre de lloguer); D-14 (bloqueig per factura); D-23.
+
+## Períodes
+
+<a id="d-17"></a>
+### D-17 · Crear el període següent (o el primer)
+
+- **Qui:** Tresorer i Administrador (MG11, veure i editar).
+- **On:** Despeses i ajuts → Tancament de períodes (`/gestio/marges/periodes/`), «crea» (`/gestio/marges/periodes/nou/`)
+- **Entra i surt:** el primer, el dia que comença; els següents, sols: l'endemà del darrer, amb la durada de l'ajust en aquell moment. No se'n crea cap mentre el darrer encara no ha començat.
+- **Estats:** període nou «obert».
+- **Ajustos i interruptors:** `margin.period_length` (mensual d'inici, o trimestral; l'edita el Tresorer; només afecta els períodes nous).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `margins.period_created`.
+- **Estat:** funciona.
+- **Depèn de:** F (Ajustos).
+- **Alimenta:** D-18.
+
+<a id="d-18"></a>
+### D-18 · Tancar un període amb la llista de control
+
+- **Qui:** Tresorer i Administrador (MG11, veure i editar). Veure la pantalla: MG11.
+- **On:** Despeses i ajuts → Tancament de períodes (`/gestio/marges/periodes/`), «tanca» (`/gestio/marges/periodes/<id>/tanca/`)
+- **Entra i surt:** la llista de control del primer període obert: línies de l'extracte sense conciliar, activitats finalitzades sense tancar, despeses sense factura, despeses pagades sense conciliar, factures fallides i el que el període anterior hi va portar. Cada element es resol o es porta al període següent amb un motiu; sense motiu, no es tanca. Es tanquen per ordre.
+- **Estats:** període «obert» → «tancat».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `margins.period_closed` (amb les excepcions i els motius).
+- **Estat:** funciona.
+- **Depèn de:** D-17; D-02; D-07; D-14; D-45; B (Conciliació i extracte bancari).
+- **Alimenta:** D-20.
+
+<a id="d-19"></a>
+### D-19 · Reobrir el darrer període tancat
+
+- **Qui:** Administrador (MG12, protegit: no es pot donar a cap altre rol).
+- **On:** Tancament de períodes (`/gestio/marges/periodes/`), «reobre» (`/gestio/marges/periodes/<id>/reobre/`)
+- **Entra i surt:** el motiu (obligatori). Només el darrer tancat.
+- **Estats:** període «tancat» → «obert».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `avis-reobertura-periode` al Tresorer i a la Junta (comptes d'administrador actius amb aquests rols), amb el període i el motiu.
+- **Registre d'activitat:** `margins.period_reopened`.
+- **Estat:** funciona.
+- **Depèn de:** D-18.
+- **Alimenta:** D-15; D-20.
+
+<a id="d-20"></a>
+### D-20 · Bloquejar moviments en un període tancat
+
+- **Qui:** El sistema: la tresoreria ho pregunta abans de crear cada moviment.
+- **On:** —
+- **Entra i surt:** l'últim dia tancat. Els moviments del 09 (despeses, altres ingressos) i les anul·lacions manuals amb data fins aquell dia es rebutgen; els d'origen extern (proveïdor de pagaments, banc) entren al període obert amb la data original apuntada.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-18; D-19.
+- **Alimenta:** B (Moviments: tot moviment nou); D-07; D-08; D-21; D-34.
+
+## Altres ingressos, voluntariat i informes
+
+<a id="d-21"></a>
+### D-21 · Registrar un altre ingrés (patrocini, donatiu, ajut o un altre)
+
+- **Qui:** Tresorer i Administrador (MG4, veure i editar).
+- **On:** sense pantalla (servei `expenses.record_other_income`). L'ingrés d'un ajut lligat a una sol·licitud sí que té pantalla (D-34).
+- **Entra i surt:** tipus, pagador, import, compte, data de valor, departament, centre de cost; un ajut porta la resolució. Surt un moviment «altres ingressos» a la tresoreria (sense el pagador al concepte) i la fila de l'ingrés. Mai lligat a una activitat.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.other_income_recorded`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-20; B (Moviments: el servei que crea l'ingrés).
+- **Alimenta:** B (Moviments); D-23.
+
+<a id="d-22"></a>
+### D-22 · Hores de voluntariat
+
+- **Qui:** Tresorer i Administrador (MG13, veure i editar).
+- **On:** sense pantalla (servei `record_volunteer_hours`).
+- **Entra i surt:** data, hores (fins a 999,99), funció (mai el nom de la persona), departament i descripció. Sense valor en euros.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.volunteer_hours_recorded`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** B (Estructura: departaments).
+- **Alimenta:** no trobat al codi (cap informe les llegeix).
+
+<a id="d-23"></a>
+### D-23 · Informes per departament, subtipus i projecte
+
+- **Qui:** Tresorer i Administrador (MG8, veure i editar); Junta (MG8, veure).
+- **On:** sense pantalla pròpia ni descàrrega (els serveis `department_report` i `to_csv` hi són). Les xifres surten al dashboard (F), amb el seu permís.
+- **Entra i surt:** departament, dates i agrupació (activitat, subtipus o projecte). Surt la suma dels marges congelats de les activitats tancades dins el període, les despeses pagades sense activitat, els ajuts i els altres ingressos, i el total; el CSV en cèntims, protegit contra fórmules.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-07; D-14; D-15; D-16; D-21; D-34.
+- **Alimenta:** F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament).
+
+## Ajuts: convocatòries
+
+<a id="d-24"></a>
+### D-24 · Llista de convocatòries d'ajut
+
+- **Qui:** Tresorer, Junta i Administrador (AJ3, veure i editar). President, no.
+- **On:** Despeses i ajuts → Convocatòries d'ajut (`/gestio/ajuts/`)
+- **Entra i surt:** la llista, de la que tanca més tard a la que no té tancament, amb les sol·licituds i l'estat de cadascuna; botons «Convocatòria nova» (amb AJ1) i «Calendari d'ajuts».
+- **Estats:** — (només lectura)
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-25.
+- **Alimenta:** D-25; D-28; D-42.
+
+<a id="d-25"></a>
+### D-25 · Crear o editar una convocatòria
+
+- **Qui:** Tresorer, Junta i Administrador (AJ1, veure i editar).
+- **On:** Convocatòries d'ajut → «Convocatòria nova» (`/gestio/ajuts/convocatories/nova/`) o fitxa → «Edita» (`/gestio/ajuts/convocatories/<id>/edita/`); fitxa a `/gestio/ajuts/convocatories/<id>/`.
+- **Entra i surt:** organisme, nom, edició, dates d'obertura i tancament, import màxim, enllaç a les bases, requisits, dies màxims de resolució, període de despeses subvencionables, data de justificació, format, dies per esmenar, si accepta còpies emmascarades, i els documents requerits (un per línia). La còpia de les bases com a fitxer no es pot desar encara. Les sol·licituds que ja hi ha no canvien de documents.
+- **Estats:** convocatòria nova amb elegibilitat «pendent de revisar».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.call_created`; `grants.call_changed` (cada camp amb el valor anterior).
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** D-26; D-27; D-28; D-42; D-43.
+
+<a id="d-26"></a>
+### D-26 · Copiar una convocatòria a l'edició següent
+
+- **Qui:** Tresorer, Junta i Administrador (AJ1, veure i editar).
+- **On:** fitxa de la convocatòria → «Copia» (`/gestio/ajuts/convocatories/<id>/copia/`); obre l'edició de la còpia.
+- **Entra i surt:** una convocatòria nova amb tot menys les dates i la revisió d'elegibilitat, enllaçada a l'edició anterior, amb els mateixos documents requerits.
+- **Estats:** elegibilitat «pendent de revisar».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.call_copied`.
+- **Estat:** funciona.
+- **Depèn de:** D-25.
+- **Alimenta:** D-25; D-40.
+
+<a id="d-27"></a>
+### D-27 · Revisar l'elegibilitat d'una convocatòria
+
+- **Qui:** Tresorer, Junta i Administrador (AJ2, veure i editar).
+- **On:** fitxa de la convocatòria, formulari d'elegibilitat (`/gestio/ajuts/convocatories/<id>/elegibilitat/`)
+- **Entra i surt:** elegible o no elegible, i les notes (obligatòries).
+- **Estats:** convocatòria «pendent de revisar» → «elegible» o «no elegible». Si no és elegible, les sol·licituds «detectada» o «en preparació» passen a «tancada» amb el motiu.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.eligibility_reviewed`; i `grants.application_transitioned` per a cada sol·licitud tancada.
+- **Estat:** funciona.
+- **Depèn de:** D-25.
+- **Alimenta:** D-29 (sense revisió, cap sol·licitud passa a «en preparació»).
+
+## Ajuts: sol·licituds
+
+<a id="d-28"></a>
+### D-28 · Crear una sol·licitud d'ajut
+
+- **Qui:** Tresorer i Administrador (AJ4, veure i editar); Junta (AJ4, només les seves: només es pot posar ella mateixa de responsable).
+- **On:** fitxa de la convocatòria → «Sol·licitud nova» (`/gestio/ajuts/convocatories/<id>/sollicitud-nova/`); no surt si la convocatòria és no elegible.
+- **Entra i surt:** responsable (persona amb rol de tresorer, junta o administrador en un compte actiu), departament, centre de cost i import demanat. Surt la sol·licitud amb els documents requerits de la convocatòria.
+- **Estats:** sol·licitud «detectada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_created`.
+- **Estat:** funciona.
+- **Depèn de:** D-25; B (Estructura: departaments i centres de cost); A (Rols d'un compte).
+- **Alimenta:** D-29; D-41; D-43.
+
+<a id="d-29"></a>
+### D-29 · Preparar una sol·licitud (documents, en preparació o tancar sense presentar)
+
+- **Qui:** Tresorer i Administrador (AJ4, veure i editar); Junta (AJ4, només les seves). Veure la fitxa: AJ3.
+- **On:** Convocatòries d'ajut → sol·licitud (`/gestio/ajuts/sollicituds/<id>/`)
+- **Entra i surt:** marcar cada document «a punt» o treure-li la marca, afegir un document que no era a la convocatòria, passar-la a «en preparació», o tancar-la sense presentar-la amb un motiu. Els documents de la sol·licitud són una marca, no un fitxer.
+- **Estats:** «detectada» → «en preparació» (cal l'elegibilitat revisada i «elegible»); «detectada» o «en preparació» → «tancada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.document_changed`; `grants.application_transitioned`.
+- **Estat:** funciona.
+- **Depèn de:** D-27; D-28.
+- **Alimenta:** D-30.
+
+<a id="d-30"></a>
+### D-30 · Presentar una sol·licitud
+
+- **Qui:** Tresorer i Administrador (AJ4, veure i editar); Junta (AJ4, només les seves).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Presenta-la».
+- **Entra i surt:** data de presentació, número de registre d'entrada, import demanat i, si la convocatòria no té termini de resolució, la data prevista de resposta (si en té, es calcula). Tots els documents han d'estar a punt.
+- **Estats:** «en preparació» → «presentada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_transitioned`.
+- **Estat:** funciona.
+- **Depèn de:** D-29.
+- **Alimenta:** D-31; D-32; D-42; D-43 (avís de resposta).
+
+<a id="d-31"></a>
+### D-31 · Resoldre una sol·licitud: concedida o denegada
+
+- **Qui:** Tresorer i Administrador (AJ5, veure i editar); Junta (AJ5, només les seves). Obrir la resolució: AJ12 (Tresorer i Junta; l'Administrador no), opció per defecte de la P-1040.
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), formularis «concedida» i «denegada».
+- **Entra i surt:** la resolució de l'organisme (fitxer, desat xifrat com a «resolució d'ajut») i la data; concedida, l'import (si passa del demanat, només un avís a la pantalla); denegada, el motiu i què caldria millorar (observació que no es modifica).
+- **Estats:** «presentada» → «concedida» o «denegada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_transitioned`; l'obertura del fitxer, al registre dels fitxers privats (A).
+- **Estat:** funciona.
+- **Depèn de:** D-30; A (Fitxers privats).
+- **Alimenta:** D-33; D-34 (la resolució és el document de l'ingrés); D-35; D-38; D-40; D-42; D-43; F (Dashboard: concedit per departament).
+
+<a id="d-32"></a>
+### D-32 · Requeriments d'esmena
+
+- **Qui:** Tresorer i Administrador (AJ13, veure i editar); Junta (AJ13, només les seves).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Requeriment», «Respost» i «Canvia la data límit».
+- **Entra i surt:** registrar-ne un (origen: organisme o iniciativa del club amb motiu; data de rebuda; descripció; responsable; data límit, proposada amb els dies de la convocatòria); respondre'l (data); canviar-ne la data límit amb motiu.
+- **Estats:** la sol·licitud no canvia d'estat (presentada, concedida, denegada o justificada); el requeriment, obert → respost.
+- **Ajustos i interruptors:** `grants.requirement_reminder_days` (dies dels avisos; 7 i 2 d'inici).
+- **Avisos i correus:** `avis-ajut-requeriment` immediat al responsable i a qui té AJ10 (Tresorer i Administrador); els de 7 i 2 dies, D-43.
+- **Registre d'activitat:** `grants.requirement_recorded`; `grants.requirement_answered`; `grants.requirement_due_changed`; `grants.reminder_sent`.
+- **Estat:** funciona.
+- **Depèn de:** D-30.
+- **Alimenta:** D-35; D-36; D-37 (una versió nova del paquet respon un requeriment); D-42; D-43.
+
+<a id="d-33"></a>
+### D-33 · Pròrroga de la justificació
+
+- **Qui:** Tresorer i Administrador (AJ13, veure i editar); Junta (AJ13, només les seves).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Pròrroga» (concedida o justificada).
+- **Entra i surt:** la data nova i el motiu; substitueix la data de justificació de la convocatòria per a aquesta sol·licitud.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** els avisos de justificació (D-43) es calculen sobre la data nova.
+- **Registre d'activitat:** `grants.justification_extension_set`.
+- **Estat:** funciona.
+- **Depèn de:** D-31.
+- **Alimenta:** D-42; D-43.
+
+<a id="d-34"></a>
+### D-34 · Registrar l'ingrés d'un ajut
+
+- **Qui:** Tresorer i Administrador (AJ6, que demana també MG4).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Ingrés» (concedida o justificada).
+- **Entra i surt:** import, compte de la tresoreria i data de valor. Surt un «altre ingrés» de tipus ajut, lligat a la sol·licitud i al seu departament (mai a una activitat), amb la resolució com a document, i un moviment «altres ingressos» a la tresoreria. Pot n'hi haver més d'un (bestreta i saldo). Dins un període tancat es rebutja.
+- **Estats:** la sol·licitud no canvia.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `expenses.other_income_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** D-31; D-20; B (Comptes; Moviments).
+- **Alimenta:** B (Moviments i conciliació); D-23.
+
+<a id="d-35"></a>
+### D-35 · Lligar despeses a un ajut
+
+- **Qui:** Tresorer i Administrador (AJ7, veure i editar); Junta (AJ7, veure).
+- **On:** sense pantalla (serveis `link_expense` i `unlink_expense`).
+- **Entra i surt:** la despesa i l'import imputat. Només despeses del departament de l'ajut, dins el període subvencionable i no anul·lades; la suma imputada d'una despesa entre tots els ajuts no pot passar del seu import. La baixa d'un enllaç es conserva.
+- **Estats:** només en una sol·licitud concedida; en una de justificada, només amb un requeriment obert.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.expense_linked`; `grants.expense_unlinked`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-01; D-31; D-32.
+- **Alimenta:** D-36.
+
+<a id="d-36"></a>
+### D-36 · Generar el paquet de justificació
+
+- **Qui:** qui té AJ7 amb edició i AJ12 alhora: d'inici, només el Tresorer. Descarregar el ZIP: AJ12 (Tresorer i Junta). Veure la pantalla: AJ7 (Tresorer, Administrador; Junta, veure).
+- **On:** Calendari d'ajuts o fitxa de la sol·licitud → «Justificació de l'ajut» (`/gestio/ajuts/<id>/justificacio/`), «Genera el paquet».
+- **Entra i surt:** si la sol·licitud ja és justificada, el requeriment obert. Surt un ZIP xifrat amb la factura i el comprovant de cada despesa lligada (còpies emmascarades si la convocatòria les accepta; originals si no, o si el tresorer ha dit que no cal) i un llistat CSV; les despeses sense factura, sense comprovant, il·legibles o sense la còpia que cal queden «excloses» amb el motiu.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** si hi ha excloses, `avis-ajut-paquet` al responsable i a qui té AJ10.
+- **Registre d'activitat:** `grants.package_built`; cada document llegit, al registre dels fitxers privats (A).
+- **Estat:** funciona.
+- **Depèn de:** D-35 (sense despeses lligades el paquet surt buit); D-03; D-04; D-05; D-25 (accepta còpies).
+- **Alimenta:** D-37.
+
+<a id="d-37"></a>
+### D-37 · Enviar una versió del paquet (sol·licitud justificada)
+
+- **Qui:** Tresorer i Administrador (AJ7, veure i editar).
+- **On:** Justificació de l'ajut (`/gestio/ajuts/<id>/justificacio/`), «Envia'l i marca l'ajut com a justificat» o «Envia aquesta versió».
+- **Entra i surt:** el paquet, la data d'enviament a l'organisme i, a partir de la versió 2, el requeriment que respon. La versió 1 queda congelada com a paquet enviat.
+- **Estats:** versió 1: «concedida» → «justificada». Les següents: el requeriment, obert → respost.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.package_sent`; `grants.application_transitioned` o `grants.requirement_answered`.
+- **Estat:** funciona.
+- **Depèn de:** D-36; D-32.
+- **Alimenta:** D-38; D-44.
+
+<a id="d-38"></a>
+### D-38 · Tancar una sol·licitud denegada o justificada
+
+- **Qui:** Tresorer i Administrador (AJ8, veure i editar).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Tanca-la».
+- **Entra i surt:** el motiu.
+- **Estats:** «denegada» o «justificada» → «tancada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_transitioned`.
+- **Estat:** funciona.
+- **Depèn de:** D-31; D-37.
+- **Alimenta:** D-41 (una tancada ja no surt a «Sense responsable»).
+
+<a id="d-39"></a>
+### D-39 · Desfer l'últim canvi d'estat d'una sol·licitud
+
+- **Qui:** Administrador (AJ9, veure i editar).
+- **On:** fitxa de la sol·licitud (`/gestio/ajuts/sollicituds/<id>/`), «Desfés».
+- **Entra i surt:** el motiu; queda com una transició nova cap a l'estat anterior. Les dades que s'hi havien posat no s'esborren.
+- **Estats:** l'últim canvi, a la inversa.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_transitioned`.
+- **Estat:** funciona.
+- **Depèn de:** D-29 a D-38.
+- **Alimenta:** —
+
+<a id="d-40"></a>
+### D-40 · Copiar una sol·licitud denegada a una altra convocatòria
+
+- **Qui:** Tresorer i Administrador (AJ4, veure i editar); Junta (AJ4, només les seves).
+- **On:** fitxa d'una sol·licitud denegada (`/gestio/ajuts/sollicituds/<id>/`), «Copia-la».
+- **Entra i surt:** la convocatòria de destinació. Surt una sol·licitud nova amb el mateix responsable, departament, centre de cost, import i documents (sense la marca «a punt»), que mostra les observacions de les denegacions anteriors.
+- **Estats:** còpia «detectada».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.application_copied`.
+- **Estat:** funciona.
+- **Depèn de:** D-31; D-26.
+- **Alimenta:** D-29.
+
+<a id="d-41"></a>
+### D-41 · Canviar el responsable d'una sol·licitud
+
+- **Qui:** Tresorer i Administrador (AJ4, veure i editar); Junta (AJ4, només les seves; en traspassar-la, la deixa de veure).
+- **On:** fitxa de la sol·licitud → «Canvia'l», o des de la llista «Sense responsable» (A) (`/gestio/ajuts/<id>/responsable/`)
+- **Entra i surt:** la persona nova (amb rol de tresorer, junta o administrador en un compte actiu) i una nota opcional.
+- **Estats:** només sol·licituds no tancades.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `grants.responsible_changed` (amb el valor anterior i la nota).
+- **Estat:** funciona.
+- **Depèn de:** D-28; A (Rols d'un compte).
+- **Alimenta:** A (Elements sense responsable: les sol·licituds el responsable de les quals ja no pot ser-ho hi surten); D-43 (a qui van els avisos).
+
+## Ajuts: calendari i avisos
+
+<a id="d-42"></a>
+### D-42 · Calendari d'ajuts
+
+- **Qui:** Tresorer, Junta i Administrador (AJ3, veure i editar).
+- **On:** Despeses i ajuts → Calendari d'ajuts (`/gestio/ajuts/calendari/`)
+- **Entra i surt:** el mes (amb l'anterior i el següent). Surten els tancaments de convocatòries, les respostes previstes de les presentades, les dates de justificació de les concedides (o la pròrroga) i les dates límit dels requeriments sense resposta; a sota, totes les dates a partir d'avui. Cap dada personal.
+- **Estats:** — (només lectura)
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-25; D-30; D-31; D-32; D-33.
+- **Alimenta:** D-36 (enllaç a la justificació); D-41; F (Dashboard: panell de tancaments d'ajuts).
+
+<a id="d-43"></a>
+### D-43 · Avisos diaris dels ajuts
+
+- **Qui:** El sistema (tasca diària a les 8 del matí, `grants.send_reminders`).
+- **On:** —
+- **Entra i surt:** envia un sol cop (fila d'avís única) l'avís de tancament de la convocatòria (sol·licituds detectades o en preparació), el de justificació (concedides), el de requeriment sense resposta i, el dia previst, el de resposta (presentades). Un avís que falla no atura els altres.
+- **Estats:** —
+- **Ajustos i interruptors:** `grants.deadline_reminder_days` (30, 14 i 7 dies d'inici; tancament i justificació); `grants.requirement_reminder_days` (7 i 2 dies d'inici). Els editen Tresorer i Administrador a Ajustos → Ajuts.
+- **Avisos i correus:** `avis-ajut-tancament`, `avis-ajut-justificacio`, `avis-ajut-requeriment`, `avis-ajut-resposta` al responsable i a qui té AJ10 (Tresorer i Administrador). L'avís dins l'app encara no hi és.
+- **Registre d'activitat:** `grants.reminder_sent` (actor: sistema).
+- **Estat:** funciona.
+- **Depèn de:** D-25; D-30; D-31; D-32; D-33; D-41; F (Ajustos).
+- **Alimenta:** —
+
+<a id="d-44"></a>
+### D-44 · Avís si canvia una despesa d'un paquet ja enviat
+
+- **Qui:** El sistema, quan s'anul·la una despesa (D-08) o se'n marca un document il·legible (D-04).
+- **On:** —
+- **Entra i surt:** busca les versions enviades que porten la despesa; cap paquet no canvia.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `avis-ajut-paquet` al responsable de la sol·licitud i a qui té AJ10.
+- **Registre d'activitat:** —
+- **Estat:** funciona (la via de D-04); la via de D-08 només s'activa amb el servei, que no té pantalla.
+- **Depèn de:** D-04; D-08; D-37.
+- **Alimenta:** D-32 (el club pot obrir un requeriment per enviar una versió nova).
+
+## Facturació
+
+<a id="d-45"></a>
+### D-45 · Factura automàtica d'un cobrament pagat
+
+- **Qui:** El sistema, en rebre l'esdeveniment «càrrec pagat» (`charge.paid`).
+- **On:** —
+- **Entra i surt:** si el tipus del càrrec (quota, inscripció, llicència…) és a l'ajust, crea una factura ordinària (sèrie F, a nom de la persona, una per càrrec), la demana al servei de facturació, en desa el número, el QR i el PDF xifrat. Si el servei falla o torna un número repetit, queda «fallida». Si el número salta respecte a l'anterior, ho apunta i avisa. L'IVA és 0 fins que es decideixi (gestoria).
+- **Estats:** factura «demanada» → «emesa» o «fallida».
+- **Ajustos i interruptors:** `billing.enabled_charge_kinds` (tipus de càrrec que es facturen; **buit d'inici = facturació apagada**; l'edita només l'Administrador, amb data d'entrada en vigor). Servei: `INVOICING_PROVIDER` (només el fictici, P-293).
+- **Avisos i correus:** `avis-salt-serie-factures` a qui té MG2 (Tresorer i Administrador), només amb la sèrie i els números.
+- **Registre d'activitat:** `invoicing.invoice_issued`, `invoicing.invoice_failed`, `invoicing.pdf_not_stored`, `invoicing.series_gap` (actor: sistema).
+- **Estat:** apagada (interruptor `billing.enabled_charge_kinds`, espera P-02 i P-47); si s'encén, el servei de facturació és fictici (P-293).
+- **Depèn de:** B (Pagar: el càrrec pagat i el seu esdeveniment); F (Ajustos).
+- **Alimenta:** D-47; D-48; D-49; D-18 (factures fallides a la llista de control).
+
+<a id="d-46"></a>
+### D-46 · Factura manual a una empresa
+
+- **Qui:** Tresorer i Administrador (MG9, veure i editar).
+- **On:** sense pantalla (servei `issue_manual`); hi ha una maqueta a «Pantalles en construcció» (F).
+- **Entra i surt:** nom i NIF o CIF del client i les línies (descripció, quantitat, preu unitari). Surt la factura (sèrie F) demanada al servei, com a D-45. El PDF no té persona propietària i només l'obre MG9 (P-592).
+- **Estats:** «demanada» → «emesa» o «fallida».
+- **Ajustos i interruptors:** `billing.enabled_charge_kinds` (si és buit, es rebutja: «La facturació no està activada»).
+- **Avisos i correus:** el de salt de sèrie de D-45.
+- **Registre d'activitat:** `invoicing.manual_requested` i els de D-45.
+- **Estat:** sense pantalla (servei fet); a més, apagada pel mateix interruptor (P-02, P-47).
+- **Depèn de:** F (Ajustos).
+- **Alimenta:** D-18.
+
+<a id="d-47"></a>
+### D-47 · Factura rectificativa d'una devolució
+
+- **Qui:** Tresorer i Administrador (MG9, veure i editar).
+- **On:** sense pantalla (servei `issue_rectification`).
+- **Entra i surt:** la factura original, el moviment de devolució del mateix cobrament i el motiu. Surt una factura de sèrie R per l'import de la devolució, lligada a l'original; mai més del total de la factura. Una devolució sense factura no en té.
+- **Estats:** «demanada» → «emesa» o «fallida».
+- **Ajustos i interruptors:** — (no comprova l'interruptor, però sense factures emeses no n'hi ha cap per rectificar).
+- **Avisos i correus:** el de salt de sèrie de D-45.
+- **Registre d'activitat:** `invoicing.rectification_requested` (amb el motiu) i els de D-45.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** D-45; B (Devolucions).
+- **Alimenta:** D-49.
+
+<a id="d-48"></a>
+### D-48 · Tornar a demanar les factures fallides
+
+- **Qui:** El sistema, quan una tasca el cridi.
+- **On:** —
+- **Entra i surt:** torna a enviar cada factura «fallida» al servei.
+- **Estats:** «fallida» → «emesa» o continua «fallida».
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** els de D-45.
+- **Registre d'activitat:** els de D-45.
+- **Estat:** sense pantalla (servei fet): no trobat al codi cap tasca programada que el cridi.
+- **Depèn de:** D-45.
+- **Alimenta:** D-18.
+
+<a id="d-49"></a>
+### D-49 · Les meves factures
+
+- **Qui:** El soci i el no soci amb compte, a la seva àrea (MG10, propi; només les factures emeses a nom de la seva persona).
+- **On:** Més → Les meves factures (`/socis/factures/`); el PDF, per la vista de fitxers privats (A).
+- **Entra i surt:** la llista de factures emeses (data, número, total, PDF) i un text que diu on és el rebut de la quota.
+- **Estats:** — (només lectura)
+- **Ajustos i interruptors:** `members.invoices_receipt_notice` (el text del rebut, de l'àrea A); indirectament `billing.enabled_charge_kinds`.
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona (la llista surt sempre buida mentre la facturació és apagada).
+- **Depèn de:** D-45; D-47; A (Fitxers privats).
+- **Alimenta:** —
+
+## Notes
+
+- **Despesa nova no es pot fer servir en una instal·lació nova:** el formulari demana un proveïdor actiu i no hi ha cap manera de crear-ne des de l'app (ni pantalla, ni servei, ni dades inicials, ni l'administració de Django). Les categories sí que hi són d'inici, però tampoc es poden editar (D-09, MG14 sense pantalla).
+- **El cicle de la despesa s'acaba a mitges:** registrar i adjuntar documents tenen pantalla, però **pagar (D-07), anul·lar (D-08), corregir (D-06) i repartir entre activitats (D-16) no**. Sense pagar, cap despesa crea el seu moviment a la tresoreria; sense repartir, el marge real d'una activitat no té costos de despeses (només comissions, lloguer estimat i material) i el bloqueig de tancament «despesa repartida sense factura» no es pot donar mai.
+- **La justificació d'un ajut surt buida:** lligar despeses a un ajut (D-35) no té pantalla, i el paquet (D-36) només porta les despeses lligades. Es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa.
+- **Sense pantalla:** altres ingressos que no siguin d'una sol·licitud (D-21), voluntariat (D-22; a més, res no les llegeix), informes per departament i el seu CSV (D-23; només el dashboard en mostra les xifres), recalcular el marge d'un període reobert (D-15), esborrar un cost previst (D-11), factura manual (D-46), rectificativa (D-47).
+- **Factures fallides:** `retry_failed` no el crida cap tasca programada (D-48); una fallida només desapareix de la llista de control (D-18) portant-la al període següent amb motiu.
+- **Permisos que no fan res:** AJ11 (`grants.audit.view`, Tresorer «veure») no el llegeix cap pantalla: el registre d'activitat només mira M6 i P20 (A). MG1 «les seves activitats» del Responsable de cursos i sortides no dona accés a res fins que hi hagi el repartiment. La Junta té C5 (obrir documents de despeses) però cap pantalla per arribar-hi (no té MG1 ni MG2).
+- **Qui construeix el paquet:** demana AJ7 i AJ12 alhora; d'inici només el Tresorer. L'Administrador veu la pantalla i pot enviar un paquet, però no generar-lo (coherent amb la 051).
+- **Resolució d'un ajut:** qui l'obre és l'opció per defecte de la P-1040 (AJ12: Tresorer i Junta), pendent de confirmar.
+- **Facturació:** tot depèn de `billing.enabled_charge_kinds` (buit) i d'un servei fictici; l'IVA és sempre 0 (pendent de la gestoria). «Les meves factures» és visible al menú del soci tot i que sempre és buida.
+- **Avisos dins l'app:** marge baix i ajuts només envien correu; l'avís a l'app està anunciat al codi però no hi és.

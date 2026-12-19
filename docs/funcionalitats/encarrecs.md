@@ -14,12 +14,15 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | — |
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | P-1200 | — |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | P-1200, ENC-003 | — |
-| [ENC-005](#enc-005) | PILOT | Important | Llista d'espera | — | — |
+| [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | P-1201 (només la llicència d'un dia) | — |
-| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten | — | — |
-| [ENC-010](#enc-010) | PILOT | Millora | Posar al dia la revisió de les portes del nivell 2 | — | — |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | — |
+| [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
+| [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | — |
+| [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
+| [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | P-1203 | — |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -35,7 +38,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** (a) a la fitxa d'un pagament pagat, «Torna els diners» (total o parcial, amb motiu), que crida `payments.refunds.refund`; (b) una llista «Devolucions» amb les propostes pendents (`RefundProposal` del 02 i `LicenceRefundProposal` del 06) i les sol·licituds de devolució, amb «Fes la devolució» i «Descarta» (amb motiu, `refunds.discard`).
 - **On:** 05b, 02 i 06; Cobraments → Pagaments (`/gestio/pagaments/`) i una entrada nova «Devolucions» al grup Cobraments; `apps/payments/refunds.py`, `apps/payments/payment_admin_views.py`, `templates/payments/payments.html`.
 - **Criteris d'acceptació:** (1) només el tresorer (B5) veu els botons i la llista; la resta, «no trobat»; (2) la devolució fa un moviment nou a la tresoreria, no en modifica cap; (3) no es pot tornar més del que s'ha pagat; (4) tornar a enviar el formulari no fa una segona devolució (clau única); (5) prova de cap a cap amb el proveïdor de proves: inscripció pagada → cancel·lada → proposta → devolució feta → rebut anul·lat.
-- **Regla o pregunta:** regles de T-M05b-13, T-M02-15 i T-M06-12 i decisió 095 (P-250). Es construeix amb l'opció per defecte que ja té el servei; abans d'encendre-ho a producció cal la resposta de P-229 (correu al pagador i nota al rebut) i P-251 (devolució total d'una quota i el soci). PR `risc:alt` (diners, encara que sigui amb el proveïdor de proves).
+- **Regla o pregunta:** regles de T-M05b-13, T-M02-15 i T-M06-12 i decisió 095 (P-250). Es construeix amb l'opció per defecte que ja té el servei; abans d'encendre-ho a producció cal la resposta de P-229 (correu al pagador i nota al rebut) i P-251 (devolució total d'una quota i el soci). PR `risc:alt` (diners, encara que sigui amb el proveïdor de proves). La devolució tampoc no crida `invoicing.issue_rectification` ([D-47](arees/d-despeses-marge-ajuts.md#d-47)): amb la facturació apagada no cal; si el pla del [09](../planning.md#M09) ho demana en encendre-la, cal connectar-ho.
 
 <a id="enc-003"></a>
 ## ENC-003 · per a DISSENY · important
@@ -56,10 +59,10 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 <a id="enc-005"></a>
 ## ENC-005 · per a PILOT · important
 
-- **Què cal fer:** a Participants d'una activitat, la llista d'espera amb la posició, «Mou» (canviar la posició, amb motiu) i «Ofereix la plaça» (amb motiu si se salta l'ordre).
+- **Què cal fer:** (a) a Participants d'una activitat, la llista d'espera amb la posició, «Mou» (canviar la posició, amb motiu) i «Ofereix la plaça» (amb motiu si se salta l'ordre); (b) a «Les meves activitats», «Accepta la plaça» i «No la vull» per a una plaça oferta: avui el correu `oferta-placa` diu que s'accepta allà i no hi ha cap botó, i la plaça caduca sola ([C-28](arees/c-activitats-llicencies-material.md#c-28)); per a un convidat, ho fa qui té AC5; (c) «Cancel·la en nom del participant» (AC5, amb motiu; [C-31](arees/c-activitats-llicencies-material.md#c-31)).
 - **On:** 02; Activitats → Cursos i sortides → fitxa → Participants (`/gestio/activitats/<id>/participants/`); `apps/activities/waitlist.py` (`move`, `offer_to`), la vista i la plantilla de participants.
 - **Criteris d'acceptació:** (1) només amb AC16 d'edició, i amb l'abast «les seves activitats» només a les seves; (2) cap forat a les posicions; (3) cada moviment al registre amb la posició anterior; (4) amb les inscripcions tancades no es pot oferir cap plaça; (5) e2e a 1280 i 390 px.
-- **Regla o pregunta:** RN-M02-09 i AC16 ([M02](../planning.md#M02)). Cap pregunta.
+- **Regla o pregunta:** RN-M02-09, AC5 i AC16 ([M02](../planning.md#M02)). Qui rep la sol·licitud de baixa d'un soci a una activitat és la [P-1136](../decisions/pendents.md) (oberta): el punt (c) no en depèn.
 
 <a id="enc-006"></a>
 ## ENC-006 · per a PILOT · important
@@ -88,15 +91,40 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 <a id="enc-009"></a>
 ## ENC-009 · per a PILOT · important
 
-- **Què cal fer:** en PR petites: (a) categories de despesa i proveïdors (crear, editar, desactivar; VC-33); (b) altres ingressos: patrocini i donatiu, amb el seu moviment; (c) repartir una despesa entre activitats (per participants, a parts iguals o a mà), des de la despesa; (d) informe per departament, subtipus i projecte, amb el CSV; (e) hores de voluntariat.
-- **On:** 09; Despeses i ajuts; `apps/expenses/views.py`, `income.py`, `allocation.py`, `volunteering.py`, `apps/margins/reports.py`.
+- **Què cal fer:** en PR petites, començant per (a): (a) categories de despesa i proveïdors (crear, editar, desactivar; VC-33): avui una instal·lació nova no pot desar cap despesa, perquè el formulari demana un proveïdor actiu i no n'hi ha cap ni cap manera de crear-ne ([D-09](arees/d-despeses-marge-ajuts.md#d-09)); (a2) pagar, anul·lar i corregir una despesa ([D-06 a D-08](arees/d-despeses-marge-ajuts.md#d-06)): sense, cap despesa no arriba a la tresoreria; (a3) lligar despeses a un ajut ([D-35](arees/d-despeses-marge-ajuts.md#d-35)): sense, el paquet de justificació surt buit; (b) altres ingressos: patrocini i donatiu, amb el seu moviment; (c) repartir una despesa entre activitats (per participants, a parts iguals o a mà), des de la despesa; (d) informe per departament, subtipus i projecte, amb el CSV; (e) hores de voluntariat; (f) factura manual i rectificativa ([D-46, D-47](arees/d-despeses-marge-ajuts.md#d-46)), apagades amb la facturació.
+- **On:** 09; Despeses i ajuts; `apps/expenses/views.py`, `income.py`, `allocation.py`, `volunteering.py`, `apps/margins/reports.py`, `apps/grants/` i `apps/invoicing/`.
 - **Criteris d'acceptació:** els permisos MG de la matriu; la suma repartida no passa de l'import (CA-M09-06); el CSV en cèntims i protegit contra fórmules (CA-M09-20); un ajut no porta activitat (CA-M09-09); les hores de voluntariat, sense noms.
-- **Regla o pregunta:** regles del [09](../planning.md#M09). Cap pregunta. PR `risc:alt` les de diners (b i c).
+- **Regla o pregunta:** regles del [09](../planning.md#M09). Cap pregunta. PR `risc:alt` les de diners (a2, b, c i f). La facturació continua apagada (P-02, P-47).
 
 <a id="enc-010"></a>
 ## ENC-010 · per a PILOT · millora
 
-- **Què cal fer:** tornar a revisar [`docs/estat/portes-nivell-2.md`](../estat/portes-nivell-2.md) amb el `master` d'avui: F1 (ara hi ha `sitemap.xml` i `robots.txt`), F3 (preguntes freqüents a `/ajuda/`), F7 i H2, i la web pública, que ja existeix.
-- **On:** només documentació (`docs/estat/`).
+- **Què cal fer:** (a) tornar a revisar [`docs/estat/portes-nivell-2.md`](../estat/portes-nivell-2.md) amb el `master` d'avui: F1 (ara hi ha `sitemap.xml` i `robots.txt`), F3 (preguntes freqüents a `/ajuda/`), F7 i H2, i la web pública, que ja existeix; (b) la P-691 (pujar PDF a la web) es cita al codi i a l'ajust `website.pdf_uploads_enabled` però no té fila a [`pendents.md`](../decisions/pendents.md): afegir-la amb el número que ja té; (c) treure els comentaris desfasats de `website.join_emails_enabled` i `website.client_exception_enabled` (P-770 i P-710 ja són respostes; [E, notes](arees/e-web.md#notes)).
+- **On:** documentació (`docs/estat/`, `docs/decisions/pendents.md`) i comentaris de `apps/website/`.
 - **Criteris d'acceptació:** cada punt diu l'estat d'avui amb l'evidència (fitxer o prova); no se'n dona cap per superat.
 - **Regla o pregunta:** cap.
+
+<a id="enc-011"></a>
+## ENC-011 · per a PILOT · important
+
+- **Què cal fer:** `licences.export_personal_data(person)` i `licences.anonymise(person)`, registrats a la base de privacitat (`core.privacy.register`, com fan `activities`, `members`, `payments`, `treasury` i `website`). Avui l'app de llicències no s'hi registra: una persona que demana les seves dades no hi veu les llicències del 06, i en esborrar-la les llicències conserven les dades ([A-23, A-25](arees/a-base-socis.md#a-25)).
+- **On:** 06 i 00; `apps/licences/apps.py`, un `apps/licences/privacy.py` nou.
+- **Criteris d'acceptació:** (1) L-M06-06: la llicència queda anonimitzada i el càrrec i el cobrament es bloquegen, no s'esborren (028, 058 punt 7); (2) l'exportació inclou les llicències i les sol·licituds de la persona, sense dades d'una altra; (3) proves amb dades inventades per a soci, no soci i convidat.
+- **Regla o pregunta:** contracte i L-M06-06 de [M06, serveis](../planning.md#M06-8-serveis) i [M06, seguretat i RGPD](../planning.md#M06-12-seguretat). Cap pregunta. PR `risc:alt` (RGPD). Abans d'enllestir-ho, mirar també si el 03 (assignacions de material), el 09 (responsables d'ajuts) i la facturació guarden dades personals que s'hi hagin de registrar.
+
+<a id="enc-012"></a>
+## ENC-012 · per a PILOT · important
+
+- **Què cal fer:** la pantalla que falta de la T-M06-14 (LC11): la prova del pas dels registres mínims de llicència del 01 al 06, la confirmació i desfer, amb el servei que ja hi ha (`apps/licences/imports.py`). Avui els requisits d'una activitat només miren les llicències del 06 (`licences.current`), i una llicència registrada a la fitxa del soci (o que vindrà de Cluber) no hi compta fins que es fa aquest pas ([C-76](arees/c-activitats-llicencies-material.md#c-76), [C-24](arees/c-activitats-llicencies-material.md#c-24)).
+- **On:** 06; Configuració o Persones → Llicències; `apps/licences/imports.py`, una vista i una plantilla noves.
+- **Criteris d'acceptació:** (1) només l'administrador (LC11) amb doble factor; (2) la prova no escriu res i diu quantes són noves, ja passades, sense caducitat o de tipus desconegut; (3) confirmar i desfer amb motiu, al registre d'activitat; (4) e2e amb dades inventades.
+- **Regla o pregunta:** P-M06-H i CA-M06-14 ([M06, tasques](../planning.md#M06-10-tasques)). Cap pregunta. PR `risc:alt` (importacions). Amb dades reals, només a producció i amb el sí del propietari.
+
+<a id="enc-013"></a>
+## ENC-013 · per a PILOT · important
+
+- **Què cal fer:** a la inscripció presencial ([C-23](arees/c-activitats-llicencies-material.md#c-23)), poder triar una persona que ja existeix (soci o no soci amb fitxa) abans d'omplir el formulari de convidat, amb el preu que li toca; només si no hi és, es crea la persona nova.
+- **On:** 02; Activitats → Cursos i sortides → fitxa → Participants; `apps/activities/guests.py`, la vista i la plantilla de la inscripció presencial; el selector de persones del 00 ([A-39](arees/a-base-socis.md#a-39)).
+- **Criteris d'acceptació:** (1) inscriure un soci que ja existeix no crea cap persona nova; (2) el selector no ensenya més dades de les que AC5 permet; (3) el preu és el de soci si la persona és sòcia el dia de l'activitat; (4) e2e amb dades inventades.
+- **Regla o pregunta:** **espera P-1203.** Si la resposta és B, l'encàrrec es tanca sense fer.
+
