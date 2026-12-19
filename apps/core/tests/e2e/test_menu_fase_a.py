@@ -17,10 +17,11 @@ OPEN_ALL = "document.querySelectorAll('#barra-lateral details').forEach((d) => {
 def groups_and_entries(sidebar):
     """{nom del grup: [noms de les entrades]} tal com es veu al menú."""
     return sidebar.evaluate(
-        """(nav) => Object.fromEntries([...nav.querySelectorAll('details')].map((d) => [
-            d.querySelector('summary').textContent.trim(),
-            [...d.querySelectorAll('a')].map((a) => a.textContent.trim()),
-        ]))"""
+        """(nav) => Object.fromEntries(
+            [...nav.querySelectorAll('details:not(.lateral-aparenca)')].map((d) => [
+                d.querySelector('summary').textContent.trim(),
+                [...d.querySelectorAll('a')].map((a) => a.textContent.trim()),
+            ]))"""
     )
 
 
