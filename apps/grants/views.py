@@ -22,8 +22,9 @@ responen «no trobat» sense el permís.
 
 Després de presentar-la (T-M09A-20; P-M09A-E a G; AJ6, AJ8, AJ9 i AJ13): tancar-la des de
 «denegada» o «justificada», desfer l'últim canvi (administrador), copiar-la a una altra
-convocatòria, els requeriments d'esmena, la pròrroga i l'ingrés. Sense el permís (o, la Junta,
-si no és seva), «no trobat» abans de mirar el formulari."""
+convocatòria, els requeriments d'esmena, la pròrroga i l'ingrés. Concedir-la o denegar-la amb la
+resolució (T-M09A-20b; AJ5), que es desa xifrada i només obren AJ12 (P-1040). Sense el permís (o,
+la Junta, si no és seva), «no trobat» abans de mirar el formulari."""
 
 import datetime
 
@@ -39,6 +40,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.core import files
 from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
@@ -50,9 +52,11 @@ from .forms import (
     ApplicationForm,
     CallForm,
     CopyForm,
+    DenyForm,
     DueForm,
     EligibilityForm,
     ExtensionForm,
+    GrantForm,
     IncomeForm,
     ReasonForm,
     RequirementForm,
@@ -352,6 +356,8 @@ AFTER_SUBMISSION = {
     "due": requirements.AMENDMENTS,
     "extension": requirements.AMENDMENTS,
     "income": income.INCOME,  # AJ6
+    "grant": services.RESOLVE,  # AJ5 (T-M09A-20b)
+    "deny": services.RESOLVE,
 }
 
 
@@ -363,6 +369,8 @@ DONE = {
     "due": gettext_lazy("Data límit canviada."),
     "extension": gettext_lazy("Pròrroga desada."),
     "income": gettext_lazy("Ingrés registrat."),
+    "grant": gettext_lazy("Sol·licitud concedida."),
+    "deny": gettext_lazy("Sol·licitud denegada."),
 }
 
 
@@ -405,6 +413,14 @@ def _post_after_submission(request, application, action):
         requirements.set_justification_extension(
             application, **_cleaned(ExtensionForm(data)), by=by
         )
+    elif action in ("grant", "deny"):
+        form = (GrantForm if action == "grant" else DenyForm)(data, request.FILES)
+        fields = _cleaned(form)
+        uploaded = fields.pop("resolution")
+        to_status = S.GRANTED if action == "grant" else S.DENIED
+        done = services.resolve(application, to_status, uploaded=uploaded, by=by, **fields)
+        if getattr(done, "granted_over_requested", False):  # CA-M09A-07: un avís, no un bloqueig
+            messages.warning(request, _("L'import concedit és més alt que el demanat."))
     else:
         income.record_income(application, **_cleaned(IncomeForm(data)), by=by)
     messages.success(request, DONE[action])
@@ -419,7 +435,10 @@ def application_view(request, pk):
     perms = request_permissions(request)
     require_perm(request, VIEW)
     application = get_object_or_404(
-        GrantApplication.objects.select_related("call", "responsible", "department"), pk=pk
+        GrantApplication.objects.select_related(
+            "call", "responsible", "department", "resolution_file"
+        ),
+        pk=pk,
     )
     submit_form = None
     if request.method == "POST":
@@ -488,6 +507,13 @@ def _after_submission_context(user, application, perms):
         "can_amend": can_amend,
         "can_extend": can_amend and granted,
         "can_income": granted and can(income.INCOME),
+        "can_resolve": status == S.SUBMITTED and can(services.RESOLVE),
+        # P-1040 A: la resolució l'obren AJ12 (tresorer i junta); el servidor ho torna a mirar.
+        "can_open_resolution": application.resolution_file is not None
+        and files.can_access(user, application.resolution_file),
+        "own_denial_notes": application.denial_notes.order_by("-pk"),
+        "grant_form": GrantForm(auto_id="concedida-%s"),
+        "deny_form": DenyForm(auto_id="denegada-%s"),
         "reason_form": ReasonForm(auto_id="tanca-%s"),
         "undo_form": UndoForm(auto_id="desfes-%s"),
         "copy_form": CopyForm(application=application, auto_id="copia-%s"),

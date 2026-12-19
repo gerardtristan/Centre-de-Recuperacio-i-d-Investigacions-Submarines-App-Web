@@ -21,7 +21,7 @@ RESOLVED = date(2027, 6, 1)
 def resolution(person):
     return PrivateFile.objects.create(
         storage_key=f"prova-{uuid.uuid4().hex}",
-        kind=PrivateFile.Kind.PAYMENT_PROOF,  # el tipus del document és de la T-M09-25
+        kind=PrivateFile.Kind.GRANT_RESOLUTION,  # T-M09A-20b
         owner=person,
         content_type="application/pdf",
         size_bytes=10,

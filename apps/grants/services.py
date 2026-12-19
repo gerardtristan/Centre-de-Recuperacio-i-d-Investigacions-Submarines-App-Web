@@ -3,6 +3,7 @@ altra app escriu als models de `grants`. Cada servei comprova el permís (AJ1 a 
 el de la Junta, només sobre les sol·licituds de què és responsable."""
 
 from datetime import date, timedelta
+from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -13,8 +14,8 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Account
-from apps.core import audit
-from apps.core.models import AccountRole, Person, Role
+from apps.core import audit, files
+from apps.core.models import AccountRole, Person, PrivateFile, Role
 from apps.core.permissions import active_role_codes, has_perm
 from apps.treasury.models import CostCentre
 
@@ -337,6 +338,30 @@ def _resolve(application, to_status, reason, data, by) -> None:
         resolved_on=resolved_on,
         improvements=improvements,
         recorded_by=by,
+    )
+
+
+@transaction.atomic
+def resolve(application, to_status, *, uploaded, by, reason="", **data) -> GrantApplication:
+    """P-M09A-E des de la pantalla (T-M09A-20b): desa la resolució pujada, xifrada
+    (`GRANT_RESOLUTION`; l'obren AJ12, P-1040), i marca la sol·licitud concedida o denegada amb
+    `transition`. Primer AJ5 sobre la sol·licitud i el tipus i la mida del fitxer; si el canvi
+    d'estat falla, la fila del fitxer es desfà i la tasca diària n'esborra el contingut
+    (`files.purge_orphan_files`, carpeta `ajuts/`)."""
+    require(by, RESOLVE, application)
+    if to_status not in (S.GRANTED, S.DENIED):
+        raise InvalidTransition(_("Aquest canvi d'estat no és permès."))
+    content_type = files.validate_upload(uploaded)  # torna amb el fitxer al començament
+    resolution = files.store(
+        uploaded.read(),
+        owner=by.person,
+        kind=PrivateFile.Kind.GRANT_RESOLUTION,
+        content_type=content_type,
+        # L'extensió ja l'ha comprovada `validate_upload`; el nom el posa el codi.
+        download_name=f"resolucio-ajut-{application.pk}{Path(uploaded.name).suffix.lower()}",
+    )
+    return transition(
+        application, to_status, by=by, reason=reason, resolution_file=resolution, **data
     )
 
 

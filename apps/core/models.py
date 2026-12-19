@@ -1109,6 +1109,8 @@ class PrivateFile(models.Model):
         CERTIFICATION_PHOTO = "certification_photo", _("Foto del carnet d'una titulació")  # 104
         ENVIRONMENT_PHOTO = "environment_photo", _("Foto d'una sortida de medi ambient")  # P-41
         RESEARCH_DOCUMENT = "research_document", _("Document de recerca")  # P-545 (115)
+        # T-M09A-20b: la resolució de l'organisme sobre una sol·licitud d'ajut (P-1040).
+        GRANT_RESOLUTION = "grant_resolution", _("Resolució d'un ajut")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     storage_key = models.CharField(_("clau a l'emmagatzematge"), max_length=100, unique=True)
@@ -1145,6 +1147,7 @@ class PrivateFile(models.Model):
                         "certification_photo",
                         "environment_photo",
                         "research_document",
+                        "grant_resolution",
                     ]
                 ),
                 name="private_file_kind_valid",
