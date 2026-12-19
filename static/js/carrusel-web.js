@@ -59,7 +59,11 @@
     pista.addEventListener("scroll", function () {
       if (!enMoviment) sincronitza(false);
     });
-    pista.addEventListener("scrollend", acaba);
+    // Un `scrollend` endarrerit d'un desplaçament anterior no ha d'acabar el que ara corre: mentre hi ha
+    // moviment, només compta el que arriba quan la pista ja és a la foto de destí (`actual`).
+    pista.addEventListener("scrollend", function () {
+      if (!enMoviment || Math.abs(Math.abs(pista.scrollLeft) - actual * pista.clientWidth) < 2) acaba();
+    });
     arrel.querySelector("[data-carrusel-anterior]").addEventListener("click", function () { ves(actual - 1); });
     arrel.querySelector("[data-carrusel-seguent]").addEventListener("click", function () { ves(actual + 1); });
     punts.forEach(function (punt, n) {
