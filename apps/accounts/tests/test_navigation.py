@@ -23,6 +23,7 @@ from apps.accounts.navigation import (
     ENTRIES,
     SOLTS,
     SWITCHES,
+    TAB_SETS,
     admin_nav_for,
     admin_navigation,
     need_met,
@@ -85,18 +86,23 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
     client = login_as(account, AREA_ADMIN)
     shown = menu_links(client.get(reverse("administration:home")))
     assert len(shown) == len(set(shown))
+    declared = {}
     for name in ENTRY_NAMES:
-        url = reverse(name)
         if name in ROUTES:  # rutes del 01: el permís declarat a apps/members/permissions.py
-            declared = all(has_perm(account, code, write=w) for code, w in ROUTES[name]["GET"])
+            ok = all(has_perm(account, code, write=w) for code, w in ROUTES[name]["GET"])
         else:  # rutes de la 00: n'hi ha prou amb un dels grups
-            declared = any(
-                all(need_met(account, need) for need in group) for group in route_needs(name)
-            )
+            ok = any(all(need_met(account, need) for need in group) for group in route_needs(name))
         # T-DX-145: una entrada amb ajust (`SWITCHES`) només surt amb l'ajust encès, com la vista
-        declared = declared and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
-        assert (url in shown) == declared, name
-        assert client.get(url).status_code == (200 if declared else 404), name
+        declared[name] = ok and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
+    # T-DX-331: un conjunt de pestanyes és una sola entrada, que porta a la primera pestanya que
+    # el compte veu; les altres s'obren des de la pantalla i no són al menú.
+    in_menu = dict(declared)
+    for _label, tabs in TAB_SETS.values():
+        for route in [route for route, _text in tabs if declared[route]][1:]:
+            in_menu[route] = False
+    for name in ENTRY_NAMES:
+        assert (reverse(name) in shown) == in_menu[name], name
+        assert client.get(reverse(name)).status_code == (200 if declared[name] else 404), name
     assert set(shown) <= {reverse(name) for name in ENTRY_NAMES}
 
 
@@ -132,14 +138,21 @@ def test_every_admin_screen_carries_the_menu_the_account_and_the_logout(login_as
             "administration:reset_credentials", kwargs={"pk": account.pk}
         ),
     }
+    extra_tabs = sum(len(tabs) - 1 for _label, tabs in TAB_SETS.values())
+    set_url = {  # la pantalla d'una pestanya marca l'entrada del conjunt (la de la primera)
+        route: reverse(key) for key, (_l, tabs) in TAB_SETS.items() for route, _t in tabs
+    }
     for name in ENTRY_NAMES:
         for url in filter(None, [reverse(name), children.get(name)]):
             response = client.get(url)
             assert response.status_code == 200, url
             html = sidebar(response)
-            assert len(menu_links(response)) == len(ENTRY_NAMES), url
+            # T-DX-331: les pestanyes d'un conjunt són una sola entrada del menú
+            assert len(menu_links(response)) == len(ENTRY_NAMES) - extra_tabs, url
             # Entrada actual: una sola, la d'aquesta pantalla (o la de la pantalla d'on penja).
-            assert re.findall(r'<a href="([^"]+)" aria-current="page"', html) == [reverse(name)]
+            assert re.findall(r'<a href="([^"]+)" aria-current="page"', html) == [
+                set_url.get(name, reverse(name))
+            ]
             assert '<span class="codi">marta.adm</span>' in html
             assert "TOTP actiu" in html
             ((action, form),) = LOGOUT_FORM.findall(html)
@@ -176,9 +189,10 @@ def test_logout_from_the_menu_is_a_post_with_csrf(make_admin):  # noqa: F811
 def test_admin_home_lists_the_same_entries_as_the_menu(login_as, make_admin):  # noqa: F811
     """L'inici de l'administració fa servir el mateix menú: cap llista d'enllaços a part, i cap
     botó sense estil (T-M01-45, punt 4)."""
-    response = login_as(make_admin("treasurer"), AREA_ADMIN).get(reverse("administration:home"))
+    # L'administrador conserva les targetes; el tresorer i la secretaria tenen la cua (T-DX-334).
+    response = login_as(make_admin("administrator"), AREA_ADMIN).get(reverse("administration:home"))
     html = response.content.decode()
-    # La safata «Per revisar» (P0-6a) són tasques, no el menú: es compara només la graella.
+    # La cua de feina («Per fer ara») són tasques, no el menú: es compara només la graella.
     main = re.search(r'<div class="graella-targetes inici-admin">.*?</div>\s', html, re.S)[0]
     loose = {reverse(name) for name in SOLTS}  # T-DX-144: les soltes no són de cap grup
     in_menu = [url for url in menu_links(response)[1:] if url not in loose]  # tot menys «Inici»

@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 from apps.core import imports
 from apps.core.tests.test_bank_statement_norma43 import STATEMENT as NORMA43
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -27,7 +27,7 @@ CSV = "\n".join(
 def test_treasurer_imports_and_undoes_a_statement(page, live_server, transactional_db, review):
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
-    page.get_by_role("main").get_by_role("link", name="Extracte bancari", exact=True).click()
+    menu_entry(page, "Extracte bancari").click()  # T-DX-334: l'Inici ja no repeteix el menú
     expect(page.get_by_role("heading", name="Extracte bancari", exact=True)).to_be_visible()
     expect(page.get_by_text("Encara no s'ha importat cap extracte.")).to_be_visible()
     review("buida")
@@ -64,7 +64,7 @@ def test_treasurer_imports_a_norma43_statement(page, live_server, transactional_
     """T-M00-09: el mateix flux amb el fitxer Norma 43 del banc; saldo calculat i targeta tapada."""
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
-    page.get_by_role("main").get_by_role("link", name="Extracte bancari", exact=True).click()
+    menu_entry(page, "Extracte bancari").click()  # T-DX-334: l'Inici ja no repeteix el menú
     page.get_by_label("Fitxer de l'extracte del banc").set_input_files(
         {"name": "extracte-inventat.n43", "mimeType": "text/plain", "buffer": NORMA43}
     )

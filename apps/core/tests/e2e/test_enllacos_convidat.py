@@ -15,7 +15,7 @@ from apps.accounts import limits
 from apps.core import audit, charges, guest_links
 from apps.core.models import AuditEntry, Charge, GuestLink, OutgoingEmail, Payment, Person
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -98,12 +98,12 @@ def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, r
 
 
 def test_p1124_the_secretary_sends_and_revokes_a_link(page, live_server, texts, review):
-    """P-1124 A (19/12/2026): la Secretaria té M5; troba «Enllaços de convidat» a l'Inici, envia
+    """P-1124 A (19/12/2026): la Secretaria té M5; troba «Enllaços de convidat» al menú, envia
     i revoca l'enllaç, i cada acció queda al registre amb el seu compte."""
     charge = guest_charge(texts)
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
-    page.get_by_role("main").get_by_role("link", name="Enllaços de convidat").click()
+    menu_entry(page, "Enllaços de convidat").click()  # T-DX-334: l'Inici té la cua de feina
     expect(page.get_by_role("rowheader", name="Mar Convidada Inventada")).to_be_visible()
     page.get_by_role("button", name=re.compile("Genera i envia")).click()
     expect(page.get_by_text("Enllaç enviat al correu de contacte")).to_be_visible()

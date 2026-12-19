@@ -5,9 +5,10 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Socis" %}</p>
+    <p class="etiqueta-seccio">{% translate "Llicències" %}</p>
     <h1>{% translate "Llicències per confirmar (fitxa)" %}</h1>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {# Deposito (T-DX-16): el comptador del panell de revisió, amb la llista que la vista ja dona. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if records %} class="es-pendent"{% endif %}><b>{{ records|length }}</b><span>{% blocktranslate count n=records|length %}registre per confirmar{% plural %}registres per confirmar{% endblocktranslate %}</span></li>
@@ -15,7 +16,7 @@
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
-  <p class="text-2">{% translate "Registres de llicència sense data de caducitat (per exemple, els importats de Cluber). Marca només les llicències d'any natural: caducaran el 31/12 de l'any que triïs. Les altres, corregeix-les una a una des de la fitxa del soci." %}</p>
+  <p class="text-2">{% translate "Registres de llicència sense data de caducitat (per exemple, els importats de Cluber). Marca només les llicències d'any natural: caducaran el 31/12 de l'any que triïs. Les altres, corregeix-les una a una des de la fitxa del soci. Les que ja són al mòdul de llicències són a la pestanya «Per confirmar»." %}</p>
   {% if records %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}

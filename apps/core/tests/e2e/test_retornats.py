@@ -54,7 +54,8 @@ def test_treasurer_registers_a_return_and_confirms_the_retry(
     expect(page.locator(".avis[role=status]")).to_contain_text("Proposta: reintent")
     expect(page.get_by_role("button", name="Reintent (intent 2)")).to_be_visible()
     review("retornats-per-decidir")
-    expect(page.locator('#barra-lateral [aria-current="page"]')).to_have_text("Remeses")  # T-DX-76
+    current = page.locator('#barra-lateral [aria-current="page"]')
+    expect(current).to_have_text("Remeses i retornats")  # T-DX-76, T-DX-332
     page.get_by_role("button", name="Reintent (intent 2)").click()
 
     expect(page.locator(".avis[role=status]")).to_contain_text("remesa següent")

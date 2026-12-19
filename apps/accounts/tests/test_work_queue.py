@@ -1,0 +1,162 @@
+"""T-DX-334 (fase C del mapa de funcions; P-1121 A): la cua de feina de l'Inici d'administració.
+Cada perfil veu xifres que porten a la llista on s'atenen, només amb el permís de la pantalla de
+destí; una xifra a 0 no surt; els perfils amb la cua sencera ja no veuen el menú en targetes. Només
+dades inventades."""
+
+import datetime
+import re
+
+import pytest
+from django.urls import reverse
+
+from apps.core.models import LegalText, Role
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.core.tests.test_guest_links import admin_client
+from apps.members.models import Member, MemberRequest
+from apps.members.tests.test_admissions import a_person, a_request, a_type
+from apps.website.models import ContactMessage, ContactReason
+
+pytestmark = pytest.mark.django_db
+HOME = reverse("administration:home")
+R = Role.Code
+ITEM = re.compile(r'<li class="es-pendent"><a href="([^"]+)"><b>(\d+)</b> <span>([^<]+)</span>')
+
+
+def home(account):
+    response = admin_client(account).get(HOME)
+    assert response.status_code == 200
+    return main_of(response.content.decode())
+
+
+def queue(account):
+    """Les xifres de la cua: text -> (xifra, adreça)."""
+    return {text: (int(number), url) for url, number, text in ITEM.findall(home(account))}
+
+
+def a_change(first="Pere", last="Mudat"):
+    person = a_person(first, last)
+    member = Member.objects.create(
+        person=person, member_number=900, type=a_type(), joined_on=datetime.date(2020, 1, 1)
+    )
+    return MemberRequest.objects.create(
+        kind=MemberRequest.Kind.CHANGE_TYPE,
+        person=person,
+        member=member,
+        requested_type=a_type("full"),
+        channel=MemberRequest.Channel.WEB,
+    )
+
+
+def a_message(body="Quan es paga la quota?"):
+    privacy, _ = LegalText.objects.get_or_create(
+        kind="privacy", version=1, defaults={"content": "Política inventada"}
+    )
+    return ContactMessage.objects.create(
+        reason=ContactReason.objects.get(name="Quotes"),
+        name="Laia Inventada",
+        email="visitant.inventat@example.org",
+        body=body,
+        privacy_text=privacy,
+    )
+
+
+def test_the_secretary_sees_her_counters_with_singular_and_plural(make_admin):  # noqa: F811
+    a_request(a_person("Pendent", "Una"))
+    a_request(a_person("Pendent", "Dues"))
+    a_change()
+    a_message()
+    found = queue(make_admin(R.SECRETARY))
+    assert found["altes pendents"] == (2, reverse("administration:join_requests"))
+    assert found["sol·licitud de canvi o baixa"] == (1, reverse("administration:member_requests"))
+    assert found["missatge de contacte nou"] == (1, reverse("administration:website_contact"))
+    assert not any("per confirmar" in text for text in found)  # un comptador a 0 no surt
+
+
+def test_each_counter_is_what_its_destination_lists(make_admin):  # noqa: F811
+    a_request(a_person("Pendent", "Llistada"))
+    a_request(
+        a_person("Rebutjada", "Amagada"),
+        status=MemberRequest.Status.REJECTED,
+        resolution_reason="Prova",
+    )
+    a_change()  # no és una alta: no compta a «altes»
+    secretary = make_admin(R.SECRETARY)
+    found = queue(secretary)
+    assert found["alta pendent"][0] == 1 and found["sol·licitud de canvi o baixa"][0] == 1
+    joins = admin_client(secretary).get(found["alta pendent"][1]).content.decode()
+    assert "Pendent Llistada" in joins and "Rebutjada Amagada" not in joins
+    assert "Pere Mudat" not in joins  # un canvi de tipus no és una alta
+    changes = admin_client(secretary).get(found["sol·licitud de canvi o baixa"][1])
+    assert "Pere Mudat" in changes.content.decode()
+
+
+def test_an_empty_queue_says_so_without_links(make_admin):  # noqa: F811
+    page = home(make_admin(R.SECRETARY))
+    assert 'id="cua-de-feina"' in page and "Res pendent ara." in page
+    tray = page.split('id="cua-de-feina"')[1].split("</section>")[0]
+    assert "<ul" not in tray and "<b>0</b>" not in page
+
+
+def test_the_queue_has_only_figures_never_names(make_admin):  # noqa: F811
+    a_request(a_person("Núria", "Secreta"))
+    page = home(make_admin(R.SECRETARY))
+    assert "<b>1</b> <span>alta pendent</span>" in page
+    assert "Núria" not in page and "Secreta" not in page
+
+
+def test_a_profile_with_a_complete_queue_no_longer_gets_the_menu_in_cards(make_admin):  # noqa: F811
+    for role in (R.SECRETARY, R.TREASURER):
+        page = home(make_admin(role))
+        assert 'id="cua-de-feina"' in page
+        assert "graella-targetes" not in page and "inici-admin-botons" not in page
+
+
+def test_a_role_without_a_queue_keeps_the_home_of_before(make_admin):  # noqa: F811
+    page = home(make_admin(R.COURSES_MANAGER))
+    assert 'id="cua-de-feina"' not in page
+    assert 'class="graella-targetes inici-admin"' in page
+
+
+def test_the_administrator_keeps_the_cards_and_the_payment_counters_of_before(make_admin):  # noqa: F811
+    page = home(make_admin(R.ADMINISTRATOR))
+    assert 'id="cua-de-feina"' in page
+    assert 'class="graella-targetes inici-admin"' in page
+
+
+def test_the_secretary_does_not_see_the_treasurer_queue_and_vice_versa(make_admin):  # noqa: F811
+    a_request(a_person("Pendent", "Una"))
+    assert "alta pendent" not in queue(make_admin(R.TREASURER))
+    assert not any(
+        "revisar" in text or "factura" in text for text in queue(make_admin(R.SECRETARY))
+    )
+
+
+def test_the_shortcuts_are_the_entries_the_profile_starts_and_it_can_open(make_admin):  # noqa: F811
+    secretary = home(make_admin(R.SECRETARY))
+    block = secretary.split('id="accions-habituals"')[1].split("</section>")[0]
+    assert reverse("administration:members_list") in block
+    assert reverse("administration:join_in_person") in block
+    assert reverse("administration:payments_list") not in block  # no és de la secretaria
+    treasurer = home(make_admin(R.TREASURER))
+    block = treasurer.split('id="accions-habituals"')[1].split("</section>")[0]
+    assert reverse("administration:payments_list") in block
+    assert reverse("administration:join_in_person") not in block
+    assert 'id="accions-habituals"' not in home(make_admin(R.COURSES_MANAGER))
+
+
+def test_a_role_without_a_queue_keeps_the_cards_even_with_a_complete_one(make_admin):  # noqa: F811
+    # Secretaria + responsable de cursos: el segon rol no té cua i necessita les targetes.
+    page = home(make_admin(R.SECRETARY, R.COURSES_MANAGER))
+    assert 'id="cua-de-feina"' in page
+    assert 'class="graella-targetes inici-admin"' in page
+    # Secretaria + administrador: l'administrador conserva les targetes.
+    page = home(make_admin(R.SECRETARY, R.ADMINISTRATOR))
+    assert 'class="graella-targetes inici-admin"' in page
+
+
+def test_an_account_with_two_roles_sees_both_queues(make_admin):  # noqa: F811
+    a_request(a_person("Pendent", "Una"))
+    account = make_admin(R.SECRETARY, R.TREASURER)
+    page = home(account)
+    assert "<b>1</b> <span>alta pendent</span>" in page
+    assert "graella-targetes" not in page

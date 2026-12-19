@@ -1233,6 +1233,46 @@ opcions:
       llicència de la FIDO no cobreix clarament un botó d'entrada. Si la FIDO hi diu que sí, B és
       canviar un fitxer.
     data: 2026-12-06
+  P-1200:
+    opcions:
+      A: "Una safata mínima ara, al 00: avisos per compte, llegit o no, sense notificacions al mòbil, amb els quatre avisos que l'esperen. El mòdul 10 la farà créixer."
+      B: "Esperar el mòdul 10 (missatges) i, fins llavors, només correu."
+      C: "Treure els avisos dins l'app del pla: només correu."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Quatre funcions fetes queden a mitges sense la safata i el correu no arriba a tothom (socis sense correu, P-199). Una safata mínima és petita, es fa amb el que ja hi ha (la pantalla en construcció «avisos») i el mòdul 10 hi pot créixer al damunt.
+    data: 2026-12-19
+  P-1201:
+    opcions:
+      A: "Apagada a les dades inicials; l'encén la secretaria des d'«Ajustos» quan el club ho decideixi."
+      B: "Encesa, com diu la decisió 058."
+      C: "Encesa només a la demostració i al servidor de proves."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És un ajust que es pot canviar en qualsevol moment, però encendre'l obre la llicència d'un dia a persones de fora i a producció no s'encén res sense el sí. Amb A, les dades inicials es poden desplegar sense decidir-ho ara.
+    data: 2026-12-19
+  P-1202:
+    opcions:
+      A: "Els blocs compartits demanen WP9, com diu la matriu (el codi canvia; la matriu no)."
+      B: "Es queda WP1a amb l'abast complet, i WP9 passa a dir només «Menús, capçalera i peu» (canvia la matriu del pla)."
+      C: "Calen tots dos permisos, WP1a i WP9."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La matriu és el que l'administrador veu i edita: si un permís diu que governa una cosa, l'ha de governar. A no canvia cap regla del pla i avui no canvia res per a ningú, perquè els rols inicials de WP1a i WP9 són els mateixos.
+    data: 2026-12-19
+  P-1203:
+    opcions:
+      A: "Primer es busca la persona (selector del 00); si hi és, s'inscriu amb el seu preu; si no, el formulari de convidat."
+      B: "Es queda com ara: la inscripció presencial només és per a convidats nous; un soci s'inscriu des de la seva àrea."
+      C: "Com ara, però el formulari demana el document per trobar la persona que ja existeix."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      AC5 parla d'inscriure «una altra persona», no només un convidat nou. A evita persones duplicades i el preu equivocat sense demanar dades de més; C demana el document a tothom només per trobar-lo.
+    data: 2026-12-19
 noves:
   P-444:
     opcions:
@@ -1793,26 +1833,6 @@ noves:
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
     data: 2026-12-18
-  P-1120:
-    opcions:
-      A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
-      B: "Només la fase A: moure i canviar el nom d'entrades, sense pantalles noves."
-      C: "Tot a la vegada, en una sola PR gran."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      És el que demana el propietari (cada pestanya, una pantalla completa) i es pot desfer entrada per entrada; fer-ho per grups manté les PR petites i amb captures mirades.
-    data: 2026-12-18
-  P-1121:
-    opcions:
-      A: "Una cua de feina per perfil a l'Inici, començant per la secretaria i el tresorer; el menú deixa de repetir-se."
-      B: "Només afegir la cua i deixar el menú en targetes."
-      C: "Deixar l'Inici com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
-    data: 2026-12-18
   P-1123:
     opcions:
       A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
@@ -1823,6 +1843,16 @@ noves:
     perque: >-
       Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
     data: 2026-12-18
+  P-1125:
+    opcions:
+      A: "«Ajuda de la web» (com ara: és el que surt a la pàgina pública /ajuda/)."
+      B: "«Ajuda per als socis»."
+      C: "«Preguntes i tutorials»."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La pàgina d'ajuda és pública (la veu qui visita la web, no només els socis) i el menú diu que és de la web; «Preguntes i tutorials» descriu el contingut, no on surt. Es pot canviar quan es vulgui, perquè és només un nom.
+    data: 2026-12-19
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
