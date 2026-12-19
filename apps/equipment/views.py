@@ -6,6 +6,8 @@ permisos; sense permís, «no trobat».
 - Cost de material d'una activitat (MT12): per número d'inscripció, sense noms (RN-M03-09).
 - Cost d'ús per tipus (VC-28): el veu qui veu l'apartat «Material» dels ajustos i el canvia qui té
   `settings.edit.equipment.usage_rates`, amb data d'entrada en vigor, nota i avís.
+- Preu base per sortida dels centres (R18-06; RN-M02-61): el veu qui té AC21 i el canvia qui té
+  AC22, amb data d'entrada en vigor, nota i avís. Un intent d'edició sense AC22 queda al registre.
 """
 
 import datetime
@@ -22,13 +24,15 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.activities.forms import PlacePriceForm
 from apps.activities.models import Activity
+from apps.core import audit
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions
 from apps.members.roster import to_csv
 
-from . import reports, usage_rates
-from .models import EquipmentAssignment, EquipmentType
+from . import centre_prices, reports, usage_rates
+from .models import DiveCentre, EquipmentAssignment, EquipmentType
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
@@ -128,6 +132,58 @@ def activity_cost_view(request, activity_id):
         "negative_margin": cost.rental_margin_cents < 0,
     }
     return render(request, "equipment/activity_cost.html", context)
+
+
+class CentrePriceForm(PlacePriceForm):
+    """Un preu base nou per sortida d'un centre actiu (RN-M02-61), com el d'un lloc."""
+
+    centre = forms.ModelChoiceField(
+        label=gettext_lazy("Centre de busseig"),
+        queryset=DiveCentre.objects.filter(active=True),
+        empty_label=gettext_lazy("Tria…"),
+    )
+    field_order = ["centre"]
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def centre_prices_view(request):
+    rows = centre_prices.rows(viewer=request.user)  # «no trobat» sense AC21
+    can_edit = centre_prices.can_edit(request.user)
+    form = CentrePriceForm(
+        request.POST or None, initial={"valid_from": timezone.localdate()} if can_edit else None
+    )
+    if request.method == "POST":
+        if not can_edit:
+            audit.record(
+                centre_prices.EDIT_DENIED,
+                actor=request.user,
+                details={"permission": centre_prices.EDIT},
+                request=request,
+            )
+            raise Http404
+        if form.is_valid():
+            data = dict(form.cleaned_data)
+            try:
+                centre_prices.set_price(
+                    data.pop("centre"), by=request.user, request=request, **data
+                )
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, _("Preu base desat. S'ha avisat el tresorer i la junta."))
+                return redirect("administration:equipment_centre_prices")
+    return render(
+        request,
+        "equipment/centre_prices.html",
+        {
+            "rows": rows,
+            "has_history": any(row["history"] for row in rows),
+            "can_edit": can_edit,
+            "form": form,
+            "today": timezone.localdate(),
+        },
+    )
 
 
 @never_cache

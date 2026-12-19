@@ -7,8 +7,9 @@ de CA-M02-43).
   (RN-M02-05) a `price_*` i a la còpia estàndard `standard_price_*` (RN-M02-40). El lloc és
   opcional (és a cada sessió).
 - **Sortida** (`create_outing`): amb un tipus i, només si és de medi ambient, subtipus i projecte
-  (CA-M02-03), i un lloc actiu. Copia el preu estàndard vigent avui del lloc; si el lloc no en té,
-  la còpia queda buida i el responsable escriu el preu sense nota (RN-M02-40).
+  (CA-M02-03), i un lloc actiu. Copia el preu estàndard vigent avui del lloc o, si el lloc no en
+  té, el preu base per sortida del seu centre habitual (RN-M02-61); si cap dels dos en té, la
+  còpia queda buida i el responsable escriu el preu sense nota (RN-M02-40).
 - **Preu diferent de l'estàndard** (RN-M02-41, CA-M02-02 i 43): si un preu difereix de la còpia
   estàndard de l'activitat, sense motiu es rebutja; amb motiu, es desa i el registre guarda la
   còpia i el preu. Es compara amb la còpia, mai amb el preu vigent avui (RN-M02-42).
@@ -293,7 +294,8 @@ def create_course(
     *, by, catalogue_entry, today=None, request=None, required_specialities=(), **data
 ) -> Activity:
     """Crea un curs en esborrany a partir d'una fitxa del catàleg. El que no es doni es copia de
-    la fitxa: places, preus vigents avui, si és oberta a no socis i departament."""
+    la fitxa: places, preus vigents avui, si és oberta a no socis, departament i els requisits
+    estructurats (edat mínima, nivell mínim i llicència; RN-M02-64)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(data, EDITABLE_FIELDS[Activity.Kind.COURSE])
     if catalogue_entry is None:
@@ -309,6 +311,14 @@ def create_course(
     data.setdefault("open_to_non_members", catalogue_entry.open_to_non_members)
     data.setdefault("department", catalogue_entry.department)
     data.setdefault("min_age", catalogue_entry.min_age)
+    data.setdefault("licence_required", catalogue_entry.licence_required)
+    if data.get("min_level") is None and catalogue_entry.min_level_id:  # RN-M02-64
+        if not catalogue_entry.min_level.active:
+            raise ValidationError(
+                _("El nivell que demana la fitxa del catàleg («%(level)s») està desactivat.")
+                % {"level": catalogue_entry.min_level}
+            )
+        data["min_level"] = catalogue_entry.min_level
     _require_fields(data, _REQUIRED)
     data = _clean(_defaults(data, catalogue_entry.default_requirements_mode)) | standard
     # RN-M02-57: la còpia de «Inclou la primera llicència» de la versió vigent (la fitxa sola, no)
@@ -343,7 +353,7 @@ def create_outing(
     catalogue.check_outing_classification(outing_type, subtype, project)
     place = data.get("place")
     _check_place(place, required=True)
-    standard = _standard(catalogue.place_price_on(place, today or timezone.localdate()))
+    standard = _standard(catalogue.standard_price_on(place, today or timezone.localdate()))
     data.setdefault("department", outing_type.default_department)
     data.setdefault("price_member_cents", standard["standard_price_member_cents"])
     data.setdefault("price_non_member_cents", standard["standard_price_non_member_cents"])
@@ -402,7 +412,7 @@ def update_activity(
         if locked.kind == Activity.Kind.OUTING and locked.status == Activity.Status.DRAFT:
             # RN-M02-40: en esborrany, el lloc nou porta el seu preu estàndard.
             on = today or timezone.localdate()
-            standard = _standard(catalogue.place_price_on(fields["place"], on))
+            standard = _standard(catalogue.standard_price_on(fields["place"], on))
             fields |= standard
             if standard["standard_price_member_cents"] is not None:
                 fields.setdefault("price_member_cents", standard["standard_price_member_cents"])

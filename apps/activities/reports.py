@@ -57,10 +57,25 @@ def _member_id(person):
     return getattr(person, "member", None) and person.member.pk
 
 
+def _requirements(row) -> str:
+    """Què faltava en inscriure's i, si algú ho ha acceptat (R18-08; RN-M02-65), per qui i quan."""
+    text = row.requirements_warning.replace("\n", "; ")
+    if row.requirements_accepted_at is None:
+        return text
+    accepted = _("Requisits acceptats per %(who)s, %(day)s.") % {
+        "who": _name(row.requirements_accepted_by.person),
+        "day": timezone.localdate(row.requirements_accepted_at).strftime("%d/%m/%Y"),
+    }
+    return f"{text} {accepted}".strip()
+
+
 def participants_table(activity, *, viewer, request=None):
-    """Capçaleres, files i, de cada fila, el soci de la persona o `None` (per enllaçar la fitxa)."""
+    """Capçaleres, files, de cada fila el soci de la persona o `None` (per enllaçar la fitxa) i
+    les inscripcions, en el mateix ordre (per a les accions de la fila)."""
     permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
-    rows = Enrolment.objects.filter(activity=activity).select_related("person__member")
+    rows = Enrolment.objects.filter(activity=activity).select_related(
+        "person__member", "requirements_accepted_by__person"
+    )
     rows = rows.order_by("person__last_name", "person__first_name", "id")
     if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
         headers = [_("Nom"), _("Titulacions"), _("Llicència vigent")]
@@ -73,28 +88,29 @@ def participants_table(activity, *, viewer, request=None):
             ]
             for row in rows
         ]
-        return [str(h) for h in headers], body, [_member_id(row.person) for row in rows]
+        return [str(h) for h in headers], body, [_member_id(row.person) for row in rows], rows
     show_price = permissions.can(viewer, permissions.INCOME, write=False)
     headers = [_("Nom"), _("Inscripció"), _("Posició a la llista d'espera"), _("Canal"),
                _("Requisits per revisar")]  # fmt: skip
     if show_price:
         headers += [_("Preu (cèntims)"), _("Tipus de preu")]
-    body, people = [], []
+    body, people, enrolled = [], [], []
     for row in rows.exclude(status__in=Enrolment.ENDED):
         cells = [
             _name(row.person), row.get_status_display(), row.waitlist_position or "",
-            row.get_channel_display(), row.requirements_warning.replace("\n", "; "),
+            row.get_channel_display(), _requirements(row),
         ]  # fmt: skip
         if show_price:
             cells += [row.price_cents, row.get_price_kind_display()]
         body.append(cells)
         people.append(_member_id(row.person))
-    return [str(h) for h in headers], body, people
+        enrolled.append(row)
+    return [str(h) for h in headers], body, people, enrolled
 
 
 def participants_report(activity, *, viewer, request=None) -> tuple[list[str], list[list]]:
     """Capçaleres i files de l'informe de participants que `viewer` pot veure."""
-    headers, body, _people = participants_table(activity, viewer=viewer, request=request)
+    headers, body, *_rest = participants_table(activity, viewer=viewer, request=request)
     return headers, body
 
 

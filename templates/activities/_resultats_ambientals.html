@@ -6,10 +6,13 @@
    - documents: llista de {titol, url, data, departament};
    - activitats_error / documents_error: el servei d'aquella part ha fallat (la resta es mostra);
    - pre: prefix dels id (per si surt més d'un cop a la pàgina);
-   - carregant: l'esquelet de la forma de les taules (B17), mentre una part triga.
+   - carregant: l'esquelet de la forma de les taules (B17), mentre una part triga;
+   - filtres (R18-15, RN-M02-68): {projectes: [(id, nom)], anys: [any], ordres: [(clau, text)],
+     projecte, any, ordre (els triats), actius}; el servidor només hi deixa valors de les llistes.
    Cap nom de participant, d'autor ni de qui ho ha registrat. Els enllaços porten a la fitxa de
    resultats (AC14) i a la vista de fitxers privats, que tornen a comprovar el permís i en deixen
-   registre. Cap acció: ni formulari ni botó.{% endcomment %}
+   registre. Cap acció d'edició: l'únic formulari és el de filtres, per GET; el resum i els totals
+   són els de les files que es veuen.{% endcomment %}
 {% if carregant %}
   <div class="esquelet-bloc" aria-busy="true">
     <span class="visualment-amagat" role="status">{% translate "Carregant els resultats…" %}</span>
@@ -26,6 +29,37 @@
 
   <section aria-labelledby="{{ pre|default:"ra" }}-activitats-titol">
     <h2 id="{{ pre|default:"ra" }}-activitats-titol">{% translate "Activitats i sortides" %}</h2>
+    {% if filtres %}
+      <form class="formulari barra-filtres" method="get" action="{% url 'administration:environment_overview' %}" novalidate>
+        <fieldset class="filtres">
+          <legend>{% translate "Filtres" %}</legend>
+          <div class="camp">
+            <label for="{{ pre|default:"ra" }}-filtre-projecte">{% translate "Projecte" %}</label>
+            <select id="{{ pre|default:"ra" }}-filtre-projecte" name="projecte">
+              <option value="">{% translate "Tots" %}</option>
+              {% for id, nom in filtres.projectes %}<option value="{{ id }}"{% if id == filtres.projecte %} selected{% endif %}>{{ nom }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="camp">
+            <label for="{{ pre|default:"ra" }}-filtre-any">{% translate "Any" %}</label>
+            <select id="{{ pre|default:"ra" }}-filtre-any" name="any">
+              <option value="">{% translate "Tots" %}</option>
+              {% for y in filtres.anys %}<option value="{{ y|stringformat:'d' }}"{% if y == filtres.any %} selected{% endif %}>{{ y|stringformat:"d" }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="camp">
+            <label for="{{ pre|default:"ra" }}-filtre-ordre">{% translate "Ordena per" %}</label>
+            <select id="{{ pre|default:"ra" }}-filtre-ordre" name="ordre">
+              {% for clau, text in filtres.ordres %}<option value="{{ clau }}"{% if clau == filtres.ordre %} selected{% endif %}>{{ text }}</option>{% endfor %}
+            </select>
+          </div>
+        </fieldset>
+        <div class="accions">
+          <button class="boto" type="submit">{% translate "Filtra" %}</button>
+          {% if filtres.actius %}<a class="boto boto-text" href="{% url 'administration:environment_overview' %}">{% translate "Treu els filtres" %}</a>{% endif %}
+        </div>
+      </form>
+    {% endif %}
     {% if activitats_error %}
       <div class="avis avis-error" role="alert"><strong>{% translate "No s'han pogut carregar les activitats." %}</strong> {% translate "Torna-ho a provar d'aquí a una estona." %}</div>
     {% else %}
@@ -43,9 +77,19 @@
               <td data-etiqueta="{% translate 'Resultats' %}">{% if fila.registrats %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Registrats" %}</span>{% else %}<span class="estat estat-neutre">{% translate "Pendents" %}</span>{% endif %}</td>
             </tr>
           {% empty %}
-            <tr><td colspan="6">{% translate "Encara no hi ha cap activitat ni sortida amb dades de medi ambient." %}</td></tr>
+            <tr><td colspan="6">{% if filtres.actius %}{% translate "Cap activitat ni sortida amb aquests filtres." %}{% else %}{% translate "Encara no hi ha cap activitat ni sortida amb dades de medi ambient." %}{% endif %}</td></tr>
           {% endfor %}
         </tbody>
+        {% if resum and activitats %}
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">{% if filtres.actius %}{% translate "Total de les sortides filtrades" %}{% else %}{% translate "Total" %}{% endif %}</th>
+              <td data-etiqueta="{% translate 'Residus' %}">{{ resum.kilos|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Espècies' %}">{% blocktranslate count n=resum.especies %}{{ n }} diferent{% plural %}{{ n }} diferents{% endblocktranslate %}</td>
+              <td data-etiqueta="{% translate 'Resultats' %}">{% blocktranslate with n=resum.amb_resultats total=resum.total %}Registrats: {{ n }} de {{ total }}{% endblocktranslate %}</td>
+            </tr>
+          </tfoot>
+        {% endif %}
       </table>
     {% endif %}
   </section>

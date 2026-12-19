@@ -12,6 +12,7 @@
   {% include "activities/_missatges.html" %}
   <dl class="dades-soci">
     <div><dt>{% translate "Preu estàndard d'avui" %}</dt><dd>{% if price %}<span class="import">{{ price.member }}</span> {% translate "(soci)" %} · <span class="import">{{ price.non_member }}</span> {% translate "(no soci)" %}{% else %}{% translate "Sense preu" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Ubicació" %}</dt><dd>{% if place.map_url %}{{ place.latitude }}, {{ place.longitude }} · {% include "activities/_place_map_link.html" %}{% else %}{% translate "Sense ubicació" %}{% endif %}</dd></div>
     <div><dt>{% translate "Notes internes" %}</dt><dd>{{ place.notes|default:"—"|linebreaksbr }}</dd></div>
   </dl>
   {% if can_edit %}

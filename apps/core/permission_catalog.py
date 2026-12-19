@@ -326,6 +326,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.SECRETARY: _ALL},
         touches_money=True,
     ),
+    # R18-12 (P-1108; RN-M01-109; decisió 126): el llistat de només lectura de les persones sense
+    # fitxa de soci. El pla l'anomena «P23», però aquesta referència ja és la dels terminis (a dalt)
+    # i cada `ref` és única: aquí és «P24». Editable; per defecte, Tresorer i Administrador.
+    _perm(
+        "members.non_members.view",
+        "P24",
+        _("Veure el llistat de persones sense fitxa de soci (només lectura)"),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
     _perm(
         "members.unpaid.mark",
         "P9",
@@ -1528,6 +1538,15 @@ PERMISSIONS: tuple[Permission, ...] = (
             R.ADMINISTRATOR: _ALL,
             R.BOARD: SCOPE_READ,
         },
+        touches_personal_data=True,
+    ),
+    # R18-08 (P-1104; RN-M02-65; decisió 126): acceptar, amb motiu, els requisits que falten a un
+    # participant. Editable; per defecte, el responsable de cursos i sortides i l'Administrador.
+    _perm(
+        "activities.requirements.accept",
+        "AC30",
+        _("Acceptar els requisits que falten a un participant, amb motiu"),
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(

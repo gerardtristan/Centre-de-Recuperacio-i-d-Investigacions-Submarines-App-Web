@@ -1,0 +1,11 @@
+{% load i18n %}
+{# R18-13 (RN-M07-27, RN-M07-09, P-1109): el mapa és una IMATGE ESTÀTICA de la biblioteca amb un enllaç a una pàgina de mapes pública; mai un mapa incrustat (cap iframe ni cap script). `url` és `https:`, validat al servidor; l'enllaç s'obre en una pestanya nova, amb `noopener noreferrer`, i el text ho diu (no només la icona). El text alternatiu és el de la foto (RN-M07-22). #}
+{% if block.media and block.url|lower|slice:":8" == "https://" %}
+<figure class="bloc bloc-map bloc-amplada-{{ block.width|default:'normal' }}">
+  <a class="bloc-mapa-enllac" href="{{ block.url }}" target="_blank" rel="noopener noreferrer">
+    {% include "website/blocs/_foto.html" with media=block.media %}
+    <span class="bloc-mapa-text">{% translate "Obre el mapa" %}<span class="visualment-amagat"> {% translate "(s'obre en una pestanya nova)" %}</span></span>
+  </a>
+  {% if block.caption or block.media.credit %}<figcaption>{{ block.caption }}{% if block.caption and block.media.credit %} · {% endif %}{{ block.media.credit }}</figcaption>{% endif %}
+</figure>
+{% endif %}

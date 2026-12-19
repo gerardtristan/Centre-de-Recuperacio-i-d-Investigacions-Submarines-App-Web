@@ -10,7 +10,10 @@
     <p class="text-2">{% translate "Els llocs de les sortides, les piscines i l'aula. Un lloc desactivat no surt al selector de les activitats noves; les que ja el tenen el conserven." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
-  {% if can_edit %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:place_add' %}">{% translate "Lloc nou" %}</a></div>{% endif %}
+  <div class="accions">
+    {% if can_edit %}<a class="boto boto-principal" href="{% url 'administration:place_add' %}">{% translate "Lloc nou" %}</a>{% endif %}
+    <a class="boto" href="{% url 'administration:equipment_centre_prices' %}">{% translate "Preu base per centre" %}</a>
+  </div>
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} lloc, amb el preu estàndard d'avui{% plural %}{{ total }} llocs, amb el preu estàndard d'avui{% endblocktranslate %}</caption>
     <thead>

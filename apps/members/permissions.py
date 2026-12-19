@@ -36,6 +36,7 @@ P19 = "members.licence_record.manage"
 P21 = "members.card.revoke"
 P22 = "members.fees.exempt"
 P23 = "members.fees.edit_instalments"  # T-M01-49c (P-413)
+P24 = "members.non_members.view"  # R18-12 (P-1108): el pla l'anomena P23, ja ocupat pels terminis
 AJ01 = "settings.section.members"  # ajustos de socis: «Cons.» veu, «Sí» edita (RN-RP-22)
 AJ01_2 = "settings.edit.members.membership_types"  # T-M01-52 (P-376)
 
@@ -98,6 +99,7 @@ ROUTES = {
     "administration:member_fee_instalments": _both((P23, WRITE), (P4, READ), (P10, READ)),
     "administration:member_fee_choose_instalments": _both((P23, WRITE), (P4, READ), (P10, READ)),
     "administration:fees": _both((P10, READ)),
+    "administration:non_members": _both((P24, READ)),  # R18-12 (P-1108; RN-M01-109)
     "administration:fee_mark_unpaid": _both((P9, WRITE)),
     "administration:fee_unmark_unpaid": _both((P9, WRITE)),
     # 079 (A-17, RN-M01-89): marcar com a revisat el pagament d'un soci de baixa.

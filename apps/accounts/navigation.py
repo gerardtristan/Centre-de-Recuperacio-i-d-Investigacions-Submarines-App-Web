@@ -36,6 +36,7 @@ BASE_ROUTES = {
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
+    "administration:account_create": ((("core.accounts.manage", READ),),),  # M3 (R18-11, P-1107)
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
@@ -188,6 +189,7 @@ ENTRIES = (
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
     ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
+    ("administration:non_members", _("Persones sense fitxa de soci"), ()),  # R18-12 (P-1108)
     (
         "administration:members_list",
         _("Llistat de socis"),
@@ -258,6 +260,7 @@ ENTRIES = (
             # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
             "administration:activity_participants",
             "administration:activity_schedule",
+            "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
             "administration:activity_margin",
             "administration:activity_margin_planned",
             "administration:activity_margin_close",
@@ -268,7 +271,11 @@ ENTRIES = (
     (
         "administration:places",
         _("Llocs"),
-        ("administration:place_add", "administration:place_detail"),
+        (
+            "administration:place_add",
+            "administration:place_detail",
+            "administration:equipment_centre_prices",
+        ),
     ),  # T-M02-39; text i lloc per revisar amb DISSENY
     (
         "administration:catalogue",
@@ -466,6 +473,7 @@ ENTRIES = (
             "administration:account_deactivate",  # T-RP-02d
         ),
     ),
+    ("administration:account_create", _("Crea un compte d'administrador"), ()),  # R18-11 (P-1107)
     ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
@@ -494,6 +502,7 @@ GROUPS = (
         "users",
         (
             "administration:members_list",
+            "administration:non_members",  # R18-12 (P-1108): només lectura, P24
             "administration:join_requests",
             "administration:join_in_person",
             "administration:member_requests",
@@ -559,6 +568,7 @@ GROUPS = (
             "administration:locked_data",
             "administration:website_contact_blocked",  # T-DX-214
             "administration:accounts",
+            "administration:account_create",  # R18-11 (P-1107)
             "administration:orphans",
             "administration:permission_matrix",
             "administration:audit_log",

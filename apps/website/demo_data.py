@@ -7,14 +7,17 @@ subscripció) i un butlletí en esborrany. Els missatges nous es desen sense el 
 perquè no passin pel límit per origen; cap dada real.
 """
 
+import json
 import re
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 
-from apps.core import consents
+from apps.core import business_settings, consents
 
-from . import contact, initial_pages, media, newsletter
-from .models import ContactMessage, ContactReason, Newsletter
+from . import contact, initial_pages, media, newsletter, pages
+from .models import ContactMessage, ContactReason, Newsletter, Page
+from .public_pages import HOME_ENABLED
 
 # Fotos reals del club per a plantilles, mostres i captures (decisió 107; T-M07-20b). Només en
 # local: les carrega aquesta ordre, que no corre fora de desenvolupament ni amb dades.
@@ -33,8 +36,10 @@ SUBSCRIBERS = (
 )
 
 
-def create(*, secretary, admin) -> dict:
-    """`secretary` té WP5 i rep tots els motius inicials (P-486); `admin`, el que redacta."""
+def create(*, secretary, admin, publish: bool = False) -> dict:
+    """`secretary` té WP5 i rep tots els motius inicials (P-486); `admin`, el que redacta.
+    `publish`: només la demo i l'entorn de proves (la crida l'ordre amb el resultat de
+    `is_demo_environment`); per defecte, les pàgines queden en esborrany (R18-14)."""
     privacy = consents.current_text("privacy")
     rows = [
         ContactMessage.objects.create(
@@ -65,8 +70,37 @@ def create(*, secretary, admin) -> dict:
     photos = load_photos(admin)
     # Les pàgines inicials amb el contingut de cris1954.cat i les seves fotos (T-M07-37).
     initial = initial_pages.load(admin, {name: str(a.key) for name, a in photos.items()})
+    live = publish_initial_pages(admin, allowed=publish)
     return {"messages": len(rows), "subscriptions": len(SUBSCRIBERS), "drafts": 1,
-            "photos": len(photos), "pages": initial["pages"]}  # fmt: skip
+            "photos": len(photos), "pages": initial["pages"], "live": live}  # fmt: skip
+
+
+def publish_initial_pages(actor, *, allowed: bool) -> dict:
+    """La web viva a la demo (R18-14, P-1110, decisions 106, 107 i 126): publica les pàgines
+    inicials (de cris1954.cat, amb les fotos que ja són al repositori) i encén
+    `website.public_home_enabled`, **només aquest interruptor**. `allowed` ve de l'ordre, que
+    només el posa a cert a desenvolupament amb DEBUG o a l'entorn de proves; si no, no publica res
+    ni encén res (mai producció). Una pàgina que no es pot publicar (una foto que falta) es queda
+    en esborrany i surt a `failed`, perquè no aturi tota la càrrega."""
+    result = {"published": 0, "failed": [], "home": False}
+    if not allowed:
+        return result
+    data = json.loads(initial_pages.DATA.read_text(encoding="utf-8"))
+    slugs = [spec["slug"] for spec in data["pages"]]
+    note = "Pàgines inicials de la demostració"
+    for page in Page.objects.filter(slug__in=slugs).order_by("pk"):
+        if page.status == Page.Status.PUBLISHED:
+            continue
+        try:
+            pages.publish_draft(page, actor, note)
+        except ValidationError:
+            result["failed"].append(page.slug)
+        else:
+            result["published"] += 1
+    if Page.objects.filter(template=Page.Template.HOME, status=Page.Status.PUBLISHED).exists():
+        business_settings.change(HOME_ENABLED, True, actor, note)
+        result["home"] = True
+    return result
 
 
 def _entries(text: str) -> list[dict]:

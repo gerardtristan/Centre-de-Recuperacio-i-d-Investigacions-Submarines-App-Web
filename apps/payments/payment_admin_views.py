@@ -25,12 +25,13 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.core.charges import MANUAL_PAYMENT, euros
+from apps.core.charges import MANUAL_PAYMENT, can_record_manual_payment, euros
 from apps.core.models import AuditEntry, Charge, Payment
-from apps.core.permissions import has_perm, permission_required, require_perm
+from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.members.roster import FEES
 
 from . import providers, reviews
+from .attempts import MAY_BE_CHARGED
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
 VIEW = "payments.view"  # B6
@@ -57,7 +58,9 @@ def _row(attempt, names):
 def _charge_rows(entries, names):
     """P-406: les files dels càrrecs «a revisar» sense intent (entrada del registre i càrrec)."""
     entries = list(entries)
-    found = Charge.objects.select_related("person").in_bulk([int(e.target_id) for e in entries])
+    found = Charge.objects.select_related("person", "annual_fee").in_bulk(
+        [int(e.target_id) for e in entries]
+    )
     rows = []
     for entry in entries:
         charge = found[int(entry.target_id)]
@@ -90,9 +93,9 @@ def payments_view(request):
     # Una decisió («Pagat» o «Fallit») treu l'intent d'«a revisar» a la mateixa transacció: tot
     # intent «a revisar» és obert. Els tancats «sense decisió» (T-M05b-16b) hi surten marcats.
     latest = ReviewClosure.objects.filter(attempt=OuterRef("pk")).order_by("-closed_at", "-pk")
-    attempts = PaymentAttempt.objects.select_related("charge__person").annotate(
-        closure_outcome=Subquery(latest.values("outcome")[:1])
-    )
+    attempts = PaymentAttempt.objects.select_related(
+        "charge__person", "charge__annual_fee"
+    ).annotate(closure_outcome=Subquery(latest.values("outcome")[:1]))
     review = [_row(a, names) for a in attempts.filter(status=S.TO_REVIEW).order_by("-updated_at")]
     can_close = has_perm(request.user, VIEW, write=True)
     closures = ReviewClosure.objects.select_related("attempt__charge__person", "closed_by__person")
@@ -111,6 +114,23 @@ def payments_view(request):
         for c in transfers_without_receipt()
     ]
     charge_reviews = _charge_rows(reviews.open_charge_reviews(), names)
+    # P-1112 (126): «Registra un pagament a mà» a cada càrrec pendent, només amb M14. És un
+    # ajut: la ruta torna a demanar M14 (i P10 si és una quota) i el servei, les guardes.
+    perms = request_permissions(request)
+    can_manual = has_perm(request.user, MANUAL_PAYMENT, write=True, permissions=perms)
+    with_fees = has_perm(request.user, FEES, permissions=perms)
+
+    def manual(charge, attempt=None):
+        return bool(
+            can_manual
+            and can_record_manual_payment(request.user, charge, permissions=perms)
+            and (with_fees or getattr(charge, "annual_fee", None) is None)
+            # Un intent que potser ja cobra el càrrec ho bloquejaria la guarda de la ruta.
+            and (attempt is None or attempt.status not in MAY_BE_CHARGED)
+        )
+
+    for row in charge_reviews:
+        row["manual"] = manual(row["charge"])
 
     form = AttemptFilterForm(request.GET or None)
     status = form.cleaned_data["estat"] if form.is_valid() else ""
@@ -131,7 +151,8 @@ def payments_view(request):
         "receipts": receipts,
         "form": form,
         "page": page,
-        "rows": [_row(a, names) for a in page],
+        "rows": [{**_row(a, names), "manual": manual(a.charge, a)} for a in page],
+        "actions": can_close or can_manual,
     }
     return render(request, "payments/payments.html", context)
 
@@ -287,6 +308,17 @@ class EventLinkForm(forms.Form):
         min_value=1,
         error_messages={"required": _("Escriu el número del càrrec.")},
     )
+    # P-1006 B: sense cap opció triada d'entrada; el tresorer el veu al portal del proveïdor.
+    method = forms.ChoiceField(
+        label=_("Com s'ha cobrat"),
+        choices=[(method.value, method.label) for method in reviews.LINK_METHODS],
+        widget=forms.RadioSelect,
+        help_text=_("Mira-ho al portal del proveïdor: el pagament consta amb aquest mètode."),
+        error_messages={
+            "required": _("Tria si s'ha cobrat amb targeta o amb Bizum."),
+            "invalid_choice": _("Tria si s'ha cobrat amb targeta o amb Bizum."),
+        },
+    )
     reason = forms.CharField(
         label=_("Motiu"),
         max_length=reviews.MAX_NOTE,
@@ -331,7 +363,9 @@ def event_review_view(request, event_id):
             else:
                 if getattr(charge, "annual_fee", None) is not None:
                     require_perm(request, FEES)  # com el pagament a mà d'una quota
-                reviews.link_event(event, charge, reason=data["reason"], by=request.user)
+                reviews.link_event(
+                    event, charge, reason=data["reason"], method=data["method"], by=request.user
+                )
                 messages.success(
                     request, gettext("Notificació lligada: s'ha registrat el pagament del càrrec.")
                 )

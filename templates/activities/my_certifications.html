@@ -15,6 +15,7 @@
       <tr>
         <th scope="col">{% translate "Titulació" %}</th>
         <th scope="col">{% translate "Agència" %}</th>
+        <th scope="col">{% translate "Any" %}</th>
         <th scope="col">{% translate "Origen" %}</th>
         <th scope="col">{% translate "Homologació" %}</th>
       </tr>
@@ -25,7 +26,8 @@
         <tr>
           <th scope="row" class="cel-nom">{{ cert.level|default:cert.speciality }}{% if cert.number %} <span class="text-2">({{ cert.number }})</span>{% endif %}</th>
           <td data-etiqueta="{% translate 'Agència' %}">{{ cert.agency|default:"—" }}</td>
-          <td data-etiqueta="{% translate 'Origen' %}">{{ row.origin }}</td>
+          <td data-etiqueta="{% translate 'Any' %}">{{ cert.issued_on|date:"Y"|default:"—" }}</td>
+          <td data-etiqueta="{% translate 'Origen' %}">{% if row.pending %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de verificar" %}</span>{% else %}{{ row.origin }}{% endif %}</td>
           <td data-etiqueta="{% translate 'Homologació' %}">
             {% if filing %}{% if filing.status == "requested" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ filing.get_status_display }}</span>{% elif filing.status == "filed" %}<span class="estat estat-info"><span aria-hidden="true">→</span> {{ filing.get_status_display }}</span>{% elif filing.status == "done" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ filing.get_status_display }}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ filing.get_status_display }}</span>{% endif %}{% if filing.status == "rejected" and filing.reason %} <span class="text-2">{{ filing.reason }}</span>{% endif %}{% endif %}
             {% if row.can_request %}
@@ -40,8 +42,17 @@
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="4">{% translate "Encara no tens cap titulació apuntada al club." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les activitats" %}</a></td></tr>
+        <tr><td colspan="5">{% translate "Encara no tens cap titulació apuntada al club." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les activitats" %}</a></td></tr>
       {% endfor %}
     </tbody>
   </table>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    <h2>{% translate "Declara una titulació" %}</h2>
+    <p class="text-2">{% translate "Diu quina titulació tens: la secretaria la comprovarà amb el carnet. Mentrestant queda «pendent de verificar» i, en les activitats que només accepten titulacions verificades, no compta. No cal pujar cap foto." %}</p>
+    <input type="hidden" name="accio" value="declara">
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Declara la titulació" %}</button></div>
+  </form>
 {% endblock %}

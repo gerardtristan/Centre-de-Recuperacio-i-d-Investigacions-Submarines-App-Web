@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-24b (AC20 amb objecte; C3): participants d'una activitat. Les columnes les decideix el servei: l'instructor, només els confirmats amb nom, titulacions i llicència vigent; la resta, també l'estat, la llista d'espera, el canal i els requisits; el preu, només amb AC19. Cap dada de contacte. El CSV porta noms: es baixa amb un POST i queda al registre. El nom enllaça la fitxa del soci només amb el permís de la llista de socis (MILLORES C2); el CSV i la impressió no canvien. #}
+{# T-M02-24b (AC20 amb objecte; C3): participants d'una activitat. Les columnes les decideix el servei: l'instructor, només els confirmats amb nom, titulacions i llicència vigent; la resta, també l'estat, la llista d'espera, el canal i els requisits; el preu, només amb AC19. Cap dada de contacte. El CSV porta noms: es baixa amb un POST i queda al registre. El nom enllaça la fitxa del soci només amb el permís de la llista de socis (MILLORES C2); el CSV i la impressió no canvien. R18-08 (RN-M02-65; AC30): amb el permís, a la fila d'una inscripció amb requisits per revisar hi surt «Accepta els requisits», que obre la pantalla del motiu; la cel·la de requisits diu qui els ha acceptat i quan. R18-01b: una cel·la sense valor (`cel-buida`) no surt a la taula apilada del mòbil; a la taula, queda buida com sempre. #}
 {% block title %}{% translate "Participants" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -9,16 +9,17 @@
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{% blocktranslate with start=activity.starts_on|date:"d/m/Y" %}Comença el {{ start }}.{% endblocktranslate %}</p>
   </header>
+  {% include "activities/_missatges.html" %}
   <div class="accions no-imprimeix">
     <button class="boto" type="button" data-imprimeix hidden>{% translate "Imprimeix" %}</button>
     <form method="post">{% csrf_token %}<button class="boto boto-text" type="submit">{% translate "Descarrega el CSV" %}</button></form>
   </div>
   <table class="taula">
     <caption class="visualment-amagat">{% translate "Participants de l'activitat" %}</caption>
-    <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+    <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}{% if has_actions %}<th scope="col" class="no-imprimeix">{% translate "Accions" %}</th>{% endif %}</tr></thead>
     <tbody>
-      {% for cells, member_pk in rows %}
-        <tr>{% for header, cell in cells %}{% if forloop.first %}<th scope="row" class="cel-nom">{% if member_pk %}<a href="{% url 'administration:member_detail' member_pk %}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</th>{% else %}<td data-etiqueta="{{ header }}">{{ cell }}</td>{% endif %}{% endfor %}</tr>
+      {% for cells, member_pk, accept_url in rows %}
+        <tr>{% for header, cell in cells %}{% if forloop.first %}<th scope="row" class="cel-nom">{% if member_pk %}<a href="{% url 'administration:member_detail' member_pk %}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</th>{% else %}<td data-etiqueta="{{ header }}"{% if cell == "" or cell is None %} class="cel-buida"{% endif %}>{{ cell }}</td>{% endif %}{% endfor %}{% if has_actions %}<td data-etiqueta="{% translate "Accions" %}" class="no-imprimeix{% if not accept_url %} cel-buida{% endif %}">{% if accept_url %}<a class="boto boto-petit" href="{{ accept_url }}">{% translate "Accepta els requisits" %}</a>{% endif %}</td>{% endif %}</tr>
       {% empty %}
         <tr><td colspan="{{ headers|length }}">{% translate "Encara no hi ha cap participant." %}</td></tr>
       {% endfor %}

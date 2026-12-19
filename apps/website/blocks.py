@@ -1,8 +1,9 @@
 """Catàleg de blocs de la web (T-M07-04 i decisió 106: RN-M07-10 i 15; CA-M07-23 i 24).
 
-- `CATALOG`: els 26 tipus de l'addenda de la 106 (`planning.md#M07-addenda-106`), amb els camps,
-  els límits i les variants tancades de cadascun. La llista és codi (RN-M07-15). Tot bloc porta
-  també `hidden`: es desa, però no surt a la web pública.
+- `CATALOG`: els 26 tipus de l'addenda de la 106 (`planning.md#M07-addenda-106`) i els dos de
+  RN-M07-27 (`carousel` i `map`, sense tercers), amb els camps, els límits i les variants tancades
+  de cadascun. La llista és codi (RN-M07-15). Tot bloc porta també `hidden`: es desa, però no surt
+  a la web pública.
 - `validate(blocks, publishing=...)`: un tipus, un camp o una variant que no són a l'esquema es
   rebutgen sempre (CA-M07-23). En desar un esborrany, un camp que encara no s'ha omplert (absent,
   buit o sense prou elements) es deixa passar perquè el desat automàtic no perdi la feina; en
@@ -41,7 +42,7 @@ LAYOUT = ("list", "cards")
 
 
 class Field:
-    """`type`: text, md, int, choice, media, ref, youtube, target, anchor, filters, items o
+    """`type`: text, md, int, choice, media, ref, youtube, target, url, anchor, filters, items o
     columns."""
 
     def __init__(self, type, *, required=True, max=None, min=None, choices=(), item=None,
@@ -89,6 +90,11 @@ CATALOG = {
     "image": {"media": MEDIA, "caption": OPTIONAL_TITLE, "width": variant(*WIDTH)},
     "gallery": {"media": items(MEDIA, 2, 24), "caption": OPTIONAL_TITLE,
                 "columns": variant(2, 3, 4)},
+    # RN-M07-27 (P-1109): sense tercers. El carrusel és un conjunt de fotos amb navegació pròpia; el
+    # mapa, una foto estàtica amb un enllaç `https:` a una pàgina de mapes (mai un mapa incrustat).
+    "carousel": {"media": items(MEDIA, 2, 24), "caption": OPTIONAL_TITLE},
+    "map": {"media": MEDIA, "url": Field("url"), "caption": OPTIONAL_TITLE,
+            "width": variant(*WIDTH)},
     "image_text": {"media": MEDIA, "title": text(), "body": md(),
                    "image_side": variant("left", "right"), "background": variant(*BACKGROUND),
                    "anchor": ANCHOR_FIELD},
@@ -154,15 +160,19 @@ class _Bad(Exception):
     """Un valor fora d'esquema; el converteix en `ValidationError` qui sap de quin bloc és."""
 
 
-def _check_target(value) -> None:
+def _check_https(value) -> None:
     if not isinstance(value, str):
         raise _Bad
-    if INTERNAL_PATH.fullmatch(value):
-        return
     try:
         _https(value)
     except ValidationError:
         raise _Bad from None
+
+
+def _check_target(value) -> None:
+    if isinstance(value, str) and INTERNAL_PATH.fullmatch(value):
+        return
+    _check_https(value)
 
 
 def _check(field: Field, value, publishing: bool) -> None:
@@ -192,6 +202,8 @@ def _check(field: Field, value, publishing: bool) -> None:
             raise _Bad
     elif t == "target":
         _check_target(value)
+    elif t == "url":  # només `https:` (RN-M07-27): una pàgina de mapes pública, mai interna
+        _check_https(value)
     elif t == "anchor":
         if not isinstance(value, str) or len(value) > field.max or not ANCHOR.fullmatch(value):
             raise _Bad
