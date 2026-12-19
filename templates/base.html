@@ -71,5 +71,7 @@
   </main>
   {# Peu desat de la web pública (T-DX-170 part 2), per a qui no ha entrat; una pantalla el pot treure amb el bloc buit. #}
   {% if not user.is_authenticated %}{% block peu_public %}{% chrome_public %}{% endblock %}{% endif %}
+  {# T-DX-316 (§6.35): la versió que es prova, només a la demo i al servidor de proves (SHOW_VERSION_STAMP). #}
+  {% if version_stamp %}<p class="marca-versio">{% translate "Versió" %} <span class="codi">{{ version_stamp.commit }}</span>{% if version_stamp.date %} · {{ version_stamp.date }}{% endif %}</p>{% endif %}
 </body>
 </html>

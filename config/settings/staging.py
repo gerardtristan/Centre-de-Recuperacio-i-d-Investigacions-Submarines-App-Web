@@ -52,6 +52,7 @@ EMAIL_USE_TLS = False
 # Pantalles «En construcció» i signatura del mandat amb el text d'esborrany, com en local.
 SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=True)
 MANDATE_SIGNING_ENABLED = env.bool("MANDATE_SIGNING_ENABLED", default=True)
+SHOW_VERSION_STAMP = env.bool("SHOW_VERSION_STAMP", default=True)  # T-DX-316
 
 # Dades inventades al servidor de proves: `seed_demo_data` amb la base del docker-compose («db»)
 # i el secret TOTP generat al servidor (el de prova continua refusat sense DEBUG, RN-M01-84).

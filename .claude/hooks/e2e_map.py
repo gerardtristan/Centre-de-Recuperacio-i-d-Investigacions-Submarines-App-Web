@@ -230,6 +230,11 @@ MAP = {
         "templates/payments/_safata.html",
         "templates/activities/catalogue.html",
     ),
+    "test_marca_versio_dx316.py": (
+        "templates/base.html",
+        "apps/core/version.py",
+        "static/css/tokens.css",
+    ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_matriu_color_dx313.py": (
         "static/css/avisador.css",

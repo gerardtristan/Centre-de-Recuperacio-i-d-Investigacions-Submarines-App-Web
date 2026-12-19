@@ -882,3 +882,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-313](T-DX-313.md) | La matriu de permisos: el «Sí» amb color i marca | 18/12/2026 23:32 | 91990792 | e2e nova | [A comprovar] |
 | [T-DX-314](T-DX-314.md) | L'inici d'administració amb botons i l'aparença a la barra lateral | 19/12/2026 00:05 | 74561791 | e2e nova | [A comprovar] |
 | [T-DX-315](T-DX-315.md) | L'element on porta un avís o un enllaç es ressalta | 19/12/2026 00:05 | c9d65d7f | e2e nova | [A comprovar] |
+| [T-DX-316](T-DX-316.md) | Marca de versió al peu, només a la demo i al staging | 18/12/2026 23:59 | 410bd7a8 | e2e nova | [A comprovar] |

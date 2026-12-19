@@ -77,6 +77,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Menú de l'administració segons els permisos del compte (T-M01-46).
                 "apps.accounts.navigation.admin_navigation",
+                # Marca de versió del peu, només a la demo i al servidor de proves (T-DX-316).
+                "apps.core.version.version_stamp",
             ],
         },
     },
@@ -142,6 +144,13 @@ CLUB_IBAN_TRANSFERENCIES = env("CLUB_IBAN_TRANSFERENCIES", default="")
 # cap ruta que escrigui. Encès, les veu tothom (local i entorn de proves). Apagat (producció), només
 # els comptes d'administrador amb el permís core.under_construction.view (P-90, resposta C).
 SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=False)
+
+# Marca de versió al peu (T-DX-316; design-system §6.35): el commit curt i la data, perquè
+# qui prova la demo sàpiga quina versió veu. Apagada a producció; el servidor de proves l'encén.
+# El commit i la data els posa qui desplega (`APP_COMMIT`, `APP_BUILT_AT`); sense commit, res.
+SHOW_VERSION_STAMP = env.bool("SHOW_VERSION_STAMP", default=False)
+APP_COMMIT = env("APP_COMMIT", default="")
+APP_BUILT_AT = env("APP_BUILT_AT", default="")
 
 # Adreça pública de la plataforma, per als enllaços dels correus (verificació i recuperació):
 # la cua no té cap petició d'on treure-la. Domini: decisió 019.
