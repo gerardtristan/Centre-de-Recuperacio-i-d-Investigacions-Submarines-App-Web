@@ -3,6 +3,7 @@ sense pagament o fins a `activities.member_cancel_deadline_days` dies abans de l
 pagament, només una proposta de devolució per al tresorer; fora de termini, una sol·licitud. Cap
 diner es mou. Només dades inventades."""
 
+import datetime
 import html
 
 import pytest
@@ -78,7 +79,7 @@ def test_route_without_payment_any_time_before_the_start(manager):
     assert member_cancellation.route(row, NOW) == CANCEL
     assert member_cancellation.route(row, AFTER_DEADLINE) == CANCEL  # 11/06: encara no ha començat
     assert member_cancellation.route(row, moment(2027, 6, 14, 9)) == REQUEST  # ja ha començat
-    assert member_cancellation.route(row, moment(2027, 6, 20, 9)) == REQUEST
+    assert member_cancellation.route(row, moment(2027, 6, 20, 9)) is None  # ja ha acabat
 
 
 @pytest.mark.parametrize(
@@ -108,6 +109,17 @@ def test_route_of_an_ended_enrolment_is_none(manager):
     member_cancellation.cancel(row, by=account, now=NOW)
     (row,) = fresh(row)
     assert member_cancellation.route(row, NOW) is None
+
+
+def test_route_of_a_finished_activity_is_none_even_if_the_enrolment_is_still_live(manager):
+    """Revisió del lot b: una inscripció viva d'una activitat ja acabada no ofereix cap baixa."""
+    row, account = enrol(an_open_outing(manager), None)
+    after_the_end = moment(2027, 6, 14, 9) + datetime.timedelta(days=30)
+    assert row.status in Enrolment.LIVE and row.activity.ends_on < after_the_end.date()
+    assert member_cancellation.route(row, after_the_end) is None
+    with pytest.raises(ValidationError):
+        member_cancellation.request_leave(row, by=account, reason=REASON, now=after_the_end)
+    assert not AuditEntry.objects.filter(action=member_cancellation.REQUESTED).exists()
 
 
 # --- Cancel·lar ---------------------------------------------------------------------------------
@@ -233,6 +245,8 @@ def test_a_request_is_logged_and_mailed_to_who_can_cancel_for_the_participant(ma
 
 
 def test_a_request_needs_a_reason_and_only_once_and_only_when_it_cannot_cancel(manager):
+    manager.notification_email = "responsable@example.org"
+    manager.save()
     row, account = enrol(an_open_outing(manager), None)
     with pytest.raises(ValidationError, match="cancel·lar la inscripció directament"):
         member_cancellation.request_leave(row, by=account, reason=REASON, now=NOW)  # encara pot
@@ -244,6 +258,21 @@ def test_a_request_needs_a_reason_and_only_once_and_only_when_it_cannot_cancel(m
     with pytest.raises(ValidationError, match="Ja has enviat"):
         member_cancellation.request_leave(row, by=account, reason=REASON, now=started)
     assert AuditEntry.objects.filter(action=member_cancellation.REQUESTED).count() == 1
+
+
+def test_a_request_with_nobody_to_notify_is_refused_and_leaves_nothing(manager):
+    """Revisió del lot b: sense cap destinatari amb correu, el soci no ha de veure «enviada»."""
+    row, account = enrol(an_open_outing(manager), None)
+    started = moment(2027, 6, 14, 9)
+    with pytest.raises(ValidationError, match="ningú a qui avisar"):
+        member_cancellation.request_leave(row, by=account, reason=REASON, now=started)
+    assert not AuditEntry.objects.filter(action=member_cancellation.REQUESTED).exists()
+    assert not OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST).exists()
+    manager.notification_email = "responsable@example.org"
+    manager.save()  # quan hi ha algú, el mateix soci ja la pot enviar
+    member_cancellation.request_leave(row, by=account, reason=REASON, now=started)
+    (entry,) = AuditEntry.objects.filter(action=member_cancellation.REQUESTED)
+    assert entry.details["notified"] == 1
 
 
 # --- Les pantalles ------------------------------------------------------------------------------
@@ -295,6 +324,8 @@ def test_a_paid_enrolment_says_the_refund_is_only_a_proposal(login_as, manager, 
 
 
 def test_out_of_term_the_screen_is_a_request_that_needs_a_reason(login_as, manager):
+    manager.notification_email = "responsable@example.org"
+    manager.save()
     row, account = enrol(an_open_outing(manager), None)
     pay(row, account)  # pagada i amb l'ajust a 0: només una sol·licitud
     client = login_as(account, AREA_PERSONAL)

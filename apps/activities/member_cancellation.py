@@ -20,6 +20,7 @@ El motiu és text lliure: l'ajuda del camp diu que no hi vagi cap dada de salut.
 import datetime
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -62,10 +63,13 @@ def requested(enrolment) -> bool:
 
 def route(enrolment, now=None) -> str | None:
     """Què pot fer el soci ara amb aquesta inscripció: `CANCEL`, `REQUEST` o `None` (ja no és
-    viva). Un cop començada l'activitat, sempre una sol·licitud (RN-M02-67)."""
+    viva, o l'activitat ja ha acabat). Un cop començada l'activitat, sempre una sol·licitud
+    (RN-M02-67)."""
     if enrolment.status not in Enrolment.LIVE:
         return None
     today = timezone.localdate(now or timezone.now())
+    if today > enrolment.activity.ends_on:
+        return None
     starts = enrolment.activity.starts_on
     if today >= starts:
         return REQUEST
@@ -102,16 +106,29 @@ def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
         raise ValidationError(
             _("El motiu no pot passar de %(max)s caràcters.") % {"max": MAX_REASON}
         )
-    row = Enrolment.objects.select_related("activity", "person", "charge").get(pk=enrolment.pk)
-    kind = route(row, now)
-    if kind is None:
-        raise ValidationError(_("Aquesta inscripció ja no està activa."))
-    if kind == CANCEL:
-        raise ValidationError(_("Encara pots cancel·lar la inscripció directament."))
-    if requested(row):
-        raise ValidationError(_("Ja has enviat una sol·licitud de baixa d'aquesta inscripció."))
-    audit.record(
-        REQUESTED, actor=by, target=row, reason=reason,
-        details={"activity": row.activity_id, "paid": paid(row)}, request=request,
-    )  # fmt: skip
-    notifications.notify_leave_request(row, reason, paid=paid(row))
+    with transaction.atomic():
+        row = (
+            Enrolment.objects.select_for_update(of=("self",))
+            .select_related("activity", "person", "charge")
+            .get(pk=enrolment.pk)
+        )
+        kind = route(row, now)
+        if kind is None:
+            raise ValidationError(_("Aquesta inscripció ja no està activa."))
+        if kind == CANCEL:
+            raise ValidationError(_("Encara pots cancel·lar la inscripció directament."))
+        if requested(row):
+            raise ValidationError(_("Ja has enviat una sol·licitud de baixa d'aquesta inscripció."))
+        notified = notifications.notify_leave_request(row, reason, paid=paid(row))
+        if not notified:
+            # Sense cap destinatari amb correu, el soci no ha de veure «enviada»: es desfà tot.
+            raise ValidationError(
+                _("Ara mateix no hi ha ningú a qui avisar.")
+                + " "
+                + _("Torna-ho a provar més tard o escriu al club.")
+            )
+        audit.record(
+            REQUESTED, actor=by, target=row, reason=reason,
+            details={"activity": row.activity_id, "paid": paid(row), "notified": notified},
+            request=request,
+        )  # fmt: skip

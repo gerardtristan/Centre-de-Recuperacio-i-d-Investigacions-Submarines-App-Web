@@ -24,6 +24,8 @@ REASON = "No puc venir aquell dia (motiu inventat)."
 
 def _enrolled(title):
     manager = make_admin("cursos.prova", "courses_manager")
+    manager.notification_email = "responsable@example.org"  # qui rep la sol·licitud de baixa
+    manager.save()
     outing = an_open_outing(manager, title=title, price_member_cents=4500)
     account = a_member("Sòcia")
     with transaction.atomic():
