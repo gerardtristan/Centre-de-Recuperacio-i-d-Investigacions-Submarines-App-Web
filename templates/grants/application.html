@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). T-M09A-20: tancar-la des de denegada o justificada (AJ8), desfer l'últim canvi (AJ9, administrador), copiar-la (AJ4), requeriments i pròrroga (AJ13; la Junta, només les seves) i l'ingrés (AJ6): la vista comprova el permís abans del formulari i respon «no trobat». #}
+{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). T-M09A-20: tancar-la des de denegada o justificada (AJ8), desfer l'últim canvi (AJ9, administrador), copiar-la (AJ4), requeriments i pròrroga (AJ13; la Junta, només les seves) i l'ingrés (AJ6): la vista comprova el permís abans del formulari i respon «no trobat». T-M09A-20b: concedida o denegada amb la resolució (AJ5; la Junta, només les seves), pujada per POST multipart, comprovada (tipus i mida) i desada xifrada; l'enllaç de descàrrega només surt amb AJ12 (P-1040: tresorer i junta, no l'administrador) i la vista `private_file` ho torna a comprovar i ho registra. #}
 {% block title %}{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -20,13 +20,20 @@
       <div><dt>{% translate "Import demanat" %}</dt><dd>{% if amounts.amount_requested_cents %}<span class="import">{{ amounts.amount_requested_cents }}</span>{% else %}—{% endif %}</dd></div>
       {% if application.submitted_on %}<div><dt>{% translate "Presentada" %}</dt><dd>{% blocktranslate with day=application.submitted_on|date:"d/m/Y" ref=application.submission_ref %}{{ day }}, registre {{ ref }}{% endblocktranslate %}</dd></div>{% endif %}
       {% if application.expected_response_on %}<div><dt>{% translate "Resposta prevista" %}</dt><dd>{{ application.expected_response_on|date:"d/m/Y" }}</dd></div>{% endif %}
-      {% if amounts.amount_granted_cents %}<div><dt>{% translate "Import concedit" %}</dt><dd><span class="import">{{ amounts.amount_granted_cents }}</span></dd></div>{% endif %}
-      {% if application.resolved_on %}<div><dt>{% translate "Data de la resolució" %}</dt><dd>{{ application.resolved_on|date:"d/m/Y" }}</dd></div>{% endif %}
+      {% if amounts.amount_granted_cents %}<div><dt>{% translate "Import concedit" %}</dt><dd><span class="import">{{ amounts.amount_granted_cents }}</span>{% if application.amount_granted_cents > application.amount_requested_cents %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Més del demanat" %}</span>{% endif %}</dd></div>{% endif %}
+      {% if application.resolved_on %}<div><dt>{% translate "Data de la resolució" %}</dt><dd>{{ application.resolved_on|date:"d/m/Y" }}{% if can_open_resolution %} · <a href="{% url 'administration:private_file' application.resolution_file_id %}">{% translate "Descarrega la resolució" %}</a>{% endif %}</dd></div>{% endif %}
       {% if application.justification_extended_to %}<div><dt>{% translate "Pròrroga de la justificació" %}</dt><dd>{{ application.justification_extended_to|date:"d/m/Y" }}</dd></div>{% endif %}
       {% if application.closed_reason %}<div><dt>{% translate "Motiu del tancament" %}</dt><dd>{{ application.closed_reason }}</dd></div>{% endif %}
     </dl>
     {% if can_justify and application.status == "granted" or can_justify and application.status == "justified" %}<p><a class="boto" href="{% url 'administration:grant_justification' application.pk %}">{% translate "Justificació de l'ajut" %}</a></p>{% endif %}
   </section>
+
+  {% if own_denial_notes %}
+    <section class="targeta" aria-labelledby="titol-denegada">
+      <h2 id="titol-denegada">{% translate "Observacions de la denegació" %}</h2>
+      {% for note in own_denial_notes %}<p>{% blocktranslate with day=note.resolved_on|date:"d/m/Y" reason=note.reason improvements=note.improvements %}{{ day }}: {{ reason }}. Què caldria millorar: {{ improvements }}{% endblocktranslate %}</p>{% endfor %}
+    </section>
+  {% endif %}
 
   {% if denial_notes %}
     <section class="targeta" aria-labelledby="titol-denegacio">
@@ -90,6 +97,32 @@
         </div>
         <div class="accions"><button class="boto" type="submit">{% translate "Tanca-la sense presentar-la" %}</button></div>
       </form>
+    </section>
+  {% endif %}
+
+  {% if can_resolve %}
+    <section class="targeta" aria-labelledby="titol-resolucio">
+      <h2 id="titol-resolucio">{% translate "Resolució de l'organisme" %}</h2>
+      <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}<input type="hidden" name="action" value="grant">
+        <h3>{% translate "Concedida" %}</h3>
+        {% include "accounts/_camp.html" with field=grant_form.amount_granted_cents %}
+        {% include "accounts/_camp.html" with field=grant_form.resolved_on %}
+        {% include "accounts/_camp.html" with field=grant_form.resolution %}
+        <p class="ajuda">{% translate "Si és més del demanat, es desa igualment i surt un avís." %}</p>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Marca-la concedida" %}</button></div>
+      </form>
+      <details class="alternatives">
+        <summary>{% translate "Denegada" %}</summary>
+        <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="deny">
+          {% include "accounts/_camp.html" with field=deny_form.reason %}
+          {% include "accounts/_camp.html" with field=deny_form.resolved_on %}
+          {% include "accounts/_camp.html" with field=deny_form.improvements %}
+          {% include "accounts/_camp.html" with field=deny_form.resolution %}
+          <div class="accions"><button class="boto" type="submit">{% translate "Marca-la denegada" %}</button></div>
+        </form>
+      </details>
     </section>
   {% endif %}
 
