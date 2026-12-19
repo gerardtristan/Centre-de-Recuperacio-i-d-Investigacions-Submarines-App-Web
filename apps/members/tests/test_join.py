@@ -450,11 +450,14 @@ class TestP2:
             assert reverse("administration:login") in response["Location"]
         assert MemberRequest.objects.count() == 0
 
-    def test_link_on_the_admin_home_only_with_p2(self, secretary, make_admin):  # noqa: F811
+    def test_link_is_a_tab_of_the_requests_only_with_p2(self, secretary, make_admin):  # noqa: F811
+        # T-DX-331: «Alta presencial» ja no és al menú ni a l'Inici, sinó una pestanya d'«Altes».
         link = reverse(IN_PERSON)
-        assert link in admin_client(secretary).get(reverse("administration:home")).content.decode()
+        tabs = admin_client(secretary).get(reverse("administration:join_requests"))
+        assert link in tabs.content.decode()
         other = admin_client(make_admin("treasurer"))
         assert link not in other.get(reverse("administration:home")).content.decode()
+        assert link not in other.get(reverse("administration:join_requests")).content.decode()
 
     def _existing(self):
         Person.objects.create(
