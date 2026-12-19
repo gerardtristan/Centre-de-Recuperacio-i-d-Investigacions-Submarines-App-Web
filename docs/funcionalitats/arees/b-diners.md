@@ -1,0 +1,816 @@
+# B. Diners: tresoreria, mètode de pagament i mandats, cobraments
+
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+
+**Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
+
+| Variable | Què tanca | Per defecte | Espera |
+|---|---|---|---|
+| `PAYMENTS_LIVE_CHARGES_ALLOWED` | Amb l'entorn real del proveïdor, cap cobrament (targeta, Bizum, transferència, targeta guardada, remesa, fitxer pain.008, liquidar remesa). Amb l'entorn de proves («sandbox») tot funciona | apagat | Nivell 2 de producció i l'autorització de la junta (025, 042) |
+| `MANDATE_SIGNING_ENABLED` | Signar el mandat des del compte personal i la campanya de mandats | apagat (encès en local i al servidor de proves) | Que la junta aprovi el text del mandat i el correu G3 (T-M05a-01) |
+| `SAVED_CARD_AUTO_CHARGE_ENABLED` | La tasca diària que cobra les quotes amb la targeta guardada | apagat | El proveïdor real verificat (P-44, P-45) |
+
+Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–T10 (tresoreria), M7, M9, M14 (base), A4–A6 (mandats), B3–B7 (cobraments), P10 (quotes, de l'àrea A).
+
+## Càrrecs i pagaments (estructura comuna)
+
+<a id="b-01"></a>
+### B-01 · Càrrec, pagament i els seus estats
+
+- **Qui:** El sistema (servei comú; el criden les quotes, les inscripcions, les llicències i els carnets físics).
+- **On:** Sense pantalla pròpia (`apps/core/charges.py`).
+- **Entra i surt:** entra la persona, el tipus, l'import en cèntims, el concepte i el departament (les quotes van sempre a «General / Quotes de socis»); surt el càrrec pendent i, quan es paga, el pagament amb el mètode i l'origen. També canvia l'import d'un càrrec pendent sense pagaments, amb motiu.
+- **Estats:** càrrec pendent → pagat (proveïdor, conciliació o decisió del tresorer; el pagament a mà a B-16) → retornat (B-30) o anul·lat (devolució total, B-33); pendent → anul·lat amb motiu; pagat → pendent només per desfer una transferència conciliada (B-50); retornat → pendent només per reintent o alternativa (B-32). Un pagament no s'esborra: s'anul·la amb una fila nova i motiu.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `charges.created`, `charges.status_changed`, `charges.amount_changed`, `charges.payment_cancelled`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** B-53 (departaments); B-54 (centres de cost). Els càrrecs els creen els altres mòduls: A-45, A-61, A-66 i A-83 (quotes, suplement i carnet físic), C-21, C-23, C-39, C-47, C-61, C-64 i C-85 (inscripcions, reforços, tramitacions, llicències i lloguer).
+- **Alimenta:** B-02; B-03; B-04; B-05; B-16; A (Quotes); C (Inscripcions; Llicències); A (Carnet físic).
+
+<a id="b-02"></a>
+### B-02 · Avís «càrrec pagat» a la resta de la plataforma
+
+- **Qui:** El sistema (reacció a cada pagament confirmat, per qualsevol camí).
+- **On:** Sense pantalla (esdeveniment `charge.paid`, que lliura la cua amb reintents; i una crida directa per a les quotes).
+- **Entra i surt:** entra el càrrec pagat; surt l'esdeveniment `charge.paid` (càrrec, tipus, origen i import), dins la mateixa transacció del pagament. Si el càrrec és una quota, a més es crida directament el servei de socis que activa el soci i n'emet el carnet (`members.on_fee_paid`).
+- **Estats:** cap de propi; als subscriptors: inscripció → confirmada; llicència sol·licitada → pagada; comanda de carnet físic → pagada; factura ordinària emesa; alta del client al butlletí.
+- **Ajustos i interruptors:** el de l'alta al butlletí és de l'àrea E (apagat).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `events.emitted`, `events.delivered`, `events.delivery_failed`, `events.delivery_repeated`.
+- **Estat:** funciona.
+- **Depèn de:** B-01; B-07; B-16; B-29; B-47; B-48; B-13.
+- **Alimenta:** A (Activar el soci i emetre el carnet en pagar la quota); A (Carnet físic pagat); C (Inscripció confirmada en pagar-la); C (Llicència pagada); D (Factura ordinària d'un càrrec pagat); E (Alta del client al butlletí, excepció de client).
+
+## Pagar
+
+<a id="b-03"></a>
+### B-03 · Pagar un càrrec amb targeta o Bizum (amb compte)
+
+- **Qui:** El soci, o el no soci amb compte, a la seva àrea, només els seus càrrecs (un d'un altre és «no trobat» i queda al registre).
+- **On:** Les meves quotes, Les meves activitats, La meva llicència o Inici → «Paga ara» → pantalla de pagament (`/socis/pagaments/<càrrec>/`, `…/targeta/`, `…/bizum/`); l'estat s'actualitza sol (`/socis/pagaments/<intent>/estat/`). La pàgina de pagament és la del proveïdor de proves (`/pagaments/prova/<ordre>/`).
+- **Entra i surt:** entra el mètode; surt un intent de pagament i l'ordre al proveïdor, i el navegador va a la seva pàgina. La tornada del navegador no dona res per pagat: només la notificació (B-07) o la xarxa de seguretat (B-08). Un Bizum que no es confirma a temps diu «no s'ha confirmat a temps».
+- **Estats:** intent creat → en curs → pagat, fallit, caducat, abandonat o a revisar; mentre n'hi ha un en curs no se'n comença cap altre.
+- **Ajustos i interruptors:** `payments.provider.card_enabled` i `payments.provider.bizum_enabled` (encesos); `payments.bizum_ui_timeout_minutes` (15); `PAYMENTS_LIVE_CHARGES_ALLOWED` (B-11).
+- **Avisos i correus:** el de pagament confirmat surt a B-06.
+- **Registre d'activitat:** `payments.attempt_created`, `payments.attempt_status_changed`, `payments.order_created`.
+- **Estat:** fictícia (proveïdor de pagaments de proves).
+- **Depèn de:** B-01; B-11; A (Quotes); C (Inscripcions; Llicències).
+- **Alimenta:** B-07; B-08; B-09; B-06.
+
+<a id="b-04"></a>
+### B-04 · Pagar per transferència amb referència
+
+- **Qui:** El soci o el no soci amb compte, a la seva àrea (i el convidat, a B-05).
+- **On:** Pantalla de pagament → «Paga per transferència» (`/socis/pagaments/<càrrec>/transferencia/`).
+- **Entra i surt:** surt l'IBAN del club, l'import i la referència única del càrrec (B-44), amb botons per copiar-los; l'intent queda «en curs» esperant l'extracte. «Pagat» només arriba en conciliar l'extracte (B-47, B-48). Triar després targeta o Bizum abandona la transferència.
+- **Estats:** intent en curs → pagat (conciliació) o caducat (B-10) o abandonat.
+- **Ajustos i interruptors:** `CLUB_IBAN_TRANSFERENCIES` (variable de l'entorn; buida, la transferència no s'ofereix); `TRANSFER_REFERENCE_PREFIX` («CRIS»).
+- **Avisos i correus:** el recordatori surt a B-10.
+- **Registre d'activitat:** `payments.attempt_created`, `payments.attempt_status_changed`, `treasury.transfer_reference_created`.
+- **Estat:** funciona.
+- **Depèn de:** B-01; B-44.
+- **Alimenta:** B-10; B-46; B-47.
+
+<a id="b-05"></a>
+### B-05 · Pagar com a convidat (sense compte)
+
+- **Qui:** El convidat, amb l'enllaç segur que li han enviat (rutes públiques declarades; la credencial és l'enllaç obert al navegador).
+- **On:** Pàgina del convidat → «Paga» (`/pagaments/convidat/`, `…/targeta/`, `…/bizum/`, `…/transferencia/`, `…/estat/`, `…/rebut/`).
+- **Entra i surt:** les mateixes regles que B-03 i B-04; el càrrec surt sempre de l'enllaç, mai de l'adreça. Sense enllaç vàlid, torna a la pàgina del convidat sense dir per què.
+- **Estats:** com B-03 i B-04.
+- **Ajustos i interruptors:** com B-03 i B-04.
+- **Avisos i correus:** el rebut, a B-06.
+- **Registre d'activitat:** com B-03.
+- **Estat:** fictícia (proveïdor de pagaments de proves); la transferència, com B-04.
+- **Depèn de:** A (Enllaços de convidat i pàgina del convidat); B-01.
+- **Alimenta:** B-07; B-06.
+
+<a id="b-06"></a>
+### B-06 · Rebut del pagament i correu de confirmació
+
+- **Qui:** El sistema l'emet; el pagador (soci, no soci o convidat) el consulta.
+- **On:** Pantalla de pagament → «Veure el rebut» (`/socis/pagaments/<intent>/rebut/`; convidat: `/pagaments/convidat/rebut/`). El PDF el fa el navegador.
+- **Entra i surt:** surt el rebut numerat `R-AAAA-NNNNNN` (correlatiu per any, sense forats), a la mateixa transacció que el pagament; per a transferències i pagaments a mà, en desar el pagament. Una devolució total l'anul·la amb una nota; no s'esborra.
+- **Estats:** rebut vigent → anul·lat (devolució total, retornat o transferència desfeta).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** plantilla `pagament-confirmat` al pagador.
+- **Registre d'activitat:** `payments.receipt_cancelled`; `payments.transfer_receipt_pending` si el càrrec queda pagat sense rebut.
+- **Estat:** funciona.
+- **Depèn de:** B-07; B-16; B-29; B-47.
+- **Alimenta:** B-12 (transferències sense rebut).
+
+<a id="b-07"></a>
+### B-07 · Rebre i processar les notificacions del proveïdor
+
+- **Qui:** El sistema (ruta pública declarada, autenticada per la firma del proveïdor; la cua la processa).
+- **On:** Sense pantalla (`/pagaments/notificacions/<proveïdor>`; tasca `payments.process_notification`).
+- **Entra i surt:** entra la notificació firmada; es verifica, es desa i es posa a la cua. En processar-la: intent pagat, pagament, càrrec pagat, ingrés a la tresoreria (B-42), rebut (B-06) i, si és quota, el soci (B-02), tot o res. Si l'import no quadra, és duplicada, el càrrec està anul·lat o retornat, o hi ha un altre intent en curs: «a revisar» i avís al tresorer. També tanca les targetes guardades (B-18).
+- **Estats:** notificació rebuda → processada, repetida, rebutjada per firma, a revisar o error; intent en curs → pagat, fallit, caducat o a revisar.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** plantilla `avis-pagament-revisar` a qui té T1 (Tresorer i Administrador).
+- **Registre d'activitat:** `payments.notification_to_review`, `payments.notification_error`, `payments.attempt_status_changed`.
+- **Estat:** fictícia (proveïdor de pagaments de proves).
+- **Depèn de:** B-03; B-05; B-18; B-26.
+- **Alimenta:** B-01; B-02; B-06; B-12; B-42.
+
+<a id="b-08"></a>
+### B-08 · Xarxa de seguretat dels pagaments
+
+- **Qui:** El sistema (tasca diària `payments.safety_net`, 04:30).
+- **On:** Sense pantalla.
+- **Entra i surt:** processa les notificacions que s'han quedat «rebudes» i pregunta al proveïdor l'estat de les ordres en curs sense notificació i de les targetes per guardar; si no es poden tancar passades les hores de l'ajust, van «a revisar».
+- **Estats:** com B-07; autenticació de targeta en curs → guardada, no guardada o abandonada.
+- **Ajustos i interruptors:** `payments.safety_net_age_minutes` (60); `payments.safety_net_give_up_hours` (24).
+- **Avisos i correus:** `avis-pagament-revisar` a qui té T1; `quota-targeta-revisar` si és una targeta guardada.
+- **Registre d'activitat:** `payments.notification_to_review`, `payments.attempt_status_changed`.
+- **Estat:** fictícia (proveïdor de pagaments de proves).
+- **Depèn de:** B-03; B-18; B-26.
+- **Alimenta:** B-07; B-12.
+
+<a id="b-09"></a>
+### B-09 · Targeta sense confirmació del banc: «no tornis a pagar»
+
+- **Qui:** El sistema (tasca `payments.review_unconfirmed_cards`, cada 5 minuts); el pagador veu el missatge.
+- **On:** Pantalla de pagament (missatge «No tornis a pagar: ho revisem»); sense pantalla per a la tasca.
+- **Entra i surt:** l'intent amb targeta en curs de fa més minuts dels de l'ajust passa a «a revisar», sense reintent ni moure diners.
+- **Estats:** intent en curs → a revisar.
+- **Ajustos i interruptors:** `payments.card_unconfirmed_review_enabled` (apagat); `payments.card_unconfirmed_minutes` (30).
+- **Avisos i correus:** `avis-pagament-revisar` a qui té T1.
+- **Registre d'activitat:** `payments.attempt_status_changed`.
+- **Estat:** apagada (interruptor `payments.card_unconfirmed_review_enabled`, espera el sí del propietari a P-982).
+- **Depèn de:** B-03.
+- **Alimenta:** B-12; B-13.
+
+<a id="b-10"></a>
+### B-10 · Recordatori i caducitat d'una transferència que no arriba
+
+- **Qui:** El sistema (tasca diària `payments.transfer_reminders`, 09:15).
+- **On:** Sense pantalla.
+- **Entra i surt:** la transferència esperada que no ha arribat en els dies de l'ajust es tanca com a «caducada» i el pagador rep un recordatori amb la referència i l'enllaç per pagar (sense IBAN). Si arriba després, la conciliació la paga igualment.
+- **Estats:** intent de transferència en curs → caducat (→ pagat si arriba tard).
+- **Ajustos i interruptors:** `payments.transfer_reminder_days` (30).
+- **Avisos i correus:** plantilla `recordatori-transferencia` al pagador (text provisional, [A validar: tresorer]).
+- **Registre d'activitat:** `payments.transfer_reminder_sent`, `payments.attempt_status_changed`.
+- **Estat:** funciona.
+- **Depèn de:** B-04.
+- **Alimenta:** B-47.
+
+<a id="b-11"></a>
+### B-11 · Salvaguarda: cap cobrament real sense autorització (nivell 1)
+
+- **Qui:** El sistema (abans de cada camí que cobra).
+- **On:** Sense pantalla (`apps/payments/guards.py`, i comprovacions d'arrencada a `checks.py`).
+- **Entra i surt:** amb l'entorn real del proveïdor i sense autorització, rebutja començar un pagament, cobrar una targeta guardada, crear o liquidar una remesa i generar el fitxer pain.008. No atura el que només registra el que ja ha passat (notificacions, liquidacions, conciliació, devolucions). El proveïdor de proves amb l'entorn real o a producció no deixa arrencar l'aplicació.
+- **Estats:** —
+- **Ajustos i interruptors:** `PAYMENTS_LIVE_CHARGES_ALLOWED` (apagat); `PAYMENTS_ENVIRONMENT` («sandbox»); `PAYMENTS_PROVIDER` («fake» en local, proves i servidor de proves; buit a la base).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `payments.live_charge_refused` (i el registre de seguretat).
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** B-03; B-04; B-05; B-26; B-27; B-28; B-29.
+
+## Revisar pagaments
+
+<a id="b-12"></a>
+### B-12 · Llistat de pagaments i «a revisar»
+
+- **Qui:** Tresorer i Administrador (B6, veure i editar). El nom del pagador, només a qui té P4 (llistat de socis).
+- **On:** Cobraments → Pagaments (`/gestio/pagaments/`).
+- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut i càrrecs a revisar sense intent (targeta guardada). Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà».
+- **Estats:** només lectura.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona (les dades d'intents i notificacions, del proveïdor de proves).
+- **Depèn de:** B-07; B-08; B-09; B-06; B-26.
+- **Alimenta:** B-13; B-14; B-16; B-15.
+
+<a id="b-13"></a>
+### B-13 · Decidir un pagament o un càrrec «a revisar»
+
+- **Qui:** Tresorer i Administrador (B6, veure i editar); donar-lo per «Pagat» demana també M14 (només el Tresorer d'inici).
+- **On:** Cobraments → Pagaments → «Revisa» (`/gestio/pagaments/revisar/<intent>/tanca/`) o «Revisada» (`/gestio/pagaments/revisar/carrec/<entrada>/tanca/`).
+- **Entra i surt:** entra el resultat (Pagat, Fallit o Sense decisió) i una nota obligatòria. «Pagat» registra el pagament com una notificació (pagament, ingrés, rebut i soci), només si el càrrec és pendent, no és seu, no hi ha cap altre intent i l'import quadra. Un càrrec a revisar sense intent es tanca amb una nota.
+- **Estats:** intent a revisar → pagat o fallit; càrrec pendent → pagat (amb «Pagat»).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `pagament-confirmat` al pagador, si es dona per pagat.
+- **Registre d'activitat:** `payments.review_closed`, `payments.charge_review_closed`.
+- **Estat:** funciona.
+- **Depèn de:** B-12.
+- **Alimenta:** B-01; B-02; B-06; B-42.
+
+<a id="b-14"></a>
+### B-14 · Lligar o descartar una notificació del proveïdor sense intent
+
+- **Qui:** Tresorer i Administrador (B6, veure i editar); lligar-la demana també M14.
+- **On:** Cobraments → Pagaments → notificació (`/gestio/pagaments/revisar/notificacio/<id>/`).
+- **Entra i surt:** lligar-la a un càrrec pendent del mateix import (el tresorer tria si era targeta o Bizum): s'obre l'intent i es paga com una notificació, amb l'ingrés al compte de trànsit del proveïdor; o descartar-la amb motiu, sense moure diners. Una decisió per notificació.
+- **Estats:** notificació a revisar → lligada o descartada; càrrec pendent → pagat.
+- **Ajustos i interruptors:** `payments.unmatched_notification_actions_enabled` (apagat).
+- **Avisos i correus:** `pagament-confirmat` al pagador, si es lliga.
+- **Registre d'activitat:** `payments.unmatched_event_linked`, `payments.unmatched_event_discarded`.
+- **Estat:** apagada (interruptor `payments.unmatched_notification_actions_enabled`, espera P-935 i P-1001).
+- **Depèn de:** B-07; B-12.
+- **Alimenta:** B-01; B-02; B-35.
+
+<a id="b-15"></a>
+### B-15 · Comptadors «Per revisar» dels cobraments
+
+- **Qui:** Qui té B6 (pagaments, notificacions, transferències sense rebut) i qui té B4 (retornats per decidir).
+- **On:** Inici de l'administració → safata «Per revisar» (la pantalla és de l'àrea F; els comptadors, d'aquí).
+- **Entra i surt:** surten només xifres (cap nom ni import), cadascuna amb l'enllaç a la seva pantalla.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** B-12; B-32.
+- **Alimenta:** F (Inici de l'administració i safata «Per revisar»).
+
+<a id="b-16"></a>
+### B-16 · Registrar un pagament a mà (efectiu o presencial)
+
+- **Qui:** Tresorer (M14, veure i editar); si és una quota, també P10.
+- **On:** Persones → Llistat de socis → fitxa → quota → «Registra un pagament a mà…», o Cobraments → Quotes i impagats, o Cobraments → Pagaments (`/gestio/tresoreria/carrecs/<càrrec>/pagament-a-ma/`).
+- **Entra i surt:** entra el compte on entra (caixa o banc actiu), el motiu, la data (mai futura) i un comprovant opcional (privat); es confirma en dos passos. Surt el pagament «manual», l'ingrés a la tresoreria, el rebut i, si és quota, el soci actiu i el carnet. Ningú no registra el pagament d'un càrrec seu ni amb un altre intent en curs.
+- **Estats:** càrrec pendent → pagat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `pagament-confirmat` al pagador.
+- **Registre d'activitat:** `charges.status_changed`, `treasury.income_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** B-01; B-55 (comptes); A (Fitxa del soci; Quotes).
+- **Alimenta:** B-02; B-06; B-37.
+
+## Mètode de pagament i mandats
+
+<a id="b-17"></a>
+### B-17 · Triar com pago la quota
+
+- **Qui:** El soci actiu o impagat amb número, a la seva àrea (cap rol tria per ell).
+- **On:** Àrea del soci → Com pago la quota (`/socis/pagaments/metode/`).
+- **Entra i surt:** entra l'opció: domiciliació (només amb mandat actiu), targeta guardada (només amb targeta activa i si el proveïdor en guarda) o pagar cada vegada. Sense mandat o targeta, porta a signar-lo (B-19) o a guardar-la (B-18). Respon la campanya de mandats.
+- **Estats:** preferència de quota → domiciliació, targeta guardada o pagar cada vegada.
+- **Ajustos i interruptors:** `payments.provider.saved_card_enabled` (encès); `MANDATE_SIGNING_ENABLED` (enllaç al mandat).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `payments.fee_preference.set`.
+- **Estat:** funciona.
+- **Depèn de:** B-18; B-19.
+- **Alimenta:** B-23 (resposta de la campanya); B-26; B-27.
+
+<a id="b-18"></a>
+### B-18 · Guardar o esborrar la targeta per a les quotes
+
+- **Qui:** El soci, a la seva àrea, amb la sessió recent (contrasenya i codi si en té).
+- **On:** Àrea del soci → Com pago la quota → Targeta (`/socis/pagaments/targeta/`, `…/targeta/esborra/`).
+- **Entra i surt:** la targeta s'escriu a la pàgina del proveïdor; aquí només arriben els quatre darrers dígits i la caducitat. Es dona per guardada amb la notificació o la xarxa de seguretat. Una targeta nova substitueix l'anterior i passa la preferència a «targeta guardada». Esborrar-la només la marca a la plataforma (al proveïdor continua, P-299).
+- **Estats:** autenticació en curs → guardada o no guardada; targeta activa → esborrada o caducada.
+- **Ajustos i interruptors:** `payments.provider.saved_card_enabled` (encès); guardar-la no cobra res.
+- **Avisos i correus:** —
+- **Registre d'activitat:** `payments.card_setup.started`, `payments.card_setup.failed`, `payments.saved_card.saved`, `payments.saved_card.replaced`, `payments.saved_card.removed`.
+- **Estat:** fictícia (proveïdor de pagaments de proves).
+- **Depèn de:** B-07; B-08.
+- **Alimenta:** B-17; B-26.
+
+<a id="b-19"></a>
+### B-19 · Signar el mandat de domiciliació SEPA
+
+- **Qui:** El soci amb número, a la seva àrea, amb la sessió recent (contrasenya i codi si en té, passats 15 minuts).
+- **On:** Àrea del soci → Mandat de domiciliació (`/socis/pagaments/mandat/`).
+- **Entra i surt:** entra l'IBAN (només de països admesos), el titular i si és el soci; surt el mandat amb referència, l'IBAN xifrat (mai es torna a mostrar sencer) i la preferència passa a domiciliació. Sense text del mandat publicat o sense identificador de creditor, no es pot signar.
+- **Estats:** mandat → actiu (un de nou substitueix l'anterior).
+- **Ajustos i interruptors:** `MANDATE_SIGNING_ENABLED` (apagat a la base; encès en local i al servidor de proves); `payments.sepa_creditor_identifier` (buit; o la variable `SEPA_CREDITOR_IDENTIFIER`); `payments.mandate_countries` (països SEPA); `MANDATE_ENCRYPTION_KEYS`; `MANDATE_REAUTH_MINUTES` (15).
+- **Avisos i correus:** plantilla `mandat-signat` (G3) al soci.
+- **Registre d'activitat:** `payments.mandate.created`, `payments.fee_preference.set`.
+- **Estat:** apagada (interruptor `MANDATE_SIGNING_ENABLED`, espera que la junta aprovi el text del mandat i el correu G3, T-M05a-01).
+- **Depèn de:** F (Textos legals: text del mandat); B-17.
+- **Alimenta:** B-17; B-21; B-27.
+
+<a id="b-20"></a>
+### B-20 · Revocar el mandat (el soci)
+
+- **Qui:** El soci, a la seva àrea, amb la sessió recent. Funciona encara que la signatura estigui apagada.
+- **On:** Àrea del soci → Mandat de domiciliació → «Revoca el mandat» (`/socis/pagaments/mandat/revoca/`).
+- **Entra i surt:** confirmació (i contrasenya si cal); el mandat queda revocat amb data i motiu, i la preferència passa a «pagar cada vegada». Si un rebut del mandat ja pot ser al banc, s'avisa el tresorer.
+- **Estats:** mandat actiu → revocat.
+- **Ajustos i interruptors:** `MANDATE_REAUTH_MINUTES` (15).
+- **Avisos i correus:** `mandat-revocat` al soci; `avis-mandat-revocat-remesa` a qui té T1, si hi ha remesa al banc.
+- **Registre d'activitat:** `payments.mandate.revoked`, `payments.mandate.revoked_in_remittance`, `payments.fee_preference.set`.
+- **Estat:** funciona.
+- **Depèn de:** B-19.
+- **Alimenta:** B-17; B-27.
+
+<a id="b-21"></a>
+### B-21 · Consultar els mètodes de pagament i els mandats dels socis
+
+- **Qui:** Tresorer i Administrador (A4, veure i editar: mandats amb l'IBAN emmascarat); Secretaria (A4, veure: només «té mètode: sí/no»).
+- **On:** Cobraments → Mètodes i mandats (`/gestio/pagaments/mandats/`).
+- **Entra i surt:** filtre; surt la llista de socis amb el mètode, la referència del mandat, l'estat i l'IBAN emmascarat (país i quatre darrers; mai es desxifra).
+- **Estats:** només lectura.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** B-17; B-18; B-19.
+- **Alimenta:** B-22.
+
+<a id="b-22"></a>
+### B-22 · Revocar un mandat a petició escrita del soci
+
+- **Qui:** Tresorer i Administrador (A6, veure i editar). Un administrador no revoca el seu propi mandat des d'aquí.
+- **On:** Cobraments → Mètodes i mandats → «Revoca» (`/gestio/pagaments/mandats/<id>/revoca/`).
+- **Entra i surt:** entra el motiu (la petició escrita del soci) i una confirmació; surt el mateix que B-20.
+- **Estats:** mandat actiu → revocat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `mandat-revocat` al soci; `avis-mandat-revocat-remesa` a qui té T1, si cal.
+- **Registre d'activitat:** `payments.mandate.revoked`, `payments.mandate.revoked_in_remittance`.
+- **Estat:** funciona.
+- **Depèn de:** B-21.
+- **Alimenta:** B-17; B-27.
+
+<a id="b-23"></a>
+### B-23 · Campanya de mandats nous
+
+- **Qui:** Tresorer i Administrador (A4 per veure-la; A5 per obrir, enviar i tancar); Secretaria la veu (A4, veure).
+- **On:** Cobraments → Campanya de mandats (`/gestio/pagaments/campanya/`).
+- **Entra i surt:** obrir-la amb un nom (una sola oberta alhora); enviar les invitacions (per la cua) als socis actius sense mètode i amb adreça; tornar-ho a fer només convida els que falten; recompte de respostes; tancar-la. El darrer recordatori surt quan es crea una remesa (B-27).
+- **Estats:** campanya oberta → tancada; destinatari convidat → ha respost.
+- **Ajustos i interruptors:** `MANDATE_SIGNING_ENABLED` (sense, no s'obre ni s'envia res); `payments.sepa_creditor_identifier`; text de la invitació publicat.
+- **Avisos i correus:** `campanya-mandats-invitacio` i `campanya-mandats-darrer-recordatori` als socis.
+- **Registre d'activitat:** `payments.campaign.opened`, `payments.campaign.invitations_sent`, `payments.campaign.final_reminders_sent`, `payments.campaign.closed` (només recomptes).
+- **Estat:** apagada (interruptor `MANDATE_SIGNING_ENABLED`, espera T-M05a-01; funciona al servidor de proves).
+- **Depèn de:** A (Socis actius); F (Textos legals: text de la invitació); B-17.
+- **Alimenta:** B-19; B-24.
+
+<a id="b-24"></a>
+### B-24 · Recordatoris de la campanya de mandats
+
+- **Qui:** El sistema (tasca diària `payments.campaign_reminders`, 09:30).
+- **On:** Sense pantalla.
+- **Entra i surt:** als convidats que no han triat mètode, el dia de l'ajust des de la invitació.
+- **Estats:** —
+- **Ajustos i interruptors:** `payments.mandate_campaign_reminder_days` (7 i 14); `MANDATE_SIGNING_ENABLED`.
+- **Avisos i correus:** `campanya-mandats-recordatori` als socis.
+- **Registre d'activitat:** `payments.campaign.reminders_sent`.
+- **Estat:** apagada (interruptor `MANDATE_SIGNING_ENABLED`, espera T-M05a-01).
+- **Depèn de:** B-23.
+- **Alimenta:** B-19.
+
+<a id="b-25"></a>
+### B-25 · Caducitat dels mandats sense cobraments
+
+- **Qui:** El sistema (tasca diària `payments.expire_mandates`, 04:40).
+- **On:** Sense pantalla.
+- **Entra i surt:** un mandat actiu caduca 36 mesos després de l'últim cobrament (o de la signatura si no n'ha tingut cap); la preferència del soci no es toca.
+- **Estats:** mandat actiu → caducat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `mandat-caducat` al soci.
+- **Registre d'activitat:** `payments.mandate.expired`.
+- **Estat:** funciona.
+- **Depèn de:** B-19; B-29 (data de l'últim cobrament).
+- **Alimenta:** B-27.
+
+<a id="b-26"></a>
+### B-26 · Cobrar les quotes amb la targeta guardada
+
+- **Qui:** El sistema (tasca diària `payments.charge_saved_cards`, 05:00).
+- **On:** Sense pantalla.
+- **Entra i surt:** cada quota vençuda i pendent d'un soci actiu o impagat que ha triat la targeta guardada es cobra una sola vegada, sense el soci; «pagat» arriba amb la notificació. Si no es pot (targeta caducada, autenticació del banc, import canviat, arreus massa vells…), el soci rep l'alternativa i el tresorer un avís, i el càrrec pot quedar «a revisar».
+- **Estats:** intent targeta guardada en curs → pagat, abandonat o a revisar.
+- **Ajustos i interruptors:** `SAVED_CARD_AUTO_CHARGE_ENABLED` (apagat); `payments.provider.saved_card_enabled`; `payments.saved_card_charge_window_days` (7); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
+- **Avisos i correus:** `alternativa-pagament` al soci; `quota-targeta-revisar` a qui té T1.
+- **Registre d'activitat:** `payments.order_created`, `payments.saved_card.outcome`.
+- **Estat:** apagada (interruptor `SAVED_CARD_AUTO_CHARGE_ENABLED`, espera P-44 i P-45).
+- **Depèn de:** B-17; B-18; A (Generació de quotes).
+- **Alimenta:** B-07; B-12.
+
+## Remeses i retornats
+
+<a id="b-27"></a>
+### B-27 · Preparar i confirmar una remesa de quotes domiciliades (amb l'avís previ)
+
+- **Qui:** Tresorer (B3, protegit; ningú més el pot tenir).
+- **On:** Cobraments → Remeses (`/gestio/pagaments/remeses/`, `…/remeses/<id>/`, «Torna a enviar els avisos que falten»: `…/<id>/avisos/`).
+- **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat, mandat bloquejat, intent en curs, intents esgotats…), i en confirmar-la es crea la remesa amb un rebut per quota. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya.
+- **Estats:** remesa esborrany → avisada (tots avisats); intent → enviat al banc; rebut inclòs.
+- **Ajustos i interruptors:** `payments.prenotification_days` (14); `payments.max_direct_debit_attempts` (2); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
+- **Avisos i correus:** `avis-previ-remesa` a cada deutor; `campanya-mandats-darrer-recordatori`.
+- **Registre d'activitat:** `payments.remittance.created`, `payments.remittance.prenotified`.
+- **Estat:** fictícia (banc de proves).
+- **Depèn de:** A (Generació de quotes); B-17; B-19; B-25.
+- **Alimenta:** B-28; B-23.
+
+<a id="b-28"></a>
+### B-28 · Descarregar el fitxer de la remesa i marcar-la enviada
+
+- **Qui:** Tresorer (B3, veure i editar).
+- **On:** Cobraments → Remeses → remesa → «Descarrega el fitxer pain.008» (`…/<id>/fitxer/`) i «Marca com a enviada al banc» (`…/<id>/enviada/`).
+- **Entra i surt:** surt el fitxer pain.008 (l'únic lloc on surten els IBAN; es genera a cada descàrrega i no es desa). Marcar-la enviada demana la casella «He esborrat el fitxer del dispositiu».
+- **Estats:** remesa avisada → enviada al banc.
+- **Ajustos i interruptors:** `payments.sepa_creditor_identifier`; `PAYMENTS_LIVE_CHARGES_ALLOWED`.
+- **Avisos i correus:** —
+- **Registre d'activitat:** `payments.remittance.file_generated`, `payments.remittance.sent`.
+- **Estat:** fictícia (banc de proves; el format real espera P-233).
+- **Depèn de:** B-27.
+- **Alimenta:** B-29.
+
+<a id="b-29"></a>
+### B-29 · Liquidar la remesa amb l'abonament del banc
+
+- **Qui:** Tresorer (B3 i T4, veure i editar).
+- **On:** Cobraments → Remeses → remesa → «Casa l'abonament del banc» (`…/<id>/abonament/`).
+- **Entra i surt:** entra la comissió del banc (si n'hi ha) i la línia de l'extracte que és l'abonament (de les candidates); en dos passos. Surt: cada quota pagada per domiciliació, l'ingrés al trànsit «Remeses SEPA», el rebut al soci, el soci actiu, la data d'últim cobrament del mandat, i la liquidació a la tresoreria conciliada amb la línia (comissions i traspàs al banc).
+- **Estats:** remesa enviada → liquidada; rebut inclòs → cobrat; càrrec pendent → pagat; línia de l'extracte → conciliada.
+- **Ajustos i interruptors:** `PAYMENTS_LIVE_CHARGES_ALLOWED`.
+- **Avisos i correus:** `pagament-confirmat` a cada soci.
+- **Registre d'activitat:** `payments.remittance.settled`, `treasury.settlement_recorded`, `treasury.settlement_confirmed`, `treasury.income_recorded`.
+- **Estat:** fictícia (banc de proves; com abona el banc, P-237).
+- **Depèn de:** B-28; B-45.
+- **Alimenta:** B-02; B-06; B-25; B-37; B-30.
+
+<a id="b-30"></a>
+### B-30 · Registrar un rebut retornat
+
+- **Qui:** Tresorer (B4, veure i editar).
+- **On:** Cobraments → Remeses → Retornats (`/gestio/pagaments/retornats/`).
+- **Entra i surt:** entra la referència del rebut, el codi de motiu del banc i la comissió. Tot o res: càrrec retornat, pagament anul·lat, sortida i comissió de retorn a la tresoreria, rebut anul·lat, avís a qui edita les quotes i, segons el codi, mandat bloquejat. Torna la proposta (reintent o alternativa); si no queda cap reintent, l'alternativa ja s'envia.
+- **Estats:** càrrec pagat → retornat; rebut cobrat → retornat; mandat actiu → bloquejat (amb certs codis).
+- **Ajustos i interruptors:** `payments.return_codes_retry` («AM04»); `payments.return_codes_block_mandate` («AC04, MD01»); `payments.max_direct_debit_attempts` (2). Els codis són provisionals fins que ho confirmi el banc (P-291).
+- **Avisos i correus:** `alternativa-pagament` al soci, si no queda reintent; avís de quota retornada a qui edita les quotes (àrea A).
+- **Registre d'activitat:** `payments.return.registered`, `charges.status_changed`, `treasury.return_recorded`, `payments.mandate.blocked`.
+- **Estat:** funciona.
+- **Depèn de:** B-29.
+- **Alimenta:** B-32; A (Quota retornada: avís; l'impagat és a mà); B-37.
+
+<a id="b-31"></a>
+### B-31 · Importar el fitxer de retornats del banc
+
+- **Qui:** Tresorer (B4, veure i editar).
+- **On:** Cobraments → Remeses → Retornats → «Importa el fitxer de retornats del banc» (`/gestio/pagaments/retornats/fitxer/`, `…/fitxer/confirma/`).
+- **Entra i surt:** entra el fitxer pain.002 (fins a 1 MB, en memòria, no es desa); surt la previsualització (nous, ja registrats, amb error, sense codi conegut) i, en confirmar, cada rebut rebutjat es registra com a B-30. Tot o res.
+- **Estats:** com B-30.
+- **Ajustos i interruptors:** com B-30.
+- **Avisos i correus:** com B-30.
+- **Registre d'activitat:** `payments.returns_file.imported` (empremta i recompte).
+- **Estat:** fictícia (banc de proves; el format real espera P-45 punt 5).
+- **Depèn de:** B-29.
+- **Alimenta:** B-30.
+
+<a id="b-32"></a>
+### B-32 · Decidir el reintent o l'alternativa d'un retornat
+
+- **Qui:** Tresorer (B4, veure i editar).
+- **On:** Cobraments → Remeses → Retornats → «Per decidir» (`/gestio/pagaments/retornats/<rebut>/decisio/`).
+- **Entra i surt:** el tresorer confirma o canvia la proposta, amb nota. Reintent: la quota torna a entrar a la remesa següent. Alternativa: el soci rep l'enllaç per pagar i, si el mandat s'ha bloquejat, el de signar-ne un de nou.
+- **Estats:** càrrec retornat → pendent.
+- **Ajustos i interruptors:** `payments.max_direct_debit_attempts` (2).
+- **Avisos i correus:** `alternativa-pagament` al soci (amb alternativa).
+- **Registre d'activitat:** `payments.return.confirmed`, `charges.status_changed`.
+- **Estat:** funciona.
+- **Depèn de:** B-30.
+- **Alimenta:** B-27; B-03; B-15.
+
+## Devolucions
+
+<a id="b-33"></a>
+### B-33 · Fer o descartar una devolució
+
+- **Qui:** Tresorer (B5, veure i editar; l'Administrador comença sense).
+- **On:** Sense pantalla. El servei (`apps/payments/refunds.py`) el criden les decisions de devolució de les activitats i de les llicències, que tampoc no tenen cap pantalla que les cridi.
+- **Entra i surt:** entra el pagament, l'import (total o part, mai més del cobrat), el motiu i una clau única (repetir-la no torna dues vegades). Targeta, i Bizum si el proveïdor ho admet: pel proveïdor; la resta (transferència, domiciliació): el tresorer la fa al banc i aquí la registra. Surt la sortida a la tresoreria i, si és total, el càrrec anul·lat i el rebut anul·lat amb nota. Una devolució encallada es pot descartar amb motiu.
+- **Estats:** devolució pendent → feta o descartada; càrrec pagat → anul·lat (devolució total; la parcial el deixa pagat).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** cap: el correu al pagador i l'anotació al rebut d'una parcial esperen P-229.
+- **Registre d'activitat:** `payments.refunded`, `payments.refund_discarded`, `treasury.refund_recorded`.
+- **Estat:** sense pantalla (servei fet).
+- **Depèn de:** C-32 i C-73 (propostes de devolució d'activitats i de llicències); A-71 (pagament d'un exsoci, a mà); B-01.
+- **Alimenta:** B-37; D (Factura rectificativa: no es crida, s'hauria de fer a mà).
+
+## Liquidacions del proveïdor
+
+<a id="b-34"></a>
+### B-34 · Importar les liquidacions del proveïdor
+
+- **Qui:** El sistema (tasca diària `payments.import_settlements`, 04:50).
+- **On:** Sense pantalla.
+- **Entra i surt:** demana al proveïdor els abonaments dels últims 7 dies i els desa a la tresoreria (els repetits es descarten). Una operació que no és de cap cobrament conegut deixa la liquidació «a revisar»; una que no quadra no es desa i s'avisa.
+- **Estats:** liquidació → rebuda o a revisar.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `avis-liquidacio-rebutjada` a qui té T1 (un sol cop per liquidació).
+- **Registre d'activitat:** `treasury.settlement_recorded`, `payments.settlement_rejected`.
+- **Estat:** fictícia (proveïdor de pagaments de proves; com arriben, P-226).
+- **Depèn de:** B-07 (els pagaments que liquida).
+- **Alimenta:** B-35; B-46.
+
+<a id="b-35"></a>
+### B-35 · Consultar i confirmar les liquidacions del proveïdor
+
+- **Qui:** Tresorer i Administrador les veuen (T1); confirmar, només el Tresorer (T4).
+- **On:** Tresoreria → Comptes i saldos → «Mira les liquidacions» (`/gestio/tresoreria/liquidacions/`, `…/<id>/confirma/`).
+- **Entra i surt:** llista amb brut, comissions i net, i els problemes de les «a revisar» (sense noms). Confirmar una de rebuda (en dos passos) apunta les comissions repartides per cobrament i el traspàs del net del trànsit al banc.
+- **Estats:** liquidació rebuda → conciliada.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.settlement_confirmed`.
+- **Estat:** fictícia (proveïdor de pagaments de proves).
+- **Depèn de:** B-34; B-14.
+- **Alimenta:** B-36; B-37; B-49.
+
+## Tresoreria
+
+<a id="b-36"></a>
+### B-36 · Comptes i saldos
+
+- **Qui:** Tresorer i Administrador (T1, veure i editar).
+- **On:** Tresoreria → Comptes i saldos (`/gestio/tresoreria/`).
+- **Entra i surt:** surt cada compte (banc, caixa, trànsit) amb el saldo calculat (no es desa enlloc) i, del banc, només els quatre darrers dígits. Accessos a traspàs, arqueig i liquidacions.
+- **Estats:** només lectura.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** B-37; B-55.
+- **Alimenta:** F (Dashboard: saldos de tresoreria).
+
+<a id="b-37"></a>
+### B-37 · Moviments
+
+- **Qui:** Tresorer i Administrador (T1, veure i editar).
+- **On:** Tresoreria → Moviments (`/gestio/tresoreria/moviments/`).
+- **Entra i surt:** filtres (dates, compte, departament, centre de cost); surt la llista de moviments (ingressos, comissions, devolucions, retorns, traspassos, ajustos, contramoviments, despeses i altres ingressos), sense noms; un anul·lat hi continua, marcat.
+- **Estats:** només lectura.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** B-42; B-40; B-41; B-39; D (Despeses; Altres ingressos).
+- **Alimenta:** B-36; B-38; B-49; D (Marge real; Informes per departament; Factures).
+
+<a id="b-38"></a>
+### B-38 · Exportar els moviments en CSV
+
+- **Qui:** Tresorer i Administrador (T9, veure i editar).
+- **On:** Tresoreria → Moviments → «Exporta» (`/gestio/tresoreria/moviments/exporta/`).
+- **Entra i surt:** els mateixos filtres; surt un CSV per a la gestoria (data, compte, concepte, departament, centre de cost, entrada, sortida, referència), sense IBAN ni dades personals.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.movements_exported` (filtres i files).
+- **Estat:** funciona.
+- **Depèn de:** B-37.
+- **Alimenta:** —
+
+<a id="b-39"></a>
+### B-39 · Anul·lar un moviment amb motiu
+
+- **Qui:** Tresorer i Administrador (T5, veure i editar).
+- **On:** Tresoreria → Moviments → moviment → «Anul·la» (`/gestio/tresoreria/moviments/<id>/anulla/`).
+- **Entra i surt:** entra el motiu; en dos passos. Surt un contramoviment de sentit contrari; l'original no es toca. Els ingressos de cobrament no s'anul·len així (es corregeixen amb una devolució o desfent la conciliació); un període tancat no admet moviments.
+- **Estats:** moviment vigent → anul·lat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.movement_reversed`.
+- **Estat:** funciona.
+- **Depèn de:** B-37; D (Tancament de períodes).
+- **Alimenta:** B-36; B-37.
+
+<a id="b-40"></a>
+### B-40 · Traspàs entre comptes propis
+
+- **Qui:** Tresorer i Administrador (T6, veure i editar).
+- **On:** Tresoreria → Comptes i saldos → «Registra un traspàs» (`/gestio/tresoreria/traspas/`).
+- **Entra i surt:** entra el compte d'origen i de destí, l'import, la data i el concepte; en dos passos (mostra els saldos). Surten dos moviments.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.transfer_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** B-55.
+- **Alimenta:** B-36; B-37; B-49.
+
+<a id="b-41"></a>
+### B-41 · Arqueig de caixa
+
+- **Qui:** Tresorer i Administrador (T7, veure i editar).
+- **On:** Tresoreria → Comptes i saldos → «Fes un arqueig de caixa» (`/gestio/tresoreria/arqueig/`).
+- **Entra i surt:** entra el compte de caixa i l'import comptat; en dos passos mostra la diferència amb el saldo calculat i, si cal, l'ajust (a «General / Ajustos de caixa»).
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.cash_counted`.
+- **Estat:** funciona.
+- **Depèn de:** B-55.
+- **Alimenta:** B-36; B-37.
+
+<a id="b-42"></a>
+### B-42 · Apunts automàtics a la tresoreria
+
+- **Qui:** El sistema (cap ruta del navegador hi arriba; els criden els cobraments, les devolucions, els retorns, les liquidacions i el mòdul 09).
+- **On:** Sense pantalla (`apps/treasury/services.py`).
+- **Entra i surt:** l'ingrés de cada cobrament confirmat (un sol cop per pagament), amb el departament i el centre de cost del càrrec, al compte que toca segons el mètode (trànsit del proveïdor, banc o caixa); la comissió coneguda; la devolució i el retorn com a sortides; i les despeses i els altres ingressos que registra el 09. Mai dins d'un període tancat.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.income_recorded`, `treasury.income_repeated`, `treasury.fee_recorded`, `treasury.fee_repeated`, `treasury.refund_recorded`, `treasury.return_recorded`, `treasury.expense_recorded`, `treasury.other_income_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** B-07; B-13; B-16; B-29; B-30; B-33; B-47; D (Despeses; Altres ingressos; Tancament de períodes).
+- **Alimenta:** B-37; D (Marge real).
+
+<a id="b-43"></a>
+### B-43 · Compte de trànsit del proveïdor
+
+- **Qui:** El sistema (en cada `migrate`, amb el proveïdor configurat; el de «Remeses SEPA», en liquidar la primera remesa).
+- **On:** Sense pantalla.
+- **Entra i surt:** crea, si no existeix, el compte de trànsit on entren els cobraments del proveïdor fins que es liquiden.
+- **Estats:** —
+- **Ajustos i interruptors:** `PAYMENTS_PROVIDER`.
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.transit_account_created`.
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** B-42; B-35.
+
+<a id="b-44"></a>
+### B-44 · Referència de transferència d'un càrrec
+
+- **Qui:** El sistema (la primera vegada que es demana).
+- **On:** Sense pantalla pròpia; surt a la pantalla de pagament i als recordatoris.
+- **Entra i surt:** una referència única per càrrec, `PREFIX-XXXXX-C`, amb un caràcter de control que detecta errors en copiar-la; no canvia mai.
+- **Estats:** —
+- **Ajustos i interruptors:** `TRANSFER_REFERENCE_PREFIX` («CRIS»).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.transfer_reference_created`.
+- **Estat:** funciona.
+- **Depèn de:** B-01.
+- **Alimenta:** B-04; B-10; B-46.
+
+## Extracte bancari i conciliació
+
+<a id="b-45"></a>
+### B-45 · Importar l'extracte bancari (i desfer-lo)
+
+- **Qui:** Tresorer (M9, veure i editar; l'Administrador comença sense).
+- **On:** Tresoreria → Extracte bancari (`/gestio/importacions/extracte/`, `…/confirma/`, `…/<lot>/desfes/`).
+- **Entra i surt:** entra un fitxer CSV o Norma 43 (fins a 1 MB, en memòria; no es desa, només l'empremta). Primer, la previsualització (noves, duplicades, amb error); després confirmar (es poden excloure les errònies). Es tapa del concepte tot el que sembla un IBAN o un número de compte o targeta. Desfer, amb motiu, només si cap línia no està conciliada. Els últims 20 lots surten a la mateixa pantalla.
+- **Estats:** lot confirmat → desfet.
+- **Ajustos i interruptors:** `BANK_STATEMENT_CSV_PROFILE` (columnes «Data;Concepte;Import;Saldo», data dd/mm/aaaa, coma decimal; provisional fins que el banc doni el format, P-89, P-103).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `core.bank_statement.preview`, `core.bank_statement.confirmed`, `core.bank_statement.undone`.
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** B-46; B-29.
+
+<a id="b-46"></a>
+### B-46 · Propostes de conciliació
+
+- **Qui:** El sistema (en confirmar o desfer un extracte, en confirmar una conciliació i abans de mostrar la conciliació).
+- **On:** Sense pantalla pròpia; el resultat surt a B-47.
+- **Entra i surt:** cada línia d'entrada amb referències vàlides de càrrecs pendents que en sumen l'import queda «proposada»; amb l'import net d'una sola liquidació del proveïdor, proposada amb la liquidació; les que no quadren (import diferent, càrrec no pendent, referència desconeguda o repetida, sense referència amb un sol càrrec del mateix import) van «a revisar».
+- **Estats:** línia pendent → proposada o pendent a revisar.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.statement_line_state_changed`.
+- **Estat:** funciona.
+- **Depèn de:** B-45; B-44; B-34.
+- **Alimenta:** B-47; B-49; B-52.
+
+<a id="b-47"></a>
+### B-47 · Confirmar una conciliació proposada
+
+- **Qui:** El Tresorer la confirma (T4, veure i editar); Tresorer i Administrador la veuen (T1).
+- **On:** Tresoreria → Conciliació → línia → «Confirma» (`/gestio/tresoreria/conciliacio/<línia>/confirma/`); amb una liquidació, «Revisa i confirma» (`…/<línia>/liquidacio/`).
+- **Entra i surt:** cada càrrec passa a pagat amb un pagament per transferència (data de valor de la línia), l'ingrés al banc, el rebut i, si és quota, el soci actiu i el carnet. Amb una liquidació: comissions i traspàs del net.
+- **Estats:** línia proposada → conciliada; càrrec pendent → pagat; intent de transferència → pagat; liquidació rebuda → conciliada.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `pagament-confirmat` al pagador.
+- **Registre d'activitat:** `treasury.reconciliation_confirmed`, `charges.status_changed`, `treasury.income_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** B-46.
+- **Alimenta:** B-02; B-06; B-42; B-50.
+
+<a id="b-48"></a>
+### B-48 · Casar a mà una línia amb càrrecs
+
+- **Qui:** Tresorer (T4, veure i editar).
+- **On:** Tresoreria → Conciliació → línia → «Casa a mà» (`/gestio/tresoreria/conciliacio/<línia>/casa/`).
+- **Entra i surt:** cerca de càrrecs pendents per referència o número de soci; es trien els que sumen exactament l'import de la línia i es confirma. Passa el mateix que a B-47.
+- **Estats:** línia pendent → conciliada; càrrec pendent → pagat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `pagament-confirmat` al pagador.
+- **Registre d'activitat:** `treasury.reconciliation_confirmed`, `charges.status_changed`, `treasury.income_recorded`.
+- **Estat:** funciona.
+- **Depèn de:** B-45.
+- **Alimenta:** B-02; B-06; B-42; B-50.
+
+<a id="b-49"></a>
+### B-49 · Casar una línia amb moviments o amb una liquidació
+
+- **Qui:** Tresorer (T4, veure i editar).
+- **On:** Tresoreria → Conciliació → línia → «Casa amb moviments» (`/gestio/tresoreria/conciliacio/<línia>/moviments/`).
+- **Entra i surt:** es trien moviments del banc que ja hi són (traspassos, despeses…) o una liquidació rebuda amb el net exacte; no es mou cap diner.
+- **Estats:** línia pendent → conciliada.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.reconciliation_confirmed`.
+- **Estat:** funciona.
+- **Depèn de:** B-45; B-37; B-35.
+- **Alimenta:** D (Tancament de períodes: les línies conciliades).
+
+<a id="b-50"></a>
+### B-50 · Desfer una conciliació
+
+- **Qui:** Tresorer (T4, veure i editar).
+- **On:** Tresoreria → Conciliació → «Desfés» (`/gestio/tresoreria/conciliacio/desfes/<id>/`).
+- **Entra i surt:** entra el motiu. Els càrrecs tornen a pendent, el pagament queda anul·lat, l'ingrés es compensa amb un contramoviment, l'intent de transferència es cancel·la i el rebut s'anul·la; amb una liquidació, torna a «rebuda». No es toca el soci ni el carnet, però s'avisa qui edita les quotes. No s'esborra res.
+- **Estats:** línia conciliada → pendent; càrrec pagat → pendent (només transferència); rebut → anul·lat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** avís de transferència desfeta a qui edita les quotes (àrea A).
+- **Registre d'activitat:** `treasury.reconciliation_undone`, `charges.payment_cancelled`, `charges.status_changed`, `treasury.movement_reversed`, `payments.receipt_cancelled`.
+- **Estat:** funciona.
+- **Depèn de:** B-47; B-48; B-49.
+- **Alimenta:** A (Quotes: avís de transferència desfeta); B-46.
+
+<a id="b-51"></a>
+### B-51 · Excloure una línia de l'extracte (i desfer l'exclusió)
+
+- **Qui:** Tresorer (T8, veure i editar).
+- **On:** Tresoreria → Conciliació → A revisar → «Exclou» (`/gestio/tresoreria/revisar/<línia>/excloure/`); desfer: `/gestio/tresoreria/conciliacio/<línia>/desfer-exclusio/`.
+- **Entra i surt:** entra el motiu obligatori; la línia surt de la conciliació i de «a revisar» sense crear cap moviment ni tocar cap càrrec. Desfer-ho la torna a pendent.
+- **Estats:** línia pendent o proposada → exclosa → pendent.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.statement_line_excluded`, `treasury.statement_line_exclusion_undone`.
+- **Estat:** funciona.
+- **Depèn de:** B-46.
+- **Alimenta:** B-52.
+
+<a id="b-52"></a>
+### B-52 · Llista «a revisar» de la tresoreria
+
+- **Qui:** Tresorer i Administrador (T10: veure-la; veure i editar per tancar una liquidació).
+- **On:** Tresoreria → Conciliació → A revisar (`/gestio/tresoreria/revisar/`; tancar: `…/revisar/liquidacio/<id>/tanca/`).
+- **Entra i surt:** les línies de l'extracte a revisar amb el motiu (sense el concepte), les liquidacions a revisar amb el problema i un enllaç als intents a revisar del 05b (B-12). Tancar una liquidació a revisar demana una nota; cap diner no es mou.
+- **Estats:** liquidació a revisar → tancada (passa a «Tancades»).
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.settlement_review_closed`.
+- **Estat:** funciona.
+- **Depèn de:** B-46; B-34.
+- **Alimenta:** B-51.
+
+## Estructura de la tresoreria
+
+<a id="b-53"></a>
+### B-53 · Departaments
+
+- **Qui:** Administrador (M7, veure i editar).
+- **On:** Tresoreria → Departaments, centres de cost i comptes (`/gestio/tresoreria/estructura/`, `…/departament/nou/`, `…/departament/<id>/`).
+- **Entra i surt:** crear, reanomenar i desactivar departaments (centres de cost de tots els ingressos i despeses); «General» és del sistema i no es toca. Res no s'esborra.
+- **Estats:** departament actiu → desactivat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `departments.created`, `departments.renamed`, `departments.deactivated`.
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** B-01; B-54; D (Despeses; Altres ingressos; Informes per departament).
+
+<a id="b-54"></a>
+### B-54 · Centres de cost
+
+- **Qui:** Administrador (T3, veure i editar; el Tresorer comença sense).
+- **On:** Tresoreria → Departaments, centres de cost i comptes (`…/estructura/centre/nou/`, `…/centre/<id>/`).
+- **Entra i surt:** crear (dins un departament actiu), reanomenar i desactivar. «General / Quotes de socis» i «General / Ajustos de caixa» són del sistema i no es toquen.
+- **Estats:** centre actiu → desactivat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.cost_centre_created`, `treasury.cost_centre_renamed`, `treasury.cost_centre_deactivated`.
+- **Estat:** funciona.
+- **Depèn de:** B-53.
+- **Alimenta:** B-01; B-42; D (Despeses; Ajuts).
+
+<a id="b-55"></a>
+### B-55 · Comptes de banc i de caixa
+
+- **Qui:** Tresorer i Administrador (T2, veure i editar).
+- **On:** Tresoreria → Departaments, centres de cost i comptes (`…/estructura/compte/nou/`, `…/compte/<id>/`).
+- **Entra i surt:** crear (banc o caixa; del banc, només els quatre darrers dígits, mai l'IBAN), reanomenar i desactivar. Els de trànsit els crea el sistema (B-43).
+- **Estats:** compte actiu → desactivat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `treasury.account_created`, `treasury.account_renamed`, `treasury.account_deactivated`.
+- **Estat:** funciona.
+- **Depèn de:** —
+- **Alimenta:** B-16; B-36; B-40; B-41; D (Despeses; Altres ingressos; Ajuts: compte d'ingrés).
+
+## Notes
+
+- **Devolucions sense pantalla.** El servei de devolucions (B-33) i el descart són fets i provats, però cap pantalla no els crida: les decisions de devolució de les activitats (`activities.cancellation.decide_refund`, AC18) i de les llicències (`licences.services.decide_refund`, LC7) tampoc no tenen cap vista. Avui una devolució només es pot fer amb les dades de demostració. A més, no surt cap correu al pagador ni s'anota la parcial al rebut (P-229), i la devolució no crida la factura rectificativa del 09 (`invoicing.issue_rectification`): s'hauria de fer a mà.
+- **Permís B7 sense funció.** «Reenviar l'alternativa de pagament o l'enllaç de convidat» (`payments.resend`) és a la matriu (Tresorer i Administrador) però cap vista ni servei no el fa servir.
+- **Quota pagada: dues vies.** L'activació del soci i el carnet en pagar una quota no passen per `charge.paid` sinó per una crida directa a `members.on_fee_paid` des de quatre punts del codi (`processing.pay`, que fan servir la notificació i les decisions del tresorer; el pagament a mà; la conciliació; i la remesa). Funciona, però si s'afegeix un camí de pagament nou s'ha de recordar de cridar-la.
+- **Els esdeveniments `enrolment.cancelled` i `activity.cancelled`** existeixen però cap app no s'hi subscriu; les propostes de devolució es creen directament a les activitats.
+- **Pagament a mà d'una inscripció o una llicència.** Només s'hi arriba des de la fitxa del soci (quotes) o des de Cobraments → Pagaments quan el càrrec hi surt; des d'una activitat o una llicència no hi ha cap enllaç.
+- **El rebut de la transferència i del pagament a mà** surt d'un senyal en desar el pagament, no de `charge.paid` (P-246, resposta A: es queda així).
+- **Menú.** L'Administrador no té «Remeses» (B3 és protegit, només el Tresorer) ni «Extracte bancari» (M9, comença sense); la conciliació la veu (T1) però no la pot confirmar (T4). És coherent amb la matriu, però vol dir que si el tresorer falta, ningú no pot fer remeses ni importar l'extracte fins que l'administrador hi doni permís (B3 no es pot donar a ningú més).
+- **Interruptors i entorn de proves.** `MANDATE_SIGNING_ENABLED` és encès en local i al servidor de proves (`dev.py`, `staging.py`), de manera que a la demo la signatura i la campanya funcionen encara que a producció estiguin apagades. La transferència només s'ofereix si hi ha `CLUB_IBAN_TRANSFERENCIES`, que no té cap valor per defecte.
+- **El pla diu que el soci no té una pantalla amb tots els seus pagaments** (P-1123): és cert al codi; només hi ha la pantalla de cada càrrec i el seu rebut.
+- **Formats de banc provisionals.** L'extracte (CSV i Norma 43), el pain.008 i el pain.002 segueixen l'estàndard; el format del banc real és pendent (P-45, P-89, P-103, P-233, P-237, P-291).
