@@ -38,6 +38,8 @@
       </fieldset>
       <div class="accions"><button class="boto" type="submit">{% translate "Mostra" %}</button></div>
     </form>
+    {# T-DX-313 (document del propietari, p. 12): la llegenda de les marques de les cel·les. El color és un ajut; la marca i el text de la cel·la diuen el mateix. #}
+    <p class="ajuda avisador-llegenda"><span class="permis-llegenda permis-llegenda-si"><span aria-hidden="true">✓</span> {% translate "Sí" %}</span> <span class="permis-llegenda permis-llegenda-part"><span aria-hidden="true">◐</span> {% translate "Parcial: només consulta o només el que és seu" %}</span> <span class="permis-llegenda"><span aria-hidden="true">—</span> {% translate "Cap permís" %}</span></p>
     <form class="formulari avisador-formulari" method="post" action="" novalidate>
       {% csrf_token %}
       <input type="hidden" name="version" value="{{ version }}">
@@ -60,9 +62,10 @@
                 {% else %}
                 {% for cell in row.cells %}
                 <td data-etiqueta="{{ cell.role }}"{% if cell.before %} class="es-canviada"{% endif %}>
+                  <div class="permis-cel"><span class="permis-marca" aria-hidden="true"></span>
                   <select name="{{ cell.name }}" aria-label="{{ row.perm.description }} · {{ cell.role }}">
                     {% for value, label in cell.options %}<option value="{{ value }}"{% if value == cell.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-                  </select>
+                  </select></div>
                   {% if cell.before %}<span class="avisador-abans">{% blocktranslate with before=cell.before %}abans: {{ before }}{% endblocktranslate %}</span>{% endif %}
                 </td>
                 {% endfor %}

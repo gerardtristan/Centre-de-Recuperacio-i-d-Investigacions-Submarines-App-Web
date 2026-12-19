@@ -29,3 +29,19 @@
 /* La matriu necessita l'amplada: el resum i el formulari van a sota, en dues columnes si hi caben */
 .avisador-lateral { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--carnet-amplada)), 1fr)); }
 .avisador .barra-filtres .filtres { align-items: start; }  /* el «Rol» porta ajuda: els dos camps, a la mateixa alçada */
+/* T-DX-313 (document del propietari, p. 12): una cel·la amb permís es veu diferent d'una de buida. Color (verd per «Sí»,
+   blau per a un permís parcial) i, sempre, una marca (✓, ◐, —) i el text del desplegable: el color no és l'única pista.
+   Segueix el valor triat, també abans de desar (`:has`); sense suport, la cel·la queda neutra i continua llegint-se. */
+.permis-cel { display: flex; align-items: center; gap: var(--e-1); }
+.permis-marca { display: inline-block; min-inline-size: var(--e-4); font-weight: var(--p-negreta); text-align: center; color: var(--c-text-2); }
+.permis-marca::before { content: "—"; }
+.avisador-matriu td:has(option[value="all"]:checked) { background: var(--c-ok-fons); }
+.avisador-matriu td:has(option[value="all"]:checked) .permis-marca { color: var(--c-ok-text); }
+.avisador-matriu td:has(option[value="all"]:checked) .permis-marca::before { content: "✓"; }
+.avisador-matriu td:has(option:checked:not([value=""], [value="all"])) { background: var(--c-info-fons); }
+.avisador-matriu td:has(option:checked:not([value=""], [value="all"])) .permis-marca { color: var(--c-info-text); }
+.avisador-matriu td:has(option:checked:not([value=""], [value="all"])) .permis-marca::before { content: "◐"; }
+.avisador-llegenda { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
+.permis-llegenda { display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-2); border-radius: var(--r-s); }
+.permis-llegenda-si { background: var(--c-ok-fons); color: var(--c-ok-text); }
+.permis-llegenda-part { background: var(--c-info-fons); color: var(--c-info-text); }

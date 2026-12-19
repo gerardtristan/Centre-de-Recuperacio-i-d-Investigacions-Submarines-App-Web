@@ -879,3 +879,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-07](R18-07.md) | Els nivells de la fitxa del catàleg són una llista editable i els requisits (edat mínima, titulació prèvia i llicència) es copien al curs (P-1103, RN-M02-64; `activities/0032`) | 18/12/2026 22:50 | (vegeu la PR) | 10 unitàries noves, 3 adaptades i 1 e2e | [A comprovar] |
 | [R18-09](R18-09.md) | El soci declara una titulació (agència, nivell i any, sense foto) i queda pendent de verificar; la secretaria fa una homologació a mà d'una sola persona (P-1105, RN-M02-66) | 18/12/2026 22:55 | (vegeu la PR) | 23 unitàries noves i 2 e2e | [A comprovar] |
 | [T-DX-312](T-DX-312.md) | El menú del carnet porta directament a la pàgina | 18/12/2026 23:08 | e6975644 | e2e nova | [A comprovar] |
+| [T-DX-313](T-DX-313.md) | La matriu de permisos: el «Sí» amb color i marca | 18/12/2026 23:32 | 91990792 | e2e nova | [A comprovar] |
