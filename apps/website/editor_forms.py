@@ -17,6 +17,7 @@ KINDS = {
     "heading": _("Títol"), "text": _("Text"), "quote": _("Cita"), "list": _("Llista"),
     "disclosure": _("Pregunta desplegable"), "callout": _("Avís destacat"),
     "image": _("Imatge"), "gallery": _("Galeria"), "image_text": _("Imatge amb text"),
+    "carousel": _("Carrusel d'imatges"), "map": _("Mapa"),
     "video": _("Vídeo"), "file": _("Fitxer"), "section": _("Secció"),
     "divider": _("Separador"), "spacer": _("Espai"), "button": _("Botó"),
     "join_cta": _("Crida «Fes-te soci»"), "newsletter": _("Subscripció al butlletí"),
@@ -28,7 +29,7 @@ KINDS = {
 }  # fmt: skip
 GROUPS = (
     (_("Text"), ("heading", "text", "quote", "list", "disclosure", "callout")),
-    (_("Mitjans"), ("image", "gallery", "image_text", "video", "file")),
+    (_("Mitjans"), ("image", "gallery", "carousel", "image_text", "map", "video", "file")),
     (_("Disposició"), ("divider", "spacer")),  # la secció, sense afegir fins a la P-682
     (_("Acció"), ("button", "join_cta", "newsletter", "contact_form")),
     (_("Dades del club"), ("upcoming_activities", "featured_activities", "past_activities",
@@ -45,7 +46,7 @@ LABELS = {
     "size": _("Mida"), "target": _("Destinació"), "count": _("Quantes"),
     "layout": _("Disposició"), "topic": _("Tema"), "activity": _("Activitat (número)"),
     "value": _("Xifra"), "type": _("Tipus"), "department": _("Departament"),
-    "anchor": _("Àncora (opcional)"),
+    "anchor": _("Àncora (opcional)"), "url": _("Pàgina del mapa"),
 }  # fmt: skip
 CHOICES = {
     "none": _("Cap"), "soft": _("Suau"), "marine": _("Marí"), "accent": _("Accent"),
@@ -59,6 +60,10 @@ CHOICES = {
 HELP = {
     "md": _("Negreta, cursiva, enllaços, llistes i títols. Res d'HTML."),
     "target": _("Una pàgina de la web («/qui-som/») o una adreça que comenci per «https://»."),
+    "url": _(
+        "L'adreça d'una pàgina de mapes pública, que comenci per «https://». S'hi enllaça des de "
+        "la foto; el mapa no s'incrusta."
+    ),
     "lines": _("Un element per línia."),
     "anchor": _(
         "Perquè el menú porti a aquest títol: «qui-som» és «/#qui-som» a la portada. "
@@ -135,7 +140,7 @@ def _field(name: str, spec: catalog.Field, tabs: list):
         return forms.IntegerField(label=label, required=False, min_value=spec.min or 1)
     if t == "media":
         return _photo_field(forms.ChoiceField, label, tabs)
-    if t == "target":
+    if t in ("target", "url"):
         return forms.CharField(label=label, required=False, max_length=300, help_text=HELP[t])
     if t == "anchor":
         valid = RegexValidator(rf"\A{catalog.ANCHOR.pattern}\Z", ANCHOR_ERROR)

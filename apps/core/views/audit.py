@@ -57,6 +57,8 @@ ACTION_LABELS = {
     A.ROLE_REMOVED: _("Rol retirat"),
     A.PERMISSION_CHANGED: _("Permís canviat"),
     A.ADMIN_ACCOUNT_DISABLED: _("Compte d'administrador desactivat"),
+    A.ADMIN_ACCOUNT_CREATED: _("Compte d'administrador creat"),
+    A.ADMIN_ACCOUNT_ACTIVATED: _("Compte d'administrador activat en el primer accés"),
     A.FILE_URL_ISSUED: _("Enllaç a un fitxer"),
     A.FILE_DELETED: _("Fitxer esborrat"),
     A.FILE_OPENED: _("Fitxer obert"),

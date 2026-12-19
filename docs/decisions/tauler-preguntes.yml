@@ -1792,6 +1792,7 @@ noves:
     recomanada: B
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
+    data: 2026-12-18
   P-1120:
     opcions:
       A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
@@ -1842,3 +1843,63 @@ noves:
     perque: >-
       És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
     data: 2026-12-18
+  P-1130:
+    opcions:
+      A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
+      B: "A la demo i al staging també s'encén l'interruptor d'imatges, només amb les fotos de `static/img/web/cris1954/` (decisió 107)."
+      C: "Cap foto a la demo fins que hi hagi imatges inventades."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      L'interruptor d'imatges és el que garanteix autor, permís d'ús i consentiment; encendre'l a la demo amaga com es veurà la web real sense aquell control. Es pot encendre a mà quan faci falta.
+    data: 2026-12-19
+  P-1131:
+    opcions:
+      A: "Es queden: avisen que la dada (adreça, telèfon) és pendent de validar."
+      B: "Es treuen del text que es veu i es deixen en un comentari o en aquest tauler."
+      C: "Es treuen i, abans de publicar a producció, la secretaria valida cada dada."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Una referència interna de la plataforma no ha de sortir a una pàgina pública; la validació de l'adreça i el telèfon es fa un cop abans de producció.
+    data: 2026-12-19
+  P-1132:
+    opcions:
+      A: "Com ara: publicades a la demo i al staging amb el text actual."
+      B: "No es publiquen a la demo fins que la gestoria valida el text."
+      C: "Publicades amb un avís visible «text provisional»."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      La demo ha de ser veritable en estructura, però un text legal sense validar no ha de passar per definitiu; l'avís ho diu i desapareix quan la gestoria el validi.
+    data: 2026-12-19
+  P-1133:
+    opcions:
+      A: "Com ara: només PDF, no s'esborren i es pugen quan la sortida ja s'ha fet."
+      B: "A més, es poden pujar abans de la sortida (un permís, un projecte)."
+      C: "B, i el responsable pot retirar un adjunt amb motiu (queda al registre, no s'esborra el fitxer)."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Un permís o un projecte es tenen abans de la sortida; retirar amb motiu és una anul·lació, no un esborrat, com a la resta de la plataforma. Les imatges continuen per la via de les fotos.
+    data: 2026-12-19
+  P-1134:
+    opcions:
+      A: "Com ara: el centre habitual del lloc de l'activitat."
+      B: "L'activitat té un camp de centre propi, que preval sobre el del lloc."
+      C: "El centre es tria a la fitxa de l'activitat només quan el lloc en té més d'un."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Un lloc ja té un centre habitual i la majoria de sortides no en canvien; un camp nou a l'activitat és una dada més a mantenir i només té sentit si es dona el cas d'un lloc amb dos centres.
+    data: 2026-12-19
+  P-1135:
+    opcions:
+      A: "Com ara: un centre desactivat no ofereix preu base a les sortides noves."
+      B: "Continua oferint l'últim preu vigent fins que es retiri a mà."
+      C: "No l'ofereix, però l'administració veu un avís quan una sortida nova depèn d'un centre desactivat."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Un centre desactivat no s'ha d'usar per a sortides noves; les sortides ja creades no es toquen.
+    data: 2026-12-19

@@ -1,0 +1,62 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# P-1107 (RN-M01-108; decisió 126): crear un compte d'administrador. Seguretat i privacitat: només M3 (protegit, exclusiu de l'administrador), comprovat al servidor; la resta de rols, «no trobat» al GET i al POST. Dos passos sense estat al servidor: les dades i el resum amb la nota, el codi TOTP nou i la casella de revisió. La persona es tria amb el selector (només nom i número, des de 3 lletres, amb registre); el servidor torna a comprovar l'id, el nom d'usuari i els rols a cada pas. El nom d'usuari repetit només diu que ja està en ús. La contrasenya no es tria ni es mostra aquí: surt a la pantalla del resultat, una sola vegada (admin_account_created.html). Cap contrasenya ni codi als camps ocults. #}
+{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endblock %}
+{% block cos_classe %}cos-estret{% endblock %}
+{% block title %}{% translate "Crea un compte d'administrador" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Comptes d'administrador" %}</p>
+  <h1>{% translate "Crea un compte d'administrador" %}</h1>
+  {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha creat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if limited %}<div class="avis avis-avis" role="status">{% translate "Has arribat al límit de comptes creats en l'última hora. Torna-ho a provar més tard." %}</div>{% endif %}
+  {% if not review %}
+    <p>{% translate "El compte és per a una persona que ja té perfil. El sistema en genera una contrasenya temporal i te la mostra una sola vegada, en acabar. No es posa mai en cap correu." %}</p>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_selector_persones.html" with id="persona-compte" nom="person" etiqueta=_("Persona del compte") url=search_url triada=triada %}
+      {{ form.person.errors }}
+      {% include "accounts/_camp.html" with field=form.username %}
+      {% include "accounts/_camp.html" with field=form.notification_email %}
+      <fieldset>
+        <legend>{{ form.roles.label }}</legend>
+        {% for checkbox in form.roles %}<label class="casella" for="{{ checkbox.id_for_label }}">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>{% endfor %}
+        <div class="ajuda">{{ form.roles.help_text }}</div>
+        {{ form.roles.errors }}
+      </fieldset>
+      <div class="accions"><button class="boto boto-principal" type="submit" name="step" value="details">{% translate "Revisa el resum" %}</button></div>
+    </form>
+  {% else %}
+    <section class="targeta" aria-labelledby="resum-titol">
+      <h2 id="resum-titol">{% translate "Què es crearà" %}</h2>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Persona" %}</dt><dd>{{ triada.nom }}</dd></div>
+        <div><dt>{% translate "Nom d'usuari" %}</dt><dd><span class="codi">{{ form.username.value }}</span></dd></div>
+        <div><dt>{% translate "Correu de notificació" %}</dt><dd>{{ form.notification_email.value|default:"—" }}</dd></div>
+        <div><dt>{% translate "Rols" %}</dt><dd>{% for role in chosen_roles %}{{ role }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+      </dl>
+      <ul>
+        <li>{% translate "El compte neix «pendent»: no pot fer res fins que la persona hi entri per primera vegada." %}</li>
+        <li>{% translate "En entrar haurà de canviar la contrasenya i donar d'alta el doble factor, que és obligatori." %}</li>
+        <li>{% blocktranslate count hours=valid_hours %}La contrasenya temporal caduca d'aquí a {{ hours }} hora. Si es perd o caduca, un altre administrador restableix el compte.{% plural %}La contrasenya temporal caduca d'aquí a {{ hours }} hores. Si es perd o caduca, un altre administrador restableix el compte.{% endblocktranslate %}</li>
+        <li>{% translate "S'avisarà per correu els comptes amb el rol administrador o President (i el compte nou, si té correu de notificació) dels rols assignats. El correu no porta mai la contrasenya." %}</li>
+      </ul>
+    </section>
+    <form class="formulari targeta" method="post" aria-labelledby="desa-titol" novalidate>
+      {% csrf_token %}
+      <h2 id="desa-titol">{% translate "Confirma la creació" %}</h2>
+      <input type="hidden" name="person" value="{{ form.person.value|default_if_none:'' }}">
+      <input type="hidden" name="username" value="{{ form.username.value|default_if_none:'' }}">
+      <input type="hidden" name="notification_email" value="{{ form.notification_email.value|default_if_none:'' }}">
+      {% for role in chosen_roles %}<input type="hidden" name="roles" value="{{ role.code }}">{% endfor %}
+      {% include "accounts/_camp.html" with field=form.note %}
+      {% include "accounts/_camp.html" with field=form.code %}
+      {% include "accounts/_camp.html" with field=form.reviewed %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit" name="step" value="confirm">{% translate "Crea el compte" %}</button>
+        <button class="boto" type="submit" name="step" value="edit" formnovalidate>{% translate "Canvia les dades" %}</button>
+        <a class="boto boto-text" href="{% url 'administration:accounts' %}">{% translate "Cancel·la" %}</a>
+      </div>
+    </form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:accounts' %}">{% translate "Tornar als comptes" %}</a></p>
+{% endblock %}

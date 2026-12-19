@@ -15,6 +15,7 @@ STANDALONE = {
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    "administration:activity_environment_attachment",  # R18-15 (P-1111), només POST
     "administration:login",
     "administration:login_totp",
     "administration:logout",
@@ -39,6 +40,7 @@ STANDALONE = {
     "administration:website_photo",
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
+    "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
 }
 
 

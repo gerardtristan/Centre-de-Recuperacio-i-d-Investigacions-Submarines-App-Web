@@ -11,10 +11,13 @@ class EquipmentConfig(AppConfig):
 
         from apps.activities import extensions
 
-        from . import closing, costs, detail, needs, places, typical
+        from . import centre_prices, closing, costs, detail, needs, places, typical
 
         # RN-M02-43 i RN-M03-25: el 02 copia aquest cost a l'activitat que es crea.
         extensions.register_material_cost_calculator(costs.standard_material_cost)
+
+        # RN-M02-61: el preu base del centre habitual és el tercer nivell del preu d'una sortida.
+        extensions.register_base_price_provider(centre_prices.base_price_for_place)
 
         # RN-M03-23: el centre habitual, al formulari del lloc del 02.
         extensions.register_place_section(

@@ -12,6 +12,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.models import AnonymousUser
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
@@ -93,9 +94,16 @@ def pending_account(request, area: str) -> Account | None:
     data = request.session.get(_PENDING)
     if not data or data.get("area") != area or time.time() - data["at"] > PENDING_SECONDS:
         return None
+    # RN-M01-108: també un compte d'administrador pendent amb la contrasenya temporal (1r accés).
+    first_access = Q(
+        kind=Account.Kind.ADMIN,
+        status=Account.Status.PENDING,
+        password_temporary_until__isnull=False,
+    )
     account = (
         Account.objects.select_related("totp_device")
-        .filter(pk=data["account"], kind=KIND_BY_AREA[area], status=Account.Status.ACTIVE)
+        .filter(Q(status=Account.Status.ACTIVE) | first_access, pk=data["account"])
+        .filter(kind=KIND_BY_AREA[area])
         .first()
     )
     if account is None or account.is_locked(timezone.now()):
