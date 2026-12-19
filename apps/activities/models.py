@@ -946,6 +946,12 @@ class ResearchDocument(models.Model):
         verbose_name=_("pujat per"),
     )  # fmt: skip
     uploaded_at = models.DateTimeField(_("pujat"), auto_now_add=True)
+    # R18-15 (P-1111, RN-M02-68): l'adjunt privat d'una sortida de medi ambient és un document de
+    # recerca lligat a la sortida. Buit, és un document del departament (P-545).
+    activity = models.ForeignKey(
+        Activity, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="research_documents", verbose_name=_("sortida"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("document de recerca")
@@ -1014,6 +1020,16 @@ class Enrolment(models.Model):
     offer_expires_at = models.DateTimeField(_("termini de l'oferta"), null=True, blank=True)
     # Què no complia en inscriure's. Sense dades de salut ni de la llicència (RN-M01-48).
     requirements_warning = models.TextField(_("requisits per revisar"), blank=True)
+    # R18-08 (RN-M02-65; AC30): qui ha acceptat el que faltava, quan i per què. Només afecta aquesta
+    # inscripció. El motiu és text lliure, mai dades de salut.
+    requirements_accepted_at = models.DateTimeField(
+        _("requisits acceptats el"), null=True, blank=True
+    )
+    requirements_accepted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("requisits acceptats per"),
+    )  # fmt: skip
+    requirements_accepted_reason = models.TextField(_("motiu de l'acceptació"), blank=True)
     cancelled_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
     # RN-M02-37: cancel·lada amb un pagament en curs; el càrrec s'anul·la quan l'intent acaba.
     void_pending_since = models.DateTimeField(
@@ -1057,6 +1073,11 @@ class Enrolment(models.Model):
             models.CheckConstraint(
                 condition=~Q(status="cancelled") | ~Q(cancelled_reason=""),
                 name="enrolment_cancelled_needs_reason",
+            ),
+            models.CheckConstraint(
+                condition=Q(requirements_accepted_at__isnull=True)
+                | (Q(requirements_accepted_by__isnull=False) & ~Q(requirements_accepted_reason="")),
+                name="enrolment_accepted_needs_reason_and_by",
             ),
             models.CheckConstraint(
                 condition=Q(

@@ -1540,6 +1540,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         },
         touches_personal_data=True,
     ),
+    # R18-08 (P-1104; RN-M02-65; decisió 126): acceptar, amb motiu, els requisits que falten a un
+    # participant. Editable; per defecte, el responsable de cursos i sortides i l'Administrador.
+    _perm(
+        "activities.requirements.accept",
+        "AC30",
+        _("Acceptar els requisits que falten a un participant, amb motiu"),
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
     _perm(
         "activities.field.material_cost",
         "C7",

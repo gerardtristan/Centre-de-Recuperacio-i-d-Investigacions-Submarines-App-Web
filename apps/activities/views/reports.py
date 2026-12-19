@@ -9,6 +9,7 @@ amb un POST i queda al registre; el de l'ocupació només porta recomptes (GET).
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
@@ -17,9 +18,9 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.members import roster
 
-from .. import reports
+from .. import reports, requirement_acceptance
 from ..models import Activity
-from ..permissions import REPORTS
+from ..permissions import REPORTS, REQUIREMENTS_ACCEPT, can
 
 
 def _csv(content: bytes, name: str) -> HttpResponse:
@@ -47,7 +48,7 @@ def participants_view(request, pk):
     if request.method == "POST":
         content = reports.participants_csv(activity, viewer=request.user, request=request)
         return _csv(content, f"participants-activitat-{activity.pk}.csv")
-    headers, rows, member_ids = reports.participants_table(
+    headers, rows, member_ids, enrolments = reports.participants_table(
         activity, viewer=request.user, request=request
     )
     # A la pantalla, el preu en euros (B18); el CSV el deixa en cèntims, per fer-hi càlculs.
@@ -60,10 +61,20 @@ def participants_view(request, pk):
     # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.
     linked = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
     links = [linked and pk for pk in member_ids]
+    # R18-08 (RN-M02-65; AC30): «Accepta els requisits», només amb el permís i a qui li'n falten.
+    # Amagar el botó no és el control: la pantalla i el servei tornen a comprovar AC30.
+    accept = can(request.user, REQUIREMENTS_ACCEPT, activity)
+    accept_urls = [
+        reverse("administration:activity_accept_requirements", args=[activity.pk, e.pk])
+        if accept and requirement_acceptance.needs_acceptance(e)
+        else None
+        for e in enrolments
+    ]
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, strict=True)),
+        "rows": list(zip(rows, links, accept_urls, strict=True)),
+        "has_actions": any(accept_urls),
     }
     return render(request, "activities/report_participants.html", context)
 

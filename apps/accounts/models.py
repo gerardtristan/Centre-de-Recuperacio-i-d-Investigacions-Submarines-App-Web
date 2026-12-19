@@ -25,13 +25,23 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.models import Person
 from apps.core.normalization import normalize_email
 
-validate_username = RegexValidator(
+_username_format = RegexValidator(
     r"^[a-z0-9][a-z0-9._-]{2,49}$",
     _(
         "El nom d'usuari ha de tenir entre 3 i 50 caràcters: lletres sense accents, xifres, "
         "punts, guions o guions baixos."
     ),
 )
+# El nom que l'anonimització RGPD posa al compte d'administrador esborrat (`privacy.py`): si algú
+# el tingués ja, l'esborrat no es podria fer (el nom d'usuari és únic).
+_username_reserved = RegexValidator(
+    r"^a-\d+\.admin$", _("Aquest nom d'usuari està reservat."), inverse_match=True
+)
+
+
+def validate_username(value):
+    _username_format(value)
+    _username_reserved(value)
 
 
 def normalize_login(value: str) -> str:
@@ -211,6 +221,17 @@ class Account(AbstractBaseUser, PermissionsMixin):
 
     def temporary_password_expired(self, now):
         return self.password_temporary_until is not None and self.password_temporary_until <= now
+
+    @property
+    def awaiting_first_access(self):
+        """RN-M01-108: compte d'administrador creat per un altre administrador que encara no ha
+        fet el primer accés: «pendent», amb la contrasenya temporal. Només aquest compte pendent
+        pot entrar (per canviar la contrasenya i activar el doble factor)."""
+        return (
+            self.kind == self.Kind.ADMIN
+            and self.status == self.Status.PENDING
+            and self.password_temporary_until is not None
+        )
 
     @property
     def has_totp(self):
