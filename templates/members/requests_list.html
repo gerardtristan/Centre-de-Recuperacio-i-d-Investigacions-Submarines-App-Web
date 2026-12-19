@@ -1,12 +1,12 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
 {# T-M01-17: sol·licituds pendents de canvi de tipus i de baixa (P3a; wireframe admin.html#vista-socis-sollicituds). Les altes són de la T-M01-14. Sense document, adreça ni data de naixement. #}
-{% block title %}{% translate "Sol·licituds de socis" %} · C.R.I.S.{% endblock %}
+{% block title %}{% translate "Sol·licituds de canvi i baixa" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Socis" %}</p>
-    <h1>{% translate "Sol·licituds" %}</h1>
+    <h1>{% translate "Sol·licituds de canvi i baixa" %}</h1>
   </header>
   {# Deposito (T-DX-16): els comptadors del panell de revisió. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">

@@ -1,4 +1,4 @@
-"""T-DX-198 i T-DX-199: «Sense responsable» (M3, només l'administrador) al grup «Seguretat i RGPD»,
+"""T-DX-198 i T-DX-199: «Sense responsable» (M3, només l'administrador) al grup «Accés i RGPD»,
 sota «Comptes d'administrador», i el responsable d'una sol·licitud d'ajut, una subpàgina de
 «Calendari d'ajuts». Només dades inventades."""
 

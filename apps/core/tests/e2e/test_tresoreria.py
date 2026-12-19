@@ -53,7 +53,7 @@ def test_treasurer_sees_the_movement_and_the_balance(page, live_server, transact
     treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, treasurer.login)
-    page.get_by_role("main").get_by_role("link", name="Tresoreria: comptes i saldos").click()
+    page.get_by_role("main").get_by_role("link", name="Comptes i saldos", exact=True).click()
     expect(page.get_by_role("heading", name="Comptes i saldos")).to_be_visible()
     expect(page.get_by_role("row", name=transit.name)).to_contain_text("125,00 €")
     expect(page.get_by_role("row", name="Caixa")).to_contain_text("0,00 €")
@@ -120,7 +120,7 @@ def test_treasurer_confirms_and_undoes_a_reconciliation(
 
     login_admin(page, live_server.url, treasurer.login)
     # Hi arriba pel menú (T-DX-44): l'entrada només surt amb T1.
-    entry = menu_entry(page, "Tresoreria: conciliació")
+    entry = menu_entry(page, "Conciliació")
     entry.click()
     # T-DX-72: el títol diu el que queda per conciliar (D13)
     expect(page.get_by_role("heading", level=1, name="Queda 1 línia per conciliar")).to_be_visible()

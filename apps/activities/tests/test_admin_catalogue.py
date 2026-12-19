@@ -204,7 +204,7 @@ def test_millores_c1_general_mode_is_shown_with_a_link_to_the_setting(client_of,
     """«El de l'ajust general»: la pàgina diu el valor real i enllaça la fitxa de l'ajust."""
     page = main_of(client_of(manager).get(LIST).content.decode())
     assert "L'ajust general ara és: <strong>Avís</strong>" in page
-    assert f'href="{SETTING_URL}"' in page and "Canvia'l" in page
+    assert f'href="{SETTING_URL}#valor"' in page and "Canvia'l" in page
     business_settings.change(KEY, "block", manager, "Prova.")
     assert "ara és: <strong>Bloqueig</strong>" in main_of(
         client_of(manager).get(LIST).content.decode()
