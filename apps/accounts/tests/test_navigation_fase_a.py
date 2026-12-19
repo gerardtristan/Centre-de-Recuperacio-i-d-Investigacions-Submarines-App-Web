@@ -55,3 +55,36 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
     response = client.get(reverse("administration:home"))
     menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
     assert menu["Material"] == ["Informes", "Cost d'ús"]
+
+
+def test_money_is_in_three_groups_by_job():
+    """T-DX-324: «Quotes i tresoreria» i «Pagaments» es parteixen en «Cobraments», «Tresoreria» i
+    «Despeses i ajuts»; l'extracte bancari (abans a «Importacions») és a «Tresoreria»."""
+    labels = group_labels()
+    start = labels.index("Material") + 1
+    assert labels[start : start + 3] == ["Cobraments", "Tresoreria", "Despeses i ajuts"]
+    assert "Quotes i tresoreria" not in labels and "Pagaments" not in labels
+    assert group("Cobraments") == (
+        "administration:fees",
+        "administration:payments_list",
+        "administration:payments_remittances",
+        "administration:payments_mandates",
+        "administration:payments_campaign",
+    )
+    assert "administration:bank_statement" in group("Tresoreria")
+    assert "administration:bank_statement" not in group("Importacions")
+    assert group("Despeses i ajuts") == (
+        "administration:expense_new",
+        "administration:expenses_without_invoice",
+        "administration:margin_periods",
+        "administration:grants_calendar",
+    )
+
+
+def test_no_entry_repeats_its_group_in_the_name(login_as, make_admin):  # noqa: F811
+    """T-DX-324: «Remeses», no «Pagaments: remeses» (mapa, §7.1, principi 3)."""
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    response = client.get(reverse("administration:home"))
+    labels = [e.label for g in response.context["admin_nav"].groups for e in g.entries]
+    assert {"Remeses", "Moviments", "Conciliació", "Extracte bancari"} <= set(labels)
+    assert not [label for label in labels if label.startswith(("Tresoreria:", "Pagaments:"))]

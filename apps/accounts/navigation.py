@@ -362,7 +362,7 @@ ENTRIES = (
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
-        _("Tresoreria: comptes i saldos"),
+        _("Comptes i saldos"),
         (
             "administration:treasury_transfer",
             "administration:treasury_cash_count",
@@ -372,12 +372,12 @@ ENTRIES = (
     ),
     (
         "administration:treasury_movements",
-        _("Tresoreria: moviments"),
+        _("Moviments"),
         ("administration:treasury_export", "administration:treasury_reverse"),
     ),
     (
         "administration:treasury_reconciliation",
-        _("Tresoreria: conciliació"),
+        _("Conciliació"),
         (
             "administration:treasury_confirm_line",
             "administration:treasury_undo_reconciliation",
@@ -397,7 +397,7 @@ ENTRIES = (
     ),  # T-M04-22; lloc: DISSENY (T-DX-118)
     (
         "administration:payments_list",
-        _("Pagaments: llistat"),
+        _("Pagaments"),
         (
             "administration:payments_review_close",
             "administration:payments_charge_review_close",
@@ -406,7 +406,7 @@ ENTRIES = (
     ),  # T-DX-47
     (
         "administration:payments_remittances",
-        _("Pagaments: remeses"),
+        _("Remeses"),
         (
             "administration:payments_remittance",
             "administration:payments_remittance_file",
@@ -422,13 +422,13 @@ ENTRIES = (
     ),  # T-DX-47
     (
         "administration:payments_mandates",
-        _("Pagaments: mètodes i mandats"),
+        _("Mètodes i mandats"),
         ("administration:payments_mandate_revoke",),
     ),  # T-DX-43
-    ("administration:payments_campaign", _("Pagaments: campanya de mandats"), ()),  # T-DX-46
+    ("administration:payments_campaign", _("Campanya de mandats"), ()),  # T-DX-46
     (
         "administration:bank_statement",
-        _("Tresoreria: extracte bancari"),
+        _("Extracte bancari"),
         ("administration:bank_statement_confirm", "administration:bank_statement_undo"),
     ),
     ("administration:cluber_preview", _("Importació de Cluber: prova"), ()),
@@ -526,24 +526,10 @@ GROUPS = (
         ("administration:equipment_reports", "administration:equipment_usage_rates"),
     ),
     (
-        _("Quotes i tresoreria"),
-        "coins",
-        (
-            "administration:fees",
-            "administration:treasury_accounts",
-            "administration:treasury_movements",
-            "administration:treasury_reconciliation",
-            "administration:treasury_structure",
-            "administration:expense_new",
-            "administration:expenses_without_invoice",
-            "administration:margin_periods",
-            "administration:grants_calendar",
-        ),
-    ),
-    (
-        _("Pagaments"),
+        _("Cobraments"),  # T-DX-324: els diners, en tres grups per feina (mapa, §7.2)
         "credit-card",
         (
+            "administration:fees",
             "administration:payments_list",
             "administration:payments_remittances",
             "administration:payments_mandates",
@@ -551,9 +537,30 @@ GROUPS = (
         ),
     ),
     (
+        _("Tresoreria"),
+        "coins",
+        (
+            "administration:treasury_accounts",
+            "administration:treasury_movements",
+            "administration:treasury_reconciliation",
+            "administration:bank_statement",
+            "administration:treasury_structure",
+        ),
+    ),
+    (
+        _("Despeses i ajuts"),
+        "receipt",
+        (
+            "administration:expense_new",
+            "administration:expenses_without_invoice",
+            "administration:margin_periods",
+            "administration:grants_calendar",
+        ),
+    ),
+    (
         _("Importacions"),
         "upload",
-        ("administration:bank_statement", "administration:cluber_preview"),
+        ("administration:cluber_preview",),
     ),
     (
         _("Seguretat i RGPD"),

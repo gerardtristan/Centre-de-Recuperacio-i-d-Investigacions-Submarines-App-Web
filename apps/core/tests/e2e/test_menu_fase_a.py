@@ -60,3 +60,32 @@ def test_the_certification_import_is_an_activities_entry(
     menu = groups_and_entries(sidebar)
     assert "Importació de titulacions" in menu["Activitats"]
     assert "Importació de titulacions" not in menu["Socis"]
+
+
+def test_money_is_in_three_groups_without_prefixes(page, live_server, transactional_db, request):
+    """T-DX-324: «Cobraments», «Tresoreria» i «Despeses i ajuts», amb els noms sense prefix."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-diners")
+    menu = groups_and_entries(sidebar)
+    assert menu["Cobraments"] == [
+        "Quotes i impagats",
+        "Pagaments",
+        "Remeses",
+        "Mètodes i mandats",
+        "Campanya de mandats",
+    ]
+    assert menu["Tresoreria"] == [
+        "Comptes i saldos",
+        "Moviments",
+        "Conciliació",
+        "Extracte bancari",
+        "Departaments, centres de cost i comptes",
+    ]
+    assert menu["Despeses i ajuts"] == [
+        "Despesa nova",
+        "Despeses sense factura",
+        "Tancament de períodes",
+        "Calendari d'ajuts",
+    ]
+    assert "Quotes i tresoreria" not in menu
