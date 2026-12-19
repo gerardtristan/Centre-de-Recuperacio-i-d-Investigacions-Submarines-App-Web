@@ -112,13 +112,19 @@ def _with_people(*, manager, instructor, beginners, pool, open_outing, participa
         running,
         by=manager,
         kind=Session.Kind.POOL,
-        starts_at=_at(days(-2), 18),
-        ends_at=_at(days(-2), 20),
+        starts_at=_at(days(3), 18),
+        ends_at=_at(days(3), 20),
         place=pool,
         is_practice=True,
-        instructors=_teachers(instructor, days(-2)),
+        instructors=_teachers(instructor, days(3)),
     )
     states.publish(running, by=manager, now=_at(days(-30), 10))
+    # shortcut: cap servei porta una sessió al passat; l'instructor de prova és soci d'avui i el
+    # curs no es publica sense instructor (R18-04), així que la data es porta enrere després.
+    Session.objects.filter(pk=practice.pk).update(
+        starts_at=_at(days(-2), 18), ends_at=_at(days(-2), 20)
+    )
+    practice.refresh_from_db()
     students = [
         _paid(_desk(running, person, manager=manager, now=_at(days(-20), 10)))
         for person in (third, fourth)
@@ -155,7 +161,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
         by=manager,
         kind=K.COURSE,
         name="Curs de prova d'iniciació",
-        level=level_1.name,
+        level=level_1,
         description="Curs inventat per a les captures. No és cap curs real del club.",
         default_places=8,
         price_member_cents=12000,
@@ -170,7 +176,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
         by=manager,
         kind=K.COURSE,
         name="Curs de prova avançat",
-        level=level_2.name,
+        level=level_2,
         default_places=6,
         price_member_cents=18000,
         price_non_member_cents=22000,

@@ -18,6 +18,7 @@ from apps.website import clients
 from . import catalogue, extensions, guests, permissions, sessions
 from .models import (
     Activity,
+    CertificationAgency,
     CertificationLevel,
     EnvironmentalProject,
     EnvironmentalSubtype,
@@ -119,6 +120,9 @@ def responsible_people():
 def _keep(queryset, model, pk):
     """El que l'activitat ja té triat s'hi manté encara que ara estigui desactivat."""
     return (queryset | model.objects.filter(pk=pk)).distinct() if pk else queryset
+
+
+COPIED_REQUIREMENT = _("Si no hi poses res, es copia de la fitxa del catàleg.")
 
 
 def automatic_title(level, place) -> str:
@@ -258,6 +262,9 @@ class ActivityForm(forms.Form):
                 self.fields["catalogue_entry"].queryset = TrainingCatalogueEntry.objects.filter(
                     active=True
                 ).order_by("kind", "name")
+                for name in ("min_age", "min_level", "licence_required"):
+                    field = self.fields[name]  # RN-M02-64: els requisits de la fitxa es copien
+                    field.help_text = f"{field.help_text} {COPIED_REQUIREMENT}".strip()
             else:
                 self.fields["max_places"].required = True
                 self.fields["max_places"].help_text = ""
@@ -308,8 +315,10 @@ class ActivityForm(forms.Form):
         data = dict(self.cleaned_data)
         if self.activity is None:
             blank = [*self.COPIED, *self.OPTIONAL_DEFAULTS, "specialities_rule", "place"]
-            if self.kind == Activity.Kind.COURSE:
-                blank.append("min_age")  # en blanc, la de la fitxa del catàleg
+            if self.kind == Activity.Kind.COURSE:  # en blanc, els de la fitxa del catàleg
+                blank += ("min_age", "min_level")
+                if not data.get("licence_required"):
+                    del data["licence_required"]
             for name in blank:
                 if name in data and data[name] in (None, ""):
                     del data[name]
@@ -374,18 +383,46 @@ class GuestEnrolmentForm(forms.Form):
         return cleaned
 
 
+def _coordinate_field(label, limit):
+    """Latitud o longitud d'un lloc (RN-M02-63): opcional, decimal amb coma o punt."""
+    return forms.DecimalField(
+        label=label,
+        required=False,
+        localize=True,
+        min_value=-limit,
+        max_value=limit,
+        widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+        error_messages={
+            "invalid": _("Escriu un nombre, per exemple 41,385064."),
+            "min_value": _("Ha de ser com a mínim %(limit_value)s."),
+            "max_value": _("Ha de ser com a màxim %(limit_value)s."),
+        },
+    )
+
+
 class PlaceForm(forms.Form):
-    """Nom i notes d'un lloc (RN-M02-38), amb els camps que hi afegeixen altres mòduls
-    (`extensions.register_place_section`; el 03, el centre habitual)."""
+    """Nom, notes i ubicació d'un lloc (RN-M02-38 i 63), amb els camps que hi afegeixen altres
+    mòduls (`extensions.register_place_section`; el 03, el centre habitual)."""
 
     name = forms.CharField(label=_("Nom"), max_length=120)
     notes = forms.CharField(
         label=_("Notes internes"), max_length=1000, required=False, widget=_text(3),
         help_text=_("Sense dades personals ni de salut. No surten mai al públic."),
     )  # fmt: skip
+    latitude = _coordinate_field(_("Latitud"), 90)
+    longitude = _coordinate_field(_("Longitud"), 180)
 
     def __init__(self, data=None, *, viewer, place=None):
-        initial = {"name": place.name, "notes": place.notes} if place else None
+        initial = (
+            {
+                "name": place.name,
+                "notes": place.notes,
+                "latitude": place.latitude,
+                "longitude": place.longitude,
+            }
+            if place
+            else None
+        )
         super().__init__(data, initial=initial)
         self.sections = []
         for section in extensions.place_sections():
@@ -449,9 +486,31 @@ class EntryForm(forms.ModelForm):
         self.fields["department"].queryset = _keep(
             Department.objects.filter(active=True), Department, entry and entry.department_id
         )
+        for name in ("level", "min_level"):  # la llista de nivells (RN-M02-64)
+            self.fields[name].queryset = _keep(
+                CertificationLevel.objects.filter(active=True), CertificationLevel,
+                entry and getattr(entry, f"{name}_id"),
+            ).order_by("rank")  # fmt: skip
 
     def _post_clean(self):
         pass  # sense validar ni tocar el model: les regles són als serveis
+
+
+class LevelForm(forms.ModelForm):
+    """Nivell nou de la llista de nivells (AC6; RN-M02-64). `catalogue.create_level` ho torna a
+    comprovar i dona els missatges."""
+
+    class Meta:
+        model = CertificationLevel
+        fields = ("name", "rank", "agency")
+        help_texts = {"rank": _("Un ordre més alt és un nivell més alt. Cada nivell té el seu.")}
+
+    def __init__(self, data=None):
+        super().__init__(data, prefix="nivell")
+        self.fields["agency"].queryset = CertificationAgency.objects.filter(active=True)
+
+    def _post_clean(self):
+        pass  # sense validar ni tocar el model: les regles són al servei
 
 
 class OutingTypeForm(forms.ModelForm):
@@ -461,9 +520,14 @@ class OutingTypeForm(forms.ModelForm):
         model = OutingType
         fields = ("name", "default_department", "is_environmental", "default_requirements_mode")
 
-    def __init__(self, data=None):
+    def __init__(self, data=None, *, general_choice=None):
         super().__init__(data, prefix="tipus")
         self.fields["default_department"].queryset = Department.objects.filter(active=True)
+        if general_choice:  # R18-01b: l'opció buida diu el valor de l'ajust, com a l'edició
+            self.fields["default_requirements_mode"].choices = [
+                ("", general_choice),
+                *RequirementsMode.choices,
+            ]
 
 
 class SubtypeForm(forms.ModelForm):

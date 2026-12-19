@@ -113,11 +113,11 @@ def _next_number(year: int) -> str:
 
 
 def default_level(activity) -> CertificationLevel | None:
-    """El nivell de la llista que es diu com el text de la fitxa del curs, si n'hi ha un."""
+    """El nivell que dona la fitxa del curs (RN-M02-64), si és de la llista i està actiu."""
     entry = activity.catalogue_entry
-    if entry.kind != TrainingCatalogueEntry.Kind.COURSE or not entry.level:
+    if entry.kind != TrainingCatalogueEntry.Kind.COURSE or not entry.level_id:
         return None
-    return CertificationLevel.objects.filter(name=entry.level, active=True).first()
+    return entry.level if entry.level.active else None
 
 
 @transaction.atomic

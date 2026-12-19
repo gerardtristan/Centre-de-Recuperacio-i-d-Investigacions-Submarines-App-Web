@@ -1753,196 +1753,92 @@ noves:
       Resposta provisional del propietari (08/12/2026, decisió 112): A, cap canvi; si el dashboard s'obre a
       més rols, abans s'aplica la B. Es revisa en preparar el nivell 1.
     data: 2026-12-07
-  P-1003:
+  P-1116:
     opcions:
-      A: "Una retirada o un «no» posteriors a la sol·licitud guanyen: l'aprovació no dona el consentiment del butlletí (excepció a la Q-044, amb decisió nova i edició del pla)."
-      B: "Cap canvi: l'aprovació dona les acceptacions de la sol·licitud (Q-044), i la persona s'ha de tornar a donar de baixa."
-      C: "L'aprovació no dona mai el consentiment del butlletí: només el dona la doble confirmació per correu."
-      D: "Una altra resposta del propietari o de l'assessor de protecció de dades."
-    recomanada: A
-    perque: >-
-      La retirada és l'última voluntat de la persona (RGPD, art. 7.3), i la T-DX-264b ja la respecta per al correu.
-      B torna a tractar dades sense un consentiment vigent. C és més net, però canvia més la regla aprovada.
-    data: 2026-12-17
-  P-1004:
-    opcions:
-      A: "Qualsevol «no» posterior a la sol·licitud: una baixa del butlletí o la casella de no rebre informació del 02 i del 06 (com ara, T-DX-264b)."
-      B: "Només una baixa del butlletí."
-      C: "Només una baixa del butlletí o una retirada del consentiment des del perfil."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      És la més conservadora: davant del dubte, no s'envia res a qui ha dit que no. B i C enviarien la confirmació a
-      qui ha marcat que no vol rebre informació.
-    data: 2026-12-17
-  P-1005:
-    opcions:
-      A: "L'aprovació no hi fa res: la subscripció que la persona ha demanat a la web segueix el seu curs (com ara, T-DX-264b)."
-      B: "L'aprovació envia igualment la confirmació si la persona s'ha tornat a subscriure."
-      C: "L'aprovació dona la subscripció per activa sense confirmació."
-      D: "Una altra resposta del propietari."
-    recomanada: A
-    perque: >-
-      La persona ja té la seva doble confirmació en marxa. B li enviaria un segon correu, i C saltaria la doble
-      confirmació.
-    data: 2026-12-17
-  P-1100:
-    opcions:
-      A: "Tres nivells: el preu de l'activitat mana; si no n'hi ha, el del lloc (opcional); si no, el preu base del centre. Cap migració: els preus de lloc existents es mantenen."
-      B: "Només el centre té preu: el lloc el perd (migració dels preus actuals al centre)."
-      C: "Es manté tot com ara: preu per lloc."
-      D: "Una altra combinació."
-    recomanada: A
-    perque: >-
-      Dona el que es demana (el centre com a preu base per al marge) sense trencar els preus que ja existeixen ni obligar a migrar diners; el preu segueix sent una dada amb data d'entrada en vigor, nota i avís al tresorer.
-    data: 2026-12-16
-  P-1101:
-    opcions:
-      A: "No es pot publicar un curs sense instructor; es pot desar com a esborrany. A la fitxa, «Afegeix un instructor» porta a assignar un soci amb llicència tècnica (no es crea una persona a mig formulari)."
-      B: "No es pot ni desar sense instructor."
-      C: "Com ara: només un avís, però visible a la fitxa i a la safata «Per revisar»."
+      A: "Com ara: un curs sense cap sessió es pot publicar; només es refusa si alguna sessió no té instructor."
+      B: "Un curs necessita almenys una sessió amb instructor per publicar-se."
+      C: "Es pot publicar sense sessions i sense instructor (només avís)."
       D: "Una altra regla."
-    recomanada: A
+    recomanada: B
     perque: >-
-      Evita cursos publicats sense ningú al capdavant i no bloqueja qui encara prepara el curs. Crear un instructor «sobre la marxa» saltaria el requisit de soci actiu amb llicència.
-    data: 2026-12-16
-  P-1102:
+      Un curs publicat sense cap sessió no té ningú al capdavant ni res a inscriure; B tanca el forat sense bloquejar l'esborrany.
+    data: 2026-12-18
+  P-1117:
     opcions:
-      A: "El lloc té latitud i longitud opcionals (amb enllaç «Obre al mapa», sense mapa incrustat) i el formulari del lloc deixa crear un centre nou al moment. El lloc continua obligatori a les sortides; als cursos ja és opcional."
-      B: "A més de A, el lloc és opcional també a les sortides."
-      C: "Només el centre nou al moment; sense coordenades."
+      A: "Com ara: el soci declara, la secretaria verifica; ningú no esborra."
+      B: "El soci pot retirar una declaració que encara no s'ha verificat, i la secretaria pot rebutjar-ne una amb motiu."
+      C: "B, i un interruptor a «Ajustos» per apagar les titulacions declarades."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      Una declaració equivocada ha de poder desaparèixer sense tocar la base de dades, i com que la resposta de la 126 és provisional fins que ho confirmi la secretaria, un interruptor permet apagar la funció.
+    data: 2026-12-18
+  P-1118:
+    opcions:
+      A: "Hi surten totes les persones sense fitxa de soci, també les d'administració."
+      B: "Només alumnes, convidats i llicències d'un dia: les persones amb compte d'administrador no hi surten."
+      C: "B, i un filtre per veure les d'administració."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El llistat és per seguir alumnes i convidats i els seus pagaments; el personal d'administració sense fitxa de soci no és el públic d'aquesta pantalla.
+    data: 2026-12-18
+  P-1119:
+    opcions:
+      A: "Com ara: l'enllaç «Obre al mapa» només a l'administració i OpenStreetMap com a format al codi."
+      B: "A més, el servei de mapes és un ajust (l'URL amb marcadors de latitud i longitud)."
+      C: "A més de B, l'enllaç surt a la web pública a la pàgina de cada sortida."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
+  P-1120:
+    opcions:
+      A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
+      B: "Només la fase A: moure i canviar el nom d'entrades, sense pantalles noves."
+      C: "Tot a la vegada, en una sola PR gran."
       D: "Una altra opció."
     recomanada: A
     perque: >-
-      El lloc a les sortides és el que permet avisos, horaris i el marge; les coordenades opcionals no obliguen ningú i obren les funcions futures sense dependre de cap proveïdor fora de la UE.
-    data: 2026-12-16
-  P-1103:
+      És el que demana el propietari (cada pestanya, una pantalla completa) i es pot desfer entrada per entrada; fer-ho per grups manté les PR petites i amb captures mirades.
+    data: 2026-12-18
+  P-1121:
     opcions:
-      A: "Els nivells són una llista editable (dada) i els requisits de la fitxa es trien d'una llista acumulable: edat mínima, titulació prèvia i llicència vigent. «Més de N immersions» no surt fins que hi hagi bitàcola."
-      B: "A més de A, un camp «immersions declarades» al perfil del soci (el soci l'escriu; no es verifica)."
-      C: "Com ara: text lliure."
+      A: "Una cua de feina per perfil a l'Inici, començant per la secretaria i el tresorer; el menú deixa de repetir-se."
+      B: "Només afegir la cua i deixar el menú en targetes."
+      C: "Deixar l'Inici com ara."
       D: "Una altra opció."
     recomanada: A
     perque: >-
-      Reaprofita el que l'activitat ja valida i evita escriure a mà el que el sistema pot comprovar. Comptar immersions sense bitàcola seria una dada que ningú no pot verificar.
-    data: 2026-12-16
-  P-1104:
+      L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
+    data: 2026-12-18
+  P-1122:
     opcions:
-      A: "Un botó «Accepta els requisits» a la fila del participant, amb motiu obligatori i una fila al registre d'activitat; el permís és editable (per defecte, el responsable de cursos i sortides i l'administrador)."
-      B: "Només el responsable de cursos i sortides."
-      C: "No: es resol corregint les dades de la persona."
-      D: "Una altra regla."
-    recomanada: A
-    perque: >-
-      Resol el cas real (un instructor accepta una excepció) deixant rastre de qui i per què, i el permís es pot ajustar des de la matriu.
-    data: 2026-12-16
-  P-1105:
-    opcions:
-      A: "El soci declara una titulació (agència, nivell, any, sense foto); queda «pendent de verificar» i en mode «bloqueja» no compta fins que la secretaria la verifica. La secretaria pot crear una homologació a mà per a una sola persona."
-      B: "Només la secretaria les carrega, com ara; el soci només les veu."
-      C: "A més de A, el soci adjunta una foto del carnet de la titulació (cal encendre VC-56)."
+      A: "La junta té el Dashboard en lectura (una fila de la matriu inicial i la migració de dades)."
+      B: "La junta només el veu quan l'administrador l'hi dona (com ara, però amb l'avís al tauler)."
+      C: "Cap canvi."
       D: "Una altra opció."
     recomanada: A
     perque: >-
-      El model ja ho preveu i la verificació humana protegeix els requisits; deixar la foto fora respecta VC-56 fins que el propietari digui que sí.
-    data: 2026-12-16
-  P-1106:
+      El dashboard és l'eina de seguiment de la junta; no mostra dades personals (veure el dashboard no dona accés a cap dada personal) i es pot treure editant la matriu.
+    data: 2026-12-18
+  P-1123:
     opcions:
-      A: "El soci pot cancel·lar si la inscripció no té cap pagament fet, o fins a una data límit que és un ajust; en cas contrari, una sol·licitud a la secretaria. Cap devolució automàtica."
-      B: "Sempre, i es proposa una devolució al tresorer segons la política de cancel·lació de l'activitat."
-      C: "Mai des de l'app: només per correu a la secretaria."
-      D: "Una altra regla."
-    recomanada: A
-    perque: >-
-      Cobreix el cas fàcil sense tocar diners; les devolucions, que són irreversibles, segueixen passant pel tresorer.
-    data: 2026-12-16
-  P-1107:
-    opcions:
-      A: "Només l'administrador, amb TOTP, nota i registre; la contrasenya temporal la genera el sistema, es mostra una sola vegada i s'ha de canviar al primer accés; el doble factor és obligatori."
-      B: "L'administrador escriu la contrasenya inicial (política de contrasenya i canvi obligatori al primer accés)."
-      C: "Com ara: només des del servidor."
+      A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
+      B: "Només «Què has de fer ara» a l'Inici."
+      C: "Deixar-ho com ara (el pagament només a «Les meves activitats»)."
       D: "Una altra opció."
     recomanada: A
     perque: >-
-      Si l'administrador escriu la contrasenya, la coneix; amb A ningú no la coneix excepte qui ha de començar a usar el compte, i és el mateix patró que el restabliment.
-    data: 2026-12-16
-  P-1108:
+      Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
+    data: 2026-12-18
+  P-1124:
     opcions:
-      A: "Pantalla de només lectura a «Socis» amb nom, correu, activitats i pagaments, sota un permís nou editable (per defecte, administrador i tresorer); no és un tipus de soci i no s'edita; s'anonimitza segons la P-941."
-      B: "Només es veuen com a pagador a tresoreria, com ara."
-      C: "A més de A, es poden convertir en soci des del llistat."
+      A: "La secretaria veu «Enllaços de convidat» (enviar i revocar), amb el registre de sempre."
+      B: "Només veure'ls, sense enviar-ne ni revocar-ne."
+      C: "Només l'administrador, com ara."
       D: "Una altra opció."
     recomanada: A
     perque: >-
-      Dona el control que es demana sense inventar un tipus de soci nou i amb el permís i el termini de conservació ja decidits.
-    data: 2026-12-16
-  P-1109:
-    opcions:
-      A: "Dos blocs nous sense tercers: «Carrusel d'imatges» i «Mapa» (imatge estàtica amb enllaç), i un commutador de mida (mòbil, tauleta, escriptori) a la vista prèvia. Les variants segueixen tancades (106)."
-      B: "Canviar la 106 perquè l'editor tingui estils lliures i HTML (decisió nova, risc alt)."
-      C: "Com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Cobreix el que ara falta de veritat (slider i mapa) sense obrir la porta a pàgines trencades ni a serveis de fora de la UE.
-    data: 2026-12-16
-  P-1110:
-    opcions:
-      A: "A la demo i al staging, `seed_demo_data` publica les pàgines inicials i encén la portada; a producció no es toca res. Les fotos són només les ja publicades a cris1954.cat."
-      B: "A més de A, afegir fotos de les carpetes del Drive del club, amb autor i permís (decisió nova que amplia la 107; sense persones identificables)."
-      C: "Deixar-ho com ara."
-      D: "Com A, però amb una ordre explícita (`seed_demo_data --web-viva`) en lloc de fer-ho sempre; a producció no es toca res."
-    recomanada: A
-    perque: >-
-      Fa que qui prova l'app vegi una web amb contingut sense encendre res a producció; la 107 diu que l'excepció de fotos no s'amplia sense una decisió, i les carpetes personals poden contenir cares i noms.
-    data: 2026-12-16
-  P-1111:
-    opcions:
-      A: "Tres blocs clars al formulari i adjunts (documents o fotos de la sortida, privats) en lloc de tres camps seguits; la pàgina agregada passa a una taula amb filtre per projecte i any."
-      B: "Camps de dades configurables des d'«Ajustos» (kg, nombre d'exemplars, mostres…), de manera que cada projecte decideix què es registra."
-      C: "Com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Millora el que veu qui omple el formulari sense muntar un model de dades; B és més flexible però és una peça gran que convé decidir amb qui fa la recerca.
-    data: 2026-12-16
-  P-1112:
-    opcions:
-      A: "Enllaç «Registra un pagament a mà» a cada càrrec pendent del llistat de pagaments i de quotes, només amb el permís M14 i amb els mateixos motius i registre."
-      B: "Un botó general al llistat de pagaments que demana primer el soci i el càrrec."
-      C: "Deixar-ho a la fitxa del soci, com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Reaprofita la pantalla i el permís que ja hi ha i posa l'acció on la persona ja és mirant el càrrec; no cal cap pantalla nova ni cap permís nou.
-    data: 2026-12-16
-  P-1113:
-    opcions:
-      A: "«Paga ara →» als càrrecs i «Ves-hi →» a les sol·licituds."
-      B: "«Ves-hi →» a tot."
-      C: "«Paga ara →» a tot."
-      D: "Un altre text."
-    recomanada: A
-    perque: >-
-      «Paga ara» diu què passarà abans de fer clic, i els e2e de pagament ja hi confien; «Ves-hi» és millor quan el destí no és un pagament.
-    data: 2026-12-16
-  P-1114:
-    opcions:
-      A: "Un diàleg amb la fitxa resumida del participant (nom, tipus de soci, titulacions, requisits), obert des del nom, amb el permís comprovat al servidor."
-      B: "Deixar-ho com un enllaç a la fitxa completa (com ara)."
-      C: "Obrir la fitxa en una pestanya nova."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Estalvia anar i tornar entre pantalles quan només es vol saber qui és una persona; el permís es continua comprovant al servidor i els convidats no hi surten.
-    data: 2026-12-16
-  P-1115:
-    opcions:
-      A: "Cap fitxer adjunt: qui revisa l'alta mira el document original en persona i marca la casella (com ara)."
-      B: "Un fitxer opcional (foto del document) xifrat, només visible per a qui té el permís de document, i esborrat en resoldre l'alta."
-      C: "Un fitxer obligatori per a menors, xifrat i amb el mateix esborrat."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Una còpia del document d'identitat és una dada personal sensible que ara no es guarda; evitar-la és el més segur i la casella de comprovació ja deixa constància. Si es vol, B es construiria darrere d'un interruptor apagat.
-    data: 2026-12-17
+      És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
+    data: 2026-12-18
