@@ -161,7 +161,7 @@ CONTEXT = {
                 {
                     "kind": "map",
                     "media": BARCA,
-                    "url": "https://mapes.exemple.cat/local",  # RFC 2606: no porta enlloc
+                    "url": "https://mapes.exemple.cat/local",  # domini inventat
                     "caption": _("Text d'exemple: el local del club."),
                     "width": "normal",
                 },

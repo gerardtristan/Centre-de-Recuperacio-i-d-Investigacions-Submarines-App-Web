@@ -7,6 +7,7 @@ from django.urls import path
 from .views import (
     card_photos,
     guest_enrolment,
+    member_cancellation,
     member_certifications,
     member_enrolment,
     my_activities,
@@ -38,6 +39,12 @@ urlpatterns = [
         "socis/activitats/inscripcions/<int:pk>/certificat/",
         my_activities.enrolment_certificate_view,
         name="enrolment_certificate",
+    ),
+    # R18-10 (P-1106; RN-M02-67; AC4): el soci cancel·la la seva inscripció o demana la baixa.
+    path(
+        "socis/activitats/inscripcions/<int:pk>/cancella/",
+        member_cancellation.cancel_view,
+        name="enrolment_cancel",
     ),
     # T-M02-17c: «El meu progrés» d'una inscripció seva a un curs (HU-M02-14).
     path(

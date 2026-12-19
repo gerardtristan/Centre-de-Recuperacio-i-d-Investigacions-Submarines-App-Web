@@ -21,16 +21,18 @@ Les pàgines d'impressió i les descàrregues són a `views/reports.py` (T-M02-2
 import hashlib
 from dataclasses import dataclass
 
+from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit
 from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
-from apps.core.permissions import scope_for
+from apps.core.permissions import has_perm, scope_for
 from apps.licences import services as licences
+from apps.members import roster
 from apps.members.roster import to_csv
 
-from . import certifications, permissions
+from . import certifications, permissions, requirements
 from . import enrolment as enrolments
 from .models import Activity, Enrolment
 
@@ -106,6 +108,43 @@ def participants_table(activity, *, viewer, request=None):
         people.append(_member_id(row.person))
         enrolled.append(row)
     return [str(h) for h in headers], body, people, enrolled
+
+
+@dataclass(frozen=True)
+class ParticipantCard:
+    """La fitxa resumida d'un participant (R18-03; P-1114): només el que cal per decidir."""
+
+    name: str
+    member_pk: int
+    member_type: str
+    certifications: list[str] | None  # `None`: qui mira no té AC29 (no se'n diu res)
+    requirements: tuple[requirements.Check, ...]
+
+
+def participant_card(activity, enrolment_id, *, viewer, request=None) -> ParticipantCard:
+    """La fitxa d'una inscripció viva d'`activity` per al diàleg de la llista de participants.
+    Permís: AC20 amb l'objecte (com la llista) i `members.list`, el mateix que protegeix l'enllaç a
+    la fitxa del soci. Sense algun dels dos, o si la persona no té fitxa de soci (un convidat),
+    «no trobat». Mai document, data de naixement, adreça ni telèfon; les titulacions, només amb
+    AC29 (dada personal)."""
+    permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
+    if not has_perm(viewer, roster.LIST):
+        raise Http404
+    rows = Enrolment.objects.filter(activity=activity, pk=enrolment_id)
+    rows = rows.exclude(status__in=Enrolment.ENDED).select_related("person__member__type")
+    if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
+        rows = rows.filter(status=S.CONFIRMED)  # com la llista: l'instructor, només els confirmats
+    row = rows.first()
+    member = row and getattr(row.person, "member", None)
+    if not member:
+        raise Http404
+    held = None
+    if permissions.can(viewer, permissions.CERTIFICATIONS, write=False):
+        held = [str(c) for c in certifications.of(row.person)]
+    return ParticipantCard(
+        name=_name(row.person), member_pk=member.pk, member_type=member.type.name,
+        certifications=held, requirements=requirements.check(activity, row.person).checks,
+    )  # fmt: skip
 
 
 def participants_report(activity, *, viewer, request=None) -> tuple[list[str], list[list]]:

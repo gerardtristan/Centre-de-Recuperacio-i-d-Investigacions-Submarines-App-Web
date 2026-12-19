@@ -1,0 +1,20 @@
+{# R18-03 (P-1114): el cos de la fitxa resumida d'un participant, compartit pel diàleg i per la pàgina. Només nom (al títol), tipus de soci, titulacions (només amb AC29) i requisits; mai document, data de naixement, adreça ni telèfon. Cada requisit surt amb text i símbol, no només amb color. #}
+{% load i18n %}
+<dl class="dades-soci">
+  <div><dt>{% translate "Tipus de soci" %}</dt><dd>{{ card.member_type }}</dd></div>
+  {% if card.certifications is not None %}
+    <div><dt>{% translate "Titulacions" %}</dt><dd>{% if card.certifications %}{{ card.certifications|join:", " }}{% else %}{% translate "Cap titulació registrada" %}{% endif %}</dd></div>
+  {% endif %}
+</dl>
+<section aria-labelledby="fitxa-requisits-titol">
+  <h3 id="fitxa-requisits-titol">{% translate "Requisits de l'activitat" %}</h3>
+  {% if card.requirements %}
+    <ul>
+      {% for item in card.requirements %}
+        <li>{% if item.state == "met" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Es compleix" %}</span>{% elif item.state == "not_met" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "No es compleix" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No es pot saber" %}</span>{% endif %} {{ item.label }}{% if item.detail %}. {{ item.detail }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-2">{% translate "Aquesta activitat no demana cap requisit." %}</p>
+  {% endif %}
+</section>

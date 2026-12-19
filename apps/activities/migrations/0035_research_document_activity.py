@@ -1,8 +1,8 @@
 """R18-15 (P-1111, RN-M02-68): l'adjunt privat d'una sortida de medi ambient és un
 `ResearchDocument` lligat a la sortida (`activity`, buit als documents del departament).
 
-Depèn de la 0031, l'última de `master`: les PR obertes amb la 0032 (R18-05 i R18-07) hi
-renumeraran en rebasar."""
+Depèn de la 0034 (acceptació de requisits): va néixer com a 0034 sobre la 0031 i es va
+renumerar en agrupar les PR de la decisió 126."""
 
 import django.db.models.deletion
 from django.db import migrations, models
