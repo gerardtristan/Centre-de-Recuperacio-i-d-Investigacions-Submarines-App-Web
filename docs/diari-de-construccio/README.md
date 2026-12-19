@@ -917,3 +917,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
+| [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
+| [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |

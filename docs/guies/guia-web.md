@@ -2,7 +2,9 @@
 
 **Per a qui és:** qui edita les pàgines de la web pública (avui, l'administrador i el President; el Responsable de comunicació, quan es respongui la P-43). **Estat:** esborrany de la T-M07-18, ampliada per la [decisió 106](../decisions/106-editor-visual-de-la-web-publica.md) [A validar: qui edita la web]. Està escrita a partir de les pantalles que ja funcionen. Les regles són al [pla, secció M07](../planning.md#M07) i a l'[addenda de la 106](../planning.md#M07-addenda-106).
 
-**Encara no hi és:** l'entrada «Web pública › Pàgines» del menú (fins llavors, s'hi arriba per l'adreça `/gestio/web/pagines/`), l'editor en pantalla partida i les mides de mòbil i tauleta de la vista prèvia (sessió de disseny), les pàgines públiques (els visitants encara no veuen res, T-M07-05) i el selector de fotos amb les fotos d'activitats (T-M07-30).
+**Al menú:** «Web pública › Pàgines i destacades» (pestanyes **Pàgines** i **Activitats destacades**; l'adreça de les pàgines és `/gestio/web/pagines/`).
+
+**Encara no hi és:** l'editor en pantalla partida i les mides de mòbil i tauleta de la vista prèvia (sessió de disseny), les pàgines públiques (els visitants encara no veuen res, T-M07-05) i el selector de fotos amb les fotos d'activitats (T-M07-30).
 
 ## 1. Què pots fer i què no
 - Fer pàgines amb **blocs** d'una llista tancada (títol, text, imatge, galeria, vídeo, botó, activitats, xifres…), cadascun amb unes poques **variants** (fons, amplada, estil). No hi ha colors, mides, tipografies ni HTML lliures: la web sempre queda amb l'estil del club.

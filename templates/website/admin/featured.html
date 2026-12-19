@@ -4,10 +4,11 @@
 {% block title %}{% translate "Activitats destacades" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
+    <p class="etiqueta-seccio">{% translate "Pàgines i destacades" %}</p>
     <h1>{% translate "Activitats destacades" %}</h1>
-    <p class="text-2">{% translate "Surten al bloc «Activitats destacades», en aquest ordre. Si una activitat es retira o deixa de ser publicada, ja no surt." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Surten al bloc «Activitats destacades», en aquest ordre. Si una activitat es retira o deixa de ser publicada, ja no surt." %}</p>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
