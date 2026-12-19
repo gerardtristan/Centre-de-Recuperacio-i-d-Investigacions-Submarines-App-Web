@@ -1,0 +1,102 @@
+# Encàrrecs per a les sessions de codi
+
+Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. La sessió CATÀLEG només els escriu: qui en pren un l'apunta a l'estat del seu mòdul ([`docs/estat/`](../estat/README.md)) amb el número ENC i, en acabar, se'n marca aquí la PR.
+
+**Per a tots els encàrrecs:**
+- Res no s'encén a producció ni toca diners o dades reals: es prova amb dades inventades i amb el proveïdor i el banc de proves (decisió 092). Una funció que encara espera una resposta es construeix darrere d'un interruptor apagat (D2).
+- Es fa amb les regles que ja són al [pla](../planning.md): si n'hi falta una, no es decideix a la PR; s'obre la pregunta al [tauler](../decisions/tauler-preguntes.yml).
+- Definició de fet de `CLAUDE.md`: proves, `pytest -m e2e` en verd, captures a 1280 i 390 px, només components del [sistema de disseny](../design-system.md), entrada al diari de construcció i, si hi ha una prova e2e nova, la seva línia a `.claude/hooks/e2e_map.py`.
+- Una entrada nova del menú d'administració, a `apps/accounts/navigation.py` (el menú és de DISSENY: canvi mínim i avisar-la).
+
+| ENC | Per a | Prioritat | Què | Espera | PR |
+|---|---|---|---|---|---|
+| [ENC-001](#enc-001) | PILOT | Bloqueja deixar Cluber | Pantalla per llançar la importació final de Cluber | — | — |
+| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | — |
+| [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | P-1200 | — |
+| [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | P-1200, ENC-003 | — |
+| [ENC-005](#enc-005) | PILOT | Important | Llista d'espera | — | — |
+| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
+| [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
+| [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | P-1201 (només la llicència d'un dia) | — |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten | — | — |
+| [ENC-010](#enc-010) | PILOT | Millora | Posar al dia la revisió de les portes del nivell 2 | — | — |
+
+<a id="enc-001"></a>
+## ENC-001 · per a PILOT · bloqueja deixar Cluber
+
+- **Què cal fer:** la T-M05a-20 fins on es pot sense producció: un pas «Confirma la importació» a continuació de la prova de Cluber, que cridi `final.confirm` i ensenyi el resultat (socis creats, files pendents o excloses, carnets emesos) i l'opció de desfer (`final.undo`, amb motiu). La importació continua tancada per `CLUBER_FINAL_IMPORT_ALLOWED` (variable, fals per defecte).
+- **On:** 01 i 00; Configuració → Importació de Cluber (prova) (`/gestio/importacions/cluber/`); `apps/members/imports/final.py`, `apps/members/views/admin.py` (`cluber_preview_view`), la plantilla de la prova i `apps/members/admin_urls.py`.
+- **Criteris d'acceptació:** (1) amb la variable apagada, la pantalla diu que la importació final és tancada i no escriu res; (2) amb la variable encesa en una prova, importa el fitxer d'exemple inventat i ensenya el resum; (3) desfer demana motiu i queda al registre d'activitat; (4) només l'administrador hi entra, amb el doble factor; (5) cap IBAN ni dada de salut a la pantalla ni als registres.
+- **Regla o pregunta:** regles CA-M01-22, CA-M01-23 i CA-M05a-16 ([M05a, tasques](../planning.md#M05a-10-tasques)). La importació real, només a producció, amb còpies i el sí del propietari ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md), punt 6). Les dades que encara esperen el tresorer i la junta (P-62) no aturen la pantalla. PR `risc:alt` (importacions).
+
+<a id="enc-002"></a>
+## ENC-002 · per a PILOT · bloqueja deixar Cluber
+
+- **Què cal fer:** (a) a la fitxa d'un pagament pagat, «Torna els diners» (total o parcial, amb motiu), que crida `payments.refunds.refund`; (b) una llista «Devolucions» amb les propostes pendents (`RefundProposal` del 02 i `LicenceRefundProposal` del 06) i les sol·licituds de devolució, amb «Fes la devolució» i «Descarta» (amb motiu, `refunds.discard`).
+- **On:** 05b, 02 i 06; Cobraments → Pagaments (`/gestio/pagaments/`) i una entrada nova «Devolucions» al grup Cobraments; `apps/payments/refunds.py`, `apps/payments/payment_admin_views.py`, `templates/payments/payments.html`.
+- **Criteris d'acceptació:** (1) només el tresorer (B5) veu els botons i la llista; la resta, «no trobat»; (2) la devolució fa un moviment nou a la tresoreria, no en modifica cap; (3) no es pot tornar més del que s'ha pagat; (4) tornar a enviar el formulari no fa una segona devolució (clau única); (5) prova de cap a cap amb el proveïdor de proves: inscripció pagada → cancel·lada → proposta → devolució feta → rebut anul·lat.
+- **Regla o pregunta:** regles de T-M05b-13, T-M02-15 i T-M06-12 i decisió 095 (P-250). Es construeix amb l'opció per defecte que ja té el servei; abans d'encendre-ho a producció cal la resposta de P-229 (correu al pagador i nota al rebut) i P-251 (devolució total d'una quota i el soci). PR `risc:alt` (diners, encara que sigui amb el proveïdor de proves).
+
+<a id="enc-003"></a>
+## ENC-003 · per a DISSENY · important
+
+- **Què cal fer:** la peça «safata d'avisos» al sistema de disseny (document i CSS) i el wireframe de les dues zones: el soci (inici i menú) i l'administració (inici). Estats: sense avisos, amb avisos sense llegir, llegit, error i sessió caducada.
+- **On:** `docs/design-system.md`, `static/css/`, les plantilles d'inici del soci i de l'administració. Hi ha una pantalla en construcció que es pot reaprofitar (`/gestio/en-construccio/`, «avisos»).
+- **Criteris d'acceptació:** wireframe a 1280, 390 i 320 px, clar i fosc; un avís no ensenya dades d'una altra persona; el comptador no diu res a qui no té avisos.
+- **Regla o pregunta:** **espera P-1200**. Si la resposta és B o C, l'encàrrec es tanca sense fer.
+
+<a id="enc-004"></a>
+## ENC-004 · per a PILOT · important
+
+- **Què cal fer:** el servei d'avisos dins l'app (un avís per compte, llegit o no) i connectar-hi els quatre que l'esperen: l'avís de renovació de la quota (T-M01-43c), el de la campanya de mandats en fixar la remesa (T-M05a-13e), els avisos d'activitats (T-M02-21) i el de revisions de material (T-M03-14).
+- **On:** 00 (servei comú) i 01, 05a, 02 i 03; les plantilles de l'ENC-003.
+- **Criteris d'acceptació:** cada avís arriba només al compte que toca; marcar-lo com a llegit no l'esborra; un compte desactivat o anonimitzat no en rep; el correu continua com ara.
+- **Regla o pregunta:** **espera P-1200** i l'ENC-003. Toca `apps/core` (una migració): cal agafar el torn del nucli.
+
+<a id="enc-005"></a>
+## ENC-005 · per a PILOT · important
+
+- **Què cal fer:** a Participants d'una activitat, la llista d'espera amb la posició, «Mou» (canviar la posició, amb motiu) i «Ofereix la plaça» (amb motiu si se salta l'ordre).
+- **On:** 02; Activitats → Cursos i sortides → fitxa → Participants (`/gestio/activitats/<id>/participants/`); `apps/activities/waitlist.py` (`move`, `offer_to`), la vista i la plantilla de participants.
+- **Criteris d'acceptació:** (1) només amb AC16 d'edició, i amb l'abast «les seves activitats» només a les seves; (2) cap forat a les posicions; (3) cada moviment al registre amb la posició anterior; (4) amb les inscripcions tancades no es pot oferir cap plaça; (5) e2e a 1280 i 390 px.
+- **Regla o pregunta:** RN-M02-09 i AC16 ([M02](../planning.md#M02)). Cap pregunta.
+
+<a id="enc-006"></a>
+## ENC-006 · per a PILOT · important
+
+- **Què cal fer:** en PR petites, una per pantalla: (a) inventari de peces (alta, edició, canvi d'estat i baixa amb motiu, historial); (b) assignar material a un participant i lliurar-lo, retornar-lo o marcar-lo com a no fet servir; (c) registrar una revisió i veure les peces vençudes; (d) llista de lloguer per centre (CSV i impressió). Un grup «Material» al menú ja existeix.
+- **On:** 03; Material (`/gestio/material/…`); `apps/equipment/inventory.py`, `assignments.py`, `handover.py`, `reviews.py`, `rentals.py`, `views.py`, `admin_urls.py`.
+- **Criteris d'acceptació:** els permisos MT de la matriu (MT3 a MT13) (responsable de material, i l'instructor només el que la matriu li dona); una peça no es pot assignar dues vegades els mateixos dies (la base de dades ja ho impedeix: la pantalla ha de dir-ho clar); cap preu ni llista escrit al codi; la guia del responsable de material (T-M03-21) es completa amb els noms reals dels botons.
+- **Regla o pregunta:** regles del [03](../planning.md#M03). El cobrament del lloguer continua apagat (P-531). Cap pregunta nova.
+
+<a id="enc-007"></a>
+## ENC-007 · per a PILOT · important
+
+- **Què cal fer:** «Cancel·la la llicència» (amb motiu) al llistat de llicències, per a les sol·licitades, pagades o tramitades. Si ja estava pagada, crea la proposta de devolució, que després es fa des de l'ENC-002.
+- **On:** 06; Persones → Llicències (`/gestio/llicencies/`); `apps/licences/services.py` (`cancel`), `apps/licences/views.py`.
+- **Criteris d'acceptació:** una llicència vigent no es pot cancel·lar (RN-M06-09); el càrrec pendent queda anul·lat; el motiu, al registre; només amb LC6.
+- **Regla o pregunta:** T-M06-12 i RN-M06-09 ([M06](../planning.md#M06)). Cap pregunta.
+
+<a id="enc-008"></a>
+## ENC-008 · per a PILOT · important
+
+- **Què cal fer:** la T-M06-21: les dades inicials de la decisió 058 (els sis tipus de llicència, el recàrrec de 2000 cèntims, l'obertura de la temporada l'1/12 i el camp `card_format`), com a dades editables des de l'app.
+- **On:** 06; migracions de dades de `apps/licences/` i `models.py`; Configuració → Tipus i preus de llicència.
+- **Criteris d'acceptació:** CA-M06-30 i CA-M06-31; cada valor es canvia des de l'app amb data d'entrada en vigor i registre; la migració es pot desfer.
+- **Regla o pregunta:** decisió 058 i [M06, tasques](../planning.md#M06-10-tasques). **La llicència d'un dia espera P-1201:** mentrestant, l'interruptor `licences.day_enabled` es queda apagat. PR `risc:alt` (migració).
+
+<a id="enc-009"></a>
+## ENC-009 · per a PILOT · important
+
+- **Què cal fer:** en PR petites: (a) categories de despesa i proveïdors (crear, editar, desactivar; VC-33); (b) altres ingressos: patrocini i donatiu, amb el seu moviment; (c) repartir una despesa entre activitats (per participants, a parts iguals o a mà), des de la despesa; (d) informe per departament, subtipus i projecte, amb el CSV; (e) hores de voluntariat.
+- **On:** 09; Despeses i ajuts; `apps/expenses/views.py`, `income.py`, `allocation.py`, `volunteering.py`, `apps/margins/reports.py`.
+- **Criteris d'acceptació:** els permisos MG de la matriu; la suma repartida no passa de l'import (CA-M09-06); el CSV en cèntims i protegit contra fórmules (CA-M09-20); un ajut no porta activitat (CA-M09-09); les hores de voluntariat, sense noms.
+- **Regla o pregunta:** regles del [09](../planning.md#M09). Cap pregunta. PR `risc:alt` les de diners (b i c).
+
+<a id="enc-010"></a>
+## ENC-010 · per a PILOT · millora
+
+- **Què cal fer:** tornar a revisar [`docs/estat/portes-nivell-2.md`](../estat/portes-nivell-2.md) amb el `master` d'avui: F1 (ara hi ha `sitemap.xml` i `robots.txt`), F3 (preguntes freqüents a `/ajuda/`), F7 i H2, i la web pública, que ja existeix.
+- **On:** només documentació (`docs/estat/`).
+- **Criteris d'acceptació:** cada punt diu l'estat d'avui amb l'evidència (fitxer o prova); no se'n dona cap per superat.
+- **Regla o pregunta:** cap.
