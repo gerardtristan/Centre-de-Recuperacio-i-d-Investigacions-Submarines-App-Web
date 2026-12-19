@@ -26,7 +26,7 @@ def test_approved_change_asks_for_the_supplement_and_says_when_it_is_overdue(
     expect(page.get_by_role("heading", name="Paga el suplement del canvi")).to_be_visible()
     expect(page.get_by_text("Tens una quota sense pagar")).to_have_count(0)
     expect(page.get_by_text("El canvi a ple dret és aprovat: paga el suplement de")).to_be_visible()
-    expect(page.get_by_role("link", name="Paga ara")).to_have_count(1)
+    expect(page.locator("#contingut").get_by_role("link", name="Paga ara")).to_have_count(1)
     review("suplement-pendent")
 
     fee = change.supplement_fee
@@ -35,5 +35,5 @@ def test_approved_change_asks_for_the_supplement_and_says_when_it_is_overdue(
     page.reload()
     expect(page.get_by_role("heading", name="El suplement ha vençut")).to_be_visible()
     expect(page.get_by_text("el canvi no es farà", exact=False)).to_be_visible()
-    expect(page.get_by_role("link", name="Paga ara")).to_have_count(1)
+    expect(page.locator("#contingut").get_by_role("link", name="Paga ara")).to_have_count(1)
     review("suplement-vencut")

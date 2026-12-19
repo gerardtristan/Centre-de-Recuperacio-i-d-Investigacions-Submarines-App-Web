@@ -70,7 +70,7 @@ def test_llesca_2_from_the_pending_fee_to_the_valid_card_paying_by_card(
             "link", name="Les meves quotes"
         ).click()
         page.get_by_role("link", name=re.compile("^Detall")).click()
-        page.get_by_role("link", name="Paga ara").click()
+        page.locator("#contingut").get_by_role("link", name="Paga ara").click()
         page.get_by_role("button", name="Paga amb targeta").click()
         expect(page.get_by_role("heading", name="Pagament de proves")).to_be_visible()
         capture("4-pagina-del-proveidor")
