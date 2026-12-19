@@ -1,7 +1,7 @@
 """Fase B del mapa de funcions per perfil (`docs/plans/mapa-funcions-per-perfil.md` §7.2): entrades
 germanes que passen a ser pestanyes d'una sola entrada del menú (P-1120 A). Persones: «Altes i
-sol·licituds» i «Llicències»; Cobraments: «Remeses i retornats» i «Mandats i campanya». Captures a 1280 i 390 px i, a 320 px, sense desbordament.
-Només dades inventades."""
+sol·licituds» i «Llicències»; Cobraments: «Remeses i retornats» i «Mandats i campanya». Captures a
+1280 i 390 px i, a 320 px, sense desbordament. Només dades inventades."""
 
 import re
 
