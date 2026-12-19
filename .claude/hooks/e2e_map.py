@@ -233,6 +233,12 @@ MAP = {
         "templates/activities/requirements_accept.html",
         "templates/activities/report_participants.html",
     ),
+    "test_baixa_soci_r18_10.py": (  # R18-10 (P-1106, RN-M02-67, AJ02-28)
+        "apps/activities/member_cancellation.py",
+        "apps/activities/views/member_cancellation.py",
+        "templates/activities/member_cancel.html",
+        "templates/activities/my_activities.html",
+    ),
     "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
     "test_tria_fitxer_dx307.py": (
         "templates/activities/certification_import.html",
