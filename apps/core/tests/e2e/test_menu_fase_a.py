@@ -53,13 +53,13 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
 def test_the_certification_import_is_an_activities_entry(
     page, live_server, transactional_db, request
 ):
-    """T-DX-323: «Importació de titulacions» és a «Activitats», no a «Socis»."""
+    """T-DX-323: «Importació de titulacions» és a «Activitats», no a «Persones»."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-titulacions")
     menu = groups_and_entries(sidebar)
     assert "Importació de titulacions" in menu["Activitats"]
-    assert "Importació de titulacions" not in menu["Socis"]
+    assert "Importació de titulacions" not in menu["Persones"]
 
 
 def test_money_is_in_three_groups_without_prefixes(page, live_server, transactional_db, request):
@@ -92,13 +92,13 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
 
 
 def test_access_and_rgpd_and_guest_links(page, live_server, transactional_db, request):
-    """T-DX-325: «Accés i RGPD» i els enllaços de convidat amb «Socis»."""
+    """T-DX-325: «Accés i RGPD» i els enllaços de convidat amb «Persones»."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-acces")
     menu = groups_and_entries(sidebar)
     assert "Seguretat i RGPD" not in menu
-    assert "Enllaços de convidat" in menu["Socis"]
+    assert "Enllaços de convidat" in menu["Persones"]
     assert menu["Accés i RGPD"][0] == "Sol·licituds RGPD"
 
 
@@ -114,7 +114,7 @@ def test_the_types_are_configuration(page, live_server, transactional_db, reques
     assert {"Tipus de soci", "Tipus i preus de llicència", "Importació de Cluber (prova)"} <= set(
         menu["Configuració"]
     )
-    assert "Tipus de soci" not in menu["Socis"]
+    assert "Tipus de soci" not in menu["Persones"]
 
 
 def test_three_clearer_names(page, live_server, transactional_db, request):
@@ -123,8 +123,26 @@ def test_three_clearer_names(page, live_server, transactional_db, request):
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-noms")
     menu = groups_and_entries(sidebar)
-    assert "Llicències per confirmar (fitxa)" in menu["Socis"]
-    assert "Sol·licituds de canvi i baixa" in menu["Socis"]
+    assert "Llicències per confirmar (fitxa)" in menu["Persones"]
+    assert "Sol·licituds de canvi i baixa" in menu["Persones"]
     assert "Elements sense responsable" in menu["Accés i RGPD"]
     sidebar.get_by_role("link", name="Elements sense responsable").click()
     expect(page).to_have_title("Elements sense responsable · C.R.I.S.")
+
+
+def test_the_final_menu_of_phase_a(page, live_server, transactional_db, request):
+    """T-DX-328: els nou grups, en l'ordre de la proposta, amb tots els grups oberts."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-final")
+    assert list(groups_and_entries(sidebar)) == [
+        "Persones",
+        "Activitats",
+        "Material",
+        "Cobraments",
+        "Tresoreria",
+        "Despeses i ajuts",
+        "Web pública",
+        "Accés i RGPD",
+        "Configuració",
+    ]

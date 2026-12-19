@@ -706,6 +706,8 @@ Per ordre: primer el que és reversible i petit (PR `risc:baix`, una per canvi, 
 | 7 | Noms que no es confonen: «Elements sense responsable», «Sol·licituds de canvi i baixa», «Llicències per confirmar (fitxa)» | `navigation.py`, proves de text |
 | 8 | Grup «Socis» passa a «Persones» | `navigation.py` |
 
+**Estat (19/12/2026):** la fase A és feta. Ordre 0 = T-DX-321; 1 = T-DX-314; 2 = T-DX-322; 3 = T-DX-323; 4 = T-DX-324; 5 = T-DX-325; 6 = T-DX-326; 7 = T-DX-327; 8 = T-DX-328 (a `docs/estat/DX.md` i al diari de construcció). Diferències respecte de la taula: «Departaments, centres de cost i comptes» es manté amb el seu nom (descriu més que «Estructura»); amb l'extracte bancari a «Tresoreria», a «Importacions» només quedava la prova de Cluber, i el grup d'una sola entrada es va treure: la prova és a «Configuració» com «Importació de Cluber (prova)»; el grup «Persones» es diu així al menú i al grup de la pantalla, però l'avantítol de cada pàgina continua sent el nom del mòdul («Socis», «Pagaments», «Tresoreria»). El menú d'administració queda en 9 grups (sense comptar «Inici» i «Dashboard»); la fase B (pestanyes) i la C (inici per perfil) esperen la resposta del tauler (P-1120 i P-1121).
+
 ### 8.2 PR de la part visual del document del propietari (punt 3 de les respostes)
 
 | Lletra | Canvi | Fitxers |

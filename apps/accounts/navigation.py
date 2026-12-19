@@ -490,7 +490,7 @@ ENTRIES = (
 # ENTRIES; «Inici» queda solt a dalt. Un grup sense cap entrada visible no surt.
 GROUPS = (
     (
-        _("Socis"),
+        _("Persones"),  # T-DX-328: abans «Socis»; hi són també els no socis i els convidats
         "users",
         (
             "administration:members_list",
@@ -557,20 +557,6 @@ GROUPS = (
         ),
     ),
     (
-        _("Accés i RGPD"),  # T-DX-325: abans «Seguretat i RGPD»
-        "shield-check",
-        (
-            "administration:gdpr_requests",
-            "administration:locked_data",
-            "administration:website_contact_blocked",  # T-DX-214
-            "administration:accounts",
-            "administration:account_create",  # R18-11 (P-1107)
-            "administration:orphans",
-            "administration:permission_matrix",
-            "administration:audit_log",
-        ),
-    ),
-    (
         _("Web pública"),
         "globe",
         (
@@ -585,6 +571,20 @@ GROUPS = (
             "administration:website_newsletters",
         ),
     ),  # T-DX-140 a 145
+    (
+        _("Accés i RGPD"),  # T-DX-325: abans «Seguretat i RGPD»
+        "shield-check",
+        (
+            "administration:gdpr_requests",
+            "administration:locked_data",
+            "administration:website_contact_blocked",  # T-DX-214
+            "administration:accounts",
+            "administration:account_create",  # R18-11 (P-1107)
+            "administration:orphans",
+            "administration:permission_matrix",
+            "administration:audit_log",
+        ),
+    ),
     (
         _("Configuració"),  # T-DX-236: no «Ajustos › Ajustos»
         "settings",

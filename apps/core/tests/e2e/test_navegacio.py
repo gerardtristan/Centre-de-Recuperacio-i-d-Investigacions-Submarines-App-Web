@@ -100,7 +100,7 @@ def test_admin_menu_follows_the_permissions_and_logs_out_with_the_keyboard(
     stops = tab_until(page, logout)
     assert stops[-1] == "Surt"
     # T-DX-62: amb els grups plegats, del solt «Inici» als noms dels grups i, al final, «Surt»
-    assert stops.index("Inici") < stops.index("Socis") < len(stops) - 1
+    assert stops.index("Inici") < stops.index("Persones") < len(stops) - 1
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Entrada d'administració")).to_be_visible()
     # La sessió és tancada: l'inici torna a demanar l'entrada.
@@ -151,14 +151,14 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
     groups = sidebar.locator(".lateral-grup")
     expect(groups.locator("summary")).to_have_text(
         [
-            "Socis",
+            "Persones",
             "Activitats",
             "Material",  # T-DX-322
             "Cobraments",
             "Tresoreria",
             "Despeses i ajuts",
-            "Accés i RGPD",
             "Web pública",  # T-DX-140 a 145
+            "Accés i RGPD",
             "Configuració",  # T-DX-236 (P1-10)
         ]
     )
@@ -172,8 +172,8 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
     page.goto(f"{live_server.url}/{ADMIN}/")
     width = sidebar.evaluate("(b) => b.getBoundingClientRect().width")
     assert 60 <= width <= 90, width  # carril de --lateral-carril
-    socis = sidebar.locator(".lateral-grup", has_text="Socis").locator("summary")
-    expect(socis).to_have_accessible_name("Socis")
+    socis = sidebar.locator(".lateral-grup", has_text="Persones").locator("summary")
+    expect(socis).to_have_accessible_name("Persones")
     socis.click()
     expect(sidebar.get_by_role("link", name="Llistat de socis")).to_be_visible()
     expect(sidebar.get_by_role("link", name="Llistat de socis")).to_be_focused()

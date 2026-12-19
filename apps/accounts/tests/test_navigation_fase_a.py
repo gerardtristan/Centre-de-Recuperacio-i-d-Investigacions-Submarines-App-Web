@@ -35,9 +35,9 @@ def test_material_is_its_own_group_between_activities_and_money():
 
 
 def test_certification_import_is_with_the_activities_not_the_members():
-    """T-DX-323: «Importació de titulacions» (de Cluber) és a «Activitats», no a «Socis»."""
+    """T-DX-323: «Importació de titulacions» (de Cluber) és a «Activitats», no a «Persones»."""
     assert "administration:certification_import" in group("Activitats")
-    assert "administration:certification_import" not in group("Socis")
+    assert "administration:certification_import" not in group("Persones")
 
 
 def test_the_secretary_finds_the_import_under_activities(login_as, make_admin):  # noqa: F811
@@ -46,7 +46,7 @@ def test_the_secretary_finds_the_import_under_activities(login_as, make_admin): 
     response = client.get(reverse("administration:home"))
     menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
     assert "Importació de titulacions" in menu["Activitats"]
-    assert "Importació de titulacions" not in menu["Socis"]
+    assert "Importació de titulacions" not in menu["Persones"]
 
 
 def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin):  # noqa: F811
@@ -93,7 +93,7 @@ def test_no_entry_repeats_its_group_in_the_name(login_as, make_admin):  # noqa: 
 def test_guest_links_are_with_the_people_and_the_security_group_is_access():
     """T-DX-325: «Enllaços de convidat» és amb les persones (qui els envia) i «Seguretat i RGPD» es
     diu «Accés i RGPD», que és el que conté (comptes, rols, registre, RGPD)."""
-    assert "administration:guest_links" in group("Socis")
+    assert "administration:guest_links" in group("Persones")
     assert "administration:guest_links" not in group("Accés i RGPD")
     assert "Seguretat i RGPD" not in group_labels()
     assert "administration:permission_matrix" in group("Accés i RGPD")
@@ -109,7 +109,7 @@ def test_the_types_and_the_cluber_proof_are_configuration():
         "administration:cluber_preview",
     ):
         assert name in configuration, name
-        assert name not in group("Socis"), name
+        assert name not in group("Persones"), name
     assert "Importacions" not in group_labels()
 
 
@@ -151,3 +151,19 @@ def test_three_names_that_were_mistaken_for_others(login_as, make_admin):  # noq
     ):
         page = client.get(reverse(f"administration:{name}")).content.decode()
         assert f"<title>{title} · C.R.I.S.</title>" in page, name
+
+
+def test_the_menu_has_nine_groups_for_the_work_not_for_the_modules():
+    """T-DX-328: el menú d'administració, en l'ordre i amb els noms de la proposta (mapa, §7.2)."""
+    assert group_labels() == [
+        "Persones",
+        "Activitats",
+        "Material",
+        "Cobraments",
+        "Tresoreria",
+        "Despeses i ajuts",
+        "Web pública",
+        "Accés i RGPD",
+        "Configuració",
+    ]
+    assert all(len(names) >= 2 for _label, _icon, names in GROUPS)
