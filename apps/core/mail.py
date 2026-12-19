@@ -125,6 +125,7 @@ TEMPLATE_PRIORITIES = {
     "avis-canvi-rol": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-02)
     "avis-canvi-permisos": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-03)
     "avis-desactivacio-admin": _Priority.CONFIRMATION,  # RN-RP-20 (T-RP-02d)
+    "avis-compte-activat": _Priority.CONFIRMATION,  # RN-M01-108 (R18-11)
     "restabliment-doble-factor": _Priority.CONFIRMATION,  # P-52 (081, punt 24; T-M01-51)
     "esborrat-fet": _Priority.CONFIRMATION,  # RGPD (T-M01-22)
     "esborrat-rebutjat": _Priority.CONFIRMATION,

@@ -24,7 +24,7 @@ from apps.core.business_settings import notify_money_change
 from apps.core.charges import euros
 from apps.core.models import Department
 
-from . import permissions
+from . import extensions, permissions
 from .models import (
     CertificationAgency,
     CertificationLevel,
@@ -553,6 +553,13 @@ def place_price_on(place, on: datetime.date) -> PlacePrice | None:
         .order_by("-valid_from", "-pk")
         .first()
     )
+
+
+def standard_price_on(place, on: datetime.date):
+    """RN-M02-61: el preu estàndard que es copia en crear una sortida, del primer nivell que en
+    té després del de l'activitat: el del lloc (RN-M02-39) i, si no, el preu base per sortida del
+    centre habitual del lloc (el 03). Sense cap, `None`."""
+    return place_price_on(place, on) or extensions.base_price(place, on)
 
 
 def _show(price) -> str:

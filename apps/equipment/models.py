@@ -7,6 +7,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.models import AppendOnlyModel
+
 
 class EquipmentType(models.Model):
     """Tipus de material (T-M03-02; VC-27): una llista ampliable des de l'app. Els 14 inicials de
@@ -111,6 +113,35 @@ class CentreRate(models.Model):
 
     def __str__(self):
         return f"{self.centre}: {self.label} ({self.valid_from})"
+
+
+class CentrePrice(AppendOnlyModel):
+    """Preu base per sortida d'un centre de busseig, amb data d'entrada en vigor (R18-06; P-1100;
+    RN-M02-61). Tercer nivell del preu estàndard d'una sortida, després del de l'activitat i el del
+    lloc. Només s'hi afegeixen files, com `PlacePrice`; un centre sense cap fila no té preu base."""
+
+    centre = models.ForeignKey(
+        DiveCentre, on_delete=models.PROTECT, related_name="base_prices", verbose_name=_("centre")
+    )
+    price_member_cents = models.PositiveIntegerField(_("preu de soci (cèntims)"))
+    price_non_member_cents = models.PositiveIntegerField(_("preu de no soci (cèntims)"))
+    valid_from = models.DateField(_("vigent des del"))
+    changed_by = models.ForeignKey(
+        "accounts.Account",
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("canviat per"),
+    )
+    changed_at = models.DateTimeField(_("canviat"), auto_now_add=True)
+    note = models.TextField(_("motiu"))
+
+    class Meta:
+        verbose_name = _("preu base d'un centre")
+        verbose_name_plural = _("preus base dels centres")
+        indexes = [models.Index(fields=["centre", "valid_from"], name="centreprice_from_idx")]
+
+    def __str__(self):
+        return f"{self.centre} ({self.valid_from:%d/%m/%Y})"
 
 
 class PlaceUsualCentre(models.Model):

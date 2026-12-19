@@ -18,7 +18,8 @@ fa classe** i les **activitats de què és responsable**.
   (activitat, estat, canal, preu, data i motiu de la cancel·lació) i la seva assistència (activitat,
   dia i si hi era). En anonimitzar, el motiu de la cancel·lació (text lliure, que pot dir alguna
   cosa de la persona) se substitueix per un text neutre; l'estat, el preu i l'assistència es
-  queden.
+  queden. El motiu d'haver acceptat els requisits que faltaven (R18-08; també text lliure) segueix
+  el mateix camí: a l'exportació, i neutre en anonimitzar.
 - **Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de les
   sortides lligades a la persona (`EnvironmentalPhoto.author_person`). A l'exportació, l'activitat,
   la data i si són publicables a la web, sense el fitxer. En anonimitzar, el crèdit passa a
@@ -121,6 +122,8 @@ def export(person) -> dict:
                 "preu_centims": e.price_cents,
                 "inscrita_el": e.created_at,
                 "motiu_de_la_cancellacio": e.cancelled_reason,
+                # R18-08 (RN-M02-65): els requisits que faltaven i van ser acceptats, i el motiu.
+                "motiu_dels_requisits_acceptats": e.requirements_accepted_reason,
             }
             for e in Enrolment.objects.filter(person=person)
             .select_related("activity")
@@ -212,6 +215,11 @@ def anonymise(person, *, by, request=None) -> None:
     # inscripció cancel·lada ha de tenir motiu (restricció de la base de dades): un text neutre.
     Enrolment.objects.filter(person=person).exclude(cancelled_reason="").update(
         cancelled_reason=_("Esborrat RGPD de la persona.")
+    )
+    # R18-08: el motiu d'haver acceptat els requisits que faltaven és text lliure; la restricció
+    # de la base de dades (acceptada = amb motiu) demana un text neutre. Qui i quan es queden.
+    Enrolment.objects.filter(person=person).exclude(requirements_accepted_reason="").update(
+        requirements_accepted_reason=_("Esborrat RGPD de la persona.")
     )
     # T-M02-17: l'observació pot dir alguna cosa de la persona; el resultat es queda.
     PracticeAssessment.objects.filter(enrolment__person=person).exclude(notes="").update(notes="")

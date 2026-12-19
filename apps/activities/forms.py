@@ -99,7 +99,7 @@ class _PlaceChoice(forms.ModelChoiceField):
     """El lloc i el seu preu estàndard d'avui: amb AC7 es veu, també sense AC21 (RN-M02-46)."""
 
     def label_from_instance(self, place):
-        price = catalogue.place_price_on(place, timezone.localdate())
+        price = catalogue.standard_price_on(place, timezone.localdate())
         if price is None:
             return place.name
         return _("%(place)s (estàndard: %(member)s soci, %(non_member)s no soci)") % {
@@ -302,7 +302,7 @@ class ActivityForm(forms.Form):
             and self.kind == Activity.Kind.OUTING
             and place is not None
             and blank
-            and catalogue.place_price_on(place, timezone.localdate()) is None
+            and catalogue.standard_price_on(place, timezone.localdate()) is None
         ):
             self.add_error(
                 "price_member_cents", _("Aquest lloc no té preu estàndard: escriu els dos preus.")

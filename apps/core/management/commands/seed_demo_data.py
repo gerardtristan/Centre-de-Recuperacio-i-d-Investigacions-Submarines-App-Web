@@ -10,7 +10,8 @@ moviments, liquidacions, extractes en CSV i Norma 43, conciliació i remeses. El
 liquidada, retornats, una devolució, convidats i mandats. I les activitats (T-M02-25,
 `apps/activities/demo_data.py`): catàleg, llocs, activitats en cada estat, inscrits i avaluacions,
 amb l'instructor de prova soci i amb llicència tècnica (T-M02-30). I la web pública (T-M07-17,
-`apps/website/demo_data.py`): contacte en cada estat, subscripcions i un butlletí en esborrany.
+`apps/website/demo_data.py`): contacte en cada estat, subscripcions i un butlletí en esborrany, i
+les pàgines inicials publicades amb la portada encesa (R18-14, només a la demo i al staging).
 Tot passa pels serveis, perquè el registre d'activitat quedi com quedaria de debò.
 
 Comptes de prova (074, punt 21): un d'administració per a cada rol de la revisió, amb la
@@ -109,6 +110,13 @@ def is_staging() -> bool:
     return settings.SETTINGS_MODULE == STAGING_SETTINGS and settings.DEMO_DATA_ALLOWED
 
 
+def is_demo_environment() -> bool:
+    """Desenvolupament amb DEBUG o l'entorn de proves (090): els dos únics llocs on l'ordre pot
+    córrer i, per tant, on pot publicar la web (R18-14). És la mateixa condició de `check_can_run`;
+    mai producció."""
+    return is_staging() or (settings.SETTINGS_MODULE in ALLOWED_SETTINGS and settings.DEBUG)
+
+
 def _valid_staging_secret(secret: str) -> bool:
     """Base32 d'almenys 160 bits (RFC 4226) i diferent del secret de prova, que és públic."""
     if not secret or secret == DEMO_TOTP_SECRET or len(secret) < 32:
@@ -203,6 +211,13 @@ class Command(BaseCommand):
             f"Mòdul 07: {website['messages']} missatges de contacte, "
             f"{website['subscriptions']} subscripcions al butlletí i un butlletí en esborrany."
         )
+        live = website["live"]
+        out(
+            f"Web pública: {live['published']} pàgines publicades i la portada "
+            f"{'encesa' if live['home'] else 'apagada'}."
+        )
+        if live["failed"]:
+            out(f"  No s'han pogut publicar (queden en esborrany): {', '.join(live['failed'])}.")
         rich = counts["rich"]
         out(
             f"Ampliació: {rich['members']} socis més, {rich['others']} persones que no són "
@@ -386,7 +401,7 @@ class Command(BaseCommand):
         counts["equipment"] = equipment
         # Web pública (T-M07-17): contacte en cada estat, subscripcions i un butlletí esborrany.
         counts["website"] = website_demo.create(
-            secretary=accounts[Role.Code.SECRETARY], admin=admin
+            secretary=accounts[Role.Code.SECRETARY], admin=admin, publish=is_demo_environment()
         )
         counts["rich"] = self._rich(accounts, admin, activities, review)
         return counts, review
