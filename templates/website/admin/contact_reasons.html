@@ -4,10 +4,11 @@
 {% block title %}{% translate "Motius de contacte" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
+    <p class="etiqueta-seccio">{% translate "Contacte" %}</p>
     <h1>{% translate "Motius de contacte" %}</h1>
-    <p class="text-2">{% translate "Cada motiu arriba als comptes dels rols triats que poden veure el contacte. Un motiu inactiu no surt al formulari." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Cada motiu arriba als comptes dels rols triats que poden veure el contacte. Un motiu inactiu no surt al formulari." %}</p>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if can_edit %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_contact_reason_add' %}">{% translate "Motiu nou" %}</a></div>{% endif %}
   <table class="taula">

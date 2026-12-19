@@ -539,6 +539,27 @@ TAB_SETS = {
             ("administration:payments_campaign", _("Campanya de mandats")),
         ),
     ),
+    "administration:website_pages": (
+        _("Pàgines i destacades"),
+        (
+            ("administration:website_pages", _("Pàgines")),
+            ("administration:website_featured", _("Activitats destacades")),
+        ),
+    ),
+    "administration:website_help": (
+        _("Ajuda de la web"),
+        (
+            ("administration:website_help", _("Preguntes freqüents")),
+            ("administration:website_tutorials", _("Tutorials")),
+        ),
+    ),
+    "administration:website_contact": (
+        _("Contacte"),
+        (
+            ("administration:website_contact", _("Missatges")),
+            ("administration:website_contact_reasons", _("Motius")),
+        ),
+    ),
     "administration:licences": (
         _("Llicències"),
         (
@@ -620,14 +641,11 @@ GROUPS = (
         _("Web pública"),
         "globe",
         (
-            "administration:website_pages",
-            "administration:website_featured",  # T-DX-165
+            "administration:website_pages",  # T-DX-333: «Pàgines i destacades» (2 pestanyes)
             "administration:website_menu",  # T-DX-171
             "administration:website_news",
-            "administration:website_help",
-            "administration:website_tutorials",
-            "administration:website_contact",
-            "administration:website_contact_reasons",
+            "administration:website_help",  # T-DX-333: «Ajuda de la web» (2 pestanyes)
+            "administration:website_contact",  # T-DX-333: «Contacte» (2 pestanyes)
             "administration:website_newsletters",
         ),
     ),  # T-DX-140 a 145
