@@ -89,3 +89,15 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Calendari d'ajuts",
     ]
     assert "Quotes i tresoreria" not in menu
+
+
+def test_access_and_rgpd_and_guest_links(page, live_server, transactional_db, request):
+    """T-DX-325: «Accés i RGPD» al lloc de «Seguretat i RGPD»; els enllaços de convidat, a «Socis»."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-acces")
+    menu = groups_and_entries(sidebar)
+    assert "Seguretat i RGPD" not in menu
+    assert "Enllaços de convidat" in menu["Socis"]
+    assert menu["Accés i RGPD"][0] == "Sol·licituds RGPD"
+

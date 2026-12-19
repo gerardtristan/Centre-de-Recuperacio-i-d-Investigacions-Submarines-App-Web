@@ -88,3 +88,13 @@ def test_no_entry_repeats_its_group_in_the_name(login_as, make_admin):  # noqa: 
     labels = [e.label for g in response.context["admin_nav"].groups for e in g.entries]
     assert {"Remeses", "Moviments", "Conciliació", "Extracte bancari"} <= set(labels)
     assert not [label for label in labels if label.startswith(("Tresoreria:", "Pagaments:"))]
+
+
+def test_guest_links_are_with_the_people_and_the_security_group_is_access():
+    """T-DX-325: «Enllaços de convidat» és amb les persones (qui els envia) i «Seguretat i RGPD» es
+    diu «Accés i RGPD», que és el que conté (comptes, rols, registre, RGPD)."""
+    assert "administration:guest_links" in group("Socis")
+    assert "administration:guest_links" not in group("Accés i RGPD")
+    assert "Seguretat i RGPD" not in group_labels()
+    assert "administration:permission_matrix" in group("Accés i RGPD")
+

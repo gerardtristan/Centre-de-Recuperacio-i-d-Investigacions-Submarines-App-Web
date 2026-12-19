@@ -502,6 +502,7 @@ GROUPS = (
             "administration:licences",
             "administration:licences_prices",
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
+            "administration:guest_links",  # T-DX-325: de «Seguretat i RGPD»; envia la secretaria
             "administration:membership_types",
         ),
     ),
@@ -563,10 +564,9 @@ GROUPS = (
         ("administration:cluber_preview",),
     ),
     (
-        _("Seguretat i RGPD"),
+        _("Accés i RGPD"),  # T-DX-325: abans «Seguretat i RGPD»
         "shield-check",
         (
-            "administration:guest_links",
             "administration:gdpr_requests",
             "administration:locked_data",
             "administration:website_contact_blocked",  # T-DX-214
