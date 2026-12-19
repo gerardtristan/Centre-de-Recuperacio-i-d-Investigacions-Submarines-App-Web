@@ -23,6 +23,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | — |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
 | [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | P-1203 | — |
+| [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | #PR |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -128,3 +129,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Criteris d'acceptació:** (1) inscriure un soci que ja existeix no crea cap persona nova; (2) el selector no ensenya més dades de les que AC5 permet; (3) el preu és el de soci si la persona és sòcia el dia de l'activitat; (4) e2e amb dades inventades.
 - **Regla o pregunta:** **espera P-1203.** Si la resposta és B, l'encàrrec es tanca sense fer.
 
+
+<a id="enc-014"></a>
+## ENC-014 · per a PILOT · important
+
+- **Què cal fer:** quatre comptadors que avui no existeixen per a la cua de feina de l'Inici d'administració (T-DX-334, #881): homologacions pendents, socis impagats, remeses per enviar i línies del banc sense conciliar.
+- **On:** un servei de lectura a cada app que té les dades (02, 01, 05b i 04); cap app no escriu als models d'una altra. La cua (`apps/accounts/work_queue.py`), les plantilles i el CSS són de DISSENY.
+- **Criteris d'acceptació:** (1) cada servei retorna només el nombre; (2) respecta els permisos de rol i d'objecte: qui no pot veure la llista no veu el comptador; (3) proves de cada comptador i del cas zero; (4) cap plantilla ni CSS; (5) en fusionar-la, s'avisa DISSENY perquè els col·loqui a la cua de feina amb el mateix xip.
+- **Regla o pregunta:** encàrrec del propietari del 19/12/2026. Cap pregunta. PR `risc:mitja`.
