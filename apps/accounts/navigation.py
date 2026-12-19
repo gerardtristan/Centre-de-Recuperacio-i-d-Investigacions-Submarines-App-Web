@@ -502,7 +502,6 @@ GROUPS = (
             "administration:licences",
             "administration:licences_prices",
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
-            "administration:certification_import",  # T-DX-310 (T-M02-31)
             "administration:membership_types",
         ),
     ),
@@ -513,6 +512,7 @@ GROUPS = (
             "administration:activities",
             "administration:attendance_sessions",
             "administration:filings",
+            "administration:certification_import",  # T-DX-310 (T-M02-31); T-DX-323: de Socis
             "administration:places",
             "administration:catalogue",
             "administration:activity_reports",  # T-M02-24b: DISSENY

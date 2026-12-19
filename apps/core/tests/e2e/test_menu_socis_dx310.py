@@ -34,6 +34,6 @@ def test_the_secretary_reaches_both_screens_from_the_menu(
 def test_with_the_switch_off_the_cards_entry_is_not_offered(page, live_server, transactional_db):
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
-    menu_entry(page, "Importació de titulacions")  # obre el grup «Socis»
+    menu_entry(page, "Llistat de socis")  # obre el grup «Socis»
     sidebar = page.locator("#barra-lateral")
     expect(sidebar.get_by_role("link", name="Carnets físics")).to_have_count(0)

@@ -48,3 +48,15 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
     assert menu["Material"] == ["Informes", "Cost d'ús"]
     assert "Informes" not in menu["Activitats"]
     expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")
+
+
+def test_the_certification_import_is_an_activities_entry(
+    page, live_server, transactional_db, request
+):
+    """T-DX-323: «Importació de titulacions» és a «Activitats», no a «Socis»."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-titulacions")
+    menu = groups_and_entries(sidebar)
+    assert "Importació de titulacions" in menu["Activitats"]
+    assert "Importació de titulacions" not in menu["Socis"]

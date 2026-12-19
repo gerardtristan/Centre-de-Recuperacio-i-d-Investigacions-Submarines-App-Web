@@ -34,6 +34,21 @@ def test_material_is_its_own_group_between_activities_and_money():
     assert labels.index("Material") == labels.index("Activitats") + 1
 
 
+def test_certification_import_is_with_the_activities_not_the_members():
+    """T-DX-323: «Importació de titulacions» (de Cluber) és a «Activitats», no a «Socis»."""
+    assert "administration:certification_import" in group("Activitats")
+    assert "administration:certification_import" not in group("Socis")
+
+
+def test_the_secretary_finds_the_import_under_activities(login_as, make_admin):  # noqa: F811
+    """T-DX-323: qui hi té permís (la secretaria) la veu al grup «Activitats»."""
+    client = login_as(make_admin(Role.Code.SECRETARY), AREA_ADMIN)
+    response = client.get(reverse("administration:home"))
+    menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
+    assert "Importació de titulacions" in menu["Activitats"]
+    assert "Importació de titulacions" not in menu["Socis"]
+
+
 def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin):  # noqa: F811
     """T-DX-322: el responsable de material veu «Material» al menú, amb els seus dos enllaços."""
     client = login_as(make_admin(Role.Code.EQUIPMENT_MANAGER), AREA_ADMIN)
