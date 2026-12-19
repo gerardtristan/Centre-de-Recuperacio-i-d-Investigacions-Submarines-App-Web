@@ -1823,16 +1823,6 @@ noves:
     perque: >-
       El dashboard és l'eina de seguiment de la junta; no mostra dades personals (veure el dashboard no dona accés a cap dada personal) i es pot treure editant la matriu.
     data: 2026-12-18
-  P-1123:
-    opcions:
-      A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
-      B: "Només «Què has de fer ara» a l'Inici."
-      C: "Deixar-ho com ara (el pagament només a «Les meves activitats»)."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
-    data: 2026-12-18
   P-1124:
     opcions:
       A: "La secretaria veu «Enllaços de convidat» (enviar i revocar), amb el registre de sempre."
