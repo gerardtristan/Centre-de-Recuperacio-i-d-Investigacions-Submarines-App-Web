@@ -716,7 +716,7 @@ El propietari va dir que sí el 19/12/2026 (P-1120 A i P-1121 A): les entrades g
 | Ordre | Grup | Entrades que passen a pestanyes | Estat |
 |---|---|---|---|
 | 1 | Persones | «Altes i sol·licituds» (Altes · Canvis i baixes · Alta presencial); «Llicències» (Llistat · Per confirmar · Registres de la fitxa) | T-DX-331 |
-| 2 | Cobraments | «Pagaments» (Llistat · Per revisar), «Mètodes, mandats i campanya» | Pendent |
+| 2 | Cobraments | «Remeses i retornats» (Remeses · Retornats); «Mandats i campanya» (Mètodes i mandats · Campanya de mandats). «Pagaments» (Llistat · Per revisar) no passa a pestanyes: «Per revisar» és una zona del mateix llistat, no una pantalla | T-DX-332 |
 | 3 | Web pública | «Pàgines» (Pàgines · Destacades), «Ajuda» (Preguntes · Tutorials), «Contacte» (Missatges · Motius) | Pendent |
 | C | Inici d'administració | Cua de feina: secretaria, tresorer; després la resta de perfils | Pendent |
 

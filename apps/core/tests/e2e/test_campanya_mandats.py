@@ -33,8 +33,9 @@ def test_treasurer_opens_sends_and_closes_the_campaign(
 
     login_admin(page, live_server.url, treasurer.login)
     # Hi arriba pel menú (T-DX-46): l'entrada només surt amb A4.
-    entry = menu_entry(page, "Campanya de mandats")  # T-DX-62: dins del seu grup
+    entry = menu_entry(page, "Mandats i campanya")  # T-DX-332: dues pestanyes
     entry.click()
+    page.get_by_role("link", name="Campanya de mandats", exact=True).click()
     expect(page.get_by_role("heading", name="Campanya de mandats")).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}/gestio/pagaments/campanya/")
     expect(entry).to_have_attribute("aria-current", "page")

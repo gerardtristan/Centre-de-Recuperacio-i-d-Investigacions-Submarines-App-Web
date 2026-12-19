@@ -913,3 +913,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09A-20](T-M09A-20.md) | Ajuts: accions de la sol·licitud presentada (tancar, desfer, copiar, requeriments d'esmena, pròrroga i ingrés; ordre del propietari del 18/12/2026) | 19/12/2026 05:55 | e9ea4f4e, 5e8bef10 | 21 unitàries noves i 1 e2e | [A comprovar] |
 | [T-M09A-20b](T-M09A-20b.md) | Ajuts: concedida o denegada amb la resolució de l'organisme, desada com a fitxer privat xifrat nou que només obren el tresorer i la junta (P-1040 A; `core/0113`) | 19/12/2026 06:08 | ef0d04f1, af5fbf6a | 11 unitàries noves, 2 adaptades i 1 e2e | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
+| [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
