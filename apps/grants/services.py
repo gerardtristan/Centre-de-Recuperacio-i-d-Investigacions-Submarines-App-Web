@@ -41,6 +41,8 @@ DOCUMENT_CHANGED = "grants.document_changed"
 APPLICATION_COPIED = "grants.application_copied"
 CALL_COPIED = "grants.call_copied"
 RESPONSIBLE_CHANGED = "grants.responsible_changed"
+CALL_CREATED = "grants.call_created"
+CALL_CHANGED = "grants.call_changed"
 
 # Qui pot ser responsable d'una sol·licitud (M09-ajuts-4; S-M09A-01): llista de rols, codi.
 RESPONSIBLE_ROLES = frozenset({Role.Code.TREASURER, Role.Code.BOARD, Role.Code.ADMINISTRATOR})
@@ -430,6 +432,57 @@ def denial_notes_for(application):
         notes.extend(source.denial_notes.order_by("-pk"))
         source = source.copied_from
     return notes
+
+
+# Els camps que es donen d'alta i s'editen des de la pantalla (P-M09A-A, pas 1). La còpia de les
+# bases (`rules_file`) no: cap tipus de fitxer privat no la guarda encara (T-M09A-18, D2).
+CALL_FIELDS = (
+    "body",
+    "name",
+    "edition_label",
+    "opens_on",
+    "closes_on",
+    "max_amount_cents",
+    "rules_url",
+    "eligibility_requirements",
+    "max_resolution_days",
+    "eligible_expenses_from",
+    "eligible_expenses_to",
+    "justification_due_on",
+    "justification_format",
+    "amendment_term_days",
+    "accepts_masked_proofs",
+)
+
+
+@transaction.atomic
+def save_call(call: GrantCall, *, documents, by) -> GrantCall:
+    """P-M09A-A, pas 1 (AJ1): desa una convocatòria nova o editada i els seus documents requerits
+    (un per línia, sense repetir-ne cap). Les sol·licituds que ja hi ha no canvien de documents.
+    Cada camp que canvia queda al registre amb el valor anterior (RN-M09A-16)."""
+    require(by, CALLS)
+    names = list(dict.fromkeys(name.strip() for name in documents if name.strip()))
+    if any(len(name) > 200 for name in names):
+        raise GrantError(_("Cada document, 200 caràcters com a màxim."))
+    before = GrantCall.objects.select_for_update().get(pk=call.pk) if call.pk else None
+    if before is None:
+        call.created_by = by
+    call.full_clean(exclude=["rules_file", "previous_edition", "created_by"])
+    call.save()
+    old_names = list(call.documents.values_list("name", flat=True))
+    if names != old_names:
+        call.documents.all().delete()
+        GrantCallDocument.objects.bulk_create(
+            GrantCallDocument(call=call, name=name, order=order) for order, name in enumerate(names)
+        )
+    if before is None:
+        audit.record(CALL_CREATED, actor=by, target=call, details={"documents": names})
+        return call
+    changes = {f: (getattr(before, f), getattr(call, f)) for f in CALL_FIELDS}
+    audit.record_changes(
+        CALL_CHANGED, actor=by, target=call, changes={**changes, "documents": (old_names, names)}
+    )
+    return call
 
 
 # Les dates no es copien a l'edició següent (RN-M09A-14), ni la revisió de l'elegibilitat.

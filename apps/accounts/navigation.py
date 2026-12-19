@@ -359,7 +359,15 @@ ENTRIES = (
     (
         "administration:grants_calendar",
         _("Calendari d'ajuts"),
-        ("administration:grant_justification", "administration:grant_responsible"),
+        (
+            "administration:grant_justification",
+            "administration:grant_responsible",
+            "administration:grants",  # T-M09A-18: convocatòries (l'entrada pròpia, DISSENY)
+            "administration:grant_call_new",
+            "administration:grant_call",
+            "administration:grant_call_edit",
+            "administration:grant_call_copy",
+        ),
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
