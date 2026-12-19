@@ -5,7 +5,7 @@ Només dades inventades."""
 import pytest
 from django.urls import reverse
 
-from apps.accounts.navigation import GROUPS
+from apps.accounts.navigation import ENTRIES, GROUPS
 from apps.accounts.security import AREA_ADMIN
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -77,6 +77,7 @@ def test_money_is_in_three_groups_by_job():
         "administration:expense_new",
         "administration:expenses_without_invoice",
         "administration:margin_periods",
+        "administration:grants",  # T-DX-329
         "administration:grants_calendar",
     )
 
@@ -167,3 +168,26 @@ def test_the_menu_has_nine_groups_for_the_work_not_for_the_modules():
         "Configuració",
     ]
     assert all(len(names) >= 2 for _label, _icon, names in GROUPS)
+
+
+def test_the_grant_calls_have_their_own_entry_next_to_the_calendar(login_as, make_admin):  # noqa: F811
+    """T-DX-329: «Convocatòries d'ajut» és una entrada de «Despeses i ajuts» amb el permís del
+    calendari (AJ3: tresorer, junta, administració); el servidor continua comprovant-lo."""
+    entries = {str(e[1]): e for e in ENTRIES}
+    calls, calendar = entries["Convocatòries d'ajut"], entries["Calendari d'ajuts"]
+    assert calls[0] == "administration:grants"
+    assert "administration:grants" not in calendar[2]
+    assert "administration:grant_call" in calls[2]
+    assert set(calendar[2]) == {
+        "administration:grant_justification",
+        "administration:grant_responsible",
+    }
+    for role, sees in (
+        (Role.Code.TREASURER, True),
+        (Role.Code.BOARD, True),
+        (Role.Code.SECRETARY, False),
+    ):
+        client = login_as(make_admin(role), AREA_ADMIN)
+        html = client.get(reverse("administration:home")).content.decode()
+        assert (f'href="{reverse("administration:grants")}"' in html) is sees, role
+        assert client.get(reverse("administration:grants")).status_code == (200 if sees else 404)

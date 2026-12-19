@@ -76,6 +76,7 @@ BASE_ROUTES = {
     # MG1 amb l'abast «tot»: amb «les seves activitats» no es pot registrar sense repartiment.
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
+    "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
@@ -357,12 +358,9 @@ ENTRIES = (
         ),
     ),  # T-M09-16; text i lloc revisats per DISSENY (#494)
     (
-        "administration:grants_calendar",
-        _("Calendari d'ajuts"),
+        "administration:grants",
+        _("Convocatòries d'ajut"),  # el títol de la pantalla; no es confon amb el calendari
         (
-            "administration:grant_justification",
-            "administration:grant_responsible",
-            "administration:grants",  # T-M09A-18: convocatòries (l'entrada pròpia, DISSENY)
             "administration:grant_call_new",
             "administration:grant_call",
             "administration:grant_call_edit",
@@ -371,6 +369,11 @@ ENTRIES = (
             "administration:grant_application_new",
             "administration:grant_application",
         ),
+    ),  # T-M09A-18; entrada pròpia i les seves pantalles (T-DX-329)
+    (
+        "administration:grants_calendar",
+        _("Calendari d'ajuts"),
+        ("administration:grant_justification", "administration:grant_responsible"),
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
@@ -565,6 +568,7 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:margin_periods",
+            "administration:grants",  # T-DX-329
             "administration:grants_calendar",
         ),
     ),

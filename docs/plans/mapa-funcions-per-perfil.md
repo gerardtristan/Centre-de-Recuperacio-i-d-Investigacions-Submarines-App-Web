@@ -623,7 +623,8 @@ Activitats (9)          Cursos i sortides · Passar llista · Catàleg de cursos
 Material (2)            Informes · Cost d'ús
 Cobraments (5)          Quotes i impagats · Pagaments · Remeses · Mètodes i mandats · Campanya de mandats
 Tresoreria (5)          Comptes i saldos · Moviments · Conciliació · Extracte bancari · Estructura
-Despeses i ajuts (4)    Despesa nova · Despeses sense factura · Tancament de períodes · Calendari d'ajuts
+Despeses i ajuts (5)    Despesa nova · Despeses sense factura · Tancament de períodes · Convocatòries d'ajut
+                        Calendari d'ajuts
 Web pública (9)         Pàgines · Activitats destacades · Menú, capçalera i peu · Notícies · Preguntes freqüents
                         Tutorials · Missatges de contacte · Motius de contacte · Butlletí
 Accés i RGPD (7)        Comptes d'administrador · Rols i permisos · Elements sense responsable · Registre d'activitat
