@@ -42,7 +42,9 @@ def test_rn_m05b_19_the_member_pays_and_opens_the_receipt(
         "link", name="Les meves quotes"
     ).click()
     page.get_by_role("link", name=re.compile("^Detall")).click()
-    page.get_by_role("link", name="Paga ara").click()
+    page.locator("#contingut").get_by_role(
+        "link", name="Paga ara"
+    ).click()  # T-DX-312: el panell també en té un
     page.get_by_role("button", name="Paga amb targeta").click()
     page.get_by_role("button", name="Paga", exact=True).click()
     expect(page.get_by_text("Estem confirmant el pagament")).to_be_visible()
