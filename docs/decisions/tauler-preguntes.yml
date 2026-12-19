@@ -1933,3 +1933,13 @@ noves:
     perque: >-
       Un text lliure pot dir qui és la persona o parlar de la seva salut; el registre ha de conservar l'acció i la referència, no el text. Cal fer-ho abans de tenir dades reals.
     data: 2026-12-19
+  P-1040:
+    opcions:
+      A: "Com els documents de justificació (AJ12): el tresorer i la junta; l'administrador no."
+      B: "També l'administrador."
+      C: "Tots els que veuen la sol·licitud (AJ3)."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La resolució és un document de l'organisme que acompanya l'ingrés i la justificació; la 051 ja decideix qui obre aquests documents. Obrir-la a més gent és només canviar el permís del tipus, sense tocar dades.
+    data: 2026-12-19

@@ -7,8 +7,9 @@
   5 minuts), que es genera després de comprovar el compte i l'objecte (`can_access`). Sense
   permís, «no trobat».
 - Els tipus d'`ENCRYPTED_KINDS` (documents de justificació de la 051, factures emeses, fotos de
-  titulacions de la 104 i fotos de les sortides de medi ambient; T-M09-25a i T-M02-20) es
-  xifren a l'aplicació abans de desar-los, amb la clau pròpia `FILE_ENCRYPTION_KEYS`. No tenen
+  titulacions de la 104, fotos de les sortides de medi ambient i la resolució d'un ajut; T-M09-25a,
+  T-M02-20 i T-M09A-20b) es xifren a l'aplicació abans de desar-los, amb la clau pròpia
+  `FILE_ENCRYPTION_KEYS`. No tenen
   mai URL signada: només surten desxifrats per la vista `private_file`, amb `open_decrypted`,
   que comprova `can_access` i deixa cada obertura al registre d'activitat. Els documents de
   justificació no els torna a obrir qui els ha pujat: només els comptes d'administrador amb el
@@ -77,6 +78,8 @@ _KIND_PERMISSION = {
     PrivateFile.Kind.EXPENSE_BANK_PROOF: "expenses.documents.open",
     PrivateFile.Kind.EXPENSE_MASKED_COPY: "expenses.documents.open",
     PrivateFile.Kind.GRANT_PACKAGE: "grants.documents.open",  # AJ12
+    # P-1040 A (D2, la més prudent): com els documents de justificació, sense l'administrador.
+    PrivateFile.Kind.GRANT_RESOLUTION: "grants.documents.open",  # AJ12
     PrivateFile.Kind.ISSUED_INVOICE: "expenses.invoices.issue",  # MG9; el client, amb el personal
     PrivateFile.Kind.CERTIFICATION_PHOTO: "activities.card_photos.view",  # AC24 (RN-M02-48)
     PrivateFile.Kind.ENVIRONMENT_PHOTO: "activities.environment.manage",  # AC14 (T-M02-20; P-41)
@@ -91,6 +94,7 @@ ENCRYPTED_KINDS = frozenset(
         PrivateFile.Kind.EXPENSE_MASKED_COPY,
         PrivateFile.Kind.ISSUED_INVOICE,
         PrivateFile.Kind.GRANT_PACKAGE,
+        PrivateFile.Kind.GRANT_RESOLUTION,
         PrivateFile.Kind.CERTIFICATION_PHOTO,
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
         PrivateFile.Kind.RESEARCH_DOCUMENT,
@@ -103,6 +107,7 @@ _ADMIN_ONLY_KINDS = frozenset(
         PrivateFile.Kind.EXPENSE_BANK_PROOF,
         PrivateFile.Kind.EXPENSE_MASKED_COPY,
         PrivateFile.Kind.GRANT_PACKAGE,
+        PrivateFile.Kind.GRANT_RESOLUTION,
         # La foto d'una sortida és del club: el propietari és qui l'ha pujat, que no l'obre amb
         # el compte personal (T-M02-20; P-41).
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
@@ -127,6 +132,7 @@ KIND_PREFIXES = {
     PrivateFile.Kind.ENVIRONMENT_PHOTO: "fotos-entorn/",
     PrivateFile.Kind.RESEARCH_DOCUMENT: "recerca/",
     PrivateFile.Kind.ISSUED_INVOICE: "factures/",
+    PrivateFile.Kind.GRANT_RESOLUTION: "ajuts/",
 }
 # Marge tècnic d'integritat, no de negoci: mai no es toca un fitxer d'una pujada en curs.
 ORPHAN_MIN_AGE = datetime.timedelta(hours=24)

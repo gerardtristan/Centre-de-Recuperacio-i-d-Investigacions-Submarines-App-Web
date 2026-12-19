@@ -1275,6 +1275,14 @@ MAP = {
         "apps/grants/income.py",
         "templates/grants/*",
     ),
+    # T-M09A-20b: resolució d'una sol·licitud d'ajut (concedida amb el fitxer xifrat)
+    "test_resolucio_ajut.py": (
+        "apps/grants/views.py",
+        "apps/grants/forms.py",
+        "apps/grants/services.py",
+        "apps/core/files.py",
+        "templates/grants/*",
+    ),
 }
 
 SECONDS = {

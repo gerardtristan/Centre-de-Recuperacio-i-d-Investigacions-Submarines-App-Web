@@ -226,3 +226,25 @@ class IncomeForm(forms.Form):
         label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
     )
     value_date = date_field(_("Data de valor"))
+
+
+# T-M09A-20b (P-M09A-E; AJ5): la resolució de l'organisme. El fitxer el comprova i el desa xifrat
+# `services.resolve` (tipus i mida, `validate_upload`).
+def _resolution_file():
+    return forms.FileField(
+        label=_("Resolució de l'organisme"),
+        help_text=_("PDF o imatge. Es desa xifrada i només l'obren el tresorer i la junta."),
+    )
+
+
+class GrantForm(forms.Form):
+    amount_granted_cents = EuroField(label=_("Import concedit"), help_text=_("En euros."))
+    resolved_on = date_field(_("Data de la resolució"))
+    resolution = _resolution_file()
+
+
+class DenyForm(forms.Form):
+    reason = _reason(_("Motiu de la denegació"))
+    resolved_on = date_field(_("Data de la resolució"))
+    improvements = _reason(_("Què caldria millorar"))
+    resolution = _resolution_file()
