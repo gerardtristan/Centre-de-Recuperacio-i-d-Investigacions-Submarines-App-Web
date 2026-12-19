@@ -18,6 +18,7 @@ from .views import (
     outcomes,
     reinforcement,
     reports,
+    requirement_acceptance,
 )
 
 urlpatterns = [
@@ -96,6 +97,18 @@ urlpatterns = [
         name="activity_participants",
     ),
     path("activitats/<int:pk>/horari/", reports.schedule_view, name="activity_schedule"),
+    # R18-03 (P-1114): la fitxa resumida d'un participant, en un diàleg de la llista (AC20 + P4)
+    path(
+        "activitats/<int:pk>/participants/<int:enrolment_pk>/fitxa/",
+        reports.participant_card_view,
+        name="activity_participant_card",
+    ),
+    # R18-08 (P-1104; RN-M02-65; AC30): acceptar, amb motiu, els requisits que falten a una fila
+    path(
+        "activitats/<int:pk>/participants/<int:enrolment_pk>/accepta-requisits/",
+        requirement_acceptance.accept_view,
+        name="activity_accept_requirements",
+    ),
     # T-M02-20b: resultats ambientals d'una sortida i fitxa de projecte (AC14)
     path(
         "activitats/<int:pk>/medi-ambient/",
@@ -107,6 +120,12 @@ urlpatterns = [
         "activitats/<int:pk>/medi-ambient/fotos/",
         environment.photo_upload_view,
         name="activity_environment_photo",
+    ),
+    # R18-15 (P-1111, RN-M02-68): adjunts privats (PDF) d'una sortida de medi ambient
+    path(
+        "activitats/<int:pk>/medi-ambient/adjunts/",
+        environment.attachment_upload_view,
+        name="activity_environment_attachment",
     ),
     # T-M02-61 (P-880 B): el selector de l'autor de la foto
     path(

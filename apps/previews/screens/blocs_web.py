@@ -154,6 +154,18 @@ CONTEXT = {
                     "columns": 4,
                 },
                 {
+                    "kind": "carousel",
+                    "media": [ESTRELLA, NUDIBRANQUI, ANEMONA, SARG],
+                    "caption": _("Fauna del fons marí."),
+                },
+                {
+                    "kind": "map",
+                    "media": BARCA,
+                    "url": "https://mapes.exemple.cat/local",  # domini inventat
+                    "caption": _("Text d'exemple: el local del club."),
+                    "width": "normal",
+                },
+                {
                     "kind": "image_text",
                     "media": CORDA,
                     "title": _("Aprèn a bussejar"),

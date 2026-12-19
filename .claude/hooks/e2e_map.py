@@ -140,6 +140,19 @@ MAP = {
         "templates/accounts/admin_accounts.html",
         "templates/accounts/admin_home.html",
     ),
+    "test_crear_compte_administrador_r18_11.py": (  # R18-11 (P-1107)
+        "apps/accounts/admin_creation_views.py",
+        "apps/accounts/admin_urls.py",
+        "apps/accounts/security.py",
+        "apps/accounts/sessions.py",
+        "apps/core/roles.py",
+        "templates/accounts/admin_account_create.html",
+        "templates/accounts/admin_account_created.html",
+        "templates/accounts/admin_accounts.html",
+        "static/js/credencial.js",
+        "templates/accounts/temporary_password_change.html",
+        "templates/accounts/totp_enrol.html",
+    ),
     "test_paleta_clara_dx232.py": ("static/css/tokens.css",),
     "test_matriu_permisos_dx250.py": (
         "templates/core/permission_matrix.html",
@@ -214,6 +227,25 @@ MAP = {
         "apps/activities/reports.py",
         "templates/activities/report*.html",
     ),
+    "test_acceptar_requisits_r18_08.py": (  # R18-08 (P-1104, RN-M02-65, AC30)
+        "apps/activities/requirement_acceptance.py",
+        "apps/activities/views/requirement_acceptance.py",
+        "templates/activities/requirements_accept.html",
+        "templates/activities/report_participants.html",
+    ),
+    "test_baixa_soci_r18_10.py": (  # R18-10 (P-1106, RN-M02-67, AJ02-28)
+        "apps/activities/member_cancellation.py",
+        "apps/activities/views/member_cancellation.py",
+        "templates/activities/member_cancel.html",
+        "templates/activities/my_activities.html",
+    ),
+    "test_dialeg_participant_r18_03.py": (  # R18-03 (P-1114, decisió 126)
+        "apps/activities/views/reports.py",
+        "apps/activities/reports.py",
+        "templates/activities/_participant_card*.html",
+        "templates/activities/participant_card.html",
+        "static/js/fitxa-participant.js",
+    ),
     "test_menu_documents_recerca_dx306.py": ("apps/accounts/navigation.py",),
     "test_tria_fitxer_dx307.py": (
         "templates/activities/certification_import.html",
@@ -285,6 +317,21 @@ MAP = {
         "templates/activities/_place_map_link.html",
         "templates/activities/activity_detail.html",
         "templates/activities/place_detail.html",
+    ),
+    "test_activitats_preu_base_centre.py": (
+        "apps/activities/catalogue.py",
+        "apps/activities/extensions.py",
+        "apps/equipment/centre_prices.py",
+        "apps/equipment/views.py",
+        "templates/activities/places.html",
+        "templates/equipment/centre_prices.html",
+    ),
+    "test_medi_ambient_blocs_adjunts_r18_15.py": (
+        "apps/activities/environment.py",
+        "apps/activities/research_documents.py",
+        "apps/activities/views/environment.py",
+        "templates/activities/_resultats_ambientals.html",
+        "templates/activities/environment_results.html",
     ),
     "test_activitats_cataleg.py": (
         "apps/activities/views/admin_catalogue.py",
@@ -382,6 +429,20 @@ MAP = {
         "apps/margins/admin_urls.py",
         "templates/margins/*",
     ),
+    "test_convocatories_ajuts.py": (
+        "apps/grants/views.py",
+        "apps/grants/admin_urls.py",
+        "apps/grants/forms.py",
+        "apps/grants/services.py",
+        "templates/grants/*",
+    ),  # T-M09A-18
+    "test_sollicitud_ajut.py": (
+        "apps/grants/views.py",
+        "apps/grants/admin_urls.py",
+        "apps/grants/forms.py",
+        "apps/grants/services.py",
+        "templates/grants/*",
+    ),  # T-M09A-19
     "test_calendari_ajuts.py": (
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
@@ -472,6 +533,15 @@ MAP = {
         "apps/website/render.py",
         "templates/website/blocs/image.html",
         "templates/website/blocs/gallery.html",
+    ),
+    "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
+        "apps/website/blocks.py",
+        "apps/website/editor_forms.py",
+        "apps/website/media.py",
+        "apps/website/render.py",
+        "static/js/carrusel-web.js",
+        "templates/website/blocs/carousel.html",
+        "templates/website/blocs/map.html",
     ),
     "test_editor_web_principi_a_fi.py": (
         "apps/website/editor.py",
@@ -1107,6 +1177,12 @@ MAP = {
         "apps/payments/return_views.py",
         "apps/payments/payment_admin_views.py",
         "templates/payments/review_close.html",
+    ),
+    # T-DX-266b (P-1006 B): targeta o Bizum en lligar una notificació sense intent.
+    "test_notificacio_lligada_dx266b.py": (
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/event_review.html",
     ),
     # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
     "test_codis_fora_p12b.py": (

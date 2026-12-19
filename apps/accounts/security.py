@@ -271,10 +271,13 @@ def _check_credentials(request, area: str, login: str, password: str) -> Credent
         record_failure(request, area, account, "bad_password")
         return CredentialCheck(error=GENERIC_ERROR)
 
-    if account.status == Account.Status.PENDING:
+    # RN-M01-108: un compte d'administrador acabat de crear (pendent, amb la contrasenya temporal)
+    # entra per fer el primer accés; el compte personal pendent espera la verificació del correu.
+    first_access = account.awaiting_first_access
+    if account.status == Account.Status.PENDING and not first_access:
         # La contrasenya és correcta: dir-ho no revela res a qui no és el titular.
         return CredentialCheck(error=PENDING_ERROR, pending=account)
-    if account.status != Account.Status.ACTIVE:
+    if account.status != Account.Status.ACTIVE and not first_access:
         record_failure(request, area, account, "disabled")
         return CredentialCheck(error=GENERIC_ERROR)
     if account.temporary_password_expired(timezone.now()):

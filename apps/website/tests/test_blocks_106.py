@@ -29,6 +29,9 @@ VALID = {
     "callout": {"body": MD, "tone": "warning"},
     "image": {"media": KEY, "caption": "Una barca", "width": "full"},
     "gallery": {"media": [KEY, KEY], "columns": 4},
+    "carousel": {"media": [KEY, KEY], "caption": "Fauna del fons"},  # RN-M07-27 (P-1109)
+    "map": {"media": KEY, "url": "https://mapes.exemple.cat/local", "caption": "El local",
+            "width": "wide"},  # RN-M07-27 (P-1109)
     "image_text": {"media": KEY, "title": "El centre", "body": MD, "image_side": "right",
                    "background": "marine"},
     "video": {"source": "youtube", "youtube_id": "dQw4w9WgXcQ", "title": "Immersió"},
@@ -70,8 +73,9 @@ def page(editor):
     return pages.save_page(None, actor=editor, slug="blocs-inventats", title="Blocs")[0]
 
 
-def test_the_catalog_has_the_26_kinds_of_the_addendum_and_the_shared_reference():
-    assert set(blocks.CATALOG) == set(VALID) and len(VALID) == 27  # 26 + `shared` (P-688)
+def test_the_catalog_has_the_26_kinds_of_the_addendum_the_shared_reference_and_the_2_of_rn_m07_27():
+    # 26 + `shared` (P-688) + `carousel` i `map` (RN-M07-27)
+    assert set(blocks.CATALOG) == set(VALID) and len(VALID) == 29
 
 
 @pytest.mark.parametrize("kind", VALID)

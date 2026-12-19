@@ -1,0 +1,16 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# R18-03 (P-1114): la fitxa resumida d'un participant com a pàgina, per a qui obre l'enllaç sense JavaScript o en una pestanya nova. La mateixa vista i el mateix permís que el diàleg de la llista. #}
+{% block title %}{{ card.name }} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Participant" %}</p>
+    <h1>{{ card.name }}</h1>
+    <p class="text-2">{{ activity.title }}</p>
+  </header>
+  <div class="targeta">{% include "activities/_participant_card_dades.html" %}</div>
+  <p class="enllacos">
+    <a href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}</a> ·
+    <a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Torna als participants" %}</a>
+  </p>
+{% endblock %}

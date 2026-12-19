@@ -1,0 +1,114 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). #}
+{% block title %}{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Sol·licitud d'ajut" %}</p>
+    <h1>{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %}</h1>
+    <p class="text-2"><a href="{% url 'administration:grant_call' call.pk %}">{{ call }}</a> · {% include "grants/_estat.html" %}</p>
+  </header>
+  {% include "grants/_missatges.html" %}
+
+  <section class="targeta" aria-labelledby="titol-dades">
+    <h2 id="titol-dades">{% translate "Dades" %}</h2>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Responsable" %}</dt><dd>{{ application.responsible }}{% if can_prepare and application.status != "closed" %} · <a href="{% url 'administration:grant_responsible' application.pk %}">{% translate "Canvia'l" %}</a>{% endif %}</dd></div>
+      <div><dt>{% translate "Departament" %}</dt><dd>{{ application.department }}</dd></div>
+      <div><dt>{% translate "Tancament de la convocatòria" %}</dt><dd>{% if call.closes_on %}{{ call.closes_on|date:"d/m/Y" }}{% else %}{% translate "Oberta tot l'any" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Elegibilitat" %}</dt><dd>{% include "grants/_elegibilitat.html" %}</dd></div>
+      <div><dt>{% translate "Import demanat" %}</dt><dd>{% if amounts.amount_requested_cents %}<span class="import">{{ amounts.amount_requested_cents }}</span>{% else %}—{% endif %}</dd></div>
+      {% if application.submitted_on %}<div><dt>{% translate "Presentada" %}</dt><dd>{% blocktranslate with day=application.submitted_on|date:"d/m/Y" ref=application.submission_ref %}{{ day }}, registre {{ ref }}{% endblocktranslate %}</dd></div>{% endif %}
+      {% if application.expected_response_on %}<div><dt>{% translate "Resposta prevista" %}</dt><dd>{{ application.expected_response_on|date:"d/m/Y" }}</dd></div>{% endif %}
+      {% if amounts.amount_granted_cents %}<div><dt>{% translate "Import concedit" %}</dt><dd><span class="import">{{ amounts.amount_granted_cents }}</span></dd></div>{% endif %}
+      {% if application.closed_reason %}<div><dt>{% translate "Motiu del tancament" %}</dt><dd>{{ application.closed_reason }}</dd></div>{% endif %}
+    </dl>
+    {% if can_justify and application.status == "granted" or can_justify and application.status == "justified" %}<p><a class="boto" href="{% url 'administration:grant_justification' application.pk %}">{% translate "Justificació de l'ajut" %}</a></p>{% endif %}
+  </section>
+
+  {% if denial_notes %}
+    <section class="targeta" aria-labelledby="titol-denegacio">
+      <h2 id="titol-denegacio">{% translate "Observacions de la denegació anterior" %}</h2>
+      {% for note in denial_notes %}<p>{% blocktranslate with day=note.resolved_on|date:"d/m/Y" reason=note.reason improvements=note.improvements %}{{ day }}: {{ reason }}. Què caldria millorar: {{ improvements }}{% endblocktranslate %}</p>{% endfor %}
+    </section>
+  {% endif %}
+
+  <section class="targeta" aria-labelledby="titol-documents">
+    <h2 id="titol-documents">{% translate "Documents requerits" %}</h2>
+    <ul>
+      {% for document in documents %}
+        <li>{{ document.name }} {% if document.ready %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "A punt" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Per preparar" %}</span>{% endif %}
+          {% if editable %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="ready"><input type="hidden" name="document" value="{{ document.pk }}"><input type="hidden" name="ready" value="{% if document.ready %}0{% else %}1{% endif %}"><button class="boto boto-text boto-petit" type="submit">{% if document.ready %}{% translate "Treu la marca" %}{% else %}{% translate "Marca'l a punt" %}{% endif %}</button></form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li>{% translate "La convocatòria no en demana cap." %}</li>
+      {% endfor %}
+    </ul>
+    {% if editable %}
+      <form class="formulari" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_document">
+        <div class="camp">
+          <label for="document-nou">{% translate "Un altre document" %}</label>
+          <input type="text" id="document-nou" name="name" maxlength="200" required aria-describedby="ajuda-document-nou">
+          <p class="ajuda" id="ajuda-document-nou">{% translate "Només el nom. No hi escriguis dades personals." %}</p>
+        </div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Afegeix el document" %}</button></div>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if can_prepare and application.status == "detected" or can_prepare and application.status == "preparing" %}
+    <section class="targeta" aria-labelledby="titol-estat">
+      <h2 id="titol-estat">{% translate "Canvia l'estat" %}</h2>
+      {% if application.status == "detected" %}
+        {% if call.eligibility_status == "pending" %}<div class="avis avis-avis" role="note">{% translate "Abans de preparar-la, cal revisar l'elegibilitat a la fitxa de la convocatòria." %}</div>{% endif %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="prepare"><button class="boto boto-principal" type="submit">{% translate "Passa-la a «en preparació»" %}</button></form>
+      {% else %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="submit">
+          <h3>{% translate "Presentada a l'organisme" %}</h3>
+          {% include "accounts/_camp.html" with field=submit_form.submitted_on %}
+          {% include "accounts/_camp.html" with field=submit_form.submission_ref %}
+          {% include "accounts/_camp.html" with field=submit_form.amount_requested_cents %}
+          {% if not call.max_resolution_days %}{% include "accounts/_camp.html" with field=submit_form.expected_response_on %}{% endif %}
+          <p class="ajuda">{% translate "Cal que tots els documents requerits estiguin a punt." %}</p>
+          <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Marca-la presentada" %}</button></div>
+        </form>
+      {% endif %}
+      <form class="formulari" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close">
+        <div class="camp">
+          <label for="motiu-tancament">{% translate "Motiu per no presentar-la" %}</label>
+          <textarea id="motiu-tancament" name="reason" rows="2" maxlength="2000" required></textarea>
+        </div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Tanca-la sense presentar-la" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="targeta" aria-labelledby="titol-historia">
+    <h2 id="titol-historia">{% translate "Història" %}</h2>
+    <table class="taula">
+      <caption>{% translate "Cada canvi d'estat, del primer a l'últim." %}</caption>
+      <thead><tr><th scope="col">{% translate "Quan" %}</th><th scope="col">{% translate "Canvi" %}</th><th scope="col">{% translate "Motiu" %}</th><th scope="col">{% translate "Qui" %}</th></tr></thead>
+      <tbody>
+        {% for row in transitions %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.item.at|date:"d/m/Y H:i" }}</th>
+            <td data-etiqueta="{% translate 'Canvi' %}">{{ row.from }} → {{ row.to }}</td>
+            <td data-etiqueta="{% translate 'Motiu' %}">{{ row.item.reason|default:"—" }}</td>
+            <td data-etiqueta="{% translate 'Qui' %}">{{ row.item.actor.person }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">{% blocktranslate with day=application.created_at|date:"d/m/Y" %}Detectada el {{ day }}. Encara no ha canviat d'estat.{% endblocktranslate %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <p class="enllacos"><a href="{% url 'administration:grants' %}">{% translate "Torna a les convocatòries" %}</a></p>
+{% endblock %}

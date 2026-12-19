@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% translate "Hola," %}
+
+{% blocktranslate with when=when|date:"d/m/Y H:i" %}El {{ when }} el compte d'administrador «{{ username }}», creat fa poc per un altre administrador, ha fet el primer accés des de l'adreça IP {{ ip }}: ha canviat la contrasenya temporal, ha donat d'alta el doble factor i ara és actiu.{% endblocktranslate %}
+
+{% translate "Reps aquest avís perquè tens el rol administrador. Aquest correu no porta cap enllaç ni cap contrasenya." %}
+
+{% translate "Si ningú no esperava aquest accés, desactiva el compte des de «Comptes d'administrador», revisa el registre d'activitat i avisa la junta tan aviat com puguis." %}
+{% endautoescape %}

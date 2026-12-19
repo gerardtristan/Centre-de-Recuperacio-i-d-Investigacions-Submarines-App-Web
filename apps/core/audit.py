@@ -50,6 +50,8 @@ class Action:
     ROLE_REMOVED = "roles.removed"
     PERMISSION_CHANGED = "roles.permission_changed"  # RN-RP-08: una entrada per cel·la (T-RP-03)
     ADMIN_ACCOUNT_DISABLED = "accounts.admin_disabled"
+    ADMIN_ACCOUNT_CREATED = "accounts.admin_created"  # RN-M01-108 (P-1107): mai la contrasenya
+    ADMIN_ACCOUNT_ACTIVATED = "accounts.admin_activated"  # el primer accés (pendent → actiu)
     FILE_URL_ISSUED = "files.url_issued"
     FILE_DELETED = "files.deleted"
     FILE_OPENED = "files.opened"  # un fitxer xifrat desxifrat per la vista (T-M09-25a)

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{# T-M02-22b (C16; RN-M02-25 i 45): «Les meves activitats». Només les inscripcions de la persona del compte: estat, pagament pendent, calendari (.ics sense cap persona), certificat emès, blocs d'altres mòduls (el material del 03) i l'historial d'assistència. Cap dada d'altres participants. #}
+{# R18-10 (RN-M02-67): «Cancel·la la inscripció» o «Demana la baixa» a cada inscripció viva (no la de convidat). T-M02-22b (C16; RN-M02-25 i 45): «Les meves activitats». Només les inscripcions de la persona del compte: estat, pagament pendent, calendari (.ics sense cap persona), certificat emès, blocs d'altres mòduls (el material del 03) i l'historial d'assistència. Cap dada d'altres participants. #}
 {% block title %}{% translate "Les meves activitats" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
 {% block content %}
@@ -38,6 +38,7 @@
         {% if enrolment.status == "pending_payment" and enrolment.charge_id %}<a class="boto boto-principal" href="{% url 'payments:charge' enrolment.charge_id %}">{% translate "Paga-la" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.progress %}<a class="boto" href="{% url 'activities:enrolment_progress' enrolment.pk %}">{% translate "El meu progrés" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.certificate %}<a class="boto" href="{% url 'activities:enrolment_certificate' enrolment.pk %}">{% translate "Mira el certificat" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
+        {% if row.leave_requested %}<span class="estat estat-neutre">{% translate "Sol·licitud de baixa enviada" %}</span>{% elif row.leave %}<a class="boto" href="{% url 'activities:enrolment_cancel' enrolment.pk %}">{% if row.leave == "cancel" %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.live %}<a class="boto" href="{% url 'activities:enrolment_calendar' enrolment.pk %}">{% translate "Afegeix-la al calendari" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
       </div>
       {% for html in row.sections %}{{ html }}{% endfor %}

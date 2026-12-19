@@ -1,0 +1,32 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# P-1107 (RN-M01-108; decisió 126): resultat de crear un compte d'administrador. Aquesta resposta és l'única que porta la contrasenya temporal: no s'ha desat en clar enlloc, no és al registre, a cap correu ni a cap missatge, i la resposta va amb `Cache-Control: no-store` (`never_cache`). Un refresc no la torna a mostrar i, si el navegador restaura la pàgina amb «Enrere», credencial.js la treu. Qui crea el compte no la tria. Copiar-la: copia.js, propi, sense tercers (el text també es pot seleccionar). #}
+{% block cos_classe %}cos-estret{% endblock %}
+{% block title %}{% translate "Compte creat" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Comptes d'administrador" %}</p>
+  <h1>{% blocktranslate with username=account.login %}Compte {{ username }} creat{% endblocktranslate %}</h1>
+  <div class="avis avis-avis" role="alert"><strong>{% translate "Aquesta contrasenya només es mostra ara." %}</strong> {% translate "No es pot tornar a veure ni la pots triar tu. Si es perd, un altre administrador haurà de restablir el compte." %}</div>
+  <section class="targeta" aria-labelledby="temporal">
+    <h2 id="temporal">{% translate "Contrasenya temporal" %}</h2>
+    <p class="credencial" data-credencial><code>{{ credential }}</code></p>
+    <p data-credencial><button class="boto" type="button" data-copia="{{ credential }}" data-copiat="{% translate 'Contrasenya copiada' %}" hidden>{% translate "Copia la contrasenya" %}</button></p>
+    <p>
+      {% blocktranslate count hours=valid_hours trimmed %}
+        Caduca d'aquí a {{ hours }} hora. En entrar per primera vegada, la persona haurà de canviar-la i donar d'alta el doble factor.
+      {% plural %}
+        Caduca d'aquí a {{ hours }} hores. En entrar per primera vegada, la persona haurà de canviar-la i donar d'alta el doble factor.
+      {% endblocktranslate %}
+      {% translate "Dona-la a la persona en persona o per un canal segur. No l'enviïs mai per correu." %}
+    </p>
+  </section>
+  <dl class="dades-soci">
+    <div><dt>{% translate "Persona" %}</dt><dd>{{ person_name }}</dd></div>
+    <div><dt>{% translate "Nom d'usuari" %}</dt><dd><span class="codi">{{ account.login }}</span></dd></div>
+    <div><dt>{% translate "Estat" %}</dt><dd>{% translate "Pendent del primer accés" %}</dd></div>
+    <div><dt>{% translate "Rols" %}</dt><dd>{% for role in roles %}{{ role }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+  </dl>
+  <script src="{% static 'js/copia.js' %}" defer></script>
+  <script src="{% static 'js/credencial.js' %}" defer></script>
+  <p class="enllacos"><a href="{% url 'administration:accounts' %}">{% translate "Tornar als comptes" %}</a></p>
+{% endblock %}

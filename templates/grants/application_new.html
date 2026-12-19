@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# T-M09A-19 (AJ4; P-M09A-A, pas 2): crear una sol·licitud «detectada» des d'una convocatòria. Sense wireframe propi; només components existents. Seguretat: AJ4 al servidor (sense, «no trobat»), POST amb CSRF; la Junta només es pot triar a si mateixa (abast «les que en sigui responsable») i el servei ho torna a comprovar. La llista de responsables només té noms de qui pot ser-ho. Cap dada personal de socis ni participants. #}
+{% block title %}{% translate "Sol·licitud nova" %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Ajuts" %}</p>
+    <h1>{% translate "Sol·licitud nova" %}</h1>
+    <p class="text-2">{{ call }}</p>
+  </header>
+  {% include "grants/_missatges.html" %}
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res." %}</strong> {{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <p class="ajuda">{% translate "La sol·licitud neix «detectada», amb els documents que demana la convocatòria." %}</p>
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Crea la sol·licitud" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:grant_call' call.pk %}">{% translate "Cancel·la" %}</a>
+    </div>
+  </form>
+{% endblock %}

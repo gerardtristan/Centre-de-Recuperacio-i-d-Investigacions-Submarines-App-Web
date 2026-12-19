@@ -21,16 +21,18 @@ Les pàgines d'impressió i les descàrregues són a `views/reports.py` (T-M02-2
 import hashlib
 from dataclasses import dataclass
 
+from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit
 from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
-from apps.core.permissions import scope_for
+from apps.core.permissions import has_perm, scope_for
 from apps.licences import services as licences
+from apps.members import roster
 from apps.members.roster import to_csv
 
-from . import certifications, permissions
+from . import certifications, permissions, requirements
 from . import enrolment as enrolments
 from .models import Activity, Enrolment
 
@@ -57,10 +59,25 @@ def _member_id(person):
     return getattr(person, "member", None) and person.member.pk
 
 
+def _requirements(row) -> str:
+    """Què faltava en inscriure's i, si algú ho ha acceptat (R18-08; RN-M02-65), per qui i quan."""
+    text = row.requirements_warning.replace("\n", "; ")
+    if row.requirements_accepted_at is None:
+        return text
+    accepted = _("Requisits acceptats per %(who)s, %(day)s.") % {
+        "who": _name(row.requirements_accepted_by.person),
+        "day": timezone.localdate(row.requirements_accepted_at).strftime("%d/%m/%Y"),
+    }
+    return f"{text} {accepted}".strip()
+
+
 def participants_table(activity, *, viewer, request=None):
-    """Capçaleres, files i, de cada fila, el soci de la persona o `None` (per enllaçar la fitxa)."""
+    """Capçaleres, files, de cada fila el soci de la persona o `None` (per enllaçar la fitxa) i
+    les inscripcions, en el mateix ordre (per a les accions de la fila)."""
     permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
-    rows = Enrolment.objects.filter(activity=activity).select_related("person__member")
+    rows = Enrolment.objects.filter(activity=activity).select_related(
+        "person__member", "requirements_accepted_by__person"
+    )
     rows = rows.order_by("person__last_name", "person__first_name", "id")
     if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
         headers = [_("Nom"), _("Titulacions"), _("Llicència vigent")]
@@ -73,28 +90,66 @@ def participants_table(activity, *, viewer, request=None):
             ]
             for row in rows
         ]
-        return [str(h) for h in headers], body, [_member_id(row.person) for row in rows]
+        return [str(h) for h in headers], body, [_member_id(row.person) for row in rows], rows
     show_price = permissions.can(viewer, permissions.INCOME, write=False)
     headers = [_("Nom"), _("Inscripció"), _("Posició a la llista d'espera"), _("Canal"),
                _("Requisits per revisar")]  # fmt: skip
     if show_price:
         headers += [_("Preu (cèntims)"), _("Tipus de preu")]
-    body, people = [], []
+    body, people, enrolled = [], [], []
     for row in rows.exclude(status__in=Enrolment.ENDED):
         cells = [
             _name(row.person), row.get_status_display(), row.waitlist_position or "",
-            row.get_channel_display(), row.requirements_warning.replace("\n", "; "),
+            row.get_channel_display(), _requirements(row),
         ]  # fmt: skip
         if show_price:
             cells += [row.price_cents, row.get_price_kind_display()]
         body.append(cells)
         people.append(_member_id(row.person))
-    return [str(h) for h in headers], body, people
+        enrolled.append(row)
+    return [str(h) for h in headers], body, people, enrolled
+
+
+@dataclass(frozen=True)
+class ParticipantCard:
+    """La fitxa resumida d'un participant (R18-03; P-1114): només el que cal per decidir."""
+
+    name: str
+    member_pk: int
+    member_type: str
+    certifications: list[str] | None  # `None`: qui mira no té AC29 (no se'n diu res)
+    requirements: tuple[requirements.Check, ...]
+
+
+def participant_card(activity, enrolment_id, *, viewer, request=None) -> ParticipantCard:
+    """La fitxa d'una inscripció viva d'`activity` per al diàleg de la llista de participants.
+    Permís: AC20 amb l'objecte (com la llista) i `members.list`, el mateix que protegeix l'enllaç a
+    la fitxa del soci. Sense algun dels dos, o si la persona no té fitxa de soci (un convidat),
+    «no trobat». Mai document, data de naixement, adreça ni telèfon; les titulacions, només amb
+    AC29 (dada personal)."""
+    permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
+    if not has_perm(viewer, roster.LIST):
+        raise Http404
+    rows = Enrolment.objects.filter(activity=activity, pk=enrolment_id)
+    rows = rows.exclude(status__in=Enrolment.ENDED).select_related("person__member__type")
+    if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
+        rows = rows.filter(status=S.CONFIRMED)  # com la llista: l'instructor, només els confirmats
+    row = rows.first()
+    member = row and getattr(row.person, "member", None)
+    if not member:
+        raise Http404
+    held = None
+    if permissions.can(viewer, permissions.CERTIFICATIONS, write=False):
+        held = [str(c) for c in certifications.of(row.person)]
+    return ParticipantCard(
+        name=_name(row.person), member_pk=member.pk, member_type=member.type.name,
+        certifications=held, requirements=requirements.check(activity, row.person).checks,
+    )  # fmt: skip
 
 
 def participants_report(activity, *, viewer, request=None) -> tuple[list[str], list[list]]:
     """Capçaleres i files de l'informe de participants que `viewer` pot veure."""
-    headers, body, _people = participants_table(activity, viewer=viewer, request=request)
+    headers, body, *_rest = participants_table(activity, viewer=viewer, request=request)
     return headers, body
 
 

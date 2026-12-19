@@ -36,6 +36,7 @@ BASE_ROUTES = {
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
+    "administration:account_create": ((("core.accounts.manage", READ),),),  # M3 (R18-11, P-1107)
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
@@ -259,6 +260,8 @@ ENTRIES = (
             # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
             "administration:activity_participants",
             "administration:activity_schedule",
+            "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
+            "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
             "administration:activity_margin",
             "administration:activity_margin_planned",
             "administration:activity_margin_close",
@@ -269,7 +272,11 @@ ENTRIES = (
     (
         "administration:places",
         _("Llocs"),
-        ("administration:place_add", "administration:place_detail"),
+        (
+            "administration:place_add",
+            "administration:place_detail",
+            "administration:equipment_centre_prices",
+        ),
     ),  # T-M02-39; text i lloc per revisar amb DISSENY
     (
         "administration:catalogue",
@@ -352,7 +359,18 @@ ENTRIES = (
     (
         "administration:grants_calendar",
         _("Calendari d'ajuts"),
-        ("administration:grant_justification", "administration:grant_responsible"),
+        (
+            "administration:grant_justification",
+            "administration:grant_responsible",
+            "administration:grants",  # T-M09A-18: convocatòries (l'entrada pròpia, DISSENY)
+            "administration:grant_call_new",
+            "administration:grant_call",
+            "administration:grant_call_edit",
+            "administration:grant_call_copy",
+            "administration:grant_call_eligibility",  # T-M09A-19
+            "administration:grant_application_new",
+            "administration:grant_application",
+        ),
     ),  # T-M09A-05, 10c i 17 (T-DX-199); lloc: DISSENY
     (
         "administration:treasury_accounts",
@@ -459,6 +477,7 @@ ENTRIES = (
             "administration:account_deactivate",  # T-RP-02d
         ),
     ),
+    ("administration:account_create", _("Crea un compte d'administrador"), ()),  # R18-11 (P-1107)
     ("administration:orphans", _("Sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
@@ -553,6 +572,7 @@ GROUPS = (
             "administration:locked_data",
             "administration:website_contact_blocked",  # T-DX-214
             "administration:accounts",
+            "administration:account_create",  # R18-11 (P-1107)
             "administration:orphans",
             "administration:permission_matrix",
             "administration:audit_log",

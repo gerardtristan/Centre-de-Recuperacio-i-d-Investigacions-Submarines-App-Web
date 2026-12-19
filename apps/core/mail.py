@@ -111,6 +111,7 @@ TEMPLATE_PRIORITIES = {
     "termini-pagament": _Priority.CONFIRMATION,  # RN-M02-08 i 19 (T-M02-21b)
     "oferta-placa": _Priority.CONFIRMATION,  # RN-M02-09 i 19 (T-M02-21b)
     "cancellacio-inscripcio": _Priority.CONFIRMATION,  # RN-M02-12, 13 i 19 (T-M02-21b)
+    "sollicitud-baixa-activitat": _Priority.CONFIRMATION,  # RN-M02-67, a qui inscriu a mà (R18-10)
     "canvi-programa": _Priority.CONFIRMATION,  # RN-M02-18, CA-M02-20 (T-M02-21b)
     "missatge-activitat": _Priority.CONFIRMATION,  # AC15, als inscrits (T-M02-21b)
     "resultat-curs": _Priority.CONFIRMATION,  # P-M02-F pas 5, a l'alumne (T-M02-21)
@@ -125,6 +126,7 @@ TEMPLATE_PRIORITIES = {
     "avis-canvi-rol": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-02)
     "avis-canvi-permisos": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-03)
     "avis-desactivacio-admin": _Priority.CONFIRMATION,  # RN-RP-20 (T-RP-02d)
+    "avis-compte-activat": _Priority.CONFIRMATION,  # RN-M01-108 (R18-11)
     "restabliment-doble-factor": _Priority.CONFIRMATION,  # P-52 (081, punt 24; T-M01-51)
     "esborrat-fet": _Priority.CONFIRMATION,  # RGPD (T-M01-22)
     "esborrat-rebutjat": _Priority.CONFIRMATION,
