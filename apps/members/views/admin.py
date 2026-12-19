@@ -14,6 +14,7 @@ CSRF, registre de la prova i numeració).
   fitxer complet i si no s'ha rebutjat per IBAN. La pantalla només fa servir `summary()`.
 """
 
+import datetime
 from collections import Counter
 
 from django.contrib import messages
@@ -25,6 +26,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -32,7 +34,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
-from apps.core.models import Charge
+from apps.core.models import Charge, ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
     permission_required,
@@ -53,8 +55,8 @@ from apps.members import (
 from apps.members import birth_date as birth_date_rules
 from apps.members.fee_rules import local_today
 from apps.members.forms import LEGAL_LABELS, JoinForm
-from apps.members.imports import cluber
-from apps.members.models import AnnualFee, Member, MemberRequest
+from apps.members.imports import cluber, final
+from apps.members.models import AnnualFee, Member, MemberCard, MemberRequest
 from apps.members.services import OwnMemberChange
 from apps.members.views.public import PREVIEW, render_preview
 
@@ -136,6 +138,8 @@ def _protected(request, handler):
         return _page(request, reception=problem, status=status, recorded=True)
 
     data = files[0].read()
+    if request.POST.get("accio") == "importa":
+        return _confirm(request, data)
     summary = cluber.preview(data).summary()
     rejected = summary["rejected"]
     # 079 (A-26, P-65 punt 1): l'empremta registrada és la canònica de les columnes llegides,
@@ -151,15 +155,148 @@ def _record(request, rejected, counts=None, sha256=None):
     audit.record(audit.Action.CLUBER_PREVIEW, actor=request.user, details=details, request=request)
 
 
-def _page(request, *, summary=None, reception=None, status=200, recorded=False):
+def _page(
+    request,
+    *,
+    summary=None,
+    reception=None,
+    status=200,
+    recorded=False,
+    closed=False,
+    done=None,
+    refused=None,
+):
     context = {
         "summary": summary,
         "reception": RECEPTION_MESSAGES.get(reception),
         "recorded": recorded,
+        "closed": closed,
+        "allowed": final.is_allowed(),
+        "batches": ImportBatch.objects.filter(
+            kind=ImportBatch.Kind.CLUBER, confirmed_at__isnull=False
+        ).order_by("-pk"),
     }
     if summary:
         context.update(_display(summary))
+        context["decisions"] = _decisions(summary)
+        context["document_types"] = Person.DocumentType.choices
+    if refused:
+        context["refused"] = final.MESSAGES[refused.code]
+        context["refused_rows"] = refused.rows
+    if done:
+        context["done"] = done
+        context["cards"] = MemberCard.objects.filter(member__import_batch=done).count()
+        context["not_imported"] = [
+            (line.row, line.get_result_display(), [final.MESSAGES[c] for c in line.codes])
+            for line in done.lines.exclude(result=ImportLine.Result.NEW).order_by("row")
+        ]
     return render(request, "members/cluber_preview.html", context, status=status)
+
+
+# --- Importació final (ENC-001, T-M05a-20; CA-M01-22, CA-M01-23 i CA-M05a-16) -----------------
+# Torna a llegir el mateix fitxer (no se'n desa cap còpia, 085 G-3) i exigeix l'empremta de la
+# prova. Tancada per `CLUBER_FINAL_IMPORT_ALLOWED`: llavors no crida el servei ni escriu res.
+FIXABLE = {"id_document_type", "last_renewal"}
+
+
+def _confirm(request, data):
+    if not final.is_allowed():
+        return _page(request, closed=True, status=403)
+    try:
+        batch = final.confirm(
+            data,
+            by=request.user,
+            file_sha256=request.POST.get("empremta", ""),
+            **_choices(request.POST),
+        )
+    except final.FinalImportBlocked:
+        return _page(request, closed=True, status=403)
+    except final.FinalImportRefused as error:
+        return _page(request, summary=cluber.preview(data).summary(), refused=error, status=400)
+    return _page(request, done=batch)
+
+
+def _choices(post):
+    """Decisions per registre: «exclou», «tipus-N» (079, A-25) i «data-N» (097, punt 1)."""
+    try:
+        excluded = {int(n) for n in post.getlist("exclou")}
+    except ValueError as error:
+        raise final.FinalImportRefused("excluded_row_unknown") from error
+    types, dates = {}, {}
+    for key, value in post.items():
+        prefix, _dash, row = key.partition("-")
+        if not (value and row.isdigit()) or int(row) in excluded:
+            continue
+        if prefix == "tipus":
+            types[int(row)] = value
+        elif prefix == "data":
+            try:
+                dates[int(row)] = datetime.date.fromisoformat(value)
+            except ValueError as error:
+                raise final.FinalImportRefused("renewal_date_invalid", (int(row),)) from error
+    return {"excluded_rows": excluded, "document_types": types, "renewal_dates": dates}
+
+
+def _decisions(summary):
+    """Files que no s'importen soles (les de baixa a Cluber queden excloses soles): s'han
+    d'excloure, o posar-hi el tipus de document o la data de renovació si és l'únic que falta."""
+    out = []
+    for row in summary["rows"]:
+        clean = row["identity"] == "new" and not row["errors"]
+        if row["left_in_cluber"] or (clean and not row["pending"]):
+            continue
+        fixable = clean and set(row["pending"]) <= FIXABLE
+        out.append(
+            {
+                "row": row["row"],
+                "what": [
+                    *(
+                        [IDENTITY_LABELS[row["identity"]]]
+                        if row["identity"] in IDENTITY_LABELS
+                        else []
+                    ),
+                    *(cluber.MESSAGES[c] for c in (*row["errors"], *row["pending"])),
+                ],
+                "type": fixable and "id_document_type" in row["pending"],
+                "date": fixable and "last_renewal" in row["pending"],
+            }
+        )
+    return out
+
+
+IDENTITY_LABELS = {
+    "matching": _("Coincideix amb una persona de la plataforma: no s'importa."),
+    "ambiguous": _("Pot coincidir amb més d'una persona: no s'importa."),
+}
+
+
+@never_cache
+@require_POST
+@permission_required(final.PERMISSION)
+def cluber_undo_view(request, pk):
+    """Desfà la importació final, amb motiu (CA-M01-108); el servei ho torna a comprovar tot."""
+    batch = get_object_or_404(ImportBatch, pk=pk, kind=ImportBatch.Kind.CLUBER)
+    try:
+        count = final.undo(
+            batch, by=request.user, reason=request.POST.get("motiu", ""), request=request
+        )
+    except final.FinalImportBlocked as error:
+        messages.error(request, str(error))
+    except final.FinalImportRefused as error:
+        messages.error(request, final.MESSAGES[error.code])
+    else:
+        messages.success(
+            request,
+            ngettext(
+                "Importació desfeta: %(count)s soci ha passat a baixa.",
+                "Importació desfeta: %(count)s socis han passat a baixa.",
+                count,
+            )
+            % {"count": count},
+        )
+    response = redirect("administration:cluber_preview")
+    response.status_code = 303
+    return response
 
 
 def _display(summary):
