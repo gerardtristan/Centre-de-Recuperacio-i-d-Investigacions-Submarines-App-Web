@@ -72,7 +72,7 @@ def test_money_is_in_three_groups_by_job():
         "administration:payments_campaign",
     )
     assert "administration:bank_statement" in group("Tresoreria")
-    assert "administration:bank_statement" not in group("Importacions")
+    assert "Importacions" not in labels
     assert group("Despeses i ajuts") == (
         "administration:expense_new",
         "administration:expenses_without_invoice",
@@ -97,4 +97,30 @@ def test_guest_links_are_with_the_people_and_the_security_group_is_access():
     assert "administration:guest_links" not in group("Accés i RGPD")
     assert "Seguretat i RGPD" not in group_labels()
     assert "administration:permission_matrix" in group("Accés i RGPD")
+
+
+def test_the_types_and_the_cluber_proof_are_configuration():
+    """T-DX-326: els tipus de soci, els tipus i preus de llicència i la prova d'importació de
+    Cluber són a «Configuració»; el grup d'una sola entrada «Importacions» ja no hi és."""
+    configuration = group("Configuració")
+    for name in (
+        "administration:membership_types",
+        "administration:licences_prices",
+        "administration:cluber_preview",
+    ):
+        assert name in configuration, name
+        assert name not in group("Socis"), name
+    assert "Importacions" not in group_labels()
+
+
+def test_the_settings_index_lists_the_types_with_the_other_configuration(
+    login_as,
+    make_admin,  # noqa: F811
+):
+    """T-DX-326: l'índex d'ajustos i el menú tenen la mateixa llista (`settings_extras`)."""
+    client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
+    page = client.get(reverse("administration:settings")).content.decode()
+    main = page[page.index("<main") : page.index("</main>")]
+    for name in ("membership_types", "licences_prices", "cluber_preview"):
+        assert f'href="{reverse(f"administration:{name}")}"' in main, name
 

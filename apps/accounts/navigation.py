@@ -246,7 +246,7 @@ ENTRIES = (
             "administration:licences_confirm",
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
-    ("administration:licences_prices", _("Llicències: tipus i preus"), ()),  # T-M06-02 (v2)
+    ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
     (
         "administration:activities",
         _("Cursos i sortides"),
@@ -431,7 +431,7 @@ ENTRIES = (
         _("Extracte bancari"),
         ("administration:bank_statement_confirm", "administration:bank_statement_undo"),
     ),
-    ("administration:cluber_preview", _("Importació de Cluber: prova"), ()),
+    ("administration:cluber_preview", _("Importació de Cluber (prova)"), ()),
     (
         "administration:guest_links",
         _("Enllaços de convidat"),
@@ -500,10 +500,8 @@ GROUPS = (
             "administration:member_requests",
             "administration:licence_bulk_confirm",
             "administration:licences",
-            "administration:licences_prices",
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
             "administration:guest_links",  # T-DX-325: de «Seguretat i RGPD»; envia la secretaria
-            "administration:membership_types",
         ),
     ),
     (
@@ -559,11 +557,6 @@ GROUPS = (
         ),
     ),
     (
-        _("Importacions"),
-        "upload",
-        ("administration:cluber_preview",),
-    ),
-    (
         _("Accés i RGPD"),  # T-DX-325: abans «Seguretat i RGPD»
         "shield-check",
         (
@@ -598,6 +591,9 @@ GROUPS = (
         (
             "administration:settings",
             "administration:legal_texts",  # T-DX-236 (P1-10)
+            "administration:membership_types",  # T-DX-326: de «Socis»
+            "administration:licences_prices",  # T-DX-326: de «Socis»
+            "administration:cluber_preview",  # T-DX-326: del grup «Importacions», que desapareix
             "administration:previews:index",
         ),
     ),

@@ -157,7 +157,6 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
             "Cobraments",
             "Tresoreria",
             "Despeses i ajuts",
-            "Importacions",
             "Accés i RGPD",
             "Web pública",  # T-DX-140 a 145
             "Configuració",  # T-DX-236 (P1-10)

@@ -101,3 +101,18 @@ def test_access_and_rgpd_and_guest_links(page, live_server, transactional_db, re
     assert "Enllaços de convidat" in menu["Socis"]
     assert menu["Accés i RGPD"][0] == "Sol·licituds RGPD"
 
+
+def test_the_types_are_configuration(page, live_server, transactional_db, request):
+    """T-DX-326: «Tipus de soci», «Tipus i preus de llicència» i «Importació de Cluber (prova)»
+    són a «Configuració»; ja no hi ha el grup «Importacions»."""
+    admin = make_admin("admin.fasea", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    sidebar = shoot_menu(page, live_server, request, "menu-configuracio")
+    menu = groups_and_entries(sidebar)
+    assert "Importacions" not in menu
+    assert menu["Configuració"][:2] == ["Ajustos", "Textos legals"]
+    assert {"Tipus de soci", "Tipus i preus de llicència", "Importació de Cluber (prova)"} <= set(
+        menu["Configuració"]
+    )
+    assert "Tipus de soci" not in menu["Socis"]
+
