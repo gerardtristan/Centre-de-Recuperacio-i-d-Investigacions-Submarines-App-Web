@@ -60,7 +60,12 @@ def participants_view(request, pk):
     rows = [list(zip(headers, cells, strict=True)) for cells in rows]
     # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.
     linked = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
-    links = [linked and pk for pk in member_ids]
+    links = [
+        linked
+        and pk
+        and reverse("administration:activity_participant_card", args=[activity.pk, e.pk])
+        for pk, e in zip(member_ids, enrolments, strict=True)
+    ]  # R18-03: el nom obre la fitxa resumida (diàleg); el servei torna a comprovar el permís
     # R18-08 (RN-M02-65; AC30): «Accepta els requisits», només amb el permís i a qui li'n falten.
     # Amagar el botó no és el control: la pantalla i el servei tornen a comprovar AC30.
     accept = can(request.user, REQUIREMENTS_ACCEPT, activity)
@@ -77,6 +82,20 @@ def participants_view(request, pk):
         "has_actions": any(accept_urls),
     }
     return render(request, "activities/report_participants.html", context)
+
+
+@never_cache
+@permission_required(REPORTS)
+@require_GET
+def participant_card_view(request, pk, enrolment_pk):
+    """R18-03 (P-1114): la fitxa resumida d'un participant. Amb HTMX, només el diàleg; sense, la
+    pàgina sencera (el mateix permís i la mateixa vista: el diàleg no és cap control)."""
+    activity = get_object_or_404(Activity, pk=pk)
+    card = reports.participant_card(activity, enrolment_pk, viewer=request.user, request=request)
+    context = {"activity": activity, "card": card}
+    if request.headers.get("HX-Request"):
+        return render(request, "activities/_participant_card.html", context)
+    return render(request, "activities/participant_card.html", context)
 
 
 @never_cache
