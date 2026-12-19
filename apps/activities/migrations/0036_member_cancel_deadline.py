@@ -26,6 +26,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("activities", "0034_enrolment_requirements_acceptance")]
+    dependencies = [("activities", "0035_research_document_activity")]
 
     operations = [migrations.RunPython(load, unload)]
