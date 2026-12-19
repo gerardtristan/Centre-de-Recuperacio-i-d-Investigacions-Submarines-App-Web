@@ -1,4 +1,4 @@
-"""T-DX-310: al menú de «Socis», «Carnets físics» (decisió 119, només amb l'interruptor encès) i
+"""T-DX-310: al menú de «Persones», «Carnets físics» (decisió 119, només amb l'interruptor encès) i
 «Importació de titulacions» (AC29 amb edició). Amagar-los no és el control: les vistes tornen a
 exigir el permís i, la dels carnets, l'interruptor. Només dades inventades."""
 
@@ -34,6 +34,6 @@ def test_the_secretary_reaches_both_screens_from_the_menu(
 def test_with_the_switch_off_the_cards_entry_is_not_offered(page, live_server, transactional_db):
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
-    menu_entry(page, "Importació de titulacions")  # obre el grup «Socis»
+    menu_entry(page, "Llistat de socis")  # obre el grup «Persones»
     sidebar = page.locator("#barra-lateral")
     expect(sidebar.get_by_role("link", name="Carnets físics")).to_have_count(0)

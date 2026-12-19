@@ -26,6 +26,11 @@
   <div class="lateral-compte">
     <span class="codi">{{ admin_nav.username }}</span>
     <span class="lateral-estat">{% if admin_nav.totp_active %}{% translate "Compte d'administrador · TOTP actiu" %}{% else %}{% translate "Compte d'administrador · TOTP no activat" %}{% endif %}</span>
+    {# T-DX-314 (document del propietari, p. 4): l'aparença és una preferència del dispositiu i és a tot arreu, al peu de la barra, no al final de l'inici. #}
+    <details class="lateral-aparenca">
+      <summary><span aria-hidden="true">◐</span> {% translate "Aparença" %}</summary>
+      {% include "_selector_tema.html" %}
+    </details>
     <form method="post" action="{% url 'administration:logout' %}">
       {% csrf_token %}
       <button class="boto boto-petit" type="submit">{% translate "Surt" %}</button>

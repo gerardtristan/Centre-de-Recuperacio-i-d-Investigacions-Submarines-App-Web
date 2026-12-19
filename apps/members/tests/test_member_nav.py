@@ -61,15 +61,17 @@ def test_the_bar_shows_activities_also_in_production(login_as, settings):
     assert labels == ["Inici", "Activitats", "Més", "Carnet", "Quotes"]
     assert f'href="{reverse("activities:mine")}"' in bar
     # Sense quota, ni «Paga ara» ni «Demana un carnet nou» (la regla de la pàgina del carnet), i
-    # sense cap de les dues, la fletxa del QR no hi és.
+    # sense cap de les dues, només hi ha «Mostra el QR» (T-DX-312: l'acció és un enllaç directe).
     assert "Paga ara" not in html and "Demana un carnet nou" not in html
-    assert "ramillete-qr-mes" not in html and "Mostra el QR" in html
+    assert "ramillete-qr-accio" not in html and "Mostra el QR" in html
     fee = add_fee(member)
     html = client.get(reverse("core:home")).content.decode()
     assert "Paga ara" in html and "Demana un carnet nou" not in html
+    assert html.count("ramillete-qr-accio") == 1
     pay(fee)
     html = client.get(reverse("core:home")).content.decode()
     assert "Paga ara" not in html and "Demana un carnet nou" in html
+    assert html.count("ramillete-qr-accio") == 1
 
 
 def test_a_personal_account_without_member_sees_only_its_own_entries(login_as, personal_account):

@@ -42,7 +42,9 @@ def test_the_board_writes_and_publishes_a_question(page, live_server, transactio
     page.get_by_role("button", name="Crea el tema").click()
     expect(page.get_by_text("Tema creat.")).to_be_visible()
     page.locator("main").get_by_role("link", name="Pregunta nova").click()
-    page.get_by_label("Tema").select_option(label="Quotes")
+    page.get_by_label("Tema", exact=True).select_option(
+        label="Quotes"
+    )  # T-DX-314: el selector d'aparença també és «Tema»
     page.get_by_label("Pregunta").fill("Quan es paga la quota?")
     page.get_by_label("Resposta").fill("Al gener (inventat).")
     page.get_by_role("button", name="Desa", exact=True).click()

@@ -883,11 +883,30 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-01b](R18-01b.md) | Arreglos de la revisió de captures de les #821, #830, #837 i #840: cel·la buida de participants al mòbil, frase de «fitxers» de l'alta i nom a la pestanya, botó «Importa un extracte», estat buit de quotes i «El de l'ajust general (Avís)» al catàleg | 18/12/2026 22:35 | b1a543f5 | 5 unitàries noves, 5 e2e noves | [A comprovar] |
 | [R18-07](R18-07.md) | Els nivells de la fitxa del catàleg són una llista editable i els requisits (edat mínima, titulació prèvia i llicència) es copien al curs (P-1103, RN-M02-64; `activities/0032`) | 18/12/2026 22:50 | (vegeu la PR) | 10 unitàries noves, 3 adaptades i 1 e2e | [A comprovar] |
 | [R18-09](R18-09.md) | El soci declara una titulació (agència, nivell i any, sense foto) i queda pendent de verificar; la secretaria fa una homologació a mà d'una sola persona (P-1105, RN-M02-66) | 18/12/2026 22:55 | (vegeu la PR) | 23 unitàries noves i 2 e2e | [A comprovar] |
+| [T-DX-312](T-DX-312.md) | El menú del carnet porta directament a la pàgina | 18/12/2026 23:08 | e6975644 | e2e nova | [A comprovar] |
+| [T-DX-313](T-DX-313.md) | La matriu de permisos: el «Sí» amb color i marca | 18/12/2026 23:32 | 91990792 | e2e nova | [A comprovar] |
+| [T-DX-314](T-DX-314.md) | L'inici d'administració amb botons i l'aparença a la barra lateral | 19/12/2026 00:05 | 74561791 | e2e nova | [A comprovar] |
+| [T-DX-315](T-DX-315.md) | L'element on porta un avís o un enllaç es ressalta | 19/12/2026 00:05 | c9d65d7f | e2e nova | [A comprovar] |
+| [T-DX-316](T-DX-316.md) | Marca de versió al peu, només a la demo i al staging | 18/12/2026 23:59 | 410bd7a8 | e2e nova | [A comprovar] |
+| [T-DX-318](T-DX-318.md) | La pastilla «Tancada a inscripcions» en una sola línia | 18/12/2026 23:58 | 9a5d3445 | e2e nova | [A comprovar] |
+| [T-DX-319](T-DX-319.md) | L'entrada d'administració sense el menú ni el peu de la web pública | 18/12/2026 23:58 | 5e7f9910 | e2e nova | [A comprovar] |
+| [T-DX-320](T-DX-320.md) | Caselles, resums i camí d'almenys 24 px al mòbil | 18/12/2026 23:59 | f8188802 | e2e nova | [A comprovar] |
+| [T-DX-317](T-DX-317.md) | Amb tres pestanyes obertes la pàgina ja no s'eixampla al mòbil | 19/12/2026 00:08 | 0a6b84b1 | e2e nova | [A comprovar] |
 | [R18-11](R18-11.md) | Crear comptes d'administrador des de l'app (P-1107, RN-M01-108): contrasenya temporal generada i mostrada una sola vegada, TOTP del creador, nota, registre, i primer accés amb canvi de contrasenya i doble factor obligatoris (decisió 126, punt 3) | 18/12/2026 23:39 | f3cf15be, 3158cd32, 1b3ccd6f | 85 unitàries (una amb fils) i 3 e2e noves | [A comprovar] |
 | [R18-15](R18-15.md) | Sortida de medi ambient: tres blocs al formulari de resultats, adjunts privats (PDF) i pàgina agregada filtrada per projecte i any, amb ordre i totals (P-1111, decisió 126; `activities/0034`) | 18/12/2026 23:48 | 931cced5 | 21 unitàries noves, 2 e2e noves, 2 adaptades | [A comprovar] |
 | [R18-08](R18-08.md) | «Accepta els requisits» a la fila de cada participant, amb motiu obligatori i registre; permís nou AC30 (P-1104, RN-M02-65; `activities/0034`, `core/0111`) | 19/12/2026 00:15 | 5e14faa4 | 12 unitàries (18 casos) i 2 e2e | [A comprovar] |
 | [R18-06](R18-06.md) | Preu base per sortida del centre de busseig, tercer nivell del preu estàndard d'una sortida després del de l'activitat i el del lloc (P-1100, RN-M02-61; `equipment/0013`) | 19/12/2026 00:19 | (vegeu la PR) | 33 unitàries noves i 1 e2e | [A comprovar] |
+| [T-DX-321](T-DX-321.md) | «Les meves activitats» ensenya sempre l'enllaç al catàleg | 19/12/2026 02:09 | 6f900802 | e2e nova | [A comprovar] |
+| [T-DX-322](T-DX-322.md) | El menú té un grup «Material» | 19/12/2026 02:17 | f9d50d55 | e2e nova | [A comprovar] |
+| [T-DX-323](T-DX-323.md) | «Importació de titulacions» és a «Activitats» | 19/12/2026 02:23 | f4785386 | e2e nova | [A comprovar] |
+| [T-DX-324](T-DX-324.md) | Els diners del menú, en tres grups per feina | 19/12/2026 02:30 | 8f6bba3a | e2e nova | [A comprovar] |
+| [T-DX-325](T-DX-325.md) | «Accés i RGPD» i els enllaços de convidat amb les persones | 19/12/2026 02:33 | f4454d6d | e2e nova | [A comprovar] |
+| [T-DX-326](T-DX-326.md) | Els tipus i la prova de Cluber són a «Configuració» | 19/12/2026 02:39 | cead9282 | e2e nova | [A comprovar] |
+| [T-DX-327](T-DX-327.md) | Tres noms que es confonien, aclarits | 19/12/2026 02:46 | ece1ca27 | e2e nova | [A comprovar] |
+| [T-DX-328](T-DX-328.md) | El grup «Socis» és «Persones»; el menú, en nou grups | 19/12/2026 02:53 | 640ccd1d | e2e nova | [A comprovar] |
 | [T-M09A-18](T-M09A-18.md) | Ajuts: llista de convocatòries, alta i edició, fitxa i còpia a l'edició següent (ordre del propietari del 18/12/2026) | 18/12/2026 22:25 | 766e9725, 8811dd1f | 10 unitàries noves i 1 e2e | [A comprovar] |
 | [R18-10](R18-10.md) | El soci cancel·la una inscripció des de «Les meves activitats» (sense pagament o fins a un nombre de dies abans, ajust) o, fora de termini, demana la baixa; amb pagament, només una proposta de devolució (P-1106, RN-M02-67, VC-73; `activities/0035`, `core/0112`) | 19/12/2026 00:54 | 64cf44d6 | 18 unitàries (26 casos) i 2 e2e | [A comprovar] |
 | [R18-03](R18-03.md) | El nom d'un participant obre una fitxa resumida en un diàleg (tipus de soci, titulacions amb AC29 i requisits), amb el permís comprovat al servidor (P-1114, decisió 126) | 19/12/2026 01:00 | 3885f833 | 11 unitàries noves i 2 e2e | [A comprovar] |
 | [T-M09A-19](T-M09A-19.md) | Ajuts: sol·licitud nova, revisió de l'elegibilitat i fitxa de la sol·licitud fins a «presentada» (ordre del propietari del 18/12/2026) | 18/12/2026 22:25 | de711176, 166aea23 | 11 unitàries noves, 1 adaptada i 1 e2e | [A comprovar] |
+| [T-DX-329](T-DX-329.md) | «Convocatòries d'ajut», una entrada del menú | 19/12/2026 06:57 | 4fa5510c | e2e nova | [A comprovar] |
+| [T-DX-330](T-DX-330.md) | Carrusel de la web: un scrollend endarrerit ja no desfà el moviment | 19/12/2026 07:29 | 90858d27 | e2e nova | [A comprovar] |

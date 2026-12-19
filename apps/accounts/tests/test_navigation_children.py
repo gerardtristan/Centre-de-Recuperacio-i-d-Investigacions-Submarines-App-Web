@@ -75,7 +75,7 @@ def test_types_entry_is_current_when_editing_a_type(login_as, make_admin):  # no
 
 
 def test_structure_entry_only_with_t2_or_t3(login_as, make_admin):  # noqa: F811
-    """T-DX-118: «Departaments, centres de cost i comptes» (T-M04-22) és a «Quotes i tresoreria»
+    """T-DX-118: «Departaments, centres de cost i comptes» (T-M04-22) és a «Tresoreria»
     i queda marcada a la seva pantalla; sense T2 ni T3, el menú no hi enllaça."""
     url = reverse("administration:treasury_structure")
     html = login_as(make_admin("treasurer"), AREA_ADMIN).get(url).content.decode()

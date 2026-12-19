@@ -62,7 +62,7 @@ def test_ca_m05b_01_02_08_card_payment_screen_and_its_states(
     ).click()
     page.get_by_role("link", name=re.compile("^Detall")).click()
     capture("0-detall-de-la-quota")
-    page.get_by_role("link", name="Paga ara").click()
+    page.locator("#contingut").get_by_role("link", name="Paga ara").click()
 
     # Pendent: l'import del càrrec i el botó de pagar; cap camp de targeta.
     expect(page.get_by_role("heading", level=1, name=fee.charge.concept)).to_be_visible()

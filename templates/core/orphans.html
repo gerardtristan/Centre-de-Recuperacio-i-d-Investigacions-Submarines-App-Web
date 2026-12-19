@@ -1,7 +1,7 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
 {# T-RP-02b: objectes sense responsable (RN-RP-12, CA-RP-11). Seguretat i privacitat: només M3, protegit i exclusiu de l'administrador, comprovat al servidor (la resta de rols, també el President, «no trobat»). Només lectura: la llista es calcula a cada petició i retirar un rol no reassigna res sol. Només surten el títol de l'objecte, l'estat i el nom del responsable que ha perdut el rol, mai cap altra dada de la persona. Cada fitxa enllaçada torna a comprovar el seu permís. #}
-{% block title %}{% translate "Sense responsable" %} · C.R.I.S.{% endblock %}
+{% block title %}{% translate "Elements sense responsable" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">

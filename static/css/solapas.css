@@ -2,7 +2,9 @@
    a l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la
    franja de color de l'activa, la × que surt en passar-hi o a l'activa, el punt de canvis sense
    desar i el menú «+N» amb les que no hi caben. Només tokens. */
-.solapes { display: flex; align-items: flex-end; gap: var(--e-2); margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
+/* T-DX-317: `main` és una graella (`.cos-compte`) i un element d'una graella té `min-width: auto`: la tira feia la columna tan ampla com
+   la suma de les pestanyes (430 px a 390 px) i, en caber-hi totes, no passaven al menú «+N». Amb `min-width: 0` s'encongeix i el guió les reparteix. */
+.solapes { display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
 .solapes-llista {
   display: flex; align-items: flex-end; gap: var(--e-1); flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; overflow: hidden;
   /* Vora emmascarada (C2): si alguna pestanya queda tallada, s'esvaeix en lloc de tallar en sec */

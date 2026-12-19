@@ -171,7 +171,7 @@ def test_secretary_screens(login_as, secretary, pending):
     declared.refresh_from_db()
     assert declared.expiry_confirmed
     assert client.get(confirm).status_code == 404  # ja no és pendent
-    # Al contingut de la pàgina, no al menú: «Llicències de la fitxa per confirmar» (01, T-DX-100).
+    # Al contingut de la pàgina, no al menú: «Llicències per confirmar (fitxa)» (01, T-DX-100).
     listing = main_of(client.get(reverse("administration:licences")).content.decode())
     assert "per confirmar" not in listing
 

@@ -558,7 +558,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     base, folder = live_server.url, "escriptori-conciliacio"
     login_admin(page, base, treasurer.login)
     page.set_viewport_size({"width": 1280, "height": 900})
-    menu_entry(page, "Tresoreria: conciliació").click()
+    menu_entry(page, "Conciliació").click()
 
     title = page.get_by_role("heading", level=1)
     expect(title).to_have_text("Queden 3 línies per conciliar")

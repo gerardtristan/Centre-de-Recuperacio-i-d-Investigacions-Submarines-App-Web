@@ -116,8 +116,14 @@ def test_t_dx_05b_theme_selector_is_in_the_account_settings_not_in_the_header(ma
     assert "Aparença" in settings
 
 
-def test_t_dx_05b_admin_home_has_the_theme_selector(make_admin):  # noqa: F811
-    html = admin_client(make_admin("secretary")).get(reverse("administration:home"))
-    html = html.content.decode()
-    assert 'class="selector-tema selector-tema-ajust"' in html
-    assert html.index('class="selector-tema') > html.index('id="contingut"')
+def test_t_dx_314_admin_theme_selector_is_in_the_sidebar_footer_on_every_page(make_admin):  # noqa: F811
+    """T-DX-314 (document del propietari, p. 4): l'aparença ja no és una targeta al final de
+    l'inici; és al peu de la barra lateral, a totes les pantalles de l'administració."""
+    client = admin_client(make_admin("secretary"))
+    for name in ("administration:home", "administration:settings"):
+        html = client.get(reverse(name)).content.decode()
+        sidebar = html[html.index('class="barra-lateral"') : html.index("</aside>")]
+        assert 'class="selector-tema selector-tema-ajust"' in sidebar, name
+        assert "lateral-aparenca" in sidebar and "Aparença" in sidebar, name
+    home = client.get(reverse("administration:home")).content.decode()
+    assert 'id="aparenca"' not in home and home.count("selector-tema-ajust") == 1
