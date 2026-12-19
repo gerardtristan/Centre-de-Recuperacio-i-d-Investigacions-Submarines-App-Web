@@ -885,3 +885,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-08](R18-08.md) | «Accepta els requisits» a la fila de cada participant, amb motiu obligatori i registre; permís nou AC30 (P-1104, RN-M02-65; `activities/0034`, `core/0111`) | 19/12/2026 00:15 | 5e14faa4 | 12 unitàries (18 casos) i 2 e2e | [A comprovar] |
 | [R18-06](R18-06.md) | Preu base per sortida del centre de busseig, tercer nivell del preu estàndard d'una sortida després del de l'activitat i el del lloc (P-1100, RN-M02-61; `equipment/0013`) | 19/12/2026 00:19 | (vegeu la PR) | 33 unitàries noves i 1 e2e | [A comprovar] |
 | [T-DX-321](T-DX-321.md) | «Les meves activitats» ensenya sempre l'enllaç al catàleg | 19/12/2026 02:09 | 6f900802 | e2e nova | [A comprovar] |
+| [T-DX-322](T-DX-322.md) | El menú té un grup «Material» | 19/12/2026 02:17 | f9d50d55 | e2e nova | [A comprovar] |
