@@ -131,6 +131,29 @@ def test_the_secretary_does_not_see_the_treasurer_queue_and_vice_versa(make_admi
     )
 
 
+def test_the_shortcuts_are_the_entries_the_profile_starts_and_it_can_open(make_admin):  # noqa: F811
+    secretary = home(make_admin(R.SECRETARY))
+    block = secretary.split('id="accions-habituals"')[1].split("</section>")[0]
+    assert reverse("administration:members_list") in block
+    assert reverse("administration:join_in_person") in block
+    assert reverse("administration:payments_list") not in block  # no és de la secretaria
+    treasurer = home(make_admin(R.TREASURER))
+    block = treasurer.split('id="accions-habituals"')[1].split("</section>")[0]
+    assert reverse("administration:payments_list") in block
+    assert reverse("administration:join_in_person") not in block
+    assert 'id="accions-habituals"' not in home(make_admin(R.COURSES_MANAGER))
+
+
+def test_a_role_without_a_queue_keeps_the_cards_even_with_a_complete_one(make_admin):  # noqa: F811
+    # Secretaria + responsable de cursos: el segon rol no té cua i necessita les targetes.
+    page = home(make_admin(R.SECRETARY, R.COURSES_MANAGER))
+    assert 'id="cua-de-feina"' in page
+    assert 'class="graella-targetes inici-admin"' in page
+    # Secretaria + administrador: l'administrador conserva les targetes.
+    page = home(make_admin(R.SECRETARY, R.ADMINISTRATOR))
+    assert 'class="graella-targetes inici-admin"' in page
+
+
 def test_an_account_with_two_roles_sees_both_queues(make_admin):  # noqa: F811
     a_request(a_person("Pendent", "Una"))
     account = make_admin(R.SECRETARY, R.TREASURER)

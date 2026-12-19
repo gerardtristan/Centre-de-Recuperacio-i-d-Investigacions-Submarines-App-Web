@@ -11,3 +11,10 @@
   <p>{% translate "Res pendent ara." %}</p>
   {% endif %}
 </section>
+{% if queue.shortcuts %}
+{# Accions habituals (revisió de la #881): el que el perfil comença, a un clic de l'Inici; les mateixes entrades del menú i amb el mateix criteri de permisos que les xifres. #}
+<section class="targeta" aria-labelledby="accions-habituals">
+  <h2 id="accions-habituals">{% translate "Accions habituals" %}</h2>
+  <p class="accions">{% for entry in queue.shortcuts %}<a class="boto" href="{{ entry.url }}">{{ entry.label }}</a>{% endfor %}</p>
+</section>
+{% endif %}

@@ -22,7 +22,7 @@ def tray(page):
 
 
 def test_the_secretary_home_is_her_queue_and_each_figure_opens_its_list(
-    page, live_server, transactional_db, review
+    page, live_server, texts, review
 ):
     a_request(a_person("Pendent", "Una"))
     a_request(a_person("Pendent", "Dues"))
@@ -44,8 +44,14 @@ def test_the_secretary_home_is_her_queue_and_each_figure_opens_its_list(
     )
     # El menú ja no es repeteix en targetes: és a la barra lateral.
     expect(page.locator(".inici-admin")).to_have_count(0)
+    # Accions habituals: el que la secretaria comença, a un clic.
+    shortcuts = page.get_by_role("region", name="Accions habituals")
+    expect(shortcuts.get_by_role("link")).to_have_text(["Llistat de socis", "Alta presencial"])
     review("inici-secretaria")
 
+    shortcuts.get_by_role("link", name="Alta presencial").click()
+    expect(page).to_have_title(re.compile("^Alta presencial"))
+    page.go_back()
     tray(page).get_by_role("link", name="2 altes pendents").click()
     expect(page).to_have_title(re.compile("^Altes pendents"))
     expect(page.get_by_text("Pendent Una")).to_be_visible()

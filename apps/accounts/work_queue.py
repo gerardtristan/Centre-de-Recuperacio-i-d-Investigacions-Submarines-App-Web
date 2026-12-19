@@ -15,7 +15,7 @@ from functools import cache
 from django.urls import reverse
 from django.utils.translation import ngettext_lazy
 
-from apps.accounts.navigation import admin_nav_for
+from apps.accounts.navigation import Entry, admin_nav_for
 from apps.core.models import Role
 from apps.core.permissions import active_role_codes
 
@@ -41,6 +41,7 @@ class Item:
 @dataclass(frozen=True)
 class WorkQueue:
     items: tuple[Item, ...]
+    shortcuts: tuple[Entry, ...]  # «Accions habituals»: el que el perfil comença, no el que espera
     shown: bool  # el compte té cua (encara que ara no tingui res a fer)
     replaces_menu: bool  # l'Inici no repeteix el menú en targetes
 
@@ -52,6 +53,18 @@ PROFILES = {
     # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
     R.ADMINISTRATOR: ("review", "events", "receipts"),
 }
+# Les pantalles que cada perfil comença més sovint, a un clic de l'Inici (revisió de la #881): el
+# que l'Inici d'abans ja portava en un clic, que la cua (el que espera) no cobreix.
+SHORTCUTS = {
+    R.SECRETARY: ("administration:members_list", "administration:join_in_person"),
+    R.TREASURER: (
+        "administration:fees",
+        "administration:payments_list",
+        "administration:expense_new",
+    ),
+}
+# Un compte només perd les targetes del menú si TOTS els seus rols tenen la cua sencera: un rol
+# sense cua (material, cursos…) continua necessitant-les.
 COMPLETE = frozenset({R.SECRETARY, R.TREASURER})
 
 
@@ -146,8 +159,9 @@ def work_queue(request) -> WorkQueue:
     keys = [key for role in R if role in roles for key in PROFILES.get(role, ())]
     nav = admin_nav_for(request)
     if not keys or nav is None:
-        return WorkQueue((), shown=False, replaces_menu=False)
-    can_open = {entry.name for entry in nav.entries}
+        return WorkQueue((), (), shown=False, replaces_menu=False)
+    entries = {entry.name: entry for entry in nav.entries}
+    can_open = set(entries)
     registry = sources()
     chosen = [registry[key] for key in dict.fromkeys(keys) if registry[key].route in can_open]
     items = []
@@ -157,8 +171,10 @@ def work_queue(request) -> WorkQueue:
             items.append(
                 Item(reverse(source.route) + source.anchor, number, source.text % {"n": number})
             )
+    names = [name for role in R if role in roles for name in SHORTCUTS.get(role, ())]
     return WorkQueue(
         tuple(items),
+        tuple(entries[name] for name in dict.fromkeys(names) if name in entries),
         shown=bool(chosen),
-        replaces_menu=bool(chosen) and bool(COMPLETE & roles),
+        replaces_menu=bool(chosen) and roles <= COMPLETE,
     )
