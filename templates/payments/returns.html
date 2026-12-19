@@ -8,9 +8,9 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Remeses i retornats" %}</p>
     <h1>{% translate "Retornats" %}</h1>
-    <p class="text-2">{% translate "Rebuts domiciliats que el banc ha tornat. En registrar-ne un, la quota queda retornada i la tresoreria apunta la sortida i la comissió." %}</p>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Rebuts domiciliats que el banc ha tornat. En registrar-ne un, la quota queda retornada i la tresoreria apunta la sortida i la comissió." %}</p>
   {# Deposito (T-DX-16): el comptador del panell de revisió, amb la llista que la vista ja dona. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if pending %} class="es-pendent"{% endif %}><b>{{ pending|length }}</b><span>{% blocktranslate count n=pending|length %}retorn per decidir{% plural %}retorns per decidir{% endblocktranslate %}</span></li>

@@ -8,7 +8,7 @@ En el nivell 1 la plataforma **només recull com pagarà cada soci i els seus ma
 Avui **la signatura del mandat està apagada**: els socis no poden signar cap mandat ni es pot obrir cap campanya. S'encendrà quan la junta aprovi el text del mandat i el de la invitació (T-M05a-01) i el banc confirmi l'identificador de creditor del club. Encendre-la és configuració del servidor, no una opció de la pantalla.
 
 ## 2. La campanya de mandats
-Al menú, **Cobraments › Campanya de mandats**. Serveix perquè cada soci actiu triï com pagarà la quota abans de la primera remesa ([P-M05a-E](../planning.md#M05a-5-processos)). Per veure-la cal el permís de veure mètodes i mandats; per obrir, enviar i tancar, el d'enviar la campanya. Tots dos els tenen el Tresorer i l'Administrador.
+Al menú, **Cobraments › Mandats i campanya**, pestanya **Campanya de mandats**. Serveix perquè cada soci actiu triï com pagarà la quota abans de la primera remesa ([P-M05a-E](../planning.md#M05a-5-processos)). Per veure-la cal el permís de veure mètodes i mandats; per obrir, enviar i tancar, el d'enviar la campanya. Tots dos els tenen el Tresorer i l'Administrador.
 
 **El recompte.** A dalt hi ha quants socis actius han triat **Domiciliació**, **Targeta guardada** o **Pagar cada vegada**, i quants són **Sense resposta**. Només són xifres: cap nom ni cap dada bancària.
 
@@ -29,7 +29,7 @@ Al menú, **Cobraments › Campanya de mandats**. Serveix perquè cada soci acti
 **Encara no està fet:** l'avís dins l'app (només surt el correu; encara no hi ha servei d'avisos).
 
 ## 3. Qui té quin mètode
-Al menú, **Cobraments › Mètodes i mandats**. Hi surten tots els socis actius amb el **Mètode** triat, el **Mandat o targeta** i l'**IBAN** emmascarat. Amb el filtre **Mètode** (Tots, domiciliació, targeta guardada, pagar cada vegada o Sense resposta) i **Filtra** veus només un grup; **Treu els filtres** els torna a mostrar tots. Si el teu permís és només de consulta, només veus si cada soci **Té mètode** (sí o no).
+Al menú, **Cobraments › Mandats i campanya**, pestanya **Mètodes i mandats**. Hi surten tots els socis actius amb el **Mètode** triat, el **Mandat o targeta** i l'**IBAN** emmascarat. Amb el filtre **Mètode** (Tots, domiciliació, targeta guardada, pagar cada vegada o Sense resposta) i **Filtra** veus només un grup; **Treu els filtres** els torna a mostrar tots. Si el teu permís és només de consulta, només veus si cada soci **Té mètode** (sí o no).
 
 **Atenció:** la columna **Mandat o targeta** només mostra el mandat **actiu**. Un soci amb «domiciliació» i un guió (—) vol dir que el seu mandat ja no és actiu (caducat o bloquejat, vegeu el punt 4): no entrarà a la remesa fins que en signi un de nou. El recompte de la campanya també el compta a «Domiciliació» ([P-305](../decisions/pendents.md)).
 
@@ -41,7 +41,7 @@ Al menú, **Cobraments › Mètodes i mandats**. Hi surten tots els socis actius
 - **Caducat:** han passat 36 mesos sense cap cobrament. Ho fa una tasca diària i el soci rep un correu per signar-ne un de nou ([RN-M05a-08](../planning.md#M05a-7-regles)).
 - **Bloquejat:** el banc ha retornat un rebut perquè el compte és tancat o no hi ha mandat (vegeu [Rebuts retornats](guia-cobraments.md#6-rebuts-retornats)), o s'han esborrat les dades de la persona (RGPD). Un mandat bloquejat no es revoca, no caduca ni es torna a activar: el soci n'ha de signar un de nou.
 
-**Revocar a petició escrita del soci:** des de **Cobraments › Mètodes i mandats**, amb **Revoca…**. Els passos són a la [guia de cobraments](guia-cobraments.md#8-mandats).
+**Revocar a petició escrita del soci:** des de **Cobraments › Mandats i campanya › Mètodes i mandats**, amb **Revoca…**. Els passos són a la [guia de cobraments](guia-cobraments.md#8-mandats).
 
 **Si el mandat revocat ja tenia un rebut al banc** (en una remesa enviada, o avisada amb el fitxer ja descarregat), et ve un correu amb la referència del mandat i la remesa ([RN-M05a-09](../planning.md#M05a-7-regles)). El banc presentarà el rebut igualment: mira si encara el pots retirar o, si es cobra, torna l'import al soci. Si el banc ho permet és [A verificar: banc].
 

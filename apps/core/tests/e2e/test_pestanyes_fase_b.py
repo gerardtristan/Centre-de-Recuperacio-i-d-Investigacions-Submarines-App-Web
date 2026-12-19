@@ -1,6 +1,6 @@
 """Fase B del mapa de funcions per perfil (`docs/plans/mapa-funcions-per-perfil.md` §7.2): entrades
 germanes que passen a ser pestanyes d'una sola entrada del menú (P-1120 A). Persones: «Altes i
-sol·licituds» i «Llicències». Captures a 1280 i 390 px i, a 320 px, sense desbordament.
+sol·licituds» i «Llicències»; Cobraments: «Remeses i retornats» i «Mandats i campanya». Captures a 1280 i 390 px i, a 320 px, sense desbordament.
 Només dades inventades."""
 
 import re
@@ -78,3 +78,43 @@ def test_the_strip_is_reachable_with_the_keyboard(page, live_server, texts):
     expect(strip(page).get_by_role("link", name="Canvis i baixes")).to_be_focused()
     page.keyboard.press("Enter")
     expect(page).to_have_title(re.compile("^Sol·licituds de canvi i baixa"))
+
+
+def test_the_returns_tabs_are_two_whole_pages(page, live_server, texts, review):
+    """T-DX-332: «Remeses i retornats» (la remesa i el retornat, abans només des de les remeses)."""
+    admin = make_admin("admin.faseb", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    menu_entry(page, "Remeses i retornats").click()
+    expect(page).to_have_title(re.compile("^Remeses"))
+    tabs = strip(page).get_by_role("link")
+    expect(tabs).to_have_text(["Remeses", "Retornats"])
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text("Remeses")
+    review("pestanyes-remeses")
+
+    strip(page).get_by_role("link", name="Retornats").click()
+    expect(page).to_have_title(re.compile("^Retornats"))
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text("Retornats")
+    expect(page.locator("#barra-lateral").locator('a[aria-current="page"]')).to_have_text(
+        "Remeses i retornats"
+    )
+    review("pestanyes-retornats")
+
+
+def test_the_mandate_tabs_are_two_whole_pages(page, live_server, texts, review):
+    """T-DX-332: «Mandats i campanya» (els mandats dels socis i la campanya per demanar-los)."""
+    admin = make_admin("admin.faseb", "administrator", "treasurer")
+    login_admin(page, live_server.url, admin.login)
+    menu_entry(page, "Mandats i campanya").click()
+    expect(page).to_have_title(re.compile("^Mètodes i mandats"))
+    tabs = strip(page).get_by_role("link")
+    expect(tabs).to_have_text(["Mètodes i mandats", "Campanya de mandats"])
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text("Mètodes i mandats")
+    review("pestanyes-mandats")
+
+    strip(page).get_by_role("link", name="Campanya de mandats").click()
+    expect(page).to_have_title(re.compile("^Campanya de mandats"))
+    expect(strip(page).locator('[aria-current="page"]')).to_have_text("Campanya de mandats")
+    expect(page.locator("#barra-lateral").locator('a[aria-current="page"]')).to_have_text(
+        "Mandats i campanya"
+    )
+    review("pestanyes-campanya")

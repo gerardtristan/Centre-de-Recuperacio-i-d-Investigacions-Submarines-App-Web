@@ -7,10 +7,9 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Remeses i retornats" %}</p>
     <h1>{% translate "Remeses" %}</h1>
-    <p class="text-2">{% translate "Quotes pendents dels socis que han triat la domiciliació, amb mandat actiu. Cada deutor rep l'avís previ en confirmar-la." %}</p>
-    {% if can_see_returns %}<div class="accions"><a class="boto boto-text" href="{% url 'administration:payments_returns' %}">{% translate "Rebuts retornats" %}</a></div>{% endif %}
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
+  <p class="text-2">{% translate "Quotes pendents dels socis que han triat la domiciliació, amb mandat actiu. Cada deutor rep l'avís previ en confirmar-la." %}</p>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

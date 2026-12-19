@@ -34,7 +34,7 @@ def test_treasurer_previews_confirms_and_downloads_a_remittance(
 
     login_admin(page, live_server.url, treasurer.login)
     # Hi arriba pel menú (T-DX-47): l'entrada només surt amb B3.
-    entry = menu_entry(page, "Remeses")
+    entry = menu_entry(page, "Remeses i retornats")  # T-DX-332: la primera de dues pestanyes
     entry.click()
     expect(page.get_by_role("heading", name="Remeses", exact=True)).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}/{settings.ADMIN_URL_PATH}/pagaments/remeses/")
