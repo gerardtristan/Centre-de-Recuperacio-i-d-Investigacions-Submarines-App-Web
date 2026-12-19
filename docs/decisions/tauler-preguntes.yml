@@ -1813,16 +1813,6 @@ noves:
     perque: >-
       L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
     data: 2026-12-18
-  P-1122:
-    opcions:
-      A: "La junta té el Dashboard en lectura (una fila de la matriu inicial i la migració de dades)."
-      B: "La junta només el veu quan l'administrador l'hi dona (com ara, però amb l'avís al tauler)."
-      C: "Cap canvi."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      El dashboard és l'eina de seguiment de la junta; no mostra dades personals (veure el dashboard no dona accés a cap dada personal) i es pot treure editant la matriu.
-    data: 2026-12-18
   P-1123:
     opcions:
       A: "«Què has de fer ara» i «Els meus pagaments» també per als comptes sense fitxa de soci, només amb les seves dades."
@@ -1832,16 +1822,6 @@ noves:
     recomanada: A
     perque: >-
       Un no soci que s'apunta a un curs de pagament no troba el pagament pendent a l'Inici; és la mateixa pantalla amb un altre filtre i cap dada d'una altra persona.
-    data: 2026-12-18
-  P-1124:
-    opcions:
-      A: "La secretaria veu «Enllaços de convidat» (enviar i revocar), amb el registre de sempre."
-      B: "Només veure'ls, sense enviar-ne ni revocar-ne."
-      C: "Només l'administrador, com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
     data: 2026-12-18
   P-1130:
     opcions:
@@ -1932,14 +1912,4 @@ noves:
     recomanada: B
     perque: >-
       Un text lliure pot dir qui és la persona o parlar de la seva salut; el registre ha de conservar l'acció i la referència, no el text. Cal fer-ho abans de tenir dades reals.
-    data: 2026-12-19
-  P-1040:
-    opcions:
-      A: "Com els documents de justificació (AJ12): el tresorer i la junta; l'administrador no."
-      B: "També l'administrador."
-      C: "Tots els que veuen la sol·licitud (AJ3)."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      La resolució és un document de l'organisme que acompanya l'ingrés i la justificació; la 051 ja decideix qui obre aquests documents. Obrir-la a més gent és només canviar el permís del tipus, sense tocar dades.
     data: 2026-12-19
