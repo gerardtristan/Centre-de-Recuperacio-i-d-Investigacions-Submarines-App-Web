@@ -89,7 +89,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-01a Entrada per correu: un soci amb sessió va al seu inici | en revisió (lot) | 18/12/2026 | #852 | `risc:alt` (autenticació) |
 | R18-01b Arranjaments trobats a les captures (participants a 390 px, text d'«Altes», botó d'importar extracte, buits de quotes, etiqueta del catàleg, pestanya amb el nom) | en revisió (lot) | 18/12/2026 | #853 | `risc:baix`. Defectes de fitxers de DISSENY (pestanyes a 390 px, píndola d'estat, capçalera i peu a l'entrada, mides de 24 px) passats a DISSENY (T-DX-317 a 321) |
 | R18-02 P-1112: «Registra un pagament a mà» a cada càrrec pendent (M14) | en revisió (lot) | 18/12/2026 | #851 | `risc:alt` (diners). Sense M14 la ruta dona 404 (regla del projecte), no 403 |
-| R18-03 P-1114: diàleg amb la fitxa resumida del participant | per fer | — | — | `risc:mitja` |
+| R18-03 P-1114: diàleg amb la fitxa resumida del participant | en revisió | 19/12/2026 | #864 | `risc:mitja`. Permís `members.list` + AC20 al servidor (avui: tresorer i administrador; el responsable de cursos no el té); titulacions només amb AC29; sense JavaScript, pàgina |
 | R18-04 P-1101: un curs no es publica sense instructor | en revisió (lot) | 18/12/2026 | #849 | `risc:mitja`. Un curs sense cap sessió es publica: P-1116 |
 | R18-05 P-1102: lloc amb coordenades opcionals i centre nou al moment | en revisió (lot) | 18/12/2026 | #850 | `risc:alt` (migració `activities/0032`, només columnes opcionals). L'enllaç «Obre al mapa» és només a l'administració: P-1119 |
 | R18-06 P-1100: preu base per sortida del centre (tres nivells) | per fer | — | — | `risc:alt` (diners, migració) |
