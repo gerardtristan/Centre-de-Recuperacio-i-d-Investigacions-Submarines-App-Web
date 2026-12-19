@@ -115,28 +115,26 @@ def test_side_panel_on_desktop_and_bar_below(
     shoot(page, request, "quotes")
 
 
-def test_split_button_and_more_with_the_keyboard(
+def test_card_action_and_more_with_the_keyboard(
     page, live_server, builder, member, request, page_checks
 ):
     page.set_viewport_size({"width": 1280, "height": 900})
     login(page, live_server, builder, member)
     panel = nav(page).locator(".ramillete-lateral")
 
-    # La fletxa del QR: Intro obre el menú i hi porta el focus; Esc el tanca i torna al botó.
-    arrow = panel.get_by_role("button", name="Més accions del carnet")
-    arrow.focus()
-    page.keyboard.press("Enter")
-    expect(arrow).to_have_attribute("aria-expanded", "true")
+    # T-DX-312 (document del propietari, p. 15): l'acció del carnet és un enllaç directe sota
+    # «Mostra el QR», no un menú amb un sol element: es veu sense cap clic previ i s'hi arriba amb
+    # el teclat.
+    assert panel.get_by_role("button", name="Més accions del carnet").count() == 0
     renew = panel.get_by_role("link", name="Demana un carnet nou")
-    expect(renew).to_be_focused()
-    page.screenshot(path=CAPTURES / request.node.name / "menu-qr-1280.png")
+    expect(renew).to_be_visible()
     expect(renew).to_have_attribute("href", "/socis/carnet/#carnet-nou")
+    page.screenshot(path=CAPTURES / request.node.name / "menu-qr-1280.png")
     # La quota és pagada: res a pagar.
     expect(panel.get_by_role("link", name="Paga ara")).to_have_count(0)
-    page.keyboard.press("Escape")
-    expect(arrow).to_have_attribute("aria-expanded", "false")
-    expect(renew).to_be_hidden()
-    expect(arrow).to_be_focused()
+    panel.get_by_role("link", name="Mostra el QR").focus()
+    page.keyboard.press("Tab")
+    expect(renew).to_be_focused()
 
     # «Més»: Intro el desplega i Esc el plega, amb el focus al botó.
     more = panel.get_by_role("button", name="Més", exact=True)
