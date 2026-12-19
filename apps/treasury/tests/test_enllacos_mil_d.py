@@ -54,3 +54,25 @@ def test_d1_the_member_name_links_to_the_record_only_with_the_list_permission(ma
     assert detail in page(treasurer, FEES)
     RolePermission.objects.filter(role__code=R.TREASURER, permission_code=roster.LIST).delete()
     assert detail not in page(treasurer, FEES)
+
+
+def test_r18_01b_the_statement_link_is_a_button_and_the_empty_state_offers_it_too(make_admin):  # noqa: F811
+    """«Importa un extracte» és un botó a la capçalera i, sense cap línia, també al missatge;
+    el títol de la pantalla de destí diu el mateix."""
+    treasurer = make_admin(R.TREASURER)
+    link = f'<a class="boto" href="{STATEMENT}">Importa un extracte</a>'
+    html = page(treasurer, RECONCILIATION)
+    assert html.count(link) == 2 and "Primer cal importar l'extracte del banc." in html
+    filtered = page(treasurer, f"{RECONCILIATION}?estat=pending")
+    assert filtered.count(link) == 1 and "Cap línia en aquest estat." in filtered
+    assert '<h2 id="puja-titol">Importa un extracte</h2>' in page(treasurer, STATEMENT)
+    RolePermission.objects.filter(role__code=R.TREASURER, permission_code=STATEMENT_IMPORT).delete()
+    assert "Importa un extracte" not in page(treasurer, RECONCILIATION)
+
+
+def test_r18_01b_the_empty_fees_list_does_not_blame_filters_that_are_not_there(make_admin):  # noqa: F811
+    treasurer = make_admin(R.TREASURER)
+    html = page(treasurer, FEES)
+    assert "Encara no hi ha cap quota." in html and "Cap soci coincideix" not in html
+    html = page(treasurer, f"{FEES}?estat=active")
+    assert "Cap soci coincideix amb els filtres." in html and "Encara no hi ha" not in html

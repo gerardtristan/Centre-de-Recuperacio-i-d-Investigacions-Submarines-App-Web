@@ -283,9 +283,9 @@ def block_media_keys(blocks, *, public_only: bool = False) -> list[str]:
     keys = []
     for block in catalog.walk(blocks, public_only=public_only):
         kind = block["kind"]
-        if kind in ("image", "image_text") and block.get("media"):
+        if kind in ("image", "image_text", "map") and block.get("media"):
             keys.append(block["media"])
-        elif kind == "gallery":
+        elif kind in ("gallery", "carousel"):
             keys.extend(k for k in block.get("media") or [] if k)  # un forat de l'esborrany, no
         elif kind == "video":  # la miniatura i, si és un vídeo propi, el vídeo (RN-M07-26)
             keys += [k for k in (block.get("thumbnail"), block.get("video")) if k]

@@ -35,7 +35,7 @@ def course(make_admin):  # noqa: F811
     manager = make_admin(Role.Code.COURSES_MANAGER)
     teacher = make_admin("instructor")
     level = catalogue.create_level(by=manager, name="Nivell inventat B1", rank=10)
-    entry = an_entry(manager, level="Nivell inventat B1")
+    entry = an_entry(manager, level=level)
     activity = an_open_course(manager, entry, title="Curs inventat de certificat")
     sessions.add_session(
         activity, by=manager, kind=Session.Kind.SEA, starts_at=moment(2027, 6, 14, 9),
@@ -126,7 +126,7 @@ def test_only_ac13_issues_and_a_level_is_needed(course, make_admin):  # noqa: F8
         certificates.issue(course.student, by=course.teacher, today=DAY)
     course.activity.catalogue_entry.__class__.objects.filter(
         pk=course.activity.catalogue_entry_id
-    ).update(level="Un nivell que no és a la llista")
+    ).update(level=None)  # la fitxa ja no diu quin nivell dona
     with pytest.raises(ValidationError, match="nivell"):
         certificates.issue(course.student, by=course.manager, today=DAY)
     outcome = certificates.issue(course.student, by=course.manager, level=course.level, today=DAY)

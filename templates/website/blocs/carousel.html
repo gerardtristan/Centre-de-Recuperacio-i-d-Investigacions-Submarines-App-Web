@@ -1,0 +1,22 @@
+{% load i18n static %}
+{# R18-13 (RN-M07-27, P-1109): carrusel d'imatges sense tercers. Sense JavaScript, les fotos surten una sota l'altra; `carrusel-web.js` hi afegeix una pista amb imant, «Anterior», «Següent» i els punts (al marcatge amb `hidden` fins llavors). Cap reproducció automàtica. El text alternatiu és el de cada foto (RN-M07-22) i els crèdits, com a la galeria. #}
+{% if block.media %}
+{% translate "Carrusel d'imatges" as etiqueta %}
+<figure class="bloc bloc-carousel bloc-amplada-wide" data-carrusel role="group" aria-roledescription="{% translate 'carrusel' %}" aria-label="{{ block.caption|default:etiqueta }}">
+  <ul class="bloc-carrusel-pista" data-carrusel-pista>
+    {% for media in block.media %}<li class="bloc-carrusel-diapo">{% include "website/blocs/_foto.html" %}</li>{% endfor %}
+  </ul>
+  {% if block.media|length > 1 %}
+  <div class="bloc-carrusel-controls" data-carrusel-controls hidden>
+    <button type="button" class="boto boto-text" data-carrusel-anterior aria-label="{% translate 'Imatge anterior' %}"><span aria-hidden="true">‹</span></button>
+    <ol class="bloc-carrusel-punts">
+      {% for media in block.media %}<li>{% blocktranslate with n=forloop.counter total=block.media|length asvar etiqueta_punt %}Mostra la imatge {{ n }} de {{ total }}{% endblocktranslate %}{% blocktranslate with n=forloop.counter total=block.media|length asvar estat_punt %}Imatge {{ n }} de {{ total }}{% endblocktranslate %}<button type="button" class="bloc-carrusel-punt" data-carrusel-punt data-text="{{ estat_punt }}" aria-label="{{ etiqueta_punt }}"></button></li>{% endfor %}
+    </ol>
+    <button type="button" class="boto boto-text" data-carrusel-seguent aria-label="{% translate 'Imatge següent' %}"><span aria-hidden="true">›</span></button>
+  </div>
+  <p class="visualment-amagat" role="status" data-carrusel-estat></p>
+  {% endif %}
+  {% if block.caption or block.credits %}<figcaption>{{ block.caption }}{% if block.caption and block.credits %} · {% endif %}{{ block.credits|join:" · " }}</figcaption>{% endif %}
+</figure>
+<script src="{% static 'js/carrusel-web.js' %}" defer></script>
+{% endif %}

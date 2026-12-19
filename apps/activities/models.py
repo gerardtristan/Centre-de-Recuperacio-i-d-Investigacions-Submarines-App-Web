@@ -12,6 +12,7 @@ blocs del programa (T-M02-03a; M02-6). Nivells i titulacions (T-M02-23; addenda 
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Lower
@@ -37,10 +38,25 @@ class TrainingCatalogueEntry(models.Model):
 
     kind = models.CharField(_("catàleg"), max_length=10, choices=Kind.choices)
     name = models.CharField(_("nom"), max_length=120)
-    # Nivell que dona o requereix [A verificar: FECDAS]; la llista de nivells és de la T-M02-29.
-    level = models.CharField(_("nivell"), max_length=60, blank=True)
+    # RN-M02-64 (P-1103): el nivell que dona el curs, triat de la llista editable de nivells. El
+    # text lliure d'abans és `level_note`: es conserva com a nota.
+    level = models.ForeignKey(
+        "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("nivell"),
+        help_text=_("El que dona aquest curs, de la llista de nivells."),
+    )  # fmt: skip
+    level_note = models.CharField(_("nota sobre el nivell"), max_length=60, blank=True)
     description = models.TextField(_("descripció"), blank=True)
-    requirements = models.TextField(_("requisits"), blank=True)
+    # Els requisits que l'activitat valida i copia en crear-se (RN-M02-27, 29 i 33; RN-M02-64):
+    # edat mínima (`min_age`), titulació prèvia (`min_level`) i llicència vigent. El text lliure
+    # d'abans és una nota, sense cap comprovació.
+    min_level = models.ForeignKey(
+        "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("titulació prèvia (nivell mínim)"),
+        help_text=_("Compleix qui té aquest nivell o un de més alt."),
+    )  # fmt: skip
+    licence_required = models.BooleanField(_("cal llicència vigent"), default=False)
+    requirements = models.TextField(_("altres requisits (nota)"), blank=True)
     default_places = models.PositiveSmallIntegerField(_("places per defecte"))
     # Preu inicial de la fitxa. El preu vigent en una data surt de les versions
     # (`TrainingCataloguePrice`, `catalogue.price_on`): aquests camps no es toquen en canviar-lo.
@@ -245,6 +261,23 @@ class Place(models.Model):
         blank=True,
         help_text=_("Sense dades personals ni de salut."),
     )
+    # RN-M02-63 (P-1102, decisió 126): la ubicació és opcional, tots dos o cap dels dos.
+    latitude = models.DecimalField(
+        _("latitud"),
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude = models.DecimalField(
+        _("longitud"),
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -261,10 +294,33 @@ class Place(models.Model):
         ordering = ["name"]
         constraints = [
             models.UniqueConstraint(Lower("name"), name="place_name_unique_ci"),
+            models.CheckConstraint(
+                condition=Q(latitude__isnull=True, longitude__isnull=True)
+                | Q(latitude__isnull=False, longitude__isnull=False),
+                name="place_location_both_or_none",
+            ),
+            models.CheckConstraint(
+                condition=Q(latitude__isnull=True) | (Q(latitude__gte=-90) & Q(latitude__lte=90)),
+                name="place_latitude_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(longitude__isnull=True)
+                | (Q(longitude__gte=-180) & Q(longitude__lte=180)),
+                name="place_longitude_range",
+            ),
         ]
 
     def __str__(self):
         return self.name
+
+    @property
+    def map_url(self) -> str:
+        """RN-M02-63: l'enllaç «Obre al mapa», o buit si el lloc no té ubicació. Una pàgina de
+        mapes pública: mai un mapa incrustat ni cap script de tercers (035, 046)."""
+        if self.latitude is None or self.longitude is None:
+            return ""
+        lat, lon = format(self.latitude, "f"), format(self.longitude, "f")
+        return f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=14/{lat}/{lon}"
 
 
 class PlacePrice(AppendOnlyModel):
@@ -890,6 +946,12 @@ class ResearchDocument(models.Model):
         verbose_name=_("pujat per"),
     )  # fmt: skip
     uploaded_at = models.DateTimeField(_("pujat"), auto_now_add=True)
+    # R18-15 (P-1111, RN-M02-68): l'adjunt privat d'una sortida de medi ambient és un document de
+    # recerca lligat a la sortida. Buit, és un document del departament (P-545).
+    activity = models.ForeignKey(
+        Activity, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="research_documents", verbose_name=_("sortida"),
+    )  # fmt: skip
 
     class Meta:
         verbose_name = _("document de recerca")
@@ -958,6 +1020,16 @@ class Enrolment(models.Model):
     offer_expires_at = models.DateTimeField(_("termini de l'oferta"), null=True, blank=True)
     # Què no complia en inscriure's. Sense dades de salut ni de la llicència (RN-M01-48).
     requirements_warning = models.TextField(_("requisits per revisar"), blank=True)
+    # R18-08 (RN-M02-65; AC30): qui ha acceptat el que faltava, quan i per què. Només afecta aquesta
+    # inscripció. El motiu és text lliure, mai dades de salut.
+    requirements_accepted_at = models.DateTimeField(
+        _("requisits acceptats el"), null=True, blank=True
+    )
+    requirements_accepted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("requisits acceptats per"),
+    )  # fmt: skip
+    requirements_accepted_reason = models.TextField(_("motiu de l'acceptació"), blank=True)
     cancelled_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
     # RN-M02-37: cancel·lada amb un pagament en curs; el càrrec s'anul·la quan l'intent acaba.
     void_pending_since = models.DateTimeField(
@@ -1001,6 +1073,11 @@ class Enrolment(models.Model):
             models.CheckConstraint(
                 condition=~Q(status="cancelled") | ~Q(cancelled_reason=""),
                 name="enrolment_cancelled_needs_reason",
+            ),
+            models.CheckConstraint(
+                condition=Q(requirements_accepted_at__isnull=True)
+                | (Q(requirements_accepted_by__isnull=False) & ~Q(requirements_accepted_reason="")),
+                name="enrolment_accepted_needs_reason_and_by",
             ),
             models.CheckConstraint(
                 condition=Q(

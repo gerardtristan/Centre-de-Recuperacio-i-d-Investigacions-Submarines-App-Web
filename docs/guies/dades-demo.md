@@ -81,6 +81,13 @@ Totes porten «(prova)» al títol; les dates són relatives al dia que es carre
 
 Les inscripcions són d'uns quants socis actius, uns amb el pagament fet i d'altres pendents.
 
+## Web pública
+L'ordre deixa la web **viva** (R18-14, P-1110, decisions [106](../decisions/106-editor-visual-de-la-web-publica.md), [107](../decisions/107-fotos-reals-del-club-per-a-plantilles-mostres-i-captures.md) i 126, del 18/12/2026), però **només a la demo i a l'entorn de proves**:
+- **Pàgines publicades:** les pàgines inicials de cris1954.cat (Inici, Formació, Galeria d'activitats, Galeria, Avís legal i Política de galetes), amb el seu menú i les fotos que ja són al repositori amb el seu permís (`static/img/web/cris1954/`, decisió 107). Cap foto nova ni cap carpeta personal. Si una pàgina no es pot publicar (per exemple, falta una foto), es queda en esborrany i l'ordre ho diu al final.
+- **Un sol interruptor:** `website.public_home_enabled` passa a «Sí» (amb registre d'activitat i la nota «Pàgines inicials de la demostració»). Qui no ha entrat veu la portada a `/`. Cap altre interruptor no canvia: les imatges de la web pública (`website.public_images_enabled`), YouTube, el butlletí, el contacte i el flux de revisió continuen apagats, i es canvien des de l'app (Ajustos).
+- **Contacte, butlletí i subscripcions:** com abans (missatges en cada estat, tres subscripcions i un butlletí en esborrany), tot inventat.
+- **Producció:** l'ordre es nega a córrer fora de desenvolupament amb `DEBUG` o de l'entorn de proves, i el pas de la web torna a comprovar-ho: a producció no publica cap pàgina ni encén cap interruptor.
+
 ## Què no fa
-- No omple cap ajust amb valors reals del club: els ajustos queden amb els valors inicials i es canvien des de l'app (amb registre).
-- No publica res a la web ni encén cap interruptor.
+- No omple cap ajust amb valors reals del club: els ajustos queden amb els valors inicials i es canvien des de l'app (amb registre). L'única excepció és la portada pública de la web (només a la demo i al staging, vegeu dalt).
+- No encén cap altre interruptor.

@@ -99,6 +99,28 @@
   .bloc-galeria-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bloc-galeria-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Carrusel d'imatges (R18-13, RN-M07-27): sense JavaScript, les fotos una sota l'altra; amb `carrusel-web.js`
+   (`es-actiu`), una pista d'una foto per vista amb imant i, a sota, «Anterior», els punts i «Següent». Mai avança sol */
+.bloc-carrusel-pista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+.bloc-carrusel-pista img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-l); }
+.bloc-carousel.es-actiu .bloc-carrusel-pista {
+  grid-auto-flow: column; grid-auto-columns: 100%; gap: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.bloc-carousel.es-actiu .bloc-carrusel-pista::-webkit-scrollbar { display: none; }
+.bloc-carrusel-pista:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-fina); border-radius: var(--r-l); }
+.bloc-carrusel-diapo { scroll-snap-align: start; min-inline-size: 0; }
+.bloc-carrusel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e-2); margin-block-start: var(--e-2); }
+.bloc-carrusel-controls[hidden] { display: none; }
+.bloc-carrusel-controls .boto { font-size: var(--t-xl); line-height: 1; }  /* les fletxes ‹ i › són lletres: es fan grans perquè es vegin */
+.bloc-carrusel-punts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+.bloc-carrusel-punt { display: grid; place-items: center; inline-size: var(--tactil); block-size: var(--tactil); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.bloc-carrusel-punt::before { content: ""; inline-size: var(--e-3); block-size: var(--e-3); border-radius: 50%; background: var(--c-linia-forta); }
+/* El punt actual és més gran i de color de text: mai només el color */
+.bloc-carrusel-punt[aria-current="true"]::before { inline-size: var(--e-4); block-size: var(--e-4); background: var(--c-text); }
+/* Mapa (R18-13, RN-M07-27): una imatge estàtica que enllaça a una pàgina de mapes; mai un mapa incrustat */
+.bloc-mapa-enllac { display: grid; gap: var(--e-2); color: inherit; text-decoration: none; }
+.bloc-mapa-text { color: var(--c-enllac); font-weight: var(--p-semi); text-decoration: underline; }
 /* Imatge amb text: la foto a dalt al mòbil; a partir de 768 px, al costat triat */
 .bloc-image_text { display: grid; gap: var(--e-4); align-items: center; }
 .bloc-image_text-text { display: grid; gap: var(--e-3); min-inline-size: 0; }

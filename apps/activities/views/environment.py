@@ -93,6 +93,13 @@ class RetirePhotoForm(forms.Form):
     reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
 
 
+class AttachmentForm(forms.Form):
+    """R18-15 (P-1111, RN-M02-68): un document privat de la sortida (PDF). Les fotos, a part."""
+
+    title = forms.CharField(label=gettext_lazy("Títol"), max_length=200)
+    document = forms.FileField(label=gettext_lazy("Document (PDF)"))
+
+
 def _environmental(pk):
     activity = get_object_or_404(Activity.objects.select_related("outing_type", "project"), pk=pk)
     if not environment.is_environmental(activity):
@@ -135,7 +142,10 @@ def results_view(request, pk):
         "kilos": environment.kilos(result.waste_grams) if result else "",
         "form": form if editable or request.method == "POST" else None,
         "not_yet": not environment.can_record(activity),
+        "attachments": research_documents.for_activity(activity),
     }
+    if environment.can_record(activity) and can(request.user, ENVIRONMENT):
+        context["attachment_form"] = AttachmentForm()
     if environment_photos.enabled():
         writer = can(request.user, ENVIRONMENT)
         context["photos"] = list(environment_photos.photos_for(activity))
@@ -178,6 +188,33 @@ def photo_upload_view(request, pk):
             messages.error(request, " ".join(error.messages))
         else:
             messages.success(request, _("Foto desada."))
+    else:
+        messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
+    return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_POST
+def attachment_upload_view(request, pk):
+    """R18-15 (P-1111, RN-M02-68): un adjunt privat de la sortida (PDF, xifrat), amb AC14 amb
+    edició. S'obre per la vista de fitxers privats, que torna a comprovar AC14; no es publica."""
+    activity = _environmental(pk)
+    form = AttachmentForm(request.POST, request.FILES)
+    if form.is_valid():
+        data = form.cleaned_data
+        try:
+            research_documents.upload(
+                data["document"],
+                title=data["title"],
+                activity=activity,
+                by=request.user,
+                request=request,
+            )
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(request, _("Adjunt desat."))
     else:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     return see_other("administration:activity_environment", activity.pk)
@@ -243,13 +280,30 @@ def photo_reauthorise_view(request, pk, photo_id):
     return see_other("administration:activity_environment", activity.pk)
 
 
+OVERVIEW_ORDER_LABELS = {
+    "data": gettext_lazy("Data (la més recent primer)"),
+    "residus": gettext_lazy("Residus (el que més, primer)"),
+    "projecte": gettext_lazy("Projecte (per nom)"),
+}
+
+
+def _chosen(value, allowed):
+    """El valor del filtre si és un dels que es poden triar; si no, cap (es veu «Tots»)."""
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number in allowed else None
+
+
 @never_cache
 @permission_required(ENVIRONMENT)
 @require_GET
 def overview_view(request):
     """Resultats ambientals de totes les sortides, per consultar-los (P-545, decisió 115;
     T-M02-64): AC14, n'hi ha prou amb «Cons.» (la junta). Cap acció ni cap persona; els enllaços
-    porten a la fitxa de cada sortida, que torna a comprovar el permís."""
+    porten a la fitxa de cada sortida, que torna a comprovar el permís. R18-15 (RN-M02-68): la
+    taula es filtra per projecte i any (GET, valors comprovats contra les llistes) i s'ordena."""
     context = {"documents": [], "resum": None, "activitats": []}
     try:
         context["documents"] = research_documents.for_overview()
@@ -257,11 +311,22 @@ def overview_view(request):
         logger.exception("Resultats ambientals: no s'han pogut carregar els documents")
         context["documents_error"] = True
     try:
-        summary = environment.overview()
+        projects = list(EnvironmentalProject.objects.values_list("pk", "name"))
+        years = environment.overview_years()
+        project = _chosen(request.GET.get("projecte"), {pk for pk, _name in projects})
+        year = _chosen(request.GET.get("any"), set(years))
+        order = request.GET.get("ordre")
+        order = order if order in environment.OVERVIEW_ORDERS else "data"
+        summary = environment.overview(project=project, year=year, order=order)
     except DatabaseError:
         logger.exception("Resultats ambientals: no s'han pogut carregar les sortides")
         context["activitats_error"] = True
         return render(request, "activities/environment_overview.html", context)
+    context["filtres"] = {
+        "projectes": projects, "anys": years, "ordres": list(OVERVIEW_ORDER_LABELS.items()),
+        "projecte": project, "any": year, "ordre": order,
+        "actius": project is not None or year is not None or order != "data",
+    }  # fmt: skip
     context["resum"] = {
         "kilos": summary.total_kilos,
         "amb_resultats": summary.with_results,

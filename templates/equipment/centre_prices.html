@@ -1,0 +1,74 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# R18-06 (P-1100; RN-M02-61): preu base per sortida de cada centre de busseig, tercer nivell del preu estàndard d'una sortida (després del de l'activitat i el del lloc). El veu qui té AC21; el formulari surt només amb AC22, però el servidor ho torna a comprovar i un intent directe queda al registre. Un canvi és una versió nova amb data no anterior a avui i motiu, avisa el tresorer i la junta (RN-AJ-04) i no toca cap activitat ja creada (RN-M02-42). Un centre no s'esborra. #}
+{% block title %}{% translate "Preu base de les sortides per centre" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Ajustos de les activitats" %}</p>
+    <h1>{% translate "Preu base de les sortides per centre" %}</h1>
+    <p class="text-2">{% translate "El preu d'una sortida nova surt, per aquest ordre, del que s'escriu a l'activitat, del preu estàndard del lloc i, si el lloc no en té, d'aquest preu base del centre habitual del lloc. Un canvi no toca les activitats ja creades. Provisional fins que el tresorer ho confirmi." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <table class="taula">
+    <caption>{% translate "Preu base per sortida de cada centre actiu, avui i el proper canvi" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Centre" %}</th>
+        <th scope="col" class="cel-import">{% translate "Soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col">{% translate "Proper canvi" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.centre.name }}</th>
+          <td data-etiqueta="{% translate 'Soci' %}" class="cel-import">{% if row.current %}<span class="import">{{ row.current.price_member_cents|euros }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if row.current %}<span class="import">{{ row.current.price_non_member_cents|euros }}</span>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Proper canvi' %}">{% if row.upcoming %}{% blocktranslate with member=row.upcoming.price_member_cents|euros non_member=row.upcoming.price_non_member_cents|euros date=row.upcoming.valid_from|date:"d/m/Y" %}{{ member }} / {{ non_member }} des del {{ date }}{% endblocktranslate %}{% else %}—{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Encara no hi ha cap centre de busseig actiu." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <h2>{% translate "Un preu base nou" %}</h2>
+    <p class="text-2">{% translate "Les activitats ja creades conserven el seu preu. S'avisa el tresorer i la junta." %}</p>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el preu base" %}</button></div>
+    </form>
+  {% endif %}
+  <h2>{% translate "Historial de preus" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Les versions del preu base de cada centre, de la més recent a la més antiga" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Centre" %}</th>
+        <th scope="col">{% translate "Des del" %}</th>
+        <th scope="col" class="cel-import">{% translate "Soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col">{% translate "Motiu" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        {% for version in row.history %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.centre.name }}</th>
+            <td data-etiqueta="{% translate 'Des del' %}"><time datetime="{{ version.valid_from|date:'Y-m-d' }}">{{ version.valid_from|date:"d/m/Y" }}</time>{% if version.valid_from > today %} <span class="xip">{% translate "Futur" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ version.price_member_cents|euros }}</span></td>
+            <td data-etiqueta="{% translate 'No soci' %}" class="cel-import"><span class="import">{{ version.price_non_member_cents|euros }}</span></td>
+            <td data-etiqueta="{% translate 'Motiu' %}">{{ version.note }}</td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+      {% if not has_history %}<tr><td colspan="5">{% translate "Encara no hi ha cap preu base." %}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  <p class="enllacos"><a href="{% url 'administration:places' %}">{% translate "Tornar als llocs" %}</a></p>
+{% endblock %}

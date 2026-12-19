@@ -47,6 +47,11 @@ def _require_edit(request, place=None) -> None:
     raise Http404
 
 
+def _place_data(form) -> dict:
+    keys = ("name", "notes", "latitude", "longitude")
+    return {key: form.cleaned_data[key] for key in keys}
+
+
 def _price(price) -> dict | None:
     if price is None:
         return None
@@ -81,9 +86,8 @@ def place_add_view(request):
         try:
             with transaction.atomic():
                 place = catalogue.create_place(
-                    by=request.user, request=request,
-                    name=form.cleaned_data["name"], notes=form.cleaned_data["notes"],
-                )  # fmt: skip
+                    by=request.user, request=request, **_place_data(form)
+                )
                 form.save_sections(place, request.user)
         except ValidationError as error:
             form.add_error(None, error)
@@ -98,10 +102,7 @@ def _save_place(request, place, form) -> bool:
         return False
     try:
         with transaction.atomic():
-            catalogue.update_place(
-                place, by=request.user, request=request,
-                name=form.cleaned_data["name"], notes=form.cleaned_data["notes"],
-            )  # fmt: skip
+            catalogue.update_place(place, by=request.user, request=request, **_place_data(form))
             form.save_sections(place, request.user)
     except ValidationError as error:
         form.add_error(None, error)

@@ -25,9 +25,9 @@ pytestmark = pytest.mark.e2e
 def test_first_star_until_the_licence_is_requested(page, live_server, transactional_db, review):
     manager = make_admin("cursos.prova", "courses_manager")
     teacher = make_admin("instructor.prova", "instructor")
-    catalogue.create_level(by=manager, name="Nivell inventat B1", rank=10)
+    level = catalogue.create_level(by=manager, name="Nivell inventat B1", rank=10)
     star = catalogue.create_level(by=manager, name="Una estrella (inventat)", rank=20)
-    entry = an_entry(manager, level="Nivell inventat B1")
+    entry = an_entry(manager, level=level)
     TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=star)
     activity = an_open_course(manager, entry, title="Curs inventat d'una estrella")
     # Directament, com les altres e2e del 02: l'instructor inventat no és soci (RN-M02-26).

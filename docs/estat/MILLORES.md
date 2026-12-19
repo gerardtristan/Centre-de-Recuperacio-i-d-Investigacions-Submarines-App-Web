@@ -78,3 +78,27 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 - Un fallo d'e2e va ser meu (D1: el nom del soci ara surt dues vegades com a enllaç; ho va dir el CI i vaig arreglar la prova) i un altre era inestable (`test_periodes`, va passar en repetir-lo).
 - El CI sencer triga uns 40 minuts i cada fusió d'una altra sessió deixa la PR «darrere» i el reinicia. Va servir agrupar les PR en lots apilats i demanar a les altres sessions que no fusionessin mentre passava el CI.
 - No s'han fet captures a 1280 i 390 px de cap pantalla nova (la màquina va justa), llevat de «Què has de fer ara»: els diaris ho diuen.
+
+## Respostes del propietari del 18/12/2026 (decisió 126)
+
+El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que les construeix la sessió REVISIÓ (la sessió MILLORES queda aturada). Regles del pla i decisió: [126](../decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md). Una PR per tasca; l'estat es manté aquí (una línia per tasca).
+
+| Tasca | Estat | Data | PR | Nota |
+|---|---|---|---|---|
+| R18-00 Regles del pla, decisió 126, pendents i tauler | feta | 18/12/2026 | #845 | `risc:alt`; només documentació. Fusionada amb el CI verd i el «fusiona» del propietari (master `ea6678fb`) |
+| R18-01a Entrada per correu: un soci amb sessió va al seu inici | feta | 19/12/2026 | #852 (lot #857) | `risc:alt` (autenticació) |
+| R18-01b Arranjaments trobats a les captures (participants a 390 px, text d'«Altes», botó d'importar extracte, buits de quotes, etiqueta del catàleg, pestanya amb el nom) | feta | 19/12/2026 | #853 (lot #857) | `risc:baix`. Defectes de fitxers de DISSENY (pestanyes a 390 px, píndola d'estat, capçalera i peu a l'entrada, mides de 24 px) passats a DISSENY (T-DX-317 a 321) |
+| R18-02 P-1112: «Registra un pagament a mà» a cada càrrec pendent (M14) | feta | 19/12/2026 | #851 (lot #857) | `risc:alt` (diners). Sense M14 la ruta dona 404 (regla del projecte), no 403 |
+| R18-03 P-1114: diàleg amb la fitxa resumida del participant | per fer | — | — | `risc:mitja` |
+| R18-04 P-1101: un curs no es publica sense instructor | feta | 19/12/2026 | #849 (lot #857) | `risc:mitja`. Un curs sense cap sessió es publica: P-1116 |
+| R18-05 P-1102: lloc amb coordenades opcionals i centre nou al moment | feta | 19/12/2026 | #850 (lot #857) | `risc:alt` (migració `activities/0032`, només columnes opcionals). L'enllaç «Obre al mapa» és només a l'administració: P-1119 |
+| R18-06 P-1100: preu base per sortida del centre (tres nivells) | en revisió (lot b) | 19/12/2026 | #862 | `risc:alt` (diners, migració `equipment/0013`, taula nova). Base: lot #857; arrossega els commits del lot. Provisional [A validar: tresorer] |
+| R18-07 P-1103: nivells en llista i requisits acumulables | feta | 19/12/2026 | #854 (lot #857) | `risc:mitja`. Migració `activities/0033` (renumerada al lot; el text antic es conserva) |
+| R18-08 P-1104: acceptar els requisits (AC30) | en revisió (lot b) | 19/12/2026 | #861 | `risc:alt` (permís). Permís `activities.requirements.accept` (`core/0111`); `activities/0034`. El botó surt per a tot el que ja és a «Requisits per revisar»; en mode `block` no hi ha inscripcions incompletes |
+| R18-09 P-1105: titulacions declarades pel soci | feta | 19/12/2026 | #855 (lot #857) | `risc:alt`. Homologació a mà amb AC29 (no AC25 com deia la regla: el pla es corregeix). Esborrar una declaració equivocada i un interruptor: P-1117 |
+| R18-10 P-1106: el soci cancel·la una inscripció (VC-73) | per fer | — | — | `risc:alt` (diners) |
+| R18-11 P-1107: crear comptes d'administrador des de l'app | en revisió (lot b) | 19/12/2026 | #856 | `risc:alt` (autenticació). Revisió de seguretat independent abans de fusionar |
+| R18-12 P-1108: llistat de persones sense fitxa de soci (P24) | feta | 19/12/2026 | #848 (lot #857) | `risc:alt` (permís i dades personals). El permís és P24: P23 ja és el dels terminis de quota. Les persones d'administració hi surten: P-1118 |
+| R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | en revisió (lot b) | 19/12/2026 | #858 | `risc:mitja`. Carrusel i mapa sense tercers. |
+| R18-14 P-1110: web viva a la demo i al staging (mai a producció) | en revisió (lot b) | 19/12/2026 | #859 | `risc:baix`; CI per comprovar |
+| R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | en revisió (lot b) | 19/12/2026 | #860 | `risc:alt` (migració `activities/0035`, camp opcional). Adjunts, imatges i esborrar: P-1133. |

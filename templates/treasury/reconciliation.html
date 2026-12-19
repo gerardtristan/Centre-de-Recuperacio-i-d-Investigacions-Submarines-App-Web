@@ -11,7 +11,7 @@
     <h1>{% if open %}{% blocktranslate count n=open %}Queda {{ n }} línia per conciliar{% plural %}Queden {{ n }} línies per conciliar{% endblocktranslate %}{% else %}{% translate "No queda cap línia per conciliar" %}{% endif %}</h1>
     <p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa; només el tresorer confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>
     {# MIL-D: la importació de l'extracte demana el seu propi permís (M9); aquí només s'hi enllaça. #}
-    {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
+    {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a class="boto" href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
@@ -161,6 +161,7 @@
   </div>
   {% else %}
     <p>{% if status %}{% translate "Cap línia en aquest estat." %}{% else %}{% translate "No hi ha cap línia d'extracte per conciliar. Primer cal importar l'extracte del banc." %}{% endif %}</p>
+    {% if can_import and not status %}<div class="accions"><a class="boto" href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a></div>{% endif %}
   {% endif %}
   <p class="enllacos"><a href="{% url 'administration:treasury_accounts' %}">{% translate "Torna als comptes i saldos" %}</a></p>
 {% endblock %}
