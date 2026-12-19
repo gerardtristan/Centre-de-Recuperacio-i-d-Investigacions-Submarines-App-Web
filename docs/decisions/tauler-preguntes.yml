@@ -1934,3 +1934,13 @@ noves:
     perque: >-
       El responsable de cursos i l'instructor necessiten saber si un participant té la titulació i els requisits, no les dades de contacte; un permís propi dona això sense obrir la fitxa del soci. Els permisos són dades i es poden editar a la matriu.
     data: 2026-12-19
+  P-1138:
+    opcions:
+      A: "Com ara: el motiu es queda al registre d'activitat quan s'anonimitza la persona."
+      B: "En anonimitzar una persona, es neteja el motiu lliure de les seves inscripcions al registre d'activitat (queda la referència «A-NNNN» i l'acció)."
+      C: "No es copia el motiu al registre: només la referència a la inscripció."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Un text lliure pot dir qui és la persona o parlar de la seva salut; el registre ha de conservar l'acció i la referència, no el text. Cal fer-ho abans de tenir dades reals.
+    data: 2026-12-19

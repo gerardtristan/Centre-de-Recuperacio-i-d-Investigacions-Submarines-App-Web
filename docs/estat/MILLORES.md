@@ -69,6 +69,8 @@ Format de les files: tasca, estat (per fer, en curs, feta, bloquejada), data, PR
 
 ## Queda per a la següent volta (sense preguntes; reversible)
 
+- **Revisió del lot b (19/12/2026):** el desplegable de llocs del formulari d'activitat fa unes tres consultes per lloc per calcular el preu estàndard (30 llocs, unes 90 consultes); cal precarregar-ho en una passada. La llista i la fitxa del lloc continuen dient «Sense preu» si el lloc només el té al centre: mostrar el preu efectiu amb la nota «del centre X». Un límit de 300 caràcters i el rebuig d'`usuari@` a la URL del bloc «Mapa» (`blocks.py`).
+
 - Calendari d'ajuts: les pantalles que falten del 09 (alta de convocatòria, fitxa amb documents, accions i estat; p. 10). El model i els serveis ja existeixen; és una tasca gran i els fitxers són privats i xifrats (`risc:alt`).
 - **NOVA:** que l'«Inici» de l'administració i el de l'àrea de socis usin el mateix patró «fila sencera + Ves-hi» que A2.
 
