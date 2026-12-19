@@ -422,7 +422,7 @@ def _post_after_submission(request, application, action):
         if getattr(done, "granted_over_requested", False):  # CA-M09A-07: un avís, no un bloqueig
             messages.warning(request, _("L'import concedit és més alt que el demanat."))
     else:
-        income.record_income(application, **_cleaned(IncomeForm(data)), by=by)
+        income.record_grant_income(application, **_cleaned(IncomeForm(data)), by=by)
     messages.success(request, DONE[action])
     return None
 

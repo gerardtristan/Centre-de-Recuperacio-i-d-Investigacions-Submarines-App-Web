@@ -16,7 +16,7 @@ S = GrantApplication.Status
 
 
 @transaction.atomic
-def record_income(application, *, amount_cents, account, value_date, by) -> OtherIncome:
+def record_grant_income(application, *, amount_cents, account, value_date, by) -> OtherIncome:
     """Un ingrés d'una sol·licitud concedida (o ja justificada): pot n'hi haver més d'un
     (bestreta i saldo). La resolució de la concessió és el document de l'ingrés."""
     require(by, INCOME)
