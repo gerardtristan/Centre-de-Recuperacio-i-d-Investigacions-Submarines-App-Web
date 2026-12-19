@@ -34,7 +34,7 @@ def test_treasurer_sees_methods_and_masked_mandates(page, live_server, transacti
 
     login_admin(page, live_server.url, treasurer.login)
     # Hi arriba pel menú (T-DX-43): l'entrada només surt amb A4.
-    entry = menu_entry(page, "Mètodes i mandats")
+    entry = menu_entry(page, "Mandats i campanya")  # T-DX-332: la primera de dues pestanyes
     entry.click()
     expect(page.get_by_role("heading", name="Mètodes i mandats")).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:payments_mandates')}")

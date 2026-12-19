@@ -1833,26 +1833,6 @@ noves:
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
     data: 2026-12-18
-  P-1120:
-    opcions:
-      A: "Fusionar les entrades germanes en una pantalla amb pestanyes, un grup cada vegada (Persones, Cobraments, Web), sense canviar cap permís."
-      B: "Només la fase A: moure i canviar el nom d'entrades, sense pantalles noves."
-      C: "Tot a la vegada, en una sola PR gran."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      És el que demana el propietari (cada pestanya, una pantalla completa) i es pot desfer entrada per entrada; fer-ho per grups manté les PR petites i amb captures mirades.
-    data: 2026-12-18
-  P-1121:
-    opcions:
-      A: "Una cua de feina per perfil a l'Inici, començant per la secretaria i el tresorer; el menú deixa de repetir-se."
-      B: "Només afegir la cua i deixar el menú en targetes."
-      C: "Deixar l'Inici com ara."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      L'Inici d'avui repeteix el menú lateral i només té la safata de pagaments; una cua per perfil porta cada persona a la seva feina en un clic, amb els permisos de la pantalla de destí.
-    data: 2026-12-18
   P-1122:
     opcions:
       A: "La junta té el Dashboard en lectura (una fila de la matriu inicial i la migració de dades)."

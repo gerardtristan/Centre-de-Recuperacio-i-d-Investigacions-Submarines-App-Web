@@ -5,9 +5,10 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
+    <p class="etiqueta-seccio">{% translate "Mandats i campanya" %}</p>
     <h1>{% translate "Mètodes i mandats" %}</h1>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if full %}
     <p class="text-2">{% translate "L'IBAN surt sempre emmascarat. Ningú no el veu sencer." %}</p>

@@ -320,7 +320,8 @@ class TestDeclare:
 @pytest.mark.django_db
 class TestBulkLink:
     def test_ca_m01_80_link_with_p19_and_p4(self, secretary):
-        page = admin_client(secretary).get(reverse(HOME)).text
+        # T-DX-331: la confirmació en bloc és una pestanya de «Llicències», no una entrada del menú.
+        page = admin_client(secretary).get(reverse("administration:licences")).text
         assert reverse(BULK) in page
 
     @pytest.mark.parametrize("role", ["treasurer", "president", "courses_manager"])

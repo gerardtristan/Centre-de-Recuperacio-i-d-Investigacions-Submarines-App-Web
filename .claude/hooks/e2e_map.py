@@ -863,6 +863,12 @@ MAP = {
         "templates/members/_birth_date_notice.html",
         "templates/members/personal_profile.html",
     ),
+    "test_pestanyes_fase_b.py": (
+        "apps/accounts/navigation.py",
+        "templates/accounts/_pestanyes_entrada.html",
+        "templates/accounts/_admin_nav.html",
+        "static/css/tokens.css",
+    ),
     "test_menu_fase_a.py": (
         "apps/accounts/navigation.py",
         "templates/accounts/_admin_nav.html",

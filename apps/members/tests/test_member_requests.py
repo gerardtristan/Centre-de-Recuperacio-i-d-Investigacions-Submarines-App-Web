@@ -176,9 +176,11 @@ def test_leave_confirmation_is_a_checkbox_inside_its_label(marta):
     assert '<label class="casella" for="id_confirm"><input type="checkbox" name="confirm"' in html
 
 
-def test_admin_home_links_to_the_requests_only_with_p3a(make_admin, db):  # noqa: F811
+def test_admin_links_to_the_requests_only_with_p3a(make_admin, db):  # noqa: F811
+    # T-DX-331: «Canvis i baixes» és una pestanya d'«Altes i sol·licituds», no una entrada del menú.
+    tabs = reverse("administration:join_requests")
     home = reverse("administration:home")
-    assert reverse(LIST) in admin_client(make_admin("secretary")).get(home).content.decode()
+    assert reverse(LIST) in admin_client(make_admin("secretary")).get(tabs).content.decode()
     assert reverse(LIST) not in admin_client(make_admin("board")).get(home).content.decode()
 
 
