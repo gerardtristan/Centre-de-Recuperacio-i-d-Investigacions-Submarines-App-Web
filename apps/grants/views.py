@@ -18,7 +18,12 @@ i copiar-les a l'edició següent). Sense el permís, «no trobat»; `services.s
 Sol·licituds (T-M09A-19; P-M09A-A pas 2, B i C): crear-ne una des de la convocatòria (AJ4), la
 revisió de l'elegibilitat (AJ2) i la fitxa (AJ3) amb l'estat, la història, els documents i els
 canvis fins a «presentada» (AJ4; la Junta, només les seves). Els serveis ho tornen a comprovar i
-responen «no trobat» sense el permís."""
+responen «no trobat» sense el permís.
+
+Després de presentar-la (T-M09A-20; P-M09A-E a G; AJ6, AJ8, AJ9 i AJ13): tancar-la des de
+«denegada» o «justificada», desfer l'últim canvi (administrador), copiar-la a una altra
+convocatòria, els requeriments d'esmena, la pròrroga i l'ingrés. Sense el permís (o, la Junta,
+si no és seva), «no trobat» abans de mirar el formulari."""
 
 import datetime
 
@@ -26,7 +31,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import F
-from django.http import Http404
+from django.http import Http404, HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -38,9 +43,22 @@ from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
 
-from . import package, services
+from . import income, package, requirements, services
 from .calendar import calendar
-from .forms import ApplicationForm, CallForm, EligibilityForm, SubmitForm
+from .forms import (
+    AnswerForm,
+    ApplicationForm,
+    CallForm,
+    CopyForm,
+    DueForm,
+    EligibilityForm,
+    ExtensionForm,
+    IncomeForm,
+    ReasonForm,
+    RequirementForm,
+    SubmitForm,
+    UndoForm,
+)
 from .justification import JUSTIFY
 from .models import ApplicationDocument, GrantApplication, GrantCall, GrantRequirement
 
@@ -321,7 +339,76 @@ def _post_application(request, application):
             services.transition(application, S.SUBMITTED, by=request.user, **form.cleaned_data)
             return None
         return form
-    raise Http404
+    return _post_after_submission(request, application, action)
+
+
+# T-M09A-20: el permís de cada acció, comprovat abans del formulari.
+AFTER_SUBMISSION = {
+    "finish": services.CLOSE,  # AJ8
+    "undo": services.UNDO,  # AJ9
+    "copy": services.PREPARE,  # AJ4: la còpia té el mateix responsable
+    "requirement": requirements.AMENDMENTS,  # AJ13
+    "answer": requirements.AMENDMENTS,
+    "due": requirements.AMENDMENTS,
+    "extension": requirements.AMENDMENTS,
+    "income": income.INCOME,  # AJ6
+}
+
+
+DONE = {
+    "finish": gettext_lazy("Sol·licitud tancada."),
+    "undo": gettext_lazy("Canvi d'estat desfet."),
+    "requirement": gettext_lazy("Requeriment registrat."),
+    "answer": gettext_lazy("Requeriment respost."),
+    "due": gettext_lazy("Data límit canviada."),
+    "extension": gettext_lazy("Pròrroga desada."),
+    "income": gettext_lazy("Ingrés registrat."),
+}
+
+
+def _cleaned(form):
+    if not form.is_valid():
+        raise ValidationError(
+            [f"{form[name].label}: {' '.join(errors)}" for name, errors in form.errors.items()]
+        )
+    return form.cleaned_data
+
+
+def _post_after_submission(request, application, action):
+    if action not in AFTER_SUBMISSION:
+        raise Http404
+    by = request.user
+    services.require(by, AFTER_SUBMISSION[action], application)
+    data = request.POST
+    if action == "finish":
+        services.transition(application, S.CLOSED, by=by, **_cleaned(ReasonForm(data)))
+    elif action == "undo":
+        services.undo_last_transition(application, by=by, **_cleaned(UndoForm(data)))
+    elif action == "copy":
+        if not application.denial_notes.exists():
+            raise ValidationError(_("Només es copia una sol·licitud denegada."))
+        target = _cleaned(CopyForm(data, application=application))["call"]
+        copy = services.copy_application(application, target, by=by)
+        messages.success(request, _("Sol·licitud copiada. Revisa-la abans de preparar-la."))
+        return redirect("administration:grant_application", copy.pk)
+    elif action == "requirement":
+        requirements.record_requirement(application, **_cleaned(RequirementForm(data)), by=by)
+    elif action in ("answer", "due"):
+        requirement = get_object_or_404(
+            GrantRequirement, pk=data.get("requeriment") or None, application=application
+        )
+        if action == "answer":
+            requirements.answer_requirement(requirement, **_cleaned(AnswerForm(data)), by=by)
+        else:
+            requirements.change_requirement_due_on(requirement, **_cleaned(DueForm(data)), by=by)
+    elif action == "extension":
+        requirements.set_justification_extension(
+            application, **_cleaned(ExtensionForm(data)), by=by
+        )
+    else:
+        income.record_income(application, **_cleaned(IncomeForm(data)), by=by)
+    messages.success(request, DONE[action])
+    return None
 
 
 @never_cache
@@ -340,6 +427,8 @@ def application_view(request, pk):
             submit_form = _post_application(request, application)
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
+        if isinstance(submit_form, HttpResponseBase):
+            return submit_form
         if submit_form is None:
             return redirect("administration:grant_application", application.pk)
         messages.error(request, _("Falten dades per presentar-la."))
@@ -364,5 +453,45 @@ def application_view(request, pk):
         "submit_form": submit_form or SubmitForm(),
         "can_justify": has_perm(user, JUSTIFY, permissions=perms),
         "today": timezone.localdate(),
+        **_after_submission_context(user, application, perms),
     }
     return render(request, "grants/application.html", context)
+
+
+def _after_submission_context(user, application, perms):
+    """T-M09A-20: què es veu i quines accions es mostren. Amagar-les no és cap control: cada POST
+    torna a comprovar el permís (`AFTER_SUBMISSION`) i els serveis, l'estat."""
+
+    def can(code):
+        return has_perm(user, code, application, write=True, permissions=perms)
+
+    status = application.status
+    submitted = status in requirements.WITH_REQUIREMENTS
+    granted = status in (S.GRANTED, S.JUSTIFIED)
+    can_amend = submitted and can(requirements.AMENDMENTS)
+    return {
+        "requirements": [
+            {
+                "item": item,
+                "answer_form": AnswerForm(auto_id=f"resposta-{item.pk}-%s"),
+                "due_form": DueForm(auto_id=f"termini-{item.pk}-%s"),
+            }
+            for item in application.requirements.select_related("responsible")
+        ],
+        "incomes": [
+            {"item": item, "amount": euros(item.amount_cents)}
+            for item in application.incomes.select_related("movement").order_by("pk")
+        ],
+        "can_finish": status in (S.DENIED, S.JUSTIFIED) and can(services.CLOSE),
+        "can_undo": application.transitions.exists() and can(services.UNDO),
+        "can_copy": application.denial_notes.exists() and can(services.PREPARE),
+        "can_amend": can_amend,
+        "can_extend": can_amend and granted,
+        "can_income": granted and can(income.INCOME),
+        "reason_form": ReasonForm(auto_id="tanca-%s"),
+        "undo_form": UndoForm(auto_id="desfes-%s"),
+        "copy_form": CopyForm(application=application, auto_id="copia-%s"),
+        "requirement_form": RequirementForm(auto_id="requeriment-%s"),
+        "extension_form": ExtensionForm(auto_id="prorroga-%s"),
+        "income_form": IncomeForm(auto_id="ingres-%s"),
+    }

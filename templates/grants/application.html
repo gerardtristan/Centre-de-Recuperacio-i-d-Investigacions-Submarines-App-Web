@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). #}
+{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). T-M09A-20: tancar-la des de denegada o justificada (AJ8), desfer l'últim canvi (AJ9, administrador), copiar-la (AJ4), requeriments i pròrroga (AJ13; la Junta, només les seves) i l'ingrés (AJ6): la vista comprova el permís abans del formulari i respon «no trobat». #}
 {% block title %}{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -21,6 +21,8 @@
       {% if application.submitted_on %}<div><dt>{% translate "Presentada" %}</dt><dd>{% blocktranslate with day=application.submitted_on|date:"d/m/Y" ref=application.submission_ref %}{{ day }}, registre {{ ref }}{% endblocktranslate %}</dd></div>{% endif %}
       {% if application.expected_response_on %}<div><dt>{% translate "Resposta prevista" %}</dt><dd>{{ application.expected_response_on|date:"d/m/Y" }}</dd></div>{% endif %}
       {% if amounts.amount_granted_cents %}<div><dt>{% translate "Import concedit" %}</dt><dd><span class="import">{{ amounts.amount_granted_cents }}</span></dd></div>{% endif %}
+      {% if application.resolved_on %}<div><dt>{% translate "Data de la resolució" %}</dt><dd>{{ application.resolved_on|date:"d/m/Y" }}</dd></div>{% endif %}
+      {% if application.justification_extended_to %}<div><dt>{% translate "Pròrroga de la justificació" %}</dt><dd>{{ application.justification_extended_to|date:"d/m/Y" }}</dd></div>{% endif %}
       {% if application.closed_reason %}<div><dt>{% translate "Motiu del tancament" %}</dt><dd>{{ application.closed_reason }}</dd></div>{% endif %}
     </dl>
     {% if can_justify and application.status == "granted" or can_justify and application.status == "justified" %}<p><a class="boto" href="{% url 'administration:grant_justification' application.pk %}">{% translate "Justificació de l'ajut" %}</a></p>{% endif %}
@@ -91,6 +93,119 @@
     </section>
   {% endif %}
 
+  {% if requirements or can_amend %}
+    <section class="targeta" aria-labelledby="titol-requeriments">
+      <h2 id="titol-requeriments">{% translate "Requeriments d'esmena" %}</h2>
+      {% if requirements %}
+        <table class="taula">
+          <caption>{% translate "La sol·licitud manté el seu estat mentre n'hi ha un d'obert." %}</caption>
+          <thead><tr><th scope="col">{% translate "Què demana" %}</th><th scope="col">{% translate "Origen" %}</th><th scope="col">{% translate "Rebut" %}</th><th scope="col">{% translate "Data límit" %}</th><th scope="col">{% translate "Responsable" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
+          <tbody>
+            {% for row in requirements %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ row.item.description }}</th>
+                <td data-etiqueta="{% translate 'Origen' %}">{{ row.item.get_origin_display }}{% if row.item.origin_reason %}: {{ row.item.origin_reason }}{% endif %}</td>
+                <td data-etiqueta="{% translate 'Rebut' %}">{{ row.item.received_on|date:"d/m/Y" }}</td>
+                <td data-etiqueta="{% translate 'Data límit' %}">{{ row.item.due_on|date:"d/m/Y" }}</td>
+                <td data-etiqueta="{% translate 'Responsable' %}">{{ row.item.responsible }}</td>
+                <td data-etiqueta="{% translate 'Estat' %}">{% if row.item.answered_on %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% blocktranslate with day=row.item.answered_on|date:"d/m/Y" %}Respost el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Obert" %}</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if can_amend %}
+          {% for row in requirements %}{% if not row.item.answered_on %}
+            <details class="alternatives">
+              <summary>{% blocktranslate with day=row.item.due_on|date:"d/m/Y" %}Respon o canvia la data límit del requeriment del {{ day }}{% endblocktranslate %}</summary>
+              <form class="formulari" method="post" novalidate>
+                {% csrf_token %}<input type="hidden" name="action" value="answer"><input type="hidden" name="requeriment" value="{{ row.item.pk }}">
+                {% include "accounts/_camp.html" with field=row.answer_form.answered_on %}
+                <div class="accions"><button class="boto" type="submit">{% translate "Marca'l respost" %}</button></div>
+              </form>
+              <form class="formulari" method="post" novalidate>
+                {% csrf_token %}<input type="hidden" name="action" value="due"><input type="hidden" name="requeriment" value="{{ row.item.pk }}">
+                {% include "accounts/_camp.html" with field=row.due_form.due_on %}
+                {% include "accounts/_camp.html" with field=row.due_form.reason %}
+                <div class="accions"><button class="boto" type="submit">{% translate "Canvia la data límit" %}</button></div>
+              </form>
+            </details>
+          {% endif %}{% endfor %}
+        {% endif %}
+      {% endif %}
+      {% if can_amend %}
+        <details class="alternatives">
+          <summary>{% translate "Registra un requeriment" %}</summary>
+          <form class="formulari" method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="action" value="requirement">
+            {% include "accounts/_camp.html" with field=requirement_form.origin %}
+            {% include "accounts/_camp.html" with field=requirement_form.origin_reason %}
+            {% include "accounts/_camp.html" with field=requirement_form.received_on %}
+            {% include "accounts/_camp.html" with field=requirement_form.due_on %}
+            {% if call.amendment_term_days %}<p class="ajuda">{% blocktranslate count days=call.amendment_term_days %}Termini d'esmena de la convocatòria: {{ days }} dia.{% plural %}Termini d'esmena de la convocatòria: {{ days }} dies.{% endblocktranslate %}</p>{% endif %}
+            {% include "accounts/_camp.html" with field=requirement_form.description %}
+            {% include "accounts/_camp.html" with field=requirement_form.responsible %}
+            <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra el requeriment" %}</button></div>
+          </form>
+        </details>
+      {% endif %}
+      {% if can_extend %}
+        <details class="alternatives">
+          <summary>{% translate "Pròrroga de la justificació" %}</summary>
+          <form class="formulari" method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="action" value="extension">
+            {% include "accounts/_camp.html" with field=extension_form.extended_to %}
+            {% include "accounts/_camp.html" with field=extension_form.reason %}
+            <div class="accions"><button class="boto" type="submit">{% translate "Desa la pròrroga" %}</button></div>
+          </form>
+        </details>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if incomes or can_income %}
+    <section class="targeta" aria-labelledby="titol-ingressos">
+      <h2 id="titol-ingressos">{% translate "Ingressos de l'ajut" %}</h2>
+      {% if incomes %}
+        <ul>{% for row in incomes %}<li>{{ row.item.movement.value_date|date:"d/m/Y" }}: <span class="import">{{ row.amount }}</span></li>{% endfor %}</ul>
+      {% else %}
+        <p class="text-2">{% translate "Encara no n'ha arribat cap." %}</p>
+      {% endif %}
+      {% if can_income %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="income">
+          {% include "accounts/_camp.html" with field=income_form.amount_cents %}
+          {% include "accounts/_camp.html" with field=income_form.account %}
+          {% include "accounts/_camp.html" with field=income_form.value_date %}
+          <p class="ajuda">{% translate "Una bestreta i el saldo són dos ingressos. El document és la resolució de la concessió." %}</p>
+          <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if can_finish or can_copy %}
+    <section class="targeta" aria-labelledby="titol-final">
+      <h2 id="titol-final">{% translate "Què ve ara" %}</h2>
+      {% if can_copy %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="copy">
+          <h3>{% translate "Torna-ho a intentar" %}</h3>
+          {% include "accounts/_camp.html" with field=copy_form.call %}
+          <p class="ajuda">{% translate "La còpia és «detectada», amb el mateix responsable, departament, import i documents, i hi surten les observacions d'aquesta denegació." %}</p>
+          <div class="accions"><button class="boto" type="submit">{% translate "Copia-la a aquesta convocatòria" %}</button></div>
+        </form>
+      {% endif %}
+      {% if can_finish %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="finish">
+          <h3>{% translate "Tanca-la" %}</h3>
+          {% include "accounts/_camp.html" with field=reason_form.reason %}
+          <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Marca-la tancada" %}</button></div>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
   <section class="targeta" aria-labelledby="titol-historia">
     <h2 id="titol-historia">{% translate "Història" %}</h2>
     <table class="taula">
@@ -109,6 +224,17 @@
         {% endfor %}
       </tbody>
     </table>
+    {% if can_undo %}
+      <details class="alternatives">
+        <summary>{% translate "Desfés l'últim canvi d'estat" %}</summary>
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="undo">
+          {% include "accounts/_camp.html" with field=undo_form.reason %}
+          <p class="ajuda">{% translate "Queda com un canvi nou a la història. Les dades que s'hi havien posat no s'esborren." %}</p>
+          <div class="accions"><button class="boto" type="submit">{% translate "Desfés el canvi" %}</button></div>
+        </form>
+      </details>
+    {% endif %}
   </section>
   <p class="enllacos"><a href="{% url 'administration:grants' %}">{% translate "Torna a les convocatòries" %}</a></p>
 {% endblock %}

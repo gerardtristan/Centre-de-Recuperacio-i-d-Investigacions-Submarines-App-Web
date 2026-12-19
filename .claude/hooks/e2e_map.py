@@ -1221,6 +1221,14 @@ MAP = {
         "templates/payments/_status.html",
         "templates/payments/_tramite.html",
     ),
+    # T-M09A-20: accions de la sol·licitud presentada (requeriments, ingrés)
+    "test_accions_sollicitud_ajut.py": (
+        "apps/grants/views.py",
+        "apps/grants/forms.py",
+        "apps/grants/requirements.py",
+        "apps/grants/income.py",
+        "templates/grants/*",
+    ),
 }
 
 SECONDS = {
