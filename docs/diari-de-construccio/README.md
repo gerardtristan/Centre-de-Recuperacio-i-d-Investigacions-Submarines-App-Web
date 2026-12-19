@@ -902,3 +902,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-326](T-DX-326.md) | Els tipus i la prova de Cluber són a «Configuració» | 19/12/2026 02:39 | cead9282 | e2e nova | [A comprovar] |
 | [T-DX-327](T-DX-327.md) | Tres noms que es confonien, aclarits | 19/12/2026 02:46 | ece1ca27 | e2e nova | [A comprovar] |
 | [T-DX-328](T-DX-328.md) | El grup «Socis» és «Persones»; el menú, en nou grups | 19/12/2026 02:53 | 640ccd1d | e2e nova | [A comprovar] |
+| [R18-10](R18-10.md) | El soci cancel·la una inscripció des de «Les meves activitats» (sense pagament o fins a un nombre de dies abans, ajust) o, fora de termini, demana la baixa; amb pagament, només una proposta de devolució (P-1106, RN-M02-67, VC-73; `activities/0035`, `core/0112`) | 19/12/2026 00:54 | 64cf44d6 | 18 unitàries (26 casos) i 2 e2e | [A comprovar] |
+| [R18-03](R18-03.md) | El nom d'un participant obre una fitxa resumida en un diàleg (tipus de soci, titulacions amb AC29 i requisits), amb el permís comprovat al servidor (P-1114, decisió 126) | 19/12/2026 01:00 | 3885f833 | 11 unitàries noves i 2 e2e | [A comprovar] |

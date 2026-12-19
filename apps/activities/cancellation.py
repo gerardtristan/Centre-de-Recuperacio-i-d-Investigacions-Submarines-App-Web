@@ -140,8 +140,28 @@ def _check_canceller(enrolment, by) -> None:
     permissions.require(by, permissions.ENROL_IN_PERSON)
 
 
+def _registration_open(activity, row, now) -> None:
+    """RN-M02-12: la cancel·lació de qui és al taulell o del participant, abans de la data límit."""
+    if activity.registration_closes_at <= now:
+        raise ValidationError(
+            _("La data límit d'inscripció ja ha passat: parla amb el responsable.")
+        )
+
+
 def cancel_enrolment(enrolment, *, by, reason, now=None, request=None) -> RefundProposal | None:
     """El participant (o AC5 en nom seu) cancel·la abans de la data límit (RN-M02-12)."""
+    return cancel_as_participant(
+        enrolment, by=by, reason=reason, now=now, request=request, check=_registration_open
+    )
+
+
+def cancel_as_participant(
+    enrolment, *, by, reason, check, now=None, request=None
+) -> RefundProposal | None:
+    """Cancel·la com a participant: `check(activity, row, now)` diu si ara es pot (ValidationError
+    si no) i la resta és igual per a qui cancel·la: càrrec, proposta de devolució, llista d'espera
+    i avís. Les regles de cada via són a `cancel_enrolment` (RN-M02-12) i a
+    `member_cancellation.cancel` (RN-M02-67)."""
     _check_canceller(enrolment, by)
     reason, now = _reason(reason), now or timezone.now()
     with transaction.atomic():
@@ -150,10 +170,7 @@ def cancel_enrolment(enrolment, *, by, reason, now=None, request=None) -> Refund
         row = row.get(pk=enrolment.pk)
         if row.status not in Enrolment.LIVE:
             raise ValidationError(_("Aquesta inscripció ja no està activa."))
-        if activity.registration_closes_at <= now:
-            raise ValidationError(
-                _("La data límit d'inscripció ja ha passat: parla amb el responsable.")
-            )
+        check(activity, row, now)
         _emit_enrolment(row, by="participant")
         proposal = _cancel_row(row, by=by, reason=reason, now=now, request=request)
         notifications.notify_cancelled(row, by_club=False)  # T-M02-21b
