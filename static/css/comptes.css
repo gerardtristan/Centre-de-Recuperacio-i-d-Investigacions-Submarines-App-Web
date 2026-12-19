@@ -207,6 +207,14 @@ figure { margin: 0; }
 .lateral-estat { color: var(--c-lateral-text-2); }
 .lateral-compte .boto { --neu-base: var(--c-lateral-fons); margin-top: var(--e-2); color: var(--c-lateral-text); border-color: var(--c-lateral-text-2); box-shadow: none; }
 .lateral-compte .boto:hover { background: var(--c-lateral-fons-2); box-shadow: none; }
+/* T-DX-314: «Aparença» al peu de la barra (abans, una targeta al final de l'inici), amb els colors de la barra fosca */
+.lateral-aparenca { display: grid; gap: var(--e-2); inline-size: 100%; }
+.lateral-aparenca summary { display: flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); list-style: none; cursor: pointer; color: var(--c-lateral-text-2); font-weight: var(--p-semi); }
+.lateral-aparenca summary::-webkit-details-marker { display: none; }
+.lateral-aparenca summary:hover { color: var(--c-lateral-text); }
+.lateral-aparenca .selector-tema { --neu-base: var(--c-lateral-fons-2); flex-wrap: wrap; border-radius: var(--r-m); border-color: var(--c-lateral-text-2); }
+.lateral-aparenca .selector-tema .opcio { color: var(--c-lateral-text-2); }
+.lateral-aparenca .selector-tema input:checked + .opcio { color: var(--c-lateral-text); background: var(--c-lateral-fons); border-color: var(--c-lateral-text-2); }
 /* Menú agrupat (T-DX-62; §6.1): «Inici» solt i 6 grups plegables (<details>), cada un amb la seva icona */
 .lateral-nav .lateral-solt, .lateral-grup summary { display: flex; align-items: center; gap: var(--e-3); }
 .lateral-grup summary {
@@ -251,6 +259,10 @@ figure { margin: 0; }
 .capcalera-compte .boto-menu { margin-left: auto; }
 /* Inici de l'administració: les mateixes entrades del menú, com a llista d'enllaços */
 ul.enllacos { list-style: none; }
+/* T-DX-314: a l'inici de l'administració, les entrades són botons, un a sota de l'altre dins de cada targeta */
+.inici-admin-botons { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.inici-admin-botons .boto { inline-size: 100%; justify-content: flex-start; text-align: start; }
+.inici-admin-solts { margin: 0; }
 /* Inici de l'administració (T-DX-62): una targeta per grup del menú, amb la seva icona */
 .inici-admin-grup { display: grid; gap: var(--e-2); align-content: start; }
 .inici-admin-grup h2 { display: flex; align-items: center; gap: var(--e-2); margin: 0; font-size: var(--t-l); }

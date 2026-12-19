@@ -182,7 +182,7 @@ def test_admin_home_lists_the_same_entries_as_the_menu(login_as, make_admin):  #
     main = re.search(r'<div class="graella-targetes inici-admin">.*?</div>\s', html, re.S)[0]
     loose = {reverse(name) for name in SOLTS}  # T-DX-144: les soltes no són de cap grup
     in_menu = [url for url in menu_links(response)[1:] if url not in loose]  # tot menys «Inici»
-    assert re.findall(r'<a href="([^"]+)"', main) == in_menu
+    assert re.findall(r'<a class="boto" href="([^"]+)"', main) == in_menu
     assert "Sortir" not in html
     assert not re.search(r"<button(?![^>]*class=\"boto)", html)
 

@@ -880,3 +880,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-09](R18-09.md) | El soci declara una titulació (agència, nivell i any, sense foto) i queda pendent de verificar; la secretaria fa una homologació a mà d'una sola persona (P-1105, RN-M02-66) | 18/12/2026 22:55 | (vegeu la PR) | 23 unitàries noves i 2 e2e | [A comprovar] |
 | [T-DX-312](T-DX-312.md) | El menú del carnet porta directament a la pàgina | 18/12/2026 23:08 | e6975644 | e2e nova | [A comprovar] |
 | [T-DX-313](T-DX-313.md) | La matriu de permisos: el «Sí» amb color i marca | 18/12/2026 23:32 | 91990792 | e2e nova | [A comprovar] |
+| [T-DX-314](T-DX-314.md) | L'inici d'administració amb botons i l'aparença a la barra lateral | 19/12/2026 00:05 | 74561791 | e2e nova | [A comprovar] |

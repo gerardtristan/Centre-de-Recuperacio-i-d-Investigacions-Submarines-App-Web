@@ -219,6 +219,11 @@ MAP = {
         "templates/activities/certification_import.html",
         "templates/activities/research_document_form.html",
     ),
+    "test_inici_admin_botons_dx314.py": (
+        "templates/accounts/admin_home.html",
+        "templates/accounts/_admin_nav.html",
+        "static/css/comptes.css",
+    ),
     "test_fitxa_ajust_dx308.py": ("templates/core/setting_detail.html",),
     "test_matriu_color_dx313.py": (
         "static/css/avisador.css",
