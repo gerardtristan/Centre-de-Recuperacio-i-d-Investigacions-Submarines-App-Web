@@ -9,7 +9,7 @@ from playwright.sync_api import expect
 from apps.core import locked_data, privacy
 from apps.core.models import AuditEntry, Person
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -23,7 +23,8 @@ def test_treasurer_consults_blocked_data_with_a_reason(page, live_server, member
     treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, treasurer.login)
-    page.get_by_role("main").get_by_role("link", name="Dades bloquejades").click()
+    # T-DX-334: l'Inici ja no repeteix el menú: l'entrada és a la barra lateral.
+    menu_entry(page, "Dades bloquejades").click()
     expect(page.get_by_role("heading", name="Dades bloquejades")).to_be_visible()
     expect(page.get_by_text("Prova Inventat")).to_have_count(0)
     review("llista")
