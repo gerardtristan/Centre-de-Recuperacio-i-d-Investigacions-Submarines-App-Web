@@ -939,3 +939,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [D-123](D-123.md) | Decisió 123: respostes del propietari del 19/12/2026 a les preguntes P-1200 a P-1203 (A); només documentació | 20/12/2026 05:08 | 4aeb4501 | Només documentació | [A comprovar] |
 | [ENC-016](ENC-016.md) | Un soci impagat no compta com a soci per al preu ni per als correus de soci (decisió 125) | 20/12/2026 17:00 | 712875a6, 92efa59d | 11 unitàries noves | [A comprovar] |
 | [ENC-009a3](ENC-009a3.md) | Lligar despeses a un ajut des de la fitxa de la sol·licitud: el paquet de justificació ja no surt buit (ENC-009, punt a3; D-35) | 20/12/2026 07:57 | f1a7bc17 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-012](ENC-012.md) | Pantalla del pas dels registres de llicència de la fitxa a llicències (T-M06-14) | 20/12/2026 22:36 | 7be421d1 | 8 unitàries noves i 1 al navegador | [A comprovar] |
