@@ -496,13 +496,13 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-35 · Lligar despeses a un ajut
 
 - **Qui:** Tresorer i Administrador (AJ7, veure i editar); Junta (AJ7, veure).
-- **On:** sense pantalla (serveis `link_expense` i `unlink_expense`).
+- **On:** Ajuts → una sol·licitud → Despeses lligades (`/gestio/ajuts/sollicituds/<id>/`; serveis `link_expense` i `unlink_expense`).
 - **Entra i surt:** la despesa i l'import imputat. Només despeses del departament de l'ajut, dins el període subvencionable i no anul·lades; la suma imputada d'una despesa entre tots els ajuts no pot passar del seu import. La baixa d'un enllaç es conserva.
 - **Estats:** només en una sol·licitud concedida; en una de justificada, només amb un requeriment obert.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `grants.expense_linked`; `grants.expense_unlinked`.
-- **Estat:** sense pantalla (servei fet).
+- **Estat:** funciona.
 - **Depèn de:** D-01; D-31; D-32.
 - **Alimenta:** D-36.
 
