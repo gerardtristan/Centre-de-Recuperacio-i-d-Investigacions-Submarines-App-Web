@@ -220,4 +220,5 @@ def refund_decision_view(request, kind, pk):
             messages.success(request, done)
             return redirect("administration:payments_refunds")
     row = _row(kind, obj, has_perm(request.user, NAMES))
-    return render(request, "payments/refund_decision.html", {"row": row, "form": form})
+    context = {"row": row, "form": form, "labels": REASON_LABELS}
+    return render(request, "payments/refund_decision.html", context)

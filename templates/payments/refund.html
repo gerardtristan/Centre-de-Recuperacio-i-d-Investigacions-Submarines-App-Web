@@ -66,7 +66,7 @@
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund' payment.pk %}" novalidate>
       {% csrf_token %}
       {{ form.key }}
-      <p>{% translate "Torna tot el pagament o una part: abans de fer-la, veuràs un resum per confirmar-la. Si es torna tot, el càrrec queda anul·lat i el rebut, anul·lat amb una nota. Amb targeta, la devolució la fa el proveïdor; amb transferència o domiciliació, fes-la des del banc: aquí es registra." %}</p>
+      <p>{% translate "Torna tot el pagament o una part: abans de fer-la, veuràs un resum per confirmar-la. Si es torna tot, el càrrec queda anul·lat i el rebut, anul·lat amb el motiu de la devolució. Amb targeta, la devolució la fa el proveïdor; amb transferència o domiciliació, fes-la des del banc: aquí es registra." %}</p>
       {% include "accounts/_camp.html" with field=form.amount %}
       {% include "accounts/_camp.html" with field=form.reason %}
       <div class="accions">

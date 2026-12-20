@@ -43,6 +43,7 @@ def test_the_amount_is_not_prefilled(treasurer, card):
     page = main_of(client_for(treasurer).get(refund_url(card)).content.decode())
     (amount,) = re.findall(r'<input[^>]*name="amount"[^>]*>', page)
     assert "value=" not in amount
+    assert "el rebut, anul·lat amb el motiu de la devolució." in page
 
 
 def test_one_post_of_the_form_refunds_nothing_and_shows_the_summary(treasurer, card):
@@ -106,11 +107,11 @@ def errata_of(response):
 def test_the_error_summary_names_the_discard_reason(treasurer, licence_proposal):
     url = decision_url("llicencia", licence_proposal)
     errata = errata_of(client_for(treasurer).post(url, {"accio": "descarta", "reason": " "}))
-    assert "Motiu per descartar-la" in errata and "Motiu de la devolució" not in errata
+    assert "<b>Motiu per descartar-la</b>" in errata and "Motiu de la devolució" not in errata
 
 
 def test_the_error_summary_names_the_refund_reason(treasurer, enrolment_proposal):
     url = decision_url("inscripcio", enrolment_proposal)
     errata = errata_of(client_for(treasurer).post(url, {"accio": "fes", "reason": " "}))
-    assert "Motiu de la devolució" in errata
+    assert "<b>Motiu de la devolució</b>" in errata
     assert "Cal un motiu que expliqui la decisió." in errata and "nota" not in errata
