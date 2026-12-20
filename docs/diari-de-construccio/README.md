@@ -938,3 +938,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
 | [D-123](D-123.md) | Decisió 123: respostes del propietari del 19/12/2026 a les preguntes P-1200 a P-1203 (A); només documentació | 20/12/2026 05:08 | 4aeb4501 | Només documentació | [A comprovar] |
 | [ENC-016](ENC-016.md) | Un soci impagat no compta com a soci per al preu ni per als correus de soci (decisió 125) | 20/12/2026 17:00 | 712875a6, 92efa59d | 11 unitàries noves | [A comprovar] |
+| [ENC-008](ENC-008.md) | Dades inicials de les llicències (T-M06-21), amb la llicència d'un dia apagada (decisió 123) | 20/12/2026 22:10 | 26e18b74 | 5 unitàries noves | [A comprovar] |
