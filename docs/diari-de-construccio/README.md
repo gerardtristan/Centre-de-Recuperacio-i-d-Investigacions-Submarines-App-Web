@@ -917,3 +917,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1123](P-1123.md) | L'inici d'un compte sense fitxa de soci: «Què has de fer ara» i «Els meus pagaments» (P-1123 A) | 19/12/2026 20:31 | 5fe87c01 | 6 unitàries noves i 1 e2e | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
+| [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
+| [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |
+| [T-DX-335](T-DX-335.md) | Inici d'administració: la cua de feina del president | 19/12/2026 23:30 | 64dc2fcc | e2e nova | [A comprovar] |

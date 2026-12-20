@@ -1853,6 +1853,16 @@ noves:
     perque: >-
       És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
     data: 2026-12-18
+  P-1125:
+    opcions:
+      A: "«Ajuda de la web» (com ara: és el que surt a la pàgina pública /ajuda/)."
+      B: "«Ajuda per als socis»."
+      C: "«Preguntes i tutorials»."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La pàgina d'ajuda és pública (la veu qui visita la web, no només els socis) i el menú diu que és de la web; «Preguntes i tutorials» descriu el contingut, no on surt. Es pot canviar quan es vulgui, perquè és només un nom.
+    data: 2026-12-19
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."

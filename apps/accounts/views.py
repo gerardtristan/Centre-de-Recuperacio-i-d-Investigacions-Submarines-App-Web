@@ -65,6 +65,7 @@ from .sessions import (
     signed_in_member_goes_to,
     start_pending,
 )
+from .work_queue import work_queue
 
 logger = logging.getLogger("cris.security")
 
@@ -768,5 +769,6 @@ def admin_home(request):
     context = {
         "emergency_ready": emergency.warning_for(request.user),
         "emergency_minimum": emergency.MINIMUM,
+        "queue": work_queue(request),  # T-DX-334 (P-1121 A): la cua de feina del perfil
     }
     return render(request, "accounts/admin_home.html", context)
