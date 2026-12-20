@@ -2,14 +2,22 @@
 secretaria i del tresorer és la seva cua de feina, no el menú repetit. Captures a 1280 i 390 px i,
 a 320 px, sense desbordament. Només dades inventades."""
 
+import datetime
 import re
 
 import pytest
 from playwright.sync_api import expect
 
+from apps.activities import catalogue, filings
+from apps.activities.models import CertificationAgency
+from apps.activities.tests.helpers import a_member
+from apps.activities.tests.test_filings import padi_cert
 from apps.core.models import LegalText
+from apps.members.models import Member
 from apps.members.tests.test_admissions import a_person, a_request
-from apps.payments.models import ProviderEvent
+from apps.members.tests.test_roster import make_member
+from apps.payments.models import DirectDebitRemittance, ProviderEvent
+from apps.treasury.tests.test_reconciliation import lines
 from apps.website.models import ContactMessage, ContactReason
 
 from .conftest import login_admin, make_admin
@@ -84,3 +92,52 @@ def test_the_president_has_the_joins_and_changes(page, live_server, transactiona
     login_admin(page, live_server.url, president.login)
     expect(tray(page).get_by_role("link")).to_have_text(["1 alta pendent"])
     review("inici-president")
+
+
+def test_the_secretary_has_the_pending_homologations(page, live_server, texts, review):
+    """T-DX-337 (ENC-014): la xifra de les homologacions pendents porta a la seva llista."""
+    secretary = make_admin("secretaria.homologacions", "secretary")
+    manager = make_admin("cursos.homologacions", "courses_manager")
+    padi = CertificationAgency.objects.get(name="PADI")
+    level = catalogue.create_level(by=manager, name="Open Water (inventat)", rank=10, agency=padi)
+    login_admin(page, live_server.url, secretary.login)
+    expect(tray(page).get_by_role("link", name="homologació")).to_have_count(0)  # a 0 no surt
+    review("inici-secretaria-sense-homologacions")
+    filings.request_homologation(padi_cert(a_member().person, level), by=secretary)
+    page.reload()
+    link = tray(page).get_by_role("link", name="homologació pendent")
+    expect(link).to_have_text("1 homologació pendent")
+    review("inici-secretaria-homologacions")
+    link.click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Homologacions pendents")
+
+
+def test_the_treasurer_has_the_unpaid_the_bank_lines_and_the_remittances(
+    page, live_server, transactional_db, review
+):
+    """T-DX-338 (ENC-014): tres xifres més a la cua del tresorer, cadascuna amb la seva llista."""
+    treasurer = make_admin("tresoreria.comptadors", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    expect(tray(page).get_by_text("Res pendent ara.")).to_be_visible()
+    review("inici-tresorer-sense-comptadors")
+    make_member(1, "Anna", status=Member.Status.UNPAID)
+    make_member(2, "Pere", status=Member.Status.UNPAID)
+    lines(treasurer, (1234, "INGRES INVENTAT A"), (5678, "INGRES INVENTAT B"))
+    DirectDebitRemittance.objects.create(
+        period="2026-12", collection_date=datetime.date(2026, 12, 20), item_count=1,
+        status=DirectDebitRemittance.Status.DRAFT, total_cents=3500, created_by=treasurer,
+    )  # fmt: skip
+    page.reload()
+    expect(tray(page).get_by_role("link")).to_have_text(
+        ["2 socis impagats", "2 línies bancàries sense conciliar", "1 remesa per enviar"]
+    )
+    review("inici-tresorer-comptadors")
+    tray(page).get_by_role("link", name="socis impagats").click()
+    expect(page).to_have_url(re.compile(r"/socis/.*estat=unpaid"))
+    expect(page.get_by_role("rowheader", name=re.compile("Anna Mero"))).to_be_visible()
+    page.go_back()
+    tray(page).get_by_role("link", name="sense conciliar").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Queden 2 línies per conciliar")
+    page.go_back()
+    tray(page).get_by_role("link", name="remesa per enviar").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Remeses")

@@ -68,6 +68,7 @@ BASE_ROUTES = {
     ),
     "administration:bank_statement": ((("core.bank_statement.import", READ),),),  # M9 (T-M00-01)
     "administration:payments_list": ((("payments.view", READ),),),  # B6 (T-M05b-16)
+    "administration:payments_refunds": ((("payments.refund", WRITE),),),  # B5 (ENC-002)
     "administration:licences": ((("licences.list", READ),),),  # LC4 (T-M06-09)
     # LC5 (T-M06-24b; T-DX-331): pestanya de «Llicències»; la vista demana LC5 amb edició.
     "administration:licences_unconfirmed": ((("licences.file", WRITE),),),
@@ -425,8 +426,14 @@ ENTRIES = (
             "administration:payments_review_close",
             "administration:payments_charge_review_close",
             "administration:payments_event_review",  # T-DX-266
+            "administration:payments_refund",  # ENC-002: «Torna els diners»
         ),
     ),  # T-DX-47
+    (
+        "administration:payments_refunds",
+        _("Devolucions"),
+        ("administration:payments_refund_decision",),
+    ),  # ENC-002
     (
         "administration:payments_remittances",
         _("Remeses"),
@@ -613,6 +620,7 @@ GROUPS = (
         (
             "administration:fees",
             "administration:payments_list",
+            "administration:payments_refunds",  # ENC-002
             "administration:payments_remittances",  # T-DX-332: «Remeses i retornats» (2 pestanyes)
             "administration:payments_mandates",  # T-DX-332: «Mandats i campanya» (2 pestanyes)
         ),

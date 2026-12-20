@@ -724,6 +724,13 @@ MAP = {
         "apps/licences/filing.py",
         "templates/licences/*",
     ),
+    "test_devolucions_enc002.py": (
+        "apps/payments/refund_views.py",
+        "apps/payments/refunds.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/refund*.html",
+        "templates/payments/payments.html",
+    ),
     "test_pagaments_llistat.py": (
         "apps/payments/payment_admin_views.py",
         "apps/payments/reviews.py",
@@ -899,6 +906,10 @@ MAP = {
         "apps/members/templatetags/member_notices.py",
         "templates/core/home.html",
         "static/css/oleaje.css",
+    ),
+    "test_inici_no_soci_p1123.py": (
+        "apps/members/templatetags/member_notices.py",
+        "templates/core/home.html",
     ),
     "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
     "test_entrada_admin_dx319.py": (

@@ -72,6 +72,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
     assert menu["Cobraments"] == [
         "Quotes i impagats",
         "Pagaments",
+        "Devolucions",  # ENC-002
         "Remeses i retornats",  # T-DX-332: dues pestanyes
         "Mandats i campanya",  # T-DX-332: dues pestanyes
     ]

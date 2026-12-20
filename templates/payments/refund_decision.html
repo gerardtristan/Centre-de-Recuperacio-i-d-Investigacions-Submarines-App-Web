@@ -1,0 +1,37 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-002 (b): fer o descartar una proposta de devolució (02 o 06) o una devolució pendent. Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); només una proposta o una devolució obertes; POST amb CSRF; el servei de cada mòdul torna a comprovar el permís (AC18, LC7 o B5), el motiu i l'estat, i la clau de la proposta fa que tornar-ho a enviar no faci una segona devolució. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{% block title %}{% translate "Revisa una devolució" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Devolucions" %}</p>
+    <h1>{% translate "Revisa una devolució" %}</h1>
+  </header>
+  {% with charge=row.charge %}
+  <div class="amb-columna-lateral lateral-formulari">
+    {% include "_errata.html" %}
+    <div class="columna-principal">
+    <section class="targeta" aria-label="{% translate 'La devolució' %}">
+      <dl class="dades-soci">
+        <div><dt>{% translate "Què" %}</dt><dd>{{ row.label }}</dd></div>
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        {% if row.payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ row.payer }}</dd></div>{% endif %}
+        <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ row.amount }}</span></dd></div>
+        <div><dt>{% translate "Motiu" %}</dt><dd>{{ row.obj.reason }}</dd></div>
+      </dl>
+    </section>
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund_decision' row.kind row.obj.pk %}" novalidate>
+      {% csrf_token %}
+      {% if row.kind == "pendent" %}<p>{% translate "Aquesta devolució no s'ha acabat. «Fes la devolució» la torna a provar amb el mateix import i motiu. Abans de descartar-la, comprova al proveïdor o al banc que no s'ha fet: descartada, ja no s'apunta." %}</p>
+      {% else %}<p>{% translate "«Fes la devolució» torna l'import pagat i, si és tot, anul·la el càrrec i el rebut. «Descarta» la tanca sense tornar res. Totes dues demanen un motiu." %}</p>{% endif %}
+      {% include "accounts/_camp.html" with field=form.reason %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit" name="accio" value="fes">{% translate "Fes la devolució" %}</button>
+        <button class="boto" type="submit" name="accio" value="descarta">{% translate "Descarta" %}</button>
+        <a class="boto boto-text" href="{% url 'administration:payments_refunds' %}">{% translate "Torna" %}</a>
+      </div>
+    </form>
+    </div>
+  </div>
+  {% endwith %}
+{% endblock %}
