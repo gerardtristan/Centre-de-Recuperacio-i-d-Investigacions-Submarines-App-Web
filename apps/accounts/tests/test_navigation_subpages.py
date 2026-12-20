@@ -38,6 +38,7 @@ STANDALONE = {
     "administration:website_page_library",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
