@@ -1,0 +1,48 @@
+{% load i18n %}{# T-DX-336 (ENC-003): les cinc situacions de la targeta «Avisos» de l'Inici, amb el mateix HTML que tindrà. El contingut és d'exemple i fix; res no es desa. Es fa servir a les dues zones (soci i administració); `unread` i `read` vénen de la pantalla. #}
+<ul class="safata-estats">
+  <li><figure class="safata-estat">
+    <section class="targeta safata" aria-labelledby="{{ zone }}-s1-h">
+      <div class="safata-capcalera"><h3 id="{{ zone }}-s1-h">{% translate "Avisos" %}</h3></div>
+      <p class="safata-buit">{% translate "No tens cap avís." %}</p>
+    </section>
+    <figcaption>{% translate "1 · Sense avisos: cap comptador, cap punt i només una frase." %}</figcaption>
+  </figure></li>
+  <li><figure class="safata-estat">
+    <section class="targeta safata" aria-labelledby="{{ zone }}-s2-h">
+      <div class="safata-capcalera">
+        <h3 id="{{ zone }}-s2-h">{% translate "Avisos" %}</h3>
+        <span class="baliza-pindola safata-comptador"><span class="baliza-punt" aria-hidden="true"></span>{% blocktranslate with n=unread|length %}{{ n }} sense llegir{% endblocktranslate %}</span>
+      </div>
+      <ul class="safata-llista">
+        {% for notice in unread %}<li><a class="safata-fila" href="#"><span class="safata-fila-t">{{ notice.title }}</span><span class="safata-fila-meta">{{ notice.date }} <span class="estat estat-info">{% translate "Nou" %}</span></span></a></li>
+        {% endfor %}
+      </ul>
+      <p class="accions"><a class="boto boto-petit" href="#">{% translate "Veure tots els avisos" %}</a></p>
+    </section>
+    <figcaption>{% translate "2 · Amb avisos sense llegir: els més nous (màxim tres) i l'enllaç a la safata." %}</figcaption>
+  </figure></li>
+  <li><figure class="safata-estat">
+    <section class="targeta safata" aria-labelledby="{{ zone }}-s3-h">
+      <div class="safata-capcalera"><h3 id="{{ zone }}-s3-h">{% translate "Avisos" %}</h3></div>
+      <p class="safata-buit">{% translate "Cap avís nou." %}</p>
+      <p class="accions"><a class="boto boto-petit" href="#">{% translate "Veure els avisos llegits" %}</a></p>
+    </section>
+    <figcaption>{% translate "3 · Tot llegit: els avisos es queden a la safata, però deixen l'Inici i el comptador." %}</figcaption>
+  </figure></li>
+  <li><figure class="safata-estat">
+    <section class="targeta safata" aria-labelledby="{{ zone }}-s4-h">
+      <div class="safata-capcalera"><h3 id="{{ zone }}-s4-h">{% translate "Avisos" %}</h3></div>
+      <div class="avis avis-error" role="alert"><strong>{% translate "No hem pogut carregar els avisos." %}</strong>{% translate "No s'han perdut. La resta de la pàgina funciona: torna-ho a provar." %}</div>
+      <p class="accions"><button type="button" class="boto boto-petit">{% translate "Torna-ho a provar" %}</button></p>
+    </section>
+    <figcaption>{% translate "4 · Error: el missatge ocupa el lloc de la llista i no bloqueja la resta de l'Inici. (La vora discontínua del botó és la del wireframe desactivat.)" %}</figcaption>
+  </figure></li>
+  <li><figure class="safata-estat">
+    <section class="targeta safata" aria-labelledby="{{ zone }}-s5-h">
+      <h3 id="{{ zone }}-s5-h">{% translate "La sessió ha caducat" %}</h3>
+      <div class="avis avis-avis" role="alert">{% translate "Per seguretat, torna a entrar. Si estaves omplint un formulari, no s'ha desat." %}</div>
+      <p class="accions"><button type="button" class="boto boto-principal">{% translate "Tornar a entrar" %}</button></p>
+    </section>
+    <figcaption>{% translate "5 · Sessió caducada: la pantalla de sempre (T-M01-38), sense cap avís ni comptador; ocupa tota la pàgina." %}</figcaption>
+  </figure></li>
+</ul>
