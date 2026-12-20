@@ -921,4 +921,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |
 | [T-DX-335](T-DX-335.md) | Inici d'administració: la cua de feina del president | 19/12/2026 23:30 | 64dc2fcc | e2e nova | [A comprovar] |
 | [T-DX-336](T-DX-336.md) | Safata d'avisos: la peça i els wireframes del soci i de l'administració | 19/12/2026 23:58 | 8b6ece30 | e2e nova | [A comprovar] |
+| [P-1122-P-1124](P-1122-P-1124.md) | La Junta veu el dashboard (DB1) i la Secretaria gestiona els enllaços de convidat (M5): matriu inicial i `core/0114` (P-1122 A i P-1124 A, 19/12/2026) | 19/12/2026 20:50 | 216270d2 | 2 unitàries noves, 6 adaptades i 2 e2e noves | [A comprovar] |
 | [ENC-002](ENC-002.md) | Devolucions: «Torna els diners» d'un pagament i la llista «Devolucions» | 20/12/2026 04:02 | b2849507 | e2e nova | [A comprovar] |

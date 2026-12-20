@@ -129,7 +129,8 @@ def test_communications_shop_and_board_start_without_permissions(make_admin):
     # La Junta, només consulta: preus de les llicències (LC8), stock i costos del material (MT4,
     # MT12), resultats ambientals (AC14),
     # informes operatius (AC20) i el cost de material previst (C7); al 09, consulta del marge i
-    # dels informes, els documents de justificació (protegits, 051) i els ajuts (T-M09-30).
+    # dels informes, els documents de justificació (protegits, 051) i els ajuts (T-M09-30); el
+    # dashboard (DB1, P-1122 A).
     assert effective_permissions(make_admin(R.BOARD)) == {
         "licences.prices": "read",
         "activities.environment.manage": "read",
@@ -151,6 +152,7 @@ def test_communications_shop_and_board_start_without_permissions(make_admin):
         "website.help": "all",  # WP4 (M07-4, F §8.6)
         "equipment.stock.view": "read",
         "equipment.costs.view": "read",
+        "dashboard.view": "all",  # DB1, en lectura (P-1122 A, 19/12/2026)
     }
 
 

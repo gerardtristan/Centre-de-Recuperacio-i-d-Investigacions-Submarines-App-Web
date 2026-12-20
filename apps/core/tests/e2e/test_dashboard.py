@@ -112,3 +112,20 @@ def test_p870_a_total_of_4_with_a_hidden_group_says_less_than_5(
     )
     expect(card.locator(".parrilla-xifra")).to_have_text("menys de 5")
     expect(page.locator("main").get_by_text("≈")).to_have_count(0)
+
+
+def test_p1122_the_board_finds_the_dashboard_in_its_menu(
+    page, live_server, transactional_db, review
+):
+    """P-1122 A (19/12/2026): la Junta té DB1; l'entrada surt al menú i el dashboard s'obre en
+    lectura, sense cap acció (DB2)."""
+    cache.clear()
+    board = make_admin("junta.prova", "board")
+    login_admin(page, live_server.url, board.login)
+    page.goto(f"{live_server.url}{reverse('administration:home')}")
+    link = page.get_by_role("link", name="Dashboard", exact=True).first
+    expect(link).to_be_visible()
+    review("junta-inici")
+    link.click()
+    expect(page.get_by_role("heading", name="Panell General")).to_be_visible()
+    review("junta-dashboard")
