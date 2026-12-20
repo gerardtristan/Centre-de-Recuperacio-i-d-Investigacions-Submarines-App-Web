@@ -7,7 +7,7 @@
 - Entres amb el teu **nom d'usuari** (no amb el correu), la contrasenya i el **codi de sis xifres** de l'aplicació d'autenticació del mòbil. Sense codi no s'hi entra.
 - Si perds el mòbil o oblides la contrasenya, **no hi ha cap enllaç de recuperació per correu**. Fes servir un dels codis de recuperació que vas guardar en donar d'alta el codi del mòbil, o demana a un altre administrador que et restableixi l'accés.
 - A l'esquerra (o darrere del botó «Menú», al mòbil) hi ha només les seccions que pots fer servir. A sota hi ha el teu usuari i «Surt».
-- A l'**Inici** hi ha **Per fer ara**: una xifra per cada cosa que et toca atendre (pagaments a revisar, notificacions sense intent, transferències sense rebut, retornats per decidir i despeses sense factura). Cada xifra és un enllaç a la llista on s'atén; si una és a 0, no surt, i si totes ho són, l'Inici ho diu. Només hi surten xifres, mai noms ni imports.
+- A l'**Inici** hi ha **Per fer ara**: una xifra per cada cosa que et toca atendre (pagaments a revisar, notificacions sense intent, transferències sense rebut, retornats per decidir, socis impagats, línies bancàries sense conciliar, despeses sense factura i remeses per enviar). Cada xifra és un enllaç a la llista on s'atén; si una és a 0, no surt, i si totes ho són, l'Inici ho diu. Només hi surten xifres, mai noms ni imports.
 
 ## 2. Quotes i impagats
 **Quotes i impagats** mostra l'estat de la quota de cada soci.
