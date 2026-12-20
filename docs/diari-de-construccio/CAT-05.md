@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
 
-**En tres línies:** el propietari va demanar (20/12/2026) que les instruccions del subagent «catàleg» seguissin el D2 tal com és. La primera passada ja s'havia fet ([CAT-04](CAT-04.md), PR #891) sense tocar `COM-ACTUALITZAR.md`, i no havia apuntat cap opció per defecte. Per això la correcció la fa la sessió CATÀLEG.
+**En tres línies:** el propietari va demanar (20/12/2026) que les instruccions del subagent «catàleg» seguissin el D2 tal com és. La primera passada ja s'havia fet (CAT-04, PR #891) sense tocar `COM-ACTUALITZAR.md`, i no havia apuntat cap opció per defecte. Per això la correcció la fa la sessió CATÀLEG.
 
 ## Què s'ha fet
 - [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md), apartat 9: un dubte reversible o configurable també s'apunta a `pendents.md` i al tauler, amb l'opció per defecte marcada com a aplicada i sense esperar resposta. Al retorn al PILOT, va a la línia «Opcions per defecte aplicades» i no surt com a pregunta al resum D4.
