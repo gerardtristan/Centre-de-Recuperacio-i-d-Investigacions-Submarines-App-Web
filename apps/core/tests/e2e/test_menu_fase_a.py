@@ -46,7 +46,7 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-material")
     menu = groups_and_entries(sidebar)
-    assert menu["Material"] == ["Inventari", "Informes", "Cost d'ús"]  # + ENC-006 (a)
+    assert menu["Material"] == ["Inventari", "Material dels participants", "Informes", "Cost d'ús"]
     assert "Informes" not in menu["Activitats"]
     expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")
 
