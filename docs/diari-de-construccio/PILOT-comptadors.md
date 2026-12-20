@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves; `tools/verifica.py` [A comprovar] | [A comprovar] |
+| 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves; `tools/verifica.py`: 16525 i 427 e2e en verd, 2 corregides després (vegeu «Problemes trobats») | [A comprovar] |
 
 **En tres línies:** la cua de feina de l'Inici d'administració (T-DX-334, #881) vol dir a la secretaria i al tresorer quantes coses els esperen. Quatre d'aquestes xifres no existien: homologacions pendents, socis impagats, remeses per enviar i línies del banc sense conciliar. Ara cada app que té les dades en sap dir el nombre, i només a qui pot obrir la llista.
 
@@ -21,6 +21,7 @@
 
 ## Problemes trobats
 - La primera versió de la prova de socis anonimitzava la persona sense la referència «A-NNNN» i la base de dades ho rebutjava (restricció `person_anonymous_ref_only_when_anonymised`): la prova ara la posa.
+- La verificació completa va fallar en dues proves: `test_every_money_service_is_declared` exigeix que cada funció pública dels serveis de diners (remeses i conciliació) digui quin permís demana o per què no en demana. Els dos comptadors hi consten ara com a consultes que tornen 0 sense B3 o T1.
 
 ## Com se sap que funciona
 - Per a cada comptador: el nombre correcte per a un rol que veu la llista, 0 per als rols que no la veuen, el cas zero (amb permís i res per atendre) i una prova que compara el comptador amb les files de la llista de destinació per al mateix compte (perquè no se separin).
