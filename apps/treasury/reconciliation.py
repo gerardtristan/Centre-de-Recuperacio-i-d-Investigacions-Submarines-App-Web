@@ -80,6 +80,7 @@ CONFIRMED = "treasury.reconciliation_confirmed"
 EXCLUDED = "treasury.statement_line_excluded"
 EXCLUSION_UNDONE = "treasury.statement_line_exclusion_undone"  # T-M04-14d (097, P-192)
 UNDONE = "treasury.reconciliation_undone"
+VIEW = "treasury.view"  # T1, per veure la pantalla de conciliació
 RECONCILE = "treasury.reconcile"  # T4, «Conciliar i desfer una conciliació» (M04-4)
 EXCLUDE = "treasury.exclude"  # T8, «Excloure una línia de l'extracte» (P-190, 095)
 REVIEW = "treasury.review"  # T10, la llista «a revisar»; «Sí» també tanca (P-190, P-390)
@@ -167,6 +168,16 @@ def _apply(
         reason=why,
         details={"line": state.statement_line_id},
     )
+
+
+def unreconciled_count(account) -> int:
+    """Cua de feina de l'Inici: les línies per conciliar (pendents o proposades) que la pantalla de
+    conciliació compta. Sense T1, 0: el comptador no diu res que la llista no digui. Només llegeix:
+    una línia sense estat encara (el crea `refresh` en obrir la pantalla) també és per conciliar."""
+    if not has_perm(account, VIEW):
+        return 0
+    closed = StatementLineState.objects.exclude(status__in=OPEN).values("statement_line")
+    return statement_lines().exclude(pk__in=closed).count()
 
 
 @transaction.atomic
