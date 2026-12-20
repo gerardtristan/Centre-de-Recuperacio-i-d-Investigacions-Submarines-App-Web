@@ -1,0 +1,89 @@
+"""RGPD del 06 (ENC-011; M06-8 `licences.export_personal_data` i `licences.anonymise`; M06-12;
+L-M06-06; decisions 028 i 058, punt 7). Es registra a la base comuna des de `LicencesConfig.ready`;
+la 00 no importa el mòdul.
+
+- **Exportació:** les llicències de la persona, també les sol·licitades (una sol·licitud del 06 és
+  una llicència «Sol·licitada»), i les propostes de devolució, sense dades d'altres persones. Els
+  motius de la cancel·lació i de la decisió de la devolució els escriu l'administració: van a les
+  notes (`admin_notes`), no a l'exportació pròpia.
+- **Anonimització** (dins la transacció de la 00, amb la persona ja anonimitzada): la llicència no
+  s'esborra; se'n buida el número federatiu, l'únic identificador propi, i els motius (text lliure)
+  passen a un text neutre, perquè una cancel·lada ha de tenir motiu (restricció de la base de
+  dades). El càrrec i el cobrament no es toquen: la 00 en bloqueja la identitat abans
+  (`locked_data.lock`). Les entrades del registre de les llicències passen a la referència
+  (`audit_targets`).
+"""
+
+from django.utils.translation import gettext as _
+
+from apps.core.privacy import note
+
+from .models import Licence, LicenceRefundProposal
+
+
+def _licences(person):
+    return Licence.objects.filter(person=person).select_related("licence_type")
+
+
+def _proposals(person):
+    return LicenceRefundProposal.objects.filter(licence__person=person).select_related(
+        "licence__licence_type"
+    )
+
+
+def export_personal_data(person) -> dict:
+    return {
+        "llicencies": [
+            {
+                "tipus": licence.licence_type.name,
+                "estat": licence.get_status_display(),
+                "origen": licence.get_origin_display(),
+                "inici": licence.starts_on,
+                "caducitat": licence.expires_on,
+                "numero_federatiu": licence.federation_number,
+                "preu_centims": licence.price_cents,
+                "sollicitada_el": licence.created_at,
+            }
+            for licence in _licences(person).order_by("created_at", "pk")
+        ],
+        "propostes_de_devolucio": [
+            {
+                "llicencia": p.licence.licence_type.name,
+                "import_centims": p.amount_cents,
+                "estat": p.get_status_display(),
+                "data": p.created_at,
+                "decidida_el": p.decided_at,
+            }
+            for p in _proposals(person).order_by("created_at", "pk")
+        ],
+    }
+
+
+def admin_notes(person) -> list[dict]:
+    found = [
+        note(f"licences.licence.{licence.pk}", _("Cancel·lació de la llicència «%(type)s»")
+             % {"type": licence.licence_type.name}, licence.updated_at, licence.cancellation_reason)
+        for licence in _licences(person).exclude(cancellation_reason="")
+    ]  # fmt: skip
+    return found + [
+        note(f"licences.refund.{p.pk}", _("Decisió de la devolució de la llicència «%(type)s»")
+             % {"type": p.licence.licence_type.name}, p.decided_at, p.decision_note)
+        for p in _proposals(person).exclude(decision_note="")
+    ]  # fmt: skip
+
+
+def audit_targets(person) -> dict:
+    ids = list(_licences(person).values_list("pk", flat=True))
+    return {"licences.licence": ids} if ids else {}
+
+
+def anonymise(person, *, by, request=None) -> None:
+    neutral = _("Esborrat RGPD de la persona.")
+    for licence in _licences(person).exclude(federation_number="", cancellation_reason=""):
+        licence.federation_number = ""
+        if licence.cancellation_reason:
+            licence.cancellation_reason = neutral
+        # `save` puja la versió (RN-M06-17): la còpia del 01 ho veu a la comprovació diària.
+        licence.save(update_fields=["federation_number", "cancellation_reason", "updated_at"])
+    _proposals(person).exclude(reason="").update(reason=neutral)
+    _proposals(person).exclude(decision_note="").update(decision_note=neutral)

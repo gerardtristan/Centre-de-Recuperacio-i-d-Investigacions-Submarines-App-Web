@@ -378,6 +378,11 @@ MAP = {
         "apps/activities/views/admin_certification_import.py",
         "templates/activities/certification_import.html",
     ),
+    "test_importacio_final_cluber.py": (
+        "apps/members/imports/final.py",
+        "apps/members/views/admin.py",
+        "templates/members/cluber_preview.html",
+    ),
     "test_tria_fitxer_dx245.py": (
         "static/js/zona-magnetica.js",
         "templates/members/cluber_preview.html",
@@ -730,6 +735,11 @@ MAP = {
         "apps/payments/payment_admin_views.py",
         "templates/payments/refund*.html",
         "templates/payments/payments.html",
+    ),
+    "test_devolucions_descarta_dx340.py": (
+        "apps/payments/refund_views.py",
+        "templates/payments/refund_decision.html",
+        "templates/payments/_motiu_devolucio.html",
     ),
     "test_pagaments_llistat.py": (
         "apps/payments/payment_admin_views.py",

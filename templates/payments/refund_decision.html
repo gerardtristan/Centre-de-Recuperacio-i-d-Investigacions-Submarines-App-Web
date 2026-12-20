@@ -20,17 +20,34 @@
         <div><dt>{% translate "Motiu" %}</dt><dd>{{ row.obj.reason }}</dd></div>
       </dl>
     </section>
-    <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund_decision' row.kind row.obj.pk %}" novalidate>
+    {% url 'administration:payments_refund_decision' row.kind row.obj.pk as decision_url %}
+    {% translate "Motiu de la devolució" as label_fes %}{% translate "Motiu per descartar-la" as label_descarta %}
+    {# Dos formularis, perquè «Descarta» no es desfà (T-DX-340): el seu propi motiu i el seu `boto-perill`, sota el de «Fes la devolució». El motiu del formulari enviat porta `id_reason` (la errata hi enllaça) i els errors només surten allà. #}
+    {% with discarding=request.POST.accio|default:"" %}
+    <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate>
       {% csrf_token %}
-      {% if row.kind == "pendent" %}<p>{% translate "Aquesta devolució no s'ha acabat. «Fes la devolució» la torna a provar amb el mateix import i motiu. Abans de descartar-la, comprova al proveïdor o al banc que no s'ha fet: descartada, ja no s'apunta." %}</p>
-      {% else %}<p>{% translate "«Fes la devolució» torna l'import pagat i, si és tot, anul·la el càrrec i el rebut. «Descarta» la tanca sense tornar res. Totes dues demanen un motiu." %}</p>{% endif %}
-      {% include "accounts/_camp.html" with field=form.reason %}
+      <h2>{% translate "Fes la devolució" %}</h2>
+      {% if row.kind == "pendent" %}<p>{% translate "Aquesta devolució no s'ha acabat. «Fes la devolució» la torna a provar amb el mateix import i motiu." %}</p>
+      {% else %}<p>{% translate "«Fes la devolució» torna l'import pagat i, si és tot, anul·la el càrrec i el rebut. Demana un motiu." %}</p>{% endif %}
+      {% if discarding == "descarta" %}{% include "payments/_motiu_devolucio.html" with ident="motiu-fes" label=label_fes help=form.reason.help_text %}
+      {% else %}{% include "payments/_motiu_devolucio.html" with ident="id_reason" label=label_fes field=form.reason help=form.reason.help_text %}{% endif %}
       <div class="accions">
         <button class="boto boto-principal" type="submit" name="accio" value="fes">{% translate "Fes la devolució" %}</button>
-        <button class="boto" type="submit" name="accio" value="descarta">{% translate "Descarta" %}</button>
-        <a class="boto boto-text" href="{% url 'administration:payments_refunds' %}">{% translate "Torna" %}</a>
       </div>
     </form>
+    <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Descarta-la" %}</h2>
+      <p>{% translate "«Descarta» tanca aquesta devolució sense tornar res i no es pot desfer. Demana un motiu." %}</p>
+      {% if row.kind == "pendent" %}<div class="avis avis-avis">{% translate "Abans de descartar-la, comprova al proveïdor o al banc que no s'ha fet: descartada, ja no s'apunta." %}</div>{% endif %}
+      {% if discarding == "descarta" %}{% include "payments/_motiu_devolucio.html" with ident="id_reason" label=label_descarta field=form.reason help=form.reason.help_text %}
+      {% else %}{% include "payments/_motiu_devolucio.html" with ident="motiu-descarta" label=label_descarta help=form.reason.help_text %}{% endif %}
+      <div class="accions">
+        <button class="boto boto-perill" type="submit" name="accio" value="descarta">{% translate "Descarta" %}</button>
+      </div>
+    </form>
+    {% endwith %}
+    <p class="enllacos"><a href="{% url 'administration:payments_refunds' %}">{% translate "Torna a les devolucions" %}</a></p>
     </div>
   </div>
   {% endwith %}
