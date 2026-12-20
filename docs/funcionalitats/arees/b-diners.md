@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -217,8 +217,8 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 <a id="b-15"></a>
 ### B-15 · Comptadors «Per revisar» dels cobraments
 
-- **Qui:** Qui té B6 (pagaments, notificacions, transferències sense rebut) i qui té B4 (retornats per decidir).
-- **On:** Inici de l'administració → safata «Per revisar» (la pantalla és de l'àrea F; els comptadors, d'aquí).
+- **Qui:** des de la #881, segons el perfil del rol: el Tresorer veu els quatre (B6: pagaments, notificacions, transferències sense rebut; B4: retornats per decidir) i l'Administrador, els tres de B6. Un altre rol amb B6 o B4 ja no els veu a l'Inici.
+- **On:** Inici de l'administració → «Per fer ara», la cua de feina (F-29; abans, la safata «Per revisar»). La pantalla és de l'àrea F; els comptadors, d'aquí.
 - **Entra i surt:** surten només xifres (cap nom ni import), cadascuna amb l'enllaç a la seva pantalla.
 - **Estats:** —
 - **Ajustos i interruptors:** —
@@ -226,7 +226,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** B-12; B-32.
-- **Alimenta:** F (Inici de l'administració i safata «Per revisar»).
+- **Alimenta:** F-29 (cua de feina de l'Inici).
 
 <a id="b-16"></a>
 ### B-16 · Registrar un pagament a mà (efectiu o presencial)
@@ -304,7 +304,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-21 · Consultar els mètodes de pagament i els mandats dels socis
 
 - **Qui:** Tresorer i Administrador (A4, veure i editar: mandats amb l'IBAN emmascarat); Secretaria (A4, veure: només «té mètode: sí/no»).
-- **On:** Cobraments → Mètodes i mandats (`/gestio/pagaments/mandats/`).
+- **On:** Cobraments → Mandats i campanya → pestanya «Mètodes i mandats» (`/gestio/pagaments/mandats/`).
 - **Entra i surt:** filtre; surt la llista de socis amb el mètode, la referència del mandat, l'estat i l'IBAN emmascarat (país i quatre darrers; mai es desxifra).
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** —
@@ -318,7 +318,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-22 · Revocar un mandat a petició escrita del soci
 
 - **Qui:** Tresorer i Administrador (A6, veure i editar). Un administrador no revoca el seu propi mandat des d'aquí.
-- **On:** Cobraments → Mètodes i mandats → «Revoca» (`/gestio/pagaments/mandats/<id>/revoca/`).
+- **On:** Cobraments → Mandats i campanya → pestanya «Mètodes i mandats» → «Revoca» (`/gestio/pagaments/mandats/<id>/revoca/`).
 - **Entra i surt:** entra el motiu (la petició escrita del soci) i una confirmació; surt el mateix que B-20.
 - **Estats:** mandat actiu → revocat.
 - **Ajustos i interruptors:** —
@@ -332,7 +332,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-23 · Campanya de mandats nous
 
 - **Qui:** Tresorer i Administrador (A4 per veure-la; A5 per obrir, enviar i tancar); Secretaria la veu (A4, veure).
-- **On:** Cobraments → Campanya de mandats (`/gestio/pagaments/campanya/`).
+- **On:** Cobraments → Mandats i campanya → pestanya «Campanya de mandats» (`/gestio/pagaments/campanya/`).
 - **Entra i surt:** obrir-la amb un nom (una sola oberta alhora); enviar les invitacions (per la cua) als socis actius sense mètode i amb adreça; tornar-ho a fer només convida els que falten; recompte de respostes; tancar-la. El darrer recordatori surt quan es crea una remesa (B-27).
 - **Estats:** campanya oberta → tancada; destinatari convidat → ha respost.
 - **Ajustos i interruptors:** `MANDATE_SIGNING_ENABLED` (sense, no s'obre ni s'envia res); `payments.sepa_creditor_identifier`; text de la invitació publicat.
@@ -390,7 +390,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-27 · Preparar i confirmar una remesa de quotes domiciliades (amb l'avís previ)
 
 - **Qui:** Tresorer (B3, protegit; ningú més el pot tenir).
-- **On:** Cobraments → Remeses (`/gestio/pagaments/remeses/`, `…/remeses/<id>/`, «Torna a enviar els avisos que falten»: `…/<id>/avisos/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Remeses» (`/gestio/pagaments/remeses/`, `…/remeses/<id>/`, «Torna a enviar els avisos que falten»: `…/<id>/avisos/`).
 - **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat, mandat bloquejat, intent en curs, intents esgotats…), i en confirmar-la es crea la remesa amb un rebut per quota. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya.
 - **Estats:** remesa esborrany → avisada (tots avisats); intent → enviat al banc; rebut inclòs.
 - **Ajustos i interruptors:** `payments.prenotification_days` (14); `payments.max_direct_debit_attempts` (2); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
@@ -404,7 +404,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-28 · Descarregar el fitxer de la remesa i marcar-la enviada
 
 - **Qui:** Tresorer (B3, veure i editar).
-- **On:** Cobraments → Remeses → remesa → «Descarrega el fitxer pain.008» (`…/<id>/fitxer/`) i «Marca com a enviada al banc» (`…/<id>/enviada/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Remeses» → remesa → «Descarrega el fitxer pain.008» (`…/<id>/fitxer/`) i «Marca com a enviada al banc» (`…/<id>/enviada/`).
 - **Entra i surt:** surt el fitxer pain.008 (l'únic lloc on surten els IBAN; es genera a cada descàrrega i no es desa). Marcar-la enviada demana la casella «He esborrat el fitxer del dispositiu».
 - **Estats:** remesa avisada → enviada al banc.
 - **Ajustos i interruptors:** `payments.sepa_creditor_identifier`; `PAYMENTS_LIVE_CHARGES_ALLOWED`.
@@ -418,7 +418,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-29 · Liquidar la remesa amb l'abonament del banc
 
 - **Qui:** Tresorer (B3 i T4, veure i editar).
-- **On:** Cobraments → Remeses → remesa → «Casa l'abonament del banc» (`…/<id>/abonament/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Remeses» → remesa → «Casa l'abonament del banc» (`…/<id>/abonament/`).
 - **Entra i surt:** entra la comissió del banc (si n'hi ha) i la línia de l'extracte que és l'abonament (de les candidates); en dos passos. Surt: cada quota pagada per domiciliació, l'ingrés al trànsit «Remeses SEPA», el rebut al soci, el soci actiu, la data d'últim cobrament del mandat, i la liquidació a la tresoreria conciliada amb la línia (comissions i traspàs al banc).
 - **Estats:** remesa enviada → liquidada; rebut inclòs → cobrat; càrrec pendent → pagat; línia de l'extracte → conciliada.
 - **Ajustos i interruptors:** `PAYMENTS_LIVE_CHARGES_ALLOWED`.
@@ -432,7 +432,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-30 · Registrar un rebut retornat
 
 - **Qui:** Tresorer (B4, veure i editar).
-- **On:** Cobraments → Remeses → Retornats (`/gestio/pagaments/retornats/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Retornats» (`/gestio/pagaments/retornats/`; abans s'hi entrava des de les remeses).
 - **Entra i surt:** entra la referència del rebut, el codi de motiu del banc i la comissió. Tot o res: càrrec retornat, pagament anul·lat, sortida i comissió de retorn a la tresoreria, rebut anul·lat, avís a qui edita les quotes i, segons el codi, mandat bloquejat. Torna la proposta (reintent o alternativa); si no queda cap reintent, l'alternativa ja s'envia.
 - **Estats:** càrrec pagat → retornat; rebut cobrat → retornat; mandat actiu → bloquejat (amb certs codis).
 - **Ajustos i interruptors:** `payments.return_codes_retry` («AM04»); `payments.return_codes_block_mandate` («AC04, MD01»); `payments.max_direct_debit_attempts` (2). Els codis són provisionals fins que ho confirmi el banc (P-291).
@@ -446,7 +446,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-31 · Importar el fitxer de retornats del banc
 
 - **Qui:** Tresorer (B4, veure i editar).
-- **On:** Cobraments → Remeses → Retornats → «Importa el fitxer de retornats del banc» (`/gestio/pagaments/retornats/fitxer/`, `…/fitxer/confirma/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Retornats» → «Importa el fitxer de retornats del banc» (`/gestio/pagaments/retornats/fitxer/`, `…/fitxer/confirma/`).
 - **Entra i surt:** entra el fitxer pain.002 (fins a 1 MB, en memòria, no es desa); surt la previsualització (nous, ja registrats, amb error, sense codi conegut) i, en confirmar, cada rebut rebutjat es registra com a B-30. Tot o res.
 - **Estats:** com B-30.
 - **Ajustos i interruptors:** com B-30.
@@ -460,7 +460,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-32 · Decidir el reintent o l'alternativa d'un retornat
 
 - **Qui:** Tresorer (B4, veure i editar).
-- **On:** Cobraments → Remeses → Retornats → «Per decidir» (`/gestio/pagaments/retornats/<rebut>/decisio/`).
+- **On:** Cobraments → Remeses i retornats → pestanya «Retornats» → «Per decidir» (`/gestio/pagaments/retornats/<rebut>/decisio/`).
 - **Entra i surt:** el tresorer confirma o canvia la proposta, amb nota. Reintent: la quota torna a entrar a la remesa següent. Alternativa: el soci rep l'enllaç per pagar i, si el mandat s'ha bloquejat, el de signar-ne un de nou.
 - **Estats:** càrrec retornat → pendent.
 - **Ajustos i interruptors:** `payments.max_direct_debit_attempts` (2).

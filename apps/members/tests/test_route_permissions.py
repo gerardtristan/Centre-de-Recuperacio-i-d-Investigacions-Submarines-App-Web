@@ -19,13 +19,14 @@ from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core import audit, business_settings
 from apps.core import charges as core_charges
-from apps.core.models import AuditEntry, Charge, Department, Person, Role
+from apps.core.models import AuditEntry, Charge, Department, ImportBatch, Person, Role
 from apps.core.permissions import has_perm
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_access import PUBLIC_ROUTES, _routes
@@ -79,6 +80,7 @@ OBJECT_FOR_ROUTE = {
     "administration:fee_payment_reviewed": "fee",  # 079 (A-17): el paràmetre és una quota
     "administration:membership_type_edit": "membership_type",  # T-M01-52
     "administration:physical_card_delivered": "physical_order",  # T-DX-227b
+    "administration:cluber_undo": "cluber_batch",  # ENC-001
 }
 _numbers = iter(range(500, 10_000))
 
@@ -134,7 +136,18 @@ def world(make_admin):  # noqa: F811
         id_document_type="dni",
         id_document_number="12345678Z",
     )
+    now = timezone.now()
+    cluber_batch = ImportBatch.objects.create(  # ENC-001: el lot confirmat que es desfà
+        kind=ImportBatch.Kind.CLUBER,
+        status=ImportBatch.Status.CONFIRMED,
+        file_sha256="0" * 64,
+        created_by=issuer,
+        created_at=now,
+        confirmed_by=issuer,
+        confirmed_at=now,
+    )
     return SimpleNamespace(
+        cluber_batch=cluber_batch,
         other=other,
         membership_type=other.type,
         record=a_record(other),

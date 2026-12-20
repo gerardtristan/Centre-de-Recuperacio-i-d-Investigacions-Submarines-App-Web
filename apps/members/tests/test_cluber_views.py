@@ -261,7 +261,7 @@ class TestResult:
         assert SUCCESS in html
         assert "registre d'activitat" in html
         assert "La capçalera és el registre 1." in html
-        assert "La importació final encara no està disponible." in html
+        assert "La importació final és tancada" in html
         assert f'href="{reverse(URL)}"' in html  # provar un altre fitxer
 
     def test_no_confirmation_or_exclusion_controls(self, web):
