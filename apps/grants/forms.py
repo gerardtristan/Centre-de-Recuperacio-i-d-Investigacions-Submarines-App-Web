@@ -5,10 +5,13 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities.forms import EuroField, date_field
+from apps.core.charges import euros
 from apps.core.models import Department, Person
+from apps.expenses.models import Expense
 from apps.treasury.models import CostCentre
 from apps.treasury.services import manual_payment_accounts
 
+from .justification import eligible_expenses
 from .models import GrantCall, GrantRequirement
 from .services import CALL_FIELDS, responsible_people
 
@@ -248,3 +251,43 @@ class DenyForm(forms.Form):
     resolved_on = date_field(_("Data de la resolució"))
     improvements = _reason(_("Què caldria millorar"))
     resolution = _resolution_file()
+
+
+# ENC-009 (a3); D-35 (AJ7): lligar despeses a l'ajut. En una sol·licitud justificada, l'alta i la
+# baixa porten un requeriment obert (RN-M09A-21); `justification` ho torna a comprovar tot.
+class LinkRequirementForm(forms.Form):
+    requirement = forms.ModelChoiceField(
+        label=_("Requeriment obert"),
+        queryset=GrantRequirement.objects.none(),
+        required=False,
+        empty_label=_("Cap"),
+        help_text=_("Un cop justificada, només es canvia amb un requeriment obert."),
+    )
+
+    def __init__(self, *args, application, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["requirement"].queryset = application.requirements.filter(
+            answered_on__isnull=True
+        ).order_by("due_on", "pk")
+
+
+class ExpenseLinkForm(LinkRequirementForm):
+    expense = forms.ModelChoiceField(
+        label=_("Despesa"),
+        queryset=Expense.objects.none(),
+        empty_label=_("Tria una despesa"),
+        help_text=_("Del departament de l'ajut, dins el període subvencionable i no anul·lada."),
+    )
+    amount_cents = EuroField(
+        label=_("Import imputat"),
+        help_text=_("En euros. Entre tots els ajuts, no pot passar de l'import de la despesa."),
+    )
+    field_order = ["expense", "amount_cents", "requirement"]
+
+    def __init__(self, *args, application, **kwargs):
+        super().__init__(*args, application=application, **kwargs)
+        self.fields["expense"].queryset = eligible_expenses(application)
+        self.fields["expense"].label_from_instance = lambda item: (
+            f"{item.invoice_date:%d/%m/%Y} · {item.supplier} · {item.invoice_number or '—'} · "
+            f"{item.description} · {euros(item.amount_cents)}"
+        )
