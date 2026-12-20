@@ -89,6 +89,8 @@ BASE_ROUTES = {
     "administration:payments_mandates": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-14)
     "administration:payments_campaign": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-13b)
     "administration:equipment_inventory": ((("equipment.inventory.manage", READ),),),  # MT3
+    # ENC-006 (b): MT7; l'instructor només hi veu les seves activitats (ho filtra la vista).
+    "administration:equipment_assignments": ((("equipment.participants.view", READ),),),
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
     "administration:equipment_reports": (
         (("equipment.stock.view", READ),),
@@ -349,6 +351,11 @@ ENTRIES = (
         _("Inventari"),
         ("administration:equipment_item",),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
+    (
+        "administration:equipment_assignments",
+        _("Material dels participants"),
+        ("administration:equipment_activity_assignments",),
+    ),  # ENC-006 (b); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_reports",
         _("Informes"),
@@ -620,6 +627,7 @@ GROUPS = (
         "sliders-horizontal",
         (
             "administration:equipment_inventory",  # ENC-006 (a): DISSENY
+            "administration:equipment_assignments",  # ENC-006 (b): DISSENY
             "administration:equipment_reports",
             "administration:equipment_usage_rates",
         ),
