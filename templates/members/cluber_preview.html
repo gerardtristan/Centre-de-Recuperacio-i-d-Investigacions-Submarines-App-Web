@@ -7,8 +7,48 @@
 
 {% block content %}
   <h1>{% translate "Importació de Cluber: prova" %}</h1>
+  {% for message in messages %}
+    {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
+  {% endfor %}
 
-  {% if reception or summary %}
+  {# ENC-001 (T-M05a-20; CA-M01-23): amb CLUBER_FINAL_IMPORT_ALLOWED apagada, no hi ha botó i el servidor no escriu res. #}
+  {% if closed %}
+    <div class="avis avis-error" role="alert">
+      <h2>{% translate "La importació final és tancada" %}</h2>
+      <p>{% translate "No s'ha importat res i el fitxer no s'ha desat. S'obrirà quan el 05a pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
+    </div>
+    <p><a href="{% url 'administration:cluber_preview' %}">{% translate "Torna a la prova" %}</a></p>
+  {% elif done %}
+    <div class="avis avis-ok" role="status">
+      <h2>{% translate "Importació confirmada" %}</h2>
+      <p>{% translate "Els socis importats són actius, amb el número de Cluber. No s'ha creat cap quota ni cap càrrec. La importació queda al registre d'activitat i el fitxer no s'ha desat." %}</p>
+    </div>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Socis creats" %}</dt><dd>{{ done.new_count }}</dd></div>
+      <div><dt>{% translate "Carnets emesos" %}</dt><dd>{{ cards }}</dd></div>
+      <div><dt>{% translate "Files excloses o pendents" %}</dt><dd>{{ done.excluded_count }}</dd></div>
+      <div><dt>{% translate "Amb error" %}</dt><dd>{{ done.error_count }}</dd></div>
+      <div><dt>{% translate "Duplicades" %}</dt><dd>{{ done.duplicate_count }}</dd></div>
+    </dl>
+    {% if not_imported %}
+      <table class="taula">
+        <caption>{% translate "Registres no importats" %}</caption>
+        <thead><tr><th scope="col">{% translate "Registre" %}</th><th scope="col">{% translate "Resultat" %}</th><th scope="col">{% translate "Motiu" %}</th></tr></thead>
+        <tbody>
+          {% for row, result, reasons in not_imported %}<tr><th scope="row" class="cel-nom">{{ row }}</th><td data-etiqueta="{% translate 'Resultat' %}">{{ result }}</td><td data-etiqueta="{% translate 'Motiu' %}" class="cel-valor">{{ reasons|join:" " }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <p>{% translate "La secretaria dona d'alta a mà els registres que calgui, amb aquests números (la capçalera és el registre 1)." %}</p>
+    {% endif %}
+  {% elif reception or summary %}
+    {% if refused %}
+      <div class="avis avis-error" role="alert">
+        <h2>{% translate "No s'ha importat res" %}</h2>
+        <p>{{ refused }}</p>
+        {% if refused_rows %}<p>{% translate "Registres:" %} {{ refused_rows|join:", " }}</p>{% endif %}
+      </div>
+    {% endif %}
     {% if reception %}
       <div class="avis avis-error" role="alert">
         <h2>{% translate "No s'ha pogut fer la prova" %}</h2>
@@ -36,7 +76,6 @@
         <div><dt>{% translate "De baixa a Cluber (no s'importen)" %}</dt><dd>{{ summary.counts.left_in_cluber }}</dd></div>
       </dl>
       {% if format == "xlsx" %}<p>{% translate "Format: Excel (.xlsx)." %}</p>{% elif encoding %}<p>{% translate "Codificació detectada:" %} {{ encoding }}</p>{% endif %}
-      <p>{% translate "Cap registre no queda preparat per importar mentre falti el tipus de document, que l'exportació de Cluber no porta." %}</p>
 
       <table class="taula">
         <caption>{% translate "Què s'importaria" %}</caption>
@@ -109,7 +148,42 @@
     {% endif %}
 
     {% if recorded %}<p>{% translate "Aquest intent queda al registre d'activitat." %}</p>{% endif %}
-    <p>{% translate "La importació final encara no està disponible." %}</p>
+    {% if not allowed %}
+      <p>{% translate "La importació final és tancada: s'obrirà quan el 05a pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
+    {% elif summary and not rejection %}
+      <section aria-labelledby="confirma-titol">
+        <h2 id="confirma-titol">{% translate "Confirma la importació" %}</h2>
+        <p>{% translate "Crea, d'una sola vegada, els socis dels registres preparats: actius, amb el número de Cluber i, si la quota és vigent, el carnet. Només hi ha una importació final; si cal, es desfà amb motiu (els socis passen a baixa i els números no queden lliures)." %}</p>
+        <form class="formulari targeta" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="empremta" value="{{ summary.fingerprint }}">
+          {% if decisions %}
+            <table class="taula">
+              <caption>{% translate "Registres que no s'importen sols" %}</caption>
+              <thead><tr><th scope="col">{% translate "Registre" %}</th><th scope="col">{% translate "Què passa" %}</th><th scope="col">{% translate "Tipus de document" %}</th><th scope="col">{% translate "Data alta/renovació" %}</th><th scope="col">{% translate "Exclou" %}</th></tr></thead>
+              <tbody>
+                {% for d in decisions %}
+                  <tr>
+                    <th scope="row" class="cel-nom">{{ d.row }}</th>
+                    <td data-etiqueta="{% translate 'Què passa' %}" class="cel-valor">{{ d.what|join:" " }}</td>
+                    <td data-etiqueta="{% translate 'Tipus de document' %}">{% if d.type %}<label class="visualment-amagat" for="tipus-{{ d.row }}">{% blocktranslate with row=d.row %}Tipus de document del registre {{ row }}{% endblocktranslate %}</label><select id="tipus-{{ d.row }}" name="tipus-{{ d.row }}"><option value="">—</option>{% for value, label in document_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>{% else %}—{% endif %}</td>
+                    <td data-etiqueta="{% translate 'Data alta/renovació' %}">{% if d.date %}<label class="visualment-amagat" for="data-{{ d.row }}">{% blocktranslate with row=d.row %}Data alta/renovació del registre {{ row }}{% endblocktranslate %}</label><input type="date" id="data-{{ d.row }}" name="data-{{ d.row }}">{% else %}—{% endif %}</td>
+                    <td data-etiqueta="{% translate 'Exclou' %}"><label class="casella"><input type="checkbox" name="exclou" value="{{ d.row }}"><span class="visualment-amagat">{% blocktranslate with row=d.row %}Exclou el registre {{ row }}{% endblocktranslate %}</span></label></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <p>{% translate "Cada registre de la taula s'ha d'excloure o, si només falta el tipus de document o la data, completar. Un registre exclòs no s'importa: la secretaria el dona d'alta a mà." %}</p>
+          {% endif %}
+          <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un CSV ni un Excel (.xlsx). Tria el fitxer que exporta Cluber.' %}"><div class="camp">
+            <label for="id_fitxer">{% translate "El mateix fitxer de Cluber" %}</label>
+            <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-describedby="ajuda-confirma">
+            <p class="ajuda" id="ajuda-confirma">{% translate "Torna a triar el fitxer de la prova: no es desa, i si no és el mateix no s'importa res." %}</p>
+          </div></div>
+          <div class="accions"><button class="boto boto-principal" type="submit" name="accio" value="importa">{% translate "Confirma la importació" %}</button></div>
+        </form>
+      </section>
+    {% endif %}
     <p><a href="{% url 'administration:cluber_preview' %}">{% translate "Prova un altre fitxer" %}</a></p>
   {% else %}
     <p>{% translate "La prova valida l'exportació de Cluber sense importar cap soci. El fitxer no es desa." %}</p>
@@ -123,5 +197,37 @@
       </div></div>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Valida el fitxer (prova)" %}</button></div>
     </form>
+  {% endif %}
+
+  {# CA-M01-108: desfer amb motiu; els socis passen a baixa, cap número queda lliure i queda al registre. #}
+  {% if batches %}
+    <section aria-labelledby="importacions-titol">
+      <h2 id="importacions-titol">{% translate "Importació final" %}</h2>
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Importacions finals de Cluber" %}</caption>
+        <thead><tr><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Socis creats" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Desfer" %}</th></tr></thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr>
+              <th scope="row" class="cel-nom"><time datetime="{{ batch.confirmed_at|date:'c' }}">{{ batch.confirmed_at|date:"d/m/Y H:i" }}</time></th>
+              <td data-etiqueta="{% translate 'Socis creats' %}">{{ batch.new_count }}</td>
+              <td data-etiqueta="{% translate 'Estat' %}">{% if batch.status == "undone" %}<span class="estat estat-neutre">{% translate "Desfeta" %}</span>{% else %}<span class="estat estat-ok">{% translate "Feta" %}</span>{% endif %}</td>
+              <td data-etiqueta="{% translate 'Desfer' %}">
+                {% if allowed and batch.status == "confirmed" %}
+                  <form class="formulari" method="post" action="{% url 'administration:cluber_undo' batch.pk %}">
+                    {% csrf_token %}
+                    <div class="camp">
+                      <label for="motiu-{{ batch.pk }}">{% translate "Motiu" %}</label>
+                      <input type="text" id="motiu-{{ batch.pk }}" name="motiu" maxlength="300" required>
+                    </div>
+                    <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Desfés la importació" %}</button></div>
+                  </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
   {% endif %}
 {% endblock %}

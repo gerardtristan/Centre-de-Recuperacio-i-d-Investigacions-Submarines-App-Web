@@ -1,0 +1,7 @@
+{# Motiu d'una decisió de devolució (T-DX-340): el camp és el mateix de la vista; cada formulari en porta un, amb el seu identificador. `field` només hi és al formulari enviat: porta el valor i els errors, i `ident` ha de ser `id_reason` perquè l'enllaç de la errata i `id_reason_error` hi encaixin. #}
+<div class="camp">
+  <label for="{{ ident }}">{{ label }}</label>
+  <textarea id="{{ ident }}" name="reason" rows="3" aria-describedby="{{ ident }}_helptext{% if field.errors %} {{ ident }}_error{% endif %}"{% if field.errors %} aria-invalid="true"{% endif %}>{{ field.value|default:"" }}</textarea>
+  <div class="ajuda" id="{{ ident }}_helptext">{{ help }}</div>
+  {{ field.errors }}
+</div>

@@ -30,7 +30,7 @@ from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.members.roster import FEES
 
-from . import providers, reviews
+from . import providers, refunds, reviews
 from .attempts import MAY_BE_CHARGED
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
@@ -93,9 +93,14 @@ def payments_view(request):
     # Una decisió («Pagat» o «Fallit») treu l'intent d'«a revisar» a la mateixa transacció: tot
     # intent «a revisar» és obert. Els tancats «sense decisió» (T-M05b-16b) hi surten marcats.
     latest = ReviewClosure.objects.filter(attempt=OuterRef("pk")).order_by("-closed_at", "-pk")
+    # ENC-002: el pagament vigent del càrrec, per a «Torna els diners».
+    live = Payment.objects.filter(charge=OuterRef("charge"), cancellation__isnull=True)
     attempts = PaymentAttempt.objects.select_related(
         "charge__person", "charge__annual_fee"
-    ).annotate(closure_outcome=Subquery(latest.values("outcome")[:1]))
+    ).annotate(
+        closure_outcome=Subquery(latest.values("outcome")[:1]),
+        live_payment=Subquery(live.order_by("-pk").values("pk")[:1]),
+    )
     review = [_row(a, names) for a in attempts.filter(status=S.TO_REVIEW).order_by("-updated_at")]
     can_close = has_perm(request.user, VIEW, write=True)
     closures = ReviewClosure.objects.select_related("attempt__charge__person", "closed_by__person")
@@ -119,6 +124,7 @@ def payments_view(request):
     perms = request_permissions(request)
     can_manual = has_perm(request.user, MANUAL_PAYMENT, write=True, permissions=perms)
     with_fees = has_perm(request.user, FEES, permissions=perms)
+    can_refund = has_perm(request.user, refunds.REFUND, write=True, permissions=perms)  # B5
 
     def manual(charge, attempt=None):
         return bool(
@@ -151,10 +157,22 @@ def payments_view(request):
         "receipts": receipts,
         "form": form,
         "page": page,
-        "rows": [{**_row(a, names), "manual": manual(a.charge, a)} for a in page],
-        "actions": can_close or can_manual,
+        "rows": [
+            {**_row(a, names), "manual": manual(a.charge, a), "refund": can_refund and _paid(a)}
+            for a in page
+        ],
+        "actions": can_close or can_manual or can_refund,
     }
     return render(request, "payments/payments.html", context)
+
+
+def _paid(attempt) -> bool:
+    """Un intent pagat d'un càrrec que continua «pagat»: se'n pot tornar el pagament."""
+    return bool(
+        attempt.status == S.PAID
+        and attempt.charge.status == Charge.Status.PAID
+        and attempt.live_payment
+    )
 
 
 def _event_row(event):

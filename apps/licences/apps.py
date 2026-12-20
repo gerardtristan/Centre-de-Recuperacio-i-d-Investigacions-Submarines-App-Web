@@ -18,3 +18,18 @@ class LicencesConfig(AppConfig):
         from . import events as licence_events
 
         register_licence_source(licence_events.read_source)
+
+        # ENC-011 (M06-8; L-M06-06): l'exportació i l'esborrat RGPD de les llicències.
+        from apps.core import privacy as core_privacy
+
+        from . import privacy
+
+        core_privacy.register(
+            "llicencies",
+            core_privacy.Module(
+                export=privacy.export_personal_data,
+                anonymise=privacy.anonymise,
+                audit_targets=privacy.audit_targets,
+                notes=privacy.admin_notes,
+            ),
+        )
