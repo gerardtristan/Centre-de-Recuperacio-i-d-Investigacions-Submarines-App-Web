@@ -1,0 +1,4 @@
+{% load i18n %}{# Estat d'una despesa (ENC-009 a2): xip amb icona i text, mai només el color. #}
+{% if expense.status == "paid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ expense.get_status_display }}</span>
+{% elif expense.status == "annulled" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ expense.get_status_display }}</span>
+{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ expense.get_status_display }}</span>{% endif %}
