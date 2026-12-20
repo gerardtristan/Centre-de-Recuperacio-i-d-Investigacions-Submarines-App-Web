@@ -937,3 +937,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [R18-16](R18-16.md) | «Motiu» i «nota» a les pantalles de diners: el cost d'ús del material i el preu base del centre diuen «Motiu del canvi», i la guia de devolucions | 20/12/2026 16:30 | a7fdfb96 | unitàries + e2e | [A comprovar] |
 | [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
 | [D-123](D-123.md) | Decisió 123: respostes del propietari del 19/12/2026 a les preguntes P-1200 a P-1203 (A); només documentació | 20/12/2026 05:08 | 4aeb4501 | Només documentació | [A comprovar] |
+| [ENC-016](ENC-016.md) | Un soci impagat no compta com a soci per al preu ni per als correus de soci (decisió 125) | 20/12/2026 17:00 | 712875a6, 92efa59d | 11 unitàries noves | [A comprovar] |
