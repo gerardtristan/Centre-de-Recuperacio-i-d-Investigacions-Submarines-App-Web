@@ -48,7 +48,7 @@ def test_ca_m06_14_preview_writes_nothing(admin, records):
 
 
 def test_ca_m06_14_confirm_creates_imported_licences_and_the_01_keeps_one_row(admin, records):
-    batch = imports.confirm(admin)
+    batch = imports.confirm(admin, reason="Prova inventada")
     assert (batch.kind, batch.status, batch.new_count, batch.error_count, batch.excluded_count) == (
         "licences", "confirmed", 3, 1, 0,
     )  # fmt: skip
@@ -65,14 +65,14 @@ def test_ca_m06_14_confirm_creates_imported_licences_and_the_01_keeps_one_row(ad
     assert LicenceRecord.objects.count() == 4  # cap fila nova al 01 (RN-M01-35)
     assert imports.summary(imports.preview(admin))["existing"] == 3
     with pytest.raises(imports.NothingToImport):
-        imports.confirm(admin)
+        imports.confirm(admin, reason="Prova inventada")
 
 
 def test_ca_m06_14_undo_the_batch(admin, records):
-    batch = imports.confirm(admin)
+    batch = imports.confirm(admin, reason="Prova inventada")
     for event in Event.objects.filter(name=events.LICENCE_ISSUED):
         events.deliver(event.pk)
-    undone = imports.undo(batch, admin)
+    undone = imports.undo(batch, admin, reason="Prova inventada")
     assert undone.status == "undone" and not Licence.objects.exists()
     records["new"].refresh_from_db()
     assert records["new"].licence_ref is None
@@ -80,29 +80,29 @@ def test_ca_m06_14_undo_the_batch(admin, records):
 
 
 def test_a_changed_batch_cannot_be_undone(admin, records):
-    batch = imports.confirm(admin)
+    batch = imports.confirm(admin, reason="Prova inventada")
     licence = Licence.objects.filter(import_batch=batch).first()
     licence.federation_number = "F-1"
     licence.save(update_fields=["federation_number"])
     with pytest.raises(imports.CannotUndo):
-        imports.undo(batch, admin)
+        imports.undo(batch, admin, reason="Prova inventada")
     assert Licence.objects.filter(import_batch=batch).count() == 3
 
 
 def test_a_referenced_licence_cannot_be_undone(admin, records, make_licence):
-    batch = imports.confirm(admin)
+    batch = imports.confirm(admin, reason="Prova inventada")
     original = Licence.objects.filter(import_batch=batch).first()
     make_licence(person=original.person, renewal_of=original, starts_on=D(2028, 1, 1),
                  expires_on=D(2028, 12, 31))  # fmt: skip
     with pytest.raises(imports.CannotUndo):
-        imports.undo(batch, admin)
+        imports.undo(batch, admin, reason="Prova inventada")
 
 
 def test_only_a_confirmed_licences_batch_can_be_undone(admin, records):
-    batch = imports.confirm(admin)
-    imports.undo(batch, admin)
+    batch = imports.confirm(admin, reason="Prova inventada")
+    imports.undo(batch, admin, reason="Prova inventada")
     with pytest.raises(imports.CannotUndo):
-        imports.undo(batch, admin)
+        imports.undo(batch, admin, reason="Prova inventada")
 
 
 @pytest.mark.parametrize("role", [R.SECRETARY, R.TREASURER, R.PRESIDENT])
@@ -111,11 +111,11 @@ def test_only_lc11(make_admin, records, role):  # noqa: F811
     with pytest.raises(Http404):
         imports.preview(actor)
     with pytest.raises(Http404):
-        imports.confirm(actor)
+        imports.confirm(actor, reason="Prova inventada")
 
 
 def test_an_unknown_type_never_creates_a_type(admin, records):
-    imports.confirm(admin)
+    imports.confirm(admin, reason="Prova inventada")
     assert list(LicenceType.objects.values_list("name", flat=True)) == [
         "Aficionat anual (inventat)"
     ]

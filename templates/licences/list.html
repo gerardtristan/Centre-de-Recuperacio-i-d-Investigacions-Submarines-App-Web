@@ -10,6 +10,7 @@
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
   <p class="text-2">{% translate "Totes les llicències, amb l'estat que tenen avui. Les pagades són les que falten per tramitar a la federació." %}</p>
+  {% if can_import %}<p class="enllacos"><a href="{% url 'administration:licences_import_m01' %}">{% translate "Passa els registres de la fitxa a llicències" %}</a></p>{% endif %}{# ENC-012: només LC11 #}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

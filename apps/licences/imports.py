@@ -3,17 +3,18 @@
 - `preview(actor)`: llegeix `members.licence_records()` i diu què passaria, sense escriure res:
   nova, ja passada, sense caducitat («pendent de confirmar», T-M06-23) o tipus que el 06 no
   coneix (el nom del 01 ha de coincidir amb un tipus del 06, sense distingir majúscules).
-- `confirm(actor)`: crea el lot «licences» i una llicència vigent `imported_m01` per registre nou
-  o sense caducitat, sense càrrec, amb `m01_record_ref` (052, punt 8), i emet `licence.issued`
-  (la còpia del 01 actualitza la fila d'origen, RN-M01-35). Les sense caducitat queden
-  `expiry_confirmed = false` (RN-M06-24): cap avís ni `licence.expired`.
+- `confirm(actor, reason)`: crea el lot «licences» i una llicència vigent `imported_m01` per
+  registre nou o sense caducitat, sense càrrec, amb `m01_record_ref` (052, punt 8), i emet
+  `licence.issued` (la còpia del 01 actualitza la fila d'origen, RN-M01-35). Les sense caducitat
+  queden `expiry_confirmed = false` (RN-M06-24): cap avís ni `licence.expired`.
 - `confirm_expiry(licence, expires_on, actor)`: la secretaria hi posa la data (CA-M06-29); puja
   la `version` i la comprovació diària (054) la porta al 01.
 - `unconfirmed(actor)` i `confirm_in_bulk(ids, year, actor)`: la llista de pendents i la
   confirmació en bloc de les d'any natural (RN-M06-26, CA-M06-32).
-- `undo(batch, actor)`: desfà el lot si cap llicència no ha canviat des de llavors: les esborra
-  (no tenen cap càrrec ni moviment) i el 01 en deslliga les files. Res del 01 s'esborra.
-Només l'administrador (LC11). Mai amb dades reals fora de producció.
+- `undo(batch, actor, reason)`: desfà el lot si cap llicència no ha canviat des de llavors: les
+  esborra (no tenen cap càrrec ni moviment) i el 01 en deslliga les files. Res del 01 s'esborra.
+Confirmar i desfer porten motiu, al registre d'activitat (ENC-012). Només l'administrador (LC11).
+Mai amb dades reals fora de producció.
 """
 
 import datetime
@@ -37,7 +38,7 @@ from apps.members.services import licence_records
 
 from . import events as licence_events
 from .models import Licence, LicenceType, ValidityRule
-from .services import ExpiryBeforeStart, LicenceRequestError
+from .services import ExpiryBeforeStart, LicenceRequestError, MissingReason
 
 PERMISSION = "licences.import_m01"  # LC11
 CONFIRM_EXPIRY_PERMISSION = "licences.file"  # LC5 (P-447)
@@ -108,9 +109,18 @@ def summary(rows) -> Counter:
     return Counter(row.result for row in rows)
 
 
+def _reason(reason: str) -> str:
+    """ENC-012: confirmar i desfer porten motiu, que queda al registre d'activitat."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise MissingReason
+    return reason
+
+
 @transaction.atomic
-def confirm(actor) -> ImportBatch:
+def confirm(actor, *, reason: str) -> ImportBatch:
     rows = preview(actor)
+    reason = _reason(reason)
     new = [row for row in rows if row.result in (NEW, NO_EXPIRY)]
     if not new:
         raise NothingToImport
@@ -133,13 +143,14 @@ def confirm(actor) -> ImportBatch:
         )  # fmt: skip
         licence.refresh_from_db()  # dates com a `date` per a l'esdeveniment
         licence_events.activated(licence)
-    audit.record(ACTION_CONFIRMED, actor=actor, target=batch, details=dict(counts))
+    audit.record(ACTION_CONFIRMED, actor=actor, target=batch, details=dict(counts), reason=reason)
     return batch
 
 
 @transaction.atomic
-def undo(batch: ImportBatch, actor) -> ImportBatch:
+def undo(batch: ImportBatch, actor, *, reason: str) -> ImportBatch:
     _require(actor)
+    reason = _reason(reason)
     batch = ImportBatch.objects.select_for_update().get(pk=batch.pk)
     if batch.kind != ImportBatch.Kind.LICENCES or batch.status != ImportBatch.Status.CONFIRMED:
         raise CannotUndo
@@ -154,7 +165,9 @@ def undo(batch: ImportBatch, actor) -> ImportBatch:
     except ProtectedError as error:  # una renovació o un avís hi apunten
         raise CannotUndo from error
     core_imports.mark_undone(batch, by=actor)  # P-445
-    audit.record(ACTION_UNDONE, actor=actor, target=batch, details={"licences": len(ids)})
+    audit.record(
+        ACTION_UNDONE, actor=actor, target=batch, details={"licences": len(ids)}, reason=reason
+    )
     return batch
 
 

@@ -76,6 +76,46 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
     assert Licence.objects.get(person__first_name="Anna").federation_number == "F-0002"
 
 
+def test_admin_moves_the_card_records_to_licences(page, live_server, transactional_db, review):
+    """ENC-012 (T-M06-14; LC11): la prova diu què passaria sense escriure res; «Passa-les» i
+    «Desfés el pas», tots dos amb motiu. Només dades inventades."""
+    from apps.members.models import LicenceRecord
+    from apps.members.tests.test_cards import make_member
+
+    LicenceType.objects.create(
+        name="Aficionat anual (inventat)", category="amateur", validity_rule="calendar_year"
+    )
+    for first, number, kind in (("Anna", 1, "Aficionat anual (inventat)"),
+                                ("Joan", 2, "Tipus que el 06 no té")):  # fmt: skip
+        LicenceRecord.objects.create(
+            member=make_member(first, number=number, document=f"{number:08d}Z"),
+            licence_type=kind, issued_on=D(2026, 1, 10), expires_on=D(2026, 12, 31),
+            source="cluber",
+        )  # fmt: skip
+    admin = make_admin("admin.prova", "administrator")
+
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:licences')}")
+    page.get_by_role("link", name="Passa els registres de la fitxa a llicències").click()
+    expect(
+        page.get_by_role("heading", name="Passa els registres de la fitxa a llicències")
+    ).to_be_visible()
+    expect(page.get_by_text("«Tipus que el 06 no té» (1)")).to_be_visible()
+    review("llicencies-pas-fitxa-prova")
+    assert not Licence.objects.exists()
+    page.get_by_label("Motiu").fill("Pas únic de prova (motiu inventat)")
+    page.get_by_role("button", name="Sí, passa-les a llicències").click()
+    expect(page.get_by_text("1 registre passat a llicència.")).to_be_visible()
+    assert Licence.objects.get().origin == "imported_m01"
+    page.get_by_role("button", name="Desfés el pas").click()
+    expect(page.get_by_text("Aquest camp és obligatori.").first).to_be_visible()
+    review("llicencies-pas-fitxa-desfes")
+    page.get_by_label("Motiu").fill("Era una prova (motiu inventat)")
+    page.get_by_role("button", name="Desfés el pas").click()
+    expect(page.get_by_text("Pas desfet.")).to_be_visible()
+    assert not Licence.objects.exists()
+
+
 def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db, review):
     """Vistes v2 (T-M06-02; LC8): un tipus nou i el seu preu amb nota; el preu de soci és el de
     la federació i el de no soci hi afegeix el recàrrec."""
