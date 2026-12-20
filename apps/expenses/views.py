@@ -9,6 +9,8 @@ CA-M09-01). Sense permís, «no trobat»: ho comproven el decorador i els servei
   comprovant del banc (MG2), i, per al tresorer (MG2 i C5), marcar-los il·legibles i pujar-ne la
   còpia emmascarada. Obrir-los és la vista `private_file` (C5, amb registre). Els serveis
   (`documents.py`) tornen a comprovar-ho tot.
+- **Proveïdors i categories** (MG14, ENC-009 a; VC-33): crear-ne, corregir-los i desactivar-los. El
+  servei (`catalogues.py`) torna a comprovar el permís.
 """
 
 from decimal import Decimal
@@ -28,7 +30,7 @@ from apps.core.models import Department
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, require_perm, scope_for
 
-from . import documents, services
+from . import catalogues, documents, services
 from .models import DocumentIllegibleMark, Expense, ExpenseCategory, Supplier
 
 WITHOUT_INVOICE_URL = "administration:expenses_without_invoice"
@@ -226,3 +228,110 @@ def documents_view(request, pk):
         "accept": ",".join(sorted(documents.DOCUMENT_TYPES)),
     }
     return render(request, "expenses/documents.html", context)
+
+
+class SupplierForm(forms.Form):
+    name = forms.CharField(label=gettext_lazy("Nom"), max_length=140)
+    tax_id = forms.CharField(label=gettext_lazy("NIF o CIF"), max_length=20, required=False)
+
+
+class CategoryForm(forms.Form):
+    name = forms.CharField(label=gettext_lazy("Nom"), max_length=80)
+
+
+class NewCategoryForm(CategoryForm):
+    is_material_rental = forms.BooleanField(
+        label=gettext_lazy(
+            "És lloguer de material: al marge, substitueix l'estimació del material"
+        ),
+        required=False,
+    )
+
+
+# Secció → model, prefix del formulari i botons de crear i de desar una correcció.
+SECTIONS = {
+    "proveidor": (Supplier, "p", "nou_proveidor", "desa_proveidor"),
+    "categoria": (ExpenseCategory, "c", "nova_categoria", "desa_categoria"),
+}
+
+
+def _editing(request, post) -> dict:
+    """L'element que es corregeix de cada secció: el del botó «Desa» o el de `?edita=p12`."""
+    target, editing = request.GET.get("edita", ""), {}
+    for kind, (model, prefix, _new, save_key) in SECTIONS.items():
+        if post is not None:
+            pk = post.get(save_key, "")
+        else:
+            pk = target.removeprefix(prefix) if target.startswith(prefix) else ""
+        if pk:
+            editing[kind] = get_object_or_404(model, pk=int(pk) if pk.isdigit() else 0)
+    return editing
+
+
+def _section_form(kind, post, editing):
+    """El formulari de la secció: el d'un element que es corregeix (`?edita=` o el POST) o el
+    d'un de nou."""
+    model, prefix, new_key, save_key = SECTIONS[kind]
+    obj = editing.get(kind)
+    if obj is not None:
+        bound = post if post and save_key in post else None
+        initial = {name: getattr(obj, name) for name in catalogues.FIELDS[model]}
+        form_class = SupplierForm if model is Supplier else CategoryForm
+        return form_class(bound, initial=initial, prefix=prefix)
+    form_class = SupplierForm if model is Supplier else NewCategoryForm
+    return form_class(post if post and new_key in post else None, prefix=prefix)
+
+
+def _post_catalogue(request, post, forms_, editing) -> bool:
+    """Una acció: activar o desactivar, crear o corregir. Torna si s'ha desat."""
+    who = {"by": request.user, "request": request}
+    if "actiu" in post:
+        model = SECTIONS.get(post.get("classe"), (None,))[0]
+        if model is None:
+            raise Http404
+        obj = get_object_or_404(model, pk=post.get("id"))
+        catalogues.set_active(obj, post["actiu"] == "1", **who)
+        messages.success(request, _("Desat. Les despeses ja registrades no canvien."))
+        return True
+    for kind, (model, _prefix, new_key, save_key) in SECTIONS.items():
+        if new_key not in post and save_key not in post:
+            continue
+        form = forms_[kind]
+        if not form.is_valid():
+            return False
+        try:
+            if kind in editing:
+                catalogues.update(editing[kind], **who, **form.cleaned_data)
+            else:
+                catalogues.create(model, **who, **form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+            return False
+        messages.success(request, _("Desat."))
+        return True
+    raise Http404
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def catalogues_view(request):
+    perms = request_permissions(request)
+    require_perm(request, catalogues.CATALOGUES)
+    can_edit = has_perm(request.user, catalogues.CATALOGUES, write=True, permissions=perms)
+    post = request.POST if request.method == "POST" else None
+    if post is not None and not can_edit:
+        raise Http404
+    editing = _editing(request, post) if can_edit else {}
+    forms_ = {kind: _section_form(kind, post, editing) for kind in SECTIONS}
+    if post is not None and _post_catalogue(request, post, forms_, editing):
+        response = redirect("administration:expense_catalogues")
+        response.status_code = 303  # tornar enrere no torna a enviar el formulari
+        return response
+    context = {
+        "suppliers": Supplier.objects.order_by("-active", "name"),
+        "categories": ExpenseCategory.objects.order_by("-active", "name"),
+        "forms": forms_,
+        "editing": editing,
+        "can_edit": can_edit,
+    }
+    return render(request, "expenses/catalogues.html", context)

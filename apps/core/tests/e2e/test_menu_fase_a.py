@@ -86,6 +86,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
     assert menu["Despeses i ajuts"] == [
         "Despesa nova",
         "Despeses sense factura",
+        "Proveïdors i categories",  # ENC-009 a
         "Tancament de períodes",
         "Convocatòries d'ajut",  # T-DX-329
         "Calendari d'ajuts",
