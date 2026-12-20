@@ -188,14 +188,15 @@ Escriu-lo en llenguatge planer, per a la gent del club, sense noms de fitxers ni
 
 Abans de preguntar, classifica el dubte (interruptor D2 de `CLAUDE.md`):
 
-- **Reversible** (un text, un detall que es canvia sense tocar dades) o **configurable** (un valor que va a «Ajustos»): **no es pregunta.** Apunta l'opció per defecte a la fitxa de la funció, al camp que toqui o a les «Notes», amb «Opció per defecte (D2, reversible)» o «(D2, configurable)». Digues-ho també al retorn.
-- **Irreversible** (diners, un model de dades que afecta dades reals, RGPD, seguretat, permisos, o el que veurà un soci real): **es pregunta.**
+- **Reversible** (un text, un detall que es canvia sense tocar dades) o **configurable** (un valor que va a «Ajustos»): s'aplica l'opció per defecte i **no s'espera cap resposta**. Igualment, s'apunta a `pendents.md` i al tauler, com qualsevol dubte (D2), amb l'opció per defecte marcada com a aplicada. Apunta-la també a la fitxa de la funció, al camp que toqui o a les «Notes», amb «Opció per defecte aplicada (D2, reversible, P-N)» o «(D2, configurable, P-N)». **No és una pregunta per al resum D4**: al retorn va a la línia «Opcions per defecte aplicades», no a «Preguntes noves».
+- **Irreversible** (diners, un model de dades que afecta dades reals, RGPD, seguretat, permisos, o el que veurà un soci real): es construeix amb l'opció més conservadora darrere d'un interruptor apagat i **es pregunta**. No s'encén a producció sense resposta.
 
 **Número.** Fes servir el següent lliure de la sèrie P-1200. Busca el més alt amb `grep -o "P-12[0-9][0-9]" docs/decisions/pendents.md docs/decisions/tauler-preguntes.yml | sort -u`. No facis servir mai un número d'una altra sèrie.
 
 **A `pendents.md`:** afegeix una fila a la taula «## Oberts», després de l'última P-12NN, amb les columnes «ID | Tema | Què diu cada document | Recomanació de l'equip | Afecta | Estat».
 - «Recomanació de l'equip»: «R: A del tauler».
-- «Estat»: «Obert (dd/mm/aaaa, subagent catàleg). **Tipus: irreversible** (per què). **Opció per defecte:** … **Bloqueja:** … **Respon:** … **Tasca:** ENC-NNN (PILOT o DISSENY)».
+- «Estat», si és **irreversible**: «Obert (dd/mm/aaaa, subagent catàleg). **Tipus: irreversible** (per què). **Opció per defecte:** … **Bloqueja:** … **Respon:** … **Tasca:** ENC-NNN (PILOT o DISSENY)».
+- «Estat», si és **reversible** o **configurable**: «Obert (dd/mm/aaaa, subagent catàleg). **Tipus: reversible** (o configurable). **Opció per defecte: aplicada** (…), sense esperar resposta. **Bloqueja:** res. **Respon:** … **Tasca:** la funció X-NN o l'ENC-NNN».
 
 **A `tauler-preguntes.yml`:** afegeix una entrada a la secció `opcions:`, just abans de la línia `noves:`, amb el mateix sagnat que les altres:
 
@@ -212,7 +213,9 @@ Abans de preguntar, classifica el dubte (interruptor D2 de `CLAUDE.md`):
     data: 2026-12-20
 ```
 
-A l'encàrrec que en depèn, escriu «espera P-N».
+Per a un dubte reversible o configurable, a `recomanada:` hi va l'opció per defecte que s'ha aplicat, i `perque:` comença amb «Aplicada per defecte (D2, reversible)» o «(D2, configurable)».
+
+A l'encàrrec que en depèn, escriu «espera P-N» només si la pregunta és irreversible. Si és reversible o configurable, no espera res.
 
 ## 10. Pas 8: diari, comprovacions i PR
 
@@ -270,6 +273,7 @@ No cal `pytest`: no toques cap codi. No el llancis mai a l'arbre principal.
   2. Si `master` ha avançat, fes `git merge origin/master`, fes push i espera el CI de nou.
   3. Amb tot verd, fusiona: `gh pr merge <PR> --merge --match-head-commit <sha del cap>`. **Mai `--delete-branch`.**
   4. Si el CI falla per una prova que no té res a veure amb la documentació, torna-la a llançar una vegada (`gh run rerun <id> --failed`). Si torna a fallar, no fusionis i digues-ho al PILOT.
+  5. **Prova e2e «fer-se soci»** (`apps/core/tests/e2e/test_flux_fer_se_soci.py`). Ja va fallar una vegada sense cap canvi de codi, a la PR #883 (20/12/2026, `Locator.check: Timeout`). Si torna a fallar al CI de la PR del catàleg, posa a «Avisos» del retorn: «e2e fer-se soci ha tornat a fallar» amb l'enllaç a l'execució. No l'arreglis tu, perquè és codi. **El PILOT** la reprodueix i l'arregla, amb tres intents com a màxim. Si no se'n surt, l'apunta a `pendents.md` (instrucció del propietari del 20/12/2026).
 - Quan la PR és fusionada, esborra el worktree: `git worktree remove <carpeta>`.
 
 ## 11. Què tornes al PILOT
@@ -283,7 +287,8 @@ Encàrrecs nous o canviats:
 - ENC-005 · PILOT · important · fet en part a la #M
 Preguntes noves:
 - P-1204 · tema en una línia · recomanada A · bloqueja ENC-014
-Opcions per defecte (D2, sense pregunta): <funció i opció>, si n'hi ha.
+Opcions per defecte aplicades (D2, reversibles o configurables; no són preguntes per al resum D4):
+- P-1205 · tema · opció aplicada · funció X-NN
 Avisos: PR sense «Per al catàleg», o en què el codi no fa el que diu.
 ```
 
