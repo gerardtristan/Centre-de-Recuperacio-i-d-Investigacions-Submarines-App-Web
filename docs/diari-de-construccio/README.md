@@ -914,10 +914,12 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-M09A-20b](T-M09A-20b.md) | Ajuts: concedida o denegada amb la resolució de l'organisme, desada com a fitxer privat xifrat nou que només obren el tresorer i la junta (P-1040 A; `core/0113`) | 19/12/2026 06:08 | ef0d04f1, af5fbf6a | 11 unitàries noves, 2 adaptades i 1 e2e | [A comprovar] |
 | [CAT-01](CAT-01.md) | Catàleg de funcionalitats, historial des de l'1/12, mancances i encàrrecs (docs; P-1200, P-1201) | 19/12/2026 20:41 | cf271a9b | document | [A comprovar] |
 | [CAT-02](CAT-02.md) | Catàleg al detall: 364 funcions en sis àrees, connexions, índex per perfil (docs; P-1202, P-1203) | 19/12/2026 21:13 | (aquest commit) | document | [A comprovar] |
+| [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
 | [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |
 | [T-DX-335](T-DX-335.md) | Inici d'administració: la cua de feina del president | 19/12/2026 23:30 | 64dc2fcc | e2e nova | [A comprovar] |
 | [T-DX-336](T-DX-336.md) | Safata d'avisos: la peça i els wireframes del soci i de l'administració | 19/12/2026 23:58 | 8b6ece30 | e2e nova | [A comprovar] |
+| [P-1122-P-1124](P-1122-P-1124.md) | La Junta veu el dashboard (DB1) i la Secretaria gestiona els enllaços de convidat (M5): matriu inicial i `core/0114` (P-1122 A i P-1124 A, 19/12/2026) | 19/12/2026 20:50 | 216270d2 | 2 unitàries noves, 6 adaptades i 2 e2e noves | [A comprovar] |
 | [PILOT-comptadors](PILOT-comptadors.md) | Quatre comptadors per a la cua de feina de l'Inici d'administració: homologacions pendents, socis impagats, remeses per enviar i línies sense conciliar (ENC-014) | 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves | [A comprovar] |

@@ -17,7 +17,8 @@ from django.utils import timezone
 from apps.accounts.models import Account
 from apps.activities import stats as activity_stats
 from apps.core.management.commands.seed_demo_data import ROLE_ACCOUNTS
-from apps.core.models import Department, Person
+from apps.core.models import Department, Person, Role
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.dashboard import panels, views
 from apps.dashboard.indicators import PANELS
@@ -64,18 +65,26 @@ def _leaks(html, values) -> list[str]:
     return found
 
 
+def _assert_no_leaks(viewer):
+    client, values = admin_client(viewer), _personal_values(viewer)
+    assert values, "la llavor ha de tenir persones"
+    for panel in PANELS:
+        for period in views.PERIODS:
+            url = reverse("administration:dashboard_panel", args=[panel])
+            response = client.get(url, {"periode": period}, follow=True)  # general: 302
+            assert response.status_code == 200, (viewer.login, panel, period)
+            html = response.content.decode()
+            assert not _leaks(html, values), (viewer.login, panel, period, _leaks(html, values))
+
+
 def test_ca_m08_02_no_personal_data_of_the_seed_in_any_panel_or_period(seeded):
     for login in DB1_ACCOUNTS:
-        viewer = Account.objects.get(login=login)
-        client, values = admin_client(viewer), _personal_values(viewer)
-        assert values, "la llavor ha de tenir persones"
-        for panel in PANELS:
-            for period in views.PERIODS:
-                url = reverse("administration:dashboard_panel", args=[panel])
-                response = client.get(url, {"periode": period}, follow=True)  # general: 302
-                assert response.status_code == 200, (login, panel, period)
-                html = response.content.decode()
-                assert not _leaks(html, values), (login, panel, period, _leaks(html, values))
+        _assert_no_leaks(Account.objects.get(login=login))
+
+
+def test_p_1122_the_board_sees_the_dashboard_without_personal_data(seeded, make_admin):  # noqa: F811
+    """P-1122 A (19/12/2026): la Junta té DB1 a la matriu inicial, i RN-RP-16 també hi val."""
+    _assert_no_leaks(make_admin(Role.Code.BOARD))
 
 
 def test_ca_m08_04_the_seed_figures_are_the_module_figures(seeded):
