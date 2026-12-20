@@ -999,6 +999,16 @@ MAP = {
         "static/css/baliza.css",
         "static/css/apoderado.css",
     ),
+    "test_safata_avisos_dx336.py": (
+        "templates/previews/safata_avisos.html",
+        "templates/previews/safata_avisos_admin.html",
+        "templates/previews/_safata_estats.html",
+        "templates/previews/avisos_junta.html",
+        "apps/previews/screens/safata_avisos.py",
+        "apps/previews/screens/safata_avisos_admin.py",
+        "apps/previews/screens/avisos_junta.py",
+        "static/css/safata.css",
+    ),
     "test_index_en_construccio_dx303.py": (
         "templates/previews/index.html",
         "apps/previews/views.py",
