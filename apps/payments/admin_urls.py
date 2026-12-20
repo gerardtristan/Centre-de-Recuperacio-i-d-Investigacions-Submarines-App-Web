@@ -3,7 +3,7 @@ l'espai de noms `administration` (sessió d'administració i TOTP). Cap ruta pú
 
 from django.urls import path
 
-from . import admin_views, payment_admin_views, remittance_views, return_views
+from . import admin_views, payment_admin_views, refund_views, remittance_views, return_views
 
 urlpatterns = [
     path("pagaments/", payment_admin_views.payments_view, name="payments_list"),  # T-M05b-16
@@ -22,6 +22,18 @@ urlpatterns = [
         payment_admin_views.event_review_view,
         name="payments_event_review",
     ),  # P-935 A (T-DX-266)
+    # ENC-002: «Torna els diners» d'un pagament i la llista «Devolucions» (B5).
+    path(
+        "pagaments/<int:payment_id>/devolucio/",
+        refund_views.refund_view,
+        name="payments_refund",
+    ),
+    path("pagaments/devolucions/", refund_views.refunds_view, name="payments_refunds"),
+    path(
+        "pagaments/devolucions/<str:kind>/<int:pk>/",
+        refund_views.refund_decision_view,
+        name="payments_refund_decision",
+    ),
     path("pagaments/mandats/", admin_views.mandates_view, name="payments_mandates"),
     path(
         "pagaments/mandats/<int:mandate_id>/revoca/",

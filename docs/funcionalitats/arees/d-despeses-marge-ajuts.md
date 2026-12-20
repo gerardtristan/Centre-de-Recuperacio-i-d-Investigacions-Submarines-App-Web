@@ -1,6 +1,6 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
 Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despesa nova, Despeses sense factura, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
@@ -32,7 +32,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** D-01; D-04.
-- **Alimenta:** D-03; F (Dashboard: indicadors «Despeses sense factura» i el seu import, servei `without_invoice_totals`).
+- **Alimenta:** D-03; F (Dashboard: indicadors «Despeses sense factura» i el seu import, servei `without_invoice_totals`); F-29 (xifra «despeses sense factura» de la cua del tresorer).
 
 <a id="d-03"></a>
 ### D-03 · Adjuntar la factura o el comprovant del banc d'una despesa

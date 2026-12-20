@@ -8,6 +8,8 @@
 
 {% block content %}
   {% member_home as soci %}
+  {# P-1123 (A): «Què has de fer ara» també sense fitxa de soci, i llavors «Els meus pagaments», només amb els càrrecs de la persona de la sessió (`person_home`). #}
+  {% person_home soci as compte %}
   {# Portada (Oleaje): el degradat només és la decoració de la salutació. #}
   <section class="oleaje-portada" aria-labelledby="inici-titol">
     {# Monograma (T-DX-18): l'avatar per defecte del soci de la sessió, a partir de la llavor; mai del nom. #}
@@ -18,23 +20,23 @@
     <svg class="oleaje-vora" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40V22C150 6 300 6 450 18S750 34 900 20 1100 4 1200 14V40Z"/></svg>
   </section>
   {% include "website/_avis_butlleti.html" %}
-  {% if soci.todo.any %}
+  {% with todo=compte.todo %}{% if todo.any %}
     {# T-DX-222 (auditoria P0-2, F2 i F11): un sol bloc amb tot el que queda per fer, calculat al servidor (`member_home`): els càrrecs pendents o retornats (la mateixa regla que «Esborra el compte») i les sol·licituds obertes. Un «Paga ara» per càrrec, el primer com a principal (`primary`); la quota domiciliada, el retornat (el decideix la tresoreria, 05b RN-M05b-14) i la targeta sense confirmar (T-DX-261, P-982) no en porten. «Paga ara» porta a la pantalla de pagament del 05b, que torna a comprovar que el càrrec és teu. #}
     <div class="avis avis-avis franja-estat" role="status">
       <strong><span aria-hidden="true">◷</span> {% translate "Què has de fer ara" %}</strong>
       <ul class="franja-estat-llista">
-        {% for row in soci.todo.charges %}
+        {% for row in todo.charges %}
           {# MILLORES A2: la fila sencera és l'enllaç quan hi ha on anar (un sol enllaç per fila, cap botó ni enllaç a dins; l'«Paga ara» és un `span` amb l'aspecte de botó). Sense destí (domiciliada, retornat, targeta sense confirmar), la fila és només text, com abans. #}
           <li{% if not row.by_debit and not row.returned and not row.card_review %} class="franja-estat-fila"{% endif %}>{% if not row.by_debit and not row.returned and not row.card_review %}<a class="franja-fila" href="{% url 'payments:charge' row.charge.pk %}">{% endif %}<span>{% if row.supplement %}{% if row.overdue %}{% blocktranslate with amount=row.amount date=row.due_on|date:"d/m/Y" %}El suplement de {{ amount }} del canvi a ple dret va vèncer el {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate with amount=row.amount date=row.due_on|date:"d/m/Y" %}El canvi a ple dret és aprovat: paga el suplement de {{ amount }} abans del {{ date }}.{% endblocktranslate %}{% endif %}{% else %}{{ row.charge.concept }} · <span class="import">{{ row.amount }}</span> · {% if row.card_review %}{% translate "Encara no hem rebut la confirmació del banc. No tornis a pagar: ho revisem i t'avisem." %}{% elif row.returned %}{% translate "Retornat pel banc. La tresoreria decidirà si el torna a passar pel banc o si t'envia un enllaç per pagar-lo." %}{% elif row.overdue %}{% blocktranslate with date=row.due_on|date:"d/m/Y" %}va vèncer el {{ date }}{% endblocktranslate %}{% elif row.due_on %}{% blocktranslate with date=row.due_on|date:"d/m/Y" %}venç el {{ date }}{% endblocktranslate %}{% else %}{% translate "pendent" %}{% endif %}{% if row.by_debit %}. {% translate "Es cobrarà per domiciliació: no cal que facis res." %}{% endif %}{% endif %}</span>{% if not row.by_debit and not row.returned and not row.card_review %}<span class="boto boto-gran{% if row.primary %} boto-principal{% endif %}">{% translate "Paga ara" %}<span class="visualment-amagat"> · {{ row.charge.concept }}</span> <span aria-hidden="true">→</span></span></a>{% endif %}</li>
         {% endfor %}
-        {% for request in soci.todo.requests %}
+        {% for request in todo.requests %}
           <li class="franja-estat-fila"><a class="franja-fila" href="{% if request.kind == "leave" %}{% url 'members:leave' %}{% else %}{% url 'members:change_type' %}{% endif %}"><span>{% if request.kind == "leave" %}{% translate "Has demanat la baixa. L'administració l'ha de revisar i t'avisarà per correu." %}{% else %}{% blocktranslate with type=request.requested_type.name %}Has demanat el canvi a {{ type }}. L'administració l'ha de revisar i t'avisarà per correu.{% endblocktranslate %}{% endif %}</span><span class="boto boto-gran">{% translate "Ves-hi" %} <span aria-hidden="true">→</span></span></a></li>
         {% endfor %}
-        {% if soci.todo.scheduled_leave %}<li><span>{% blocktranslate with date=soci.todo.scheduled_leave.effective_on|date:"d/m/Y" %}La baixa serà efectiva el {{ date }}.{% endblocktranslate %}</span></li>{% endif %}
-        {% if soci.todo.downgrade %}<li><span>{% translate "El pas a simpatitzant s'aplicarà en la pròxima renovació." %}</span></li>{% endif %}
+        {% if todo.scheduled_leave %}<li><span>{% blocktranslate with date=todo.scheduled_leave.effective_on|date:"d/m/Y" %}La baixa serà efectiva el {{ date }}.{% endblocktranslate %}</span></li>{% endif %}
+        {% if todo.downgrade %}<li><span>{% translate "El pas a simpatitzant s'aplicarà en la pròxima renovació." %}</span></li>{% endif %}
       </ul>
     </div>
-  {% endif %}
+  {% endif %}{% endwith %}
   {% if soci %}
     {# La quota i el carnet, sobre el fons de la pàgina i agrupats amb espai (D15): a l'escriptori 7/5, a la tauleta dues columnes iguals, al mòbil l'una a sota de l'altra. #}
     <div class="inici-portada">
@@ -86,8 +88,33 @@
     <section aria-labelledby="sense-soci-titol">
       <h2 id="sense-soci-titol">{% translate "Encara no ets soci" %}</h2>
       <p>{% translate "Aquest compte encara no té cap fitxa de soci, per això aquí no hi ha quota ni carnet." %}</p>
-      <p class="accions"><a class="boto boto-principal" href="{% url 'members:join' %}">{% translate "Fes-te soci" %}</a></p>
+      {# D19: un sol botó principal; amb un «Paga ara» a «Què has de fer ara», és aquell (P-1123). #}
+      <p class="accions"><a class="boto{% if not compte.todo.any %} boto-principal{% endif %}" href="{% url 'members:join' %}">{% translate "Fes-te soci" %}</a></p>
     </section>
+    {% if compte %}
+      {# P-1123 (A): els pagaments fets per aquesta persona (inscripcions, llicències, com a convidat), el més recent primer. «Detall» porta a la pantalla de pagament, que torna a comprovar que el càrrec és seu. #}
+      <section aria-labelledby="els-meus-pagaments">
+        <h2 id="els-meus-pagaments">{% translate "Els meus pagaments" %}</h2>
+        {% if compte.paid %}
+          <table class="taula">
+            <caption class="visualment-amagat">{% translate "Els teus pagaments, el més recent primer" %}</caption>
+            <thead><tr><th scope="col">{% translate "Concepte" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Detall" %}</span></th></tr></thead>
+            <tbody>
+              {% for row in compte.paid %}
+                <tr>
+                  <th scope="row" class="cel-nom">{{ row.charge.concept }}</th>
+                  <td data-etiqueta="{% translate 'Estat' %}">{% include "members/_charge_status.html" with charge=row.charge %}</td>
+                  <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+                  <td class="cel-accions"><a href="{% url 'payments:charge' row.charge.pk %}">{% translate "Detall" %}<span class="visualment-amagat"> · {{ row.charge.concept }}</span></a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>{% translate "Encara no has fet cap pagament." %}</p>
+        {% endif %}
+      </section>
+    {% endif %}
   {% endif %}
   {% birth_date_notice %}
   {# «Activitats per a tu» (programa de l'escriptori, PR 5) anirà aquí, entre els pendents i la part de baix. #}

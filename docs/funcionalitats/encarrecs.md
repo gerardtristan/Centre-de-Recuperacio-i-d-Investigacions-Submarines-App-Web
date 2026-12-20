@@ -11,9 +11,9 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | ENC | Per a | Prioritat | Què | Espera | PR |
 |---|---|---|---|---|---|
 | [ENC-001](#enc-001) | PILOT | Bloqueja deixar Cluber | Pantalla per llançar la importació final de Cluber | — | fet a la #894 |
-| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | — |
+| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) |fet a la #895 |
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
-| [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | P-1200, ENC-003 | — |
+| [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
@@ -55,7 +55,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** el servei d'avisos dins l'app (un avís per compte, llegit o no) i connectar-hi els quatre que l'esperen: l'avís de renovació de la quota (T-M01-43c), el de la campanya de mandats en fixar la remesa (T-M05a-13e), els avisos d'activitats (T-M02-21) i el de revisions de material (T-M03-14).
 - **On:** 00 (servei comú) i 01, 05a, 02 i 03; les plantilles de l'ENC-003.
 - **Criteris d'acceptació:** cada avís arriba només al compte que toca; marcar-lo com a llegit no l'esborra; un compte desactivat o anonimitzat no en rep; el correu continua com ara.
-- **Regla o pregunta:** **espera P-1200** i l'ENC-003. Toca `apps/core` (una migració): cal agafar el torn del nucli.
+- **Regla o pregunta:** P-1200 = A (19/12/2026) i el disseny de l'ENC-003, fet a la #885: el servei segueix el §6.36 del [sistema de disseny](../design-system.md) i les dues pantalles en construcció (`/en-construccio/safata-avisos/` i `safata-avisos-admin`, [F-34](arees/f-dashboard-configuracio.md#f-34)). Ja no espera cap pregunta. Toca `apps/core` (una migració): cal agafar el torn del nucli. PR `risc:alt` (migració).
 
 <a id="enc-005"></a>
 ## ENC-005 · per a PILOT · important

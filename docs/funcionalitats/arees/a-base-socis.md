@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -467,7 +467,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 <a id="a-33"></a>
 ### A-33 · Enllaços de convidat (administració)
 
-- **Qui:** Administrador (M5, veure i editar).
+- **Qui:** Secretaria i Administrador (M5, veure i editar; la Secretaria des de la #886, P-1124 A).
 - **On:** Persones → Enllaços de convidat (`/gestio/enllacos-convidat/`; enviar `/<id>/envia/`, revocar `/<id>/revoca/`).
 - **Entra i surt:** llista dels càrrecs pendents de persones sense compte → generar o reenviar l'enllaç (7 dies; el nou anul·la l'anterior) o revocar-lo.
 - **Estats:** enllaç viu → substituït, revocat o caducat.
@@ -614,7 +614,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-43 · Alta presencial
 
 - **Qui:** Secretaria i Administrador (P2, veure i editar).
-- **On:** Persones → Alta presencial (`/gestio/socis/altes/nova/`).
+- **On:** Persones → Altes i sol·licituds → pestanya «Alta presencial» (`/gestio/socis/altes/nova/`).
 - **Entra i surt:** el mateix formulari que A-42, també amb passaport → sol·licitud d'alta pendent (canal presencial), que s'aprova a A-45. Avisa de duplicats a qui pot veure les sol·licituds.
 - **Estats:** sol·licitud d'alta → pendent.
 - **Ajustos i interruptors:** —
@@ -628,7 +628,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-44 · Altes pendents (llistat i fitxa)
 
 - **Qui:** Secretaria, Tresorer, Administrador i President (P3a, veure i editar).
-- **On:** Persones → Altes pendents (`/gestio/socis/altes/`, fitxa `/gestio/socis/altes/<id>/`).
+- **On:** Persones → Altes i sol·licituds → pestanya «Altes» (`/gestio/socis/altes/`, fitxa `/gestio/socis/altes/<id>/`); també la xifra «altes pendents» de la cua de feina de l'Inici (F-29).
 - **Entra i surt:** llista i fitxa amb les dades, els textos acceptats (versió i qui), avisos de duplicats, de menors semblants i de data de naixement diferent. El document, només amb C2.
 - **Estats:** —
 - **Ajustos i interruptors:** —
@@ -636,13 +636,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** A-42; A-43.
-- **Alimenta:** A-45; A-46.
+- **Alimenta:** A-45; A-46; F-29 (xifra «altes pendents»).
 
 <a id="a-45"></a>
 ### A-45 · Aprovar una alta
 
 - **Qui:** Secretaria, Tresorer, Administrador i President (P3, veure i editar). Ningú no aprova la seva.
-- **On:** Persones → Altes pendents → fitxa → «Aprova» (`/gestio/socis/altes/<id>/aprova/`).
+- **On:** Persones → Altes i sol·licituds → pestanya «Altes» → fitxa → «Aprova» (`/gestio/socis/altes/<id>/aprova/`).
 - **Entra i surt:** confirmacions (identitat si el document ja existia, document del representant d'un menor, menors semblants revisats, actualitzar el contacte) → soci amb número (últim + 1; readmissió amb el mateix número), quota anual íntegra amb venciment avui, consentiments del sol·licitant i invitació per crear el compte. Un exempt per edat queda actiu amb carnet i sense quota.
 - **Estats:** sol·licitud pendent → aprovada; soci nou → pendent (o actiu si és exempt); soci de baixa → pendent (readmissió); càrrec de quota → pendent.
 - **Ajustos i interruptors:** preu del tipus (`members.annual_fee_cents.<tipus>`).
@@ -656,7 +656,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-46 · Rebutjar una alta
 
 - **Qui:** Secretaria, Tresorer, Administrador i President (P3, veure i editar).
-- **On:** Persones → Altes pendents → fitxa → «Rebutja» (`/gestio/socis/altes/<id>/rebutja/`).
+- **On:** Persones → Altes i sol·licituds → pestanya «Altes» → fitxa → «Rebutja» (`/gestio/socis/altes/<id>/rebutja/`).
 - **Entra i surt:** motiu obligatori → sol·licitud rebutjada, sense soci ni número.
 - **Estats:** sol·licitud pendent → rebutjada.
 - **Ajustos i interruptors:** —
@@ -812,7 +812,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-57 · Confirmar en bloc les llicències declarades
 
 - **Qui:** Secretaria i Administrador (P19, veure i editar, i P4).
-- **On:** Persones → Llicències per confirmar (fitxa) (`/gestio/llicencies/pendents/`).
+- **On:** Persones → Llicències → pestanya «Registres de la fitxa» (`/gestio/llicencies/pendents/`).
 - **Entra i surt:** les caducitats declarades pels socis i l'any → confirmades totes alhora.
 - **Estats:** caducitat declarada → confirmada.
 - **Ajustos i interruptors:** —
@@ -820,7 +820,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.licence_record.expiry_confirmed_in_bulk`.
 - **Estat:** funciona.
 - **Depèn de:** A-56.
-- **Alimenta:** A-79.
+- **Alimenta:** A-79; F-29 (xifra «llicències de la fitxa per confirmar»).
 
 <a id="a-58"></a>
 ### A-58 · Còpia de la llicència del 06 a la fitxa
@@ -870,7 +870,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-61 · Resoldre canvis de tipus i baixes
 
 - **Qui:** Secretaria, Tresorer, Administrador i President (P3a per veure; P7, veure i editar, per resoldre).
-- **On:** Persones → Sol·licituds de canvi i baixa (`/gestio/socis/sollicituds/`, fitxa `/gestio/socis/sollicituds/<id>/`).
+- **On:** Persones → Altes i sol·licituds → pestanya «Canvis i baixes» (`/gestio/socis/sollicituds/`, fitxa `/gestio/socis/sollicituds/<id>/`).
 - **Entra i surt:** aprovar el ple dret → suplement (diferència entre quotes) que venç en uns dies; el canvi es fa quan es paga. Acceptar el pas a simpatitzant → s'aplica en renovar (si la quota de renovació ja hi era i no s'ha pagat, es torna a generar a preu de simpatitzant). Validar la baixa amb data → efectiva avui o programada; anul·la les quotes que vencen després i el pas a simpatitzant pendent. Rebutjar → amb motiu.
 - **Estats:** sol·licitud pendent → aprovada o rebutjada; soci → baixa (avui) o baixa programada; càrrec del suplement → pendent; quotes posteriors → anul·lades.
 - **Ajustos i interruptors:** `members.type_change_supplement_due_days` (7 dies).
@@ -878,7 +878,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.request.resolved`, `members.status_changed`, `members.fee.cancelled`, `members.card.revoked`.
 - **Estat:** funciona.
 - **Depèn de:** A-59; A-60; A-62.
-- **Alimenta:** A-63; A-64; A-66; A-77 (suplement pagat); B (càrrec del suplement).
+- **Alimenta:** A-63; A-64; A-66; A-77 (suplement pagat); B (càrrec del suplement); F-29 (xifra «sol·licituds de canvi o baixa»).
 
 <a id="a-62"></a>
 ### A-62 · Crear una baixa des de la fitxa
@@ -898,7 +898,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 ### A-63 · Anul·lar el suplement vençut d'un canvi de tipus
 
 - **Qui:** Secretaria (P7a); Tresorer i Administrador (P8, veure i editar).
-- **On:** Persones → Sol·licituds de canvi i baixa → fitxa → «Anul·la el suplement».
+- **On:** Persones → Altes i sol·licituds → pestanya «Canvis i baixes» → fitxa → «Anul·la el suplement».
 - **Entra i surt:** motiu → suplement vençut anul·lat; el canvi a ple dret no es fa. Mai sol.
 - **Estats:** càrrec del suplement pendent → anul·lat.
 - **Ajustos i interruptors:** `members.type_change_supplement_due_days` (7).
@@ -1272,7 +1272,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Funcions sense pantalla:** la importació final de Cluber (A-88) no té cap vista ni ordre que la cridi (T-M05a-20); els comptes d'emergència (A-20) i la rotació de carnets (A-85) només són ordres del servidor.
 - **Generar quotes a mà:** el permís P8 es diu «Generar quotes anuals», però no hi ha cap pantalla per fer-ho; la generació és només automàtica (A-66). P8 serveix per revisar pagaments d'exsocis (A-71), anul·lar suplements (A-63) i rebre els avisos de quota (A-77, A-78).
-- **Safata d'avisos:** l'avís de renovació (A-67) diu al codi que «la safata d'avisos de l'app no existeix encara: només correu». Els avisos al tresorer (A-77, A-78) també només són correu, i només a qui té correu de notificació.
+- **Safata d'avisos:** l'avís de renovació (A-67) diu al codi que «la safata d'avisos de l'app no existeix encara: només correu». El disseny de la safata ja és fet (#885, ENC-003; només una pantalla en construcció, F-34); el servei i els avisos són l'[ENC-004](../encarrecs.md#enc-004). Els avisos al tresorer (A-77, A-78) també només són correu, i només a qui té correu de notificació.
 - **Impagat a mà:** un retornat no fa res sol (A-78): el tresorer ha de marcar l'impagat a A-70. És la regla (decisió 040), però és una connexió que es fa a mà.
 - **«És soci» per als preus:** el servei que fan servir C (preu de soci d'activitats i llicències) i E (correus de fer-se soci) compta com a soci tant l'actiu com l'impagat. Pot ser intencionat; el pla en parla a la P-71 («Està al corrent?»).
 - **Pagaments d'exsocis:** A-71 només treu el pagament de la llista; tornar els diners és una devolució que s'ha de fer a mà a B.
