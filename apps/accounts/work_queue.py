@@ -52,6 +52,10 @@ PROFILES = {
     R.TREASURER: ("review", "events", "receipts", "returns", "no_invoice"),
     # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
     R.ADMINISTRATOR: ("review", "events", "receipts"),
+    # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
+    # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
+    # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
+    R.PRESIDENT: ("joins", "changes"),
 }
 # Les pantalles que cada perfil comença més sovint, a un clic de l'Inici (revisió de la #881): el
 # que l'Inici d'abans ja portava en un clic, que la cua (el que espera) no cobreix.

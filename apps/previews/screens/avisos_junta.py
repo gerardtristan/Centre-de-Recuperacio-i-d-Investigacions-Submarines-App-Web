@@ -7,6 +7,34 @@ from django.utils.translation import gettext_lazy as _
 
 TITLE = _("Avisos i novetats")
 CONTEXT = {
+    # T-DX-336 (ENC-003; P-1200 = A): els avisos del compte (quota, mandats, activitats)
+    "personal_unread": 2,
+    "personal": [
+        {
+            "id": "avis-quota",
+            "title": _("La teva quota es renova aviat"),
+            "text": _(
+                "Text d'exemple: la quota es renova el 02/01/2027. "
+                "Paga-la abans per no perdre el carnet."
+            ),
+            "date": "15/12/2026",
+            "read": False,
+        },
+        {
+            "id": "avis-sortida",
+            "title": _("Canvi d'hora en una sortida"),
+            "text": _("Text d'exemple: la sortida de dissabte comença una hora més tard."),
+            "date": "10/12/2026",
+            "read": False,
+        },
+        {
+            "id": "avis-inscripcio",
+            "title": _("Inscripció confirmada al curs d'iniciació"),
+            "text": _("Text d'exemple: ja tens plaça. El curs comença el 09/01/2027."),
+            "date": "01/12/2026",
+            "read": True,
+        },
+    ],
     # «state»: confirmar (demana confirmar la lectura), confirmat (amb el dia i l'hora), llegit
     "notices": [
         {
