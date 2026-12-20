@@ -23,7 +23,8 @@ from apps.core.permissions import active_role_codes
 @dataclass(frozen=True)
 class Source:
     """Una cosa per atendre: la ruta de la llista, el text (singular o plural segons la xifra) i
-    com es compta. `anchor` porta a una zona de la pantalla de destí."""
+    com es compta. `anchor` porta a una zona de la pantalla de destí (`#…`) o a un filtre de la
+    llista (`?…`)."""
 
     route: str
     text: object
@@ -48,7 +49,7 @@ class WorkQueue:
 
 R = Role.Code
 PROFILES = {
-    R.SECRETARY: ("joins", "changes", "licences", "record_licences", "contact"),
+    R.SECRETARY: ("joins", "changes", "homologations", "licences", "record_licences", "contact"),
     R.TREASURER: ("review", "events", "receipts", "returns", "no_invoice"),
     # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
     R.ADMINISTRATOR: ("review", "events", "receipts"),
@@ -76,6 +77,7 @@ COMPLETE = frozenset({R.SECRETARY, R.TREASURER})
 def sources() -> dict[str, Source]:
     """Les fonts, amb els mòduls d'altres apps carregats quan es fan servir (cap import circular).
     Cada compte llegeix el mateix que la llista de destí: la prova ho comprova."""
+    from apps.activities import filings
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
     from apps.members import licences as record_licences
@@ -101,6 +103,11 @@ def sources() -> dict[str, Source]:
             lambda account: MemberRequest.objects.filter(
                 kind__in=RESOLVABLE, status=pending
             ).count(),
+        ),
+        "homologations": Source(
+            "administration:filings",
+            ngettext_lazy("homologació pendent", "homologacions pendents", "n"),
+            filings.pending_homologations_count,
         ),
         "licences": Source(
             "administration:licences_unconfirmed",

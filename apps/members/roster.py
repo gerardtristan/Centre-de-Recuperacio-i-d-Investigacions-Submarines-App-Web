@@ -119,6 +119,14 @@ def filtered_members(data, *, can_search_document, can_see_birth_date=False):
     return members.order_by("member_number", "person__last_name", "person__first_name", "pk")
 
 
+def unpaid_count(account) -> int:
+    """Cua de feina de l'Inici: quants socis surten al llistat filtrat per «Impagat». Sense P4, 0:
+    el comptador no diu res que la llista no digui."""
+    if not has_perm(account, LIST):
+        return 0
+    return filtered_members({"estat": Member.Status.UNPAID}, can_search_document=False).count()
+
+
 # --- Estat de la quota (decisió 070; càlcul únic de la 079, RN-M01-86) ----------------------
 
 

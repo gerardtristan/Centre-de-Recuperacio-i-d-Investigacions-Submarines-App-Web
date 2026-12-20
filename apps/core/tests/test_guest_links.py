@@ -37,6 +37,7 @@ from conftest import PASSWORD, CommittedDataTestCase, run_together
 pytestmark = pytest.mark.django_db
 R = Role.Code
 MANAGEMENT_ROLES = [code for code in R.values if code not in ("member", "visitor", "guest")]
+M5_ROLES = (R.ADMINISTRATOR, R.SECRETARY)  # M5 inicial; Secr.: P-1124 A (19/12/2026)
 SYSTEM = audit.system("activities-guest-enrolment")
 PAGE = reverse("core:guest")
 REQUEST = reverse("core:guest_link_request")
@@ -170,9 +171,9 @@ class TestCa021Generate:
         row = str(AuditEntry.objects.values().get(pk=entry.pk))
         assert token not in row and link.token_hash not in row
 
-    @pytest.mark.parametrize("role", [r for r in MANAGEMENT_ROLES if r != R.ADMINISTRATOR])
+    @pytest.mark.parametrize("role", [r for r in MANAGEMENT_ROLES if r not in M5_ROLES])
     def test_ca_02_1_other_roles_cannot_generate(self, make_admin, charge, role):
-        # M5: a la configuració inicial, només l'administrador.
+        # M5: a la configuració inicial, l'administrador i la secretaria (P-1124 A).
         with pytest.raises(Http404):
             guest_links.create(charge.person, charge, by=make_admin(role))
         assert not GuestLink.objects.exists() and not OutgoingEmail.objects.exists()
@@ -317,7 +318,7 @@ class TestCa023NotValid:
 
     def test_revoking_needs_m5_and_is_recorded(self, admin, make_admin, charge, personal_account):
         link, token = send(charge, admin)
-        for by in (make_admin(R.TREASURER), make_admin(R.SECRETARY), personal_account, None):
+        for by in (make_admin(R.TREASURER), make_admin(R.PRESIDENT), personal_account, None):
             with pytest.raises(Http404):
                 guest_links.revoke(link, by=by)
         assert guest_links.resolve(token) == link
@@ -558,7 +559,7 @@ class TestAdminScreen:
     def test_only_m5_reaches_the_three_routes(self, make_admin, admin, charge, role):
         send(charge, admin)
         client = admin_client(make_admin(role))
-        allowed = role == R.ADMINISTRATOR
+        allowed = role in M5_ROLES
         for method, url in self.routes(charge):
             status = getattr(client, method)(url).status_code
             assert status == ({"get": 200, "post": 303}[method] if allowed else 404), url
@@ -591,8 +592,10 @@ class TestAdminScreen:
         for value in ("Medes", "Biel", "Bateig", EMAIL):
             assert value not in text
 
-    def test_generate_resend_and_revoke_from_the_screen(self, admin, charge):
-        client = admin_client(admin)
+    @pytest.mark.parametrize("role", M5_ROLES)
+    def test_generate_resend_and_revoke_from_the_screen(self, make_admin, charge, role):
+        account = make_admin(role)  # P-1124 A: la secretaria, com l'administrador
+        client = admin_client(account)
         send_url = reverse("administration:guest_link_send", args=[charge.pk])
         response = client.post(send_url)
         assert response.status_code == 303 and response["Location"] == ADMIN_LIST
@@ -604,13 +607,14 @@ class TestAdminScreen:
         client.post(send_url)
         assert guest_links.resolve(first) is None
         second = last_token()
-        assert guest_links.resolve(second).created_by == admin
+        assert guest_links.resolve(second).created_by == account
         client.post(reverse("administration:guest_link_revoke", args=[charge.pk]))
         assert guest_links.resolve(second) is None
         text = main(client.get(ADMIN_LIST))
         assert "Enllaç revocat" in text and "Revocat" in text and "Vigent" not in text
-        actions = list(AuditEntry.objects.order_by("pk").values_list("action", flat=True))
-        assert actions[-3:] == [guest_links.CREATED, guest_links.CREATED, guest_links.REVOKED]
+        entries = list(AuditEntry.objects.order_by("pk").values_list("action", "actor_account"))
+        created, revoked = (guest_links.CREATED, account.pk), (guest_links.REVOKED, account.pk)
+        assert entries[-3:] == [created, created, revoked]
 
     def test_a_paid_charge_stays_while_its_link_works_and_can_be_revoked(self, admin, charge):
         link, token = send(charge, admin)
@@ -663,6 +667,7 @@ class TestAdminScreen:
     def test_the_home_link_only_with_m5(self, admin, make_admin):
         home = reverse("administration:home")
         assert ADMIN_LIST in admin_client(admin).get(home).content.decode()
+        assert ADMIN_LIST in admin_client(make_admin(R.SECRETARY)).get(home).content.decode()
         assert ADMIN_LIST not in admin_client(make_admin(R.TREASURER)).get(home).content.decode()
 
 

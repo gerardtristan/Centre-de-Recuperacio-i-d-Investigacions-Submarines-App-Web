@@ -119,6 +119,14 @@ def pending(kind=F.Kind.HOMOLOGATION, *, by):
     )
 
 
+def pending_homologations_count(account) -> int:
+    """Cua de feina de l'Inici: quantes «Homologacions pendents» veu el compte. Sense AC26, 0:
+    el comptador no diu res que la llista no digui."""
+    if not permissions.can(account, permissions.FILINGS, write=False):
+        return 0
+    return pending(by=account).count()
+
+
 def open_course_filing(outcome, certification, *, by, request=None) -> CertificationFiling | None:
     """RN-M02-52: la tramitació `course` de la primera estrella, si la fitxa del curs té
     `official_level`. La crida `certificates.issue`, dins la seva transacció; com que el certificat

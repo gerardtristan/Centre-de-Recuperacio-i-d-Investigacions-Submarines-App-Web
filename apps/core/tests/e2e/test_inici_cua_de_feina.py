@@ -7,6 +7,10 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from apps.activities import catalogue, filings
+from apps.activities.models import CertificationAgency
+from apps.activities.tests.helpers import a_member
+from apps.activities.tests.test_filings import padi_cert
 from apps.core.models import LegalText
 from apps.members.tests.test_admissions import a_person, a_request
 from apps.payments.models import ProviderEvent
@@ -84,3 +88,21 @@ def test_the_president_has_the_joins_and_changes(page, live_server, transactiona
     login_admin(page, live_server.url, president.login)
     expect(tray(page).get_by_role("link")).to_have_text(["1 alta pendent"])
     review("inici-president")
+
+
+def test_the_secretary_has_the_pending_homologations(page, live_server, texts, review):
+    """T-DX-337 (ENC-014): la xifra de les homologacions pendents porta a la seva llista."""
+    secretary = make_admin("secretaria.homologacions", "secretary")
+    manager = make_admin("cursos.homologacions", "courses_manager")
+    padi = CertificationAgency.objects.get(name="PADI")
+    level = catalogue.create_level(by=manager, name="Open Water (inventat)", rank=10, agency=padi)
+    login_admin(page, live_server.url, secretary.login)
+    expect(tray(page).get_by_role("link", name="homologació")).to_have_count(0)  # a 0 no surt
+    review("inici-secretaria-sense-homologacions")
+    filings.request_homologation(padi_cert(a_member().person, level), by=secretary)
+    page.reload()
+    link = tray(page).get_by_role("link", name="homologació pendent")
+    expect(link).to_have_text("1 homologació pendent")
+    review("inici-secretaria-homologacions")
+    link.click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Homologacions pendents")
