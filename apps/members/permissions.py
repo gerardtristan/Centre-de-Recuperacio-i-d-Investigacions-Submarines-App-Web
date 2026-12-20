@@ -71,6 +71,7 @@ ROUTES = {
     "members:leave": OWN,
     # --- Administració ---
     "administration:cluber_preview": _both((P18, READ)),
+    "administration:cluber_undo": _both((P18, WRITE)),  # ENC-001: desfer la importació final
     "administration:join_in_person": _both((P2, WRITE)),
     "administration:join_requests": _both((P3A, READ)),
     "administration:join_request_detail": _both((P3A, READ)),
