@@ -93,7 +93,7 @@ def _check_version(valid_from, note, today) -> str:
     if not isinstance(valid_from, datetime.date) or valid_from < today:
         raise ValidationError(_("La data d'entrada en vigor no pot ser anterior a avui."))
     if not note:
-        raise ValidationError(_("Un canvi de tarifa porta una nota."))
+        raise ValidationError(_("Un canvi de tarifa porta un motiu."))
     return note
 
 
