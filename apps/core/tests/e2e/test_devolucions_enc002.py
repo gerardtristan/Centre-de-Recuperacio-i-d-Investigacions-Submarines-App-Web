@@ -1,0 +1,84 @@
+"""ENC-002 al navegador, de cap a cap amb el proveïdor de proves: inscripció pagada → cancel·lada →
+proposta → el tresorer la fa des de «Devolucions» → càrrec i rebut anul·lats. I «Torna els
+diners» d'un pagament des del llistat de pagaments, en part. Pantalles a 1280, 390 i 320 px.
+Només dades inventades."""
+
+import pytest
+from django.urls import reverse
+from playwright.sync_api import expect
+
+from apps.activities import cancellation
+from apps.activities.tests.helpers import BEFORE_DEADLINE, an_open_outing
+from apps.activities.tests.test_cancellation import enrol, pay
+from apps.core.models import Charge
+from apps.payments.models import Receipt
+from apps.payments.providers import fake
+
+from .conftest import login_admin, make_admin, menu_entry
+
+pytestmark = pytest.mark.e2e
+REASON = "Activitat anul·lada pel club (motiu inventat)"
+
+
+@pytest.fixture
+def paid_enrolment(transactional_db):
+    fake.reset()
+    manager = make_admin("cursos.prova", "courses_manager")
+    row, account = enrol(an_open_outing(manager, title="Sortida inventada de devolucions"))
+    yield pay(row, account), account
+    fake.reset()
+
+
+def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enrolment, review):
+    row, account = paid_enrolment
+    cancellation.cancel_enrolment(row, by=account, reason=REASON, now=BEFORE_DEADLINE)
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+
+    login_admin(page, live_server.url, treasurer.login)
+    entry = menu_entry(page, "Devolucions")  # només surt amb B5
+    entry.click()
+    expect(page).to_have_url(f"{live_server.url}{reverse('administration:payments_refunds')}")
+    proposals = page.get_by_role("table", name="1 proposta de devolució")
+    expect(proposals).to_contain_text("Inscripció")
+    expect(proposals).to_contain_text(REASON)
+    review("devolucions-llista")
+
+    proposals.get_by_role("link", name="Revisa").click()
+    expect(page.get_by_role("heading", name="Revisa una devolució")).to_be_visible()
+    page.get_by_role("button", name="Fes la devolució").click()  # sense motiu
+    expect(page.get_by_role("alert")).to_contain_text("Cal una nota que expliqui la decisió.")
+    review("devolucio-sense-motiu")
+    page.get_by_label("Motiu").fill("Devolució acordada (motiu inventat)")
+    page.get_by_role("button", name="Fes la devolució").click()
+
+    expect(page.get_by_role("status")).to_contain_text("Devolució feta")
+    expect(page.get_by_text("No hi ha cap devolució per fer.")).to_be_visible()
+    review("devolucions-buida")
+    row.charge.refresh_from_db()
+    assert row.charge.status == Charge.Status.CANCELLED
+    assert Receipt.objects.get(attempt__charge=row.charge).cancellation is not None
+
+
+def test_the_treasurer_gives_back_part_of_a_payment(page, live_server, paid_enrolment, review):
+    row, _account = paid_enrolment
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
+    page.get_by_role("link", name="Torna els diners").click()
+    expect(page.get_by_role("heading", name="Torna els diners")).to_be_visible()
+    review("torna-els-diners")
+
+    page.get_by_label("Import que es torna").fill("100,00")  # més del pagat (45,00 €)
+    page.get_by_label("Motiu").fill("Part del material no s'ha fet servir (motiu inventat)")
+    page.get_by_role("button", name="Torna els diners").click()
+    expect(page.get_by_role("alert")).to_contain_text("passaria de l'import cobrat")
+    review("torna-els-diners-error")
+
+    page.get_by_label("Import que es torna").fill("10,00")
+    page.get_by_role("button", name="Torna els diners").click()
+    expect(page.get_by_role("status")).to_contain_text("Devolució feta: 10,00")
+    expect(page.get_by_role("table", name="1 devolució d'aquest pagament")).to_contain_text("Feta")
+    review("torna-els-diners-feta")
+    row.charge.refresh_from_db()
+    assert row.charge.status == Charge.Status.PAID  # en part: continua «pagat»
