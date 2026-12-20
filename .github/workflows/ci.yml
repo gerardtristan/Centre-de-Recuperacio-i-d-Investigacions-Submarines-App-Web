@@ -26,6 +26,20 @@ jobs:
       DATABASE_URL: postgres://cris:cris-ci@localhost:5432/cris
     steps:
       - uses: actions/checkout@v4
+        with:
+          # El commit de la fusió de la PR i la base (el primer pare), per a l'abast (decisió 124).
+          fetch-depth: 2
+      - name: Abast de la PR (decisió 124)
+        # Una PR amb tots els fitxers .md dins de docs/ salta les proves llargues. Un push (també a
+        # master) passa sempre el CI sencer. Si alguna cosa falla aquí, surt «false»: CI sencer.
+        id: abast
+        run: |
+          docs_only=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            docs_only=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | python3 tools/ci_docs_only.py)
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "Només documentació: $docs_only"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,9 +59,15 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.test
       - name: Proves i cobertura
+        if: steps.abast.outputs.docs_only != 'true'
         # Cobertura de línies i branques d'`apps/` (decisió 089, D5). Llindar: el valor mesurat el
         # 13/11/2026 (97,66 %), arrodonit avall. Només pot pujar.
         run: pytest --cov --cov-report=term --cov-fail-under=97.6
+      - name: Proves que llegeixen docs/ i línia cronològica (només PR de documentació, decisió 124)
+        if: steps.abast.outputs.docs_only == 'true'
+        run: |
+          pytest $(python tools/ci_docs_only.py --proves)
+          python tools/linia-cronologica/generate.py --ref HEAD --out "$RUNNER_TEMP/linia-cronologica.html"
       - name: Comprovació de desplegament
         run: |
           export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
@@ -90,6 +110,20 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: "0"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # El commit de la fusió de la PR i la base (el primer pare), per a l'abast (decisió 124).
+          fetch-depth: 2
+      - name: Abast de la PR (decisió 124)
+        # Una PR amb tots els fitxers .md dins de docs/ salta les proves llargues. Un push (també a
+        # master) passa sempre el CI sencer. Si alguna cosa falla aquí, surt «false»: CI sencer.
+        id: abast
+        run: |
+          docs_only=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            docs_only=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | python3 tools/ci_docs_only.py)
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "Només documentació: $docs_only"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -99,7 +133,12 @@ jobs:
       - name: Navegadors de Playwright
         run: python -m playwright install --with-deps chromium-headless-shell firefox webkit
       - name: Proves e2e
+        if: steps.abast.outputs.docs_only != 'true'
         run: pytest -m e2e apps/core/tests/e2e
+      - name: Proves e2e que llegeixen docs/ (només PR de documentació, decisió 124)
+        if: steps.abast.outputs.docs_only == 'true'
+        # Codi 5: cap prova e2e a la llista, res a passar.
+        run: pytest -m e2e $(python tools/ci_docs_only.py --proves) || [ $? -eq 5 ]
       - name: Captures de les proves e2e (només si fallen)
         if: failure()
         uses: actions/upload-artifact@v4
