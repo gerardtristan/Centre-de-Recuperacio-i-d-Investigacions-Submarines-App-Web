@@ -925,3 +925,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [PILOT-comptadors](PILOT-comptadors.md) | Quatre comptadors per a la cua de feina de l'Inici d'administració: homologacions pendents, socis impagats, remeses per enviar i línies sense conciliar (ENC-014) | 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves | [A comprovar] |
 | [T-DX-337](T-DX-337.md) | Cua de la secretaria: les homologacions pendents | 20/12/2026 06:11 | d5bbdbf4 | e2e nova | [A comprovar] |
 | [ENC-001](ENC-001.md) | Importació final de Cluber: «Confirma la importació» i «Desfés», tancada per la variable | 19/12/2026 23:56 | 175ade73 | 15 noves i 1 e2e | [A comprovar] |
+| [T-DX-338](T-DX-338.md) | Cua del tresorer: socis impagats, línies sense conciliar i remeses per enviar | 20/12/2026 06:21 | 3fea1189 | e2e nova | [A comprovar] |
