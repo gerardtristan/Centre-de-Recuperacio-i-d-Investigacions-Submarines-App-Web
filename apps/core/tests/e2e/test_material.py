@@ -105,3 +105,29 @@ def test_the_keeper_assigns_delivers_and_returns(page, live_server, transactiona
     expect(page.get_by_role("table", name="El material de cada participant")).to_contain_text(
         "Retornada"
     )
+
+
+def test_the_keeper_records_a_review(page, live_server, transactional_db, review):
+    """ENC-006 (c): les peces vençudes, programar una revisió, enviar-la i tancar-la."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    regulator = EquipmentType.objects.get(name="Regulador")
+    late = timezone.localdate() - datetime.timedelta(days=3)
+    inventory.create_item(equipment_type=regulator, by=keeper, next_review_on=late)
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
+    expect(page.get_by_role("table", name="Peces amb la revisió a prop")).to_contain_text("Vençuda")
+    page.get_by_label("Peça").select_option(label="MAT-0001 · Regulador")
+    page.get_by_label("Qui la fa").fill("Taller inventat")
+    review("material-revisions")
+    page.get_by_role("button", name="Programa la revisió").click()
+    expect(page.get_by_text("Revisió programada.")).to_be_visible()
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Revisió marcada com a enviada.")).to_be_visible()
+    page.get_by_label("Correcta", exact=True).check()
+    page.get_by_label("Propera revisió").fill(
+        (timezone.localdate() + datetime.timedelta(days=365)).isoformat()
+    )
+    review("material-revisio-tanca")
+    page.get_by_role("button", name="Tanca la revisió").click()
+    expect(page.get_by_text("Revisió tancada.")).to_be_visible()

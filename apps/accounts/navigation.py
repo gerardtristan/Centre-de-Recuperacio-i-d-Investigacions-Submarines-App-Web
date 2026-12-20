@@ -91,6 +91,7 @@ BASE_ROUTES = {
     "administration:equipment_inventory": ((("equipment.inventory.manage", READ),),),  # MT3
     # ENC-006 (b): MT7; l'instructor només hi veu les seves activitats (ho filtra la vista).
     "administration:equipment_assignments": ((("equipment.participants.view", READ),),),
+    "administration:equipment_reviews": ((("equipment.reviews.manage", READ),),),  # MT11
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
     "administration:equipment_reports": (
         (("equipment.stock.view", READ),),
@@ -356,6 +357,11 @@ ENTRIES = (
         _("Material dels participants"),
         ("administration:equipment_activity_assignments",),
     ),  # ENC-006 (b); text i lloc provisionals per a DISSENY
+    (
+        "administration:equipment_reviews",
+        _("Revisions"),
+        ("administration:equipment_review",),
+    ),  # ENC-006 (c); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_reports",
         _("Informes"),
@@ -628,6 +634,7 @@ GROUPS = (
         (
             "administration:equipment_inventory",  # ENC-006 (a): DISSENY
             "administration:equipment_assignments",  # ENC-006 (b): DISSENY
+            "administration:equipment_reviews",  # ENC-006 (c): DISSENY
             "administration:equipment_reports",
             "administration:equipment_usage_rates",
         ),

@@ -1,0 +1,70 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-006 (c): revisions del material (T-M03-14; MT11). Sense MT11, «no trobat», també per veure; el servidor i el servei ho tornen a comprovar. Les peces que vencen surten segons els dies d'avís de l'ajust (VC-29), amb les vençudes marcades. Cap dada personal: només codis i tipus. #}
+{% block title %}{% translate "Revisions del material" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material" %}</p>
+    <h1>{% translate "Revisions del material" %}</h1>
+    <p class="text-2">{% translate "Les peces que vencen aviat o ja han vençut, les revisions obertes i el formulari per programar-ne una. Una peça amb la revisió vençuda no es pot assignar." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <h2>{% translate "Peces que vencen" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Peces amb la revisió a prop o vençuda, per data" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Peça" %}</th>
+        <th scope="col">{% translate "Tipus" %}</th>
+        <th scope="col">{% translate "Revisió" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in due %}
+        <tr>
+          <th scope="row"><span class="codi">{{ item.code }}</span></th>
+          <td data-etiqueta="{% translate 'Tipus' %}">{{ item.type.name }}</td>
+          <td data-etiqueta="{% translate 'Revisió' %}"><time datetime="{{ item.next_review_on|date:'Y-m-d' }}">{{ item.next_review_on|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if item.next_review_on < today %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Vençuda" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Venç aviat" %}</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Cap peça no venç aviat." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Revisions obertes" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Revisions programades o enviades que encara no s'han tancat" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Peça" %}</th>
+        <th scope="col">{% translate "Revisió" %}</th>
+        <th scope="col">{% translate "Prevista" %}</th>
+        <th scope="col">{% translate "Enviada" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for review in open %}
+        <tr>
+          <th scope="row"><span class="codi">{{ review.item.code }}</span> · {{ review.item.type.name }}</th>
+          <td data-etiqueta="{% translate 'Revisió' %}">{{ review.get_kind_display }}</td>
+          <td data-etiqueta="{% translate 'Prevista' %}">{{ review.due_on|date:"d/m/Y" }}</td>
+          <td data-etiqueta="{% translate 'Enviada' %}">{{ review.sent_on|date:"d/m/Y"|default:"—" }}</td>
+          <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_review' review.pk %}">{% blocktranslate with code=review.item.code %}Revisió de {{ code }}{% endblocktranslate %}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "No hi ha cap revisió oberta." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Programa una revisió" %}</h2>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Programa la revisió" %}</button></div>
+  </form>
+{% endblock %}

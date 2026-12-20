@@ -27,6 +27,7 @@ def test_material_is_its_own_group_between_activities_and_money():
     assert group("Material") == (
         "administration:equipment_inventory",  # ENC-006 (a)
         "administration:equipment_assignments",  # ENC-006 (b)
+        "administration:equipment_reviews",  # ENC-006 (c)
         "administration:equipment_reports",
         "administration:equipment_usage_rates",
     )
@@ -59,6 +60,7 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
     assert menu["Material"] == [
         "Inventari",  # ENC-006 (a)
         "Material dels participants",  # ENC-006 (b)
+        "Revisions",  # ENC-006 (c)
         "Informes",
         "Cost d'ús",
     ]
