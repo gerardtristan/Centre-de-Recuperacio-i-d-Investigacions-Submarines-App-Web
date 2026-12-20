@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 20/12/2026 16:20 | 54e8f27a, 9a562788 | 9 unitàries noves, 1 adaptada i 2 e2e adaptades; `tools/verifica.py` [A comprovar] | [A comprovar] |
+| 20/12/2026 16:20 | 54e8f27a, 9a562788 | 9 unitàries noves, 2 adaptades i 2 e2e adaptades; `tools/verifica.py` [A comprovar] | [A comprovar] |
 
 **En tres línies:** «Torna els diners» ja no torna res d'un sol clic. L'import no ve omplert i, abans de fer la devolució, un resum diu «Tornaràs X d'un pagament de Y» i si el càrrec i el rebut quedaran anul·lats; només «Sí, torna els diners» la fa. A «Revisa una devolució», el resum d'errors diu el nom del motiu del formulari que s'ha enviat, i la cancel·lació del 02 parla de «motiu», no de «nota».
 
@@ -23,7 +23,7 @@
 ## Com se sap que funciona
 - Primer la prova que falla (commit 7698ac5c): un sol POST amb el formulari omplert tornava tot el pagament.
 - `apps/payments/tests/test_refund_confirm_enc002b.py`: l'import no ve omplert; un POST del formulari no torna res i ensenya el resum (total i en part) amb la mateixa clau; l'import de més i el zero són errors abans del resum; «Canvia-ho» conserva el que s'havia escrit; la confirmació enviada dues vegades fa una sola devolució; el resum d'errors diu «Motiu per descartar-la» o «Motiu de la devolució» i «motiu», no «nota»; la fitxa diu «amb el motiu de la devolució».
-- `test_refund_screens.py`: el pas que torna diners és el de confirmar.
+- `test_refund_screens.py`: el pas que torna diners és el de confirmar. `apps/activities/tests/test_cancellation.py`: el rebuig sense motiu diu «Cal un motiu que expliqui la decisió.».
 - e2e `test_devolucions_enc002.py` (el pas de confirmar, sense cap devolució abans de prémer «Sí») i `test_devolucions_descarta_dx340.py` (el missatge nou).
 
 ## Evidències
