@@ -24,6 +24,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
 | [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | P-1203 | — |
 | [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887 |
+| [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | — |
+| [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | P-333 (per encendre-ho) | — |
+| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — | — |
+| [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | — |
+| [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-006, ENC-009 i ENC-012 (les pantalles) | — |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -137,3 +142,43 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** un servei de lectura a cada app que té les dades (02, 01, 05b i 04); cap app no escriu als models d'una altra. La cua (`apps/accounts/work_queue.py`), les plantilles i el CSS són de DISSENY.
 - **Criteris d'acceptació:** (1) cada servei retorna només el nombre; (2) respecta els permisos de rol i d'objecte: qui no pot veure la llista no veu el comptador; (3) proves de cada comptador i del cas zero; (4) cap plantilla ni CSS; (5) en fusionar-la, s'avisa DISSENY perquè els col·loqui a la cua de feina amb el mateix xip.
 - **Regla o pregunta:** encàrrec del propietari del 19/12/2026. Cap pregunta. PR `risc:mitja`.
+
+<a id="enc-016"></a>
+## ENC-016 · per a PILOT · important
+
+- **Què cal fer:** que un soci impagat ([A-70](arees/a-base-socis.md#a-70)) no compti com a soci per al preu de soci de les activitats i de les llicències, ni com a soci actiu per fer d'instructor. Els correus de fer-se soci de la web (benvinguda i seguiment) continuen sense anar a un impagat, que ja és soci. És un error ([MAN-31](mancances.md)): primer la prova que el reprodueix, que ha de fallar, i després l'arreglo, una sola vegada al servei comú.
+- **On:** 01 (`members.is_member`, `apps/members/services.py`), que fan servir el 02 (`apps/activities/enrolment.py`, `sessions.py` i les vistes de la inscripció i de la pàgina pública), el 06 (`apps/licences/services.py` i `personal_views.py`) i el 07 (`apps/website/join_emails.py`).
+- **Criteris d'acceptació:** (1) un impagat que s'inscriu a una activitat o demana una llicència paga el preu de no soci (o no s'hi pot inscriure, si l'activitat és només per a socis); (2) el preu ja copiat a una inscripció o a una llicència no canvia (RN-M02-04 i RN-M06-04); (3) un impagat no rep la benvinguda ni el seguiment de fer-se soci; (4) un impagat continua entrant a la seva àrea, veient el que deu i pagant-ho; (5) cap migració ni valor nou al codi.
+- **Regla o pregunta:** P-71 resolta ([085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md)): l'impagat el marca a mà el tresorer. Canvia el contracte de `members.is_member` de [M01-8](../planning.md#M01-8-serveis) («actiu o impagat»), congelat per la D1: decisió 125 i una sola edició al pla, a la mateixa PR del codi. PR `risc:alt` (diners: preus).
+
+<a id="enc-017"></a>
+## ENC-017 · per a PILOT · important
+
+- **Què cal fer:** corregir un pagament registrat a mà per error ([MAN-18](mancances.md)) anul·lant-lo amb motiu, mai editant-lo: el pagament i el seu ingrés no es modifiquen; la correcció deixa els seus propis moviments i el rebut anul·lat.
+- **On:** 04 i 05b, i el càrrec del 00; Cobraments → Pagaments, a la fitxa d'un pagament registrat a mà (`/gestio/pagaments/`); el registre manual de la P-12 i la correcció de la [045](../decisions/045-correccio-transferencia-conciliada-per-error.md), que resol el mateix cas per a una transferència conciliada.
+- **Criteris d'acceptació:** (1) només qui pot fer el registre manual (M14) veu l'acció, i amb motiu obligatori; (2) cap pagament, ingrés ni rebut no s'edita ni s'esborra: es fan anul·lacions i contramoviments; (3) tot o res; (4) registre d'activitat amb qui, quan, el motiu i el valor anterior; (5) tornar a enviar el formulari no fa una segona correcció; (6) un pagament que no és manual no té l'acció.
+- **Regla o pregunta:** «les correccions són anul·lacions amb motiu» (`CLAUDE.md`). Com queda el càrrec (torna a pendent, opció A, recomanada, o anul·lat, opció B) és la [P-333](../decisions/pendents.md), oberta: es construeix amb l'opció recomanada del [tauler](../decisions/tauler-preguntes.yml) darrere d'un interruptor apagat, que no s'encén a producció sense la resposta del tresorer (D2). PR `risc:alt` (diners).
+
+<a id="enc-018"></a>
+## ENC-018 · per a PILOT · important
+
+- **Què cal fer:** que els textos de tots els correus es puguin canviar des de l'app, com ja es fa amb els de l'àrea de socis ([F-18](arees/f-dashboard-configuracio.md#f-18)): els de pagaments, activitats, llicències, material, ajuts i web ([MAN-32](mancances.md)). En PR petites, una per mòdul.
+- **On:** el servei de textos editables del 00 (T-M00-08) i Configuració → Ajustos → Textos dels correus i de l'ajuda; els correus de cada mòdul (05a i 05b, 02, 06, 03, 09 i 07).
+- **Criteris d'acceptació:** (1) cada correu té el seu text per defecte i la llista de variables, amb les obligatòries que no es poden treure; (2) vista prèvia amb dades inventades sense desar; (3) desar-lo buit torna al text per defecte; (4) permís «veure» i «veure i editar» per apartat, que assigna l'administrador, i registre del valor anterior; (5) el correu que surt fa servir el text desat.
+- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. Cap pregunta.
+
+<a id="enc-019"></a>
+## ENC-019 · per a PILOT · important
+
+- **Què cal fer:** comprovar amb proves que la plataforma fa el que el [protocol de protecció de menors](../protocols/proteccio-de-menors.md) li demana (§5, imatges, i §8, dades dels menors) i que les dades del representant arriben on toca ([MAN-20](mancances.md)), i arreglar el que no ho faci: les comunicacions d'un menor van al representant (RN-M01-78, T-M01-41), un menor de 14 anys no té compte personal, la data de naixement només la veuen la secretaria i l'administrador, i la imatge d'un menor només amb el consentiment registrat. La recollida del contacte del representant dels menors donats d'alta abans de la `members/0017` (T-M01-44) és un procediment de la secretaria, sense codi ([085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md), S-7).
+- **On:** 01 (`apps/members/`: alta, fitxa i `members.recipients`) i els mòduls que envien correus o publiquen imatges de persones (02, 06 i 07).
+- **Criteris d'acceptació:** (1) una prova per a cada punt del §8 del protocol i per al consentiment d'imatges d'un menor; (2) la resta de rols veu «menor d'edat», no la data; (3) cap dada de salut ni còpia de documents d'identitat; (4) proves amb dades inventades; (5) el que ja es complia es diu amb la prova que ho demostra.
+- **Regla o pregunta:** P-33 resolta: protocol aprovat tal com és ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)); H5 de la [checklist](../checklist-produccio.md). Abans d'admetre menors, la junta ha de fer els passos de l'apartat 10 del protocol, fora de l'app. Si alguna part toca l'RGPD i no la diuen el pla o el protocol, s'hi posa l'opció més conservadora darrere d'un interruptor apagat i es pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:alt` (RGPD).
+
+<a id="enc-020"></a>
+## ENC-020 · per a PILOT · millora
+
+- **Què cal fer:** completar les guies en esborrany de cada responsable (T-M02-27, T-M03-21, T-M06-18, T-M09-24 i T-M09A-14; [guies en esborrany](../estat/fase2-pendents-externs.md#guies-en-esborrany)) amb els noms reals dels botons i de les pantalles ([MAN-19](mancances.md)). Al final, quan les pantalles de l'ENC-006, l'ENC-009 i l'ENC-012 existeixin.
+- **On:** les guies dels mòduls 02, 03, 06 i 09 (documentació).
+- **Criteris d'acceptació:** (1) cada pas diu el nom del botó i el camí del menú tal com surten a l'app; (2) cap ruta de l'administració ni cap dada real; (3) les guies continuen marcades «esborrany» fins que les revisa el responsable que les fa servir.
+- **Regla o pregunta:** cap. La revisió de cada responsable és fora de l'app.
