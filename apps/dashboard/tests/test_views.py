@@ -32,7 +32,7 @@ def empty_cache():
     ("role", "status"),
     [
         (R.INSTRUCTOR, 404),
-        (R.BOARD, 404),  # S-M08-03: la junta no té DB1 a la matriu inicial
+        (R.BOARD, 200),  # P-1122 A (19/12/2026): la junta té DB1, en lectura
         (R.SECRETARY, 200),
         (R.COURSES_MANAGER, 200),
         (R.EQUIPMENT_MANAGER, 200),

@@ -13,9 +13,9 @@ from playwright.sync_api import expect
 
 from apps.accounts import limits
 from apps.core import audit, charges, guest_links
-from apps.core.models import Charge, GuestLink, OutgoingEmail, Payment, Person
+from apps.core.models import AuditEntry, Charge, GuestLink, OutgoingEmail, Payment, Person
 
-from .conftest import login_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -95,6 +95,28 @@ def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, r
     page.context.clear_cookies()
     page.goto(f"{live_server.url}/convidat/{token}/")
     expect(page.get_by_text("Aquest enllaç no és vàlid o ha caducat.")).to_be_visible()
+
+
+def test_p1124_the_secretary_sends_and_revokes_a_link(page, live_server, texts, review):
+    """P-1124 A (19/12/2026): la Secretaria té M5; troba «Enllaços de convidat» al menú, envia
+    i revoca l'enllaç, i cada acció queda al registre amb el seu compte."""
+    charge = guest_charge(texts)
+    secretary = make_admin("secretaria.prova", "secretary")
+    login_admin(page, live_server.url, secretary.login)
+    menu_entry(page, "Enllaços de convidat").click()  # T-DX-334: l'Inici té la cua de feina
+    expect(page.get_by_role("rowheader", name="Mar Convidada Inventada")).to_be_visible()
+    page.get_by_role("button", name=re.compile("Genera i envia")).click()
+    expect(page.get_by_text("Enllaç enviat al correu de contacte")).to_be_visible()
+    review("secretaria-enllac-enviat")
+    page.locator("summary", has_text="Revoca").click()
+    page.get_by_role("button", name="Revoca l'enllaç").click()
+    expect(page.get_by_text("Enllaç revocat")).to_be_visible()
+    actions = AuditEntry.objects.filter(actor_account=secretary, action__startswith="guest_links.")
+    assert list(actions.order_by("pk").values_list("action", flat=True)) == [
+        guest_links.CREATED,
+        guest_links.REVOKED,
+    ]
+    assert GuestLink.objects.get().charge == charge
 
 
 def test_invalid_link_new_link_request_and_block(page, live_server, texts, review, page_checks):
