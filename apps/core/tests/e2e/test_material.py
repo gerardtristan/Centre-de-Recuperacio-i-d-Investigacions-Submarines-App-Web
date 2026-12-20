@@ -40,7 +40,7 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     expect(page.get_by_role("heading", name="Cost d'ús del material")).to_be_visible()
     page.get_by_label("Tipus de material").select_option(label="Jaquet")
     page.get_by_label("Cost per dia (€)").fill("1,25")
-    page.get_by_label("Nota").fill("Cost revisat (inventat).")
+    page.get_by_label("Motiu del canvi").fill("Cost revisat (inventat).")
     review("material-cost-us-formulari")
     page.get_by_role("button", name="Desa el cost").click()
     expect(page.get_by_text("Cost d'ús desat.")).to_be_visible()
