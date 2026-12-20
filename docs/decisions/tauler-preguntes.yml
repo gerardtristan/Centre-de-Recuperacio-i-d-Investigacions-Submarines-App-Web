@@ -1883,3 +1883,14 @@ noves:
     perque: >-
       Un text lliure pot dir qui és la persona o parlar de la seva salut; el registre ha de conservar l'acció i la referència, no el text. Cal fer-ho abans de tenir dades reals.
     data: 2026-12-19
+  P-1042:
+    opcions:
+      A: "Un ajust nou del 06, «recàrrec de no soci per defecte» (2000 cèntims, tresorer, amb data d'entrada en vigor i avís), que omple el formulari del primer preu; demana un permís nou al nucli."
+      B: "Com ara: el tresorer escriu els 2000 cèntims amb el primer preu de cada tipus, amb nota, data, registre i avís."
+      C: "Una migració de dades amb el primer preu de cada tipus quan la FECDAS doni els imports, ja amb els 2000 cèntims."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El recàrrec ja és una dada amb versions (VC-45) i no es pot cobrar res sense el preu de la federació; un ajust a part
+      repetiria el mateix valor en dos llocs. C és bona quan arribin els imports, però no abans.
+    data: 2026-12-20
