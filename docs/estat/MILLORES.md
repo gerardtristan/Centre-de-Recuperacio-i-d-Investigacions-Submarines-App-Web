@@ -104,6 +104,7 @@ El propietari ha confirmat l'opció A a la P-1100 a la P-1115 i ha aclarit que l
 | R18-13 P-1109: blocs «Carrusel d'imatges» i «Mapa» | feta | 19/12/2026 | #858 (lot #865) | `risc:mitja`. Carrusel i mapa sense tercers. |
 | R18-14 P-1110: web viva a la demo i al staging (mai a producció) | feta | 19/12/2026 | #859 (lot #865) | `risc:baix`; CI per comprovar |
 | R18-15 P-1111: medi ambient en tres blocs, adjunts i taula | feta | 19/12/2026 | #860 (lot #865) | `risc:alt` (migració `activities/0035`, camp opcional). Adjunts, imatges i esborrar: P-1133. |
+| R18-16 «Motiu» i «nota» a les pantalles de diners (petició del propietari, 20/12/2026) | feta | 20/12/2026 | #900 | `risc:mitja`. Cost d'ús del material i preu base del centre: «Motiu del canvi»; guia de devolucions. El missatge i el resum d'errors de la decisió de devolució són de la lane ENC-002b del PILOT |
 
 ## Tancament de la volta del 18–19/12/2026
 
