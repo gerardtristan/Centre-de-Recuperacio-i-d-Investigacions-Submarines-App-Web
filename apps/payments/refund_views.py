@@ -1,11 +1,13 @@
 """Devolucions del tresorer (ENC-002; T-M05b-13, T-M02-15 i T-M06-12; decisió 095, P-250).
 
-«Torna els diners» d'un pagament crida `refunds.refund`, amb la clau que porta el formulari
-(tornar-lo a enviar no fa una segona devolució). «Devolucions» llista les propostes del 02 i del
-06 i les devolucions pendents; «Fes la devolució» i «Descarta» van als serveis de cada mòdul, que
-tornen a comprovar permisos (AC18, LC7, B5) i regles. Les rutes demanen B5 amb edició; sense,
-«no trobat». El pagador només surt amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i
-P-251. No crida la factura rectificativa (D-47: la facturació és apagada)."""
+«Torna els diners» d'un pagament, sense l'import omplert, ensenya primer un resum i només
+«Sí, torna els diners» crida `refunds.refund` (ENC-002b), amb la clau que el servidor posa al
+formulari i passa pels dos passos (tornar-lo a enviar no fa una segona devolució).
+«Devolucions» llista les propostes del 02 i del 06 i les devolucions pendents; «Fes la
+devolució» i «Descarta» van als serveis de cada mòdul, que tornen a comprovar permisos (AC18,
+LC7, B5) i regles. Les rutes demanen B5 amb edició; sense, «no trobat». El pagador només surt
+amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i P-251. No crida la factura
+rectificativa (D-47: la facturació és apagada)."""
 
 from operator import attrgetter
 from uuid import uuid4
@@ -24,7 +26,7 @@ from apps.activities import cancellation
 from apps.activities.forms import EuroField
 from apps.activities.models import RefundProposal
 from apps.core.charges import euros
-from apps.core.models import Charge, Payment
+from apps.core.models import Charge, Payment, validate_cents
 from apps.core.permissions import has_perm, permission_required
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
@@ -64,6 +66,7 @@ class RefundForm(forms.Form):
     amount = EuroField(
         label=_("Import que es torna"),
         help_text=_("En euros. Com a màxim, el que queda per tornar."),
+        validators=[validate_cents],
     )
     reason = forms.CharField(
         label=_("Motiu"), widget=forms.Textarea(attrs={"rows": 3}), help_text=REASON_HELP,
@@ -85,8 +88,21 @@ def refund_view(request, payment_id):
     left = payment.amount_cents - sum(
         r.amount_cents for r in done if r.status != RefundRequest.Status.DISCARDED
     )
-    form = RefundForm(request.POST or None, initial={"key": uuid4(), "amount": left})
-    if request.method == "POST" and form.is_valid():
+    form = RefundForm(request.POST or None, initial={"key": uuid4()})
+    summary = None
+    if request.method == "POST" and form.is_valid() and "confirma" not in request.POST:
+        data = form.cleaned_data
+        if data["amount"] > left:  # el servei ho torna a comprovar en confirmar
+            form.add_error(
+                "amount", gettext("La suma de les devolucions passaria de l'import cobrat.")
+            )
+        elif "canvia" not in request.POST:  # ENC-002b: primer el resum, res no s'ha tornat
+            refunded = sum(r.amount_cents for r in done if r.status == RefundRequest.Status.DONE)
+            summary = {
+                "amount": euros(data["amount"]),
+                "total": refunded + data["amount"] == payment.amount_cents,
+            }
+    elif request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         try:
             refund = refunds.refund(
@@ -108,6 +124,7 @@ def refund_view(request, payment_id):
         "open": left > 0 and payment.charge.status == Charge.Status.PAID,
         "done": [{"refund": r, "amount": euros(r.amount_cents)} for r in done],
         "form": form,
+        "summary": summary,
     }
     return render(request, "payments/refund.html", context)
 
@@ -154,6 +171,9 @@ def refunds_view(request):
     return render(request, "payments/refunds.html", context)
 
 
+REASON_LABELS = {"fes": _("Motiu de la devolució"), "descarta": _("Motiu per descartar-la")}
+
+
 class DecisionForm(forms.Form):
     reason = forms.CharField(
         label=_("Motiu"), required=False, widget=forms.Textarea(attrs={"rows": 3}),
@@ -183,6 +203,8 @@ def refund_decision_view(request, kind, pk):
     obj = get_object_or_404(model, pk=pk, status=open_status)
     form = DecisionForm(request.POST or None)
     action = request.POST.get("accio")
+    if action in REASON_LABELS:  # abans de validar: el resum d'errors diu el motiu enviat
+        form.fields["reason"].label = REASON_LABELS[action]
     if request.method == "POST" and action in ("fes", "descarta") and form.is_valid():
         try:
             _decide(

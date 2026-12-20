@@ -53,7 +53,7 @@ def test_one_post_of_the_form_refunds_nothing_and_shows_the_summary(treasurer, c
     assert not RefundRequest.objects.exists()
     assert not Movement.objects.filter(kind=Movement.Kind.REFUND).exists()
     page = main_of(response.content.decode())
-    assert "Tornaràs 120,00 € d&#x27;un pagament de 120,00 €." in page
+    assert "Tornaràs 120,00 € d'un pagament de 120,00 €." in page
     assert "El càrrec i el rebut quedaran anul·lats." in page
     assert f'value="{key}"' in page  # la mateixa clau passa al pas de confirmar
     assert 'name="confirma"' in page
@@ -61,7 +61,7 @@ def test_one_post_of_the_form_refunds_nothing_and_shows_the_summary(treasurer, c
 
 def test_a_partial_summary_says_the_charge_stays_paid(treasurer, card):
     page = main_of(first_step(client_for(treasurer), card, "40,00", uuid4()).content.decode())
-    assert "Tornaràs 40,00 € d&#x27;un pagament de 120,00 €." in page
+    assert "Tornaràs 40,00 € d'un pagament de 120,00 €." in page
     assert "quedaran anul·lats" not in page and "continuarà «pagat»" in page
 
 
