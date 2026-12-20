@@ -140,10 +140,10 @@ flowchart LR
   A45["A-45 Aprovar l'alta"] --> E39["E-39 Confirmació del butlletí<br/>(apagada)"]
   A08 --> E42["E-42 Benvinguda<br/>(apagada)"] --> E43["E-43 Seguiment per fer-se soci<br/>(apagat)"]
   E29["E-29 Contacte<br/>(apagat)"] --> E30["E-30 Safata de contacte"]
-  E30 -. "falta" .-> F29["F-29 Per revisar"]
+  E30 --> F29["F-29 Cua de feina<br/>(secretaria)"]
 ```
 
-- **On falla:** gairebé tot el flux és apagat a l'espera del sí (P-772, P-42, P-770); els missatges de contacte nous no surten a «Per revisar» (MAN-33).
+- **On falla:** gairebé tot el flux és apagat a l'espera del sí (P-772, P-42, P-770). Des de la #881, els missatges de contacte nous surten a la cua de feina de la secretaria; la de l'administrador encara no els compta (MAN-33).
 
 <a id="flux-8"></a>
 ### Flux 8 · Esborrar o exportar les dades d'una persona (RGPD)
@@ -209,7 +209,7 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [B-33](arees/b-diners.md#b-33) Devolució | [C-32](arees/c-activitats-llicencies-material.md#c-32), [C-73](arees/c-activitats-llicencies-material.md#c-73), A-71 | B-37; [D-47](arees/d-despeses-marge-ajuts.md#d-47) | **falta** (cap pantalla, ni la rectificativa) |
 | [B-37](arees/b-diners.md#b-37) / [B-42](arees/b-diners.md#b-42) Moviments | [D-07](arees/d-despeses-marge-ajuts.md#d-07), [D-21](arees/d-despeses-marge-ajuts.md#d-21), [D-34](arees/d-despeses-marge-ajuts.md#d-34) | [D-10](arees/d-despeses-marge-ajuts.md#d-10), [D-23](arees/d-despeses-marge-ajuts.md#d-23) | automàtic; **falta** la pantalla de D-07 i D-21 |
 | [B-36](arees/b-diners.md#b-36) Saldos | B-37 | [F-03](arees/f-dashboard-configuracio.md#f-03) | automàtic |
-| [B-15](arees/b-diners.md#b-15) Comptadors «Per revisar» | B-12, B-30 | [F-29](arees/f-dashboard-configuracio.md#f-29) | automàtic |
+| [B-15](arees/b-diners.md#b-15) Comptadors «Per revisar» | B-12, B-32 | [F-29](arees/f-dashboard-configuracio.md#f-29) | automàtic |
 | [B-47](arees/b-diners.md#b-47) Conciliació | B-45, B-46 | [D-18](arees/d-despeses-marge-ajuts.md#d-18) | automàtic |
 | [B-53](arees/b-diners.md#b-53) / [B-54](arees/b-diners.md#b-54) / [B-55](arees/b-diners.md#b-55) Departaments, centres de cost, comptes | — | [C-03](arees/c-activitats-llicencies-material.md#c-03), [C-55](arees/c-activitats-llicencies-material.md#c-55), [D-01](arees/d-despeses-marge-ajuts.md#d-01), [D-28](arees/d-despeses-marge-ajuts.md#d-28), [D-34](arees/d-despeses-marge-ajuts.md#d-34) | automàtic |
 | [B-19](arees/b-diners.md#b-19) / [B-23](arees/b-diners.md#b-23) Mandat i campanya | [F-21](arees/f-dashboard-configuracio.md#f-21) (text del mandat), A-47 | B-27 | apagat |
@@ -231,7 +231,7 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [D-41](arees/d-despeses-marge-ajuts.md#d-41) Responsable d'una sol·licitud | A (rols) | [A-21](arees/a-base-socis.md#a-21) | automàtic |
 | [D-02](arees/d-despeses-marge-ajuts.md#d-02) / [D-23](arees/d-despeses-marge-ajuts.md#d-23) / [D-31](arees/d-despeses-marge-ajuts.md#d-31) / [D-42](arees/d-despeses-marge-ajuts.md#d-42) Xifres | — | [F-03](arees/f-dashboard-configuracio.md#f-03), [F-02](arees/f-dashboard-configuracio.md#f-02) | automàtic |
 | [D-45](arees/d-despeses-marge-ajuts.md#d-45) Factura automàtica | [B-02](arees/b-diners.md#b-02) | [D-49](arees/d-despeses-marge-ajuts.md#d-49) | apagat (P-02, P-47) |
-| [E-29](arees/e-web.md#e-29) / [E-30](arees/e-web.md#e-30) Contacte | [F-21](arees/f-dashboard-configuracio.md#f-21) | [F-06](arees/f-dashboard-configuracio.md#f-06); [F-29](arees/f-dashboard-configuracio.md#f-29) | automàtic al dashboard; **falta** a «Per revisar» |
+| [E-29](arees/e-web.md#e-29) / [E-30](arees/e-web.md#e-30) Contacte | [F-21](arees/f-dashboard-configuracio.md#f-21) | [F-06](arees/f-dashboard-configuracio.md#f-06); [F-29](arees/f-dashboard-configuracio.md#f-29) | automàtic (a la cua de la secretaria des de la #881) |
 | [E-41](arees/e-web.md#e-41) Excepció de client | [B-02](arees/b-diners.md#b-02) | [C-23](arees/c-activitats-llicencies-material.md#c-23), [C-61](arees/c-activitats-llicencies-material.md#c-61), [C-64](arees/c-activitats-llicencies-material.md#c-64) (casella) | apagat |
 | [E-44](arees/e-web.md#e-44) RGPD de la web | [A-25](arees/a-base-socis.md#a-25) | — | automàtic |
 | [E-45](arees/e-web.md#e-45) Xifres de la web | — | [F-06](arees/f-dashboard-configuracio.md#f-06) | automàtic |
@@ -241,13 +241,14 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [F-18](arees/f-dashboard-configuracio.md#f-18) Textos dels correus | — | A (correus de socis) i E (fer-se soci) | automàtic; la resta de mòduls no |
 | [F-21](arees/f-dashboard-configuracio.md#f-21) Textos legals | — | A-42, A-31, [B-19](arees/b-diners.md#b-19), [B-23](arees/b-diners.md#b-23), [C-23](arees/c-activitats-llicencies-material.md#c-23), [E-34](arees/e-web.md#e-34) | automàtic |
 | [F-26](arees/f-dashboard-configuracio.md#f-26) Matriu de permisos | A (doble factor) | totes les vistes i menús; A (tanca sessions) | automàtic |
+| [F-29](arees/f-dashboard-configuracio.md#f-29) Cua de feina «Per fer ara» | [A-44](arees/a-base-socis.md#a-44), [A-57](arees/a-base-socis.md#a-57), [A-61](arees/a-base-socis.md#a-61), [B-15](arees/b-diners.md#b-15), [C-70](arees/c-activitats-llicencies-material.md#c-70), [D-02](arees/d-despeses-marge-ajuts.md#d-02), [E-30](arees/e-web.md#e-30) | — (enllaços a les llistes) | automàtic; només secretaria, tresorer, administrador i president |
 | [F-35](arees/f-dashboard-configuracio.md#f-35) Dades de demostració | — | totes les àrees; [E-01](arees/e-web.md#e-01) | a mà (ordre) |
 
 <a id="revisio"></a>
 ## Revisió: repeticions i connexions d'un sol costat
 
 - **Números repetits:** cap. Hi ha 364 funcions i cada número és únic.
-- **Funcions que se solapen, deixades a totes dues àrees perquè cada una en descriu una part:** [A-12](arees/a-base-socis.md#a-12) (seguretat del compte) i [F-32](arees/f-dashboard-configuracio.md#f-32) (aparença), a la mateixa pantalla; [B-15](arees/b-diners.md#b-15) (els comptadors) i [F-29](arees/f-dashboard-configuracio.md#f-29) (la safata que els ensenya); [A-38](arees/a-base-socis.md#a-38) (la cua d'esdeveniments) i [B-02](arees/b-diners.md#b-02) (l'esdeveniment «càrrec pagat»).
+- **Funcions que se solapen, deixades a totes dues àrees perquè cada una en descriu una part:** [A-12](arees/a-base-socis.md#a-12) (seguretat del compte) i [F-32](arees/f-dashboard-configuracio.md#f-32) (aparença), a la mateixa pantalla; [B-15](arees/b-diners.md#b-15) (els comptadors) i [F-29](arees/f-dashboard-configuracio.md#f-29) (la cua de feina que els ensenya); [A-38](arees/a-base-socis.md#a-38) (la cua d'esdeveniments) i [B-02](arees/b-diners.md#b-02) (l'esdeveniment «càrrec pagat»).
 - **Funcions repetides a l'app, no al catàleg:** dues pantalles de llicències per confirmar ([A-57](arees/a-base-socis.md#a-57) del 01 i [C-70](arees/c-activitats-llicencies-material.md#c-70) del 06) i dues maneres de declarar la caducitat d'una llicència a l'àrea del soci ([A-56](arees/a-base-socis.md#a-56) i [C-63](arees/c-activitats-llicencies-material.md#c-63)). És el doble registre de llicències del 01 i del 06 que la decisió 052 vol unificar al 06 (MAN-41).
 - **Connexions que només sortien d'un costat, arreglades als fitxers d'àrea:** [B-01](arees/b-diners.md#b-01) no deia quines funcions creen els càrrecs; [B-33](arees/b-diners.md#b-33) no esmentava [A-71](arees/a-base-socis.md#a-71); [C-55](arees/c-activitats-llicencies-material.md#c-55) no esmentava [A-39](arees/a-base-socis.md#a-39).
 - **Connexions d'un sol costat que són mancances, no errors del catàleg:** [A-25](arees/a-base-socis.md#a-25) → llicències del 06 (MAN-29); [C-54](arees/c-activitats-llicencies-material.md#c-54) i [C-86](arees/c-activitats-llicencies-material.md#c-86) → 09 (cap enllaç; MAN-14).
