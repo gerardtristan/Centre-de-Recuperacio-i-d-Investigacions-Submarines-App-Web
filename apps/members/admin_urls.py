@@ -14,6 +14,8 @@ from .views import (
 
 urlpatterns = [
     path("importacions/cluber/", admin.cluber_preview_view, name="cluber_preview"),
+    # ENC-001 (T-M05a-20): desfer la importació final, amb motiu (P18).
+    path("importacions/cluber/<int:pk>/desfes/", admin.cluber_undo_view, name="cluber_undo"),
     path("socis/altes/", admin.join_requests_view, name="join_requests"),
     path("socis/altes/nova/", admin.join_in_person_view, name="join_in_person"),
     path("socis/altes/<int:pk>/", admin.join_request_detail_view, name="join_request_detail"),
