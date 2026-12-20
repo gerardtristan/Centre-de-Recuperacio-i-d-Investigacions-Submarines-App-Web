@@ -9,6 +9,9 @@ import re
 import pytest
 from django.urls import reverse
 
+from apps.activities import filings
+from apps.activities.tests.helpers import a_member
+from apps.activities.tests.test_filings import levels, padi_cert  # noqa: F401 (fixture)
 from apps.core.models import LegalText, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
@@ -121,6 +124,19 @@ def test_the_administrator_keeps_the_cards_and_the_payment_counters_of_before(ma
     page = home(make_admin(R.ADMINISTRATOR))
     assert 'id="cua-de-feina"' in page
     assert 'class="graella-targetes inici-admin"' in page
+
+
+def test_the_secretary_sees_the_pending_homologations(levels, make_admin):  # noqa: F811
+    """T-DX-337 (ENC-014): el comptador de les homologacions és el de la llista (AC26)."""
+    secretary = make_admin(R.SECRETARY)
+    assert "homologació pendent" not in queue(secretary)  # a 0 no surt
+    filings.request_homologation(padi_cert(a_member().person, levels[0]), by=secretary)
+    filings.request_homologation(padi_cert(a_member().person, levels[0]), by=secretary)
+    found = queue(secretary)
+    assert found["homologacions pendents"] == (2, reverse("administration:filings"))
+    assert found["homologacions pendents"][0] == filings.pending(by=secretary).count()
+    # només amb el permís de la llista: el tresorer no té AC26, i la xifra no hi és
+    assert "homologacions pendents" not in queue(make_admin(R.TREASURER))
 
 
 def test_the_secretary_does_not_see_the_treasurer_queue_and_vice_versa(make_admin):  # noqa: F811
