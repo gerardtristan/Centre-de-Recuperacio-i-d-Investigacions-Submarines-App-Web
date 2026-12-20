@@ -927,3 +927,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [PILOT-comptadors](PILOT-comptadors.md) | Quatre comptadors per a la cua de feina de l'Inici d'administració: homologacions pendents, socis impagats, remeses per enviar i línies sense conciliar (ENC-014) | 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves | [A comprovar] |
 | [T-DX-337](T-DX-337.md) | Cua de la secretaria: les homologacions pendents | 20/12/2026 06:11 | d5bbdbf4 | e2e nova | [A comprovar] |
 | [T-DX-338](T-DX-338.md) | Cua del tresorer: socis impagats, línies sense conciliar i remeses per enviar | 20/12/2026 06:21 | 3fea1189 | e2e nova | [A comprovar] |
+| [ENC-011](ENC-011.md) | Les llicències del 06 a l'exportació i l'esborrat RGPD (L-M06-06), i la revisió del 03, el 09 i la facturació | 20/12/2026 10:25 | 3a1e56e3 | 4 unitàries noves | [A comprovar] |
