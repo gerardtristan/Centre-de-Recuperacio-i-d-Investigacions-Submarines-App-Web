@@ -1,15 +1,15 @@
 # F. Dashboard i configuració comuna
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
 
-Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador i President. **No el tenen** la Junta, l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports.
+Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i, des de la #886, la Junta (P-1122 A, en lectura: sense DB2). **No el tenen** l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports.
 
 ## Dashboard
 
 <a id="f-01"></a>
 ### F-01 · Consultar el dashboard (panells i període)
 
-- **Qui:** Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador i President (DB1, «Sí»; només es mira, no s'hi edita res). Sense DB1, «no trobat».
+- **Qui:** Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i Junta (DB1, «Sí»; només es mira, no s'hi edita res; la Junta des de la #886, P-1122 A). Sense DB1, «no trobat».
 - **On:** entrada solta «Dashboard» sota «Inici» (`/gestio/dashboard/`; cada panell a `/gestio/dashboard/<panell>/`, el general només a `/gestio/dashboard/`).
 - **Entra i surt:** entra el panell (General, Econòmic, Activitat, Socis, Comunicació) i el període (aquest mes, aquest trimestre, aquest any, darrers 12 mesos; sempre mesos sencers que contenen avui). Surt una targeta per indicador amb la xifra o un gràfic de barres amb taula alternativa, la definició, el text d'ajuda, l'hora del càlcul i, si el compte té el permís del mòdul, l'enllaç «Veure el detall». Un indicador que falla surt «No s'ha pogut calcular» i la resta es calcula igual.
 - **Estats:** — (només lectura; cap escriptura a la base de dades).
@@ -37,7 +37,7 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 <a id="f-03"></a>
 ### F-03 · Panell Econòmic
 
-- **Qui:** els rols de F-01 (DB1; el permís diu «amb les xifres econòmiques»: també la Secretaria, el Responsable de material i el Departament d'Història les veuen).
+- **Qui:** els rols de F-01 (DB1; el permís diu «amb les xifres econòmiques»: també la Secretaria, el Responsable de material, el Departament d'Història i la Junta les veuen).
 - **On:** Dashboard → «Econòmic» (`/gestio/dashboard/economic/`).
 - **Entra i surt:** 7 indicadors, en euros amb dos decimals (un import negatiu diu «(en negatiu)»): marge de les activitats tancades del període, ingressos per departament (ajuts cobrats i altres ingressos sense activitat), despeses per departament (pagades sense activitat), ajuts concedits per departament, nombre i import de despeses sense factura, saldos de cada compte el darrer dia (un compte inactiu a zero no surt). Els imports no amaguen res.
 - **Estats:** només activitats amb el tancament econòmic fet (marge congelat); sol·licituds d'ajut resoltes sense les denegades.
@@ -418,7 +418,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** qualsevol compte d'administrador amb sessió d'administració vàlida (sense permís propi).
 - **On:** `/gestio/` (entrada «Inici»).
-- **Entra i surt:** surten l'avís si hi ha menys de dos comptes d'emergència a punt, la safata «Per revisar» (F-29), «Has entrat com a <usuari>», les entrades soltes com a botons (el Dashboard) i una targeta per grup del menú amb els seus botons (les mateixes entrades de F-30). Sense cap entrada: «Aquest compte encara no té accés a cap secció».
+- **Entra i surt:** surten l'avís si hi ha menys de dos comptes d'emergència a punt, la cua de feina «Per fer ara» del perfil (F-29) i, sota, «Accions habituals» (secretaria: Llistat de socis i Alta presencial; tresorer: Quotes i impagats, Pagaments i Despesa nova; cada botó només amb el permís de la pantalla), «Has entrat com a <usuari>», les entrades soltes com a botons (el Dashboard) i una targeta per grup del menú amb els seus botons (les mateixes entrades de F-30). Des de la #881, un compte que **només** té rols amb la cua sencera (Secretaria i Tresorer) ja no veu les targetes del menú: el menú és a la barra lateral. Amb un altre rol (President, Administrador, cursos, material…) les conserva. Sense cap entrada: «Aquest compte encara no té accés a cap secció».
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -428,25 +428,25 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Alimenta:** totes les pantalles d'administració (enllaços).
 
 <a id="f-29"></a>
-### F-29 · Safata «Per revisar»
+### F-29 · Cua de feina «Per fer ara» (abans safata «Per revisar»)
 
-- **Qui:** comptes amb B6 (`payments.view`) per als tres primers comptadors i amb B4 (`payments.returns`) per als retornats; sense cap dels dos, la safata no surt.
-- **On:** Inici de l'administració (`/gestio/`).
-- **Entra i surt:** quatre comptadors, només xifres (cap nom ni import): pagaments a revisar (intents «a revisar» i càrrecs en revisió), notificacions del proveïdor sense intent, transferències sense rebut i retornats per decidir. Cada un enllaça a la seva llista; un comptador a 0 no surt; tots a 0, «Res per revisar ara».
-- **Estats:** llegeix intent «a revisar», retornat pendent de decisió.
+- **Qui:** des de la #881 i la #884, segons el perfil del rol (no és un permís propi): Secretaria, Tresorer, Administrador i President. Cada xifra surt només si el compte pot obrir la llista de destí (el mateix criteri que el menú): altes i sol·licituds (P3a), llicències per confirmar (LC5), registres de llicència de la fitxa (P19 i P4), missatges de contacte (WP5), pagaments (B6), retornats (B4) i despeses sense factura (MG2). Un compte amb dos rols veu la unió. La resta de rols encara no té cua (tampoc el Responsable de comunicació: #884).
+- **On:** Inici de l'administració (`/gestio/`), targeta «Per fer ara».
+- **Entra i surt:** una xifra per cosa a atendre, que porta a la llista on s'atén; només xifres (cap nom ni import); una xifra a 0 no surt; totes a 0, «Res pendent ara.». **Secretaria:** altes pendents, sol·licituds de canvi o baixa, llicències per confirmar (06), llicències de la fitxa per confirmar (01) i missatges de contacte nous. **Tresorer:** pagaments a revisar (intents «a revisar» i càrrecs en revisió), notificacions sense intent, transferències sense rebut, retornats per decidir i despeses sense factura. **Administrador:** els tres primers del tresorer. **President:** altes pendents i sol·licituds de canvi o baixa.
+- **Estats:** llegeix sol·licitud pendent, llicència sense caducitat confirmada, missatge «nou», intent «a revisar», retornat pendent de decisió i despesa sense factura.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** B (Revisar pagaments i notificacions del proveïdor); B (Transferències sense rebut); B (Retornats).
-- **Alimenta:** B (Pagaments); B (Retornats).
+- **Depèn de:** A-44; A-61; A-57; C-70; E-30; B-15; D-02.
+- **Alimenta:** F-28 (la targeta de l'Inici); a més, enllaça a les llistes de «Depèn de».
 
 <a id="f-30"></a>
 ### F-30 · Menú d'administració
 
 - **Qui:** El sistema, per a cada compte d'administrador amb sessió d'administració.
 - **On:** barra lateral de totes les pantalles de `/gestio/` (amb el compte actiu, l'estat del TOTP, «Aparença» i «Surt»).
-- **Entra i surt:** «Inici», el Dashboard solt i 9 grups plegables (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD, Configuració); una entrada només surt si el compte té el permís que declara la ruta, i un grup sense entrades no surt. No és un control: cada vista torna a comprovar el permís. Es calcula un cop per petició.
+- **Entra i surt:** «Inici», el Dashboard solt i 9 grups plegables (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD, Configuració); una entrada només surt si el compte té el permís que declara la ruta, i un grup sense entrades no surt. Des de les #878 a #880, set entrades són una sola entrada amb pestanyes: Altes i sol·licituds (Altes · Canvis i baixes · Alta presencial) i Llicències (Llistat · Per confirmar · Registres de la fitxa), a Persones; Remeses i retornats (Remeses · Retornats) i Mandats i campanya (Mètodes i mandats · Campanya de mandats), a Cobraments; Pàgines i destacades (Pàgines · Activitats destacades), Ajuda de la web (Preguntes freqüents · Tutorials) i Contacte (Missatges · Motius), a Web pública. L'entrada porta a la primera pestanya que el compte pot obrir; la tira només dibuixa les pestanyes del compte i, amb una sola, no surt. No és un control: cada vista torna a comprovar el permís. Es calcula un cop per petició.
 - **Estats:** —
 - **Ajustos i interruptors:** «Butlletí» només amb `website.newsletter_enabled` (apagat); «Carnets físics» només amb `members.cards.physical_and_number_enabled` (apagat). «Pantalles en construcció» només amb DX1.
 - **Avisos i correus:** —
@@ -504,7 +504,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** amb `SHOW_UNDER_CONSTRUCTION` encès (local i servidor de proves), qualsevol persona amb sessió; apagat (producció), només els comptes d'administrador amb DX1 (`core.under_construction.view`, cap rol d'inici).
 - **On:** Configuració → Pantalles en construcció (`/gestio/en-construccio/`, entrada del menú només amb DX1) i `/en-construccio/`.
-- **Entra i surt:** un índex amb 16 pantalles d'exemple (comunicar una avaria, avisos i novetats, calendari, calendari d'un dia, comprovant de la transferència, factures, finances per àmbit, fotos, activitats guardades, pendents per antiguitat, projectes, publicar una activitat, reassignar sessions, signatures de correu, social, xats) i 2 mostraris (blocs de la web, selector de persones). Contingut inventat i fix; només lectura (qualsevol enviament torna 405) i cap dada de la base. Sense accés, «no trobat».
+- **Entra i surt:** un índex amb 18 pantalles d'exemple (comunicar una avaria, avisos i novetats, calendari, calendari d'un dia, comprovant de la transferència, factures, finances per àmbit, fotos, activitats guardades, pendents per antiguitat, projectes, publicar una activitat, reassignar sessions, safata d'avisos de l'àrea del soci, safata d'avisos de l'Inici d'administració, signatures de correu, social, xats) i 2 mostraris (blocs de la web, selector de persones). Contingut inventat i fix; només lectura (qualsevol enviament torna 405) i cap dada de la base. Sense accés, «no trobat». Les dues safates d'avisos (#885, ENC-003) són el disseny del servei de l'[ENC-004](../encarrecs.md#enc-004), amb els cinc estats (sense avisos, sense llegir, tot llegit, error i sessió caducada); «Avisos i novetats» comença ara per «Avisos per a tu».
 - **Estats:** —
 - **Ajustos i interruptors:** `SHOW_UNDER_CONSTRUCTION` (entorn; encès en local i al servidor de proves, apagat a producció i a les proves automàtiques).
 - **Avisos i correus:** —
@@ -545,16 +545,16 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Ordenar i amagar blocs del dashboard (F-08):** el servei i el model existeixen, però cap vista no el crida: no hi ha manera de fer-ho des de la pantalla.
 - **DB2 («Fer accions des del dashboard»)** està assignat d'inici al Resp. de cursos, al Tresorer, a l'Administrador i al President, però el dashboard no té cap acció: és un permís sense funció.
-- **Qui veu el dashboard:** la Junta i el Responsable de comunicació no tenen DB1; el panell «Comunicació» no el veu qui porta la comunicació. La Secretaria, el Responsable de material i el Departament d'Història sí que veuen el panell econòmic (saldos, marges). Cal confirmar si és el que vol el club.
+- **Qui veu el dashboard:** des de la #886 la Junta té DB1 (P-1122 A, en lectura, sense DB2). El Responsable de comunicació continua sense DB1: el panell «Comunicació» no el veu qui porta la comunicació. La Secretaria, el Responsable de material, el Departament d'Història i la Junta veuen el panell econòmic (saldos, marges). Cal confirmar si és el que vol el club.
 - **Indicador «Assistents a conferències»:** és al catàleg (i té text d'ajuda editable) però no surt mai fins que existeixi el mòdul 11.
-- **Safata «Per revisar» (F-29):** només compta coses del 05b (pagaments, notificacions, transferències, retornats). Altes pendents, sol·licituds de canvi i baixa, llicències per confirmar, missatges de contacte o sol·licituds RGPD no hi surten: cal anar a cada pantalla.
+- **Cua de feina (F-29):** des de la #881 substitueix la safata «Per revisar» i és per perfil. Encara no hi surten els impagats, les remeses per enviar, les línies de l'extracte sense conciliar, les homologacions pendents, les despeses per aprovar del president ni les sol·licituds RGPD; i el Responsable de cursos, l'Instructor, el Responsable de material, el Responsable de comunicació i la Junta encara no tenen cua (MAN-21, MAN-33). Un compte amb un d'aquests rols conserva les targetes del menú a l'Inici.
 - **Pantalles en construcció (F-34):** amb `SHOW_UNDER_CONSTRUCTION` encès (servidor de proves), qualsevol persona amb sessió, també un soci, pot obrir `/en-construccio/` per l'adreça; en canvi, l'entrada del menú demana DX1, que no té cap rol: al servidor de proves ningú no la veu al menú.
 - **Textos editables:** només hi ha l'àrea de socis (`texts-members`). Els correus de pagaments, activitats, llicències, material, ajuts i web no es poden editar des de l'app.
 - **Textos legals:** només l'Administrador publica (M12); la versió de la junta es publica a mà amb una ordre de terminal (F-22). Publicar una versió nova no avisa ningú.
 - **Interruptors d'autenticació a l'apartat «Socis»:** Google i les claus d'accés (`accounts.*`) són a l'apartat d'ajustos de socis, que veuen la Secretaria i el Tresorer.
 - **Avís de canvis de diners (F-15):** va al Tresorer i a la Junta només si tenen compte d'administrador actiu amb correu de notificació; qui forma la llista de la junta és S-AJ-02 [A validar].
 - **Funcions comunes sense àrea al repartiment:** la web instal·lable (service worker i `/ajuda/iphone/`, `core/views/pwa.py`) no és a cap àrea; no l'he catalogada aquí.
-- **Commit:** el worktree és a 8c94535c; des de 34e94f4b només hi ha canvis de documentació.
+- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886).
 
 <a id="interruptors"></a>
 ## Tots els interruptors i ajustos encès/apagat

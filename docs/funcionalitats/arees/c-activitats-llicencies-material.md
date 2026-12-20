@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 
@@ -948,7 +948,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-67 · Llistat de llicències
 
 - **Qui:** Secretaria, Resp. cursos, Tresorer, Administrador i President (LC4, veure i editar). Número federatiu, categoria i venciment: amb el camp C6 (els mateixos).
-- **On:** Persones → Llicències (`/gestio/llicencies/`)
+- **On:** Persones → Llicències → pestanya «Llistat» (`/gestio/llicencies/`)
 - **Entra i surt:** filtres per tipus, estat, categoria i «caduca d'aquí a» (els trams de l'ajust); surt una fila per llicència amb l'estat que es veu i els recomptes de pagades i pendents de confirmar.
 - **Estats:** —
 - **Ajustos i interruptors:** `licences.reminder_days` (60, 30 i 7); `licences.to_renew_days` (60).
@@ -962,7 +962,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-68 · Marcar una llicència tramitada o vigent
 
 - **Qui:** Secretaria, Administrador i President (LC5, veure i editar).
-- **On:** Llicències → fila → «Tramitada» (`/gestio/llicencies/<id>/tramita/`) i «Vigent» (`/gestio/llicencies/<id>/vigent/`)
+- **On:** Persones → Llicències → pestanya «Llistat» → fila → «Tramitada» (`/gestio/llicencies/<id>/tramita/`) i «Vigent» (`/gestio/llicencies/<id>/vigent/`)
 - **Entra i surt:** tramitar (una anual comença el dia que es tramita); vigent amb el número federatiu obligatori.
 - **Estats:** pagada → tramitada; pagada o tramitada → vigent.
 - **Ajustos i interruptors:** —
@@ -976,7 +976,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-69 · Exportar per a la federació
 
 - **Qui:** Secretaria, Administrador i President (LC5, veure i editar).
-- **On:** Llicències → «Exporta» (`/gestio/llicencies/exporta/`)
+- **On:** Persones → Llicències → pestanya «Llistat» → «Exporta» (`/gestio/llicencies/exporta/`)
 - **Entra i surt:** un CSV provisional (cognoms, nom, data de naixement només amb C1, tipus, categoria, inici); no es desa.
 - **Estats:** —
 - **Ajustos i interruptors:** —
@@ -990,7 +990,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-70 · Llicències pendents de confirmar
 
 - **Qui:** Secretaria, Administrador i President (LC5, veure i editar).
-- **On:** Llicències → «Pendents de confirmar» (`/gestio/llicencies/per-confirmar/`; una `/gestio/llicencies/<id>/confirma/`)
+- **On:** Persones → Llicències → pestanya «Per confirmar» (`/gestio/llicencies/per-confirmar/`; una `/gestio/llicencies/<id>/confirma/`)
 - **Entra i surt:** les llicències vigents sense caducitat confirmada; confirmar-ne la data una a una o, les d'any natural, en bloc amb el 31/12 d'un any.
 - **Estats:** vigent sense confirmar → vigent confirmada.
 - **Ajustos i interruptors:** —
@@ -998,7 +998,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.expiry_confirmed`.
 - **Estat:** funciona.
 - **Depèn de:** C-63; C-76.
-- **Alimenta:** C-74; C-75; C-77.
+- **Alimenta:** C-74; C-75; C-77; F-29 (xifra «llicències per confirmar» de la secretaria).
 
 <a id="c-71"></a>
 ### C-71 · Tipus i preus de llicència
