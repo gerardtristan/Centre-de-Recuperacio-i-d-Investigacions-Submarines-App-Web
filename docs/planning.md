@@ -7466,7 +7466,7 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | M3 | Crear comptes d'administrador, assignar i retirar rols, desactivar comptes | — | — | — | — | — | — | Sí | — | — | **Protegit** |
 | M3b | Modificar els permisos dels rols (editor) | — | — | — | — | — | — | Sí | — | — | Nou; **Protegit** |
 | M4 | Restablir la contrasenya o el TOTP d'un altre compte d'administrador | — | — | — | — | — | — | Sí | — | — | **Protegit** |
-| M5 | Generar, reenviar i revocar enllaços de convidat | — | — | — | — | — | — | Sí | — | — | Les [A validar] passen a — (B7 continua) |
+| M5 | Generar, reenviar i revocar enllaços de convidat | — | Sí | — | — | — | — | Sí | — | — | Les [A validar] passen a — (B7 continua); Secr. «Sí» per [P-1124](decisions/pendents.md) A (resposta del propietari del 19/12/2026), amb el registre de sempre |
 | M6 | Consultar el registre d'activitat | — | — | — | — | — | — | Sí | — | — | Les [A validar] passen a — |
 | M7 | Mantenir la llista de departaments | — | — | — | — | — | — | Sí | — | — | S-M04-09 |
 | M8 | Importar les dades de Cluber i desfer-ho | — | — | — | — | — | — | Sí | — | — | — |
@@ -7653,7 +7653,7 @@ Abast precisat a [M08-4](#M08-4-rols) (secció aprovada pel propietari el 24/11/
 
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| DB1 | Veure el dashboard sencer, amb les xifres econòmiques | — | Sí | Sí | Sí | Sí | Sí | Sí | Sí | — | Abans: parcial per a Secr., RCS, RM i DH |
+| DB1 | Veure el dashboard sencer, amb les xifres econòmiques | — | Sí | Sí | Sí | Sí | Sí | Sí | Sí | Sí | Abans: parcial per a Secr., RCS, RM i DH; Junta «Sí» (en lectura, sense DB2) per [P-1122](decisions/pendents.md) A (resposta del propietari del 19/12/2026) |
 | DB2 | Fer accions des del dashboard (si n'hi ha) | — | — | Sí | — | Sí | — | Sí | Sí | — | «Complet» de la taula |
 
 Sempre amb RN-RP-16: cap dada personal que el rol no pugui veure per un altre permís.

@@ -129,7 +129,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "core.guest_links.manage",
         "M5",
         _("Generar, reenviar i revocar enllaços de convidat"),
-        initial={R.ADMINISTRATOR: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},  # Secr.: P-1124 A (19/12/2026)
         touches_personal_data=True,
     ),
     _perm(
@@ -2243,6 +2243,7 @@ PERMISSIONS: tuple[Permission, ...] = (
                 R.HISTORY_DEPARTMENT,
                 R.ADMINISTRATOR,
                 R.PRESIDENT,
+                R.BOARD,  # P-1122 A (19/12/2026): en lectura, sense DB2
             ),
             _ALL,
         ),
