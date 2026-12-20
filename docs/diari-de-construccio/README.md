@@ -928,3 +928,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-337](T-DX-337.md) | Cua de la secretaria: les homologacions pendents | 20/12/2026 06:11 | d5bbdbf4 | e2e nova | [A comprovar] |
 | [T-DX-338](T-DX-338.md) | Cua del tresorer: socis impagats, línies sense conciliar i remeses per enviar | 20/12/2026 06:21 | 3fea1189 | e2e nova | [A comprovar] |
 | [ENC-002](ENC-002.md) | Devolucions: «Torna els diners» d'un pagament i la llista «Devolucions» | 20/12/2026 04:02 | b2849507 | e2e nova | [A comprovar] |
+| [T-DX-339](T-DX-339.md) | El mapa apunta «Devolucions» a Cobraments | 20/12/2026 11:00 | 1ae44428 | només documentació | [A comprovar] |
