@@ -378,6 +378,11 @@ MAP = {
         "apps/activities/views/admin_certification_import.py",
         "templates/activities/certification_import.html",
     ),
+    "test_importacio_final_cluber.py": (
+        "apps/members/imports/final.py",
+        "apps/members/views/admin.py",
+        "templates/members/cluber_preview.html",
+    ),
     "test_tria_fitxer_dx245.py": (
         "static/js/zona-magnetica.js",
         "templates/members/cluber_preview.html",
