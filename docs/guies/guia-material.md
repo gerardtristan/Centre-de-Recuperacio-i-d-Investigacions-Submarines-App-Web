@@ -18,7 +18,7 @@ Cap pantalla del material mostra dades de contacte dels participants. Dels parti
 - **Stock en una data:** per tipus i talla, quantes peces hi ha disponibles, assignades, en ús i en revisió. Cada peça compta una sola vegada i les de baixa no hi surten.
 
 ## 3. Centres i tarifes
-Per a cada centre, cada equip o servei té un **preu de cost** (el que paga el club) i un **preu per al soci** (i, si cal, per al no soci; si no n'hi ha, el no soci paga el de soci [A validar: junta, S-M03-01]). Una tarifa nova porta data d'entrada en vigor (no anterior a avui) i una nota, i avisa el tresorer i la junta. Un centre desactivat no surt en una assignació nova.
+Per a cada centre, cada equip o servei té un **preu de cost** (el que paga el club) i un **preu per al soci** (i, si cal, per al no soci; si no n'hi ha, el no soci paga el de soci [A validar: junta, S-M03-01]). Una tarifa nova porta data d'entrada en vigor (no anterior a avui) i un motiu, i avisa el tresorer i la junta. Un centre desactivat no surt en una assignació nova.
 
 Cada lloc de sortida pot tenir un **centre habitual**: és el que la plataforma proposa.
 
@@ -62,4 +62,4 @@ Al menú de l'administració, **Material › Informes**. Cada bloc surt només s
 **Encara no està fet** (T-M03-17): es farà amb la importació de la plataforma (pujar un CSV, validar sense escriure res, confirmar i, si cal, desfer). Fins aleshores, les peces es donen d'alta una a una. En proves, només amb dades inventades.
 
 ## 10. Cost d'ús del material del club
-Al menú, **Material › Cost d'ús**. Per a cada tipus, quant costa al club cada dia que es fa servir una peça seva (d'entrada, 0) i el proper canvi, si n'hi ha. El veu qui veu l'apartat «Material» dels ajustos; el canvia el tresorer: tria el tipus, escriu el cost per dia en euros, la data **Vigent des del** (no anterior a avui) i una **Nota**, i prem **Desa el cost**. El canvi queda al registre, avisa el tresorer i la junta i no toca les assignacions ja fetes.
+Al menú, **Material › Cost d'ús**. Per a cada tipus, quant costa al club cada dia que es fa servir una peça seva (d'entrada, 0) i el proper canvi, si n'hi ha. El veu qui veu l'apartat «Material» dels ajustos; el canvia el tresorer: tria el tipus, escriu el cost per dia en euros, la data **Vigent des del** (no anterior a avui) i el **Motiu del canvi**, i prem **Desa el cost**. El canvi queda al registre, avisa el tresorer i la junta i no toca les assignacions ja fetes.

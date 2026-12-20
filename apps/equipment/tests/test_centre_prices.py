@@ -164,7 +164,7 @@ def test_a_draft_that_changes_place_takes_the_new_standard(manager, centre):
 @pytest.mark.parametrize(
     ("fields", "message"),
     [
-        ({"note": "  "}, "nota"),
+        ({"note": "  "}, "motiu"),
         ({"valid_from": TODAY - datetime.timedelta(days=1)}, "anterior a avui"),
         ({"member": -1}, "cèntims"),
         ({"non_member": 52.5}, "cèntims"),
