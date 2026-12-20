@@ -642,7 +642,7 @@ Activitats (6)          Cursos i sortides · Passar llista · Catàleg i llocs [
                         Titulacions [Homologacions | Importació] · Medi ambient [Resultats | Documents]
                         Informes d'activitats
 Material (2)            Informes · Cost d'ús
-Cobraments (4)          Quotes i impagats · Pagaments [Llistat | Per revisar] · Remeses i retornats
+Cobraments (5)          Quotes i impagats · Pagaments [Llistat | Per revisar] · Devolucions · Remeses i retornats
                         Mètodes, mandats i campanya
 Tresoreria (4)          Comptes i saldos · Moviments · Conciliació [amb extracte] · Estructura
 Despeses i ajuts (3)    Despeses [Nova | Sense factura] · Tancament de períodes · Calendari d'ajuts
@@ -653,7 +653,7 @@ Accés i RGPD (6)        Comptes · Rols i permisos · Elements sense responsabl
 Configuració (5)        Ajustos · Textos legals · Tipus de soci i llicència · Importació de Cluber · En construcció
 ```
 
-Resultat per perfil (entrades sense «Inici», abans → després de la fase B): Admin. 51 → 40; Tres. 29 → 23; Pres. 22 → 18; Secr. 15 → 11; Resp. cursos 12 → 10; Resp. web 7 → 6.
+Resultat per perfil (entrades sense «Inici», abans → després de la fase B): Admin. 51 → 40; Tres. 29 → 23; Pres. 22 → 18; Secr. 15 → 11; Resp. cursos 12 → 10; Resp. web 7 → 6. Després d'aquest càlcul, l'ENC-002 (#895) hi afegeix **«Devolucions»** a Cobraments, just darrere de «Pagaments» (és una pantalla a part, no una pestanya: les pestanyes de «Remeses i retornats» són retorns del banc, no devolucions als pagadors). Només la veu qui té B5 (avui, el tresorer): +1 a les entrades del tresorer (23 → 24); la resta de perfils no canvia.
 
 ### 7.3 Menú del soci: abans i després
 
