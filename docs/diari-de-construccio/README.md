@@ -934,6 +934,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-340](T-DX-340.md) | «Descarta» una devolució: formulari a part i botó de perill | 20/12/2026 11:07 | 50f69b5b | unitàries + e2e nova | [A comprovar] |
 | [T-DX-339](T-DX-339.md) | El mapa apunta «Devolucions» a Cobraments | 20/12/2026 11:00 | 1ae44428 | només documentació | [A comprovar] |
 | [ENC-011](ENC-011.md) | Les llicències del 06 a l'exportació i l'esborrat RGPD (L-M06-06), i la revisió del 03, el 09 i la facturació | 20/12/2026 10:25 | 3a1e56e3 | 4 unitàries noves | [A comprovar] |
+| [ENC-002b](ENC-002b.md) | «Torna els diners» demana confirmació: sense import omplert i amb un resum abans de tornar res | 20/12/2026 16:20 | 9a562788 | 9 unitàries noves i 2 e2e adaptades | [A comprovar] |
 | [ENC-009a](ENC-009a.md) | Proveïdors i categories de despesa: crear, corregir i desactivar des de l'app (MG14, D-09, VC-33); una instal·lació nova ja pot desar una despesa | 20/12/2026 05:21 | 16d716fe | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [R18-16](R18-16.md) | «Motiu» i «nota» a les pantalles de diners: el cost d'ús del material i el preu base del centre diuen «Motiu del canvi», i la guia de devolucions | 20/12/2026 16:30 | a7fdfb96 | unitàries + e2e | [A comprovar] |
 | [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
