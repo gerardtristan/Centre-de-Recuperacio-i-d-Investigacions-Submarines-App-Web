@@ -924,4 +924,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1122-P-1124](P-1122-P-1124.md) | La Junta veu el dashboard (DB1) i la Secretaria gestiona els enllaços de convidat (M5): matriu inicial i `core/0114` (P-1122 A i P-1124 A, 19/12/2026) | 19/12/2026 20:50 | 216270d2 | 2 unitàries noves, 6 adaptades i 2 e2e noves | [A comprovar] |
 | [PILOT-comptadors](PILOT-comptadors.md) | Quatre comptadors per a la cua de feina de l'Inici d'administració: homologacions pendents, socis impagats, remeses per enviar i línies sense conciliar (ENC-014) | 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves | [A comprovar] |
 | [T-DX-337](T-DX-337.md) | Cua de la secretaria: les homologacions pendents | 20/12/2026 06:11 | d5bbdbf4 | e2e nova | [A comprovar] |
+| [T-DX-338](T-DX-338.md) | Cua del tresorer: socis impagats, línies sense conciliar i remeses per enviar | 20/12/2026 06:21 | 3fea1189 | e2e nova | [A comprovar] |
 | [ENC-009a3](ENC-009a3.md) | Lligar despeses a un ajut des de la fitxa de la sol·licitud: el paquet de justificació ja no surt buit (ENC-009, punt a3; D-35) | 20/12/2026 07:57 | f1a7bc17 | 7 unitàries noves i 1 e2e | [A comprovar] |
