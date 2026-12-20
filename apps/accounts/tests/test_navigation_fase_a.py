@@ -67,6 +67,7 @@ def test_money_is_in_three_groups_by_job():
     assert group("Cobraments") == (
         "administration:fees",
         "administration:payments_list",
+        "administration:payments_refunds",  # ENC-002
         "administration:payments_remittances",  # T-DX-332: «Remeses i retornats»
         "administration:payments_mandates",  # T-DX-332: «Mandats i campanya»
     )

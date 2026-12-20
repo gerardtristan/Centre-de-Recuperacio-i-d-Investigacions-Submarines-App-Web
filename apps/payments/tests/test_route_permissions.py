@@ -74,6 +74,10 @@ ADMIN_ROUTES = {
     "administration:payments_charge_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # P-406
     # T-DX-266 (P-935): lligar-la demana, a més, M14 (`has_perm` a la vista i el servei).
     "administration:payments_event_review": {"GET": {w(B6)}, "POST": {w(B6)}},
+    # ENC-002: els serveis del 02 i del 06 demanen, a més, AC18 i LC7 (proves de cada mòdul).
+    "administration:payments_refund": {"GET": {w(B5)}, "POST": {w(B5)}},
+    "administration:payments_refunds": {"GET": {w(B5)}},
+    "administration:payments_refund_decision": {"GET": {w(B5)}, "POST": {w(B5)}},
     "administration:payments_mandates": {"GET": {r(A4)}},
     "administration:payments_mandate_revoke": {"GET": {w(A6)}, "POST": {w(A6)}},
     "administration:payments_campaign": {"GET": {r(A4)}, "POST": {r(A4), w(A5)}},
@@ -302,8 +306,10 @@ UNCHECKED = {
     reconciliation.match_problem: "consulta (la vista demana T4)",
     reconciliation.matchable_movements: "consulta (la vista demana T4)",
     reconciliation.settlement_choices: "consulta (la vista i `confirm_line` demanen T4)",
+    reconciliation.unreconciled_count: "consulta: només el nombre; sense T1, 0 (ENC-014)",
     remittances.earliest_collection_date: "consulta",
     remittances.preview: "consulta (la vista demana B3)",
+    remittances.to_send_count: "consulta: només el nombre; sense B3, 0 (ENC-014)",
     remittances.send_prenotifications: "`build_remittance` i la vista, amb B3",
     remittances.candidate_lines: "consulta (la vista demana B3)",
     returns.max_attempts: "consulta",

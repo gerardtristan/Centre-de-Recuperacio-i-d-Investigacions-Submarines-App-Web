@@ -15,16 +15,20 @@ def birth_date_notice(context):
     return {"show": person is not None and birth_date.missing_for(person)}
 
 
-def session_member(context):
-    """El soci de la persona de la sessió, només al compte personal: el d'administrador no és la
-    porta del soci (decisions 015 i 018). Sense soci, cap."""
-    from ..models import Member
-
+def session_person(context):
+    """La persona de la sessió, només al compte personal: el d'administrador no és la porta del
+    soci (decisions 015 i 018)."""
     user = context.get("user")
     person = getattr(user, "person", None) if getattr(user, "is_authenticated", False) else None
-    if person is None or getattr(user, "kind", None) != "personal":
-        return None
-    return Member.objects.filter(person=person).first()
+    return person if getattr(user, "kind", None) == "personal" else None
+
+
+def session_member(context):
+    """El soci de la persona de la sessió, només al compte personal. Sense soci, cap."""
+    from ..models import Member
+
+    person = session_person(context)
+    return None if person is None else Member.objects.filter(person=person).first()
 
 
 @register.simple_tag(takes_context=True)
@@ -78,17 +82,41 @@ def member_home(context):
         and not loaded.joined_on_is_approximate
         and years >= classic,
         "licence": services.licence_record(loaded.person),
-        "todo": _todo(member, method, today),
+        "todo": _todo(member.person, member, method, today),
     }
 
 
-def _todo(member, method, today) -> dict:
+@register.simple_tag(takes_context=True)
+def person_home(context, soci):
+    """P-1123 (A): el «Què has de fer ara» de l'inici i, sense fitxa de soci, «Els meus pagaments».
+    Amb soci, el de `member_home`. Sense soci, només els càrrecs de la persona de la sessió: la
+    consulta filtra per aquesta persona, i «Paga ara» torna a comprovar que el càrrec és seu. Al
+    compte d'administrador, None."""
+    from apps.core.charges import euros
+    from apps.core.models import Charge
+
+    from ..fee_rules import local_today
+
+    if soci:
+        return {"todo": soci["todo"]}
+    person = session_person(context)
+    if person is None:
+        return None
+    paid = person.charges.filter(status=Charge.Status.PAID).order_by("-created_at", "-pk")
+    return {
+        "todo": _todo(person, None, None, local_today()),
+        "paid": [{"charge": c, "amount": euros(c.amount_cents)} for c in paid],
+    }
+
+
+def _todo(person, member, method, today) -> dict:
     """«Què has de fer ara» (T-DX-222; auditoria P0-2, F2 i F11): tots els càrrecs pendents o
     retornats, amb la mateixa regla que «Esborra el compte» (`unpaid_charges`), i les
     sol·licituds obertes (el canvi de tipus, la baixa i el suplement amb el venciment). La quota
     que es cobrarà per domiciliació no porta «Paga ara»: la domiciliació només és de quotes
     recurrents (decisió 017). Un retornat tampoc: el tresorer decideix el reintent o el pagament
-    alternatiu, i només llavors torna a «pendent» (05b, P-M05b-F i RN-M05b-14)."""
+    alternatiu, i només llavors torna a «pendent» (05b, P-M05b-F i RN-M05b-14). Sense soci
+    (P-1123), només els càrrecs de la persona."""
     from apps.core.charges import euros
     from apps.core.models import Charge
     from apps.payments.checkout import CARD_REVIEW, payment_status
@@ -99,12 +127,14 @@ def _todo(member, method, today) -> dict:
 
     K, RS = MemberRequest.Kind, MemberRequest.Status
     recurring = (AnnualFee.Kind.ANNUAL, AnnualFee.Kind.INSTALMENT)
-    charges = list(unpaid_charges(member.person).order_by("created_at", "pk"))
+    charges = list(unpaid_charges(person).order_by("created_at", "pk"))
     fees = {f.charge_id: f for f in AnnualFee.objects.filter(charge__in=charges)}
     supplements = set(
         member.requests.filter(kind=K.CHANGE_TYPE, supplement_fee__isnull=False).values_list(
             "supplement_fee_id", flat=True
         )
+        if member
+        else ()
     )
     rows = []
     for charge in charges:
@@ -130,6 +160,8 @@ def _todo(member, method, today) -> dict:
     payable = [r for r in rows if not (r["by_debit"] or r["returned"] or r["card_review"])]
     for row in rows:
         row["primary"] = bool(payable) and row is payable[0]
+    if member is None:
+        return {"charges": rows, "requests": [], "any": bool(rows)}
     open_requests = member.requests.filter(
         kind__in=(K.CHANGE_TYPE, K.LEAVE), status=RS.PENDING
     ).select_related("requested_type")
