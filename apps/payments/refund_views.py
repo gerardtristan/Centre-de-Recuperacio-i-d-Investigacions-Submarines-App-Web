@@ -1,0 +1,201 @@
+"""Devolucions del tresorer (ENC-002; T-M05b-13, T-M02-15 i T-M06-12; decisió 095, P-250).
+
+«Torna els diners» d'un pagament crida `refunds.refund`, amb la clau que porta el formulari
+(tornar-lo a enviar no fa una segona devolució). «Devolucions» llista les propostes del 02 i del
+06 i les devolucions pendents; «Fes la devolució» i «Descarta» van als serveis de cada mòdul, que
+tornen a comprovar permisos (AC18, LC7, B5) i regles. Les rutes demanen B5 amb edició; sense,
+«no trobat». El pagador només surt amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i
+P-251. No crida la factura rectificativa (D-47: la facturació és apagada)."""
+
+from operator import attrgetter
+from uuid import uuid4
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from apps.activities import cancellation
+from apps.activities.forms import EuroField
+from apps.activities.models import RefundProposal
+from apps.core.charges import euros
+from apps.core.models import Charge, Payment
+from apps.core.permissions import has_perm, permission_required
+from apps.licences import services as licences
+from apps.licences.models import LicenceRefundProposal
+
+from . import refunds
+from .models import RefundRequest
+from .payment_admin_views import NAMES
+from .providers.base import ProviderError
+
+KINDS = {  # tipus de la ruta → (model, estat obert, etiqueta, el càrrec)
+    "inscripcio": (
+        RefundProposal, RefundProposal.Status.PROPOSED, _("Inscripció"), attrgetter("charge"),
+    ),
+    "llicencia": (
+        LicenceRefundProposal, LicenceRefundProposal.Status.PROPOSED, _("Llicència"),
+        attrgetter("licence.charge"),
+    ),
+    "pendent": (
+        RefundRequest, RefundRequest.Status.PENDING, _("Devolució pendent"),
+        attrgetter("payment.charge"),
+    ),
+}  # fmt: skip
+REASON_HELP = _(
+    "Queda al registre d'activitat. No hi posis dades personals: el càrrec ja identifica el cas."
+)
+
+
+def _failed(error) -> str:
+    if isinstance(error, ValidationError):
+        return " ".join(error.messages)
+    if isinstance(error, ProviderError):
+        return gettext("El proveïdor no ha fet la devolució: queda pendent. Torna-ho a provar.")
+    return str(error)
+
+
+class RefundForm(forms.Form):
+    amount = EuroField(
+        label=_("Import que es torna"),
+        help_text=_("En euros. Com a màxim, el que queda per tornar."),
+    )
+    reason = forms.CharField(
+        label=_("Motiu"), widget=forms.Textarea(attrs={"rows": 3}), help_text=REASON_HELP,
+        error_messages={"required": _("Una devolució necessita el motiu.")},
+    )  # fmt: skip
+    key = forms.UUIDField(widget=forms.HiddenInput)
+
+
+@never_cache
+@permission_required(refunds.REFUND, write=True)
+@require_http_methods(["GET", "POST"])
+def refund_view(request, payment_id):
+    """La fitxa d'un pagament amb «Torna els diners» (ENC-002 a)."""
+    payment = get_object_or_404(
+        Payment.objects.select_related("charge__person").filter(cancellation__isnull=True),
+        pk=payment_id,
+    )
+    done = RefundRequest.objects.filter(payment=payment).order_by("-created_at", "-pk")
+    left = payment.amount_cents - sum(
+        r.amount_cents for r in done if r.status != RefundRequest.Status.DISCARDED
+    )
+    form = RefundForm(request.POST or None, initial={"key": uuid4(), "amount": left})
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            refund = refunds.refund(
+                payment, data["amount"], reason=data["reason"], key=data["key"], by=request.user
+            )
+        except (ValidationError, ProviderError) as error:
+            form.add_error(None, _failed(error))
+        else:
+            messages.success(
+                request,
+                gettext("Devolució feta: %(amount)s.") % {"amount": euros(refund.amount_cents)},
+            )
+            return redirect("administration:payments_refund", payment_id=payment.pk)
+    context = {
+        "payment": payment,
+        "payer": payment.charge.person if has_perm(request.user, NAMES) else None,
+        "amount": euros(payment.amount_cents),
+        "left": euros(left),
+        "open": left > 0 and payment.charge.status == Charge.Status.PAID,
+        "done": [{"refund": r, "amount": euros(r.amount_cents)} for r in done],
+        "form": form,
+    }
+    return render(request, "payments/refund.html", context)
+
+
+def _row(kind, obj, names):
+    charge = KINDS[kind][3](obj)
+    return {
+        "kind": kind,
+        "label": KINDS[kind][2],
+        "obj": obj,
+        "charge": charge,
+        "amount": euros(obj.amount_cents),
+        "payer": charge.person if names else None,
+    }
+
+
+@never_cache
+@permission_required(refunds.REFUND, write=True)
+@require_GET
+def refunds_view(request):
+    """La llista «Devolucions» (ENC-002 b): propostes i devolucions pendents."""
+    names = has_perm(request.user, NAMES)
+    enrolments = RefundProposal.objects.filter(status=RefundProposal.Status.PROPOSED)
+    licence_rows = LicenceRefundProposal.objects.filter(
+        status=LicenceRefundProposal.Status.PROPOSED
+    )
+    pending = RefundRequest.objects.filter(status=RefundRequest.Status.PENDING)
+    proposals = [
+        _row("inscripcio", p, names) for p in enrolments.select_related("charge__person")
+    ] + [
+        _row("llicencia", p, names) for p in licence_rows.select_related("licence__charge__person")
+    ]
+    proposals.sort(key=lambda row: row["obj"].created_at, reverse=True)
+    requests = [
+        _row("pendent", r, names)
+        for r in pending.select_related("payment__charge__person").order_by("-created_at")
+    ]
+    p, r = len(proposals), len(requests)
+    tables = [
+        (ngettext("%d proposta de devolució", "%d propostes de devolució", p) % p, proposals),
+        (ngettext("%d devolució pendent", "%d devolucions pendents", r) % r, requests),
+    ]
+    context = {"proposals": proposals, "requests": requests, "tables": tables, "names": names}
+    return render(request, "payments/refunds.html", context)
+
+
+class DecisionForm(forms.Form):
+    reason = forms.CharField(
+        label=_("Motiu"), required=False, widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=REASON_HELP,
+    )  # fmt: skip
+
+
+def _decide(kind, obj, *, refund: bool, reason: str, by):
+    """Crida el servei del mòdul de cada tipus; tots tornen a comprovar permisos i regles."""
+    if kind == "inscripcio":
+        return cancellation.decide_refund(obj, approve=refund, note=reason, by=by)
+    if kind == "llicencia":
+        return licences.decide_refund(obj, approve=refund, note=reason, actor=by)
+    if refund:  # el reintent d'una devolució pendent, amb la seva clau i el seu motiu
+        return refunds.refund(obj.payment, obj.amount_cents, reason=obj.reason, key=obj.key, by=by)
+    return refunds.discard(obj, reason=reason, by=by)
+
+
+@never_cache
+@permission_required(refunds.REFUND, write=True)
+@require_http_methods(["GET", "POST"])
+def refund_decision_view(request, kind, pk):
+    """«Fes la devolució» o «Descarta» d'una proposta o d'una devolució pendent."""
+    if kind not in KINDS:
+        raise Http404
+    model, open_status, *_rest = KINDS[kind]
+    obj = get_object_or_404(model, pk=pk, status=open_status)
+    form = DecisionForm(request.POST or None)
+    action = request.POST.get("accio")
+    if request.method == "POST" and action in ("fes", "descarta") and form.is_valid():
+        try:
+            _decide(
+                kind, obj, refund=action == "fes", reason=form.cleaned_data["reason"],
+                by=request.user,
+            )  # fmt: skip
+        except (ValidationError, ProviderError, licences.LicenceRequestError) as error:
+            form.add_error("reason", _failed(error))
+        else:
+            done = gettext("Devolució feta: %(amount)s.") % {"amount": euros(obj.amount_cents)}
+            if action == "descarta":
+                done = gettext("Descartada. No s'ha tornat cap diner.")
+            messages.success(request, done)
+            return redirect("administration:payments_refunds")
+    row = _row(kind, obj, has_perm(request.user, NAMES))
+    return render(request, "payments/refund_decision.html", {"row": row, "form": form})
