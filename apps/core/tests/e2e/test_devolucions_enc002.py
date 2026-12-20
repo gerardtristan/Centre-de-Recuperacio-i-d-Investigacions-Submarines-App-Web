@@ -48,7 +48,7 @@ def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enr
     page.get_by_role("button", name="Fes la devolució").click()  # sense motiu
     expect(page.get_by_role("alert")).to_contain_text("Cal una nota que expliqui la decisió.")
     review("devolucio-sense-motiu")
-    page.get_by_label("Motiu").fill("Devolució acordada (motiu inventat)")
+    page.get_by_label("Motiu de la devolució").fill("Devolució acordada (motiu inventat)")
     page.get_by_role("button", name="Fes la devolució").click()
 
     expect(page.get_by_role("status")).to_contain_text("Devolució feta")
