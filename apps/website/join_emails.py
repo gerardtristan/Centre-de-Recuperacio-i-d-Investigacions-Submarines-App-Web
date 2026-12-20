@@ -42,7 +42,7 @@ def on_email_verified(sender, *, account, request=None, **kwargs):
 
     if not business_settings.get(ENABLED) or account.kind != Account.Kind.PERSONAL:
         return
-    if members.is_member(account.person):
+    if members.has_membership(account.person):
         return
     mail.queue_email(
         WELCOME, to=account.login, person=account.person, context={"join_url": _join_url()}
@@ -67,7 +67,7 @@ def send_followups(*, now=None) -> int:
     sent = 0
     for subscription in due:
         person = newsletter._member_person(subscription.email)
-        if person is None or members.is_member(person):
+        if person is None or members.has_membership(person):
             continue
         with transaction.atomic():
             mail.queue_email(
