@@ -49,6 +49,7 @@ from .models import (
 from .returns import max_attempts
 
 MANAGE = "payments.remittances"  # B3 (M05b-4)
+TO_SEND = (DirectDebitRemittance.Status.DRAFT, DirectDebitRemittance.Status.NOTIFIED)
 PRENOTIFICATION_DAYS = "payments.prenotification_days"  # VC-16 (S-M05b-06)
 PRENOTIFICATION_TEMPLATE = "avis-previ-remesa"
 IN_FLIGHT = attempts.IN_FLIGHT
@@ -143,6 +144,15 @@ def preview(collection_date: date) -> Preview:
         else:
             result.included.append((fee, mandate))
     return result
+
+
+def to_send_count(account) -> int:
+    """Cua de feina de l'Inici: les remeses de la pantalla de remeses que encara no s'han enviat
+    al banc (esborrany amb avisos per enviar, o avisada). Sense B3, 0: el comptador no diu res
+    que la llista no digui."""
+    if not has_perm(account, MANAGE):
+        return 0
+    return DirectDebitRemittance.objects.filter(status__in=TO_SEND).count()
 
 
 @requires_charges("build_remittance")  # CA-M05b-16: amb el nivell 1, cap remesa
