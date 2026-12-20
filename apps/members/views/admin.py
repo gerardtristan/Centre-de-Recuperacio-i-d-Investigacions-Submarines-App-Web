@@ -271,8 +271,8 @@ IDENTITY_LABELS = {
 
 
 @never_cache
+@permission_required(final.PERMISSION)  # abans del mètode: sense P18, «no trobat», mai 405
 @require_POST
-@permission_required(final.PERMISSION)
 def cluber_undo_view(request, pk):
     """Desfà la importació final, amb motiu (CA-M01-108); el servei ho torna a comprovar tot."""
     batch = get_object_or_404(ImportBatch, pk=pk, kind=ImportBatch.Kind.CLUBER)
