@@ -104,3 +104,35 @@ def test_the_treasurer_attaches_and_marks_the_invoice(
     page.goto(f"{live_server.url}{reverse('administration:expenses_without_invoice')}")
     expect(page.get_by_text("Factura il·legible")).to_be_visible()
     review("despeses-sense-factura-illegible")
+
+
+def test_the_treasurer_manages_suppliers_and_categories(
+    page, live_server, transactional_db, review
+):
+    """ENC-009 (a), D-09: en una instal·lació nova no hi ha cap proveïdor; el tresorer en crea un,
+    el corregeix i el desactiva, i crea una categoria (MG14)."""
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:expense_catalogues')}")
+    expect(page.get_by_role("heading", name="Proveïdors i categories")).to_be_visible()
+    expect(page.get_by_text("Encara no hi ha cap proveïdor.")).to_be_visible()
+    page.get_by_label("Nom").first.fill("Nàutica Inventada SL")
+    page.get_by_role("button", name="Crea el proveïdor").click()
+    expect(page.get_by_text("Desat.")).to_be_visible()
+    page.get_by_label("Nom").last.fill("Lloguer de sala")
+    page.get_by_role("button", name="Crea la categoria").click()
+    expect(page.get_by_role("table", name="8 categories")).to_contain_text("Lloguer de sala")
+    # Des de dalt: amb la pàgina a «#categories», la capçalera fixa de la primera taula la tapa.
+    page.goto(f"{live_server.url}{reverse('administration:expense_catalogues')}")
+    review("proveidors-i-categories")
+
+    page.get_by_role("link", name=re.compile(r"^Corregeix\W+Nàutica")).click()
+    expect(page.get_by_role("heading", name="Corregeix «Nàutica Inventada SL»")).to_be_visible()
+    page.get_by_label("NIF o CIF").fill("B00000000")
+    review("proveidor-corregeix")
+    page.get_by_role("button", name="Desa els canvis").click()
+    page.get_by_role("button", name=re.compile(r"^Desactiva\W+Nàutica")).click()
+    expect(page.get_by_role("table", name="1 proveïdor")).to_contain_text("Inactiu")
+    supplier = Supplier.objects.get()
+    assert (supplier.tax_id, supplier.active) == ("B00000000", False)

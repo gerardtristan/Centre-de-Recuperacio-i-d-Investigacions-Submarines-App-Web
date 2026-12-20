@@ -448,6 +448,7 @@ MAP = {
     ),
     "test_despeses.py": (
         "apps/expenses/views.py",
+        "apps/expenses/catalogues.py",
         "apps/expenses/admin_urls.py",
         "templates/expenses/*",
     ),
