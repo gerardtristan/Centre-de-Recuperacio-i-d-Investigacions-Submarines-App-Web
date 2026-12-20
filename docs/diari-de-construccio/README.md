@@ -944,3 +944,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-006a](ENC-006a.md) | Inventari de peces del material: alta, edició, estat, baixa amb motiu i historial (ENC-006, punt a; MT3) | 20/12/2026 23:43 | 6b2a0045 | 11 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-006b](ENC-006b.md) | Material dels participants: assignar, lliurar, retornar i no fet servir (ENC-006, punt b; MT6, MT7 i MT10) | 20/12/2026 23:56 | 99634068 | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
