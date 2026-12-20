@@ -355,7 +355,10 @@ ENTRIES = (
     (
         "administration:equipment_assignments",
         _("Material dels participants"),
-        ("administration:equipment_activity_assignments",),
+        (
+            "administration:equipment_activity_assignments",
+            "administration:equipment_rental_list",  # ENC-006 (d): s'obre des de l'activitat
+        ),
     ),  # ENC-006 (b); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_reviews",
