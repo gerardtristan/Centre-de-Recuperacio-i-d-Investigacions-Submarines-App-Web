@@ -920,3 +920,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
 | [T-DX-334](T-DX-334.md) | Inici d'administració: la cua de feina de la secretaria i del tresorer | 19/12/2026 22:12 | 5a9f625d | e2e nova | [A comprovar] |
 | [T-DX-335](T-DX-335.md) | Inici d'administració: la cua de feina del president | 19/12/2026 23:30 | 64dc2fcc | e2e nova | [A comprovar] |
+| [T-DX-336](T-DX-336.md) | Safata d'avisos: la peça i els wireframes del soci i de l'administració | 19/12/2026 23:58 | 8b6ece30 | e2e nova | [A comprovar] |
