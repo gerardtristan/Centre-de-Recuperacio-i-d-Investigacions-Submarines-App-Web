@@ -59,7 +59,9 @@ class UsageRateForm(forms.Form):
         decimal_places=2, localize=True,
     )  # fmt: skip
     des_de = forms.DateField(label=gettext_lazy("Vigent des del"), widget=DATE)
-    nota = forms.CharField(label=gettext_lazy("Nota"), widget=forms.Textarea(attrs={"rows": 2}))
+    nota = forms.CharField(
+        label=gettext_lazy("Motiu del canvi"), widget=forms.Textarea(attrs={"rows": 2})
+    )
 
 
 def _csv(name, headers, rows) -> HttpResponse:
