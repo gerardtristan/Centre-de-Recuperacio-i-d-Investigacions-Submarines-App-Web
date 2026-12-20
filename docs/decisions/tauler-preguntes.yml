@@ -1793,6 +1793,16 @@ noves:
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
     data: 2026-12-18
+  P-1126:
+    opcions:
+      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa de 7 a 5 entrades), sense canviar cap permís."
+      B: "Només «Despesa nova» passa a ser un botó dins del llistat «Despeses»; «Despeses sense factura» es queda com a entrada."
+      C: "Es queda com està (7 entrades)."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Són tres vistes d'una mateixa feina (mirar, afegir i completar despeses) i és el mateix criteri que ja s'ha aplicat a Persones, Cobraments i Web: menys entrades al menú i la feina en un sol lloc. Es pot desfer, perquè només és navegació.
+    data: 2026-12-21
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
