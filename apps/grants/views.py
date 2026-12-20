@@ -24,7 +24,11 @@ Després de presentar-la (T-M09A-20; P-M09A-E a G; AJ6, AJ8, AJ9 i AJ13): tancar
 «denegada» o «justificada», desfer l'últim canvi (administrador), copiar-la a una altra
 convocatòria, els requeriments d'esmena, la pròrroga i l'ingrés. Concedir-la o denegar-la amb la
 resolució (T-M09A-20b; AJ5), que es desa xifrada i només obren AJ12 (P-1040). Sense el permís (o,
-la Junta, si no és seva), «no trobat» abans de mirar el formulari."""
+la Junta, si no és seva), «no trobat» abans de mirar el formulari.
+
+Despeses lligades (ENC-009 a3; D-35; AJ7): la fitxa les llista (AJ7, també en consulta) i el
+tresorer i l'administrador en lliguen i en donen de baixa (AJ7 per escriure; la Junta només les
+consulta). `justification` torna a comprovar el permís, l'estat i els límits."""
 
 import datetime
 
@@ -45,7 +49,7 @@ from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
 
-from . import income, package, requirements, services
+from . import income, justification, package, requirements, services
 from .calendar import calendar
 from .forms import (
     AnswerForm,
@@ -55,16 +59,24 @@ from .forms import (
     DenyForm,
     DueForm,
     EligibilityForm,
+    ExpenseLinkForm,
     ExtensionForm,
     GrantForm,
     IncomeForm,
+    LinkRequirementForm,
     ReasonForm,
     RequirementForm,
     SubmitForm,
     UndoForm,
 )
 from .justification import JUSTIFY
-from .models import ApplicationDocument, GrantApplication, GrantCall, GrantRequirement
+from .models import (
+    ApplicationDocument,
+    GrantApplication,
+    GrantCall,
+    GrantExpenseLink,
+    GrantRequirement,
+)
 
 VIEW = "grants.view"  # AJ3
 S = GrantApplication.Status
@@ -358,6 +370,8 @@ AFTER_SUBMISSION = {
     "income": income.INCOME,  # AJ6
     "grant": services.RESOLVE,  # AJ5 (T-M09A-20b)
     "deny": services.RESOLVE,
+    "link": JUSTIFY,  # AJ7 (ENC-009 a3): la Junta només el té en consulta
+    "unlink": JUSTIFY,
 }
 
 
@@ -371,6 +385,8 @@ DONE = {
     "income": gettext_lazy("Ingrés registrat."),
     "grant": gettext_lazy("Sol·licitud concedida."),
     "deny": gettext_lazy("Sol·licitud denegada."),
+    "link": gettext_lazy("Despesa lligada a l'ajut."),
+    "unlink": gettext_lazy("Despesa donada de baixa de l'ajut."),
 }
 
 
@@ -421,6 +437,21 @@ def _post_after_submission(request, application, action):
         done = services.resolve(application, to_status, uploaded=uploaded, by=by, **fields)
         if getattr(done, "granted_over_requested", False):  # CA-M09A-07: un avís, no un bloqueig
             messages.warning(request, _("L'import concedit és més alt que el demanat."))
+    elif action == "link":
+        fields = _cleaned(ExpenseLinkForm(data, application=application))
+        justification.link_expense(
+            application,
+            fields["expense"],
+            fields["amount_cents"],
+            by=by,
+            requirement=fields["requirement"],
+        )
+    elif action == "unlink":
+        link = get_object_or_404(
+            GrantExpenseLink, pk=data.get("enllac") or None, application=application
+        )
+        fields = _cleaned(LinkRequirementForm(data, application=application))
+        justification.unlink_expense(link, by=by, requirement=fields["requirement"])
     else:
         income.record_grant_income(application, **_cleaned(IncomeForm(data)), by=by)
     messages.success(request, DONE[action])
@@ -488,7 +519,25 @@ def _after_submission_context(user, application, perms):
     submitted = status in requirements.WITH_REQUIREMENTS
     granted = status in (S.GRANTED, S.JUSTIFIED)
     can_amend = submitted and can(requirements.AMENDMENTS)
+    can_link = granted and can(JUSTIFY)
+    links = []
+    if has_perm(user, JUSTIFY, permissions=perms):  # AJ7, també en consulta (la Junta)
+        links = [
+            {
+                "item": item,
+                "amount": euros(item.amount_cents),
+                "unlink_form": LinkRequirementForm(
+                    application=application, auto_id=f"baixa-{item.pk}-%s"
+                ),
+            }
+            for item in application.expense_links.select_related("expense__supplier")
+        ]
     return {
+        "expense_links": links,
+        "can_link": can_link,
+        "link_form": ExpenseLinkForm(application=application, auto_id="lliga-%s")
+        if can_link
+        else None,
         "requirements": [
             {
                 "item": item,

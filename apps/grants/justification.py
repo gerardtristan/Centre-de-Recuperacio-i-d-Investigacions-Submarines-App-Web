@@ -45,6 +45,22 @@ def _check_status(application, requirement):
     return requirement
 
 
+def eligible_expenses(application):
+    """Les despeses que la fitxa ofereix per lligar (ENC-009 a3): del departament de l'ajut, dins
+    el període subvencionable, no anul·lades i encara no lligades a aquesta sol·licitud. Només per
+    llegir: `link_expense` ho torna a comprovar tot, també la suma imputada."""
+    call = application.call
+    found = Expense.objects.filter(department_id=application.department_id).exclude(
+        status=Expense.Status.ANNULLED
+    )
+    if call.eligible_expenses_from:
+        found = found.filter(invoice_date__gte=call.eligible_expenses_from)
+    if call.eligible_expenses_to:
+        found = found.filter(invoice_date__lte=call.eligible_expenses_to)
+    linked = application.expense_links.filter(removed_at__isnull=True).values("expense_id")
+    return found.exclude(pk__in=linked).select_related("supplier").order_by("-invoice_date", "-pk")
+
+
 @transaction.atomic
 def link_expense(application, expense, amount_cents, *, by, requirement=None) -> GrantExpenseLink:
     """`grants.link_expense` (CA-M09A-09, 10 i 21)."""
