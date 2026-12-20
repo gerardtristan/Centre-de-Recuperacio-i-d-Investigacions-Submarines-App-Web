@@ -915,6 +915,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-01](CAT-01.md) | Catàleg de funcionalitats, historial des de l'1/12, mancances i encàrrecs (docs; P-1200, P-1201) | 19/12/2026 20:41 | cf271a9b | document | [A comprovar] |
 | [CAT-02](CAT-02.md) | Catàleg al detall: 364 funcions en sis àrees, connexions, índex per perfil (docs; P-1202, P-1203) | 19/12/2026 21:13 | (aquest commit) | document | [A comprovar] |
 | [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
+| [CAT-05](CAT-05.md) | Instruccions de l'actualitza: el D2 tal com és i què fer si torna a fallar l'e2e «fer-se soci» (docs) | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
