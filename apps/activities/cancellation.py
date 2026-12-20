@@ -204,7 +204,7 @@ def decide_refund(proposal, *, approve: bool, note: str, by) -> RefundProposal:
     permissions.require(by, permissions.REFUND_EXECUTE)
     note = (note or "").strip()
     if not note:
-        raise ValidationError(_("Cal una nota que expliqui la decisió."))
+        raise ValidationError(_("Cal un motiu que expliqui la decisió."))
     if proposal.status != RefundProposal.Status.PROPOSED:
         raise ValidationError(_("Aquesta proposta de devolució ja està decidida."))
     request = None
