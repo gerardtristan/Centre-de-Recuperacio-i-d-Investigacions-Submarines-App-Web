@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). T-M09A-20: tancar-la des de denegada o justificada (AJ8), desfer l'últim canvi (AJ9, administrador), copiar-la (AJ4), requeriments i pròrroga (AJ13; la Junta, només les seves) i l'ingrés (AJ6): la vista comprova el permís abans del formulari i respon «no trobat». T-M09A-20b: concedida o denegada amb la resolució (AJ5; la Junta, només les seves), pujada per POST multipart, comprovada (tipus i mida) i desada xifrada; l'enllaç de descàrrega només surt amb AJ12 (P-1040: tresorer i junta, no l'administrador) i la vista `private_file` ho torna a comprovar i ho registra. #}
+{# T-M09A-19 (AJ3; CA4 i CA5; P-M09A-A a C; RN-M09A-01 a 03): la fitxa d'una sol·licitud amb l'estat, la història, els documents requerits i els canvis d'estat fins a «presentada». Sense wireframe propi; només components existents. Seguretat: AJ3 per veure-la (sense, «no trobat»); marcar documents, afegir-ne i canviar l'estat demanen AJ4 sobre la sol·licitud (la Junta, només les seves), per POST amb CSRF, i els serveis ho tornen a comprovar («no trobat»). Amagar un botó no és cap control. Cap dada personal de socis ni participants: només el responsable i qui ha fet cada canvi. La còpia del que s'ha presentat no es puja: encara no hi ha cap lloc privat per guardar-la (D2). T-M09A-20: tancar-la des de denegada o justificada (AJ8), desfer l'últim canvi (AJ9, administrador), copiar-la (AJ4), requeriments i pròrroga (AJ13; la Junta, només les seves) i l'ingrés (AJ6): la vista comprova el permís abans del formulari i respon «no trobat». T-M09A-20b: concedida o denegada amb la resolució (AJ5; la Junta, només les seves), pujada per POST multipart, comprovada (tipus i mida) i desada xifrada; l'enllaç de descàrrega només surt amb AJ12 (P-1040: tresorer i junta, no l'administrador) i la vista `private_file` ho torna a comprovar i ho registra. ENC-009 (a3; D-35): les despeses lligades es veuen amb AJ7 (també en consulta, la Junta); lligar-ne i donar-ne de baixa demanen AJ7 per escriure (tresorer i administrador), la vista ho comprova abans del formulari («no trobat») i `justification` torna a mirar el permís, l'estat, el departament, el període i la suma imputada. Cap IBAN ni document de la despesa: només el proveïdor, la descripció, la factura i l'import. #}
 {% block title %}{% blocktranslate with ref=application.pk %}Sol·licitud núm. {{ ref }}{% endblocktranslate %} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -212,6 +212,56 @@
           {% include "accounts/_camp.html" with field=income_form.value_date %}
           <p class="ajuda">{% translate "Una bestreta i el saldo són dos ingressos. El document és la resolució de la concessió." %}</p>
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if expense_links or can_link %}
+    <section class="targeta" aria-labelledby="titol-despeses">
+      <h2 id="titol-despeses">{% translate "Despeses lligades" %}</h2>
+      <table class="taula">
+        <caption>{% translate "Les vigents entren al paquet de justificació. Una baixa es conserva." %}</caption>
+        <thead><tr><th scope="col">{% translate "Despesa" %}</th><th scope="col">{% translate "Factura" %}</th><th scope="col">{% translate "Import imputat" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_link %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
+        <tbody>
+          {% for row in expense_links %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ row.item.expense.supplier }} · {{ row.item.expense.description }}</th>
+              <td data-etiqueta="{% translate 'Factura' %}">{{ row.item.expense.invoice_number|default:"—" }}, {{ row.item.expense.invoice_date|date:"d/m/Y" }}</td>
+              <td data-etiqueta="{% translate 'Import imputat' %}"><span class="import">{{ row.amount }}</span></td>
+              <td data-etiqueta="{% translate 'Estat' %}">{% if row.item.removed_at %}<span class="estat estat-avis"><span aria-hidden="true">✕</span> {% blocktranslate with day=row.item.removed_at|date:"d/m/Y" %}Donada de baixa el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>{% endif %}</td>
+              {% if can_link %}
+                <td class="cel-accions">
+                  {% if not row.item.removed_at %}
+                    {% if application.status == "justified" %}
+                      <details class="altes-rebuig">
+                        <summary class="boto boto-petit">{% translate "Dona-la de baixa…" %}<span class="visualment-amagat"> {{ row.item.expense.description }}</span></summary>
+                        <form class="formulari" method="post" novalidate>
+                          {% csrf_token %}<input type="hidden" name="action" value="unlink"><input type="hidden" name="enllac" value="{{ row.item.pk }}">
+                          {% include "accounts/_camp.html" with field=row.unlink_form.requirement %}
+                          <div class="accions"><button class="boto" type="submit">{% translate "Dona-la de baixa" %}</button></div>
+                        </form>
+                      </details>
+                    {% else %}
+                      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="unlink"><input type="hidden" name="enllac" value="{{ row.item.pk }}"><button class="boto boto-petit" type="submit">{% translate "Dona-la de baixa" %}<span class="visualment-amagat"> {{ row.item.expense.description }}</span></button></form>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr><td colspan="{% if can_link %}5{% else %}4{% endif %}">{% translate "Encara no n'hi ha cap: el paquet de justificació sortiria buit." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if can_link %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="link">
+          <h3>{% translate "Lliga una despesa" %}</h3>
+          {% include "accounts/_camp.html" with field=link_form.expense %}
+          {% include "accounts/_camp.html" with field=link_form.amount_cents %}
+          {% if application.status == "justified" %}{% include "accounts/_camp.html" with field=link_form.requirement %}{% endif %}
+          <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Lliga la despesa" %}</button></div>
         </form>
       {% endif %}
     </section>

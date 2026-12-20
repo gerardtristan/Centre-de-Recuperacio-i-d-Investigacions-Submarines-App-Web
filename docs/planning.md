@@ -718,7 +718,8 @@ Cap altra app escriu als models del M01: tot passa per aquests serveis (CLAUDE.m
 **Ofereix**
 | Servei | Entrada | Sortida | Errors | Qui el fa servir |
 |---|---|---|---|---|
-| `members.is_member(person, on=date)` | persona, data | `bool` (actiu o impagat a la data) | — | 02, 06, 07 |
+| `members.is_member(person, on=date)` | persona, data | `bool` (actiu a la data; l'impagat no, [125](decisions/125-impagat-no-compta-com-a-soci.md)) | — | 02, 06 |
+| `members.has_membership(person, on=date)` | persona, data | `bool` (actiu o impagat a la data, [125](decisions/125-impagat-no-compta-com-a-soci.md)) | — | 07 |
 | `members.get_member_summary(person)` | persona | número, tipus, estat, vàlid fins a | `NotAMember` | 04, 05a, 05b, 08 |
 | `members.on_fee_paid(annual_fee_id)` | quota | passa de pendent a actiu i emet carnet; si és impagat, avisa el tresorer. **Precisió ([079](decisions/079-respostes-del-responsable-al-grup-a-de-t-m00-i-t-m01.md), 11/11/2026):** val RN-M01-89 de l'[addenda](#M01-addenda-079): actiu sense carnet, se n'emet un; impagat, correu a qui pot editar les quotes; baixa, sense error, amb registre i llista de revisió del tresorer | `InvalidTransition` (079: mai per l'estat del soci) | 05b, 04 (en conciliar) |
 | `members.on_fee_returned(annual_fee_id)` | quota | avisa el tresorer (l'impagat continua sent manual, 040) | — | 05b |
