@@ -189,9 +189,10 @@ def test_logout_from_the_menu_is_a_post_with_csrf(make_admin):  # noqa: F811
 def test_admin_home_lists_the_same_entries_as_the_menu(login_as, make_admin):  # noqa: F811
     """L'inici de l'administració fa servir el mateix menú: cap llista d'enllaços a part, i cap
     botó sense estil (T-M01-45, punt 4)."""
-    response = login_as(make_admin("treasurer"), AREA_ADMIN).get(reverse("administration:home"))
+    # L'administrador conserva les targetes; el tresorer i la secretaria tenen la cua (T-DX-334).
+    response = login_as(make_admin("administrator"), AREA_ADMIN).get(reverse("administration:home"))
     html = response.content.decode()
-    # La safata «Per revisar» (P0-6a) són tasques, no el menú: es compara només la graella.
+    # La cua de feina («Per fer ara») són tasques, no el menú: es compara només la graella.
     main = re.search(r'<div class="graella-targetes inici-admin">.*?</div>\s', html, re.S)[0]
     loose = {reverse(name) for name in SOLTS}  # T-DX-144: les soltes no són de cap grup
     in_menu = [url for url in menu_links(response)[1:] if url not in loose]  # tot menys «Inici»

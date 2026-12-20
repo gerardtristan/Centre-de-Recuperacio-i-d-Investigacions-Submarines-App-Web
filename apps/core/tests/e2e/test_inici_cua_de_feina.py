@@ -1,0 +1,86 @@
+"""T-DX-334 (fase C del mapa de funcions per perfil; P-1121 A): l'Inici d'administració de la
+secretaria i del tresorer és la seva cua de feina, no el menú repetit. Captures a 1280 i 390 px i,
+a 320 px, sense desbordament. Només dades inventades."""
+
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+from apps.core.models import LegalText
+from apps.members.tests.test_admissions import a_person, a_request
+from apps.payments.models import ProviderEvent
+from apps.website.models import ContactMessage, ContactReason
+
+from .conftest import login_admin, make_admin
+
+pytestmark = pytest.mark.e2e
+
+
+def tray(page):
+    return page.get_by_role("region", name="Per fer ara")
+
+
+def test_the_secretary_home_is_her_queue_and_each_figure_opens_its_list(
+    page, live_server, texts, review
+):
+    a_request(a_person("Pendent", "Una"))
+    a_request(a_person("Pendent", "Dues"))
+    privacy, _ = LegalText.objects.get_or_create(
+        kind="privacy", version=1, defaults={"content": "Política inventada"}
+    )
+    ContactMessage.objects.create(
+        reason=ContactReason.objects.get(name="Quotes"),
+        name="Laia Inventada",
+        email="visitant.inventat@example.org",
+        body="Quan es paga la quota d'enguany?",
+        privacy_text=privacy,
+    )
+    secretary = make_admin("secretaria.prova", "secretary")
+    login_admin(page, live_server.url, secretary.login)
+    expect(page.get_by_role("heading", name="Administració del C.R.I.S.")).to_be_visible()
+    expect(tray(page).get_by_role("link")).to_have_text(
+        ["2 altes pendents", "1 missatge de contacte nou"]
+    )
+    # El menú ja no es repeteix en targetes: és a la barra lateral.
+    expect(page.locator(".inici-admin")).to_have_count(0)
+    # Accions habituals: el que la secretaria comença, a un clic.
+    shortcuts = page.get_by_role("region", name="Accions habituals")
+    expect(shortcuts.get_by_role("link")).to_have_text(["Llistat de socis", "Alta presencial"])
+    review("inici-secretaria")
+
+    shortcuts.get_by_role("link", name="Alta presencial").click()
+    expect(page).to_have_title(re.compile("^Alta presencial"))
+    page.go_back()
+    tray(page).get_by_role("link", name="2 altes pendents").click()
+    expect(page).to_have_title(re.compile("^Altes pendents"))
+    expect(page.get_by_text("Pendent Una")).to_be_visible()
+    expect(page.get_by_text("Pendent Dues")).to_be_visible()
+
+
+def test_the_treasurer_home_has_her_figures(page, live_server, transactional_db, review):
+    ProviderEvent.objects.create(
+        provider_code="fake", payload_hash="1" * 64, result=ProviderEvent.Result.TO_REVIEW
+    )
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    expect(tray(page).get_by_role("link")).to_have_text(["1 notificació sense intent"])
+    expect(page.locator(".inici-admin")).to_have_count(0)
+    review("inici-tresorer")
+
+
+def test_an_empty_queue_says_so_without_links(page, live_server, transactional_db, review):
+    treasurer = make_admin("tresoreria.buida", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    expect(tray(page).get_by_text("Res pendent ara.")).to_be_visible()
+    expect(tray(page).get_by_role("link")).to_have_count(0)
+    review("inici-buit")
+
+
+def test_the_president_has_the_joins_and_changes(page, live_server, transactional_db, review):
+    """T-DX-335: el president veu les altes i els canvis que decideix (encara amb targetes)."""
+    a_request(a_person("Pendent", "Presidència"))
+    president = make_admin("presidencia.prova", "president")
+    login_admin(page, live_server.url, president.login)
+    expect(tray(page).get_by_role("link")).to_have_text(["1 alta pendent"])
+    review("inici-president")

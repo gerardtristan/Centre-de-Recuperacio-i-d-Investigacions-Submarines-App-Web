@@ -53,7 +53,7 @@ def test_treasurer_sees_the_movement_and_the_balance(page, live_server, transact
     treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, treasurer.login)
-    page.get_by_role("main").get_by_role("link", name="Comptes i saldos", exact=True).click()
+    menu_entry(page, "Comptes i saldos").click()  # T-DX-334: l'Inici ja no repeteix el menú
     expect(page.get_by_role("heading", name="Comptes i saldos")).to_be_visible()
     expect(page.get_by_role("row", name=transit.name)).to_contain_text("125,00 €")
     expect(page.get_by_role("row", name="Caixa")).to_contain_text("0,00 €")

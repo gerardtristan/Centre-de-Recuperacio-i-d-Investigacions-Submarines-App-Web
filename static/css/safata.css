@@ -1,0 +1,67 @@
+/* Safata d'avisos (T-DX-336, ENC-003; P-1200 = A, 19/12/2026; design-system §6.36). Un avís és un missatge del
+   club al compte, dins la plataforma: un per compte, llegit o no, i marcar-lo com a llegit no l'esborra.
+   Es construeix amb el que ja hi ha: la píndola i el punt de Baliza (baliza.css), l'avís desplegable i la
+   seva marca «Nou» / «Llegit» d'Apoderado (apoderado.css), `avis` i `estat`. Aquí només hi ha el que faltava:
+   el comptador, la targeta de l'Inici i la fila compacta. El comptador no existeix si no hi ha avisos sense
+   llegir: ni «0», ni punt, ni text per al lector de pantalla. */
+.safata { display: grid; gap: var(--e-3); }
+.safata-capcalera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-4); }
+.safata-capcalera h2, .safata-capcalera h3 { margin: 0; }
+/* El comptador: la píndola de Baliza, més petita i sense marge, perquè càpiga dins d'una entrada del menú. */
+.safata-comptador {
+  margin: 0; padding: 0 var(--e-2); justify-content: center; gap: var(--e-1);
+  font-size: var(--t-xs); font-variant-numeric: tabular-nums;
+}
+.safata-llista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+/* La fila compacta de l'Inici: tota la fila és l'enllaç a la safata (un sol enllaç, cap botó a dins). */
+.safata-fila {
+  display: grid; gap: var(--e-1); align-content: center;
+  min-block-size: var(--tactil); padding: var(--e-2) var(--e-4); border-radius: var(--r-l);
+  background: var(--c-fons); border-inline-start: var(--v-activa) solid var(--c-accent);
+  color: inherit; text-decoration: none;
+}
+.safata-fila:hover { background: var(--c-pindola); }
+.safata-fila-t { min-inline-size: 0; font-weight: var(--p-semi); overflow-wrap: anywhere; }
+/* La data i «Nou» sempre a la mateixa línia, sota el títol: la fila no canvia de forma amb la longitud del títol. */
+.safata-fila-meta { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-xs); color: var(--c-text-2); }
+.safata-buit { margin: 0; color: var(--c-text-2); }
+.safata .avis { margin: 0; }
+.safata .accions { margin: 0; }
+/* Wireframe: les cinc situacions una al costat de l'altra i, al mòbil, una a sota de l'altra. */
+.safata-estats { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.safata-estats > * { min-inline-size: 0; }
+.safata-estat { display: grid; gap: var(--e-2); align-content: start; margin: 0; }
+.safata-estat figcaption { font-size: var(--t-s); color: var(--c-text-2); }
+/* Wireframe de l'entrada del menú: una llista d'exemple, no el menú de debò. */
+.safata-menu { list-style: none; margin: 0; padding: var(--e-2); display: grid; gap: var(--e-1); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie); }
+.safata-menu li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-block-size: var(--tactil); padding: var(--e-1) var(--e-3); border-radius: var(--r-m); }
+.safata-menu li[aria-current="page"] { background: var(--c-pindola); font-weight: var(--p-semi); }
+.safata-menu li > span:first-child { display: inline-flex; align-items: center; gap: var(--e-2); }
+/* El punt sobre un botó d'accent (el «+» de Ramillete): el punt de Baliza (accent) no s'hi veuria. Un punt de
+   --c-text amb anell de la superfície de la barra, a la cantonada del botó; amb el botó obert (fons --c-text) no
+   hi és: el ventall ja porta el rastre. Només per a un element amb position: relative (`.safata-punt-amfitrio`). */
+.safata-punt-amfitrio { position: relative; }
+.safata-punt {
+  position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: var(--e-3); block-size: var(--e-3);
+  border-radius: 50%; background: var(--c-text); box-shadow: 0 0 0 var(--e-1) var(--c-superficie-flotant);
+}
+[aria-expanded="true"] > .safata-punt { display: none; }
+/* Wireframe de la barra del mòbil: les classes de Ramillete, però estàtica (la de debò és fixa a baix). */
+.safata-barra {
+  padding: var(--e-5) var(--e-2) 0; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-xl);
+  background: var(--c-superficie-flotant);
+}
+/* Ramillete amaga la barra a partir de 1024 px; el wireframe l'ensenya a totes les mides. */
+.safata-barra .ramillete-barra { display: flex; }
+.safata-barra .ramillete-pestanya { cursor: default; }
+.safata-menu .safata-grup { font-weight: var(--p-semi); }
+/* Pantalles d'exemple (§16): la pàgina és el fons; les targetes hi contrasten. */
+.safata-pantalla { display: grid; gap: var(--e-5); min-inline-size: 0; }
+.safata-pantalla h1 { margin: var(--e-4) 0 0; }  /* sota l'etiqueta «En construcció» */
+.safata-pantalla h2 { margin: 0; font-size: var(--t-l); }
+.safata-pantalla > section { display: grid; gap: var(--e-3); min-inline-size: 0; }
+.safata-pantalla > section > p, .safata-regles { margin: 0; }
+.safata-regles { display: grid; gap: var(--e-2); padding-inline-start: var(--e-5); }
+.safata-pantalla h3.safata-subtitol { margin: 0; font-size: var(--t-m); }
+.safata-estat > .accions { display: flex; align-items: center; gap: var(--e-2); }
+.safata-estat .boto .baliza-punt { margin-inline-start: var(--e-2); }

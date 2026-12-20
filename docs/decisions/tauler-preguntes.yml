@@ -1233,16 +1233,6 @@ opcions:
       llicència de la FIDO no cobreix clarament un botó d'entrada. Si la FIDO hi diu que sí, B és
       canviar un fitxer.
     data: 2026-12-06
-  P-1200:
-    opcions:
-      A: "Una safata mínima ara, al 00: avisos per compte, llegit o no, sense notificacions al mòbil, amb els quatre avisos que l'esperen. El mòdul 10 la farà créixer."
-      B: "Esperar el mòdul 10 (missatges) i, fins llavors, només correu."
-      C: "Treure els avisos dins l'app del pla: només correu."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Quatre funcions fetes queden a mitges sense la safata i el correu no arriba a tothom (socis sense correu, P-199). Una safata mínima és petita, es fa amb el que ja hi ha (la pantalla en construcció «avisos») i el mòdul 10 hi pot créixer al damunt.
-    data: 2026-12-19
   P-1201:
     opcions:
       A: "Apagada a les dades inicials; l'encén la secretaria des d'«Ajustos» quan el club ho decideixi."
@@ -1863,6 +1853,16 @@ noves:
     perque: >-
       És qui inscriu persones que no són socis; els enllaços són segurs, caduquen i es registren. Es pot treure editant la matriu.
     data: 2026-12-18
+  P-1125:
+    opcions:
+      A: "«Ajuda de la web» (com ara: és el que surt a la pàgina pública /ajuda/)."
+      B: "«Ajuda per als socis»."
+      C: "«Preguntes i tutorials»."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La pàgina d'ajuda és pública (la veu qui visita la web, no només els socis) i el menú diu que és de la web; «Preguntes i tutorials» descriu el contingut, no on surt. Es pot canviar quan es vulgui, perquè és només un nom.
+    data: 2026-12-19
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
