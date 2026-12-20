@@ -11,7 +11,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | ENC | Per a | Prioritat | Què | Espera | PR |
 |---|---|---|---|---|---|
 | [ENC-001](#enc-001) | PILOT | Bloqueja deixar Cluber | Pantalla per llançar la importació final de Cluber | — | — |
-| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | — |
+| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) |fet a la #895 |
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |

@@ -723,6 +723,18 @@ MAP = {
         "apps/licences/filing.py",
         "templates/licences/*",
     ),
+    "test_devolucions_enc002.py": (
+        "apps/payments/refund_views.py",
+        "apps/payments/refunds.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/refund*.html",
+        "templates/payments/payments.html",
+    ),
+    "test_devolucions_descarta_dx340.py": (
+        "apps/payments/refund_views.py",
+        "templates/payments/refund_decision.html",
+        "templates/payments/_motiu_devolucio.html",
+    ),
     "test_pagaments_llistat.py": (
         "apps/payments/payment_admin_views.py",
         "apps/payments/reviews.py",

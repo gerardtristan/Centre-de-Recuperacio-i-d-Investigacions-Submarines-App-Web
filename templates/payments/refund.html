@@ -1,0 +1,67 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; la clau fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{% block title %}{% translate "Torna els diners" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
+    <h1>{% translate "Torna els diners" %}</h1>
+  </header>
+  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% with charge=payment.charge %}
+  <div class="amb-columna-lateral lateral-formulari">
+    {% include "_errata.html" %}
+    <div class="columna-principal">
+    <section class="targeta" aria-label="{% translate 'El pagament' %}">
+      <dl class="dades-soci">
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ payer }}</dd></div>{% endif %}
+        <div><dt>{% translate "Mètode" %}</dt><dd>{{ payment.get_method_display }}</dd></div>
+        <div><dt>{% translate "Pagat" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
+        <div><dt>{% translate "Queda per tornar" %}</dt><dd><span class="import">{{ left }}</span></dd></div>
+        <div><dt>{% translate "Estat del càrrec" %}</dt><dd>{% include "members/_charge_status.html" %}</dd></div>
+      </dl>
+    </section>
+    {% if done %}
+      <table class="taula">
+        <caption>{% blocktranslate count total=done|length %}{{ total }} devolució d'aquest pagament{% plural %}{{ total }} devolucions d'aquest pagament{% endblocktranslate %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Data" %}</th>
+            <th scope="col">{% translate "Estat" %}</th>
+            <th scope="col">{% translate "Motiu" %}</th>
+            <th scope="col" class="cel-import">{% translate "Import" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in done %}{% with refund=row.refund %}
+            <tr>
+              <th scope="row" class="cel-nom"><time datetime="{{ refund.created_at|date:'c' }}">{{ refund.created_at|date:"d/m/Y H:i" }}</time></th>
+              <td data-etiqueta="{% translate 'Estat' %}">{% if refund.status == "done" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ refund.get_status_display }}</span>{% elif refund.status == "pending" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ refund.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ refund.get_status_display }}</span>{% endif %}</td>
+              <td data-etiqueta="{% translate 'Motiu' %}">{{ refund.reason }}</td>
+              <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+            </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    {% if open %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund' payment.pk %}" novalidate>
+      {% csrf_token %}
+      {{ form.key }}
+      <p>{% translate "Torna tot el pagament o una part. Si es torna tot, el càrrec queda anul·lat i el rebut, anul·lat amb una nota. Amb targeta, la devolució la fa el proveïdor; amb transferència o domiciliació, fes-la des del banc: aquí es registra." %}</p>
+      {% include "accounts/_camp.html" with field=form.amount %}
+      {% include "accounts/_camp.html" with field=form.reason %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% translate "Torna els diners" %}</button>
+        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+      </div>
+    </form>
+    {% else %}
+    <p>{% translate "D'aquest pagament ja no queda res per tornar." %}</p>
+    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a></div>
+    {% endif %}
+    </div>
+  </div>
+  {% endwith %}
+{% endblock %}
