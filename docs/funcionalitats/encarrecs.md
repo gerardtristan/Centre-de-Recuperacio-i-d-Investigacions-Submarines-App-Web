@@ -18,12 +18,13 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | P-1201 (només la llicència d'un dia) | — |
-| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | — |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 |
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
 | [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | P-1203 | — |
-| [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887 |
+| [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887, #890 i #892 |
+| [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | — |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -137,3 +138,12 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** un servei de lectura a cada app que té les dades (02, 01, 05b i 04); cap app no escriu als models d'una altra. La cua (`apps/accounts/work_queue.py`), les plantilles i el CSS són de DISSENY.
 - **Criteris d'acceptació:** (1) cada servei retorna només el nombre; (2) respecta els permisos de rol i d'objecte: qui no pot veure la llista no veu el comptador; (3) proves de cada comptador i del cas zero; (4) cap plantilla ni CSS; (5) en fusionar-la, s'avisa DISSENY perquè els col·loqui a la cua de feina amb el mateix xip.
 - **Regla o pregunta:** encàrrec del propietari del 19/12/2026. Cap pregunta. PR `risc:mitja`.
+- **Fet:** els quatre comptadors, a la #887 (PILOT); posats a la cua de feina amb el mateix xip a la #890 (secretaria: homologacions pendents; T-DX-337) i a la #892 (tresorer: socis impagats, línies bancàries sense conciliar i remeses per enviar; T-DX-338), de DISSENY. No cal repetir-lo.
+
+<a id="enc-015"></a>
+## ENC-015 · per a PILOT · millora
+
+- **Què cal fer:** un comptador amb el nombre de socis «candidats a impagat» (els que la plataforma proposa i el tresorer ha de marcar o no), per a la cua de feina de l'Inici d'administració del tresorer.
+- **On:** 01 (`apps/members/fees.py`, a partir de `unpaid_candidates`); la cua (`apps/accounts/work_queue.py`), les plantilles i el CSS són de DISSENY.
+- **Criteris d'acceptació:** (1) el servei retorna només el nombre i és el mateix que la pantalla «Quotes i impagats» marca com a «Candidat a impagat»; (2) respecta els permisos: qui no pot veure «Quotes i impagats» (P10) obté 0; (3) proves del comptador i del cas zero; (4) cap plantilla ni CSS; (5) en fusionar-la, s'avisa DISSENY perquè la posi a la cua del tresorer amb el mateix xip i portant a «Quotes i impagats», on s'actua (marcar i desmarcar l'impagat).
+- **Regla o pregunta:** idea de DISSENY (T-DX-338), recollida pel propietari el 20/12/2026. És la xifra d'actuar-hi, a diferència de «socis impagats» (#892), que és una vista de consulta del llistat de socis. Cap pregunta. PR `risc:mitja`.

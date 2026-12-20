@@ -1,0 +1,105 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (a), D-09 i VC-33: proveïdors i categories de despesa (MG14). Es creen, es corregeixen i es desactiven; no s'esborren, perquè les despeses en depenen. Cada canvi va al registre d'activitat amb el valor anterior. El servidor comprova MG14 a cada acció; sense «veure i editar», només la llista. #}
+{% block title %}{% translate "Proveïdors i categories" %} · {% translate "Despeses" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
+    <h1>{% translate "Proveïdors i categories" %}</h1>
+    <p class="text-2">{% translate "Les llistes que fa servir el formulari d'una despesa. Desactivar-ne un no toca les despeses ja registrades: només deixa de sortir per a les noves." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+
+  <h2 id="proveidors">{% translate "Proveïdors" %}</h2>
+  <table class="taula">
+    <caption>{% blocktranslate count total=suppliers|length %}{{ total }} proveïdor{% plural %}{{ total }} proveïdors{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Proveïdor" %}</th>
+        <th scope="col">{% translate "NIF o CIF" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for supplier in suppliers %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ supplier.name }}</th>
+          <td data-etiqueta="{% translate 'NIF o CIF' %}">{{ supplier.tax_id|default:"—" }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_place_status.html" with place=supplier %}</td>
+          {% if can_edit %}
+            <td class="cel-accions">
+              <form method="post" class="accions">
+                {% csrf_token %}<input type="hidden" name="classe" value="proveidor"><input type="hidden" name="id" value="{{ supplier.pk }}">
+                <a class="boto boto-petit" href="?edita=p{{ supplier.pk }}#proveidor-form">{% translate "Corregeix" %}<span class="visualment-amagat">: {{ supplier.name }}</span></a>
+                {% if supplier.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ supplier.name }}</span></button>
+                {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ supplier.name }}</span></button>{% endif %}
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if can_edit %}4{% else %}3{% endif %}">{% translate "Encara no hi ha cap proveïdor. Sense cap proveïdor actiu no es pot registrar cap despesa." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <form id="proveidor-form" class="formulari" method="post" action="{% url 'administration:expense_catalogues' %}#proveidors" novalidate>
+      {% csrf_token %}
+      <h3>{% if editing.proveidor %}{% blocktranslate with name=editing.proveidor.name %}Corregeix «{{ name }}»{% endblocktranslate %}{% else %}{% translate "Proveïdor nou" %}{% endif %}</h3>
+      {% with form=forms.proveidor %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+      <div class="accions">
+        {% if editing.proveidor %}<button class="boto boto-principal" type="submit" name="desa_proveidor" value="{{ editing.proveidor.pk }}">{% translate "Desa els canvis" %}</button>
+          <a class="boto boto-text" href="{% url 'administration:expense_catalogues' %}#proveidors">{% translate "Cancel·la" %}</a>
+        {% else %}<button class="boto" type="submit" name="nou_proveidor" value="1">{% translate "Crea el proveïdor" %}</button>{% endif %}
+      </div>
+    </form>
+  {% endif %}
+
+  <h2 id="categories">{% translate "Categories de despesa" %}</h2>
+  <table class="taula">
+    <caption>{% blocktranslate count total=categories|length %}{{ total }} categoria{% plural %}{{ total }} categories{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Categoria" %}</th>
+        <th scope="col">{% translate "Lloguer de material" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ category.name }}</th>
+          <td data-etiqueta="{% translate 'Lloguer de material' %}">{% if category.is_material_rental %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if category.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Activa" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Inactiva" %}</span>{% endif %}</td>
+          {% if can_edit %}
+            <td class="cel-accions">
+              <form method="post" class="accions">
+                {% csrf_token %}<input type="hidden" name="classe" value="categoria"><input type="hidden" name="id" value="{{ category.pk }}">
+                <a class="boto boto-petit" href="?edita=c{{ category.pk }}#categoria-form">{% translate "Corregeix" %}<span class="visualment-amagat">: {{ category.name }}</span></a>
+                {% if category.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ category.name }}</span></button>
+                {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ category.name }}</span></button>{% endif %}
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if can_edit %}4{% else %}3{% endif %}">{% translate "Encara no hi ha cap categoria." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <form id="categoria-form" class="formulari" method="post" action="{% url 'administration:expense_catalogues' %}#categories" novalidate>
+      {% csrf_token %}
+      <h3>{% if editing.categoria %}{% blocktranslate with name=editing.categoria.name %}Corregeix «{{ name }}»{% endblocktranslate %}{% else %}{% translate "Categoria nova" %}{% endif %}</h3>
+      {% with form=forms.categoria %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+      <div class="accions">
+        {% if editing.categoria %}<button class="boto boto-principal" type="submit" name="desa_categoria" value="{{ editing.categoria.pk }}">{% translate "Desa els canvis" %}</button>
+          <a class="boto boto-text" href="{% url 'administration:expense_catalogues' %}#categories">{% translate "Cancel·la" %}</a>
+        {% else %}<button class="boto" type="submit" name="nova_categoria" value="1">{% translate "Crea la categoria" %}</button>{% endif %}
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
