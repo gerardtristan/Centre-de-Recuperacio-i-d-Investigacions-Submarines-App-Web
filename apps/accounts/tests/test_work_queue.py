@@ -17,6 +17,9 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.members.models import Member, MemberRequest
 from apps.members.tests.test_admissions import a_person, a_request, a_type
+from apps.members.tests.test_roster import make_member
+from apps.payments.models import DirectDebitRemittance
+from apps.treasury.tests.test_reconciliation import lines
 from apps.website.models import ContactMessage, ContactReason, Page
 
 pytestmark = pytest.mark.django_db
@@ -137,6 +140,32 @@ def test_the_secretary_sees_the_pending_homologations(levels, make_admin):  # no
     assert found["homologacions pendents"][0] == filings.pending(by=secretary).count()
     # només amb el permís de la llista: el tresorer no té AC26, i la xifra no hi és
     assert "homologacions pendents" not in queue(make_admin(R.TREASURER))
+
+
+def test_the_treasurer_sees_the_unpaid_the_bank_lines_and_the_remittances(make_admin):  # noqa: F811
+    """T-DX-338 (ENC-014): els tres comptadors de la tresoreria són els de la seva llista."""
+    treasurer = make_admin(R.TREASURER)
+    found = queue(treasurer)
+    assert not any("impagat" in t or "conciliar" in t or "remesa" in t for t in found)  # a 0, no
+    make_member(1, "Anna", status=Member.Status.UNPAID)
+    make_member(2, "Pere", status=Member.Status.UNPAID)
+    make_member(3, "Joana", status=Member.Status.ACTIVE)
+    lines(treasurer, (1234, "INGRES INVENTAT A"), (5678, "INGRES INVENTAT B"))
+    DirectDebitRemittance.objects.create(
+        period="2026-12", collection_date=datetime.date(2026, 12, 20), item_count=1,
+        status=DirectDebitRemittance.Status.DRAFT, total_cents=3500, created_by=treasurer,
+    )  # fmt: skip
+    found = queue(treasurer)
+    unpaid = reverse("administration:members_list") + "?estat=unpaid"
+    assert found["socis impagats"] == (2, unpaid)
+    assert found["línies bancàries sense conciliar"] == (
+        2,
+        reverse("administration:treasury_reconciliation"),
+    )
+    assert found["remesa per enviar"] == (1, reverse("administration:payments_remittances"))
+    # la xifra és el que la llista de destí ensenya
+    listed = admin_client(treasurer).get(unpaid).context["page"].paginator.count
+    assert listed == found["socis impagats"][0]
 
 
 def test_the_secretary_does_not_see_the_treasurer_queue_and_vice_versa(make_admin):  # noqa: F811
