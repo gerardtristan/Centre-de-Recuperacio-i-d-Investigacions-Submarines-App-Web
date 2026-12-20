@@ -916,6 +916,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-02](CAT-02.md) | Catàleg al detall: 364 funcions en sis àrees, connexions, índex per perfil (docs; P-1202, P-1203) | 19/12/2026 21:13 | (aquest commit) | document | [A comprovar] |
 | [P-1123](P-1123.md) | L'inici d'un compte sense fitxa de soci: «Què has de fer ara» i «Els meus pagaments» (P-1123 A) | 19/12/2026 20:31 | 5fe87c01 | 6 unitàries noves i 1 e2e | [A comprovar] |
 | [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
+| [CAT-04](CAT-04.md) | Catàleg al dia fins a la PR #886: pestanyes, cua de feina, safata d'avisos i matriu (docs) | 20/12/2026 04:18 | 379f2473 | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
@@ -923,3 +924,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-335](T-DX-335.md) | Inici d'administració: la cua de feina del president | 19/12/2026 23:30 | 64dc2fcc | e2e nova | [A comprovar] |
 | [T-DX-336](T-DX-336.md) | Safata d'avisos: la peça i els wireframes del soci i de l'administració | 19/12/2026 23:58 | 8b6ece30 | e2e nova | [A comprovar] |
 | [P-1122-P-1124](P-1122-P-1124.md) | La Junta veu el dashboard (DB1) i la Secretaria gestiona els enllaços de convidat (M5): matriu inicial i `core/0114` (P-1122 A i P-1124 A, 19/12/2026) | 19/12/2026 20:50 | 216270d2 | 2 unitàries noves, 6 adaptades i 2 e2e noves | [A comprovar] |
+| [PILOT-comptadors](PILOT-comptadors.md) | Quatre comptadors per a la cua de feina de l'Inici d'administració: homologacions pendents, socis impagats, remeses per enviar i línies sense conciliar (ENC-014) | 19/12/2026 23:43 | c6d018a7 | 42 unitàries noves | [A comprovar] |
+| [T-DX-337](T-DX-337.md) | Cua de la secretaria: les homologacions pendents | 20/12/2026 06:11 | d5bbdbf4 | e2e nova | [A comprovar] |
+| [T-DX-338](T-DX-338.md) | Cua del tresorer: socis impagats, línies sense conciliar i remeses per enviar | 20/12/2026 06:21 | 3fea1189 | e2e nova | [A comprovar] |

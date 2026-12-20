@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -114,7 +114,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-08 · Llista de pàgines i pàgina nova a partir d'una plantilla
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a, veure i editar). Amb l'abast «només les seves pàgines», el compte només veu la llista de les pàgines que té assignades i no en pot crear.
-- **On:** Web pública → Pàgines (`/gestio/web/pagines/`).
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» (`/gestio/web/pagines/`).
 - **Entra i surt:** la llista mostra el títol, l'adreça, l'estat i si hi ha canvis sense publicar. A l'Administrador, també l'enllaç «Qui l'edita». Per crear una pàgina s'entren el títol, l'adreça i la plantilla, triada d'una llista tancada: Portada, Secció, Article, Projecte, Galeria o Captació. Surt una pàgina en esborrany amb el contingut d'exemple de la plantilla. Es rebutja una adreça repetida o que ja fa servir una pantalla de la plataforma.
 - **Estats:** pàgina nova → esborrany.
 - **Ajustos i interruptors:** —
@@ -128,7 +128,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-09 · Editar l'esborrany d'una pàgina amb l'editor de blocs
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a, veure i editar; o «només les seves pàgines»: fora de l'abast, «no trobat»).
-- **On:** Web pública → Pàgines → una pàgina (`/gestio/web/pagines/<id>/`).
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina (`/gestio/web/pagines/<id>/`).
 - **Entra i surt:** es pot afegir, canviar, pujar, baixar, duplicar, amagar, treure i reordenar blocs, i desfer i refer (fins a 50 passos per pàgina i sessió). Els tipus de bloc es trien en cinc grups:
   - **Text:** Títol, Text, Cita, Llista, Pregunta desplegable, Avís destacat.
   - **Mitjans:** Imatge, Galeria, Carrusel d'imatges, Imatge amb text, Mapa, Vídeo, Fitxer.
@@ -205,7 +205,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-14 · Versions d'una pàgina: comparar i tornar a una versió anterior
 
 - **Qui:** veure i comparar versions: WP1a. «Torna a aquesta versió»: WP1b. En tots dos casos, l'Administrador, el President i el Responsable de comunicació.
-- **On:** Web pública → Pàgines → una pàgina → Versions (`/gestio/web/pagines/<id>/versions/`); per tornar a una versió, `…/versions/<número>/`.
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`/gestio/web/pagines/<id>/versions/`); per tornar a una versió, `…/versions/<número>/`.
 - **Entra i surt:** es comparen dues versions, o una versió amb l'esborrany, bloc per bloc (igual, canviat, afegit o tret). «Tornar a una versió» publica una còpia d'aquella versió com a versió nova. No se n'esborra cap.
 - **Estats:** publicada → publicada (versió nova).
 - **Ajustos i interruptors:** —
@@ -219,7 +219,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-15 · Programar o anul·lar una publicació o una retirada
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1b; o «només les seves pàgines»).
-- **On:** Web pública → Pàgines → una pàgina → Versions (`…/programa/` i `…/programa/<id>/anulla/`).
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`…/programa/` i `…/programa/<id>/anulla/`).
 - **Entra i surt:** s'hi entra l'acció (publicar o retirar) i el dia i l'hora, en hora de Barcelona. Surt una acció programada lligada a la revisió de l'esborrany, que es pot anul·lar.
 - **Estats:** acció programada → anul·lada (vegeu E-16 per a «feta» i «no s'ha pogut fer»).
 - **Ajustos i interruptors:** —
@@ -247,7 +247,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-17 · Retirar i recuperar una pàgina
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1b; o «només les seves pàgines»).
-- **On:** Web pública → Pàgines → una pàgina → Versions (`…/retira/` i `…/recupera/`); a la llista, «Recupera-la».
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`…/retira/` i `…/recupera/`); a la llista, «Recupera-la».
 - **Entra i surt:** retirar fa que la pàgina deixi de sortir a la web; cap pàgina no s'esborra. Recuperar torna la pàgina a esborrany amb el contingut de l'última versió, o amb l'esborrany que ja hi havia, si n'hi havia un. El públic no la veu fins que es torna a publicar.
 - **Estats:** publicada → retirada; retirada → esborrany.
 - **Ajustos i interruptors:** —
@@ -261,7 +261,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-18 · Qui edita aquesta pàgina (editors per pàgina)
 
 - **Qui:** només l'Administrador (M3, `core.accounts.manage`, protegit).
-- **On:** Web pública → Pàgines → «Qui l'edita» (`/gestio/web/pagines/<id>/editors/`).
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → «Qui l'edita» (`/gestio/web/pagines/<id>/editors/`).
 - **Entra i surt:** s'assigna o es retira una pàgina a un compte d'administrador que té WP1a o WP1b amb l'abast «només les seves pàgines». Cal una nota obligatòria, la casella de revisió del resum i un codi TOTP nou. Aquest compte només veurà i editarà les pàgines assignades.
 - **Estats:** —
 - **Ajustos i interruptors:** —
@@ -291,7 +291,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-20 · Activitats destacades de la web
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a amb l'abast complet; amb «només les seves pàgines», no).
-- **On:** Web pública → Activitats destacades (`/gestio/web/destacades/`, `…/afegeix/`, `…/<id>/`).
+- **On:** Web pública → Pàgines i destacades → pestanya «Activitats destacades» (`/gestio/web/destacades/`, `…/afegeix/`, `…/<id>/`).
 - **Entra i surt:** es tria una activitat publicada del 02 (opcionalment, amb dates de visibilitat «des del» i «fins al»), se'n canvia l'ordre o es treu de la llista. Només es desa la referència, no cap còpia de les dades. A cada petició es tornen a llegir les dades públiques: una activitat que el 02 retira o que ja no és pública es marca a la pantalla i desapareix de la web sense fer res més.
 - **Estats:** —
 - **Ajustos i interruptors:** —
@@ -347,7 +347,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-24 · Vídeo propi (bloc de vídeo i tutorials)
 
 - **Qui:** pujar-lo: qui té WP4 a la fitxa del tutorial, si també té WP3. Al bloc «Vídeo» amb l'origen «Vídeo propi», es tria un vídeo que ja és a la biblioteca.
-- **On:** Web pública → Tutorials → un tutorial (camp «O puja un vídeo nou (MP4)»); bloc «Vídeo» de l'editor.
+- **On:** Web pública → Ajuda de la web → pestanya «Tutorials» → un tutorial (camp «O puja un vídeo nou (MP4)»); bloc «Vídeo» de l'editor.
 - **Entra i surt:** s'hi entra un MP4 (es comprova pel contingut), amb l'autor, el permís i si hi surten persones. Les metadades del vídeo no se'n treuen. Es pinta si el fitxer es pot publicar.
 - **Estats:** —
 - **Ajustos i interruptors:** `website.video_upload_enabled` (apagat; AJ07-17, Administrador); `website.upload_max_mb` (10).
@@ -391,7 +391,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-27 · Preguntes freqüents: temes, preguntes, publicar i retirar
 
 - **Qui:** Administrador, President, Responsable de comunicació i Junta (WP4, veure i editar).
-- **On:** Web pública → Preguntes freqüents (`/gestio/web/ajuda/`, `…/temes/nou/`, `…/nova/`, `…/<id>/`, `…/<id>/publica/`).
+- **On:** Web pública → Ajuda de la web → pestanya «Preguntes freqüents» (`/gestio/web/ajuda/`, `…/temes/nou/`, `…/nova/`, `…/<id>/`, `…/<id>/publica/`).
 - **Entra i surt:** s'entren el tema (nom i ordre) i la pregunta (tema, pregunta, resposta i ordre). Una pregunta es publica o es retira, i no s'esborra res.
 - **Estats:** pregunta no publicada ↔ publicada.
 - **Ajustos i interruptors:** —
@@ -405,7 +405,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-28 · Tutorials: crear, lligar a una pantalla, publicar i retirar
 
 - **Qui:** Administrador, President, Responsable de comunicació i Junta (WP4, veure i editar).
-- **On:** Web pública → Tutorials (`/gestio/web/tutorials/`, `…/nou/`, `…/<id>/`, `…/<id>/publica/`).
+- **On:** Web pública → Ajuda de la web → pestanya «Tutorials» (`/gestio/web/tutorials/`, `…/nou/`, `…/<id>/`, `…/<id>/publica/`).
 - **Entra i surt:** s'entren el títol, l'adreça, els passos, una foto de la biblioteca, un vídeo (E-24), el codi de la pantalla on ha de sortir «Mira com es fa» i l'ordre. Un tutorial nou es desa sense publicar.
 - **Estats:** no publicat ↔ publicat.
 - **Ajustos i interruptors:** `website.video_upload_enabled` (per pujar-hi vídeo).
@@ -435,7 +435,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-30 · Safata de missatges de contacte: veure, respondre i tancar
 
 - **Qui:** Secretaria i Administrador (WP5, veure i editar). Cada compte només veu els missatges dels motius que tenen algun dels seus rols.
-- **On:** Web pública → Missatges de contacte (`/gestio/web/contacte/`, `…/<id>/`, `…/<id>/respon/`, `…/<id>/tanca/`).
+- **On:** Web pública → Contacte → pestanya «Missatges» (`/gestio/web/contacte/`, `…/<id>/`, `…/<id>/respon/`, `…/<id>/tanca/`).
 - **Entra i surt:** la resposta s'escriu i s'envia per correu des de cris@cris1954.cat. Tancar un missatge sense respondre demana un motiu sense dades del visitant. Un missatge fora de l'abast dona «no trobat». Els missatges acabats fa més dels mesos de conservació desapareixen de la safata (E-32).
 - **Estats:** nou → respost; nou → tancat.
 - **Ajustos i interruptors:** `website.contact_retention_months` (12).
@@ -443,13 +443,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Registre d'activitat:** `website.contact_answered`, `website.contact_closed` (amb el motiu).
 - **Estat:** funciona. Sense el formulari encès, només hi arriben els missatges de la demo.
 - **Depèn de:** E-29; E-31.
-- **Alimenta:** E-32; E-45. (Els missatges nous no surten a la safata «Per revisar» de l'inici de l'administració: només al dashboard, E-45.)
+- **Alimenta:** E-32; E-45; F-29 (des de la #881, els missatges nous són una xifra de la cua de feina de la secretaria).
 
 <a id="e-31"></a>
 ### E-31 · Motius de contacte i a qui arriba cada un
 
 - **Qui:** Administrador (WP8, veure i editar).
-- **On:** Web pública → Motius de contacte (`/gestio/web/contacte/motius/`, `…/nou/`, `…/<id>/`).
+- **On:** Web pública → Contacte → pestanya «Motius» (`/gestio/web/contacte/motius/`, `…/nou/`, `…/<id>/`).
 - **Entra i surt:** s'entren el nom, l'ordre, si és actiu i els rols que el reben. Els motius inicials són Cursos, Sortides, Quotes, Llicències i Altres, tots cap a la Secretaria.
 - **Estats:** actiu ↔ inactiu.
 - **Ajustos i interruptors:** —
@@ -674,5 +674,5 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos que falten:** ningú no rep cap avís quan una publicació programada falla (E-16), quan s'envia una pàgina a revisió (E-12) ni quan es retira o se li assigna una pàgina (E-18).
 - **«Mira com es fa» (E-05):** només és a la pantalla de pagar un càrrec. Els tutorials lligats a altres pantalles no surten enlloc fins que la pantalla no hi posi l'etiqueta.
 - **Demo:** la web de la demo surt sense fotos (P-1130), perquè `seed_demo_data` encén la portada però no les imatges públiques.
-- **Missatges de contacte nous:** no surten a la safata «Per revisar» de l'inici de l'administració. Només arriben per correu als comptes del motiu i com a xifra al dashboard.
+- **Missatges de contacte nous:** des de la #881 són una xifra de la cua de feina de la secretaria a l'Inici de l'administració ([F-29](f-dashboard-configuracio.md#f-29)), a més del correu als comptes del motiu i de la xifra al dashboard. L'administrador també té WP5, però la seva cua encara no els compta.
 - **Límit del contacte i del butlletí:** comparteixen el límit per origen de «Fer-se soci» (marcat `shortcut:` al codi). Si algú fa moltes altes des d'una adreça, se li bloquegen també el contacte i el butlletí.

@@ -4,9 +4,19 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 20/12/2026
+
+**Millores de la interfície**
+- A l'Inici de l'administració, el president també veu «Per fer ara», amb les altes pendents i les sol·licituds de canvi o baixa que decideix (#884, [T-DX-335](../diari-de-construccio/T-DX-335.md)).
+- Disseny de la safata d'avisos del club, per al soci (Inici i menú) i per a l'administració (Inici): de moment només és una pantalla en construcció; la pantalla «Avisos i novetats» comença per «Avisos per a tu» (#885, [T-DX-336](../diari-de-construccio/T-DX-336.md)).
+
+**Canvis de com funciona**
+- La Junta pot consultar el Dashboard (només mirar, sense cap dada personal) i la Secretaria pot enviar, reenviar i revocar els enllaços de convidat; cada acció queda al registre (#886, [P-1122 i P-1124](../diari-de-construccio/P-1122-P-1124.md)).
+
 ## 19/12/2026
 
 **Funcions noves**
+- A l'Inici de l'administració, la secretaria i el tresorer troben «Per fer ara»: una xifra per cada cosa que els toca atendre (altes, sol·licituds, llicències per confirmar i missatges de contacte; pagaments a revisar, retornats i despeses sense factura), que porta a la llista on s'atén, i a sota «Accions habituals». Substitueix la safata «Per revisar», i ja no hi veuen el menú repetit en targetes (#881, [T-DX-334](../diari-de-construccio/T-DX-334.md)).
 - Ajuts: una sol·licitud presentada es pot tancar, desfer, copiar, respondre un requeriment, demanar una pròrroga i registrar-ne l'ingrés (#875, [T-M09A-20](../diari-de-construccio/T-M09A-20.md)).
 - Ajuts: es registra si l'ajut s'ha concedit o denegat, amb la resolució de l'organisme desada com a fitxer privat i xifrat (#876, [T-M09A-20b](../diari-de-construccio/T-M09A-20b.md)).
 - Ajuts: pantalla «Convocatòries d'ajut» per donar-ne d'alta, editar-les i copiar-les a l'edició de l'any següent (#868, [T-M09A-18](../diari-de-construccio/T-M09A-18.md)); i sol·licitud nova, amb la revisió de l'elegibilitat, fins a «presentada» (#870, [T-M09A-19](../diari-de-construccio/T-M09A-19.md)).
@@ -24,6 +34,7 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - El soci pot declarar una titulació que té, i la secretaria la dona per bona a mà (#855, [R18-09](../diari-de-construccio/R18-09.md)).
 
 **Millores de la interfície**
+- Algunes entrades del menú d'administració s'han ajuntat en una sola amb pestanyes: «Altes i sol·licituds» i «Llicències», a Persones (#878, [T-DX-331](../diari-de-construccio/T-DX-331.md)); «Remeses i retornats» i «Mandats i campanya», a Cobraments (#879, [T-DX-332](../diari-de-construccio/T-DX-332.md)); i «Pàgines i destacades», «Ajuda de la web» i «Contacte», a Web pública (#880, [T-DX-333](../diari-de-construccio/T-DX-333.md)). Cada persona només veu les pestanyes que pot obrir.
 - El menú d'administració s'ha reordenat en nou grups per feina (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD i Configuració), amb noms més clars; i s'ha fet la part visual del document del propietari: matriu de permisos amb color, botons a l'inici d'administració, ressaltat de l'element on porta un avís i marca de versió a la demo (#871, [T-DX-312](../diari-de-construccio/T-DX-312.md) a [T-DX-330](../diari-de-construccio/T-DX-330.md)).
 - «Entra amb un enllaç pel correu» porta el soci que ja ha entrat al seu inici (#852, [R18-01a](../diari-de-construccio/R18-01a.md)); i petits arreglos a participants, alta, conciliació, quotes i catàleg (#853, [R18-01b](../diari-de-construccio/R18-01b.md)).
 
@@ -195,6 +206,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873).
+No s'hi apunten les PR que només són de documentació, de proves o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883).
 
-**Revisat fins a la PR #876, commit `34e94f4b`** (19/12/2026).
+**Revisat fins a la PR #886, commit `9a7f5e7f`** (20/12/2026).
