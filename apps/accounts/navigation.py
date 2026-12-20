@@ -77,6 +77,11 @@ BASE_ROUTES = {
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
     "administration:filings": ((("activities.filings.manage", READ),),),  # AC26 (T-M02-44b)
     # MG1 amb l'abast «tot»: amb «les seves activitats» no es pot registrar sense repartiment.
+    # ENC-009 a2: MG2 (també de consulta) o MG1 «tot», com la vista.
+    "administration:expenses": (
+        (("expenses.pay", READ),),
+        (("expenses.record", WRITE, SCOPE_ALL),),
+    ),
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
     "administration:expense_catalogues": ((("expenses.catalogues", READ),),),  # MG14 (ENC-009 a)
@@ -355,6 +360,11 @@ ENTRIES = (
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
     ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
+    (
+        "administration:expenses",
+        _("Despeses"),
+        ("administration:expense", "administration:expense_edit"),
+    ),  # ENC-009 a2; text i lloc: DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
         "administration:expenses_without_invoice",
@@ -650,6 +660,7 @@ GROUPS = (
         _("Despeses i ajuts"),
         "receipt",
         (
+            "administration:expenses",  # ENC-009 a2
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:expense_catalogues",  # ENC-009 a

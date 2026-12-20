@@ -75,6 +75,7 @@ def test_money_is_in_three_groups_by_job():
     assert "administration:bank_statement" in group("Tresoreria")
     assert "Importacions" not in labels
     assert group("Despeses i ajuts") == (
+        "administration:expenses",  # ENC-009 a2
         "administration:expense_new",
         "administration:expenses_without_invoice",
         "administration:expense_catalogues",  # ENC-009 a
