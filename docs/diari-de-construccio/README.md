@@ -931,3 +931,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-340](T-DX-340.md) | «Descarta» una devolució: formulari a part i botó de perill | 20/12/2026 11:07 | 50f69b5b | unitàries + e2e nova | [A comprovar] |
 | [T-DX-339](T-DX-339.md) | El mapa apunta «Devolucions» a Cobraments | 20/12/2026 11:00 | 1ae44428 | només documentació | [A comprovar] |
 | [ENC-011](ENC-011.md) | Les llicències del 06 a l'exportació i l'esborrat RGPD (L-M06-06), i la revisió del 03, el 09 i la facturació | 20/12/2026 10:25 | 3a1e56e3 | 4 unitàries noves | [A comprovar] |
+| [ENC-002b](ENC-002b.md) | «Torna els diners» demana confirmació: sense import omplert i amb un resum abans de tornar res | 20/12/2026 16:20 | 9a562788 | 9 unitàries noves i 2 e2e adaptades | [A comprovar] |
