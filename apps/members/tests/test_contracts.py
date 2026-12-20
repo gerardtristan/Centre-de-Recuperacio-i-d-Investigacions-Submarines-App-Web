@@ -86,9 +86,9 @@ class TestIsMember:
 
     @pytest.mark.parametrize(
         ("status", "expected"),
-        [(S.ACTIVE, True), (S.UNPAID, True), (S.PENDING, False), (S.LEFT, False)],
+        [(S.ACTIVE, True), (S.UNPAID, False), (S.PENDING, False), (S.LEFT, False)],
     )
-    def test_today_active_or_unpaid(self, status, expected):
+    def test_today_only_active_enc_016(self, status, expected):
         extra = {"left_on": date(2025, 6, 1)} if status == S.LEFT else {}
         member = make_member(status=status, **extra)
         assert read_only(services.is_member, member.person) is expected
@@ -112,7 +112,8 @@ class TestIsMember:
     def test_before_the_first_change_it_is_the_previous_status(self):
         member = make_member(status=S.LEFT, left_on=date(2025, 6, 1), joined_on=date(2019, 3, 12))
         change(member, S.UNPAID, S.LEFT, date(2025, 6, 1))
-        assert services.is_member(member.person, on=date(2025, 5, 1)) is True  # impagat
+        assert services.is_member(member.person, on=date(2025, 5, 1)) is False  # impagat (125)
+        assert services.has_membership(member.person, on=date(2025, 5, 1)) is True
 
     def test_before_joining_without_history_it_is_not_a_member(self):
         member = make_member(status=S.ACTIVE, joined_on=date(2025, 3, 1))
@@ -124,6 +125,24 @@ class TestIsMember:
         change(member, S.ACTIVE, S.UNPAID, date(2025, 5, 10))
         change(member, S.UNPAID, S.LEFT, date(2025, 5, 1))  # desat després, amb data anterior
         assert services.is_member(member.person, on=date(2025, 5, 20)) is False
+
+
+@pytest.mark.django_db
+class TestHasMembership:
+    """ENC-016 (decisió 125): té fitxa de soci viva (actiu o impagat) a la data. Per als correus
+    de fer-se soci, que no van a qui ja és soci encara que no hagi pagat."""
+
+    def test_a_person_without_member_has_none(self):
+        assert read_only(services.has_membership, person()) is False
+
+    @pytest.mark.parametrize(
+        ("status", "expected"),
+        [(S.ACTIVE, True), (S.UNPAID, True), (S.PENDING, False), (S.LEFT, False)],
+    )
+    def test_today_active_or_unpaid(self, status, expected):
+        extra = {"left_on": date(2025, 6, 1)} if status == S.LEFT else {}
+        member = make_member(status=status, **extra)
+        assert read_only(services.has_membership, member.person) is expected
 
 
 # --- get_member_summary ---------------------------------------------------------------------

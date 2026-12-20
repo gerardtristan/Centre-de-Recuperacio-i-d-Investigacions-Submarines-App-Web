@@ -173,6 +173,7 @@ class TestTransitionMatrix:
             "active_members_for_mandates",
             "active_member_person_ids",  # T-M07-42 (excepció de client del 07)
             "get_member_summary",
+            "has_membership",  # ENC-016 (decisió 125)
             "is_member",
             "on_fee_paid",
             "on_fee_returned",

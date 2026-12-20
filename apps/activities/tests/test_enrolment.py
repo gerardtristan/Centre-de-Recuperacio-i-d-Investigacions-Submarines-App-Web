@@ -201,8 +201,8 @@ def test_a_non_member_pays_the_non_member_price_when_the_activity_allows_it(mana
     assert (row.price_kind, row.price_cents, row.charge.amount_cents) == ("non_member", 6000, 6000)
 
 
-@pytest.mark.parametrize("status", ["pending", "left"])
-def test_a_pending_or_former_member_does_not_get_the_member_price(manager, status):
+@pytest.mark.parametrize("status", ["pending", "left", "unpaid"])  # unpaid: ENC-016 (125)
+def test_a_pending_former_or_unpaid_member_does_not_get_the_member_price(manager, status):
     outing = an_open_outing(manager, open_to_non_members=True)
     assert enrol_member(outing, a_member(status=status)).price_kind == "non_member"
 
