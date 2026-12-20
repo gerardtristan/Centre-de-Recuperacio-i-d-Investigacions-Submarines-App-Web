@@ -1,0 +1,50 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-006 (a): inventari de peces del club (T-M03-03; MT3). Sense MT3, «no trobat». El formulari de l'alta surt només amb MT3 d'edició, però el servidor ho torna a comprovar i el servei també. Les peces de baixa no s'esborren: surten al final. Cap dada personal. #}
+{% block title %}{% translate "Inventari de material" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material" %}</p>
+    <h1>{% translate "Inventari de material" %}</h1>
+    <p class="text-2">{% translate "Les peces del club. Una peça amb historial no s'esborra: es dona de baixa amb el motiu." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% if can_edit %}<div class="accions"><a class="boto" href="#peca-nova">{% translate "Peça nova" %}</a></div>{% endif %}
+  <table class="taula">
+    <caption>{% blocktranslate count total=items|length %}{{ total }} peça{% plural %}{{ total }} peces{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Codi" %}</th>
+        <th scope="col">{% translate "Tipus" %}</th>
+        <th scope="col">{% translate "Talla o litres" %}</th>
+        <th scope="col">{% translate "Propera revisió" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <th scope="row"><span class="codi">{{ item.code }}</span></th>
+          <td data-etiqueta="{% translate 'Tipus' %}" class="cel-nom">{{ item.type.name }}</td>
+          <td data-etiqueta="{% translate 'Talla o litres' %}">{% if item.size %}{{ item.size }}{% elif item.litres %}{{ item.litres }} l{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Propera revisió' %}">{% if item.next_review_on %}<time datetime="{{ item.next_review_on|date:'Y-m-d' }}">{{ item.next_review_on|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "equipment/_item_status.html" %}</td>
+          <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_item' item.pk %}">{% blocktranslate with code=item.code %}Fitxa de {{ code }}{% endblocktranslate %}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">{% translate "Encara no hi ha cap peça a l'inventari." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <h2 id="peca-nova">{% translate "Una peça nova" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Afegeix la peça" %}</button></div>
+    </form>
+  {% endif %}
+{% endblock %}
