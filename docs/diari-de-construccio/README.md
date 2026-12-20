@@ -936,3 +936,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-002b](ENC-002b.md) | «Torna els diners» demana confirmació: sense import omplert i amb un resum abans de tornar res | 20/12/2026 16:20 | 9a562788 | 9 unitàries noves i 2 e2e adaptades | [A comprovar] |
 | [ENC-009a](ENC-009a.md) | Proveïdors i categories de despesa: crear, corregir i desactivar des de l'app (MG14, D-09, VC-33); una instal·lació nova ja pot desar una despesa | 20/12/2026 05:21 | 16d716fe | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [R18-16](R18-16.md) | «Motiu» i «nota» a les pantalles de diners: el cost d'ús del material i el preu base del centre diuen «Motiu del canvi», i la guia de devolucions | 20/12/2026 16:30 | a7fdfb96 | unitàries + e2e | [A comprovar] |
+| [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
