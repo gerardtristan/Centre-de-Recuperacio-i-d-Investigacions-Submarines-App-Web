@@ -945,4 +945,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-006a](ENC-006a.md) | Inventari de peces del material: alta, edició, estat, baixa amb motiu i historial (ENC-006, punt a; MT3) | 20/12/2026 23:43 | 6b2a0045 | 11 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-008](ENC-008.md) | Dades inicials de les llicències (T-M06-21), amb la llicència d'un dia apagada (decisió 123) | 20/12/2026 22:10 | 26e18b74 | 5 unitàries noves | [A comprovar] |
 | [ENC-006b](ENC-006b.md) | Material dels participants: assignar, lliurar, retornar i no fet servir (ENC-006, punt b; MT6, MT7 i MT10) | 20/12/2026 23:56 | 99634068 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-007](ENC-007.md) | Cancel·lar una llicència des del llistat, amb motiu (T-M06-12) | 20/12/2026 22:25 | 375441bb | 8 unitàries noves i 1 al navegador | [A comprovar] |
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
