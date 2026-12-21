@@ -1,0 +1,40 @@
+{% extends base %}
+{% load i18n static %}
+{% comment %}Safata d'avisos (ENC-004; design-system §6.36): la mateixa plantilla a l'àrea del soci i a
+   l'administració, cada una amb els avisos del seu compte i prou. Obrir un avís no el marca com a llegit
+   (una petició GET no canvia res): ho fa «Marca com a llegit», un POST, i l'avís es queda a la safata.
+   El text es mostra escapat; l'enllaç «Ves-hi» porta a una pantalla que torna a comprovar el permís.{% endcomment %}
+{% block title %}{% translate "Avisos" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/apoderado.css' %}"><link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
+{% block content %}
+  <h1>{% translate "Avisos" %}</h1>
+  <div class="apoderado"><div class="apoderado-cos"><section aria-labelledby="avisos-per-a-tu">
+    <div class="safata-capcalera">
+      <h2 id="avisos-per-a-tu">{% translate "Avisos per a tu" %}</h2>
+      {% if unread %}<span class="baliza-pindola safata-comptador"><span class="baliza-punt" aria-hidden="true"></span>{% blocktranslate with n=unread %}{{ n }} sense llegir{% endblocktranslate %}</span>{% endif %}
+    </div>
+    {% if notices %}
+    <ul class="apoderado-llista">
+      {% for notice in notices %}
+      <li>
+        <details class="apoderado-avis{% if notice.read_at %} es-llegit{% endif %}" id="avis-{{ notice.pk }}">
+          <summary>
+            <span class="apoderado-avis-t">{{ notice.title }}<small>{{ notice.created_at|date:"d/m/Y" }}</small></span>
+            {% if notice.read_at %}<span class="estat estat-neutre">{% translate "Llegit" %}</span>{% else %}<span class="estat estat-info">{% translate "Nou" %}</span>{% endif %}
+          </summary>
+          <div class="apoderado-avis-cos">
+            {% if notice.text %}<p>{{ notice.text|linebreaksbr }}</p>{% endif %}
+            {% if notice.url or not notice.read_at %}<div class="accions">
+              {% if notice.url %}<a class="boto boto-petit" href="{{ notice.url }}">{% translate "Ves-hi" %}</a>{% endif %}
+              {% if not notice.read_at %}<form method="post" action="{% url read_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Marca com a llegit" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>{% endif %}
+            </div>{% endif %}
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="safata-buit">{% translate "No tens cap avís." %}</p>
+    {% endif %}
+  </section></div></div>
+{% endblock %}

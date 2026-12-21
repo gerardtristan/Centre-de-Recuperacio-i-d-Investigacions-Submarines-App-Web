@@ -43,6 +43,9 @@ STANDALONE = {
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
+    # ENC-004: la safata d'avisos. L'entrada «Avisos» del menú la posa DISSENY; llavors en surt.
+    "administration:notices",
+    "administration:notice_read",  # ENC-004, només POST, des de la safata
 }
 
 
