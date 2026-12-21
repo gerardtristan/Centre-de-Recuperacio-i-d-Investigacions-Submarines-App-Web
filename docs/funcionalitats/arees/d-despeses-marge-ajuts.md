@@ -1,8 +1,8 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 518a996f (20/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
-Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despesa nova, Despeses sense factura, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
+Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despesa nova, Despeses sense factura, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
 ## Despeses
 
@@ -17,7 +17,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** `avis-despesa-sense-factura` a l'adreça de notificació de qui té MG2 amb edició (d'inici Tresorer i Administrador; P-473), només amb la referència interna.
 - **Registre d'activitat:** `expenses.expense_recorded` (tots els camps).
 - **Estat:** funciona.
-- **Depèn de:** D-09 (cal almenys un proveïdor actiu, i no es poden crear des de l'app); B (Estructura: departaments i centres de cost).
+- **Depèn de:** D-09 (cal almenys un proveïdor actiu; des de la #889 es crea des de l'app); B (Estructura: departaments i centres de cost).
 - **Alimenta:** D-02; D-03; D-07; D-16; D-18 (llista de control); D-35.
 
 <a id="d-02"></a>
@@ -121,14 +121,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 <a id="d-09"></a>
 ### D-09 · Categories de despesa i proveïdors
 
-- **Qui:** Tresorer i Administrador (MG14, veure i editar) segons la matriu.
-- **On:** no trobat al codi: no hi ha pantalla ni servei per crear o editar categories o proveïdors.
-- **Entra i surt:** les categories inicials les crea la instal·lació (Embarcació, Aire, Lloguer, Instructor, Taxa, Instal·lacions, Altres); proveïdors, cap. Una categoria pot ser «lloguer de material» (és la factura del centre de lloguer al marge, D-10).
+- **Qui:** Tresorer i Administrador (MG14, veure i editar). Amb MG14 de consulta, només la llista.
+- **On:** des de la #889 (ENC-009 a): Despeses i ajuts → Proveïdors i categories (`/gestio/despeses/proveidors-i-categories/`).
+- **Entra i surt:** dues taules, i sota cadascuna el formulari per crear-ne un o corregir el triat; es desactiven i es reactiven, però no s'esborren (les despeses en depenen). Les categories inicials les crea la instal·lació (Embarcació, Aire, Lloguer, Instructor, Taxa, Instal·lacions, Altres); proveïdors, cap. Una categoria pot ser «lloguer de material» (és la factura del centre de lloguer al marge, D-10); només es tria en crear-la, perquè canviar-ho després canviaria el marge de despeses ja fetes (RN-M09-04).
 - **Estats:** activa o inactiva (camp).
 - **Ajustos i interruptors:** el llindar de marge baix, que MG14 també anomena, és un ajust que es canvia a Ajustos (D-12).
 - **Avisos i correus:** —
-- **Registre d'activitat:** —
-- **Estat:** sense pantalla (servei fet). Només hi ha les dades; no hi ha cap servei.
+- **Registre d'activitat:** `expenses.supplier_created`, `expenses.category_created`, `expenses.supplier_changed`, `expenses.category_changed` (amb el valor anterior), `expenses.catalogue_active_changed`.
+- **Estat:** funciona.
 - **Depèn de:** —
 - **Alimenta:** D-01 (la llista de proveïdors i categories); D-11; D-13 (categoria de la llicència inclosa).
 
@@ -496,13 +496,13 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-35 · Lligar despeses a un ajut
 
 - **Qui:** Tresorer i Administrador (AJ7, veure i editar); Junta (AJ7, veure).
-- **On:** sense pantalla (serveis `link_expense` i `unlink_expense`).
+- **On:** Ajuts → una sol·licitud → Despeses lligades (`/gestio/ajuts/sollicituds/<id>/`; serveis `link_expense` i `unlink_expense`).
 - **Entra i surt:** la despesa i l'import imputat. Només despeses del departament de l'ajut, dins el període subvencionable i no anul·lades; la suma imputada d'una despesa entre tots els ajuts no pot passar del seu import. La baixa d'un enllaç es conserva.
 - **Estats:** només en una sol·licitud concedida; en una de justificada, només amb un requeriment obert.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `grants.expense_linked`; `grants.expense_unlinked`.
-- **Estat:** sense pantalla (servei fet).
+- **Estat:** funciona.
 - **Depèn de:** D-01; D-31; D-32.
 - **Alimenta:** D-36.
 
@@ -708,9 +708,9 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 ## Notes
 
-- **Despesa nova no es pot fer servir en una instal·lació nova:** el formulari demana un proveïdor actiu i no hi ha cap manera de crear-ne des de l'app (ni pantalla, ni servei, ni dades inicials, ni l'administració de Django). Les categories sí que hi són d'inici, però tampoc es poden editar (D-09, MG14 sense pantalla).
+- **Proveïdors i categories:** des de la #889 es creen, es corregeixen i es desactiven des de l'app (D-09); una instal·lació nova ja pot desar la primera despesa.
 - **El cicle de la despesa s'acaba a mitges:** registrar i adjuntar documents tenen pantalla, però **pagar (D-07), anul·lar (D-08), corregir (D-06) i repartir entre activitats (D-16) no**. Sense pagar, cap despesa crea el seu moviment a la tresoreria; sense repartir, el marge real d'una activitat no té costos de despeses (només comissions, lloguer estimat i material) i el bloqueig de tancament «despesa repartida sense factura» no es pot donar mai.
-- **La justificació d'un ajut surt buida:** lligar despeses a un ajut (D-35) no té pantalla, i el paquet (D-36) només porta les despeses lligades. Es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa.
+- **Justificació d'un ajut:** des de la #901 es lliguen despeses a l'ajut des de la fitxa de la sol·licitud (D-35), i el paquet (D-36) ja no surt buit. Encara es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa. La Junta té AJ7 només en consulta i a totes les sol·licituds: veu les despeses lligades però no en lliga cap, tampoc a les sol·licituds de què és responsable (la matriu no li dona l'abast «les que en sigui responsable» a AJ7, només a AJ4, AJ5 i AJ13).
 - **Sense pantalla:** altres ingressos que no siguin d'una sol·licitud (D-21), voluntariat (D-22; a més, res no les llegeix), informes per departament i el seu CSV (D-23; només el dashboard en mostra les xifres), recalcular el marge d'un període reobert (D-15), esborrar un cost previst (D-11), factura manual (D-46), rectificativa (D-47).
 - **Factures fallides:** `retry_failed` no el crida cap tasca programada (D-48); una fallida només desapareix de la llista de control (D-18) portant-la al període següent amb motiu.
 - **Permisos que no fan res:** AJ11 (`grants.audit.view`, Tresorer «veure») no el llegeix cap pantalla: el registre d'activitat només mira M6 i P20 (A). MG1 «les seves activitats» del Responsable de cursos i sortides no dona accés a res fins que hi hagi el repartiment. La Junta té C5 (obrir documents de despeses) però cap pantalla per arribar-hi (no té MG1 ni MG2).

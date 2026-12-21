@@ -1,0 +1,50 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 a2 (D-06 a D-08): totes les despeses amb l'estat; la descripció obre la fitxa, on es paguen, s'anul·len i es corregeixen. Seguretat, al servidor: MG1 amb l'abast «tot» o MG2 (també de consulta); sense, «no trobat». Només dades de la factura del club: el proveïdor pot ser un autònom. #}
+{% block title %}{% translate "Despeses" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
+    <h1>{% translate "Despeses" %}</h1>
+    <p class="text-2">{% translate "Obre una despesa per pagar-la, anul·lar-la o corregir-la." %}</p>
+    {% if can_record %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:expense_new' %}">{% translate "Registra una despesa" %}</a></div>{% endif %}
+  </header>
+  <form class="formulari" method="get" action="{% url 'administration:expenses' %}" novalidate>
+    <fieldset class="filtres">
+      <legend>{% translate "Filtres" %}</legend>
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    </fieldset>
+    <div class="accions">
+      <button class="boto" type="submit">{% translate "Filtra" %}</button>
+      {% if filtered %}<a class="boto boto-text" href="{% url 'administration:expenses' %}">{% translate "Treu els filtres" %}</a>{% endif %}
+    </div>
+  </form>
+  <table class="taula">
+    <caption>{% blocktranslate count total=rows|length %}{{ total }} despesa, la més recent primer{% plural %}{{ total }} despeses, la més recent primer{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Descripció" %}</th>
+        <th scope="col">{% translate "Proveïdor" %}</th>
+        <th scope="col">{% translate "Data" %}</th>
+        <th scope="col">{% translate "Departament" %}</th>
+        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}{% with expense=row.expense %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:expense' expense.pk %}">{{ expense.description }}</a></th>
+          <td data-etiqueta="{% translate 'Proveïdor' %}">{{ expense.supplier }}</td>
+          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ expense.invoice_date|date:'Y-m-d' }}">{{ expense.invoice_date|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Departament' %}">{{ expense.department }}</td>
+          <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "expenses/_status.html" %}</td>
+        </tr>
+      {% endwith %}{% empty %}
+        <tr><td colspan="6">{% translate "Cap despesa." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

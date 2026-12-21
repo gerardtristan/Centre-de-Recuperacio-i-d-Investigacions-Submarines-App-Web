@@ -117,7 +117,7 @@ def test_the_treasurer_can_reject_with_a_note_and_only_ac18_decides(make_admin, 
     for who in (manager, make_admin("secretary"), account):
         with pytest.raises(Http404):
             cancellation.decide_refund(proposal, approve=True, note="No.", by=who)
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match="Cal un motiu que expliqui la decisió."):
         cancellation.decide_refund(proposal, approve=False, note=" ", by=treasurer)
     rejected = cancellation.decide_refund(
         proposal, approve=False, note="Fora de termini.", by=treasurer

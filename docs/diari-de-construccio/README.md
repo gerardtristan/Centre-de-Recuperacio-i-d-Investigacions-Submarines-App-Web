@@ -918,6 +918,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
 | [CAT-04](CAT-04.md) | Catàleg al dia fins a la PR #886: pestanyes, cua de feina, safata d'avisos i matriu (docs) | 20/12/2026 04:18 | 379f2473 | document | [A comprovar] |
 | [CAT-05](CAT-05.md) | Instruccions de l'actualitza: el D2 tal com és i què fer si torna a fallar l'e2e «fer-se soci» (docs) | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
+| [CAT-06](CAT-06.md) | Catàleg al dia fins a la PR #901: devolucions, proveïdors, despeses d'un ajut, Cluber, impagats, RGPD de llicències i cua de feina (docs) | 20/12/2026 22:27 | 5bed3667 | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
@@ -933,9 +934,13 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-340](T-DX-340.md) | «Descarta» una devolució: formulari a part i botó de perill | 20/12/2026 11:07 | 50f69b5b | unitàries + e2e nova | [A comprovar] |
 | [T-DX-339](T-DX-339.md) | El mapa apunta «Devolucions» a Cobraments | 20/12/2026 11:00 | 1ae44428 | només documentació | [A comprovar] |
 | [ENC-011](ENC-011.md) | Les llicències del 06 a l'exportació i l'esborrat RGPD (L-M06-06), i la revisió del 03, el 09 i la facturació | 20/12/2026 10:25 | 3a1e56e3 | 4 unitàries noves | [A comprovar] |
+| [ENC-002b](ENC-002b.md) | «Torna els diners» demana confirmació: sense import omplert i amb un resum abans de tornar res | 20/12/2026 16:20 | 9a562788 | 9 unitàries noves i 2 e2e adaptades | [A comprovar] |
 | [ENC-009a](ENC-009a.md) | Proveïdors i categories de despesa: crear, corregir i desactivar des de l'app (MG14, D-09, VC-33); una instal·lació nova ja pot desar una despesa | 20/12/2026 05:21 | 16d716fe | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [R18-16](R18-16.md) | «Motiu» i «nota» a les pantalles de diners: el cost d'ús del material i el preu base del centre diuen «Motiu del canvi», i la guia de devolucions | 20/12/2026 16:30 | a7fdfb96 | unitàries + e2e | [A comprovar] |
 | [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
 | [D-123](D-123.md) | Decisió 123: respostes del propietari del 19/12/2026 a les preguntes P-1200 a P-1203 (A); només documentació | 20/12/2026 05:08 | 4aeb4501 | Només documentació | [A comprovar] |
 | [ENC-016](ENC-016.md) | Un soci impagat no compta com a soci per al preu ni per als correus de soci (decisió 125) | 20/12/2026 17:00 | 712875a6, 92efa59d | 11 unitàries noves | [A comprovar] |
+| [ENC-009a3](ENC-009a3.md) | Lligar despeses a un ajut des de la fitxa de la sol·licitud: el paquet de justificació ja no surt buit (ENC-009, punt a3; D-35) | 20/12/2026 07:57 | f1a7bc17 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-009a2](ENC-009a2.md) | Pagar, anul·lar i corregir una despesa: llista «Despeses» i fitxa (MG1 i MG2, D-06 a D-08); `expenses/0011` (número de factura únic només entre les vives, RN-M09-11) | 20/12/2026 19:11 | a0812a79 | 10 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-006a](ENC-006a.md) | Inventari de peces del material: alta, edició, estat, baixa amb motiu i historial (ENC-006, punt a; MT3) | 20/12/2026 23:43 | 6b2a0045 | 11 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-007](ENC-007.md) | Cancel·lar una llicència des del llistat, amb motiu (T-M06-12) | 20/12/2026 22:25 | 375441bb | 8 unitàries noves i 1 al navegador | [A comprovar] |

@@ -1,21 +1,25 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
 {# T-M09-06 (part sense fitxer) i P-M09-A: registrar una despesa des del mòbil o l'ordinador (MG1). Una columna, camps grans. La factura s'adjunta després (T-M09-04b, fitxer privat xifrat, 051): la despesa neix «sense factura» i en surt l'avís (CA-M09-01). El servidor torna a comprovar el permís i les dades. #}
-{% block title %}{% translate "Despesa nova" %} · C.R.I.S.{% endblock %}
+{# ENC-009 a2 (D-06): amb `expense`, la mateixa pantalla corregeix una despesa per pagar (MG1 «tot»). #}
+{% block title %}{% if expense %}{% translate "Corregeix la despesa" %}{% else %}{% translate "Despesa nova" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
-    <h1>{% translate "Registra una despesa" %}</h1>
+    <h1>{% if expense %}{% translate "Corregeix la despesa" %}{% else %}{% translate "Registra una despesa" %}{% endif %}</h1>
     <p class="text-2">{% translate "Les dades de la factura del proveïdor. Tota despesa porta un departament." %}</p>
   </header>
-  <div class="avis avis-avis" role="note">{% translate "La factura s'adjunta després de registrar-la, des de «Despeses sense factura». Fins llavors, la despesa queda «sense factura»." %}</div>
+  {% if expense %}<div class="avis avis-avis" role="note">{% translate "Només mentre és per pagar. Cada canvi queda al registre d'activitat amb el valor anterior." %}</div>
+  {% else %}<div class="avis avis-avis" role="note">{% translate "La factura s'adjunta després de registrar-la, des de «Despeses sense factura». Fins llavors, la despesa queda «sense factura»." %}</div>{% endif %}
   <form class="formulari" method="post" novalidate>
     {% csrf_token %}
     {% include "_errata.html" %}
     {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
     <div class="accions">
-      <button class="boto boto-principal" type="submit">{% translate "Registra la despesa" %}</button>
-      <a class="boto boto-text" href="{% url 'administration:home' %}">{% translate "Cancel·la" %}</a>
+      {% if expense %}<button class="boto boto-principal" type="submit">{% translate "Desa els canvis" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:expense' expense.pk %}">{% translate "Cancel·la" %}</a>
+      {% else %}<button class="boto boto-principal" type="submit">{% translate "Registra la despesa" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:home' %}">{% translate "Cancel·la" %}</a>{% endif %}
     </div>
   </form>
 {% endblock %}

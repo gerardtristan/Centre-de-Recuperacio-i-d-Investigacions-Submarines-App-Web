@@ -46,3 +46,32 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     expect(page.get_by_text("Cost d'ús desat.")).to_be_visible()
     review("material-cost-us")
     assert UsageRate.objects.get().cost_per_day_cents == 125
+
+
+def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactional_db, review):
+    """ENC-006 (a): inventari, alta, canvi d'estat, baixa amb motiu i historial."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
+    expect(page.get_by_role("heading", name="Inventari de material")).to_be_visible()
+    page.get_by_label("Tipus de material").select_option(label="Jaquet")
+    page.get_by_label("Talla").fill("M")
+    page.get_by_label("Cost de compra (€)").fill("120,50")
+    review("material-inventari-alta")
+    page.get_by_role("button", name="Afegeix la peça").click()
+    expect(page.get_by_text("Peça MAT-0001 afegida.")).to_be_visible()
+    page.get_by_role("button", name="Posa-la en revisió").click()
+    expect(page.get_by_text("Estat canviat.")).to_be_visible()
+    review("material-peca")
+    page.get_by_label("Motiu de la baixa").fill("Cremallera trencada (inventat).")
+    page.get_by_role("button", name="Dona de baixa").click()
+    expect(page.get_by_text("Peça donada de baixa.")).to_be_visible()
+    expect(page.get_by_role("table", name="Els canvis de la peça")).to_contain_text(
+        "Cremallera trencada"
+    )
+    review("material-peca-baixa")
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
+    expect(page.get_by_role("table", name="1 peça")).to_contain_text("Donada de baixa")
+    review("material-inventari")
