@@ -1,8 +1,9 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# T-M02-06a: fitxa d'una activitat (AC7). Dades, sessions amb els instructors i programa del dia, només per llegir; publicar, tancar, cancel·lar i editar les sessions són de la T-M02-06c. De persones, només el nom de qui n'és responsable i el dels instructors; cap inscrit. El preu estàndard i el motiu del preu diferent (RN-M02-41) surten quan el preu no és l'estàndard. Els enllaços són ajuda: cada vista torna a comprovar el permís. #}
 {% block title %}{{ activity.title }} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}{% if desk_person %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{{ activity.get_kind_display }}</p>
@@ -126,10 +127,24 @@
       {% else %}<p>{% translate "No hi falta res: el tresorer ja la pot tancar quan en tingui el marge." %}</p>{% endif %}
     </section>
   {% endif %}
+  {% if desk_person %}
+    {# ENC-013 (P-1203 = A): primer es busca la persona que ja és a la plataforma (selector §6.32). La cerca demana AC5 sobre l'activitat, 3 lletres o el número i en torna 10 com a molt, només nom i número; en inscriure, el servidor torna a comprovar AC5 i l'id. #}
+    <section aria-labelledby="persona-titol">
+      <h2 id="persona-titol">{% translate "Inscripció presencial d'una persona de la plataforma" %}</h2>
+      <p class="text-2">{% translate "Busca-la primer: si ja és sòcia o ja té fitxa, s'inscriu amb el preu que li toca i no se'n crea cap de nova." %}{% if desk_form %} {% translate "Si no la trobes, fes-li la inscripció com a convidat." %}{% else %} {% translate "Aquesta activitat és només per a socis." %}{% endif %}</p>
+      {% if desk_person_error %}<div class="avis avis-error" role="alert">{{ desk_person_error }}</div>{% endif %}
+      <form class="formulari" method="post">
+        {% csrf_token %}
+        {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
+        {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search %}
+        <div class="accions"><button class="boto" type="submit" name="inscripcio_persona" value="1">{% translate "Inscriu la persona" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
   {% if desk_form %}
     <section aria-labelledby="presencial-titol">
       <h2 id="presencial-titol">{% translate "Inscripció presencial d'un convidat" %}</h2>
-      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Demana-li la data de naixement: la plataforma comprova sola l'edat mínima de l'activitat. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Un soci s'inscriu des del seu compte." %}</p>
+      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Demana-li la data de naixement: la plataforma comprova sola l'edat mínima de l'activitat. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Si ja és a la plataforma, busca-la a l'apartat anterior." %}</p>
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
         {% with form=desk_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}

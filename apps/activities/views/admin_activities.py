@@ -15,15 +15,16 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, permission_required
+from apps.members import services as people
 from apps.website import clients
 
 from .. import (
@@ -50,6 +51,7 @@ from ..permissions import (
     MESSAGE,
     PLACES_VIEW,
     REPORTS,
+    can,
     require,
 )
 from . import see_other
@@ -326,7 +328,13 @@ def _edit_schedule(request, activity):
 
 
 def _detail(
-    request, activity, material_form=None, desk_form=None, session_form=None, block_form=None
+    request,
+    activity,
+    material_form=None,
+    desk_form=None,
+    session_form=None,
+    block_form=None,
+    desk_person_error="",
 ):
     without_instructor = set(
         sessions.sessions_without_instructor(timezone.now())
@@ -375,6 +383,10 @@ def _detail(
         "can_message": has_perm(request.user, MESSAGE, activity, write=True),
         "material": _material_cost(request, activity, material_form),
         "desk_form": desk_form or _desk_form(request, activity),
+        # ENC-013 (P-1203 = A): primer es busca la persona que ja existeix (AC5, també si
+        # l'activitat és només per a socis); el servei torna a comprovar el permís i l'id.
+        "desk_person": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
+        "desk_person_error": desk_person_error,
         "state_actions": _state_actions(request, activity),
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
         "schedule_editable": editable,
@@ -399,6 +411,8 @@ def activity_detail_view(request, pk):
         return _detail(request, activity)
     if "inscripcio_presencial" in request.POST:
         return _enrol_at_desk(request, activity)
+    if "inscripcio_persona" in request.POST:
+        return _enrol_existing(request, activity)
     if "accio" in request.POST:
         return _change_state(request, activity)
     if "duplica" in request.POST:
@@ -437,6 +451,32 @@ def _enrol_at_desk(request, activity):
             messages.success(request, DESK_DONE)
             return _to_detail(activity)
     return _detail(request, activity, desk_form=form)
+
+
+def _enrol_existing(request, activity):
+    """ENC-013: la persona triada al selector. Sense AC5, «no trobat» (el servei)."""
+    try:
+        guests.enrol_existing(
+            activity, request.POST.get("persona"), by=request.user, request=request
+        )
+    except ValidationError as error:
+        return _detail(request, activity, desk_person_error=error.messages[0])
+    messages.success(request, DESK_DONE)
+    return _to_detail(activity)
+
+
+@never_cache
+@require_POST
+def desk_person_search_view(request, pk):
+    """ENC-013: el selector de persones de la inscripció presencial, amb AC5 sobre l'activitat.
+    Contracte del selector (sistema de disseny §6.32): sense permís, 403; la cerca, els límits i
+    el registre són del servei, que només torna el nom i el número de soci."""
+    if not can(request.user, ENROL_IN_PERSON):
+        return HttpResponseForbidden()
+    if not can(request.user, ENROL_IN_PERSON, _activity(pk)):
+        return HttpResponseForbidden()
+    context = people.search_people(request.POST.get("q", ""), account=request.user)
+    return render(request, "_selector_persones_resultats.html", context)
 
 
 @never_cache
