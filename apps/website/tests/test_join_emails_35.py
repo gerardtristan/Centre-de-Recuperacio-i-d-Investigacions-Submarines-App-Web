@@ -26,12 +26,12 @@ def enabled():
     Setting.objects.filter(key=join_emails.ENABLED).update(initial_value=True)
 
 
-def _member(person):
+def _member(person, status=Member.Status.ACTIVE):
     return Member.objects.create(
         person=person,
         member_number=1287,
         type=MembershipType.objects.get(code="full"),
-        status=Member.Status.ACTIVE,
+        status=status,
         joined_on=datetime.date(2026, 1, 1),
     )
 
@@ -67,8 +67,10 @@ def test_a_new_account_that_is_not_a_member_gets_the_welcome_with_the_join_link(
     assert email.headers == {}  # no és el butlletí: cap baixa de subscripció
 
 
-def test_a_member_gets_no_welcome(enabled, personal_account):
-    _member(personal_account.person)
+# ENC-016 (decisió 125): un impagat té fitxa de soci; no rep els correus de fer-se soci.
+@pytest.mark.parametrize("status", [Member.Status.ACTIVE, Member.Status.UNPAID])
+def test_a_member_gets_no_welcome(enabled, personal_account, status):
+    _member(personal_account.person, status)
     _verify(personal_account)
     assert not OutgoingEmail.objects.exists()
 
@@ -107,3 +109,9 @@ def test_an_edited_followup_text_must_keep_the_unsubscribe_link():
     assert entry.required == ("enllac", "baixa")
     with pytest.raises(ValidationError):
         texts.validate("texts-members.seguiment-fer-se-soci", "Assumpte\n\nCos {enllac}")
+
+
+def test_enc_016_an_unpaid_member_gets_no_followup(enabled, personal_account):
+    _member(personal_account.person, Member.Status.UNPAID)
+    _subscription(personal_account.login)
+    assert join_emails.send_followups() == 0

@@ -1,0 +1,71 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-006 (a): fitxa d'una peça (T-M03-03; RN-M03-04; MT3). Sense MT3, «no trobat». Els formularis surten només amb MT3 d'edició i si la peça no és de baixa; el servidor i el servei ho tornen a comprovar. Donar de baixa no es desfà: botó de perill en un formulari a part, amb el motiu obligatori. L'historial és el registre d'activitat de la peça, amb el valor anterior de cada canvi; no es pot editar. #}
+{% block title %}{{ item.code }} · {% translate "Inventari de material" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Peça de material" %}</p>
+    <h1><span class="codi">{{ item.code }}</span> · {{ item.type.name }}</h1>
+    <p>{% include "equipment/_item_status.html" %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <dl class="dades-soci">
+    <div><dt>{% translate "Talla o litres" %}</dt><dd>{% if item.size %}{{ item.size }}{% elif item.litres %}{{ item.litres }} l{% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Propera revisió" %}</dt><dd>{{ item.next_review_on|date:"d/m/Y"|default:"—" }}</dd></div>
+    <div><dt>{% translate "Data de compra" %}</dt><dd>{{ item.purchased_on|date:"d/m/Y"|default:"—" }}</dd></div>
+    <div><dt>{% translate "Cost de compra" %}</dt><dd>{% if cost %}<span class="import">{{ cost }}</span>{% else %}—{% endif %}</dd></div>
+    {% if item.retired_reason %}<div><dt>{% translate "Motiu de la baixa" %}</dt><dd>{{ item.retired_reason|linebreaksbr }}</dd></div>{% endif %}
+    <div><dt>{% translate "Notes" %}</dt><dd>{{ item.notes|default:"—"|linebreaksbr }}</dd></div>
+  </dl>
+  {% if can_edit %}
+    {% if to_status %}
+      <form method="post" class="accions">
+        {% csrf_token %}
+        {% for status in to_status %}
+          <button class="boto" type="submit" name="estat" value="{{ status }}">{% if status == statuses.IN_REVIEW %}{% translate "Posa-la en revisió" %}{% else %}{% translate "Torna-la a disponible" %}{% endif %}</button>
+        {% endfor %}
+      </form>
+    {% endif %}
+    <h2>{% translate "Dades de la peça" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit" name="desa" value="1">{% translate "Desa les dades" %}</button></div>
+    </form>
+    <h2>{% translate "Donar-la de baixa" %}</h2>
+    <p class="text-2">{% translate "Una peça de baixa no es pot tornar a assignar ni tornar enrere." %}</p>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% with form=retire_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+      <div class="accions"><button class="boto boto-perill" type="submit" name="baixa" value="1">{% translate "Dona de baixa" %}</button></div>
+    </form>
+  {% endif %}
+  <h2>{% translate "Historial" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Els canvis de la peça, del més antic al més recent. No es poden editar." %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Quan" %}</th>
+        <th scope="col">{% translate "Qui" %}</th>
+        <th scope="col">{% translate "Què" %}</th>
+        <th scope="col">{% translate "Abans" %}</th>
+        <th scope="col">{% translate "Ara" %}</th>
+        <th scope="col">{% translate "Motiu" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in history %}
+        <tr>
+          <th scope="row"><time datetime="{{ row.entry.created_at|date:'c' }}">{{ row.entry.created_at|date:"d/m/Y H:i" }}</time></th>
+          <td data-etiqueta="{% translate 'Qui' %}"><span class="codi">{{ row.entry.actor_account.login|default:"—" }}</span></td>
+          <td data-etiqueta="{% translate 'Què' %}">{{ row.action }}{% if row.field %} · {{ row.field }}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Abans' %}">{{ row.old|default_if_none:"—" }}</td>
+          <td data-etiqueta="{% translate 'Ara' %}">{{ row.new|default_if_none:"—" }}</td>
+          <td data-etiqueta="{% translate 'Motiu' %}">{{ row.entry.reason|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="enllacos"><a href="{% url 'administration:equipment_inventory' %}">{% translate "Torna a l'inventari" %}</a></p>
+{% endblock %}

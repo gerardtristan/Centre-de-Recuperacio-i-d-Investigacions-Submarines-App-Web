@@ -11,7 +11,7 @@ from apps.activities import cancellation
 from apps.activities.tests.helpers import BEFORE_DEADLINE, an_open_outing
 from apps.activities.tests.test_cancellation import enrol, pay
 from apps.core.models import Charge
-from apps.payments.models import Receipt
+from apps.payments.models import Receipt, RefundRequest
 from apps.payments.providers import fake
 
 from .conftest import login_admin, make_admin, menu_entry
@@ -46,7 +46,7 @@ def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enr
     proposals.get_by_role("link", name="Revisa").click()
     expect(page.get_by_role("heading", name="Revisa una devolució")).to_be_visible()
     page.get_by_role("button", name="Fes la devolució").click()  # sense motiu
-    expect(page.get_by_role("alert")).to_contain_text("Cal una nota que expliqui la decisió.")
+    expect(page.get_by_role("alert")).to_contain_text("Cal un motiu que expliqui la decisió.")
     review("devolucio-sense-motiu")
     page.get_by_label("Motiu de la devolució").fill("Devolució acordada (motiu inventat)")
     page.get_by_role("button", name="Fes la devolució").click()
@@ -67,16 +67,23 @@ def test_the_treasurer_gives_back_part_of_a_payment(page, live_server, paid_enro
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
     page.get_by_role("link", name="Torna els diners").click()
     expect(page.get_by_role("heading", name="Torna els diners")).to_be_visible()
+    expect(page.get_by_label("Import que es torna")).to_have_value("")  # ENC-002b: sense omplir
     review("torna-els-diners")
 
     page.get_by_label("Import que es torna").fill("100,00")  # més del pagat (45,00 €)
     page.get_by_label("Motiu").fill("Part del material no s'ha fet servir (motiu inventat)")
-    page.get_by_role("button", name="Torna els diners").click()
+    page.get_by_role("button", name="Revisa la devolució").click()
     expect(page.get_by_role("alert")).to_contain_text("passaria de l'import cobrat")
     review("torna-els-diners-error")
 
     page.get_by_label("Import que es torna").fill("10,00")
-    page.get_by_role("button", name="Torna els diners").click()
+    page.get_by_role("button", name="Revisa la devolució").click()
+    expect(page.get_by_role("heading", name="Confirma la devolució")).to_be_visible()
+    expect(page.get_by_text("Tornaràs 10,00 € d'un pagament de 45,00 €.")).to_be_visible()
+    review("torna-els-diners-confirma")  # ENC-002b: encara no s'ha tornat res
+    assert not RefundRequest.objects.exists()
+
+    page.get_by_role("button", name="Sí, torna els diners").click()
     expect(page.get_by_role("status")).to_contain_text("Devolució feta: 10,00")
     expect(page.get_by_role("table", name="1 devolució d'aquest pagament")).to_contain_text("Feta")
     review("torna-els-diners-feta")

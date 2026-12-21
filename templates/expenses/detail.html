@@ -1,0 +1,54 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 a2 (D-06 a D-08; RN-M09-11; CA-M09-02, 03 i 22): la fitxa d'una despesa. Seguretat, al servidor: veure-la, MG1 «tot» o MG2; pagar-la i anul·lar-la, MG2 «tot» (el POST sense, «no trobat»); corregir-la, MG1 «tot» i només per pagar. Els serveis tornen a comprovar permisos i estat, ho fan tot o res i ho deixen al registre (qui, quan, motiu i valor anterior). Tornar a enviar un formulari no paga ni anul·la dues vegades. Cap IBAN ni document a la pantalla: els documents s'obren amb C5. #}
+{% block title %}{{ expense.description }} · {% translate "Despeses" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
+    <h1>{{ expense.description }}</h1>
+    <p>{% include "expenses/_status.html" %}</p>
+  </header>
+  {% for message in messages %}
+    {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
+  {% endfor %}
+  <section class="targeta" aria-label="{% translate 'La despesa' %}">
+    <dl class="dades-soci">
+      <div><dt>{% translate "Proveïdor" %}</dt><dd>{{ expense.supplier }}</dd></div>
+      <div><dt>{% translate "Factura" %}</dt><dd>{{ expense.invoice_number|default:"—" }} · <time datetime="{{ expense.invoice_date|date:'Y-m-d' }}">{{ expense.invoice_date|date:"d/m/Y" }}</time></dd></div>
+      <div><dt>{% translate "Categoria" %}</dt><dd>{{ expense.category }}</dd></div>
+      <div><dt>{% translate "Departament" %}</dt><dd>{{ expense.department }}{% if expense.cost_centre %} · {{ expense.cost_centre }}{% endif %}</dd></div>
+      <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span>{% if tax %} ({% translate "IVA" %} <span class="import">{{ tax }}</span>){% endif %}</dd></div>
+      {% if expense.paid_movement %}<div><dt>{% translate "Pagada" %}</dt><dd>{{ expense.paid_movement.account }} · <time datetime="{{ expense.paid_movement.value_date|date:'Y-m-d' }}">{{ expense.paid_movement.value_date|date:"d/m/Y" }}</time></dd></div>{% endif %}
+      {% if annulment %}<div><dt>{% translate "Motiu de l'anul·lació" %}</dt><dd>{{ annulment.reason }}{% if annulment.reversal_movement %} · {% translate "contramoviment del" %} <time datetime="{{ annulment.reversal_movement.value_date|date:'Y-m-d' }}">{{ annulment.reversal_movement.value_date|date:"d/m/Y" }}</time>{% endif %}</dd></div>{% endif %}
+    </dl>
+    <div class="accions">
+      {% if can.correct and expense.status == "to_pay" %}<a class="boto" href="{% url 'administration:expense_edit' expense.pk %}">{% translate "Corregeix" %}</a>{% endif %}
+      {% if can.correct and expense.status == "annulled" %}<a class="boto" href="{% url 'administration:expense_new' %}?copia={{ expense.pk }}">{% translate "Registra'n una de nova amb aquestes dades" %}</a>{% endif %}
+      <a class="boto boto-text" href="{% url 'administration:expense_documents' expense.pk %}">{% translate "Documents" %}</a>
+    </div>
+  </section>
+  {% if can.pay and expense.status == "to_pay" %}{% with form=forms.paga %}
+    <form class="targeta formulari" method="post" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Paga la despesa" %}</h2>
+      {% include "_errata.html" %}
+      <p>{% translate "Es crea el moviment de sortida a la tresoreria amb el mateix import i departament." %}</p>
+      <input type="hidden" name="accio" value="paga">
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Paga la despesa" %}</button></div>
+    </form>
+  {% endwith %}{% endif %}
+  {% if can.pay and expense.status != "annulled" %}{% with form=forms.anulla %}
+    <form class="targeta formulari" method="post" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Anul·la la despesa" %}</h2>
+      {% include "_errata.html" %}
+      <p>{% if expense.status == "paid" %}{% translate "Una despesa pagada no es corregeix: s'anul·la amb un contramoviment a la tresoreria (el moviment original no canvia) i se'n registra una de nova." %}{% else %}{% translate "No es desfà. Si només cal canviar una dada, corregeix-la." %}{% endif %}</p>
+      <input type="hidden" name="accio" value="anulla">
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Anul·la la despesa" %}</button></div>
+    </form>
+  {% endwith %}{% endif %}
+  <p class="enllacos"><a href="{% url 'administration:expenses' %}">{% translate "Torna a les despeses" %}</a></p>
+{% endblock %}

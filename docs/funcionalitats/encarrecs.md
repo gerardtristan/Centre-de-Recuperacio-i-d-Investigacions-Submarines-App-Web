@@ -15,16 +15,22 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
-| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
+| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | (a) #910 |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
-| [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | P-1201 (només la llicència d'un dia) | — |
-| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 |
+| [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A: la llicència d'un dia, apagada) | — |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 · (a3) #901 · (a2) #908 |
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
-| [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | P-1203 | — |
+| [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | — (P-1203 = A, decisió 123) | — |
 | [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887, #890 i #892 |
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | — |
+| [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
+| [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | P-333 (per encendre-ho) | — |
+| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — | — |
+| [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | — |
+| [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-006, ENC-009 i ENC-012 (les pantalles) | — |
+| [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | — |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -88,7 +94,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** la T-M06-21: les dades inicials de la decisió 058 (els sis tipus de llicència, el recàrrec de 2000 cèntims, l'obertura de la temporada l'1/12 i el camp `card_format`), com a dades editables des de l'app.
 - **On:** 06; migracions de dades de `apps/licences/` i `models.py`; Configuració → Tipus i preus de llicència.
 - **Criteris d'acceptació:** CA-M06-30 i CA-M06-31; cada valor es canvia des de l'app amb data d'entrada en vigor i registre; la migració es pot desfer.
-- **Regla o pregunta:** decisió 058 i [M06, tasques](../planning.md#M06-10-tasques). **La llicència d'un dia espera P-1201:** mentrestant, l'interruptor `licences.day_enabled` es queda apagat. PR `risc:alt` (migració).
+- **Regla o pregunta:** decisió 058 i [M06, tasques](../planning.md#M06-10-tasques). **La llicència d'un dia:** P-1201 = A (decisió 123, 19/12/2026): l'interruptor `licences.day_enabled` queda apagat a les dades inicials i l'encén qui tingui el permís quan el club ho decideixi. PR `risc:alt` (migració).
 
 <a id="enc-009"></a>
 ## ENC-009 · per a PILOT · important
@@ -128,7 +134,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** a la inscripció presencial ([C-23](arees/c-activitats-llicencies-material.md#c-23)), poder triar una persona que ja existeix (soci o no soci amb fitxa) abans d'omplir el formulari de convidat, amb el preu que li toca; només si no hi és, es crea la persona nova.
 - **On:** 02; Activitats → Cursos i sortides → fitxa → Participants; `apps/activities/guests.py`, la vista i la plantilla de la inscripció presencial; el selector de persones del 00 ([A-39](arees/a-base-socis.md#a-39)).
 - **Criteris d'acceptació:** (1) inscriure un soci que ja existeix no crea cap persona nova; (2) el selector no ensenya més dades de les que AC5 permet; (3) el preu és el de soci si la persona és sòcia el dia de l'activitat; (4) e2e amb dades inventades.
-- **Regla o pregunta:** **espera P-1203.** Si la resposta és B, l'encàrrec es tanca sense fer.
+- **Regla o pregunta:** P-1203 = A (decisió 123, 19/12/2026): primer es busca la persona amb el selector del 00; si hi és, s'inscriu amb el seu preu; si no, formulari de convidat. Ja no espera res.
 
 
 <a id="enc-014"></a>
@@ -147,3 +153,51 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 01 (`apps/members/fees.py`, a partir de `unpaid_candidates`); la cua (`apps/accounts/work_queue.py`), les plantilles i el CSS són de DISSENY.
 - **Criteris d'acceptació:** (1) el servei retorna només el nombre i és el mateix que la pantalla «Quotes i impagats» marca com a «Candidat a impagat»; (2) respecta els permisos: qui no pot veure «Quotes i impagats» (P10) obté 0; (3) proves del comptador i del cas zero; (4) cap plantilla ni CSS; (5) en fusionar-la, s'avisa DISSENY perquè la posi a la cua del tresorer amb el mateix xip i portant a «Quotes i impagats», on s'actua (marcar i desmarcar l'impagat).
 - **Regla o pregunta:** idea de DISSENY (T-DX-338), recollida pel propietari el 20/12/2026. És la xifra d'actuar-hi, a diferència de «socis impagats» (#892), que és una vista de consulta del llistat de socis. Cap pregunta. PR `risc:mitja`.
+
+<a id="enc-016"></a>
+## ENC-016 · per a PILOT · important
+
+- **Què cal fer:** que un soci impagat ([A-70](arees/a-base-socis.md#a-70)) no compti com a soci per al preu de soci de les activitats i de les llicències, ni com a soci actiu per fer d'instructor. Els correus de fer-se soci de la web (benvinguda i seguiment) continuen sense anar a un impagat, que ja és soci. És un error ([MAN-31](mancances.md)): primer la prova que el reprodueix, que ha de fallar, i després l'arreglo, una sola vegada al servei comú.
+- **On:** 01 (`members.is_member`, `apps/members/services.py`), que fan servir el 02 (`apps/activities/enrolment.py`, `sessions.py` i les vistes de la inscripció i de la pàgina pública), el 06 (`apps/licences/services.py` i `personal_views.py`) i el 07 (`apps/website/join_emails.py`).
+- **Criteris d'acceptació:** (1) un impagat que s'inscriu a una activitat o demana una llicència paga el preu de no soci (o no s'hi pot inscriure, si l'activitat és només per a socis); (2) el preu ja copiat a una inscripció o a una llicència no canvia (RN-M02-04 i RN-M06-04); (3) un impagat no rep la benvinguda ni el seguiment de fer-se soci; (4) un impagat continua entrant a la seva àrea, veient el que deu i pagant-ho; (5) cap migració ni valor nou al codi.
+- **Regla o pregunta:** P-71 resolta ([085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md)): l'impagat el marca a mà el tresorer. Canvia el contracte de `members.is_member` de [M01-8](../planning.md#M01-8-serveis) («actiu o impagat»), congelat per la D1: decisió 125 i una sola edició al pla, a la mateixa PR del codi. PR `risc:alt` (diners: preus).
+
+<a id="enc-017"></a>
+## ENC-017 · per a PILOT · important
+
+- **Què cal fer:** corregir un pagament registrat a mà per error ([MAN-18](mancances.md)) anul·lant-lo amb motiu, mai editant-lo: el pagament i el seu ingrés no es modifiquen; la correcció deixa els seus propis moviments i el rebut anul·lat.
+- **On:** 04 i 05b, i el càrrec del 00; Cobraments → Pagaments, a la fitxa d'un pagament registrat a mà (`/gestio/pagaments/`); el registre manual de la P-12 i la correcció de la [045](../decisions/045-correccio-transferencia-conciliada-per-error.md), que resol el mateix cas per a una transferència conciliada.
+- **Criteris d'acceptació:** (1) només qui pot fer el registre manual (M14) veu l'acció, i amb motiu obligatori; (2) cap pagament, ingrés ni rebut no s'edita ni s'esborra: es fan anul·lacions i contramoviments; (3) tot o res; (4) registre d'activitat amb qui, quan, el motiu i el valor anterior; (5) tornar a enviar el formulari no fa una segona correcció; (6) un pagament que no és manual no té l'acció.
+- **Regla o pregunta:** «les correccions són anul·lacions amb motiu» (`CLAUDE.md`). Com queda el càrrec (torna a pendent, opció A, recomanada, o anul·lat, opció B) és la [P-333](../decisions/pendents.md), oberta: es construeix amb l'opció recomanada del [tauler](../decisions/tauler-preguntes.yml) darrere d'un interruptor apagat, que no s'encén a producció sense la resposta del tresorer (D2). PR `risc:alt` (diners).
+
+<a id="enc-018"></a>
+## ENC-018 · per a PILOT · important
+
+- **Què cal fer:** que els textos de tots els correus es puguin canviar des de l'app, com ja es fa amb els de l'àrea de socis ([F-18](arees/f-dashboard-configuracio.md#f-18)): els de pagaments, activitats, llicències, material, ajuts i web ([MAN-32](mancances.md)). En PR petites, una per mòdul.
+- **On:** el servei de textos editables del 00 (T-M00-08) i Configuració → Ajustos → Textos dels correus i de l'ajuda; els correus de cada mòdul (05a i 05b, 02, 06, 03, 09 i 07).
+- **Criteris d'acceptació:** (1) cada correu té el seu text per defecte i la llista de variables, amb les obligatòries que no es poden treure; (2) vista prèvia amb dades inventades sense desar; (3) desar-lo buit torna al text per defecte; (4) permís «veure» i «veure i editar» per apartat, que assigna l'administrador, i registre del valor anterior; (5) el correu que surt fa servir el text desat.
+- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. Cap pregunta.
+
+<a id="enc-019"></a>
+## ENC-019 · per a PILOT · important
+
+- **Què cal fer:** comprovar amb proves que la plataforma fa el que el [protocol de protecció de menors](../protocols/proteccio-de-menors.md) li demana (§5, imatges, i §8, dades dels menors) i que les dades del representant arriben on toca ([MAN-20](mancances.md)), i arreglar el que no ho faci: les comunicacions d'un menor van al representant (RN-M01-78, T-M01-41), un menor de 14 anys no té compte personal, la data de naixement només la veuen la secretaria i l'administrador, i la imatge d'un menor només amb el consentiment registrat. La recollida del contacte del representant dels menors donats d'alta abans de la `members/0017` (T-M01-44) és un procediment de la secretaria, sense codi ([085](../decisions/085-respostes-del-responsable-a-les-preguntes-pendents-de-t-m00-i-t-m01.md), S-7).
+- **On:** 01 (`apps/members/`: alta, fitxa i `members.recipients`) i els mòduls que envien correus o publiquen imatges de persones (02, 06 i 07).
+- **Criteris d'acceptació:** (1) una prova per a cada punt del §8 del protocol i per al consentiment d'imatges d'un menor; (2) la resta de rols veu «menor d'edat», no la data; (3) cap dada de salut ni còpia de documents d'identitat; (4) proves amb dades inventades; (5) el que ja es complia es diu amb la prova que ho demostra.
+- **Regla o pregunta:** P-33 resolta: protocol aprovat tal com és ([115](../decisions/115-respostes-del-propietari-del-14-12-2026.md)); H5 de la [checklist](../checklist-produccio.md). Abans d'admetre menors, la junta ha de fer els passos de l'apartat 10 del protocol, fora de l'app. Si alguna part toca l'RGPD i no la diuen el pla o el protocol, s'hi posa l'opció més conservadora darrere d'un interruptor apagat i es pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:alt` (RGPD).
+
+<a id="enc-020"></a>
+## ENC-020 · per a PILOT · millora
+
+- **Què cal fer:** completar les guies en esborrany de cada responsable (T-M02-27, T-M03-21, T-M06-18, T-M09-24 i T-M09A-14; [guies en esborrany](../estat/fase2-pendents-externs.md#guies-en-esborrany)) amb els noms reals dels botons i de les pantalles ([MAN-19](mancances.md)). Al final, quan les pantalles de l'ENC-006, l'ENC-009 i l'ENC-012 existeixin.
+- **On:** les guies dels mòduls 02, 03, 06 i 09 (documentació).
+- **Criteris d'acceptació:** (1) cada pas diu el nom del botó i el camí del menú tal com surten a l'app; (2) cap ruta de l'administració ni cap dada real; (3) les guies continuen marcades «esborrany» fins que les revisa el responsable que les fa servir.
+- **Regla o pregunta:** cap. La revisió de cada responsable és fora de l'app.
+
+<a id="enc-021"></a>
+## ENC-021 · per a PILOT · important
+
+- **Què cal fer:** registrar el material (03), els ajuts (09) i la facturació a la base de privacitat (`core.privacy.register`), com ja fan el 01, el 02, el 05b, la 04, el 06 i el 07 ([MAN-43](mancances.md)). L'exportació ha d'incloure les necessitats i les assignacions de material de la persona, les sol·licituds i els requeriments d'ajut de què és responsable i les factures a nom seu; en esborrar-la, la nota de l'assignació de material passa a un text neutre, qui aprova l'esborrat veu un avís si la persona és responsable d'un ajut obert, i les factures es bloquegen com la resta de registres econòmics, sense esborrar-les. Detall de què guarda cada model al [diari de l'ENC-011](../diari-de-construccio/ENC-011.md).
+- **On:** 03, 09 i facturació; un `privacy.py` a `apps/equipment/`, `apps/grants/`, `apps/expenses/` i `apps/invoicing/`, registrats des del `ready` de cada app. La 00 no canvia.
+- **Criteris d'acceptació:** (1) l'exportació d'una persona inclou les dades de cada app, sense dades d'una altra persona; (2) en esborrar-la, cap registre econòmic (factura, despesa, càrrec) no s'esborra: les dades personals es bloquegen (decisions 028 i 058, punt 7); (3) el registre d'activitat d'aquests mòduls passa a la referència «A-NNNN»; (4) proves amb dades inventades per a soci, no soci i responsable d'un ajut.
+- **Regla o pregunta:** «Esborrar les dades d'una persona» de `CLAUDE.md` i decisions 028 i 058, punt 7. Si alguna part no la diu el pla (per exemple, què passa amb un ajut obert del qual la persona és responsable), s'hi posa l'opció més conservadora darrere d'un interruptor apagat i es pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:alt` (RGPD), una per app si cal.

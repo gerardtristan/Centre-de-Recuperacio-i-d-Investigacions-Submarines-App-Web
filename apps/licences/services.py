@@ -470,7 +470,7 @@ def cancel(licence: Licence, reason: str, *, actor) -> Licence:
 
 def decide_refund(proposal: LicenceRefundProposal, *, approve: bool, note: str, actor):
     """LC7: el tresorer fa la devolució amb el 05b (`payments.refund`, que també demana B5 i
-    és idempotent per `refund_key`) o la rebutja amb una nota. Si el 05b falla, la proposta
+    és idempotent per `refund_key`) o la rebutja amb un motiu. Si el 05b falla, la proposta
     continua «proposada» i es pot tornar a provar."""
     if not has_perm(actor, REFUND_PERMISSION, write=True):
         raise Http404

@@ -440,6 +440,7 @@ __all__ += [
     "active_members_for_mandates",
     "active_member_person_ids",  # T-M07-42: l'excepció de client del 07
     "get_member_summary",
+    "has_membership",  # ENC-016 (decisió 125)
     "is_member",
     "licence_record",
     "licence_records",
@@ -455,7 +456,7 @@ FEE_PAID_WHILE_UNPAID = "members.fee_paid_while_unpaid"
 FEE_PAID_AFTER_LEAVING = "members.fee_paid_after_leaving"  # 079 (A-17): llista de revisió
 SUPPLEMENT_PAID_NOT_ACTIVE = "members.supplement_paid_not_active"
 FEE_RETURNED = "members.fee_returned"
-MEMBER_STATUSES = (S.ACTIVE, S.UNPAID)  # «és soci» a M01-8: actiu o impagat
+MEMBERSHIP_STATUSES = (S.ACTIVE, S.UNPAID)  # té fitxa de soci viva (125: `has_membership`)
 
 
 class NotAMember(LookupError):
@@ -513,13 +514,24 @@ def _state_on(member, on, changes):
     return (first.from_status, first.from_type_id) if first.from_status else None
 
 
-def is_member(person, on=None) -> bool:
-    """Cert si la persona és sòcia activa o impagada a la data `on` (per defecte, avui)."""
+def _status_on(person, on):
     member = Member.objects.filter(person=person).first()
     if member is None:
-        return False
+        return None
     state = _state_on(member, on or local_today(), list(_ordered_changes().filter(member=member)))
-    return state is not None and state[0] in MEMBER_STATUSES
+    return state and state[0]
+
+
+def is_member(person, on=None) -> bool:
+    """Cert si la persona és sòcia activa a la data `on` (per defecte, avui). Per al preu de soci
+    i els requisits de soci: l'impagat no ho és (decisió 125, ENC-016)."""
+    return _status_on(person, on) == S.ACTIVE
+
+
+def has_membership(person, on=None) -> bool:
+    """Cert si la persona té fitxa de soci viva (activa o impagada) a la data `on`. Per als
+    correus de fer-se soci, que no van a qui ja és soci encara que no hagi pagat (125)."""
+    return _status_on(person, on) in MEMBERSHIP_STATUSES
 
 
 def membership_fees(on=None) -> list[tuple[str, int]]:

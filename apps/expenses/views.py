@@ -11,6 +11,9 @@ CA-M09-01). Sense permís, «no trobat»: ho comproven el decorador i els servei
   (`documents.py`) tornen a comprovar-ho tot.
 - **Proveïdors i categories** (MG14, ENC-009 a; VC-33): crear-ne, corregir-los i desactivar-los. El
   servei (`catalogues.py`) torna a comprovar el permís.
+- **Despeses i fitxa d'una despesa** (ENC-009 a2; D-06 a D-08): la llista amb l'estat; a la fitxa,
+  pagar-la i anul·lar-la amb motiu (MG2) i corregir-la mentre és per pagar (MG1). Tornar a enviar
+  un formulari no paga ni anul·la dues vegades: el servei bloqueja la fila i en comprova l'estat.
 """
 
 from decimal import Decimal
@@ -20,6 +23,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -29,9 +33,10 @@ from apps.core.charges import euros
 from apps.core.models import Department
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, require_perm, scope_for
+from apps.treasury.models import TreasuryAccount
 
 from . import catalogues, documents, services
-from .models import DocumentIllegibleMark, Expense, ExpenseCategory, Supplier
+from .models import DocumentIllegibleMark, Expense, ExpenseAnnulment, ExpenseCategory, Supplier
 
 WITHOUT_INVOICE_URL = "administration:expenses_without_invoice"
 
@@ -75,21 +80,38 @@ def _cents(value):
     return None if value is None else int(value * 100)
 
 
+def _euros_of(cents):
+    return None if cents is None else Decimal(cents).scaleb(-2)
+
+
+def _initial(expense) -> dict:
+    """Les dades d'una despesa per al formulari: per corregir-la o per copiar-la."""
+    names = [name for name in ExpenseForm.base_fields if name not in ("amount", "tax")]
+    initial = {name: getattr(expense, name) for name in names}
+    initial.update(amount=_euros_of(expense.amount_cents), tax=_euros_of(expense.tax_cents))
+    return initial
+
+
+def _expense_data(form) -> dict:
+    data = dict(form.cleaned_data)
+    data["amount_cents"], data["tax_cents"] = _cents(data.pop("amount")), _cents(data.pop("tax"))
+    return data
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def new_view(request):
     # MG1 amb l'abast «tot»: amb «les seves activitats» cal el repartiment (com el menú).
     if require_perm(request, services.RECORD, write=True) != SCOPE_ALL:
         raise Http404
-    form = ExpenseForm(request.POST or None)
+    # «Registra'n una de nova» d'una anul·lada (RN-M09-11): el formulari ve ple amb les seves dades.
+    copy = request.GET.get("copia", "")
+    annulled = Expense.objects.filter(status=Expense.Status.ANNULLED)
+    original = annulled.filter(pk=copy).first() if copy.isdigit() else None
+    form = ExpenseForm(request.POST or None, initial=_initial(original) if original else None)
     if request.method == "POST" and form.is_valid():
-        data = dict(form.cleaned_data)
-        data["amount_cents"], data["tax_cents"] = (
-            _cents(data.pop("amount")),
-            _cents(data.pop("tax")),
-        )
         try:
-            expense = services.record_expense(by=request.user, **data)
+            expense = services.record_expense(by=request.user, **_expense_data(form))
         except ValidationError as error:
             form.add_error(None, error)
         else:
@@ -335,3 +357,161 @@ def catalogues_view(request):
         "can_edit": can_edit,
     }
     return render(request, "expenses/catalogues.html", context)
+
+
+# --- Despeses i fitxa d'una despesa (ENC-009 a2; D-06 a D-08; RN-M09-11) ----------------------
+
+
+def _expense_access(request) -> dict:
+    """Veure-les: MG1 amb l'abast «tot» o MG2 (també de consulta); sense, «no trobat». Torna què
+    pot fer: corregir (MG1 «tot») i pagar o anul·lar (MG2 «tot»). Els serveis ho tornen a mirar."""
+    perms = request_permissions(request)
+    can = {code: scope_for(request.user, code, permissions=perms) == SCOPE_ALL
+           for code in (services.RECORD, services.PAY)}  # fmt: skip
+    if not (can[services.RECORD] or has_perm(request.user, services.PAY, permissions=perms)):
+        raise Http404
+    return {"correct": can[services.RECORD], "pay": can[services.PAY]}
+
+
+def _see(expense):
+    response = redirect("administration:expense", expense.pk)
+    response.status_code = 303  # tornar enrere no torna a enviar el formulari
+    return response
+
+
+class StatusFilterForm(forms.Form):
+    estat = forms.ChoiceField(
+        label=gettext_lazy("Estat"),
+        required=False,
+        choices=[("", gettext_lazy("Totes")), *Expense.Status.choices],
+    )
+
+
+@never_cache
+@require_http_methods(["GET"])
+def list_view(request):
+    can = _expense_access(request)
+    form = StatusFilterForm(request.GET)
+    status = form.cleaned_data["estat"] if form.is_valid() else ""
+    expenses = Expense.objects.select_related("supplier", "department")
+    if status:
+        expenses = expenses.filter(status=status)
+    # shortcut: sense paginació; quan n'hi hagi uns quants centenars, cal paginar-la.
+    rows = [{"expense": e, "amount": euros(e.amount_cents)} for e in expenses]
+    context = {"rows": rows, "form": form, "filtered": bool(status), "can_record": can["correct"]}
+    return render(request, "expenses/list.html", context)
+
+
+class PayForm(forms.Form):
+    account = forms.ModelChoiceField(
+        TreasuryAccount.objects.filter(
+            active=True, kind__in=(TreasuryAccount.Kind.BANK, TreasuryAccount.Kind.CASH)
+        ).order_by("name"),
+        label=gettext_lazy("Compte des d'on es paga"),
+        empty_label=gettext_lazy("Tria un compte"),
+    )
+    value_date = forms.DateField(
+        label=gettext_lazy("Data de valor"),
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+
+
+class AnnulForm(forms.Form):
+    reason = forms.CharField(
+        label=gettext_lazy("Motiu"),
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=gettext_lazy("Queda al registre d'activitat. No hi posis dades personals."),
+        error_messages={"required": gettext_lazy("Per anul·lar una despesa cal el motiu.")},
+    )
+    value_date = forms.DateField(
+        label=gettext_lazy("Data del contramoviment"),
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        help_text=gettext_lazy("Si la deixes buida, avui. No pot ser d'un període tancat."),
+    )
+
+
+ACTIONS = {"paga": PayForm, "anulla": AnnulForm}
+
+
+def _act(request, expense, action, data) -> str:
+    if action == "paga":
+        services.pay(expense, account=data["account"], value_date=data["value_date"],
+                     by=request.user)  # fmt: skip
+        return _("Despesa pagada. El moviment ja és a la tresoreria.")
+    services.annul(expense, reason=data["reason"], value_date=data.get("value_date"),
+                   by=request.user)  # fmt: skip
+    return _("Despesa anul·lada.")
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def detail_view(request, pk):
+    can = _expense_access(request)
+    expense = get_object_or_404(
+        Expense.objects.select_related(
+            "supplier", "category", "department", "cost_centre", "paid_movement__account"
+        ),
+        pk=pk,
+    )
+    action = request.POST.get("accio") if request.method == "POST" else None
+    if action is not None and (action not in ACTIONS or not can["pay"]):
+        raise Http404
+    forms_ = {
+        name: form_class(request.POST if name == action else None, prefix=name)
+        for name, form_class in ACTIONS.items()
+    }
+    forms_["paga"].initial["value_date"] = timezone.localdate()
+    if expense.status != Expense.Status.PAID:
+        del forms_["anulla"].fields["value_date"]  # sense moviment, no hi ha contramoviment
+    if action is not None and forms_[action].is_valid():
+        try:
+            done = _act(request, expense, action, forms_[action].cleaned_data)
+        except services.ExpenseLocked as error:  # ja feta: el formulari s'ha tornat a enviar
+            messages.error(request, " ".join(error.messages))
+            return _see(expense)
+        except ValidationError as error:
+            forms_[action].add_error(None, error)
+        else:
+            messages.success(request, done)
+            return _see(expense)
+    context = {
+        "expense": expense,
+        "amount": euros(expense.amount_cents),
+        "tax": None if expense.tax_cents is None else euros(expense.tax_cents),
+        "annulment": ExpenseAnnulment.objects.filter(expense=expense)
+        .select_related("reversal_movement")
+        .first(),
+        "forms": forms_,
+        "can": can,
+    }
+    return render(request, "expenses/detail.html", context)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def edit_view(request, pk):
+    """D-06: corregir una despesa per pagar (MG1 «tot»). Només es desen els camps que canvien,
+    cadascun al registre amb el valor anterior; tornar a enviar el formulari no canvia res."""
+    if require_perm(request, services.RECORD, write=True) != SCOPE_ALL:
+        raise Http404
+    expense = get_object_or_404(Expense, pk=pk)
+    if expense.status != Expense.Status.TO_PAY:
+        messages.error(
+            request, _("Una despesa pagada o anul·lada no es corregeix: s'anul·la i se'n registra "
+                       "una de nova.")
+        )  # fmt: skip
+        return _see(expense)
+    form = ExpenseForm(request.POST or None, initial=_initial(expense))
+    if request.method == "POST" and form.is_valid():
+        data = _expense_data(form)
+        changes = {name: value for name, value in data.items() if getattr(expense, name) != value}
+        try:
+            services.update_expense(expense, by=request.user, **changes)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Desat.") if changes else _("No hi havia cap canvi."))
+            return _see(expense)
+    return render(request, "expenses/new.html", {"form": form, "expense": expense})

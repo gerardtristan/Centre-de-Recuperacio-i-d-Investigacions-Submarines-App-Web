@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; la clau fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; res no es torna sense el pas de confirmar (ENC-002b); la clau, que posa el servidor i passa pels dos passos, fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Torna els diners" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -45,15 +45,32 @@
         </tbody>
       </table>
     {% endif %}
-    {% if open %}
+    {% if open and summary %}
+    {# ENC-002b: el resum abans de tornar res. Import, motiu i clau tornen amagats; el servidor ho torna a validar tot en confirmar, i la clau fa que tornar-ho a enviar no faci una segona devolució. #}
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund' payment.pk %}" novalidate>
       {% csrf_token %}
       {{ form.key }}
-      <p>{% translate "Torna tot el pagament o una part. Si es torna tot, el càrrec queda anul·lat i el rebut, anul·lat amb una nota. Amb targeta, la devolució la fa el proveïdor; amb transferència o domiciliació, fes-la des del banc: aquí es registra." %}</p>
+      <input type="hidden" name="amount" value="{{ form.amount.value }}">
+      <input type="hidden" name="reason" value="{{ form.reason.value }}">
+      <h2>{% translate "Confirma la devolució" %}</h2>
+      <div class="avis avis-avis"><p>{% blocktranslate with refund=summary.amount %}Tornaràs {{ refund }} d'un pagament de {{ amount }}.{% endblocktranslate %} {% if summary.total %}{% translate "El càrrec i el rebut quedaran anul·lats." %}{% else %}{% translate "El càrrec continuarà «pagat»." %}{% endif %}</p></div>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Motiu" %}</dt><dd>{{ form.cleaned_data.reason }}</dd></div>
+      </dl>
+      <div class="accions">
+        <button class="boto boto-principal" type="submit" name="confirma" value="1">{% translate "Sí, torna els diners" %}</button>
+        <button class="boto" type="submit" name="canvia" value="1">{% translate "Canvia-ho" %}</button>
+      </div>
+    </form>
+    {% elif open %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund' payment.pk %}" novalidate>
+      {% csrf_token %}
+      {{ form.key }}
+      <p>{% translate "Torna tot el pagament o una part: abans de fer-la, veuràs un resum per confirmar-la. Si es torna tot, el càrrec queda anul·lat i el rebut, anul·lat amb el motiu de la devolució. Amb targeta, la devolució la fa el proveïdor; amb transferència o domiciliació, fes-la des del banc: aquí es registra." %}</p>
       {% include "accounts/_camp.html" with field=form.amount %}
       {% include "accounts/_camp.html" with field=form.reason %}
       <div class="accions">
-        <button class="boto boto-principal" type="submit">{% translate "Torna els diners" %}</button>
+        <button class="boto boto-principal" type="submit">{% translate "Revisa la devolució" %}</button>
         <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
       </div>
     </form>
