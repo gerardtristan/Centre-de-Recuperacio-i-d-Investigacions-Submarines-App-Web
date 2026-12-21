@@ -22,7 +22,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
-| [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | — (P-1203 = A, decisió 123) | — |
+| [ENC-013](#enc-013) | PILOT | Important | Inscripció presencial d'una persona que ja existeix | — (P-1203 = A, decisió 123) | fet a la #914 |
 | [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887, #890 i #892 |
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | — |
 | [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
