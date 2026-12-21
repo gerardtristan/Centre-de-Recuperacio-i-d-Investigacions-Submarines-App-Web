@@ -9,8 +9,10 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.equipment import inventory
-from apps.equipment.models import EquipmentType, UsageRate
+from apps.activities.tests.helpers import an_outing
+from apps.activities.tests.test_attendance import enrolled
+from apps.equipment import assignments, inventory
+from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
 
 from .conftest import login_admin, make_admin
 
@@ -46,3 +48,120 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     expect(page.get_by_text("Cost d'ús desat.")).to_be_visible()
     review("material-cost-us")
     assert UsageRate.objects.get().cost_per_day_cents == 125
+
+
+def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactional_db, review):
+    """ENC-006 (a): inventari, alta, canvi d'estat, baixa amb motiu i historial."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
+    expect(page.get_by_role("heading", name="Inventari de material")).to_be_visible()
+    page.get_by_label("Tipus de material").select_option(label="Jaquet")
+    page.get_by_label("Talla").fill("M")
+    page.get_by_label("Cost de compra (€)").fill("120,50")
+    review("material-inventari-alta")
+    page.get_by_role("button", name="Afegeix la peça").click()
+    expect(page.get_by_text("Peça MAT-0001 afegida.")).to_be_visible()
+    page.get_by_role("button", name="Posa-la en revisió").click()
+    expect(page.get_by_text("Estat canviat.")).to_be_visible()
+    review("material-peca")
+    page.get_by_label("Motiu de la baixa").fill("Cremallera trencada (inventat).")
+    page.get_by_role("button", name="Dona de baixa").click()
+    expect(page.get_by_text("Peça donada de baixa.")).to_be_visible()
+    expect(page.get_by_role("table", name="Els canvis de la peça")).to_contain_text(
+        "Cremallera trencada"
+    )
+    review("material-peca-baixa")
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
+    expect(page.get_by_role("table", name="1 peça")).to_contain_text("Donada de baixa")
+    review("material-inventari")
+
+
+def test_the_keeper_assigns_delivers_and_returns(page, live_server, transactional_db, review):
+    """ENC-006 (b): assignar una peça del club a un participant, lliurar-la i retornar-la."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    activity = an_outing(manager)
+    enrolled(activity, "Alumna")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_role("heading", name="Material dels participants")).to_be_visible()
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    page.get_by_label("Participant").select_option(label="Alumna Prova")
+    page.get_by_label("Peça del club").select_option(label="MAT-0001 · Jaquet M")
+    review("material-assigna-formulari")
+    page.get_by_role("button", name="Assigna", exact=True).click()
+    expect(page.get_by_text("Material assignat.")).to_be_visible()
+    page.get_by_role("button", name="Lliura").click()
+    expect(page.get_by_text("Lliurat.")).to_be_visible()
+    review("material-participants")
+    page.get_by_role("button", name="Retorna i posa-la en revisió").click()
+    expect(page.get_by_text("Retornat.")).to_be_visible()
+    expect(page.get_by_role("table", name="El material de cada participant")).to_contain_text(
+        "Retornada"
+    )
+
+
+def test_the_keeper_records_a_review(page, live_server, transactional_db, review):
+    """ENC-006 (c): les peces vençudes, programar una revisió, enviar-la i tancar-la."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    regulator = EquipmentType.objects.get(name="Regulador")
+    late = timezone.localdate() - datetime.timedelta(days=3)
+    inventory.create_item(equipment_type=regulator, by=keeper, next_review_on=late)
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
+    expect(page.get_by_role("table", name="Peces amb la revisió a prop")).to_contain_text("Vençuda")
+    page.get_by_label("Peça").select_option(label="MAT-0001 · Regulador")
+    page.get_by_label("Qui la fa").fill("Taller inventat")
+    review("material-revisions")
+    page.get_by_role("button", name="Programa la revisió").click()
+    expect(page.get_by_text("Revisió programada.")).to_be_visible()
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Revisió marcada com a enviada.")).to_be_visible()
+    page.get_by_label("Correcta", exact=True).check()
+    page.get_by_label("Propera revisió").fill(
+        (timezone.localdate() + datetime.timedelta(days=365)).isoformat()
+    )
+    review("material-revisio-tanca")
+    page.get_by_role("button", name="Tanca la revisió").click()
+    expect(page.get_by_text("Revisió tancada.")).to_be_visible()
+
+
+def test_the_keeper_prints_the_rental_list(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-006 (d): la llista de lloguer d'un centre, per imprimir, en CSV i marcada enviada."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    activity = an_outing(manager)
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=jacket, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=keeper,
+    )  # fmt: skip
+    for name in ("Alumna", "Alumne"):
+        assignments.assign_rented(enrolled(activity, name), jacket, centre, by=keeper)
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_role("link", name="Llista de lloguer").click()
+    page.get_by_role("button", name="Genera la llista: Centre inventat").click()
+    expect(page.get_by_role("table", name="Material per llogar")).to_contain_text("Jaquet")
+    expect(page.get_by_role("button", name="Imprimeix")).to_be_visible()
+    review("material-llista-lloguer")
+    page_checks.expect_download(reverse("administration:equipment_rental_list", args=[activity.pk]))
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Descarrega el CSV").click()
+    assert download.value.suggested_filename.endswith(".csv")
+    rental = reverse("administration:equipment_rental_list", args=[activity.pk])
+    page.goto(f"{live_server.url}{rental}")  # sense tornar a enviar «Genera»
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Llista marcada com a enviada.")).to_be_visible()

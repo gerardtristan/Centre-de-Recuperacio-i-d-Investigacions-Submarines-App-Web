@@ -239,6 +239,14 @@ MAP = {
         "templates/activities/member_cancel.html",
         "templates/activities/my_activities.html",
     ),
+    "test_llista_espera_enc005.py": (  # ENC-005 (RN-M02-09, RN-M02-12, AC5, AC16)
+        "apps/activities/views/participant_manage.py",
+        "apps/activities/waitlist.py",
+        "apps/activities/views/my_activities.py",
+        "templates/activities/participant_manage.html",
+        "templates/activities/report_participants.html",
+        "templates/activities/my_activities.html",
+    ),
     "test_dialeg_participant_r18_03.py": (  # R18-03 (P-1114, decisió 126)
         "apps/activities/views/reports.py",
         "apps/activities/reports.py",
@@ -425,7 +433,7 @@ MAP = {
         "templates/activities/*",
     ),
     "test_material.py": (
-        "apps/equipment/views.py",
+        "apps/equipment/views*.py",
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),

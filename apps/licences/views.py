@@ -21,7 +21,7 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.members.services import membership_fees
 
-from . import filing, imports, listing, prices, reminders, types
+from . import filing, imports, listing, prices, reminders, services, types
 from .models import Licence, LicencePrice, LicenceType, ValidityRule
 from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 
@@ -83,6 +83,9 @@ def list_view(request):
         "details": details,
         "can_file": has_perm(request.user, filing.FILE_PERMISSION, write=True, permissions=perms),
         "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
+        "can_cancel": has_perm(
+            request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
+        ),
         "paid_count": Licence.objects.filter(status=Licence.Status.PAID).count(),
         "unconfirmed_count": Licence.objects.filter(
             status=Licence.Status.ACTIVE, expiry_confirmed=False
@@ -122,6 +125,42 @@ def activate_view(request, licence_id):
             messages.success(request, _("Llicència vigent."))
             return redirect(LIST_URL)
     return render(request, "licences/activate.html", {"licence": licence, "form": form})
+
+
+class CancelForm(forms.Form):
+    motiu = forms.CharField(
+        label=gettext_lazy("Motiu"), widget=forms.Textarea(attrs={"rows": 3}), max_length=500
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def cancel_view(request, licence_id):
+    """ENC-007 (T-M06-12; RN-M06-09; LC6): cancel·lar amb motiu una de sol·licitada, pagada o
+    tramitada. El servei torna a comprovar el permís i l'estat, anul·la el càrrec pendent o deixa
+    la proposta de devolució si ja s'havia pagat."""
+    require_perm(request, services.CANCEL_PERMISSION, write=True)
+    licence = get_object_or_404(
+        Licence.objects.select_related("person", "licence_type", "charge"), pk=licence_id
+    )
+    form = CancelForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.cancel(licence, form.cleaned_data["motiu"], actor=request.user)
+        except LicenceRequestError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, _("Llicència cancel·lada."))
+            return redirect(LIST_URL)
+    charge = licence.charge
+    context = {
+        "licence": licence,
+        "form": form,
+        "cancellable": licence.status in services.CANCELLABLE,
+        "charge_status": charge.status if charge else None,
+        "amount": euros(charge.amount_cents) if charge else None,
+    }
+    return render(request, "licences/cancel.html", context)
 
 
 @never_cache

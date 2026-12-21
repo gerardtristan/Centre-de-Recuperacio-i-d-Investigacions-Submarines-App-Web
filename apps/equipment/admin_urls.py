@@ -1,11 +1,34 @@
-"""Rutes del 03 a l'àrea d'administració (T-M03-19, T-M03-22 i R18-06): s'inclouen a
+"""Rutes del 03 a l'àrea d'administració (T-M03-19, T-M03-22, R18-06 i ENC-006): s'inclouen a
 `apps.accounts.admin_urls`, dins de l'espai de noms `administration`."""
 
 from django.urls import path
 
-from . import views
+from . import views, views_assignments, views_inventory, views_rentals, views_reviews
 
 urlpatterns = [
+    path("material/inventari/", views_inventory.inventory_view, name="equipment_inventory"),
+    path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
+    path(
+        "material/assignacions/",
+        views_assignments.assignments_view,
+        name="equipment_assignments",
+    ),
+    path(
+        "material/assignacions/<int:activity_id>/",
+        views_assignments.activity_assignments_view,
+        name="equipment_activity_assignments",
+    ),
+    path(
+        "material/assignacions/<int:activity_id>/lloguer/",
+        views_rentals.rental_list_view,
+        name="equipment_rental_list",
+    ),
+    path("material/revisions/", views_reviews.reviews_view, name="equipment_reviews"),
+    path(
+        "material/revisions/<int:review_id>/",
+        views_reviews.review_view,
+        name="equipment_review",
+    ),
     path("material/informes/", views.reports_view, name="equipment_reports"),
     path(
         "material/informes/activitat/<int:activity_id>/",

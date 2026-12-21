@@ -16,6 +16,7 @@ from .views import (
     environment,
     message,
     outcomes,
+    participant_manage,
     reinforcement,
     reports,
     requirement_acceptance,
@@ -28,6 +29,11 @@ urlpatterns = [
         "activitats/sortida/nova/", activities.activity_outing_add_view, name="activity_outing_add"
     ),
     path("activitats/<int:pk>/", activities.activity_detail_view, name="activity_detail"),
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/persona/",
+        activities.desk_person_search_view,
+        name="activity_desk_person_search",
+    ),
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
     path("activitats/llocs/", places.places_view, name="places"),
     path("activitats/llocs/nou/", places.place_add_view, name="place_add"),
@@ -108,6 +114,12 @@ urlpatterns = [
         "activitats/<int:pk>/participants/<int:enrolment_pk>/accepta-requisits/",
         requirement_acceptance.accept_view,
         name="activity_accept_requirements",
+    ),
+    # ENC-005 (a) i (c): llista d'espera, plaça oferta d'un convidat i cancel·lar en nom seu
+    path(
+        "activitats/<int:pk>/participants/<int:enrolment_pk>/gestiona/",
+        participant_manage.manage_view,
+        name="activity_participant_manage",
     ),
     # T-M02-20b: resultats ambientals d'una sortida i fitxa de projecte (AC14)
     path(

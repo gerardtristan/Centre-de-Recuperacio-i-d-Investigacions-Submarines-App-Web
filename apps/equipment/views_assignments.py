@@ -1,0 +1,219 @@
+"""Material dels participants d'una activitat (ENC-006 b; T-M03-08, 09 i 12; P-M03-D): assignar
+material (del club, llogat o propi), lliurar-lo, retornar-lo i marcar-lo com a no fet servir.
+
+- Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
+- Assignar, lliurar i retornar: MT6; no fet servir: MT10. Els serveis els tornen a comprovar per
+  objecte. Cap import a la pantalla: el cost i el marge són de MT12. El càrrec del lloguer al
+  participant continua darrere del seu interruptor (P-531).
+- Una peça no pot ser en dues assignacions vives amb dies que es toquin: ho garanteix la base de
+  dades (RN-M03-02) i la pantalla en mostra el missatge.
+"""
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from apps.activities.models import Activity, Enrolment
+from apps.core.permissions import has_perm, request_permissions
+
+from . import assignments, handover, rentals
+from .detail import PARTICIPANTS
+from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType
+from .needs import needs_of
+
+ORIGIN = EquipmentAssignment.Origin
+A = EquipmentAssignment.Status
+
+
+class AssignForm(forms.Form):
+    inscripcio = forms.ModelChoiceField(
+        label=gettext_lazy("Participant"), queryset=Enrolment.objects.none(),
+        empty_label=gettext_lazy("Tria…"),
+    )  # fmt: skip
+    origen = forms.ChoiceField(
+        label=gettext_lazy("D'on surt"), initial=ORIGIN.CLUB,
+        choices=[(o.value, o.label) for o in (ORIGIN.CLUB, ORIGIN.RENTED, ORIGIN.OWN)],
+        widget=forms.RadioSelect,
+    )  # fmt: skip
+    peca = forms.ModelChoiceField(
+        label=gettext_lazy("Peça del club"), required=False,
+        queryset=EquipmentItem.objects.exclude(status=EquipmentItem.Status.RETIRED),
+        empty_label=gettext_lazy("Tria…"),
+        help_text=gettext_lazy("Només les lliures aquells dies i amb la revisió al dia."),
+    )  # fmt: skip
+    tipus = forms.ModelChoiceField(
+        label=gettext_lazy("Tipus de material"), required=False,
+        queryset=EquipmentType.objects.filter(active=True), empty_label=gettext_lazy("Tria…"),
+        help_text=gettext_lazy("Per al material llogat o propi."),
+    )  # fmt: skip
+    centre = forms.ModelChoiceField(
+        label=gettext_lazy("Centre"), required=False,
+        queryset=DiveCentre.objects.filter(active=True),
+        empty_label=gettext_lazy("El centre habitual del lloc"),
+        help_text=gettext_lazy("Per al material llogat."),
+    )  # fmt: skip
+    nota = forms.CharField(label=gettext_lazy("Nota"), required=False)
+
+    def __init__(self, *args, activity, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["inscripcio"].queryset = confirmed(activity)
+        self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
+        # La validació accepta qualsevol peça que no és de baixa, perquè el servei pugui dir per
+        # què no es pot (ocupada aquells dies, en revisió); el selector només ofereix les lliures.
+        free = [
+            item
+            for kind in EquipmentType.objects.filter(active=True)
+            for item in assignments.available_items(activity, kind)
+        ]
+        self.fields["peca"].choices = [("", _("Tria…"))] + [
+            (item.pk, f"{item.code} · {item.type.name} {item.size or item.litres or ''}".strip())
+            for item in sorted(free, key=lambda i: i.code)
+        ]
+
+    def clean(self):
+        data = super().clean()
+        origin = data.get("origen")
+        if origin == ORIGIN.CLUB and not data.get("peca"):
+            self.add_error("peca", _("Tria la peça del club."))
+        if origin in (ORIGIN.RENTED, ORIGIN.OWN) and not data.get("tipus"):
+            self.add_error("tipus", _("Tria el tipus de material."))
+        return data
+
+
+def confirmed(activity):
+    return (
+        Enrolment.objects.filter(activity=activity, status=Enrolment.Status.CONFIRMED)
+        .select_related("person")
+        .order_by("person__last_name", "person__first_name", "pk")
+    )
+
+
+def _activity_for(request, activity_id):
+    activity = get_object_or_404(Activity, pk=activity_id)
+    if not has_perm(request.user, PARTICIPANTS, activity, permissions=request_permissions(request)):
+        raise Http404
+    return activity
+
+
+@never_cache
+@require_GET
+def assignments_view(request):
+    """Les activitats amb material per gestionar: les que no han acabat i les que encara tenen
+    material previst o lliurat. Només les que el compte pot veure (MT7 per objecte)."""
+    perms = request_permissions(request)
+    if not has_perm(request.user, PARTICIPANTS, permissions=perms):
+        raise Http404
+    live = EquipmentAssignment.objects.filter(status__in=EquipmentAssignment.LIVE)
+    # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
+    candidates = (
+        Activity.objects.exclude(status=Activity.Status.CANCELLED)
+        .filter(Q(ends_on__gte=timezone.localdate()) | Q(pk__in=live.values("activity_id")))
+        .order_by("starts_on", "pk")
+    )
+    activities = [
+        a for a in candidates if has_perm(request.user, PARTICIPANTS, a, permissions=perms)
+    ]
+    return render(request, "equipment/assignments.html", {"activities": activities})
+
+
+def _assign(request, activity, form) -> bool:
+    if not form.is_valid():
+        return False
+    data, by = form.cleaned_data, request.user
+    try:
+        if data["origen"] == ORIGIN.CLUB:
+            assignments.assign_club(data["inscripcio"], data["peca"], by=by, note=data["nota"])
+        elif data["origen"] == ORIGIN.RENTED:
+            assignments.assign_rented(
+                data["inscripcio"], data["tipus"], data["centre"], by=by, note=data["nota"]
+            )
+        else:
+            assignments.assign_own(data["inscripcio"], data["tipus"], by=by)
+    except ValidationError as error:
+        form.add_error(None, error)
+        return False
+    messages.success(request, _("Material assignat."))
+    return True
+
+
+ACTIONS = {
+    "lliura": (lambda row, by, post: handover.deliver(row, by=by), gettext_lazy("Lliurat.")),
+    "retorna": (
+        lambda row, by, post: handover.give_back(row, by=by, to_review=post.get("revisio") == "1"),
+        gettext_lazy("Retornat."),
+    ),
+    "no_fet_servir": (
+        lambda row, by, post: handover.mark_not_used(row, by=by),
+        gettext_lazy("Marcat com a no fet servir."),
+    ),
+}
+
+
+def _act(request, activity) -> bool:
+    """Lliura, retorna o no fet servir una assignació d'aquesta activitat."""
+    for key, (action, done) in ACTIONS.items():
+        if key in request.POST:
+            pk = request.POST[key]
+            row = get_object_or_404(
+                EquipmentAssignment, pk=int(pk) if pk.isdigit() else 0, activity=activity
+            )
+            try:
+                action(row, request.user, request.POST)
+            except ValidationError as error:
+                messages.error(request, " ".join(error.messages))
+            else:
+                messages.success(request, done)
+            return True
+    return False
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def activity_assignments_view(request, activity_id):
+    activity = _activity_for(request, activity_id)
+    perms = request_permissions(request)
+    can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
+    can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
+    can_rent = has_perm(request.user, rentals.MANAGE, activity, write=True, permissions=perms)
+    post = request.POST if request.method == "POST" else None
+    form = AssignForm(post if post and "inscripcio" in post else None, activity=activity)
+    if post is not None:
+        # Els serveis tornen a comprovar MT6 i MT10 per objecte: sense, «no trobat».
+        if _act(request, activity) or _assign(request, activity, form):
+            response = redirect("administration:equipment_activity_assignments", activity.pk)
+            response.status_code = 303  # tornar enrere no torna a enviar el formulari
+            return response
+    rows = (
+        EquipmentAssignment.objects.filter(activity=activity)
+        .exclude(status=A.CANCELLED)
+        .select_related("equipment_type", "item", "centre")
+        .order_by("equipment_type__name", "pk")
+    )
+    by_enrolment: dict[int, list] = {}
+    for row in rows:
+        by_enrolment.setdefault(row.enrolment_id, []).append(row)
+    needs: dict[int, list] = {}
+    for need in needs_of(activity):
+        needs.setdefault(need.enrolment_id, []).append(need)
+    people = [
+        {"enrolment": e, "rows": by_enrolment.get(e.pk) or [None], "needs": needs.get(e.pk, [])}
+        for e in confirmed(activity)
+    ]
+    context = {
+        "activity": activity,
+        "people": people,
+        "form": form,
+        "can_assign": can_assign,
+        "can_mark": can_mark,
+        "can_rent": can_rent,
+        "status": A,
+    }
+    return render(request, "equipment/activity_assignments.html", context)

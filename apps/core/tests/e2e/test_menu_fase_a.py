@@ -46,7 +46,13 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-material")
     menu = groups_and_entries(sidebar)
-    assert menu["Material"] == ["Informes", "Cost d'ús"]
+    assert menu["Material"] == [
+        "Inventari",  # ENC-006 (a)
+        "Material dels participants",  # ENC-006 (b)
+        "Revisions",  # ENC-006 (c)
+        "Informes",
+        "Cost d'ús",
+    ]
     assert "Informes" not in menu["Activitats"]
     expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")
 
@@ -84,6 +90,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Departaments, centres de cost i comptes",
     ]
     assert menu["Despeses i ajuts"] == [
+        "Despeses",  # ENC-009 a2
         "Despesa nova",
         "Despeses sense factura",
         "Proveïdors i categories",  # ENC-009 a
