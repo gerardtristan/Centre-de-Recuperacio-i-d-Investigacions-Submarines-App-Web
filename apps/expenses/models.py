@@ -157,9 +157,11 @@ class Expense(models.Model):
                 & ~models.Q(status="to_pay", paid_movement__isnull=False),
                 name="expense_paid_has_movement",
             ),
+            # Només entre les vives: una pagada es corregeix anul·lant-la i tornant a registrar
+            # la mateixa factura (RN-M09-11; ENC-009 a2).
             models.UniqueConstraint(
                 fields=["supplier", "invoice_number"],
-                condition=~models.Q(invoice_number=""),
+                condition=~models.Q(invoice_number="") & ~models.Q(status="annulled"),
                 name="expense_invoice_number_unique_per_supplier",
             ),
         ]
