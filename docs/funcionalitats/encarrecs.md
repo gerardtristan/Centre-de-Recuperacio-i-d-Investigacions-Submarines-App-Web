@@ -17,7 +17,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | — |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | — |
-| [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | P-1201 (només la llicència d'un dia) | — |
+| [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A, 19/12/2026: la llicència d'un dia, apagada) | fet a la #911 |
 | [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 |
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
