@@ -43,7 +43,7 @@
           <th scope="col">{% translate "Caduca" %}</th>
           <th scope="col">{% translate "Número federatiu" %}</th>
         {% endif %}
-        {% if can_file %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+        {% if can_file or can_cancel %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -64,16 +64,19 @@
             <td data-etiqueta="{% translate 'Caduca' %}"><div>{% if row.expires_on %}<time datetime="{{ row.expires_on|date:'Y-m-d' }}">{{ row.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Per confirmar" %}{% endif %}{% if row.status == "to_renew" %}{% vigencia row.expires_on "llicencia" %}{% endif %}</div></td>
             <td data-etiqueta="{% translate 'Número federatiu' %}">{% if row.federation_number %}<span class="codi">{{ row.federation_number }}</span>{% else %}—{% endif %}</td>
           {% endif %}
-          {% if can_file %}
+          {% if can_file or can_cancel %}
             <td class="cel-accions">
-              {% if row.status == "paid" %}
+              {% if can_file and row.status == "paid" %}
                 <form method="post" action="{% url 'administration:licences_file' row.licence_id %}" class="accions">
                   {% csrf_token %}
                   <button class="boto boto-petit" type="submit">{% translate "Marca tramitada" %}</button>
                   <a class="boto boto-petit boto-text" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Vigent…" %}</a>
                 </form>
-              {% elif row.status == "filed" %}
+              {% elif can_file and row.status == "filed" %}
                 <a class="boto boto-petit" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Vigent…" %}</a>
+              {% endif %}
+              {% if can_cancel and row.status == "requested" or can_cancel and row.status == "paid" or can_cancel and row.status == "filed" %}
+                <a class="boto boto-petit boto-text" href="{% url 'administration:licences_cancel' row.licence_id %}">{% translate "Cancel·la…" %}</a>
               {% endif %}
             </td>
           {% endif %}
