@@ -15,7 +15,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | — |
-| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | (a) #910, (b) #913 |
+| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | (a) #910, (b) #913, (c) #915 |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | fet a la #912 |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A: la llicència d'un dia, apagada) | fet a la #911 |
 | [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 · (a3) #901 · (a2) #908 |
