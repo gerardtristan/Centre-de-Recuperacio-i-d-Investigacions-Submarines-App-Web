@@ -147,9 +147,50 @@ def test_the_counter_does_not_exist_without_unread_notices(personal_account, log
     notices.create(personal_account, "Primer")
     notices.create(personal_account, "Segon")
     html = client.get(reverse("core:home")).content.decode()
-    nav = re.search(r'<nav class="ramillete".*?</nav>', html, re.S).group(0)
-    assert re.search(r"safata-comptador\">2<span class=\"visualment-amagat\">", nav)
-    assert "Més opcions · hi ha avisos sense llegir" in nav and "safata-punt" in nav
+    assert re.search(
+        r"safata-comptador\"><span class=\"baliza-punt\"[^>]*></span>2 sense llegir", html
+    )
+
+
+def test_the_member_menu_gets_the_count_from_the_server(personal_account, rf):
+    """El menú (DISSENY, T-DX-343) pinta el número i els punts amb `Entry.count`, `Group.unread` i
+    `MemberNav.unread`; amb tot llegit, res. «Avisos» no és a la barra, només a «El meu compte»."""
+    from apps.members import navigation
+
+    def build():
+        request = rf.get("/")
+        request.user = personal_account
+        return navigation.build(request)
+
+    assert not build().unread
+    notice = notices.create(personal_account, "Primer")
+    notices.create(personal_account, "Segon")
+    nav = build()
+    (group,) = [g for g in nav.groups if g.entries[0].key == "notices"]
+    assert nav.unread and group.unread and group.entries[0].count == 2
+    assert all(e.key != "notices" for e in nav.main)
+    notices.mark_read(personal_account, notice.pk)
+    assert build().groups[0].entries[0].count == 1
+
+
+def test_the_menu_counts_the_unread_notices_once_per_request(personal_account, login_as):
+    """La pàgina construeix el menú per a Ramillete i per a la navegació sense JavaScript: un sol
+    COUNT d'avisos per petició."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    notices.create(personal_account, "Primer")
+    client = login_as(personal_account, AREA_PERSONAL)
+    with CaptureQueriesContext(connection) as queries:
+        html = client.get(reverse("members:profile")).content.decode()
+    assert 'class="ramillete"' in html and 'class="navegacio-compte"' in html
+    assert len([q for q in queries if "core_notice" in q["sql"]]) == 1
+
+
+def test_the_count_is_zero_for_an_anonymous_user():
+    from django.contrib.auth.models import AnonymousUser
+
+    assert notices.unread_count(AnonymousUser()) == 0
 
 
 def test_avisos_is_the_first_entry_of_my_account(personal_account, login_as):
