@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import views, views_assignments, views_inventory, views_reviews
+from . import views, views_assignments, views_inventory, views_rentals, views_reviews
 
 urlpatterns = [
     path("material/inventari/", views_inventory.inventory_view, name="equipment_inventory"),
@@ -17,6 +17,11 @@ urlpatterns = [
         "material/assignacions/<int:activity_id>/",
         views_assignments.activity_assignments_view,
         name="equipment_activity_assignments",
+    ),
+    path(
+        "material/assignacions/<int:activity_id>/lloguer/",
+        views_rentals.rental_list_view,
+        name="equipment_rental_list",
     ),
     path("material/revisions/", views_reviews.reviews_view, name="equipment_reviews"),
     path(
