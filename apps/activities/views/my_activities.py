@@ -7,20 +7,34 @@ només d'una inscripció seva amb el certificat emès (si no, «no trobat»).
 Els blocs d'altres mòduls (el material del 03) surten amb `extensions.detail_sections`.
 «El meu progrés» (T-M02-17c; HU-M02-14) és d'una inscripció seva a un curs amb pràctiques:
 només el resultat i l'observació de les seves pràctiques (`assessment.progress`).
+Una plaça oferta (ENC-005 (b); C-28): «Accepta la plaça» o «No la vull», només d'una inscripció
+seva; el servei torna a comprovar el titular, l'estat i el termini (`deadlines`).
 """
 
 from itertools import groupby
 
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
-from .. import assessment, attendance, certificates, extensions, ics, member_cancellation
+from .. import (
+    assessment,
+    attendance,
+    certificates,
+    deadlines,
+    extensions,
+    ics,
+    member_cancellation,
+)
 from ..models import Activity, Enrolment, Session
+from . import see_other
 
 
 def _person(request):
@@ -103,6 +117,30 @@ def _has_practices(row) -> bool:
             activity_id=row.activity_id, is_practice=True, cancelled=False
         ).exists()
     )
+
+
+@never_cache
+@require_POST
+def offer_answer_view(request, pk):
+    """ENC-005 (b): la persona respon la plaça que li han ofert."""
+    row = get_object_or_404(Enrolment, pk=pk, person=_person(request))
+    action = request.POST.get("accio")
+    if action not in ("accepta", "rebutja"):
+        raise Http404
+    accept = action == "accepta"
+    try:
+        if accept:
+            deadlines.accept_offer(row, actor=request.user, request=request)
+        else:
+            deadlines.decline_offer(row, actor=request.user, request=request)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        messages.success(
+            request,
+            _("Plaça acceptada.") if accept else _("D'acord: la plaça passa a una altra persona."),
+        )
+    return see_other("activities:mine")
 
 
 @never_cache

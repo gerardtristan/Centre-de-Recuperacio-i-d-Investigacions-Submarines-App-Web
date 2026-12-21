@@ -21,6 +21,7 @@ from apps.members import roster
 from .. import reports, requirement_acceptance
 from ..models import Activity
 from ..permissions import REPORTS, REQUIREMENTS_ACCEPT, can
+from .participant_manage import actions as manage_actions
 
 
 def _csv(content: bytes, name: str) -> HttpResponse:
@@ -75,11 +76,18 @@ def participants_view(request, pk):
         else None
         for e in enrolments
     ]
+    # ENC-005: «Gestiona», només si el compte hi pot fer alguna cosa (la pantalla ho torna a mirar)
+    manage_urls = [
+        reverse("administration:activity_participant_manage", args=[activity.pk, e.pk])
+        if manage_actions(request.user, activity, e)
+        else None
+        for e in enrolments
+    ]
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, accept_urls, strict=True)),
-        "has_actions": any(accept_urls),
+        "rows": list(zip(rows, links, accept_urls, manage_urls, strict=True)),
+        "has_actions": any(accept_urls) or any(manage_urls),
     }
     return render(request, "activities/report_participants.html", context)
 
