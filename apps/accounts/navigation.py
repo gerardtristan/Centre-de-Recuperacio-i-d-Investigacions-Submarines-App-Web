@@ -93,6 +93,7 @@ BASE_ROUTES = {
     "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
     "administration:payments_mandates": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-14)
     "administration:payments_campaign": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-13b)
+    "administration:equipment_inventory": ((("equipment.inventory.manage", READ),),),  # MT3
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
     "administration:equipment_reports": (
         (("equipment.stock.view", READ),),
@@ -348,6 +349,11 @@ ENTRIES = (
         ),
     ),
     # T-DX-49: les pantalles que s'obren des d'una entrada la deixen marcada com a actual.
+    (
+        "administration:equipment_inventory",
+        _("Inventari"),
+        ("administration:equipment_item",),
+    ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_reports",
         _("Informes"),
@@ -622,7 +628,11 @@ GROUPS = (
     (
         _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
         "sliders-horizontal",
-        ("administration:equipment_reports", "administration:equipment_usage_rates"),
+        (
+            "administration:equipment_inventory",  # ENC-006 (a): DISSENY
+            "administration:equipment_reports",
+            "administration:equipment_usage_rates",
+        ),
     ),
     (
         _("Cobraments"),  # T-DX-324: els diners, en tres grups per feina (mapa, §7.2)
