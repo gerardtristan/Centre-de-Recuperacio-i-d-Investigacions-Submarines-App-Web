@@ -24,7 +24,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.activities.models import Activity, Enrolment
 from apps.core.permissions import has_perm, request_permissions
 
-from . import assignments, handover
+from . import assignments, handover, rentals
 from .detail import PARTICIPANTS
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType
 from .needs import needs_of
@@ -182,6 +182,7 @@ def activity_assignments_view(request, activity_id):
     perms = request_permissions(request)
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
+    can_rent = has_perm(request.user, rentals.MANAGE, activity, write=True, permissions=perms)
     post = request.POST if request.method == "POST" else None
     form = AssignForm(post if post and "inscripcio" in post else None, activity=activity)
     if post is not None:
@@ -212,6 +213,7 @@ def activity_assignments_view(request, activity_id):
         "form": form,
         "can_assign": can_assign,
         "can_mark": can_mark,
+        "can_rent": can_rent,
         "status": A,
     }
     return render(request, "equipment/activity_assignments.html", context)
