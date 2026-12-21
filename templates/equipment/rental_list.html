@@ -1,0 +1,87 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-006 (d): llista de lloguer per centre d'una activitat (T-M03-10; RN-M03-18; CA-M03-07; MT9 per objecte). Sense MT9, «no trobat». Veure la pàgina no genera res; «Genera la llista» i «Descarrega el CSV» en generen una i en queda l'empremta, qui i quan (el contingut no es desa). Cap nom ni contacte: número d'inscripció i inicials. Cap preu: la llista és el que s'ha de preparar al centre. #}
+{% block title %}{% translate "Llista de lloguer" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Llista de lloguer" %}</p>
+    <h1>{{ activity.title }}</h1>
+    <p class="text-2">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% if content %}
+    <section aria-labelledby="llista-titol">
+      <h2 id="llista-titol">{{ content.rental_list.centre.name }}</h2>
+      <div class="accions no-imprimeix">
+        <button class="boto" type="button" data-imprimeix hidden>{% translate "Imprimeix" %}</button>
+        <form method="post">
+          {% csrf_token %}
+          <button class="boto" type="submit" name="csv" value="{{ content.rental_list.centre.pk }}">{% translate "Descarrega el CSV" %}</button>
+        </form>
+      </div>
+      <table class="taula">
+        <caption>{% blocktranslate with date=content.rental_list.generated_at|date:"d/m/Y H:i" %}Material per llogar, per tipus i talla (generada el {{ date }}){% endblocktranslate %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Material" %}</th>
+            <th scope="col">{% translate "Talla" %}</th>
+            <th scope="col" class="cel-import">{% translate "Quantitat" %}</th>
+            <th scope="col">{% translate "Referències" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, size, quantity, refs in content.lines %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ name }}</th>
+              <td data-etiqueta="{% translate 'Talla' %}">{{ size|default:"—" }}</td>
+              <td data-etiqueta="{% translate 'Quantitat' %}" class="cel-import">{{ quantity }}</td>
+              <td data-etiqueta="{% translate 'Referències' %}"><span class="codi">{{ refs|join:" " }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{% translate "Aquest centre no té cap lloguer en aquesta activitat." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+  <section class="no-imprimeix" aria-labelledby="centres-titol">
+    <h2 id="centres-titol">{% translate "Centres" %}</h2>
+    {% if centres %}
+      <form method="post" class="accions">
+        {% csrf_token %}
+        {% for centre in centres %}<button class="boto" type="submit" name="genera" value="{{ centre.pk }}">{% blocktranslate with name=centre.name %}Genera la llista: {{ name }}{% endblocktranslate %}</button>{% endfor %}
+      </form>
+    {% else %}
+      <p class="text-2">{% translate "Aquesta activitat no té cap material llogat." %}</p>
+    {% endif %}
+  </section>
+  {% if lists %}
+    <section class="no-imprimeix" aria-labelledby="generades-titol">
+      <h2 id="generades-titol">{% translate "Llistes generades" %}</h2>
+      <table class="taula">
+        <caption>{% translate "Cada llista generada, la més recent primer. Només es marca enviada la darrera de cada centre." %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Centre" %}</th>
+            <th scope="col">{% translate "Generada" %}</th>
+            <th scope="col">{% translate "Enviada" %}</th>
+            <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in lists %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ row.centre.name }}</th>
+              <td data-etiqueta="{% translate 'Generada' %}">{{ row.generated_at|date:"d/m/Y H:i" }} · <span class="codi">{{ row.generated_by.login }}</span></td>
+              <td data-etiqueta="{% translate 'Enviada' %}">{% if row.sent_at %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ row.sent_at|date:"d/m/Y H:i" }}</span>{% else %}—{% endif %}</td>
+              <td class="cel-accions">{% if row.pk in unsent %}<form method="post">{% csrf_token %}<button class="boto boto-petit" type="submit" name="enviada" value="{{ row.pk }}">{% translate "Marca-la enviada" %}</button></form>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+  <p class="enllacos no-imprimeix"><a href="{% url 'administration:equipment_activity_assignments' activity.pk %}">{% translate "Torna al material de l'activitat" %}</a></p>
+  <script src="{% static 'js/imprimeix.js' %}" defer></script>
+{% endblock %}
