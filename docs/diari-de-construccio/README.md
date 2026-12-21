@@ -919,6 +919,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-04](CAT-04.md) | Catàleg al dia fins a la PR #886: pestanyes, cua de feina, safata d'avisos i matriu (docs) | 20/12/2026 04:18 | 379f2473 | document | [A comprovar] |
 | [CAT-05](CAT-05.md) | Instruccions de l'actualitza: el D2 tal com és i què fer si torna a fallar l'e2e «fer-se soci» (docs) | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
 | [CAT-06](CAT-06.md) | Catàleg al dia fins a la PR #901: devolucions, proveïdors, despeses d'un ajut, Cluber, impagats, RGPD de llicències i cua de feina (docs) | 20/12/2026 22:27 | 5bed3667 | document | [A comprovar] |
+| [CAT-07](CAT-07.md) | Catàleg al dia fins a la PR #918: llista d'espera, material, cancel·lar llicències, despeses i inscripció presencial (docs) | 21/12/2026 17:11 | 21e8c2ff | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
@@ -950,4 +951,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-005](ENC-005.md) | Llista d'espera, plaça oferta i cancel·lar en nom del participant: «Gestiona» a Participants (AC16 i AC5) i «Accepta la plaça» a «Les meves activitats» | 20/12/2026 19:54 | 7ccb3124 | 22 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-009b](ENC-009b.md) | Altres ingressos: patrocini, donatiu o un altre, amb el seu moviment a la tresoreria (ENC-009, punt b; MG4, D-21) | 21/12/2026 14:50 | 3356f9e6 | 10 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-004a](ENC-004a.md) | Safata d'avisos dins la plataforma: servei, safata a les dues zones, targeta de l'Inici i menú del soci (ENC-004, primera part; P-1200 = A) | 21/12/2026 16:24 | 9c698d68 | 19 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-009d](ENC-009d.md) | Informe per departament, subtipus i projecte, amb el CSV en cèntims i protegit contra fórmules (ENC-009, punt d; MG8, D-23) | 21/12/2026 15:21 | da33710a | 8 unitàries noves i 1 e2e nova | [A comprovar] |

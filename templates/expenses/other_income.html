@@ -1,0 +1,49 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (b), D-21 i P-M09-C: altres ingressos (MG4). Patrocini, donatiu o un altre, amb el seu moviment a la tresoreria; un ajut va per la seva sol·licitud (D-34) i mai a cap activitat (RN-M09-08). Seguretat, al servidor: sense MG4, «no trobat»; el formulari, només amb «veure i editar», i el servei ho torna a comprovar. El concepte del moviment no porta el pagador (S-M09-03). #}
+{% block title %}{% translate "Altres ingressos" %} · {% translate "Despeses" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
+    <h1>{% translate "Altres ingressos" %}</h1>
+    <p class="text-2">{% translate "Patrocinis, donatius i ajuts: els ingressos que no són cap cobrament. Cadascun crea el seu moviment a la tresoreria. Un ajut es registra des de la seva sol·licitud." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <table class="taula">
+    <caption>{% blocktranslate count total=rows|length %}{{ total }} ingrés, el més recent primer{% plural %}{{ total }} ingressos, el més recent primer{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Qui el paga" %}</th>
+        <th scope="col">{% translate "Tipus" %}</th>
+        <th scope="col">{% translate "Data de valor" %}</th>
+        <th scope="col">{% translate "Departament" %}</th>
+        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}{% with record=row.income movement=row.income.movement %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ record.payer }}</th>
+          <td data-etiqueta="{% translate 'Tipus' %}">{{ record.get_kind_display }}</td>
+          <td data-etiqueta="{% translate 'Data de valor' %}"><time datetime="{{ movement.value_date|date:'Y-m-d' }}">{{ movement.value_date|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Departament' %}">{{ record.department }}</td>
+          <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Anul·lat" %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "A la tresoreria" %}</span>{% if can_reverse %} <a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la…" %}<span class="visualment-amagat">: {{ record.payer }}</span></a>{% endif %}{% endif %}</td>
+        </tr>
+      {% endwith %}{% empty %}
+        <tr><td colspan="6">{% translate "Cap ingrés." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if form %}
+    <h2 id="nou-ingres">{% translate "Registra un ingrés" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
+    </form>
+  {% endif %}
+{% endblock %}
