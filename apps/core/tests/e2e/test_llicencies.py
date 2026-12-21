@@ -139,7 +139,8 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
     page.get_by_label("Nota").fill("Tarifa de la federació (inventada)")
     page.get_by_role("button", name="Desa el preu").click()
     expect(page.get_by_text("Preu desat.", exact=False)).to_be_visible()
-    table = page.get_by_role("table", name="1 tipus de llicència, amb el preu d'avui")
+    # El nou i els sis de les dades inicials (T-M06-21).
+    table = page.get_by_role("table", name="7 tipus de llicència, amb el preu d'avui")
     expect(table).to_contain_text("90,00 €")
     expect(table).to_contain_text("110,00 €")
     review("llicencies-preus")

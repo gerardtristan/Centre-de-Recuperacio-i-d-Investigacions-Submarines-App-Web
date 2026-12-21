@@ -1,0 +1,125 @@
+"""ENC-006 (b): assignar material a un participant i lliurar-lo, retornar-lo o marcar-lo com a no
+fet servir (T-M03-08, 09 i 12; RN-M03-02 i 12; MT6, MT7 i MT10, per objecte). Només dades
+inventades."""
+
+import pytest
+from django.urls import reverse
+
+from apps.accounts.security import AREA_ADMIN
+from apps.activities.tests.test_attendance import a_session, enrolled
+from apps.core.models import AuditEntry, Role
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.equipment import assignments
+from apps.equipment.models import DiveCentre, EquipmentAssignment, EquipmentItem
+
+from .test_assignments import (  # noqa: F401 (fixtures)
+    JUNE,
+    jacket,
+    keeper,
+    kind,
+    manager,
+    outing,
+    rented_jacket,
+)
+
+pytestmark = pytest.mark.django_db
+R = Role.Code
+LIST = reverse("administration:equipment_assignments")
+
+
+def page(activity):
+    return reverse("administration:equipment_activity_assignments", args=[activity.pk])
+
+
+def test_the_keeper_assigns_delivers_and_returns(login_as, manager, keeper):  # noqa: F811
+    activity, item = outing(manager), jacket(keeper)
+    student = enrolled(activity, "Ana")
+    client = login_as(keeper, AREA_ADMIN)
+    assert activity.title in main_of(client.get(LIST).content.decode())
+    html = main_of(client.get(page(activity)).content.decode())
+    assert "Ana" in html and item.code in html  # la peça lliure surt al selector
+    data = {"inscripcio": student.pk, "origen": "club", "peca": item.pk}
+    assert client.post(page(activity), data).status_code == 303
+    row = EquipmentAssignment.objects.get()
+    assert (row.item, row.status) == (item, "planned")
+    assert client.post(page(activity), {"lliura": row.pk}).status_code == 303
+    row.refresh_from_db()
+    assert row.status == "delivered"
+    response = client.post(page(activity), {"retorna": row.pk, "revisio": "1"})
+    assert response.status_code == 303
+    row.refresh_from_db()
+    item.refresh_from_db()
+    assert (row.status, item.status) == ("returned", "in_review")
+    assert AuditEntry.objects.filter(
+        action="equipment.assignment_status_changed", old_value="delivered", new_value="returned"
+    ).exists()
+
+
+def test_a_piece_already_taken_those_days_says_it_clearly(login_as, manager, keeper):  # noqa: F811
+    item = jacket(keeper)
+    other = outing(manager)
+    assignments.assign_club(enrolled(other, "Primer"), item, by=keeper)
+    activity = outing(manager)  # els mateixos dies
+    student = enrolled(activity, "Segon")
+    client = login_as(keeper, AREA_ADMIN)
+    data = {"inscripcio": student.pk, "origen": "club", "peca": item.pk}
+    html = main_of(client.post(page(activity), data).content.decode())
+    assert "Aquesta peça ja és assignada aquells dies." in html
+    assert EquipmentAssignment.objects.count() == 1
+
+
+def test_rented_and_own_and_not_used(login_as, manager, keeper):  # noqa: F811
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    rented_jacket(centre, keeper)
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    client = login_as(keeper, AREA_ADMIN)
+    jacket_type = kind("Jaquet")
+    rent = {"inscripcio": student.pk, "origen": "rented", "tipus": jacket_type.pk}
+    html = main_of(client.post(page(activity), rent).content.decode())
+    assert "Tria el centre" in html  # ni triat ni habitual del lloc
+    assert client.post(page(activity), {**rent, "centre": centre.pk}).status_code == 303
+    own = {"inscripcio": student.pk, "origen": "own", "tipus": kind("Aletes").pk}
+    assert client.post(page(activity), own).status_code == 303
+    rented = EquipmentAssignment.objects.get(origin="rented")
+    assert rented.charge is None  # el cobrament del lloguer continua apagat (P-531)
+    assert client.post(page(activity), {"no_fet_servir": rented.pk}).status_code == 303
+    rented.refresh_from_db()
+    assert rented.status == "not_used"
+    # Una peça del club sense dir quina, no.
+    html = main_of(client.post(page(activity), {**own, "origen": "club"}).content.decode())
+    assert "Tria la peça" in html
+
+
+def test_an_assignment_of_another_activity_is_not_found(login_as, manager, keeper):  # noqa: F811
+    activity, other = outing(manager), outing(manager)
+    row = assignments.assign_own(enrolled(other), kind("Aletes"), by=keeper)
+    client = login_as(keeper, AREA_ADMIN)
+    assert client.post(page(activity), {"lliura": row.pk}).status_code == 404
+
+
+def test_the_instructor_only_his_activities(login_as, manager, keeper, make_admin):  # noqa: F811
+    teacher = make_admin(R.INSTRUCTOR)
+    mine, other = outing(manager), outing(manager)
+    a_session(manager, mine, JUNE, teacher.person)
+    student = enrolled(mine, "Ana")
+    item = jacket(keeper)
+    client = login_as(teacher, AREA_ADMIN)
+    html = main_of(client.get(LIST).content.decode())
+    assert page(mine) in html and page(other) not in html
+    assert client.get(page(other)).status_code == 404
+    assert client.post(page(other), {"inscripcio": student.pk}).status_code == 404
+    data = {"inscripcio": student.pk, "origen": "club", "peca": item.pk}
+    assert client.post(page(mine), data).status_code == 303
+
+
+@pytest.mark.parametrize("role", [R.SECRETARY, R.BOARD])
+def test_without_mt7_not_found(login_as, manager, keeper, make_admin, role):  # noqa: F811
+    activity = outing(manager)
+    student = enrolled(activity)
+    client = login_as(make_admin(role), AREA_ADMIN)
+    assert client.get(LIST).status_code == 404
+    assert client.get(page(activity)).status_code == 404
+    data = {"inscripcio": student.pk, "origen": "own", "tipus": kind("Aletes").pk}
+    assert client.post(page(activity), data).status_code == 404
+    assert not EquipmentItem.objects.exists() and not EquipmentAssignment.objects.exists()

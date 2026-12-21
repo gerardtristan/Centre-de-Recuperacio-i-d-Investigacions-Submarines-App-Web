@@ -62,7 +62,7 @@ def test_create_and_deactivate_a_type(as_role):
     data = {"t-nom": "Tècnic anual (inventat)", "t-categoria": "technical",
             "t-durada": "calendar_year", "nou_tipus": "1"}  # fmt: skip
     assert client.post(URL, data).status_code == 302
-    licence_type = LicenceType.objects.get()
+    licence_type = LicenceType.objects.get(name="Tècnic anual (inventat)")
     assert client.post(URL, {"tipus": licence_type.pk, "actiu": "0"}).status_code == 302
     licence_type.refresh_from_db()
     assert not licence_type.active
@@ -77,7 +77,7 @@ def test_ca_m06_21_no_single_day_type_while_disabled(as_role):
             "nou_tipus": "1"}  # fmt: skip
     response = as_role(R.ADMINISTRATOR).post(URL, data)
     assert "La llicència d&#x27;un dia no està activada." in response.content.decode()
-    assert not LicenceType.objects.exists()
+    assert not LicenceType.objects.filter(name="Un dia (inventat)").exists()
 
 
 def test_the_board_only_reads(as_role, annual):
