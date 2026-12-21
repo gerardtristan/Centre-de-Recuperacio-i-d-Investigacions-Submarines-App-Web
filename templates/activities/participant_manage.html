@@ -1,0 +1,77 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-005 (a) i (c): gestionar una inscripció des de Participants. Només hi surten les accions que el compte pot fer ara: la llista d'espera (AC16: «Mou» amb motiu, «Ofereix la plaça» amb motiu si se salta l'ordre i només amb les inscripcions obertes), la plaça oferta d'un convidat sense compte (AC5: «Accepta la plaça» i «No la vull») i «Cancel·la en nom del participant» (AC5, amb motiu, abans de la data límit). Amagar un botó no és el control: el servidor torna a comprovar el permís, l'estat i el motiu; cada canvi queda al registre d'activitat amb el valor anterior. Cap dada de contacte. #}
+{% block title %}{% translate "Gestiona la inscripció" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Participants" %}</p>
+    <h1>{{ enrolment.person.first_name }} {{ enrolment.person.last_name }}</h1>
+    <p class="text-2">{{ activity.title }} · {{ enrolment.get_status_display }}{% if enrolment.waitlist_position %} · {% blocktranslate with n=enrolment.waitlist_position last=last_position %}posició {{ n }} de {{ last }}{% endblocktranslate %}{% endif %}</p>
+  </header>
+  {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if "mou" in actions %}
+    <section aria-labelledby="mou-titol">
+      <h2 id="mou-titol">{% translate "Canvia la posició a la llista d'espera" %}</h2>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="mou">
+        <div class="camp">
+          <label for="mou-posicio">{% translate "Posició nova" %}</label>
+          <input id="mou-posicio" type="number" name="posicio" min="1" max="{{ last_position }}" inputmode="numeric" required value="{% if data.accio == 'mou' %}{{ data.posicio }}{% endif %}">
+        </div>
+        <div class="camp">
+          <label for="mou-motiu">{% translate "Motiu" %}</label>
+          <textarea id="mou-motiu" name="motiu" rows="3" required aria-describedby="mou-ajuda">{% if data.accio == "mou" %}{{ data.motiu }}{% endif %}</textarea>
+          <p class="ajuda" id="mou-ajuda">{% translate "Queda al registre d'activitat amb la posició anterior." %}</p>
+        </div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Mou" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if "ofereix" in actions %}
+    <section aria-labelledby="ofereix-titol">
+      <h2 id="ofereix-titol">{% translate "Ofereix-li una plaça" %}</h2>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="ofereix">
+        <div class="camp">
+          <label for="ofereix-motiu">{% translate "Motiu" %}</label>
+          <textarea id="ofereix-motiu" name="motiu" rows="3" aria-describedby="ofereix-ajuda">{% if data.accio == "ofereix" %}{{ data.motiu }}{% endif %}</textarea>
+          <p class="ajuda" id="ofereix-ajuda">{% translate "Obligatori si no és la primera de la llista. Rep el correu amb el termini per acceptar-la." %}</p>
+        </div>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Ofereix la plaça" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if "accepta" in actions %}
+    <section aria-labelledby="oferta-titol">
+      <h2 id="oferta-titol">{% translate "Plaça oferta" %}</h2>
+      <p>{% blocktranslate with until=enrolment.offer_expires_at|date:"d/m/Y H:i" %}Es pot acceptar fins al {{ until }}. Aquesta persona no té compte a la plataforma: respon en nom seu el que t'hagi dit.{% endblocktranslate %}</p>
+      <div class="accions">
+        <form method="post">{% csrf_token %}<input type="hidden" name="accio" value="accepta"><button class="boto boto-principal" type="submit">{% translate "Accepta la plaça" %}</button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="accio" value="rebutja"><button class="boto" type="submit">{% translate "No la vull" %}</button></form>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if "cancella" in actions %}
+    <section aria-labelledby="cancella-titol">
+      <h2 id="cancella-titol">{% translate "Cancel·la en nom del participant" %}</h2>
+      <p class="text-2">{% translate "Si estava pendent de pagament, el càrrec s'anul·la; si ja havia pagat, el tresorer rep la proposta de devolució. La plaça passa al primer de la llista d'espera. No es pot desfer." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="cancella">
+        <div class="camp">
+          <label for="cancella-motiu">{% translate "Motiu" %}</label>
+          <textarea id="cancella-motiu" name="motiu" rows="3" required aria-describedby="cancella-ajuda">{% if data.accio == "cancella" %}{{ data.motiu }}{% endif %}</textarea>
+          <p class="ajuda" id="cancella-ajuda">{% translate "Queda a la inscripció i al registre d'activitat. No hi escriguis dades de salut." %}</p>
+        </div>
+        <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Cancel·la la inscripció" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Torna als participants" %}</a></p>
+{% endblock %}
