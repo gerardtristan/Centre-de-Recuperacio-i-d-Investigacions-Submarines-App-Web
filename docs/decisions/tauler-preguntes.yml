@@ -1803,6 +1803,16 @@ noves:
     perque: >-
       Són tres vistes d'una mateixa feina (mirar, afegir i completar despeses) i és el mateix criteri que ja s'ha aplicat a Persones, Cobraments i Web: menys entrades al menú i la feina en un sol lloc. Es pot desfer, perquè només és navegació.
     data: 2026-12-21
+  P-1127:
+    opcions:
+      A: "Sí, dues parelles: «Inventari i revisions» (Inventari · Revisions) i «Cost del material» (Informes · Cost d'ús); «Material dels participants» es queda sola (el grup baixa de 5 a 3 entrades), sense canviar cap permís."
+      B: "Només «Cost del material» (Informes · Cost d'ús); la resta es queda com està (el grup baixa de 5 a 4 entrades)."
+      C: "Es queda com està (5 entrades)."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      A diferència de «Despeses», aquí no són vistes d'una mateixa feina: l'instructor només hi veu «Material dels participants» i l'«Inventari», «Cost d'ús» és una configuració de tarifes que s'amagaria darrere d'un informe, i el grup (5) ja té la mida de Cobraments després de les pestanyes. Es pot tornar a plantejar si el grup creix. Es pot desfer, perquè només és navegació.
+    data: 2026-12-21
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
