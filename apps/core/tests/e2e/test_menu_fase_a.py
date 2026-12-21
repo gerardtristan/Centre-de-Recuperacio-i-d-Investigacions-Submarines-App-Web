@@ -93,8 +93,8 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Despeses",  # ENC-009 a2
         "Despesa nova",
         "Despeses sense factura",
+        "Altres ingressos",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
         "Proveïdors i categories",  # ENC-009 a
-        "Altres ingressos",  # ENC-009 b
         "Informe per departament",  # ENC-009 d
         "Tancament de períodes",
         "Convocatòries d'ajut",  # T-DX-329

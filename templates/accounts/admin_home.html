@@ -6,8 +6,6 @@
 
 {% block title %}{% translate "Administració" %} · C.R.I.S.{% endblock %}
 
-{% block estils %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
-
 {% block content %}
   <h1>{% translate "Administració del C.R.I.S." %}</h1>
   {% include "accounts/_avis_emergencia.html" %}
@@ -15,8 +13,8 @@
   {% safata_inici %}{# ENC-004: la targeta «Avisos», sota «Per fer ara» (§6.36) #}
   <p>{% blocktranslate with username=user.get_username %}Has entrat com a {{ username }}.{% endblocktranslate %}</p>
   {# T-DX-314 (document del propietari, p. 4): les entrades són botons, no text blau subratllat; i un compte que només té entrades soltes (el Dashboard) no diu que no té accés a res. #}
-  {% if admin_nav.solts or admin_nav.groups %}
-    {% if admin_nav.solts %}<p class="accions inici-admin-solts">{% for entry, icon in admin_nav.solts %}<a class="boto boto-principal" href="{{ entry.url }}">{% icona icon %} {{ entry.label }}</a>{% endfor %}</p>{% endif %}
+  {% if admin_nav.home_solts or admin_nav.groups %}
+    {% if admin_nav.home_solts %}<p class="accions inici-admin-solts">{% for entry, icon in admin_nav.home_solts %}<a class="boto boto-principal" href="{{ entry.url }}">{% icona icon %} {{ entry.label }}</a>{% endfor %}</p>{% endif %}
     {# T-DX-62: les mateixes entrades del menú, agrupades com al menú, en targetes (reixa de Parrilla, sense arrossegar ni desar). Un perfil amb la cua sencera (T-DX-334) ja no les repeteix: el menú és a la barra lateral. #}
     {% if not queue.replaces_menu %}<div class="graella-targetes inici-admin">
       {% for group in admin_nav.groups %}<section class="targeta inici-admin-grup" aria-labelledby="grup-{{ forloop.counter }}">
