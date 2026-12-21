@@ -172,3 +172,27 @@ def test_the_treasurer_pays_and_annuls_an_expense(page, live_server, transaction
     expect(new).to_be_visible()
     assert Expense.objects.get(pk=expense.pk).status == "annulled"
     assert Movement.objects.filter(reverses__isnull=False).count() == 1
+
+
+def test_the_treasurer_records_volunteer_hours(page, live_server, transactional_db, review):
+    """ENC-009 (e), D-22: hores de voluntariat per funció, sense noms ni euros. Dades
+    inventades."""
+    from apps.expenses.models import VolunteerHours
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:volunteer_hours')}")
+    page.get_by_label("Data").fill("2026-10-15")
+    page.get_by_label("Hores").fill("3,5")
+    page.get_by_label("Funció").fill("Patró de l'embarcació")
+    page.get_by_label("Departament").select_option(label="General")
+    review("voluntariat-formulari")
+    page.get_by_role("button", name="Registra les hores").click()
+
+    expect(page.get_by_text("Hores registrades.")).to_be_visible()
+    expect(
+        page.get_by_role("table", name="3,50 hores en total, les més recents primer")
+    ).to_contain_text("Patró de l'embarcació")
+    review("voluntariat")
+    assert VolunteerHours.objects.count() == 1
