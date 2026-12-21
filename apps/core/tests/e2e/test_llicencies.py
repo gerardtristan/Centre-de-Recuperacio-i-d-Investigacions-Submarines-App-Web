@@ -76,6 +76,41 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
     assert Licence.objects.get(person__first_name="Anna").federation_number == "F-0002"
 
 
+def test_secretary_cancels_a_requested_licence(page, live_server, transactional_db, review):
+    """ENC-007 (T-M06-12; LC6): des del llistat, «Cancel·la…» d'una sol·licitada amb el càrrec
+    pendent; sense motiu no es desa; amb motiu, cancel·lada i el càrrec anul·lat."""
+    from apps.core import audit, charges
+    from apps.core.models import Charge, Department
+
+    annual = LicenceType.objects.create(
+        name="Aficionat anual (inventat)", category="amateur", validity_rule="calendar_year"
+    )
+    requested = licence("Pere", "Roca Prova", "requested", annual)
+    requested.charge = charges.create_charge(
+        requested.person, kind=Charge.Kind.LICENCE, amount_cents=9000, origin="licences",
+        concept="Llicència inventada", by=audit.system("e2e-enc007"),
+        department=Department.objects.get(name=Department.GENERAL),
+    )  # fmt: skip
+    requested.save()
+    secretary = make_admin("secretaria.prova", "secretary")
+
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(f"{live_server.url}{reverse('administration:licences')}")
+    review("llicencies-llistat-cancella")
+    page.get_by_role("row", name="Roca Prova").get_by_role("link", name="Cancel·la…").click()
+    expect(page.get_by_role("heading", name="Cancel·la una llicència")).to_be_visible()
+    expect(page.get_by_text("El càrrec pendent de 90,00 € s'anul·larà")).to_be_visible()
+    page.get_by_role("button", name="Sí, cancel·la la llicència").click()
+    expect(page.get_by_text("Aquest camp és obligatori.").first).to_be_visible()
+    review("llicencia-cancella")
+    page.get_by_label("Motiu").fill("Ha demanat la baixa (motiu inventat)")
+    page.get_by_role("button", name="Sí, cancel·la la llicència").click()
+    expect(page.get_by_text("Llicència cancel·lada.")).to_be_visible()
+    expect(page.get_by_role("row", name="Roca Prova")).to_contain_text("Cancel·lada")
+    requested.refresh_from_db()
+    assert (requested.status, requested.charge.status) == ("cancelled", "cancelled")
+
+
 def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db, review):
     """Vistes v2 (T-M06-02; LC8): un tipus nou i el seu preu amb nota; el preu de soci és el de
     la federació i el de no soci hi afegeix el recàrrec."""
@@ -104,7 +139,8 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
     page.get_by_label("Nota").fill("Tarifa de la federació (inventada)")
     page.get_by_role("button", name="Desa el preu").click()
     expect(page.get_by_text("Preu desat.", exact=False)).to_be_visible()
-    table = page.get_by_role("table", name="1 tipus de llicència, amb el preu d'avui")
+    # El nou i els sis de les dades inicials (T-M06-21).
+    table = page.get_by_role("table", name="7 tipus de llicència, amb el preu d'avui")
     expect(table).to_contain_text("90,00 €")
     expect(table).to_contain_text("110,00 €")
     review("llicencies-preus")

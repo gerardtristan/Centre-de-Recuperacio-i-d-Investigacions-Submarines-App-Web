@@ -29,6 +29,11 @@ urlpatterns = [
         "activitats/sortida/nova/", activities.activity_outing_add_view, name="activity_outing_add"
     ),
     path("activitats/<int:pk>/", activities.activity_detail_view, name="activity_detail"),
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/persona/",
+        activities.desk_person_search_view,
+        name="activity_desk_person_search",
+    ),
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
     path("activitats/llocs/", places.places_view, name="places"),
     path("activitats/llocs/nou/", places.place_add_view, name="place_add"),

@@ -9,6 +9,8 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.activities.tests.helpers import an_outing
+from apps.activities.tests.test_attendance import enrolled
 from apps.equipment import inventory
 from apps.equipment.models import EquipmentType, UsageRate
 
@@ -75,3 +77,57 @@ def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactio
     page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
     expect(page.get_by_role("table", name="1 peça")).to_contain_text("Donada de baixa")
     review("material-inventari")
+
+
+def test_the_keeper_assigns_delivers_and_returns(page, live_server, transactional_db, review):
+    """ENC-006 (b): assignar una peça del club a un participant, lliurar-la i retornar-la."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    activity = an_outing(manager)
+    enrolled(activity, "Alumna")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_role("heading", name="Material dels participants")).to_be_visible()
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    page.get_by_label("Participant").select_option(label="Alumna Prova")
+    page.get_by_label("Peça del club").select_option(label="MAT-0001 · Jaquet M")
+    review("material-assigna-formulari")
+    page.get_by_role("button", name="Assigna", exact=True).click()
+    expect(page.get_by_text("Material assignat.")).to_be_visible()
+    page.get_by_role("button", name="Lliura").click()
+    expect(page.get_by_text("Lliurat.")).to_be_visible()
+    review("material-participants")
+    page.get_by_role("button", name="Retorna i posa-la en revisió").click()
+    expect(page.get_by_text("Retornat.")).to_be_visible()
+    expect(page.get_by_role("table", name="El material de cada participant")).to_contain_text(
+        "Retornada"
+    )
+
+
+def test_the_keeper_records_a_review(page, live_server, transactional_db, review):
+    """ENC-006 (c): les peces vençudes, programar una revisió, enviar-la i tancar-la."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    regulator = EquipmentType.objects.get(name="Regulador")
+    late = timezone.localdate() - datetime.timedelta(days=3)
+    inventory.create_item(equipment_type=regulator, by=keeper, next_review_on=late)
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
+    expect(page.get_by_role("table", name="Peces amb la revisió a prop")).to_contain_text("Vençuda")
+    page.get_by_label("Peça").select_option(label="MAT-0001 · Regulador")
+    page.get_by_label("Qui la fa").fill("Taller inventat")
+    review("material-revisions")
+    page.get_by_role("button", name="Programa la revisió").click()
+    expect(page.get_by_text("Revisió programada.")).to_be_visible()
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Revisió marcada com a enviada.")).to_be_visible()
+    page.get_by_label("Correcta", exact=True).check()
+    page.get_by_label("Propera revisió").fill(
+        (timezone.localdate() + datetime.timedelta(days=365)).isoformat()
+    )
+    review("material-revisio-tanca")
+    page.get_by_role("button", name="Tanca la revisió").click()
+    expect(page.get_by_text("Revisió tancada.")).to_be_visible()
