@@ -161,8 +161,8 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
             "Configuració",  # T-DX-236 (P1-10)
         ]
     )
-    # T-DX-144: «Dashboard», solt sota «Inici», amb la seva icona
-    expect(sidebar.locator(".lateral-solt")).to_have_text(["Inici", "Dashboard"])
+    # T-DX-144: «Dashboard», solt sota «Inici», amb la seva icona; T-DX-343: «Avisos», entre els dos
+    expect(sidebar.locator(".lateral-solt")).to_have_text(["Inici", "Avisos", "Dashboard"])
     expect(sidebar.locator(".lateral-grup details[open]")).to_have_count(1)
     expect(sidebar.locator(".lateral-grup.es-actual summary")).to_have_text("Tresoreria")
     review("menu-agrupat")

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="{% static 'css/oleaje.css' %}">
   <link rel="stylesheet" href="{% static 'css/monograma.css' %}">
   <link rel="stylesheet" href="{% static 'css/menu-public.css' %}">
+  {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endif %}{# T-DX-343: el comptador i el punt d'«Avisos» són als menús de totes les pantalles amb sessió (§6.36) #}
   {# T-DX-185: sense l'estil en línia dels indicadors de l'HTMX (cap pantalla no en fa servir), perquè la CSP de la web pública no hagi d'admetre cap estil en línia. #}
   <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
   <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
@@ -52,7 +53,7 @@
       <span class="titol-zona">{% block titol_zona %}{% if user.is_authenticated %}{% translate "Àrea de socis" %}{% else %}C.R.I.S.{% endif %}{% endblock %}</span>
     </a>
     {# El botó només es mostra amb JavaScript (menu-admin.js); sense, la barra lateral es veu sempre. #}
-    {% if admin_nav %}<button class="boto boto-petit boto-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" hidden><span aria-hidden="true">☰</span> {% translate "Menú" %}</button>{% endif %}
+    {% if admin_nav %}<button class="boto boto-petit boto-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" hidden><span aria-hidden="true">☰</span> {% translate "Menú" %}{% if admin_nav.unread %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span>{% endif %}</button>{% endif %}
     {# Tema (decisió del propietari del 16/11/2026): a la part pública, l'interruptor Eclipse; amb sessió, el tema és a la configuració del compte (T-DX-05b). #}
     {# Menú de la web pública (T-DX-170): el que desa WP9, per a qui no ha entrat. Una pantalla el pot treure amb el bloc buit. #}
     {% if not user.is_authenticated %}{% block menu_public %}{% menu_public %}{% endblock %}{% endif %}
