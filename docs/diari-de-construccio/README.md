@@ -949,3 +949,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-013](ENC-013.md) | Inscripció presencial d'una persona que ja existeix: primer el selector de persones; si hi és, preu que li toca i cap persona nova (P-1203 = A) | 20/12/2026 19:35 | 924bba62 | 12 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-004a](ENC-004a.md) | Safata d'avisos dins la plataforma: servei, safata a les dues zones, targeta de l'Inici i menú del soci (ENC-004, primera part; P-1200 = A) | 21/12/2026 16:24 | 9c698d68 | 17 unitàries noves i 1 e2e | [A comprovar] |
