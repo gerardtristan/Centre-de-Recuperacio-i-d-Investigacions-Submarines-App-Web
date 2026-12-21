@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 518a996f (20/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 39a3ef11 (21/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -553,7 +553,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 <a id="a-39"></a>
 ### A-39 · Cercar una persona (selector)
 
-- **Qui:** Qui fa servir una pantalla amb el selector (Administrador a A-16; C a medi ambient).
+- **Qui:** Qui fa servir una pantalla amb el selector (Administrador a A-16; C a medi ambient; Responsables d'activitats amb AC5 a la inscripció presencial, C-23, des de la #914).
 - **On:** Dins de la pantalla (p. ex. `/gestio/comptes/nou/persona/`).
 - **Entra i surt:** com a mínim 3 lletres → fins a 10 persones amb nom i número de soci; mai persones anonimitzades ni tècniques.
 - **Estats:** —
@@ -562,7 +562,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.people_search`, `members.people_search_refused`.
 - **Estat:** funciona.
 - **Depèn de:** —
-- **Alimenta:** A-16; C (Documents de recerca i resultats ambientals).
+- **Alimenta:** A-16; C-23 (inscripció presencial d'una persona que ja existeix); C (Documents de recerca i resultats ambientals).
 
 ## Inici i perfil del soci
 
