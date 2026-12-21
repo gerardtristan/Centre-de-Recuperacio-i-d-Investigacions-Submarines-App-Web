@@ -755,6 +755,15 @@ MAP = {
         "templates/payments/refund_decision.html",
         "templates/payments/_motiu_devolucio.html",
     ),
+    "test_menu_avisos_dx343.py": (
+        "apps/accounts/navigation.py",
+        "apps/members/navigation.py",
+        "templates/accounts/_admin_nav.html",
+        "templates/accounts/admin_home.html",
+        "templates/members/_ramillete.html",
+        "templates/members/_personal_nav.html",
+        "static/css/safata.css",
+    ),
     "test_pagaments_llistat.py": (
         "apps/payments/payment_admin_views.py",
         "apps/payments/reviews.py",
