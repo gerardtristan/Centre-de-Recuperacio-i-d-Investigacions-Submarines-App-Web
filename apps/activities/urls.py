@@ -46,6 +46,12 @@ urlpatterns = [
         member_cancellation.cancel_view,
         name="enrolment_cancel",
     ),
+    # ENC-005 (b): acceptar o rebutjar la plaça oferta d'una inscripció seva (C-28).
+    path(
+        "socis/activitats/inscripcions/<int:pk>/oferta/",
+        my_activities.offer_answer_view,
+        name="enrolment_offer",
+    ),
     # T-M02-17c: «El meu progrés» d'una inscripció seva a un curs (HU-M02-14).
     path(
         "socis/activitats/inscripcions/<int:pk>/progres/",

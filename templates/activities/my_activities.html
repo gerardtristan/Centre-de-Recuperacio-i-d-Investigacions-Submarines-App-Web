@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{# R18-10 (RN-M02-67): «Cancel·la la inscripció» o «Demana la baixa» a cada inscripció viva (no la de convidat). T-M02-22b (C16; RN-M02-25 i 45): «Les meves activitats». Només les inscripcions de la persona del compte: estat, pagament pendent, calendari (.ics sense cap persona), certificat emès, blocs d'altres mòduls (el material del 03) i l'historial d'assistència. Cap dada d'altres participants. #}
+{# R18-10 (RN-M02-67): «Cancel·la la inscripció» o «Demana la baixa» a cada inscripció viva (no la de convidat). T-M02-22b (C16; RN-M02-25 i 45): «Les meves activitats». Només les inscripcions de la persona del compte: estat, pagament pendent, calendari (.ics sense cap persona), certificat emès, blocs d'altres mòduls (el material del 03) i l'historial d'assistència. Cap dada d'altres participants. ENC-005 (b): una plaça oferta, amb el termini i «Accepta la plaça» o «No la vull» (el servidor torna a comprovar el titular, l'estat i el termini). #}
 {% block title %}{% translate "Les meves activitats" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
 {% block content %}
@@ -32,8 +32,15 @@
         <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
         {% if activity.place %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place.name }}</dd></div>{% endif %}
         <div><dt>{% translate "Inscripció" %}</dt><dd>{{ enrolment.get_status_display }}</dd></div>
+        {% if enrolment.status == "offered" %}<div><dt>{% translate "Per acceptar-la, fins al" %}</dt><dd><time datetime="{{ enrolment.offer_expires_at|date:'c' }}">{{ enrolment.offer_expires_at|date:"d/m/Y H:i" }}</time></dd></div>{% endif %}
         {% if row.certificate %}<div><dt>{% translate "Certificat" %}</dt><dd><span class="codi">{{ row.certificate.number }}</span> · {{ row.certificate.grants }} · {{ row.certificate.issued_on|date:"d/m/Y" }}</dd></div>{% endif %}
       </dl>
+      {% if enrolment.status == "offered" %}
+        <div class="accions">
+          <form method="post" action="{% url 'activities:enrolment_offer' enrolment.pk %}">{% csrf_token %}<input type="hidden" name="accio" value="accepta"><button class="boto boto-principal" type="submit">{% translate "Accepta la plaça" %}<span class="visualment-amagat">: {{ activity.title }}</span></button></form>
+          <form method="post" action="{% url 'activities:enrolment_offer' enrolment.pk %}">{% csrf_token %}<input type="hidden" name="accio" value="rebutja"><button class="boto" type="submit">{% translate "No la vull" %}<span class="visualment-amagat">: {{ activity.title }}</span></button></form>
+        </div>
+      {% endif %}
       <div class="accions">
         {% if enrolment.status == "pending_payment" and enrolment.charge_id %}<a class="boto boto-principal" href="{% url 'payments:charge' enrolment.charge_id %}">{% translate "Paga-la" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.progress %}<a class="boto" href="{% url 'activities:enrolment_progress' enrolment.pk %}">{% translate "El meu progrés" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}

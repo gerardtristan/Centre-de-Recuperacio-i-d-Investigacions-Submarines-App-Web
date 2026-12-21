@@ -16,6 +16,7 @@ from .views import (
     environment,
     message,
     outcomes,
+    participant_manage,
     reinforcement,
     reports,
     requirement_acceptance,
@@ -113,6 +114,12 @@ urlpatterns = [
         "activitats/<int:pk>/participants/<int:enrolment_pk>/accepta-requisits/",
         requirement_acceptance.accept_view,
         name="activity_accept_requirements",
+    ),
+    # ENC-005 (a) i (c): llista d'espera, plaça oferta d'un convidat i cancel·lar en nom seu
+    path(
+        "activitats/<int:pk>/participants/<int:enrolment_pk>/gestiona/",
+        participant_manage.manage_view,
+        name="activity_participant_manage",
     ),
     # T-M02-20b: resultats ambientals d'una sortida i fitxa de projecte (AC14)
     path(
