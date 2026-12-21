@@ -10,6 +10,7 @@
     <p class="text-2">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %} · {{ activity.get_status_display }}</p>
   </header>
   {% include "activities/_missatges.html" %}
+  {% if can_rent %}<div class="accions"><a class="boto" href="{% url 'administration:equipment_rental_list' activity.pk %}">{% translate "Llista de lloguer" %}</a></div>{% endif %}
   <table class="taula">
     <caption>{% translate "El material de cada participant confirmat i el que va dir que necessitava" %}</caption>
     <thead>

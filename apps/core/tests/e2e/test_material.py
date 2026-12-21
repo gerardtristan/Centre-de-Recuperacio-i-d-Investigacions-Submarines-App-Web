@@ -11,8 +11,8 @@ from playwright.sync_api import expect
 
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import enrolled
-from apps.equipment import inventory
-from apps.equipment.models import EquipmentType, UsageRate
+from apps.equipment import assignments, inventory
+from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
 
 from .conftest import login_admin, make_admin
 
@@ -131,3 +131,37 @@ def test_the_keeper_records_a_review(page, live_server, transactional_db, review
     review("material-revisio-tanca")
     page.get_by_role("button", name="Tanca la revisió").click()
     expect(page.get_by_text("Revisió tancada.")).to_be_visible()
+
+
+def test_the_keeper_prints_the_rental_list(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-006 (d): la llista de lloguer d'un centre, per imprimir, en CSV i marcada enviada."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    activity = an_outing(manager)
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=jacket, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=keeper,
+    )  # fmt: skip
+    for name in ("Alumna", "Alumne"):
+        assignments.assign_rented(enrolled(activity, name), jacket, centre, by=keeper)
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_role("link", name="Llista de lloguer").click()
+    page.get_by_role("button", name="Genera la llista: Centre inventat").click()
+    expect(page.get_by_role("table", name="Material per llogar")).to_contain_text("Jaquet")
+    expect(page.get_by_role("button", name="Imprimeix")).to_be_visible()
+    review("material-llista-lloguer")
+    page_checks.expect_download(reverse("administration:equipment_rental_list", args=[activity.pk]))
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Descarrega el CSV").click()
+    assert download.value.suggested_filename.endswith(".csv")
+    rental = reverse("administration:equipment_rental_list", args=[activity.pk])
+    page.goto(f"{live_server.url}{rental}")  # sense tornar a enviar «Genera»
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Llista marcada com a enviada.")).to_be_visible()

@@ -948,4 +948,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-007](ENC-007.md) | Cancel·lar una llicència des del llistat, amb motiu (T-M06-12) | 20/12/2026 22:25 | 375441bb | 8 unitàries noves i 1 al navegador | [A comprovar] |
 | [ENC-013](ENC-013.md) | Inscripció presencial d'una persona que ja existeix: primer el selector de persones; si hi és, preu que li toca i cap persona nova (P-1203 = A) | 20/12/2026 19:35 | 924bba62 | 12 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-005](ENC-005.md) | Llista d'espera, plaça oferta i cancel·lar en nom del participant: «Gestiona» a Participants (AC16 i AC5) i «Accepta la plaça» a «Les meves activitats» | 20/12/2026 19:54 | 7ccb3124 | 22 unitàries noves i 1 e2e nova | [A comprovar] |
