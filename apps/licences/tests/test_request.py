@@ -96,6 +96,26 @@ def test_ca_m06_30_a_non_member_pays_the_surcharge_only_if_enabled(options, soci
     )  # fmt: skip
 
 
+@pytest.mark.parametrize(
+    ("status", "kind", "cents"), [("active", "member", 9000), ("unpaid", "non_member", 11000)]
+)
+def test_enc_016_an_unpaid_member_pays_the_non_member_price(
+    monkeypatch, options, soci, annual, priced, status, kind, cents
+):
+    """ENC-016 (decisió 125): el preu de soci, amb el `members.is_member` de veritat."""
+    from apps.members import services as members
+    from apps.members.models import Member, MembershipType
+
+    monkeypatch.setattr(services, "is_member", members.is_member)
+    options[services.NON_MEMBERS_ENABLED] = True
+    full = MembershipType.objects.get(code="full")
+    Member.objects.create(
+        person=soci.person, member_number=1287, status=status, type=full, joined_on=D(2019, 3, 12)
+    )
+    licence = ask(soci, annual)
+    assert (licence.price_kind, licence.price_cents) == (kind, cents)
+
+
 def test_one_annual_licence_in_progress_per_type(options, soci, annual, priced):
     ask(soci, annual)
     with pytest.raises(AlreadyInProgress):

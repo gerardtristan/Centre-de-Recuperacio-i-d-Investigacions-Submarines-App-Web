@@ -433,7 +433,7 @@ MAP = {
         "templates/activities/*",
     ),
     "test_material.py": (
-        "apps/equipment/views.py",
+        "apps/equipment/views*.py",
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),
@@ -497,6 +497,12 @@ MAP = {
         "apps/grants/admin_urls.py",
         "apps/grants/package.py",
         "templates/grants/*",
+    ),
+    "test_despeses_ajut.py": (  # ENC-009 (a3)
+        "apps/grants/views.py",
+        "apps/grants/forms.py",
+        "apps/grants/justification.py",
+        "templates/grants/application.html",
     ),
     "test_butlleti_admin.py": (
         "apps/website/admin_views.py",

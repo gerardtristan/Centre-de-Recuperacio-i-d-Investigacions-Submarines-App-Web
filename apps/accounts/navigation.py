@@ -77,6 +77,11 @@ BASE_ROUTES = {
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
     "administration:filings": ((("activities.filings.manage", READ),),),  # AC26 (T-M02-44b)
     # MG1 amb l'abast «tot»: amb «les seves activitats» no es pot registrar sense repartiment.
+    # ENC-009 a2: MG2 (també de consulta) o MG1 «tot», com la vista.
+    "administration:expenses": (
+        (("expenses.pay", READ),),
+        (("expenses.record", WRITE, SCOPE_ALL),),
+    ),
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
     "administration:expense_catalogues": ((("expenses.catalogues", READ),),),  # MG14 (ENC-009 a)
@@ -88,6 +93,7 @@ BASE_ROUTES = {
     "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
     "administration:payments_mandates": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-14)
     "administration:payments_campaign": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-13b)
+    "administration:equipment_inventory": ((("equipment.inventory.manage", READ),),),  # MT3
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
     "administration:equipment_reports": (
         (("equipment.stock.view", READ),),
@@ -345,11 +351,21 @@ ENTRIES = (
     ),
     # T-DX-49: les pantalles que s'obren des d'una entrada la deixen marcada com a actual.
     (
+        "administration:equipment_inventory",
+        _("Inventari"),
+        ("administration:equipment_item",),
+    ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
+    (
         "administration:equipment_reports",
         _("Informes"),
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
     ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
+    (
+        "administration:expenses",
+        _("Despeses"),
+        ("administration:expense", "administration:expense_edit"),
+    ),  # ENC-009 a2; text i lloc: DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
         "administration:expenses_without_invoice",
@@ -613,7 +629,11 @@ GROUPS = (
     (
         _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
         "sliders-horizontal",
-        ("administration:equipment_reports", "administration:equipment_usage_rates"),
+        (
+            "administration:equipment_inventory",  # ENC-006 (a): DISSENY
+            "administration:equipment_reports",
+            "administration:equipment_usage_rates",
+        ),
     ),
     (
         _("Cobraments"),  # T-DX-324: els diners, en tres grups per feina (mapa, §7.2)
@@ -641,6 +661,7 @@ GROUPS = (
         _("Despeses i ajuts"),
         "receipt",
         (
+            "administration:expenses",  # ENC-009 a2
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:expense_catalogues",  # ENC-009 a
