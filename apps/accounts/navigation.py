@@ -88,6 +88,7 @@ BASE_ROUTES = {
     "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
+    "administration:margin_report": ((("expenses.reports", READ),),),  # MG8 (ENC-009 d)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
     "administration:payments_remittances": ((("payments.remittances", READ),),),  # B3
     "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
@@ -387,6 +388,7 @@ ENTRIES = (
         ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
+    ("administration:margin_report", _("Informe per departament"), ()),  # ENC-009 d; DISSENY
     (
         "administration:margin_periods",
         _("Tancament de períodes"),
@@ -680,6 +682,7 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:expense_catalogues",  # ENC-009 a
+            "administration:margin_report",  # ENC-009 d: provisional, DISSENY
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
             "administration:grants_calendar",

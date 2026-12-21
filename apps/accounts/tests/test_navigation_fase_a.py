@@ -87,6 +87,7 @@ def test_money_is_in_three_groups_by_job():
         "administration:expense_new",
         "administration:expenses_without_invoice",
         "administration:expense_catalogues",  # ENC-009 a
+        "administration:margin_report",  # ENC-009 d
         "administration:margin_periods",
         "administration:grants",  # T-DX-329
         "administration:grants_calendar",
