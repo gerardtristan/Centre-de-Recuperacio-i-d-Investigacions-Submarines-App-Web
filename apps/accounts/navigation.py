@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings
+from apps.core import business_settings, notices
 from apps.core.business_settings import section_code
 from apps.core.permission_catalog import CATALOG, SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, scope_for
@@ -33,6 +33,7 @@ from .sessions import session_area_is_valid
 # veu sencer amb M6 o només la part de socis amb P20). És el que comprova cada vista.
 BASE_ROUTES = {
     "administration:home": ((),),
+    "administration:notices": ((),),  # ENC-004: sense permís propi, cada compte hi veu els seus
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
@@ -126,6 +127,11 @@ BASE_ROUTES = {
 # Ruta de l'entrada, text i les altres pantalles que en pengen (també la marquen com a actual).
 ENTRIES = (
     ("administration:home", _("Inici"), ()),
+    (
+        "administration:notices",
+        _("Avisos"),
+        (),
+    ),  # T-DX-343 (§6.36): solta, entre «Inici» i el dashboard
     ("administration:dashboard", _("Dashboard"), ("administration:dashboard_panel",)),  # T-DX-144
     (
         "administration:website_pages",
@@ -396,8 +402,12 @@ ENTRIES = (
         # El marge d'una activitat ja penja de «Cursos i sortides»: l'enllaça la fitxa (T-DX-236).
         ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
+    (
+        "administration:other_income",
+        _("Altres ingressos"),
+        (),
+    ),  # ENC-009 b; T-DX-343: abans dels catàlegs
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
-    ("administration:other_income", _("Altres ingressos"), ()),  # ENC-009 b; provisional: DISSENY
     (
         "administration:margin_periods",
         _("Tancament de períodes"),
@@ -690,8 +700,8 @@ GROUPS = (
             "administration:expenses",  # ENC-009 a2
             "administration:expense_new",
             "administration:expenses_without_invoice",
+            "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
             "administration:expense_catalogues",  # ENC-009 a
-            "administration:other_income",  # ENC-009 b: provisional, DISSENY
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
             "administration:grants_calendar",
@@ -738,7 +748,12 @@ GROUPS = (
 )
 
 # Entrades soltes sota «Inici», amb la seva icona (T-DX-144): el dashboard no és de cap grup.
-SOLTS = {"administration:dashboard": "layout-dashboard"}
+SOLTS = {
+    "administration:notices": "list",  # T-DX-343: la mateixa icona que l'entrada del soci
+    "administration:dashboard": "layout-dashboard",
+}
+# «Avisos» té la seva targeta a l'Inici (§6.36): no hi surt també com a botó.
+NOT_ON_HOME = {"administration:notices"}
 
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
@@ -756,6 +771,7 @@ class Entry:
     url: str
     label: str
     current: bool
+    count: int = 0  # T-DX-343: avisos sense llegir; 0 vol dir cap número ni cap punt
 
 
 @dataclass(frozen=True)
@@ -796,6 +812,16 @@ class AdminNav:
     def solts(self) -> tuple[tuple[Entry, str], ...]:
         """Les entrades soltes sota «Inici», amb la icona (T-DX-144)."""
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
+
+    @property
+    def home_solts(self) -> tuple[tuple[Entry, str], ...]:
+        """Les soltes que l'Inici dibuixa com a botó: totes menys les que ja hi tenen targeta."""
+        return tuple((e, icon) for e, icon in self.solts if e.name not in NOT_ON_HOME)
+
+    @property
+    def unread(self) -> bool:
+        """Per al punt del botó «Menú» del mòbil (§6.36)."""
+        return any(e.count for e in self.entries)
 
     @property
     def settings_extras(self) -> tuple[Entry, ...]:
@@ -871,8 +897,17 @@ def _build(request) -> AdminNav | None:
     account = request.user
     permissions = request_permissions(request)
     current = getattr(request.resolver_match, "view_name", None)
+    unread = notices.unread_count(
+        account
+    )  # una sola consulta: aquest `_build` es fa un cop per petició
     entries = tuple(
-        Entry(name, reverse(name), label, current == name or current in children)
+        Entry(
+            name,
+            reverse(name),
+            label,
+            current == name or current in children,
+            unread if name == "administration:notices" else 0,
+        )
         for name, label, children in ENTRIES
         if _allowed(account, name, permissions)
         and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
