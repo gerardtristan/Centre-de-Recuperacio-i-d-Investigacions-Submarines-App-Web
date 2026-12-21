@@ -377,7 +377,12 @@ ENTRIES = (
     (
         "administration:expenses",
         _("Despeses"),
-        ("administration:expense", "administration:expense_edit"),
+        # ENC-009 c: «Reparteix entre activitats» penja de la fitxa (provisional, DISSENY).
+        (
+            "administration:expense",
+            "administration:expense_edit",
+            "administration:expense_allocate",
+        ),
     ),  # ENC-009 a2; text i lloc: DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
