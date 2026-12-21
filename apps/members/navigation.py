@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings
+from apps.core import business_settings, notices
 
 # clau: (ruta, etiqueta, etiqueta curta de la barra, icona, condició, rutes que la marquen)
 ENTRIES = {
@@ -53,6 +53,8 @@ ENTRIES = {
             "payments:receipt",
         ),
     ),
+    # ENC-004 (§6.36): la safata d'avisos, amb el número d'avisos sense llegir del compte.
+    "notices": ("core:notices", _("Avisos"), _("Avisos"), "list", None, ()),
     "profile": (
         "members:profile",
         _("El meu perfil"),
@@ -131,7 +133,7 @@ ENTRIES = {
 
 MAIN = ("home", "activities", "card", "fees")
 GROUPS = (
-    (_("El meu compte"), "user", ("profile", "security")),
+    (_("El meu compte"), "user", ("notices", "profile", "security")),
     (_("Configuració"), "settings", ("fee_method", "mandate", "newsletter")),
     (_("Tràmits"), "file-signature", ("change_type", "leave")),
     (_("Documents"), "file-down", ("certifications", "invoices")),
@@ -147,6 +149,7 @@ class Entry:
     short: str
     icon: str
     current: bool
+    count: int = 0  # avisos sense llegir (ENC-004): 0 vol dir cap número ni cap punt
 
 
 @dataclass(frozen=True)
@@ -158,6 +161,10 @@ class Group:
     @property
     def current(self) -> bool:
         return any(e.current for e in self.entries)
+
+    @property
+    def unread(self) -> bool:
+        return any(e.count for e in self.entries)
 
 
 @dataclass(frozen=True)
@@ -174,6 +181,11 @@ class MemberNav:
     @property
     def bar_end(self):
         return self.main[len(self.main) // 2 :]
+
+    @property
+    def unread(self) -> bool:
+        """Hi ha avisos sense llegir: el punt dels contenidors tancats del camí (§6.36)."""
+        return any(g.unread for g in self.groups)
 
     @property
     def more_current(self) -> bool:
@@ -199,6 +211,14 @@ def _conditions(request):
     }
 
 
+def _unread(request) -> int:
+    """Els avisos sense llegir (ENC-004): un sol COUNT per petició, encara que diverses
+    plantilles de la mateixa pàgina construeixin el menú."""
+    if getattr(request, "_avisos_sense_llegir", None) is None:
+        request._avisos_sense_llegir = notices.unread_count(request.user)
+    return request._avisos_sense_llegir
+
+
 def build(request) -> MemberNav:
     current = getattr(request.resolver_match, "view_name", None)
     allowed = _conditions(request)
@@ -211,7 +231,8 @@ def build(request) -> MemberNav:
             url = reverse(name)
         except NoReverseMatch:  # una ruta que aquest desplegament no té
             return None
-        return Entry(key, url, label, short, icon, current == name or current in children)
+        count = _unread(request) if key == "notices" else 0
+        return Entry(key, url, label, short, icon, current == name or current in children, count)
 
     def entries(keys):
         return tuple(e for e in map(entry, keys) if e)

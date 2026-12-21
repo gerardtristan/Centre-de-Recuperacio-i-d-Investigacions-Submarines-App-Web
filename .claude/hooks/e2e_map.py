@@ -755,6 +755,15 @@ MAP = {
         "templates/payments/refund_decision.html",
         "templates/payments/_motiu_devolucio.html",
     ),
+    "test_menu_avisos_dx343.py": (
+        "apps/accounts/navigation.py",
+        "apps/members/navigation.py",
+        "templates/accounts/_admin_nav.html",
+        "templates/accounts/admin_home.html",
+        "templates/members/_ramillete.html",
+        "templates/members/_personal_nav.html",
+        "static/css/safata.css",
+    ),
     "test_pagaments_llistat.py": (
         "apps/payments/payment_admin_views.py",
         "apps/payments/reviews.py",
@@ -1044,6 +1053,13 @@ MAP = {
         "apps/previews/screens/safata_avisos_admin.py",
         "apps/previews/screens/avisos_junta.py",
         "static/css/safata.css",
+    ),
+    # ENC-004: la safata d'avisos de debò (soci i administració) i la targeta de l'Inici.
+    "test_safata_avisos_enc004.py": (
+        "templates/core/avisos.html",
+        "templates/core/_safata_inici.html",
+        "apps/core/views/notices.py",
+        "apps/core/templatetags/avisos.py",
     ),
     "test_index_en_construccio_dx303.py": (
         "templates/previews/index.html",

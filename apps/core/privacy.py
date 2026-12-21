@@ -15,7 +15,8 @@ d'altres persones (vegeu `EXPORT_NOTE`).
 **Anonimització (CA-19.1 a CA-19.4, CA-M01-19).** `anonymise_person`, en una sola transacció:
 1. la persona passa a «anonimitzada» amb la referència i sense cap dada personal;
 2. cada mòdul fa la seva part (el 01: baixa, carnets, sol·licituds i textos lliures);
-3. els comptes es desactiven i se'n tanquen les sessions; les invitacions s'invaliden;
+3. els comptes es desactiven i se'n tanquen les sessions; les invitacions s'invaliden; els avisos
+   dins la plataforma (ENC-004) s'eliminen;
 4. l'adreça dels correus enviats se substitueix i els fitxers sense obligació legal caduquen;
 5. al registre d'activitat, el que identifica la persona se substitueix per la referència.
 Si un pas falla, no queda res fet.
@@ -54,7 +55,15 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from . import audit, files, locked_data, mail
-from .models import Charge, OutgoingEmail, Payment, PaymentCancellation, Person, PrivateFile
+from .models import (
+    Charge,
+    Notice,
+    OutgoingEmail,
+    Payment,
+    PaymentCancellation,
+    Person,
+    PrivateFile,
+)
 from .persons import ANONYMISED_NOT_EDITABLE, anonymous_ref_for
 
 EXPORT_DOWNLOAD_NAME = "les-meves-dades-cris.json"
@@ -179,6 +188,11 @@ def export_person(person, notes=None) -> dict:
             for item in person.erasure_requests.order_by("created_at", "id")
         ],
         "correus_enviats": _sent_emails(person),
+        # ENC-004: els avisos dins la plataforma de cada compte de la persona
+        "avisos": [
+            {"titol": n.title, "text": n.text, "data": n.created_at, "llegit_el": n.read_at}
+            for n in Notice.objects.filter(account__person=person).order_by("created_at", "id")
+        ],
     }
     for name, module in _MODULES.items():
         data[name] = module.export(person)
@@ -428,6 +442,8 @@ def anonymise_person(person, *, by, request=None) -> Person:
         locked.guest_links.filter(revoked_at__isnull=True, replaced_by__isnull=True).update(
             revoked_at=timezone.now()
         )
+        # Avisos dins la plataforma (ENC-004): no són cap registre legal; s'eliminen.
+        Notice.objects.filter(account__person=locked).delete()
         # 4. Correus enviats i fitxers sense obligació legal (RN-B8).
         mail.anonymise_recipient(locked, known_addresses)
         files.expire_owner_files(locked)

@@ -1,0 +1,19 @@
+{% load i18n %}{# ENC-004 (design-system §6.36): la targeta «Avisos» de l'Inici, a les dues zones. Només els avisos sense llegir del compte de la sessió, els tres més nous; amb tot llegit, la frase i l'enllaç a la safata, on es queden. Sense avisos sense llegir no hi ha cap comptador. #}
+<section class="targeta safata" aria-labelledby="safata-inici">
+  <div class="safata-capcalera">
+    <h2 id="safata-inici">{% translate "Avisos" %}</h2>
+    {% if unread_count %}<span class="baliza-pindola safata-comptador"><span class="baliza-punt" aria-hidden="true"></span>{% blocktranslate with n=unread_count %}{{ n }} sense llegir{% endblocktranslate %}</span>{% endif %}
+  </div>
+  {% if latest %}
+  <ul class="safata-llista">
+    {% for notice in latest %}<li><a class="safata-fila" href="{{ url }}#avis-{{ notice.pk }}"><span class="safata-fila-t">{{ notice.title }}</span><span class="safata-fila-meta">{{ notice.created_at|date:"d/m/Y" }} <span class="estat estat-info">{% translate "Nou" %}</span></span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="accions"><a class="boto boto-petit" href="{{ url }}">{% translate "Veure tots els avisos" %}</a></p>
+  {% elif any %}
+  <p class="safata-buit">{% translate "Cap avís nou." %}</p>
+  <p class="accions"><a class="boto boto-petit" href="{{ url }}">{% translate "Veure els avisos llegits" %}</a></p>
+  {% else %}
+  <p class="safata-buit">{% translate "No tens cap avís." %}</p>
+  {% endif %}
+</section>
