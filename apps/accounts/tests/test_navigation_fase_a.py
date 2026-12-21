@@ -30,6 +30,7 @@ def test_material_is_its_own_group_between_activities_and_money():
         "administration:equipment_reviews",  # ENC-006 (c)
         "administration:equipment_reports",
         "administration:equipment_usage_rates",
+        "administration:equipment_typical",  # ENC-022 (b)
     )
     assert "administration:equipment_reports" not in group("Activitats")
     assert "administration:equipment_usage_rates" not in group("Configuració")
@@ -63,6 +64,7 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
         "Revisions",  # ENC-006 (c)
         "Informes",
         "Cost d'ús",
+        "Material típic",  # ENC-022 (b)
     ]
 
 
