@@ -1,7 +1,7 @@
 {% load i18n member_nav %}{# Navegació de l'àrea del soci sense JavaScript (T-M01-16). T-DX-238 (P1-3): les mateixes entrades i en el mateix ordre que Ramillete, de la llista única `{% member_navigation %}` (apps/members/navigation.py). Amagar un enllaç no és cap control: cada vista ho torna a comprovar. «Surt» (T-M01-46) és a totes les pantalles de l'àrea: un POST amb CSRF, mai un enllaç. #}{% member_navigation as nav %}{% if request.resolver_match.view_name != "members:accept_policies" %}
 <nav class="navegacio-compte" aria-label="{% translate 'Compte personal' %}">
   <ul>
-    {% for e in nav.flat %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{{ e.label }}{% if e.count %}<span class="baliza-pindola safata-comptador">{{ e.count }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span>{% endif %}</a></li>{% endfor %}
+    {% for e in nav.flat %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{{ e.label }}{% if e.count %}{% include "_comptador_avisos.html" with n=e.count %}{% endif %}</a></li>{% endfor %}
     <li class="sortida"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="boto boto-petit" type="submit">{% translate "Surt" %}</button></form></li>
   </ul>
 </nav>{% endif %}

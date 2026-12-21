@@ -10,6 +10,7 @@ import pytest
 from playwright.sync_api import expect
 
 from apps.core import notices
+from apps.core.models import Notice
 from conftest import PASSWORD
 
 from .conftest import CAPTURES, login_admin, make_admin, settle
@@ -152,7 +153,7 @@ def test_admin_menu_avisos_between_home_and_dashboard_with_the_number(
     link = page.locator("#barra-lateral .lateral-solt").nth(1)
     pill = link.locator(".safata-comptador")
     expect(pill).to_be_visible()
-    assert inside(pill.bounding_box(), link.bounding_box())
+    assert inside(pill.bounding_box(), page.locator("#barra-lateral").bounding_box())
     assert link.bounding_box()["width"] < 120  # carril: només la icona
     shot(page, request, "admin-tauleta-carril")
     review("menu-admin-avisos")
@@ -172,3 +173,28 @@ def test_admin_menu_without_unread_notices_shows_nothing_extra(page, live_server
         expect(page.locator("#barra-lateral, .boto-menu").first).not_to_contain_text("sense llegir")
         shot(page, request, f"admin-sense-avisos-{width}")
     expect(page.locator('#barra-lateral a[href="/gestio/avisos/"]')).to_be_attached()
+
+
+@pytest.mark.parametrize(("how_many", "shown"), [(12, "12"), (150, "99+")])
+def test_admin_rail_number_with_two_digits_and_the_cap_stays_inside_the_rail(
+    page, live_server, request, how_many, shown
+):
+    administrator = make_admin("administracio.prova", "administrator")
+    Notice.objects.bulk_create(
+        [Notice(account=administrator, title=f"Avís inventat {n}") for n in range(how_many)]
+    )
+    login_admin(page, live_server.url, administrator.login)
+    page.set_viewport_size({"width": 768, "height": 900})
+    page.goto(f"{live_server.url}/gestio/")
+    rail = page.locator("#barra-lateral").bounding_box()
+    link = page.locator("#barra-lateral .lateral-solt").nth(1)
+    pill = link.locator(".safata-comptador")
+    expect(pill).to_contain_text(shown)
+    box = pill.bounding_box()
+    assert box["x"] >= rail["x"] and box["x"] + box["width"] <= rail["x"] + rail["width"]
+    icon = link.locator("svg").bounding_box()
+    across = min(icon["x"] + icon["width"], box["x"] + box["width"]) - max(icon["x"], box["x"])
+    down = min(icon["y"] + icon["height"], box["y"] + box["height"]) - max(icon["y"], box["y"])
+    overlap = max(0, across) * max(0, down)
+    assert overlap < 0.25 * icon["width"] * icon["height"]  # toca la cantonada, no tapa la icona
+    shot(page, request, f"admin-tauleta-carril-{shown.replace('+', 'mes')}")

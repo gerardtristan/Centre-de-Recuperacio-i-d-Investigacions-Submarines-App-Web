@@ -17,7 +17,7 @@
         {% for g in nav.groups %}<li>
           <details class="ramillete-grup"{% if g.current %} open{% endif %}>
             <summary class="ramillete-item">{% icona g.icon %}{{ g.label }}{% if g.unread %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span>{% endif %}{% icona "chevron-down" "ramillete-fletxa" %}</summary>
-            <ul>{% for e in g.entries %}<li><a class="ramillete-item ramillete-subitem" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}{% if e.count %}<span class="baliza-pindola safata-comptador">{{ e.count }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span>{% endif %}</a></li>{% endfor %}</ul>
+            <ul>{% for e in g.entries %}<li><a class="ramillete-item ramillete-subitem" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}{% if e.count %}{% include "_comptador_avisos.html" with n=e.count %}{% endif %}</a></li>{% endfor %}</ul>
           </details>
         </li>{% endfor %}
       </ul>
@@ -47,7 +47,7 @@
         <button class="ramillete-lateral-mes" type="button" aria-expanded="{% if nav.more_current %}true{% else %}false{% endif %}" aria-controls="ramillete-lateral-mes" data-desplega>{% icona "ellipsis" %}{% translate "Més" %}{% if nav.unread %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span>{% endif %}{% icona "chevron-down" "ramillete-fletxa" %}</button>
         <div id="ramillete-lateral-mes"{% if not nav.more_current %} hidden{% endif %}>
           {% for g in nav.groups %}<p class="ramillete-grup-titol" id="ramillete-grup-{{ forloop.counter }}">{{ g.label }}</p>
-          <ul aria-labelledby="ramillete-grup-{{ forloop.counter }}">{% for e in g.entries %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}{% if e.count %}<span class="baliza-pindola safata-comptador">{{ e.count }}<span class="visualment-amagat"> {% translate "avisos sense llegir" %}</span></span>{% endif %}</a></li>{% endfor %}</ul>{% endfor %}
+          <ul aria-labelledby="ramillete-grup-{{ forloop.counter }}">{% for e in g.entries %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon %}{{ e.label }}{% if e.count %}{% include "_comptador_avisos.html" with n=e.count %}{% endif %}</a></li>{% endfor %}</ul>{% endfor %}
         </div>
       </li>
     </ul>

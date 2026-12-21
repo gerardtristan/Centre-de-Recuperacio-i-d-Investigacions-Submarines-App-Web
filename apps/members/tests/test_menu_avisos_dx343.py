@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_PERSONAL
 from apps.core import notices
+from apps.core.models import Notice
 from apps.members.tests.test_cards import account_for, make_member
 
 pytestmark = pytest.mark.django_db
@@ -72,3 +73,11 @@ def test_the_count_is_one_query_for_all_the_member_menus(login_as):
         response = client.get(reverse("members:fees"))
     assert response.status_code == 200 and PILL.search(response.content.decode())
     assert len([q for q in queries if "core_notice" in q["sql"] and "COUNT" in q["sql"]]) == 1
+
+
+def test_a_hundred_or_more_shows_99_plus_in_every_member_menu(login_as):
+    account = account_for(make_member())
+    Notice.objects.bulk_create([Notice(account=account, title=f"Avís {n}") for n in range(100)])
+    html = login_as(account, AREA_PERSONAL).get(reverse("core:home")).content.decode()
+    nav = html[html.index('<nav class="ramillete"') :].split("</nav>")[0]
+    assert nav.count('safata-comptador">99+<') == 2 and ">100<" not in nav  # el ventall i el panell

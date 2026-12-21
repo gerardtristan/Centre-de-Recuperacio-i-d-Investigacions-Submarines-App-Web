@@ -53,11 +53,12 @@
 .navegacio-compte a .safata-comptador { margin-inline-start: var(--e-2); }
 .boto .baliza-punt { margin-inline-start: var(--e-2); }
 [aria-expanded="true"] > .baliza-punt, details[open] > summary .baliza-punt { display: none; }
-/* Carril de la tauleta de l'administració: només hi ha la icona, així que el número passa a la cantonada. */
+/* Carril de la tauleta de l'administració: només hi ha la icona, així que el número passa a la cantonada, un
+   pèl cap a fora, i creix cap a l'esquerra (fins a «99+») sense tapar la icona. */
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .menu-plegable .barra-lateral:not(.oberta) .lateral-solt { position: relative; }
   .menu-plegable .barra-lateral:not(.oberta) .lateral-solt .safata-comptador {
-    position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0;
+    position: absolute; inset-block-start: calc(var(--e-1) * -1); inset-inline-end: calc(var(--e-1) * -1); margin: 0;
   }
 }
 /* Wireframe de la barra del mòbil: les classes de Ramillete, però estàtica (la de debò és fixa a baix). */

@@ -13,7 +13,7 @@ from django.urls import reverse
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN
 from apps.core import notices
-from apps.core.models import Role
+from apps.core.models import Notice, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
@@ -117,3 +117,11 @@ def test_an_account_with_only_the_notices_entry_is_still_told_it_has_no_access(
 ):
     html = page(login_as(make_admin(Role.Code.SHOP_MANAGER), AREA_ADMIN), "administration:home")
     assert "encara no té accés a cap secció" in html
+
+
+def test_a_hundred_or_more_shows_99_plus_so_the_pill_does_not_grow(login_as, make_admin):  # noqa: F811
+    admin = make_admin("administrator")
+    Notice.objects.bulk_create([Notice(account=admin, title=f"Avís {n}") for n in range(100)])
+    html = sidebar(page(login_as(admin, AREA_ADMIN)))
+    assert 'safata-comptador">99+<span class="visualment-amagat"> avisos sense llegir' in html
+    assert ">100<" not in html
