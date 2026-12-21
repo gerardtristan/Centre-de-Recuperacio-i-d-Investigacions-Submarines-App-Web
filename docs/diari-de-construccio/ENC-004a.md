@@ -33,5 +33,5 @@
 - E2e `test_safata_avisos_enc004.py` a 1280, 390 i 320 px, en clar i en fosc.
 
 ## Evidències
-- Captures: `captures/2026-12-21_1624_ENC-004a_inici-soci-1280.png` i `-390.png`, `…_safata-soci-1280.png` i `-390.png`, `…_safata-admin-1280.png` i `-390.png`
-  *21/12/2026 16:24 (Europa/Madrid) · local, dades inventades · commit 9c698d68*
+- Captures: `captures/2026-12-21_1708_ENC-004a_inici-soci-1280.png` i `-390.png`, `…_safata-soci-1280.png` i `-390.png`, `…_safata-admin-1280.png` i `-390.png`
+  *21/12/2026 17:08 (Europa/Madrid) · local, dades inventades · commit 36409a1e*
