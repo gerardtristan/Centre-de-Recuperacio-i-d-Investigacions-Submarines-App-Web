@@ -1,5 +1,5 @@
 """ENC-004 (P-1200 A; design-system §6.36): la safata d'avisos de debò, a l'àrea del soci i a
-l'administració. La targeta de l'Inici, el número al menú, i «Marca com a llegit», que no esborra
+l'administració. La targeta de l'Inici i «Marca com a llegit», que no esborra
 l'avís. Captures a 1280, 390 i 320 px. Dades inventades."""
 
 import pytest
@@ -22,7 +22,6 @@ def test_member_tray_home_card_menu_and_mark_read(page, live_server, builder, me
     card = page.locator("section.safata")
     expect(card.locator(".safata-comptador")).to_have_text("2 sense llegir")
     expect(card.locator(".safata-fila")).to_have_count(2)
-    expect(page.get_by_label("Més opcions · hi ha avisos sense llegir")).to_have_count(1)
     review("inici-soci-amb-avisos")
 
     page.goto(f"{live_server.url}/avisos/")

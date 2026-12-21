@@ -211,6 +211,14 @@ def _conditions(request):
     }
 
 
+def _unread(request) -> int:
+    """Els avisos sense llegir (ENC-004): un sol COUNT per petició, encara que diverses
+    plantilles de la mateixa pàgina construeixin el menú."""
+    if getattr(request, "_avisos_sense_llegir", None) is None:
+        request._avisos_sense_llegir = notices.unread_count(request.user)
+    return request._avisos_sense_llegir
+
+
 def build(request) -> MemberNav:
     current = getattr(request.resolver_match, "view_name", None)
     allowed = _conditions(request)
@@ -223,7 +231,7 @@ def build(request) -> MemberNav:
             url = reverse(name)
         except NoReverseMatch:  # una ruta que aquest desplegament no té
             return None
-        count = notices.unread_count(request.user) if key == "notices" else 0
+        count = _unread(request) if key == "notices" else 0
         return Entry(key, url, label, short, icon, current == name or current in children, count)
 
     def entries(keys):
