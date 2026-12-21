@@ -951,3 +951,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-005](ENC-005.md) | Llista d'espera, plaça oferta i cancel·lar en nom del participant: «Gestiona» a Participants (AC16 i AC5) i «Accepta la plaça» a «Les meves activitats» | 20/12/2026 19:54 | 7ccb3124 | 22 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-009b](ENC-009b.md) | Altres ingressos: patrocini, donatiu o un altre, amb el seu moviment a la tresoreria (ENC-009, punt b; MG4, D-21) | 21/12/2026 14:50 | 3356f9e6 | 10 unitàries noves i 1 e2e nova | [A comprovar] |
