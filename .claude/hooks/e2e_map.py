@@ -1045,6 +1045,13 @@ MAP = {
         "apps/previews/screens/avisos_junta.py",
         "static/css/safata.css",
     ),
+    # ENC-004: la safata d'avisos de debò (soci i administració) i la targeta de l'Inici.
+    "test_safata_avisos_enc004.py": (
+        "templates/core/avisos.html",
+        "templates/core/_safata_inici.html",
+        "apps/core/views/notices.py",
+        "apps/core/templatetags/avisos.py",
+    ),
     "test_index_en_construccio_dx303.py": (
         "templates/previews/index.html",
         "apps/previews/views.py",

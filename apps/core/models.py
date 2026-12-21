@@ -1495,3 +1495,33 @@ class SettingVersion(AppendOnlyModel):
     def __str__(self):
         day = self.effective_from or timezone.localdate(self.changed_at)
         return f"{self.setting_id}:{day:%Y-%m-%d}"
+
+
+class Notice(models.Model):
+    """Avís dins la plataforma (ENC-004; P-1200 A; design-system §6.36): d'un sol compte, llegit
+    o no. El compte personal i el d'administrador de la mateixa persona no en comparteixen cap
+    (decisions 015 i 018). Text net, que la pantalla escapa, i mai cap dada d'una altra persona.
+    Marcar-lo com a llegit no l'esborra. L'esborrat RGPD de la persona els elimina
+    (`privacy.anonymise_person`). Es creen amb `notices.create`."""
+
+    account = models.ForeignKey(
+        "accounts.Account",
+        on_delete=models.PROTECT,
+        related_name="notices",
+        verbose_name=_("compte"),
+    )
+    title = models.CharField(_("títol"), max_length=200)
+    text = models.TextField(_("text"), blank=True)
+    # «Ves-hi»: un camí de la plataforma; la pantalla de destí torna a comprovar el permís.
+    url = models.CharField(_("enllaç"), max_length=200, blank=True)
+    created_at = models.DateTimeField(_("data"), auto_now_add=True)
+    read_at = models.DateTimeField(_("llegit el"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("avís")
+        verbose_name_plural = _("avisos")
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["account", "read_at"], name="notice_account_read_idx")]
+
+    def __str__(self):
+        return self.title

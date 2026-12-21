@@ -60,7 +60,9 @@ flowchart LR
   C21 --> C24["C-24 Requisits"]
   C21 --> B01["B-01 Càrrec"] --> B03["B-03 / B-05 Pagar<br/>(fictícia)"] --> B02["B-02 Càrrec pagat"] --> C26["C-26 Inscripció confirmada"]
   C26 --> C35["C-35 Passar llista"] --> C40["C-40 Apte"] --> C41["C-41 Certificat"]
-  C27["C-27 Terminis i places ofertes"] -. "falta: no es pot acceptar" .-> C28["C-28 Acceptar la plaça<br/>(sense pantalla)"]
+  C27["C-27 Terminis i places ofertes"] --> C28["C-28 Acceptar la plaça"] --> B01
+  C29["C-29 Llista d'espera a mà"] --> C28
+  C31["C-31 Cancel·lar en nom seu"] --> C32
   C30["C-30 El soci cancel·la"] --> C32["C-32 Proposta de devolució<br/>(fictícia)"]
   C32 -- "el tresorer decideix" --> B33["B-33 Devolució<br/>(fictícia)"]
   B33 -. "falta" .-> D47["D-47 Rectificativa<br/>(sense pantalla)"]
@@ -72,8 +74,8 @@ flowchart LR
   C32 --> C17
 ```
 
-- **Què funciona:** inscriure's, els requisits, pagar (amb el proveïdor de proves), confirmar, passar llista, avaluar, certificar i veure el marge previst.
-- **On falla:** (1) una plaça oferta no es pot acceptar, i la llista d'espera no omple cap plaça (MAN-10, [ENC-005](encarrecs.md#enc-005)); (2) des de la #895, el tresorer decideix les propostes de devolució a Cobraments → Devolucions (amb el proveïdor de proves), i una proposta oberta ja no bloqueja l'activitat per sempre; la devolució no fa la factura rectificativa ni avisa el pagador (MAN-05, P-229); (3) el marge real no té despeses, perquè repartir-les no té pantalla (MAN-14, [ENC-009](encarrecs.md#enc-009)).
+- **Què funciona:** inscriure's (també al taulell una persona que ja existeix, des de la #914), els requisits, pagar (amb el proveïdor de proves), confirmar, passar llista, avaluar, certificar i veure el marge previst. Des de la #918, la llista d'espera es gestiona a mà, una plaça oferta s'accepta a «Les meves activitats» (o, d'un convidat, a Participants) i es cancel·la en nom del participant (MAN-10, resolta).
+- **On falla:** (1) la sol·licitud de baixa d'un soci arriba a qui té AC5, i la pantalla del soci diu que li respondrà la secretaria (P-1136); (2) des de la #895, el tresorer decideix les propostes de devolució a Cobraments → Devolucions (amb el proveïdor de proves), i una proposta oberta ja no bloqueja l'activitat per sempre; la devolució no fa la factura rectificativa ni avisa el pagador (MAN-05, P-229); (3) el marge real no té despeses, perquè repartir-les no té pantalla (MAN-14, [ENC-009](encarrecs.md#enc-009)); el material assignat a cada participant sí que hi arriba des de la #913 (C-82, C-90).
 
 <a id="flux-4"></a>
 ### Flux 4 · Llicència → requisit d'una activitat
@@ -87,10 +89,10 @@ flowchart LR
   C68 --> C75["C-75 Esdeveniments"] --> A58["A-58 Còpia a la fitxa"] --> A79["A-79 Carnet"]
   A55["A-55 Registre mínim a la fitxa"] -. "falta: el pas no té pantalla" .-> C76["C-76 Pas del 01 al 06<br/>(sense pantalla)"] --> C77
   A88["A-88 Importació de Cluber<br/>(apagada)"] --> A55
-  C72["C-72 Cancel·lar<br/>(sense pantalla)"] -. "falta: cancel·lar no té pantalla" .-> C73["C-73 Devolució<br/>(fictícia)"]
+  C67["C-67 Llistat"] --> C72["C-72 Cancel·lar"] --> C73["C-73 Devolució<br/>(fictícia)"]
 ```
 
-- **On falla:** (1) els requisits només miren les llicències del 06; les apuntades a la fitxa del soci (01) i les que vindran de Cluber **no compten** fins que es fa el pas del 01 al 06, que no té pantalla (MAN-30, [ENC-012](encarrecs.md#enc-012)); (2) cancel·lar una llicència no té pantalla (MAN-12, [ENC-007](encarrecs.md#enc-007)); la decisió de la devolució sí, des de la #895; (3) hi ha **dues** llistes de llicències per confirmar, una del 01 ([A-57](arees/a-base-socis.md#a-57), `/gestio/llicencies/pendents/`) i una del 06 ([C-70](arees/c-activitats-llicencies-material.md#c-70), `/gestio/llicencies/per-confirmar/`) (MAN-41). Les llicències del 06 entren a l'RGPD des de la #898 ([C-92](arees/c-activitats-llicencies-material.md#c-92)).
+- **On falla:** (1) els requisits només miren les llicències del 06; les apuntades a la fitxa del soci (01) i les que vindran de Cluber **no compten** fins que es fa el pas del 01 al 06, que no té pantalla (MAN-30, [ENC-012](encarrecs.md#enc-012)); (2) des de la #912 una llicència es cancel·la des del llistat i, si era pagada, la proposta de devolució arriba al tresorer (MAN-12, resolta); la devolució continua amb el proveïdor de proves; (3) hi ha **dues** llistes de llicències per confirmar, una del 01 ([A-57](arees/a-base-socis.md#a-57), `/gestio/llicencies/pendents/`) i una del 06 ([C-70](arees/c-activitats-llicencies-material.md#c-70), `/gestio/llicencies/per-confirmar/`) (MAN-41). Les llicències del 06 entren a l'RGPD des de la #898 ([C-92](arees/c-activitats-llicencies-material.md#c-92)).
 
 <a id="flux-5"></a>
 ### Flux 5 · Despesa → marge → ajut → justificació
@@ -99,7 +101,7 @@ flowchart LR
 flowchart LR
   D09["D-09 Proveïdors i categories"] --> D01["D-01 Registrar una despesa"]
   D01 --> D03["D-03 Factura o comprovant"]
-  D01 -. "falta" .-> D07["D-07 Pagar la despesa<br/>(sense pantalla)"] -.-> B37["B-37 Moviments"]
+  D01 --> D50["D-50 Despeses i fitxa"] --> D07["D-07 Pagar la despesa"] --> B37["B-37 Moviments"]
   D01 -. "falta" .-> D16["D-16 Repartir<br/>(sense pantalla)"] -.-> D10["D-10 Marge"]
   D10 --> D14["D-14 Tancar l'activitat"] --> D18["D-18 Tancar el període"]
   B47["B-47 Conciliació"] --> D18
@@ -108,8 +110,8 @@ flowchart LR
   D36 --> D37["D-37 Enviar el paquet"] --> D38["D-38 Tancar la sol·licitud"]
 ```
 
-- **Què funciona:** els proveïdors i les categories (des de la #889), registrar una despesa, les convocatòries i les sol·licituds d'ajut de cap a cap, lligar despeses a l'ajut i el paquet de justificació (des de la #901), l'ingrés de l'ajut, el marge previst, el tancament d'activitats i de períodes.
-- **On falla:** una despesa no es pot pagar, anul·lar ni repartir des de l'app, i per tant **no arriba mai a la tresoreria ni al marge real**; es pot marcar una sol·licitud «justificada» enviant un paquet sense cap despesa (MAN-14, [ENC-009](encarrecs.md#enc-009)).
+- **Què funciona:** els proveïdors i les categories (des de la #889), registrar una despesa i, des de la #908, pagar-la (el moviment arriba a la tresoreria), anul·lar-la i corregir-la, les convocatòries i les sol·licituds d'ajut de cap a cap, lligar despeses a l'ajut i el paquet de justificació (des de la #901), l'ingrés de l'ajut, el marge previst, el tancament d'activitats i de períodes.
+- **On falla:** una despesa no es pot repartir entre activitats des de l'app, i per tant **no arriba al marge real**; es pot marcar una sol·licitud «justificada» enviant un paquet sense cap despesa (MAN-14, [ENC-009](encarrecs.md#enc-009)).
 
 <a id="flux-6"></a>
 ### Flux 6 · Del banc a la tresoreria
@@ -199,7 +201,7 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [A-70](arees/a-base-socis.md#a-70) Impagat | [A-78](arees/a-base-socis.md#a-78) | C (preu de no soci, no pot fer d'instructor) i E (no rep els correus de fer-se soci) | a mà; automàtic des de la #904 (decisió 125) |
 | [A-31](arees/a-base-socis.md#a-31) Consentiments | [F-21](arees/f-dashboard-configuracio.md#f-21) | [E-34](arees/e-web.md#e-34), [C-52](arees/c-activitats-llicencies-material.md#c-52) | automàtic |
 | [A-21](arees/a-base-socis.md#a-21) Elements sense responsable | [C-11](arees/c-activitats-llicencies-material.md#c-11), [C-19](arees/c-activitats-llicencies-material.md#c-19), [D-41](arees/d-despeses-marge-ajuts.md#d-41) | — | automàtic; la reassignació, a mà |
-| [A-39](arees/a-base-socis.md#a-39) Cercar una persona | — | [C-55](arees/c-activitats-llicencies-material.md#c-55), [C-51](arees/c-activitats-llicencies-material.md#c-51) | automàtic |
+| [A-39](arees/a-base-socis.md#a-39) Cercar una persona | — | [C-55](arees/c-activitats-llicencies-material.md#c-55), [C-51](arees/c-activitats-llicencies-material.md#c-51), [C-23](arees/c-activitats-llicencies-material.md#c-23) (des de la #914) | automàtic |
 | [A-71](arees/a-base-socis.md#a-71) Pagament d'un exsoci | A-77 | [B-33](arees/b-diners.md#b-33) | a mà |
 | [A-77](arees/a-base-socis.md#a-77) Activar el soci | [B-02](arees/b-diners.md#b-02) (crida directa) | A-79, [F-05](arees/f-dashboard-configuracio.md#f-05) | automàtic |
 | [A-78](arees/a-base-socis.md#a-78) Avís de quota retornada | [B-30](arees/b-diners.md#b-30), [B-50](arees/b-diners.md#b-50) | A-70 | automàtic (l'impagat, a mà) |
@@ -223,6 +225,7 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [C-17](arees/c-activitats-llicencies-material.md#c-17) / [C-91](arees/c-activitats-llicencies-material.md#c-91) Bloquejos de tancament | C-32, C-83 | [D-14](arees/d-despeses-marge-ajuts.md#d-14) | automàtic |
 | [C-35](arees/c-activitats-llicencies-material.md#c-35) Passar llista | C-26 | [D-10](arees/d-despeses-marge-ajuts.md#d-10), [D-16](arees/d-despeses-marge-ajuts.md#d-16) | automàtic (D-16 sense pantalla) |
 | [C-54](arees/c-activitats-llicencies-material.md#c-54) / [C-86](arees/c-activitats-llicencies-material.md#c-86) Resultats ambientals, revisions de material | — | D (ajuts, despeses) | **falta** cap enllaç |
+| [C-07](arees/c-activitats-llicencies-material.md#c-07) Tarifes de lloguer dels centres | — | [C-82](arees/c-activitats-llicencies-material.md#c-82), [C-84](arees/c-activitats-llicencies-material.md#c-84) | **falta** la pantalla de les tarifes: «llogat» no es pot assignar (MAN-44) |
 | [C-20](arees/c-activitats-llicencies-material.md#c-20) Activitats públiques | C-12 | [E-02](arees/e-web.md#e-02), [E-20](arees/e-web.md#e-20) | automàtic |
 | [C-52](arees/c-activitats-llicencies-material.md#c-52) Fotos de medi ambient | A-31 | [E-06](arees/e-web.md#e-06) | apagat |
 | [C-62](arees/c-activitats-llicencies-material.md#c-62) a [C-76](arees/c-activitats-llicencies-material.md#c-76) Esdeveniments de llicència | C-68 | [A-58](arees/a-base-socis.md#a-58) | automàtic |
@@ -249,9 +252,9 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 <a id="revisio"></a>
 ## Revisió: repeticions i connexions d'un sol costat
 
-- **Números repetits:** cap. Hi ha 365 funcions i cada número és únic.
+- **Números repetits:** cap. Hi ha 366 funcions i cada número és únic.
 - **Funcions que se solapen, deixades a totes dues àrees perquè cada una en descriu una part:** [A-12](arees/a-base-socis.md#a-12) (seguretat del compte) i [F-32](arees/f-dashboard-configuracio.md#f-32) (aparença), a la mateixa pantalla; [B-15](arees/b-diners.md#b-15) (els comptadors) i [F-29](arees/f-dashboard-configuracio.md#f-29) (la cua de feina que els ensenya); [A-38](arees/a-base-socis.md#a-38) (la cua d'esdeveniments) i [B-02](arees/b-diners.md#b-02) (l'esdeveniment «càrrec pagat»).
 - **Funcions repetides a l'app, no al catàleg:** dues pantalles de llicències per confirmar ([A-57](arees/a-base-socis.md#a-57) del 01 i [C-70](arees/c-activitats-llicencies-material.md#c-70) del 06) i dues maneres de declarar la caducitat d'una llicència a l'àrea del soci ([A-56](arees/a-base-socis.md#a-56) i [C-63](arees/c-activitats-llicencies-material.md#c-63)). És el doble registre de llicències del 01 i del 06 que la decisió 052 vol unificar al 06 (MAN-41).
-- **Connexions que només sortien d'un costat, arreglades als fitxers d'àrea:** [B-01](arees/b-diners.md#b-01) no deia quines funcions creen els càrrecs; [B-33](arees/b-diners.md#b-33) no esmentava [A-71](arees/a-base-socis.md#a-71); [C-55](arees/c-activitats-llicencies-material.md#c-55) no esmentava [A-39](arees/a-base-socis.md#a-39).
+- **Connexions que només sortien d'un costat, arreglades als fitxers d'àrea:** [B-01](arees/b-diners.md#b-01) no deia quines funcions creen els càrrecs; [B-33](arees/b-diners.md#b-33) no esmentava [A-71](arees/a-base-socis.md#a-71); [C-55](arees/c-activitats-llicencies-material.md#c-55) no esmentava [A-39](arees/a-base-socis.md#a-39); a la passada CAT-07, [C-27](arees/c-activitats-llicencies-material.md#c-27) no esmentava C-30 ni C-31, [C-91](arees/c-activitats-llicencies-material.md#c-91) no esmentava C-31 i [C-67](arees/c-activitats-llicencies-material.md#c-67) no esmentava C-72.
 - **Connexions d'un sol costat que són mancances, no errors del catàleg:** [A-25](arees/a-base-socis.md#a-25) → 03, 09 i facturació (MAN-43; el 06 ja hi és des de la #898, C-92); [C-54](arees/c-activitats-llicencies-material.md#c-54) i [C-86](arees/c-activitats-llicencies-material.md#c-86) → 09 (cap enllaç; MAN-14).
-- **Una troballa comprovada al codi:** la inscripció presencial ([C-23](arees/c-activitats-llicencies-material.md#c-23)) només demana nom, cognoms, correu, telèfon i data de naixement; sense document, `persons.create_or_get` no troba la persona que ja existeix i en crea una de nova amb l'avís de possible duplicat. Inscriure així un soci el duplica (MAN-42; P-1203 = A, decisió 123: [ENC-013](encarrecs.md#enc-013)).
+- **Una troballa comprovada al codi, resolta:** la inscripció presencial ([C-23](arees/c-activitats-llicencies-material.md#c-23)) només demanava les dades d'un convidat nou i, sense document, en creava una persona nova encara que ja existís. Des de la #914 (ENC-013, P-1203 = A) primer es busca la persona amb el selector ([A-39](arees/a-base-socis.md#a-39)) i no es duplica (MAN-42, resolta).

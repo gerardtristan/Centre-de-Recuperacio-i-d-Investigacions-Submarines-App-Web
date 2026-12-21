@@ -4,13 +4,14 @@ pública."""
 
 from django.urls import path
 
-from . import views, volunteering_views
+from . import income_views, views, volunteering_views
 
 urlpatterns = [
     path("despeses/", views.list_view, name="expenses"),
     path("despeses/nova/", views.new_view, name="expense_new"),
     path("despeses/sense-factura/", views.without_invoice_view, name="expenses_without_invoice"),
     path("despeses/proveidors-i-categories/", views.catalogues_view, name="expense_catalogues"),
+    path("despeses/ingressos/", income_views.other_income_view, name="other_income"),  # ENC-009 b
     path(
         "despeses/voluntariat/",
         volunteering_views.volunteer_hours_view,

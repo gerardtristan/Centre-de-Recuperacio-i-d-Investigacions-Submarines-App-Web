@@ -85,6 +85,7 @@ BASE_ROUTES = {
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
     "administration:expense_catalogues": ((("expenses.catalogues", READ),),),  # MG14 (ENC-009 a)
+    "administration:other_income": ((("expenses.other_income", READ),),),  # MG4 (ENC-009 b)
     "administration:volunteer_hours": ((("expenses.volunteering", READ),),),  # MG13 (ENC-009 e)
     "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
@@ -392,6 +393,7 @@ ENTRIES = (
         ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
+    ("administration:other_income", _("Altres ingressos"), ()),  # ENC-009 b; provisional: DISSENY
     ("administration:volunteer_hours", _("Hores de voluntariat"), ()),  # ENC-009 e; DISSENY
     (
         "administration:margin_periods",
@@ -686,6 +688,7 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:expense_catalogues",  # ENC-009 a
+            "administration:other_income",  # ENC-009 b: provisional, DISSENY
             "administration:volunteer_hours",  # ENC-009 e: provisional, DISSENY
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
