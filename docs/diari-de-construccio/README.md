@@ -948,4 +948,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-007](ENC-007.md) | Cancel·lar una llicència des del llistat, amb motiu (T-M06-12) | 20/12/2026 22:25 | 375441bb | 8 unitàries noves i 1 al navegador | [A comprovar] |
 | [ENC-013](ENC-013.md) | Inscripció presencial d'una persona que ja existeix: primer el selector de persones; si hi és, preu que li toca i cap persona nova (P-1203 = A) | 20/12/2026 19:35 | 924bba62 | 12 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-009c](ENC-009c.md) | Repartir una despesa entre activitats des de la fitxa: proposta per participants o a parts iguals, corregible, mai més que l'import (ENC-009, punt c; MG3, D-16) | 21/12/2026 15:33 | 5cf944c8 | 9 unitàries noves i 1 e2e nova | [A comprovar] |
