@@ -106,9 +106,14 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
     assert set(shown) <= {reverse(name) for name in ENTRY_NAMES}
 
 
-def test_account_without_roles_only_sees_the_home_entry(login_as, make_admin):  # noqa: F811
+def test_account_without_roles_only_sees_home_and_notices(login_as, make_admin):  # noqa: F811
+    """T-DX-343: «Avisos» no té permís propi (cada compte hi veu els seus), així que un compte sense
+    rols en veu l'entrada, darrere d'«Inici»."""
     response = login_as(make_admin(), AREA_ADMIN).get(reverse("administration:home"))
-    assert menu_links(response) == [reverse("administration:home")]
+    assert menu_links(response) == [
+        reverse("administration:home"),
+        reverse("administration:notices"),
+    ]
 
 
 def test_every_menu_route_has_no_parameters_and_a_declared_permission():
