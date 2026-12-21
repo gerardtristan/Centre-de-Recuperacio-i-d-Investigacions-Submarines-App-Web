@@ -172,3 +172,30 @@ def test_the_treasurer_pays_and_annuls_an_expense(page, live_server, transaction
     expect(new).to_be_visible()
     assert Expense.objects.get(pk=expense.pk).status == "annulled"
     assert Movement.objects.filter(reverses__isnull=False).count() == 1
+
+
+def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db, review):
+    """ENC-009 (b), D-21: «Altres ingressos». El tresorer registra un patrocini i el veu a la
+    llista amb el moviment a la tresoreria. Dades inventades."""
+    from apps.expenses.models import OtherIncome
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:other_income')}")
+    expect(page.get_by_role("heading", name="Altres ingressos")).to_be_visible()
+    page.get_by_label("Tipus").select_option(label="Patrocini")
+    page.get_by_label("Qui el paga").fill("Nàutica Inventada SL")
+    page.get_by_label("Import (€)").fill("1200,50")
+    page.get_by_label("Compte on entra").select_option(label="Banc principal")
+    page.get_by_label("Data de valor").fill("2026-10-20")
+    page.get_by_label("Departament").select_option(label="General")
+    review("altres-ingressos-formulari")
+    page.get_by_role("button", name="Registra l'ingrés").click()
+
+    expect(page.get_by_text("Ingrés registrat")).to_be_visible()
+    expect(page.get_by_role("table", name="1 ingrés, el més recent primer")).to_contain_text(
+        "Nàutica Inventada SL"
+    )
+    review("altres-ingressos")
+    assert OtherIncome.objects.get().amount_cents == 120050
