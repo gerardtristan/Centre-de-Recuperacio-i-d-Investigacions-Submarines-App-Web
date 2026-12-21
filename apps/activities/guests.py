@@ -20,6 +20,11 @@ càrrec (CA-M02-11, CA-02.2). La resposta no diu mai si el correu ja era d'algú
 l'activitat té edat mínima, cal tenir-la complerta el dia que comença (`too_young`). Ja no hi ha la
 casella «Soc major d'edat» (T-M02-34): els consentiments que se'n van desar es queden com són.
 
+**Persona que ja existeix (ENC-013; P-1203 = A, propietari 19/12/2026):** `enrol_existing` inscriu
+al taulell la persona triada amb el selector del 00 (soci o no soci amb fitxa), sense crear-ne cap
+de nova, amb el preu de `enrolment.enrol` (RN-M02-04). Si queda pendent de pagament i no té compte
+personal actiu, rep l'enllaç de convidat, com al formulari.
+
 **Fora d'aquesta peça:** les pantalles i el límit de
 peticions del formulari públic (vistes).
 """
@@ -29,8 +34,10 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
+from apps.accounts.invitations import has_active_personal_account
 from apps.core import audit, consents, guest_links, persons
 from apps.core.models import Consent, Person
+from apps.members import services as members
 
 from . import enrolment as enrolments
 from . import permissions
@@ -112,5 +119,21 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
         )
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
+            guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
+    return row
+
+
+def enrol_existing(activity, person_pk, *, by, request=None) -> Enrolment:
+    """ENC-013: inscriu al taulell la persona `person_pk` del selector. No es refia de l'id del
+    navegador: ha de ser una persona activa i no tècnica (`selectable_person`)."""
+    permissions.require(by, permissions.ENROL_IN_PERSON, activity, request=request)
+    person = members.selectable_person(person_pk)
+    if person is None:
+        raise ValidationError(_("Tria la persona de la llista de la cerca."))
+    with transaction.atomic():
+        row = enrolments.enrol(
+            activity, person, channel=Enrolment.Channel.DESK, actor=by, request=request
+        )
+        if row.charge_id and person.contact_email and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
     return row
