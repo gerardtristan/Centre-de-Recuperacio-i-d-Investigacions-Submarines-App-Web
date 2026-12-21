@@ -15,10 +15,10 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | — |
 | [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | fet a la #918 |
-| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | (a) #910, (b) #913, (c) #915, (d) #916 |
+| [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | fet a la #910 (a), #913 (b), #915 (c) i #916 (d) |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | fet a la #912 |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A: la llicència d'un dia, apagada) | fet a la #911 |
-| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | (a) #889 · (a3) #901 · (a2) #908 |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | en part: (a) #889 · (a3) #901 · (a2) #908 |
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | — |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | — |
@@ -29,8 +29,9 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | P-333 (per encendre-ho) | — |
 | [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — | — |
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | — |
-| [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-006, ENC-009 i ENC-012 (les pantalles) | — |
+| [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-009 i ENC-012 (les pantalles; l'ENC-006 és fet) | — |
 | [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | — |
+| [ENC-022](#enc-022) | PILOT | Important | Tarifes de lloguer dels centres i plantilles de material típic (03) | — | — |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -201,3 +202,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 03, 09 i facturació; un `privacy.py` a `apps/equipment/`, `apps/grants/`, `apps/expenses/` i `apps/invoicing/`, registrats des del `ready` de cada app. La 00 no canvia.
 - **Criteris d'acceptació:** (1) l'exportació d'una persona inclou les dades de cada app, sense dades d'una altra persona; (2) en esborrar-la, cap registre econòmic (factura, despesa, càrrec) no s'esborra: les dades personals es bloquegen (decisions 028 i 058, punt 7); (3) el registre d'activitat d'aquests mòduls passa a la referència «A-NNNN»; (4) proves amb dades inventades per a soci, no soci i responsable d'un ajut.
 - **Regla o pregunta:** «Esborrar les dades d'una persona» de `CLAUDE.md` i decisions 028 i 058, punt 7. Si alguna part no la diu el pla (per exemple, què passa amb un ajut obert del qual la persona és responsable), s'hi posa l'opció més conservadora darrere d'un interruptor apagat i es pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:alt` (RGPD), una per app si cal.
+
+<a id="enc-022"></a>
+## ENC-022 · per a PILOT · important
+
+- **Què cal fer:** les dues pantalles del 03 que falten perquè el material dels participants (ENC-006) funcioni de cap a cap ([MAN-44](mancances.md)): (a) a cada centre de busseig, editar-lo, desactivar-lo i les tarifes de lloguer per tipus de material (cost, preu de soci i de no soci, des de, retirar-la amb nota; [C-07](arees/c-activitats-llicencies-material.md#c-07)); (b) les plantilles de material típic per fitxa del catàleg o tipus de sortida (tipus i quantitat; [C-80](arees/c-activitats-llicencies-material.md#c-80)), perquè el bloc «Material» de la inscripció ([C-81](arees/c-activitats-llicencies-material.md#c-81)) surti.
+- **On:** 03; Material (`/gestio/material/…`); `apps/equipment/centres.py` (centres i tarifes amb versions), `apps/equipment/typical.py` (`set_template_line`), `views.py`, `admin_urls.py`; l'entrada del menú, a `apps/accounts/navigation.py` (avisar DISSENY, i la P-1127 si el grup Material creix).
+- **Criteris d'acceptació:** (1) les tarifes, amb MT8 d'edició (el Responsable de cursos, només veure); les plantilles, amb MT5; sense, «no trobat»; (2) una tarifa nova és una versió amb data d'entrada en vigor, registre i l'avís de canvi de diners al tresorer (regla «Valors i llistes de negoci»); cap preu escrit al codi; (3) amb una tarifa vigent, «llogat a un centre» s'assigna a Material dels participants i la línia surt a la llista de lloguer (prova de cap a cap); (4) amb una plantilla, el bloc «Material» surt a la inscripció d'una activitat nova; (5) e2e a 1280 i 390 px.
+- **Regla o pregunta:** regles del [03](../planning.md#M03) (T-M03-05 i T-M03-06). Cap pregunta. El càrrec del lloguer al participant continua apagat (P-531). PR `risc:alt` la de les tarifes (diners).
