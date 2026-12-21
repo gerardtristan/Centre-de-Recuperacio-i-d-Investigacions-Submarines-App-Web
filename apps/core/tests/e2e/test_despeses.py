@@ -172,3 +172,44 @@ def test_the_treasurer_pays_and_annuls_an_expense(page, live_server, transaction
     expect(new).to_be_visible()
     assert Expense.objects.get(pk=expense.pk).status == "annulled"
     assert Movement.objects.filter(reverses__isnull=False).count() == 1
+
+
+def test_manual_invoices_stay_off_with_invoicing(page, live_server, transactional_db, review):
+    """ENC-009 (f), D-46 i D-47: amb la facturació apagada (P-02, P-47), «Factura manual» i
+    «Rectificatives» només en diuen l'avís."""
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_manual')}")
+    expect(page.get_by_text("La facturació no està activada")).to_be_visible()
+    expect(page.locator("main form")).to_have_count(0)
+    review("factura-manual-apagada")
+    page.get_by_role("link", name="Rectificatives de les devolucions").click()
+    expect(page.get_by_text("La facturació no està activada")).to_be_visible()
+    review("rectificatives-apagades")
+
+
+def test_the_manual_invoice_form_when_invoicing_is_on(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """ENC-009 (f), D-46: com es veurà el formulari quan s'encengui la facturació (servei fictici,
+    P-293). Dades inventades."""
+    from apps.invoicing import services
+    from apps.invoicing.models import Invoice
+    from apps.invoicing.providers.fake import FakeInvoicingProvider
+
+    FakeInvoicingProvider.reset()
+    monkeypatch.setattr(services, "enabled_kinds", lambda on=None: {"enrolment"})
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_manual')}")
+    page.get_by_label("Empresa o entitat").fill("Empresa Inventada SL")
+    page.get_by_label("NIF o CIF").fill("B00000000")
+    page.locator('input[name="form-0-description"]').fill("Patrocini de la sortida")
+    page.locator('input[name="form-0-quantity"]').fill("1")
+    page.locator('input[name="form-0-unit"]').fill("300,00")
+    review("factura-manual")
+    page.get_by_role("button", name="Emet la factura").click()
+    expect(page.get_by_text("emesa (300,00 €)")).to_be_visible()
+    assert Invoice.objects.get().total_cents == 30000

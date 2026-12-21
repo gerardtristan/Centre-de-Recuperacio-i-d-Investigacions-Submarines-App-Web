@@ -1,0 +1,131 @@
+"""«Factura manual» i «Rectificatives» (ENC-009 f; D-46 i D-47; P-M09-F, passos 3 i 4; MG9).
+
+Apagades amb la facturació: mentre `billing.enabled_charge_kinds` és buit (P-02 i P-47), la
+pantalla només en diu l'avís i el POST respon «no trobat». Els serveis (`issue_manual` i
+`issue_rectification`) tornen a comprovar el permís, l'interruptor (la manual) i els imports. El
+PDF d'una factura manual no s'obre des d'aquí: qui l'obre és la P-592. A la llista de devolucions,
+cap nom: el número de la factura, la data i l'import. Sense MG9, «no trobat»."""
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+from apps.core.charges import euros
+from apps.core.permissions import require_perm
+from apps.expenses.views import _cents, _euros
+from apps.treasury.models import Movement
+
+from . import services
+from .models import Invoice
+
+MAX_LINES = 3  # shortcut: tres línies per factura; si en cal més, un formset que en pugui afegir.
+
+
+class ManualForm(forms.Form):
+    customer_name = forms.CharField(label=gettext_lazy("Empresa o entitat"), max_length=140)
+    customer_tax_id = forms.CharField(label=gettext_lazy("NIF o CIF"), max_length=20)
+
+
+class LineForm(forms.Form):
+    description = forms.CharField(label=gettext_lazy("Descripció"), max_length=200, required=False)
+    quantity = forms.IntegerField(label=gettext_lazy("Quantitat"), min_value=1, required=False)
+    unit = _euros(gettext_lazy("Preu unitari (€)"), required=False)
+
+    def clean(self):
+        data = super().clean()
+        filled = [data.get(name) not in (None, "") for name in ("description", "quantity", "unit")]
+        if any(filled) and not all(filled):
+            raise ValidationError(_("Una línia porta descripció, quantitat i preu."))
+        return data
+
+
+LineFormSet = forms.formset_factory(LineForm, extra=MAX_LINES, max_num=MAX_LINES)
+
+
+def _gate(request) -> bool:
+    """MG9 o «no trobat»; torna si la facturació està activada. Apagada, cap POST."""
+    require_perm(request, services.ISSUE, write=True)
+    enabled = bool(services.enabled_kinds())
+    if request.method == "POST" and not enabled:
+        raise Http404
+    return enabled
+
+
+def _done(name):
+    response = redirect(name)
+    response.status_code = 303  # tornar enrere no torna a enviar el formulari
+    return response
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def manual_view(request):
+    enabled = _gate(request)
+    form, lines = ManualForm(request.POST or None), LineFormSet(request.POST or None)
+    if request.method == "POST" and form.is_valid() and lines.is_valid():
+        rows = [(r["description"], r["quantity"], _cents(r["unit"]))
+                for r in lines.cleaned_data if r.get("description")]  # fmt: skip
+        try:
+            invoice = services.issue_manual(lines=rows, by=request.user, **form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            if invoice.status == Invoice.Status.ISSUED:
+                messages.success(request, _("Factura %(number)s emesa (%(total)s).") % {
+                    "number": invoice.number, "total": euros(invoice.total_cents)})  # fmt: skip
+            else:
+                messages.error(request, _("El servei de facturació ha fallat: la factura queda "
+                                          "«fallida» i es tornarà a demanar."))  # fmt: skip
+            return _done("administration:invoice_manual")
+    context = {"enabled": enabled, "form": form, "lines": lines}
+    return render(request, "invoicing/manual.html", context)
+
+
+def _pending_refunds():
+    """Les devolucions d'un cobrament amb factura emesa que encara no tenen rectificativa."""
+    invoiced = Invoice.objects.filter(
+        series=Invoice.Series.ORDINARY, status=Invoice.Status.ISSUED, charge__isnull=False
+    )
+    done = Invoice.objects.filter(refund_movement__isnull=False).values("refund_movement")
+    refunds = (
+        Movement.objects.filter(kind=Movement.Kind.REFUND,
+                                payment__charge__in=invoiced.values("charge"))
+        .exclude(pk__in=done)
+        .select_related("payment")
+        .order_by("value_date", "pk")
+    )  # fmt: skip
+    numbers = dict(invoiced.values_list("charge_id", "number"))
+    return [(refund, numbers[refund.payment.charge_id]) for refund in refunds]
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def rectifications_view(request):
+    enabled = _gate(request)
+    if request.method == "POST":
+        pk = request.POST.get("devolucio", "")
+        refund = get_object_or_404(Movement, pk=int(pk) if pk.isdigit() else 0,
+                                   kind=Movement.Kind.REFUND)  # fmt: skip
+        invoice = get_object_or_404(
+            Invoice, series=Invoice.Series.ORDINARY, status=Invoice.Status.ISSUED,
+            charge_id=refund.payment.charge_id if refund.payment_id else None,
+        )  # fmt: skip
+        try:
+            done = services.issue_rectification(
+                invoice, refund, reason=request.POST.get("motiu", ""), by=request.user
+            )
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(request, _("Rectificativa %(number)s emesa.") % {
+                "number": done.number or "—"})  # fmt: skip
+        return _done("administration:invoice_rectifications")
+    rows = [{"refund": r, "number": n, "amount": euros(r.amount_cents)}
+            for r, n in (_pending_refunds() if enabled else [])]  # fmt: skip
+    return render(request, "invoicing/rectifications.html", {"enabled": enabled, "rows": rows})
