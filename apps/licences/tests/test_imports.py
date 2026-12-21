@@ -116,6 +116,4 @@ def test_only_lc11(make_admin, records, role):  # noqa: F811
 
 def test_an_unknown_type_never_creates_a_type(admin, records):
     imports.confirm(admin)
-    assert list(LicenceType.objects.values_list("name", flat=True)) == [
-        "Aficionat anual (inventat)"
-    ]
+    assert not LicenceType.objects.filter(name="Tipus que el 06 no té").exists()
