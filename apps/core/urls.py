@@ -2,7 +2,7 @@ from django.conf import settings
 from django.urls import path
 
 from . import views
-from .views import guest, legal_texts, pwa
+from .views import guest, legal_texts, notices, pwa
 
 app_name = "core"
 
@@ -21,6 +21,9 @@ urlpatterns = [
     path("ajuda/iphone/", pwa.install_help_iphone, name="install_help_iphone"),
     # La política de privacitat vigent (T-DX-265; P-944, B): pública, l'enllaç dels correus.
     path("politica-de-privacitat/", legal_texts.privacy_view, name="privacy"),
+    # ENC-004: la safata d'avisos del compte personal (la de l'administració, a admin_urls).
+    path("avisos/", notices.notices_view, name="notices"),
+    path("avisos/<int:pk>/llegit/", notices.notice_read_view, name="notice_read"),
 ]
 
 # Emmagatzematge local que imita Scaleway: només fora de producció (decisió 010).
