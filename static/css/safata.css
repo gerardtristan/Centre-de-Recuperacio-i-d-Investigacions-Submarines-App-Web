@@ -46,6 +46,21 @@
   border-radius: 50%; background: var(--c-text); box-shadow: 0 0 0 var(--e-1) var(--c-superficie-flotant);
 }
 [aria-expanded="true"] > .safata-punt { display: none; }
+/* T-DX-343: els menús de debò (§6.36). El número va a la dreta de l'entrada; el punt, al costat del nom, i
+   desapareix quan el contenidor ja és obert (un grup amb `open`, un botó amb aria-expanded="true"): el número
+   ja és a la vista. El text amagat de cada punt i número porta el significat per al lector de pantalla. */
+.lateral-nav a .safata-comptador, .ramillete-item .safata-comptador, .ramillete-entrades a .safata-comptador { margin-inline-start: auto; }
+.navegacio-compte a .safata-comptador { margin-inline-start: var(--e-2); }
+.boto .baliza-punt { margin-inline-start: var(--e-2); }
+[aria-expanded="true"] > .baliza-punt, details[open] > summary .baliza-punt { display: none; }
+/* Carril de la tauleta de l'administració: només hi ha la icona, així que el número passa a la cantonada, un
+   pèl cap a fora, i creix cap a l'esquerra (fins a «99+») sense tapar la icona. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .menu-plegable .barra-lateral:not(.oberta) .lateral-solt { position: relative; }
+  .menu-plegable .barra-lateral:not(.oberta) .lateral-solt .safata-comptador {
+    position: absolute; inset-block-start: calc(var(--e-1) * -1); inset-inline-end: calc(var(--e-1) * -1); margin: 0;
+  }
+}
 /* Wireframe de la barra del mòbil: les classes de Ramillete, però estàtica (la de debò és fixa a baix). */
 .safata-barra {
   padding: var(--e-5) var(--e-2) 0; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-xl);
@@ -64,4 +79,3 @@
 .safata-regles { display: grid; gap: var(--e-2); padding-inline-start: var(--e-5); }
 .safata-pantalla h3.safata-subtitol { margin: 0; font-size: var(--t-m); }
 .safata-estat > .accions { display: flex; align-items: center; gap: var(--e-2); }
-.safata-estat .boto .baliza-punt { margin-inline-start: var(--e-2); }

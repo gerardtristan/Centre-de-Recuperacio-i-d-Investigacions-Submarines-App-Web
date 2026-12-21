@@ -88,8 +88,8 @@ def test_money_is_in_three_groups_by_job():
         "administration:expenses",  # ENC-009 a2
         "administration:expense_new",
         "administration:expenses_without_invoice",
+        "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
         "administration:expense_catalogues",  # ENC-009 a
-        "administration:other_income",  # ENC-009 b
         "administration:margin_periods",
         "administration:grants",  # T-DX-329
         "administration:grants_calendar",
