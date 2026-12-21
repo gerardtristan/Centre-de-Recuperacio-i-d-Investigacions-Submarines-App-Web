@@ -61,7 +61,8 @@ def refund_url(payment):
 
 
 def post_refund(client, payment, amount, key=None):
-    data = {"amount": amount, "reason": REASON, "key": str(key or uuid4())}
+    """El pas de confirmar del formulari (ENC-002b): l'únic que torna diners."""
+    data = {"amount": amount, "reason": REASON, "key": str(key or uuid4()), "confirma": "1"}
     return client.post(refund_url(payment), data)
 
 

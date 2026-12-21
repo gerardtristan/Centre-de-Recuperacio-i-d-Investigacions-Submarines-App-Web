@@ -1,0 +1,32 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-007 (T-M06-12; RN-M06-09; LC6): cancel·lar amb motiu una llicència sol·licitada, pagada o tramitada. Una de vigent no es cancel·la: es deixa caducar. Seguretat: LC6 amb edició al servidor (sense, «no trobat»), POST amb CSRF i motiu obligatori, que queda al registre d'activitat. Si el càrrec és pendent, s'anul·la; si ja s'ha pagat, queda una proposta de devolució per al tresorer (LC7), sense cap devolució automàtica. Només el nom del titular i el tipus: cap altra dada personal. #}
+{% block title %}{% translate "Cancel·la una llicència" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Llicències" %}</p>
+    <h1>{% translate "Cancel·la una llicència" %}</h1>
+  </header>
+  <dl class="dades-soci">
+    <div><dt>{% translate "Titular" %}</dt><dd>{{ licence.person }}</dd></div>
+    <div><dt>{% translate "Tipus" %}</dt><dd>{{ licence.licence_type }}</dd></div>
+    <div><dt>{% translate "Estat" %}</dt><dd>{{ licence.get_status_display }}</dd></div>
+    {% if amount %}<div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>{% endif %}
+  </dl>
+  {% if not cancellable %}
+    <div class="avis" role="note"><strong>{% translate "Aquesta llicència no es pot cancel·lar" %}</strong>{% translate "Només es cancel·len les sol·licitades, pagades o tramitades. Una de vigent es deixa caducar." %}</div>
+  {% else %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}{# Errata (T-DX-48): resum dels errors amb el focus; inclou també els generals #}
+      {% if charge_status == "pending" %}
+        <div class="avis avis-avis" role="note"><strong>{% translate "El càrrec s'anul·larà" %}</strong>{% blocktranslate %}El càrrec pendent de {{ amount }} s'anul·larà i ja no es podrà pagar.{% endblocktranslate %}</div>
+      {% elif charge_status == "paid" %}
+        <div class="avis avis-avis" role="note"><strong>{% translate "Quedarà una proposta de devolució" %}</strong>{% blocktranslate %}Ja està pagada: quedarà una proposta de devolució de {{ amount }} per al tresorer, que la fa o la rebutja. No es retorna res automàticament.{% endblocktranslate %}</div>
+      {% endif %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Sí, cancel·la la llicència" %}</button></div>{# P1-13: no es desfà #}
+    </form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a></p>
+{% endblock %}

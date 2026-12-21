@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings
+from apps.core import business_settings, notices
 from apps.core.business_settings import section_code
 from apps.core.permission_catalog import CATALOG, SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, scope_for
@@ -33,6 +33,7 @@ from .sessions import session_area_is_valid
 # veu sencer amb M6 o només la part de socis amb P20). És el que comprova cada vista.
 BASE_ROUTES = {
     "administration:home": ((),),
+    "administration:notices": ((),),  # ENC-004: sense permís propi, cada compte hi veu els seus
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
@@ -77,9 +78,15 @@ BASE_ROUTES = {
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
     "administration:filings": ((("activities.filings.manage", READ),),),  # AC26 (T-M02-44b)
     # MG1 amb l'abast «tot»: amb «les seves activitats» no es pot registrar sense repartiment.
+    # ENC-009 a2: MG2 (també de consulta) o MG1 «tot», com la vista.
+    "administration:expenses": (
+        (("expenses.pay", READ),),
+        (("expenses.record", WRITE, SCOPE_ALL),),
+    ),
     "administration:expense_new": ((("expenses.record", WRITE, SCOPE_ALL),),),  # T-M09-06
     "administration:expenses_without_invoice": ((("expenses.pay", READ),),),  # MG2 (T-M09-15)
     "administration:expense_catalogues": ((("expenses.catalogues", READ),),),  # MG14 (ENC-009 a)
+    "administration:other_income": ((("expenses.other_income", READ),),),  # MG4 (ENC-009 b)
     "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
@@ -88,6 +95,10 @@ BASE_ROUTES = {
     "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
     "administration:payments_mandates": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-14)
     "administration:payments_campaign": ((("payments.mandates.view", READ),),),  # A4 (T-M05a-13b)
+    "administration:equipment_inventory": ((("equipment.inventory.manage", READ),),),  # MT3
+    # ENC-006 (b): MT7; l'instructor només hi veu les seves activitats (ho filtra la vista).
+    "administration:equipment_assignments": ((("equipment.participants.view", READ),),),
+    "administration:equipment_reviews": ((("equipment.reviews.manage", READ),),),  # MT11
     # T-M03-19: n'hi ha prou amb un dels tres informes (MT4, MT11 o MT12).
     "administration:equipment_reports": (
         (("equipment.stock.view", READ),),
@@ -116,6 +127,11 @@ BASE_ROUTES = {
 # Ruta de l'entrada, text i les altres pantalles que en pengen (també la marquen com a actual).
 ENTRIES = (
     ("administration:home", _("Inici"), ()),
+    (
+        "administration:notices",
+        _("Avisos"),
+        (),
+    ),  # T-DX-343 (§6.36): solta, entre «Inici» i el dashboard
     ("administration:dashboard", _("Dashboard"), ("administration:dashboard_panel",)),  # T-DX-144
     (
         "administration:website_pages",
@@ -248,6 +264,7 @@ ENTRIES = (
             "administration:licences_activate",
             "administration:licences_file",
             "administration:licences_export",
+            "administration:licences_cancel",  # ENC-007
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
     (
@@ -271,6 +288,7 @@ ENTRIES = (
             "administration:activity_schedule",
             "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
             "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
+            "administration:activity_participant_manage",  # ENC-005: «Gestiona», des de la fila
             "administration:activity_margin",
             "administration:activity_margin_planned",
             "administration:activity_margin_close",
@@ -344,11 +362,34 @@ ENTRIES = (
     ),
     # T-DX-49: les pantalles que s'obren des d'una entrada la deixen marcada com a actual.
     (
+        "administration:equipment_inventory",
+        _("Inventari"),
+        ("administration:equipment_item",),
+    ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
+    (
+        "administration:equipment_assignments",
+        _("Material dels participants"),
+        (
+            "administration:equipment_activity_assignments",
+            "administration:equipment_rental_list",  # ENC-006 (d): s'obre des de l'activitat
+        ),
+    ),  # ENC-006 (b); text i lloc provisionals per a DISSENY
+    (
+        "administration:equipment_reviews",
+        _("Revisions"),
+        ("administration:equipment_review",),
+    ),  # ENC-006 (c); text i lloc provisionals per a DISSENY
+    (
         "administration:equipment_reports",
         _("Informes"),
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
     ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
+    (
+        "administration:expenses",
+        _("Despeses"),
+        ("administration:expense", "administration:expense_edit"),
+    ),  # ENC-009 a2; text i lloc: DISSENY
     ("administration:expense_new", _("Despesa nova"), ()),  # T-M09-06; text i lloc: DISSENY
     (
         "administration:expenses_without_invoice",
@@ -356,6 +397,11 @@ ENTRIES = (
         # El marge d'una activitat ja penja de «Cursos i sortides»: l'enllaça la fitxa (T-DX-236).
         ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
+    (
+        "administration:other_income",
+        _("Altres ingressos"),
+        (),
+    ),  # ENC-009 b; T-DX-343: abans dels catàlegs
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
     (
         "administration:margin_periods",
@@ -612,7 +658,13 @@ GROUPS = (
     (
         _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
         "sliders-horizontal",
-        ("administration:equipment_reports", "administration:equipment_usage_rates"),
+        (
+            "administration:equipment_inventory",  # ENC-006 (a): DISSENY
+            "administration:equipment_assignments",  # ENC-006 (b): DISSENY
+            "administration:equipment_reviews",  # ENC-006 (c): DISSENY
+            "administration:equipment_reports",
+            "administration:equipment_usage_rates",
+        ),
     ),
     (
         _("Cobraments"),  # T-DX-324: els diners, en tres grups per feina (mapa, §7.2)
@@ -640,8 +692,10 @@ GROUPS = (
         _("Despeses i ajuts"),
         "receipt",
         (
+            "administration:expenses",  # ENC-009 a2
             "administration:expense_new",
             "administration:expenses_without_invoice",
+            "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
             "administration:expense_catalogues",  # ENC-009 a
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
@@ -689,7 +743,12 @@ GROUPS = (
 )
 
 # Entrades soltes sota «Inici», amb la seva icona (T-DX-144): el dashboard no és de cap grup.
-SOLTS = {"administration:dashboard": "layout-dashboard"}
+SOLTS = {
+    "administration:notices": "list",  # T-DX-343: la mateixa icona que l'entrada del soci
+    "administration:dashboard": "layout-dashboard",
+}
+# «Avisos» té la seva targeta a l'Inici (§6.36): no hi surt també com a botó.
+NOT_ON_HOME = {"administration:notices"}
 
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
@@ -707,6 +766,7 @@ class Entry:
     url: str
     label: str
     current: bool
+    count: int = 0  # T-DX-343: avisos sense llegir; 0 vol dir cap número ni cap punt
 
 
 @dataclass(frozen=True)
@@ -747,6 +807,16 @@ class AdminNav:
     def solts(self) -> tuple[tuple[Entry, str], ...]:
         """Les entrades soltes sota «Inici», amb la icona (T-DX-144)."""
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
+
+    @property
+    def home_solts(self) -> tuple[tuple[Entry, str], ...]:
+        """Les soltes que l'Inici dibuixa com a botó: totes menys les que ja hi tenen targeta."""
+        return tuple((e, icon) for e, icon in self.solts if e.name not in NOT_ON_HOME)
+
+    @property
+    def unread(self) -> bool:
+        """Per al punt del botó «Menú» del mòbil (§6.36)."""
+        return any(e.count for e in self.entries)
 
     @property
     def settings_extras(self) -> tuple[Entry, ...]:
@@ -822,8 +892,17 @@ def _build(request) -> AdminNav | None:
     account = request.user
     permissions = request_permissions(request)
     current = getattr(request.resolver_match, "view_name", None)
+    unread = notices.unread_count(
+        account
+    )  # una sola consulta: aquest `_build` es fa un cop per petició
     entries = tuple(
-        Entry(name, reverse(name), label, current == name or current in children)
+        Entry(
+            name,
+            reverse(name),
+            label,
+            current == name or current in children,
+            unread if name == "administration:notices" else 0,
+        )
         for name, label, children in ENTRIES
         if _allowed(account, name, permissions)
         and (name not in SWITCHES or business_settings.get(SWITCHES[name]))

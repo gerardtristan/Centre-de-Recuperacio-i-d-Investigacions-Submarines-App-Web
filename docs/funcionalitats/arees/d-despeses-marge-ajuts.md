@@ -1,8 +1,8 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 39a3ef11 (21/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
-Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despesa nova, Despeses sense factura, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
+Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, Despesa nova, Despeses sense factura, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
 ## Despeses
 
@@ -11,14 +11,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer, Administrador i President (MG1, veure i editar). El Responsable de cursos i sortides té MG1 «només les seves activitats», però la pantalla i el servei demanen l'abast «tot»: no la pot fer (no li surt al menú).
 - **On:** Despeses i ajuts → Despesa nova (`/gestio/despeses/nova/`)
-- **Entra i surt:** proveïdor (de la llista d'actius), número i data de la factura, categoria, descripció, import i IVA en euros (es desen en cèntims), departament. Surt una despesa «per pagar» i «sense factura»; amb MG2 torna a «Despeses sense factura» (D-02), sense, als documents de la despesa (D-03). La data pot ser d'un període tancat.
+- **Entra i surt:** proveïdor (de la llista d'actius), número i data de la factura, categoria, descripció, import i IVA en euros (es desen en cèntims), departament. Surt una despesa «per pagar» i «sense factura»; amb MG2 torna a «Despeses sense factura» (D-02), sense, als documents de la despesa (D-03). La data pot ser d'un període tancat. Des de la #908, el número de factura és únic per proveïdor només entre les despeses vives: una de pagada es corregeix anul·lant-la i registrant-ne una de nova amb la mateixa factura (RN-M09-11).
 - **Estats:** despesa nova «per pagar». No crea cap moviment a la tresoreria (això ho fa D-07).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `avis-despesa-sense-factura` a l'adreça de notificació de qui té MG2 amb edició (d'inici Tresorer i Administrador; P-473), només amb la referència interna.
 - **Registre d'activitat:** `expenses.expense_recorded` (tots els camps).
 - **Estat:** funciona.
-- **Depèn de:** D-09 (cal almenys un proveïdor actiu, i no es poden crear des de l'app); B (Estructura: departaments i centres de cost).
-- **Alimenta:** D-02; D-03; D-07; D-16; D-18 (llista de control); D-35.
+- **Depèn de:** D-09 (cal almenys un proveïdor actiu; des de la #889 es crea des de l'app); D-50 (la còpia d'una anul·lada); B (Estructura: departaments i centres de cost).
+- **Alimenta:** D-02; D-03; D-06; D-07; D-16; D-18 (llista de control); D-35; D-50.
 
 <a id="d-02"></a>
 ### D-02 · Despeses sense factura
@@ -31,7 +31,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** D-01; D-04.
+- **Depèn de:** D-01; D-04; D-03.
 - **Alimenta:** D-03; F (Dashboard: indicadors «Despeses sense factura» i el seu import, servei `without_invoice_totals`); F-29 (xifra «despeses sense factura» de la cua del tresorer).
 
 <a id="d-03"></a>
@@ -45,7 +45,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.document_attached`; si substitueix un il·legible, `expenses.document_replaced`. Cada obertura del fitxer, al registre dels fitxers privats (A).
 - **Estat:** funciona.
-- **Depèn de:** D-01; A (Fitxers privats).
+- **Depèn de:** D-01; D-50; A (Fitxers privats).
 - **Alimenta:** D-02; D-14 (una despesa repartida sense factura bloqueja el tancament); D-18; D-36.
 
 <a id="d-04"></a>
@@ -80,57 +80,71 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-06 · Corregir una despesa per pagar
 
 - **Qui:** MG1 amb abast «tot» (Tresorer, Administrador, President).
-- **On:** sense pantalla (servei `update_expense`).
+- **On:** des de la #908: Despeses → fitxa → «Corregeix» (`/gestio/despeses/<id>/corregeix/`), només mentre és per pagar.
 - **Entra i surt:** qualsevol camp de D-01; cada camp canviat queda al registre amb el valor anterior.
 - **Estats:** només «per pagar»; una de pagada o anul·lada no es toca (s'anul·la i se'n fa una de nova).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.expense_changed`.
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** D-01.
+- **Estat:** funciona.
+- **Depèn de:** D-01; D-50.
 - **Alimenta:** D-07.
 
 <a id="d-07"></a>
 ### D-07 · Pagar una despesa
 
 - **Qui:** Tresorer i Administrador (MG2, veure i editar).
-- **On:** sense pantalla (servei `expenses.pay`).
-- **Entra i surt:** el compte de la tresoreria i la data de valor. Surt un moviment de despesa a la tresoreria amb el mateix import, departament i centre de cost (el concepte no porta el nom del proveïdor). Dins un període tancat, la tresoreria ho rebutja i no es desa res.
+- **On:** des de la #908: Despeses → fitxa → «Paga» (`/gestio/despeses/<id>/`).
+- **Entra i surt:** el compte de la tresoreria (banc o caixa actius) i la data de valor. Tornar a enviar el formulari no la paga dues vegades. Surt un moviment de despesa a la tresoreria amb el mateix import, departament i centre de cost (el concepte no porta el nom del proveïdor). Dins un període tancat, la tresoreria ho rebutja i no es desa res.
 - **Estats:** despesa «per pagar» → «pagada».
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.expense_paid`.
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** D-01; D-20; B (Moviments: el servei de la tresoreria que crea el moviment de despesa).
-- **Alimenta:** B (Moviments i conciliació); D-18 (despesa pagada sense conciliar); D-23 (les despeses compten per la data de valor del pagament).
+- **Estat:** funciona.
+- **Depèn de:** D-01; D-06; D-50; D-20; B (Moviments: el servei de la tresoreria que crea el moviment de despesa).
+- **Alimenta:** B (Moviments i conciliació); D-18 (despesa pagada sense conciliar); D-23 (les despeses compten per la data de valor del pagament); D-08.
 
 <a id="d-08"></a>
 ### D-08 · Anul·lar una despesa
 
 - **Qui:** Tresorer i Administrador (MG2, veure i editar).
-- **On:** sense pantalla (servei `expenses.annul`).
+- **On:** des de la #908: Despeses → fitxa → «Anul·la» (`/gestio/despeses/<id>/`).
 - **Entra i surt:** el motiu (obligatori) i, si estava pagada, la data del contramoviment (per defecte avui; no pot ser d'un període tancat). Surt la fila d'anul·lació i, si estava pagada, el contramoviment a la tresoreria; el moviment original no canvia.
 - **Estats:** «per pagar» o «pagada» → «anul·lada».
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** indirectament, D-44.
 - **Registre d'activitat:** `expenses.expense_annulled` (amb el motiu).
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** D-07; B (Anul·lar un moviment).
+- **Estat:** funciona.
+- **Depèn de:** D-07; D-50; B (Anul·lar un moviment).
 - **Alimenta:** B (Moviments); D-44; D-10 (una despesa anul·lada deixa de comptar al marge).
 
 <a id="d-09"></a>
 ### D-09 · Categories de despesa i proveïdors
 
-- **Qui:** Tresorer i Administrador (MG14, veure i editar) segons la matriu.
-- **On:** no trobat al codi: no hi ha pantalla ni servei per crear o editar categories o proveïdors.
-- **Entra i surt:** les categories inicials les crea la instal·lació (Embarcació, Aire, Lloguer, Instructor, Taxa, Instal·lacions, Altres); proveïdors, cap. Una categoria pot ser «lloguer de material» (és la factura del centre de lloguer al marge, D-10).
+- **Qui:** Tresorer i Administrador (MG14, veure i editar). Amb MG14 de consulta, només la llista.
+- **On:** des de la #889 (ENC-009 a): Despeses i ajuts → Proveïdors i categories (`/gestio/despeses/proveidors-i-categories/`).
+- **Entra i surt:** dues taules, i sota cadascuna el formulari per crear-ne un o corregir el triat; es desactiven i es reactiven, però no s'esborren (les despeses en depenen). Les categories inicials les crea la instal·lació (Embarcació, Aire, Lloguer, Instructor, Taxa, Instal·lacions, Altres); proveïdors, cap. Una categoria pot ser «lloguer de material» (és la factura del centre de lloguer al marge, D-10); només es tria en crear-la, perquè canviar-ho després canviaria el marge de despeses ja fetes (RN-M09-04).
 - **Estats:** activa o inactiva (camp).
 - **Ajustos i interruptors:** el llindar de marge baix, que MG14 també anomena, és un ajust que es canvia a Ajustos (D-12).
 - **Avisos i correus:** —
-- **Registre d'activitat:** —
-- **Estat:** sense pantalla (servei fet). Només hi ha les dades; no hi ha cap servei.
+- **Registre d'activitat:** `expenses.supplier_created`, `expenses.category_created`, `expenses.supplier_changed`, `expenses.category_changed` (amb el valor anterior), `expenses.catalogue_active_changed`.
+- **Estat:** funciona.
 - **Depèn de:** —
 - **Alimenta:** D-01 (la llista de proveïdors i categories); D-11; D-13 (categoria de la llicència inclosa).
+
+<a id="d-50"></a>
+### D-50 · Llista i fitxa de les despeses
+
+- **Qui:** Tresorer, Administrador i President (MG1 «tot», veure i editar); Tresorer i Administrador (MG2, veure i editar; MG2 de consulta, només veure-la). Sense cap dels dos, «no trobat».
+- **On:** des de la #908 (ENC-009 a2): Despeses i ajuts → Despeses (`/gestio/despeses/`; fitxa `/gestio/despeses/<id>/`).
+- **Entra i surt:** filtre per estat; surten totes les despeses amb el proveïdor, el departament, l'estat i l'import (sense paginar). La fitxa ensenya les dades i porta a corregir-la (D-06, MG1), pagar-la (D-07) i anul·lar-la (D-08), amb MG2, i als documents (D-03). D'una anul·lada, «Registra'n una de nova» obre D-01 amb les mateixes dades, també el número de factura.
+- **Estats:** — (els canvis els fan D-06 a D-08)
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-01.
+- **Alimenta:** D-01 (la còpia d'una anul·lada); D-03; D-06; D-07; D-08.
 
 ## Marge d'una activitat
 
@@ -145,7 +159,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C (Inscripcions: preus i estats de les inscripcions vives); C (Passar llista: participants); C (Cost d'ús del material i estimació de lloguer); B (Moviments: ingressos, devolucions, retornats i comissions dels cobraments de les inscripcions); D-11; D-16.
+- **Depèn de:** C (Inscripcions: preus i estats de les inscripcions vives); C (Passar llista: participants); C (Cost d'ús del material i estimació de lloguer); B (Moviments: ingressos, devolucions, retornats i comissions dels cobraments de les inscripcions); D-11; D-16; D-08.
 - **Alimenta:** D-12; D-14.
 
 <a id="d-11"></a>
@@ -259,7 +273,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `margins.period_closed` (amb les excepcions i els motius).
 - **Estat:** funciona.
-- **Depèn de:** D-17; D-02; D-07; D-14; D-45; B (Conciliació i extracte bancari).
+- **Depèn de:** D-17; D-02; D-07; D-14; D-45; B (Conciliació i extracte bancari); D-01; D-03.
 - **Alimenta:** D-20.
 
 <a id="d-19"></a>
@@ -708,9 +722,9 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 ## Notes
 
-- **Despesa nova no es pot fer servir en una instal·lació nova:** el formulari demana un proveïdor actiu i no hi ha cap manera de crear-ne des de l'app (ni pantalla, ni servei, ni dades inicials, ni l'administració de Django). Les categories sí que hi són d'inici, però tampoc es poden editar (D-09, MG14 sense pantalla).
-- **El cicle de la despesa s'acaba a mitges:** registrar i adjuntar documents tenen pantalla, però **pagar (D-07), anul·lar (D-08), corregir (D-06) i repartir entre activitats (D-16) no**. Sense pagar, cap despesa crea el seu moviment a la tresoreria; sense repartir, el marge real d'una activitat no té costos de despeses (només comissions, lloguer estimat i material) i el bloqueig de tancament «despesa repartida sense factura» no es pot donar mai.
-- **La justificació d'un ajut surt buida:** lligar despeses a un ajut (D-35) no té pantalla, i el paquet (D-36) només porta les despeses lligades. Es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa.
+- **Proveïdors i categories:** des de la #889 es creen, es corregeixen i es desactiven des de l'app (D-09); una instal·lació nova ja pot desar la primera despesa.
+- **El cicle de la despesa:** des de la #908 (ENC-009 a2) una despesa es paga (i el moviment arriba a la tresoreria), s'anul·la i es corregeix des de la seva fitxa (D-50). Encara no es pot **repartir entre activitats (D-16)**: sense, el marge real d'una activitat no té costos de despeses (només comissions, lloguer estimat i material) i el bloqueig de tancament «despesa repartida sense factura» no es pot donar mai.
+- **Justificació d'un ajut:** des de la #901 es lliguen despeses a l'ajut des de la fitxa de la sol·licitud (D-35), i el paquet (D-36) ja no surt buit. Encara es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa. La Junta té AJ7 només en consulta i a totes les sol·licituds: veu les despeses lligades però no en lliga cap, tampoc a les sol·licituds de què és responsable (la matriu no li dona l'abast «les que en sigui responsable» a AJ7, només a AJ4, AJ5 i AJ13).
 - **Sense pantalla:** altres ingressos que no siguin d'una sol·licitud (D-21), voluntariat (D-22; a més, res no les llegeix), informes per departament i el seu CSV (D-23; només el dashboard en mostra les xifres), recalcular el marge d'un període reobert (D-15), esborrar un cost previst (D-11), factura manual (D-46), rectificativa (D-47).
 - **Factures fallides:** `retry_failed` no el crida cap tasca programada (D-48); una fallida només desapareix de la llista de control (D-18) portant-la al període següent amb motiu.
 - **Permisos que no fan res:** AJ11 (`grants.audit.view`, Tresorer «veure») no el llegeix cap pantalla: el registre d'activitat només mira M6 i P20 (A). MG1 «les seves activitats» del Responsable de cursos i sortides no dona accés a res fins que hi hagi el repartiment. La Junta té C5 (obrir documents de despeses) però cap pantalla per arribar-hi (no té MG1 ni MG2).

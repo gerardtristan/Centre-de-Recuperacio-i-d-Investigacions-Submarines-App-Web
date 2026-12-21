@@ -123,6 +123,11 @@ class LicencePrice(AppendOnlyModel):
 IN_PROGRESS = ("requested", "paid", "filed")
 
 
+class CardFormat(models.TextChoices):
+    PHYSICAL = "physical", _("Físic")
+    DIGITAL = "digital", _("Digital")
+
+
 class Licence(UndeletableModel):
     """Llicència d'una persona (M06-6). L'estat desat és el de RN-M06-09; el que es veu es
     deriva de les dates amb `display_status` (M06-5). En un esborrat RGPD s'anonimitza, no
@@ -224,6 +229,11 @@ class Licence(UndeletableModel):
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+"
     )
+    # Format del carnet (058; T-M06-21): buit fins que la secretaria decideixi qui el tria i si
+    # és obligatori [A validar: secretaria].
+    card_format = models.CharField(  # noqa: DJ001 (NULL = encara no triat)
+        _("format del carnet"), max_length=8, choices=CardFormat.choices, null=True, blank=True
+    )
     # RN-M06-17 (054): puja en 1 a cada canvi, dins la mateixa transacció (`save`).
     version = models.PositiveIntegerField(_("versió"), default=1)
     # Quan es va emetre `licence.expired` (una sola vegada, T-M06-15).
@@ -284,6 +294,10 @@ class Licence(UndeletableModel):
             models.CheckConstraint(
                 condition=Q(expiry_confirmed=True) | Q(origin="imported_m01", status="active"),
                 name="licences_licence_unconfirmed_only_imported",
+            ),
+            models.CheckConstraint(
+                condition=Q(card_format__isnull=True) | Q(card_format__in=["physical", "digital"]),
+                name="licences_licence_card_format_valid",
             ),
             # Una sola llicència anual en curs per persona i tipus; les d'un dia, per data
             # (RN-M06-19).

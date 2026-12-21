@@ -41,9 +41,10 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import audit, charges, mail
+from apps.core import audit, charges, mail, notices
 from apps.core.models import Charge, Person
 
 from . import cards, recipients, roster, validity
@@ -564,7 +565,8 @@ def renewal_notices_without_address(today=None) -> list:
 def send_renewal_notices(today=None) -> int:
     """Avís de renovació als `_notice_candidates` sense cap baixa pendent ni programada
     (RN-M01-93, punt 6), una sola vegada per renovació: l'entrada del registre d'activitat
-    (soci i data) és la marca. La safata d'avisos de l'app no existeix encara: només correu."""
+    (soci i data) és la marca. Amb el correu, l'avís a la safata del compte personal
+    (T-M01-43c; ENC-004)."""
     from .member_requests import open_leaves
 
     today = today or local_today()
@@ -593,6 +595,13 @@ def send_renewal_notices(today=None) -> int:
                     to=to,
                     person=member.person,
                     context={"renews_on": due, "downgrade": _downgrade_state(member)},
+                )
+                notices.create_for_person(
+                    member.person,
+                    _("La teva quota es renova aviat"),
+                    _("Es renova el %(date)s. Els detalls són al correu que t'hem enviat.")
+                    % {"date": due.strftime("%d/%m/%Y")},
+                    url=reverse("members:fees"),
                 )
         except Exception:
             logger.exception("Avís de renovació del soci %s no enviat", member.pk)

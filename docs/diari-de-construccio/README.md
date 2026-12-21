@@ -918,6 +918,8 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-03](CAT-03.md) | Instruccions perquè el subagent «catàleg» del PILOT actualitzi el catàleg sol (docs) | 19/12/2026 23:45 | 5aefa0fa | document | [A comprovar] |
 | [CAT-04](CAT-04.md) | Catàleg al dia fins a la PR #886: pestanyes, cua de feina, safata d'avisos i matriu (docs) | 20/12/2026 04:18 | 379f2473 | document | [A comprovar] |
 | [CAT-05](CAT-05.md) | Instruccions de l'actualitza: el D2 tal com és i què fer si torna a fallar l'e2e «fer-se soci» (docs) | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
+| [CAT-06](CAT-06.md) | Catàleg al dia fins a la PR #901: devolucions, proveïdors, despeses d'un ajut, Cluber, impagats, RGPD de llicències i cua de feina (docs) | 20/12/2026 22:27 | 5bed3667 | document | [A comprovar] |
+| [CAT-07](CAT-07.md) | Catàleg al dia fins a la PR #918: llista d'espera, material, cancel·lar llicències, despeses i inscripció presencial (docs) | 21/12/2026 17:11 | 21e8c2ff | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
@@ -933,10 +935,24 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-340](T-DX-340.md) | «Descarta» una devolució: formulari a part i botó de perill | 20/12/2026 11:07 | 50f69b5b | unitàries + e2e nova | [A comprovar] |
 | [T-DX-339](T-DX-339.md) | El mapa apunta «Devolucions» a Cobraments | 20/12/2026 11:00 | 1ae44428 | només documentació | [A comprovar] |
 | [ENC-011](ENC-011.md) | Les llicències del 06 a l'exportació i l'esborrat RGPD (L-M06-06), i la revisió del 03, el 09 i la facturació | 20/12/2026 10:25 | 3a1e56e3 | 4 unitàries noves | [A comprovar] |
+| [ENC-002b](ENC-002b.md) | «Torna els diners» demana confirmació: sense import omplert i amb un resum abans de tornar res | 20/12/2026 16:20 | 9a562788 | 9 unitàries noves i 2 e2e adaptades | [A comprovar] |
 | [ENC-009a](ENC-009a.md) | Proveïdors i categories de despesa: crear, corregir i desactivar des de l'app (MG14, D-09, VC-33); una instal·lació nova ja pot desar una despesa | 20/12/2026 05:21 | 16d716fe | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [R18-16](R18-16.md) | «Motiu» i «nota» a les pantalles de diners: el cost d'ús del material i el preu base del centre diuen «Motiu del canvi», i la guia de devolucions | 20/12/2026 16:30 | a7fdfb96 | unitàries + e2e | [A comprovar] |
 | [Decisió 124](decisio-124.md) | CI curt per a les PR que només toquen documentació | 20/12/2026 16:15 | 99dc7ec4 | 16 unitàries noves | [A comprovar] |
 | [D-123](D-123.md) | Decisió 123: respostes del propietari del 19/12/2026 a les preguntes P-1200 a P-1203 (A); només documentació | 20/12/2026 05:08 | 4aeb4501 | Només documentació | [A comprovar] |
 | [ENC-016](ENC-016.md) | Un soci impagat no compta com a soci per al preu ni per als correus de soci (decisió 125) | 20/12/2026 17:00 | 712875a6, 92efa59d | 11 unitàries noves | [A comprovar] |
 | [ENC-009a3](ENC-009a3.md) | Lligar despeses a un ajut des de la fitxa de la sol·licitud: el paquet de justificació ja no surt buit (ENC-009, punt a3; D-35) | 20/12/2026 07:57 | f1a7bc17 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-009a2](ENC-009a2.md) | Pagar, anul·lar i corregir una despesa: llista «Despeses» i fitxa (MG1 i MG2, D-06 a D-08); `expenses/0011` (número de factura únic només entre les vives, RN-M09-11) | 20/12/2026 19:11 | a0812a79 | 10 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-006a](ENC-006a.md) | Inventari de peces del material: alta, edició, estat, baixa amb motiu i historial (ENC-006, punt a; MT3) | 20/12/2026 23:43 | 6b2a0045 | 11 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-008](ENC-008.md) | Dades inicials de les llicències (T-M06-21), amb la llicència d'un dia apagada (decisió 123) | 20/12/2026 22:10 | 26e18b74 | 5 unitàries noves | [A comprovar] |
+| [ENC-006b](ENC-006b.md) | Material dels participants: assignar, lliurar, retornar i no fet servir (ENC-006, punt b; MT6, MT7 i MT10) | 20/12/2026 23:56 | 99634068 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-007](ENC-007.md) | Cancel·lar una llicència des del llistat, amb motiu (T-M06-12) | 20/12/2026 22:25 | 375441bb | 8 unitàries noves i 1 al navegador | [A comprovar] |
+| [ENC-013](ENC-013.md) | Inscripció presencial d'una persona que ja existeix: primer el selector de persones; si hi és, preu que li toca i cap persona nova (P-1203 = A) | 20/12/2026 19:35 | 924bba62 | 12 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-006c](ENC-006c.md) | Revisions del material i peces vençudes (ENC-006, punt c; MT11) | 20/12/2026 23:59 | 23ea52e7 | 5 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-006d](ENC-006d.md) | Llista de lloguer per centre, amb CSV i impressió (ENC-006, punt d; MT9) | 21/12/2026 00:02 | 01e75af3 | 4 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-005](ENC-005.md) | Llista d'espera, plaça oferta i cancel·lar en nom del participant: «Gestiona» a Participants (AC16 i AC5) i «Accepta la plaça» a «Les meves activitats» | 20/12/2026 19:54 | 7ccb3124 | 22 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-009b](ENC-009b.md) | Altres ingressos: patrocini, donatiu o un altre, amb el seu moviment a la tresoreria (ENC-009, punt b; MG4, D-21) | 21/12/2026 14:50 | 3356f9e6 | 10 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-004a](ENC-004a.md) | Safata d'avisos dins la plataforma: servei, safata a les dues zones, targeta de l'Inici i menú del soci (ENC-004, primera part; P-1200 = A) | 21/12/2026 16:24 | 9c698d68 | 19 unitàries noves i 1 e2e | [A comprovar] |
+| [T-DX-343](T-DX-343.md) | Comptador i punts d'«Avisos» als menús de l'administració i del soci (ENC-004; carril de disseny) | 21/12/2026 22:45 | 48f8c936 | 13 noves, 6 e2e noves | [A comprovar] |
+| [ENC-004b](ENC-004b.md) | Els quatre avisos a la safata: renovació de la quota, campanya de mandats, activitats i revisions del material (ENC-004, segona part) | 21/12/2026 17:03 | d4eecaf0 | 8 unitàries noves | [A comprovar] |
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |

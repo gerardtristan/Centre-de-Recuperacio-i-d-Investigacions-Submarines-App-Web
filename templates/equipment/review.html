@@ -1,0 +1,42 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-006 (c): una revisió d'una peça (T-M03-14; CA-M03-12; MT11). Sense MT11, «no trobat». Enviar-la passa la peça a «en revisió»; tancar-la correcta la torna disponible amb la propera revisió, i fallida la dona de baixa (no es desfà: el text d'ajuda ho diu). Una revisió tancada no es modifica i ja no té formularis. #}
+{% block title %}{% translate "Revisió" %} · {{ review.item.code }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Revisió del material" %}</p>
+    <h1><span class="codi">{{ review.item.code }}</span> · {{ review.get_kind_display }}</h1>
+    <p>{% if review.done_on %}{% if review.result == "ok" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ review.get_result_display }}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ review.get_result_display }}</span>{% endif %}{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Oberta" %}</span>{% endif %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <dl class="dades-soci">
+    <div><dt>{% translate "Peça" %}</dt><dd>{{ review.item.type.name }} · {% include "equipment/_item_status.html" with item=review.item %}</dd></div>
+    <div><dt>{% translate "Prevista el" %}</dt><dd>{{ review.due_on|date:"d/m/Y" }}</dd></div>
+    <div><dt>{% translate "Enviada el" %}</dt><dd>{{ review.sent_on|date:"d/m/Y"|default:"—" }}</dd></div>
+    <div><dt>{% translate "Qui la fa" %}</dt><dd>{{ review.provider|default:"—" }}</dd></div>
+    {% if review.done_on %}
+      <div><dt>{% translate "Feta el" %}</dt><dd>{{ review.done_on|date:"d/m/Y" }}</dd></div>
+      <div><dt>{% translate "Cost" %}</dt><dd>{% if cost %}<span class="import">{{ cost }}</span>{% else %}—{% endif %}</dd></div>
+      <div><dt>{% translate "Propera revisió" %}</dt><dd>{{ review.next_review_on|date:"d/m/Y"|default:"—" }}</dd></div>
+    {% endif %}
+    <div><dt>{% translate "Notes" %}</dt><dd>{{ review.notes|default:"—"|linebreaksbr }}</dd></div>
+  </dl>
+  {% if not review.done_on %}
+    {% if not review.sent_on %}
+      <h2>{% translate "Marca-la enviada" %}</h2>
+      <p class="text-2">{% translate "La peça passa a «en revisió» i no es pot assignar fins que torni." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% with form=send_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+        <div class="accions"><button class="boto" type="submit" name="envia" value="1">{% translate "Marca-la enviada" %}</button></div>
+      </form>
+    {% endif %}
+    <h2>{% translate "Tanca la revisió" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% with form=close_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+      <div class="accions"><button class="boto boto-principal" type="submit" name="tanca" value="1">{% translate "Tanca la revisió" %}</button></div>
+    </form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:equipment_reviews' %}">{% translate "Torna a les revisions" %}</a></p>
+{% endblock %}

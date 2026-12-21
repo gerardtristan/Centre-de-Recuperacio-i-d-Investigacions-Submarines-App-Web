@@ -25,6 +25,9 @@ def group_labels():
 def test_material_is_its_own_group_between_activities_and_money():
     """T-DX-322: «Informes» i «Cost d'ús» són a «Material», no a «Activitats» ni «Configuració»."""
     assert group("Material") == (
+        "administration:equipment_inventory",  # ENC-006 (a)
+        "administration:equipment_assignments",  # ENC-006 (b)
+        "administration:equipment_reviews",  # ENC-006 (c)
         "administration:equipment_reports",
         "administration:equipment_usage_rates",
     )
@@ -54,7 +57,13 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
     client = login_as(make_admin(Role.Code.EQUIPMENT_MANAGER), AREA_ADMIN)
     response = client.get(reverse("administration:home"))
     menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
-    assert menu["Material"] == ["Informes", "Cost d'ús"]
+    assert menu["Material"] == [
+        "Inventari",  # ENC-006 (a)
+        "Material dels participants",  # ENC-006 (b)
+        "Revisions",  # ENC-006 (c)
+        "Informes",
+        "Cost d'ús",
+    ]
 
 
 def test_money_is_in_three_groups_by_job():
@@ -74,8 +83,10 @@ def test_money_is_in_three_groups_by_job():
     assert "administration:bank_statement" in group("Tresoreria")
     assert "Importacions" not in labels
     assert group("Despeses i ajuts") == (
+        "administration:expenses",  # ENC-009 a2
         "administration:expense_new",
         "administration:expenses_without_invoice",
+        "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
         "administration:expense_catalogues",  # ENC-009 a
         "administration:margin_periods",
         "administration:grants",  # T-DX-329

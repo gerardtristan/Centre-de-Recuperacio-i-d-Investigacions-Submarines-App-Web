@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a7f5e7f (20/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 518a996f (20/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -162,7 +162,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 <a id="e-11"></a>
 ### E-11 · Patrons i blocs compartits
 
-- **Qui:** desar una pàgina com a patró: Administrador, President i Responsable de comunicació (WP10, veure i editar). Inserir un patró i fer servir o canviar un bloc compartit: els mateixos rols, amb WP1a i l'abast complet.
+- **Qui:** desar una pàgina com a patró: Administrador, President i Responsable de comunicació (WP10, veure i editar). Inserir un patró i fer servir o canviar un bloc compartit: els mateixos rols, amb WP1a i l'abast complet. P-1202 = A (decisió 123): els blocs compartits han de demanar WP9, com diu la matriu; el codi encara no s'ha canviat (T-M07-20a).
 - **On:** dins de l'editor (`/gestio/web/pagines/<id>/biblioteca/`).
 - **Entra i surt:** es desa tota la pàgina com a patró amb nom (cada desada és una versió nova) o s'insereix un patró (se'n copien els blocs). Un bloc es pot fer compartit, i un bloc compartit es pot inserir en altres pàgines. Si se'n canvia el contingut, canvia a l'esborrany de totes les pàgines on surt; a la web, canvia quan es torna a publicar cada pàgina, perquè la publicació en fixa la versió.
 - **Estats:** —
@@ -529,7 +529,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Registre d'activitat:** `website.newsletter_subscribed` (amb l'origen «area»); el consentiment, a la 00.
 - **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42).
 - **Depèn de:** A (Consentiments); F (Textos legals).
-- **Alimenta:** E-40.
+- **Alimenta:** E-40; E-43.
 
 <a id="e-37"></a>
 ### E-37 · Avís «Rep el butlletí» a l'inici del soci
@@ -608,13 +608,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** El sistema (senyal `email_verified`, quan un compte personal nou confirma el correu).
 - **On:** —
-- **Entra i surt:** un sol correu informatiu del compte: què pot fer a la plataforma i l'enllaç a «Fer-se soci», sense ofertes ni preus. No s'envia si la persona ja és sòcia.
+- **Entra i surt:** un sol correu informatiu del compte: què pot fer a la plataforma i l'enllaç a «Fer-se soci», sense ofertes ni preus. No s'envia si la persona ja té fitxa de soci, activa o impagada (des de la #904, decisió 125, amb el servei `members.has_membership`).
 - **Estats:** —
 - **Ajustos i interruptors:** `website.join_emails_enabled` (apagat; AJ07-23, Administrador). El text és editable (`texts-members.benvinguda-compte`).
 - **Avisos i correus:** plantilla `benvinguda-compte` a la persona.
 - **Registre d'activitat:** —
 - **Estat:** apagada (interruptor `website.join_emails_enabled`; la P-770 està resposta, definitiva a la decisió 115, i ara espera el sí del propietari).
-- **Depèn de:** A (Compte nou i verificació del correu); A (És soci?).
+- **Depèn de:** A (Compte nou i verificació del correu); A (Té fitxa de soci?, actiu o impagat: A-70).
 - **Alimenta:** A (Fer-se soci).
 
 <a id="e-43"></a>
@@ -622,13 +622,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** El sistema (tasca diària `website.send_join_followups`, a les 10.00).
 - **On:** —
-- **Entra i surt:** un sol correu, passats els dies de l'ajust des de la confirmació, als subscrits per consentiment (no als de client) que tenen un compte personal actiu i no són socis. Porta l'enllaç a «Fer-se soci» i la baixa d'un clic. No es repeteix.
+- **Entra i surt:** un sol correu, passats els dies de l'ajust des de la confirmació, als subscrits per consentiment (no als de client) que tenen un compte personal actiu i no tenen fitxa de soci (ni activa ni impagada, #904). Porta l'enllaç a «Fer-se soci» i la baixa d'un clic. No es repeteix.
 - **Estats:** —
 - **Ajustos i interruptors:** `website.join_emails_enabled` (apagat); `website.join_followup_days` (7; amb 0, no s'envia).
 - **Avisos i correus:** plantilla `seguiment-fer-se-soci`.
 - **Registre d'activitat:** — (esdeveniment «followup» de la subscripció).
 - **Estat:** apagada (interruptor `website.join_emails_enabled`; la P-770 està resposta i ara espera el sí del propietari).
-- **Depèn de:** E-34; E-36; E-38; A (És soci?).
+- **Depèn de:** E-34; E-36; E-38; A (Té fitxa de soci?, actiu o impagat: A-70).
 - **Alimenta:** A (Fer-se soci); E-35.
 
 ## Serveis per a altres àrees
@@ -668,7 +668,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Dades de la pàgina sense pantalla.** Després de crear una pàgina, no es poden canviar l'adreça, el títol, la plantilla, el color d'accent, «al menú» ni l'ordre: l'editor només desa el títol i la descripció per compartir. Per això la redirecció 301 en canviar d'adreça (E-02) només s'activa des del codi.
 - **Bloc «Fitxer» (PDF):** es pot afegir a l'editor, però no es pinta a la web (`render.NOT_YET`). A més, la P-691, que cita el codi per a `website.pdf_uploads_enabled`, no és a `docs/decisions/pendents.md`: sembla una fila perduda.
 - **Bloc «Secció»:** existeix al catàleg, però no es pot afegir des de l'editor (P-682, oberta, opció per defecte construïda).
-- **Blocs compartits:** la matriu diu que són de WP9 («Menús, capçalera, peu i blocs compartits»), però el codi els demana WP1a amb l'abast complet. Amb la matriu inicial no hi ha diferència, però sí si algú canvia els permisos.
+- **Blocs compartits:** la matriu diu que són de WP9 («Menús, capçalera, peu i blocs compartits»), però el codi els demana WP1a amb l'abast complet. Amb la matriu inicial no hi ha diferència, però sí si algú canvia els permisos. P-1202 = A (decisió 123, 19/12/2026): es canvia el codi, no la matriu (T-M07-20a, encara no fet).
 - **Comentaris desfasats al codi:** `permission_catalog.py` diu que `website.join_emails_enabled` i `website.client_exception_enabled` no tenen permís i que «ningú no l'encén fins a la P-770 / P-710». Ara tenen el permís AJ07-23 i AJ07-24 (P-992, P-997), i les P-770 i P-710 són definitives (decisió 115). El que falta és el sí del propietari per encendre'ls a producció. `join_emails.py` encara diu «fins que la gestoria no confirmi».
 - **Menú del peu:** les pàgines inicials el creen, però la pantalla de menú (E-21) només edita el menú principal.
 - **Avisos que falten:** ningú no rep cap avís quan una publicació programada falla (E-16), quan s'envia una pàgina a revisió (E-12) ni quan es retira o se li assigna una pàgina (E-18).

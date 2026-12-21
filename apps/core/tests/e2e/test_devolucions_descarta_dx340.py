@@ -43,7 +43,7 @@ def test_discard_is_a_separate_form_with_its_own_reason(
     # sense motiu: l'error és al formulari de «Descarta», el motiu de dalt queda net
     page.get_by_label("Motiu de la devolució").fill("No és per a la devolució")
     discard.click()
-    expect(page.get_by_role("alert")).to_contain_text("Cal una nota que expliqui la decisió.")
+    expect(page.get_by_role("alert")).to_contain_text("Cal un motiu que expliqui la decisió.")
     expect(page.get_by_label("Motiu de la devolució")).to_have_value("")
     expect(page.locator("form", has=discard).locator(".errorlist")).to_be_visible()
     review("descarta-sense-motiu")

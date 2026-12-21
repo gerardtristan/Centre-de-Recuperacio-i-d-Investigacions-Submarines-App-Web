@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n antiguitat monograma member_notices vigencia %}
+{% load i18n static antiguitat avisos monograma member_notices vigencia %}
 {% comment %}Inici de l'àrea de socis (T-DX-17 i T-DX-60; design-system §5.1 i §6.18). «Surt» és al menú de l'àrea,
    com a totes les pantalles (T-M01-46). `soci` surt de `member_home`: només el soci de la sessió i només
    amb el compte personal (el d'administrador no en veu res, decisions 015 i 018); sense soci, None i
    només la salutació. Tot el que es mostra ho calcula el servidor amb els mateixos serveis que «Les
    meves quotes», «Com pago la quota» i «El meu carnet»; cap càlcul al navegador.{% endcomment %}
 
+{% block estils %}<link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
 {% block content %}
   {% member_home as soci %}
   {# P-1123 (A): «Què has de fer ara» també sense fitxa de soci, i llavors «Els meus pagaments», només amb els càrrecs de la persona de la sessió (`person_home`). #}
@@ -37,6 +38,7 @@
       </ul>
     </div>
   {% endif %}{% endwith %}
+  {% safata_inici %}{# ENC-004: la targeta «Avisos», sota «Què has de fer ara» (§6.36) #}
   {% if soci %}
     {# La quota i el carnet, sobre el fons de la pàgina i agrupats amb espai (D15): a l'escriptori 7/5, a la tauleta dues columnes iguals, al mòbil l'una a sota de l'altra. #}
     <div class="inici-portada">

@@ -42,6 +42,8 @@ STANDALONE = {
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
+    "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
+    "administration:notice_read",  # ENC-004, només POST, des de la safata
 }
 
 

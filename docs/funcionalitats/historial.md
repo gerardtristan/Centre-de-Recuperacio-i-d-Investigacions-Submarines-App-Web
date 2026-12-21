@@ -4,14 +4,39 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 21/12/2026
+
+**Funcions noves**
+- Llista d'espera: des de Participants, «Gestiona» deixa moure algú de la llista, oferir-li una plaça, respondre la plaça oferta d'un convidat i cancel·lar una inscripció en nom del participant, sempre amb motiu. Qui rep una plaça la pot acceptar o rebutjar a «Les meves activitats», com diu el correu (#918, [ENC-005](../diari-de-construccio/ENC-005.md)).
+- Material: l'inventari de peces, amb l'alta, la correcció, la baixa amb motiu i l'historial de cada peça (#910, [ENC-006a](../diari-de-construccio/ENC-006a.md)); el material dels participants d'una activitat, per assignar-lo (del club, llogat o propi), lliurar-lo, retornar-lo o marcar-lo com a no fet servir (#913, [ENC-006b](../diari-de-construccio/ENC-006b.md)); les revisions, amb les peces vençudes o a prop (#915, [ENC-006c](../diari-de-construccio/ENC-006c.md)); i la llista de lloguer per a cada centre, per imprimir o en CSV, sense noms ni preus (#916, [ENC-006d](../diari-de-construccio/ENC-006d.md)). El cobrament del lloguer al participant continua apagat.
+- La secretaria pot cancel·lar una llicència sol·licitada, pagada o tramitada des del llistat, amb un motiu; si estava pagada, el tresorer en rep la proposta de devolució (#912, [ENC-007](../diari-de-construccio/ENC-007.md)).
+- Despeses: la llista de totes les despeses i la fitxa de cada una, des d'on el tresorer la paga (el moviment arriba a la tresoreria), l'anul·la amb motiu o la corregeix mentre és per pagar. Una de pagada es corregeix anul·lant-la i tornant-la a registrar, amb la mateixa factura (#908, [ENC-009a2](../diari-de-construccio/ENC-009a2.md)).
+
+**Canvis de com funciona**
+- Inscripció presencial: primer es busca la persona pel nom o el número de soci; si ja és a la plataforma, s'inscriu amb el seu preu i no es duplica, també a una activitat només per a socis. Si no hi és, es fa com a convidat (#914, [ENC-013](../diari-de-construccio/ENC-013.md)).
+- Una instal·lació nova ja porta els sis tipus de llicència (Aficionat i Tècnic; d'un dia, d'any natural i de 365 dies), sense preus. La llicència d'un dia continua apagada: per encendre-la, cal l'opció a «Ajustos» i després activar els dos tipus d'un dia (#911, [ENC-008](../diari-de-construccio/ENC-008.md)).
+
 ## 20/12/2026
 
+**Funcions noves**
+- El tresorer pot tornar diners des de la plataforma: d'un pagament (tot o una part) o des de la llista nova «Devolucions», on decideix les propostes de les inscripcions i les llicències cancel·lades. De moment només amb el proveïdor de pagaments de proves (#895, [ENC-002](../diari-de-construccio/ENC-002.md)).
+- Proveïdors i categories de despesa: es creen, es corregeixen i es desactiven des de l'app, i una instal·lació nova ja pot registrar la primera despesa (#889, [ENC-009a](../diari-de-construccio/ENC-009a.md)).
+- A la fitxa d'una sol·licitud d'ajut concedida, el tresorer i l'administrador lliguen despeses a l'ajut, i el paquet de justificació ja no surt buit; la Junta les veu, però no les canvia (#901, [ENC-009a3](../diari-de-construccio/ENC-009a3.md)).
+- Una persona amb compte que encara no és sòcia veu a l'inici el que té per pagar, amb «Paga ara», i «Els meus pagaments» (#882, [P-1123](../diari-de-construccio/P-1123.md)).
+- La importació final de Cluber ja té pantalla: després de la prova, «Confirma la importació» crea els socis i n'ensenya el resum, i «Desfés la importació» la desfà amb motiu. Continua tancada fins a la importació real, a producció (#894, [ENC-001](../diari-de-construccio/ENC-001.md)).
+
 **Millores de la interfície**
+- A l'Inici de l'administració, la secretaria veu quantes homologacions de nivell hi ha pendents (#890, [T-DX-337](../diari-de-construccio/T-DX-337.md)), i el tresorer, quants socis impagats, quantes línies del banc sense conciliar i quantes remeses per enviar té (#892, [T-DX-338](../diari-de-construccio/T-DX-338.md)); cada xifra porta a la seva llista (comptadors, #887, [PILOT-comptadors](../diari-de-construccio/PILOT-comptadors.md)).
+- A «Revisa una devolució», descartar-la és un formulari a part, amb el seu motiu i un botó vermell, i avisa que no es pot desfer (#897, [T-DX-340](../diari-de-construccio/T-DX-340.md)).
+- «Torna els diners» ja no ve amb l'import omplert i, abans de tornar res, ensenya un resum que cal confirmar amb «Sí, torna els diners»; a «Revisa una devolució», l'error diu quin motiu falta (#905, [ENC-002b](../diari-de-construccio/ENC-002b.md)).
+- Al cost d'ús del material, el camp es diu «Motiu del canvi», com als preus del centre, del lloc i del catàleg (#900, [R18-16](../diari-de-construccio/R18-16.md)).
 - A l'Inici de l'administració, el president també veu «Per fer ara», amb les altes pendents i les sol·licituds de canvi o baixa que decideix (#884, [T-DX-335](../diari-de-construccio/T-DX-335.md)).
 - Disseny de la safata d'avisos del club, per al soci (Inici i menú) i per a l'administració (Inici): de moment només és una pantalla en construcció; la pantalla «Avisos i novetats» comença per «Avisos per a tu» (#885, [T-DX-336](../diari-de-construccio/T-DX-336.md)).
 
 **Canvis de com funciona**
 - La Junta pot consultar el Dashboard (només mirar, sense cap dada personal) i la Secretaria pot enviar, reenviar i revocar els enllaços de convidat; cada acció queda al registre (#886, [P-1122 i P-1124](../diari-de-construccio/P-1122-P-1124.md)).
+- Un soci marcat com a impagat paga el preu de no soci a les activitats i a les llicències, i no pot fer d'instructor. Continua entrant a la seva àrea, hi veu el que deu i ho pot pagar (#904, decisió 125, [ENC-016](../diari-de-construccio/ENC-016.md)).
+- En descarregar «Les meves dades» hi surten també les llicències i les seves sol·licituds; en esborrar una persona, les seves llicències es conserven sense el número federatiu (#898, [ENC-011](../diari-de-construccio/ENC-011.md)).
 
 ## 19/12/2026
 
@@ -206,6 +231,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883).
+No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917).
 
-**Revisat fins a la PR #886, commit `9a7f5e7f`** (20/12/2026).
+**Revisat fins a la PR #918, commit `39a3ef11`** (21/12/2026).
