@@ -919,6 +919,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [CAT-04](CAT-04.md) | Catàleg al dia fins a la PR #886: pestanyes, cua de feina, safata d'avisos i matriu (docs) | 20/12/2026 04:18 | 379f2473 | document | [A comprovar] |
 | [CAT-05](CAT-05.md) | Instruccions de l'actualitza: el D2 tal com és i què fer si torna a fallar l'e2e «fer-se soci» (docs) | 20/12/2026 07:10 | fe96ede8 | document | [A comprovar] |
 | [CAT-06](CAT-06.md) | Catàleg al dia fins a la PR #901: devolucions, proveïdors, despeses d'un ajut, Cluber, impagats, RGPD de llicències i cua de feina (docs) | 20/12/2026 22:27 | 5bed3667 | document | [A comprovar] |
+| [CAT-07](CAT-07.md) | Catàleg al dia fins a la PR #918: llista d'espera, material, cancel·lar llicències, despeses i inscripció presencial (docs) | 21/12/2026 17:11 | 21e8c2ff | document | [A comprovar] |
 | [T-DX-331](T-DX-331.md) | Persones: «Altes i sol·licituds» i «Llicències» passen a pestanyes | 19/12/2026 20:44 | 6a1429b2 | e2e nova | [A comprovar] |
 | [T-DX-332](T-DX-332.md) | Cobraments: «Remeses i retornats» i «Mandats i campanya» passen a pestanyes | 19/12/2026 21:43 | 4d6069cd | e2e nova | [A comprovar] |
 | [T-DX-333](T-DX-333.md) | Web pública: pàgines, ajuda i contacte passen a pestanyes | 19/12/2026 22:04 | bda6aba8 | e2e nova | [A comprovar] |
