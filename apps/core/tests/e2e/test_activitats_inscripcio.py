@@ -102,3 +102,47 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     expect(section.get_by_text("com a mínim 18 anys el dia que comença").first).to_be_visible()
     review("inscripcio-presencial-massa-jove")
     assert not Enrolment.objects.filter(activity=young).exists()
+
+
+def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactional_db, review):
+    """ENC-013 (P-1203 = A): a la fitxa, primer es busca la persona; una sòcia que ja existeix
+    s'inscriu amb el preu de soci i no se'n crea cap persona nova."""
+    from apps.activities.tests.helpers import a_member
+    from apps.core.models import Person
+
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = services.create_outing(
+        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        title="Sortida inventada per a socis", starts_on=datetime.date(2027, 6, 14),
+        ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
+        registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
+        price_member_cents=4500, price_non_member_cents=6000, open_to_non_members=False,
+        meeting_point="Port inventat", place=catalogue.create_place(by=manager, name="Cala"),
+    )  # fmt: skip
+    states.publish(outing, by=manager)
+    member = a_member("Martina", account=False)
+    people = Person.objects.count()
+
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
+    expect(page.get_by_role("heading", name="Inscripció presencial d'un convidat")).to_have_count(0)
+    sp = page.get_by_role("group", name="Persona")
+    expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
+    sp.get_by_label("Nom o número de soci").fill("mart")
+    option = sp.get_by_role("button", name=re.compile("Martina Prova"))
+    expect(option).to_be_visible()
+    review("inscripcio-persona-cerca")
+    option.click()
+    expect(sp.get_by_role("button", name=re.compile("^Treu"))).to_be_focused()
+    page.get_by_role("button", name="Inscriu la persona").click()
+    expect(page.get_by_text("Inscripció feta.")).to_be_visible()
+    review("inscripcio-persona-feta")
+    row = Enrolment.objects.get(activity=outing)
+    assert row.person == member and row.price_kind == Enrolment.PriceKind.MEMBER
+    assert Person.objects.count() == people
+
+    # Sense triar ningú, el missatge i cap inscripció de més.
+    page.get_by_role("button", name="Inscriu la persona").click()
+    expect(page.get_by_text("Tria la persona de la llista de la cerca.")).to_be_visible()
+    review("inscripcio-persona-sense-triar")
+    assert Enrolment.objects.filter(activity=outing).count() == 1
