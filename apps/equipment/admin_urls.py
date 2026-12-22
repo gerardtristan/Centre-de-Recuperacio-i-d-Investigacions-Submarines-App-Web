@@ -57,6 +57,11 @@ urlpatterns = [
         name="equipment_typical_owner",
     ),  # ENC-022 (b)
     path(
+        "material/material-tipic-activitat/<int:pk>/",
+        views_typical.activity_typical_view,
+        name="equipment_activity_typical",
+    ),  # ENC-036
+    path(
         "material/centres/preu-base/",
         views.centre_prices_view,
         name="equipment_centre_prices",

@@ -1946,6 +1946,17 @@ noves:
       B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
       adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
     data: 2026-12-22
+  P-1072:
+    opcions:
+      A: "Res: el cost previst queda com es va calcular en crear l'activitat, i qui el pot editar el corregeix a mà (el que hi ha construït)."
+      B: "Es torna a calcular sol cada vegada que canvia la llista, si ningú no l'ha canviat a mà. Queda al registre."
+      C: "Com A, i la fitxa de l'activitat avisa que el material ha canviat i porta un botó per tornar-lo a calcular."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      El previst entra al marge: B el canviaria sense que ningú ho decidís. C ho deixa a qui ja el pot editar i evita
+      que quedi vell sense que ningú ho sàpiga.
+    data: 2026-12-22
   P-1053:
     opcions:
       A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."

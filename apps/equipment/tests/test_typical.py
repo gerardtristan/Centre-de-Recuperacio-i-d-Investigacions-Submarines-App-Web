@@ -57,9 +57,8 @@ def test_en_crear_l_activitat_es_copia_la_plantilla(manager, place):
 def test_ca_m03_10_la_copia_te_el_material_de_l_original(manager, place):
     typical.set_template_line(kind("Neoprè"), 1, by=manager, outing_type=dive())
     original = Activity.objects.create(**outing_data(place))
-    typical.set_activity_line(original, kind("Jaquet"), 1, by=manager)
-    typical.set_activity_line(original, kind("Neoprè"), 0, by=manager)  # treu la línia
-    assert typical.set_activity_line(original, kind("Aletes"), 0, by=manager) is None
+    changes = {kind("Jaquet"): 1, kind("Neoprè"): 0, kind("Aletes"): 0}  # amb zero, es treu
+    typical.set_activity_lines(original, changes, by=manager)
     copy = Activity.objects.create(**outing_data(place))  # en crear-la, la plantilla
     extensions.activity_duplicated.send(sender=Activity, original=original, copy=copy, by=manager)
     assert lines(copy) == {("Jaquet", 1)}
@@ -106,7 +105,7 @@ def test_sense_mt5_no_es_toca(make_admin, place):  # noqa: F811
         typical.set_template_line(kind("Aletes"), 1, by=secretary, outing_type=dive())
     activity = Activity.objects.create(**outing_data(place))
     with pytest.raises(Http404):
-        typical.set_activity_line(activity, kind("Aletes"), 1, by=secretary)
+        typical.set_activity_lines(activity, {kind("Aletes"): 1}, by=secretary)
 
 
 def test_access_nomes_amb_un_codi_del_cataleg(make_admin):  # noqa: F811

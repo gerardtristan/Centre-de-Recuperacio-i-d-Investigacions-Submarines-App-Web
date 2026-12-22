@@ -1,24 +1,29 @@
-"""Material típic per fitxa del catàleg o tipus de sortida (ENC-022 b; T-M03-06; RN-M03-17; MT5).
-La plantilla és el que fa servir cada participant: una activitat nova la copia i la inscripció en
-pregunta el material (C-81). Les activitats ja creades no canvien. Sense MT5, «no trobat»; el servei
-`typical.set_template_line` ho torna a comprovar i deixa el registre amb el valor anterior."""
+"""Material típic per fitxa del catàleg o tipus de sortida (ENC-022 b) i d'una activitat concreta
+(ENC-036) (T-M03-06; RN-M03-17; MT5). La plantilla és el que fa servir cada participant: una
+activitat nova la copia i la inscripció en pregunta el material (C-81). Una activitat amb llista
+pròpia no canvia amb la plantilla; sense, la segueix. Sense MT5, «no trobat»; els serveis de
+`typical` ho tornen a comprovar i deixen el registre amb el valor anterior."""
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.activities.models import OutingType, TrainingCatalogueEntry
-from apps.core.permissions import require_perm
+from apps.activities import states
+from apps.activities.models import Activity, OutingType, TrainingCatalogueEntry
+from apps.activities.permissions import MANAGE
+from apps.core.permissions import has_perm, require_perm
 
 from . import typical
 from .access import TYPICAL, allowed
-from .models import EquipmentType, TypicalEquipmentTemplate
+from .models import ActivityTypicalEquipment, EquipmentType, TypicalEquipmentTemplate
 
 OWNERS = {
     "fitxa": ("catalogue_entry", TrainingCatalogueEntry),
@@ -41,6 +46,29 @@ def _lines(owner_field) -> dict:
     return by_owner
 
 
+def _activity_rows() -> list[dict]:
+    """Les activitats que encara es poden canviar i no han passat, amb la seva llista o, si no en
+    tenen, la de la plantilla (com `typical.lines_for`, sense una consulta per activitat)."""
+    activities = Activity.objects.filter(
+        status__in=states.EDITABLE_STATUSES, ends_on__gte=timezone.localdate()
+    ).order_by("starts_on", "title")
+    own = {}
+    lines = ActivityTypicalEquipment.objects.filter(activity__in=activities)
+    for line in lines.select_related("equipment_type").order_by("equipment_type__name"):
+        own.setdefault(line.activity_id, []).append(line)
+    by_entry, by_type = _lines("catalogue_entry"), _lines("outing_type")
+    return [
+        {
+            "activity": a,
+            "own": a.pk in own,
+            "lines": own.get(a.pk)
+            or by_entry.get(a.catalogue_entry_id)
+            or by_type.get(a.outing_type_id, []),
+        }
+        for a in activities
+    ]
+
+
 @never_cache
 @require_http_methods(["GET"])
 def typical_view(request):
@@ -52,15 +80,16 @@ def typical_view(request):
             {"owner": o, "lines": lines.get(o.pk, [])} for o in model.objects.filter(active=True)
         ]
         groups.append({"kind": kind, "rows": rows})
-    return render(request, "equipment/typical.html", {"groups": groups})
+    context = {"groups": groups, "activities": _activity_rows()}
+    return render(request, "equipment/typical.html", context)
 
 
 class TemplateForm(forms.Form):
-    """Una quantitat per participant per a cada tipus actiu; 0 o buit, cap."""
+    """Una quantitat per participant per a cada tipus actiu o ja a la llista; 0 o buit, cap."""
 
     def __init__(self, *args, current, **kwargs):
         super().__init__(*args, **kwargs)
-        for kind in EquipmentType.objects.filter(active=True):
+        for kind in EquipmentType.objects.filter(Q(active=True) | Q(pk__in=current)):
             field = forms.IntegerField(
                 label=kind.name, required=False, min_value=0, max_value=100,
                 initial=current.get(kind.pk, 0),
@@ -103,3 +132,40 @@ def typical_owner_view(request, owner, owner_id):
             return response
     context = {"owner": owner, "target": target, "form": form, "can_edit": can_edit}
     return render(request, "equipment/typical_owner.html", context)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def activity_typical_view(request, pk):
+    """La llista d'una activitat concreta (ENC-036). Sense llista pròpia, el formulari surt amb la
+    plantilla i desar-lo la copia a l'activitat."""
+    activity = get_object_or_404(
+        Activity.objects.select_related("catalogue_entry", "outing_type"), pk=pk
+    )
+    post = request.POST if request.method == "POST" else None
+    require_perm(request, TYPICAL, activity, write=post is not None)
+    current = {kind.pk: quantity for kind, quantity in typical.lines_for(activity)}
+    form = TemplateForm(post, current=current)
+    if form.is_valid():
+        quantities = {form.fields[n].kind: q or 0 for n, q in form.cleaned_data.items()}
+        try:
+            typical.set_activity_lines(activity, quantities, by=request.user)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Material típic de l'activitat desat."))
+            response = redirect("administration:equipment_activity_typical", activity.pk)
+            response.status_code = 303
+            return response
+    editable = states.is_editable(activity)
+    context = {
+        "activity": activity,
+        "form": form,
+        "own": ActivityTypicalEquipment.objects.filter(activity=activity).exists(),
+        "template_owner": activity.catalogue_entry or activity.outing_type,
+        "has_lines": bool(current),
+        "not_editable": "" if editable else typical.NOT_EDITABLE,
+        "can_edit": editable and allowed(request.user, TYPICAL, activity),
+        "activity_link": has_perm(request.user, MANAGE, activity),
+    }
+    return render(request, "equipment/typical_activity.html", context)

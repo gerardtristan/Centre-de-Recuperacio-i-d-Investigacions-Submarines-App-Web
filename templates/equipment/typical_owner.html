@@ -1,12 +1,12 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-022 (b): la plantilla de material típic d'una fitxa del catàleg o d'un tipus de sortida (T-M03-06; MT5). Sense MT5, «no trobat»; el formulari surt només amb MT5 d'edició i el servidor i el servei ho tornen a comprovar. Una quantitat per participant per tipus (0 o buit, cap); cada canvi va al registre amb el valor anterior. Les activitats ja creades no canvien. #}
+{# ENC-022 (b): la plantilla de material típic d'una fitxa del catàleg o d'un tipus de sortida (T-M03-06; MT5). Sense MT5, «no trobat»; el formulari surt només amb MT5 d'edició i el servidor i el servei ho tornen a comprovar. Una quantitat per participant per tipus (0 o buit, cap); cada canvi va al registre amb el valor anterior. Les activitats amb llista pròpia no canvien; les que no en tenen segueixen la plantilla. #}
 {% block title %}{{ target.name }} · {% translate "Material típic" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% if owner == "fitxa" %}{% translate "Material típic · Fitxa del catàleg" %}{% else %}{% translate "Material típic · Tipus de sortida" %}{% endif %}</p>
     <h1>{{ target.name }}</h1>
-    <p class="text-2">{% translate "Quantes peces de cada tipus fa servir un participant. Zero o buit vol dir cap. Només les activitats noves el copien." %}</p>
+    <p class="text-2">{% translate "Quantes peces de cada tipus fa servir un participant. Zero o buit vol dir cap. Les activitats noves el copien; una activitat amb llista pròpia no canvia." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
   <form class="formulari" method="post" novalidate>
