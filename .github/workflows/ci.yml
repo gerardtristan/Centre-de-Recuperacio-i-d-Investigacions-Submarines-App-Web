@@ -71,7 +71,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Proves i cobertura
         if: needs.abast.outputs.docs_only != 'true'
-        run: pytest -n 4 --dist worksteal --cov --cov-report=
+        run: pytest -n 4 --dist worksteal --durations=40 --cov --cov-report=
       - name: Dades de cobertura d'aquesta part
         if: needs.abast.outputs.docs_only != 'true'
         uses: actions/upload-artifact@v4
@@ -216,7 +216,7 @@ jobs:
         run: python -m playwright install --with-deps chromium-headless-shell firefox webkit
       - name: Proves e2e
         if: needs.abast.outputs.docs_only != 'true'
-        run: pytest -m e2e -n 4 --dist worksteal apps/core/tests/e2e
+        run: pytest -m e2e -n 4 --dist worksteal --durations=40 apps/core/tests/e2e
       - name: Proves e2e que llegeixen docs/ (només PR de documentació, decisió 124)
         if: needs.abast.outputs.docs_only == 'true'
         # Codi 5: cap prova e2e a la llista, res a passar.
