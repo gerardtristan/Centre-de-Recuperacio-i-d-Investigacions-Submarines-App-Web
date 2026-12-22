@@ -2001,6 +2001,18 @@ noves:
       El butlletí parla sobretot d'activitats: qui marca la casella espera no rebre'l més. Si algú el vol tornar a rebre,
       s'hi subscriu amb un clic des del seu compte; enviar-lo a qui ha dit que no és pitjor.
     data: 2026-12-22
+  P-1077:
+    opcions:
+      A: "Sis anys des que el mandat deixa de valer, com la resta de registres econòmics. Després es destrueixen l'IBAN i el nom del titular; la referència i les dates es queden."
+      B: "L'IBAN, 14 mesos (els 13 per reclamar un rebut i un de marge); el nom del titular, sis anys."
+      C: "Tots dos, 14 mesos."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Segueix el termini que ja vas aprovar per als registres econòmics i no demana cap ajust nou. Amb B i C el club
+      guarda menys temps un compte bancari, però pot quedar-se sense la prova del mandat si algú reclama més tard. Cal
+      confirmar-ho amb el banc [A verificar].
+    data: 2026-12-22
   P-1053:
     opcions:
       A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."
