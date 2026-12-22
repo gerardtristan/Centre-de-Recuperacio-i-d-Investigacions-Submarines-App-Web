@@ -568,6 +568,12 @@ MAP = {
         "static/js/selector-persones.js",
         "templates/previews/selector_persones.html",
     ),
+    "test_carrega_inventari.py": (
+        "apps/equipment/imports.py",
+        "apps/equipment/inventory.py",
+        "apps/equipment/views_imports.py",
+        "templates/equipment/load.html",
+    ),
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",
         "templates/activities/environment_results.html",
