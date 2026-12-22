@@ -28,7 +28,7 @@ def test_a_template_makes_the_enrolment_ask_for_material(
     page.goto(f"{live_server.url}{reverse('administration:equipment_typical')}")
     expect(page.get_by_role("heading", name="Material típic", level=1)).to_be_visible()
     review("material-tipic")
-    page.get_by_role("link", name="Material típic de Immersió").click()
+    page.get_by_role("link", name="Immersió").click()
     page.get_by_label("Jaquet").fill("1")
     page.get_by_label("Ampolla").fill("1")
     review("material-tipic-immersio")
