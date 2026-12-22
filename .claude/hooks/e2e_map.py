@@ -680,6 +680,8 @@ MAP = {
         "templates/margins/report.html",
     ),
     "test_primera_estrella.py": (
+        "apps/activities/catalogue.py",
+        "apps/activities/forms.py",
         "apps/activities/views/admin_filings.py",
         "apps/activities/filings.py",
         "templates/activities/filings.html",

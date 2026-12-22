@@ -59,6 +59,7 @@ EDITABLE_FIELDS = (
     "name",
     "level",
     "level_note",
+    "official_level",
     "description",
     "default_places",
     "open_to_non_members",
@@ -129,6 +130,24 @@ def _level(value, current=None):
     return value
 
 
+def official_levels():
+    """Els nivells que es poden tramitar: els actius de l'agència de destinació (VC-55). Els
+    altres no es podrien marcar mai com a fets (`filings.mark_done`)."""
+    target = target_agency()
+    levels = CertificationLevel.objects.filter(active=True)
+    return levels.filter(agency=target) if target else levels.none()
+
+
+def _official_level(value, current=None):
+    """RN-M02-52: el nivell que es tramita quan l'alumne queda apte (o el que la fitxa ja tenia)."""
+    value = _level(value, current)
+    if value is not None and value != current and value not in official_levels():
+        raise ValidationError(
+            _("El nivell oficial ha de ser de l'agència de destinació de les homologacions.")
+        )
+    return value
+
+
 def _places(value) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValidationError(_("Les places han de ser un enter més gran que zero."))
@@ -148,6 +167,7 @@ def create_entry(
     reinforcement_price_cents=None,
     level=None,
     level_note="",
+    official_level=None,
     description="",
     requirements="",
     open_to_non_members=False,
@@ -170,6 +190,7 @@ def create_entry(
         name=name,
         level=_level(level),
         level_note=(level_note or "").strip(),
+        official_level=_official_level(official_level),
         description=description or "",
         requirements=requirements or "",
         default_places=_places(default_places),
@@ -232,6 +253,8 @@ def update_entry(entry, *, by, request=None, **fields) -> list[str]:
     for name in ("level", "min_level"):
         if name in fields:
             fields[name] = _level(fields[name], getattr(locked, name))
+    if "official_level" in fields:
+        fields["official_level"] = _official_level(fields["official_level"], locked.official_level)
     if "licence_required" in fields:
         fields["licence_required"] = bool(fields["licence_required"])
     if "department" in fields and not getattr(fields["department"], "active", False):

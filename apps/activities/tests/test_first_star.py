@@ -10,7 +10,7 @@ from django.db import IntegrityError, transaction
 from django.http import Http404
 
 from apps.activities import catalogue, certificates, filings
-from apps.activities.models import CertificationFiling, CourseOutcome, TrainingCatalogueEntry
+from apps.activities.models import CertificationFiling, CourseOutcome
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences.models import Licence, LicenceType, ValidityRule
@@ -24,10 +24,11 @@ O = CourseOutcome.Result  # noqa: E741
 
 
 def with_official_level(course):  # noqa: F811
-    star = catalogue.create_level(by=course.manager, name="Una estrella (inventat)", rank=20)
-    TrainingCatalogueEntry.objects.filter(pk=course.activity.catalogue_entry_id).update(
-        official_level=star
-    )
+    star = catalogue.create_level(
+        by=course.manager, name="Una estrella (inventat)", rank=20,
+        agency=catalogue.target_agency(),
+    )  # fmt: skip
+    catalogue.update_entry(course.activity.catalogue_entry, by=course.manager, official_level=star)
     return star
 
 

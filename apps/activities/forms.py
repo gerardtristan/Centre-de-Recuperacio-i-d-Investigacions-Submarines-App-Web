@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import persons
+from apps.core import business_settings, persons
 from apps.core.charges import euros
 from apps.core.models import Department, Person
 from apps.core.permissions import accounts_with_perm
@@ -528,6 +528,14 @@ class EntryForm(forms.ModelForm):
                 CertificationLevel.objects.filter(active=True), CertificationLevel,
                 entry and getattr(entry, f"{name}_id"),
             ).order_by("rank")  # fmt: skip
+        official = self.fields["official_level"]  # RN-M02-52
+        official.queryset = _keep(
+            catalogue.official_levels(), CertificationLevel, entry and entry.official_level_id
+        ).order_by("rank")
+        official.help_text = _(
+            "Quan s'emet el certificat d'un apte, l'alumne surt a «Titulacions i llicències per "
+            "tramitar». Amb «Cap», no es tramita res. Només hi ha els nivells de %(agency)s."
+        ) % {"agency": business_settings.get(catalogue.TARGET_AGENCY_KEY)}
 
     def _post_clean(self):
         pass  # sense validar ni tocar el model: les regles són als serveis

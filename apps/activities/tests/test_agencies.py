@@ -13,10 +13,9 @@ from apps.activities.models import (
     CertificationAgency,
     CertificationLevel,
     DiverCertification,
-    TrainingCatalogueEntry,
 )
 from apps.core import business_settings
-from apps.core.models import Person, Role, Setting
+from apps.core.models import AuditEntry, Person, Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from conftest import CommittedDataTestCase
 
@@ -102,12 +101,41 @@ def test_source_federation_is_valid_and_others_are_not(manager):
         DiverCertification.objects.create(person=person, level=level, source="altre")
 
 
-def test_official_level_on_the_catalogue_entry(manager):
-    level = catalogue.create_level(by=manager, name="Primera estrella (inventada)", rank=10)
-    entry = an_entry(manager)
-    TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=level)
+def test_enc_047_the_official_level_is_set_and_changed_with_its_record(manager):
+    """RN-M02-52: es posa en crear la fitxa o després, i el registre en guarda el valor anterior."""
+    target = catalogue.target_agency()
+    star = catalogue.create_level(by=manager, name="Una estrella", rank=10, agency=target)
+    two = catalogue.create_level(by=manager, name="Dues estrelles", rank=20, agency=target)
+    entry = an_entry(manager, official_level=star)
+    assert entry.official_level == star
+    assert catalogue.update_entry(entry, by=manager, official_level=two) == ["official_level"]
+    change = AuditEntry.objects.get(action=catalogue.ENTRY_UPDATED, field="official_level")
+    assert (change.old_value, change.new_value) == (star.pk, two.pk)
+    assert change.actor_account_id == manager.pk
+    assert catalogue.update_entry(entry, by=manager, official_level=None) == ["official_level"]
     entry.refresh_from_db()
-    assert entry.official_level == level
+    assert entry.official_level is None
+
+
+def test_enc_047_only_active_levels_of_the_target_agency(manager):
+    """Els altres no es podrien marcar mai com a fets (`filings.mark_done`). El que la fitxa ja
+    tenia s'hi queda, encara que després es desactivi."""
+    target, padi = catalogue.target_agency(), CertificationAgency.objects.get(name="PADI")
+    star = catalogue.create_level(by=manager, name="Una estrella", rank=10, agency=target)
+    other = catalogue.create_level(by=manager, name="Open Water", rank=20, agency=padi)
+    no_agency = catalogue.create_level(by=manager, name="Sense agència", rank=30)
+    retired = catalogue.create_level(by=manager, name="Antic", rank=40, agency=target)
+    catalogue.set_active(retired, False, by=manager)
+    entry = an_entry(manager, official_level=star)
+    for wrong in (other, no_agency, retired):
+        with pytest.raises(ValidationError):
+            catalogue.update_entry(entry, by=manager, official_level=wrong)
+        with pytest.raises(ValidationError):
+            an_entry(manager, official_level=wrong)
+    catalogue.set_active(star, False, by=manager)
+    assert catalogue.update_entry(entry, by=manager, official_level=star) == []
+    entry.refresh_from_db()
+    assert entry.official_level == star
 
 
 class TestAgencyTextToForeignKey(CommittedDataTestCase):

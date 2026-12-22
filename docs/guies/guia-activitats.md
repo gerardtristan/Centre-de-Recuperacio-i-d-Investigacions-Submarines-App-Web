@@ -35,7 +35,8 @@ L'administrador pot canviar aquests permisos.
 1. Prem «Fitxa nova», omple el nom, les places per defecte, els preus i els requisits, i prem «Crea la fitxa».
 2. Per canviar-la, obre-la i prem «Desa les dades».
 3. Per canviar un preu, ves a «Preus nous», posa-hi la data i el motiu, i prem «Desa els preus». Les activitats ja creades conserven el seu preu.
-4. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
+4. Si el curs dona un nivell que s'ha de tramitar a la federació, com la primera estrella, tria'l a «Nivell oficial que es tramita». Quan s'emeti el certificat d'un alumne apte, la secretaria el veurà a «Titulacions i llicències per tramitar». Val també per als cursos ja creats d'aquesta fitxa. Si no surt cap nivell, crea'l abans a «Nivells de titulació», amb l'agència de la federació. Si el preu del curs ja inclou la primera llicència, marca-ho a «Preus nous».
+5. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
 
 A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions.
 
@@ -156,7 +157,7 @@ Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia
 2. «Descarrega el CSV per a la federació» i tramita-les fora de la plataforma.
 3. Obre la «Fitxa» i prem «Marca tramitada». Quan la federació respongui, «Marca feta», amb el número nou, o «Rebutja», amb el motiu.
 
-**Els aptes d'un curs amb titulació oficial:** a la mateixa pantalla, «Titulacions i llicències per tramitar» diu qui falta tramitar i a qui li cal llicència. Si el curs no la inclou, «Demana la primera llicència» la demana, amb el seu preu.
+**Els aptes d'un curs amb «Nivell oficial que es tramita»** (es tria a la fitxa del catàleg): a la mateixa pantalla, «Titulacions i llicències per tramitar» diu qui falta tramitar i a qui li cal llicència. Si el curs no la inclou, «Demana la primera llicència» la demana, amb el seu preu.
 
 **Encara no actiu:** la foto del carnet de titulació, cobrar les tramitacions i «Importació de titulacions», que només es farà amb la plataforma en producció.
 

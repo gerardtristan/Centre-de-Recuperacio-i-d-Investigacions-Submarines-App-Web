@@ -157,8 +157,10 @@ def test_t_m02_50b_ac28_sees_the_field_with_the_proposal_and_saves_it(client_of,
     client = client_of(manager)
     form = client.get(detail(entry)).context["price_form"]
     assert form.fields["includes_first_licence"].initial is False
-    star = catalogue.create_level(by=manager, name="Una estrella (inventat)", rank=20)
-    TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=star)
+    star = catalogue.create_level(
+        by=manager, name="Una estrella (inventat)", rank=20, agency=catalogue.target_agency()
+    )
+    catalogue.update_entry(entry, by=manager, official_level=star)
     form = client.get(detail(entry)).context["price_form"]
     assert form.fields["includes_first_licence"].initial is True
     tomorrow = (timezone.localdate() + datetime.timedelta(days=1)).isoformat()
@@ -271,3 +273,42 @@ def test_enc_045_agencies_are_added_and_deactivated_on_the_catalogue_page(
     assert "És l'agència de destinació" in html.unescape(response.content.decode())
     target.refresh_from_db()
     assert target.active
+
+
+def test_enc_047_the_official_level_is_chosen_on_the_entry_forms(client_of, manager, make_admin):  # noqa: F811
+    """RN-M02-52: la fitxa nova i la d'edició deixen triar el nivell que es tramita, només entre
+    els de l'agència de destinació; sense AC6, res."""
+    star = catalogue.create_level(
+        by=manager, name="Una estrella (inventat)", rank=10, agency=catalogue.target_agency()
+    )
+    padi = catalogue.create_level(
+        by=manager, name="Open Water (inventat)", rank=20,
+        agency=CertificationAgency.objects.get(name="PADI"),
+    )  # fmt: skip
+    data = {
+        "kind": "course", "name": "Curs d'una estrella", "default_places": "6",
+        "price_member_cents": "45", "price_non_member_cents": "60",
+        "department": general().pk, "official_level": star.pk,
+    }  # fmt: skip
+    client = client_of(manager)
+    page = html.unescape(main_of(client.get(ADD).content.decode()))
+    select = re.search(r'<select[^>]*name="official_level".*?</select>', page, re.S).group()
+    assert star.name in select and padi.name not in select
+    assert "«Titulacions i llicències per tramitar»" in page and "els nivells de FECDAS" in page
+    assert client.post(ADD, data).status_code == 303
+    entry = TrainingCatalogueEntry.objects.get()
+    assert entry.official_level == star
+
+    form = client.get(detail(entry)).context["entry_form"]
+    saved = {n: form[n].value() for n in form.fields if form[n].value() not in (None, False)}
+    assert saved["official_level"] == star.pk
+    edit = {**saved, "desa_fitxa": "1"}
+    assert client.post(detail(entry), {**edit, "official_level": padi.pk}).status_code == 200
+    other = client_of(make_admin(R.SECRETARY))
+    assert other.post(detail(entry), {**edit, "official_level": ""}).status_code == 404
+    entry.refresh_from_db()
+    assert entry.official_level == star
+    client = client_of(manager)
+    assert client.post(detail(entry), {**edit, "official_level": ""}).status_code == 303
+    entry.refresh_from_db()
+    assert entry.official_level is None
