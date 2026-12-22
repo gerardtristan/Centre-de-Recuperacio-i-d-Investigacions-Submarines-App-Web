@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` af690baa (22/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` a9f4f8b9 (22/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -20,12 +20,12 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Qui:** El sistema (servei comú; el criden les quotes, les inscripcions, les llicències i els carnets físics).
 - **On:** Sense pantalla pròpia (`apps/core/charges.py`).
 - **Entra i surt:** entra la persona, el tipus, l'import en cèntims, el concepte i el departament (les quotes van sempre a «General / Quotes de socis»); surt el càrrec pendent i, quan es paga, el pagament amb el mètode i l'origen. També canvia l'import d'un càrrec pendent sense pagaments, amb motiu.
-- **Estats:** càrrec pendent → pagat (proveïdor, conciliació o decisió del tresorer; el pagament a mà a B-16) → retornat (B-30) o anul·lat (devolució total, B-33); pendent → anul·lat amb motiu; pagat → pendent només per desfer una transferència conciliada (B-50); retornat → pendent només per reintent o alternativa (B-32). Un pagament no s'esborra: s'anul·la amb una fila nova i motiu.
+- **Estats:** càrrec pendent → pagat (proveïdor, conciliació o decisió del tresorer; el pagament a mà a B-16) → retornat (B-30) o anul·lat (devolució total, B-33); pendent → anul·lat amb motiu; pagat → pendent només per desfer una transferència conciliada (B-50) o anul·lar un pagament registrat a mà (B-56, apagada); retornat → pendent només per reintent o alternativa (B-32). Un pagament no s'esborra: s'anul·la amb una fila nova i motiu.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `charges.created`, `charges.status_changed`, `charges.amount_changed`, `charges.payment_cancelled`.
 - **Estat:** sense pantalla (servei fet).
-- **Depèn de:** B-53 (departaments); B-54 (centres de cost). Els càrrecs els creen els altres mòduls: A-45, A-61, A-66 i A-83 (quotes, suplement i carnet físic), C-21, C-23, C-39, C-47, C-61, C-64 i C-85 (inscripcions, reforços, tramitacions, llicències i lloguer).
+- **Depèn de:** B-53 (departaments); B-54 (centres de cost). Els càrrecs els creen els altres mòduls: A-45, A-61, A-66 i A-83 (quotes, suplement i carnet físic), C-21, C-23, C-39, C-47, C-61, C-64 i C-85 (inscripcions, reforços, tramitacions, llicències i lloguer). B-56 (el torna a pendent).
 - **Alimenta:** B-02; B-03; B-04; B-05; B-16; A (Quotes); C (Inscripcions; Llicències); A (Carnet físic); B-33.
 
 <a id="b-02"></a>
@@ -91,13 +91,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El sistema l'emet; el pagador (soci, no soci o convidat) el consulta.
 - **On:** Pantalla de pagament → «Veure el rebut» (`/socis/pagaments/<intent>/rebut/`; convidat: `/pagaments/convidat/rebut/`). El PDF el fa el navegador.
-- **Entra i surt:** surt el rebut numerat `R-AAAA-NNNNNN` (correlatiu per any, sense forats), a la mateixa transacció que el pagament; per a transferències i pagaments a mà, en desar el pagament. Una devolució total l'anul·la amb una nota; no s'esborra.
-- **Estats:** rebut vigent → anul·lat (devolució total, retornat o transferència desfeta).
+- **Entra i surt:** surt el rebut numerat `R-AAAA-NNNNNN` (correlatiu per any, sense forats), a la mateixa transacció que el pagament; per a transferències i pagaments a mà, en desar el pagament. Una devolució total l'anul·la amb una nota, i anul·lar un pagament a mà (B-56), també; no s'esborra.
+- **Estats:** rebut vigent → anul·lat (devolució total, retornat, transferència desfeta o pagament a mà anul·lat).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** plantilla `pagament-confirmat` al pagador.
 - **Registre d'activitat:** `payments.receipt_cancelled`; `payments.transfer_receipt_pending` si el càrrec queda pagat sense rebut.
 - **Estat:** funciona.
-- **Depèn de:** B-07; B-16; B-29; B-47.
+- **Depèn de:** B-07; B-16; B-29; B-47; B-56 (l'anul·la).
 - **Alimenta:** B-12 (transferències sense rebut).
 
 <a id="b-07"></a>
@@ -177,14 +177,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (B6, veure i editar). El nom del pagador, només a qui té P4 (llistat de socis).
 - **On:** Cobraments → Pagaments (`/gestio/pagaments/`).
-- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut i càrrecs a revisar sense intent (targeta guardada). Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà»; i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895).
+- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut i càrrecs a revisar sense intent (targeta guardada). Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà»; i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895) i, si es va registrar a mà, «Anul·la el pagament a mà» (B-56, només amb M14 i amb l'interruptor encès; des de la #953).
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona (les dades d'intents i notificacions, del proveïdor de proves).
 - **Depèn de:** B-07; B-08; B-09; B-06; B-26.
-- **Alimenta:** B-13; B-14; B-16; B-15; B-33.
+- **Alimenta:** B-13; B-14; B-16; B-15; B-33; B-56.
 
 <a id="b-13"></a>
 ### B-13 · Decidir un pagament o un càrrec «a revisar»
@@ -240,7 +240,21 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `charges.status_changed`, `treasury.income_recorded`.
 - **Estat:** funciona.
 - **Depèn de:** B-01; B-55 (comptes); A (Fitxa del soci; Quotes); B-12.
-- **Alimenta:** B-02; B-06; B-37.
+- **Alimenta:** B-02; B-06; B-37; B-56 (corregir-lo).
+
+<a id="b-56"></a>
+### B-56 · Anul·lar amb motiu un pagament registrat a mà
+
+- **Qui:** Tresorer (M14, veure i editar); si és una quota, també P10. Ningú no anul·la el pagament d'un càrrec seu.
+- **On:** Cobraments → Pagaments, a la fila d'un pagament a mà pagat → «Anul·la el pagament a mà» (`/gestio/pagaments/<intent>/anulla/`).
+- **Entra i surt:** entra el motiu (obligatori); surt tot alhora o res: el càrrec torna a estar pendent, el pagament i el rebut queden anul·lats i l'ingrés es compensa amb un contramoviment. No s'edita ni s'esborra res. No es pot si el pagament té una devolució viva. Si és una quota, el soci i el carnet no canvien sols: qui edita les quotes rep un correu.
+- **Estats:** càrrec pagat → pendent; pagament i rebut vigents → anul·lats.
+- **Ajustos i interruptors:** `payments.manual_payment_correction_enabled` (apagat; l'encenen el Tresorer o l'Administrador, AJ5b-17).
+- **Avisos i correus:** `avis-quota-tresorer`, amb un text propi, si és una quota. Cap correu al pagador.
+- **Registre d'activitat:** `charges.payment_cancelled`, `charges.status_changed`, `treasury.movement_reversed`, `payments.receipt_cancelled` i, si és una quota, `members.fee.treasurer_notified`.
+- **Estat:** apagada (interruptor `payments.manual_payment_correction_enabled`, espera P-333).
+- **Depèn de:** B-12; B-16.
+- **Alimenta:** B-01; B-06; B-37; A-78 (avís al tresorer).
 
 ## Mètode de pagament i mandats
 
@@ -543,7 +557,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** B-42; B-40; B-41; B-39; D (Despeses; Altres ingressos); B-33.
+- **Depèn de:** B-42; B-40; B-41; B-39; B-56 (contramoviment); D (Despeses; Altres ingressos); B-33.
 - **Alimenta:** B-36; B-38; B-49; D (Marge real; Informes per departament; Factures).
 
 <a id="b-38"></a>
@@ -565,7 +579,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (T5, veure i editar).
 - **On:** Tresoreria → Moviments → moviment → «Anul·la» (`/gestio/tresoreria/moviments/<id>/anulla/`).
-- **Entra i surt:** entra el motiu; en dos passos. Surt un contramoviment de sentit contrari; l'original no es toca. Els ingressos de cobrament no s'anul·len així (es corregeixen amb una devolució o desfent la conciliació); un període tancat no admet moviments.
+- **Entra i surt:** entra el motiu; en dos passos. Surt un contramoviment de sentit contrari; l'original no es toca. Els ingressos de cobrament no s'anul·len així (es corregeixen amb una devolució, desfent la conciliació o, si es van registrar a mà, amb B-56, apagada); un període tancat no admet moviments.
 - **Estats:** moviment vigent → anul·lat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -809,6 +823,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Quota pagada: dues vies.** L'activació del soci i el carnet en pagar una quota no passen per `charge.paid` sinó per una crida directa a `members.on_fee_paid` des de quatre punts del codi (`processing.pay`, que fan servir la notificació i les decisions del tresorer; el pagament a mà; la conciliació; i la remesa). Funciona, però si s'afegeix un camí de pagament nou s'ha de recordar de cridar-la.
 - **Els esdeveniments `enrolment.cancelled` i `activity.cancelled`** existeixen però cap app no s'hi subscriu; les propostes de devolució es creen directament a les activitats.
 - **Pagament a mà d'una inscripció o una llicència.** Només s'hi arriba des de la fitxa del soci (quotes) o des de Cobraments → Pagaments quan el càrrec hi surt; des d'una activitat o una llicència no hi ha cap enllaç ([MAN-38](../mancances.md#millora), [ENC-027](../encarrecs.md#enc-027)).
+- **Corregir un pagament a mà.** Des de la #953 (ENC-017) es pot anul·lar amb motiu ([B-56](#b-56)), però és apagat fins que el tresorer respongui la P-333. Mentrestant, un pagament registrat a mà per error només es pot corregir amb una devolució ([MAN-18](../mancances.md#important)).
 - **El rebut de la transferència i del pagament a mà** surt d'un senyal en desar el pagament, no de `charge.paid` (P-246, resposta A: es queda així).
 - **Menú.** L'Administrador no té «Remeses» (B3 és protegit, només el Tresorer) ni «Extracte bancari» (M9, comença sense); la conciliació la veu (T1) però no la pot confirmar (T4). És coherent amb la matriu, però vol dir que si el tresorer falta, ningú no pot fer remeses ni importar l'extracte fins que l'administrador hi doni permís (B3 no es pot donar a ningú més).
 - **Interruptors i entorn de proves.** `MANDATE_SIGNING_ENABLED` és encès en local i al servidor de proves (`dev.py`, `staging.py`), de manera que a la demo la signatura i la campanya funcionen encara que a producció estiguin apagades. La transferència només s'ofereix si hi ha `CLUB_IBAN_TRANSFERENCIES`, que no té cap valor per defecte.
