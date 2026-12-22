@@ -28,8 +28,8 @@ i un motiu (T-M00-04).
 
 **Termini de conservació (CA-19.5, RN-90; decisions 085, G-1, i 115; Q-14, P-412).** Les dades
 bloquejades es destrueixen quan han passat els anys de l'ajust `core.locked_data_retention_years`
-(6) des del 31/12 de l'any de l'últim registre econòmic de la persona (càrrec creat o pagament
-fet), no des de l'esborrat. Ho fa cada dia la tasca `core.destroy_expired_locked_data`
+(6) des del 31/12 de l'any de l'últim registre econòmic de la persona (càrrec creat, pagament fet
+o factura emesa), no des de l'esborrat. Ho fa cada dia la tasca `core.destroy_expired_locked_data`
 (`locked_data.destroy_expired`), amb una entrada al registre amb la referència. L'ajust no baixa
 del mínim legal (6 anys, Codi de comerç, art. 30): un canvi des de l'app no pot destruir dades
 abans d'hora.

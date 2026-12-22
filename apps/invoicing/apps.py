@@ -34,7 +34,8 @@ class InvoicingConfig(AppConfig):
             ),
         )
         # El PDF d'una persona esborrada no s'obre sense M13 i motiu (P-1045 B, decisió 128).
-        from apps.core import files
+        from apps.core import files, locked_data
         from apps.core.models import PrivateFile
 
         files.register_access_guard(PrivateFile.Kind.ISSUED_INVOICE, privacy.pdf_can_open)
+        locked_data.register_record_date(privacy.last_issued_on)  # ENC-041: el termini legal
