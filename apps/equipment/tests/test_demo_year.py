@@ -1,0 +1,122 @@
+"""Material del conjunt «any» (docs/guies/dades-demo-any.md, 12), amb una sola càrrega."""
+
+import datetime
+from collections import Counter
+
+import pytest
+from django.db import transaction
+from django.utils import timezone
+
+from apps.activities import demo_year_outings as outings_year
+from apps.activities.models import OutingType
+from apps.activities.tests.test_demo_year import APPS, PASSWORD, SECRET, TODAY
+from apps.core import demo_year
+from apps.core.models import AuditEntry, Notice
+from apps.equipment import handover
+from apps.equipment.models import (
+    EquipmentAssignment,
+    EquipmentItem,
+    EquipmentNeed,
+    EquipmentReview,
+    RentalList,
+    TypicalEquipmentTemplate,
+)
+from apps.margins.models import MarginSnapshot
+
+pytestmark = pytest.mark.django_db
+A = EquipmentAssignment.Status
+STATES = {"Disponible": "available", "En revisió": "in_review", "Donada de baixa": "retired"}
+
+
+@pytest.fixture(scope="module")
+def year(django_db_setup, django_db_blocker):
+    with django_db_blocker.unblock(), transaction.atomic():
+        year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
+        for app in (*APPS, outings_year):
+            app.plan(year)
+        year.run()
+        yield year
+        transaction.set_rollback(True)
+
+
+def test_les_77_peces_com_a_la_taula(year):
+    items = {item.code: item for item in EquipmentItem.objects.select_related("type")}
+    rows = demo_year.table("12.1")
+    assert len(items) == len(rows) == 77
+    for row in rows:
+        item = items[row["Codi"]]
+        due = item.next_review_on.strftime("%d/%m/%Y") if item.next_review_on else ""
+        assert (item.type.name, due) == (row["Tipus"], row["Propera revisió"][:10]), item.code
+        assert item.status == STATES[row["Estat"].split(":")[0]], item.code
+        assert item.purchase_cost_cents == demo_year.cents(row["Cost"])
+    assert items["PLO-06"].retired_reason == "Cinturó trencat"
+    assert (items["PLO-01"].notes, items["NEO-08"].size, items["AMQ-01"].litres) == (
+        "Joc 6 kg.", "XL", 15,
+    )  # fmt: skip
+
+
+def test_les_revisions(year):
+    done = EquipmentReview.objects.filter(result="ok")
+    assert Counter(done.values_list("kind", "done_on")) == {
+        ("visual_inspection", datetime.date(2025, 9, 9)): 6,
+        ("regulator_service", datetime.date(2025, 11, 20)): 6,
+        ("regulator_service", datetime.date(2026, 11, 18)): 4,
+    }
+    assert sum(row.cost_cents or 0 for row in done) == 6 * 4500
+    away = EquipmentReview.objects.filter(done_on=None).order_by("sent_on")
+    assert [(row.item.code, row.sent_on.day, row.notes) for row in away] == [
+        ("REG-06", 18, "Pèrdua a la segona etapa"), ("AMP-04", 1, ""),
+    ]  # fmt: skip
+    keeper = year.get("admin", "material-demo")
+    assert Notice.objects.filter(account=keeper, read_at=None).count() == 1
+
+
+def test_els_lots_tornen_el_mateix_dia_i_la_132_no_ha_tornat_dues_peces(year):
+    club = EquipmentAssignment.objects.filter(origin="club")
+    # Nou sessions de pràctica a cada curs, cinc lots de quatre peces, i vuit lots a les sortides.
+    assert club.count() == 2 * 9 * 5 * 4 + 8 * 4 + 2
+    # Els dies de pràctica que falten: el 143, un; el 151, dos.
+    assert Counter(club.values_list("status", flat=True)) == {
+        A.RETURNED: 392 - 3 * 4, A.NOT_USED: 3 * 4, A.DELIVERED: 2,
+    }  # fmt: skip
+    for row in club.filter(status=A.RETURNED):
+        assert timezone.localdate(row.delivered_at) == timezone.localdate(row.returned_at)
+    late = handover.unreturned(TODAY)
+    assert {row.item.code for row in late} == {"NEO-06", "ORD-02"}
+    assert {row.enrolment.person for row in late} == {year.get("person", "132")}
+
+
+def test_el_lloguer_al_centre_i_l_equip_propi(year):
+    rented = EquipmentAssignment.objects.filter(origin="rented")
+    assert [(r.cost_cents, r.participant_price_cents, r.status, r.charge) for r in rented] == [
+        (2200, 2500, A.RETURNED, None)
+    ] * 4
+    sent = {row.activity: timezone.localdate(row.sent_at) for row in RentalList.objects.all()}
+    assert sent == {
+        year.get("activity", "S12"): datetime.date(2026, 4, 29),
+        year.get("activity", "S21"): datetime.date(2026, 8, 19),
+    }
+    # Encara sense les despeses de l'apartat 13.2: 304 € cobrats menys els dos lloguers.
+    margin = MarginSnapshot.objects.get(activity=year.get("activity", "S12"))
+    assert margin.margin_cents == 30400 - 2 * 2200
+    own = EquipmentNeed.objects.filter(brings_own=True)
+    dive = own.filter(enrolment__activity=year.get("activity", "S11"))
+    assert dive.values("enrolment").distinct().count() == 8 - 2
+    assert not EquipmentNeed.objects.filter(brings_own=False).exists()
+
+
+def test_el_material_tipic(year):
+    lines = TypicalEquipmentTemplate.objects.all()
+    pool = lines.filter(catalogue_entry=year.get("entry", "BATEIG"))
+    sea = lines.filter(outing_type=OutingType.objects.get(name="Immersió"))
+    assert (pool.count(), sea.count()) == (8, 9)
+
+
+def test_el_registre_porta_la_data_dels_fets(year):
+    regulator = year.get("item", "REG-06")
+    entries = AuditEntry.objects.filter(
+        target_type="equipment.equipmentitem", target_id=str(regulator.pk), field="status"
+    )
+    assert [(timezone.localdate(e.created_at), e.new_value) for e in entries] == [
+        (datetime.date(2026, 11, 18), "in_review")
+    ]

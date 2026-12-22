@@ -118,7 +118,7 @@ def test_els_cobraments_dels_cursos_mes_a_mes(year):
 def test_l_assistencia_i_les_avaluacions(year):
     absent = Attendance.objects.filter(present=False)
     assert absent.count() == 3 + 1 + 3 + 1 + 1
-    held = {code: activities_year._sessions(code) for code in ("C01", "C12")}
+    held = {code: activities_year.course_sessions(code) for code in ("C01", "C12")}
     first = Attendance.objects.filter(enrolment__activity=year.get("activity", "C01"))
     assert first.count() == 19 * 5 == len(held["C01"]) * 5
     # Del C12, només les sessions que ja s'han fet.
