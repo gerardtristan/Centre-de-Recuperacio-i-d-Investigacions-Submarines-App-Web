@@ -9,7 +9,7 @@ case "${1:-web}" in
   web)
     python manage.py migrate --noinput
     # Només amb una base buida: si ja hi ha dades, `seed_demo_data` es nega i no toca res.
-    if python manage.py seed_demo_data; then
+    if python manage.py seed_demo_data --conjunt any; then
       python manage.py shell -c "import deploy.proves.credencials as c; c.envia()"
     else
       echo "La base ja té dades: no es carreguen dades inventades."

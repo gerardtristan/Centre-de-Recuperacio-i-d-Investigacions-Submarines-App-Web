@@ -7,9 +7,12 @@ import importlib
 
 import pytest
 from cryptography.fernet import Fernet
+from django.conf import settings
+from django.test import override_settings
 
 from apps.accounts.totp import DEMO_TOTP_SECRET
-from deploy.proves import genera_secrets
+from apps.core import demo_year
+from deploy.proves import credencials, genera_secrets
 
 
 @pytest.fixture
@@ -67,3 +70,29 @@ def test_generated_secrets_are_valid_and_compose_safe():
     assert len(totp) >= 32 and totp != DEMO_TOTP_SECRET
     base64.b32decode(totp)
     assert first["DATABASE_URL"] == f"postgres://cris:{first['POSTGRES_PASSWORD']}@db:5432/cris"
+
+
+def test_the_laptop_script_shows_every_demo_account_and_saves_the_password_locally():
+    """La contrasenya curta es demana i es queda a `local/` (fora del repositori); els dotze
+    comptes que ensenya l'script són els de la guia."""
+    folder = settings.BASE_DIR / "deploy" / "proves"
+    script = (folder / "arrenca.ps1").read_text(encoding="utf-8")
+    accounts = [row["Usuari"] for row in demo_year.table("2.1")]
+    assert len(accounts) == 12
+    assert [name for name in accounts if name not in script] == []
+    assert "Desa 'demo.env' @(\"DEMO_PASSWORD=$curta\")" in script
+    assert "local/" in (folder / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "local/demo.env" in (folder / "docker-compose.yml").read_text(encoding="utf-8")
+
+
+def test_the_access_email_shows_the_short_password(mailoutbox):
+    with override_settings(
+        SETTINGS_MODULE="config.settings.staging",
+        DEMO_DATA_ALLOWED=True,
+        STAGING_TOTP_SECRET="A" * 32,
+        DEMO_PASSWORD="curta",  # noqa: S106
+    ):
+        credencials.envia()
+    body = mailoutbox[0].body
+    assert "per a tothom: curta" in body
+    assert "comunicacio-demo  (Responsable de comunicació)" in body
