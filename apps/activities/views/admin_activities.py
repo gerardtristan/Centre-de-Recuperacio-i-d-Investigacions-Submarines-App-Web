@@ -35,6 +35,7 @@ from .. import (
     environment,
     guests,
     material_cost,
+    reinforcement,
     services,
     sessions,
     states,
@@ -50,6 +51,7 @@ from ..permissions import (
     MATERIAL_COST_FIELD,
     MESSAGE,
     PLACES_VIEW,
+    REINFORCEMENT_DECIDE,
     REPORTS,
     can,
     require,
@@ -74,6 +76,8 @@ FILTERS = (
     (LIVE, _("En preparació o en marxa")),
     *((status.value, status.label) for status in S),
 )
+REINFORCEMENT = "reforc"  # ENC-029: només s'ofereix a qui resol les propostes (AC11)
+REINFORCEMENT_FILTER = (REINFORCEMENT, _("Amb reforç per resoldre"))
 
 
 def _activity(pk):
@@ -93,7 +97,10 @@ def _to_detail(activity):
 def activities_view(request):
     state, kind = request.GET.get("estat", LIVE), request.GET.get("classe", "")
     activities = Activity.objects.select_related("catalogue_entry", "outing_type", "place")
-    if state == LIVE:
+    decides = can(request.user, REINFORCEMENT_DECIDE)
+    if state == REINFORCEMENT and decides:
+        activities = activities.filter(pk__in=reinforcement.courses_to_decide(request.user))
+    elif state == LIVE:
         activities = activities.filter(status__in=states.EDITABLE_STATUSES)
     elif state in S.values:
         activities = activities.filter(status=state)
@@ -110,7 +117,8 @@ def activities_view(request):
         "page": page,
         "state": state,
         "kind": kind,
-        "filters": FILTERS,
+        "filters": (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS,
+        "by_reinforcement": state == REINFORCEMENT,
         "kinds": (("", _("Cursos i sortides")), *K.choices),
         "filtered": bool(kind) or state != LIVE,
         "places_link": has_perm(request.user, PLACES_VIEW),

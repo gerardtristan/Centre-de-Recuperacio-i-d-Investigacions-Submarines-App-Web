@@ -12,7 +12,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit, business_settings, mail, notices
-from apps.core.permissions import accounts_with_perm
+from apps.core.permissions import accounts_with_perm, has_perm
 
 from .access import REVIEWS, require
 from .inventory import S, _set_status
@@ -167,6 +167,14 @@ def send_due_notices(today=None) -> int:
 
 def overdue_items(today):
     return due_items(today).filter(next_review_on__lt=today)
+
+
+def overdue_count(account) -> int:
+    """Cua de feina de l'Inici (ENC-029): les peces de «Revisions» amb el filtre «Només les
+    vençudes». Sense MT11, 0."""
+    if not has_perm(account, REVIEWS):
+        return 0
+    return overdue_items(timezone.localdate()).count()
 
 
 def reviews_with_cost(starts_on, ends_on):

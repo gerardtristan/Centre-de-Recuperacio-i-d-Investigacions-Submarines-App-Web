@@ -17,6 +17,7 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.licences.models import Licence, LicenceRefundProposal
 from apps.licences.services import cancel as cancel_licence
 from apps.licences.tests.conftest import annual, make_licence  # noqa: F401 (fixtures)
+from apps.payments import refund_views
 from apps.payments.models import Receipt, RefundRequest
 from apps.payments.providers import base, fake
 from apps.payments.tests.test_processing import transit  # noqa: F401 (fixture)
@@ -236,3 +237,34 @@ def test_a_pending_refund_is_retried_or_discarded(treasurer, card, monkeypatch):
 def test_an_unknown_kind_is_not_found(treasurer, card):
     url = reverse("administration:payments_refund_decision", kwargs={"kind": "altre", "pk": 1})
     assert client_for(treasurer).get(url).status_code == 404
+
+
+# --- ENC-029: el comptador de la cua de feina de l'Inici ------------------------------------------
+
+
+def rows_listed(client):
+    context = client.get(LIST).context
+    return len(context["proposals"]) + len(context["requests"])
+
+
+def test_the_waiting_count_is_the_rows_of_the_list(
+    treasurer, card, enrolment_proposal, licence_proposal, make_admin, monkeypatch
+):
+    def broken(*args, **kwargs):
+        raise base.ProviderError("prova")
+
+    client = client_for(treasurer)
+    monkeypatch.setattr(fake.FakeProvider, "refund", broken)
+    post_refund(client, card, "20,00")  # una devolució pendent
+    monkeypatch.undo()
+    assert refund_views.waiting_count(treasurer) == rows_listed(client) == 3
+    assert refund_views.waiting_count(make_admin(R.ADMINISTRATOR)) == 0  # B6 sense B5
+    # Resoltes: ja no compten.
+    for kind, obj in (
+        ("inscripcio", RefundProposal.objects.get()),
+        ("llicencia", licence_proposal),
+        ("pendent", RefundRequest.objects.get()),
+    ):
+        data = {"accio": "descarta", "reason": "Motiu inventat"}
+        assert client.post(decision_url(kind, obj), data).status_code == 302
+    assert refund_views.waiting_count(treasurer) == rows_listed(client) == 0

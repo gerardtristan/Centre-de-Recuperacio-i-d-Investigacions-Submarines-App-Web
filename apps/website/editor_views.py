@@ -20,6 +20,7 @@ from . import editor, library, menus, page_editors, page_templates, pages, revie
 from .editor_forms import GROUPS, KINDS, BlockForm, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
+TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
 NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"])
 
 
@@ -43,12 +44,19 @@ def pages_view(request):
     drafts = dict(PageDraft.objects.values_list("page_id", "blocks"))
     latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
-    rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk))
-            for page in pages.editable(request.user)]  # fmt: skip
+    waiting = set(pages.sent_to_review(request.user).values_list("pk", flat=True))
+    publishable = pages.editable(request.user, pages.PUBLISH_PERMISSION)
+    can_review = pages.review_flow() and publishable.exists()
+    only_review = can_review and request.GET.get("estat") == TO_REVIEW
+    listed = pages.to_review(request.user) if only_review else pages.editable(request.user)
+    rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk),
+             page.pk in waiting)
+            for page in listed]  # fmt: skip
     # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
     # a comprovar a la pantalla).
     can_assign = has_perm(request.user, page_editors.MANAGE)
-    context = {"rows": rows, "form": form, "can_assign": can_assign}
+    context = {"rows": rows, "form": form, "can_assign": can_assign,
+               "can_review": can_review, "only_review": only_review}  # fmt: skip
     return render(request, "website/admin/pages.html", context)
 
 

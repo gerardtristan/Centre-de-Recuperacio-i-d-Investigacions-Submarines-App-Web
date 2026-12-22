@@ -250,6 +250,22 @@ def open_proposals():
     )
 
 
+def courses_to_decide(account):
+    """Els cursos amb alguna proposta per resoldre (ENC-029): «Cursos i sortides» amb el filtre
+    «Amb reforç per resoldre». Demana AC7, com la llista, i AC11, que és qui les resol."""
+    if not (
+        permissions.can(account, permissions.MANAGE, write=False)
+        and permissions.can(account, permissions.REINFORCEMENT_DECIDE)
+    ):
+        return Activity.objects.none()
+    return Activity.objects.filter(pk__in=open_proposals().values("enrolment__activity"))
+
+
+def to_decide_count(account) -> int:
+    """Cua de feina de l'Inici (ENC-029): cursos, com les files de la llista, i no propostes."""
+    return courses_to_decide(account).count()
+
+
 def unpaid_charges(activity):
     """Càrrecs de reforç de l'activitat que encara no s'han pagat (RN-M02-22)."""
     return Charge.objects.filter(

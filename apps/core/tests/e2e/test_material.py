@@ -5,14 +5,22 @@ inventades."""
 import datetime
 
 import pytest
+from django.db.backends.postgresql.psycopg_any import DateRange
 from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import enrolled
-from apps.equipment import assignments, inventory
-from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
+from apps.equipment import assignments, handover, inventory
+from apps.equipment.models import (
+    CentreRate,
+    DiveCentre,
+    EquipmentAssignment,
+    EquipmentType,
+    UsageRate,
+)
 
 from .conftest import login_admin, make_admin
 
@@ -165,3 +173,41 @@ def test_the_keeper_prints_the_rental_list(
     page.goto(f"{live_server.url}{rental}")  # sense tornar a enviar «Genera»
     page.get_by_role("button", name="Marca-la enviada").click()
     expect(page.get_by_text("Llista marcada com a enviada.")).to_be_visible()
+
+
+def test_the_keeper_filters_what_is_late(page, live_server, transactional_db, review):
+    """ENC-029: les revisions vençudes i les activitats amb material no retornat a temps."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    kind = EquipmentType.objects.get(name="Regulador")
+    today = timezone.localdate()
+    late, soon, lent = (
+        inventory.create_item(
+            equipment_type=kind, by=keeper, next_review_on=today + datetime.timedelta(days=days)
+        )
+        for days in (-3, 10, 900)
+    )
+    back, out = an_outing(manager), an_outing(manager, starts_on=datetime.date(2027, 6, 20),
+                                              ends_on=datetime.date(2027, 6, 20))  # fmt: skip
+    row = assignments.assign_club(enrolled(back, "Alumna"), lent, by=keeper)
+    handover.deliver(row, by=keeper)
+    ended = today - datetime.timedelta(days=30)
+    EquipmentAssignment.objects.update(period=DateRange(ended, ended, "[]"))
+    Activity.objects.filter(pk=back.pk).update(starts_on=ended, ends_on=ended, status="done")
+    Activity.objects.filter(pk=out.pk).update(title="Sortida que encara no s'ha fet")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
+    due = page.get_by_role("table", name="Peces amb la revisió a prop o vençuda, per data")
+    expect(due).to_contain_text(soon.code)
+    page.get_by_role("link", name="Només les vençudes").click()
+    expect(due).to_contain_text(late.code)
+    expect(due).not_to_contain_text(soon.code)
+    review("material-revisions-vencudes")
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_text("Sortida que encara no s'ha fet", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Material no retornat a temps").click()
+    expect(page.get_by_role("link", name=f"Material de {back.title}")).to_be_visible()
+    expect(page.get_by_text("Sortida que encara no s'ha fet", exact=True)).to_have_count(0)
+    review("material-no-retornat")

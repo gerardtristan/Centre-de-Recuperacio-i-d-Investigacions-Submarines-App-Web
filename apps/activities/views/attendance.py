@@ -2,6 +2,7 @@
 
 - **«Passar llista»:** les sessions (cursos) i les sortides d'avui i de després on el compte té AC9
   per objecte: l'instructor, només les seves sessions. Pensada per a 390 px.
+- **Sessions sense llista** (ENC-029, `?estat=sense-llista`): les ja acabades sense cap marca.
 - **La llista:** els serveis de `attendance` (`roll`, `mark`, `incidents`, `add_incident`) tornen a
   comprovar AC9 per objecte; fora de l'abast, «no trobat» i l'intent queda al registre (CA-M02-16).
 - **Sense cobertura** (CA-M02-17): `static/js/passar-llista.js` envia cada marca amb `fetch`; si
@@ -25,6 +26,7 @@ from ..models import Activity, Enrolment, Incident, Session
 from ..permissions import ASSESSMENT, ATTENDANCE, CERTIFICATE, OUTCOME, can, sessions_for
 from . import see_other
 
+UNRECORDED = "sense-llista"  # ENC-029: `?estat=sense-llista`
 LIST_LIMIT = 20  # shortcut: les 20 primeres d'avui endavant; si en calen més, paginar
 
 
@@ -34,6 +36,15 @@ def sessions_view(request):
     user = request.user
     if not can(user, ATTENDANCE, write=False):
         raise Http404
+    if request.GET.get("estat") == UNRECORDED:
+        # shortcut: totes, sense paginar, perquè la xifra de l'Inici sigui la de la llista
+        rows = attendance.unrecorded_sessions(user).select_related("activity", "place")
+        items = [
+            {"day": timezone.localdate(s.starts_at), "activity": s.activity, "session": s}
+            for s in rows
+        ]
+        context = {"items": items, "unrecorded": True}
+        return render(request, "activities/attendance_sessions.html", context)
     since = timezone.localdate() - datetime.timedelta(days=1)
     start = timezone.make_aware(datetime.datetime.combine(since, datetime.time.min))
     items = []
