@@ -22,7 +22,7 @@
           {% if names %}<th scope="col">{% translate "Pagador" %}</th>{% endif %}
           <th scope="col">{% translate "Què es reenvia" %}</th>
           <th scope="col" class="cel-import">{% translate "Import" %}</th>
-          <th scope="col">{% translate "Acció" %}</th>
+          <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -32,7 +32,7 @@
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{{ row.payer }}</td>{% endif %}
             <td data-etiqueta="{% translate 'Què es reenvia' %}" class="cel-valor">{% if row.guest %}{% translate "Enllaç de convidat" %}{% else %}{% translate "Alternativa de pagament" %}{% endif %}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
-            <td data-etiqueta="{% translate 'Acció' %}"><form method="post">{% csrf_token %}<button class="boto boto-petit" type="submit" name="carrec" value="{{ row.charge.pk }}">{% translate "Reenvia" %}<span class="visualment-amagat"> · {{ row.charge.concept }}{% if names %} · {{ row.payer }}{% endif %}</span></button></form></td>
+            <td class="cel-accions"><form method="post" class="accions">{% csrf_token %}<button class="boto boto-petit" type="submit" name="carrec" value="{{ row.charge.pk }}">{% translate "Reenvia" %}<span class="visualment-amagat"> · {{ row.charge.concept }}{% if names %} · {{ row.payer }}{% endif %}</span></button></form></td>
           </tr>
         {% endfor %}
       </tbody>
