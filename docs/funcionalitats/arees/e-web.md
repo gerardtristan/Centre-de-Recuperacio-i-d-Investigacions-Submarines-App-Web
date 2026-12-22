@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` af690baa (22/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` a9f4f8b9 (22/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -85,7 +85,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Qualsevol persona (pública).
 - **On:** `/web/fotos/<clau>/` (fotos de la biblioteca de la web; amb `?w=` per a les mides WebP) i `/web/fotos/activitat/<número>/` (fotos d'una activitat del 02).
-- **Entra i surt:** surt la imatge (o el vídeo propi, que es pot servir a trossos). Cada petició torna a comprovar que la foto és activa i que surt a la versió vigent d'una pàgina, d'una notícia o d'un tutorial publicats. Una foto d'activitat només surt si el 02 encara la dona com a publicable. Si no compleix alguna d'aquestes condicions, «no trobat».
+- **Entra i surt:** surt la imatge (o el vídeo propi, que es pot servir a trossos). Cada petició torna a comprovar que la foto és activa i que surt a la versió vigent d'una pàgina, d'una notícia o d'un tutorial publicats. Una foto d'activitat només surt si el 02 encara la dona com a publicable (amb menors, si tothom que hi surt té el consentiment registrat, C-52); una de la biblioteca amb menors no surt mai (#958). Si no compleix alguna d'aquestes condicions, «no trobat».
 - **Estats:** —
 - **Ajustos i interruptors:** `website.public_images_enabled` (apagat d'inici; AJ07-8, només l'Administrador).
 - **Avisos i correus:** —
@@ -319,8 +319,8 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-22 · Biblioteca de fotos i fitxers de la web
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP3, veure i editar), però només a través del servei.
-- **On:** no hi ha cap pantalla per pujar fotos, completar-ne l'autor o el permís, posar el punt focal o retirar-les. La P-843 es va respondre amb «cap pantalla nova». Les fotos hi entren per tres camins: `seed_demo_data` (només en local i a la demo), les miniatures de YouTube (E-23) i el vídeo propi dels tutorials (E-24). Les fotos d'activitat del 02 no hi entren: es fan servir directament.
-- **Entra i surt:** el servei accepta JPEG i PNG (i PDF, E-25) fins a la mida màxima. Torna a codificar cada imatge (cosa que en treu l'EXIF i el GPS) i en fa mides WebP de 480, 960 i 1600 px. Guarda l'autor (text o una persona de la 00), el permís d'ús, el text alternatiu, si s'hi veuen persones i el consentiment. Una foto retirada deixa de sortir a la web a la petició següent.
+- **On:** no hi ha cap pantalla per pujar fotos, completar-ne l'autor o el permís, posar el punt focal o retirar-les. La P-843 es va respondre amb «cap pantalla nova» ([MAN-51](../mancances.md#millora)). Les fotos hi entren per tres camins: `seed_demo_data` (només en local i a la demo), les miniatures de YouTube (E-23) i el vídeo propi dels tutorials (E-24). Les fotos d'activitat del 02 no hi entren: es fan servir directament.
+- **Entra i surt:** el servei accepta JPEG i PNG (i PDF, E-25) fins a la mida màxima. Torna a codificar cada imatge (cosa que en treu l'EXIF i el GPS) i en fa mides WebP de 480, 960 i 1600 px. Guarda l'autor (text o una persona de la 00), el permís d'ús, el text alternatiu, si s'hi veuen persones, si hi surten menors d'edat i el consentiment. Des de la #958 (P-1050 = B), una foto o un vídeo amb menors no es publica mai, perquè la biblioteca no pot dir qui hi surt; una foto amb persones d'abans, tampoc. Una foto retirada deixa de sortir a la web a la petició següent.
 - **Estats:** foto activa → retirada.
 - **Ajustos i interruptors:** `website.upload_max_mb` (10); `website.unknown_author` («C.R.I.S.»: el crèdit quan no se sap l'autor).
 - **Avisos i correus:** —
@@ -348,7 +348,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** pujar-lo: qui té WP4 a la fitxa del tutorial, si també té WP3. Al bloc «Vídeo» amb l'origen «Vídeo propi», es tria un vídeo que ja és a la biblioteca.
 - **On:** Web pública → Ajuda de la web → pestanya «Tutorials» → un tutorial (camp «O puja un vídeo nou (MP4)»); bloc «Vídeo» de l'editor.
-- **Entra i surt:** s'hi entra un MP4 (es comprova pel contingut), amb l'autor, el permís i si hi surten persones. Les metadades del vídeo no se'n treuen. Es pinta si el fitxer es pot publicar.
+- **Entra i surt:** s'hi entra un MP4 (es comprova pel contingut), amb l'autor, el permís i si hi surten persones o menors d'edat (des de la #958; amb menors es desa, però no es publica mai). Les metadades del vídeo no se'n treuen. Es pinta si el fitxer es pot publicar.
 - **Estats:** —
 - **Ajustos i interruptors:** `website.video_upload_enabled` (apagat; AJ07-17, Administrador); `website.upload_max_mb` (10).
 - **Avisos i correus:** —
@@ -439,11 +439,11 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Entra i surt:** la resposta s'escriu i s'envia per correu des de cris@cris1954.cat. Tancar un missatge sense respondre demana un motiu sense dades del visitant. Un missatge fora de l'abast dona «no trobat». Els missatges acabats fa més dels mesos de conservació desapareixen de la safata (E-32).
 - **Estats:** nou → respost; nou → tancat.
 - **Ajustos i interruptors:** `website.contact_retention_months` (12).
-- **Avisos i correus:** plantilla `resposta-contacte` al visitant (només el motiu i la resposta).
+- **Avisos i correus:** plantilla `resposta-contacte` al visitant (només el motiu i la resposta; el text que l'envolta es canvia a Ajustos des de la #956).
 - **Registre d'activitat:** `website.contact_answered`, `website.contact_closed` (amb el motiu).
 - **Estat:** funciona. Sense el formulari encès, només hi arriben els missatges de la demo.
-- **Depèn de:** E-29; E-31.
-- **Alimenta:** E-32; E-45; F-29 (des de la #881, els missatges nous són una xifra de la cua de feina de la secretaria).
+- **Depèn de:** E-29; E-31; F-18 (text del correu).
+- **Alimenta:** E-32; E-45; F-29 (els missatges nous són una xifra de la cua de feina de la secretaria des de la #881 i de la de l'Administrador des de la #944).
 
 <a id="e-31"></a>
 ### E-31 · Motius de contacte i a qui arriba cada un
@@ -508,13 +508,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Qualsevol persona amb l'enllaç del correu (pública); també el programa de correu, amb la baixa d'un clic.
 - **On:** `/butlleti/baixa/<testimoni>/`.
-- **Entra i surt:** obrir l'enllaç només mostra la pàgina. Allà es pot triar una alternativa («Només les sortides i els cursos», «Un resum al mes») o donar-se de baixa. Si l'enllaç no és vàlid, es demana el correu i s'hi envia un enllaç nou, amb la mateixa resposta tant si està subscrit com si no. La baixa substitueix el correu per una adreça anonimitzada, retira el consentiment, desa un «no» per a l'excepció de client i amaga l'avís de l'inici.
+- **Entra i surt:** obrir l'enllaç només mostra la pàgina. Allà es pot triar una alternativa («Només les sortides i els cursos», «Un resum al mes») o donar-se de baixa. Si l'enllaç no és vàlid, es demana el correu i s'hi envia un enllaç nou, amb la mateixa resposta tant si està subscrit com si no. La baixa substitueix el correu per una adreça anonimitzada, retira el consentiment, desa un «no» per a l'excepció de client i amaga l'avís de l'inici. L'alternativa triada es desa, però encara no la mira cap enviament ([MAN-50](../mancances.md#millora)).
 - **Estats:** pendent o confirmada → baixa.
 - **Ajustos i interruptors:** `website.newsletter_alternatives` (llista, una per línia). Funciona sempre, també amb el butlletí apagat.
 - **Avisos i correus:** plantilla `enllac-baixa-butlleti` (quan l'enllaç no és vàlid).
 - **Registre d'activitat:** — (esdeveniment de baixa del butlletí; la retirada del consentiment la registra la 00).
 - **Estat:** funciona.
-- **Depèn de:** E-34; E-40; E-43.
+- **Depèn de:** E-34; E-40; E-43; F-18 (text del correu).
 - **Alimenta:** E-41; A (Consentiments).
 
 <a id="e-36"></a>
@@ -578,13 +578,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP6, veure i editar). Veuen quants destinataris hi ha, mai qui són.
 - **On:** Web pública → Butlletí (`/gestio/web/butlleti/`, `…/nou/`, `…/<id>/`, `…/<id>/envia/`); l'entrada del menú s'amaga si l'interruptor és apagat.
-- **Entra i surt:** s'entren l'assumpte i el text de l'esborrany. Enviar demana confirmar-ho i es fa una sola vegada. Es crea un enviament per a cada subscripció confirmada (i per a les de client, si E-41 és encès i encara hi entren), que es posen a la cua en lots de 50 (tasca `website.send_newsletter_batch`). Surten els recomptes: destinataris, enviats, fallits i baixes posteriors.
+- **Entra i surt:** s'entren l'assumpte i el text de l'esborrany. Enviar demana confirmar-ho i es fa una sola vegada. Es crea un enviament per a cada subscripció confirmada (també les de qui va triar rebre'n menys, perquè la preferència encara no es mira: [MAN-50](../mancances.md#millora); i per a les de client, si E-41 és encès i encara hi entren), que es posen a la cua en lots de 50 (tasca `website.send_newsletter_batch`). Surten els recomptes: destinataris, enviats, fallits i baixes posteriors.
 - **Estats:** butlletí esborrany → enviat.
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat: «no trobat»).
-- **Avisos i correus:** plantilla `butlleti` a cada subscriptor, amb l'enllaç de baixa i la baixa d'un clic (prioritat de butlletí dins del límit diari de la 00).
+- **Avisos i correus:** plantilla `butlleti` a cada subscriptor, amb l'enllaç de baixa i la baixa d'un clic (prioritat de butlletí dins del límit diari de la 00). El text que envolta el contingut es canvia a Ajustos des de la #956.
 - **Registre d'activitat:** `website.newsletter_sent` (amb el nombre de destinataris).
 - **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42; la P-485, que el butlletí surti per la cua pròpia, està resposta).
-- **Depèn de:** E-34; E-36; E-38; E-41; A (Cua de correu).
+- **Depèn de:** E-34; E-36; E-38; E-41; A (Cua de correu); F-18 (text del correu).
 - **Alimenta:** E-35.
 
 <a id="e-41"></a>
@@ -670,9 +670,10 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Bloc «Secció»:** existeix al catàleg, però no es pot afegir des de l'editor (P-682, oberta, opció per defecte construïda).
 - **Blocs compartits:** des de la #924 (P-1202 = A, decisió 123) el codi demana WP9 per fer-los i canviar-los, com diu la matriu («Menús, capçalera, peu i blocs compartits»); inserir-ne un continua sent de WP1a. Amb la configuració inicial no canvia res per a ningú.
 - **Excepció de client i correus per fer-se soci:** `website.client_exception_enabled` (AJ07-24) i `website.join_emails_enabled` (AJ07-23) tenen permís, i les P-710 i P-770 són definitives (decisió 115): només falta el sí del propietari per encendre'ls a producció. Els comentaris del codi ja ho diuen així des de la #931 (ENC-010).
+- **Textos dels correus de la web:** des de la #956 (ENC-018), `resposta-contacte`, `butlleti` i `enllac-baixa-butlleti` es canvien a Ajustos (F-18). `confirmacio-butlleti` i `avis-missatge-contacte` continuen al codi.
 - **Menú del peu:** les pàgines inicials el creen, però la pantalla de menú (E-21) només edita el menú principal.
 - **Avisos que falten:** ningú no rep cap avís quan una publicació programada falla (E-16), quan s'envia una pàgina a revisió (E-12) ni quan es retira o se li assigna una pàgina (E-18).
 - **«Mira com es fa» (E-05):** només és a la pantalla de pagar un càrrec. Els tutorials lligats a altres pantalles no surten enlloc fins que la pantalla no hi posi l'etiqueta.
 - **Demo:** la web de la demo surt sense fotos (P-1130), perquè `seed_demo_data` encén la portada però no les imatges públiques.
-- **Missatges de contacte nous:** des de la #881 són una xifra de la cua de feina de la secretaria a l'Inici de l'administració ([F-29](f-dashboard-configuracio.md#f-29)), a més del correu als comptes del motiu i de la xifra al dashboard. L'administrador també té WP5, però la seva cua encara no els compta.
+- **Missatges de contacte nous:** des de la #881 són una xifra de la cua de feina de la secretaria a l'Inici de l'administració ([F-29](f-dashboard-configuracio.md#f-29)), a més del correu als comptes del motiu i de la xifra al dashboard. Des de la #944 també ho són a la cua de l'administrador, cadascú amb els motius dels seus rols.
 - **Límit del contacte i del butlletí:** comparteixen el límit per origen de «Fer-se soci» (marcat `shortcut:` al codi). Si algú fa moltes altes des d'una adreça, se li bloquegen també el contacte i el butlletí.
