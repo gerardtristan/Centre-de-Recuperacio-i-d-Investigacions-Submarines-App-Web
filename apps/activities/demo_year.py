@@ -4,8 +4,6 @@ import datetime
 import re
 from functools import cache, partial
 
-from django.utils import timezone
-
 from apps.accounts.models import Account
 from apps.core import business_settings, demo_year
 from apps.margins import closing
@@ -40,7 +38,7 @@ KINDS = {
 }  # fmt: skip
 # Oberts a no socis sense cap preu de no soci a la taula: G01 i G09 s'hi inscriuen (9 i 11).
 OPEN_ENTRIES = {"B1E", "BATEIG"}
-FILED_AFTER, FILING_DONE_AFTER, CLOSED_AFTER = 7, 15, 10  # dies (9.1 i 10)
+FILED_AFTER, FILING_DONE_AFTER, CLOSED_AFTER = map(datetime.timedelta, (7, 15, 10))  # 9.1 i 10
 
 # El que l'apartat 9.1 diu en prosa. La resta de sessions: present i «Assolit».
 ACHIEVED, NOT_ACHIEVED, NEEDS = "achieved", "not_achieved", "needs_reinforcement"
@@ -185,10 +183,10 @@ def plan_course(year, row):
     if row["Estat a D"] == "En curs":
         return
     at(last, "22:00", finish_course, code, login)
-    at(last + datetime.timedelta(days=FILED_AFTER), "18:00", file_titles, code)
+    at(last + FILED_AFTER, "18:00", file_titles, code)
     if row["Estat a D"] == "Tancada":
-        at(last + datetime.timedelta(days=FILING_DONE_AFTER), "18:00", finish_titles, code, last)
-        at(last + datetime.timedelta(days=CLOSED_AFTER), "20:00", close, code)
+        at(last + FILING_DONE_AFTER, "18:00", finish_titles, code, last)
+        at(last + CLOSED_AFTER, "20:00", close, code)
 
 
 def _until_today(year, day, hour, fact, *args):
@@ -199,10 +197,6 @@ def _until_today(year, day, hour, fact, *args):
 
 def _clock(_year):
     states.advance_by_clock()
-
-
-def _moment(day, hour: str):
-    return timezone.make_aware(datetime.datetime.combine(day, datetime.time.fromisoformat(hour)))
 
 
 def open_course(year, row, programme, login):
@@ -223,7 +217,7 @@ def open_course(year, row, programme, login):
     course = services.create_course(
         by=by, catalogue_entry=entry, title=row["Títol"], description=listed["Descripció"],
         starts_on=first, ends_on=last, max_places=int(row["Places"]),
-        registration_closes_at=_moment(first - datetime.timedelta(days=2), "20:00"),
+        registration_closes_at=year._moment(first - datetime.timedelta(days=2), "20:00"),
         responsible=by.person, cost_centre=year.get("cost_centre", f"Escola/{centre}"),
         place=year.get("place", places.pop()) if len(places) == 1 else None,
         meeting_point=programme[0][4], **extra,
@@ -233,7 +227,7 @@ def open_course(year, row, programme, login):
     for day, start, end, kind, place in programme:
         sessions.add_session(
             course, by=by, kind=kind, place=year.get("place", place), instructors=[teacher],
-            starts_at=_moment(day, start), ends_at=_moment(day, end),
+            starts_at=year._moment(day, start), ends_at=year._moment(day, end),
             is_practice=kind != Session.Kind.THEORY,
         )  # fmt: skip
     states.publish(course, by=by)
@@ -264,7 +258,7 @@ def _students(year, code):
 def hold_session(year, code, day, start, login):
     by, date = year.get("admin", login), day.strftime("%d/%m/%Y")
     session = Session.objects.get(
-        activity=year.get("activity", code), starts_at=_moment(day, start)
+        activity=year.get("activity", code), starts_at=year._moment(day, start)
     )
     for ref, row in _students(year, code):
         present = date not in ABSENT.get(ref, ())
