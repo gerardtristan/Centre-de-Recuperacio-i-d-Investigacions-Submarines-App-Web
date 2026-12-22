@@ -126,16 +126,17 @@ class _Builder:
         account.refresh_from_db()
         return account
 
-    def imported(self, number, first, last, email) -> Member:
+    def imported(self, number, first, last, email, *, new_count=2, person=None, **fields) -> Member:
         """Soci de la importació de Cluber, amb els mateixos passos que `imports.final._write`
-        (el lot confirmat, la persona, el soci actiu, l'historial i el comptador)."""
+        (el lot confirmat, la persona, el soci actiu, l'historial i el comptador). `person` i
+        `fields` (del soci): camps que canvien els valors per defecte (conjunt «any»)."""
         batch = ImportBatch.objects.filter(
             kind=ImportBatch.Kind.CLUBER, status=ImportBatch.Status.CONFIRMED
         ).first() or imports.open_confirmed(
             ImportBatch.Kind.CLUBER,
             file_sha256=hashlib.sha256(ORIGIN.encode()).hexdigest(),
             by=self.admin,
-            counts={"new_count": 2},
+            counts={"new_count": new_count},
         )
         person, _created, _check = create_or_get(
             origin=Person.Origin.CLUBER_IMPORT,
@@ -143,17 +144,20 @@ class _Builder:
             first_name=first,
             last_name=last,
             contact_email=email,
-            birth_date=datetime.date(1975, 6, 1),
+            **{"birth_date": datetime.date(1975, 6, 1), **(person or {})},
         )
+        defaults = {
+            "type": self.full,
+            "joined_on": datetime.date(2010, 3, 15),
+            "cluber_renewed_on": self.today - datetime.timedelta(days=60),
+        }
         member = Member.objects.create(
             person=person,
             member_number=number,
-            type=self.full,
             status=Member.Status.ACTIVE,
-            joined_on=datetime.date(2010, 3, 15),
             cluber_id=f"cl-prova-{number}",
-            cluber_renewed_on=self.today - datetime.timedelta(days=60),
             import_batch=batch,
+            **defaults | fields,
         )
         MemberStatusChange.objects.create(
             member=member,
