@@ -14,6 +14,8 @@ branca aparcada.
 4. **Requisits** (`requirements.check`): en mode `block`, el que no es compleix ho impedeix; en
    mode `warn`, s'inscriu i el que el responsable ha de veure queda a `requirements_warning`
    (llicència en tràmit, titulació del club sense verificar, edat desconeguda…).
+   Abans, un convidat menor de 14 anys només s'inscriu al taulell i amb el seu representant
+   (`guardians`; RN-M02-35; P-1052 B, decisió 128); per qualsevol altre canal, es refusa.
 5. **Places** (RN-M02-07): amb la fila de l'activitat bloquejada (`SELECT … FOR UPDATE`) es compten
    les inscripcions que ocupen plaça. Si n'hi ha: `pending_payment` amb el càrrec «inscripció» de
    la 00 (import, departament i centre de cost de l'activitat) i el termini de pagament de
@@ -49,7 +51,7 @@ from apps.core import audit, charges
 from apps.core.models import Charge, Person
 from apps.members import services as members
 
-from . import extensions, notifications, permissions, requirements
+from . import extensions, guardians, notifications, permissions, requirements
 from .charges import CHARGE_ORIGIN
 from .models import Activity, Enrolment
 
@@ -71,6 +73,10 @@ class AlreadyEnrolled(EnrolmentError):
 
 class NonMembersNotAllowed(EnrolmentError):
     pass
+
+
+class GuardianNeeded(EnrolmentError):
+    """ENC-025: un convidat menor de 14 anys, sense representant o fora del taulell."""
 
 
 class RequirementsNotMet(EnrolmentError):
@@ -172,10 +178,13 @@ def lock(activity) -> Activity:
 
 
 @transaction.atomic
-def enrol(activity, person, *, channel, actor, answers=None, now=None, request=None) -> Enrolment:
+def enrol(
+    activity, person, *, channel, actor, answers=None, guardian=None, now=None, request=None
+) -> Enrolment:
     """Inscriu `person` a `activity` (M02-8). Torna la inscripció: amb el càrrec pendent,
     confirmada si és gratuïta o a la llista d'espera. `answers`: respostes ja validades de les
-    preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`)."""
+    preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`).
+    `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen."""
     _check_actor(channel, actor, person)
     now = now or timezone.now()
     locked = lock(activity)
@@ -187,6 +196,11 @@ def enrol(activity, person, *, channel, actor, answers=None, now=None, request=N
     if live.exists():
         raise AlreadyEnrolled(_("Ja hi ha una inscripció d'aquesta persona a l'activitat."))
     price_kind, price_cents = _price(locked, person, timezone.localdate(now))
+    needs_guardian = guardians.needed(person, now)
+    if needs_guardian and channel != Enrolment.Channel.DESK:
+        raise GuardianNeeded(guardians.CONTACT_CLUB)
+    if needs_guardian and not guardian:
+        raise GuardianNeeded(guardians.REQUIRED)
     result = requirements.check(locked, person)
     if not result.allowed:
         raise RequirementsNotMet(
@@ -212,6 +226,8 @@ def enrol(activity, person, *, channel, actor, answers=None, now=None, request=N
         enrolment.waitlist_position = (waiting.aggregate(n=Max("waitlist_position"))["n"] or 0) + 1
     enrolment.full_clean(exclude=["created_by", "charge"])
     enrolment.save()
+    if needs_guardian:  # abans dels avisos: ja van al seu correu
+        guardians.save(enrolment, guardian, by=actor, request=request)
     for section in extensions.enrolment_sections():
         data = (answers or {}).get(section.key)
         if data:

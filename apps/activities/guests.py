@@ -25,12 +25,18 @@ al taulell la persona triada amb el selector del 00 (soci o no soci amb fitxa), 
 de nova, amb el preu de `enrolment.enrol` (RN-M02-04). Si queda pendent de pagament i no té compte
 personal actiu, rep l'enllaç de convidat, com al formulari.
 
+**Menors de 14 anys (ENC-025; P-1052 B, decisió 128):** un convidat de menys de 14 anys només
+s'inscriu al taulell, amb les dades i l'autorització del representant (`guardians`). Del menor no
+se'n desa ni correu ni telèfon: tots els correus van al representant (`members.recipients`), que és
+qui accepta la política de privacitat.
+
 **Fora d'aquesta peça:** les pantalles i el límit de
 peticions del formulari públic (vistes).
 """
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
@@ -40,7 +46,7 @@ from apps.core.models import Consent, Person
 from apps.members import services as members
 
 from . import enrolment as enrolments
-from . import permissions
+from . import guardians, permissions
 from .models import Enrolment
 
 PRIVACY = "privacy"
@@ -68,14 +74,21 @@ def too_young(activity, birth_date) -> str:
     return ""
 
 
-def _clean(activity, data) -> dict:
+def _clean(activity, data, now=None) -> dict:
     fields = {key: data.get(key) for key in FIELDS if data.get(key) not in (None, "")}
-    for key in ("first_name", "last_name", "contact_email"):
-        if not str(fields.get(key, "")).strip():
-            raise ValidationError(_("Cal el nom, els cognoms i el correu electrònic."))
     if fields.get("birth_date") is None:
         raise ValidationError(BIRTH_DATE_REQUIRED)
     persons.check_birth_date(fields["birth_date"])
+    child = guardians.under_14(fields["birth_date"], timezone.localdate(now))
+    if child:  # tot va al representant (minimització)
+        fields = {k: v for k, v in fields.items() if k not in ("contact_email", "phone")}
+    for key in ("first_name", "last_name", *(() if child else ("contact_email",))):
+        if not str(fields.get(key, "")).strip():
+            raise ValidationError(
+                _("Cal el nom i els cognoms.")
+                if child
+                else _("Cal el nom, els cognoms i el correu electrònic.")
+            )
     if message := too_young(activity, fields["birth_date"]):
         raise ValidationError(message)
     if data.get("accept_privacy") is not True:
@@ -84,7 +97,9 @@ def _clean(activity, data) -> dict:
 
 
 def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment:
-    """Crea la persona i la inscriu. `data`: els camps de `FIELDS` i `accept_privacy`."""
+    """Crea la persona i la inscriu. `data`: els camps de `FIELDS` i `accept_privacy`; per a un
+    menor de 14 anys, també `guardian_name`, `guardian_email`, `guardian_phone` i
+    `guardian_authorised`."""
     desk = by is not None
     if desk:
         permissions.require(by, permissions.ENROL_IN_PERSON)
@@ -102,7 +117,10 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
                     "de fer soci del club."
                 )
             )
-        fields = _clean(locked, data)
+        fields = _clean(locked, data, now)
+        child = guardians.under_14(fields["birth_date"], timezone.localdate(now))
+        if child and not desk:
+            raise enrolments.GuardianNeeded(guardians.CONTACT_CLUB)
         person, _created, _check = persons.create_or_get(origin=Person.Origin.GUEST, **fields)
         actor = by if desk else audit.ANONYMOUS
         consents.grant_accepted(
@@ -112,10 +130,11 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
             recorded_by=by,
             by=actor,
             request=request,
+            given_by=Consent.GivenBy.GUARDIAN if child else Consent.GivenBy.PERSON,
         )
         channel = Enrolment.Channel.DESK if desk else Enrolment.Channel.GUEST
         row = enrolments.enrol(
-            locked, person, channel=channel, actor=actor, now=now, request=request
+            locked, person, channel=channel, actor=actor, guardian=data, now=now, request=request
         )
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
@@ -123,7 +142,7 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
     return row
 
 
-def enrol_existing(activity, person_pk, *, by, request=None) -> Enrolment:
+def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> Enrolment:
     """ENC-013: inscriu al taulell la persona `person_pk` del selector. No es refia de l'id del
     navegador: ha de ser una persona activa i no tècnica (`selectable_person`)."""
     permissions.require(by, permissions.ENROL_IN_PERSON, activity, request=request)
@@ -132,8 +151,9 @@ def enrol_existing(activity, person_pk, *, by, request=None) -> Enrolment:
         raise ValidationError(_("Tria la persona de la llista de la cerca."))
     with transaction.atomic():
         row = enrolments.enrol(
-            activity, person, channel=Enrolment.Channel.DESK, actor=by, request=request
-        )
+            activity, person, channel=Enrolment.Channel.DESK, actor=by, guardian=guardian,
+            request=request,
+        )  # fmt: skip
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
     return row

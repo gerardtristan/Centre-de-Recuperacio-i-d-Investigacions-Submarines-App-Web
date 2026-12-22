@@ -162,15 +162,17 @@ def test_an_imported_adult_member_still_gets_both_at_their_own_address(make_admi
     assert sent_to(erasure.REJECTED_EMAIL) == [IMPORTED_EMAIL]
 
 
-def test_a_guest_without_membership_gets_the_address_of_their_form(make_person):
-    """Un convidat (sense fitxa de soci ni alta) no té cap representant registrat: el formulari
-    del convidat del 02 no en demana (el del 06 només admet majors d'edat). L'única adreça és la
-    que es va escriure al formulari."""
+def test_a_guest_gets_the_address_of_their_form_and_under_14_only_the_guardian(make_person):
+    """ENC-025 (P-1052 B, decisió 128): la regla també val per a un convidat. Menor de 14 anys i
+    sense representant registrat, cap correu; el representant és a
+    apps/activities/tests/test_convidats_menors_enc025.py."""
     guest = make_person("Pau", "Convidat", contact_email="convidat@example.org",
-                        birth_date=IMPORTED_UNDER14)  # fmt: skip
+                        birth_date=IMPORTED_ADULT)  # fmt: skip
     from apps.core import mail
 
     assert mail.recipient_for(guest) == "convidat@example.org"
+    guest.birth_date = IMPORTED_UNDER14
+    assert mail.recipient_for(guest) == ""
 
 
 def test_8_1_no_module_writes_directly_to_a_persons_contact_email():
