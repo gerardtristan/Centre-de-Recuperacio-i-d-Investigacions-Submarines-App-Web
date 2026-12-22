@@ -68,6 +68,11 @@ def test_the_audit_log_shows_names_not_codes(page, live_server, transactional_db
     expect(page.get_by_role("cell", name="6,50 €", exact=True)).to_be_visible()
     expect(page.get_by_role("cell", name="Preu: 45,00 €")).to_be_visible()
     expect(page.get_by_text(surcharge.key)).to_have_count(0)
+    # ENC-046: l'acció, a la taula i al filtre, pel nom i per ordre alfabètic.
+    expect(page.get_by_role("cell", name="Llicència demanada", exact=True)).to_be_visible()
+    expect(page.get_by_text("licences.requested")).to_have_count(0)
+    names = page.locator("#id_action option").all_inner_texts()[1:]
+    assert names == sorted(names) and "Llicència demanada" in names
     review("registre-noms")
 
 

@@ -23,7 +23,8 @@ devolució de l'import pagat.
 **Esdeveniments** (T-M02-35; RN-M02-36; CA-M02-38): cada inscripció cancel·lada emet
 `enrolment.cancelled` i l'activitat cancel·lada, `activity.cancelled`, dins la mateixa transacció
 (`apps.core.events`: lliurats a la cua i un sol cop per subscriptor). Només identificadors, cap
-dada personal. Hi escolten el 03 (material) i el 09.
+dada personal. Avui no s'hi subscriu cap mòdul: el 03 allibera el material amb el `post_save` de la
+inscripció i de l'activitat (`equipment.closing`).
 
 **Fora d'aquesta peça:** els avisos als inscrits i a la llista d'espera (T-M02-21) i les
 pantalles.

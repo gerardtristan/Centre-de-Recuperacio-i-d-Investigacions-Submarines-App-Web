@@ -222,7 +222,8 @@ def test_p20_never_sees_other_entries_whatever_the_query(people, log, params):
 def test_p20_filter_choices_only_offer_member_values(people, log):
     form = client_for(people["p20"]).get(URL).context["form"]
     actions = [value for value, _ in form.fields["action"].choices if value]
-    assert actions == ["members.profile_changed", "members.status_changed", "members.type_changed"]
+    # Per ordre del nom que es llegeix («Estat…», la que no en té i «Tipus…»), no de la clau.
+    assert actions == ["members.status_changed", "members.profile_changed", "members.type_changed"]
     assert [v for v, _ in form.fields["target_type"].choices if v] == ["members.member"]
 
 
