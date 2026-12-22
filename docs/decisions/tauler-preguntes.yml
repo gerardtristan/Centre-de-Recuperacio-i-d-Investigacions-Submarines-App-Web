@@ -2012,3 +2012,13 @@ noves:
       B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
       adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
     data: 2026-12-22
+  P-1053:
+    opcions:
+      A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."
+      B: "El menor s'inscriu com ara, i a «Participants» surt «Falta l'autorització» fins que el taulell o el responsable registra que la té (qui i quan, sense cap document). Sense ella, no es pot marcar com a assistent."
+      C: "Com els convidats de menys de 14 anys: només l'inscriu el taulell, amb les dades del representant i l'autorització."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Compleix el protocol i deixa constància de l'autorització sense guardar cap document ni tancar el web als joves de 14 a 17 anys, que ja poden tenir compte. C és més segura, però dona més feina al taulell.
+    data: 2026-12-22
