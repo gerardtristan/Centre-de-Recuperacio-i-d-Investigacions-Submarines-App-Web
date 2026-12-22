@@ -1,0 +1,51 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (f), D-47 i P-M09-F pas 4: les devolucions d'un cobrament facturat que encara no tenen rectificativa, i emetre-la amb motiu (MG9). Apagada amb la facturació (P-02 i P-47): llavors només l'avís i el POST respon «no trobat». Seguretat i privacitat, al servidor: sense MG9, «no trobat»; el servei torna a comprovar que la devolució és del cobrament de la factura i que no passa del seu import, i una devolució no en té dues. Cap nom de persona a la llista: el número de la factura, la data i l'import. #}
+{% block title %}{% translate "Rectificatives" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Factures" %}</p>
+    <h1>{% translate "Rectificatives" %}</h1>
+    <p class="text-2">{% translate "Les devolucions d'un cobrament que ja tenia factura. Cadascuna porta la seva rectificativa, per l'import de la devolució." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% if not enabled %}
+    <div class="avis avis-avis" role="note">{% translate "La facturació no està activada: el club encara no ha decidit quan començar a facturar. Sense factures, cap devolució no en necessita cap de rectificativa." %}</div>
+  {% else %}
+    <table class="taula">
+      <caption>{% blocktranslate count total=rows|length %}{{ total }} devolució sense rectificativa{% plural %}{{ total }} devolucions sense rectificativa{% endblocktranslate %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Factura" %}</th>
+          <th scope="col">{% translate "Data de la devolució" %}</th>
+          <th scope="col" class="cel-import">{% translate "Import" %}</th>
+          <th scope="col">{% translate "Rectificativa" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ row.number }}</th>
+            <td data-etiqueta="{% translate 'Data de la devolució' %}"><time datetime="{{ row.refund.value_date|date:'Y-m-d' }}">{{ row.refund.value_date|date:"d/m/Y" }}</time></td>
+            <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+            <td data-etiqueta="{% translate 'Rectificativa' %}">
+              <form class="formulari" method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="devolucio" value="{{ row.refund.pk }}">
+                <div class="camp">
+                  <label for="motiu-{{ row.refund.pk }}">{% translate "Motiu" %}</label>
+                  <input type="text" id="motiu-{{ row.refund.pk }}" name="motiu" maxlength="200" required>
+                </div>
+                <div class="accions"><button class="boto boto-petit" type="submit">{% translate "Emet la rectificativa" %}<span class="visualment-amagat">: {{ row.number }}</span></button></div>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">{% translate "Cap devolució pendent de rectificativa." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:invoice_manual' %}">{% translate "Factura manual" %}</a></p>
+{% endblock %}

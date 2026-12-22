@@ -14,7 +14,7 @@ import logging
 from apps.core.persons import age_on
 
 from . import fee_rules
-from .models import MemberRequest
+from .models import Member, MemberRequest
 
 logger = logging.getLogger(__name__)
 
@@ -51,3 +51,17 @@ def email_for(person, *, join_request=None, today=None, log=True) -> str:
     if not address and log:
         logger.info("Comunicació no enviada: la persona %s no té cap adreça.", person.pk)
     return address
+
+
+def for_core(person) -> str:
+    """La regla per als correus de la 00 (`mail.recipient_for`; ENC-019): `email_for` per a qui és
+    o ha estat soci (també importat de Cluber, sense cap alta) o té una alta aprovada. Un
+    convidat no té cap representant registrat (el formulari del 02 no en demana i el del 06 només
+    admet majors d'edat): el correu que es va escriure al seu formulari."""
+    known = (
+        Member.objects.filter(person=person).exists()
+        or MemberRequest.objects.filter(
+            person=person, kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.APPROVED
+        ).exists()
+    )
+    return email_for(person) if known else person.contact_email

@@ -26,7 +26,7 @@
       <div class="accions">{% if is_text %}<button class="boto" type="submit" name="preview">{% translate "Vista prèvia" %}</button>{% endif %}<button class="boto boto-principal" type="submit">{% translate "Desa el valor" %}</button></div>
     </form>
     {% if preview %}
-      <section class="targeta" aria-labelledby="previa-titol">
+      <section class="targeta text-llarg" aria-labelledby="previa-titol">
         {% if is_help %}{# T-M00-08e: com el plafó «Ajuda» de la pantalla #}
           <h2 id="previa-titol">{% translate "Vista prèvia" %}</h2>
           <details class="recoveco-p" open><summary><span>{{ preview.0 }}</span><span class="recoveco-mes" aria-hidden="true"></span></summary><div class="recoveco-resp"><p>{{ preview.1|linebreaksbr }}</p></div></details>
@@ -60,10 +60,10 @@
             <tr>
               <th scope="row" class="cel-nom">{{ version.changed_at|date:"d/m/Y H:i" }}</th>
               <td data-etiqueta="{% translate 'Qui' %}"><span class="codi">{{ version.changed_by.get_username }}</span></td>
-              <td data-etiqueta="{% translate 'Anterior' %}">{% if is_text %}{{ previous|linebreaksbr|default:per_defecte }}{% else %}{{ previous }}{% endif %}</td>
-              <td data-etiqueta="{% translate 'Nou' %}">{% if is_text %}{{ value|linebreaksbr|default:per_defecte }}{% else %}{{ value }}{% endif %}</td>
+              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Anterior' %}">{% if is_text %}{{ previous|linebreaksbr|default:per_defecte }}{% else %}{{ previous }}{% endif %}</td>
+              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Nou' %}">{% if is_text %}{{ value|linebreaksbr|default:per_defecte }}{% else %}{{ value }}{% endif %}</td>
               <td data-etiqueta="{% translate 'En vigor des de' %}">{{ version.effective_from|date:"d/m/Y"|default:"—" }}</td>
-              <td data-etiqueta="{% translate 'Nota' %}">{{ version.note|default:"—" }}</td>
+              <td{% if version.note|length > 30 %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Nota' %}">{{ version.note|default:"—" }}</td>
             </tr>
           {% endfor %}
         </tbody>

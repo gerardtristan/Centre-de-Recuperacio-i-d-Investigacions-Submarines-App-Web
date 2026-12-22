@@ -40,7 +40,7 @@ def imported(admin, annual):
         member=member, licence_type="Aficionat anual (inventat)", issued_on=D(2027, 1, 10),
         expires_on=None, source="cluber",
     )  # fmt: skip
-    imports.confirm(admin)
+    imports.confirm(admin, reason="Prova inventada")
     for event in Event.objects.filter(name=events.LICENCE_ISSUED):
         events.deliver(event.pk)
     record.refresh_from_db()

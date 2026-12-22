@@ -1,0 +1,105 @@
+"""Material típic per fitxa del catàleg o tipus de sortida (ENC-022 b; T-M03-06; RN-M03-17; MT5).
+La plantilla és el que fa servir cada participant: una activitat nova la copia i la inscripció en
+pregunta el material (C-81). Les activitats ja creades no canvien. Sense MT5, «no trobat»; el servei
+`typical.set_template_line` ho torna a comprovar i deixa el registre amb el valor anterior."""
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+from apps.activities.models import OutingType, TrainingCatalogueEntry
+from apps.core.permissions import require_perm
+
+from . import typical
+from .access import TYPICAL, allowed
+from .models import EquipmentType, TypicalEquipmentTemplate
+
+OWNERS = {
+    "fitxa": ("catalogue_entry", TrainingCatalogueEntry),
+    "sortida": ("outing_type", OutingType),
+}
+
+
+def _see(request) -> bool:
+    """MT5 per veure; torna si també el pot editar."""
+    require_perm(request, TYPICAL)
+    return allowed(request.user, TYPICAL)
+
+
+def _lines(owner_field) -> dict:
+    """Les línies de cada plantilla, per id de la fitxa o del tipus de sortida."""
+    by_owner = {}
+    lines = TypicalEquipmentTemplate.objects.filter(**{f"{owner_field}__isnull": False})
+    for line in lines.select_related("equipment_type").order_by("equipment_type__name"):
+        by_owner.setdefault(getattr(line, f"{owner_field}_id"), []).append(line)
+    return by_owner
+
+
+@never_cache
+@require_http_methods(["GET"])
+def typical_view(request):
+    _see(request)
+    groups = []
+    for kind, (owner_field, model) in OWNERS.items():
+        lines = _lines(owner_field)
+        rows = [
+            {"owner": o, "lines": lines.get(o.pk, [])} for o in model.objects.filter(active=True)
+        ]
+        groups.append({"kind": kind, "rows": rows})
+    return render(request, "equipment/typical.html", {"groups": groups})
+
+
+class TemplateForm(forms.Form):
+    """Una quantitat per participant per a cada tipus actiu; 0 o buit, cap."""
+
+    def __init__(self, *args, current, **kwargs):
+        super().__init__(*args, **kwargs)
+        for kind in EquipmentType.objects.filter(active=True):
+            field = forms.IntegerField(
+                label=kind.name, required=False, min_value=0, max_value=100,
+                initial=current.get(kind.pk, 0),
+            )  # fmt: skip
+            field.kind = kind
+            self.fields[f"tipus_{kind.pk}"] = field
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def typical_owner_view(request, owner, owner_id):
+    can_edit = _see(request)
+    if owner not in OWNERS:
+        raise Http404
+    owner_field, model = OWNERS[owner]
+    target = get_object_or_404(model, pk=owner_id)
+    current = {
+        line.equipment_type_id: line.quantity_per_participant
+        for line in TypicalEquipmentTemplate.objects.filter(**{owner_field: target})
+    }
+    post = request.POST if request.method == "POST" else None
+    if post is not None and not can_edit:
+        raise Http404
+    form = TemplateForm(post, current=current)
+    if post is not None and form.is_valid():
+        try:
+            with transaction.atomic():  # tota la plantilla o res
+                for name, quantity in form.cleaned_data.items():
+                    kind = form.fields[name].kind
+                    if (quantity or 0) != current.get(kind.pk, 0):  # només els canvis
+                        typical.set_template_line(
+                            kind, quantity or 0, by=request.user, **{owner_field: target}
+                        )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Material típic desat. Les activitats noves el copiaran."))
+            response = redirect("administration:equipment_typical_owner", owner, target.pk)
+            response.status_code = 303
+            return response
+    context = {"owner": owner, "target": target, "form": form, "can_edit": can_edit}
+    return render(request, "equipment/typical_owner.html", context)

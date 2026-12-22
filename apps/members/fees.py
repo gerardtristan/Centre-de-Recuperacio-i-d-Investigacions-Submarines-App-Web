@@ -343,6 +343,16 @@ def unpaid_candidates(today: datetime.date) -> set[int]:
     }
 
 
+def unpaid_candidates_count(account) -> int:
+    """Cua de feina de l'Inici del tresorer (ENC-015): quants socis «Quotes i impagats» marca com
+    a «Candidat a impagat». Sense P10, 0: el comptador no diu res que la pantalla no digui."""
+    from apps.core.permissions import has_perm
+
+    if not has_perm(account, VIEW):
+        return 0
+    return len(unpaid_candidates(local_today()))
+
+
 def rows_for_review(data, today=None, candidates=frozenset()):
     """(soci, estat de la quota) dels socis actius i impagats, amb els filtres vàlids. L'estat de
     la quota es calcula en Python (`roster.fee_state`): per això el filtre «pendent» també.

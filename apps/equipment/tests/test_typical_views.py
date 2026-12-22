@@ -1,0 +1,81 @@
+"""ENC-022 (b): pantalla del material típic per fitxa del catàleg o tipus de sortida (T-M03-06;
+RN-M03-17; CA-M03-10; MT5). Amb una plantilla, el bloc «Material» surt a la inscripció d'una
+activitat nova (C-81). Només dades inventades."""
+
+import pytest
+from django.urls import reverse
+
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
+from apps.activities.models import OutingType
+from apps.activities.tests.helpers import a_member, an_open_outing
+from apps.core.models import AuditEntry, Role
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.equipment import typical
+from apps.equipment.models import EquipmentType, TypicalEquipmentTemplate
+
+pytestmark = pytest.mark.django_db
+R = Role.Code
+LIST = reverse("administration:equipment_typical")
+
+
+def page(owner="sortida", pk=None):
+    pk = pk or OutingType.objects.get(name="Immersió").pk
+    return reverse("administration:equipment_typical_owner", args=[owner, pk])
+
+
+def field(name):
+    return f"tipus_{EquipmentType.objects.get(name=name).pk}"
+
+
+@pytest.fixture
+def keeper(make_admin):  # noqa: F811
+    return make_admin(R.EQUIPMENT_MANAGER)
+
+
+def test_with_a_template_the_enrolment_shows_the_material_block(login_as, keeper, make_admin):  # noqa: F811
+    client = login_as(keeper, AREA_ADMIN)
+    html = main_of(client.get(LIST).content.decode())
+    assert "Immersió" in html and "Sense material típic" in html
+    assert client.post(page(), {field("Jaquet"): "1", field("Ampolla"): "2"}).status_code == 303
+    lines = TypicalEquipmentTemplate.objects.order_by("equipment_type__name")
+    assert [(t.equipment_type.name, t.quantity_per_participant) for t in lines] == [
+        ("Ampolla", 2),
+        ("Jaquet", 1),
+    ]
+    assert AuditEntry.objects.filter(action=typical.TEMPLATE_CHANGED).count() == 2
+    assert "Jaquet × 1" in main_of(client.get(LIST).content.decode())
+    # Una activitat nova d'aquest tipus copia la plantilla i la inscripció pregunta el material.
+    outing = an_open_outing(make_admin(R.COURSES_MANAGER))
+    client = login_as(a_member(), AREA_PERSONAL)
+    html = client.get(reverse("activities:member_enrol", args=[outing.pk])).content.decode()
+    assert "Porto el meu" in html and "Jaquet" in html and "Ampolla" in html
+
+
+def test_zero_removes_a_line_and_unchanged_lines_are_not_audited(login_as, keeper):
+    client = login_as(keeper, AREA_ADMIN)
+    client.post(page(), {field("Jaquet"): "1", field("Ploms"): "1"})
+    assert client.post(page(), {field("Jaquet"): "0", field("Ploms"): "1"}).status_code == 303
+    assert [t.equipment_type.name for t in TypicalEquipmentTemplate.objects.all()] == ["Ploms"]
+    assert AuditEntry.objects.filter(action=typical.TEMPLATE_CHANGED).count() == 3
+
+
+def test_a_wrong_quantity_shows_the_error(login_as, keeper):
+    client = login_as(keeper, AREA_ADMIN)
+    html = main_of(client.post(page(), {field("Jaquet"): "101"}).content.decode())
+    assert "100" in html
+    assert not TypicalEquipmentTemplate.objects.exists()
+
+
+def test_an_unknown_owner_is_not_found(login_as, keeper):
+    client = login_as(keeper, AREA_ADMIN)
+    assert client.get(page("curs")).status_code == 404
+    assert client.get(page("fitxa", 999999)).status_code == 404
+
+
+@pytest.mark.parametrize("role", [R.SECRETARY, R.BOARD, R.INSTRUCTOR])
+def test_without_mt5_not_found(login_as, make_admin, role):  # noqa: F811
+    client = login_as(make_admin(role), AREA_ADMIN)
+    assert client.get(LIST).status_code == 404
+    assert client.get(page()).status_code == 404
+    assert client.post(page(), {field("Jaquet"): "1"}).status_code == 404
+    assert not TypicalEquipmentTemplate.objects.exists()

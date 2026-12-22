@@ -443,6 +443,7 @@ img { max-width: 100%; display: block; }
 :is(h1, h2, h3):target + .taula { outline: var(--v-activa) solid var(--c-accent-vora); outline-offset: var(--e-1); }
 
 .codi { font-family: var(--f-codi); font-weight: var(--p-normal); font-size: 0.95em; overflow-wrap: anywhere; } /* T-DX-48: una clau o referència llarga no desborda a 320 px */
+.text-llarg { min-width: 0; overflow-wrap: anywhere; } /* T-DX-345: un text escrit per algú (un enllaç sense espais) es parteix */
 /* T-DX-316 (§6.35): marca de versió al peu, discreta, només a la demo i al servidor de proves */
 .marca-versio { margin: var(--e-5) var(--e-4); font-size: var(--t-xs); color: var(--c-text-2); text-align: center; }
 @media (min-width: 1024px) { .amb-barra-lateral > .marca-versio { grid-column: 1 / -1; } }
