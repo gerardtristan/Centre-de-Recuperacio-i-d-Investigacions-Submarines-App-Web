@@ -957,3 +957,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-004b](ENC-004b.md) | Els quatre avisos a la safata: renovació de la quota, campanya de mandats, activitats i revisions del material (ENC-004, segona part) | 21/12/2026 17:03 | d4eecaf0 | 8 unitàries noves | [A comprovar] |
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
 | [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
