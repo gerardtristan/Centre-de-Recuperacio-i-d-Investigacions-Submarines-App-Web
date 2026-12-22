@@ -8,14 +8,18 @@ patrons de les sol·licituds RGPD (`design-system.md`, §6.7).
 - Les dades només surten a la resposta d'un POST amb un motiu, que queda al registre d'activitat
   amb qui i quan. Un GET no mostra res. Sense memòria cau (`never_cache`): tornar enrere no les
   torna a mostrar sense una consulta nova.
+- El PDF d'una factura (P-1045 B, decisió 128) surt per un POST propi, que torna a comprovar M13 i
+  el motiu i deixa la seva entrada al registre.
 """
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.http import content_disposition_header
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .. import locked_data
 from ..permissions import has_perm, permission_required
@@ -64,8 +68,28 @@ def locked_data_detail_view(request, pk):
             )
         except ValidationError as exc:
             form.add_error("reason", exc)
+    return _render_detail(request, item, form, result)
+
+
+def _render_detail(request, item, form, result=None):
     return render(
         request,
         "core/locked_data_detail.html",
         {"item": item, "form": form, "result": result},
     )
+
+
+@never_cache
+@permission_required(locked_data.PERMISSION)
+@require_POST
+def locked_data_file_view(request, pk, file_id):
+    item = get_object_or_404(locked_data.locked_people(), pk=pk)
+    form = ConsultForm(request.POST)
+    if not form.is_valid():
+        return _render_detail(request, item, form)
+    file, content = locked_data.open_file(
+        item, file_id, by=request.user, reason=form.cleaned_data["reason"], request=request
+    )
+    response = HttpResponse(content, content_type=file.content_type)
+    response["Content-Disposition"] = content_disposition_header(True, file.download_name)
+    return response

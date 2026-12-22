@@ -11,9 +11,9 @@ de tresorer, junta o administrador). Les sol·licituds són del club, no de la p
   no se substitueixen (el responsable hi surt pel seu identificador, que porta a la referència).
 - **Qui aprova l'esborrat** veu un avís si és responsable d'una sol·licitud oberta (no tancada) o
   d'un requeriment sense respondre (`describe`). Mentre `GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED`
-  és apagat (P-1044; D2), l'esborrat no s'aprova fins que la sol·licitud oberta té una altra
-  persona responsable (`blockers`). Encès, s'esborra i la sol·licitud surt a «Sense responsable»
-  (RN-RP-12); els avisos dels terminis continuen anant al tresorer.
+  és apagat (P-1044 A, decisió 128), l'esborrat no s'aprova fins que la sol·licitud oberta té una
+  altra persona responsable (`blockers`). Encès, s'esborra i la sol·licitud surt a «Sense
+  responsable» (RN-RP-12); els avisos dels terminis continuen anant al tresorer.
 """
 
 from django.conf import settings

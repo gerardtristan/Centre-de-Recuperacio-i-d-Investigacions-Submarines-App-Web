@@ -33,7 +33,7 @@ class InvoicingConfig(AppConfig):
                 blockers=privacy.blockers,
             ),
         )
-        # El PDF d'una persona esborrada ja no s'obre (P-1045).
+        # El PDF d'una persona esborrada no s'obre sense M13 i motiu (P-1045 B, decisió 128).
         from apps.core import files
         from apps.core.models import PrivateFile
 

@@ -1,5 +1,5 @@
-"""ENC-021: els ajuts a l'exportació i a l'esborrat RGPD del responsable (M09-ajuts-12; P-1044;
-decisions 028 i 058, punt 7). Només dades inventades."""
+"""ENC-021: els ajuts a l'exportació i a l'esborrat RGPD del responsable (M09-ajuts-12;
+P-1044 A, decisió 128; decisions 028 i 058, punt 7). Només dades inventades."""
 
 import datetime
 
