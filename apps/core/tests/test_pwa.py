@@ -87,6 +87,19 @@ def test_service_worker_only_answers_get(client, db):
     assert client.post(reverse("core:service_worker")).status_code == 405
 
 
+def test_late_service_worker_request_does_not_delete_the_new_session_cookie(
+    client, personal_account, login_as
+):
+    """El navegador demana el service worker a cada pàgina, en segon pla. Si la petició surt amb la
+    galeta d'abans d'entrar i el servidor l'atén després, la resposta no pot dir al navegador que
+    esborri la galeta: la que ja hi ha és la de la sessió nova, i qui acaba d'entrar en sortiria."""
+    login_as(personal_account, AREA_PERSONAL)
+    client.session.flush()  # la sessió de la petició endarrerida ja no existeix
+    response = client.get(reverse("core:service_worker"))
+    assert response.status_code == 200
+    assert settings.SESSION_COOKIE_NAME not in response.cookies
+
+
 # --- Què guarda el service worker ----------------------------------------------------------------
 
 
