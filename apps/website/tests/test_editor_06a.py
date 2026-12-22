@@ -130,9 +130,9 @@ def test_without_wp1_the_screens_are_not_found(make_admin, page, role):  # noqa:
 @pytest.mark.parametrize("kind", VALID)
 def test_the_form_of_each_kind_gives_back_the_same_block(kind):
     """El formulari torna el mateix bloc, amb les variants que no s'havien triat explícites. Les
-    fotos i el tema només hi surten si existeixen (biblioteca i ajuda), i les columnes d'una
-    secció no s'editen aquí (P-682): es conserven."""
-    skipped = ("media", "thumbnail", "topic")
+    fotos, els PDF i el tema només hi surten si existeixen, i les columnes d'una secció no
+    s'editen aquí (P-682): es conserven."""
+    skipped = ("media", "thumbnail", "file", "topic")
     original = block(kind)
     expected = {k: v for k, v in original.items() if k not in skipped}
     if kind == "project_cards":

@@ -100,6 +100,7 @@ def test_publishing_checks_the_activity_photo_again(admin, manager, photos):  # 
     page = pages.save_page(None, actor=admin, slug="fotos-inventada", title="Fotos")[0]
     with pytest.raises(ValidationError):
         pages.publish_page(page, [block("image", media=ref(photos["ok"]))], admin)
+    Setting.objects.filter(key="website.public_images_enabled").update(initial_value=True)
     assert review.review(page, [block("image", media=ref(photos["ok"]))]) == [
         "Alguna foto d'activitat ja no es pot publicar."
     ]

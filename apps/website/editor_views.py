@@ -18,7 +18,7 @@ from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
-from .editor_forms import GROUPS, KINDS, BlockForm, summary
+from .editor_forms import KINDS, BlockForm, groups, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"])
@@ -100,7 +100,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "shared_blocks": SharedBlock.objects.all(),
         "last": len(blocks) - 1,
         "form": form,
-        "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in GROUPS],
+        "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
         "history": editor.can(request, page),
         "base": editor.fingerprint(target) if target else "",
         "others": editor.touch(page, request.user),

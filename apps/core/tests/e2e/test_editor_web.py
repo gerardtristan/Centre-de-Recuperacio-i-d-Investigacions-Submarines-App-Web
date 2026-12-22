@@ -296,3 +296,48 @@ def test_enc_030_the_title_and_address_of_a_published_page_change(
     page.goto(f"{live_server.url}/sortides-inventada/")
     page.wait_for_url("**/sortides-de-mar/")
     expect(page.get_by_role("heading", name="Sortides de mar (inventada)").first).to_be_visible()
+
+
+def test_enc_030_the_file_block_is_added_and_downloaded(
+    page, live_server, transactional_db, review
+):
+    """ENC-030 (c): amb els PDF apagats, «Fitxer» no s'ofereix; encesos, es tria i es baixa."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.core.models import Setting
+    from apps.website import media, pages
+
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="documents-inventats", title="Documents")[0]
+    pages.save_draft(web, [{"kind": "heading", "text": "Documents", "level": 2}], president)
+    login_admin(page, live_server.url, president.login)
+    editor = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+    page.goto(editor)
+    kinds = page.get_by_label("Bloc nou")
+    expect(kinds.locator("option", has_text="Imatge").first).to_be_attached()
+    expect(kinds.locator('option[value="file"], option[value="newsletter"]')).to_have_count(0)
+
+    Setting.objects.filter(key=media.PDF_SWITCH).update(initial_value=True)
+    media.upload(SimpleUploadedFile("horari.pdf", b"%PDF-1.7\n%inventat\n"), actor=president,
+                 alt_text="Horari de cursos (inventat)", shows_people=False,
+                 author="Autora Inventada", licence_note="Cedida al club")  # fmt: skip
+    page.goto(editor)
+    kinds.select_option(label="Fitxer")
+    page.get_by_role("button", name="Afegeix el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    page.get_by_label("Fitxer (PDF)").select_option(label="Horari de cursos (inventat)")
+    page.get_by_role("textbox", name="Text", exact=True).fill("Horari de cursos")
+    page.get_by_role("button", name="Desa el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    page.goto(f"{editor}?bloc=1")
+    review("editor-fitxer")
+    page.get_by_role("button", name="Publica l'esborrany").click()
+    expect(page.get_by_text("Publicada la versió 1.")).to_be_visible()
+
+    page.goto(f"{live_server.url}/documents-inventats/")
+    link = page.get_by_role("link", name="Horari de cursos")
+    expect(link).to_be_visible()
+    review("web-fitxer")
+    with page.expect_download() as download:
+        link.click()
+    assert download.value.suggested_filename.endswith(".pdf")

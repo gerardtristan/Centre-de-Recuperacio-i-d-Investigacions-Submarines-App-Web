@@ -4,7 +4,7 @@ dades inventades."""
 import pytest
 from django.urls import reverse
 
-from apps.core.models import Role
+from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.website import pages, review
@@ -34,6 +34,7 @@ def test_a_clean_page_has_no_warnings(page, admin):
 
 
 def test_each_problem_gives_a_warning(page, admin):
+    Setting.objects.filter(key="website.public_images_enabled").update(initial_value=True)
     asset = _photo(admin, **COMPLETE)
     MediaAsset.objects.filter(pk=asset.pk).update(alt_text="  ")
     blocks = [
