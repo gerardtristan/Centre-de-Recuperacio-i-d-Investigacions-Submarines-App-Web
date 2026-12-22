@@ -3,13 +3,18 @@
 Quan es desa la previsió d'una activitat (els costos previstos, T-M09-09) i el marge previst queda
 per sota del llindar (`margin.low_margin_threshold_cents`, VC-31; d'inici 0 €, S-M09-04), el
 responsable de l'activitat i el tresorer reben un correu. Un sol avís per cada previsió: si el
-marge previst no canvia, no se'n repeteix cap (`LowMarginAlert`). Només s'envia el correu:
-l'avís a l'app que també demana la RN-M09-14 encara no arriba a la safata «Avisos»
-(`core.notices`), que ja existeix."""
+marge previst no canvia, no se'n repeteix cap (`LowMarginAlert`).
 
-from apps.core import audit, business_settings, mail
+El mateix avís va a la safata «Avisos» (ENC-035, MAN-47) dels comptes d'administrador del
+responsable i del tresorer, també sense correu. L'enllaç al marge, només si el compte té MG6 sobre
+l'activitat."""
+
+from django.urls import reverse
+from django.utils.translation import gettext as _
+
+from apps.core import audit, business_settings, mail, notices
 from apps.core.charges import euros
-from apps.core.permissions import accounts_with_perm
+from apps.core.permissions import accounts_with_perm, has_perm
 from apps.members import recipients
 
 from . import services
@@ -18,6 +23,7 @@ from .models import LowMarginAlert
 THRESHOLD = "margin.low_margin_threshold_cents"  # VC-31
 TEMPLATE = "avis-marge-baix"
 PAY_EXPENSES = "expenses.pay"  # MG2: qui rep els avisos del tresorer (P-473)
+MARGIN_VIEW = "expenses.margin.view"  # MG6: qui pot obrir l'enllaç de l'avís
 ALERT_SENT = "margins.low_margin_alert_sent"
 
 
@@ -37,11 +43,18 @@ def check_forecast(activity) -> bool:
     if responsible:
         mail.queue_email(TEMPLATE, to=responsible, person=activity.responsible, context=context)
         sent.add(responsible)
-    for account in accounts_with_perm(PAY_EXPENSES, write=True):
+    treasurers = accounts_with_perm(PAY_EXPENSES, write=True)
+    for account in treasurers:
         address = account.notification_email
         if address and address not in sent:
             mail.queue_email(TEMPLATE, to=address, person=account.person, context=context)
             sent.add(address)
+    text = _("«%(activity)s»: el marge previst és de %(margin)s i el llindar, de %(threshold)s.")
+    for account in {*activity.responsible.accounts.filter(kind="admin"), *treasurers}:
+        url = ""
+        if has_perm(account, MARGIN_VIEW, activity):
+            url = reverse("administration:activity_margin", args=[activity.pk])
+        notices.create(account, _("Marge previst per sota del llindar"), text % context, url=url)
     audit.record(
         ALERT_SENT,
         actor=audit.system("margins"),

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import pytest
 from django.db import IntegrityError, transaction
 
+from apps.core import notices
 from apps.core.models import AppendOnlyError, OutgoingEmail
 from apps.grants import reminders, services
 from apps.grants.models import GrantReminder
@@ -108,6 +109,46 @@ def test_avis_de_justificacio_amb_la_proroga_si_n_hi_ha(granted, call):  # noqa:
     assert reminders.send_due(date(2028, 3, 17)) == 0  # 14 dies abans de la data inicial
     assert reminders.send_due(date(2028, 6, 16)) == 1  # 14 dies abans de la pròrroga
     assert len(emails(reminders.JUSTIFY_TEMPLATE)) == 2
+
+
+def tray(account):
+    return [(n.title, n.text, n.url) for n in notices.for_account(account)]
+
+
+def test_enc_035_l_avis_de_tancament_tambe_a_la_safata(detected, treasurer, make_admin):
+    """RN-M09A-04 (MAN-47): correu i app, un sol cop cada dia d'avís. La junta no té correu."""
+    board, other = make_admin("board"), make_admin("board")  # `other` no n'és responsable
+    detected.responsible = board.person
+    detected.save()
+    for days in (30, 14, 7):
+        for _ in range(2):  # la tasca s'executa dues vegades el mateix dia
+            reminders.send_due(D - timedelta(days=days))
+    notice = (
+        "Un ajut tanca aviat",
+        f"«Medi marí» (Diputació Inventada), sol·licitud {detected.pk}. Data: 30/04/2027.",
+        f"/gestio/ajuts/sollicituds/{detected.pk}/",
+    )
+    assert tray(board) == tray(treasurer) == [notice] * 3
+    assert not tray(other)
+    assert "junta@example.org" not in emails(reminders.CLOSE_TEMPLATE)
+
+
+def test_enc_035_el_tresorer_responsable_en_rep_un_de_sol(detected, treasurer):
+    reminders.send_due(D - timedelta(days=7))
+    assert len(tray(treasurer)) == 1
+
+
+def test_enc_035_resposta_i_justificacio_a_la_safata(granted, submitted, call, treasurer):  # noqa: F811
+    granted.__class__.objects.filter(pk=granted.pk).update(status="submitted")
+    reminders.send_due(granted.expected_response_on)
+    granted.__class__.objects.filter(pk=granted.pk).update(status="granted")
+    call.justification_due_on = date(2028, 3, 31)
+    call.save()
+    reminders.send_due(date(2028, 3, 1))
+    (justify, justify_text, _), (response, response_text, _) = tray(treasurer)
+    assert response == "Avui és la data prevista de resposta d'un ajut"
+    assert granted.expected_response_on.strftime("%d/%m/%Y") in response_text
+    assert justify == "La justificació d'un ajut venç aviat" and "31/03/2028" in justify_text
 
 
 def test_un_avis_que_falla_no_atura_els_altres(detected, call, treasurer, general, monkeypatch):
