@@ -21,7 +21,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 
-from apps.core import audit, business_settings, consents, mail
+from apps.core import audit, business_settings, consents, mail, notices
 from apps.members import recipients
 from apps.members.models import Member
 from apps.members.services import active_members_for_mandates
@@ -223,6 +223,17 @@ def send_final_reminders(collection_date, *, by) -> int:
             context = {"link": _link(), "collection_date": collection_date}
             mail.queue_email(
                 FINAL_REMINDER_TEMPLATE, to=address, person=recipient.member.person, context=context
+            )
+            # T-M05a-13e (ENC-004): el mateix recordatori, a la safata del compte personal.
+            notices.create_for_person(
+                recipient.member.person,
+                gettext("Tria com vols pagar la quota"),
+                gettext(
+                    "El club ja ha fixat la remesa de quotes domiciliades, que es cobrarà el "
+                    "%(date)s. Encara no ens has dit com vols pagar la quota."
+                )
+                % {"date": collection_date.strftime("%d/%m/%Y")},
+                url=reverse("payments:fee_method"),
             )
             sent += 1
     if pending:
