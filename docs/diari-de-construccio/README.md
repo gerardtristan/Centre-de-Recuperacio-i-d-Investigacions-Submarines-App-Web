@@ -977,3 +977,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |
 | [ENC-026](ENC-026.md) | Tres avisos que no arribaven, a la safata «Avisos»: homologacions, textos legals i canvis de diners (ENC-026, MAN-37; P-1070, P-1071) | 22/12/2026 19:27 | f97495e1 | 8 unitàries noves i 2 e2e noves | [A comprovar] |
 | [ENC-031](ENC-031.md) | Les pantalles «En construcció» no es veuen al servidor de proves sense el permís (ENC-031, MAN-39; P-90) | 22/12/2026 19:26 | 68be7b5b | 1 unitària nova | [A comprovar] |
+| [CAT-08](CAT-08.md) | Catàleg al dia fins a la PR #940: safata d'avisos, dades del material i del 09 per a l'RGPD, encàrrecs ENC-023 a ENC-032 (docs) | 22/12/2026 19:15 | e4bfe239 | document | verd (#946) |
