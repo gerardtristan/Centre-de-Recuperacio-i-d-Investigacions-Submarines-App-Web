@@ -9,8 +9,9 @@
     <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
     <h1>{% translate "Despeses sense factura" %}</h1>
     <p class="text-2">{% translate "Mentre no tinguin la factura adjunta, no es pot tancar el període." %}</p>
-    {% if can_record %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:expense_new' %}">{% translate "Registra una despesa" %}</a></div>{% endif %}
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
+  {% if can_record %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:expense_new' %}">{% translate "Despesa nova" %}</a></div>{% endif %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
