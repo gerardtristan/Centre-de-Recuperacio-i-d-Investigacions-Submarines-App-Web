@@ -212,6 +212,7 @@ ENTRIES = (
             "administration:website_newsletter_add",
             "administration:website_newsletter_edit",
             "administration:website_newsletter_send",
+            "administration:website_subscribers",  # ENC-030 (WP7)
         ),
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
