@@ -1,29 +1,31 @@
 """Despeses, altres ingressos, voluntariat, ajuts, banc i caixa del conjunt «any»
-(docs/guies/dades-demo-any.md, 13 i 16), amb una sola càrrega per a tot el fitxer."""
+(docs/guies/dades-demo-any.md, 13 i 16), amb una sola càrrega de tots els plans per a tot el
+fitxer."""
 
 import datetime
+from collections import Counter
 
 import pytest
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from apps.activities.models import Activity, OutingType
-from apps.activities.tests.test_demo_year import join
+from apps.activities.models import Enrolment
+from apps.activities.tests.test_demo_year import PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.management.commands.seed_demo_data import YEAR_PLANS
-from apps.core.models import AuditEntry, Department
+from apps.core.models import AuditEntry
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, VolunteerHours
 from apps.grants.models import GrantApplication, GrantExpenseLink, GrantRequirement
+from apps.margins import calc
 from apps.margins.models import Period
+from apps.margins.services import activity_margin
 from apps.treasury import demo_year_bank
 from apps.treasury.balances import balance
 from apps.treasury.models import CashCount, Movement, StatementLineState, TreasuryAccount
 
 pytestmark = pytest.mark.django_db
-TODAY = datetime.date(2026, 12, 22)
-PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
-SECRET = "PROVESCRISNOESSECRETPROVESCRIS22"  # noqa: S105 gitleaks:allow (TOTP de prova)
+COLLECTED = 2_849_400  # 16.2: 28.529,00 €, menys la quota del 154
 
 
 @pytest.fixture(scope="module")
@@ -32,27 +34,9 @@ def year(django_db_setup, django_db_blocker):
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
         for plan in YEAR_PLANS:
             plan(year)
-        for row in demo_year.table("4"):
-            if int(row["Núm."]) > 140:
-                year.at(year.day(row["Alta"]), "12:00", join, year, row)
-        for row in demo_year.table("10.1"):
-            year.at(demo_year.START, "10:00", outing, year, row)
         year.run()
         yield year
         transaction.set_rollback(True)
-
-
-def outing(year, row):
-    """Les sortides arriben en una altra branca: aquí, el mínim per imputar-hi una despesa."""
-    day = year.day(row["Dia"])
-    activity = Activity.objects.create(
-        kind=Activity.Kind.OUTING, outing_type=OutingType.objects.first(), title=row["Títol"],
-        starts_on=day, ends_on=day, registration_closes_at=year._moment(day, "08:00"),
-        max_places=1, payment_window_hours=48, price_member_cents=0, price_non_member_cents=0,
-        department=Department.objects.get(name="Sortides"),
-        responsible=year.get("admin", "cursos-demo").person,
-    )  # fmt: skip
-    year.put("activity", row["Codi"], activity)
 
 
 def day(moment):
@@ -61,6 +45,47 @@ def day(moment):
 
 def documented():
     return Expense.objects.exclude(invoice_number__startswith="PROVA-FED")
+
+
+def collected(year) -> tuple[Counter, int]:
+    """(cobrat per mes i columna de 16.2, la resta): la resta és el que la taula deixa fora, és a
+    dir, el suplement del 146, el carnet físic del 135 i les activitats futures. El que s'ha
+    tornat o retornat no hi és."""
+    future = {year.get("activity", row["Codi"]).pk for row in demo_year.table("11")}
+    enrolments = {
+        row.charge_id: row.activity for row in Enrolment.objects.all().select_related("activity")
+    }
+    found, others = Counter(), 0
+    income = Movement.objects.filter(kind="income").exclude(
+        payment__in=Movement.objects.filter(kind__in=("refund", "return")).values("payment")
+    )
+    for row in income.select_related("payment__charge"):
+        charge = row.payment.charge
+        activity = enrolments.get(charge.pk)
+        supplement = row.value_date == datetime.date(2026, 5, 18) and charge.kind == "fee"
+        if charge.kind == "card" or supplement or (activity and activity.pk in future):
+            others += row.amount_cents
+            continue
+        column = {"fee": "Quotes", "licence": "Llicències"}.get(charge.kind)
+        column = column or ("Cursos" if activity.kind == "course" else "Sortides i trobades")
+        found[f"{row.value_date:%m/%Y}", column] += row.amount_cents
+    return found, others
+
+
+def test_el_cobrat_per_mes_es_el_del_document(year):
+    found, others = collected(year)
+    *months, total = demo_year.table("16.2")
+    written = {
+        (row["Mes"], column): demo_year.cents(cents)
+        for row in months
+        for column, cents in row.items()
+        if column not in ("Mes", "Total") and cents != "0,00 €"
+    }
+    assert sum(written.values()) == demo_year.cents(total["Total"])
+    written["03/2026", "Quotes"] -= 3_500  # l'app no cobra quota al 154, exempt per edat (Q-002)
+    assert found == written
+    assert found.total() == COLLECTED
+    assert others > 0
 
 
 def test_les_50_despeses_tenen_la_data_l_import_i_l_estat_del_document(year):
@@ -97,6 +122,16 @@ def test_cada_despesa_imputada_ho_es_del_tot(year):
         assert rows.aggregate(total=Sum("amount_cents"))["total"] == cents, code
 
 
+def test_el_marge_real_de_cada_activitat(year):
+    """16.4. El cost d'ús del material del club (3.4), que el document no compta, a part."""
+    for row in demo_year.table("16.4"):
+        margin = activity_margin(year.get("activity", row["Codi"]), calc.REAL)
+        found = (margin.income_enrolments_cents, margin.direct_costs_cents)
+        expected = tuple(demo_year.cents(row[key]) for key in ("Cobrat", "Despeses imputades"))
+        assert found == expected, row["Codi"]
+        assert margin.margin_cents == found[0] - found[1] - margin.material_cost_cents
+
+
 def test_els_altres_ingressos_i_les_hores_de_voluntariat(year):
     assert OtherIncome.objects.count() == 6
     assert OtherIncome.objects.aggregate(total=Sum("amount_cents"))["total"] == 827_600
@@ -104,6 +139,13 @@ def test_els_altres_ingressos_i_les_hores_de_voluntariat(year):
     assert {day(row.recorded_at) for row in VolunteerHours.objects.all()} == {
         year.day(row["Data"]) for row in demo_year.table("13.5")
     }
+
+
+def test_la_federacio_cobra_les_llicencies_tramitades(year):
+    """16.3: sense les incloses als cursos."""
+    paid = Expense.objects.filter(invoice_number__startswith="PROVA-FED", status="paid")
+    assert paid.aggregate(total=Sum("amount_cents"))["total"] == 280_000
+    assert [row.amount_cents for row in paid.order_by("invoice_date")][-1] == 15_500
 
 
 def test_els_quatre_ajuts(year):
@@ -149,11 +191,14 @@ def test_la_caixa_quadra_i_l_exercici_de_2025_es_tancat(year):
     assert Period.objects.filter(status="open").count() == 12
 
 
-def test_el_saldo_final_surt_dels_moviments_del_document(year):
-    """16.3. Els cobraments amb targeta del desembre encara són al proveïdor (al trànsit)."""
-    total = sum(balance(account, TODAY) for account in TreasuryAccount.objects.all())
-    collected = Movement.objects.filter(kind__in=["income"]).aggregate(t=Sum("amount_cents"))["t"]
-    federation = Expense.objects.filter(invoice_number__startswith="PROVA-FED").aggregate(
-        total=Sum("amount_cents")
-    )["total"]
-    assert total == (collected or 0) + 827_600 - 1_242_400 - (federation or 0) - 500
+def test_el_saldo_final_es_el_del_document(year):
+    """16.3. Les targetes del desembre encara són al proveïdor: el saldo és el de tots els
+    comptes, sense els cobraments que el document deixa fora."""
+    balances = {
+        (row.kind, row.provider_code): balance(row, TODAY) for row in TreasuryAccount.objects.all()
+    }
+    assert balances["transit", "sepa_remittance"] == 0
+    _found, others = collected(year)
+    documented_cents = demo_year.cents(demo_year.table("16.3")[-1]["Import"].replace("*", ""))
+    assert documented_cents == 2_157_600
+    assert sum(balances.values()) - others == documented_cents - 3_500  # la quota del 154
