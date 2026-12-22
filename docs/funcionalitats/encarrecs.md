@@ -18,7 +18,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | fet a la #910 (a), #913 (b), #915 (c) i #916 (d) |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | fet a la #912 |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A: la llicència d'un dia, apagada) | fet a la #911 |
-| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | en part: (a) #889 · (a3) #901 · (a2) #908 · (b) #920 · (c) #925 |
+| [ENC-009](#enc-009) | PILOT | Important | Pantalles del 09 que falten (primer, els proveïdors: sense, no es pot desar cap despesa) | — | fet: (a) #889 · (a3) #901 · (a2) #908 · (b) #920 · (c) #925 · (d) #929 · (e) #932 · (f) #934 |
 | [ENC-010](#enc-010) | PILOT | Millora | Posar al dia documents desfasats (portes del nivell 2, P-691, comentaris) | — | fet a la #931 |
 | [ENC-011](#enc-011) | PILOT | Important | Les llicències del 06 a l'exportació i l'esborrat RGPD | — | fet a la #898 |
 | [ENC-012](#enc-012) | PILOT | Important | Pantalla del pas dels registres de llicència del 01 al 06 | — | fet a la #927 |
@@ -31,7 +31,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | fet a la #938 |
 | [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-009 i ENC-012 (les pantalles; l'ENC-006 és fet) | — |
 | [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | fet a la #936 |
-| [ENC-022](#enc-022) | PILOT | Important | Tarifes de lloguer dels centres i plantilles de material típic (03) | — | — |
+| [ENC-022](#enc-022) | PILOT | Important | Tarifes de lloguer dels centres i plantilles de material típic (03) | — | fet a la #928 (a) i #930 (b) |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
