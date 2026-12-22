@@ -1158,6 +1158,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
+    # ENC-017 (P-333 A, oberta): corregir un pagament registrat a mà. Com AJ5b-16; `core/0116`.
+    _perm(
+        "settings.edit.payments.manual_payment_correction_enabled",
+        "AJ5b-17",
+        _("Corregir un pagament registrat a mà, anul·lant-lo amb motiu"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_money=True,
+    ),
     _perm(
         "settings.edit.payments.max_direct_debit_attempts",
         "AJ5b-5",
