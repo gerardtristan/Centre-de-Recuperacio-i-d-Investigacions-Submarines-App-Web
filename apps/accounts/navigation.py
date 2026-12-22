@@ -375,7 +375,12 @@ ENTRIES = (
     (
         "administration:equipment_inventory",
         _("Inventari"),
-        ("administration:equipment_item",),
+        (
+            "administration:equipment_item",
+            "administration:equipment_load",  # T-M03-17 (MT13)
+            "administration:equipment_load_confirm",
+            "administration:equipment_load_template",
+        ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_assignments",
