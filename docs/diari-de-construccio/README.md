@@ -958,3 +958,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
 | [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018b](ENC-018b.md) | Els textos dels correus de llicències i material, editables des de l'app (ENC-018, segona part) | 22/12/2026 16:53 | 51e04b13 | 2 unitàries noves i 2 e2e | [A comprovar] |
