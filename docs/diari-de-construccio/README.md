@@ -971,3 +971,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |
+| [ENC-028](ENC-028.md) | Una sola llista de llicències per confirmar i un sol lloc per declarar-ne la caducitat (ENC-028, MAN-41; 052) | 22/12/2026 20:44 | 7e4149b6 | 1 unitària i 1 e2e noves; 7 fitxers de proves adaptats | [A comprovar] |
