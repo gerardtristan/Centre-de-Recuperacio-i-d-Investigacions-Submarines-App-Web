@@ -1,0 +1,30 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-039: canviar un tipus de material (VC-27; MT8 d'edició; sense, «no trobat»). El servei torna a comprovar el permís, el nom repetit, la mida d'un tipus que ja es fa servir i les peces sense data de revisió; cada canvi queda al registre. Del seu ús només surten recomptes, cap dada personal. #}
+{% block title %}{{ type.name }} · {% translate "Tipus de material" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Tipus de material" %}</p>
+    <h1>{{ type.name }}</h1>
+  </header>
+  {% if usage.asked %}<div class="avis avis-avis"><strong>{% blocktranslate count total=usage.asked %}{{ total }} inscripció demana aquest material i encara no en té.{% plural %}{{ total }} inscripcions demanen aquest material i encara no en tenen.{% endblocktranslate %}</strong> {% if type.active %}{% translate "Si el desactives, no es podrà assignar." %}{% else %}{% translate "Mentre sigui desactivat, no es pot assignar." %}{% endif %}</div>{% endif %}
+  <h2>{% translate "On es fa servir" %}</h2>
+  <dl class="dades-soci">
+    <div><dt>{% translate "Peces a l'inventari" %}</dt><dd>{{ usage.pieces }}</dd></div>
+    <div><dt>{% translate "Peces amb data de la propera revisió" %}</dt><dd>{{ usage.dated }}</dd></div>
+    <div><dt>{% translate "Plantilles de material típic" %}</dt><dd>{{ usage.templates }}</dd></div>
+    <div><dt>{% translate "Activitats per fer amb aquest material típic" %}</dt><dd>{{ usage.activities }}</dd></div>
+  </dl>
+  {% if usage.dated %}<p class="text-2">{% translate "Si treus «Cal revisió periòdica», les dates de les peces es queden: continuen sortint a «Revisions» i als avisos, i una peça amb la data passada no es pot assignar. La data es treu a la fitxa de cada peça." %}</p>{% endif %}
+  {% if usage.templates or usage.activities %}<p class="text-2">{% translate "Si el desactives, continua comptant al cost previst del material fins que algú el tregui de «Material típic»." %}</p>{% endif %}
+  <h2>{% translate "Canviar el tipus" %}</h2>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Desa els canvis" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:equipment_types' %}">{% translate "Torna als tipus" %}</a>
+    </div>
+  </form>
+{% endblock %}

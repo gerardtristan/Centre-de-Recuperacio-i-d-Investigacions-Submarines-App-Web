@@ -380,6 +380,8 @@ ENTRIES = (
             "administration:equipment_load_confirm",
             "administration:equipment_load_template",
             "administration:equipment_load_undo",
+            "administration:equipment_types",  # ENC-039 (MT8)
+            "administration:equipment_type",
         ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (

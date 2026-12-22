@@ -27,10 +27,16 @@ OWN, NEED = "own", "need"
 CHOICES = ((OWN, _("Porto el meu")), (NEED, _("Necessito")))
 
 
+def _asked(activity) -> list:
+    """Els tipus que es demanen: els actius del material típic (un de desactivat no es podria
+    assignar; P-1085)."""
+    return [kind for kind, _quantity in lines_for(activity) if kind.active]
+
+
 def section_fields(activity, person=None) -> dict:
     """Camps del bloc del 03: per a cada tipus, la tria i la mida que porta el tipus."""
     fields = {}
-    for equipment_type, _quantity in lines_for(activity):
+    for equipment_type in _asked(activity):
         pk = equipment_type.pk
         fields[f"need_{pk}"] = forms.ChoiceField(
             label=equipment_type.name, choices=CHOICES, widget=forms.RadioSelect
@@ -45,7 +51,7 @@ def section_fields(activity, person=None) -> dict:
 
 
 def _answers(activity, data: dict) -> list[EquipmentNeed]:
-    types = {t.pk: t for t, _quantity in lines_for(activity)}
+    types = {t.pk: t for t in _asked(activity)}
     needs = []
     for key, choice in data.items():
         if not key.startswith("need_"):

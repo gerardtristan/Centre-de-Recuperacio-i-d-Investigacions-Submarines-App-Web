@@ -13,11 +13,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from apps.core.permissions import permission_required
+from apps.core.permissions import has_perm, permission_required
 from apps.core.views.bank_statement import _InMemory
 
 from . import imports
-from .access import LOAD
+from .access import LOAD, TYPES
 from .models import EquipmentType
 from .views import _csv
 
@@ -32,6 +32,7 @@ def _page(request, *, preview=None, error=None, undo_error=None, status=200):
         "batches": imports.batches()[:HISTORY],
         "columns": imports.COLUMNS,
         "types": EquipmentType.objects.filter(active=True),
+        "can_types": has_perm(request.user, TYPES),
     }
     return render(request, "equipment/load.html", context, status=status)
 

@@ -2020,3 +2020,14 @@ noves:
     perque: >-
       Evita que passi per error i no tanca la porta a un ajut que es justifiqui fora de la plataforma. Si no és mai el cas del club, B és més segura.
     data: 2026-12-22
+
+  P-1085:
+    opcions:
+      A: "No es demana a les inscripcions noves, i la fitxa del tipus diu qui encara l'espera, com és ara. El cost previst no canvia fins que es tregui de «Material típic»."
+      B: "No es demana, i tampoc no compta al cost previst."
+      C: "Es continua demanant fins que algú el tregui de «Material típic»."
+      D: "No es pot desactivar mentre surti en una activitat per fer."
+    recomanada: A
+    perque: >-
+      Ningú no demana un material que després no se li podrà assignar, i cap import no canvia sense que algú ho decideixi.
+    data: 2026-12-22

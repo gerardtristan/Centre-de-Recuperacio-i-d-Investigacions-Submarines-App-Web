@@ -127,5 +127,6 @@
         {% endfor %}
       </tbody>
     </table>
+    {% if can_types %}<p><a href="{% url 'administration:equipment_types' %}">{% translate "Falta un tipus? Afegeix-lo a «Tipus de material»." %}</a></p>{% endif %}
   {% endif %}
 {% endblock %}

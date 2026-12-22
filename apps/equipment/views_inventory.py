@@ -15,10 +15,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, require_perm
 
 from . import inventory
-from .access import INVENTORY, LOAD, allowed
+from .access import INVENTORY, LOAD, TYPES, allowed
 from .models import EquipmentItem, EquipmentType
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
@@ -149,6 +149,7 @@ def inventory_view(request):
             "form": form,
             "can_edit": can_edit,
             "can_load": allowed(request.user, LOAD),
+            "can_types": has_perm(request.user, TYPES),
         },
     )
 
