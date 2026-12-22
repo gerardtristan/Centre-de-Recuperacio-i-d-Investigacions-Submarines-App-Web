@@ -3,6 +3,8 @@ Chromium (cap dispositiu ni dada biomètrica): afegir una clau des de «Segureta
 sortir i tornar a entrar amb la clau. El compte té el doble factor: amb contrasenya es demana el
 codi i amb la clau, no (P-792 B, T-M01-55c). Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
+import os
+
 import pyotp
 import pytest
 from django.urls import reverse
@@ -13,7 +15,7 @@ from apps.accounts import passkeys
 from apps.accounts.models import Account, Passkey, TotpDevice
 from apps.core.crypto import encrypt
 from apps.core.models import Person, Setting
-from apps.core.tests.e2e.conftest import TOTP_KEY
+from apps.core.tests.e2e.conftest import TOTP_KEY, demana_service_worker
 from conftest import PASSWORD
 
 pytestmark = pytest.mark.e2e
@@ -37,6 +39,8 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
     page.get_by_label("Codi").fill(pyotp.TOTP(TOTP_KEY).now())  # amb contrasenya, el codi
+    if os.environ.get("RETARD_SW"):
+        demana_service_worker(page)
     page.get_by_role("button", name="Verificar").click()
     page.goto(f"{live_server.url}{reverse('accounts:security')}")
     page.get_by_role("link", name="Gestiona les claus d'accés").click()

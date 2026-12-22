@@ -326,6 +326,12 @@ def member(builder):
     )
 
 
+def demana_service_worker(page):
+    """Branca de prova: la petició en segon pla del navegador, ara, amb la galeta d'ara."""
+    page.evaluate("navigator.serviceWorker.ready.then(r => { r.update(); })")
+    page.wait_for_timeout(200)
+
+
 def login_admin(page, base_url, username, capture=None):
     """Entrada d'administrador: nom d'usuari i contrasenya, i després el codi TOTP."""
     page.goto(f"{base_url}/{settings.ADMIN_URL_PATH}/entrar/")
@@ -333,6 +339,7 @@ def login_admin(page, base_url, username, capture=None):
         capture("entrada")
     page.get_by_label("Nom d'usuari").fill(username)
     page.get_by_label("Contrasenya").fill(PASSWORD)
+    demana_service_worker(page)
     page.get_by_role("button", name="Entrar").click()
     if capture:
         capture("codi")

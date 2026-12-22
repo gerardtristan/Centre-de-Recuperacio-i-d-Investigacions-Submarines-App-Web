@@ -40,24 +40,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: python -m playwright install --with-deps chromium-headless-shell
-      - name: Abans, prova unitària
-        run: pytest -q --reuse-db apps/core/tests/test_pwa.py || true
-      - name: Abans, e2e amb retard
+      - run: python -m playwright install --with-deps chromium-headless-shell chromium
+      - name: Quines peticions fa el navegador tot sol
         run: |
-          for r in 0 0.3 1.5; do
-            echo "=== ABANS, retard $r s"; : > /tmp/peticions.log
-            RETARD_SW=$r pytest -q -p retard_sw -m e2e -n 4 --reuse-db $E2E || true
-            echo "service worker: $(grep -c service-worker.js /tmp/peticions.log) peticions, $(grep service-worker.js /tmp/peticions.log | grep -c ESBORRADA) esborren la galeta"
+          for canal in "" "--browser-channel chromium"; do
+            echo "=== NAVEGADOR «$canal»"; : > /tmp/peticions.log
+            pytest -q -p retard_sw -m e2e --reuse-db $canal apps/core/tests/e2e/test_prova127_favicon.py || true
+            cat /tmp/peticions.log
           done
+      - name: Abans
+        run: bash prova127/passa.sh ABANS
       - name: Arreglo
         run: git apply -v prova127/arreglo.patch
-      - name: Després, prova unitària
-        run: pytest -q --reuse-db apps/core/tests/test_pwa.py apps/members/tests/test_policies_079.py
-      - name: Després, e2e amb retard
-        run: |
-          for r in 0 0.3 1.5; do
-            echo "=== DESPRES, retard $r s"; : > /tmp/peticions.log
-            RETARD_SW=$r pytest -q -p retard_sw -m e2e -n 4 --reuse-db $E2E || echo "HA FALLAT"
-            echo "service worker: $(grep -c service-worker.js /tmp/peticions.log) peticions, $(grep service-worker.js /tmp/peticions.log | grep -c ESBORRADA) esborren la galeta"
-          done
+      - name: Després
+        run: bash prova127/passa.sh DESPRES
