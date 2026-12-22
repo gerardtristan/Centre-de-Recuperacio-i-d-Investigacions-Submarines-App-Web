@@ -1,5 +1,6 @@
 """Despeses, altres ingressos, voluntariat i ajuts del conjunt «any»
-(docs/guies/dades-demo-any.md, 13 i 16), amb una sola càrrega per a tot el fitxer."""
+(docs/guies/dades-demo-any.md, 13 i 16), amb una sola càrrega de tots els plans per a tot el
+fitxer."""
 
 import datetime
 
@@ -8,18 +9,15 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from apps.activities.models import Activity, OutingType
-from apps.activities.tests.test_demo_year import join
+from apps.activities.tests.test_demo_year import PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.management.commands.seed_demo_data import YEAR_PLANS
-from apps.core.models import Department
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, VolunteerHours
 from apps.grants.models import GrantApplication, GrantExpenseLink, GrantRequirement
+from apps.margins import calc
+from apps.margins.services import activity_margin
 
 pytestmark = pytest.mark.django_db
-TODAY = datetime.date(2026, 12, 22)
-PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
-SECRET = "PROVESCRISNOESSECRETPROVESCRIS22"  # noqa: S105 gitleaks:allow (TOTP de prova)
 
 
 @pytest.fixture(scope="module")
@@ -28,27 +26,9 @@ def year(django_db_setup, django_db_blocker):
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
         for plan in YEAR_PLANS:
             plan(year)
-        for row in demo_year.table("4"):
-            if int(row["Núm."]) > 140:
-                year.at(year.day(row["Alta"]), "12:00", join, year, row)
-        for row in demo_year.table("10.1"):
-            year.at(demo_year.START, "10:00", outing, year, row)
         year.run()
         yield year
         transaction.set_rollback(True)
-
-
-def outing(year, row):
-    """Les sortides arriben en una altra branca: aquí, el mínim per imputar-hi una despesa."""
-    day = year.day(row["Dia"])
-    activity = Activity.objects.create(
-        kind=Activity.Kind.OUTING, outing_type=OutingType.objects.first(), title=row["Títol"],
-        starts_on=day, ends_on=day, registration_closes_at=year._moment(day, "08:00"),
-        max_places=1, payment_window_hours=48, price_member_cents=0, price_non_member_cents=0,
-        department=Department.objects.get(name="Sortides"),
-        responsible=year.get("admin", "cursos-demo").person,
-    )  # fmt: skip
-    year.put("activity", row["Codi"], activity)
 
 
 def day(moment):
@@ -91,6 +71,16 @@ def test_cada_despesa_imputada_ho_es_del_tot(year):
     for code, cents in expected.items():
         rows = ExpenseAllocation.objects.filter(activity=year.get("activity", code))
         assert rows.aggregate(total=Sum("amount_cents"))["total"] == cents, code
+
+
+def test_el_marge_real_de_cada_activitat(year):
+    """16.4. El cost d'ús del material del club (3.4), que el document no compta, a part."""
+    for row in demo_year.table("16.4"):
+        margin = activity_margin(year.get("activity", row["Codi"]), calc.REAL)
+        found = (margin.income_enrolments_cents, margin.direct_costs_cents)
+        expected = tuple(demo_year.cents(row[key]) for key in ("Cobrat", "Despeses imputades"))
+        assert found == expected, row["Codi"]
+        assert margin.margin_cents == found[0] - found[1] - margin.material_cost_cents
 
 
 def test_els_altres_ingressos_i_les_hores_de_voluntariat(year):
