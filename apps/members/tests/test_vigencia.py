@@ -6,6 +6,7 @@ from datetime import timedelta
 import pytest
 from django.template import Context, Template
 
+from apps.core import business_settings
 from apps.core.models import Setting
 from apps.members import settings as values
 from apps.members.fee_rules import local_today
@@ -50,6 +51,18 @@ def test_a_licence_warns_from_the_to_renew_days_setting():
     assert far["marks"] == [20] and far["level"] == "ok"
     assert vigencia(local_today() + timedelta(days=20), "llicencia")["level"] == "avis"
     assert vigencia(local_today() - timedelta(days=1), "llicencia")["level"] == "error"
+
+
+def test_the_warning_days_are_read_once_per_page(monkeypatch):
+    # T-DX-347: la llista de llicències té un comptador per fila; l'ajust es llegeix una vegada.
+    calls, get = [], business_settings.get
+    monkeypatch.setattr(business_settings, "get", lambda *a: calls.append(a[0]) or get(*a))
+    rows = [local_today() + timedelta(days=days) for days in (5, 10, 15)]
+    html = Template(
+        "{% load vigencia %}{% for until in rows %}{% vigencia until 'llicencia' %}{% endfor %}"
+    ).render(Context({"rows": rows}))
+    assert html.count("<meter") + html.count("vigencia") > 0
+    assert calls.count("licences.to_renew_days") == 1
 
 
 def test_no_date_shows_nothing():
