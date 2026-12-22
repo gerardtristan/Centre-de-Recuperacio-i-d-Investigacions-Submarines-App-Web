@@ -970,3 +970,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-009f](ENC-009f.md) | Factura manual i rectificatives, apagades amb la facturació (ENC-009, punt f; MG9, D-46 i D-47; P-02, P-47) | 21/12/2026 15:26 | 47098bbd | 14 unitàries noves i 2 e2e noves | [A comprovar] |
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-029](ENC-029.md) | Recomptes per a la cua de feina de l'Inici i filtres de les llistes de destí (ENC-029, MAN-33 i MAN-21; P-1121) | 22/12/2026 21:00 | a3fac9f5 | 13 unitàries i 3 e2e noves | [A comprovar] |
