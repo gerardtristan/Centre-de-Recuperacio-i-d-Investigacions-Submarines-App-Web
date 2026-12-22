@@ -971,3 +971,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [Decisió 127](decisio-127.md) | Les proves en paral·lel, al CI i en local | 22/12/2026 19:37 | da41d8b9 | 17.478 (8 noves) | verd (51138245248) |
+| [Error: entrada i service worker](error-entrada-service-worker.md) | Qui acabava d'entrar podia tornar a la pantalla d'entrada per una petició endarrerida del navegador (`/service-worker.js`, `/favicon.ico`) | 22/12/2026 20:50 | a15e2af4, c3d80f49 | 2 noves; 1.570 dels fitxers afectats | [A comprovar] |
