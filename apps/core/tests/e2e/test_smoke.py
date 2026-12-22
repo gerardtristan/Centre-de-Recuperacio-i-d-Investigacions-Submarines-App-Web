@@ -84,7 +84,3 @@ def test_first_load_is_warm(page, live_server, transactional_db):
     assert e2e_conftest._warmed == [live_server.url]
     page.goto(f"{live_server.url}/entrar/")
     expect(page.get_by_label("Correu electrònic")).to_be_visible()
-
-
-def test_prova_vermella_127():
-    raise AssertionError("fallada a posta (decisio 127)")

@@ -49,7 +49,3 @@ def test_every_test_that_reads_docs_is_in_the_list():
     }
     assert found <= set(ci.DOCS_TESTS), sorted(found - set(ci.DOCS_TESTS))
     assert all((ROOT / test).is_file() for test in ci.DOCS_TESTS)
-
-
-def test_prova_vermella_127():
-    raise AssertionError("fallada a posta (decisio 127)")
