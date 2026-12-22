@@ -10,7 +10,7 @@ from apps.activities.models import OutingType
 from apps.activities.tests.helpers import a_member, an_open_outing
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import typical
+from apps.equipment import kinds, typical
 from apps.equipment.models import EquipmentType, TypicalEquipmentTemplate
 
 pytestmark = pytest.mark.django_db
@@ -79,3 +79,24 @@ def test_without_mt5_not_found(login_as, make_admin, role):  # noqa: F811
     assert client.get(page()).status_code == 404
     assert client.post(page(), {field("Jaquet"): "1"}).status_code == 404
     assert not TypicalEquipmentTemplate.objects.exists()
+
+
+def test_a_deactivated_type_still_on_the_list_says_so(login_as, keeper, make_admin):  # noqa: F811
+    """ENC-044: un tipus desactivat no es demana a ningú; la llista i els dos formularis ho diuen
+    perquè algú el tregui. Els actius, sense cap avís."""
+    outing = an_open_outing(make_admin(R.COURSES_MANAGER))
+    for name in ("Jaquet", "Ploms"):
+        kind = EquipmentType.objects.get(name=name)
+        typical.set_template_line(kind, 1, by=keeper, outing_type=outing.outing_type)
+        typical.set_activity_lines(outing, {kind: 1}, by=keeper)
+    kinds.update_type(EquipmentType.objects.get(name="Jaquet"), by=keeper, active=False)
+    client = login_as(keeper, AREA_ADMIN)
+    assert main_of(client.get(LIST).content.decode()).count("Jaquet × 1 (desactivat)") == 2
+    activity_page = reverse("administration:equipment_activity_typical", args=[outing.pk])
+    for url in (page(pk=outing.outing_type_id), activity_page):
+        response = client.get(url)
+        assert main_of(response.content.decode()).count("Tipus desactivat") == 1
+        fields = response.context["form"].fields
+        assert fields[field("Jaquet")].help_text and not fields[field("Ploms")].help_text
+        assert client.post(url, {field("Jaquet"): "0", field("Ploms"): "1"}).status_code == 303
+        assert field("Jaquet") not in client.get(url).context["form"].fields

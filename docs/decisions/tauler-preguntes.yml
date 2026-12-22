@@ -2067,3 +2067,14 @@ noves:
     perque: >-
       Ningú no demana un material que després no se li podrà assignar, i cap import no canvia sense que algú ho decideixi.
     data: 2026-12-22
+
+  P-1086:
+    opcions:
+      A: "El tresorer la pot tancar com a «no s'emetrà», amb motiu. La factura es conserva, no es torna a demanar mai més i l'esborrat pot continuar."
+      B: "L'esborrat espera que la facturació es torni a encendre i la factura s'emeti, com és ara."
+      C: "Les factures que ja s'havien demanat es continuen demanant, encara que la facturació sigui apagada."
+      D: "La facturació no es pot apagar mentre hi hagi alguna factura fallida."
+    recomanada: A
+    perque: >-
+      És l'única que sempre té sortida: la B i la C depenen d'un servei que potser ja no es fa servir, i la D obliga a mantenir-lo encès. Abans, la gestoria ha de dir què cal fer amb un cobrament que es queda sense factura.
+    data: 2026-12-22

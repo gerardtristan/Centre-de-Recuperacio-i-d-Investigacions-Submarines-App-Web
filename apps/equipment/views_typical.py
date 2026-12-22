@@ -93,6 +93,10 @@ class TemplateForm(forms.Form):
             field = forms.IntegerField(
                 label=kind.name, required=False, min_value=0, max_value=100,
                 initial=current.get(kind.pk, 0),
+                help_text="" if kind.active else _(
+                    "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, "
+                    "posa-hi un zero."
+                ),
             )  # fmt: skip
             field.kind = kind
             self.fields[f"tipus_{kind.pk}"] = field

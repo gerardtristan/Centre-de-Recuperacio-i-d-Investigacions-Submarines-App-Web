@@ -12,9 +12,11 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
+from apps.core import business_settings
 from apps.core.models import AccountRole, AuditEntry, Person, Role, RolePermission
 from apps.core.tests.conftest import (
     main_of,
@@ -220,7 +222,8 @@ def test_p20_never_sees_other_entries_whatever_the_query(people, log, params):
 def test_p20_filter_choices_only_offer_member_values(people, log):
     form = client_for(people["p20"]).get(URL).context["form"]
     actions = [value for value, _ in form.fields["action"].choices if value]
-    assert actions == ["members.profile_changed", "members.status_changed", "members.type_changed"]
+    # Per ordre del nom que es llegeix («Estat…», la que no en té i «Tipus…»), no de la clau.
+    assert actions == ["members.status_changed", "members.profile_changed", "members.type_changed"]
     assert [v for v, _ in form.fields["target_type"].choices if v] == ["members.member"]
 
 
@@ -279,6 +282,81 @@ def test_values_with_a_name_are_shown_with_it(people, target, field, old, new, e
     assert row["new"] == expected and f">{expected}<" in response.content.decode()
     found.refresh_from_db()
     assert found.new_value == new  # el que es desa no canvia
+
+
+@pytest.mark.parametrize(
+    ("target", "field", "expected"),
+    [
+        ("members.member", "status", "Estat"),
+        ("members.membershiptype", "annual_fee_cents", "Quota anual"),
+        ("core.charge", "amount_cents", "Import"),
+        ("core.setting", "members.instalments.total_cents", None),  # el nom de l'ajust, a sota
+        ("core.person", "consent:images", "Consentiment: Ús d'imatges (fotos i vídeos)"),
+        ("accounts.account", "role", "Rol"),
+        ("", "permission", "Permís"),
+        ("activities.place", "price_member_cents", "Preu de soci"),
+        # Sense cap nom, el camp surt tal com es va desar.
+        ("activities.activity", "Jaquet", "Jaquet"),
+        ("core.no_existeix", "camp_antic", "camp_antic"),
+        ("core.person", "consent:antic", "consent:antic"),
+    ],
+)
+def test_the_field_is_shown_with_its_name(people, target, field, expected):
+    """ENC-044: el registre guarda el nom intern del camp; la pantalla ensenya el que es llegeix."""
+    if expected is None:
+        expected = business_settings.setting_label(field)
+        assert expected != field
+    found = entry(
+        "prova.camp", account=people["m6"], when=at(6), target=(target, "1" if target else ""),
+        field=field, new="x",
+    )  # fmt: skip
+    response = client_for(people["m6"]).get(URL, {"action": "prova.camp"})
+    (row,) = response.context["rows"]
+    assert row["field"] == expected and f">{escape(expected)}<" in response.content.decode()
+    found.refresh_from_db()
+    assert found.field == field  # el que es desa no canvia
+
+
+@pytest.mark.parametrize(
+    ("target", "field", "stored", "expected"),
+    [
+        # Els ajustos, com a la seva pantalla.
+        ("core.setting", "members.instalments.total_cents", 9600, "96,00 €"),
+        ("core.setting", "members.fee_reminder_offsets", [-15, 0, 30], "-15, 0, 30"),
+        ("core.setting", "members.instalments.total_cents", "antic", "antic"),
+        # Els imports d'un registre, també en euros.
+        ("core.charge", "amount_cents", 123456, "1234,56 €"),
+        ("core.charge", "amount_cents", True, "Sí"),
+        # Llistes i dades juntes (l'ordre és el que desa PostgreSQL).
+        ("activities.session", "instructors", [3, 5], "3, 5"),
+        ("activities.session", "instructors", [], None),
+        (
+            "licences.licencetype",
+            "",
+            {"name": "Inventada", "category": "technical", "active": True},
+            "Nom: Inventada; Actiu: Sí; Categoria: Tècnic",
+        ),
+        (
+            "licences.licence",
+            "",
+            {"price_cents": 4500, "list_entry": None, "camp_antic": [1, 2]},
+            "camp_antic: 1, 2; Entrada de la llista de tramitació: —; Preu: 45,00 €",
+        ),
+        # Un número que no és cap import surt igual.
+        ("activities.enrolment", "waitlist_position", 1234, 1234),
+    ],
+)
+def test_lists_and_amounts_are_readable(people, target, field, stored, expected):
+    """ENC-044: cap llista en JSON ni cap import en cèntims; el que es desa no canvia."""
+    found = entry(
+        "prova.valor", account=people["m6"], when=at(6), target=(target, "1"), field=field,
+        old=stored, new=stored,
+    )  # fmt: skip
+    response = client_for(people["m6"]).get(URL, {"action": "prova.valor"})
+    (row,) = response.context["rows"]
+    assert (row["old"], row["new"]) == (expected, expected)
+    found.refresh_from_db()
+    assert (found.old_value, found.new_value) == (stored, stored)
 
 
 # --- Filtres ------------------------------------------------------------------------------
