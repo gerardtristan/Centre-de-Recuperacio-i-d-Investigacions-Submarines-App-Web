@@ -29,7 +29,6 @@ from .models import (
     Incident,
     OutingType,
     Session,
-    TrainingCatalogueEntry,
 )
 
 ENVIRONMENT = "Biologia i Medi Ambient"
@@ -128,15 +127,13 @@ def create_entry(year, by, row):
         reinforcement_price_cents=0 if course else None,
         department=year.get("department", "Escola"),
         level=own_level,
+        official_level=own_level,
         description=row["Descripció"],
         open_to_non_members=bool(outside) or code in OPEN_ENTRIES,
         min_age=int(re.match(r"\d+", row["Edat mín."])[0]),
         min_level=year.get("level", row["Nivell previ"]) if row["Nivell previ"] else None,
     )  # fmt: skip
     year.put("entry", code, entry)
-    if own_level:
-        # Cap servei ni cap pantalla no posa el nivell que es tramita a la federació.
-        TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=own_level)
     if "Llicència del 1r any inclosa" in row["Descripció"]:
         catalogue.change_prices(
             entry, by=by, price_member_cents=price, price_non_member_cents=price,
