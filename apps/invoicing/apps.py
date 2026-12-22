@@ -17,3 +17,24 @@ class InvoicingConfig(AppConfig):
             services.check_enabled_kinds,
             normalise=business_settings.canonical_list,
         )
+
+        # ENC-021: l'exportació i l'esborrat RGPD de les factures (L-M09-07): es bloquegen.
+        from apps.core import privacy as core_privacy
+
+        from . import privacy
+
+        core_privacy.register(
+            "factures",
+            core_privacy.Module(
+                export=privacy.export_personal_data,
+                anonymise=privacy.anonymise,
+                audit_targets=privacy.audit_targets,
+                describe=privacy.describe,
+                blockers=privacy.blockers,
+            ),
+        )
+        # El PDF d'una persona esborrada ja no s'obre (P-1045).
+        from apps.core import files
+        from apps.core.models import PrivateFile
+
+        files.register_access_guard(PrivateFile.Kind.ISSUED_INVOICE, privacy.pdf_can_open)

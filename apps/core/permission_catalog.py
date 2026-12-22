@@ -2139,7 +2139,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial=dict.fromkeys(_WP1, _ALL),
     ),
     # Dies del seguiment per fer-se soci (T-M07-35; 108, C.4). L'interruptor
-    # `website.join_emails_enabled` no té permís: ningú no l'encén fins a la P-770.
+    # `website.join_emails_enabled` és l'AJ07-23 (P-997).
     _perm(
         "settings.edit.website.join_followup_days",
         "AJ07-10",
@@ -2147,8 +2147,8 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.website",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
-    # Termini de l'excepció de client per a qui no és soci (T-M07-42; 110, P-710 provisional):
-    # l'administrador, com l'interruptor, que encara no té permís (ningú no l'encén).
+    # Termini de l'excepció de client per a qui no és soci (T-M07-42; P-710, 115): l'administrador,
+    # com l'interruptor (`website.client_exception_enabled`, AJ07-24; P-997).
     _perm(
         "settings.edit.website.client_exception_months",
         "AJ07-13",

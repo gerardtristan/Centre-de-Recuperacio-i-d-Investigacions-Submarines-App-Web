@@ -49,6 +49,14 @@ class MembersConfig(AppConfig):
             member_settings.PHYSICAL_CARD_DEPARTMENT, physical_cards.check_department
         )
 
+        # ENC-019 (RN-M01-78): els correus de la 00 a una persona sense compte (l'enllaç per
+        # pagar, la resposta a l'esborrat) segueixen la regla del destinatari del 01.
+        from apps.core import mail
+
+        from . import recipients
+
+        mail.register_recipient(recipients.for_core)
+
         core_privacy.register(
             "socis",
             core_privacy.Module(

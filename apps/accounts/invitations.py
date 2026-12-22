@@ -72,11 +72,14 @@ def eligible(person, *, today=None) -> bool:
     desconeguda no es bloqueja, RN-M01-55) i sense compte personal."""
     if person.status != Person.Status.ACTIVE or not person.contact_email:
         return False
+    return not _under_min_age(person, today) and not has_personal_account(person)
+
+
+def _under_min_age(person, today=None) -> bool:
+    """Menor de 14 anys segons la data que es coneix ara (Q-012; amb l'edat desconeguda, no)."""
     today = today or timezone.localdate()
     birth = person.birth_date
-    if birth is not None and birth <= today and age_on(birth, today) < MIN_AGE:
-        return False
-    return not has_personal_account(person)
+    return birth is not None and birth <= today and age_on(birth, today) < MIN_AGE
 
 
 def invalidate(person) -> int:
@@ -154,6 +157,7 @@ def invitation_for_token(token: str, *, lock: bool = False) -> AccountInvitation
     if (
         person.status != Person.Status.ACTIVE
         or not email
+        or _under_min_age(person)  # ENC-019: la data pot haver arribat després de la invitació
         or has_personal_account(person)
         or Account.objects.filter(login=email).exists()
     ):
