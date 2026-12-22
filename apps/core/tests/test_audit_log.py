@@ -250,6 +250,37 @@ def test_field_permission_values_hidden_without_c2(people, log):
     assert "Carrer Inventat 2" in m6_page
 
 
+@pytest.mark.parametrize(
+    ("target", "field", "old", "new", "expected"),
+    [
+        ("grants.grantapplication", "status", "in_preparation", "submitted", "Presentada"),
+        ("accounts.account", "status", "pending", "active", "Actiu"),
+        ("accounts.account", "role", None, "courses_manager", "Responsable de cursos i sortides"),
+        ("core.person", "consent:images", "granted", "withdrawn", "Retirat"),
+        ("licences.licence", "refund", "proposed", "rejected", "Rebutjada"),
+        ("website.page", "publish", "pending", "cancelled", "Anul·lada"),
+        ("", "permission", "read", "own_sessions", "Les seves sessions"),
+        ("core.setting", "dashboard.default_period", "year", "month", "Aquest mes"),
+        # Sense noms al model, el valor surt tal com es va desar.
+        ("core.person", "first_name", "Prova", "submitted", "submitted"),
+        ("core.no_existeix", "status", "a", "submitted", "submitted"),
+        ("core.person", "status", "a", "submitted", "submitted"),
+        ("accounts.account", "role_assignments", "a", "submitted", "submitted"),
+    ],
+)
+def test_values_with_a_name_are_shown_with_it(people, target, field, old, new, expected):
+    """ENC-038: el registre guarda el codi; la pantalla ensenya el nom."""
+    found = entry(
+        "prova.canvi", account=people["m6"], when=at(6), target=(target, "1" if target else ""),
+        field=field, old=old, new=new,
+    )  # fmt: skip
+    response = client_for(people["m6"]).get(URL, {"action": "prova.canvi"})
+    (row,) = response.context["rows"]
+    assert row["new"] == expected and f">{expected}<" in response.content.decode()
+    found.refresh_from_db()
+    assert found.new_value == new  # el que es desa no canvia
+
+
 # --- Filtres ------------------------------------------------------------------------------
 
 

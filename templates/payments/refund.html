@@ -71,12 +71,12 @@
       {% include "accounts/_camp.html" with field=form.reason %}
       <div class="accions">
         <button class="boto boto-principal" type="submit">{% translate "Revisa la devolució" %}</button>
-        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna als pagaments" %}</a>
       </div>
     </form>
     {% else %}
     <p>{% translate "D'aquest pagament ja no queda res per tornar." %}</p>
-    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a></div>
+    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna als pagaments" %}</a></div>
     {% endif %}
     </div>
   </div>

@@ -62,10 +62,10 @@ def describe(person) -> list[str]:
     if count := _open_applications(person).count():
         lines.append(
             ngettext(
-                "Avís: és responsable d'%(count)s sol·licitud d'ajut oberta. Cal que n'hi hagi "
-                "una altra persona responsable («Sense responsable»).",
-                "Avís: és responsable de %(count)s sol·licituds d'ajut obertes. Cal que n'hi hagi "
-                "una altra persona responsable («Sense responsable»).",
+                "Avís: és responsable d'una sol·licitud d'ajut oberta. Cal que se n'encarregui "
+                "una altra persona.",
+                "Avís: és responsable de %(count)s sol·licituds d'ajut obertes. Cal que se "
+                "n'encarregui una altra persona.",
                 count,
             )
             % {"count": count}
@@ -73,10 +73,10 @@ def describe(person) -> list[str]:
     if count := _requirements(person).filter(answered_on__isnull=True).count():
         lines.append(
             ngettext(
-                "Avís: és responsable d'%(count)s requeriment d'esmena sense respondre; els avisos "
-                "del termini continuaran anant al tresorer.",
-                "Avís: és responsable de %(count)s requeriments d'esmena sense respondre; els "
-                "avisos del termini continuaran anant al tresorer.",
+                "Avís: porta un requeriment d'esmena sense respondre. Els avisos del termini "
+                "continuaran anant al tresorer.",
+                "Avís: porta %(count)s requeriments d'esmena sense respondre. Els avisos del "
+                "termini continuaran anant al tresorer.",
                 count,
             )
             % {"count": count}

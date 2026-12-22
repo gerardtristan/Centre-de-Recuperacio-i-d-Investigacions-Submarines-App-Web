@@ -49,7 +49,12 @@ def test_the_export_has_what_the_person_is_responsible_for_and_nothing_else(
         "sollicituds_de_que_es_responsable": [],
         "requeriments_de_que_es_responsable": [],
     }
-    assert len(core_privacy.describe(board.person)) == 2  # sol·licitud oberta i requeriment
+    assert core_privacy.describe(board.person) == [
+        "Avís: és responsable d'una sol·licitud d'ajut oberta. Cal que se n'encarregui una altra "
+        "persona.",
+        "Avís: porta un requeriment d'esmena sense respondre. Els avisos del termini continuaran "
+        "anant al tresorer.",
+    ]
 
 
 def test_p_1044_switch_off_an_open_grant_blocks_the_erasure_until_it_changes_hands(

@@ -14,6 +14,7 @@ from datetime import datetime, time, timedelta
 
 from django import forms
 from django.apps import apps
+from django.core.exceptions import FieldDoesNotExist
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
@@ -24,8 +25,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from .. import business_settings, permission_matrix
 from ..audit import Action as A
-from ..models import AuditEntry, Person
+from ..models import AuditEntry, Person, Setting
 from ..permissions import has_perm, request_permissions
 
 ALL_ENTRIES = "core.audit.view"  # M6
@@ -138,10 +140,38 @@ def target_label(target_type: str) -> str:
         return target_type
 
 
-def _value(value):
+# Camps del registre que no són cap camp del model de l'objecte: d'on surten els noms.
+_CHOICES_FROM = {
+    ("accounts.account", "role"): ("core.role", "code"),
+    ("licences.licence", "refund"): ("licences.licencerefundproposal", "status"),
+    ("website.page", "publish"): ("website.scheduledaction", "status"),
+    ("website.page", "retire"): ("website.scheduledaction", "status"),
+}
+
+
+def _choices(entry, settings) -> dict:
+    """ENC-038: els noms dels codis que guarda l'entrada (`choices` del model, opcions de l'ajust
+    o abasts de la matriu). Buit si no en té: el valor surt tal com es va desar."""
+    if entry.field == "permission":
+        return permission_matrix.SCOPE_LABELS
+    if entry.target_type == "core.setting":
+        setting = settings.get(entry.field)
+        return business_settings.choice_labels(setting) if setting else {}
+    if entry.field.startswith("consent:"):
+        source = ("core.consent", "action")
+    else:
+        source = (entry.target_type, entry.field)
+    model, field = _CHOICES_FROM.get(source, source)
+    try:
+        return dict(getattr(apps.get_model(model)._meta.get_field(field), "flatchoices", ()))
+    except (LookupError, ValueError, FieldDoesNotExist):
+        return {}
+
+
+def _value(value, choices):
     if isinstance(value, bool):
         return _("Sí") if value else _("No")
-    return value
+    return choices.get(value, value) if isinstance(value, str) else value
 
 
 # Camps amb permís de camp: el valor només el veu qui té el permís (C1, C2).
@@ -238,15 +268,17 @@ def _member_profile_changes():
     )
 
 
-def _row(entry, *, perms, user, show_ip):
+def _row(entry, *, perms, user, show_ip, settings):
     code = _field_permission(entry.field)
     hidden = code is not None and not has_perm(user, code, permissions=perms)
+    choices = _choices(entry, settings)
+    old, new = _value(entry.old_value, choices), _value(entry.new_value, choices)
     return {
         "entry": entry,
         "action": action_label(entry.action),
         "target": target_label(entry.target_type),
-        "old": HIDDEN if hidden and entry.old_value is not None else _value(entry.old_value),
-        "new": HIDDEN if hidden and entry.new_value is not None else _value(entry.new_value),
+        "old": HIDDEN if hidden and entry.old_value is not None else old,
+        "new": HIDDEN if hidden and entry.new_value is not None else new,
         "ip": entry.ip_address if show_ip else None,
     }
 
@@ -278,7 +310,8 @@ def audit_log_view(request):
     page = Paginator(entries.order_by("-created_at", "-id"), PER_PAGE).get_page(
         request.GET.get("pagina")
     )
-    rows = [_row(e, perms=perms, user=user, show_ip=show_ip) for e in page]
+    settings = Setting.objects.in_bulk({e.field for e in page}, field_name="key")
+    rows = [_row(e, perms=perms, user=user, show_ip=show_ip, settings=settings) for e in page]
     context = {
         "form": form,
         "page": page,

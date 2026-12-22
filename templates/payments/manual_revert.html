@@ -28,12 +28,12 @@
       {% include "accounts/_camp.html" with field=form.reason %}
       <div class="accions">
         <button class="boto boto-perill" type="submit">{% translate "Sí, anul·la el pagament" %}</button>
-        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna als pagaments" %}</a>
       </div>
     </form>
     {% else %}
     <p>{% translate "Aquest pagament ja està anul·lat o el càrrec ja no està pagat: no hi ha res a corregir." %}</p>
-    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a></div>
+    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna als pagaments" %}</a></div>
     {% endif %}
     </div>
   </div>
