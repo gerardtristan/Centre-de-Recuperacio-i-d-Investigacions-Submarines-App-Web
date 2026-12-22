@@ -74,6 +74,23 @@ def test_p_1050_every_named_person_needs_the_recorded_consent(photo, manager, im
     assert shown(photo) == [photo.pk]
 
 
+def test_p_1050_an_older_photo_is_not_published_by_itself(done, manager, switch_on):  # noqa: F811
+    """Les fotos amb persones pujades abans no diuen si hi surten menors (les migracions 0038)."""
+    old = upload(done, manager, shows_people=True, people_consent=True)
+    environment_photos.mark_publishable(old, by=manager)
+    assert shown(old) == [old.pk]
+    old.result.photos.update(shows_minors=None)
+    assert shown(old) == []
+    old.refresh_from_db()
+    with pytest.raises(ValidationError):
+        environment_photos.mark_publishable(old, by=manager)
+    asset = MediaAsset(
+        alt_text="Una sortida", author="Autora Inventada", licence_note="Cedida al club",
+        shows_people=True, people_consent=True, shows_minors=None,
+    )  # fmt: skip
+    assert not asset.publishable
+
+
 def test_p_1050_minors_imply_people_even_if_not_ticked(done, manager, switch_on):  # noqa: F811
     assert upload(done, manager, shows_minors=True).shows_people
 

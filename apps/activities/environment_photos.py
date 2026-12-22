@@ -20,7 +20,8 @@ de persones) i aquí hi ha l'opció **més conservadora**, darrere de l'interrup
 - **Menors d'edat** (P-1050 B, decisió 128; ENC-024): si hi surten, la casella del consentiment no
   compta. Només es pot publicar si diu quines persones hi surten i totes tenen el consentiment
   d'imatges registrat (`core.consents`); es comprova en marcar-la i cada vegada que el 07 la
-  demana. Si una d'elles el retira, la foto es retira sola. Canviar les persones la desmarca.
+  demana. Si una d'elles el retira, la foto es retira sola. Canviar les persones la desmarca. Una
+  foto amb persones pujada abans de demanar-ho (`shows_minors` buit) no es publica.
 - **Retirar** amb motiu: la fila i el fitxer es queden (traça), però no surt ni s'obre.
 """
 
@@ -127,7 +128,7 @@ def people_ok(photo) -> bool:
     if photo.shows_minors:
         named = named_people(photo)
         return bool(named) and all(consent for _person, consent in named)
-    return photo.people_consent or not photo.shows_people
+    return not photo.shows_people or (photo.people_consent and photo.shows_minors is False)
 
 
 @transaction.atomic
@@ -143,7 +144,8 @@ def mark_publishable(photo, *, by, request=None) -> EnvironmentalPhoto:
             _("Hi surten menors d'edat: cal dir quines persones hi surten i que totes tinguin el "
               "consentiment d'imatges registrat.")
             if photo.shows_minors
-            else _("Hi surten persones i no hi ha el seu consentiment.")
+            else _("Hi surten persones i no hi ha el seu consentiment, o la foto no diu si hi surten "
+                   "menors d'edat.")
         )  # fmt: skip
     if not photo.publishable:
         photo.publishable = True

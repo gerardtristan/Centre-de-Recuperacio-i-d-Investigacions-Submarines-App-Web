@@ -89,7 +89,7 @@
             <tr>
               <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' photo.file_id %}">{% blocktranslate with day=photo.uploaded_at|date:"d/m/Y" %}Foto del {{ day }}{% endblocktranslate %}</a></th>
               <td data-etiqueta="{% translate 'Autor' %}">{{ photo.author }}</td>
-              <td data-etiqueta="{% translate 'Persones' %}">{% if photo.shows_minors %}{% if photo.minors_ok %}{% translate "Menors, amb tots els consentiments" %}{% else %}{% translate "Menors, falten consentiments" %}{% endif %}{% elif not photo.shows_people %}{% translate "No n'hi surten" %}{% elif photo.people_consent %}{% translate "Amb consentiment" %}{% else %}{% translate "Sense consentiment" %}{% endif %}</td>
+              <td data-etiqueta="{% translate 'Persones' %}">{% if photo.shows_minors %}{% if photo.minors_ok %}{% translate "Menors, amb tots els consentiments" %}{% else %}{% translate "Menors, falten consentiments" %}{% endif %}{% elif not photo.shows_people %}{% translate "No n'hi surten" %}{% elif photo.shows_minors is None %}{% translate "No diu si hi surten menors: retira-la i torna-la a pujar" %}{% elif photo.people_consent %}{% translate "Amb consentiment" %}{% else %}{% translate "Sense consentiment" %}{% endif %}</td>
               <td data-etiqueta="{% translate 'Permís per a la web' %}">
                 {% if photo.web_permission_at %}
                   <span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Donat" %}</span>

@@ -3,6 +3,14 @@
 from django.db import migrations, models
 
 
+def unknown(apps, schema_editor):
+    """ENC-024 (P-1050 B): ningú no va dir si a les fotos d'abans hi surten menors. Les que tenen
+    persones queden sense resposta i no es publiquen."""
+    apps.get_model("website", "MediaAsset").objects.filter(shows_people=True).update(
+        shows_minors=None
+    )
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("website", "0037_email_texts"),
@@ -12,6 +20,9 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="mediaasset",
             name="shows_minors",
-            field=models.BooleanField(default=False, verbose_name="hi surten menors d'edat"),
+            field=models.BooleanField(
+                default=False, null=True, verbose_name="hi surten menors d'edat"
+            ),
         ),
+        migrations.RunPython(unknown, migrations.RunPython.noop),
     ]

@@ -428,8 +428,9 @@ class MediaAsset(models.Model):
     shows_people = models.BooleanField(_("s'hi veuen persones"))
     people_consent = models.BooleanField(_("hi ha el consentiment de les persones"), default=False)
     # ENC-024 (P-1050 B, decisió 128): la biblioteca no diu quines persones surten a cada foto; amb
-    # menors no es publica mai des d'aquí, només des de les fotos d'una sortida (RN-M02-23).
-    shows_minors = models.BooleanField(_("hi surten menors d'edat"), default=False)
+    # menors no es publica mai des d'aquí, només des de les fotos d'una sortida (RN-M02-23). Buit:
+    # es va pujar abans de demanar-ho; si s'hi veuen persones, tampoc (`website/0038`).
+    shows_minors = models.BooleanField(_("hi surten menors d'edat"), default=False, null=True)
     credit = models.CharField(_("crèdit"), max_length=200, blank=True)
     # Punt focal en % de l'amplada i de l'alçada: on es retalla la foto (T-M07-07b, 106).
     focal_x = models.PositiveSmallIntegerField(
@@ -466,7 +467,7 @@ class MediaAsset(models.Model):
             and self.alt_text.strip()
             and self.author.strip()
             and self.licence_note.strip()
-            and (self.people_consent or not self.shows_people)
+            and (not self.shows_people or (self.people_consent and self.shows_minors is False))
             and not self.shows_minors
         )
 
