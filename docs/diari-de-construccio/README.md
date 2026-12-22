@@ -1016,3 +1016,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-042](ENC-042.md) | Quant de temps es guarda un mandat que ja no val: la P-1077 i el que cal saber per construir-ne la destrucció (ENC-042) | 22/12/2026 23:12 | 24c7ed52 | Només documentació | [A comprovar] |
 | [ENC-034b](ENC-034b.md) | Una càrrega de l'inventari es pot desfer amb un motiu, si encara no se n'ha tocat cap peça (T-M03-17, segona part) | 22/12/2026 22:59 | 46068225, a32b6063 | 16 unitàries noves i 1 e2e ampliada | [A comprovar] |
 | [ENC-039](ENC-039.md) | Els tipus de material es poden afegir, canviar i desactivar des de l'app (VC-27; P-1085) | 22/12/2026 23:14 | de50fc81 | 18 unitàries noves i 1 e2e nova | [A comprovar] |
+| [ENC-020](ENC-020.md) | Les cinc guies en esborrany (activitats, material, llicències, despeses i ajuts), amb els menús i els botons que surten a l'app | 22/12/2026 23:28 | 43ed8db1 | Només documentació; 345 noms comprovats | [A comprovar] |
