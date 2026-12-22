@@ -199,3 +199,39 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     )
     review("altres-ingressos")
     assert OtherIncome.objects.get().amount_cents == 120050
+
+
+def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db, review):
+    """ENC-009 (c), D-16: des de la fitxa d'una despesa, el tresorer tria dues sortides i el
+    criteri, el sistema proposa els imports per participants i ell els desa. Dades inventades."""
+    from apps.expenses import services
+    from apps.expenses.models import ExpenseAllocation
+    from apps.expenses.tests.test_allocation import outing
+    from apps.expenses.tests.test_expenses import data
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    manager = make_admin("cursos.prova", "courses_manager")
+    first, second = outing(manager, 12, present=10), outing(manager, 20, present=15)
+    expense = services.record_expense(
+        by=treasurer,
+        **data(Supplier.objects.create(name="Nàutica Inventada SL"), amount_cents=50000),
+    )
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:expense', args=[expense.pk])}")
+    page.get_by_role("link", name="Reparteix entre activitats").click()
+    expect(page.get_by_role("heading", name="Reparteix entre activitats")).to_be_visible()
+    for activity in (first, second):
+        page.locator(f'input[name="activitats"][value="{activity.pk}"]').check()
+    page.get_by_label("Per participants").check()
+    page.get_by_role("button", name="Proposa els imports").click()
+    expect(page.get_by_role("heading", name="2. Imports")).to_be_visible()
+    review("repartiment-proposta")
+    page.get_by_role("button", name="Desa el repartiment").click()
+
+    expect(page.get_by_text("Repartiment desat.")).to_be_visible()
+    review("despesa-repartida")
+    assert sorted(ExpenseAllocation.objects.values_list("amount_cents", flat=True)) == [
+        20000,
+        30000,
+    ]

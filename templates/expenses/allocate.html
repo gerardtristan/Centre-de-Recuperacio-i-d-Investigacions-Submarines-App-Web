@@ -1,0 +1,31 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (c), D-16 i P-M09-B: repartir una despesa entre activitats (MG3). Pas 1, les activitats i el criteri; pas 2, la proposta del sistema, que es pot corregir. Seguretat, al servidor: sense MG3 amb edició, «no trobat»; el servei torna a comprovar el permís, l'estat i que la suma no passi de l'import (CA-M09-06). Tornar a repartir substitueix l'anterior, i el registre guarda l'anterior i el nou. Cap dada de cap persona: només el nombre de participants entra al càlcul. #}
+{% block title %}{% translate "Reparteix entre activitats" %} · {{ expense.description }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
+    <h1>{% translate "Reparteix entre activitats" %}</h1>
+    <p class="text-2">{% blocktranslate with description=expense.description %}«{{ description }}», {{ amount }}. La suma no pot passar de l'import; el que no es reparteix queda al departament de la despesa.{% endblocktranslate %}</p>
+  </header>
+  {% if current %}<div class="avis avis-avis" role="note">{% translate "Aquesta despesa ja està repartida. Si la tornes a repartir, el repartiment nou substitueix l'anterior." %}</div>{% endif %}
+  <form class="targeta formulari" method="get" novalidate>
+    <h2>{% translate "1. Activitats i criteri" %}</h2>
+    {% include "_errata.html" with form=choose %}
+    {% for field in choose %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto" type="submit">{% translate "Proposa els imports" %}</button></div>
+  </form>
+  {% if amounts_form %}
+    <form class="targeta formulari" method="post" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "2. Imports" %}</h2>
+      {% include "_errata.html" with form=amounts_form %}
+      <p>{% translate "Aquesta és la proposta. Si canvies algun import, el repartiment queda com a fet a mà." %}</p>
+      <input type="hidden" name="criteri" value="{{ choose.cleaned_data.criteri }}">
+      {% for activity in choose.cleaned_data.activitats %}<input type="hidden" name="activitats" value="{{ activity.pk }}">{% endfor %}
+      {% for field in amounts_form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el repartiment" %}</button></div>
+    </form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:expense' expense.pk %}">{% translate "Torna a la despesa" %}</a></p>
+{% endblock %}

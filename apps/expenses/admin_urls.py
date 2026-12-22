@@ -4,7 +4,7 @@ pública."""
 
 from django.urls import path
 
-from . import income_views, views
+from . import allocation_views, income_views, views
 
 urlpatterns = [
     path("despeses/", views.list_view, name="expenses"),
@@ -14,5 +14,6 @@ urlpatterns = [
     path("despeses/ingressos/", income_views.other_income_view, name="other_income"),  # ENC-009 b
     path("despeses/<int:pk>/", views.detail_view, name="expense"),
     path("despeses/<int:pk>/corregeix/", views.edit_view, name="expense_edit"),
+    path("despeses/<int:pk>/reparteix/", allocation_views.allocate_view, name="expense_allocate"),
     path("despeses/<int:pk>/documents/", views.documents_view, name="expense_documents"),
 ]
