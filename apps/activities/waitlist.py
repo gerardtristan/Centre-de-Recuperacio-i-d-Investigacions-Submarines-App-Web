@@ -17,7 +17,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import deadlines, permissions
+from . import deadlines, guardians, permissions
 from . import enrolment as enrolments
 from .models import Enrolment
 
@@ -77,6 +77,8 @@ def offer_to(enrolment, *, by, reason="", now=None, request=None) -> Enrolment:
             )
         if enrolments.free_places(activity) == 0:
             raise ValidationError(_("No hi ha cap plaça lliure per oferir."))
+        if guardians.missing(row, now):  # ENC-025: primer, l'autorització del representant
+            raise ValidationError(guardians.REQUIRED)
         if row.waitlist_position != 1 and not _reason(reason):
             raise ValidationError(
                 _("Per oferir una plaça saltant l'ordre de la llista cal un motiu.")

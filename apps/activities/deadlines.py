@@ -21,6 +21,10 @@ queda a la llista, i si el responsable les reobre les ofertes tornen a sortir. R
 la mateixa persona (compte personal) o qui inscriu presencialment (AC5). Les posicions de la
 llista són sempre 1, 2, 3…, sense forats.
 
+Un convidat menor de 14 anys sense representant registrat (una inscripció d'abans de l'ENC-025;
+P-1052 B, decisió 128) no rep cap oferta ni la pot acceptar: conserva la posició, la plaça passa al
+següent i el taulell el veu a «Participants».
+
 Un convidat no té compte: l'oferta l'accepta per ell qui té AC5 i, en acceptar-la, rep l'enllaç
 de convidat per pagar (P-457).
 
@@ -43,7 +47,7 @@ from apps.core.models import Charge
 from apps.payments import checkout
 
 from . import enrolment as enrolments
-from . import extensions, notifications, permissions
+from . import extensions, guardians, notifications, permissions
 from .models import Activity, Enrolment
 
 S = Enrolment.Status
@@ -70,7 +74,10 @@ def offer_free_places(activity, *, now) -> list[Enrolment]:
     if not enrolments.is_open(activity, now):
         return []
     free = enrolments.free_places(activity)
-    offered = list(enrolments.waitlist(activity).select_for_update(of=("self",))[:free])
+    if not free:
+        return []
+    waiting = enrolments.waitlist(activity).select_related("person").select_for_update(of=("self",))
+    offered = [row for row in waiting if not guardians.missing(row, now)][:free]
     for row in offered:
         enrolments.change_status(
             row, S.OFFERED, actor=SYSTEM, details={"waitlist_position": row.waitlist_position}
@@ -109,6 +116,9 @@ def accept_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
         raise ValidationError(_("El termini per acceptar aquesta plaça ja ha passat."))
     if not enrolments.is_open(activity, now):
         raise enrolments.ActivityNotOpen(_("Aquesta activitat no té les inscripcions obertes."))
+    if guardians.missing(row, now):
+        own = isinstance(actor, Account) and actor.kind == Account.Kind.PERSONAL
+        raise ValidationError(guardians.CONTACT_CLUB if own else guardians.REQUIRED)
     row.offer_expires_at = None
     target = enrolments.take_place(row, activity, actor=actor, now=now)
     enrolments.change_status(

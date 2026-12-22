@@ -18,9 +18,9 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.members import roster
 
-from .. import reports, requirement_acceptance
-from ..models import Activity
-from ..permissions import REPORTS, REQUIREMENTS_ACCEPT, can
+from .. import guardians, reports, requirement_acceptance
+from ..models import Activity, Enrolment
+from ..permissions import ENROL_IN_PERSON, REPORTS, REQUIREMENTS_ACCEPT, can
 from .participant_manage import actions as manage_actions
 
 
@@ -83,10 +83,13 @@ def participants_view(request, pk):
         else None
         for e in enrolments
     ]
+    # ENC-025: el representant que falta, només a qui el pot registrar (AC5) des de «Gestiona».
+    desk = can(request.user, ENROL_IN_PERSON, activity)
+    unguarded = [desk and e.status in Enrolment.LIVE and guardians.missing(e) for e in enrolments]
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, accept_urls, manage_urls, strict=True)),
+        "rows": list(zip(rows, links, accept_urls, manage_urls, unguarded, strict=True)),
         "has_actions": any(accept_urls) or any(manage_urls),
     }
     return render(request, "activities/report_participants.html", context)

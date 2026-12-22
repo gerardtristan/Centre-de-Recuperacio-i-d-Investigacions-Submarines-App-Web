@@ -28,7 +28,8 @@ personal actiu, rep l'enllaç de convidat, com al formulari.
 **Menors de 14 anys (ENC-025; P-1052 B, decisió 128):** un convidat de menys de 14 anys només
 s'inscriu al taulell, amb les dades i l'autorització del representant (`guardians`). Del menor no
 se'n desa ni correu ni telèfon: tots els correus van al representant (`members.recipients`), que és
-qui accepta la política de privacitat.
+qui accepta la política de privacitat. `record_guardian` el registra o el corregeix en una
+inscripció que ja hi és.
 
 **Fora d'aquesta peça:** les pantalles i el límit de
 peticions del formulari públic (vistes).
@@ -157,3 +158,23 @@ def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> E
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
     return row
+
+
+@transaction.atomic
+def record_guardian(enrolment, data, *, by, request=None) -> None:
+    """ENC-025: el taulell (AC5) registra o corregeix el representant d'una inscripció viva d'un
+    convidat menor de 14 anys. Si encara s'ha de pagar i el correu és nou, li envia l'enllaç per
+    pagar; l'enllaç anterior deixa de funcionar."""
+    permissions.require(by, permissions.ENROL_IN_PERSON, enrolment.activity, request=request)
+    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
+    if row.status not in Enrolment.LIVE or not guardians.needed(row.person):
+        raise ValidationError(_("Aquesta inscripció no necessita cap representant."))
+    before = mail.recipient_for(row.person)
+    guardians.save(row, data, by=by, request=request)
+    if (
+        row.status == Enrolment.Status.PENDING_PAYMENT
+        and row.charge_id
+        and mail.recipient_for(row.person) != before
+        and not has_active_personal_account(row.person)
+    ):
+        guest_links.create(row.person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
