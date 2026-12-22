@@ -958,3 +958,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
 | [P-1043](P-1043.md) | Excepció del pip-audit del CI per a la CVE-2026-137940 de Pillow 13.0.0, sense ús d'ImageMath (espera el sí del propietari) | 22/12/2026 02:36 | (vegeu la PR) | cap | [A comprovar] |
 | [ENC-015](ENC-015.md) | Comptador de «candidats a impagat» per a la cua de feina del tresorer (ENC-015) | 22/12/2026 09:09 | f71cbfbe | 10 unitàries noves | [A comprovar] |
+| [neteja-codi-mort](neteja-codi-mort.md) | Neteja de codi mort: dues variables de context que ja no llegia cap pantalla (remeses i bústia de contacte) | 22/12/2026 09:10 | 2dda5add | cap prova nova | [A comprovar] |
