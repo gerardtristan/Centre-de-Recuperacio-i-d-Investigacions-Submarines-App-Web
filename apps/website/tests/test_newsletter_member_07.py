@@ -3,11 +3,12 @@ inventades."""
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.core.models import Consent, LegalText, Setting
-from apps.website import newsletter
-from apps.website.models import NewsletterSubscription
+from apps.website import clients, newsletter
+from apps.website.models import Newsletter, NewsletterDelivery, NewsletterSubscription
 
 pytestmark = pytest.mark.django_db
 URL = reverse("website:my_newsletter")
@@ -125,3 +126,54 @@ def test_33_the_member_can_choose_an_alternative_without_unsubscribing(
     subscription = NewsletterSubscription.objects.get()
     assert (subscription.status, subscription.preference) == (S.CONFIRMED, "Un resum al mes")
     assert subscription.events.filter(kind="preference").count() == 1
+
+
+# --- ENC-040: retirar el consentiment des del perfil (CA-17.3 de la 00; decisió 122, punt 2) ----
+
+
+def _withdraw_from_the_profile(client):
+    return client.post(reverse("members:consent"), {"kind": "newsletter", "action": "withdraw"})
+
+
+def test_withdrawing_the_consent_in_the_profile_stops_the_newsletter(member, client, enabled, text):
+    client.post(URL, {"accept_newsletter": "on"})
+    assert newsletter.recipients().count() == 1
+    page = _withdraw_from_the_profile(client)
+    assert page.status_code == 302
+    subscription = NewsletterSubscription.objects.get()
+    assert subscription.status == S.UNSUBSCRIBED and member.login not in subscription.email
+    assert not newsletter.recipients().exists()
+    actions = Consent.objects.filter(person=member.person).order_by("pk")
+    assert [c.action for c in actions] == ["granted", "withdrawn"]  # una sola retirada
+
+
+def test_a_newsletter_already_queued_skips_who_withdraws_in_the_profile(
+    member, client, enabled, text, admin_account
+):
+    client.post(URL, {"accept_newsletter": "on"})
+    sent = Newsletter.objects.create(
+        number=1, subject="Prova", body="Cos", created_by=admin_account
+    )
+    delivery = NewsletterDelivery.objects.create(
+        newsletter=sent, subscription=NewsletterSubscription.objects.get()
+    )
+    _withdraw_from_the_profile(client)
+    newsletter.send_batch([delivery.pk])
+    delivery.refresh_from_db()
+    assert delivery.skipped and delivery.email is None
+
+
+def test_a_withdrawal_with_the_newsletter_off_also_counts_as_a_no(member, client, text):
+    """Decisió 122, punt 2: la retirada des del perfil és un «no», com la baixa."""
+    client.post(reverse("members:consent"), {"kind": "newsletter", "action": "grant"})
+    before = timezone.now()
+    _withdraw_from_the_profile(client)
+    assert clients.objected_since(member.person, before)
+
+
+def test_withdrawing_another_consent_leaves_the_newsletter_alone(member, client, enabled, text):
+    LegalText.objects.create(kind="images", version=1, content="Imatges inventat")
+    client.post(URL, {"accept_newsletter": "on"})
+    client.post(reverse("members:consent"), {"kind": "images", "action": "grant"})
+    client.post(reverse("members:consent"), {"kind": "images", "action": "withdraw"})
+    assert newsletter.recipients().count() == 1
