@@ -2,10 +2,15 @@
 l'administració. La targeta de l'Inici i «Marca com a llegit», que no esborra
 l'avís. Captures a 1280, 390 i 320 px. Dades inventades."""
 
+import datetime
+
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core import notices
+from apps.website import pages, schedule
+from apps.website.tests.test_blocks_106 import block
 
 from .conftest import login_admin, make_admin
 from .test_safata_avisos_dx336 import login_member
@@ -47,3 +52,28 @@ def test_admin_tray_shows_only_the_admin_accounts_notices(page, live_server, rev
     expect(page.locator("#barra-lateral")).to_be_visible()
     expect(page.locator("details.apoderado-avis")).to_have_count(1)
     review("safata-admin")
+
+
+def test_enc_030_a_failed_scheduled_publication_is_told_in_the_tray(
+    page, live_server, transactional_db, review
+):
+    """ENC-030 (d): l'avís diu què ha fallat i porta a les versions de la pàgina."""
+    administrator = make_admin("administracio.prova", "administrator")
+    web_page = pages.save_page(
+        None, actor=administrator, slug="agenda-inventada", title="Agenda inventada"
+    )[0]
+    pages.save_draft(web_page, [block("heading", text="Un")], administrator)
+    run_at = timezone.now() + datetime.timedelta(minutes=5)
+    schedule.schedule(web_page, "publish", run_at, administrator)
+    pages.save_draft(web_page, [block("heading", text="Dos")], administrator)
+    schedule.run_due(run_at)
+
+    login_admin(page, live_server.url, administrator.login)
+    page.goto(f"{live_server.url}/gestio/avisos/")
+    notice = page.locator("details.apoderado-avis")
+    notice.locator("summary").click()
+    expect(notice.locator("summary")).to_contain_text("No s'ha pogut publicar «Agenda inventada»")
+    expect(notice.get_by_text("L'esborrany ha canviat")).to_be_visible()
+    review("safata-publicacio-fallida")
+    notice.get_by_role("link").click()
+    expect(page.get_by_text("No s'ha pogut fer").first).to_be_visible()

@@ -5,7 +5,8 @@ CA-M07-26).
 - `schedule` i `cancel`: WP1 (fa de WP1b fins a la T-M07-26), amb registre.
 - `run_due(now)`: la crida la cua cada minut. Cada acció es fa una sola vegada (fila bloquejada i
   estat «programada»), a nom de qui la va programar: si ja no té permís o l'esborrany no es pot
-  publicar, queda «no s'ha pogut fer» amb el motiu i no es publica res.
+  publicar, queda «no s'ha pogut fer» amb el motiu, no es publica res i qui la va programar en rep
+  un avís a la safata (ENC-030 d).
 """
 
 import difflib
@@ -14,10 +15,11 @@ import logging
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit
+from apps.core import audit, notices
 
 from . import blocks as catalog
 from . import editor, pages
@@ -93,6 +95,25 @@ def _run(item: ScheduledAction) -> None:
         pages.retire_page(item.page, actor)
 
 
+def _notify_failed(item: ScheduledAction) -> None:
+    """L'avís a qui la va programar, amb el motiu. Si ja no pot editar la pàgina, sense enllaç."""
+    titles = {
+        ScheduledAction.Action.PUBLISH: _("No s'ha pogut publicar «%(page)s»"),
+        ScheduledAction.Action.RETIRE: _("No s'ha pogut retirar «%(page)s»"),
+    }
+    can_open = pages.allowed(item.created_by, pages.PERMISSION, item.page)
+    url = reverse("administration:website_page_versions", args=[item.page_id]) if can_open else ""
+    text = _("Estava programada per al %(when)s. %(why)s") % {
+        "when": f"{timezone.localtime(item.run_at):%d/%m/%Y %H:%M}", "why": item.error,
+    }  # fmt: skip
+    try:
+        with transaction.atomic():
+            notices.create(item.created_by, titles[item.action] % {"page": item.page.title},
+                           text, url)  # fmt: skip
+    except Exception:  # l'estat i el motiu ja són desats: un avís que falla no els perd
+        logger.exception("Acció programada %s: avís no creat", item.pk)
+
+
 def run_due(now=None) -> int:
     """CA-M07-26: les accions vençudes, una sola vegada. Torna quantes s'han fet."""
     done = 0
@@ -118,4 +139,6 @@ def run_due(now=None) -> int:
             else:
                 item.status, done = S.DONE, done + 1
             item.save(update_fields=["status", "error"])
+            if item.status == S.FAILED:
+                _notify_failed(item)
     return done
