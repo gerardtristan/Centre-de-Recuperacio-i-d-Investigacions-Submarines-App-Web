@@ -1,7 +1,9 @@
 """Fixtures comunes de les proves. Només dades inventades."""
 
+import os
 import threading
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -19,6 +21,18 @@ PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
 # alhora). Inventades i identificables pel mateix prefix; no són cap secret (CLAUDE.md).
 NEW_PASSWORD = "contrasenya-de-proves-1954-nova"  # noqa: S105 gitleaks:allow (2a contrasenya de proves)
 OTHER_PASSWORD = "contrasenya-de-proves-1954-altra"  # noqa: S105 gitleaks:allow (3a contrasenya de proves)
+
+
+def in_part(nodeid, part):
+    """El repartiment del CI en parts (decisió 127): «2/3» és la segona de tres. Va pel nom de la
+    prova, no per l'ordre: cada prova és en una part i només en una."""
+    number, total = map(int, part.split("/"))
+    return zlib.crc32(nodeid.encode()) % total == number - 1
+
+
+def pytest_collection_modifyitems(items):
+    if part := os.environ.get("PROVES_PART"):
+        items[:] = [item for item in items if in_part(item.nodeid, part)]
 
 
 @pytest.fixture
