@@ -166,9 +166,11 @@ def _lock_pending(erasure_request) -> tuple[Person, ErasureRequest]:
 
 def _notify(person, template, context=None) -> None:
     """Avís a qui ho va demanar: al correu d'entrada del seu compte personal i, si no en té, al
-    de contacte. Sense cap dada de la persona al text, tret del motiu d'un rebuig."""
+    de la persona (`mail.recipient_for`: per a un menor de 14 anys, el del representant, que ho
+    ha demanat en persona; ENC-019). Sense cap dada de la persona al text, tret del motiu d'un
+    rebuig."""
     personal = person.accounts.filter(kind="personal").first()
-    to = personal.login if personal else person.contact_email
+    to = personal.login if personal else mail.recipient_for(person)
     if to:
         mail.queue_email(template, to=to, person=person, context=context or {})
 

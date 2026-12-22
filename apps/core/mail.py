@@ -195,6 +195,22 @@ def _check_headers(headers) -> None:
             raise ValueError(f"La capçalera «{name}» no admet salts de línia.")
 
 
+_recipient = None
+
+
+def register_recipient(resolver) -> None:
+    """El 01 hi registra la regla del destinatari d'una persona (RN-M01-78: el representant d'un
+    menor de 14 anys, ENC-019). La 00 no importa cap mòdul."""
+    global _recipient
+    _recipient = resolver
+
+
+def recipient_for(person) -> str:
+    """On s'escriu a `person` quan no té compte personal: la regla registrada o, sense, el correu
+    de contacte. Buit: no s'envia res."""
+    return _recipient(person) if _recipient else person.contact_email
+
+
 def queue_email(
     template: str,
     *,

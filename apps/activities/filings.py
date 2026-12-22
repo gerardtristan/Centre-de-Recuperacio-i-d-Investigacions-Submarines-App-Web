@@ -44,6 +44,7 @@ from django.utils.translation import gettext as _
 from apps.accounts.models import Account
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
+from apps.core.permissions import has_perm
 from apps.licences import first
 from apps.licences.models import LicenceType
 from apps.licences.services import LicenceRequestError
@@ -281,6 +282,7 @@ def reject(filing, *, by, reason, now=None, request=None) -> CertificationFiling
 
 # --- Llistat per a la federació (T-M02-46; RN-M02-53) ------------------------------------------
 
+BIRTH_DATE_FIELD = "members.field.birth_date"  # C1 (058)
 CSV_HEADER = (
     "cognoms", "nom", "data_de_naixement", "agencia_origen", "nivell_origen", "numero_origen",
     "nivell_desti",
@@ -290,6 +292,9 @@ CSV_HEADER = (
 def federation_csv(kind=F.Kind.HOMOLOGATION, *, by, request=None) -> str:
     """El CSV de les tramitacions `requested` d'un tipus. Cap foto ni document d'identitat."""
     permissions.require(by, permissions.FILINGS)
+    # ENC-019 (protocol de menors, §8): la data de naixement només amb C1, com a l'exportació de
+    # llicències (`licences.filing.export`); sense, la columna no hi és.
+    birth_date = has_perm(by, BIRTH_DATE_FIELD)
     rows = (
         F.objects.filter(kind=kind, status=F.Status.REQUESTED)
         .select_related(
@@ -300,13 +305,13 @@ def federation_csv(kind=F.Kind.HOMOLOGATION, *, by, request=None) -> str:
     )  # fmt: skip
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\n")
-    writer.writerow(CSV_HEADER)
+    writer.writerow([h for h in CSV_HEADER if birth_date or h != "data_de_naixement"])
     count = 0
     for filing in rows:
         person, source = filing.person, filing.source_certification
+        birth = [person.birth_date.isoformat() if person.birth_date else ""] if birth_date else []
         writer.writerow([
-            person.last_name, person.first_name,
-            person.birth_date.isoformat() if person.birth_date else "",
+            person.last_name, person.first_name, *birth,
             source.agency.name if source and source.agency_id else "",
             str(source.level or source.speciality) if source else "",
             source.number if source else "",
