@@ -15,10 +15,14 @@ sencera. És **obligatòria abans del commit quan el hook l'ha deixada pendent**
   una altra en marxa, aquesta no comença i ho diu. No atura mai el procés d'un altre.
 - Sense límit de temps, però en primer pla: si s'interromp (Ctrl+C), mata el seu arbre de
   processos i no deixa res en segon pla.
+- Les proves i les e2e corren en paral·lel, com al CI (decisió 127): `CRIS_PROVES_PROCESSOS`
+  processos (2 si no es diu res), cadascun amb la seva base, `test_<base>_verificacio_gw<n>`. En
+  acabar, també si falla o s'interromp, aquestes bases s'esborren.
 - Base de proves pròpia, `<base>_verificacio` (T-M00-07d), la mateixa que el hook; les e2e la
-  creen de nou i la deixen creada i migrada (`--create-db --reuse-db`). Mentre corren, la base
-  queda marcada com a bruta per al hook; la marca es treu quan acaben bé. `--prepara-base` fa
-  només això (amb la suite de fum). Les migracions es miren després, a la base que deixen creada.
+  creen de nou i la deixen creada i migrada (`--create-db --reuse-db`): és la del primer procés,
+  que en acabar les e2e pren aquest nom. Mentre corren, la base queda marcada com a bruta per al
+  hook; la marca es treu quan acaben bé. `--prepara-base` fa només això (amb la suite de fum, en
+  un sol procés). Les migracions es miren després, a la base que deixen creada.
 - Codi de sortida: 0 verd, 1 vermell, 3 una altra verificació en marxa.
 """
 
@@ -26,12 +30,50 @@ import os
 import secrets
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import verificacio  # noqa: E402
 
 ROOT = verificacio.ROOT
+PROCESSES = max(1, int(os.environ.get("CRIS_PROVES_PROCESSOS") or 2))
+PARALLEL = ["-n", str(PROCESSES), "--dist", "worksteal"]
+
+
+# --- Bases de proves de cada procés (decisió 127) -------------------------------------------------
+
+
+def _server(db_env: dict):
+    """Connexió a la base `postgres` del mateix servidor, des d'on es creen i s'esborren bases."""
+    import psycopg
+
+    parts = urlsplit(db_env["DATABASE_URL"])
+    return psycopg.connect(urlunsplit(parts._replace(path="/postgres")), autocommit=True)
+
+
+def _test_database(db_env: dict) -> str:
+    return "test_" + urlsplit(db_env["DATABASE_URL"]).path.lstrip("/")
+
+
+def keep_first_database(db_env: dict) -> None:
+    """La base que el primer procés de les e2e ha deixat creada i migrada pren el nom de la de la
+    verificació: la fan servir el pas «migracions» i el hook."""
+    name = _test_database(db_env)
+    with _server(db_env) as server:
+        first = server.execute("SELECT 1 FROM pg_database WHERE datname = %s", [f"{name}_gw0"])
+        if first.fetchone():
+            server.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+            server.execute(f'ALTER DATABASE "{name}_gw0" RENAME TO "{name}"')
+
+
+def drop_worker_databases(db_env: dict) -> None:
+    """Esborra les bases dels processos d'aquesta execució, i cap altra."""
+    with _server(db_env) as server:
+        for number in range(PROCESSES):
+            server.execute(
+                f'DROP DATABASE IF EXISTS "{_test_database(db_env)}_gw{number}" WITH (FORCE)'
+            )
 
 
 def deploy_env() -> dict:
@@ -68,7 +110,7 @@ def steps(py: str, db_env: dict | None) -> list[tuple[str, list[str], dict | Non
     junit = str(ROOT / verificacio.STATE_DIR_NAME / ".verifica-junit.xml")
     migrations_env = verificacio.test_database_env(db_env) if db_env else None
     return [
-        ("pytest", [py, "-m", "pytest", "-q", "-p", "no:cacheprovider"], db_env),
+        ("pytest", [py, "-m", "pytest", "-q", "-p", "no:cacheprovider", *PARALLEL], db_env),
         ("ruff", [py, "-m", "ruff", "check", "."], None),
         ("ruff format", [py, "-m", "ruff", "format", "--check", "."], None),
         ("check", [py, "manage.py", "check"], None),
@@ -91,6 +133,7 @@ def steps(py: str, db_env: dict | None) -> list[tuple[str, list[str], dict | Non
                 "no:cacheprovider",
                 "--create-db",
                 "--reuse-db",
+                *PARALLEL,
                 f"--junitxml={junit}",
             ],
             db_env,
@@ -132,6 +175,7 @@ def prepare_db(root: Path = ROOT) -> int:
 def main() -> int:
     snap = verificacio.snapshot(ROOT)
     fp = verificacio.fingerprint(snap)
+    db_env = verificacio.verification_env(ROOT)
     try:
         lock = verificacio.Lock("verificació completa", fp, ROOT).acquire()
     except verificacio.Busy as busy:
@@ -143,12 +187,13 @@ def main() -> int:
     results = {}
     try:
         py = verificacio.python(ROOT)
-        db_env = verificacio.verification_env(ROOT)
         for name, command, env in steps(py, db_env):
             print(f"== {name}", flush=True)
             if name == "e2e":
                 _mark_dirty_db(True, ROOT)
             result = verificacio.run(command, cwd=ROOT, env=env)
+            if name == "e2e" and db_env:
+                keep_first_database(db_env)
             print("\n".join(result.output.strip().splitlines()[-4:]), flush=True)
             results[name] = {"ok": result.ok, "seconds": round(result.seconds, 1)}
         junit = ROOT / verificacio.STATE_DIR_NAME / ".verifica-junit.xml"
@@ -165,7 +210,11 @@ def main() -> int:
         verificacio.record_full(state, fp, snap, ok and not changed, results)
         verificacio.save_state(state, ROOT)
     finally:
-        lock.release()
+        try:
+            if db_env:
+                drop_worker_databases(db_env)
+        finally:
+            lock.release()
     verdict = "VERD" if ok and not changed else "VERMELL"
     failed = [name for name, step in results.items() if not step["ok"]]
     print(f"{verdict} {fp[:12]}" + (f" (falla: {', '.join(failed)})" if failed else ""))

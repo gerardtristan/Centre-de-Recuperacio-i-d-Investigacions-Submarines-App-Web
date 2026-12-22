@@ -244,5 +244,7 @@ def run_with_production_settings(code, extra_env=None):
         env=env,
         capture_output=True,
         text=True,
-        timeout=60,
+        # Al portàtil carregat triga de 45 a més de 110 s: 2 s de processador i la resta, llegir
+        # els mòduls del disc (mesurat el 22/12/2026). No es penja; si ho fa, aquí s'acaba.
+        timeout=180,
     )
