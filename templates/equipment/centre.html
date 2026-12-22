@@ -1,0 +1,109 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# ENC-022 (a): fitxa d'un centre de busseig amb les tarifes de lloguer per tipus de material (T-M03-05 i T-M03-25; RN-M03-06 i 26; MT8). Sense MT8, «no trobat»; amb MT8 de consulta es veu sense formularis, i el servidor i el servei ho tornen a comprovar. Una tarifa nova és una versió amb data no anterior a avui i motiu: la vella no es toca, va al registre i avisa el tresorer i la junta (RN-AJ-04). Retirar una línia no en crea cap versió. Un centre desactivat no surt en assignacions noves. Cap preu escrit al codi. #}
+{% block title %}{{ centre.name }} · {% translate "Centres i tarifes" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Centre de busseig" %}</p>
+    <h1>{{ centre.name }}</h1>
+    <p>{% if centre.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <dl class="dades-soci">
+    <div><dt>{% translate "Adreça" %}</dt><dd>{{ centre.address|default:"—" }}</dd></div>
+    <div><dt>{% translate "Correu del centre" %}</dt><dd>{{ centre.contact_email|default:"—" }}</dd></div>
+    <div><dt>{% translate "Telèfon del centre" %}</dt><dd>{{ centre.contact_phone|default:"—" }}</dd></div>
+  </dl>
+  <h2>{% translate "Tarifes vigents" %}</h2>
+  <table class="taula">
+    <caption>{% translate "El que cobra el centre per cada tipus de material i el que paga el participant" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Material" %}</th>
+        <th scope="col">{% translate "Des del" %}</th>
+        <th scope="col" class="cel-import">{% translate "Cost" %}</th>
+        <th scope="col" class="cel-import">{% translate "Soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rate in current %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ rate.label }}{% if rate.equipment_type and rate.equipment_type.name != rate.label %} · {{ rate.equipment_type.name }}{% endif %}</th>
+          <td data-etiqueta="{% translate 'Des del' %}"><time datetime="{{ rate.valid_from|date:'Y-m-d' }}">{{ rate.valid_from|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Cost' %}" class="cel-import"><span class="import">{{ rate.cost_cents|euros }}</span></td>
+          <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ rate.member_price_cents|euros }}</span></td>
+          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if rate.non_member_price_cents is not None %}<span class="import">{{ rate.non_member_price_cents|euros }}</span>{% else %}—{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "Aquest centre encara no té cap tarifa: no s'hi pot llogar material." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    {% if centre.active %}
+      <h2>{% translate "Una tarifa nova" %}</h2>
+      <p class="text-2">{% translate "Si el tipus ja té tarifa, aquesta n'és la versió nova: els lloguers ja assignats conserven els imports. S'avisa el tresorer i la junta." %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% with form=rate_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+        <div class="accions"><button class="boto boto-principal" type="submit" name="tarifa" value="1">{% translate "Desa la tarifa" %}</button></div>
+      </form>
+      {% if current %}
+        <h2>{% translate "Retirar una línia" %}</h2>
+        <p class="text-2">{% translate "El centre deixa de llogar-ho, sense cap preu nou. Els lloguers ja assignats no canvien." %}</p>
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          {% with form=retire_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+          <div class="accions"><button class="boto boto-perill" type="submit" name="retira" value="1">{% translate "Retira la línia" %}</button></div>
+        </form>
+      {% endif %}
+    {% endif %}
+    <h2>{% translate "Dades del centre" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit" name="desa" value="1">{% translate "Desa les dades" %}</button></div>
+    </form>
+    <form method="post" class="accions">
+      {% csrf_token %}
+      {% if centre.active %}
+        <button class="boto boto-perill" type="submit" name="actiu" value="0">{% translate "Desactiva el centre" %}</button>
+      {% else %}
+        <button class="boto" type="submit" name="actiu" value="1">{% translate "Torna'l a activar" %}</button>
+      {% endif %}
+    </form>
+    <p class="text-2">{% translate "Un centre desactivat no surt en lloguers nous; els antics el conserven. No s'esborra mai." %}</p>
+  {% endif %}
+  <h2>{% translate "Historial de tarifes" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Totes les versions, de la més recent a la més antiga. No es poden editar." %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Material" %}</th>
+        <th scope="col">{% translate "Des del" %}</th>
+        <th scope="col" class="cel-import">{% translate "Cost" %}</th>
+        <th scope="col" class="cel-import">{% translate "Soci" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        <th scope="col">{% translate "Motiu" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rate in history %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ rate.label }}</th>
+          <td data-etiqueta="{% translate 'Des del' %}"><time datetime="{{ rate.valid_from|date:'Y-m-d' }}">{{ rate.valid_from|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Cost' %}" class="cel-import"><span class="import">{{ rate.cost_cents|euros }}</span></td>
+          <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ rate.member_price_cents|euros }}</span></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if rate.retired_on %}{% blocktranslate with date=rate.retired_on|date:"d/m/Y" %}Retirada el {{ date }}{% endblocktranslate %}{% elif rate.superseded_by_id %}{% translate "Substituïda" %}{% else %}{% translate "Vigent" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Motiu' %}">{{ rate.note|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">{% translate "Encara no hi ha cap tarifa." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="enllacos"><a href="{% url 'administration:equipment_centres' %}">{% translate "Torna als centres" %}</a></p>
+{% endblock %}

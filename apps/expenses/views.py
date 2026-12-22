@@ -35,8 +35,15 @@ from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, require_perm, scope_for
 from apps.treasury.models import TreasuryAccount
 
-from . import catalogues, documents, services
-from .models import DocumentIllegibleMark, Expense, ExpenseAnnulment, ExpenseCategory, Supplier
+from . import allocation, catalogues, documents, services
+from .models import (
+    DocumentIllegibleMark,
+    Expense,
+    ExpenseAllocation,
+    ExpenseAnnulment,
+    ExpenseCategory,
+    Supplier,
+)
 
 WITHOUT_INVOICE_URL = "administration:expenses_without_invoice"
 
@@ -476,6 +483,7 @@ def detail_view(request, pk):
         else:
             messages.success(request, done)
             return _see(expense)
+    allocations = list(ExpenseAllocation.objects.filter(expense=expense).select_related("activity"))
     context = {
         "expense": expense,
         "amount": euros(expense.amount_cents),
@@ -485,6 +493,10 @@ def detail_view(request, pk):
         .first(),
         "forms": forms_,
         "can": can,
+        # ENC-009 c (D-16): el repartiment entre activitats i el que queda al departament.
+        "allocations": allocations,
+        "unallocated": euros(expense.amount_cents - sum(a.amount_cents for a in allocations)),
+        "can_allocate": has_perm(request.user, allocation.ALLOCATE, write=True),
     }
     return render(request, "expenses/detail.html", context)
 

@@ -21,7 +21,7 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.members.services import membership_fees
 
-from . import filing, listing, prices, reminders, services, types
+from . import filing, imports, listing, prices, reminders, services, types
 from .models import Licence, LicencePrice, LicenceType, ValidityRule
 from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 
@@ -82,6 +82,7 @@ def list_view(request):
         "rows": rows,
         "details": details,
         "can_file": has_perm(request.user, filing.FILE_PERMISSION, write=True, permissions=perms),
+        "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
         "can_cancel": has_perm(
             request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
         ),

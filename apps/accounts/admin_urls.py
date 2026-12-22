@@ -41,6 +41,7 @@ urlpatterns = [
     path("", include("apps.expenses.admin_urls")),  # 09: despeses (T-M09-06 i T-M09-15)
     path("", include("apps.margins.admin_urls")),  # 09: marge d'una activitat
     path("", include("apps.grants.admin_urls")),  # 09: ajuts (T-M09A-05)
+    path("", include("apps.invoicing.admin_urls")),  # 09: factures (ENC-009 f)
     path("", include("apps.equipment.admin_urls")),  # 03: informes i cost d'ús (T-M03-19 i 22)
     path("", include("apps.website.admin_urls")),  # 07: safata i motius de contacte (WP5, WP8)
     path("", include("apps.dashboard.admin_urls")),  # 08: dashboard (T-M08-09)

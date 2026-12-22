@@ -77,6 +77,9 @@ figure { margin: 0; }
 .taula td.cel-buida { display: none; }
 .taula td > form { clear: both; text-align: start; }
 .taula caption { text-align: left; font-size: var(--t-s); color: var(--c-text-2); margin-bottom: var(--e-2); }
+/* T-DX-345: un text de diverses línies va sota l'etiqueta i es llegeix des de l'esquerra. */
+.taula td.text-llarg { text-align: start; }
+.taula td.text-llarg::before { display: block; float: none; }
 @media (min-width: 600px) {
   .taula { display: table; }
   .taula thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: table-header-group; }
@@ -89,6 +92,7 @@ figure { margin: 0; }
   .taula td { text-align: start; }
   .taula td::before { content: none; }
   .taula .cel-nom { font-size: var(--t-s); }
+  .taula:has(.text-llarg) td .codi { overflow-wrap: normal; }  /* T-DX-345: el nom d'usuari no es parteix a mig mot */
   .taula td.cel-accions { text-align: right; }
   /* T-DX-88: les accions d'un formulari (`.accions`, flex) també van a la dreta de la columna */
   .taula td.cel-accions > .accions { justify-content: flex-end; }
