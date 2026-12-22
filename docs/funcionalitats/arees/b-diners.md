@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 39a3ef11 (21/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` af690baa (22/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -336,11 +336,11 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Entra i surt:** obrir-la amb un nom (una sola oberta alhora); enviar les invitacions (per la cua) als socis actius sense mètode i amb adreça; tornar-ho a fer només convida els que falten; recompte de respostes; tancar-la. El darrer recordatori surt quan es crea una remesa (B-27).
 - **Estats:** campanya oberta → tancada; destinatari convidat → ha respost.
 - **Ajustos i interruptors:** `MANDATE_SIGNING_ENABLED` (sense, no s'obre ni s'envia res); `payments.sepa_creditor_identifier`; text de la invitació publicat.
-- **Avisos i correus:** `campanya-mandats-invitacio` i `campanya-mandats-darrer-recordatori` als socis.
+- **Avisos i correus:** `campanya-mandats-invitacio` i `campanya-mandats-darrer-recordatori` als socis. Des de la #923, el darrer recordatori també deixa l'avís «Tria com vols pagar la quota» a la safata del soci amb compte (A-89).
 - **Registre d'activitat:** `payments.campaign.opened`, `payments.campaign.invitations_sent`, `payments.campaign.final_reminders_sent`, `payments.campaign.closed` (només recomptes).
 - **Estat:** apagada (interruptor `MANDATE_SIGNING_ENABLED`, espera T-M05a-01; funciona al servidor de proves).
 - **Depèn de:** A (Socis actius); F (Textos legals: text de la invitació); B-17; B-27.
-- **Alimenta:** B-19; B-24.
+- **Alimenta:** B-19; B-24; A-89.
 
 <a id="b-24"></a>
 ### B-24 · Recordatoris de la campanya de mandats
@@ -484,7 +484,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `payments.refunded`, `payments.refund_discarded`, `treasury.refund_recorded`.
 - **Estat:** fictícia (proveïdor de pagaments de proves); la devolució d'una transferència o d'una domiciliació es fa al banc i aquí només es registra. Abans dels diners reals falten P-229 i P-251.
 - **Depèn de:** C-32 i C-73 (propostes de devolució d'activitats i de llicències); A-71 (pagament d'un exsoci, a mà); B-01; B-12.
-- **Alimenta:** B-37; D (Factura rectificativa: no es crida, s'hauria de fer a mà).
+- **Alimenta:** B-37; D-47 (factura rectificativa: la devolució no la crida; es fa a mà des de «Rectificatives», des de la #934, i és apagada amb la facturació).
 
 ## Liquidacions del proveïdor
 
@@ -804,11 +804,11 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 ## Notes
 
-- **Devolucions.** Des de la #895 (ENC-002) tenen pantalla: «Torna els diners» d'un pagament i la llista «Devolucions», que crida les decisions de devolució de les activitats (`activities.cancellation.decide_refund`, AC18) i de les llicències (`licences.services.decide_refund`, LC7). Només amb el proveïdor de proves. Encara no surt cap correu al pagador ni s'anota la parcial al rebut (P-229), i la devolució no crida la factura rectificativa del 09 (`invoicing.issue_rectification`): s'hauria de fer a mà.
+- **Devolucions.** Des de la #895 (ENC-002) tenen pantalla: «Torna els diners» d'un pagament i la llista «Devolucions», que crida les decisions de devolució de les activitats (`activities.cancellation.decide_refund`, AC18) i de les llicències (`licences.services.decide_refund`, LC7). Només amb el proveïdor de proves. Encara no surt cap correu al pagador ni s'anota la parcial al rebut (P-229), i la devolució no crida la factura rectificativa del 09 (`invoicing.issue_rectification`): el tresorer la fa a mà des de «Rectificatives» ([D-47](d-despeses-marge-ajuts.md#d-47), #934), apagada amb la facturació.
 - **Permís B7 sense funció.** «Reenviar l'alternativa de pagament o l'enllaç de convidat» (`payments.resend`) és a la matriu (Tresorer i Administrador) però cap vista ni servei no el fa servir.
 - **Quota pagada: dues vies.** L'activació del soci i el carnet en pagar una quota no passen per `charge.paid` sinó per una crida directa a `members.on_fee_paid` des de quatre punts del codi (`processing.pay`, que fan servir la notificació i les decisions del tresorer; el pagament a mà; la conciliació; i la remesa). Funciona, però si s'afegeix un camí de pagament nou s'ha de recordar de cridar-la.
 - **Els esdeveniments `enrolment.cancelled` i `activity.cancelled`** existeixen però cap app no s'hi subscriu; les propostes de devolució es creen directament a les activitats.
-- **Pagament a mà d'una inscripció o una llicència.** Només s'hi arriba des de la fitxa del soci (quotes) o des de Cobraments → Pagaments quan el càrrec hi surt; des d'una activitat o una llicència no hi ha cap enllaç.
+- **Pagament a mà d'una inscripció o una llicència.** Només s'hi arriba des de la fitxa del soci (quotes) o des de Cobraments → Pagaments quan el càrrec hi surt; des d'una activitat o una llicència no hi ha cap enllaç ([MAN-38](../mancances.md#millora), [ENC-027](../encarrecs.md#enc-027)).
 - **El rebut de la transferència i del pagament a mà** surt d'un senyal en desar el pagament, no de `charge.paid` (P-246, resposta A: es queda així).
 - **Menú.** L'Administrador no té «Remeses» (B3 és protegit, només el Tresorer) ni «Extracte bancari» (M9, comença sense); la conciliació la veu (T1) però no la pot confirmar (T4). És coherent amb la matriu, però vol dir que si el tresorer falta, ningú no pot fer remeses ni importar l'extracte fins que l'administrador hi doni permís (B3 no es pot donar a ningú més).
 - **Interruptors i entorn de proves.** `MANDATE_SIGNING_ENABLED` és encès en local i al servidor de proves (`dev.py`, `staging.py`), de manera que a la demo la signatura i la campanya funcionen encara que a producció estiguin apagades. La transferència només s'ofereix si hi ha `CLUB_IBAN_TRANSFERENCIES`, que no té cap valor per defecte.

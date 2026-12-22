@@ -4,13 +4,39 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 22/12/2026
+
+**Funcions noves**
+- Una despesa es pot repartir entre activitats: per participants, a parts iguals o a mà. La plataforma proposa els imports i es poden corregir; així el cost arriba al marge de cada activitat (#925, [ENC-009c](../diari-de-construccio/ENC-009c.md)).
+- «Informe per departament»: activitats, despeses, ajuts i altres ingressos d'un departament entre dues dates, amb la descàrrega en CSV. El fan el tresorer i l'administrador, i la junta el veu (#929, [ENC-009d](../diari-de-construccio/ENC-009d.md)).
+- «Hores de voluntariat»: el tresorer i l'administrador apunten les hores i la funció, sense el nom de la persona (#932, [ENC-009e](../diari-de-construccio/ENC-009e.md)).
+- Material: «Centres i tarifes», per editar els centres de busseig i entrar-hi els preus de lloguer (#928, [ENC-022a](../diari-de-construccio/ENC-022a.md)), i «Material típic», per dir què necessita cada participant segons el curs o el tipus de sortida (#930, [ENC-022b](../diari-de-construccio/ENC-022b.md)). Ara ja es pot assignar material llogat a un centre, i a les activitats noves la inscripció demana quin material cal.
+- L'administrador pot passar a llicències els registres apuntats a la fitxa dels socis, i desfer-ho. Un cop passades, compten per als requisits d'una activitat (#927, [ENC-012](../diari-de-construccio/ENC-012.md)).
+
+**Millores de la interfície**
+- Als textos dels correus d'«Ajustos», un enllaç llarg ja no fa sortir la pàgina de la pantalla en un mòbil petit (#937, [T-DX-345](../diari-de-construccio/T-DX-345.md)).
+
+**Canvis de com funciona**
+- Alguns correus arriben també a la safata d'avisos: la renovació de la quota, l'últim recordatori per triar com es paga, els d'una activitat (inscripció, plaça oferta, recordatori, resultat, certificat…) i, per a qui porta el material, les revisions que vencen (#923, [ENC-004b](../diari-de-construccio/ENC-004b.md)).
+- Els correus d'una persona de menys de 14 anys amb l'enllaç per pagar i amb la resposta a una petició d'esborrar les dades van al seu representant; i el llistat d'homologacions per a la federació només porta la data de naixement si el descarrega la secretaria o l'administrador (#938, [ENC-019](../diari-de-construccio/ENC-019.md)).
+- Les dades de material, d'ajuts i de factures d'una persona surten quan demana les seves dades, i es tracten com toca quan demana esborrar-les. No es pot esborrar qui és responsable d'un ajut obert ni qui té una factura a mig fer (#936, [ENC-021](../diari-de-construccio/ENC-021.md)).
+- Els blocs que es comparteixen entre pàgines de la web demanen el mateix permís que el menú i el peu. Amb els permisos d'ara, no canvia res per a ningú (#924, [P-1202](../diari-de-construccio/P-1202.md)).
+
+**Coses que s'han apagat o encès**
+- «Factura manual» i «Rectificatives» arriben apagades, com tota la facturació, fins que es decideixi l'IVA i el sistema de factures (#934, [ENC-009f](../diari-de-construccio/ENC-009f.md)).
+
 ## 21/12/2026
 
 **Funcions noves**
+- Safata d'avisos dins la plataforma, per al soci i per a qui administra: cada persona hi veu els seus avisos, amb un enllaç a la pantalla on es resol, i els marca com a llegits. Els tres més nous surten a l'inici (#921, [ENC-004a](../diari-de-construccio/ENC-004a.md)).
+- «Altres ingressos»: el tresorer i l'administrador registren un patrocini, un donatiu o un altre ingrés, que arriba a la tresoreria (#920, [ENC-009b](../diari-de-construccio/ENC-009b.md)).
 - Llista d'espera: des de Participants, «Gestiona» deixa moure algú de la llista, oferir-li una plaça, respondre la plaça oferta d'un convidat i cancel·lar una inscripció en nom del participant, sempre amb motiu. Qui rep una plaça la pot acceptar o rebutjar a «Les meves activitats», com diu el correu (#918, [ENC-005](../diari-de-construccio/ENC-005.md)).
 - Material: l'inventari de peces, amb l'alta, la correcció, la baixa amb motiu i l'historial de cada peça (#910, [ENC-006a](../diari-de-construccio/ENC-006a.md)); el material dels participants d'una activitat, per assignar-lo (del club, llogat o propi), lliurar-lo, retornar-lo o marcar-lo com a no fet servir (#913, [ENC-006b](../diari-de-construccio/ENC-006b.md)); les revisions, amb les peces vençudes o a prop (#915, [ENC-006c](../diari-de-construccio/ENC-006c.md)); i la llista de lloguer per a cada centre, per imprimir o en CSV, sense noms ni preus (#916, [ENC-006d](../diari-de-construccio/ENC-006d.md)). El cobrament del lloguer al participant continua apagat.
 - La secretaria pot cancel·lar una llicència sol·licitada, pagada o tramitada des del llistat, amb un motiu; si estava pagada, el tresorer en rep la proposta de devolució (#912, [ENC-007](../diari-de-construccio/ENC-007.md)).
 - Despeses: la llista de totes les despeses i la fitxa de cada una, des d'on el tresorer la paga (el moviment arriba a la tresoreria), l'anul·la amb motiu o la corregeix mentre és per pagar. Una de pagada es corregeix anul·lant-la i tornant-la a registrar, amb la mateixa factura (#908, [ENC-009a2](../diari-de-construccio/ENC-009a2.md)).
+
+**Millores de la interfície**
+- L'entrada «Avisos» és al menú de la secretaria i de tots els responsables i al del soci, amb el nombre d'avisos per llegir; al mòbil, un punt marca que n'hi ha (#922, [T-DX-343](../diari-de-construccio/T-DX-343.md)).
 
 **Canvis de com funciona**
 - Inscripció presencial: primer es busca la persona pel nom o el número de soci; si ja és a la plataforma, s'inscriu amb el seu preu i no es duplica, també a una activitat només per a socis. Si no hi és, es fa com a convidat (#914, [ENC-013](../diari-de-construccio/ENC-013.md)).
@@ -231,6 +257,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917).
+No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933), les que només n'agrupen d'altres (#939, #940) ni un comptador que encara no surt a cap pantalla (#935).
 
-**Revisat fins a la PR #918, commit `39a3ef11`** (21/12/2026).
+**Revisat fins a la PR #940, commit `af690baa`** (22/12/2026).
