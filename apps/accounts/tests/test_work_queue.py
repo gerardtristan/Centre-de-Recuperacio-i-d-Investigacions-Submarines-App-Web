@@ -162,16 +162,24 @@ def test_the_licences_to_confirm_are_one_figure_with_the_rows_of_both_sections(m
         validity_rule="calendar_year", origin="imported_m01", expiry_confirmed=False,
         starts_on=datetime.date(2026, 1, 10),
     )  # fmt: skip
+    # El soci ja n'ha dit la data i ningú no l'ha confirmada: també hi és.
+    LicenceRecord.objects.create(
+        member=make_member(5, "Rita"), licence_type=annual.name, source="cluber",
+        issued_on=datetime.date(2026, 1, 10), expires_on=datetime.date(2026, 12, 31),
+        expiry_declared=True,
+    )  # fmt: skip
     secretary = make_admin(R.SECRETARY)
     found = queue(secretary)
-    assert found["llicències per confirmar"] == (4, single)
+    assert found["llicències per confirmar"] == (5, single)
     assert not any("de la fitxa" in text for text in found)
     context = admin_client(secretary).get(single).context
-    assert len(context["licences"]) + len(context["records"]) == 4
+    rows = [len(context[name]) for name in ("licences", "records", "declared_records")]
+    assert rows == [1, 3, 1]
     # Qui no té P19 (el president) no veu els registres de la fitxa ni els compta.
     president = make_admin(R.PRESIDENT)
     assert imports.to_confirm_count(president) == 1
-    assert not admin_client(president).get(single).context["records"]
+    context = admin_client(president).get(single).context
+    assert not context["records"] and not context["declared_records"]
     remove_permission(R.SECRETARY, "licences.file")
     found = queue(make_admin(R.SECRETARY))
     assert found["llicències de la fitxa per confirmar"] == (

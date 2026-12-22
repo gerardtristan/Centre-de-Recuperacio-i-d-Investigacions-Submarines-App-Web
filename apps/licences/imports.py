@@ -235,9 +235,9 @@ def unconfirmed(actor):
 
 
 def records_to_confirm(actor, permissions=None):
-    """ENC-028: els registres de la fitxa (01) sense caducitat que encara no són llicències, per a
-    qui els pot confirmar (P19 i P4); la resta, cap."""
-    records = record_licences.pending_records(actor)
+    """ENC-028: els registres de la fitxa (01) sense caducitat confirmada que encara no són
+    llicències, per a qui els pot confirmar (P19 i P4); la resta, cap."""
+    records = record_licences.unconfirmed_records(actor)
     return records if record_licences.can_manage(actor, permissions) else records.none()
 
 

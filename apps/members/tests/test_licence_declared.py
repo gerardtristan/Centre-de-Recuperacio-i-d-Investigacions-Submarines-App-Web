@@ -7,6 +7,7 @@ La primera meitat de CA-M01-44 és a `test_licence_bulk_confirm.py`. Només dade
 """
 
 import datetime
+import re
 import time
 
 import pytest
@@ -227,6 +228,22 @@ class TestNotValidWhileDeclared:
             licences.confirm_in_bulk([record.pk], year=2026, by=secretary)
         page = admin_client(secretary).get(reverse(BULK), follow=True).text
         assert f'value="{record.pk}"' not in page
+        # ENC-028: surt a la llista única, a part, amb la data i l'enllaç a la fitxa.
+        assert "31/12/2099" in page and "1 registre de la fitxa per confirmar" in " ".join(
+            re.sub(r"<[^>]+>", " ", page).split()
+        )
+        assert reverse(EDIT, args=[member.pk, record.pk]) in page
+
+    def test_the_own_or_moved_declared_record_is_not_in_the_list(self, soci, make_admin):  # noqa: F811
+        member, _account = soci
+        moved = unknown_record(member, expires_on=FUTURE, declared=True)
+        LicenceRecord.objects.filter(pk=moved.pk).update(licence_ref=999)
+        own = unknown_record(
+            a_member("Propi", document=("passport", "PROVASE0002")),
+            expires_on=FUTURE, declared=True,
+        )  # fmt: skip
+        secretary = make_admin("secretary", person=own.member.person)
+        assert not licences.unconfirmed_records(secretary).exists()
 
     def test_declared_without_a_date_is_rejected_by_the_database(self, soci):
         member, _account = soci

@@ -29,6 +29,7 @@ from apps.core import audit, business_settings, charges, events
 from apps.core.models import Charge, Department
 from apps.core.permission_catalog import SCOPE_ALL, SCOPE_OWN_SESSIONS
 from apps.core.permissions import has_perm, scope_for
+from apps.members import licences as record_licences
 from apps.members.services import is_member
 from apps.payments import refunds
 
@@ -331,13 +332,31 @@ DECLARE_PERMISSION = "licences.declare_existing"  # LC3 (per a una altra persona
 ACTION_DECLARED = "licences.declared_existing"
 
 
+class WaitingForDate(LicenceRequestError):
+    message = _("Si és la llicència de dalt, no la registris: declara'n la caducitat.")
+
+
+def _waits_for_date(person, licence_type) -> bool:
+    """ENC-028: la persona ja té una llicència d'aquest tipus i encara no n'ha dit la caducitat:
+    una del 06 sense confirmar o un registre de la fitxa que no hi ha passat. A la fitxa el tipus
+    és text: es compara com al pas (`imports.preview`)."""
+    name = licence_type.name.strip().lower()
+    return Licence.objects.filter(
+        person=person, licence_type=licence_type, status=Licence.Status.ACTIVE,
+        expiry_confirmed=False, expires_on=None,
+    ).exists() or any(
+        record.licence_type.strip().lower() == name for record in record_licences.declarable(person)
+    )  # fmt: skip
+
+
 def declare_existing(
     person, licence_type: LicenceType, *, federation_number: str, expires_on, actor,
     starts_on=None, today=None,
 ) -> Licence:  # fmt: skip
     """RN-M06-14 (CA-M06-12): desa una llicència que la persona ja té, `active` i d'origen
     `external`, sense càrrec ni tramitació. La pot declarar la mateixa persona (el «Propi» de
-    LC3) o un compte amb LC3; si no, «no trobat». Sense data d'inici, avui (P-443)."""
+    LC3) o un compte amb LC3; si no, «no trobat». Sense data d'inici, avui (P-443). Si ja en té
+    una del mateix tipus sense data, no es registra dues vegades (ENC-028)."""
     own = actor is not None and getattr(actor, "person_id", None) == person.pk
     if not own and not has_perm(actor, DECLARE_PERMISSION, write=True):
         raise Http404
@@ -353,6 +372,8 @@ def declare_existing(
         raise InvalidFederationNumber
     if expires_on < today:
         raise DateInPast
+    if _waits_for_date(person, licence_type):
+        raise WaitingForDate
     start = min(starts_on or today, expires_on)
     with transaction.atomic():
         licence = Licence.objects.create(

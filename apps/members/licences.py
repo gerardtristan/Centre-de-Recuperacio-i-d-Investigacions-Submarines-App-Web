@@ -24,6 +24,7 @@ import datetime
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -162,8 +163,9 @@ def correct_record(record, *, by, licence_type, issued_on, expires_on, request=N
 
 # --- Confirmació en bloc de les caducitats d'any natural (T-M01-36; RN-M01-56, CA-M01-44) -------
 # La plataforma no sap quines llicències són d'any natural (el tipus és text lliure fins a la 06):
-# ho decideix la secretaria en seleccionar-les. Una caducitat declarada pel soci ja té data i, per
-# tant, no surt aquí: la secretaria la confirma a la fitxa (`correct_record`; RN-M01-77).
+# ho decideix la secretaria en seleccionar-les. Una caducitat declarada pel soci no hi entra: la
+# llista única del 06 l'ensenya a part (ENC-028) i es confirma a la fitxa (`correct_record`;
+# RN-M01-77).
 
 CONFIRMED_IN_BULK = "members.licence_record.expiry_confirmed_in_bulk"
 IN_LICENCES_ADMIN = _("Aquesta llicència ja és al mòdul de llicències: corregeix-la allà.")
@@ -171,12 +173,13 @@ NOT_PENDING = _("Algun registre ja no està pendent de confirmar. Torna a carreg
 NOTHING_SELECTED = _("Selecciona almenys un registre.")
 
 
-def pending_records(by):
-    """Registres sense caducitat de persones no anonimitzades, sense els del soci de qui confirma
-    (S-M01-22). Només llegeix: el permís el comprova la vista i el torna a comprovar el servei."""
+def unconfirmed_records(by):
+    """Registres sense caducitat confirmada (buida o declarada pel soci) de persones no
+    anonimitzades, sense els del soci de qui confirma (S-M01-22). Només llegeix: el permís el
+    comprova la vista i el torna a comprovar el servei."""
     return (
         LicenceRecord.objects.filter(
-            expires_on__isnull=True,
+            Q(expires_on__isnull=True) | Q(expiry_declared=True),
             member__person__status=Person.Status.ACTIVE,
             licence_ref__isnull=True,  # passat al 06: es confirma allà (T-M06-24)
         )
@@ -184,6 +187,11 @@ def pending_records(by):
         .select_related("member__person")
         .order_by("member__member_number", "pk")
     )
+
+
+def pending_records(by):
+    """Els d'`unconfirmed_records` que encara no tenen cap data: els de la confirmació en bloc."""
+    return unconfirmed_records(by).filter(expires_on__isnull=True)
 
 
 def confirm_in_bulk(record_ids, *, year, by, request=None) -> int:

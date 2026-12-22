@@ -70,7 +70,9 @@ def unconfirmed_view(request):
         "form": form,
         "licences": licences,
         "selected": selected,
-        "records": records,
+        "record_count": len(records),
+        "records": [record for record in records if record.expires_on is None],
+        "declared_records": [record for record in records if record.expires_on],
         "records_form": member_licences.BulkConfirmForm(initial={"year": years[0]}),
         "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
     }
