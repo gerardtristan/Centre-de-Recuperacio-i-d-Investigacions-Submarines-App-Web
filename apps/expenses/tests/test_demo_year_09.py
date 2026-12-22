@@ -3,12 +3,14 @@
 fitxer."""
 
 import datetime
+from collections import Counter
 
 import pytest
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.activities.models import Enrolment
 from apps.activities.tests.test_demo_year import PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.management.commands.seed_demo_data import YEAR_PLANS
@@ -16,8 +18,10 @@ from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, Volunt
 from apps.grants.models import GrantApplication, GrantExpenseLink, GrantRequirement
 from apps.margins import calc
 from apps.margins.services import activity_margin
+from apps.treasury.models import Movement
 
 pytestmark = pytest.mark.django_db
+COLLECTED = 2_849_400  # 16.2: 28.529,00 €, menys la quota del 154
 
 
 @pytest.fixture(scope="module")
@@ -37,6 +41,47 @@ def day(moment):
 
 def documented():
     return Expense.objects.exclude(invoice_number__startswith="PROVA-FED")
+
+
+def collected(year) -> tuple[Counter, int]:
+    """(cobrat per mes i columna de 16.2, la resta): la resta és el que la taula deixa fora, és a
+    dir, el suplement del 146, el carnet físic del 135 i les activitats futures. El que s'ha
+    tornat o retornat no hi és."""
+    future = {year.get("activity", row["Codi"]).pk for row in demo_year.table("11")}
+    enrolments = {
+        row.charge_id: row.activity for row in Enrolment.objects.all().select_related("activity")
+    }
+    found, others = Counter(), 0
+    income = Movement.objects.filter(kind="income").exclude(
+        payment__in=Movement.objects.filter(kind__in=("refund", "return")).values("payment")
+    )
+    for row in income.select_related("payment__charge"):
+        charge = row.payment.charge
+        activity = enrolments.get(charge.pk)
+        supplement = row.value_date == datetime.date(2026, 5, 18) and charge.kind == "fee"
+        if charge.kind == "card" or supplement or (activity and activity.pk in future):
+            others += row.amount_cents
+            continue
+        column = {"fee": "Quotes", "licence": "Llicències"}.get(charge.kind)
+        column = column or ("Cursos" if activity.kind == "course" else "Sortides i trobades")
+        found[f"{row.value_date:%m/%Y}", column] += row.amount_cents
+    return found, others
+
+
+def test_el_cobrat_per_mes_es_el_del_document(year):
+    found, others = collected(year)
+    *months, total = demo_year.table("16.2")
+    written = {
+        (row["Mes"], column): demo_year.cents(cents)
+        for row in months
+        for column, cents in row.items()
+        if column not in ("Mes", "Total") and cents != "0,00 €"
+    }
+    assert sum(written.values()) == demo_year.cents(total["Total"])
+    written["03/2026", "Quotes"] -= 3_500  # l'app no cobra quota al 154, exempt per edat (Q-002)
+    assert found == written
+    assert found.total() == COLLECTED
+    assert others > 0
 
 
 def test_les_50_despeses_tenen_la_data_l_import_i_l_estat_del_document(year):
@@ -90,6 +135,13 @@ def test_els_altres_ingressos_i_les_hores_de_voluntariat(year):
     assert {day(row.recorded_at) for row in VolunteerHours.objects.all()} == {
         year.day(row["Data"]) for row in demo_year.table("13.5")
     }
+
+
+def test_la_federacio_cobra_les_llicencies_tramitades(year):
+    """16.3: sense les incloses als cursos."""
+    paid = Expense.objects.filter(invoice_number__startswith="PROVA-FED", status="paid")
+    assert paid.aggregate(total=Sum("amount_cents"))["total"] == 280_000
+    assert [row.amount_cents for row in paid.order_by("invoice_date")][-1] == 15_500
 
 
 def test_els_quatre_ajuts(year):
