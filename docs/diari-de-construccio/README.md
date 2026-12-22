@@ -1020,3 +1020,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [DEMO-ANY-1](DEMO-ANY-1.md) | Un any de dades de demostració: el document, l'opció `--conjunt any` i el motor que posa els fets per ordre | 23/12/2026 00:05 | 3366afb1 | 20 unitàries noves | [A comprovar] |
 | [DEMO-ANY-3](DEMO-ANY-3.md) | Un any de dades de demostració: el catàleg de cursos, els llocs, els centres amb tarifes i els dotze cursos sencers | 23/12/2026 00:35 | 79a953cf | 16 unitàries noves | [A comprovar] |
 | [DEMO-ANY-5](DEMO-ANY-5.md) | Un any de dades de demostració: les 38 sortides, xerrades i trobades fetes i les 12 activitats futures | 23/12/2026 00:32 | aa4aade9 | 6 unitàries noves | [A comprovar] |
+| [DEMO-ANY-7](DEMO-ANY-7.md) | Un any de dades de demostració: 50 despeses, la federació, altres ingressos, quatre ajuts i el voluntariat | 23/12/2026 00:43 | 9b8a9761 | 7 unitàries noves | [A comprovar] |
