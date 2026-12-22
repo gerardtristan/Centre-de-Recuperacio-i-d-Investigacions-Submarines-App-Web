@@ -962,3 +962,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-010](ENC-010.md) | Documents desfasats: portes del nivell 2 (F1, F2, F3, E6, F7, H2), la fila de la P-691 i els comentaris dels interruptors de la web | 22/12/2026 09:17 | f6511dc8 | només documentació i comentaris | [A comprovar] |
 | [T-DX-345](T-DX-345.md) | Un enllaç llarg ja no desplaça la fitxa d'un text | 22/12/2026 16:48 | 8362e03a | e2e nova; 1879 en verd | [A comprovar] |
 | [ENC-012](ENC-012.md) | Pantalla del pas dels registres de llicència de la fitxa a llicències (T-M06-14) | 20/12/2026 22:36 | 7be421d1 | 8 unitàries noves i 1 al navegador | [A comprovar] |
+| [ENC-021](ENC-021.md) | El material, els ajuts, les despeses i la facturació a l'exportació i l'esborrat RGPD (L-M03-07, L-M09-07; P-1044 a P-1046) | 22/12/2026 09:20 | 7ba689ee | 12 unitàries noves | [A comprovar] |
