@@ -109,7 +109,7 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
     page, live_server, transactional_db, review
 ):
     """ENC-025 (P-1052 B, decisió 128): el web només diu que es contacti amb el club; el taulell
-    l'inscriu amb el representant."""
+    l'inscriu amb el representant, i «Gestiona» en deixa corregir les dades."""
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
@@ -151,6 +151,19 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
     expect(page.get_by_text("Inscripció feta.")).to_be_visible()
     row = Enrolment.objects.get()
     assert row.guardian.email == "montse@example.org"
+
+    page.goto(
+        live_server.url
+        + reverse("administration:activity_participant_manage", args=[outing.pk, row.pk])
+    )
+    expect(page.get_by_role("heading", name="Representant")).to_be_visible()
+    page.get_by_label("Telèfon del representant").fill("600000002")
+    page.get_by_label("El pare, la mare o el tutor legal autoritza").check()
+    review("menor-gestiona")
+    page.get_by_role("button", name="Desa el representant").click()
+    expect(page.get_by_text("Representant desat.")).to_be_visible()
+    row.guardian.refresh_from_db()
+    assert row.guardian.phone == "600000002"
 
 
 def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactional_db, review):

@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-005 (a) i (c): gestionar una inscripció des de Participants. Només hi surten les accions que el compte pot fer ara: la llista d'espera (AC16: «Mou» amb motiu, «Ofereix la plaça» amb motiu si se salta l'ordre i només amb les inscripcions obertes), la plaça oferta d'un convidat sense compte (AC5: «Accepta la plaça» i «No la vull») i «Cancel·la en nom del participant» (AC5, amb motiu, abans de la data límit). Amagar un botó no és el control: el servidor torna a comprovar el permís, l'estat i el motiu; cada canvi queda al registre d'activitat amb el valor anterior. Cap dada de contacte. #}
+{# ENC-005 (a) i (c): gestionar una inscripció des de Participants. Només hi surten les accions que el compte pot fer ara: la llista d'espera (AC16: «Mou» amb motiu, «Ofereix la plaça» amb motiu si se salta l'ordre i només amb les inscripcions obertes), la plaça oferta d'un convidat sense compte (AC5: «Accepta la plaça» i «No la vull») i «Cancel·la en nom del participant» (AC5, amb motiu, abans de la data límit). Amagar un botó no és el control: el servidor torna a comprovar el permís, l'estat i el motiu; cada canvi queda al registre d'activitat amb el valor anterior. Cap dada de contacte, tret del representant d'un convidat menor de 14 anys (ENC-025; P-1052 B, decisió 128): només el veu i el corregeix qui té AC5 amb edició sobre l'activitat, que és qui l'ha registrat. #}
 {% block title %}{% translate "Gestiona la inscripció" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -9,6 +9,19 @@
     <p class="text-2">{{ activity.title }} · {{ enrolment.get_status_display }}{% if enrolment.waitlist_position %} · {% blocktranslate with n=enrolment.waitlist_position last=last_position %}posició {{ n }} de {{ last }}{% endblocktranslate %}{% endif %}</p>
   </header>
   {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if guardian_form %}
+    <section aria-labelledby="representant-titol">
+      <h2 id="representant-titol">{% translate "Representant" %}</h2>
+      {% if guardian_missing %}<div class="avis avis-avis" role="status">{% translate "Encara no té representant registrat. Fins que en tingui, no rep cap correu ni cap plaça de la llista d'espera." %}</div>{% endif %}
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="representant">
+        {% include "activities/_representant.html" with fields=guardian_form %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa el representant" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
 
   {% if "mou" in actions %}
     <section aria-labelledby="mou-titol">

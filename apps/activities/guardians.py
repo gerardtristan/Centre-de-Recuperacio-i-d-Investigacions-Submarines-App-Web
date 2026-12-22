@@ -7,6 +7,8 @@ ni telèfon. L'autorització és de cada inscripció (`EnrolmentGuardian`), amb 
 quan.
 
 - `needed(persona)`: convidat i menor de 14 anys avui. Sense data de naixement no se sap: no.
+- `missing(inscripció)`: en necessita un i no en té (una inscripció d'abans de l'ENC-025). No se li
+  ofereix ni accepta cap plaça fins que el taulell el registra (`guests.record_guardian`).
 - `latest(persona)`: el representant més recent, per a la regla del destinatari dels correus
   (`members.recipients`), que és una sola per a tota la plataforma.
 
@@ -51,6 +53,13 @@ def under_14(birth_date, today=None) -> bool:
 def needed(person, now=None) -> bool:
     today = timezone.localdate(now)
     return under_14(person.birth_date, today) and not members.is_member(person, on=today)
+
+
+def missing(enrolment, now=None) -> bool:
+    return (
+        needed(enrolment.person, now)
+        and not EnrolmentGuardian.objects.filter(enrolment=enrolment).exists()
+    )
 
 
 def latest(person):
