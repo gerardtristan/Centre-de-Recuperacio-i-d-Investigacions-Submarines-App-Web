@@ -506,6 +506,7 @@ ENTRIES = (
             "administration:payments_event_review",  # T-DX-266
             "administration:payments_refund",  # ENC-002: «Torna els diners»
             "administration:payments_manual_revert",  # ENC-017 (P-333)
+            "administration:payments_resend",  # ENC-032 (B7)
         ),
     ),  # T-DX-47
     (

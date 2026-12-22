@@ -47,7 +47,6 @@ STANDALONE = {
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
-    "administration:payments_resend",  # ENC-032 (B7), des del llistat de pagaments
 }
 
 
