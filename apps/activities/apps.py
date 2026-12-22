@@ -92,6 +92,13 @@ class ActivitiesConfig(AppConfig):
             ),
         )
 
+        # ENC-018: els textos dels correus, editables a Configuració → Ajustos (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)
+
 
 def _kind_name(kind):
     from .models import Activity

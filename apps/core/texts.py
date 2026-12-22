@@ -1,10 +1,12 @@
 """Textos editables sense tocar el codi (T-M00-08; decisió 085, S-1 i S-3).
 
 Cada correu editable és un ajust de text d'una àrea de textos (peça comuna d'ajustos, 055). Cada
-àrea és un apartat d'ajustos, `settings.section.<àrea>` amb «Cons.» o «Sí» (T-M00-08d); ara
-només n'hi ha una, `texts-members`. Les versions, l'historial amb el valor anterior, la nota, el
-permís i el registre d'activitat són els de `business_settings.change`. Aquí només hi ha el que
-és propi dels textos:
+àrea és un apartat d'ajustos, `settings.section.<àrea>` amb «Cons.» o «Sí» (T-M00-08d). Les
+versions, l'historial amb el valor anterior, la nota, el permís i el registre d'activitat són els
+de `business_settings.change`. Aquí hi ha els textos de l'àrea de socis (`texts-members`) i el que
+és propi de tots els textos. Un altre mòdul té la seva àrea (`texts-<mòdul>`, ENC-018): registra els
+seus correus al seu `ready` amb `register_emails` i en crea els ajustos amb una migració seva; el
+nucli no n'importa cap.
 
 - El text per defecte és al codi, traduïble. Un ajust buit (el valor inicial) vol dir «text per
   defecte»; desar-lo buit hi torna.
@@ -36,8 +38,7 @@ from django.utils.translation import gettext_lazy
 
 from .models import Setting
 
-# Àrea dels textos (T-M00-08d): cada àrea és un apartat d'ajustos, `settings.section.<àrea>`.
-# Ara tots els correus editables són de l'àrea de socis.
+# L'àrea dels textos d'aquest fitxer (T-M00-08d); les dels altres mòduls, amb `register_emails`.
 SECTION = "texts-members"
 SUBJECT_MAX = 200
 logger = logging.getLogger(__name__)
@@ -57,12 +58,12 @@ class EmailText:
     required: tuple = ()
 
 
-def _date(value) -> str:
+def short_date(value) -> str:
     return dateformat.format(value, "d/m/Y")
 
 
 _AMOUNT = Var(gettext_lazy("import de la quota"), "55,00 €", lambda c: c["amount"])
-_DUE_ON = Var(gettext_lazy("data de venciment"), "15/12/2026", lambda c: _date(c["due_on"]))
+_DUE_ON = Var(gettext_lazy("data de venciment"), "15/12/2026", lambda c: short_date(c["due_on"]))
 _JOIN = Var(
     gettext_lazy("enllaç a «Fer-se soci»"),
     "https://cris1954.cat/fer-se-soci/",
@@ -99,7 +100,9 @@ EMAILS = {
         ),
         {
             "data": Var(
-                gettext_lazy("data de la baixa"), "31/12/2026", lambda c: _date(c["effective_on"])
+                gettext_lazy("data de la baixa"),
+                "31/12/2026",
+                lambda c: short_date(c["effective_on"]),
             )
         },
         required=("data",),
@@ -143,7 +146,9 @@ EMAILS = {
             lazy(lambda p: str(_RENEWAL) % {"downgrade": p}, str)(paragraph),
             {
                 "data": Var(
-                    gettext_lazy("data de renovació"), "15/01/2027", lambda c: _date(c["renews_on"])
+                    gettext_lazy("data de renovació"),
+                    "15/01/2027",
+                    lambda c: short_date(c["renews_on"]),
                 )
             },
             when=lambda c, state=state: _downgrade(c) == state,
@@ -246,7 +251,7 @@ EMAILS = {
         required=("enllac", "baixa"),
     ),
 }
-TEMPLATES = frozenset(e.template for e in EMAILS.values())
+TEMPLATES = {e.template for e in EMAILS.values()}
 
 # T-DX-265 (P-944, opció B; decisió 120; RGPD, art. 14.3.b): el paràgraf que `mail` afegeix al
 # final del primer correu d'una persona les dades de la qual pot haver donat una altra (l'alta
@@ -398,13 +403,25 @@ def normalise(key: str, value):
     return "" if blank or value.strip() == str(text_entry(key).default).strip() else value
 
 
-def register() -> None:
+def _register_checks(keys) -> None:
     from . import business_settings
 
-    for key in EMAILS | PARAGRAPHS | HELP:
+    for key in keys:
         business_settings.register_check(
             key, partial(validate, key), normalise=partial(normalise, key)
         )
+
+
+def register() -> None:
+    _register_checks(EMAILS | PARAGRAPHS | HELP)
+
+
+def register_emails(emails: dict) -> None:
+    """Els correus editables d'un altre mòdul (`{"texts-<mòdul>.<nom>": EmailText}`), des del seu
+    `ready` (ENC-018). Els ajustos els crea una migració del mòdul."""
+    EMAILS.update(emails)
+    TEMPLATES.update(entry.template for entry in emails.values())
+    _register_checks(emails)
 
 
 def _edited(key: str) -> str:
@@ -462,7 +479,9 @@ def _substitute(text: str, values: dict) -> str:
 
 
 def _fill(text: str, values: dict) -> tuple[str, str]:
-    subject, _sep, body = _substitute(text, values).partition("\n")
+    # Es parteix abans de substituir: un valor amb salts de línia no passa de l'assumpte al cos.
+    subject, _sep, body = normalise_lines(text).partition("\n")
+    subject, body = _substitute(subject, values), _substitute(body, values)
     return " ".join(subject.split()), body.strip("\n") + "\n"
 
 

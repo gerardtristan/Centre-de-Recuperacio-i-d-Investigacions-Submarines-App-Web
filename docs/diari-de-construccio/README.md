@@ -979,3 +979,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-031](ENC-031.md) | Les pantalles «En construcció» no es veuen al servidor de proves sense el permís (ENC-031, MAN-39; P-90) | 22/12/2026 19:26 | 68be7b5b | 1 unitària nova | [A comprovar] |
 | [CAT-08](CAT-08.md) | Catàleg al dia fins a la PR #940: safata d'avisos, dades del material i del 09 per a l'RGPD, encàrrecs ENC-023 a ENC-032 (docs) | 22/12/2026 19:15 | e4bfe239 | document | verd (#946) |
 | [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
