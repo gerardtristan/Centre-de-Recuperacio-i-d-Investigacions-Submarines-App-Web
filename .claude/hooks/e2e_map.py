@@ -777,6 +777,12 @@ MAP = {
         "templates/payments/manual_revert.html",
         "templates/payments/payments.html",
     ),
+    "test_reenvia_enllac_enc032.py": (
+        "apps/payments/resend.py",
+        "apps/payments/resend_views.py",
+        "templates/payments/resend.html",
+        "templates/payments/payments.html",
+    ),
     "test_devolucions_descarta_dx340.py": (
         "apps/payments/refund_views.py",
         "templates/payments/refund_decision.html",
