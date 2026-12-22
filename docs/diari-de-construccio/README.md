@@ -1011,3 +1011,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-038](ENC-038.md) | El registre d'activitat i l'avís d'un ajust ensenyen noms en català i no paraules internes, i altres textos petits (ENC-038) | 22/12/2026 22:54 | 1ae37987 | 12 casos nous i 1 e2e nova | [A comprovar] |
 | [ENC-040](ENC-040.md) | Retirar el consentiment del butlletí des del perfil també n'atura l'enviament (ENC-040; CA-17.3 de la 00) | 22/12/2026 22:56 | 57cd05ac | 4 unitàries noves | [A comprovar] |
 | [ENC-040b](ENC-040b.md) | El butlletí segueix el correu d'entrada del compte: si no, ningú no el podia aturar des del perfil (ENC-040; CA-17.3 de la 00) | 22/12/2026 23:01 | 729a0ddf | 11 unitàries noves | [A comprovar] |
+| [ENC-041](ENC-041.md) | El PDF d'una factura d'una persona esborrada es pot destruir quan venç el termini legal, apagat fins a la P-1074 (ENC-041, MAN-55; T-M09-29) | 22/12/2026 23:06 | 960b014a | 6 unitàries noves | [A comprovar] |

@@ -1968,6 +1968,28 @@ noves:
       La llista d'alternatives és un text que el club pot canviar, i la plataforma no pot saber què vol dir cada una:
       A respecta el que la persona ha triat amb qualsevol llista. Amb D, la pàgina promet una cosa que no es fa.
     data: 2026-12-22
+  P-1074:
+    opcions:
+      A: "Es destrueix el PDF i es conserva la factura al registre: número, imports i dates, sense cap dada personal."
+      B: "El PDF es guarda per sempre, sense que ningú el pugui obrir (el que passa ara)."
+      C: "El PDF es guarda uns anys més que la resta, amb un termini propi, i després es destrueix."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La llei demana guardar la factura 6 anys. Després, el club ja no té cap motiu per conservar el nom i el document
+      de qui ha demanat que l'esborrin. Destruir-lo no es pot desfer, i per això espera la teva resposta.
+    data: 2026-12-22
+  P-1075:
+    opcions:
+      A: "Sis anys després de l'última despesa o factura, el nom i el NIF de tot proveïdor o client que sigui una persona passen a ser una referència."
+      B: "Només els de qui ho ha demanat: es busquen pel NIF quan venç el termini. Caldria guardar, xifrada, la identitat de més persones que ara."
+      C: "Ho fa el tresorer a mà, si la persona ho demana."
+      D: "No es toquen mai (el que passa ara)."
+    recomanada: A
+    perque: >-
+      No cal guardar cap dada més ni endevinar si un proveïdor i un soci són la mateixa persona, i val igual per a
+      tothom, hagi demanat o no que l'esborrin. Amb D, el club es queda noms i NIF que la llei ja no li demana.
+    data: 2026-12-22
   P-1076:
     opcions:
       A: "La casella també atura el butlletí, com si la persona se n'hagués donat de baixa."

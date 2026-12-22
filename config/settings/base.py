@@ -184,6 +184,11 @@ GDPR_ADMIN_NOTES_EXPORT_ENABLED = env.bool("GDPR_ADMIN_NOTES_EXPORT_ENABLED", de
 GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED = env.bool(
     "GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED", default=False
 )
+# ENC-041 (P-1074): destruir el PDF de les factures d'una persona esborrada quan venç el termini
+# legal. No es pot desfer: apagat fins que el propietari ho digui (D2).
+EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
+    "EXPIRED_INVOICE_PDFS_DESTROY_ENABLED", default=False
+)
 # Cobrament automàtic de les quotes amb la targeta guardada (T-M05b-15). Apagat per defecte: es
 # pot guardar la targeta i triar-la, però la tasca diària no cobra res fins que s'encén, amb el
 # proveïdor real verificat (P-44, P-45).
