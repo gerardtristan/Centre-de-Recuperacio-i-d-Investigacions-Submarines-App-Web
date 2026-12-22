@@ -2,6 +2,7 @@
 una despesa des del mòbil i la veu a «Despeses sense factura». Pantalles a 1280, 390 i 320 px.
 Només dades inventades."""
 
+import datetime
 import re
 import struct
 import zlib
@@ -235,3 +236,34 @@ def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db,
         20000,
         30000,
     ]
+
+
+def test_the_treasurer_reads_the_department_report(page, live_server, transactional_db, review):
+    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Dades
+    inventades."""
+    from apps.core.models import Department
+    from apps.expenses import income
+    from apps.treasury.models import TreasuryAccount
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    income.record_other_income(
+        kind="sponsorship",
+        payer="Empresa Inventada",
+        amount_cents=5000,
+        account=TreasuryAccount.objects.get(name="Banc principal"),
+        value_date=datetime.date(2026, 10, 21),
+        department=Department.objects.get(name="General"),
+        by=treasurer,
+    )
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:margin_report')}")
+    page.get_by_label("Departament").select_option(label="General")
+    page.get_by_label("Des del").fill("2026-10-01")
+    page.get_by_label("Fins al").fill("2026-10-31")
+    page.get_by_role("button", name="Mostra l'informe").click()
+    expect(page.get_by_role("table", name="General: marges i totals")).to_contain_text("50,00")
+    review("informe-departament")
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Baixa el CSV").click()
+    assert download.value.suggested_filename.endswith(".csv")
