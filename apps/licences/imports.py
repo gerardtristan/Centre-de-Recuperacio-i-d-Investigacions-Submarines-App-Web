@@ -6,7 +6,8 @@
 - `confirm(actor, reason)`: crea el lot «licences» i una llicència vigent `imported_m01` per
   registre nou o sense caducitat, sense càrrec, amb `m01_record_ref` (052, punt 8), i emet
   `licence.issued` (la còpia del 01 actualitza la fila d'origen, RN-M01-35). Les sense caducitat
-  queden `expiry_confirmed = false` (RN-M06-24): cap avís ni `licence.expired`.
+  queden `expiry_confirmed = false` (RN-M06-24): cap avís ni `licence.expired`. Si el soci n'havia
+  declarat la data al 01, passa amb ella, també sense confirmar (RN-M06-26, ENC-028).
 - `confirm_expiry(licence, expires_on, actor)`: la secretaria hi posa la data (CA-M06-29); puja
   la `version` i la comprovació diària (054) la porta al 01.
 - `unconfirmed(actor)` i `confirm_in_bulk(ids, year, actor)`: la llista de pendents i la
@@ -71,6 +72,7 @@ class Row:
     expires_on: str | None
     result: str
     type_id: int | None = None
+    declared_on: str | None = None  # la data que ha declarat el soci, sense confirmar
 
 
 def _require(actor):
@@ -101,6 +103,7 @@ def preview(actor) -> list[Row]:
             info.record_id, info.person_id, info.licence_type, info.issued_on.isoformat(),
             info.expires_on.isoformat() if info.expires_on else None, result,
             licence_type.pk if licence_type else None,
+            info.declared_expires_on.isoformat() if info.declared_expires_on else None,
         ))  # fmt: skip
     return rows
 
@@ -142,7 +145,8 @@ def confirm(actor, *, reason: str) -> ImportBatch:
         licence = Licence.objects.create(
             person_id=row.person_id, licence_type=licence_type,
             validity_rule=licence_type.validity_rule, status=Licence.Status.ACTIVE,
-            origin=Licence.Origin.IMPORTED_M01, starts_on=row.issued_on, expires_on=row.expires_on,
+            origin=Licence.Origin.IMPORTED_M01, starts_on=row.issued_on,
+            expires_on=row.expires_on or row.declared_on,
             expiry_confirmed=row.expires_on is not None, m01_record_ref=row.record_id,
             import_batch=batch,
         )  # fmt: skip
