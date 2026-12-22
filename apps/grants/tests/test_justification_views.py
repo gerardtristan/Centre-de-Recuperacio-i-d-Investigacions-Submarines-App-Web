@@ -73,6 +73,7 @@ def test_ca_m09a_15_the_page_says_when_it_carries_the_originals(granted, treasur
 
 def test_errors_are_shown_and_wrong_requests_are_not_found(granted, treasurer):  # noqa: F811
     client = admin_client(treasurer)
+    linked(granted, treasurer, 50000, "F-1")
     post(client, granted, action="build")
     package = granted.packages.get()
     html = main_of(

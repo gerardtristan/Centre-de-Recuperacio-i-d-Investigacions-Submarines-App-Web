@@ -84,7 +84,7 @@ def test_ca_m09a_15_masked_copies_unless_the_call_refuses_them(granted, treasure
 
 def test_p_593_without_the_masked_copy_it_is_excluded(granted, treasurer):
     linked(granted, treasurer, 50000, "F-1", masked=False)
-    package = p.build_package(granted, treasurer)
+    package = p.build_package(granted, treasurer, confirmed_empty=True)
     assert package.excluded[0]["reason"] == "Factura sense còpia emmascarada"
 
 
@@ -93,7 +93,7 @@ def test_an_illegible_proof_or_an_annulled_expense_is_excluded(granted, treasure
     documents.mark_illegible(item, PROOF, reason="No es llegeix", by=treasurer)
     other = linked(granted, treasurer, 1000, "F-2")
     type(other).objects.filter(pk=other.pk).update(status="annulled")
-    package = p.build_package(granted, treasurer)
+    package = p.build_package(granted, treasurer, confirmed_empty=True)
     assert [e["reason"] for e in package.excluded] == [
         "Comprovant del banc il·legible",
         "Anul·lada",
@@ -109,7 +109,7 @@ def test_the_listing_does_not_run_formulas(granted, treasurer):
 
 
 def test_a_package_never_changes(granted, treasurer):
-    package = p.build_package(granted, treasurer)
+    package = p.build_package(granted, treasurer, confirmed_empty=True)
     package.masked = False
     with pytest.raises(AppendOnlyError):
         package.save()

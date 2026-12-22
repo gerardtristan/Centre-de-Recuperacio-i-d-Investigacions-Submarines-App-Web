@@ -53,3 +53,30 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     review("justificacio-enviada")
     application.refresh_from_db()
     assert application.status == "justified"
+
+
+def test_an_empty_package_asks_for_a_confirmation(page, live_server, transactional_db, review):
+    """ENC-037 (MAN-49): l'avís i la casella, abans de generar-lo i abans d'enviar-lo."""
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    call = GrantCall.objects.create(body="Diputació Inventada", name="Medi marí",
+                                    created_by=treasurer)  # fmt: skip
+    application = GrantApplication.objects.create(
+        call=call, responsible=treasurer.person, department=Department.objects.get(name="General"),
+        created_by=treasurer, status="granted", submitted_on=datetime.date(2027, 2, 1),
+        submission_ref="RE-1", amount_requested_cents=100000,
+    )  # fmt: skip
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(
+        f"{live_server.url}{reverse('administration:grant_justification', args=[application.pk])}"
+    )
+    generate = page.get_by_role("button", name="Genera el paquet")
+    review("justificacio-buida-genera")
+    generate.click()  # sense la casella, el navegador no l'envia
+    expect(page.get_by_text("Encara no s'ha generat cap paquet.")).to_be_visible()
+    page.get_by_label("Vull generar el paquet sense cap despesa").check()
+    generate.click()
+    expect(page.get_by_text("Paquet generat.")).to_be_visible()
+    review("justificacio-buida-envia")
+    page.get_by_label("Vull enviar-lo sense cap despesa").check()
+    page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat").click()
+    expect(page.get_by_text("Versió 1 enviada.")).to_be_visible()

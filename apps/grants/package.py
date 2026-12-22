@@ -14,7 +14,10 @@ al registre (`files.opened`); si n'hi ha d'excloses, el responsable i el tresore
 sol·licitud a «justificada» i en queda el paquet congelat (`submitted_package`); les següents,
 només amb un requeriment obert, que en queda respost. Si s'anul·la una despesa d'una versió
 enviada o se'n marca il·legible un document, el responsable i el tresorer en reben l'avís i cap
-paquet no canvia (CA-M09A-16 i 24)."""
+paquet no canvia (CA-M09A-16 i 24).
+
+Un paquet sense cap despesa (ENC-037, MAN-49): el pla no el prohibeix, però generar-lo i enviar-lo
+demanen `confirmed_empty`, i la confirmació queda al registre d'activitat."""
 
 import csv
 import hashlib
@@ -65,24 +68,52 @@ def _exclusion(expense, masked) -> str | None:
     return None
 
 
+class EmptyPackage(GrantError):
+    """El paquet no porta cap despesa i ningú no ho ha confirmat (ENC-037)."""
+
+
+def _empty_reason(included: int, confirmed: bool) -> str:
+    """El motiu per al registre: buit si el paquet porta despeses; si no, la confirmació."""
+    if included:
+        return ""
+    if not confirmed:
+        raise EmptyPackage(_("Aquest paquet no porta cap despesa: confirma que el vols així."))
+    return _("Sense cap despesa, confirmat")
+
+
+def _links(application):
+    return (
+        application.expense_links.filter(removed_at__isnull=True)
+        .select_related("expense__supplier")
+        .order_by("expense__invoice_date", "expense_id")
+    )
+
+
+def _masked(application) -> bool:
+    return application.call.accepts_masked_proofs != GrantCall.MaskedProofs.NO
+
+
+def would_be_empty(application) -> bool:
+    """Si el paquet que es generaria ara no portaria cap despesa."""
+    masked = _masked(application)
+    return all(_exclusion(link.expense, masked) for link in _links(application))
+
+
 @transaction.atomic
-def build_package(application, actor, requirement=None) -> JustificationPackage:
+def build_package(
+    application, actor, requirement=None, *, confirmed_empty=False
+) -> JustificationPackage:
     require(actor, JUSTIFY)
     require(actor, OPEN_DOCUMENTS)
     application = (
         GrantApplication.objects.select_for_update().select_related("call").get(pk=application.pk)
     )
     _check_status(application, requirement)
-    masked = application.call.accepts_masked_proofs != GrantCall.MaskedProofs.NO
-    links = (
-        application.expense_links.filter(removed_at__isnull=True)
-        .select_related("expense__supplier")
-        .order_by("expense__invoice_date", "expense_id")
-    )
+    masked = _masked(application)
     items, excluded, rows = [], [], []
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for link in links:
+        for link in _links(application):
             expense = link.expense
             reason = _exclusion(expense, masked)
             if reason:
@@ -118,6 +149,7 @@ def build_package(application, actor, requirement=None) -> JustificationPackage:
         writer.writerow([])
         writer.writerow([_("Total imputat (cèntims)"), "", "", "", totals["included_cents"]])
         archive.writestr("llistat.csv", listing.getvalue())
+    reason = _empty_reason(len(items), confirmed_empty)
     content = buffer.getvalue()
     file = files.store(
         content,
@@ -130,7 +162,7 @@ def build_package(application, actor, requirement=None) -> JustificationPackage:
         application=application, generated_by=actor, file=file, masked=masked,
         sha256=hashlib.sha256(content).hexdigest(), totals=totals, excluded=excluded, items=items,
     )  # fmt: skip
-    audit.record(PACKAGE_BUILT, actor=actor, target=application,
+    audit.record(PACKAGE_BUILT, actor=actor, target=application, reason=reason,
                  details={"package": package.pk, "masked": masked, **totals})  # fmt: skip
     if excluded:
         _notify(application, "excluded", count=len(excluded))
@@ -151,7 +183,9 @@ def _notify(application, kind, **context) -> None:
 
 
 @transaction.atomic
-def submit_package_version(application, package, *, sent_on, by, requirement=None):
+def submit_package_version(
+    application, package, *, sent_on, by, requirement=None, confirmed_empty=False
+):
     require(by, JUSTIFY)
     application = (
         GrantApplication.objects.select_for_update().select_related("call").get(pk=application.pk)
@@ -169,6 +203,7 @@ def submit_package_version(application, package, *, sent_on, by, requirement=Non
         raise RequirementNotOpen(_("Una versió nova demana un requeriment obert."))
     else:
         raise GrantError(_("Només es justifica un ajut concedit."))
+    reason = _empty_reason(package.totals["included"], confirmed_empty)
     submission = PackageSubmission.objects.create(
         application=application, package=package, version=version, requirement=requirement,
         sent_on=sent_on, sent_by=by,
@@ -178,7 +213,7 @@ def submit_package_version(application, package, *, sent_on, by, requirement=Non
         _move(application, S.JUSTIFIED, reason="", by=by)
     else:
         answer_requirement(requirement, answered_on=sent_on, by=by)
-    audit.record(PACKAGE_SENT, actor=by, target=application,
+    audit.record(PACKAGE_SENT, actor=by, target=application, reason=reason,
                  details={"package": package.pk, "version": version})  # fmt: skip
     return submission
 

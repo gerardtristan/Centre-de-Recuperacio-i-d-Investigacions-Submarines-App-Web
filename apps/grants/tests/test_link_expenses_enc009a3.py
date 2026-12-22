@@ -51,7 +51,7 @@ def test_el_tresorer_lliga_una_despesa_i_el_paquet_ja_no_surt_buit(login_as, gra
     assert (link.expense, link.amount_cents, link.created_by) == (item, 6000, treasurer)
     assert AuditEntry.objects.get(action=j.EXPENSE_LINKED).details["amount_cents"] == 6000
     assert "F-7" in html_of(response)
-    built = package.build_package(granted, treasurer)
+    built = package.build_package(granted, treasurer, confirmed_empty=True)
     assert built.totals["excluded"]  # sense factura, però la despesa ja hi és
 
 
