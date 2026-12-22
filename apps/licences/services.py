@@ -12,7 +12,8 @@ ho fa amb aquests serveis.
 - `participant_status(account, person, on, context)`: el que pot veure de la llicència d'un
   participant l'instructor («vigent sí o no») o el responsable de l'activitat («vigent», «en
   tràmit» o «no») per a la data de la sessió o de l'activitat (RN-M06-22, LC10). Mai la data de
-  venciment, el número federatiu, la categoria ni el document.
+  venciment, el número federatiu, la categoria ni el document. `participant_statuses` és el mateix
+  per a tota la llista d'una activitat (ENC-032).
 """
 
 import datetime
@@ -116,14 +117,31 @@ def participant_status(account, person, on: datetime.date, context=None) -> str:
     sessions» o «les seves activitats», el permís només val si `context` cau dins l'abast (la
     comprovació la registra el 02 amb `register_scope_check`; si no n'hi ha, es nega). Sense
     permís, «no trobat». Que `person` sigui participant de `context` ho comprova el 02."""
+    scope = _participant_scope(account, context)
+    if scope is None:
+        raise Http404
+    return _seen_status(current(person, on), scope)
+
+
+def participant_statuses(account, people, on: datetime.date, context=None) -> dict | None:
+    """`participant_status` de cada persona d'una llista (id de la persona → estat). Sense LC10
+    sobre `context`, `None`: la llista del 02 surt sense la columna."""
+    scope = _participant_scope(account, context)
+    if scope is None:
+        return None
+    return {person.pk: _seen_status(current(person, on), scope) for person in people}
+
+
+def _participant_scope(account, context) -> str | None:
     scope = scope_for(account, PARTICIPANT_PERMISSION)
     # Amb un abast per objecte, sense `context` no hi ha res a comprovar: es nega (`has_perm`
     # sense objecte diria que sí).
     if scope is None or (scope != SCOPE_ALL and context is None):
-        raise Http404
-    if not has_perm(account, PARTICIPANT_PERMISSION, obj=context):
-        raise Http404
-    info = current(person, on)
+        return None
+    return scope if has_perm(account, PARTICIPANT_PERMISSION, obj=context) else None
+
+
+def _seen_status(info, scope) -> str:
     if info is None:
         return ParticipantStatus.NO
     if info.status == CurrentStatus.ACTIVE:

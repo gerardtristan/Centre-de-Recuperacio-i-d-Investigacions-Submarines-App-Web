@@ -9,8 +9,10 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.activities import cancellation
+from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
-from apps.activities.tests.test_attendance import enrolled
+from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.equipment import assignments, inventory
 from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
 
@@ -165,3 +167,48 @@ def test_the_keeper_prints_the_rental_list(
     page.goto(f"{live_server.url}{rental}")  # sense tornar a enviar «Genera»
     page.get_by_role("button", name="Marca-la enviada").click()
     expect(page.get_by_text("Llista marcada com a enviada.")).to_be_visible()
+
+    # ENC-032 (CA-M03-22): el club cancel·la l'activitat i el centre ja tenia la llista.
+    Activity.objects.filter(pk=activity.pk).update(status="open")
+    activity.refresh_from_db()
+    cancellation.cancel_activity(activity, by=manager, reason="Mala mar (inventat).")
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_role("row", name=activity.title)).to_contain_text("Avisa el centre")
+    review("material-cancellada-llistat")
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    page.get_by_role("link", name="Llista de lloguer").click()
+    expect(page.get_by_text("Avisa el centre.")).to_be_visible()
+    review("material-cancellada-avisa-centre")
+
+
+def test_the_instructor_records_an_ad_hoc_rental(page, live_server, transactional_db, review):
+    """ENC-032 (MT6b; CA-M03-20): l'instructor escriu el que ha cobrat el centre i veu el preu per
+    al participant, mai el cost ni el marge."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    teacher = make_admin("instructor.prova", "instructor")
+    activity = an_outing(manager)
+    a_session(manager, activity, activity.starts_on, teacher.person)
+    enrolled(activity, "Alumna")
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=jacket, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=keeper,
+    )  # fmt: skip
+    login_admin(page, live_server.url, teacher.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_label("Participant").select_option(label="Alumna Prova")
+    page.get_by_label("Llogat").check()
+    page.get_by_label("Tipus de material").select_option(label="Jaquet")
+    page.get_by_label("Centre", exact=True).select_option(label="Centre inventat")
+    page.get_by_label("Cost del centre").fill("11,50")
+    review("material-lloguer-puntual-formulari")
+    page.get_by_role("button", name="Assigna", exact=True).click()
+    expect(page.get_by_text("Material assignat.")).to_be_visible()
+    table = page.get_by_role("table", name="El material de cada participant")
+    expect(table).to_contain_text("preu per al participant: 12,00")
+    expect(table).not_to_contain_text("11,50")
+    review("material-lloguer-puntual")

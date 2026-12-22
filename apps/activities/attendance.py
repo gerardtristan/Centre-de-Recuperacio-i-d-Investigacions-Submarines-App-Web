@@ -4,10 +4,11 @@ CA-M02-17; AC9; C3).
 - **Qui.** Qui té AC9. Amb l'abast «les seves sessions» (l'instructor), només les sessions on fa
   classe: fora, «no trobat» i l'intent queda al registre (CA-M02-16). Una sortida no té sessions:
   la llista del dia es comprova sobre l'activitat.
-- **Què es veu** (C3; M02-4, «Per objecte»): dels inscrits **confirmats**, nom, titulacions i si
-  la llicència és vigent el dia (sí o no; «en tràmit» és no). Qui té AC9 sobre totes les
-  activitats veu, a més, els pendents de pagament, a part, perquè ho resolgui (P-M02-E pas 4);
-  l'instructor no. Cap correu, telèfon, document ni pagament.
+- **Què es veu** (C3; M02-4, «Per objecte»): dels inscrits **confirmats**, nom, titulacions i,
+  només amb LC10 sobre la sessió o l'activitat (RN-M06-22, ENC-032), si la llicència és vigent el
+  dia: l'instructor, sí o no («en tràmit» és no); la resta, també «en tràmit». Qui té AC9 sobre
+  totes les activitats veu, a més, els pendents de pagament, a part, perquè ho resolgui (P-M02-E
+  pas 4); l'instructor no. Cap correu, telèfon, document ni pagament.
 - **Marcar** (`mark`): present o absent, per sessió (curs) o pel dia (sortida). És **idempotent**:
   tornar a enviar la mateixa marca no crea res ni escriu al registre (CA-M02-17: el mòbil la
   reenvia sola quan torna la cobertura). Corregir-la sí que queda al registre, amb el valor
@@ -60,7 +61,7 @@ class RollRow:
     enrolment_id: int
     name: str
     certifications: tuple[str, ...]
-    licence_valid: bool
+    licence: str | None  # `licences.ParticipantStatus`; None = sense LC10
     present: bool | None  # None = encara no s'ha marcat
 
 
@@ -71,6 +72,7 @@ class Roll:
     can_record: bool
     rows: tuple[RollRow, ...] = field(default=())
     unpaid: tuple[RollRow, ...] = field(default=())  # buit per a l'abast «les seves sessions»
+    shows_licence: bool = False  # LC10
 
     @property
     def present(self) -> int:
@@ -106,11 +108,6 @@ def can_record_now(activity, session, today=None) -> bool:
     return activity.status in ROLL_STATUSES and day_of(activity, session) <= today
 
 
-def _licence_valid(person, day) -> bool:
-    info = licences.current(person, day)
-    return info is not None and info.status == licences.CurrentStatus.ACTIVE
-
-
 def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
     """La llista per passar: «no trobat» sense AC9 o fora de l'abast (i queda al registre)."""
     target = _target(activity, session)
@@ -128,7 +125,10 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
         .select_related("person")
         .order_by("person__last_name", "person__first_name", "id")
     )
-    day = day_of(activity, session)
+    # LC10 (RN-M06-22): qui mira decideix què se'n veu; sense el permís, cap columna.
+    seen = licences.participant_statuses(
+        viewer, [row.person for row in enrolled], day_of(activity, session), context=target
+    )
     rows, unpaid = [], []
     for row in enrolled:
         person = row.person
@@ -136,7 +136,7 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
             enrolment_id=row.pk,
             name=f"{person.first_name} {person.last_name}".strip(),
             certifications=tuple(str(c) for c in certifications.of(person)),
-            licence_valid=_licence_valid(person, day),
+            licence=seen and seen[person.pk],
             present=marks.get(row.pk),
         )
         (rows if row.status == S.CONFIRMED else unpaid).append(item)
@@ -147,6 +147,7 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
         and permissions.can(viewer, permissions.ATTENDANCE, target),
         rows=tuple(rows),
         unpaid=tuple(unpaid),
+        shows_licence=seen is not None,
     )
 
 

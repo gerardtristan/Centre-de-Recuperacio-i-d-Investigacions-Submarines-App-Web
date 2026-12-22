@@ -10,6 +10,9 @@
     <p class="text-2">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %}</p>
   </header>
   {% include "activities/_missatges.html" %}
+  {% if to_warn %}
+    <div class="avis avis-avis no-imprimeix" role="status"><strong>{% translate "Avisa el centre." %}</strong> {% blocktranslate count total=to_warn|length %}L'activitat s'ha cancel·lat i aquest centre ja tenia la llista de lloguer:{% plural %}L'activitat s'ha cancel·lat i aquests centres ja tenien la llista de lloguer:{% endblocktranslate %} {{ to_warn|join:", " }}. {% translate "Si el centre cobra res per la cancel·lació, és una despesa de l'activitat: no es cobra als participants." %}</div>
+  {% endif %}
   {% if content %}
     <section aria-labelledby="llista-titol">
       <h2 id="llista-titol">{{ content.rental_list.centre.name }}</h2>

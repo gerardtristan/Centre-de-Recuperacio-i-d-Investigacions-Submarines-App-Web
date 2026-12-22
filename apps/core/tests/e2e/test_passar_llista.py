@@ -9,13 +9,14 @@ from playwright.sync_api import expect
 
 from apps.activities import certificates
 from apps.activities.models import (
+    Activity,
     Attendance,
     CertificationLevel,
     PracticeAssessment,
     ReinforcementRequest,
     Session,
 )
-from apps.activities.tests.helpers import a_course
+from apps.activities.tests.helpers import a_course, a_licence
 from apps.activities.tests.test_attendance import a_session, enrolled, opened
 
 from .conftest import login_admin, make_admin
@@ -49,6 +50,30 @@ def test_the_instructor_marks_offline_and_it_is_sent_later(
     expect(page.locator("[data-estat]").get_by_text("Hi és")).to_be_visible()
     review("passar-llista")
     assert Attendance.objects.get(session=session).present is True
+
+
+def test_the_responsible_sees_a_licence_in_progress(page, live_server, transactional_db, review):
+    """ENC-032 (LC10; RN-M06-22): el responsable de l'activitat veu «En tràmit» a la llista del dia
+    i a la de participants."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    teacher = make_admin("instructor.prova", "instructor")
+    activity = opened(a_course(manager, responsible=manager.person))
+    today = timezone.localdate()  # la llista de participants mira el dia que comença l'activitat
+    Activity.objects.filter(pk=activity.pk).update(starts_on=today, ends_on=today)
+    session = a_session(manager, activity, today, teacher.person)
+    a_licence(enrolled(activity, "Alumna").person, today, status="paid")
+    a_licence(enrolled(activity, "Alumne").person, today)
+    login_admin(page, live_server.url, manager.login)
+
+    roll = reverse("administration:attendance_roll_session", args=[activity.pk, session.pk])
+    page.goto(f"{live_server.url}{roll}")
+    expect(page.get_by_role("row", name="Alumna Prova")).to_contain_text("En tràmit")
+    expect(page.get_by_role("row", name="Alumne Prova")).to_contain_text("Vigent")
+    review("passar-llista-responsable")
+    page.goto(live_server.url + reverse("administration:activity_participants", args=[activity.pk]))
+    expect(page.get_by_role("columnheader", name="Llicència")).to_be_visible()
+    expect(page.get_by_role("row", name="Alumna Prova")).to_contain_text("En tràmit")
+    review("participants-llicencia")
 
 
 def test_the_instructor_assesses_a_practice(page, live_server, transactional_db, review):

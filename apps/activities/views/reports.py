@@ -10,6 +10,7 @@ amb un POST i queda al registre; el de l'ocupació només porta recomptes (GET).
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
@@ -28,6 +29,12 @@ def _csv(content: bytes, name: str) -> HttpResponse:
     response = HttpResponse(content, content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     return response
+
+
+def _amount(cents: int) -> str:
+    return format_html(
+        '<span class="import">{}</span>', euros(cents)
+    )  # no es parteix en dues línies
 
 
 @never_cache
@@ -56,7 +63,7 @@ def participants_view(request, pk):
     if (cents := _("Preu (cèntims)")) in headers:
         i = headers.index(cents)
         headers = [*headers[:i], _("Preu"), *headers[i + 1 :]]
-        rows = [[*c[:i], "—" if c[i] is None else euros(c[i]), *c[i + 1 :]] for c in rows]
+        rows = [[*c[:i], "—" if c[i] is None else _amount(c[i]), *c[i + 1 :]] for c in rows]
     # Cada cel·la amb la seva capçalera: a 390 px la taula es llegeix per targetes (data-etiqueta).
     rows = [list(zip(headers, cells, strict=True)) for cells in rows]
     # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.

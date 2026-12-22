@@ -8,11 +8,19 @@ import pytest
 from django.http import Http404
 
 from apps.activities import enrolment, reports, sessions
-from apps.activities.models import Enrolment, Session
-from apps.core.models import Person, Role
+from apps.activities.models import Activity, Enrolment, Session
+from apps.core.models import Person, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
-from .helpers import BEFORE_DEADLINE, a_member, a_place, an_open_course, an_open_outing, moment
+from .helpers import (
+    BEFORE_DEADLINE,
+    a_licence,
+    a_member,
+    a_place,
+    an_open_course,
+    an_open_outing,
+    moment,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -59,6 +67,38 @@ def test_other_roles_see_status_and_waiting_list_and_the_price_only_with_ac19(wo
     for viewer in (world.manager, make_admin(Role.Code.TREASURER)):  # AC19 (S-M02-18)
         headers, rows = reports.participants_report(world.course, viewer=viewer)
         assert headers[-2:] == ["Preu (cèntims)", "Tipus de preu"] and rows[0][-2] == 4500
+
+
+def test_rn_m06_22_the_licence_column_follows_lc10(world, make_admin):  # noqa: F811
+    """ENC-032: el responsable de l'activitat veu «En tràmit»; l'instructor, «No»; qui no té LC10
+    sobre l'activitat no té la columna, tampoc al CSV. Mai cap data ni la categoria."""
+    a_licence(world.paid.person, world.course.starts_on, status="paid")
+
+    def column(viewer, name="Llicència"):
+        headers, rows = reports.participants_report(world.course, viewer=viewer)
+        return [row[headers.index(name)] for row in rows] if name in headers else None
+
+    assert column(world.teacher, "Llicència vigent") == ["No"]
+    president = make_admin(Role.Code.PRESIDENT)
+    assert column(president) == ["En tràmit", "No"]
+    assert column(world.manager) is None  # té AC20, però l'activitat no és seva
+    for role in (Role.Code.BOARD, Role.Code.TREASURER, Role.Code.EQUIPMENT_MANAGER):
+        assert column(make_admin(role)) is None
+    Activity.objects.filter(pk=world.course.pk).update(responsible=world.manager.person)
+    world.course.refresh_from_db()
+    assert column(world.manager) == ["En tràmit", "No"]
+    csv = reports.participants_csv(world.course, viewer=world.manager).decode("utf-8-sig")
+    assert "En tràmit" in csv and "Aficionat" not in csv and "31/12" not in csv
+
+
+def test_without_lc10_the_instructor_has_no_licence_column(world):
+    """La matriu s'edita des de l'app: si l'administrador treu LC10 a l'instructor, la llista
+    deixa de dir-ho."""
+    RolePermission.objects.filter(
+        role__code="instructor", permission_code="licences.participant_status"
+    ).delete()
+    headers, rows = reports.participants_report(world.course, viewer=world.teacher)
+    assert headers == ["Nom", "Titulacions"] and rows == [["Alumna Prova", ""]]
 
 
 def test_no_contact_data_in_any_csv(world):

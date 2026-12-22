@@ -3,8 +3,10 @@ material (del club, llogat o propi), lliurar-lo, retornar-lo i marcar-lo com a n
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
 - Assignar, lliurar i retornar: MT6; no fet servir: MT10. Els serveis els tornen a comprovar per
-  objecte. Cap import a la pantalla: el cost i el marge són de MT12. El càrrec del lloguer al
-  participant continua darrere del seu interruptor (P-531).
+  objecte. El càrrec del lloguer al participant continua darrere del seu interruptor (P-531).
+- Lloguer puntual (MT6b; CA-M03-20; ENC-032): qui el registra escriu el cost del centre; sense
+  MT6, el formulari només ofereix això. Del material llogat es veu el preu per a l'alumne, només
+  amb C4; mai el cost ni el marge, que són de MT12.
 - Una peça no pot ser en dues assignacions vives amb dies que es toquin: ho garanteix la base de
   dades (RN-M03-02) i la pantalla en mostra el missatge.
 """
@@ -21,14 +23,16 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.activities.forms import EuroField
 from apps.activities.models import Activity, Enrolment
 from apps.core.permissions import has_perm, request_permissions
 
 from . import assignments, handover, rentals
 from .detail import PARTICIPANTS
-from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType
+from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
 from .needs import needs_of
 
+STUDENT_PRICE = "equipment.field.participant_price"  # C4
 ORIGIN = EquipmentAssignment.Origin
 A = EquipmentAssignment.Status
 
@@ -60,12 +64,29 @@ class AssignForm(forms.Form):
         empty_label=gettext_lazy("El centre habitual del lloc"),
         help_text=gettext_lazy("Per al material llogat."),
     )  # fmt: skip
+    cost = EuroField(
+        label=gettext_lazy("Cost del centre"), required=False,
+        help_text=gettext_lazy(
+            "En euros. Només si és un lloguer puntual: el que ha cobrat el centre. Si ho deixes en "
+            "blanc, val el cost de la tarifa."
+        ),
+    )  # fmt: skip
     nota = forms.CharField(label=gettext_lazy("Nota"), required=False)
 
-    def __init__(self, *args, activity, **kwargs):
+    def __init__(self, *args, activity, can_assign, can_adhoc, **kwargs):
         super().__init__(*args, **kwargs)
+        if not can_adhoc:
+            del self.fields["cost"]
+        if not can_assign:  # només MT6b: un lloguer puntual, sempre amb el cost escrit
+            del self.fields["peca"]
+            self.fields["origen"].choices = [(ORIGIN.RENTED.value, ORIGIN.RENTED.label)]
+            self.fields["origen"].initial = ORIGIN.RENTED
+            self.fields["cost"].required = True
+            self.fields["cost"].help_text = _("En euros: el que ha cobrat el centre.")
         self.fields["inscripcio"].queryset = confirmed(activity)
         self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
+        if not can_assign:
+            return
         # La validació accepta qualsevol peça que no és de baixa, perquè el servei pugui dir per
         # què no es pot (ocupada aquells dies, en revisió); el selector només ofereix les lliures.
         free = [
@@ -85,6 +106,8 @@ class AssignForm(forms.Form):
             self.add_error("peca", _("Tria la peça del club."))
         if origin in (ORIGIN.RENTED, ORIGIN.OWN) and not data.get("tipus"):
             self.add_error("tipus", _("Tria el tipus de material."))
+        if origin != ORIGIN.RENTED and data.get("cost") is not None:
+            self.add_error("cost", _("Només per al material llogat."))
         return data
 
 
@@ -107,24 +130,31 @@ def _activity_for(request, activity_id):
 @require_GET
 def assignments_view(request):
     """Les activitats amb material per gestionar: les que no han acabat i les que encara tenen
-    material previst o lliurat. Només les que el compte pot veure (MT7 per objecte)."""
+    material previst o lliurat. Una de cancel·lada només hi surt si ja s'havia enviat una llista de
+    lloguer: cal avisar el centre (RN-M03-22). Només les que el compte pot veure (MT7 per
+    objecte)."""
     perms = request_permissions(request)
     if not has_perm(request.user, PARTICIPANTS, permissions=perms):
         raise Http404
     live = EquipmentAssignment.objects.filter(status__in=EquipmentAssignment.LIVE)
     # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
+    sent = RentalList.objects.filter(sent_at__isnull=False)
+    cancelled = Activity.Status.CANCELLED
     candidates = (
-        Activity.objects.exclude(status=Activity.Status.CANCELLED)
+        Activity.objects.filter(~Q(status=cancelled) | Q(pk__in=sent.values("activity_id")))
         .filter(Q(ends_on__gte=timezone.localdate()) | Q(pk__in=live.values("activity_id")))
         .order_by("starts_on", "pk")
     )
     activities = [
         a for a in candidates if has_perm(request.user, PARTICIPANTS, a, permissions=perms)
     ]
-    return render(request, "equipment/assignments.html", {"activities": activities})
+    context = {"activities": activities, "cancelled": cancelled}
+    return render(request, "equipment/assignments.html", context)
 
 
 def _assign(request, activity, form) -> bool:
+    if form is None:  # ni MT6 ni MT6b
+        raise Http404
     if not form.is_valid():
         return False
     data, by = form.cleaned_data, request.user
@@ -133,8 +163,9 @@ def _assign(request, activity, form) -> bool:
             assignments.assign_club(data["inscripcio"], data["peca"], by=by, note=data["nota"])
         elif data["origen"] == ORIGIN.RENTED:
             assignments.assign_rented(
-                data["inscripcio"], data["tipus"], data["centre"], by=by, note=data["nota"]
-            )
+                data["inscripcio"], data["tipus"], data["centre"], by=by, note=data["nota"],
+                cost_cents=data.get("cost"),
+            )  # fmt: skip
         else:
             assignments.assign_own(data["inscripcio"], data["tipus"], by=by)
     except ValidationError as error:
@@ -183,10 +214,16 @@ def activity_assignments_view(request, activity_id):
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
     can_rent = has_perm(request.user, rentals.MANAGE, activity, write=True, permissions=perms)
+    can_adhoc = has_perm(request.user, assignments.ADHOC, activity, write=True, permissions=perms)
     post = request.POST if request.method == "POST" else None
-    form = AssignForm(post if post and "inscripcio" in post else None, activity=activity)
+    form = None
+    if can_assign or can_adhoc:
+        form = AssignForm(
+            post if post and "inscripcio" in post else None,
+            activity=activity, can_assign=can_assign, can_adhoc=can_adhoc,
+        )  # fmt: skip
     if post is not None:
-        # Els serveis tornen a comprovar MT6 i MT10 per objecte: sense, «no trobat».
+        # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
         if _act(request, activity) or _assign(request, activity, form):
             response = redirect("administration:equipment_activity_assignments", activity.pk)
             response.status_code = 303  # tornar enrere no torna a enviar el formulari
@@ -214,6 +251,7 @@ def activity_assignments_view(request, activity_id):
         "can_assign": can_assign,
         "can_mark": can_mark,
         "can_rent": can_rent,
+        "can_see_price": has_perm(request.user, STUDENT_PRICE, activity, permissions=perms),
         "status": A,
     }
     return render(request, "equipment/activity_assignments.html", context)

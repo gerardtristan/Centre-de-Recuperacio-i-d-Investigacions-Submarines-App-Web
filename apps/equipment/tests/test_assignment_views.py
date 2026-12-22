@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.core.models import AuditEntry, Role
+from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments
 from apps.equipment.models import DiveCentre, EquipmentAssignment, EquipmentItem
@@ -89,6 +89,72 @@ def test_rented_and_own_and_not_used(login_as, manager, keeper):  # noqa: F811
     # Una peça del club sense dir quina, no.
     html = main_of(client.post(page(activity), {**own, "origen": "club"}).content.decode())
     assert "Tria la peça" in html
+
+
+def test_ca_m03_20_the_instructor_types_the_cost_and_sees_the_student_price(
+    login_as,
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+    make_admin,  # noqa: F811
+):
+    """ENC-032 (MT6b i C4): escriu el cost, veu el preu per a l'alumne i mai el marge."""
+    centre, teacher = DiveCentre.objects.create(name="Centre inventat"), make_admin(R.INSTRUCTOR)
+    rented_jacket(centre, keeper)  # tarifa: cost 10,00 i preu 12,00
+    activity = outing(manager)
+    a_session(manager, activity, JUNE, teacher.person)
+    student = enrolled(activity, "Ana")
+    client = login_as(teacher, AREA_ADMIN)
+    assert "Cost del centre" in main_of(client.get(page(activity)).content.decode())
+    data = {"inscripcio": student.pk, "origen": "rented", "tipus": kind("Jaquet").pk,
+            "centre": centre.pk, "cost": "11,50"}  # fmt: skip
+    assert client.post(page(activity), data).status_code == 303
+    row = EquipmentAssignment.objects.get()
+    assert (row.cost_cents, row.participant_price_cents) == (1150, 1200)
+    html = main_of(client.get(page(activity)).content.decode())
+    assert "12,00" in html
+    for hidden in ("11,50", "10,00", "0,50"):  # ni el cost ni el marge (MT12)
+        assert hidden not in html
+    # Un cost amb material del club o propi no vol dir res: ho diu i no desa res.
+    own = {**data, "origen": "own"}
+    html = main_of(client.post(page(activity), own).content.decode())
+    assert "Només per al material llogat." in html
+    assert EquipmentAssignment.objects.count() == 1
+
+
+@pytest.mark.parametrize(
+    ("removed", "shown", "hidden"),
+    [
+        ("equipment.rentals.adhoc", "Peça del club", "Cost del centre"),
+        ("equipment.assignments.manage", "Cost del centre", "Peça del club"),
+    ],
+)
+def test_the_form_follows_mt6_and_mt6b(
+    login_as,
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+    removed,
+    shown,
+    hidden,
+):
+    """La matriu s'edita des de l'app: amb un sol dels dos permisos, el formulari només ofereix
+    el que aquell permís deixa fer."""
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    rented_jacket(centre, keeper)
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    RolePermission.objects.filter(role__code=R.EQUIPMENT_MANAGER, permission_code=removed).delete()
+    client = login_as(keeper, AREA_ADMIN)
+    html = main_of(client.get(page(activity)).content.decode())
+    assert shown in html and hidden not in html
+    rent = {"inscripcio": student.pk, "origen": "rented", "tipus": kind("Jaquet").pk,
+            "centre": centre.pk, "cost": "11,50"}  # fmt: skip
+    assert client.post(page(activity), rent).status_code == 303
+    adhoc = removed != "equipment.rentals.adhoc"
+    assert EquipmentAssignment.objects.get().cost_cents == (1150 if adhoc else 1000)
+    if adhoc:  # sense MT6 no hi ha assignació sense cost escrit ni material propi
+        assert client.post(page(activity), {**rent, "cost": ""}).status_code == 200
+        assert client.post(page(activity), {**rent, "origen": "own"}).status_code == 200
+        assert EquipmentAssignment.objects.count() == 1
 
 
 def test_an_assignment_of_another_activity_is_not_found(login_as, manager, keeper):  # noqa: F811
