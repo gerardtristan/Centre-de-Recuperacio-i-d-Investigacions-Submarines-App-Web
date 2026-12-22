@@ -77,3 +77,10 @@ class EquipmentConfig(AppConfig):
                 notes=privacy.admin_notes,
             ),
         )
+
+        # ENC-018: els textos dels correus, editables a Configuració → Ajustos (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)
