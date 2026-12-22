@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities import states
+from apps.activities.models import Activity
 from apps.core import audit
 
 from .access import TYPICAL, require
@@ -13,6 +15,7 @@ from .models import ActivityTypicalEquipment, TypicalEquipmentTemplate
 
 TEMPLATE_CHANGED = "equipment.typical_template_changed"
 ACTIVITY_TYPICAL_CHANGED = "equipment.activity_typical_changed"
+NOT_EDITABLE = _("Una activitat feta o cancel·lada no es canvia.")
 
 
 def _owner(activity) -> dict:
@@ -113,20 +116,34 @@ def set_template_line(equipment_type, quantity, *, by, catalogue_entry=None, out
 
 
 @transaction.atomic
-def set_activity_line(activity, equipment_type, quantity, *, by):
-    """MT5: el material típic d'una activitat concreta; amb 0, la línia es treu."""
-    require(by, TYPICAL)
-    quantity = _quantity(quantity)
-    line = (
-        ActivityTypicalEquipment.objects.select_for_update()
-        .filter(activity=activity, equipment_type=equipment_type)
-        .first()
-    )
+def set_activity_lines(activity, quantities, *, by) -> None:
+    """MT5 sobre l'activitat: les quantitats `{tipus: quantitat}` de la seva llista; amb 0, el tipus
+    es treu, i un tipus que no hi surt es queda igual. Si encara no té llista pròpia, primer es
+    copia la plantilla. Cada canvi va al registre amb el valor anterior. No toca les necessitats de
+    qui ja està inscrit, el cost de material previst ni cap càrrec (P-1072)."""
+    require(by, TYPICAL, activity)
+    locked = Activity.objects.select_for_update().get(pk=activity.pk)
+    if not states.is_editable(locked):
+        raise ValidationError(NOT_EDITABLE)
+    own = ActivityTypicalEquipment.objects.filter(activity=locked)
+    template = [(t.equipment_type, t.quantity_per_participant) for t in template_lines(locked)]
+    for equipment_type, quantity in [*([] if own.exists() else template), *quantities.items()]:
+        _set_activity_line(locked, equipment_type, _quantity(quantity), by)
+    if template and not own.exists():  # sense cap línia, `lines_for` tornaria a la plantilla
+        raise ValidationError(
+            _("Deixa almenys un tipus: sense cap, l'activitat tornaria a seguir la plantilla.")
+        )
+
+
+def _set_activity_line(activity, equipment_type, quantity, by) -> None:
+    line = ActivityTypicalEquipment.objects.filter(
+        activity=activity, equipment_type=equipment_type
+    ).first()
     old = line.quantity_per_participant if line else 0
+    if quantity == old:
+        return
     if quantity == 0:
-        if line is not None:
-            line.delete()
-        line = None
+        line.delete()
     else:
         line = line or ActivityTypicalEquipment(activity=activity, equipment_type=equipment_type)
         line.quantity_per_participant = quantity
@@ -139,4 +156,3 @@ def set_activity_line(activity, equipment_type, quantity, *, by):
         old=old,
         new=quantity,
     )
-    return line

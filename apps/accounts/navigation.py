@@ -403,7 +403,7 @@ ENTRIES = (
     (
         "administration:equipment_typical",
         _("Material típic"),
-        ("administration:equipment_typical_owner",),
+        ("administration:equipment_typical_owner", "administration:equipment_activity_typical"),
     ),  # ENC-022 (b): després de «Cost d'ús» i «Centres i tarifes»; text provisional (DISSENY)
     (
         "administration:expenses",

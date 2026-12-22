@@ -1,12 +1,12 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-022 (b): material típic per fitxa del catàleg i per tipus de sortida (T-M03-06; RN-M03-17; MT5). Sense MT5, «no trobat». Una activitat nova copia la plantilla del seu tipus o de la seva fitxa i la inscripció en pregunta el material (C-81); les ja creades no canvien. Cap dada personal. #}
+{# ENC-022 (b): material típic per fitxa del catàleg i per tipus de sortida (T-M03-06; RN-M03-17; MT5). Sense MT5, «no trobat». Una activitat nova copia la plantilla del seu tipus o de la seva fitxa i la inscripció en pregunta el material (C-81). ENC-036: la taula d'activitats porta a la llista de cadascuna; qui té MT5 sense AC7 (el responsable de material) no pot obrir la fitxa de l'activitat i hi arriba per aquí. Cap dada personal. #}
 {% block title %}{% translate "Material típic" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Material" %}</p>
     <h1>{% translate "Material típic" %}</h1>
-    <p class="text-2">{% translate "El material que fa servir cada participant, per fitxa del catàleg o per tipus de sortida. Una activitat nova el copia, i la inscripció pregunta qui porta el seu i qui el necessita. Les activitats ja creades no canvien." %}</p>
+    <p class="text-2">{% translate "El material que fa servir cada participant, per fitxa del catàleg o per tipus de sortida. Una activitat nova el copia, i la inscripció pregunta qui porta el seu i qui el necessita. Una activitat amb llista pròpia no canvia quan canvies la plantilla." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
   {% for group in groups %}
@@ -33,4 +33,30 @@
       </tbody>
     </table>
   {% endfor %}
+  <h2>{% translate "Properes activitats" %}</h2>
+  <table class="taula">
+    <caption>{% translate "Material típic de cada activitat que encara es pot canviar" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Activitat" %}</th>
+        <th scope="col">{% translate "Dia" %}</th>
+        <th scope="col">{% translate "Material per participant" %}</th>
+        <th scope="col">{% translate "Llista" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in activities %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.activity.title }}</th>
+          <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ row.activity.starts_on|date:'Y-m-d' }}">{{ row.activity.starts_on|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Material per participant' %}">{% for line in row.lines %}{{ line.equipment_type.name }} × {{ line.quantity_per_participant }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Sense material típic" %}{% endfor %}</td>
+          <td data-etiqueta="{% translate 'Llista' %}">{% if row.own %}{% translate "Llista pròpia" %}{% else %}{% translate "Segueix la plantilla" %}{% endif %}</td>
+          <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_typical' row.activity.pk %}">{% blocktranslate with name=row.activity.title %}Material típic de {{ name }}{% endblocktranslate %}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "No hi ha cap activitat pendent de fer." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endblock %}
