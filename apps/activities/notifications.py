@@ -8,8 +8,9 @@
 - **Reforç** (`notify_reinforcement`): les dates, les hores, el lloc i el preu de les classes.
 
 L'adreça és la de `members.recipients.email_for` (el representant, si és menor); sense adreça, no
-s'envia res. Cap dada d'altres persones; mai dades de salut ni adjunts. La safata de l'app
-(RN-M02-19) espera un lloc d'avisos a l'àrea personal.
+s'envia res. Cap dada d'altres persones; mai dades de salut ni adjunts. Cada correu a l'alumne
+porta el seu avís a la safata del compte personal (RN-M02-19; ENC-004): només el títol de
+l'activitat, sense cap detall del correu.
 """
 
 import datetime
@@ -20,9 +21,10 @@ from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.accounts.invitations import has_active_personal_account
-from apps.core import audit, business_settings, charges, mail
+from apps.core import audit, business_settings, charges, mail, notices
 from apps.core.permissions import accounts_with_perm
 from apps.members import recipients
 
@@ -38,11 +40,24 @@ MESSAGE_SENT = "activities.message.sent"
 LIVE = (Activity.Status.OPEN, Activity.Status.REGISTRATION_CLOSED, Activity.Status.IN_PROGRESS)
 
 
+def _notice(template, person, context) -> None:
+    """L'avís a la safata que acompanya el correu (ENC-004): el títol de l'activitat i prou."""
+    notices.create_for_person(
+        person,
+        NOTICE_TITLES[template] % {"title": context["title"]},
+        _("Els detalls són al correu que t'hem enviat."),
+        url=reverse("activities:mine"),
+    )
+
+
 def _send(template, person, context) -> bool:
     to = recipients.email_for(person)
     if not to:
         return False
-    return mail.queue_email(template, to=to, person=person, context=context) is not None
+    if mail.queue_email(template, to=to, person=person, context=context) is None:
+        return False
+    _notice(template, person, context)
+    return True
 
 
 def _confirmed(activity):
@@ -61,6 +76,7 @@ def _remind(enrolment, session, context) -> bool:
                 enrolment=enrolment, session=session, kind=ReminderSent.Kind.REMINDER
             )
             mail.queue_email(REMINDER, to=to, person=enrolment.person, context=context)
+            _notice(REMINDER, enrolment.person, context)
     except IntegrityError:
         return False
     return True
@@ -136,6 +152,20 @@ MESSAGE = "missatge-activitat"
 MAX_SUBJECT = 120
 MAX_BODY = 4000
 
+# ENC-004: el títol de l'avís a la safata de cada correu a l'alumne (etiquetes de la interfície).
+NOTICE_TITLES = {
+    REMINDER: gettext_lazy("Recordatori: %(title)s"),
+    OUTCOME: gettext_lazy("Resultat: %(title)s"),
+    CERTIFICATE: gettext_lazy("Certificat: %(title)s"),
+    REINFORCEMENT: gettext_lazy("Classes de reforç: %(title)s"),
+    CONFIRMED: gettext_lazy("Inscripció confirmada: %(title)s"),
+    PAYMENT: gettext_lazy("Termini per pagar: %(title)s"),
+    OFFER: gettext_lazy("Tens una plaça oferta: %(title)s"),
+    CANCELLED: gettext_lazy("Inscripció cancel·lada: %(title)s"),
+    CHANGE: gettext_lazy("Canvi de programa: %(title)s"),
+    MESSAGE: gettext_lazy("Missatge de l'organització: %(title)s"),
+}
+
 
 def _once(enrolment, kind, template, context) -> bool:
     """Un avís del cicle de la inscripció un sol cop (com el recordatori): la fila de
@@ -151,6 +181,7 @@ def _once(enrolment, kind, template, context) -> bool:
             mail.queue_email(
                 template, to=to, person=enrolment.person, context=context, third_party=third_party
             )
+            _notice(template, enrolment.person, context)
     except IntegrityError:
         return False
     return True
