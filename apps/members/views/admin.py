@@ -34,7 +34,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
-from apps.core.models import Charge, ImportBatch, ImportLine, Person
+from apps.core.consents import IMAGE_KINDS
+from apps.core.models import Charge, Consent, ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
     permission_required,
@@ -488,6 +489,15 @@ def member_detail_view(request, pk):
         "years": years,
         "history": history,
         "consents": consents,
+        # ENC-043: només si en té algun de donat; el servei ho torna a comprovar.
+        "can_withdraw_images": any(
+            consent.legal_text.kind in IMAGE_KINDS and consent.action == Consent.Action.GRANTED
+            for _label, consent in consents
+        )
+        and member.person_id != request.user.person_id
+        and member.person.status == Person.Status.ACTIVE
+        and member_edit.can_withdraw_images(request.user, perms),
+        "reason_max": member_edit.REASON_MAX,
         "document": roster.document_label(member.person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": member.person.birth_date if vis.birth_date else None,

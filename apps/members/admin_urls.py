@@ -73,6 +73,12 @@ urlpatterns = [
         admin_member_edit.member_birth_date_check_view,
         name="member_birth_date_check",
     ),
+    # ENC-043: retirar el consentiment d'imatges de qui ho demana al club (P5 amb C2, i P4).
+    path(
+        "socis/<int:pk>/imatges/retira/",
+        admin_member_edit.member_images_withdraw_view,
+        name="member_images_withdraw",
+    ),
     # 079 (A-21, RN-M01-92): revocar el carnet d'un soci amb motiu (P21 i P4).
     path(
         "socis/<int:pk>/carnet/revoca/",

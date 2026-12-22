@@ -211,6 +211,31 @@ def member_birth_date_check_view(request, pk):
 
 
 @never_cache
+@permission_required(member_edit.EDIT, write=True)
+@require_POST
+def member_images_withdraw_view(request, pk):
+    """ENC-043: retira el consentiment d'imatges de qui ho demana al club (P5 amb C2, i P4). El
+    servei ho torna a comprovar, registra el conflicte d'interès i exigeix el motiu."""
+    member = _member(request, pk)
+    try:
+        withdrawn = member_edit.withdraw_image_consent(
+            member, by=request.user, reason=request.POST.get("motiu", ""), request=request
+        )
+    except OwnMemberChange as error:
+        messages.error(request, error.args[0])
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        if withdrawn is None:
+            messages.info(request, _("No hi constava cap consentiment d'imatges per retirar."))
+        else:
+            messages.success(
+                request, _("Consentiment d'imatges retirat. Queda al registre d'activitat.")
+            )
+    return _to_detail(member)
+
+
+@never_cache
 @permission_required(cards.REVOKE_PERMISSION, write=True)
 @require_POST
 def member_card_revoke_view(request, pk):

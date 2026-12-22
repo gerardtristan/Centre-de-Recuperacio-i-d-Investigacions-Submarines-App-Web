@@ -61,10 +61,19 @@
       <ul class="historial">
         {% for label, consent, text in consents %}
           <li>
-            <strong>{{ label }}</strong>
+            <strong id="consentiment-{{ consent.legal_text.kind }}">{{ label }}</strong>
             <span>{% if consent.action == "granted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ consent.get_action_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ consent.get_action_display }}</span>{% endif %}</span>
             <span class="text-2">{% blocktranslate with date=consent.created_at|date:"d/m/Y" version=consent.legal_text.version %}El {{ date }} · versió {{ version }}{% endblocktranslate %}</span>
             {% if text %}<details><summary>{% blocktranslate with version=text.version %}Llegeix el text (versió {{ version }}){% endblocktranslate %}</summary>{{ text.content|linebreaks }}</details>{% endif %}
+            {# ENC-043: el consentiment d'imatges que va venir de Cluber es pot retirar, però no donar. #}
+            {% if consent.legal_text.kind == imported_images and consent.action == "granted" %}
+              <form method="post" action="{% url 'members:consent' %}">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ imported_images }}">
+                <input type="hidden" name="action" value="withdraw">
+                <button class="boto boto-petit" type="submit" aria-describedby="consentiment-{{ imported_images }}">{% translate "Retira el consentiment" %}</button>
+              </form>
+            {% endif %}
           </li>
         {% endfor %}
         {# Q-031: opcionals amb text vigent. Cada canvi és una fila nova; la persona surt de la sessió. #}

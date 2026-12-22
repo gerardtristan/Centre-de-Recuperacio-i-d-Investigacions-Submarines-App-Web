@@ -70,8 +70,8 @@ def clean_phone_value(value: str) -> str:
     return phone
 
 
-# Noms dels textos legals: una sola llista, la de `consents.KINDS` (T-M00-08b).
-LEGAL_LABELS = consents.KINDS
+# Noms dels textos legals: una sola llista, la de `consents` (T-M00-08b).
+LEGAL_LABELS = consents.LABELS
 # Textos que accepta tothom, cadascun amb la seva casella; l'autorització, només els menors.
 GENERAL_TEXTS = ("privacy", "membership_terms")
 GUARDIAN_TEXT = "guardian_authorization"

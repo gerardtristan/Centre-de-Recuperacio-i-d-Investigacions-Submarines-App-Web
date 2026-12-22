@@ -434,7 +434,7 @@ class Consent(AppendOnlyModel):
         Person, on_delete=models.PROTECT, related_name="consents", verbose_name=_("persona")
     )
     # Qui el dona (T-M01-41): el representant només per al consentiment d'imatges d'un menor de
-    # 14 anys donat a l'alta (072, Q-044 opció A, l'única excepció).
+    # 14 anys donat a l'alta (072, Q-044 opció A, l'única excepció) i per retirar-lo (ENC-043).
     given_by = models.CharField(
         _("qui el dona"), max_length=10, choices=GivenBy.choices, default=GivenBy.PERSON
     )
