@@ -333,6 +333,9 @@ def test_an_interrupted_full_verification_leaves_the_database_marked_dirty(repo,
     el hook no la reutilitza fins que es torna a crear."""
     verifica = _load("verifica_t", ROOT / "tools" / "verifica.py")
     monkeypatch.setattr(verifica, "ROOT", repo)
+    # Les bases de cada procés tenen les seves proves (test_proves_en_paral_lel_127.py).
+    monkeypatch.setattr(verifica, "keep_first_database", lambda env: None)
+    monkeypatch.setattr(verifica, "drop_worker_databases", lambda env: None)
     seen = []
 
     def interrupted_e2e(command, *, cwd, timeout=None, env=None):
