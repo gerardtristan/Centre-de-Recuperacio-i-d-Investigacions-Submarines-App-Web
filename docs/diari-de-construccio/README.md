@@ -958,3 +958,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
 | [ENC-015](ENC-015.md) | Comptador de «candidats a impagat» per a la cua de feina del tresorer (ENC-015) | 22/12/2026 09:09 | f71cbfbe | 10 unitàries noves | [A comprovar] |
 | [T-DX-344](T-DX-344.md) | «Candidats a impagat» a la cua del tresorer | 22/12/2026 15:46 | 082a0d56 | 23 en verd (cua) | [A comprovar] |
+| [T-DX-346](T-DX-346.md) | RGPD i contacte a la cua de l'administrador | 22/12/2026 19:03 | 94a82c9f | en verd (cua i e2e) | [A comprovar] |
