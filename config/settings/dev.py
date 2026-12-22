@@ -14,3 +14,6 @@ SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=True)
 
 # En local, la signatura del mandat es pot provar amb el text d'esborrany (T-M05a-09).
 MANDATE_SIGNING_ENABLED = env.bool("MANDATE_SIGNING_ENABLED", default=True)
+
+# Contrasenya curta de les dades de demostració d'un any (docs/guies/dades-demo-any.md).
+DEMO_PASSWORD = env("DEMO_PASSWORD", default="")

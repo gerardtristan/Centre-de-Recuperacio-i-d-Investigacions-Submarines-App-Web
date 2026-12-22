@@ -44,7 +44,7 @@ from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
 from apps.activities import demo_rich_activities as activities_rich_activities
 from apps.activities import guests
-from apps.core import audit, charges, consents
+from apps.core import audit, charges, consents, demo_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
@@ -72,6 +72,8 @@ ROLE_ACCOUNTS = [
     ("instructor-demo", "Instructor", Role.Code.INSTRUCTOR),
     ("cursos-demo", "Cursos", Role.Code.COURSES_MANAGER),
 ]
+# Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
+YEAR_PLANS: list = []
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
 STAGING_SETTINGS = "config.settings.staging"
@@ -133,6 +135,11 @@ def totp_secret() -> str:
     return settings.STAGING_TOTP_SECRET if is_staging() else DEMO_TOTP_SECRET
 
 
+def demo_password() -> str:
+    """La contrasenya del conjunt «any»: la de `DEMO_PASSWORD` (en local i a proves) o la única."""
+    return settings.DEMO_PASSWORD or PASSWORD
+
+
 def check_can_run() -> None:
     staging = is_staging()
     if not staging and (settings.SETTINGS_MODULE not in ALLOWED_SETTINGS or not settings.DEBUG):
@@ -169,6 +176,12 @@ class Command(BaseCommand):
     help = "Crea dades inventades (persones, socis i comptes de prova) per a captures i revisió."
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            "--conjunt",
+            choices=["proves", "any"],
+            default="proves",
+            help="«proves», el de sempre; «any», un any de vida del club",
+        )
         parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="llavor fixa")
         parser.add_argument(
             "--cluber-file", type=Path, default=CLUBER_FILE, help="on es desa el fitxer de Cluber"
@@ -179,8 +192,14 @@ class Command(BaseCommand):
             help="sense els socis importats ni el lot confirmat, per provar la previsualització",
         )
 
-    def handle(self, *args, seed, cluber_file, without_cluber_batch, **options):
+    def handle(self, *args, conjunt, seed, cluber_file, without_cluber_batch, **options):
         check_can_run()
+        if conjunt == "any":
+            year = demo_year.Year(password=demo_password(), totp_secret=totp_secret())
+            for plan in YEAR_PLANS:
+                plan(year)
+            self.stdout.write(f"Conjunt «any»: {year.run()} fets, fins al {year.today:%d/%m/%Y}.")
+            return
         with transaction.atomic():
             counts, review = self._create(seed, with_cluber_batch=not without_cluber_batch)
         cluber_file.write_bytes(demo_data.cluber_file())

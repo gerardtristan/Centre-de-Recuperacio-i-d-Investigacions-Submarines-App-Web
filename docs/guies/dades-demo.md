@@ -4,6 +4,12 @@
 
 Tot és **inventat**: noms de fauna marina, passaports `PROVA…`, correus `@example.org` (un domini reservat: no arriba a ningú), telèfons `+34 600 000 …` i cap IBAN. Mai en producció.
 
+## Els dos conjunts
+- **El de proves** (aquesta guia): `python manage.py seed_demo_data`. Pocs casos, un de cada, per a les proves automàtiques i les captures.
+- **Un any de vida del club**: `python manage.py seed_demo_data --conjunt any`. Socis, quotes, cursos, sortides, material i diners de setembre del 2025 fins avui, amb les dades de [dades-demo-any.md](dades-demo-any.md). La contrasenya de tots els comptes surt de la variable `DEMO_PASSWORD`; sense la variable, val la de sempre.
+
+Una base només en pot tenir un.
+
 ## Com es carreguen
 - L'ordre és `python manage.py seed_demo_data` (llavor 1954, sempre les mateixes dades). Només corre en local o a l'entorn de proves, amb una base de dades **buida**; si no, es nega i no crea res.
 - Al final, l'ordre escriu aquests mateixos comptes per pantalla.
