@@ -92,7 +92,7 @@ def test_the_pages_sent_to_review_are_marked_and_filtered(
     page.goto(f"{live_server.url}{reverse('administration:website_pages')}")
     expect(page.locator(".estat", has_text="Enviada a revisió")).to_have_count(1)
     review("pagines-revisio-marca")
-    page.get_by_role("link", name="Només les que has de revisar").click()
+    page.get_by_role("link", name="Només les enviades a revisió").click()
     expect(page.get_by_role("link", name="Secció inventada", exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Altra inventada", exact=True)).to_have_count(0)
     review("pagines-per-revisar")

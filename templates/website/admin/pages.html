@@ -11,7 +11,7 @@
   <p class="text-2">{% translate "Els canvis es desen en un esborrany; el públic veu l'última versió publicada." %}</p>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if can_review %}
-    <div class="accions">{% if only_review %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}">{% translate "Totes les pàgines" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}?estat=per-revisar">{% translate "Només les que has de revisar" %}</a>{% endif %}</div>
+    <div class="accions">{% if only_review %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}">{% translate "Totes les pàgines" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}?estat=per-revisar">{% translate "Només les enviades a revisió" %}</a>{% endif %}</div>
   {% endif %}
   <table class="taula">
     <caption>{% if only_review %}{% translate "Enviades a revisió, per ordre del menú." %}{% else %}{% translate "Per ordre del menú." %}{% endif %}</caption>
