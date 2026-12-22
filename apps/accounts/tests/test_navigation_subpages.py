@@ -14,6 +14,7 @@ STANDALONE = {
     "administration:activity_environment_photo",
     "administration:activity_environment_photo_retire",
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
+    "administration:activity_environment_photo_people",  # ENC-024 (P-1050 B), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
     "administration:activity_environment_attachment",  # R18-15 (P-1111), només POST
     "administration:login",
@@ -44,6 +45,7 @@ STANDALONE = {
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
     "administration:notice_read",  # ENC-004, només POST, des de la safata
+    "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
 }
 
 

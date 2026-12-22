@@ -66,6 +66,7 @@ def test_vc_17_values_come_from_the_migration_with_their_ranges():
         ("payments.card_unconfirmed_review_enabled", False, None, None),  # P-982 (P0-5)
         (campaigns.REMINDER_DAYS, [7, 14], 1, 60),  # VC-11 (T-M05a-22)
         (mandates.IBAN_COUNTRIES, SEPA, None, None),  # P-123
+        ("payments.manual_payment_correction_enabled", False, None, None),  # ENC-017 (P-333)
         (returns.MAX_ATTEMPTS, 2, 1, 3),  # VC-16 (T-M05b-12)
         (remittances.PRENOTIFICATION_DAYS, 14, 14, 30),  # VC-16 (T-M05b-09)
         *[(switch_key(c), True, None, None) for c in ("bizum", "card", "tokenization")],  # P-131
@@ -182,8 +183,8 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
             self.migrate_back(leaves)  # sense perdre les dades de les migracions
         after = dict(Setting.objects.filter(module="payments").values_list("key", "pk"))
         # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982, +1 decisió 121,
-        # +1 P-935 (T-DX-266)
-        assert after == before and len(after) == 18
+        # +1 P-935 (T-DX-266), +1 ENC-017 (P-333)
+        assert after == before and len(after) == 19
         # RN-M05b-24: un Bizum que ja era en curs en desplegar conserva els 15 minuts.
         assert Attempt.objects.get(pk=bizum.pk).ui_timeout_minutes == 15
 

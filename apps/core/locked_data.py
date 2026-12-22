@@ -14,6 +14,10 @@ càrrec: sense registres econòmics, no es conserva res.
 de la matriu) i amb un motiu. Cada consulta queda al registre d'activitat amb el motiu i sense cap
 valor. No hi ha cap altra lectura: ni llistat, ni cerca, ni exportació, ni la fitxa.
 
+**Fitxers bloquejats (P-1045 B, decisió 128).** El PDF d'una factura porta el nom i el document. El
+d'una persona esborrada l'obre només `open_file`, amb M13 i un motiu; cada obertura queda al
+registre. La vista de fitxers de sempre (MG9, sense motiu) no l'obre.
+
 **Termini (CA-19.5, RN-90; decisions 085, G-1, i 115).** Les dades bloquejades es destrueixen quan
 han passat els anys de l'ajust `core.locked_data_retention_years` (6, de 6 a 10; AJ00-1, només
 l'Administrador) des del 31/12 de l'any de l'últim registre econòmic
@@ -34,11 +38,12 @@ import json
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Max
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import audit, business_settings, charges, crypto
-from .models import Charge, LockedIdentity, Payment, Person
+from . import audit, business_settings, charges, crypto, files
+from .models import Charge, LockedIdentity, Payment, Person, PrivateFile
 from .permissions import has_perm
 
 PERMISSION = "core.locked_data.view"  # M13
@@ -49,6 +54,8 @@ DESTROY_ORIGIN = "core.destroy_expired_locked_data"
 RETENTION_YEARS = "core.locked_data_retention_years"
 # El mínim que identifica qui va pagar (decisió 115; Q-14).
 FIELDS = ("first_name", "last_name", "id_document_type", "id_document_number")
+# Els fitxers de la persona que es conserven bloquejats (P-1045).
+FILE_KINDS = (PrivateFile.Kind.ISSUED_INVOICE,)
 
 
 def lock(person: Person) -> LockedIdentity | None:
@@ -81,14 +88,45 @@ def can_consult(account, *, permissions=None) -> bool:
     return has_perm(account, PERMISSION, permissions=permissions)
 
 
-def consult(locked: LockedIdentity, *, by, reason: str, request=None) -> dict:
-    """Torna la identitat i els registres econòmics bloquejats. Sense M13, `PermissionDenied`;
-    sense motiu, `ValidationError`. Cada consulta queda al registre amb el motiu."""
+def _require(by, reason) -> str:
+    """M13 i un motiu; torna el motiu net."""
     if not can_consult(by):
         raise PermissionDenied
     reason = (reason or "").strip()
     if not reason:
         raise ValidationError(_("Escriu el motiu de la consulta."))
+    return reason
+
+
+def _files(locked: LockedIdentity):
+    return PrivateFile.objects.filter(
+        owner=locked.person_id, kind__in=FILE_KINDS, deleted_at__isnull=True
+    ).order_by("created_at", "pk")
+
+
+def open_file(
+    locked: LockedIdentity, file_id, *, by, reason: str, request=None
+) -> tuple[PrivateFile, bytes]:
+    """Un fitxer bloquejat de la persona, desxifrat (P-1045). Sense M13, `PermissionDenied`; sense
+    motiu, `ValidationError`; si no és d'aquesta persona, «no trobat»."""
+    reason = _require(by, reason)
+    file = get_object_or_404(_files(locked), pk=file_id)
+    audit.record(
+        audit.Action.FILE_OPENED,
+        actor=by,
+        target=file,
+        reason=reason,
+        details={"kind": file.kind, "ref": locked.person.anonymous_ref},
+        request=request,
+    )
+    return file, files.read_decrypted(file)
+
+
+def consult(locked: LockedIdentity, *, by, reason: str, request=None) -> dict:
+    """Torna la identitat, els registres econòmics i la llista de fitxers bloquejats. Sense M13,
+    `PermissionDenied`; sense motiu, `ValidationError`. Cada consulta queda al registre amb el
+    motiu."""
+    reason = _require(by, reason)
     audit.record(VIEWED, actor=by, target=locked.person, reason=reason, request=request)
     identity = json.loads(crypto.decrypt(locked.payload_encrypted))
     records = []
@@ -108,7 +146,7 @@ def consult(locked: LockedIdentity, *, by, reason: str, request=None) -> dict:
                 ],
             }
         )
-    return {"identity": identity, "records": records}
+    return {"identity": identity, "records": records, "files": list(_files(locked))}
 
 
 # --- Termini de conservació (CA-19.5, RN-90; decisió 085, G-1) -----------------------------

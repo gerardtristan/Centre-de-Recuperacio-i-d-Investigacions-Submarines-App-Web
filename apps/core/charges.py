@@ -7,8 +7,8 @@ decisió 027). La 04 i el 05b hi construeixen al damunt sense canviar aquestes r
   confirmada pel tresorer (04) o d'un registre manual amb motiu (`record_manual_payment`, P-12 i
   RN-72; 072, Q-037). Cap vista del navegador no crida `mark_paid` (RN-71, CA-15.7).
 - Transicions que hi afegeixen altres tasques: «retornat → pendent» (048, T-M05b-01), que
-  només fa `reopen_returned`, i «pagat → pendent» (045, T-M04-12), que només fa
-  `revert_paid_transfer`.
+  només fa `reopen_returned`, i «pagat → pendent» (045, T-M04-12), que només fan
+  `revert_paid_transfer` i, per a un pagament a mà (ENC-017; P-333 A), `revert_manual_payment`.
 """
 
 from datetime import datetime, time
@@ -43,7 +43,8 @@ TRANSITIONS = {
     (S.PAID, S.CANCELLED),  # devolució total
 }
 
-# 045: «pagat → pendent», fora de TRANSITIONS perquè només la fa `revert_paid_transfer`.
+# 045: «pagat → pendent», fora de TRANSITIONS perquè només la fan `revert_paid_transfer` i
+# `revert_manual_payment` (ENC-017; P-333 A).
 REVERT_TRANSFER = (S.PAID, S.PENDING)
 # 048 (RN-M05b-14): «retornat → pendent», fora de TRANSITIONS perquè només la fa `reopen_returned`.
 REOPEN_RETURNED = (S.RETURNED, S.PENDING)
@@ -435,6 +436,38 @@ def revert_paid_transfer(charge: Charge, reason: str, *, by) -> PaymentCancellat
         allowed={REVERT_TRANSFER},
     )
     return cancellation
+
+
+@transaction.atomic
+def revert_manual_payment(payment: Payment, reason: str, *, by) -> Charge:
+    """ENC-017 (P-333 A, darrere de l'interruptor del 05b): «pagat → pendent» d'un càrrec que un
+    pagament a mà (P-12) va pagar per error, com la 045. El pagament no es toca: queda anul·lat
+    amb el motiu, tot o res i al registre (amb l'estat anterior). Només amb M14 amb el càrrec,
+    com el registre; sense, «no trobat». Ningú no corregeix un càrrec seu. Un pagament ja anul·lat
+    o que no és a mà es rebutja: tornar a enviar el formulari no fa res més. El contramoviment de
+    l'ingrés, el rebut i la quota són de qui crida (`payments.manual_corrections`)."""
+    if payment is None or not has_perm(by, MANUAL_PAYMENT, payment.charge, write=True):
+        raise Http404
+    if not reason.strip():
+        raise ValidationError(_("Per anul·lar un pagament a mà cal un motiu."))
+    locked = Charge.objects.select_for_update().get(pk=payment.charge_id)
+    if locked.person_id == by.person_id:
+        raise ValidationError(_("Ningú no pot corregir el pagament d'un càrrec seu."))
+    if payment.method != Payment.Method.MANUAL:
+        raise ValidationError(_("Només es corregeix així un pagament registrat a mà."))
+    if PaymentCancellation.objects.filter(payment=payment).exists():
+        raise ValidationError(_("Aquest pagament ja està anul·lat."))
+    if locked.status != S.PAID:
+        raise ValidationError(_("Només es corregeix el pagament a mà d'un càrrec pagat."))
+    _cancel_payment(payment, reason, by=by, origin="P-333")
+    return _transition(
+        locked,
+        S.PENDING,
+        by=by,
+        reason=reason,
+        details={"origin": "P-333", "payment": payment.pk},
+        allowed={REVERT_TRANSFER},
+    )
 
 
 def _cancel_payment(payment: Payment, reason: str, *, by, origin: str) -> PaymentCancellation:

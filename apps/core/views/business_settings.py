@@ -60,16 +60,8 @@ def _range(setting):
     return ", ".join(service.choice_labels(setting).values()) or "—"
 
 
-def _label(key, perm):
-    family = service.family_of(key)
-    if family:
-        return f"{perm.description}: {service.FAMILIES[family](key.removeprefix(family + '.'))}"
-    return perm.description if perm else key
-
-
 def _row(setting, user, perms):
     today = timezone.localdate()
-    perm = permissions.CATALOG.get(service.permission_code(setting.key))
     scheduled = setting.effective_dated and (
         setting.versions.filter(effective_from__gt=today)
         .order_by("effective_from", "-changed_at", "-id")
@@ -77,7 +69,7 @@ def _row(setting, user, perms):
     )
     return {
         "setting": setting,
-        "label": _label(setting.key, perm),
+        "label": service.setting_label(setting.key),
         "current": _show(setting, service.get(setting.key, today)),
         "initial": _show(setting, setting.initial_value),
         "scheduled": scheduled and _show(setting, scheduled.value),

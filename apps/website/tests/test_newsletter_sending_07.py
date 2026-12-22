@@ -5,6 +5,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
 
+from apps.core import business_settings, texts
 from apps.core.models import AuditEntry, LegalText, OutgoingEmail, Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import newsletter
@@ -12,6 +13,7 @@ from apps.website.models import Newsletter, NewsletterDelivery
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
+FRAME = "texts-website.butlleti"
 
 
 @pytest.fixture
@@ -154,3 +156,24 @@ def test_two_drafts_created_at_once_get_different_numbers(enabled, president, mo
     monkeypatch.setattr(newsletter, "_next_number", lambda: next(taken, None) or real())
     second = _draft(president)
     assert second.number == first.number + 1
+
+
+@pytest.mark.parametrize("missing", ["assumpte", "contingut", "club", "baixa"])
+def test_the_frame_cannot_lose_who_sends_it_nor_the_unsubscribe_link(make_admin, missing):  # noqa: F811
+    """ENC-018 (d): qui envia el butlletí i l'enllaç de baixa hi són sempre."""
+    value = texts.current(FRAME).replace(f"{{{missing}}}", "")
+    with pytest.raises(ValidationError, match=missing):
+        business_settings.change(FRAME, value, make_admin(R.ADMINISTRATOR))
+
+
+def test_the_newsletter_goes_out_with_the_edited_frame(three, president, make_admin):  # noqa: F811
+    frame = "{club}: {assumpte}\n\n{contingut}\n\nPer deixar de rebre'l: {baixa}"
+    business_settings.change(FRAME, frame, make_admin(R.ADMINISTRATOR))
+    newsletter.send(_draft(president), actor=president)
+    newsletter.send_batch(list(NewsletterDelivery.objects.values_list("pk", flat=True)))
+    email = OutgoingEmail.objects.get(template=newsletter.TEMPLATE)
+    assert email.subject == "C.R.I.S.: Sortides de desembre"
+    assert email.body_text.startswith("Text inventat\n\nPer deixar de rebre'l: http")
+    assert f"/butlleti/baixa/{three.token}/" in email.body_text
+    # La capçalera de baixa d'un clic (RFC 8058) no depèn del text.
+    assert "List-Unsubscribe" in email.headers

@@ -12,9 +12,12 @@ from apps.activities import catalogue, filings
 from apps.activities.models import CertificationAgency
 from apps.activities.tests.helpers import a_member
 from apps.activities.tests.test_filings import padi_cert
-from apps.core.models import LegalText
+from apps.core.models import ErasureRequest, LegalText
+from apps.members.fee_rules import local_today
 from apps.members.models import Member
 from apps.members.tests.test_admissions import a_person, a_request
+from apps.members.tests.test_cards import make_member as a_fee_member
+from apps.members.tests.test_instalments_049 import annual
 from apps.members.tests.test_roster import make_member
 from apps.payments.models import DirectDebitRemittance, ProviderEvent
 from apps.treasury.tests.test_reconciliation import lines
@@ -141,3 +144,36 @@ def test_the_treasurer_has_the_unpaid_the_bank_lines_and_the_remittances(
     page.go_back()
     tray(page).get_by_role("link", name="remesa per enviar").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Remeses")
+
+
+def test_the_treasurer_has_the_candidates_to_unpaid(page, live_server, transactional_db, review):
+    """T-DX-344 (ENC-015): la xifra porta a «Quotes i impagats» filtrat pels candidats."""
+    treasurer = make_admin("tresoreria.candidats", "treasurer")
+    overdue = local_today() - datetime.timedelta(days=40)
+    annual(a_fee_member("Anna", 1301, document="00000001R"), overdue)
+    annual(a_fee_member("Berta", 1302, document="00000002W"), overdue)
+    login_admin(page, live_server.url, treasurer.login)
+    link = tray(page).get_by_role("link", name="candidats a impagat")
+    expect(link).to_have_text("2 candidats a impagat")
+    review("inici-tresorer-candidats")
+    link.click()
+    expect(page).to_have_url(re.compile(r"/quotes/.*quota=candidat"))
+    expect(page.get_by_text("Candidat a impagat", exact=False).first).to_be_visible()
+    expect(page.get_by_role("rowheader")).to_have_count(2)
+    review("quotes-candidats")
+
+
+def test_the_administrator_has_the_gdpr_requests(page, live_server, transactional_db, review):
+    """T-DX-346 (MAN-33): la xifra porta a les sol·licituds pendents, ressaltades."""
+    administrator = make_admin("administracio.rgpd", "administrator")
+    ErasureRequest.objects.create(
+        person=a_person("Pendent", "Esborrat"), requested_by=administrator
+    )
+    login_admin(page, live_server.url, administrator.login)
+    link = tray(page).get_by_role("link", name="RGPD")
+    expect(link).to_have_text("1 sol·licitud RGPD pendent")
+    review("inici-administrador")
+    link.click()
+    expect(page).to_have_url(re.compile(r"/rgpd/#pendents-titol$"))
+    expect(page.get_by_role("rowheader").or_(page.locator("td.cel-nom")).first).to_be_visible()
+    review("rgpd-pendents")

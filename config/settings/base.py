@@ -141,8 +141,8 @@ TRANSFER_REFERENCE_PREFIX = env("TRANSFER_REFERENCE_PREFIX", default="CRIS")
 CLUB_IBAN_TRANSFERENCIES = env("CLUB_IBAN_TRANSFERENCIES", default="")
 
 # Pantalles «En construcció» (T-DX-03; design-system §6.9): disseny i contingut d'exemple, sense
-# cap ruta que escrigui. Encès, les veu tothom (local i entorn de proves). Apagat (producció), només
-# els comptes d'administrador amb el permís core.under_construction.view (P-90, resposta C).
+# cap ruta que escrigui. Encès, les veu tothom (local). Apagat (servidor de proves i producció),
+# només els comptes d'administrador amb el permís core.under_construction.view (P-90, resposta C).
 SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=False)
 
 # Marca de versió al peu (T-DX-316; design-system §6.35): el commit curt i la data, perquè
@@ -179,8 +179,8 @@ MANDATE_SIGNING_ENABLED = env.bool("MANDATE_SIGNING_ENABLED", default=False)
 # T-M01-22c (085, A-1; P-416): exportació RGPD amb les notes de l'administració revisades.
 # Lliurar-les no es pot desfer: apagat fins que el propietari ho digui (D2).
 GDPR_ADMIN_NOTES_EXPORT_ENABLED = env.bool("GDPR_ADMIN_NOTES_EXPORT_ENABLED", default=False)
-# ENC-021 (P-1044): esborrar el responsable d'una sol·licitud d'ajut oberta. Apagat, l'esborrat
-# no s'aprova fins que la sol·licitud té una altra persona responsable (D2).
+# ENC-021 (P-1044 A, decisió 128): esborrar el responsable d'una sol·licitud d'ajut oberta. Es queda
+# apagat: l'esborrat no s'aprova fins que la sol·licitud té una altra persona responsable.
 GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED = env.bool(
     "GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED", default=False
 )

@@ -906,6 +906,13 @@ class EnvironmentalPhoto(models.Model):
     web_permission_at = models.DateTimeField(_("permís per a la web"), null=True, blank=True)
     shows_people = models.BooleanField(_("s'hi veuen persones"), default=False)
     people_consent = models.BooleanField(_("consentiment de les persones"), default=False)
+    # ENC-024 (P-1050 B, decisió 128): amb menors, la casella no compta; només es publica si diu
+    # quines persones hi surten i totes tenen el consentiment d'imatges registrat. Buit: es va pujar
+    # abans de demanar-ho; si s'hi veuen persones, no es publica (`activities/0038`).
+    shows_minors = models.BooleanField(_("hi surten menors d'edat"), default=False, null=True)
+    people = models.ManyToManyField(
+        "core.Person", blank=True, related_name="+", verbose_name=_("persones que hi surten")
+    )
     # CA-M02-22: només es pot marcar amb autor, permís i, si hi surten persones, consentiment. Ni
     # així no es publica des del 02 (RN-M02-23).
     publishable = models.BooleanField(_("publicable"), default=False)
@@ -1207,6 +1214,31 @@ class Attendance(models.Model):
 
     def __str__(self):
         return f"{self.enrolment_id} · {self.present}"
+
+
+class EnrolmentGuardian(models.Model):
+    """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
+    l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
+    document ni cap dada de salut. Els camps només són buits després de l'esborrat RGPD."""
+
+    enrolment = models.OneToOneField(
+        Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")
+    )
+    name = models.CharField(_("nom i cognoms del representant"), max_length=200, blank=True)
+    email = models.EmailField(_("correu del representant"), blank=True)
+    phone = models.CharField(_("telèfon del representant"), max_length=30, blank=True)
+    authorised_at = models.DateTimeField(_("autorització registrada el"))
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("registrada per"),
+    )  # fmt: skip
+
+    class Meta:
+        verbose_name = _("representant d'un convidat menor")
+        verbose_name_plural = _("representants de convidats menors")
+
+    def __str__(self):
+        return str(self.enrolment_id)
 
 
 class ReminderSent(AppendOnlyModel):

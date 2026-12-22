@@ -22,7 +22,7 @@
 ## Problemes trobats
 - **Una prova fallava pel temps, no pel codi.** `test_mail_limit.py::test_084_…` obre un procés a part amb la configuració de producció i li donava 60 segons. Amb el portàtil carregat ha trigat 45 segons i, una altra vegada, més de 110. Només 2 són de processador; la resta és llegir els mòduls del disc. No es penja: amb els fitxers ja a la memòria triga entre 4 i 8 segons. El límit passa a 180 segons (`conftest.py`) i les comprovacions són les mateixes.
 - **Les captures de les e2e que fallen no es pujaven mai.** La carpeta comença per punt i l'acció de GitHub se la saltava. Arreglat i comprovat.
-- **Una e2e inestable.** La llesca 2 de `test_flux_primer_euro.py` va fallar en una de les sis primeres execucions en paral·lel: després d'entrar, el navegador no tenia la sessió d'administració. Ja fallava de tant en tant abans d'aquest canvi. No s'ha tret ni s'ha suavitzat; la causa es busca en una altra PR.
+- **Una e2e inestable.** La llesca 2 de `test_flux_primer_euro.py` ha fallat en dues de les vuit primeres execucions completes en paral·lel, una d'elles a master: després d'entrar, el navegador no tenia la sessió d'administració. No s'ha tret ni s'ha suavitzat. La causa és un error de l'aplicació, que s'arregla a part: [error-entrada-service-worker](error-entrada-service-worker.md). No s'ha mesurat mai cada quant fallava en un sol procés. (Corregit el 22/12/2026: hi deia «una de les sis» i que ja fallava abans.)
 - Cap grup de proves no s'ha hagut de deixar en sèrie.
 
 ## Com se sap que funciona

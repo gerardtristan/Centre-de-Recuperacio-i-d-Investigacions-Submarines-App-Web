@@ -27,6 +27,14 @@ fa classe** i les **activitats de què és responsable**.
   amb la referència, que `audit_targets` fa servir perquè el motiu d'una retirada (text lliure)
   passi a la referència. El resum de qui aprova diu quantes fotos són. Un autor de fora, sense
   lligam, és text lliure.
+- **Fotos amb menors on surt** (ENC-024; P-1050 B, decisió 128): les fotos que diuen que hi surt
+  (`EnvironmentalPhoto.people`). A l'exportació, l'activitat, la data i si és publicable, sense el
+  fitxer. En anonimitzar, les actives es retiren i el lligam es treu, amb la referència al registre.
+- **Representant d'un convidat menor de 14 anys** (ENC-025; P-1052 B, decisió 128). A l'exportació
+  del menor, només quan es va registrar l'autorització: el nom, el correu i el telèfon són d'una
+  altra persona, com el representant d'una alta (CA-M01-18). En anonimitzar el menor, s'esborren;
+  l'autorització (quan i qui la va registrar) es queda, i els valors del registre passen a la
+  referència (`audit_targets`).
 """
 
 from django.utils.translation import gettext as _
@@ -43,6 +51,7 @@ from .models import (
     CertificationCardPhoto,
     DiverCertification,
     Enrolment,
+    EnrolmentGuardian,
     EnvironmentalPhoto,
     PracticeAssessment,
     ReinforcementRequest,
@@ -51,6 +60,7 @@ from .models import (
 
 CERTIFICATION_ANONYMISED = "activities.certification.anonymised"
 PHOTO_AUTHOR_ANONYMISED = "activities.environment_photo.author_anonymised"
+PHOTO_PERSON_REMOVED = "activities.environment_photo.person_removed"
 
 
 def _certifications(person):
@@ -124,9 +134,13 @@ def export(person) -> dict:
                 "motiu_de_la_cancellacio": e.cancelled_reason,
                 # R18-08 (RN-M02-65): els requisits que faltaven i van ser acceptats, i el motiu.
                 "motiu_dels_requisits_acceptats": e.requirements_accepted_reason,
+                # ENC-025: només el fet i la data; les dades del representant són d'altri.
+                "autoritzacio_del_representant_registrada_el": (
+                    e.guardian.authorised_at if hasattr(e, "guardian") else None
+                ),
             }
             for e in Enrolment.objects.filter(person=person)
-            .select_related("activity")
+            .select_related("activity", "guardian")
             .order_by("created_at", "pk")
         ],  # fmt: skip
         "assistencia": [
@@ -150,6 +164,18 @@ def export(person) -> dict:
             .select_related("result__activity")
             .order_by("uploaded_at", "pk")
         ],  # fmt: skip
+        # ENC-024 (P-1050 B): les fotos amb menors que diuen que hi surt, sense el fitxer.
+        "fotos_on_surt": [
+            {
+                "activitat": p.result.activity.title,
+                "pujada_el": p.uploaded_at,
+                "estat": p.get_status_display(),
+                "publicable_a_la_web": public.publishable_photo(p.pk) is not None,
+            }
+            for p in EnvironmentalPhoto.objects.filter(people=person)
+            .select_related("result__activity")
+            .order_by("uploaded_at", "pk")
+        ],  # fmt: skip
         "activitats_de_que_es_responsable": [
             {"activitat": a.title, "data_d_inici": a.starts_on, "estat": a.get_status_display()}
             for a in Activity.objects.filter(responsible=person)
@@ -160,11 +186,22 @@ def export(person) -> dict:
 def audit_targets(person) -> dict:
     ids = [str(pk) for pk in _certifications(person).values_list("pk", flat=True)]
     # Revisió T-M02-59: les fotos de què era autora, per l'entrada que deixa `anonymise` (el
-    # lligam ja no hi és): el motiu d'una retirada, text lliure, passa a la referència.
-    photos = AuditEntry.objects.filter(
-        action=PHOTO_AUTHOR_ANONYMISED, details__ref=person.anonymous_ref
-    ).values_list("target_id", flat=True)
-    targets = {"activities.divercertification": ids, "activities.environmentalphoto": list(photos)}
+    # lligam ja no hi és): el motiu d'una retirada, text lliure, passa a la referència. També les
+    # fotos on sortia (ENC-024).
+    photos = (
+        AuditEntry.objects.filter(
+            action__in=(PHOTO_AUTHOR_ANONYMISED, PHOTO_PERSON_REMOVED),
+            details__ref=person.anonymous_ref,
+        )
+        .values_list("target_id", flat=True)
+        .distinct()
+    )
+    guardians = EnrolmentGuardian.objects.filter(enrolment__person=person)
+    targets = {
+        "activities.divercertification": ids,
+        "activities.environmentalphoto": list(photos),
+        "activities.enrolmentguardian": list(guardians.values_list("pk", flat=True)),
+    }
     return {label: pks for label, pks in targets.items() if pks}
 
 
@@ -183,11 +220,30 @@ def describe(person) -> list[str]:
             )
             % {"count": count, "unknown": unknown}
         )
+    if count := EnvironmentalPhoto.objects.filter(people=person).count():
+        lines.append(
+            ngettext(
+                "Surt a %(count)s foto de les sortides on hi ha menors d'edat: es retirarà.",
+                "Surt a %(count)s fotos de les sortides on hi ha menors d'edat: es retiraran.",
+                count,
+            )
+            % {"count": count}
+        )
     if count := _certifications(person).count():
         lines.append(
             ngettext(
                 "Té %(count)s titulació: se n'esborrarà el número.",
                 "Té %(count)s titulacions: se n'esborrarà el número.",
+                count,
+            )
+            % {"count": count}
+        )
+    guardians = EnrolmentGuardian.objects.filter(enrolment__person=person).exclude(email="")
+    if count := guardians.count():
+        lines.append(
+            ngettext(
+                "Té %(count)s inscripció amb les dades del representant: s'esborraran.",
+                "Té %(count)s inscripcions amb les dades del representant: s'esborraran.",
                 count,
             )
             % {"count": count}
@@ -221,6 +277,8 @@ def anonymise(person, *, by, request=None) -> None:
     Enrolment.objects.filter(person=person).exclude(requirements_accepted_reason="").update(
         requirements_accepted_reason=_("Esborrat RGPD de la persona.")
     )
+    # ENC-025: les dades del representant s'esborren; que hi va haver autorització, i quan, no.
+    EnrolmentGuardian.objects.filter(enrolment__person=person).update(name="", email="", phone="")
     # T-M02-17: l'observació pot dir alguna cosa de la persona; el resultat es queda.
     PracticeAssessment.objects.filter(enrolment__person=person).exclude(notes="").update(notes="")
     # T-M02-18: el motiu del reforç també pot dir alguna cosa de la persona.
@@ -234,6 +292,13 @@ def anonymise(person, *, by, request=None) -> None:
         photo.save(update_fields=["author", "author_person"])
         audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=photo, field="author",
                      reason=_("Esborrat RGPD de la persona."),
+                     details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
+    # ENC-024 (P-1050 B): les fotos amb menors on surt es retiren i en perden el lligam.
+    reason = _("Esborrat RGPD de la persona.")
+    environment_photos.retire_with_person(person, by=by, reason=reason, request=request)
+    for photo in EnvironmentalPhoto.objects.filter(people=person):
+        photo.people.remove(person)
+        audit.record(PHOTO_PERSON_REMOVED, actor=by, target=photo, field="people", reason=reason,
                      details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
     for certification in _certifications(person).exclude(number=""):
         certification.number = ""

@@ -141,3 +141,29 @@ def test_without_an_active_account_the_guest_link(manager, keeper, centre, switc
     row = assignments.assign_rented(enrolment, kind("Jaquet"), centre, by=keeper)
     assert GuestLink.objects.get().charge_id == row.charge_id
     assert not OutgoingEmail.objects.filter(template=rental_charges.NOTICE_TEMPLATE).exists()
+
+
+def test_the_notice_goes_out_with_the_edited_text(
+    manager, keeper, centre, switch_on, make_admin  # noqa: F811
+):  # fmt: skip
+    from django.core.exceptions import ValidationError
+
+    from apps.accounts.models import Account
+    from apps.core import business_settings
+    from apps.core.models import OutgoingEmail, Role
+
+    key = "texts-equipment.avis-carrec-lloguer"
+    admin = make_admin(Role.Code.ADMINISTRATOR)
+    with pytest.raises(ValidationError):  # sense l'import, no es desa
+        business_settings.change(key, "{activitat}\n\n{material}: {enllac}", admin)
+    business_settings.change(
+        key, "Lloguer per a {activitat}\n\n{material}: {import}. Paga'l a {enllac}", admin
+    )
+    activity = outing(manager)
+    enrolment = _with_email(enrolled(activity, "Alumna"), "alumna.inventada@example.org")
+    account = Account.objects.create_personal(enrolment.person, "alumna.inventada@example.org")
+    Account.objects.filter(pk=account.pk).update(status=Account.Status.ACTIVE)
+    assignments.assign_rented(enrolment, kind("Jaquet"), centre, by=keeper)
+    email = OutgoingEmail.objects.get(template=rental_charges.NOTICE_TEMPLATE)
+    assert email.subject == f"Lloguer per a {activity.title}"
+    assert email.body_text.startswith("Jaquet: 30,00 €. Paga'l a http")

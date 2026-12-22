@@ -55,6 +55,12 @@ urlpatterns = [
         locked_data.locked_data_detail_view,
         name="locked_data_detail",
     ),
+    # ENC-023 (P-1045 B): el PDF d'una factura bloquejada, amb M13 i motiu; només POST.
+    path(
+        "dades-bloquejades/<int:pk>/fitxers/<uuid:file_id>/",
+        locked_data.locked_data_file_view,
+        name="locked_data_file",
+    ),
     # Enllaços de convidat (T-M00-02): M5 per a totes tres.
     path("enllacos-convidat/", guest.guest_links_admin_view, name="guest_links"),
     path("enllacos-convidat/<int:pk>/envia/", guest.guest_link_send_view, name="guest_link_send"),

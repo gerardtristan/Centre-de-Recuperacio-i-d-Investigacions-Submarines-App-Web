@@ -5,6 +5,9 @@ i 14; 072, Q-011 opció 3 i quarta instrucció, punt 3).
 - De 14 a 17 anys sense correu propi: el del representant.
 - La resta (també amb l'edat desconeguda): el correu de contacte de la persona.
 
+El representant és el de l'alta aprovada o, si és més recent, el que el taulell ha registrat a la
+inscripció d'un convidat menor (`register_guest_guardian`, que registra el 02; ENC-025, P-1052 B).
+
 Totes les comunicacions que van a una persona passen per aquí (rebut de l'alta, rebuig,
 recordatoris de quota i baixa). Si no hi ha cap adreça, no s'envia res.
 """
@@ -14,9 +17,18 @@ import logging
 from apps.core.persons import age_on
 
 from . import fee_rules
-from .models import Member, MemberRequest
+from .models import MemberRequest
 
 logger = logging.getLogger(__name__)
+
+_guest_guardian = None
+
+
+def register_guest_guardian(resolver) -> None:
+    """ENC-025: `resolver(persona)` torna `(quan, correu)` del representant més recent d'un
+    convidat menor, o `None`. El 01 no importa el 02."""
+    global _guest_guardian
+    _guest_guardian = resolver
 
 
 def address_for(age: int | None, own_email: str, guardian_email: str) -> str:
@@ -44,24 +56,13 @@ def email_for(person, *, join_request=None, today=None, log=True) -> str:
         ).order_by("-created_at", "-pk")
     joins = list(joins)
     birth = person.birth_date or next((j.birth_date for j in joins if j.birth_date), None)
-    guardian = next((j.guardian_email for j in joins if j.guardian_email), "")
+    guardians = [(j.created_at, j.guardian_email) for j in joins if j.guardian_email]
     today = today or fee_rules.local_today()
     age = age_on(birth, today) if birth and birth <= today else None
+    if join_request is None and _guest_guardian and age is not None and fee_rules.is_minor(age):
+        guardians += filter(None, [_guest_guardian(person)])
+    guardian = max(guardians, default=(None, ""))[1]
     address = address_for(age, person.contact_email, guardian)
     if not address and log:
         logger.info("Comunicació no enviada: la persona %s no té cap adreça.", person.pk)
     return address
-
-
-def for_core(person) -> str:
-    """La regla per als correus de la 00 (`mail.recipient_for`; ENC-019): `email_for` per a qui és
-    o ha estat soci (també importat de Cluber, sense cap alta) o té una alta aprovada. Un
-    convidat no té cap representant registrat (el formulari del 02 no en demana i el del 06 només
-    admet majors d'edat): el correu que es va escriure al seu formulari."""
-    known = (
-        Member.objects.filter(person=person).exists()
-        or MemberRequest.objects.filter(
-            person=person, kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.APPROVED
-        ).exists()
-    )
-    return email_for(person) if known else person.contact_email

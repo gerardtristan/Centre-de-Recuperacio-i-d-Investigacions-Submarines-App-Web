@@ -1,8 +1,8 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 39a3ef11 (21/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` af690baa (22/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
-Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, Despesa nova, Despeses sense factura, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
+Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, Despesa nova, Despeses sense factura, Altres ingressos, Factura manual —només amb la facturació encesa—, Hores de voluntariat, Informe per departament, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
 ## Despeses
 
@@ -60,7 +60,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `expenses.document_marked_illegible`.
 - **Estat:** funciona.
 - **Depèn de:** D-03.
-- **Alimenta:** D-02; D-36 (la despesa queda exclosa del paquet); D-44 (avís si era en un paquet enviat).
+- **Alimenta:** D-02; D-36 (la despesa queda exclosa del paquet); D-44 (avís si era en un paquet enviat); D-51.
 
 <a id="d-05"></a>
 ### D-05 · Còpia amb l'IBAN emmascarat o «no cal emmascarar»
@@ -137,14 +137,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer, Administrador i President (MG1 «tot», veure i editar); Tresorer i Administrador (MG2, veure i editar; MG2 de consulta, només veure-la). Sense cap dels dos, «no trobat».
 - **On:** des de la #908 (ENC-009 a2): Despeses i ajuts → Despeses (`/gestio/despeses/`; fitxa `/gestio/despeses/<id>/`).
-- **Entra i surt:** filtre per estat; surten totes les despeses amb el proveïdor, el departament, l'estat i l'import (sense paginar). La fitxa ensenya les dades i porta a corregir-la (D-06, MG1), pagar-la (D-07) i anul·lar-la (D-08), amb MG2, i als documents (D-03). D'una anul·lada, «Registra'n una de nova» obre D-01 amb les mateixes dades, també el número de factura.
+- **Entra i surt:** filtre per estat; surten totes les despeses amb el proveïdor, el departament, l'estat i l'import (sense paginar). La fitxa ensenya les dades i porta a corregir-la (D-06, MG1), pagar-la (D-07) i anul·lar-la (D-08), amb MG2, i als documents (D-03). Des de la #925 ensenya el «Repartiment entre activitats» i què en queda al departament, i porta a repartir-la (D-16) a qui té MG3. D'una anul·lada, «Registra'n una de nova» obre D-01 amb les mateixes dades, també el número de factura.
 - **Estats:** — (els canvis els fan D-06 a D-08)
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** D-01.
-- **Alimenta:** D-01 (la còpia d'una anul·lada); D-03; D-06; D-07; D-08.
+- **Alimenta:** D-01 (la còpia d'una anul·lada); D-03; D-06; D-07; D-08; D-16.
 
 ## Marge d'una activitat
 
@@ -184,7 +184,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu.
 - **Estats:** —
 - **Ajustos i interruptors:** `margin.low_margin_threshold_cents` (llindar; 0 € d'inici; l'editen Tresorer i Administrador a Ajustos → Marges i períodes).
-- **Avisos i correus:** `avis-marge-baix` al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). L'avís dins l'app encara no hi és.
+- **Avisos i correus:** `avis-marge-baix` al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). Cap avís a la safata (A-89): el codi encara no l'hi connecta ([MAN-47](../mancances.md#millora)).
 - **Registre d'activitat:** `margins.low_margin_alert_sent`.
 - **Estat:** funciona.
 - **Depèn de:** D-10; D-11; D-13; F (Ajustos).
@@ -215,7 +215,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `margins.activity_closed`, i el de les activitats en marcar-la tancada.
 - **Estat:** funciona.
-- **Depèn de:** D-10; D-03; C (Cancel·lacions i propostes de devolució; Material pendent; finalitzar l'activitat).
+- **Depèn de:** D-10; D-03; C (Cancel·lacions i propostes de devolució; Material pendent; finalitzar l'activitat); D-16 (una despesa repartida sense factura el bloqueja).
 - **Alimenta:** D-15; D-16 (ja no es pot tornar a repartir); D-18; D-23; F (Dashboard: «Marge de les activitats realitzades»).
 
 <a id="d-15"></a>
@@ -236,14 +236,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-16 · Repartir una despesa entre activitats
 
 - **Qui:** Tresorer i Administrador (MG3, veure i editar).
-- **On:** sense pantalla (servei `allocation.allocate`).
-- **Entra i surt:** la despesa, les activitats i el criteri: per participants (assistents o, sense llista, confirmades), a parts iguals o a mà. Els cèntims sobrants van a les activitats amb més participants. La suma no pot passar de l'import; el que no es reparteix queda al departament. Tornar a repartir substitueix l'anterior, excepte si alguna part ja és d'una activitat tancada.
+- **On:** des de la #925 (ENC-009 c): Despeses i ajuts → Despeses → fitxa → «Reparteix entre activitats» (`/gestio/despeses/<id>/reparteix/`). El President veu la fitxa i el repartiment, però no el pot fer.
+- **Entra i surt:** primer, les activitats (obertes, amb les inscripcions tancades, en curs o fetes; mai esborranys, cancel·lades ni tancades econòmicament) i el criteri: per participants (assistents o, sense llista, confirmades), a parts iguals o a mà. Després, els imports proposats, que es poden corregir (llavors queda «a mà»). Els cèntims sobrants van a les activitats amb més participants. La suma no pot passar de l'import; el que no es reparteix queda al departament. Tornar a repartir substitueix l'anterior, excepte si alguna part ja és d'una activitat tancada. Una despesa anul·lada no es reparteix.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.expense_allocated` (repartiment anterior i nou).
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** D-01; C (Passar llista: participants).
+- **Estat:** funciona.
+- **Depèn de:** D-01; D-50; C (Passar llista: participants).
 - **Alimenta:** D-10 (costos reals i factura del centre de lloguer); D-14 (bloqueig per factura); D-23.
 
 ## Períodes
@@ -273,7 +273,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `margins.period_closed` (amb les excepcions i els motius).
 - **Estat:** funciona.
-- **Depèn de:** D-17; D-02; D-07; D-14; D-45; B (Conciliació i extracte bancari); D-01; D-03.
+- **Depèn de:** D-17; D-02; D-07; D-14; D-45; B (Conciliació i extracte bancari); D-01; D-03; D-46; D-48.
 - **Alimenta:** D-20.
 
 <a id="d-19"></a>
@@ -310,13 +310,13 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-21 · Registrar un altre ingrés (patrocini, donatiu, ajut o un altre)
 
 - **Qui:** Tresorer i Administrador (MG4, veure i editar).
-- **On:** sense pantalla (servei `expenses.record_other_income`). L'ingrés d'un ajut lligat a una sol·licitud sí que té pantalla (D-34).
-- **Entra i surt:** tipus, pagador, import, compte, data de valor, departament, centre de cost; un ajut porta la resolució. Surt un moviment «altres ingressos» a la tresoreria (sense el pagador al concepte) i la fila de l'ingrés. Mai lligat a una activitat.
+- **On:** des de la #920 (ENC-009 b): Despeses i ajuts → Altres ingressos (`/gestio/despeses/ingressos/`; amb MG4 de consulta, només la llista). L'ingrés d'un ajut lligat a una sol·licitud es registra a la sol·licitud (D-34) i aquí no s'ofereix.
+- **Entra i surt:** tipus (patrocini, donatiu o un altre), pagador, import, compte, data de valor, departament i, si cal, centre de cost. Si qui paga és una persona, el pagador és «Anònim» (cap nom de persona). Surt un moviment «altres ingressos» a la tresoreria (sense el pagador al concepte) i la fila de l'ingrés a la llista. Mai lligat a una activitat. Per corregir-ne un, s'anul·la el moviment (B-39) i es torna a registrar. Amb la data en un període tancat no es desa res.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.other_income_recorded`.
-- **Estat:** sense pantalla (servei fet).
+- **Estat:** funciona.
 - **Depèn de:** D-20; B (Moviments: el servei que crea l'ingrés).
 - **Alimenta:** B (Moviments); D-23.
 
@@ -324,27 +324,27 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-22 · Hores de voluntariat
 
 - **Qui:** Tresorer i Administrador (MG13, veure i editar).
-- **On:** sense pantalla (servei `record_volunteer_hours`).
-- **Entra i surt:** data, hores (fins a 999,99), funció (mai el nom de la persona), departament i descripció. Sense valor en euros.
+- **On:** des de la #932 (ENC-009 e): Despeses i ajuts → Hores de voluntariat (`/gestio/despeses/voluntariat/`).
+- **Entra i surt:** data, hores (fins a 999,99), funció (mai el nom de la persona), departament i descripció → la fila a la llista, amb el total d'hores. Sense valor en euros.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.volunteer_hours_recorded`.
-- **Estat:** sense pantalla (servei fet).
+- **Estat:** funciona.
 - **Depèn de:** B (Estructura: departaments).
-- **Alimenta:** no trobat al codi (cap informe les llegeix).
+- **Alimenta:** — (cap informe les llegeix; només en surt el total a la mateixa pantalla).
 
 <a id="d-23"></a>
 ### D-23 · Informes per departament, subtipus i projecte
 
 - **Qui:** Tresorer i Administrador (MG8, veure i editar); Junta (MG8, veure).
-- **On:** sense pantalla pròpia ni descàrrega (els serveis `department_report` i `to_csv` hi són). Les xifres surten al dashboard (F), amb el seu permís.
+- **On:** des de la #929 (ENC-009 d): Despeses i ajuts → Informe per departament (`/gestio/marges/informe/`), amb la descàrrega en CSV. Les xifres surten també al dashboard (F), amb el seu permís.
 - **Entra i surt:** departament, dates i agrupació (activitat, subtipus o projecte). Surt la suma dels marges congelats de les activitats tancades dins el període, les despeses pagades sense activitat, els ajuts i els altres ingressos, i el total; el CSV en cèntims, protegit contra fórmules.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
-- **Estat:** sense pantalla (servei fet).
+- **Estat:** funciona.
 - **Depèn de:** D-07; D-14; D-15; D-16; D-21; D-34.
 - **Alimenta:** F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament).
 
@@ -448,7 +448,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `grants.application_transitioned`.
 - **Estat:** funciona.
 - **Depèn de:** D-29.
-- **Alimenta:** D-31; D-32; D-42; D-43 (avís de resposta).
+- **Alimenta:** D-31; D-32; D-42; D-43 (avís de resposta); D-51.
 
 <a id="d-31"></a>
 ### D-31 · Resoldre una sol·licitud: concedida o denegada
@@ -476,7 +476,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `grants.requirement_recorded`; `grants.requirement_answered`; `grants.requirement_due_changed`; `grants.reminder_sent`.
 - **Estat:** funciona.
 - **Depèn de:** D-30.
-- **Alimenta:** D-35; D-36; D-37 (una versió nova del paquet respon un requeriment); D-42; D-43.
+- **Alimenta:** D-35; D-36; D-37 (una versió nova del paquet respon un requeriment); D-42; D-43; D-51.
 
 <a id="d-33"></a>
 ### D-33 · Pròrroga de la justificació
@@ -628,7 +628,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Entra i surt:** envia un sol cop (fila d'avís única) l'avís de tancament de la convocatòria (sol·licituds detectades o en preparació), el de justificació (concedides), el de requeriment sense resposta i, el dia previst, el de resposta (presentades). Un avís que falla no atura els altres.
 - **Estats:** —
 - **Ajustos i interruptors:** `grants.deadline_reminder_days` (30, 14 i 7 dies d'inici; tancament i justificació); `grants.requirement_reminder_days` (7 i 2 dies d'inici). Els editen Tresorer i Administrador a Ajustos → Ajuts.
-- **Avisos i correus:** `avis-ajut-tancament`, `avis-ajut-justificacio`, `avis-ajut-requeriment`, `avis-ajut-resposta` al responsable i a qui té AJ10 (Tresorer i Administrador). L'avís dins l'app encara no hi és.
+- **Avisos i correus:** `avis-ajut-tancament`, `avis-ajut-justificacio`, `avis-ajut-requeriment`, `avis-ajut-resposta` al responsable i a qui té AJ10 (Tresorer i Administrador). Cap avís a la safata (A-89): el codi encara no l'hi connecta ([MAN-47](../mancances.md#millora)).
 - **Registre d'activitat:** `grants.reminder_sent` (actor: sistema).
 - **Estat:** funciona.
 - **Depèn de:** D-25; D-30; D-31; D-32; D-33; D-41; F (Ajustos).
@@ -644,7 +644,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `avis-ajut-paquet` al responsable de la sol·licitud i a qui té AJ10.
 - **Registre d'activitat:** —
-- **Estat:** funciona (la via de D-04); la via de D-08 només s'activa amb el servei, que no té pantalla.
+- **Estat:** funciona, per les dues vies (D-04 i, des de la #908, D-08).
 - **Depèn de:** D-04; D-08; D-37.
 - **Alimenta:** D-32 (el club pot obrir un requeriment per enviar una versió nova).
 
@@ -662,19 +662,19 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `invoicing.invoice_issued`, `invoicing.invoice_failed`, `invoicing.pdf_not_stored`, `invoicing.series_gap` (actor: sistema).
 - **Estat:** apagada (interruptor `billing.enabled_charge_kinds`, espera P-02 i P-47); si s'encén, el servei de facturació és fictici (P-293).
 - **Depèn de:** B (Pagar: el càrrec pagat i el seu esdeveniment); F (Ajustos).
-- **Alimenta:** D-47; D-48; D-49; D-18 (factures fallides a la llista de control).
+- **Alimenta:** D-47; D-48; D-49; D-18 (factures fallides a la llista de control); D-51.
 
 <a id="d-46"></a>
 ### D-46 · Factura manual a una empresa
 
 - **Qui:** Tresorer i Administrador (MG9, veure i editar).
-- **On:** sense pantalla (servei `issue_manual`); hi ha una maqueta a «Pantalles en construcció» (F).
-- **Entra i surt:** nom i NIF o CIF del client i les línies (descripció, quantitat, preu unitari). Surt la factura (sèrie F) demanada al servei, com a D-45. El PDF no té persona propietària i només l'obre MG9 (P-592).
+- **On:** des de la #934 (ENC-009 f): Despeses i ajuts → Factura manual (`/gestio/factures/manual/`). Amb la facturació apagada, l'entrada no surt al menú, la pantalla només ho avisa i un enviament respon «no trobat».
+- **Entra i surt:** nom i NIF o CIF de l'empresa i fins a tres línies (descripció, quantitat, preu unitari). Surt la factura (sèrie F) demanada al servei, com a D-45, amb el número i el total. La pantalla no enllaça el PDF: no té persona propietària i qui l'obre és la P-592.
 - **Estats:** «demanada» → «emesa» o «fallida».
 - **Ajustos i interruptors:** `billing.enabled_charge_kinds` (si és buit, es rebutja: «La facturació no està activada»).
 - **Avisos i correus:** el de salt de sèrie de D-45.
 - **Registre d'activitat:** `invoicing.manual_requested` i els de D-45.
-- **Estat:** sense pantalla (servei fet); a més, apagada pel mateix interruptor (P-02, P-47).
+- **Estat:** apagada (interruptor `billing.enabled_charge_kinds`, espera P-02 i P-47).
 - **Depèn de:** F (Ajustos).
 - **Alimenta:** D-18.
 
@@ -682,14 +682,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 ### D-47 · Factura rectificativa d'una devolució
 
 - **Qui:** Tresorer i Administrador (MG9, veure i editar).
-- **On:** sense pantalla (servei `issue_rectification`).
-- **Entra i surt:** la factura original, el moviment de devolució del mateix cobrament i el motiu. Surt una factura de sèrie R per l'import de la devolució, lligada a l'original; mai més del total de la factura. Una devolució sense factura no en té.
+- **On:** des de la #934 (ENC-009 f): Rectificatives (`/gestio/factures/rectificatives/`), des de «Factura manual». Amb la facturació apagada, com D-46.
+- **Entra i surt:** la llista de devolucions d'un cobrament facturat que encara no tenen rectificativa (número de la factura, data i import; cap nom) i el motiu. Surt una factura de sèrie R per l'import de la devolució, lligada a l'original; mai més del total de la factura. Una devolució sense factura no hi surt. Es fa a mà: la devolució (B-33) no la crida.
 - **Estats:** «demanada» → «emesa» o «fallida».
-- **Ajustos i interruptors:** — (no comprova l'interruptor, però sense factures emeses no n'hi ha cap per rectificar).
+- **Ajustos i interruptors:** `billing.enabled_charge_kinds` (si és buit, la pantalla no deixa fer res).
 - **Avisos i correus:** el de salt de sèrie de D-45.
 - **Registre d'activitat:** `invoicing.rectification_requested` (amb el motiu) i els de D-45.
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** D-45; B (Devolucions).
+- **Estat:** apagada (interruptor `billing.enabled_charge_kinds`, espera P-02 i P-47).
+- **Depèn de:** D-45; B-33 (la devolució).
 - **Alimenta:** D-49.
 
 <a id="d-48"></a>
@@ -702,9 +702,9 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** els de D-45.
 - **Registre d'activitat:** els de D-45.
-- **Estat:** sense pantalla (servei fet): no trobat al codi cap tasca programada que el cridi.
+- **Estat:** sense pantalla (servei fet): no trobat al codi cap tasca programada que el cridi, tot i que la pantalla de D-46 diu que una factura fallida «es tornarà a demanar» ([MAN-45](../mancances.md#millora)).
 - **Depèn de:** D-45.
-- **Alimenta:** D-18.
+- **Alimenta:** D-18; D-51 (una factura fallida bloqueja l'esborrat de la persona).
 
 <a id="d-49"></a>
 ### D-49 · Les meves factures
@@ -720,15 +720,29 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Depèn de:** D-45; D-47; A (Fitxers privats).
 - **Alimenta:** —
 
+<a id="d-51"></a>
+### D-51 · Dades de les despeses, els ajuts i les factures per al RGPD
+
+- **Qui:** El sistema (el nucli crida les apps `expenses`, `grants` i `invoicing`; des de la #936, ENC-021).
+- **On:** —
+- **Entra i surt:** a l'exportació d'una persona (A-23), les sol·licituds i els requeriments d'ajut de què és responsable (convocatòria, estat i dates), els documents il·legibles de què se la va avisar i les factures a nom seu; cap import ni text del club ni dades d'una altra persona. El motiu d'un document il·legible va a l'exportació amb notes (A-26). En anonimitzar (A-25), les despeses, els ajuts i les factures no canvien ni s'esborren: queden lligats a la persona anonimitzada, la identitat de la factura la bloqueja la 00 (A-28) i el PDF ja no s'obre des de la plataforma.
+- **Estats:** —
+- **Ajustos i interruptors:** variable `GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED` (apagada, com ha respost el propietari: P-1044 = A, 22/12/2026): mentre ho és, no s'esborra qui és responsable d'una sol·licitud d'ajut oberta fins que en té una altra.
+- **Avisos i correus:** —. Qui aprova l'esborrat veu quantes sol·licituds, requeriments i factures té la persona.
+- **Registre d'activitat:** — (els esdeveniments de l'esborrat són de la 00).
+- **Estat:** funciona. Una factura demanada o fallida també bloqueja l'esborrat fins que s'emet (P-1046 = A). Qui podrà obrir el PDF d'una persona esborrada: P-1045 = B (22/12/2026), encara per fer ([ENC-023](../encarrecs.md#enc-023)).
+- **Depèn de:** A-25 (l'esborrat el crida); D-04; D-30; D-32; D-45; D-48.
+- **Alimenta:** A-23 (la part del 09 de l'exportació); A-25 (els bloquejos); A-26 (els motius de l'administració).
+
 ## Notes
 
 - **Proveïdors i categories:** des de la #889 es creen, es corregeixen i es desactiven des de l'app (D-09); una instal·lació nova ja pot desar la primera despesa.
-- **El cicle de la despesa:** des de la #908 (ENC-009 a2) una despesa es paga (i el moviment arriba a la tresoreria), s'anul·la i es corregeix des de la seva fitxa (D-50). Encara no es pot **repartir entre activitats (D-16)**: sense, el marge real d'una activitat no té costos de despeses (només comissions, lloguer estimat i material) i el bloqueig de tancament «despesa repartida sense factura» no es pot donar mai.
-- **Justificació d'un ajut:** des de la #901 es lliguen despeses a l'ajut des de la fitxa de la sol·licitud (D-35), i el paquet (D-36) ja no surt buit. Encara es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa. La Junta té AJ7 només en consulta i a totes les sol·licituds: veu les despeses lligades però no en lliga cap, tampoc a les sol·licituds de què és responsable (la matriu no li dona l'abast «les que en sigui responsable» a AJ7, només a AJ4, AJ5 i AJ13).
-- **Sense pantalla:** altres ingressos que no siguin d'una sol·licitud (D-21), voluntariat (D-22; a més, res no les llegeix), informes per departament i el seu CSV (D-23; només el dashboard en mostra les xifres), recalcular el marge d'un període reobert (D-15), esborrar un cost previst (D-11), factura manual (D-46), rectificativa (D-47).
-- **Factures fallides:** `retry_failed` no el crida cap tasca programada (D-48); una fallida només desapareix de la llista de control (D-18) portant-la al període següent amb motiu.
+- **El cicle de la despesa:** des de la #908 (ENC-009 a2) una despesa es paga (i el moviment arriba a la tresoreria), s'anul·la i es corregeix des de la seva fitxa (D-50), i des de la #925 (ENC-009 c) es reparteix entre activitats (D-16): el marge real ja en compta el cost, i una despesa repartida sense factura bloqueja el tancament de l'activitat (D-14). Repartir és una acció a mà: una despesa que ningú no reparteix queda al departament.
+- **Justificació d'un ajut:** des de la #901 es lliguen despeses a l'ajut des de la fitxa de la sol·licitud (D-35), i el paquet (D-36) ja no surt buit. Encara es pot marcar «justificada» una sol·licitud enviant un paquet sense cap despesa ([MAN-49](../mancances.md#millora)). La Junta té AJ7 només en consulta i a totes les sol·licituds: veu les despeses lligades però no en lliga cap, tampoc a les sol·licituds de què és responsable (la matriu no li dona l'abast «les que en sigui responsable» a AJ7, només a AJ4, AJ5 i AJ13).
+- **Sense pantalla:** recalcular el marge d'un període reobert (D-15), esborrar un cost previst (D-11) i tornar a demanar les factures fallides (D-48). Des de les #920, #925, #929, #932 i #934 (ENC-009) en tenen els altres ingressos (D-21), el repartiment (D-16), l'informe per departament (D-23), les hores de voluntariat (D-22, que cap informe no llegeix) i, apagades, la factura manual (D-46) i la rectificativa (D-47).
+- **Factures fallides:** `retry_failed` no el crida cap tasca programada (D-48), tot i que la pantalla de la factura manual diu que «es tornarà a demanar». Una fallida només desapareix de la llista de control (D-18) portant-la al període següent amb motiu i, des de la #936, no deixa esborrar la persona (D-51). Cal resoldre-ho abans d'encendre la facturació ([MAN-45](../mancances.md#millora)).
 - **Permisos que no fan res:** AJ11 (`grants.audit.view`, Tresorer «veure») no el llegeix cap pantalla: el registre d'activitat només mira M6 i P20 (A). MG1 «les seves activitats» del Responsable de cursos i sortides no dona accés a res fins que hi hagi el repartiment. La Junta té C5 (obrir documents de despeses) però cap pantalla per arribar-hi (no té MG1 ni MG2).
 - **Qui construeix el paquet:** demana AJ7 i AJ12 alhora; d'inici només el Tresorer. L'Administrador veu la pantalla i pot enviar un paquet, però no generar-lo (coherent amb la 051).
 - **Resolució d'un ajut:** qui l'obre és l'opció per defecte de la P-1040 (AJ12: Tresorer i Junta), pendent de confirmar.
 - **Facturació:** tot depèn de `billing.enabled_charge_kinds` (buit) i d'un servei fictici; l'IVA és sempre 0 (pendent de la gestoria). «Les meves factures» és visible al menú del soci tot i que sempre és buida.
-- **Avisos dins l'app:** marge baix i ajuts només envien correu; l'avís a l'app està anunciat al codi però no hi és.
+- **Avisos dins l'app:** la safata existeix des de la #921 (A-89), però marge baix (D-12) i ajuts (D-43, D-44) només envien correu: el codi no l'hi connecta ([MAN-47](../mancances.md#millora)).

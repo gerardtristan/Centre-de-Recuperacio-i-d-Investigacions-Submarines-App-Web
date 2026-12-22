@@ -8,7 +8,7 @@ from django.conf import settings as django_settings
 from django.test import Client
 from django.urls import reverse
 
-from apps.core import business_settings, mail
+from apps.core import business_settings, mail, texts
 from apps.core.models import LegalText, OutgoingEmail, Role, Setting
 from apps.core.tests.conftest import (
     main_of,
@@ -210,8 +210,8 @@ def test_unsubscribing_does_not_stop_service_emails(client, sub):
 
 def test_the_less_link_of_the_footer_opens_the_alternatives(client, sub):
     """Wireframe, pantalla 1: «Rep-ne menys» porta a la pàgina amb les alternatives obertes."""
-    footer = mail._render(
-        newsletter.TEMPLATE, "ca", {"subject": "s", "body": "b", "unsubscribe_url": "https://x/b/"}
+    footer = texts.render_email(
+        newsletter.TEMPLATE, {"subject": "s", "body": "b", "unsubscribe_url": "https://x/b/"}, "ca"
     )[1]
     assert "https://x/b/?menys" in footer
     assert (

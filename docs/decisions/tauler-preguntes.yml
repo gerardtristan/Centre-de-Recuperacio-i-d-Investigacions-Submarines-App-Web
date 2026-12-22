@@ -1795,9 +1795,9 @@ noves:
     data: 2026-12-18
   P-1126:
     opcions:
-      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa de 7 a 5 entrades), sense canviar cap permís."
+      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa d'11 a 9 entrades; de 10 a 8 amb la facturació apagada), sense canviar cap permís."
       B: "Només «Despesa nova» passa a ser un botó dins del llistat «Despeses»; «Despeses sense factura» es queda com a entrada."
-      C: "Es queda com està (7 entrades)."
+      C: "Es queda com està (11 entrades; 10 amb la facturació apagada)."
       D: "Una altra opció."
     recomanada: A
     perque: >-
@@ -1805,13 +1805,13 @@ noves:
     data: 2026-12-21
   P-1127:
     opcions:
-      A: "Sí, dues parelles: «Inventari i revisions» (Inventari · Revisions) i «Cost del material» (Informes · Cost d'ús); «Material dels participants» es queda sola (el grup baixa de 5 a 3 entrades), sense canviar cap permís."
-      B: "Només «Cost del material» (Informes · Cost d'ús); la resta es queda com està (el grup baixa de 5 a 4 entrades)."
-      C: "Es queda com està (5 entrades)."
+      A: "Sí, dues entrades amb pestanyes: «Inventari i revisions» (Inventari · Revisions) i «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); el grup baixa de 7 a 4, sense canviar cap permís."
+      B: "Només «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); la resta es queda com està (el grup baixa de 7 a 5 entrades)."
+      C: "Es queda com està (7 entrades)."
       D: "Una altra opció."
-    recomanada: C
+    recomanada: B
     perque: >-
-      A diferència de «Despeses», aquí no són vistes d'una mateixa feina: l'instructor només hi veu «Material dels participants» i l'«Inventari», «Cost d'ús» és una configuració de tarifes que s'amagaria darrere d'un informe, i el grup (5) ja té la mida de Cobraments després de les pestanyes. Es pot tornar a plantejar si el grup creix. Es pot desfer, perquè només és navegació.
+      Les tres entrades de preus i plantilles són configuració del mòdul, es fan servir poc i l'instructor no les veu: juntes en una sola entrada deixen a la vista la feina del dia (inventari, participants, revisions i informes). Ajuntar també «Inventari» i «Revisions» amagaria les revisions, que són feina amb dates. Es pot desfer, perquè només és navegació.
     data: 2026-12-21
   P-1130:
     opcions:
@@ -1924,69 +1924,25 @@ noves:
       El recàrrec ja és una dada amb versions (VC-45) i no es pot cobrar res sense el preu de la federació; un ajust a part
       repetiria el mateix valor en dos llocs. C és bona quan arribin els imports, però no abans.
     data: 2026-12-20
-  P-1044:
+  P-1070:
     opcions:
-      A: "L'esborrat no s'aprova fins que la sol·licitud oberta té una altra persona responsable; qui l'aprova veu l'avís (com ara, amb l'interruptor apagat)."
-      B: "S'esborra amb l'avís; la sol·licitud passa a «Sense responsable» i els avisos dels terminis continuen anant al tresorer."
-      C: "S'esborra i la sol·licitud passa sola al tresorer com a responsable."
-      D: "Una altra opció."
+      A: "Un avís a la safata de qui té donat aquell consentiment i té compte personal; cap correu (el que hi ha construït)."
+      B: "Com A, i un correu a qui no té compte (o al representant, si és un menor de 14 anys)."
+      C: "Un avís a la safata de tothom qui té compte personal, també de qui no va donar aquell consentiment."
+      D: "Cap avís: el text nou es veu al perfil i prou."
     recomanada: A
     perque: >-
-      Canviar el responsable és un minut i no fa perdre cap termini d'un ajut (que pot voler dir tornar diners). B també és segura perquè
-      els avisos ja van al tresorer; C tria per la junta qui se n'ocupa.
+      L'avís arriba a qui el text afecta, no torna a demanar cap consentiment i no envia centenars de correus de cop.
+      Si la persona delegada de protecció vol que ho sàpiga tothom, B hi afegeix un correu, que cal redactar.
     data: 2026-12-22
-  P-1045:
+  P-1071:
     opcions:
-      A: "El PDF es conserva però ja no s'obre des de la plataforma; la identitat es consulta amb M13 i motiu (com ara)."
-      B: "L'obre només qui té M13, amb motiu i registre, com les dades bloquejades."
-      C: "Com abans: l'obre qui té MG9."
+      A: "Només els comptes d'administració amb rol de tresorer o de junta, a la safata i, si en tenen, al correu (el que hi ha construït)."
+      B: "Com A, i cada persona de la junta té un compte d'administració amb el rol de junta, encara que només miri."
+      C: "Una llista d'adreces de correu a «Ajustos», que reben l'avís encara que no tinguin compte."
       D: "Una altra opció."
     recomanada: B
     perque: >-
-      Bloquejar vol dir conservar-ho només per a una reclamació o una inspecció. B ho permet amb motiu i registre; demana una pantalla
-      nova. Mentre no es respongui, A, que és la més estricta.
-    data: 2026-12-22
-  P-1046:
-    opcions:
-      A: "L'esborrat no s'aprova fins que la factura és emesa (com ara, igual que amb els càrrecs pendents)."
-      B: "S'esborra i la factura s'anul·la sense emetre-la."
-      C: "S'esborra i la factura s'emet amb la identitat bloquejada (desxifrada només per al servei de facturació)."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Una factura emesa a nom de la referència no seria vàlida, i el reintent és qüestió de minuts. La facturació continua apagada.
-    data: 2026-12-22
-  P-1050:
-    opcions:
-      A: "Com ara: la casella «hi ha el consentiment de les persones» de qui puja la foto, i les fotos de la web apagades fins que es decideixi."
-      B: "En pujar una foto amb persones, qui la puja marca també «hi surten menors d'edat»; una foto amb menors només es publica si diu quines persones hi surten i totes tenen el consentiment d'imatges registrat (si se'n retira un, la foto es retira)."
-      C: "Cap foto amb menors a la web: una foto marcada «hi surten menors d'edat» no es pot publicar mai."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      És el que demana el protocol (§5): el consentiment registrat a la plataforma, no una casella genèrica. C és més
-      segura però deixa fora les activitats amb menors; A només val mentre les fotos de la web siguin apagades.
-    data: 2026-12-22
-  P-1051:
-    opcions:
-      A: "Sense C1, el CSV per a la federació no porta la columna de la data de naixement, com el de llicències (construïda)."
-      B: "El President (AC26) rep també C1 a la matriu inicial."
-      C: "La data surt sempre al CSV, com diu RN-M02-53, per a qualsevol rol amb AC26."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      El protocol de menors diu que la data només la veuen la secretaria i l'administrador, i l'exportació de llicències
-      ja ho fa així; la secretaria, que tramita, la continua tenint.
-    data: 2026-12-22
-  P-1052:
-    opcions:
-      A: "Com ara: el convidat menor de 14 anys s'inscriu al web amb les dades que s'hi escriuen, i els correus van a aquella adreça."
-      B: "Un menor de 14 anys no s'inscriu com a convidat al web: ho fa el taulell, amb el nom, el correu i el telèfon del representant i la seva autorització per a l'activitat; els correus van al representant."
-      C: "El formulari del convidat, quan la data diu menys de 14 anys, demana les dades i l'autorització del representant (com l'alta de soci) i els correus li van a ell."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      El protocol (§6 i §8) demana l'autorització del representant per a cada activitat i que les comunicacions li arribin;
-      al taulell la secretaria la veu i la comprova. C és la mateixa regla al web, però amb més feina i sense comprovar
-      qui omple el formulari; es pot fer després. A no compleix el protocol.
+      B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
+      adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
     data: 2026-12-22

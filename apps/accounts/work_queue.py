@@ -55,13 +55,15 @@ PROFILES = {
         "events",
         "receipts",
         "returns",
+        "candidates",
         "unpaid",
         "unreconciled",
         "no_invoice",
         "to_send",
     ),
-    # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
-    R.ADMINISTRATOR: ("review", "events", "receipts"),
+    # T-DX-346 (MAN-33): el RGPD té termini legal, per això va primer. Conserva les targetes del
+    # menú: la seva cua encara no és sencera (no és a COMPLETE).
+    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "receipts"),
     # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
     # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
     # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
@@ -87,10 +89,11 @@ def sources() -> dict[str, Source]:
     """Les fonts, amb els mòduls d'altres apps carregats quan es fan servir (cap import circular).
     Cada compte llegeix el mateix que la llista de destí: la prova ho comprova."""
     from apps.activities import filings
+    from apps.core.models import ErasureRequest
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
+    from apps.members import fees, roster
     from apps.members import licences as record_licences
-    from apps.members import roster
     from apps.members.member_requests import RESOLVABLE
     from apps.members.models import Member, MemberRequest
     from apps.payments import payment_admin_views, remittances, return_views, reviews
@@ -141,6 +144,14 @@ def sources() -> dict[str, Source]:
                 contact.visible_to(account).filter(status=ContactMessage.Status.NEW).count()
             ),
         ),
+        "gdpr": Source(
+            "administration:gdpr_requests",
+            ngettext_lazy("sol·licitud RGPD pendent", "sol·licituds RGPD pendents", "n"),
+            lambda account: ErasureRequest.objects.filter(
+                status=ErasureRequest.Status.PENDING
+            ).count(),
+            "#pendents-titol",
+        ),
         "review": Source(
             "administration:payments_list",
             ngettext_lazy("pagament a revisar", "pagaments a revisar", "n"),
@@ -166,6 +177,12 @@ def sources() -> dict[str, Source]:
             "administration:payments_returns",
             ngettext_lazy("retornat per decidir", "retornats per decidir", "n"),
             lambda account: return_views.pending_returns().count(),
+        ),
+        "candidates": Source(
+            "administration:fees",
+            ngettext_lazy("candidat a impagat", "candidats a impagat", "n"),
+            fees.unpaid_candidates_count,  # ENC-015: marcar-ho continua sent a mà (P9)
+            f"?quota={fees.CANDIDATE}",
         ),
         "unpaid": Source(
             "administration:members_list",

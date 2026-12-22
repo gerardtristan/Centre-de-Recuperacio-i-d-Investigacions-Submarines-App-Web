@@ -64,12 +64,12 @@ MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0
 RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un valor de negoci
 DETAIL_FIELDS = (
     "alt_text", "author", "author_person", "licence_note", "shows_people", "people_consent",
-    "credit", "focal_x", "focal_y",
+    "shows_minors", "credit", "focal_x", "focal_y",
 )  # fmt: skip
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
 NOT_PUBLISHABLE = gettext_lazy(
     "Una foto no té autor, permís d'ús o text alternatiu, s'hi veuen persones sense el seu "
-    "consentiment, o és retirada."
+    "consentiment o menors d'edat, o és retirada."
 )
 
 

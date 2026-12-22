@@ -1,0 +1,40 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-017 (P-333 A, darrere de l'interruptor apagat): anul·lar amb motiu un pagament registrat a mà per error. Seguretat i privacitat, al servidor: interruptor encès, M14 amb edició i P10 si és una quota (sense, «no trobat»); només un pagament a mà; motiu obligatori; POST amb CSRF; el servei no deixa corregir un càrrec propi ni un pagament ja anul·lat, i tornar a enviar el formulari no fa una segona correcció. Res no s'edita ni s'esborra: anul·lacions i contramoviments. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{% block title %}{% translate "Anul·la un pagament a mà" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Pagaments" %}</p>
+    <h1>{% translate "Anul·la un pagament a mà" %}</h1>
+  </header>
+  <div class="amb-columna-lateral lateral-formulari">
+    {% include "_errata.html" %}
+    <div class="columna-principal">
+    <section class="targeta" aria-label="{% translate 'El pagament' %}">
+      <dl class="dades-soci">
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ payer }}</dd></div>{% endif %}
+        <div><dt>{% translate "Mètode" %}</dt><dd>{{ payment.get_method_display }}</dd></div>
+        <div><dt>{% translate "Pagat" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
+        <div><dt>{% translate "Data de cobrament" %}</dt><dd><time datetime="{{ payment.paid_at|date:'c' }}">{{ payment.paid_at|date:"d/m/Y" }}</time></dd></div>
+        <div><dt>{% translate "Motiu del registre" %}</dt><dd>{{ payment.reason }}</dd></div>
+        <div><dt>{% translate "Estat del càrrec" %}</dt><dd>{% include "members/_charge_status.html" %}</dd></div>
+      </dl>
+    </section>
+    {% if open %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_manual_revert' payment.pk %}" novalidate>
+      {% csrf_token %}
+      <div class="avis avis-avis"><p>{% translate "Fes-ho només si el pagament es va registrar per error. El càrrec torna a estar pendent, l'ingrés queda compensat amb un contramoviment i el rebut queda anul·lat amb el motiu. Res no s'esborra. Si és una quota, el soci i el carnet no canvien sols: qui edita les quotes rep un avís." %}</p></div>
+      {% include "accounts/_camp.html" with field=form.reason %}
+      <div class="accions">
+        <button class="boto boto-perill" type="submit">{% translate "Sí, anul·la el pagament" %}</button>
+        <a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
+      </div>
+    </form>
+    {% else %}
+    <p>{% translate "Aquest pagament ja està anul·lat o el càrrec ja no està pagat: no hi ha res a corregir." %}</p>
+    <div class="accions"><a class="boto" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a></div>
+    {% endif %}
+    </div>
+  </div>
+{% endblock %}

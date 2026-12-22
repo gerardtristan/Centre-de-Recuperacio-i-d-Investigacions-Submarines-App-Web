@@ -162,15 +162,17 @@ def test_an_imported_adult_member_still_gets_both_at_their_own_address(make_admi
     assert sent_to(erasure.REJECTED_EMAIL) == [IMPORTED_EMAIL]
 
 
-def test_a_guest_without_membership_gets_the_address_of_their_form(make_person):
-    """Un convidat (sense fitxa de soci ni alta) no té cap representant registrat: el formulari
-    del convidat del 02 no en demana (el del 06 només admet majors d'edat). L'única adreça és la
-    que es va escriure al formulari."""
+def test_a_guest_gets_the_address_of_their_form_and_under_14_only_the_guardian(make_person):
+    """ENC-025 (P-1052 B, decisió 128): la regla també val per a un convidat. Menor de 14 anys i
+    sense representant registrat, cap correu; el representant és a
+    apps/activities/tests/test_convidats_menors_enc025.py."""
     guest = make_person("Pau", "Convidat", contact_email="convidat@example.org",
-                        birth_date=IMPORTED_UNDER14)  # fmt: skip
+                        birth_date=IMPORTED_ADULT)  # fmt: skip
     from apps.core import mail
 
     assert mail.recipient_for(guest) == "convidat@example.org"
+    guest.birth_date = IMPORTED_UNDER14
+    assert mail.recipient_for(guest) == ""
 
 
 def test_8_1_no_module_writes_directly_to_a_persons_contact_email():
@@ -271,7 +273,8 @@ def test_8_3_no_identity_document_copy_can_be_stored():
 # (test_join_041.py::test_under_14_images_consent_goes_to_the_minor_given_by_the_guardian_option_a);
 # una foto on es veuen persones no es publica sense el consentiment
 # (apps/website/tests/test_media_07.py, test_ca_m07_05_an_incomplete_photo_cannot_go_in_a_…).
-# Lligar cada foto al consentiment de cada persona que hi surt no ho diu el pla: P-1050.
+# Amb menors, la foto diu quines persones hi surten i totes en tenen el consentiment (P-1050 B,
+# decisió 128): apps/activities/tests/test_photos_minors_enc024.py.
 
 
 def test_5_an_under_14_images_consent_is_recorded_given_by_the_guardian(minor, make_admin):  # noqa: F811

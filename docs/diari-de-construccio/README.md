@@ -958,6 +958,8 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
 | [P-1043](P-1043.md) | Excepció del pip-audit del CI per a la CVE-2026-137940 de Pillow 13.0.0, sense ús d'ImageMath (espera el sí del propietari) | 22/12/2026 02:36 | (vegeu la PR) | cap | [A comprovar] |
 | [ENC-015](ENC-015.md) | Comptador de «candidats a impagat» per a la cua de feina del tresorer (ENC-015) | 22/12/2026 09:09 | f71cbfbe | 10 unitàries noves | [A comprovar] |
+| [T-DX-344](T-DX-344.md) | «Candidats a impagat» a la cua del tresorer | 22/12/2026 15:46 | 082a0d56 | 23 en verd (cua) | [A comprovar] |
+| [T-DX-346](T-DX-346.md) | RGPD i contacte a la cua de l'administrador | 22/12/2026 19:03 | 94a82c9f | en verd (cua i e2e) | [A comprovar] |
 | [neteja-codi-mort](neteja-codi-mort.md) | Neteja de codi mort: dues variables de context que ja no llegia cap pantalla (remeses i bústia de contacte) | 22/12/2026 09:10 | 2dda5add | cap prova nova | [A comprovar] |
 | [ENC-010](ENC-010.md) | Documents desfasats: portes del nivell 2 (F1, F2, F3, E6, F7, H2), la fila de la P-691 i els comentaris dels interruptors de la web | 22/12/2026 09:17 | f6511dc8 | només documentació i comentaris | [A comprovar] |
 | [T-DX-345](T-DX-345.md) | Un enllaç llarg ja no desplaça la fitxa d'un text | 22/12/2026 16:48 | 8362e03a | e2e nova; 1879 en verd | [A comprovar] |
@@ -971,3 +973,17 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [Decisió 127](decisio-127.md) | Les proves en paral·lel, al CI i en local | 22/12/2026 19:37 | da41d8b9 | 17.478 (8 noves) | verd (51138245248) |
+| [D-128](D-128.md) | Decisió 128: respostes del propietari del 22/12/2026 (P-1044 A, P-1045 B, P-1046 A, P-1050 B, P-1051 A, P-1052 B; també la P-1043 A) | 22/12/2026 18:37 | e457ae46 | Només documentació | [A comprovar] |
+| [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |
+| [ENC-026](ENC-026.md) | Tres avisos que no arribaven, a la safata «Avisos»: homologacions, textos legals i canvis de diners (ENC-026, MAN-37; P-1070, P-1071) | 22/12/2026 19:27 | f97495e1 | 8 unitàries noves i 2 e2e noves | [A comprovar] |
+| [ENC-031](ENC-031.md) | Les pantalles «En construcció» no es veuen al servidor de proves sense el permís (ENC-031, MAN-39; P-90) | 22/12/2026 19:26 | 68be7b5b | 1 unitària nova | [A comprovar] |
+| [CAT-08](CAT-08.md) | Catàleg al dia fins a la PR #940: safata d'avisos, dades del material i del 09 per a l'RGPD, encàrrecs ENC-023 a ENC-032 (docs) | 22/12/2026 19:15 | e4bfe239 | document | verd (#946) |
+| [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018b](ENC-018b.md) | Els textos dels correus de llicències i material, editables des de l'app (ENC-018, segona part) | 22/12/2026 16:53 | 51e04b13 | 2 unitàries noves i 2 e2e | [A comprovar] |
+| [ENC-018d](ENC-018d.md) | Els textos dels correus de la web pública, editables des de l'app (ENC-018, quarta part) | 22/12/2026 17:00 | 38afc368 | 6 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-023](ENC-023.md) | El PDF d'una factura d'una persona esborrada s'obre amb M13 i motiu, i cada obertura queda al registre (P-1045 B) | 22/12/2026 19:41 | 79cb0949 | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-024](ENC-024.md) | Una foto on surten menors només es publica si diu qui hi surt i tothom té el consentiment d'imatges registrat (P-1050 B) | 22/12/2026 19:43 | 2bcbdadb | 11 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-025a](ENC-025a.md) | Un convidat menor de 14 anys l'inscriu el taulell amb el representant, que rep tots els correus (P-1052 B, primera part) | 22/12/2026 19:43 | d3dfe842 | 16 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-025b](ENC-025b.md) | Un menor de 14 anys inscrit abans espera el representant, que el taulell registra o corregeix a «Gestiona» (P-1052 B, segona part) | 22/12/2026 19:43 | a3d69660 | 5 unitàries noves i l'e2e ampliada | [A comprovar] |
+| [Error: entrada i service worker](error-entrada-service-worker.md) | Qui acabava d'entrar podia tornar a la pantalla d'entrada per una petició endarrerida del navegador (`/service-worker.js`, `/favicon.ico`) | 22/12/2026 20:50 | a15e2af4, c3d80f49 | 2 noves; 1.570 dels fitxers afectats | [A comprovar] |

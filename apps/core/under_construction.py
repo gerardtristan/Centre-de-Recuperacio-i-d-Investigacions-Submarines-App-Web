@@ -6,9 +6,9 @@ servidor, no la plantilla:
 
 - la vista només accepta GET (cap ruta que escrigui: un POST, PUT, PATCH o DELETE torna 405);
 - no llegeix ni escriu cap model (contingut d'exemple a la plantilla o a una constant);
-- només es veu amb SHOW_UNDER_CONSTRUCTION encès (local i entorn de proves) o, a producció, amb un
-  compte d'administrador que tingui el permís core.under_construction.view (P-90, resposta C). Sense
-  accés, «no trobat» (404), com qualsevol ruta que no existeix.
+- només es veu amb SHOW_UNDER_CONSTRUCTION encès (només en local) o, al servidor de proves (ENC-031)
+  i a producció, amb un compte d'administrador que tingui el permís core.under_construction.view
+  (P-90, resposta C). Sense accés, «no trobat» (404), com qualsevol ruta que no existeix.
 
 Quan la tasca d'aquella pantalla s'acaba, la vista deixa de portar el decorador, l'etiqueta se'n va
 i les proves de la tasca substitueixen la de només lectura.

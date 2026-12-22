@@ -20,6 +20,7 @@ from apps.activities.models import (
 )
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_card_photos import JPEG
+from apps.core import consents
 from apps.core.models import Person, Setting
 from apps.members.settings import PEOPLE_SEARCH_PER_HOUR
 
@@ -134,3 +135,32 @@ def test_too_many_searches_the_neutral_message(
     expect(sp.get_by_text("Has fet massa cerques; torna-ho a provar més tard.")).to_be_visible()
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)
     review("autor-massa")
+
+
+def test_a_photo_with_minors_says_who_appears(page, live_server, texts, review, tmp_path):
+    """ENC-024 (P-1050 B, decisió 128): la responsable marca que hi surten menors, diu quines
+    persones hi surten i veu qui no té el consentiment d'imatges registrat."""
+    ona = Person.objects.create(first_name="Ona", last_name="Prova Inventada", origin="in_person")
+    Person.objects.create(first_name="Pol", last_name="Prova Inventat", origin="in_person")
+    consents.publish_text("images", "Text de prova: ús d'imatges.", by=texts)
+    consents.grant(ona, "images", channel="web")
+    photo = _photos_page(page, live_server, tmp_path)
+    page.get_by_label("Foto (JPEG o PNG)").set_input_files(str(photo))
+    page.get_by_label("L'autor ha donat permís perquè la foto es publiqui").check()
+    page.get_by_label("S'hi veuen persones").check()
+    page.get_by_label("Hi surten menors d'edat").check()
+    page.get_by_role("button", name="Desa la foto").click()
+    expect(page.get_by_text("Foto desada. Digues quines persones hi surten.")).to_be_visible()
+    expect(page.get_by_text("Encara no diu quines persones hi surten.")).to_be_visible()
+    for name in ("Ona Prova Inventada", "Pol Prova Inventat"):
+        sp = page.get_by_role("group", name="Persona que surt a la foto")
+        sp.get_by_label("Nom o número de soci").fill(name[:9])
+        sp.get_by_role("button", name=re.compile(name)).click()
+        page.get_by_role("button", name="Afegeix la persona").click()
+        expect(page.get_by_role("row", name=re.compile(name))).to_be_visible()
+    expect(page.get_by_role("row", name=re.compile("^Ona .* Registrat"))).to_be_visible()
+    expect(page.get_by_role("row", name=re.compile("^Pol .* No en té"))).to_be_visible()
+    expect(page.get_by_text("Menors, falten consentiments")).to_be_visible()
+    review("fotos-amb-menors")
+    page.get_by_role("button", name="Treu Pol Prova Inventat").click()
+    expect(page.get_by_text("Menors, amb tots els consentiments")).to_be_visible()

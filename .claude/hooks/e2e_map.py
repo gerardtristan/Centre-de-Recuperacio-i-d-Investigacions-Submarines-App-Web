@@ -765,6 +765,12 @@ MAP = {
         "templates/payments/refund*.html",
         "templates/payments/payments.html",
     ),
+    "test_anulla_pagament_a_ma_enc017.py": (
+        "apps/payments/manual_corrections.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/manual_revert.html",
+        "templates/payments/payments.html",
+    ),
     "test_devolucions_descarta_dx340.py": (
         "apps/payments/refund_views.py",
         "templates/payments/refund_decision.html",
@@ -858,6 +864,7 @@ MAP = {
     "test_ajustos.py": (
         "apps/core/views/business_settings.py",
         "apps/core/texts.py",
+        "apps/*/email_texts.py",
         "apps/core/templatetags/textos.py",
         "apps/core/views/legal_texts.py",
         "templates/core/legal_text*.html",
@@ -921,6 +928,7 @@ MAP = {
     ),
     "test_inici_cua_de_feina.py": (
         "apps/accounts/work_queue.py",
+        "apps/members/fees.py",
         "templates/accounts/_cua_de_feina.html",
         "templates/accounts/admin_home.html",
     ),
@@ -1190,6 +1198,7 @@ MAP = {
         "templates/core/gdpr_*.html",
         "templates/members/personal_erase.html",
         "templates/members/personal_profile.html",
+        "apps/accounts/work_queue.py",
     ),
     "test_sessio_caducada_081.py": ("templates/accounts/session_expired.html",),
     "test_exempcio_040.py": (

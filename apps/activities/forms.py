@@ -15,7 +15,7 @@ from apps.core.models import Department, Person
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
-from . import catalogue, extensions, guests, permissions, sessions
+from . import catalogue, extensions, guardians, guests, permissions, sessions
 from .models import (
     Activity,
     CertificationAgency,
@@ -357,10 +357,27 @@ def check_age(form, activity, birth_date, field="birth_date") -> bool:
     return not message
 
 
-class GuestEnrolmentForm(forms.Form):
+class GuardianForm(forms.Form):
+    """El representant d'un convidat menor de 14 anys i la seva autorització per a l'activitat
+    (ENC-025; P-1052 B, decisió 128). El servei (`guardians.clean`) ho torna a comprovar."""
+
+    guardian_name = forms.CharField(label=_("Nom i cognoms del representant"), max_length=200)
+    guardian_email = forms.EmailField(label=_("Correu electrònic del representant"), max_length=254)
+    guardian_phone = forms.CharField(label=_("Telèfon del representant"), max_length=30)
+    guardian_authorised = forms.BooleanField(
+        label=_("El pare, la mare o el tutor legal autoritza la inscripció a aquesta activitat"),
+        error_messages={"required": _("Cal l'autorització del representant.")},
+    )
+
+
+class GuestEnrolmentForm(GuardianForm):
     """Inscripció presencial d'un convidat (T-M02-14; RN-M02-35; CA-M02-10 i 11): dades mínimes i
-    la data de naixement, sempre (T-M02-63; P-458). Les regles i els textos legals vigents els
-    torna a comprovar `guests.enrol_guest`."""
+    la data de naixement, sempre (T-M02-63; P-458). Si té menys de 14 anys (ENC-025), en lloc del
+    seu correu i telèfon demana el representant. Les regles i els textos legals vigents els torna a
+    comprovar `guests.enrol_guest`."""
+
+    CHILD_WITHOUT = ("contact_email", "phone")
+    field_order = ("first_name", "last_name", "birth_date", *CHILD_WITHOUT)
 
     first_name = forms.CharField(label=_("Nom"), max_length=100)
     last_name = forms.CharField(label=_("Cognoms"), max_length=150)
@@ -376,11 +393,31 @@ class GuestEnrolmentForm(forms.Form):
         super().__init__(data, prefix=prefix)
         self.activity = activity
         self.fields[clients.FIELD] = clients.objection_field()  # T-M07-36
+        for name in GuardianForm.base_fields:
+            self.fields[name].required = False
+        self.child = False
 
     def clean(self):
         cleaned = super().clean()
-        check_age(self, self.activity, cleaned.get("birth_date"))
+        birth_date = cleaned.get("birth_date")
+        old_enough = check_age(self, self.activity, birth_date)
+        self.child = bool(birth_date and old_enough and guardians.under_14(birth_date))
+        if self.child:
+            for name in self.CHILD_WITHOUT:
+                self.errors.pop(name, None)
+                cleaned.pop(name, None)
+            for name in GuardianForm.base_fields:
+                if not cleaned.get(name) and name not in self.errors:
+                    self.add_error(name, self.fields[name].error_messages["required"])
         return cleaned
+
+    def shown_fields(self):
+        """Els camps que surten; el representant, a part i només quan cal (`guardian_fields`)."""
+        hidden = {*GuardianForm.base_fields, *(self.CHILD_WITHOUT if self.child else ())}
+        return [field for field in self if field.name not in hidden]
+
+    def guardian_fields(self):
+        return [self[name] for name in GuardianForm.base_fields] if self.child else []
 
 
 def _coordinate_field(label, limit):
