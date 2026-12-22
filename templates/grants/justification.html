@@ -13,6 +13,7 @@
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
 
+  {# ENC-037: sense cap despesa, avís i casella; `package.py` torna a demanar la confirmació. #}
   {% if can_build and application.status == "granted" or can_build and application.status == "justified" and requirements %}
     <form class="formulari" method="post">
       {% csrf_token %}
@@ -25,6 +26,10 @@
           </select>
           <p class="ajuda" id="ajuda-requeriment-nou">{% translate "La justificació ja s'ha enviat: una versió nova va lligada a un requeriment obert." %}</p>
         </div>
+      {% endif %}
+      {% if would_be_empty %}
+        <p class="avis avis-avis" id="paquet-buit">{% translate "Ara mateix el paquet no tindria cap despesa: o no n'hi ha cap de lligada a l'ajut, o cap de les lligades no hi pot entrar (per exemple, perquè no té la factura)." %} <a href="{% url 'administration:grant_application' application.pk %}">{% translate "Revisa les despeses de l'ajut" %}</a></p>
+        <label class="casella"><input type="checkbox" name="sense_despeses" value="1" required aria-describedby="paquet-buit"> <span>{% translate "Vull generar el paquet sense cap despesa" %}</span></label>
       {% endif %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Genera el paquet" %}</button></div>
     </form>
@@ -65,6 +70,10 @@
                   {% for requirement in requirements %}<option value="{{ requirement.pk }}">{% blocktranslate with due=requirement.due_on|date:"d/m/Y" %}Fins al {{ due }}{% endblocktranslate %}</option>{% endfor %}
                 </select>
               </div>
+            {% endif %}
+            {% if not row.package.totals.included %}
+              <p class="avis avis-avis" id="buit-{{ row.package.pk }}">{% if application.status == "granted" %}{% translate "Aquest paquet no porta cap despesa. Si l'envies, l'ajut quedarà com a justificat sense cap factura." %}{% else %}{% translate "Aquest paquet no porta cap despesa ni cap factura." %}{% endif %}</p>
+              <label class="casella"><input type="checkbox" name="sense_despeses" value="1" required aria-describedby="buit-{{ row.package.pk }}"> <span>{% translate "Vull enviar-lo sense cap despesa" %}</span></label>
             {% endif %}
             <div class="accions"><button class="boto" type="submit">{% if application.status == "granted" %}{% translate "Envia'l i marca l'ajut com a justificat" %}{% else %}{% translate "Envia aquesta versió" %}{% endif %}</button></div>
           </form>
