@@ -28,7 +28,6 @@
 .avisador-resum { margin: 0; padding-left: var(--e-5); display: grid; gap: var(--e-1); }
 /* La matriu necessita l'amplada: el resum i el formulari van a sota, en dues columnes si hi caben */
 .avisador-lateral { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--carnet-amplada)), 1fr)); }
-.avisador .barra-filtres .filtres { align-items: start; }  /* el «Rol» porta ajuda: els dos camps, a la mateixa alçada */
 /* T-DX-313 (document del propietari, p. 12): una cel·la amb permís es veu diferent d'una de buida. Color (verd per «Sí»,
    blau per a un permís parcial) i, sempre, una marca (✓, ◐, —) i el text del desplegable: el color no és l'única pista.
    Segueix el valor triat, també abans de desar (`:has`); sense suport, la cel·la queda neutra i continua llegint-se. */
