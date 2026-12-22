@@ -39,12 +39,24 @@ def in_fee_warning_window(until) -> bool:
     return until is not None and bool(marks) and (until - local_today()).days <= marks[0]
 
 
-@register.inclusion_tag("members/_vigencia.html")
-def vigencia(until, kind="quota"):
+def warning_days(kind) -> list[int]:
+    return fee_warning_days() if kind == "quota" else licence_warning_days()
+
+
+@register.inclusion_tag("members/_vigencia.html", takes_context=True, name="vigencia")
+def vigencia_tag(context, until, kind="quota"):
+    # T-DX-347: els dies d'avís es llegeixen una vegada per pàgina, no a cada fila d'una llista.
+    cache, key = context.render_context, f"vigencia-{kind}"
+    if until is not None and key not in cache:
+        cache[key] = warning_days(kind)
+    return vigencia(until, kind, cache.get(key))
+
+
+def vigencia(until, kind="quota", marks=None):
     if until is None:
         return {"show": False}
     days = (until - local_today()).days
-    marks = fee_warning_days() if kind == "quota" else licence_warning_days()
+    marks = warning_days(kind) if marks is None else marks
     window = max([WINDOW_DAYS, *marks])
     if days < 0:
         level = "error"
