@@ -219,13 +219,20 @@ def _open_settings_with_text(page, live_server, key):
             "Càrrec del material llogat",
             "El lloguer té un càrrec de 12,00 €",
         ),
+        (
+            "texts-website.butlleti",
+            "web pública",
+            "Butlletí: el que envolta el contingut",
+            "Reps aquest butlletí perquè t'hi vas subscriure al web del C.R.I.S.",
+        ),
     ],
-    ids=["licences", "equipment"],
+    ids=["licences", "equipment", "website"],
 )
 def test_administrator_previews_the_emails_of_a_module(
     page, live_server, review, key, section, email, shown
 ):
-    # ENC-018 (b): les àrees de llicències (`licences/0011`) i de material (`equipment/0014`).
+    # ENC-018 (b) i (d): les àrees de llicències (`licences/0011`), material (`equipment/0014`) i
+    # web pública (`website/0037`).
     _open_settings_with_text(page, live_server, key)
     page.get_by_role("link", name=f"Textos dels correus: {section}").click()
     review("textos-modul-apartat")

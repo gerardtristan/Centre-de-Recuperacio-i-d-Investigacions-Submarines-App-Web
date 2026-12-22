@@ -38,3 +38,10 @@ class WebsiteConfig(AppConfig):
                 addresses=True,  # el correu de contacte, que la 00 ja ha buidat en cridar-lo
             ),
         )
+
+        # ENC-018: els textos dels correus, editables a Configuració → Ajustos (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)
