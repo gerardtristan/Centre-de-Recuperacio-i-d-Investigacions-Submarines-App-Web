@@ -151,7 +151,7 @@ def test_three_names_that_were_mistaken_for_others(login_as, make_admin):  # noq
     «Altes pendents») i «Llicències per confirmar (fitxa)» (no és «Llicències per confirmar»
     del 06): el menú i la pantalla de destí diuen el mateix. Des de la T-DX-331, els dos últims
     són pestanyes («Canvis i baixes», «Registres de la fitxa») i el títol de la pantalla continua
-    sent el nom llarg."""
+    sent el nom llarg. ENC-028: amb LC5, la de la fitxa porta a «Llicències per confirmar»."""
     client = login_as(make_admin(Role.Code.ADMINISTRATOR), AREA_ADMIN)
     response = client.get(reverse("administration:home"))
     labels = [e.label for g in response.context["admin_nav"].groups for e in g.entries]
@@ -165,9 +165,9 @@ def test_three_names_that_were_mistaken_for_others(login_as, make_admin):  # noq
     for name, title in (
         ("orphans", "Elements sense responsable"),
         ("member_requests", "Sol·licituds de canvi i baixa"),
-        ("licence_bulk_confirm", "Llicències per confirmar (fitxa)"),
+        ("licence_bulk_confirm", "Llicències per confirmar"),
     ):
-        page = client.get(reverse(f"administration:{name}")).content.decode()
+        page = client.get(reverse(f"administration:{name}"), follow=True).content.decode()
         assert f"<title>{title} · C.R.I.S.</title>" in page, name
 
 

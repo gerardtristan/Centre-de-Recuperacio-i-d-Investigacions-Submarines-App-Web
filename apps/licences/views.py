@@ -87,9 +87,7 @@ def list_view(request):
             request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
         ),
         "paid_count": Licence.objects.filter(status=Licence.Status.PAID).count(),
-        "unconfirmed_count": Licence.objects.filter(
-            status=Licence.Status.ACTIVE, expiry_confirmed=False
-        ).count(),
+        "unconfirmed_count": imports.to_confirm_count(request.user),
     }
     return render(request, "licences/list.html", context)
 

@@ -22,6 +22,18 @@ STRIP = re.compile(r'<nav class="pestanyes" aria-label="[^"]*">(.*?)</nav>', re.
 TAB = re.compile(r'<a class="pestanya" href="([^"]+)"( aria-current="page")?>([^<]+)</a>')
 
 
+# ENC-028: amb LC5, la llista única del 06 porta també els registres de la fitxa; aquesta pestanya
+# només és per a qui no la té, i la seva adreça hi porta.
+ONLY_WITHOUT_LC5 = "administration:licence_bulk_confirm"
+
+
+def tab_sets_with_lc5():
+    return [
+        (label, [(route, text) for route, text in tabs if route != ONLY_WITHOUT_LC5])
+        for label, tabs in TAB_SETS.values()
+    ]
+
+
 def ALL_TABS(make_admin):  # noqa: N802, F811
     """Un compte amb tots els permisos de les pestanyes: administrador i tresorer (B3, B4)."""
     return make_admin(Role.Code.ADMINISTRATOR, Role.Code.TREASURER)
@@ -71,7 +83,7 @@ def test_each_tab_is_a_whole_page_with_the_strip_and_itself_marked(login_as, mak
     """T-DX-331: cada pestanya és una pantalla; totes porten la mateixa tira, en el mateix ordre,
     i només la de la pantalla porta `aria-current="page"` (no només el color)."""
     client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
-    for _label, tabs in TAB_SETS.values():
+    for _label, tabs in tab_sets_with_lc5():
         expected = [(reverse(route), str(text)) for route, text in tabs]
         for route, _text in tabs:
             strip = strip_of(client, route)
@@ -89,7 +101,7 @@ def test_the_strip_is_only_on_the_tab_pages_not_on_their_sub_pages(login_as, mak
 
 def test_the_menu_marks_the_entry_on_every_one_of_its_tabs(login_as, make_admin):  # noqa: F811
     client = login_as(ALL_TABS(make_admin), AREA_ADMIN)
-    for label, tabs in TAB_SETS.values():
+    for label, tabs in tab_sets_with_lc5():
         for route, _text in tabs:
             response = client.get(reverse(route))
             current = [
@@ -110,7 +122,9 @@ def test_the_strip_has_exactly_the_tabs_the_account_can_open(login_as, make_admi
     client = login_as(make_admin(who), AREA_ADMIN)
     for _label, tabs in TAB_SETS.values():
         status = {route: client.get(reverse(route)).status_code for route, _text in tabs}
-        assert set(status.values()) <= {200, 404}, status
+        moved = {route for route, code in status.items() if code == 302}
+        assert moved <= {ONLY_WITHOUT_LC5}, status
+        assert set(status.values()) <= {200, 302, 404}, status
         openable = [reverse(route) for route, _text in tabs if status[route] == 200]
         for route, _text in tabs:
             if status[route] == 200:

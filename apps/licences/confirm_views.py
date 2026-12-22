@@ -1,6 +1,8 @@
 """Llicències «pendents de confirmar» a l'administració (T-M06-24; RN-M06-24 i 26; CA-M06-29 i
 32; LC5): la llista, la confirmació en bloc de les d'any natural i posar o confirmar la data
-d'una. Sense LC5, «no trobat»: ho comprova el decorador i ho tornen a comprovar els serveis."""
+d'una. Sense LC5, «no trobat»: ho comprova el decorador i ho tornen a comprovar els serveis.
+ENC-028 (052): és la llista única; els registres de la fitxa (01) que encara no han passat al 06 hi
+surten a sota, només per a qui els pot confirmar (P19 i P4), i s'envien a la ruta del 01."""
 
 from collections import Counter
 
@@ -13,7 +15,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.models import ImportBatch
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.members import licences as member_licences
 
 from . import imports
 from .models import Licence
@@ -61,7 +64,16 @@ def unconfirmed_view(request):
             ) % {"count": count, "year": data["any"]})  # fmt: skip
             return redirect(URL, permanent=False)
     selected = {str(pk) for pk in form["llicencies"].value() or []}
-    context = {"form": form, "licences": licences, "selected": selected}
+    perms = request_permissions(request)
+    records = list(imports.records_to_confirm(request.user, perms))
+    context = {
+        "form": form,
+        "licences": licences,
+        "selected": selected,
+        "records": records,
+        "records_form": member_licences.BulkConfirmForm(initial={"year": years[0]}),
+        "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
+    }
     return render(request, "licences/unconfirmed.html", context)
 
 

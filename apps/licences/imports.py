@@ -11,7 +11,9 @@
 - `confirm_expiry(licence, expires_on, actor)`: la secretaria hi posa la data (CA-M06-29); puja
   la `version` i la comprovació diària (054) la porta al 01.
 - `unconfirmed(actor)` i `confirm_in_bulk(ids, year, actor)`: la llista de pendents i la
-  confirmació en bloc de les d'any natural (RN-M06-26, CA-M06-32).
+  confirmació en bloc de les d'any natural (RN-M06-26, CA-M06-32). `records_to_confirm(actor)`: els
+  registres de la fitxa que encara no hi han passat, a la mateixa llista (ENC-028);
+  `to_confirm_count(actor)`, la xifra de totes dues.
 - `undo(batch, actor, reason)`: desfà el lot si cap llicència no ha canviat des de llavors: les
   esborra (no tenen cap càrrec ni moviment) i el 01 en deslliga les files. Res del 01 s'esborra.
 Confirmar i desfer porten motiu, al registre d'activitat (ENC-012). Només l'administrador (LC11).
@@ -34,6 +36,7 @@ from apps.core import audit
 from apps.core import imports as core_imports
 from apps.core.models import ImportBatch
 from apps.core.permissions import has_perm
+from apps.members import licences as record_licences
 from apps.members.licence_copy import detach_licence_copies
 from apps.members.services import licence_records
 
@@ -229,6 +232,20 @@ def unconfirmed(actor):
         .select_related("person", "licence_type")
         .order_by("person__last_name", "person__first_name", "pk")
     )
+
+
+def records_to_confirm(actor, permissions=None):
+    """ENC-028: els registres de la fitxa (01) sense caducitat que encara no són llicències, per a
+    qui els pot confirmar (P19 i P4); la resta, cap."""
+    records = record_licences.pending_records(actor)
+    return records if record_licences.can_manage(actor, permissions) else records.none()
+
+
+def to_confirm_count(actor) -> int:
+    """La xifra de la llista única «Per confirmar»: les mateixes files que ensenya. Sense LC5, 0."""
+    if not has_perm(actor, CONFIRM_EXPIRY_PERMISSION, write=True):
+        return 0
+    return unconfirmed(actor).count() + records_to_confirm(actor).count()
 
 
 def allowed_years(today=None) -> tuple[int, int]:

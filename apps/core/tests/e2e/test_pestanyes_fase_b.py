@@ -6,6 +6,7 @@ sol·licituds» i «Llicències»; Cobraments: «Remeses i retornats» i «Manda
 import re
 
 import pytest
+from django.urls import reverse
 from playwright.sync_api import expect
 
 from .conftest import login_admin, make_admin, menu_entry
@@ -43,14 +44,13 @@ def test_the_requests_tabs_are_three_whole_pages(page, live_server, texts, revie
     review("pestanyes-alta-presencial")
 
 
-def test_the_licence_tabs_are_three_whole_pages(page, live_server, texts, review):
-    """T-DX-331: «Llicències» (el llistat, les per confirmar del 06 i les de la fitxa del 01)."""
+def test_the_licence_tabs_are_two_whole_pages(page, live_server, texts, review):
+    """T-DX-331: «Llicències» (el llistat i les per confirmar). ENC-028: els registres de la fitxa
+    (01) són a la mateixa llista, i l'adreça antiga hi porta."""
     admin = make_admin("admin.faseb", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     menu_entry(page, "Llicències").click()
-    expect(strip(page).get_by_role("link")).to_have_text(
-        ["Llistat", "Per confirmar", "Registres de la fitxa"]
-    )
+    expect(strip(page).get_by_role("link")).to_have_text(["Llistat", "Per confirmar"])
     expect(strip(page).locator('[aria-current="page"]')).to_have_text("Llistat")
     review("pestanyes-llicencies")
 
@@ -59,13 +59,11 @@ def test_the_licence_tabs_are_three_whole_pages(page, live_server, texts, review
     expect(strip(page).locator('[aria-current="page"]')).to_have_text("Per confirmar")
     review("pestanyes-llicencies-confirmar")
 
-    strip(page).get_by_role("link", name="Registres de la fitxa").click()
-    expect(page).to_have_title(re.compile("^Llicències per confirmar \\(fitxa\\)"))
-    expect(strip(page).locator('[aria-current="page"]')).to_have_text("Registres de la fitxa")
+    page.goto(f"{live_server.url}{reverse('administration:licence_bulk_confirm')}")
+    expect(page).to_have_title(re.compile("^Llicències per confirmar ·"))
     expect(page.locator("#barra-lateral").locator('a[aria-current="page"]')).to_have_text(
         "Llicències"
     )
-    review("pestanyes-llicencies-fitxa")
 
 
 def test_the_strip_is_reachable_with_the_keyboard(page, live_server, texts):
