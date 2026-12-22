@@ -584,6 +584,13 @@ MAP = {
         "apps/equipment/views_imports.py",
         "templates/equipment/load.html",
     ),
+    "test_tipus_material.py": (
+        "apps/equipment/kinds.py",
+        "apps/equipment/needs.py",
+        "apps/equipment/views_kinds.py",
+        "templates/equipment/type.html",
+        "templates/equipment/types.html",
+    ),
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",
         "templates/activities/environment_results.html",

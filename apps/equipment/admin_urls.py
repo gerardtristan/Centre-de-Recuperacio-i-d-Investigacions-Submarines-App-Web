@@ -9,6 +9,7 @@ from . import (
     views_centres,
     views_imports,
     views_inventory,
+    views_kinds,
     views_rentals,
     views_reviews,
     views_typical,
@@ -32,6 +33,8 @@ urlpatterns = [
         views_imports.undo_view,
         name="equipment_load_undo",
     ),  # T-M03-17
+    path("material/tipus/", views_kinds.types_view, name="equipment_types"),  # ENC-039
+    path("material/tipus/<int:type_id>/", views_kinds.type_view, name="equipment_type"),
     path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
     path(
         "material/assignacions/",
