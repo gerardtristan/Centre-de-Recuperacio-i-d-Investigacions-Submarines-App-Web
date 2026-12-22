@@ -12,7 +12,7 @@ from apps.activities import catalogue, filings
 from apps.activities.models import CertificationAgency
 from apps.activities.tests.helpers import a_member
 from apps.activities.tests.test_filings import padi_cert
-from apps.core.models import LegalText
+from apps.core.models import ErasureRequest, LegalText
 from apps.members.fee_rules import local_today
 from apps.members.models import Member
 from apps.members.tests.test_admissions import a_person, a_request
@@ -161,3 +161,19 @@ def test_the_treasurer_has_the_candidates_to_unpaid(page, live_server, transacti
     expect(page.get_by_text("Candidat a impagat", exact=False).first).to_be_visible()
     expect(page.get_by_role("rowheader")).to_have_count(2)
     review("quotes-candidats")
+
+
+def test_the_administrator_has_the_gdpr_requests(page, live_server, transactional_db, review):
+    """T-DX-346 (MAN-33): la xifra porta a les sol·licituds pendents, ressaltades."""
+    administrator = make_admin("administracio.rgpd", "administrator")
+    ErasureRequest.objects.create(
+        person=a_person("Pendent", "Esborrat"), requested_by=administrator
+    )
+    login_admin(page, live_server.url, administrator.login)
+    link = tray(page).get_by_role("link", name="RGPD")
+    expect(link).to_have_text("1 sol·licitud RGPD pendent")
+    review("inici-administrador")
+    link.click()
+    expect(page).to_have_url(re.compile(r"/rgpd/#pendents-titol$"))
+    expect(page.get_by_role("rowheader").or_(page.locator("td.cel-nom")).first).to_be_visible()
+    review("rgpd-pendents")

@@ -8,11 +8,12 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.activities import filings
 from apps.activities.tests.helpers import a_member
 from apps.activities.tests.test_filings import levels, padi_cert  # noqa: F401 (fixture)
-from apps.core.models import LegalText, Role
+from apps.core.models import ErasureRequest, LegalText, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.members.fee_rules import local_today
@@ -126,10 +127,31 @@ def test_a_role_without_a_queue_keeps_the_home_of_before(make_admin):  # noqa: F
     assert 'class="graella-targetes inici-admin"' in page
 
 
-def test_the_administrator_keeps_the_cards_and_the_payment_counters_of_before(make_admin):  # noqa: F811
-    page = home(make_admin(R.ADMINISTRATOR))
-    assert 'id="cua-de-feina"' in page
-    assert 'class="graella-targetes inici-admin"' in page
+def test_the_administrator_sees_the_gdpr_requests_and_the_contact_messages(make_admin):  # noqa: F811
+    """T-DX-346 (MAN-33): la xifra és la de la llista de pendents; les resoltes no compten."""
+    administrator = make_admin(R.ADMINISTRATOR)
+    ErasureRequest.objects.create(
+        person=a_person("Pendent", "Esborrat"), requested_by=administrator
+    )
+    ErasureRequest.objects.create(
+        person=a_person("Resolta", "Esborrat"),
+        requested_by=administrator,
+        status=ErasureRequest.Status.REJECTED,
+        rejection_reason="Motiu inventat",
+        resolved_by=administrator,
+        resolved_at=timezone.now(),
+    )
+    message = a_message()
+    # Cada compte veu els motius del seu rol: sense, la xifra no hi és, com a la llista.
+    assert "missatge de contacte nou" not in queue(administrator)
+    message.reason.roles.add(Role.objects.get(code=R.ADMINISTRATOR))
+    found = queue(administrator)
+    gdpr = reverse("administration:gdpr_requests") + "#pendents-titol"
+    assert found["sol·licitud RGPD pendent"] == (1, gdpr)
+    assert found["missatge de contacte nou"] == (1, reverse("administration:website_contact"))
+    listed = admin_client(administrator).get(reverse("administration:gdpr_requests"))
+    assert len(listed.context["pending"]) == 1
+    assert "sol·licitud RGPD pendent" not in queue(make_admin(R.SECRETARY))  # sense M11
 
 
 def test_the_secretary_sees_the_pending_homologations(levels, make_admin):  # noqa: F811
