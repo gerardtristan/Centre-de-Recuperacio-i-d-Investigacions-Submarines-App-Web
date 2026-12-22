@@ -1198,6 +1198,7 @@ MAP = {
         "templates/core/gdpr_*.html",
         "templates/members/personal_erase.html",
         "templates/members/personal_profile.html",
+        "apps/accounts/work_queue.py",
     ),
     "test_sessio_caducada_081.py": ("templates/accounts/session_expired.html",),
     "test_exempcio_040.py": (
