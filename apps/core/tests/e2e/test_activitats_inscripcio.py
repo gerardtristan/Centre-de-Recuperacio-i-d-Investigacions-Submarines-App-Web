@@ -20,6 +20,7 @@ from apps.core.models import LegalText
 from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
+from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
 
@@ -102,6 +103,54 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     expect(section.get_by_text("com a mínim 18 anys el dia que comença").first).to_be_visible()
     review("inscripcio-presencial-massa-jove")
     assert not Enrolment.objects.filter(activity=young).exists()
+
+
+def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
+    page, live_server, transactional_db, review
+):
+    """ENC-025 (P-1052 B, decisió 128): el web només diu que es contacti amb el club; el taulell
+    l'inscriu amb el representant."""
+    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = services.create_outing(
+        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        title="Bateig inventat", starts_on=datetime.date(2027, 6, 14),
+        ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
+        registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
+        price_member_cents=4500, price_non_member_cents=6000, open_to_non_members=True,
+        meeting_point="Port inventat", place=catalogue.create_place(by=manager, name="Cala"),
+    )  # fmt: skip
+    states.publish(outing, by=manager)
+    account = a_personal_account()
+    account.set_password(PASSWORD)
+    account.save()
+    login_personal(page, live_server.url, account)
+    page.goto(f"{live_server.url}{reverse('activities:member_enrol', args=[outing.pk])}")
+    page.get_by_label("Data de naixement").fill("2016-05-01")
+    page.get_by_role("button", name="Inscriu-me").click()
+    expect(page.get_by_text("Posa't en contacte amb el club").first).to_be_visible()
+    review("menor-web")
+    assert not Enrolment.objects.exists()
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
+    name = "Inscripció presencial d'un convidat"
+    section = page.locator("section", has=page.get_by_role("heading", name=name))
+    section.get_by_label("Nom", exact=True).fill("Nil")
+    section.get_by_label("Cognoms", exact=True).fill("Petit Inventat")
+    section.get_by_label("Data de naixement").fill("2016-05-01")
+    section.get_by_label("Ha llegit i accepta la política de privacitat").check()
+    section.get_by_role("button", name="Inscriu el convidat").click()
+    section.get_by_label("Nom i cognoms del representant").fill("Montse Representant Inventada")
+    review("menor-taulell")
+    section.get_by_label("Correu electrònic del representant").fill("montse@example.org")
+    section.get_by_label("Telèfon del representant").fill("600000001")
+    section.get_by_label("El pare, la mare o el tutor legal autoritza").check()
+    section.get_by_role("button", name="Inscriu el convidat").click()
+    expect(page.get_by_text("Inscripció feta.")).to_be_visible()
+    row = Enrolment.objects.get()
+    assert row.guardian.email == "montse@example.org"
 
 
 def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactional_db, review):

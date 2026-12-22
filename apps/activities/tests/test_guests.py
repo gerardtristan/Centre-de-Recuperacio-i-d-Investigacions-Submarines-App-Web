@@ -228,11 +228,15 @@ def test_t_m02_63_the_birth_date_is_required_without_a_minimum_age_too(
     assert not Enrolment.objects.exists() and not Person.objects.filter(origin="guest").exists()
 
 
-def test_t_m02_63_without_a_minimum_age_any_valid_date_is_accepted(manager):
+def test_t_m02_63_without_a_minimum_age_a_guest_enrols_from_14(manager):
+    """Al web, des del dia que fa 14 anys (P-1052 B, decisió 128); abans, qualsevol data."""
     outing = an_open_outing(manager, open_to_non_members=True)
-    today = timezone.localdate()
-    row = guests.enrol_guest(outing, data(birth_date=today), now=NOW)  # avui encara no és futura
-    assert row.person.birth_date == today
+    today = timezone.localdate()  # el dia 28 com a molt, per si avui és 29 de febrer
+    has_14 = datetime.date(today.year - 14, today.month, min(today.day, 28))
+    assert guests.enrol_guest(outing, data(birth_date=has_14)).person.birth_date == has_14
+    younger = has_14 + datetime.timedelta(days=4)
+    with pytest.raises(enrolment.GuardianNeeded):
+        guests.enrol_guest(outing, data(birth_date=younger, contact_email="b@example.org"))
 
 
 @pytest.mark.parametrize(

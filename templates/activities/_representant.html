@@ -1,0 +1,7 @@
+{% load i18n %}
+{# ENC-025 (P-1052 B, decisió 128; RN-M02-35): el representant d'un convidat menor de 14 anys. Paràmetre: fields (els camps de `GuardianForm`). El mínim: nom, correu, telèfon i l'autorització; cap document ni cap dada de salut. #}
+<fieldset class="representant">
+  <legend>{% translate "Pare, mare o tutor legal" %}</legend>
+  <p class="text-2">{% translate "Qui té menys de 14 anys i no és soci necessita un representant que l'autoritzi. Els correus d'aquesta inscripció aniran al correu del representant. No demanis cap document ni cap dada de salut." %}</p>
+  {% for field in fields %}{% include "accounts/_camp.html" %}{% endfor %}
+</fieldset>

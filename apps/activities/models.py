@@ -1216,6 +1216,31 @@ class Attendance(models.Model):
         return f"{self.enrolment_id} · {self.present}"
 
 
+class EnrolmentGuardian(models.Model):
+    """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
+    l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
+    document ni cap dada de salut. Els camps només són buits després de l'esborrat RGPD."""
+
+    enrolment = models.OneToOneField(
+        Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")
+    )
+    name = models.CharField(_("nom i cognoms del representant"), max_length=200, blank=True)
+    email = models.EmailField(_("correu del representant"), blank=True)
+    phone = models.CharField(_("telèfon del representant"), max_length=30, blank=True)
+    authorised_at = models.DateTimeField(_("autorització registrada el"))
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("registrada per"),
+    )  # fmt: skip
+
+    class Meta:
+        verbose_name = _("representant d'un convidat menor")
+        verbose_name_plural = _("representants de convidats menors")
+
+    def __str__(self):
+        return str(self.enrolment_id)
+
+
 class ReminderSent(AppendOnlyModel):
     """Avís enviat a un inscrit (T-M02-21; RN-M02-19). Només INSERT: la fila i el correu van junts,
     i la restricció única fa que la tasca diària no torni a enviar el mateix avís (una sessió d'un

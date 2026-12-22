@@ -39,7 +39,14 @@ from .. import (
     sessions,
     states,
 )
-from ..forms import ActivityForm, BlockForm, GuestEnrolmentForm, MaterialCostForm, SessionForm
+from ..forms import (
+    ActivityForm,
+    BlockForm,
+    GuardianForm,
+    GuestEnrolmentForm,
+    MaterialCostForm,
+    SessionForm,
+)
 from ..models import Activity, SpecialitiesRule
 from ..permissions import (
     CATALOGUE,
@@ -335,6 +342,8 @@ def _detail(
     session_form=None,
     block_form=None,
     desk_person_error="",
+    desk_person_guardian=None,
+    desk_person_chosen=None,
 ):
     without_instructor = set(
         sessions.sessions_without_instructor(timezone.now())
@@ -387,6 +396,8 @@ def _detail(
         # l'activitat és només per a socis); el servei torna a comprovar el permís i l'id.
         "desk_person": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
         "desk_person_error": desk_person_error,
+        "desk_person_guardian": desk_person_guardian,  # ENC-025
+        "desk_person_chosen": desk_person_chosen,
         "state_actions": _state_actions(request, activity),
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
         "schedule_editable": editable,
@@ -443,7 +454,8 @@ def _enrol_at_desk(request, activity):
     if form.is_valid():
         try:
             guests.enrol_guest(activity, form.cleaned_data, by=request.user, request=request)
-            if form.cleaned_data.get(clients.FIELD):  # T-M07-36
+            # T-M07-36; un menor de 14 anys no hi té correu (ENC-025): no se li pot enviar res
+            if form.cleaned_data.get(clients.FIELD) and form.cleaned_data.get("contact_email"):
                 clients.object_to(form.cleaned_data["contact_email"])
         except ValidationError as error:
             form.add_error(None, error.messages[0])
@@ -454,11 +466,19 @@ def _enrol_at_desk(request, activity):
 
 
 def _enrol_existing(request, activity):
-    """ENC-013: la persona triada al selector. Sense AC5, «no trobat» (el servei)."""
+    """ENC-013: la persona triada al selector. Sense AC5, «no trobat» (el servei). ENC-025: si és
+    un convidat menor de 14 anys, el servei demana el representant i surten els seus camps."""
+    pk = request.POST.get("persona")
+    asked = "persona-guardian_name" in request.POST
+    form = GuardianForm(request.POST if asked else None, prefix="persona")
+    guardian = form.cleaned_data if asked and form.is_valid() else None
     try:
-        guests.enrol_existing(
-            activity, request.POST.get("persona"), by=request.user, request=request
-        )
+        guests.enrol_existing(activity, pk, by=request.user, guardian=guardian, request=request)
+    except enrolment.GuardianNeeded as error:
+        return _detail(
+            request, activity, desk_person_error=error.messages[0],
+            desk_person_guardian=form, desk_person_chosen=people.person_choice(pk),
+        )  # fmt: skip
     except ValidationError as error:
         return _detail(request, activity, desk_person_error=error.messages[0])
     messages.success(request, DESK_DONE)

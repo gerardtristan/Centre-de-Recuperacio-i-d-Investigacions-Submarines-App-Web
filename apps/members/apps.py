@@ -50,12 +50,13 @@ class MembersConfig(AppConfig):
         )
 
         # ENC-019 (RN-M01-78): els correus de la 00 a una persona sense compte (l'enllaç per
-        # pagar, la resposta a l'esborrat) segueixen la regla del destinatari del 01.
+        # pagar, la resposta a l'esborrat) segueixen la regla del destinatari del 01. ENC-025: també
+        # els d'un convidat; un menor de 14 anys sense representant registrat no en rep cap.
         from apps.core import mail
 
         from . import recipients
 
-        mail.register_recipient(recipients.for_core)
+        mail.register_recipient(recipients.email_for)
 
         core_privacy.register(
             "socis",

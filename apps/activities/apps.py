@@ -88,6 +88,13 @@ class ActivitiesConfig(AppConfig):
             notifications.on_confirmed, dispatch_uid="activities.notifications.confirmed"
         )
 
+        # ENC-025 (P-1052 B, decisió 128): els correus d'un convidat menor van al representant.
+        from apps.members import recipients
+
+        from . import guardians
+
+        recipients.register_guest_guardian(guardians.latest)
+
         core_privacy.register(
             "activitats",
             core_privacy.Module(
