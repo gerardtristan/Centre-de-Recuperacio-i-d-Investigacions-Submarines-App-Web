@@ -141,8 +141,8 @@ TRANSFER_REFERENCE_PREFIX = env("TRANSFER_REFERENCE_PREFIX", default="CRIS")
 CLUB_IBAN_TRANSFERENCIES = env("CLUB_IBAN_TRANSFERENCIES", default="")
 
 # Pantalles «En construcció» (T-DX-03; design-system §6.9): disseny i contingut d'exemple, sense
-# cap ruta que escrigui. Encès, les veu tothom (local i entorn de proves). Apagat (producció), només
-# els comptes d'administrador amb el permís core.under_construction.view (P-90, resposta C).
+# cap ruta que escrigui. Encès, les veu tothom (local). Apagat (servidor de proves i producció),
+# només els comptes d'administrador amb el permís core.under_construction.view (P-90, resposta C).
 SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=False)
 
 # Marca de versió al peu (T-DX-316; design-system §6.35): el commit curt i la data, perquè

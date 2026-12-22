@@ -976,3 +976,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [D-128](D-128.md) | Decisió 128: respostes del propietari del 22/12/2026 (P-1044 A, P-1045 B, P-1046 A, P-1050 B, P-1051 A, P-1052 B; també la P-1043 A) | 22/12/2026 18:37 | e457ae46 | Només documentació | [A comprovar] |
 | [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |
 | [ENC-026](ENC-026.md) | Tres avisos que no arribaven, a la safata «Avisos»: homologacions, textos legals i canvis de diners (ENC-026, MAN-37; P-1070, P-1071) | 22/12/2026 19:27 | f97495e1 | 8 unitàries noves i 2 e2e noves | [A comprovar] |
+| [ENC-031](ENC-031.md) | Les pantalles «En construcció» no es veuen al servidor de proves sense el permís (ENC-031, MAN-39; P-90) | 22/12/2026 19:26 | 68be7b5b | 1 unitària nova | [A comprovar] |
