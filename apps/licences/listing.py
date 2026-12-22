@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from django.http import Http404
 from django.utils import timezone
 
-from apps.core import business_settings
+from apps.core import business_settings, charges
 from apps.core.permissions import effective_permissions, has_perm
 
 from .models import Licence, ValidityRule
@@ -35,6 +35,7 @@ class LicenceRow:
     category: str | None  # només amb C6
     expires_on: datetime.date | None  # només amb C6
     federation_number: str | None  # només amb C6
+    payable_charge_id: int | None  # ENC-027: el càrrec pendent, només a qui el pot registrar a mà
 
 
 def expiring(days: int, today: datetime.date | None = None):
@@ -68,7 +69,7 @@ def licence_list(
     if expiring_within is not None:
         licences = expiring(expiring_within, today)
     else:
-        licences = Licence.objects.select_related("person", "licence_type").order_by(
+        licences = Licence.objects.select_related("person", "licence_type", "charge").order_by(
             "person__last_name", "person__first_name", "-expires_on", "pk"
         )
     if licence_type is not None:
@@ -92,6 +93,10 @@ def licence_list(
                 category=licence.licence_type.category if details else None,
                 expires_on=licence.expires_on if details and licence.expiry_confirmed else None,
                 federation_number=(licence.federation_number or None) if details else None,
+                payable_charge_id=licence.charge_id
+                if licence.charge
+                and charges.can_record_manual_payment(actor, licence.charge, permissions=perms)
+                else None,
             )
         )
     return rows

@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n vigencia %}
-{# T-M06-09 i T-M06-10 (vistes v1): llistat de llicències amb filtres i venciments (LC4), tramitar, deixar vigent i exportar per a la federació (LC5; RN-M06-11, CA-M06-10). Sense wireframe propi (T-M06-01): segueix les pantalles de la tresoreria. El número, la categoria i el venciment només amb el camp C6 (CA-M06-33); mai la data de naixement ni el document. Els botons només surten amb LC5, però no són el control: el servidor ho torna a comprovar. #}
+{# T-M06-09 i T-M06-10 (vistes v1): llistat de llicències amb filtres i venciments (LC4), tramitar, deixar vigent i exportar per a la federació (LC5; RN-M06-11, CA-M06-10). Sense wireframe propi (T-M06-01): segueix les pantalles de la tresoreria. El número, la categoria i el venciment només amb el camp C6 (CA-M06-33); mai la data de naixement ni el document. Els botons només surten amb LC5, però no són el control: el servidor ho torna a comprovar. ENC-027: «Registra un pagament a mà», només amb M14, a una llicència amb el càrrec pendent. #}
 {% block title %}{% translate "Llicències" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -44,7 +44,7 @@
           <th scope="col">{% translate "Caduca" %}</th>
           <th scope="col">{% translate "Número federatiu" %}</th>
         {% endif %}
-        {% if can_file or can_cancel %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+        {% if can_file or can_cancel or can_pay %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -65,7 +65,7 @@
             <td data-etiqueta="{% translate 'Caduca' %}"><div>{% if row.expires_on %}<time datetime="{{ row.expires_on|date:'Y-m-d' }}">{{ row.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Per confirmar" %}{% endif %}{% if row.status == "to_renew" %}{% vigencia row.expires_on "llicencia" %}{% endif %}</div></td>
             <td data-etiqueta="{% translate 'Número federatiu' %}">{% if row.federation_number %}<span class="codi">{{ row.federation_number }}</span>{% else %}—{% endif %}</td>
           {% endif %}
-          {% if can_file or can_cancel %}
+          {% if can_file or can_cancel or can_pay %}
             <td class="cel-accions">
               {% if can_file and row.status == "paid" %}
                 <form method="post" action="{% url 'administration:licences_file' row.licence_id %}" class="accions">
@@ -79,6 +79,7 @@
               {% if can_cancel and row.status == "requested" or can_cancel and row.status == "paid" or can_cancel and row.status == "filed" %}
                 <a class="boto boto-petit boto-text" href="{% url 'administration:licences_cancel' row.licence_id %}">{% translate "Cancel·la…" %}</a>
               {% endif %}
+              {% if row.payable_charge_id %}<a class="boto boto-petit boto-text" href="{% url 'administration:treasury_manual_payment' row.payable_charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> · {{ row.person_name }}</span></a>{% endif %}
             </td>
           {% endif %}
         </tr>

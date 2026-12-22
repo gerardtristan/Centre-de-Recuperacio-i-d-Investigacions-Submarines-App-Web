@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.core.charges import euros
+from apps.core.charges import can_record_manual_payment, euros
 from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.members import roster
 
@@ -60,7 +60,8 @@ def participants_view(request, pk):
     # Cada cel·la amb la seva capçalera: a 390 px la taula es llegeix per targetes (data-etiqueta).
     rows = [list(zip(headers, cells, strict=True)) for cells in rows]
     # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.
-    linked = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
+    perms = request_permissions(request)
+    linked = has_perm(request.user, roster.LIST, permissions=perms)
     links = [
         linked
         and pk
@@ -83,11 +84,18 @@ def participants_view(request, pk):
         else None
         for e in enrolments
     ]
+    # ENC-027: el pagament a mà del càrrec (M14); la ruta i el servei ho tornen a comprovar
+    pay_urls = [
+        reverse("administration:treasury_manual_payment", args=[e.charge_id])
+        if e.charge and can_record_manual_payment(request.user, e.charge, permissions=perms)
+        else None
+        for e in enrolments
+    ]
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, accept_urls, manage_urls, strict=True)),
-        "has_actions": any(accept_urls) or any(manage_urls),
+        "rows": list(zip(rows, links, accept_urls, manage_urls, pay_urls, strict=True)),
+        "has_actions": any(accept_urls) or any(manage_urls) or any(pay_urls),
     }
     return render(request, "activities/report_participants.html", context)
 

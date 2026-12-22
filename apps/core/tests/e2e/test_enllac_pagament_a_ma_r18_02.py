@@ -6,10 +6,14 @@ from datetime import date
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.activities.models import Enrolment
+from apps.activities.tests.helpers import an_outing
 from apps.core import audit, charges
-from apps.core.models import Person
+from apps.core.models import Department, Person
+from apps.licences.models import Licence, LicenceType
 from apps.members.models import AnnualFee
 from apps.members.tests.test_roster import make_member
 from apps.payments import attempts, processing
@@ -86,3 +90,48 @@ def test_without_m14_neither_list_has_the_link(page, live_server, transactional_
         expect(page.get_by_role("link", name=LINK)).to_have_count(0)
     response = page.goto(f"{live_server.url}{url}")
     assert response.status == 404
+
+
+def test_the_treasurer_opens_it_from_a_participant_and_from_a_licence(
+    page, live_server, transactional_db, review
+):
+    """ENC-027 (MAN-38): la fila d'una inscripció i la d'una llicència amb el càrrec pendent."""
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    guest = Person.objects.create(first_name="Núria", last_name="Prova Inventada", origin="guest")
+
+    def pending(kind, origin):
+        return charges.create_charge(
+            guest, kind=kind, amount_cents=4500, concept=f"Càrrec inventat ({origin})",
+            origin=origin, by=SYSTEM,
+            department=Department.objects.get(name=Department.GENERAL),
+        )  # fmt: skip
+
+    outing = an_outing(treasurer)
+    enrolment = Enrolment.objects.create(
+        activity=outing, person=guest, status=Enrolment.Status.PENDING_PAYMENT, channel="account",
+        price_kind="non_member", price_cents=4500, charge=pending("enrolment", "activities"),
+        created_at=timezone.now(),
+    )  # fmt: skip
+    annual = LicenceType.objects.create(
+        name="Anual (inventada)", category="amateur", validity_rule="calendar_year"
+    )
+    licence = Licence.objects.create(
+        person=guest, licence_type=annual, status=Licence.Status.REQUESTED, origin="club",
+        validity_rule=annual.validity_rule, price_kind="member", price_cents=4500,
+        starts_on=date(2027, 1, 1), expires_on=date(2027, 12, 31),
+        charge=pending("licence", "licences"),
+    )  # fmt: skip
+    login_admin(page, live_server.url, treasurer.login)
+    participants = reverse("administration:activity_participants", args=[outing.pk])
+    for path, row, name in (
+        (participants, enrolment, "participants-enllac"),
+        (reverse("administration:licences"), licence, "llicencies-enllac"),
+    ):
+        page.goto(f"{live_server.url}{path}")
+        link = page.get_by_role("link", name=LINK)
+        expect(link).to_have_count(1)
+        review(name)
+        link.click()
+        manual = reverse("administration:treasury_manual_payment", args=[row.charge_id])
+        expect(page).to_have_url(f"{live_server.url}{manual}")
+        expect(page.get_by_role("heading", name=LINK)).to_be_visible()
