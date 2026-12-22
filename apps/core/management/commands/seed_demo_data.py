@@ -44,12 +44,14 @@ from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
 from apps.activities import demo_rich_activities as activities_rich_activities
+from apps.activities import demo_year as activities_year
 from apps.activities import guests
 from apps.core import audit, charges, consents, demo_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
 from apps.equipment import demo_data as equipment_demo
+from apps.equipment import demo_year as equipment_year
 from apps.licences import demo_year as licences_year
 from apps.licences import services as licences
 from apps.licences import types as licence_types
@@ -79,6 +81,7 @@ ROLE_ACCOUNTS = [
 # Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
+    equipment_year.plan, activities_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
