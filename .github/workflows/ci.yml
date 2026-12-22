@@ -41,13 +41,6 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
       - run: python -m playwright install --with-deps chromium-headless-shell chromium
-      - name: Quines peticions fa el navegador tot sol
-        run: |
-          for canal in "" "--browser-channel chromium"; do
-            echo "=== NAVEGADOR «$canal»"; : > /tmp/peticions.log
-            pytest -q -p retard_sw -m e2e --reuse-db $canal apps/core/tests/e2e/test_prova127_favicon.py || true
-            cat /tmp/peticions.log
-          done
       - name: Abans
         run: bash prova127/passa.sh ABANS
       - name: Arreglo

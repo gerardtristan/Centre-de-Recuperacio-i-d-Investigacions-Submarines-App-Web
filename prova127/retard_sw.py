@@ -19,7 +19,7 @@ def process_request(self, request):
         end = time.time() + ESPERA
         while time.time() < end and Session.objects.filter(pk=key).exists():
             time.sleep(0.02)
-        time.sleep(0.2)  # la resposta de l'entrada, amb la galeta nova, arriba abans que aquesta
+        time.sleep(float(os.environ.get("RETARD_COLA", "0.2")))  # la resposta de l'entrada, amb la galeta nova, arriba abans que aquesta
     if CODI and request.method == "POST" and request.path.endswith("/entrar/codi/"):
         time.sleep(CODI)
     return original(self, request)
