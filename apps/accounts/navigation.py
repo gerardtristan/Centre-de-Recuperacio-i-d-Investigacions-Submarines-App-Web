@@ -261,7 +261,7 @@ ENTRIES = (
     (
         "administration:licence_bulk_confirm",
         _("Llicències per confirmar (fitxa)"),
-        ("administration:licences_import_m01",),  # ENC-012: el pas dels registres de la fitxa
+        (),  # ENC-028: només per a qui no té la llista única (`REPLACED_BY`)
     ),
     (
         "administration:licences",
@@ -276,7 +276,11 @@ ENTRIES = (
     (
         "administration:licences_unconfirmed",
         _("Llicències per confirmar"),
-        ("administration:licences_confirm",),
+        (
+            "administration:licences_confirm",
+            "administration:licences_import_m01",  # ENC-012: el pas dels registres de la fitxa
+            "administration:licence_bulk_confirm",  # ENC-028: un enviament amb errors
+        ),
     ),  # T-M06-24b; T-DX-331: pestanya «Per confirmar» de «Llicències»
     ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
     (
@@ -922,6 +926,11 @@ def _allowed(account, name, permissions) -> bool:
     )
 
 
+# ENC-028 (052): qui pot obrir la llista única del 06 (LC5) hi té també els registres de la fitxa;
+# l'entrada del 01 només surt a qui els pot confirmar i no té aquella llista.
+REPLACED_BY = {"administration:licence_bulk_confirm": "administration:licences_unconfirmed"}
+
+
 def _build(request) -> AdminNav | None:
     if not hasattr(request, "session") or not session_area_is_valid(request, AREA_ADMIN):
         return None
@@ -942,6 +951,7 @@ def _build(request) -> AdminNav | None:
         for name, label, children in ENTRIES
         if _allowed(account, name, permissions)
         and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
+        and not (name in REPLACED_BY and _allowed(account, REPLACED_BY[name], permissions))
     )
     return AdminNav(entries, account.get_username(), account.has_totp)
 

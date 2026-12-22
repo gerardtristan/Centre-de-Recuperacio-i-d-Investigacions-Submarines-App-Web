@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M06-24 (RN-M06-24 i 26; CA-M06-32; LC5): llicències del pas únic «pendents de confirmar». Les d'any natural sense data es confirmen en bloc al 31/12 de l'any triat; qualsevol, i les que el titular ha declarat, una a una amb «Confirma…». El servidor torna a comprovar el permís, que siguin pendents, la regla i les dates; tot o res, i cada una queda al registre d'activitat. Segueix la confirmació en bloc del 01 (T-M01-36). #}
+{# T-M06-24 (RN-M06-24 i 26; CA-M06-32; LC5): llicències del pas únic «pendents de confirmar». Les d'any natural sense data es confirmen en bloc al 31/12 de l'any triat; qualsevol, i les que el titular ha declarat, una a una amb «Confirma…». El servidor torna a comprovar el permís, que siguin pendents, la regla i les dates; tot o res, i cada una queda al registre d'activitat. Segueix la confirmació en bloc del 01 (T-M01-36). ENC-028 (052): és la llista única; mentre en quedin, a sota hi surten els registres de la fitxa que encara no han passat a llicències, només amb P19 i P4. #}
 {% block title %}{% translate "Llicències per confirmar" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -9,9 +9,10 @@
     <h1>{% translate "Llicències per confirmar" %}</h1>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
-  <p class="text-2">{% translate "Llicències passades dels registres de la fitxa del soci sense data de caducitat. Fins que no tenen data, no reben avisos ni compten com a vigents per a les activitats." %}</p>
+  <p class="text-2">{% translate "Llicències sense data de caducitat confirmada. Fins que no en tenen, no reben avisos ni compten com a vigents per a les activitats." %}</p>
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if licences %} class="es-pendent"{% endif %}><b>{{ licences|length }}</b><span>{% blocktranslate count n=licences|length %}llicència per confirmar{% plural %}llicències per confirmar{% endblocktranslate %}</span></li>
+    {% if records %}<li class="es-pendent"><b>{{ records|length }}</b><span>{% blocktranslate count n=records|length %}registre de la fitxa per confirmar{% plural %}registres de la fitxa per confirmar{% endblocktranslate %}</span></li>{% endif %}
   </ul>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
@@ -43,12 +44,17 @@
       {% with field=form.any %}{% include "accounts/_camp.html" %}{% endwith %}
       <p class="ajuda">{% translate "Cada llicència confirmada queda al registre d'activitat. Si alguna no es pot confirmar, no se'n confirma cap." %}</p>
       <div class="accions">
-        <button class="boto boto-principal" type="submit">{% translate "Confirma les seleccionades" %}</button>
-        <a class="boto boto-text" href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a>
+        <button class="boto boto-principal" type="submit">{% translate "Confirma les llicències seleccionades" %}</button>
       </div>
     </form>
   {% else %}
     <p>{% translate "No hi ha cap llicència pendent de confirmar." %}</p>
-    <p><a href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a></p>
+  {% endif %}
+  {% if records %}
+    <section id="registres-de-la-fitxa" aria-labelledby="registres-titol">
+      <h2 id="registres-titol">{% translate "Registres de la fitxa que encara no són llicències" %}</h2>
+      <p class="text-2">{% translate "Els que hi ha apuntats a la fitxa del soci (per exemple, els de Cluber) sense data de caducitat. Marca només els d'any natural: caducaran el 31/12 de l'any que triïs. Els altres, corregeix-los des de la fitxa del soci." %} {% if can_import %}<a href="{% url 'administration:licences_import_m01' %}">{% translate "Passa els registres de la fitxa a llicències" %}</a>{% else %}{% translate "Quan l'administrador els passi a llicències, sortiran a la taula de dalt." %}{% endif %}</p>
+      {% include "members/_licence_bulk_form.html" with form=records_form selected="" secondary=licences %}
+    </section>
   {% endif %}
 {% endblock %}

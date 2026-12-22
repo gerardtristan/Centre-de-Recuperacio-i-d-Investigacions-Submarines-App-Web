@@ -90,22 +90,9 @@ def profile_view(request):
     return _render_profile(request, form=form)
 
 
-def _render_profile(
-    request, *, form=None, declare_form=None, email_form=None, birth_date_form=None
-):
+def _render_profile(request, *, form=None, email_form=None, birth_date_form=None):
     person = request.user.person
     member = own_member(request)
-    records = []
-    for record in member.licence_records.order_by("-issued_on", "-id") if member else []:
-        # Només una caducitat desconeguda es pot declarar (RN-M01-77); el servei ho torna a
-        # comprovar. Un formulari enviat amb errors es mostra igualment, amb el motiu.
-        if declare_form is not None and declare_form.prefix == _prefix(record):
-            declare = declare_form
-        elif record.expires_on is None:
-            declare = licences.DeclareExpiryForm(prefix=_prefix(record))
-        else:
-            declare = None
-        records.append((record, declare))
     fixed_consents, optional_consents = own_consents(person)
     context = {
         "person": person,
@@ -116,7 +103,7 @@ def _render_profile(
         "optional_consents": optional_consents,
         "email_form": email_form or ChangeEmailForm(has_totp=request.user.has_totp),
         "requests": person.member_requests.order_by("-created_at", "-id"),
-        "licence_records": records,
+        "licence_records": member.licence_records.order_by("-issued_on", "-id") if member else [],
         # T-M01-22: l'exportació pròpia que encara es pot descarregar (7 dies, V-08).
         "export": privacy.live_export(person),
         # T-M01-35 (RN-M01-55): només si encara no té data; un cop desada, ja no s'ofereix.
@@ -275,15 +262,12 @@ def _profile_initial(person):
     return {name: getattr(person, name) for name in ProfileForm.base_fields}
 
 
-def _prefix(record):
-    return f"llicencia-{record.pk}"
-
-
 @never_cache
 @require_POST
 def declare_expiry_view(request, record_id):
     """El soci declara la caducitat desconeguda d'un registre seu (RN-M01-77, CA-M01-76). Un
-    d'un altre o un que no existeix: «no trobat» i registre, com el detall d'una quota."""
+    d'un altre o un que no existeix: «no trobat» i registre, com el detall d'una quota. El
+    formulari és a «La meva llicència» (ENC-028), i s'hi torna sempre, també amb un error."""
     record = (
         LicenceRecord.objects.select_related("member")
         .filter(pk=record_id, member__person=request.user.person)
@@ -298,7 +282,7 @@ def declare_expiry_view(request, record_id):
             request=request,
         )
         raise Http404
-    form = licences.DeclareExpiryForm(request.POST, prefix=_prefix(record))
+    form = licences.declare_form(record, request.POST)
     if form.is_valid():
         try:
             licences.declare_expiry(
@@ -310,8 +294,9 @@ def declare_expiry_view(request, record_id):
             messages.success(
                 request, _("Caducitat declarada. Queda pendent que la secretaria la confirmi.")
             )
-            return redirect("members:profile")
-    return _render_profile(request, declare_form=form)
+    for error in form.errors.get("expires_on", ()):
+        messages.error(request, error)
+    return redirect("licences:mine")
 
 
 def unpaid_charges(person):

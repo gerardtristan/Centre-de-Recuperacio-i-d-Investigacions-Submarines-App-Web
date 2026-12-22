@@ -247,6 +247,16 @@ ALREADY_KNOWN = _("Aquesta llicència ja té data de caducitat: no la pots decla
 IN_LICENCES = _("Aquesta llicència ja és al mòdul de llicències: declara-la a «La meva llicència».")
 
 
+def declarable(person):
+    """Els registres de la persona que encara pot declarar: sense caducitat i que no són al 06."""
+    return LicenceRecord.objects.filter(
+        member__person=person,
+        expires_on__isnull=True,
+        licence_ref__isnull=True,
+        cancelled_on__isnull=True,
+    ).order_by("-issued_on", "-pk")
+
+
 def declare_expiry(record, *, by, expires_on, request=None) -> None:
     """El soci declara la caducitat d'un registre seu que la té desconeguda. Es desa a
     `expires_on` amb la marca «declarada» fins que la secretaria la confirma a la fitxa. Un
@@ -279,6 +289,8 @@ def declare_expiry(record, *, by, expires_on, request=None) -> None:
 
 
 class DeclareExpiryForm(forms.Form):
+    """El de «La meva llicència» (06), l'únic lloc on el soci declara una caducitat (ENC-028)."""
+
     expires_on = forms.DateField(
         label=_("Declara la data de caducitat"),
         help_text=_("Quedarà «declarada per tu» fins que la secretaria la confirmi."),
@@ -289,6 +301,10 @@ class DeclareExpiryForm(forms.Form):
             "invalid": _("Escriu una data vàlida, per exemple 31/12/2027."),
         },
     )
+
+
+def declare_form(record, data=None) -> DeclareExpiryForm:
+    return DeclareExpiryForm(data, prefix=f"llicencia-{record.pk}")
 
 
 def _current_year() -> int:
@@ -313,29 +329,12 @@ class BulkConfirmForm(forms.Form):
             "invalid_pk_value": NOT_PENDING,
         },
     )
-    year = forms.IntegerField(
-        label=_("Any de caducitat"),
-        help_text=_(
-            "Les llicències seleccionades caducaran el 31/12 d'aquest any. Només pot ser "
-            "l'any actual o el següent."
-        ),
-    )
+    year = forms.TypedChoiceField(label=_("Caduquen el 31/12 de"), coerce=int)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        this_year, next_year = allowed_years()
-        self.fields["year"].min_value = this_year
-        self.fields["year"].max_value = next_year
-        self.fields["year"].widget.attrs.update({"min": this_year, "max": next_year})
-
-    def clean_year(self):
-        year = self.cleaned_data["year"]
-        if year not in allowed_years():
-            raise forms.ValidationError(
-                _("L'any de caducitat ha de ser %(this)s o %(next)s.")
-                % {"this": allowed_years()[0], "next": allowed_years()[1]}
-            )
-        return year
+        # Només aquest any o el següent (085); el servei ho torna a comprovar.
+        self.fields["year"].choices = [(year, year) for year in allowed_years()]
 
 
 class LicenceRecordForm(forms.Form):

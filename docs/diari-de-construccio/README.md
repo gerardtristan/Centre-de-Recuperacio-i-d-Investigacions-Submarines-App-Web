@@ -993,3 +993,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-030c](ENC-030c.md) | Cap bloc de la web que es pot afegir deixa de sortir | 22/12/2026 20:37 | b9cfb4ac | 12 unitàries + 1 e2e | [A comprovar] |
 | [ENC-030a](ENC-030a.md) | El llistat de subscriptors del butlletí i la seva exportació | 22/12/2026 20:41 | f03a7915 | 11 unitàries + 1 e2e | [A comprovar] |
 | [ENC-032a](ENC-032a.md) | Una llicència no queda pagada si el pagament s'ha anul·lat, l'avís del lloguer d'un menor va al representant i un doble clic a «Altres ingressos» fa un sol ingrés (ENC-032, primera part) | 22/12/2026 20:37 | 249aa251 | 10 unitàries noves i l'e2e ampliada | [A comprovar] |
+| [ENC-028](ENC-028.md) | Una sola llista de llicències per confirmar i un sol lloc per declarar-ne la caducitat (ENC-028, MAN-41; 052) | 22/12/2026 20:44 | 7e4149b6 | 1 unitària i 1 e2e noves; 7 fitxers de proves adaptats | [A comprovar] |

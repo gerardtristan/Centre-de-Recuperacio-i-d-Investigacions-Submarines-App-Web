@@ -33,6 +33,7 @@ from conftest import PASSWORD
 
 DECLARE = "members:declare_expiry"
 PROFILE = "members:profile"
+MINE = "licences:mine"  # ENC-028: l'únic lloc on el soci declara una caducitat
 CARD = "members:card"
 EDIT = "administration:licence_edit"
 DETAIL = "administration:member_detail"
@@ -71,9 +72,9 @@ def personal_client(account):
     return client
 
 
-def declare(client, record, value="2099-12-31"):
+def declare(client, record, value="2099-12-31", **extra):
     return client.post(
-        reverse(DECLARE, args=[record.pk]), {f"llicencia-{record.pk}-expires_on": value}
+        reverse(DECLARE, args=[record.pk]), {f"llicencia-{record.pk}-expires_on": value}, **extra
     )
 
 
@@ -224,7 +225,7 @@ class TestNotValidWhileDeclared:
         assert not form.is_valid()
         with pytest.raises(ValidationError):
             licences.confirm_in_bulk([record.pk], year=2026, by=secretary)
-        page = admin_client(secretary).get(reverse(BULK)).text
+        page = admin_client(secretary).get(reverse(BULK), follow=True).text
         assert f'value="{record.pk}"' not in page
 
     def test_declared_without_a_date_is_rejected_by_the_database(self, soci):
@@ -238,22 +239,29 @@ class TestNotValidWhileDeclared:
 
 @pytest.mark.django_db
 class TestDeclare:
-    def test_profile_offers_the_form_only_for_unknown_expiry(self, soci):
+    def test_my_licence_offers_the_form_only_for_unknown_expiry(self, soci):
         member, account = soci
         unknown = unknown_record(member)
         known = unknown_record(member, expires_on=datetime.date(2026, 12, 31))
         declared = unknown_record(member, expires_on=FUTURE, declared=True)
-        page = personal_client(account).get(reverse(PROFILE)).text
+        moved = unknown_record(member)  # ja és una llicència del 06: es declara a la seva fila
+        LicenceRecord.objects.filter(pk=moved.pk).update(licence_ref=999)
+        client = personal_client(account)
+        page = client.get(reverse(MINE)).text
         assert reverse(DECLARE, args=[unknown.pk]) in page
-        assert reverse(DECLARE, args=[known.pk]) not in page
-        assert reverse(DECLARE, args=[declared.pk]) not in page
+        for other in (known, declared, moved):
+            assert reverse(DECLARE, args=[other.pk]) not in page
+        # ENC-028: el perfil hi porta i no en té cap formulari propi.
+        profile = client.get(reverse(PROFILE)).text
+        assert reverse(DECLARE, args=[unknown.pk]) not in profile
+        assert f'<a href="{reverse(MINE)}">Declara la caducitat' in profile
 
     @pytest.mark.parametrize("declared", [False, True])
     def test_a_record_with_an_expiry_cannot_be_declared(self, soci, declared):
         member, account = soci
         record = unknown_record(member, expires_on=datetime.date(2026, 12, 31), declared=declared)
-        response = declare(personal_client(account), record, "2030-12-31")
-        assert response.status_code == 200
+        response = declare(personal_client(account), record, "2030-12-31", follow=True)
+        assert response.redirect_chain == [(reverse(MINE), 302)]
         assert "ja té data de caducitat" in response.text
         record.refresh_from_db()
         assert record.expires_on == datetime.date(2026, 12, 31)
@@ -262,8 +270,8 @@ class TestDeclare:
     def test_date_before_the_issue_date_is_rejected(self, soci):
         member, account = soci
         record = unknown_record(member)
-        response = declare(personal_client(account), record, "2026-02-28")
-        assert response.status_code == 200
+        response = declare(personal_client(account), record, "2026-02-28", follow=True)
+        assert response.redirect_chain == [(reverse(MINE), 302)]
         assert "no pot ser anterior a la data" in response.text
         record.refresh_from_db()
         assert record.expires_on is None and not record.expiry_declared
@@ -272,7 +280,8 @@ class TestDeclare:
     def test_missing_or_invalid_date_is_rejected(self, soci, value):
         member, account = soci
         record = unknown_record(member)
-        assert declare(personal_client(account), record, value).status_code == 200
+        response = declare(personal_client(account), record, value, follow=True)
+        assert 'class="avis avis-error" role="alert"' in response.text
         record.refresh_from_db()
         assert record.expires_on is None
 
@@ -320,9 +329,15 @@ class TestDeclare:
 @pytest.mark.django_db
 class TestBulkLink:
     def test_ca_m01_80_link_with_p19_and_p4(self, secretary):
-        # T-DX-331: la confirmació en bloc és una pestanya de «Llicències», no una entrada del menú.
+        """T-DX-331: és una pestanya de «Llicències», no una entrada del menú. ENC-028: amb LC5,
+        la de la llista única del 06, i l'adreça d'aquí hi porta; sense LC5, la d'aquí."""
+        client, single = admin_client(secretary), reverse("administration:licences_unconfirmed")
+        page = client.get(reverse("administration:licences")).text
+        assert single in page and reverse(BULK) not in page
+        assert client.get(reverse(BULK)).url.startswith(single)
+        remove_permission("secretary", "licences.file")
         page = admin_client(secretary).get(reverse("administration:licences")).text
-        assert reverse(BULK) in page
+        assert reverse(BULK) in page and single not in page
 
     @pytest.mark.parametrize("role", ["treasurer", "president", "courses_manager"])
     def test_ca_m01_80_no_link_and_denied_without_p19(self, make_admin, role):  # noqa: F811

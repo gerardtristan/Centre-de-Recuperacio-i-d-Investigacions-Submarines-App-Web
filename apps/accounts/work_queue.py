@@ -126,8 +126,9 @@ def sources() -> dict[str, Source]:
         "licences": Source(
             "administration:licences_unconfirmed",
             ngettext_lazy("llicència per confirmar", "llicències per confirmar", "n"),
-            lambda account: licence_imports.unconfirmed(account).count(),
+            licence_imports.to_confirm_count,  # ENC-028: també els registres de la fitxa
         ),
+        # ENC-028: només sense LC5; amb LC5, la seva entrada no hi és i compten a «licences»
         "record_licences": Source(
             "administration:licence_bulk_confirm",
             ngettext_lazy(

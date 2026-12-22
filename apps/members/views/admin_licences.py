@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
@@ -16,10 +17,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.models import Person
-from apps.core.permissions import permission_required, request_permissions
+from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.members import licences
 from apps.members.models import LicenceRecord, Member
 from apps.members.services import OwnMemberChange
+
+LICENCES_FILE = "licences.file"  # LC5: el codi, sense importar el 06 (052)
 
 
 def _member(request, pk):
@@ -104,9 +107,16 @@ def licence_edit_view(request, pk, record_pk):
 @permission_required(licences.MANAGE, write=True)
 @require_http_methods(["GET", "POST"])
 def licence_bulk_confirm_view(request):
-    """Confirmació en bloc de les caducitats d'any natural pendents (T-M01-36; RN-M01-56)."""
-    if not licences.can_manage(request.user, request_permissions(request)):
+    """Confirmació en bloc de les caducitats d'any natural pendents (T-M01-36; RN-M01-56).
+    ENC-028 (052): qui té LC5 les veu a la llista única del 06, amb aquest mateix formulari; la
+    pàgina d'aquí queda per a un enviament amb errors i per a un compte sense LC5."""
+    perms = request_permissions(request)
+    if not licences.can_manage(request.user, perms):
         raise Http404  # RN-RP-21: també P4
+    if request.method == "GET" and has_perm(
+        request.user, LICENCES_FILE, write=True, permissions=perms
+    ):
+        return redirect(f"{reverse('administration:licences_unconfirmed')}#registres-de-la-fitxa")
     if request.method == "POST":
         form = licences.BulkConfirmForm(request.POST)
         if form.is_valid():

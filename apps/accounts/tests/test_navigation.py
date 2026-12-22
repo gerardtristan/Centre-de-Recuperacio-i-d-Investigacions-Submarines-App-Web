@@ -21,6 +21,7 @@ from django.urls import reverse
 
 from apps.accounts.navigation import (
     ENTRIES,
+    REPLACED_BY,
     SOLTS,
     SWITCHES,
     TAB_SETS,
@@ -112,7 +113,11 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
     for name in ENTRY_NAMES:
         assert (reverse(name) in shown) == in_menu[name], name
         reachable = allowed[name] if name in NOTICE_WHEN_OFF else declared[name]
-        assert client.get(reverse(name)).status_code == (200 if reachable else 404), name
+        response = client.get(reverse(name))
+        if reachable and declared.get(REPLACED_BY.get(name)):  # ENC-028: porta a la llista única
+            assert response.status_code == 302, name
+        else:
+            assert response.status_code == (200 if reachable else 404), name
     assert set(shown) <= {reverse(name) for name in ENTRY_NAMES}
 
 
@@ -159,7 +164,7 @@ def test_every_admin_screen_carries_the_menu_the_account_and_the_logout(login_as
     }
     for name in ENTRY_NAMES:
         for url in filter(None, [reverse(name), children.get(name)]):
-            response = client.get(url)
+            response = client.get(url, follow=name in REPLACED_BY)  # ENC-028: a la llista única
             assert response.status_code == 200, url
             html = sidebar(response)
             # T-DX-331: les pestanyes d'un conjunt són una sola entrada del menú

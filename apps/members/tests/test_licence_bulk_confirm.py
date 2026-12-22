@@ -6,6 +6,7 @@ declaració del soci (segona meitat de CA-M01-44) no és en aquesta branca. Nom�
 """
 
 import datetime
+import re
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -132,13 +133,14 @@ class TestList:
         Person.objects.filter(pk=gone.member.person_id).update(
             status=Person.Status.ANONYMISED, anonymous_ref="A-0001"
         )
-        page = admin_client(secretary).get(reverse(URL)).content.decode()
+        page = admin_client(secretary).get(reverse(URL), follow=True).content.decode()
         assert f'value="{open_record.pk}"' in page
         assert f'value="{known.pk}"' not in page
         assert f'value="{gone.pk}"' not in page
         assert f'value="{timezone.localdate().year}"' in page  # any proposat: l'actual
 
     def test_empty_list(self, secretary):
+        remove_permission("secretary", "licences.file")  # sense LC5, la pàgina del 01
         page = main_of(admin_client(secretary).get(reverse(URL)).content.decode())
         assert "No hi ha cap registre de llicència pendent de confirmar." in page
         assert 'method="post"' not in page
@@ -150,7 +152,7 @@ class TestPermissions:
     def test_managers_open_and_confirm(self, make_admin, role):  # noqa: F811
         (record,) = pending(1)
         client = admin_client(make_admin(role))
-        assert client.get(reverse(URL)).status_code == 200
+        assert client.get(reverse(URL), follow=True).status_code == 200
         client.post(reverse(URL), {"records": [record.pk], "year": "2026"})
         record.refresh_from_db()
         assert record.expires_on == END_2026
@@ -205,7 +207,7 @@ class TestOwnMember:
     def test_own_record_is_not_listed(self, make_admin):  # noqa: F811
         own_record, other = pending(2)
         own = make_admin("secretary", person=own_record.member.person)
-        page = admin_client(own).get(reverse(URL)).content.decode()
+        page = admin_client(own).get(reverse(URL), follow=True).content.decode()
         assert f'value="{own_record.pk}"' not in page
         assert f'value="{other.pk}"' in page
 
@@ -334,8 +336,8 @@ class TestYearLimit085:
     def test_the_form_says_which_years_and_rejects_the_rest(self, secretary):
         (record,) = pending(1)
         client = admin_client(secretary)
-        page = client.get(reverse(URL)).content.decode()
-        assert 'min="2026"' in page and 'max="2027"' in page
+        page = client.get(reverse(URL), follow=True).content.decode()
+        assert re.findall(r'<option value="(\d{4})"', page) == ["2026", "2027"]
         response = client.post(reverse(URL), {"records": [record.pk], "year": "2062"})
         assert response.status_code == 200
         record.refresh_from_db()

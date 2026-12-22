@@ -6370,7 +6370,7 @@ Aprovada el 29/10/2026. **No canvia cap regla aprovada** del 06, excepte el càl
 
 | ID | Regla |
 |---|---|
-| RN-M06-26 | **Confirmació de les llicències «pendents de confirmar»** (RN-M06-24): la secretaria pot confirmar **en bloc** les d'any natural (selecciona les pendents i en fixa la caducitat al 31/12 de l'any que tria), i el soci pot **declarar** la caducitat de la seva al perfil; la declaració queda pendent fins que la secretaria la confirma. Cada confirmació puja la `version` i la comprovació diària (054) la porta al 01. Mentre no es confirma, cap avís |
+| RN-M06-26 | **Confirmació de les llicències «pendents de confirmar»** (RN-M06-24): la secretaria pot confirmar **en bloc** les d'any natural (selecciona les pendents i en fixa la caducitat al 31/12 de l'any que tria), i el soci pot **declarar** la caducitat de la seva a «La meva llicència»; la declaració queda pendent fins que la secretaria la confirma. Mentre quedin registres de la fitxa (01) sense passar al 06, surten a la mateixa llista i es declaren al mateix lloc (ENC-028). Cada confirmació puja la `version` i la comprovació diària (054) la porta al 01. Mentre no es confirma, cap avís |
 
 - **CA-M06-32** Donat vint llicències d'any natural «pendents de confirmar», quan la secretaria en confirma quinze en bloc per a l'any 2026, llavors aquestes quinze caduquen el 31/12/2026, comencen a rebre els avisos i el 01 en té la data l'endemà com a molt tard; les altres cinc no canvien.
 
