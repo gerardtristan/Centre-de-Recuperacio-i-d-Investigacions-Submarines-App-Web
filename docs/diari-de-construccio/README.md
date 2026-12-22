@@ -1004,3 +1004,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-035](ENC-035.md) | L'avís de marge baix i els dels terminis dels ajuts arriben també a la safata «Avisos», encara que el compte no tingui correu (MAN-47) | 22/12/2026 21:40 | c79a4acb | 7 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-037](ENC-037.md) | Generar o enviar la justificació d'un ajut sense cap despesa demana marcar una casella, i queda al registre (MAN-49; P-1084) | 22/12/2026 21:49 | de126a3d | 6 unitàries noves i 1 e2e nova | [A comprovar] |
 | [T-DX-348](T-DX-348.md) | Taules i filtres: mots sencers, camps sense estirar i accions separades | 22/12/2026 21:42 | 449ee605 | 3 e2e noves | [A comprovar] |
+| [ENC-035b](ENC-035b.md) | Una despesa fora del paquet de justificació, una d'anul·lada o un document il·legible surten també a la safata «Avisos» (MAN-47, segona part) | 22/12/2026 21:52 | 7e4988a0 | 3 unitàries noves i 1 e2e ampliada | [A comprovar] |
