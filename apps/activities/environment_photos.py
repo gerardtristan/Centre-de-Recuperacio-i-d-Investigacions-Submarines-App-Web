@@ -144,8 +144,8 @@ def mark_publishable(photo, *, by, request=None) -> EnvironmentalPhoto:
             _("Hi surten menors d'edat: cal dir quines persones hi surten i que totes tinguin el "
               "consentiment d'imatges registrat.")
             if photo.shows_minors
-            else _("Hi surten persones i no hi ha el seu consentiment, o la foto no diu si hi surten "
-                   "menors d'edat.")
+            else _("Hi surten persones i no hi ha el seu consentiment, o la foto no diu si hi "
+                   "surten menors d'edat.")
         )  # fmt: skip
     if not photo.publishable:
         photo.publishable = True
