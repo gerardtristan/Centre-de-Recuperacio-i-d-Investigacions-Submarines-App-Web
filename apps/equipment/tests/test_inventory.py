@@ -42,6 +42,22 @@ def test_alta_amb_el_codi_seguent_i_la_mida_del_tipus(manager):
     assert inventory.history(first).first().action == inventory.ITEM_CREATED
 
 
+def test_el_codi_automatic_compta_els_mat_escrits_a_ma(manager):
+    """ENC-034: «mat-0041» i «MAT-0041» serien la mateixa etiqueta."""
+    tank(manager, code="mat-0041")
+    assert inventory.next_code() == "MAT-0042"
+    with pytest.raises(ValidationError):
+        tank(manager, code="MAT-0041")
+
+
+def test_un_codi_mat_enorme_no_espatlla_la_numeracio(manager):
+    """ENC-034: després de «MAT-9999999999999999», el següent no cabria i no es podria donar d'alta
+    cap peça més sense escriure'n el codi."""
+    with pytest.raises(ValidationError):
+        tank(manager, code="MAT-9999999999999999")
+    assert tank(manager).code == "MAT-0001"
+
+
 @pytest.mark.parametrize(
     "extra",
     [

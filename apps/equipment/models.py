@@ -296,6 +296,11 @@ class EquipmentItem(models.Model):
     next_review_on = models.DateField(_("propera revisió"), null=True, blank=True)
     retired_reason = models.TextField(_("motiu de la baixa"), blank=True)
     notes = models.TextField(_("notes"), blank=True)
+    # T-M03-17: la càrrega inicial que l'ha creada, per poder-la desfer.
+    import_batch = models.ForeignKey(
+        "core.ImportBatch", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        verbose_name=_("lot d'importació"),
+    )  # fmt: skip
     created_at = models.DateTimeField(_("creada"), auto_now_add=True)
 
     class Meta:
