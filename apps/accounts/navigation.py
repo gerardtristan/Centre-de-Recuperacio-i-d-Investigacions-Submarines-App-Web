@@ -403,12 +403,12 @@ ENTRIES = (
         _("Altres ingressos"),
         (),
     ),  # ENC-009 b; T-DX-343: abans dels catàlegs
-    ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
     (
         "administration:invoice_manual",
-        _("Factures"),
+        _("Factura manual"),
         ("administration:invoice_rectifications",),
-    ),  # ENC-009 f; apagades amb la facturació; text i lloc provisionals per a DISSENY
+    ),  # ENC-009 f; DISSENY (#934): només amb la facturació encesa (SWITCHES)
+    ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
     (
         "administration:margin_periods",
         _("Tancament de períodes"),
@@ -702,8 +702,8 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
+            "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
             "administration:expense_catalogues",  # ENC-009 a
-            "administration:invoice_manual",  # ENC-009 f: provisional, DISSENY
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
             "administration:grants_calendar",
@@ -762,6 +762,8 @@ NOT_ON_HOME = {"administration:notices"}
 SWITCHES = {
     "administration:website_newsletters": "website.newsletter_enabled",
     "administration:physical_card_orders": "members.cards.physical_and_number_enabled",  # T-DX-310
+    # ENC-009 f: buit = apagada (P-02, P-47); el valor es desa canònic, «» quan no hi ha cap tipus
+    "administration:invoice_manual": "billing.enabled_charge_kinds",
 }
 
 _REQUEST_CACHE_ATTR = "_cris_admin_nav"

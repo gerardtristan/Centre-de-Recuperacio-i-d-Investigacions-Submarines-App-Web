@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 21/12/2026 15:26 | 47098bbd | 14 unitàries noves, 2 e2e noves i 2 adaptades (menú) | [A comprovar] |
 
-**En tres línies:** els serveis de la factura manual i de la rectificativa existien, sense pantalla. Ara hi ha «Despeses i ajuts → Factures», amb «Factura manual» i «Rectificatives». Com que la facturació continua apagada (P-02 i P-47), les dues pantalles només diuen que no està activada; quan s'encengui, ja tindran el formulari.
+**En tres línies:** els serveis de la factura manual i de la rectificativa existien, sense pantalla. Ara hi ha «Factura manual» i «Rectificatives», enllaçades entre elles. Com que la facturació continua apagada (P-02 i P-47), les dues pantalles només diuen que no està activada i l'entrada «Despeses i ajuts → Factura manual» no surt al menú fins que s'encengui (DISSENY, #934); llavors ja tindran el formulari.
 
 ## Què s'ha fet
 - `/gestio/factures/manual/` (MG9): l'empresa o entitat, el NIF o CIF i fins a tres línies (descripció, quantitat i preu unitari); desa amb `invoicing.issue_manual`.

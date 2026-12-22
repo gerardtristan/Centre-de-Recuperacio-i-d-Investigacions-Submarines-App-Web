@@ -95,3 +95,16 @@ def test_without_mg9_it_is_not_found(as_role, enabled, role, url):  # noqa: F811
     client = as_role(role)
     assert client.get(url).status_code == 404
     assert client.post(url, manual_form()).status_code == 404
+
+
+def test_the_menu_entry_only_shows_with_invoicing_on(as_role):
+    """DISSENY (#934): amb la facturació apagada, cap entrada «Factura manual» al menú (seria un
+    avís sense feina); amb un tipus encès, hi surt. L'ajust buit es llegeix com a apagat."""
+    from apps.core.models import Setting
+    from apps.invoicing.services import ENABLED_KINDS
+
+    client = as_role(R.TREASURER)
+    home = reverse("administration:home")
+    assert f'href="{MANUAL}"' not in client.get(home).content.decode()
+    Setting.objects.filter(key=ENABLED_KINDS).update(initial_value="ENROLMENT")
+    assert f'href="{MANUAL}"' in client.get(home).content.decode()
