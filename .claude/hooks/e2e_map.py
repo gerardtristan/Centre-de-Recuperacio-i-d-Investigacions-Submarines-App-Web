@@ -568,6 +568,12 @@ MAP = {
         "static/js/selector-persones.js",
         "templates/previews/selector_persones.html",
     ),
+    "test_retirar_imatges_enc043.py": (
+        "apps/core/consents.py",
+        "apps/members/member_edit.py",
+        "templates/members/member_detail.html",
+        "templates/members/personal_profile.html",
+    ),
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",
         "templates/activities/environment_results.html",
