@@ -69,6 +69,7 @@ TRANSIT_ACCOUNT_CREATED = "treasury.transit_account_created"
 MOVEMENT_REVERSED = "treasury.movement_reversed"
 REVERSE = "treasury.reverse"  # T5, «Anul·lar un moviment amb motiu» (M04-4)
 MANUAL, RECONCILIATION = "manual", "reconciliation"  # qui demana `reverse`
+MANUAL_PAYMENT_CORRECTION = "manual_payment"  # ENC-017 (P-333 A), també per a `reverse`
 TRANSFER_RECORDED = "treasury.transfer_recorded"
 CASH_COUNTED = "treasury.cash_counted"
 TRANSFER = "treasury.transfer"  # T6, «Registrar un traspàs» (M04-4)
@@ -482,8 +483,8 @@ def record_manual_payment(
     d'interès), l'ingrés del mateix import al compte triat amb el departament i el centre de cost
     del càrrec (RN-T10) i la data de cobrament com a data de valor (mai en un període
     tancat), el rebut (`payments.transfers`, al desar el pagament) i, si és una quota,
-    el soci (`members.on_fee_paid`: actiu i carnet). Sense M14, «no trobat». Com es corregeix un
-    error és la P-333: de moment, cap camí."""
+    el soci (`members.on_fee_paid`: actiu i carnet). Sense M14, «no trobat». Un error es
+    corregeix anul·lant-lo amb motiu (`payments.manual_corrections`, ENC-017; P-333 A, apagat)."""
     # El permís (M14, amb el càrrec) el comprova `charges.record_manual_payment`, primer de tot;
     # el compte, després: un error de compte desfà el pagament.
     payment = charges.record_manual_payment(
@@ -541,10 +542,11 @@ def reverse(
     enllaçat amb `reverses`) amb data d'avui (RN-T29). L'original no es toca i es mostra anul·lat.
     `origin`: «manual» (una persona amb T5, des de la pantalla o el 09) o «reconciliation»
     (`reconciliation.undo`, que ja ha comprovat T4 i només hi passa ingressos de cobrament i les
-    potes del traspàs d'una liquidació).
+    potes del traspàs d'una liquidació) o «manual_payment» (ENC-017, P-333 A: la correcció d'un
+    pagament a mà, que ja ha comprovat M14; com la conciliació, només l'ingrés del cobrament).
     `value_date` (avui, si no se'n dona cap): la manual dins un període tancat es rebutja
     (`PeriodClosed`, RN-T30); la de la conciliació hi entra pel període obert (RN-T31)."""
-    if origin not in (MANUAL, RECONCILIATION):
+    if origin not in (MANUAL, RECONCILIATION, MANUAL_PAYMENT_CORRECTION):
         raise ValueError(origin)
     reason = (reason or "").strip()
     if not reason:
