@@ -906,6 +906,12 @@ class EnvironmentalPhoto(models.Model):
     web_permission_at = models.DateTimeField(_("permís per a la web"), null=True, blank=True)
     shows_people = models.BooleanField(_("s'hi veuen persones"), default=False)
     people_consent = models.BooleanField(_("consentiment de les persones"), default=False)
+    # ENC-024 (P-1050 B, decisió 128): amb menors, la casella no compta; només es publica si diu
+    # quines persones hi surten i totes tenen el consentiment d'imatges registrat.
+    shows_minors = models.BooleanField(_("hi surten menors d'edat"), default=False)
+    people = models.ManyToManyField(
+        "core.Person", blank=True, related_name="+", verbose_name=_("persones que hi surten")
+    )
     # CA-M02-22: només es pot marcar amb autor, permís i, si hi surten persones, consentiment. Ni
     # així no es publica des del 02 (RN-M02-23).
     publishable = models.BooleanField(_("publicable"), default=False)

@@ -55,6 +55,14 @@ class ActivitiesConfig(AppConfig):
         from . import environment_photos
 
         files.register_access_guard(PrivateFile.Kind.ENVIRONMENT_PHOTO, environment_photos.enabled)
+        # ENC-024 (P-1050 B): retirar el consentiment d'imatges retira les fotos amb menors.
+        from django.db.models.signals import post_save
+
+        from apps.core.models import Consent
+
+        post_save.connect(
+            environment_photos.on_consent_saved, sender=Consent, dispatch_uid="activities.consent"
+        )
         business_settings.register_check(
             catalogue.LICENCE_CATEGORY_KEY, catalogue.check_licence_category
         )
@@ -69,8 +77,6 @@ class ActivitiesConfig(AppConfig):
 
         # T-M02-04b (L-M02-05; decisió 101): qui perd el rol d'instructor surt de les sessions
         # futures, dins la mateixa transacció i a nom de qui ha retirat el rol.
-        from django.db.models.signals import post_save
-
         from apps.core.models import AccountRole
 
         post_save.connect(_on_role_saved, sender=AccountRole, dispatch_uid="activities.role_saved")

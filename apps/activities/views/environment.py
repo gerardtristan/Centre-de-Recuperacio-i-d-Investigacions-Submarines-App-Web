@@ -6,7 +6,11 @@ Fotos (CA-M02-22; P-41 oberta): només amb `activities.environment_photos_enable
 (autor i permís d'ús obligatoris) i retirar-les amb motiu, amb AC14; la junta les veu. S'obren
 per la vista de fitxers privats, que torna a comprovar el permís i l'interruptor. El permís de
 l'autor és per publicar-la a la web del club amb el seu nom de crèdit (P-845, decisió 111); una
-foto pujada amb el text antic, AC14 registra que l'autor ho ha tornat a autoritzar."""
+foto pujada amb el text antic, AC14 registra que l'autor ho ha tornat a autoritzar.
+
+Si hi surten menors (P-1050 B, decisió 128; ENC-024), AC14 amb edició diu quines persones hi surten
+i veu si cadascuna té el consentiment d'imatges registrat; la junta («Cons.») només veu si en falta
+algun, sense cap nom."""
 
 import logging
 from decimal import Decimal
@@ -62,8 +66,19 @@ class PhotoForm(forms.Form):
         error_messages={"required": gettext_lazy("Cal el permís d'ús de l'autor.")},
     )
     shows_people = forms.BooleanField(label=gettext_lazy("S'hi veuen persones"), required=False)
+    # ENC-024 (P-1050 B, decisió 128)
+    shows_minors = forms.BooleanField(
+        label=gettext_lazy("Hi surten menors d'edat"),
+        required=False,
+        help_text=gettext_lazy(
+            "Després de desar la foto, digues quines persones hi surten: només es pot publicar si "
+            "totes tenen el consentiment d'imatges registrat."
+        ),
+    )
     people_consent = forms.BooleanField(
-        label=gettext_lazy("Tinc el consentiment de les persones que hi surten"), required=False
+        label=gettext_lazy("Tinc el consentiment de les persones que hi surten"),
+        required=False,
+        help_text=gettext_lazy("Si hi surten menors d'edat, aquesta casella no compta."),
     )
 
     def __init__(self, *args, **kwargs):
@@ -149,6 +164,12 @@ def results_view(request, pk):
     if environment_photos.enabled():
         writer = can(request.user, ENVIRONMENT)
         context["photos"] = list(environment_photos.photos_for(activity))
+        minors = [photo for photo in context["photos"] if photo.shows_minors]
+        for photo in minors:
+            photo.minors_ok = environment_photos.people_ok(photo)
+            if writer:  # els noms, només per a qui els gestiona
+                photo.named = environment_photos.named_people(photo)
+        context["minors"] = minors if writer else []
         context["photo_form"] = PhotoForm() if writer and result is not None else None
         context["writer"] = writer
         if context["photo_form"] is not None:
@@ -181,13 +202,19 @@ def photo_upload_view(request, pk):
             environment_photos.upload(
                 activity, data["photo"], by=request.user, author=data["author"],
                 usage_permission=data["usage_permission"], shows_people=data["shows_people"],
+                shows_minors=data["shows_minors"],
                 people_consent=data["people_consent"], request=request,
                 author_person=data["author_person"],
             )  # fmt: skip
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
-            messages.success(request, _("Foto desada."))
+            messages.success(
+                request,
+                _("Foto desada. Digues quines persones hi surten.")
+                if data["shows_minors"]
+                else _("Foto desada."),
+            )
     else:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     return see_other("administration:activity_environment", activity.pk)
@@ -257,6 +284,28 @@ def photo_retire_view(request, pk, photo_id):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, _("Foto retirada."))
+    return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_POST
+def photo_people_view(request, pk, photo_id):
+    """ENC-024 (P-1050 B): afegeix (`person`) o treu (`remove`) una persona que surt a la foto."""
+    if not environment_photos.enabled():
+        raise Http404
+    activity = _environmental(pk)
+    photo = get_object_or_404(EnvironmentalPhoto, pk=photo_id, result__activity=activity)
+    removed = request.POST.get("remove")
+    try:
+        environment_photos.change_person(
+            photo, removed or request.POST.get("person"), add=not removed, by=request.user,
+            request=request,
+        )  # fmt: skip
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Persones de la foto desades."))
     return see_other("administration:activity_environment", activity.pk)
 
 

@@ -67,6 +67,10 @@ class TutorialForm(forms.ModelForm):
     video_shows_people = forms.BooleanField(
         label=gettext_lazy("Hi surten persones"), required=False
     )
+    video_shows_minors = forms.BooleanField(  # ENC-024 (P-1050 B, decisió 128)
+        label=gettext_lazy("Hi surten menors d'edat"), required=False,
+        help_text=gettext_lazy("Un vídeo on surten menors d'edat es desa, però no es publica."),
+    )  # fmt: skip
     video_people_consent = forms.BooleanField(
         label=gettext_lazy("Tinc el permís d'imatge de les persones que hi surten"), required=False
     )
@@ -79,7 +83,7 @@ class TutorialForm(forms.ModelForm):
 
 
 UPLOAD_FIELDS = ("video_file", "video_author", "video_licence", "video_shows_people",
-                 "video_people_consent")  # fmt: skip
+                 "video_shows_minors", "video_people_consent")  # fmt: skip
 
 
 def _upload(form, actor, stored: list):
@@ -92,6 +96,7 @@ def _upload(form, actor, stored: list):
             uploaded, actor=actor,
             alt_text=_("Vídeo del tutorial «%(title)s»") % {"title": data["title"]},
             shows_people=form.cleaned_data["video_shows_people"],
+            shows_minors=form.cleaned_data["video_shows_minors"],
             people_consent=form.cleaned_data["video_people_consent"],
             author=form.cleaned_data["video_author"],
             licence_note=form.cleaned_data["video_licence"],
