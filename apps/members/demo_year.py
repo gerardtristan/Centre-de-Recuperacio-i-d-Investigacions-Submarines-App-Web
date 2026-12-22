@@ -19,6 +19,8 @@ FOUNDER = "110"  # el primer administrador: la seva persona hi és abans que la 
 POLICIES = ("privacy", "membership_terms")
 NO_IMAGES = {"104", "118", "126", "139", "149"}  # apartat 4
 GUEST_ACCOUNTS = {"G01", "G08", "G09"}  # apartat 7
+# El que portava la importació; el 128 ho corregeix des del compte (apartat 6.2).
+OLD_CONTACT = {"128": {"address": "Carrer Vell, 12, 08003 Barcelona", "phone": "+34 600 000 928"}}
 # Qui inscriu la G12, menor d'edat, no té fila a cap taula (apartat 7).
 MOTHER = ("260", "Sònia Vives Lara", "sonia.vives@example.org")
 
@@ -117,7 +119,7 @@ def import_members(year, rows):
         if row["Nota"].startswith("Anterior")
     }
     for row in rows:
-        code, fields = row["Núm."], person_fields(row)
+        code, fields = row["Núm."], person_fields(row) | OLD_CONTACT.get(row["Núm."], {})
         member = builder.imported(
             int(code),
             fields.pop("first_name"),
@@ -164,17 +166,18 @@ def create_levels(year):
 
 def load_certifications(year, row):
     """Verificades per la secretaria (les d'ella mateixa, per l'administració: conflicte
-    d'interès). Una d'una altra agència és la d'origen; si ja és homologada, també la de destí."""
+    d'interès). Una d'una altra agència és la d'origen; un importat ja té també la homologada."""
     code, note = row["Núm."], row["Nota"]
     person = year.get("person", code)
+    imported = int(code) <= LAST_IMPORTED
+    source = DiverCertification.Source.IMPORTED if imported else DiverCertification.Source.DECLARED
     own = year.get("admin", "secretaria-demo").person_id == person.pk
     by = year.get("admin", "admin-demo" if own else "secretaria-demo")
 
     def load(level, issued_on):
         return certification_records.load(
-            person, by=by, source=DiverCertification.Source.IMPORTED,
-            level=year.get("level", level), number=f"PROVA-T-{code}", issued_on=issued_on,
-            verified=True,
+            person, by=by, source=source, level=year.get("level", level),
+            number=f"PROVA-T-{code}", issued_on=issued_on, verified=True,
         )  # fmt: skip
 
     january = datetime.date(int(row["Any"]), 1, 1)  # l'app desa així un any (RN-M02-66)
@@ -182,6 +185,6 @@ def load_certifications(year, row):
         return load(row["Nivell"], january)
     level = "Advanced Open Water Diver" if "Advanced" in note else "Open Water Diver"
     origin = load(level, january)
-    if int(code) <= LAST_IMPORTED:
+    if imported:
         return load(row["Nivell"], year.day(note))
-    return origin
+    return year.put("origin", code, origin)
