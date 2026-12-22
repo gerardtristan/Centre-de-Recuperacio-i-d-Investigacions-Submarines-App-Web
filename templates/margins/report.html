@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (d), D-23 i P-M09-E: informe per departament, subtipus i projecte (MG8; la Junta, en consulta). Només lectura. Seguretat, al servidor: sense MG8, «no trobat», també el CSV. Cap dada de cap persona: només departaments, activitats i imports. L'ajut surt en una línia pròpia, mai dins el marge d'una activitat (RN-M09-08). El CSV, en cèntims i protegit contra fórmules (CA-M09-20). #}
+{% block title %}{% translate "Informe per departament" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses i ajuts" %}</p>
+    <h1>{% translate "Informe per departament" %}</h1>
+    <p class="text-2">{% translate "Els marges de les activitats tancades dins el període, les despeses sense activitat, els ajuts i els altres ingressos del departament." %}</p>
+  </header>
+  <form class="formulari" method="get" novalidate>
+    {% include "_errata.html" %}
+    <fieldset class="filtres">
+      <legend>{% translate "Informe" %}</legend>
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    </fieldset>
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Mostra l'informe" %}</button></div>
+  </form>
+  {% if report %}
+    <table class="taula">
+      <caption>{% blocktranslate with department=report.department %}{{ department }}: marges i totals{% endblocktranslate %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Concepte" %}</th>
+          <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, amount in margins %}
+          <tr><th scope="row" class="cel-nom">{% blocktranslate %}Marge: {{ name }}{% endblocktranslate %}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td></tr>
+        {% empty %}
+          <tr><td colspan="2">{% translate "Cap activitat tancada dins el període." %}</td></tr>
+        {% endfor %}
+        {% for name, amount in totals %}
+          <tr><th scope="row" class="cel-nom">{{ name }}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" class="cel-nom">{% translate "Total del departament" %}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ total }}</span></td></tr>
+      </tfoot>
+    </table>
+    <div class="accions"><a class="boto" href="?{{ csv_query }}" download>{% translate "Baixa el CSV" %}</a></div>
+  {% endif %}
+{% endblock %}

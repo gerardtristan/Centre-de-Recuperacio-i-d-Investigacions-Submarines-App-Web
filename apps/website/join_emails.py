@@ -2,7 +2,7 @@
 
 - `on_email_verified`: qui confirma el correu d'un compte personal nou i no és soci rep un sol
   correu de benvinguda, informatiu del compte: què pot fer a la plataforma i l'enllaç a «Fer-se
-  soci», sense ofertes ni preus (110, P-770 provisional, que substitueix «amb què guanya si es fa
+  soci», sense ofertes ni preus (110 i 115, P-770, que substitueix «amb què guanya si es fa
   soci» de la 108). Text editable (`texts-members.benvinguda-compte`, T-M00-08).
 - `send_followups` (cada dia): un sol correu de seguiment, passats `website.join_followup_days`
   dies de la subscripció, i només als subscrits al butlletí (consentiment, no l'excepció de
@@ -10,8 +10,8 @@
   esdeveniment `followup` de la subscripció fa que no es repeteixi.
 
 Tot darrere de `website.join_emails_enabled`, apagat: és el que veurà una persona real i la
-benvinguda a qui no s'ha subscrit pot ser una comunicació comercial (LSSI, art. 21; P-770). Fins
-que la gestoria no confirmi la resposta provisional de la 110, no s'encén.
+benvinguda a qui no s'ha subscrit pot ser una comunicació comercial (LSSI, art. 21; P-770,
+definitiva a la 115). A producció, només s'encén amb el sí del propietari.
 """
 
 from datetime import timedelta

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n payments_money %}
 {# ENC-009 a2 (D-06 a D-08; RN-M09-11; CA-M09-02, 03 i 22): la fitxa d'una despesa. Seguretat, al servidor: veure-la, MG1 «tot» o MG2; pagar-la i anul·lar-la, MG2 «tot» (el POST sense, «no trobat»); corregir-la, MG1 «tot» i només per pagar. Els serveis tornen a comprovar permisos i estat, ho fan tot o res i ho deixen al registre (qui, quan, motiu i valor anterior). Tornar a enviar un formulari no paga ni anul·la dues vegades. Cap IBAN ni document a la pantalla: els documents s'obren amb C5. #}
 {% block title %}{{ expense.description }} · {% translate "Despeses" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -28,6 +28,16 @@
       <a class="boto boto-text" href="{% url 'administration:expense_documents' expense.pk %}">{% translate "Documents" %}</a>
     </div>
   </section>
+  {% if allocations or can_allocate and expense.status != "annulled" %}
+    <section class="targeta" aria-labelledby="repartiment">
+      <h2 id="repartiment">{% translate "Repartiment entre activitats" %}</h2>
+      {% if allocations %}
+        <ul>{% for row in allocations %}<li>{{ row.activity.title }}: <span class="import">{{ row.amount_cents|euros }}</span> ({{ row.get_method_display|lower }})</li>{% endfor %}</ul>
+        <p>{% blocktranslate %}Queda al departament, sense activitat: {{ unallocated }}.{% endblocktranslate %}</p>
+      {% else %}<p>{% translate "Encara no està repartida: tota la despesa és del departament." %}</p>{% endif %}
+      {% if can_allocate and expense.status != "annulled" %}<div class="accions"><a class="boto" href="{% url 'administration:expense_allocate' expense.pk %}">{% translate "Reparteix entre activitats" %}</a></div>{% endif %}
+    </section>
+  {% endif %}
   {% if can.pay and expense.status == "to_pay" %}{% with form=forms.paga %}
     <form class="targeta formulari" method="post" novalidate>
       {% csrf_token %}

@@ -1,0 +1,47 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (e), D-22 i RN-M09-21: hores de voluntariat (MG13). Per funció, mai per persona, i sense valor en euros. Seguretat i privacitat, al servidor: sense MG13, «no trobat»; el formulari, només amb «veure i editar», i el servei ho torna a comprovar. Cap camp no porta el nom de ningú. #}
+{% block title %}{% translate "Hores de voluntariat" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses i ajuts" %}</p>
+    <h1>{% translate "Hores de voluntariat" %}</h1>
+    <p class="text-2">{% translate "Les hores que el club fa amb voluntaris, per funció: mai el nom de qui hi ha anat. No es valoren en euros." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <table class="taula">
+    <caption>{% blocktranslate with total=total|floatformat:"-2" %}{{ total }} hores en total, les més recents primer{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Funció" %}</th>
+        <th scope="col">{% translate "Data" %}</th>
+        <th scope="col">{% translate "Departament" %}</th>
+        <th scope="col">{% translate "Descripció" %}</th>
+        <th scope="col" class="cel-import">{% translate "Hores" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ entry.role_label }}</th>
+          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ entry.date|date:'Y-m-d' }}">{{ entry.date|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Departament' %}">{{ entry.department }}</td>
+          <td data-etiqueta="{% translate 'Descripció' %}">{{ entry.description|default:"—" }}</td>
+          <td data-etiqueta="{% translate 'Hores' %}" class="cel-import">{{ entry.hours|floatformat:"-2" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "Cap hora registrada." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if form %}
+    <h2 id="noves-hores">{% translate "Registra hores" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra les hores" %}</button></div>
+    </form>
+  {% endif %}
+{% endblock %}

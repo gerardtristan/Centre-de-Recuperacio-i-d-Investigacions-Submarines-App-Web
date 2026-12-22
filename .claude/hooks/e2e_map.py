@@ -264,6 +264,10 @@ MAP = {
         "templates/accounts/_admin_nav.html",
         "static/css/comptes.css",
     ),
+    "test_text_llarg_dx345.py": (
+        "templates/core/setting_detail.html",
+        "static/css/tokens.css",
+    ),
     "test_ressaltat_dx315.py": (
         "static/css/tokens.css",
         "templates/payments/payments.html",
@@ -436,6 +440,17 @@ MAP = {
         "apps/equipment/views*.py",
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
+    ),
+    "test_material_centres.py": (
+        "apps/equipment/views_centres.py",
+        "apps/equipment/centres.py",
+        "templates/equipment/centre*.html",
+    ),
+    "test_material_tipic.py": (
+        "apps/equipment/views_typical.py",
+        "apps/equipment/typical.py",
+        "apps/equipment/needs.py",
+        "templates/equipment/typical*.html",
     ),
     "test_passar_llista.py": (
         "apps/activities/views/attendance.py",
@@ -748,6 +763,12 @@ MAP = {
         "apps/payments/refunds.py",
         "apps/payments/payment_admin_views.py",
         "templates/payments/refund*.html",
+        "templates/payments/payments.html",
+    ),
+    "test_anulla_pagament_a_ma_enc017.py": (
+        "apps/payments/manual_corrections.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/manual_revert.html",
         "templates/payments/payments.html",
     ),
     "test_devolucions_descarta_dx340.py": (

@@ -2,6 +2,7 @@
 una despesa des del mòbil i la veu a «Despeses sense factura». Pantalles a 1280, 390 i 320 px.
 Només dades inventades."""
 
+import datetime
 import re
 import struct
 import zlib
@@ -199,3 +200,135 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     )
     review("altres-ingressos")
     assert OtherIncome.objects.get().amount_cents == 120050
+
+
+def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db, review):
+    """ENC-009 (c), D-16: des de la fitxa d'una despesa, el tresorer tria dues sortides i el
+    criteri, el sistema proposa els imports per participants i ell els desa. Dades inventades."""
+    from apps.expenses import services
+    from apps.expenses.models import ExpenseAllocation
+    from apps.expenses.tests.test_allocation import outing
+    from apps.expenses.tests.test_expenses import data
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    manager = make_admin("cursos.prova", "courses_manager")
+    first, second = outing(manager, 12, present=10), outing(manager, 20, present=15)
+    expense = services.record_expense(
+        by=treasurer,
+        **data(Supplier.objects.create(name="Nàutica Inventada SL"), amount_cents=50000),
+    )
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:expense', args=[expense.pk])}")
+    page.get_by_role("link", name="Reparteix entre activitats").click()
+    expect(page.get_by_role("heading", name="Reparteix entre activitats")).to_be_visible()
+    for activity in (first, second):
+        page.locator(f'input[name="activitats"][value="{activity.pk}"]').check()
+    page.get_by_label("Per participants").check()
+    page.get_by_role("button", name="Proposa els imports").click()
+    expect(page.get_by_role("heading", name="2. Imports")).to_be_visible()
+    review("repartiment-proposta")
+    page.get_by_role("button", name="Desa el repartiment").click()
+
+    expect(page.get_by_text("Repartiment desat.")).to_be_visible()
+    review("despesa-repartida")
+    assert sorted(ExpenseAllocation.objects.values_list("amount_cents", flat=True)) == [
+        20000,
+        30000,
+    ]
+
+
+def test_the_treasurer_reads_the_department_report(page, live_server, transactional_db, review):
+    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Dades
+    inventades."""
+    from apps.core.models import Department
+    from apps.expenses import income
+    from apps.treasury.models import TreasuryAccount
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    income.record_other_income(
+        kind="sponsorship",
+        payer="Empresa Inventada",
+        amount_cents=5000,
+        account=TreasuryAccount.objects.get(name="Banc principal"),
+        value_date=datetime.date(2026, 10, 21),
+        department=Department.objects.get(name="General"),
+        by=treasurer,
+    )
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:margin_report')}")
+    page.get_by_label("Departament").select_option(label="General")
+    page.get_by_label("Des del").fill("2026-10-01")
+    page.get_by_label("Fins al").fill("2026-10-31")
+    page.get_by_role("button", name="Mostra l'informe").click()
+    expect(page.get_by_role("table", name="General: marges i totals")).to_contain_text("50,00")
+    review("informe-departament")
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Baixa el CSV").click()
+    assert download.value.suggested_filename.endswith(".csv")
+
+
+def test_the_treasurer_records_volunteer_hours(page, live_server, transactional_db, review):
+    """ENC-009 (e), D-22: hores de voluntariat per funció, sense noms ni euros. Dades
+    inventades."""
+    from apps.expenses.models import VolunteerHours
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:volunteer_hours')}")
+    page.get_by_label("Data").fill("2026-10-15")
+    page.get_by_label("Hores").fill("3,5")
+    page.get_by_label("Funció").fill("Patró de l'embarcació")
+    page.get_by_label("Departament").select_option(label="General")
+    review("voluntariat-formulari")
+    page.get_by_role("button", name="Registra les hores").click()
+
+    expect(page.get_by_text("Hores registrades.")).to_be_visible()
+    expect(
+        page.get_by_role("table", name="3,50 hores en total, les més recents primer")
+    ).to_contain_text("Patró de l'embarcació")
+    review("voluntariat")
+    assert VolunteerHours.objects.count() == 1
+
+
+def test_manual_invoices_stay_off_with_invoicing(page, live_server, transactional_db, review):
+    """ENC-009 (f), D-46 i D-47: amb la facturació apagada (P-02, P-47), «Factura manual» i
+    «Rectificatives» només en diuen l'avís."""
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_manual')}")
+    expect(page.get_by_text("La facturació no està activada")).to_be_visible()
+    expect(page.locator("main form")).to_have_count(0)
+    review("factura-manual-apagada")
+    page.get_by_role("link", name="Rectificatives de les devolucions").click()
+    expect(page.get_by_text("La facturació no està activada")).to_be_visible()
+    review("rectificatives-apagades")
+
+
+def test_the_manual_invoice_form_when_invoicing_is_on(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """ENC-009 (f), D-46: com es veurà el formulari quan s'encengui la facturació (servei fictici,
+    P-293). Dades inventades."""
+    from apps.invoicing import services
+    from apps.invoicing.models import Invoice
+    from apps.invoicing.providers.fake import FakeInvoicingProvider
+
+    FakeInvoicingProvider.reset()
+    monkeypatch.setattr(services, "enabled_kinds", lambda on=None: {"enrolment"})
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_manual')}")
+    page.get_by_label("Empresa o entitat").fill("Empresa Inventada SL")
+    page.get_by_label("NIF o CIF").fill("B00000000")
+    page.locator('input[name="form-0-description"]').fill("Patrocini de la sortida")
+    page.locator('input[name="form-0-quantity"]').fill("1")
+    page.locator('input[name="form-0-unit"]').fill("300,00")
+    review("factura-manual")
+    page.get_by_role("button", name="Emet la factura").click()
+    expect(page.get_by_text("emesa (300,00 €)")).to_be_visible()
+    assert Invoice.objects.get().total_cents == 30000
