@@ -72,6 +72,7 @@ from apps.treasury import demo_data as treasury_demo
 from apps.treasury import demo_year as treasury_year
 from apps.treasury import demo_year_bank as bank_year
 from apps.website import demo_data as website_demo
+from apps.website import demo_year as website_year
 
 ORIGIN = "seed_demo_data"
 ADMIN_LOGIN = "admin-demo"
@@ -93,6 +94,7 @@ YEAR_PLANS: list = [
     equipment_year.plan, activities_year.plan, outings_year.plan,
     margins_year.plan, expenses_year.plan, grants_year.plan,
     bank_year.plan,
+    website_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
