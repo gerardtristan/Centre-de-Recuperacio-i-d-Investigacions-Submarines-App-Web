@@ -1967,3 +1967,37 @@ noves:
     perque: >-
       Una factura emesa a nom de la referència no seria vàlida, i el reintent és qüestió de minuts. La facturació continua apagada.
     data: 2026-12-22
+  P-1050:
+    opcions:
+      A: "Com ara: la casella «hi ha el consentiment de les persones» de qui puja la foto, i les fotos de la web apagades fins que es decideixi."
+      B: "En pujar una foto amb persones, qui la puja marca també «hi surten menors d'edat»; una foto amb menors només es publica si diu quines persones hi surten i totes tenen el consentiment d'imatges registrat (si se'n retira un, la foto es retira)."
+      C: "Cap foto amb menors a la web: una foto marcada «hi surten menors d'edat» no es pot publicar mai."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      És el que demana el protocol (§5): el consentiment registrat a la plataforma, no una casella genèrica. C és més
+      segura però deixa fora les activitats amb menors; A només val mentre les fotos de la web siguin apagades.
+    data: 2026-12-22
+  P-1051:
+    opcions:
+      A: "Sense C1, el CSV per a la federació no porta la columna de la data de naixement, com el de llicències (construïda)."
+      B: "El President (AC26) rep també C1 a la matriu inicial."
+      C: "La data surt sempre al CSV, com diu RN-M02-53, per a qualsevol rol amb AC26."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      El protocol de menors diu que la data només la veuen la secretaria i l'administrador, i l'exportació de llicències
+      ja ho fa així; la secretaria, que tramita, la continua tenint.
+    data: 2026-12-22
+  P-1052:
+    opcions:
+      A: "Com ara: el convidat menor de 14 anys s'inscriu al web amb les dades que s'hi escriuen, i els correus van a aquella adreça."
+      B: "Un menor de 14 anys no s'inscriu com a convidat al web: ho fa el taulell, amb el nom, el correu i el telèfon del representant i la seva autorització per a l'activitat; els correus van al representant."
+      C: "El formulari del convidat, quan la data diu menys de 14 anys, demana les dades i l'autorització del representant (com l'alta de soci) i els correus li van a ell."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      El protocol (§6 i §8) demana l'autorització del representant per a cada activitat i que les comunicacions li arribin;
+      al taulell la secretaria la veu i la comprova. C és la mateixa regla al web, però amb més feina i sense comprovar
+      qui omple el formulari; es pot fer després. A no compleix el protocol.
+    data: 2026-12-22
