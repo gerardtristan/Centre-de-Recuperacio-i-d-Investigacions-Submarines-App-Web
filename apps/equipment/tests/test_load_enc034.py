@@ -93,7 +93,7 @@ def test_an_unknown_or_inactive_type_shows_its_name_and_is_not_created(keeper):
     ("row", "text"),
     [
         ("A-1;Ampolla;dotze;;01/09/2027", "litres"),
-        ("A-1;Ampolla;12;;", "propera revisió"),
+        ("A-1;Ampolla;12;;", "Falta la data de la propera revisió"),
         ("A-1;Jaquet;;;", "talla"),
         ("A-1;Jaquet;M;2021-02-03;", "«2021-02-03»"),
         ("A-1;Jaquet;M;31/02/2021;", "«31/02/2021»"),
@@ -119,6 +119,32 @@ def test_automatic_codes_never_meet_a_code_of_the_file(keeper):
     }  # fmt: skip
     after = inventory.create_item(equipment_type=jacket, size="M", by=keeper)
     assert after.code == "MAT-0010"
+
+
+@pytest.mark.parametrize(
+    "excluded",
+    [
+        ("MAT-0007;Trineu inventat;;;",),  # tipus desconegut
+        ("mat-0007;Ampolla;12;;",),  # falta la revisió
+        ("MAT-0007;Jaquet;M;;", "MAT-0007;Jaquet;L;;"),  # codi repetit
+        ("MAT-0007;Jaquet;M",),  # falten columnes
+        (";MAT-0007;Jaquet;M;;",),  # una columna de més al davant
+    ],
+)
+def test_an_automatic_code_never_takes_the_code_of_an_excluded_row(keeper, excluded):
+    """Si el prengués, la fila corregida sortiria com a «ja hi és» i la peça no entraria mai."""
+    for number in range(1, 7):
+        EquipmentItem.objects.create(
+            code=f"MAT-{number:04d}", type=EquipmentType.objects.get(name="Màscara")
+        )
+    load(keeper, *excluded, ";Jaquet;S;;", exclude_errors=True)
+    assert EquipmentItem.objects.get(size="S").code == "MAT-0008"
+    assert load(keeper, "MAT-0007;Jaquet;M;;") == 1
+
+
+def test_a_code_with_too_many_digits_does_not_make_the_numbering_jump(keeper):
+    load(keeper, "MAT-1234567;Jaquet;M;;", ";Jaquet;S;;", exclude_errors=True)
+    assert EquipmentItem.objects.get().code == "MAT-0001"
 
 
 def test_a_code_repeated_in_the_file_is_an_error_in_all_its_rows(keeper):

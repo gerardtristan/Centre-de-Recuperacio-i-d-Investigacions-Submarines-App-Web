@@ -6,8 +6,9 @@ sola transacció. El fitxer no es desa.
 
 - Un codi que ja és a l'inventari se salta: la peça no es toca mai.
 - Un codi repetit dins del fitxer és un error a totes les seves files.
-- Sense codi, la peça rep el següent `MAT-NNNN` després dels codis del fitxer. Com que dues files
-  sense codi no es poden comparar, el mateix contingut no es carrega dues vegades.
+- Sense codi, la peça rep el següent `MAT-NNNN` després de tots els codis del fitxer, també els de
+  les files excloses. Com que dues files sense codi no es poden comparar, el mateix contingut no es
+  carrega dues vegades.
 - Un tipus que no és a la llista activa és un error: no se'n crea cap.
 """
 
@@ -53,7 +54,8 @@ def _clean(text: str) -> str:
 
 
 def _read(data: bytes) -> list:
-    """[[fila, cel·les]…]; `cel·les` és `None` si la fila no té les columnes de la capçalera."""
+    """[[fila, cel·les, completa]…]: les cel·les de `COLUMNS` (buides si falten) i si la fila té
+    les mateixes columnes que la capçalera."""
     decoded = cluber._decode(data)
     text = decoded[0] if decoded else "\x00"
     if "\x00" in text:
@@ -75,8 +77,8 @@ def _read(data: bytes) -> list:
                 raise ValidationError(
                     _("El fitxer té més de %(max)s files: parteix-lo.") % {"max": MAX_LINES}
                 )
-            complete = len(cells) == len(header)
-            rows.append([number, [_clean(cells[i]) for i in index] if complete else None])
+            values = [_clean(cells[i]) if i < len(cells) else "" for i in index]
+            rows.append([number, values, len(cells) == len(header)])
     except csv.Error:
         raise ValidationError(_("El fitxer no és un CSV.")) from None
     if not rows:
@@ -117,11 +119,11 @@ def _item(cells, types) -> tuple[EquipmentItem | None, list[str]]:
 def _classify(rows) -> list[dict]:
     types = {cluber._fold(kind.name): kind for kind in EquipmentType.objects.filter(active=True)}
     known = {code.casefold() for code in EquipmentItem.objects.values_list("code", flat=True)}
-    repeated = Counter(cells[0].casefold() for _row, cells in rows if cells and cells[0])
+    repeated = Counter(cells[0].casefold() for _row, cells, _complete in rows if cells[0])
     lines = []
-    for row, cells in rows:
+    for row, cells, complete in rows:
         item, errors, result = None, [], ERROR
-        if cells is None:
+        if not complete:
             errors = [_("La fila no té el mateix nombre de columnes que la capçalera.")]
         elif repeated[cells[0].casefold()] > 1:
             errors = [_("Aquest codi surt més d'un cop al fitxer.")]
@@ -130,7 +132,7 @@ def _classify(rows) -> list[dict]:
         else:
             item, errors = _item(cells, types)
             result = NEW if item else ERROR
-        shown = list(zip(COLUMNS, cells or [""] * len(COLUMNS), strict=True))
+        shown = list(zip(COLUMNS, cells, strict=True))
         lines.append({"row": row, "shown": shown, "item": item, "errors": errors, "result": result})
     return lines
 
@@ -143,7 +145,7 @@ def _counts(lines) -> dict:
 def _sha(rows) -> str:
     """L'empremta del contingut, no dels bytes: el mateix full desat amb un altre joc de
     caràcters és el mateix fitxer."""
-    return hashlib.sha256(json.dumps([cells for _row, cells in rows]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps([content for _row, *content in rows]).encode()).hexdigest()
 
 
 def _check_not_loaded(sha: str) -> None:
@@ -211,7 +213,8 @@ def confirm(token: str, *, by, exclude_errors=False, request=None) -> int:
     core_imports.add_lines(
         batch, [{"row": line["row"], "result": results[line["result"]]} for line in lines]
     )
-    inventory.load_items(items, batch=batch, by=by)
+    written = [cell for _row, cells, _complete in payload["rows"] for cell in cells]
+    inventory.load_items(items, batch=batch, by=by, reserved=written)
     audit.record(
         LOADED, actor=by, target=batch, details={"counts": counts, "file_sha256": sha},
         request=request,
