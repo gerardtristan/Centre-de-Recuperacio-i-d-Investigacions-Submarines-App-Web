@@ -1795,9 +1795,9 @@ noves:
     data: 2026-12-18
   P-1126:
     opcions:
-      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa de 7 a 5 entrades), sense canviar cap permís."
+      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa d'11 a 9 entrades; de 10 a 8 amb la facturació apagada), sense canviar cap permís."
       B: "Només «Despesa nova» passa a ser un botó dins del llistat «Despeses»; «Despeses sense factura» es queda com a entrada."
-      C: "Es queda com està (7 entrades)."
+      C: "Es queda com està (11 entrades; 10 amb la facturació apagada)."
       D: "Una altra opció."
     recomanada: A
     perque: >-
@@ -1805,13 +1805,13 @@ noves:
     data: 2026-12-21
   P-1127:
     opcions:
-      A: "Sí, dues parelles: «Inventari i revisions» (Inventari · Revisions) i «Cost del material» (Informes · Cost d'ús); «Material dels participants» es queda sola (el grup baixa de 5 a 3 entrades), sense canviar cap permís."
-      B: "Només «Cost del material» (Informes · Cost d'ús); la resta es queda com està (el grup baixa de 5 a 4 entrades)."
-      C: "Es queda com està (5 entrades)."
+      A: "Sí, dues entrades amb pestanyes: «Inventari i revisions» (Inventari · Revisions) i «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); el grup baixa de 7 a 4, sense canviar cap permís."
+      B: "Només «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); la resta es queda com està (el grup baixa de 7 a 5 entrades)."
+      C: "Es queda com està (7 entrades)."
       D: "Una altra opció."
-    recomanada: C
+    recomanada: B
     perque: >-
-      A diferència de «Despeses», aquí no són vistes d'una mateixa feina: l'instructor només hi veu «Material dels participants» i l'«Inventari», «Cost d'ús» és una configuració de tarifes que s'amagaria darrere d'un informe, i el grup (5) ja té la mida de Cobraments després de les pestanyes. Es pot tornar a plantejar si el grup creix. Es pot desfer, perquè només és navegació.
+      Les tres entrades de preus i plantilles són configuració del mòdul, es fan servir poc i l'instructor no les veu: juntes en una sola entrada deixen a la vista la feina del dia (inventari, participants, revisions i informes). Ajuntar també «Inventari» i «Revisions» amagaria les revisions, que són feina amb dates. Es pot desfer, perquè només és navegació.
     data: 2026-12-21
   P-1130:
     opcions:
