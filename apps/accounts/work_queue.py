@@ -61,8 +61,9 @@ PROFILES = {
         "no_invoice",
         "to_send",
     ),
-    # Avui l'administrador ja veia els tres comptadors de pagaments: es queden fins al seu perfil.
-    R.ADMINISTRATOR: ("review", "events", "receipts"),
+    # T-DX-346 (MAN-33): el RGPD té termini legal, per això va primer. Conserva les targetes del
+    # menú: la seva cua encara no és sencera (no és a COMPLETE).
+    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "receipts"),
     # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
     # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
     # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
@@ -88,6 +89,7 @@ def sources() -> dict[str, Source]:
     """Les fonts, amb els mòduls d'altres apps carregats quan es fan servir (cap import circular).
     Cada compte llegeix el mateix que la llista de destí: la prova ho comprova."""
     from apps.activities import filings
+    from apps.core.models import ErasureRequest
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
     from apps.members import fees, roster
@@ -141,6 +143,14 @@ def sources() -> dict[str, Source]:
             lambda account: (
                 contact.visible_to(account).filter(status=ContactMessage.Status.NEW).count()
             ),
+        ),
+        "gdpr": Source(
+            "administration:gdpr_requests",
+            ngettext_lazy("sol·licitud RGPD pendent", "sol·licituds RGPD pendents", "n"),
+            lambda account: ErasureRequest.objects.filter(
+                status=ErasureRequest.Status.PENDING
+            ).count(),
+            "#pendents-titol",
         ),
         "review": Source(
             "administration:payments_list",
