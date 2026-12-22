@@ -4,6 +4,8 @@ càrrec i el formulari per registrar-ne un de patrocini, de donatiu o d'un altre
 ajut no s'hi registra: va per la seva sol·licitud (D-34), que porta la resolució. Per corregir-ne
 un, s'anul·la el moviment amb motiu des de la tresoreria (T5). Sense MG4, «no trobat»."""
 
+from uuid import uuid4
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -29,6 +31,7 @@ Kind = OtherIncome.Kind
 
 
 class OtherIncomeForm(forms.Form):
+    key = forms.UUIDField(widget=forms.HiddenInput)  # un doble clic no fa dos ingressos
     kind = forms.ChoiceField(
         label=gettext_lazy("Tipus"), choices=[c for c in Kind.choices if c[0] != Kind.GRANT]
     )
@@ -73,7 +76,9 @@ def other_income_view(request):
     can_record = has_perm(request.user, income.OTHER_INCOME, write=True, permissions=perms)
     if request.method == "POST" and not can_record:
         raise Http404
-    form = OtherIncomeForm(request.POST or None, initial={"value_date": timezone.localdate()})
+    form = OtherIncomeForm(
+        request.POST or None, initial={"key": uuid4(), "value_date": timezone.localdate()}
+    )
     if request.method == "POST" and form.is_valid():
         data = dict(form.cleaned_data)
         data["amount_cents"] = _cents(data.pop("amount"))

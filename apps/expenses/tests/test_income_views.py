@@ -3,17 +3,21 @@ donatiu o un altre ingrés amb el seu moviment a la tresoreria (MG4; P-M09-C). U
 registra: va per la seva sol·licitud (D-34). Sense MG4, «no trobat». Només dades inventades."""
 
 from datetime import date
+from unittest import mock
+from uuid import uuid4
 
 import pytest
 from django.urls import reverse
 
+from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN
-from apps.core.models import AuditEntry, Department, Role
+from apps.core.models import AuditEntry, Department, Person, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.expenses import income
 from apps.expenses.models import OtherIncome
 from apps.margins.models import Period
 from apps.treasury.models import Movement, TreasuryAccount
+from conftest import CommittedDataTestCase, run_together
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -30,6 +34,7 @@ def as_role(login_as, make_admin):  # noqa: F811
 
 def form(**extra):
     return {
+        "key": str(uuid4()),  # ENC-032: la clau del formulari
         "kind": "sponsorship",
         "payer": "Nàutica Inventada SL",
         "amount": "1200,50",
@@ -100,3 +105,69 @@ def test_without_mg4_it_is_not_found(as_role, role):
     assert client.get(URL).status_code == 404
     assert client.post(URL, form()).status_code == 404
     assert not OtherIncome.objects.exists()
+
+
+# --- ENC-032: el formulari enviat dues vegades ----------------------------------------------------
+
+
+def test_the_same_form_sent_twice_records_one_income(as_role):
+    client, data = as_role(R.TREASURER), form()
+    for _ in range(2):
+        response = client.post(URL, data, follow=True)
+        assert "Ingrés registrat (1200,50" in main_of(response.content.decode())
+    assert OtherIncome.objects.count() == 1 and Movement.objects.count() == 1
+    assert AuditEntry.objects.filter(action=income.OTHER_INCOME_RECORDED).count() == 1
+
+
+def test_two_equal_incomes_from_two_forms_are_two(as_role):
+    client = as_role(R.TREASURER)
+    keys = {str(client.get(URL).context["form"]["key"].value()) for _ in range(2)}
+    assert len(keys) == 2
+    for key in keys:
+        client.post(URL, form(key=key))
+    assert OtherIncome.objects.count() == Movement.objects.count() == 2
+
+
+@pytest.mark.parametrize(
+    "change", [{"amount": "1200,51"}, {"payer": "Una altra SL"}, {"value_date": "2026-10-21"}]
+)
+def test_a_form_already_sent_with_other_data_is_refused(as_role, change):
+    client, data = as_role(R.TREASURER), form()
+    client.post(URL, data)
+    response = client.post(URL, {**data, **change})
+    assert response.status_code == 200
+    assert "ja s&#x27;ha enviat amb unes altres dades" in response.content.decode()
+    assert OtherIncome.objects.count() == Movement.objects.count() == 1
+
+
+def test_a_form_without_its_key_is_refused(as_role):
+    response = as_role(R.TREASURER).post(URL, form(key=""))
+    assert response.status_code == 200 and not OtherIncome.objects.exists()
+
+
+class TestSimultaneous(CommittedDataTestCase):
+    def test_a_double_click_records_one_income(self):
+        person = Person.objects.create(first_name="Tresoreria", origin="in_person")
+        actor = Account.objects.create_admin(person, "tresorer.simultani")
+        patch = mock.patch(
+            "apps.expenses.services.scope_for", return_value="all"
+        )  # es prova la clau
+        patch.start()
+        self.addCleanup(patch.stop)
+        data = {
+            "kind": "sponsorship",
+            "payer": "Nàutica Inventada SL",
+            "amount_cents": 120050,
+            "account": TreasuryAccount.objects.get(name="Banc principal"),
+            "value_date": date(2026, 10, 20),
+            "department": Department.objects.get(name="General"),
+            "by": actor,
+            "key": uuid4(),
+        }
+
+        def record():
+            return income.record_other_income(**data).pk
+
+        first, second = run_together([record, record])
+        assert first == second
+        assert OtherIncome.objects.count() == Movement.objects.count() == 1
