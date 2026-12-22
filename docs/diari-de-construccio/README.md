@@ -956,3 +956,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [T-DX-343](T-DX-343.md) | Comptador i punts d'«Avisos» als menús de l'administració i del soci (ENC-004; carril de disseny) | 21/12/2026 22:45 | 48f8c936 | 13 noves, 6 e2e noves | [A comprovar] |
 | [ENC-004b](ENC-004b.md) | Els quatre avisos a la safata: renovació de la quota, campanya de mandats, activitats i revisions del material (ENC-004, segona part) | 21/12/2026 17:03 | d4eecaf0 | 8 unitàries noves | [A comprovar] |
 | [P-1202](P-1202.md) | Els blocs compartits de la web demanen WP9, com diu la matriu (decisió 123) | 20/12/2026 22:55 | 07dad6de | 2 unitàries noves | [A comprovar] |
+| [ENC-021](ENC-021.md) | El material, els ajuts, les despeses i la facturació a l'exportació i l'esborrat RGPD (L-M03-07, L-M09-07; P-1044 a P-1046) | 22/12/2026 09:20 | 7ba689ee | 12 unitàries noves | [A comprovar] |
