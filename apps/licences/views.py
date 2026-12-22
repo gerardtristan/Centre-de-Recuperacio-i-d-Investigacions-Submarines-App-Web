@@ -83,6 +83,9 @@ def list_view(request):
         "details": details,
         "can_file": has_perm(request.user, filing.FILE_PERMISSION, write=True, permissions=perms),
         "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
+        "can_declare": has_perm(
+            request.user, services.DECLARE_PERMISSION, write=True, permissions=perms
+        ),
         "can_cancel": has_perm(
             request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
         ),

@@ -207,7 +207,7 @@ CATALOG = _catalog(
        _("Missatges del formulari de contacte que encara no s'han respost."),
        "website.counts", "count", "other", CONTACT),
     _i("conference_attendees", ("communication",), _("Assistents a conferències"),
-       _("Assistents a les conferències fetes dins del període (quan existeixi l'11)."),
+       _("Assistents a les conferències fetes dins del període (encara no disponible)."),
        "history.attendees", "count", "people"),
 )  # fmt: skip
 

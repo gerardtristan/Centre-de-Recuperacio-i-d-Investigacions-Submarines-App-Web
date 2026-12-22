@@ -24,7 +24,7 @@ from .listing import TO_RENEW_DAYS
 from .models import Licence, LicencePrice, LicenceType, ValidityRule
 
 
-def _types(today):
+def available_types(today):
     found = LicenceType.objects.filter(active=True).order_by("name")
     if not business_settings.get(services.DAY_ENABLED):
         found = found.exclude(validity_rule=ValidityRule.SINGLE_DAY)
@@ -104,7 +104,7 @@ def _offer(types, person, today):
 @require_http_methods(["GET", "POST"])
 def mine_view(request):
     person, today = request.user.person, timezone.localdate()
-    types = _types(today)
+    types = available_types(today)
     request_form = RequestForm(request.POST if "demana" in request.POST else None, types=types,
                                prefix="d")  # fmt: skip
     declare_form = DeclareForm(request.POST if "declara" in request.POST else None, types=types,

@@ -16,7 +16,7 @@
   {% if closed %}
     <div class="avis avis-error" role="alert">
       <h2>{% translate "La importació final és tancada" %}</h2>
-      <p>{% translate "No s'ha importat res i el fitxer no s'ha desat. S'obrirà quan el 05a pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
+      <p>{% translate "No s'ha importat res i el fitxer no s'ha desat. S'obrirà quan la plataforma pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
     </div>
     <p><a href="{% url 'administration:cluber_preview' %}">{% translate "Torna a la prova" %}</a></p>
   {% elif done %}
@@ -149,7 +149,7 @@
 
     {% if recorded %}<p>{% translate "Aquest intent queda al registre d'activitat." %}</p>{% endif %}
     {% if not allowed %}
-      <p>{% translate "La importació final és tancada: s'obrirà quan el 05a pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
+      <p>{% translate "La importació final és tancada: s'obrirà quan la plataforma pugui rebre mandats, a producció i amb còpies de seguretat." %}</p>
     {% elif summary and not rejection %}
       <section aria-labelledby="confirma-titol">
         <h2 id="confirma-titol">{% translate "Confirma la importació" %}</h2>

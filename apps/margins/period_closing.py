@@ -32,6 +32,7 @@ from django.utils.translation import gettext as _
 
 from apps.activities.models import Activity
 from apps.core import audit, business_settings, mail
+from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import scope_for
 from apps.expenses.models import Expense
@@ -78,8 +79,8 @@ def _own_items(period) -> list[dict]:
         line = state.statement_line
         items.append({
             "key": f"statement_line:{line.pk}",
-            "label": _("Línia de l'extracte del %(day)s sense conciliar (%(cents)s cèntims).")
-            % {"day": f"{line.value_date:%d/%m/%Y}", "cents": line.amount_cents},
+            "label": _("Línia de l'extracte del %(day)s sense conciliar (%(amount)s).")
+            % {"day": f"{line.value_date:%d/%m/%Y}", "amount": euros(line.amount_cents)},
         })  # fmt: skip
     done = Activity.objects.filter(status=Activity.Status.DONE, ends_on__range=(start, end))
     for activity in done.order_by("ends_on", "pk"):

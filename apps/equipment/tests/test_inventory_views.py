@@ -102,3 +102,14 @@ def test_without_mt3_not_found(login_as, keeper, make_admin, role):  # noqa: F81
 @pytest.mark.parametrize("role", [R.COURSES_MANAGER, R.TREASURER, R.PRESIDENT, R.ADMINISTRATOR])
 def test_the_other_roles_with_mt3(login_as, make_admin, role):  # noqa: F811
     assert login_as(make_admin(role), AREA_ADMIN).get(LIST).status_code == 200
+
+
+def test_enc_045_the_history_shows_the_cost_in_euros(login_as, keeper):
+    item = tank(keeper)
+    client = login_as(keeper, AREA_ADMIN)
+    data = {"desa": "1", "litres": "12", "propera_revisio": REVIEW.isoformat(), "notes": ""}
+    for cost in ("120,50", "99"):
+        assert client.post(page(item), {**data, "cost": cost}).status_code == 303
+    html = main_of(client.get(page(item)).content.decode())
+    assert "Dades · Cost de compra<" in html and "cèntims" not in html
+    assert ">120,50 €<" in html and ">99,00 €<" in html and "12050" not in html

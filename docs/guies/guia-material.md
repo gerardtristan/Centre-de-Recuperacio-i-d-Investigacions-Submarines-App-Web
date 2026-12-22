@@ -1,65 +1,130 @@
 # Guia del responsable de material
 
-**Per a qui és:** el responsable de material (i qui l'ajuda: responsable de cursos i sortides, instructors). **Estat:** esborrany de la T-M03-21 [A validar: responsable de material]. Està escrita a partir dels serveis que ja funcionen. De les pantalles del material, ja hi ha els informes i el cost d'ús (secció 8 i 10); la resta (inventari, assignació, lliurament i retorn) encara no hi és, i la guia es completarà quan hi siguin. Els noms del menú són provisionals. Les regles són al [pla, secció M03](../planning.md#M03-5-processos) i les [regles de negoci](../planning.md#M03-7-regles).
+**Per a qui és:** el responsable de material (i qui l'ajuda: responsable de cursos i sortides, instructors). **Estat:** esborrany [A validar: responsable de material], posat al dia el 22/12/2026 amb els noms dels menús i dels botons tal com surten a la plataforma. Les regles són al [pla, secció M03](../planning.md#M03-5-processos) i a les [regles de negoci](../planning.md#M03-7-regles).
+
+**Com es llegeix:** «Material → Inventari» vol dir el grup «Material» del menú de l'administració i, a dins, l'entrada «Inventari». El menú només t'ensenya el que el teu rol pot obrir. Els exemples són inventats.
 
 ## 1. Què fa la plataforma amb el material
-- Porta l'**inventari** de les peces del club (codi `MAT-NNNN`, tipus, talla o litres, propera revisió) i el seu historial.
-- Guarda els **centres de busseig** i les seves **tarifes** amb versions: canviar un preu crea una versió nova i el que ja s'ha assignat conserva el preu antic.
+- Porta l'**inventari** de les peces del club (codi, tipus, talla o litres, propera revisió) i el seu historial.
+- Guarda els **centres de busseig** i les seves **tarifes**. Canviar un preu en crea una versió nova: el que ja s'ha assignat conserva el preu antic.
 - Pregunta als participants, en inscriure's, **què porten i què necessiten**.
-- Ajuda a **assignar** a cada participant una peça del club, un lloguer a un centre o el seu propi material, a **lliurar-lo** i a **recollir-lo**.
-- Calcula el **cost del material** de cada activitat per al marge que fa el tresorer.
+- Ajuda a **assignar** a cada participant una peça del club, un lloguer o el seu propi material, a **lliurar-lo** i a **recollir-lo**.
+- Calcula el **cost del material** de cada activitat, per al marge que fa el tresorer.
 
-Cap pantalla del material mostra dades de contacte dels participants. Dels participants, el responsable de material veu nom, talles i necessitats; el tresorer veu costos i no talles; l'instructor veu el material dels alumnes de les seves sessions, sense costos.
+Cap pantalla del material mostra dades de contacte dels participants.
 
-## 2. Tipus, inventari i stock
-- **Tipus de material:** n'hi ha 14 d'inicials (aletes, màscara, tub, neoprè, escarpins, ploms, jaquet, regulador, ordinador, brúixola, boia, llanterna, ganivet de seguretat i ampolla). L'ampolla va en litres (un número amb un decimal com a màxim, per exemple 12 o 11,5); aletes, neoprè, escarpins i jaquet, amb talla; la resta, sense mida. L'ampolla i el regulador porten data de revisió.
-- **Donar d'alta una peça:** la plataforma proposa el codi següent. La talla, els litres o la revisió són obligatoris segons el tipus.
-- **Estats d'una peça:** disponible, en revisió o donada de baixa (amb motiu: perduda, trencada, revisió fallida). Una peça donada de baixa no torna. «Assignada» i «en ús» no són estats de la peça: surten de les assignacions.
-- **Stock en una data:** per tipus i talla, quantes peces hi ha disponibles, assignades, en ús i en revisió. Cada peça compta una sola vegada i les de baixa no hi surten.
+### Qui ho fa (configuració inicial)
+| Què | Qui |
+|---|---|
+| Inventari, assignar, lliurar, recollir, revisions i material típic | Responsable de material, Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Assignar, lliurar i recollir a les seves sessions | Instructor |
+| Centres, tarifes i tipus de material | Responsable de material, Tresorer, Administrador i President (el Responsable de cursos i sortides només ho veu) |
+| Carregar l'inventari des d'un fitxer | Responsable de material i Administrador |
+| Cost d'ús | El canvia el Tresorer; el veuen també el Responsable de material i l'Administrador |
+
+L'administrador pot canviar aquests permisos.
+
+## 2. Tipus, inventari i estats
+**Tipus de material:** «Material → Inventari» i el botó «Tipus de material». N'hi ha 14 d'inicials (aletes, màscara, neoprè, jaquet, regulador, ampolla…).
+1. Per afegir-ne un, ves a «Un tipus nou»: nom, mida (talla, litres o cap) i si «Cal revisió periòdica». Prem «Afegeix el tipus».
+2. Per canviar-lo, prem «Canvia» i després «Desa els canvis». La mida no es pot canviar si el tipus ja es fa servir.
+3. Un tipus no s'esborra: treu la marca «Actiu». Deixa de demanar-se a les inscripcions noves i les peces que ja hi ha es conserven.
+
+**Donar d'alta una peça:** «Material → Inventari» i «Peça nova».
+1. Tria el tipus i omple la talla, els litres o la propera revisió, si el tipus ho demana.
+2. Deixa el codi en blanc si vols que la plataforma hi posi el següent.
+3. Prem «Afegeix la peça».
+
+**La fitxa d'una peça** s'obre amb «Fitxa». Hi pots fer «Desa les dades», «Posa-la en revisió», «Torna-la a disponible» i «Dona de baixa», amb el motiu. A sota hi ha l'«Historial».
+
+**Estats:** «Disponible», «En revisió» i «Donada de baixa». Una peça donada de baixa no torna.
 
 ## 3. Centres i tarifes
-Per a cada centre, cada equip o servei té un **preu de cost** (el que paga el club) i un **preu per al soci** (i, si cal, per al no soci; si no n'hi ha, el no soci paga el de soci [A validar: junta, S-M03-01]). Una tarifa nova porta data d'entrada en vigor (no anterior a avui) i un motiu, i avisa el tresorer i la junta. Un centre desactivat no surt en una assignació nova.
+**On és:** «Material → Tarifes i plantilles», pestanya «Centres i tarifes».
+1. Per afegir un centre, ves a «Un centre nou» i prem «Afegeix el centre».
+2. Obre la seva fitxa. A «Una tarifa nova», tria el tipus de material i posa-hi el preu de cost (el que cobra el centre), el preu per al soci i, si cal, el preu per al no soci. Si aquest últim és buit, el no soci paga el de soci [A validar: junta].
+3. Posa-hi «Vigent des del» (avui o més endavant) i el motiu, i prem «Desa la tarifa». S'avisa el tresorer.
+4. Si el centre ja no lloga aquell material, ves a «Retirar una línia» i prem «Retira la línia».
+5. Si ja no hi treballeu, prem «Desactiva el centre». No surt a les assignacions noves. Es pot desfer amb «Torna'l a activar».
 
-Cada lloc de sortida pot tenir un **centre habitual**: és el que la plataforma proposa.
+El **centre habitual** de cada lloc de sortida es tria a la fitxa del lloc («Activitats → Llocs»). És el que la plataforma proposa.
 
 ## 4. Material típic
-Cada fitxa de curs o tipus de sortida té el seu **material típic** (per exemple, una immersió: jaquet, regulador, ampolla, ploms i neoprè, un de cada per participant). En crear una activitat se'n copia, i en duplicar-la es copia el de l'original. És el que el formulari d'inscripció pregunta i el que serveix per calcular el **cost de material estàndard** de l'activitat.
+És el que el formulari d'inscripció pregunta i el que serveix per calcular el cost de material previst.
+
+**On és:** «Material → Tarifes i plantilles», pestanya «Material típic».
+1. **Per curs o tipus de sortida:** prem «Obre», posa quantes peces de cada tipus calen per participant (per exemple, un jaquet, un regulador i una ampolla) i prem «Desa el material típic». Les activitats noves el copien; una que ja té «Llista pròpia» no canvia.
+2. **Per a una activitat concreta:** a «Properes activitats», prem «Obre», canvia les quantitats i prem «Desa el material de l'activitat». També s'hi arriba des de la fitxa de l'activitat, amb «Material típic».
+
+El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit conserva el que va respondre. Una activitat feta o cancel·lada no es pot canviar.
 
 ## 5. Abans de l'activitat: necessitats i assignació
-1. **Necessitats.** En inscriure's, cada participant diu, per a cada peça del material típic, «porto el meu» o «necessito», i la talla (o els litres). Si la necessita, la talla és obligatòria. També ho diu qui va a la llista d'espera.
-2. **Assignar.** Només a inscripcions **confirmades** (pagades). Per a cada necessitat:
-   - **Del club:** la plataforma només ofereix peces **disponibles** de la talla aquells dies i amb la revisió vigent fins a l'últim dia. Una peça no pot estar a dues activitats amb dies que es toquin: ho impedeix la base de dades encara que dues persones assignin alhora.
-   - **Llogat:** tria el centre; es copien el preu de cost i el preu per al participant de la tarifa vigent el primer dia de l'activitat.
-   - **Propi:** queda constància que el porta.
-3. **Llista de lloguer.** Per a cada centre, la plataforma genera la llista agrupada per material i talla, amb una **referència** per participant (número d'inscripció i inicials, mai el nom ni el contacte [A validar: junta, S-M03-04]). La llista no es desa: queda constància de qui l'ha generada i quan. L'envies pel canal del club i la marques **enviada**.
+**Necessitats.** En inscriure's, cada participant diu per a cada peça si porta la seva o la necessita, i la talla o els litres. També ho diu qui va a la llista d'espera.
 
-**Encara no està fet:** el càrrec del lloguer al participant (espera que la junta decideixi si el participant el paga a part, RN-M03-11).
+**Assignar.** Només a inscripcions confirmades.
+1. Ves a «Material → Material dels participants» i obre l'activitat. La columna «Va dir» ensenya què necessita cadascú.
+2. A «Assigna material», tria el participant i, a «D'on surt»:
+   - **Del club:** tria la peça. Només hi surten les disponibles aquells dies i amb la revisió vigent. Una peça no pot estar a dues activitats alhora.
+   - **Llogat:** tria el tipus de material i el centre. Si el deixes buit, és el centre habitual. El centre ha de tenir una tarifa vigent d'aquell material.
+   - **Propi:** queda apuntat que el porta.
+3. Prem «Assigna».
+
+**Un lloguer d'última hora:** escriu a «Cost del centre» el que ha cobrat el centre. Si ho deixes en blanc, val el cost de la tarifa.
+
+**Llista de lloguer** (per enviar al centre):
+1. Al material de l'activitat, obre «Llista de lloguer» i prem «Genera la llista» del centre.
+2. «Imprimeix» o «Descarrega el CSV», i envia-la pel canal del club. Porta una referència per participant (número d'inscripció i inicials), mai el nom ni el contacte [A validar: junta].
+3. Prem «Marca-la enviada».
+
+Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca «Avisa el centre». Avisa'l tu: la plataforma no li escriu.
+
+**Encara no actiu:** cobrar el lloguer al participant. La funció és feta però apagada, fins que el club decideixi si el participant el paga a part.
 
 ## 6. El dia de l'activitat i després
-1. **Lliurar:** marca cada peça com a lliurada.
-2. **Recollir:** marca-la com a retornada i tria si torna a estar **disponible** o va **a revisió** (llavors no es pot assignar).
-3. **Quantitats reals:** el que no s'ha fet servir (per exemple, d'un participant que no ha vingut) es marca **no s'ha fet servir**: no compta al cost ni al registre de la persona.
-4. **Cost:** la plataforma calcula el cost d'ús del material del club, el cost i el preu dels lloguers (i el marge que en queda) i el cost per participant. El tresorer el veu al marge de l'activitat; quan registra la factura del centre, la factura substitueix l'estimació (mai totes dues).
+**On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.
+1. **Lliurar:** prem «Lliura» a cada peça.
+2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
+3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
 
-**Material pendent.** Mentre hi hagi peces previstes o lliurades sense tancar, necessitats sense assignar o una llista de lloguer sense enviar, l'activitat **no es pot tancar** econòmicament: el tresorer veu el motiu (sense noms).
+A dalt de «Material dels participants», «Material no retornat a temps» ensenya el que fa dies que hauria d'haver tornat (d'inici, 7 dies).
 
-**Cancel·lacions.** Si una inscripció es cancel·la o caduca, o l'activitat es cancel·la, les peces que s'hi havien previst queden lliures soles. Les que ja s'havien lliurat s'han de recollir.
+**El cost** es calcula sol: cost d'ús del material del club més el dels lloguers. Quan el tresorer registra la factura del centre, la factura substitueix l'estimació (mai totes dues).
+
+**Material pendent.** Si hi ha peces per recollir, necessitats sense assignar o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat.
+
+**Cancel·lacions.** Si una inscripció o l'activitat es cancel·la, el que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir.
 
 ## 7. Revisions
-Les ampolles i els reguladors porten la data de la propera revisió (la posa el responsable segons la normativa o el fabricant). La plataforma llista les peces amb la revisió dins dels dies de l'ajust (d'entrada, 30 [A validar: junta, S-M03-06]) o ja vençuda. En enviar una peça a revisió passa a «en revisió»; en tornar, es registra el resultat: correcta (torna disponible amb la data nova) o fallida (de baixa amb el motiu).
+**On és:** «Material → Revisions». A «Peces que vencen» hi ha les que tenen la revisió dins dels dies de l'ajust (d'inici, 30 [A validar: junta]) i les vençudes.
+1. A «Programa una revisió», tria la peça, el tipus de revisió, la data prevista i qui la fa. Prem «Programa la revisió».
+2. Quan l'enviïs, obre la revisió i prem «Marca-la enviada». La peça passa a «En revisió».
+3. Quan torni, omple la data, el resultat, el cost i la propera revisió, i prem «Tanca la revisió». Si és «Correcta», la peça torna a estar disponible. Si és «Fallida», queda donada de baixa.
 
-**Avís diari:** cada matí, si hi ha peces amb la revisió a prop o vençuda, rebràs un correu amb el codi, el tipus i la data de cada una (cal que el teu compte tingui un correu de notificació). **Encara no està fet:** l'avís a l'app.
+**Avís diari:** cada matí, si hi ha peces a prop de la revisió o vençudes, t'arriba un correu (cal que el teu compte tingui un correu de notificació) i un avís a «Avisos», a dalt del menú.
 
 ## 8. Informes
-Al menú de l'administració, **Material › Informes**. Cada bloc surt només si el teu rol el pot veure:
-- **Material més usat:** tria les dates a «Des del» i «Fins al» i prem **Mostra**. Hi surt, per tipus i origen (del club, llogat o propi), quantes vegades s'ha fet servir. **Descarrega el CSV** baixa la mateixa taula.
-- **Revisions properes:** les peces amb la revisió dins dels dies de l'ajust o vençuda (marcades «Vençuda»).
-- **Cost de material per activitat:** les activitats amb material que pots veure; en triar-ne una, el cost d'ús del material del club, el cost i el preu dels lloguers, el marge dels lloguers i el cost per número d'inscripció (sense noms), amb el seu CSV.
+**On és:** «Material → Informes». Cada bloc surt només si el teu rol el pot veure.
+- **Material més usat:** tria les dates a «Des del» i «Fins al» i prem «Mostra». «Descarrega el CSV» baixa la mateixa taula.
+- **Revisions properes:** les peces amb la revisió a prop o vençuda.
+- **Cost de material per activitat:** tria l'activitat. Hi ha el cost d'ús, el cost i el preu dels lloguers i el cost per participant, pel número d'inscripció i sense noms.
 
-**Imprimeix** obre la impressió del navegador (també es pot desar com a PDF); els formularis i els botons no surten al paper.
+«Imprimeix» obre la impressió del navegador, que també ho pot desar com a PDF.
 
 ## 9. Càrrega inicial de l'inventari
-**Encara no està fet** (T-M03-17): es farà amb la importació de la plataforma (pujar un CSV, validar sense escriure res, confirmar i, si cal, desfer). Fins aleshores, les peces es donen d'alta una a una. En proves, només amb dades inventades.
+**On és:** «Material → Inventari» i «Carrega l'inventari des d'un fitxer». Mentre fem proves, només amb dades inventades.
+1. Prem «Baixa la plantilla buida» i omple-la amb el full de càlcul: una fila per peça, fins a 2.000. Desa-la com a CSV.
+2. Tria-la a «Fitxer de l'inventari (CSV)» i prem «Previsualitza». Encara no s'ha desat res.
+3. Mira el resultat de cada fila: nova, ja hi és (no es toca) o amb error. Si n'hi ha amb error, corregeix el fitxer i torna-hi. O marca que vols excloure-les i, un cop corregides, puja-les en un fitxer a part.
+4. Prem «Confirma la càrrega», o «Cancel·la» per deixar-ho córrer.
+
+El cost de compra i les notes no van al fitxer: s'omplen a la fitxa de cada peça.
+
+**Desfer una càrrega:** a la llista de càrregues de la mateixa pàgina, escriu el «Motiu per desfer-la» i prem «Desfés». Només es pot mentre cap de les seves peces no s'hagi assignat, revisat ni canviat.
 
 ## 10. Cost d'ús del material del club
-Al menú, **Material › Cost d'ús**. Per a cada tipus, quant costa al club cada dia que es fa servir una peça seva (d'entrada, 0) i el proper canvi, si n'hi ha. El veu qui veu l'apartat «Material» dels ajustos; el canvia el tresorer: tria el tipus, escriu el cost per dia en euros, la data **Vigent des del** (no anterior a avui) i el **Motiu del canvi**, i prem **Desa el cost**. El canvi queda al registre, avisa el tresorer i la junta i no toca les assignacions ja fetes.
+**On és:** «Material → Tarifes i plantilles», pestanya «Cost d'ús». És el que costa al club cada dia que es fa servir una peça seva (d'inici, 0).
+
+El canvia el tresorer:
+1. Tria el tipus i escriu el «Cost per dia (€)».
+2. Posa-hi «Vigent des del» (avui o més endavant) i el «Motiu del canvi».
+3. Prem «Desa el cost». No toca les assignacions ja fetes.

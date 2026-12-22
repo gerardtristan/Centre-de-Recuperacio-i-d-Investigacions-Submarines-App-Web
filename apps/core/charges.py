@@ -142,7 +142,7 @@ def create_charge(
             raise ValidationError(_("Les quotes van al centre de cost «Quotes de socis»."))
         cost_centre = fees
     if department is None:
-        raise ValidationError(_("Tot càrrec necessita un departament (RN-62)."))
+        raise ValidationError(_("Tot càrrec necessita un departament."))
     charge = Charge(
         person=person,
         kind=kind,
@@ -208,7 +208,7 @@ def mark_paid(charge: Charge, payment, *, origin: str, by) -> Charge:
 def _check_paid_origin(origin: str) -> None:
     if origin == "manual":
         raise ValidationError(
-            _("Un pagament a mà només es registra amb motiu des de la seva acció (P-12).")
+            _("Un pagament a mà només es registra amb motiu des de la seva acció.")
         )
     if origin not in PAID_ORIGINS:
         raise ValidationError(

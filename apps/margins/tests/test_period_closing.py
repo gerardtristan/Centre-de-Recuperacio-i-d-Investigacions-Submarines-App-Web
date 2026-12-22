@@ -72,6 +72,7 @@ def test_ca_m09_29_carried_lines_need_a_reason_each_and_reach_the_next_period(tr
     reconciliation.refresh()
     items = period_closing.checklist(november)
     assert keys(items) == [f"statement_line:{first.pk}", f"statement_line:{second.pk}"]
+    assert items[0]["label"].endswith("sense conciliar (-12,00 €).")  # ENC-045: en euros
 
     with pytest.raises(period_closing.PeriodNotReady) as error:
         period_closing.close(

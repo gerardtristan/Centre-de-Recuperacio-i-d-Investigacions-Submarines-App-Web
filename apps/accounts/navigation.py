@@ -272,6 +272,7 @@ ENTRIES = (
             "administration:licences_file",
             "administration:licences_export",
             "administration:licences_cancel",  # ENC-007
+            "administration:licences_declare",  # ENC-045 (LC3)
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
     (
@@ -335,7 +336,7 @@ ENTRIES = (
             "administration:filing_reject",
             "administration:filing_request",
             "administration:certification_photo",  # T-M02-42b (AC25)
-            "administration:course_filings",  # T-M02-45b: provisional, DISSENY hi posarà l'entrada
+            "administration:course_filings",  # T-M02-45b; enllaç a «Homologacions» (ENC-045)
             "administration:filings_csv",
         ),
     ),  # T-M02-44b; text i lloc per revisar amb DISSENY

@@ -1,7 +1,7 @@
 """Catàleg de cursos al navegador (T-M02-05b): el responsable de cursos i sortides hi arriba des de
 «Cursos i sortides», crea una fitxa i hi posa uns preus nous que entren en vigor demà, amb motiu.
-Després, a la mateixa pàgina, crea i desactiva un tipus de sortida i crea un subtipus (T-M02-05c).
-Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
+Després, a la mateixa pàgina, crea i desactiva un tipus de sortida i crea un subtipus (T-M02-05c)
+i una agència (ENC-045). Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
 
 import datetime
 import re
@@ -56,5 +56,12 @@ def test_manager_creates_an_entry_and_its_prices(page, live_server, transactiona
     page.locator("#id_subtipus-name").fill("Subtipus inventat")
     page.get_by_role("button", name="Crea el subtipus").click()
     expect(page.get_by_role("rowheader", name="Subtipus inventat")).to_be_visible()
+    # ENC-045 (VC-55): una agència nova; la de destinació de les homologacions no es desactiva
+    page.locator("#id_agencia-name").fill("Agència inventada")
+    page.get_by_role("button", name="Crea l'agència").click()
+    expect(page.get_by_role("rowheader", name="Agència inventada")).to_be_visible()
+    row = page.get_by_role("row", name=re.compile("^FECDAS"))
+    row.get_by_role("button", name=re.compile("^Desactiva")).click()
+    expect(page.get_by_role("alert")).to_contain_text("És l'agència de destinació")
     page.evaluate("window.scrollTo(0, 0)")  # la capçalera de les taules és enganxosa
     review("cataleg-tipus")

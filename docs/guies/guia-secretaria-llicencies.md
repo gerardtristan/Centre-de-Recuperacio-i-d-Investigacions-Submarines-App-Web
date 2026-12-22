@@ -1,72 +1,114 @@
 # Guia de la secretaria: llicències federatives
 
-**Per a qui és:** la persona que fa la secretaria del club (i qui tingui el permís de tramitar llicències). **Estat:** esborrany, pendent de revisió (T-M06-18). El mòdul de llicències encara no és a producció; els textos de les pantalles, el format del fitxer per a la federació i alguns valors són provisionals, i cada apartat ho diu. Les regles són a [`planning.md#M06-5-processos`](../planning.md#M06-5-processos) i [`#M06-7-regles`](../planning.md#M06-7-regles).
+**Per a qui és:** la persona que fa la secretaria del club (i qui tingui el permís de tramitar llicències). **Estat:** esborrany, pendent de revisió [A validar: secretaria], posat al dia el 22/12/2026 amb els noms dels menús i dels botons tal com surten a la plataforma. El mòdul encara no és a producció. Les regles són a [`planning.md#M06-5-processos`](../planning.md#M06-5-processos) i [`#M06-7-regles`](../planning.md#M06-7-regles).
 
-## 1. On és
-A l'administració, **Llicències** (`/gestio/llicencies/`). L'entrada del menú només surt a qui pot veure el llistat. Sense permís, la pàgina respon «no trobat».
+**Com es llegeix:** «Persones → Llicències» vol dir el grup «Persones» del menú de l'administració i, a dins, l'entrada «Llicències».
+
+## 1. On és i qui ho fa
+**On és:** «Persones → Llicències», amb les pestanyes «Llistat» i «Per confirmar». Només hi surten a qui les pot obrir.
+
+| Què (configuració inicial) | Qui |
+|---|---|
+| Veure el llistat | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Registrar la llicència que algú ja té | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Tramitar, confirmar i cancel·lar | Secretaria, Administrador i President |
+| Registrar un pagament a mà i fer una devolució | Tresorer |
+| Canviar els preus | Tresorer, Administrador i President |
+| Passar els registres de la fitxa a llicències | Administrador |
+
+L'administrador pot canviar aquests permisos.
+
+**Encara no actiu:** els **cobraments reals**. El proveïdor de pagaments és de prova i no es mou cap diner.
 
 ## 2. El llistat
 Una fila per llicència, per cognoms, amb l'estat que té **avui**:
 
 | Estat | Què vol dir |
 |---|---|
-| Sol·licitada | La persona l'ha demanat; el càrrec encara no està pagat. |
+| Sol·licitada | La persona l'ha demanat; encara no està pagada. |
 | Pagada | Pagada i pendent de tramitar a la federació. |
 | Tramitada | L'has enviada a la federació; encara no l'ha confirmada. No és vigent. |
 | Vigent | Confirmada per la federació i dins de les dates. |
-| Per renovar | Vigent, però caduca d'aquí a pocs dies (ajust «per renovar»). |
-| Vigent més endavant | Confirmada, però encara no ha començat (per exemple, la de l'any vinent) [A validar: P-440]. |
-| Pendent de confirmar | Ve dels registres antics de la fitxa del soci sense data de caducitat. A la columna «Caduca» hi diu «Per confirmar» (vegeu el punt 6). |
+| Per renovar | Vigent, però caduca aviat (d'inici, d'aquí a 60 dies o menys). |
+| Vigent més endavant | Confirmada, però encara no ha començat (per exemple, la de l'any vinent). |
+| Pendent de confirmar | No en sabem la data de caducitat. A la columna «Caduca» hi diu «Per confirmar» (punt 6). |
 | Caducada | Ha passat la data de caducitat. |
 | Cancel·lada | Cancel·lada amb motiu. |
 | No tramitada a temps | Una llicència d'un dia que no es va tramitar abans del dia. |
 
-**Filtres:** tipus i estat; amb el permís de veure'n els detalls, també categoria i «Caduca d'aquí a» (60, 30 o 7 dies o menys). La categoria, la data de caducitat i el número federatiu només surten amb aquest permís. La data de naixement i el document no surten mai al llistat.
+**Filtres:** «Tipus», «Estat», «Categoria» i «Caduca d'aquí a». Tria'ls i prem «Filtra»; «Treu els filtres» torna a la llista sencera. La data de naixement i el document no surten mai al llistat.
 
 ## 3. Tramitar a la federació
-1. Filtra per **Pagada** (o mira el recompte del botó de descàrrega).
-2. Prem **Descarrega el fitxer per a la federació (N pagades)**. És un CSV amb cognoms, nom, data de naixement (només si tens permís per veure-la), tipus, categoria i data d'inici. **El format és provisional** fins que la FECDAS digui quines columnes vol [A validar: P-444]. La plataforma no desa el fitxer; el registre d'activitat n'apunta qui l'ha baixat, quan i l'empremta. Conté dades personals: envia'l només a la federació i esborra'l després.
-3. Tramita-les a la web de la federació (fora de la plataforma).
-4. Prem **Marca tramitada** a cada una. Una llicència anual comença el dia que la tramites; la de l'any vinent continua començant l'1/1 i la d'un dia, el dia triat.
-5. Quan la federació la confirmi, prem **Vigent…**, escriu el **número federatiu** i prem **Sí, deixa-la vigent**. El número és obligatori a les del club [A validar: secretaria]. Si no cal esperar, des de «Pagada» pots anar directament a «Vigent…».
+1. A «Persones → Llicències», prem «Descarrega el fitxer per a la federació». El botó diu quantes n'hi ha de pagades.
+2. El fitxer porta els cognoms, el nom, la data de naixement, el tipus, la categoria i la data d'inici. **El format és provisional** fins que la FECDAS digui quines columnes vol [A validar: secretaria]. Conté dades personals: envia'l només a la federació i esborra'l després.
+3. Tramita-les a la web de la federació, fora de la plataforma.
+4. Prem «Marca tramitada» a cada una. Una llicència anual comença el dia que la tramites; la de l'any vinent, l'1 de gener; la d'un dia, el dia triat.
+5. Quan la federació la confirmi, prem «Vigent…», escriu el **número federatiu** (obligatori [A validar: secretaria]) i prem «Sí, deixa-la vigent». Si no cal esperar, ho pots fer directament des de «Pagada».
 
-Quan una llicència queda vigent, la fitxa del soci la mostra (en té una còpia de lectura). La comprovació diària corregeix la còpia si mai no coincideix.
+Quan una llicència és vigent, també surt a la fitxa del soci.
+
+**Si algú paga al club:** el tresorer prem «Registra un pagament a mà» a la fila de la llicència.
 
 ## 4. Venciments i avisos
-- Cada dia, la plataforma avisa el titular als **60, 30 i 7 dies** del venciment (ajust «dies d'avís»), una sola vegada per tram. Si ja ha demanat la renovació, no rep més avisos. Les d'un dia no s'avisen.
-- **Tu no reps un correu per llicència:** reps un sol resum per dia i tram, agrupat per data de venciment i categoria, i ordenat per data i nom. Com que gairebé totes les d'any natural caduquen el 31/12, al novembre i al desembre és normal que el resum sigui llarg.
-- Per veure-les al llistat, filtra **Caduca d'aquí a** i tria el tram.
-- L'endemà del venciment, la llicència passa a «Caducada» sola. No cal fer res.
-- La llicència d'any natural de l'any vinent es pot demanar a partir de la data d'obertura (ajust, inicialment l'1/12). Es tramita quan la federació obre el període.
+- La plataforma avisa el titular per correu **60, 30 i 7 dies** abans del venciment, una vegada cada cop. Si ja ha demanat la renovació, no rep més avisos. Les d'un dia no s'avisen.
+- **Tu no reps un correu per llicència:** reps un resum, agrupat per data de venciment. Com que gairebé totes caduquen el 31 de desembre, al novembre i al desembre és normal que sigui llarg.
+- Per veure-les, filtra per «Caduca d'aquí a».
+- L'endemà del venciment, la llicència passa a «Caducada» sola.
+- La de l'any vinent es pot demanar a partir de l'1 de desembre (d'inici). Es tramita quan la federació obre el període.
 
-L'enviament dels correus d'avís i del resum està pendent de la plantilla de correu (T-M06-11): fins llavors, fes servir el filtre del llistat.
+Els dies i les dates són a «Configuració → Ajustos», a «Ajustos de llicències».
 
 ## 5. Cancel·lar
-Una llicència sol·licitada, pagada o tramitada es pot cancel·lar amb un motiu. Una de vigent no es cancel·la: es deixa caducar.
-- Si encara no era pagada, el càrrec s'anul·la.
-- Si ja era pagada, el tresorer rep una **proposta de devolució** i decideix si la fa. La plataforma no torna mai diners sola.
+Només una llicència sol·licitada, pagada o tramitada. Una de vigent no es cancel·la: es deixa caducar.
+1. A la fila de la llicència, prem «Cancel·la…».
+2. Escriu el motiu i prem «Sí, cancel·la la llicència».
 
-La pantalla per cancel·lar encara no és feta: ara mateix, demana-ho a l'administrador.
+Si encara no era pagada, el càrrec s'anul·la. Si ja ho era, el tresorer rep una **proposta de devolució** i decideix si la fa.
 
 ## 6. Llicències «pendents de confirmar»
-Quan el mòdul entri en producció, l'administrador passarà al 06 els registres de llicència que ara hi ha a les fitxes dels socis (els de Cluber i els que vas afegir a mà). Els que no tenen data de caducitat hi entren com a **Pendent de confirmar**:
+Són les que no tenen data de caducitat confirmada, com les que venien de Cluber. Mentre hi són:
 - no reben cap avís ni caduquen;
-- a la fitxa del soci, la caducitat continua «desconeguda»;
-- el responsable d'una activitat la veu «pendent de confirmar» i l'instructor, «no»; per inscriure's a una activitat que demana llicència, **no compta com a vigent** [A validar: P-446].
+- **no compten com a vigents** per inscriure's a una activitat que demana llicència [A validar: secretaria].
 
-Posar-hi la data la converteix en una llicència normal: comença a rebre avisos i la fitxa del soci en té la data l'endemà com a molt tard. Ho pot fer qui té el permís de tramitar [A validar: P-447], des de **Llicències**, l'enllaç **N per confirmar**:
-- **En bloc:** marca les d'any natural sense data, tria l'any (l'actual o el següent) i prem **Confirma les seleccionades**. Caducaran el 31/12 d'aquell any. Si alguna no es pot confirmar (per exemple, comença després del 31/12), no se'n confirma cap.
-- **Una a una:** **Confirma…** al costat de cada una. Si el titular ja ha escrit la data a «La meva llicència», la columna «Declarada pel titular» la mostra i el camp ja la porta: comprova-la amb la federació i confirma-la.
+**On és:** «Persones → Llicències», pestanya «Per confirmar». Tot és en una sola pàgina.
 
-Mentre el titular l'ha declarada però tu no l'has confirmada, continua pendent: cap avís ni cap altre mòdul no la veu. Les pendents de confirmar que ja són al mòdul de llicències no surten a la pantalla antiga de la fitxa del soci (la pestanya «Registres de la fitxa» de «Llicències», al menú de persones). **Abans d'obrir les inscripcions del mòdul d'activitats, confirma-les totes** (RN-M02-34).
+**Unes quantes de cop** (les d'any natural sense data):
+1. Marca-les.
+2. A «Caduquen el 31/12 de», tria l'any.
+3. Prem «Confirma les llicències seleccionades». Si alguna no es pot confirmar, no se'n confirma cap.
+
+**D'una en una:**
+1. Prem «Confirma…» al costat de la llicència.
+2. Comprova la data amb la federació. Si el titular ja l'ha escrit des de «La meva llicència», el camp ja la porta.
+3. Prem «Confirma la caducitat».
+
+**Els registres de la fitxa (Secretaria i Administrador):** a sota, «Registres de la fitxa que encara no són llicències» ensenya els que només són a la fitxa del soci. Es confirmen igual: «Confirma…» els que tenen la data que ha dit el soci, i «Confirma els registres seleccionats» la resta.
+
+**Passar-los a llicències (Administrador, una sola vegada):**
+1. A «Llistat», prem «Passa els registres de la fitxa a llicències» i mira quants n'hi ha de cada mena.
+2. Escriu el motiu i prem «Sí, passa-les a llicències».
+3. Si no era el que calia, a «Desfés l'últim pas» escriu el motiu i prem «Desfés el pas». Només es pot si cap d'aquestes llicències no ha canviat.
+
+**Abans d'obrir les inscripcions de les activitats, confirma-les totes.**
 
 ## 7. «Ja en tinc una»
-Si una persona ja té la llicència d'una altra banda, es desa amb el número, el tipus i la data de caducitat, sense càrrec ni tramitació. Si no se sap la data d'inici, es pren el dia que es declara [A validar: P-443].
+Si una persona ja té la llicència d'una altra banda, la registra ella mateixa a «La meva llicència», a l'apartat «Ja en tinc una», amb «Registra-la». Hi posa el número, el tipus i la data de caducitat. No es cobra ni es tramita.
+
+**En nom d'una altra persona:**
+1. A «Llistat», prem «Registra la llicència que algú ja té».
+2. Escriu almenys 3 lletres del nom, o el número de soci, i tria la persona de la llista.
+3. Omple el tipus, el número i la data de caducitat, i prem «Registra la llicència».
+
+La llicència surt vigent al llistat i, si no dius res més, comença avui. Si la persona ja en té una del mateix tipus sense data, no se'n registra cap altra: posa la data a la que ja hi ha, a «Per confirmar».
 
 ## 8. La pàgina pública per a no socis
-Mentre la junta no activi l'opció de llicències per a no socis, la pàgina pública `/llicencies/` no existeix. Quan l'activi, hi surten els preus de no soci i de soci de cada tipus, la diferència i la quota anual de soci, i el botó **Demana-la**. Una persona de fora hi escriu el nom, els cognoms, el correu i la data de naixement, accepta la política de privacitat i rep al correu l'enllaç per pagar-la al preu de no soci. Quan l'ha pagada, et surt com a **Pagada** al llistat, com les dels socis. De moment, només majors d'edat [A validar: P-449].
+**Encara no actiu.** La pàgina és feta però apagada fins que la junta ho decideixi; mentrestant no existeix per a ningú de fora. També està apagada la llicència d'un dia.
 
-## 9. Què no fa la plataforma
+Quan s'activi, hi haurà els preus de soci i de no soci i el botó «Demana-la». La persona omplirà el nom, els cognoms, el correu i la data de naixement, i premerà «Envia la sol·licitud». Rebrà al correu l'enllaç per pagar-la, i a tu et sortirà al llistat com a «Pagada». Només majors d'edat: un menor ha d'escriure a la secretaria.
+
+## 9. Preus i tipus
+**On és:** «Configuració → Tipus i preus de llicència» (Tresorer, Administrador i President). Un preu nou porta la data en què comença i una nota, i es desa amb «Desa el preu». Un tipus nou es fa amb «Crea el tipus». El preu d'una llicència ja demanada no canvia.
+
+## 10. Què no fa la plataforma
 - No envia res a la federació: el fitxer el puges tu.
 - No desa el fitxer de la federació ni cap dada de salut.
-- No canvia el preu d'una llicència ja demanada si després canvia el preu del tipus.

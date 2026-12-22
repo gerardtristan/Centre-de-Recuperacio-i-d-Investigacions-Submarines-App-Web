@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
+from apps.core.charges import euros
 from apps.core.permissions import has_perm
 from apps.expenses.models import Expense
 
@@ -106,8 +107,8 @@ def link_expense(application, expense, amount_cents, *, by, requirement=None) ->
     )
     if imputed + amount_cents > expense.amount_cents:
         raise OverImputed(
-            _("Aquesta despesa ja té %(imputed)s cèntims imputats de %(total)s.")
-            % {"imputed": imputed, "total": expense.amount_cents}
+            _("Aquesta despesa ja té %(imputed)s imputats de %(total)s.")
+            % {"imputed": euros(imputed), "total": euros(expense.amount_cents)}
         )
     try:
         with transaction.atomic():

@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import reports
-from apps.core.models import AuditEntry, Role
+from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
 from .test_reports import world  # noqa: F401 (fixture)
@@ -119,3 +119,32 @@ def test_r18_01b_an_empty_cell_is_marked_so_the_stacked_table_does_not_show_its_
     assert f'<td data-etiqueta="{label}" class="cel-buida"></td>' in body  # un confirmat
     assert f'<td data-etiqueta="{label}">1</td>' in body  # el de la llista d'espera
     assert '<td data-etiqueta="Canal" class="cel-buida"' not in body
+
+
+def test_enc_045_titulacions_only_with_ac29_to_write_and_only_for_members(
+    login_as,
+    world,  # noqa: F811
+    make_admin,  # noqa: F811
+):
+    """El responsable de cursos i sortides té AC29 i no té «Socis: llista»: hi arriba d'aquí."""
+    from apps.members.models import Member
+
+    participants, _schedule = urls(world.course)
+
+    def records(enrolment):
+        return reverse("administration:person_certifications", args=[enrolment.person_id])
+
+    client = login_as(world.manager, AREA_ADMIN)
+    body = page(client, participants)
+    assert records(world.paid) in body and records(world.waiting) in body
+    assert client.get(records(world.paid)).status_code == 200
+    Member.objects.filter(person=world.waiting.person).delete()  # P-572: un no soci, no
+    body = page(client, participants)
+    assert records(world.paid) in body and records(world.waiting) not in body
+    # Sense AC29 (tresorer, instructor) o només de consulta, cap enllaç.
+    for account in (make_admin(Role.Code.TREASURER), world.teacher):
+        assert "Titulacions…" not in page(login_as(account, AREA_ADMIN), participants)
+    RolePermission.objects.filter(
+        role__code=Role.Code.COURSES_MANAGER, permission_code="activities.certifications.manage"
+    ).update(scope="read")
+    assert "Titulacions…" not in page(login_as(world.manager, AREA_ADMIN), participants)

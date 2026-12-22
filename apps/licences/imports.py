@@ -53,12 +53,12 @@ NEW, EXISTING, NO_EXPIRY, UNKNOWN_TYPE = "new", "existing", "no_expiry", "unknow
 
 
 class NothingToImport(LicenceRequestError):
-    message = _("No hi ha cap registre nou per passar al 06.")
+    message = _("No hi ha cap registre nou per passar a llicències.")
 
 
 class CannotUndo(LicenceRequestError):
     message = _(
-        "Aquest lot ja no es pot desfer: alguna llicència ha canviat o no és un lot del 06."
+        "Aquest lot ja no es pot desfer: alguna llicència ha canviat o el lot no és de llicències."
     )
 
 
