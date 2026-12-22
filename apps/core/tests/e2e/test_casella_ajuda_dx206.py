@@ -66,7 +66,7 @@ def test_one_line_and_two_line_checkboxes_leave_the_same_space(page, live_server
 
     two = text("L'autor ha donat permís").bounding_box()  # dues línies a 1280 px
     one = text("S'hi veuen persones").bounding_box()
-    after = text("Tinc el consentiment").bounding_box()
+    after = text("Hi surten menors d'edat").bounding_box()  # la següent (ENC-024)
     gap_after_two = one["y"] - (two["y"] + two["height"])
     gap_after_one = after["y"] - (one["y"] + one["height"])
     assert abs(gap_after_two - gap_after_one) < 2
