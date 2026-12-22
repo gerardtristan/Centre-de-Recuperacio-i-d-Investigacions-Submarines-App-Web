@@ -47,10 +47,11 @@ def test_the_filter_fields_are_not_stretched(page, live_server, transactional_db
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:audit_log')}")
     review("registre-filtres")
-    page.set_viewport_size({"width": 1280, "height": 900})
-    date = page.get_by_label("Des del dia").bounding_box()["height"]
-    text = page.get_by_label("Identificador de l'objecte").bounding_box()["height"]
-    assert abs(date - text) <= 2, (date, text)
+    fields = page.locator(".filtres input, .filtres select")
+    for width in (1280, 560):  # 560: dues columnes amb la barra encara apilada
+        page.set_viewport_size({"width": width, "height": 900})
+        heights = fields.evaluate_all("all => all.map(e => e.getBoundingClientRect().height)")
+        assert max(heights) - min(heights) <= 2, (width, heights)
 
 
 def test_the_two_action_forms_of_a_row_do_not_touch(page, live_server, transactional_db, review):

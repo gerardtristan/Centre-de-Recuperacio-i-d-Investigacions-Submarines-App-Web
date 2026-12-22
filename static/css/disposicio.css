@@ -95,8 +95,7 @@
 .cos-compte .formulari.barra-filtres { max-width: none; }
 @container cos (min-width: 37.5rem) {
   .barra-filtres { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  /* T-DX-348: a dalt, perquè l'ajuda d'un camp no estiri els del costat */
-  .barra-filtres .filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: start; }
+  .barra-filtres .filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
 }
 
 /* Taules: capçalera fixa en baixar i fila ressaltada a partir de 600 px; la fila sencera porta a

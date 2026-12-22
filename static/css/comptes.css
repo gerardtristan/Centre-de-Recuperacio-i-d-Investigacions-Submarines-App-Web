@@ -116,7 +116,7 @@ figure { margin: 0; }
 @media (min-width: 1024px) { .taula td.cel-accions .boto, .taula td .estat { white-space: nowrap; } }
 
 /* Registre d'activitat (T-M01-07b): filtres en graella i valors llargs que es parteixen a 320 px */
-.filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--e-3); }
+.filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--e-3); align-items: start; }  /* T-DX-348: l'ajuda d'un camp no estira els del costat */
 .taula .cel-valor { overflow-wrap: anywhere; min-width: 0; text-align: right; }
 /* T-DX-348: a la taula ampla (9 columnes al registre) un mot curt no es parteix i una adreça llarga continua
    partint-se. El bloc buit dona l'amplada mínima a tots els navegadors (min-width d'una cel·la no s'hi val). */
