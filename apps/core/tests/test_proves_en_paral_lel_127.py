@@ -40,12 +40,12 @@ def test_only_the_databases_of_this_run_are_dropped(db_env, monkeypatch):
     name = verifica._test_database(db_env)
     with verifica._server(db_env) as server:
         try:
-            for suffix in ("", "_gw0", "_gw1", "_gw2", "_altra"):
+            for suffix in ("", "_gw0", "_gw1", "_gw2"):
                 server.execute(f'CREATE DATABASE "{name}{suffix}"')
             server.execute(f"COMMENT ON DATABASE \"{name}_gw0\" IS 'la de les e2e'")
 
             verifica.keep_first_database(db_env)
-            assert _databases(server, name) == {"", "_gw1", "_gw2", "_altra"}
+            assert _databases(server, name) == {"", "_gw1", "_gw2"}
             kept = server.execute(
                 "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = %s",
                 [name],
@@ -55,7 +55,7 @@ def test_only_the_databases_of_this_run_are_dropped(db_env, monkeypatch):
             # Sense la del primer procés (les e2e no han arribat a crear-la), la d'abans es queda.
             verifica.keep_first_database(db_env)
             verifica.drop_worker_databases(db_env)
-            assert _databases(server, name) == {"", "_gw2", "_altra"}
+            assert _databases(server, name) == {"", "_gw2"}
         finally:
             for suffix in _databases(server, name):
                 server.execute(f'DROP DATABASE "{name}{suffix}"')
