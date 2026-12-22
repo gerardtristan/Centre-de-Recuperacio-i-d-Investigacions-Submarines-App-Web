@@ -15,6 +15,7 @@ from apps.activities.models import (
     TrainingCatalogueEntry,
 )
 from apps.core.models import AuditEntry, Department, Person
+from apps.licences.models import Licence, LicenceType
 
 START = datetime.date(2027, 6, 14)
 _numbers = itertools.count(1)
@@ -110,6 +111,19 @@ def a_course(manager, entry=None, **fields):
     return services.create_course(
         by=manager, catalogue_entry=entry, today=TODAY, **common_data(**fields)
     )
+
+
+def a_licence(person, day, status="active"):
+    """Una llicència inventada d'any natural que cobreix `day`."""
+    kind, _created = LicenceType.objects.get_or_create(
+        name="Aficionat anual (inventat)",
+        defaults={"category": "amateur", "validity_rule": "calendar_year"},
+    )
+    return Licence.objects.create(
+        person=person, licence_type=kind, validity_rule="calendar_year", status=status,
+        origin="club", starts_on=day.replace(month=1, day=1), price_kind="member",
+        expires_on=day.replace(month=12, day=31), price_cents=9000,
+    )  # fmt: skip
 
 
 def outing_type(name="Immersió"):

@@ -121,8 +121,8 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
     # 5. El dia de la sortida, la llista porta els dos confirmats i es passa.
     roll = attendance.roll(outing, viewer=manager, today=day)
     assert {row.enrolment_id for row in roll.rows} == {own.pk, guest.pk}
-    assert {row.enrolment_id: row.licence_valid for row in roll.rows} == {
-        own.pk: True, guest.pk: False,
+    assert {row.enrolment_id: row.licence for row in roll.rows} == {
+        own.pk: "valid", guest.pk: "no",
     }  # fmt: skip
     attendance.mark(own, None, present=True, by=manager, today=day)
     attendance.mark(guest, None, present=False, by=manager, today=day)

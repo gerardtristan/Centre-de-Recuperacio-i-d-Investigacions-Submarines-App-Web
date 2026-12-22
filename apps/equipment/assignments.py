@@ -10,6 +10,7 @@ CA-M03-02, 03, 04 i 06; MT6).
   es copien el preu de cost i el preu per al participant (de soci o de no soci, segons el preu de la
   inscripció; sense preu de no soci, el de soci [A validar: junta, S-M03-01]; RN-M03-06).
   Sense centre, el que proposa el lloc (`places.proposed_centre_for`, RN-M03-24; CA-M03-23).
+  Un **lloguer puntual** porta el cost que ha cobrat el centre, escrit a mà (MT6b; CA-M03-20).
 - **Propi** (`assign_own`): cost 0.
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
@@ -37,6 +38,7 @@ from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
 
 ASSIGN = "equipment.assignments.manage"  # MT6
+ADHOC = "equipment.rentals.adhoc"  # MT6b
 ASSIGNED = "equipment.assignment_created"
 ORIGIN = EquipmentAssignment.Origin
 
@@ -75,9 +77,9 @@ def available_items(activity, equipment_type, *, size="", litres=None, session=N
     return items.order_by("code")
 
 
-def _confirmed(enrolment, by, session):
+def _confirmed(enrolment, by, session, code=ASSIGN):
     activity = enrolment.activity
-    require(by, ASSIGN, session or activity)
+    require(by, code, session or activity)
     enrolment = Enrolment.objects.select_for_update().get(pk=enrolment.pk)
     if enrolment.status != Enrolment.Status.CONFIRMED:
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))
@@ -86,7 +88,7 @@ def _confirmed(enrolment, by, session):
     return enrolment
 
 
-def _create(enrolment, *, by, session, **fields) -> EquipmentAssignment:
+def _create(enrolment, *, by, session, details=None, **fields) -> EquipmentAssignment:
     note = (fields.pop("note", "") or "").strip()
     try:
         with transaction.atomic():
@@ -101,7 +103,8 @@ def _create(enrolment, *, by, session, **fields) -> EquipmentAssignment:
     audit.record(
         ASSIGNED, actor=by, target=assignment,
         details={"activity": enrolment.activity_id, "origin": assignment.origin,
-                 "item": assignment.item_id, "cost_cents": assignment.cost_cents},
+                 "item": assignment.item_id, "cost_cents": assignment.cost_cents,
+                 **(details or {})},
     )  # fmt: skip
     return assignment
 
@@ -124,10 +127,14 @@ def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssig
 
 @transaction.atomic
 def assign_rented(
-    enrolment, equipment_type, centre=None, *, by, session=None, note=""
+    enrolment, equipment_type, centre=None, *, by, session=None, note="", cost_cents=None
 ) -> EquipmentAssignment:
-    """Sense centre, el proposat pel lloc (RN-M03-24, T-M03-26); es pot triar qualsevol altre."""
-    enrolment = _confirmed(enrolment, by, session)
+    """Sense centre, el proposat pel lloc (RN-M03-24, T-M03-26); es pot triar qualsevol altre.
+    Amb `cost_cents`, és un lloguer puntual (MT6b; CA-M03-20): el cost és el que ha cobrat el
+    centre i el preu per al participant, el de la tarifa. Sense tarifa, encara no es pot
+    registrar (el «sense preu» de l'addenda de la 059 és [A validar])."""
+    adhoc = cost_cents is not None
+    enrolment = _confirmed(enrolment, by, session, ADHOC if adhoc else ASSIGN)
     centre = centre or proposed_centre_for(enrolment.activity, session)
     if centre is None:
         raise ValidationError(_("Tria el centre on es lloga el material."))
@@ -139,8 +146,9 @@ def assign_rented(
         price = rate.non_member_price_cents
     assignment = _create(
         enrolment, by=by, session=session, equipment_type=equipment_type, origin=ORIGIN.RENTED,
-        centre=centre, rate=rate, cost_cents=rate.cost_cents, participant_price_cents=price,
-        note=note,
+        centre=centre, rate=rate, cost_cents=cost_cents if adhoc else rate.cost_cents,
+        participant_price_cents=price, note=note,
+        details={"rate_cost_cents": rate.cost_cents} if adhoc else None,
     )  # fmt: skip
     rental_charges.charge_for(assignment, by=by)  # RN-M03-11, amb l'interruptor
     return assignment

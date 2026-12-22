@@ -4,6 +4,8 @@
   (l'instructor, les seves sessions); sense, «no trobat».
 - Veure la pàgina no genera res. «Genera la llista» i «Descarrega el CSV» en generen una (el
   contingut no es desa: només l'empremta, qui i quan). Cap nom: número d'inscripció i inicials.
+- Si l'activitat s'ha cancel·lat i ja s'havia enviat una llista, la pàgina demana avisar el centre
+  (RN-M03-22).
 - El CSV és el de `rentals.to_csv`, protegit contra fórmules. La impressió és la del navegador.
 """
 
@@ -74,5 +76,6 @@ def rental_list_view(request, activity_id):
             "centre", "generated_by", "sent_by"
         ),
         "unsent": {row.pk for row in rentals.unsent(activity)},
+        "to_warn": rentals.centres_to_warn(activity),
     }
     return render(request, "equipment/rental_list.html", context)
