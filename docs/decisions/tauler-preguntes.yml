@@ -1957,6 +1957,17 @@ noves:
       El previst entra al marge: B el canviaria sense que ningú ho decidís. C ho deixa a qui ja el pot editar i evita
       que quedi vell sense que ningú ho sàpiga.
     data: 2026-12-22
+  P-1073:
+    opcions:
+      A: "Qui escriu el butlletí marca, abans d'enviar-lo, a quines preferències arriba. Qui no n'ha triat cap el rep sempre."
+      B: "La plataforma ho aplica sola: «només sortides» rep els butlletins d'activitats, i «un resum al mes», com a màxim un cada mes."
+      C: "Es treuen les alternatives de la pàgina de baixa fins que el club les necessiti: o reps el butlletí o te'n dones de baixa."
+      D: "Es deixa com ara: la preferència s'apunta i surt al fitxer de subscriptors, però tothom rep tots els butlletins."
+    recomanada: A
+    perque: >-
+      La llista d'alternatives és un text que el club pot canviar, i la plataforma no pot saber què vol dir cada una:
+      A respecta el que la persona ha triat amb qualsevol llista. Amb D, la pàgina promet una cosa que no es fa.
+    data: 2026-12-22
   P-1053:
     opcions:
       A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."

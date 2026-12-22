@@ -16,6 +16,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.formats import number_format
@@ -29,6 +30,7 @@ from apps.accounts.security import WRONG_CODE, WRONG_PASSWORD
 from apps.core import audit, consents, erasure, persons, privacy
 from apps.core.charges import active_payments
 from apps.core.models import Charge, Consent
+from apps.website import newsletter
 
 from .. import birth_date, instalments, join, licences, roster
 from ..forms import LEGAL_LABELS, ChangeEmailForm, EraseAccountForm, ProfileForm
@@ -166,9 +168,13 @@ def consent_view(request):
     # 14 anys no té compte personal (Q-012), de manera que no arriba aquí.
     person = request.user.person
     before = person.consents.filter(legal_text__kind=kind).order_by("-created_at", "-id").first()
-    after = CONSENT_ACTIONS[action](
-        person, kind, channel=Consent.Channel.WEB, by=request.user, request=request
-    )
+    with transaction.atomic():
+        after = CONSENT_ACTIONS[action](
+            person, kind, channel=Consent.Channel.WEB, by=request.user, request=request
+        )
+        if (kind, action) == (newsletter.TEXT_KIND, "withdraw"):
+            # ENC-040 (CA-17.3; decisió 122, punt 2): com la baixa, i deixa de rebre'l ara mateix.
+            newsletter.unsubscribe_member(request.user, request=request)
     if after is None or after == before:  # ja estava així (p. ex. un formulari antic)
         messages.success(request, _("No has canviat cap consentiment."))
     elif action == "grant":
