@@ -91,6 +91,7 @@ BASE_ROUTES = {
     "administration:grants": ((("grants.view", READ),),),  # AJ3 (T-M09A-18; T-DX-329)
     "administration:grants_calendar": ((("grants.view", READ),),),  # AJ3 (T-M09A-05)
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
+    "administration:invoice_manual": ((("expenses.invoices.issue", WRITE),),),  # MG9 (ENC-009 f)
     "administration:margin_report": ((("expenses.reports", READ),),),  # MG8 (ENC-009 d)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
     "administration:payments_remittances": ((("payments.remittances", READ),),),  # B3
@@ -409,6 +410,11 @@ ENTRIES = (
         _("Altres ingressos"),
         (),
     ),  # ENC-009 b; T-DX-343: abans dels catàlegs
+    (
+        "administration:invoice_manual",
+        _("Factura manual"),
+        ("administration:invoice_rectifications",),
+    ),  # ENC-009 f; DISSENY (#934): només amb la facturació encesa (SWITCHES)
     ("administration:volunteer_hours", _("Hores de voluntariat"), ()),  # ENC-009 e; DISSENY (#932)
     ("administration:margin_report", _("Informe per departament"), ()),  # ENC-009 d; DISSENY (#929)
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
@@ -705,6 +711,7 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
+            "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
             "administration:volunteer_hours",  # ENC-009 e: provisional, DISSENY
             "administration:margin_report",  # ENC-009 d: provisional, DISSENY
             "administration:expense_catalogues",  # ENC-009 a
@@ -766,6 +773,8 @@ NOT_ON_HOME = {"administration:notices"}
 SWITCHES = {
     "administration:website_newsletters": "website.newsletter_enabled",
     "administration:physical_card_orders": "members.cards.physical_and_number_enabled",  # T-DX-310
+    # ENC-009 f: buit = apagada (P-02, P-47); el valor es desa canònic, «» quan no hi ha cap tipus
+    "administration:invoice_manual": "billing.enabled_charge_kinds",
 }
 
 _REQUEST_CACHE_ATTR = "_cris_admin_nav"
