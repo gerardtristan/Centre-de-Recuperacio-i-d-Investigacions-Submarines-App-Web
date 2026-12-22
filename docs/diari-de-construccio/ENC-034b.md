@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 22/12/2026 22:59 | 46068225 | 15 unitàries noves i 1 e2e ampliada; `tools/verifica.py` [A comprovar] | [A comprovar] |
+| 22/12/2026 22:59 | 46068225, a32b6063 | 16 unitàries noves i 1 e2e ampliada; `tools/verifica.py` [A comprovar] | [A comprovar] |
 
 **En tres línies:** si es carregava un fitxer equivocat, calia donar de baixa les peces una per una. Ara la pàgina de càrrega té la llista de càrregues, i una càrrega es pot desfer amb un motiu. Només es pot fer si encara no se n'ha tocat cap peça.
 
@@ -22,6 +22,7 @@
 
 ## Com se sap que funciona
 - Dues proves amb dues connexions a la vegada: una peça que s'està assignant atura el desfer, i una peça que s'està esborrant no es pot assignar.
+- Bloquejar una peça no fa esperar qui en fa servir una altra del mateix tipus. La revisió del codi ho va trobar; ara hi ha una prova, que fallava abans.
 - Sense el bloqueig, la primera falla. Amb la manera d'abans de buscar la peça, falla la segona.
 
 ## Evidències
@@ -32,6 +33,8 @@
   ```
   $ pytest -q (material, tipus de lot, permisos del 03, menú i mapa de proves)
   2 failed, 549 passed
+  $ pytest -q apps/equipment (commit a32b6063)
+  318 passed
   $ pytest -q -m e2e apps/core/tests/e2e/test_carrega_inventari.py
   1 passed
   ```
