@@ -25,17 +25,17 @@
           <tr>
             <th scope="row" class="cel-nom">{{ row.owner.name }}</th>
             <td data-etiqueta="{% translate 'Material per participant' %}">{% for line in row.lines %}{{ line.equipment_type.name }} × {{ line.quantity_per_participant }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Sense material típic" %}{% endfor %}</td>
-            <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_typical_owner' group.kind row.owner.pk %}">{% blocktranslate with name=row.owner.name %}Material típic de {{ name }}{% endblocktranslate %}</a></td>
+            <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_typical_owner' group.kind row.owner.pk %}">{% translate "Obre" %}<span class="visualment-amagat">: {{ row.owner.name }}</span></a></td>
           </tr>
         {% empty %}
-          <tr><td colspan="3">{% translate "No n'hi ha cap d'actiu." %}</td></tr>
+          <tr><td colspan="3">{% if group.kind == "fitxa" %}{% translate "No hi ha cap fitxa activa." %}{% else %}{% translate "No hi ha cap tipus de sortida actiu." %}{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   {% endfor %}
   <h2>{% translate "Properes activitats" %}</h2>
   <table class="taula">
-    <caption>{% translate "Material típic de cada activitat que encara es pot canviar" %}</caption>
+    <caption>{% translate "Activitats en què encara es pot canviar el material típic" %}</caption>
     <thead>
       <tr>
         <th scope="col">{% translate "Activitat" %}</th>
@@ -52,7 +52,7 @@
           <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ row.activity.starts_on|date:'Y-m-d' }}">{{ row.activity.starts_on|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Material per participant' %}">{% for line in row.lines %}{{ line.equipment_type.name }} × {{ line.quantity_per_participant }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Sense material típic" %}{% endfor %}</td>
           <td data-etiqueta="{% translate 'Llista' %}">{% if row.own %}{% translate "Llista pròpia" %}{% else %}{% translate "Segueix la plantilla" %}{% endif %}</td>
-          <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_typical' row.activity.pk %}">{% blocktranslate with name=row.activity.title %}Material típic de {{ name }}{% endblocktranslate %}</a></td>
+          <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_typical' row.activity.pk %}">{% translate "Obre" %}<span class="visualment-amagat">: {{ row.activity.title }}</span></a></td>
         </tr>
       {% empty %}
         <tr><td colspan="5">{% translate "No hi ha cap activitat pendent de fer." %}</td></tr>
