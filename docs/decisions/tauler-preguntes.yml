@@ -1990,3 +1990,25 @@ noves:
       al taulell la secretaria la veu i la comprova. C és la mateixa regla al web, però amb més feina i sense comprovar
       qui omple el formulari; es pot fer després. A no compleix el protocol.
     data: 2026-12-22
+  P-1070:
+    opcions:
+      A: "Un avís a la safata de qui té donat aquell consentiment i té compte personal; cap correu (el que hi ha construït)."
+      B: "Com A, i un correu a qui no té compte (o al representant, si és un menor de 14 anys)."
+      C: "Un avís a la safata de tothom qui té compte personal, també de qui no va donar aquell consentiment."
+      D: "Cap avís: el text nou es veu al perfil i prou."
+    recomanada: A
+    perque: >-
+      L'avís arriba a qui el text afecta, no torna a demanar cap consentiment i no envia centenars de correus de cop.
+      Si la persona delegada de protecció vol que ho sàpiga tothom, B hi afegeix un correu, que cal redactar.
+    data: 2026-12-22
+  P-1071:
+    opcions:
+      A: "Només els comptes d'administració amb rol de tresorer o de junta, a la safata i, si en tenen, al correu (el que hi ha construït)."
+      B: "Com A, i cada persona de la junta té un compte d'administració amb el rol de junta, encara que només miri."
+      C: "Una llista d'adreces de correu a «Ajustos», que reben l'avís encara que no tinguin compte."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
+      adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
+    data: 2026-12-22
