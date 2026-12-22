@@ -65,13 +65,16 @@ class ImportedPoliciesMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        user = getattr(request, "user", None)
-        if user is None or not user.is_authenticated or request.session.get(SESSION_FLAG):
-            return None
+        # Primer, tot el que no necessita la sessió. El navegador demana el service worker en segon
+        # pla i, si la persona acaba d'entrar, amb la galeta d'abans: llegir aquella sessió, que ja
+        # no existeix, faria que la resposta esborrés la galeta de la nova.
         match = request.resolver_match
         if not getattr(view_func, "login_required", True) or match is None:
             return None
         if match.view_name in ALLOWED_URL_NAMES or "administration" in match.namespaces:
+            return None
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated or request.session.get(SESSION_FLAG):
             return None
         if not applies(user):
             request.session[SESSION_FLAG] = True
