@@ -7,6 +7,7 @@ from . import (
     views,
     views_assignments,
     views_centres,
+    views_imports,
     views_inventory,
     views_rentals,
     views_reviews,
@@ -15,6 +16,17 @@ from . import (
 
 urlpatterns = [
     path("material/inventari/", views_inventory.inventory_view, name="equipment_inventory"),
+    path("material/inventari/carrega/", views_imports.load_view, name="equipment_load"),
+    path(
+        "material/inventari/carrega/confirma/",
+        views_imports.confirm_view,
+        name="equipment_load_confirm",
+    ),
+    path(
+        "material/inventari/carrega/plantilla/",
+        views_imports.template_view,
+        name="equipment_load_template",
+    ),  # T-M03-17
     path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
     path(
         "material/assignacions/",

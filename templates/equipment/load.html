@@ -1,0 +1,90 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# T-M03-17: càrrega inicial de l'inventari (P-M03-G; CA-M03-17), amb les peces de l'extracte bancari. Seguretat i privacitat: MT13 al servidor a totes les rutes (sense permís, «no trobat»); el fitxer es llegeix en memòria i no es desa; cap columna de notes ni de cost, perquè no hi entrin dades personals ni imports; confirmar és un POST amb CSRF, torna a validar cada fila i queda al registre d'activitat. Amagar un botó no és cap control. #}
+{% block title %}{% translate "Càrrega de l'inventari" %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <h1>{% translate "Càrrega de l'inventari" %}</h1>
+  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% if error %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha carregat res." %}</strong> {{ error }}</div>{% endif %}
+
+  {% if preview %}
+    <h2>{% translate "Previsualització" %}</h2>
+    <p role="status">{% translate "Encara no s'ha carregat res. El fitxer no s'ha desat." %}</p>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Peces noves" %}</dt><dd>{{ preview.counts.new }}</dd></div>
+      <div><dt>{% translate "Ja són a l'inventari" %}</dt><dd>{{ preview.counts.existing }}</dd></div>
+      <div><dt>{% translate "Amb error" %}</dt><dd>{{ preview.counts.error }}</dd></div>
+      {% for name, count in preview.types %}<div><dt>{% blocktranslate %}Noves: {{ name }}{% endblocktranslate %}</dt><dd>{{ count }}</dd></div>{% endfor %}
+    </dl>
+    {% if preview.without_code %}<p>{% blocktranslate count counter=preview.without_code %}{{ counter }} peça nova no té codi: en rebrà un d'automàtic. Si ja la vas carregar des d'un altre fitxer, sortiria repetida.{% plural %}{{ counter }} peces noves no tenen codi: en rebran un d'automàtic. Si ja les vas carregar des d'un altre fitxer, sortirien repetides.{% endblocktranslate %}</p>{% endif %}
+    <table class="taula">
+      <caption>{% translate "Files del fitxer (la capçalera és la fila 1)" %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Fila" %}</th>
+          <th scope="col">{% translate "Resultat" %}</th>
+          {% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in preview.lines %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ line.row }}</th>
+            <td data-etiqueta="{% translate 'Resultat' %}">
+              {% if line.result == "new" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Nova" %}</span>
+              {% elif line.result == "existing" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Ja hi és: no es toca" %}</span>
+              {% else %}<span><span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Amb error" %}</span>{% for text in line.errors %} {{ text }}{% endfor %}</span>{% endif %}
+            </td>
+            {% for label, value in line.shown %}<td data-etiqueta="{{ label }}" class="cel-valor">{{ value|default:"—" }}</td>{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if preview.counts.new %}
+      <form class="formulari targeta" method="post" action="{% url 'administration:equipment_load_confirm' %}" aria-labelledby="confirma-titol">
+        {% csrf_token %}
+        <h2 id="confirma-titol">{% translate "Confirmar la càrrega" %}</h2>
+        <input type="hidden" name="testimoni" value="{{ preview.token }}">
+        <p>{% blocktranslate count counter=preview.counts.new %}S'afegirà {{ counter }} peça a l'inventari. Les que ja hi són no es toquen.{% plural %}S'afegiran {{ counter }} peces a l'inventari. Les que ja hi són no es toquen.{% endblocktranslate %}</p>
+        {% if preview.counts.error %}<label class="casella"><input type="checkbox" name="exclou_errors" value="1" required> <span>{% translate "Exclou les files amb error. Quan les hagis corregit, puja-les en un fitxer a part, només amb aquestes files." %}</span></label>{% endif %}
+        <div class="accions">
+          <button class="boto boto-principal" type="submit">{% translate "Confirma la càrrega" %}</button>
+          <a class="boto boto-text" href="{% url 'administration:equipment_load' %}">{% translate "Cancel·la" %}</a>
+        </div>
+      </form>
+    {% else %}
+      <p><a href="{% url 'administration:equipment_load' %}">{% translate "Torna a la càrrega de l'inventari" %}</a></p>
+    {% endif %}
+  {% else %}
+    <form class="formulari targeta" method="post" enctype="multipart/form-data" action="{% url 'administration:equipment_load' %}" aria-labelledby="puja-titol">
+      {% csrf_token %}
+      <h2 id="puja-titol">{% translate "Carrega peces des d'un fitxer" %}</h2>
+      <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no és un CSV. Desa el full de càlcul com a CSV i torna-ho a provar.' %}"><div class="camp">
+        <label for="id_fitxer">{% translate "Fitxer de l'inventari (CSV)" %}</label>
+        <input type="file" id="id_fitxer" name="fitxer" accept=".csv,text/csv" required aria-describedby="ajuda-fitxer">
+        <p class="ajuda" id="ajuda-fitxer">{% translate "Fes servir la plantilla. CSV separat per «;», d'1 MB com a màxim, amb una fila per peça. Les dates, dia/mes/any. Una peça sense codi en rep un d'automàtic. El fitxer no es desa. Fora de producció, només fitxers inventats." %}</p>
+      </div></div>
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% translate "Previsualitza" %}</button>
+        <a class="boto boto-text" href="{% url 'administration:equipment_load_template' %}">{% translate "Baixa la plantilla buida" %}</a>
+        <a class="boto boto-text" href="{% url 'administration:equipment_inventory' %}">{% translate "Torna a l'inventari" %}</a>
+      </div>
+    </form>
+
+    <table class="taula">
+      <caption>{% translate "Tipus de material que pots posar a la columna «Tipus»" %}</caption>
+      <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Talla o litres" %}</th><th scope="col">{% translate "Propera revisió" %}</th></tr></thead>
+      <tbody>
+        {% for type in types %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ type.name }}</th>
+            <td data-etiqueta="{% translate 'Talla o litres' %}">{% if type.sizing == "none" %}—{% else %}{{ type.get_sizing_display }}{% endif %}</td>
+            <td data-etiqueta="{% translate 'Propera revisió' %}">{% if type.requires_review %}{% translate "Cal posar-la" %}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}
