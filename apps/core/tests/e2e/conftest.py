@@ -364,8 +364,3 @@ def menu_entry(page, name):
         # Un enllaç d'un <details> tancat no és a l'arbre d'accessibilitat: el grup, pel text.
         sidebar.locator("details", has_text=name).locator("summary").click()
     return link
-
-
-def pytest_generate_tests(metafunc):
-    metafunc.fixturenames.append("volta")
-    metafunc.parametrize("volta", range(45))

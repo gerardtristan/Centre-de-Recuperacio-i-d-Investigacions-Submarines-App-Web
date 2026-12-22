@@ -1,60 +1,23 @@
 name: CI
 
 on:
-  push:
-    branches: [master, "feature/**"]
   pull_request:
 
 permissions:
   contents: read
 
-# Decisió 127: a una PR, un push nou cancel·la el CI anterior de la mateixa PR. Fora de les PR
-# (master, feature/**) cada execució té el seu grup propi: no se'n cancel·la mai cap, tampoc les
-# que esperen.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  abast:
+  prova-entrada:
+    # Branca de prova, no es fusiona: abans i després de l'arreglo, amb /service-worker.js retardat.
     runs-on: ubuntu-latest
-    outputs:
-      docs_only: ${{ steps.abast.outputs.docs_only }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # El commit de la fusió de la PR i la base (el primer pare), per a l'abast (decisió 124).
-          fetch-depth: 2
-      - name: Abast de la PR (decisió 124)
-        # Una PR amb tots els fitxers .md dins de docs/ salta les proves llargues. Un push (també a
-        # master) passa sempre el CI sencer. Si alguna cosa falla aquí, surt «false»: CI sencer.
-        id: abast
-        run: |
-          docs_only=false
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            docs_only=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | python3 tools/ci_docs_only.py)
-          fi
-          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
-          echo "Només documentació: $docs_only"
-
-  proves-parts:
-    # «Proves i cobertura» en parts (decisió 127): cada part és una màquina i hi passa les seves
-    # proves en diversos processos (pytest-xdist), cadascun amb la seva base de proves. Quina prova
-    # va a cada part ho decideix `conftest.py` (PROVES_PART). El llindar de cobertura s'aplica una
-    # sola vegada, al total, a `proves`.
-    # `--tmpfs`: la base és en memòria. Quatre processos que creen la seva base alhora s'esperaven
-    # pel disc.
-    needs: abast
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:16
         env:
-          # Base de dades efímera del pipeline, sense cap dada.
           POSTGRES_USER: cris
           POSTGRES_PASSWORD: cris-ci
           POSTGRES_DB: cris
@@ -64,153 +27,12 @@ jobs:
           --tmpfs /var/lib/postgresql/data
     env:
       DATABASE_URL: postgres://cris:cris-ci@localhost:5432/cris
-      PROVES_PART: ${{ matrix.part }}/${{ strategy.job-total }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -e ".[dev]"
-      - name: Proves i cobertura
-        if: needs.abast.outputs.docs_only != 'true'
-        run: exit 1
-      - name: Dades de cobertura d'aquesta part
-        if: needs.abast.outputs.docs_only != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: cobertura-${{ matrix.part }}
-          path: .coverage
-          include-hidden-files: true
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
-
-  proves:
-    # Comprovació obligatòria. Falla si una part no ha acabat bé, sigui quin sigui el motiu. Sense
-    # `always()`, GitHub se la saltaria quan falla una part, i saltada compta com a passada.
-    needs: [abast, proves-parts]
-    if: always()
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          # Base de dades efímera del pipeline, sense cap dada.
-          POSTGRES_USER: cris
-          POSTGRES_PASSWORD: cris-ci
-          POSTGRES_DB: cris
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-          --tmpfs /var/lib/postgresql/data
-    env:
-      DATABASE_URL: postgres://cris:cris-ci@localhost:5432/cris
-    steps:
-      - name: Totes les parts han acabat bé
-        # «success» és l'únic resultat bo: una part que falla, es cancel·la o se salta fa fallar
-        # la comprovació obligatòria (decisió 127).
-        if: needs.abast.result != 'success' || needs.proves-parts.result != 'success'
-        run: exit 1
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -e ".[dev]"
-      - name: Auditoria de dependències
-        # Checklist C6 (porta 2): falla si algun paquet instal·lat té una vulnerabilitat coneguda
-        # (base de dades de PyPI). Una excepció, només amb `--ignore-vuln <id>`, el motiu i la data
-        # de revisió en aquesta línia.
-        # CVE-2026-137940 (Pillow 13.0.0, ImageMath: divisió entera INT32_MIN / -1): cap codi no fa servir
-        # ImageMath i encara no hi ha versió corregida. P-1043 (22/12/2026); es revisa el 05/01/2027 o
-        # quan surti la 13.0.1, i llavors es treu aquesta excepció.
-        run: pip-audit --skip-editable --progress-spinner off --ignore-vuln CVE-2026-137940
-      - name: Lint
-        run: |
-          ruff check .
-          ruff format --check .
-      - name: Migracions al dia
-        run: python manage.py makemigrations --check --dry-run
-        env:
-          DJANGO_SETTINGS_MODULE: config.settings.test
-      - uses: actions/download-artifact@v4
-        if: needs.abast.outputs.docs_only != 'true'
-        with:
-          pattern: cobertura-*
-      - name: Cobertura
-        if: needs.abast.outputs.docs_only != 'true'
-        # Cobertura de línies i branques d'`apps/` (decisió 089, D5). Llindar: el valor mesurat el
-        # 13/11/2026 (97,66 %), arrodonit avall. Només pot pujar.
-        run: |
-          coverage combine cobertura-*/.coverage
-          coverage report --fail-under=97.6
-      - name: Proves que llegeixen docs/ i línia cronològica (només PR de documentació, decisió 124)
-        if: needs.abast.outputs.docs_only == 'true'
-        run: |
-          pytest $(python tools/ci_docs_only.py --proves)
-          python tools/linia-cronologica/generate.py --ref HEAD --out "$RUNNER_TEMP/linia-cronologica.html"
-      - name: Comprovació de desplegament
-        run: |
-          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
-          export FIELD_ENCRYPTION_KEYS="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
-          export CARD_QR_KEYS="ci:$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-          export MANDATE_ENCRYPTION_KEYS="1:$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
-          python manage.py check --deploy --fail-level WARNING
-        env:
-          DJANGO_SETTINGS_MODULE: config.settings.prod
-          CARD_QR_ACTIVE_KEY: ci
-          DJANGO_ALLOWED_HOSTS: cris1954.cat
-          # Valors de mostra: només comproven que producció arrenca; no envien res.
-          EMAIL_HOST: smtp.example.invalid
-          EMAIL_HOST_USER: proves
-          EMAIL_HOST_PASSWORD: contrasenya-de-proves-1954
-          S3_BUCKET_FITXERS: cris-ci
-          S3_ENDPOINT_URL: https://s3.example.invalid
-          S3_ACCESS_KEY_ID: proves
-          S3_SECRET_ACCESS_KEY: contrasenya-de-proves-1954
-          # EMAIL_ALERT_TO no es defineix: es comprova la de producció (decisió 084). Si quedés
-          # buida, core.W001 faria fallar aquest pas. Aquest pas no envia cap correu.
-
-  e2e:
-    # Comprovació obligatòria. Falla si una part no ha acabat bé, sigui quin sigui el motiu. Sense
-    # `always()`, GitHub se la saltaria quan falla una part, i saltada compta com a passada.
-    needs: [abast, e2e-parts]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Totes les parts han acabat bé
-        # «success» és l'únic resultat bo: una part que falla, es cancel·la o se salta fa fallar
-        # la comprovació obligatòria (decisió 127).
-        if: needs.abast.result != 'success' || needs.e2e-parts.result != 'success'
-        run: exit 1
-
-  e2e-parts:
-    # Suite de prova ràpida al navegador (T-M00-07): Postgres 16 i Chromium de Playwright. En parts
-    # i en diversos processos, com `proves-parts` (decisió 127).
-    needs: abast
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3]
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          # Base de dades efímera del pipeline, sense cap dada.
-          POSTGRES_USER: cris
-          POSTGRES_PASSWORD: cris-ci
-          POSTGRES_DB: cris
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-          --tmpfs /var/lib/postgresql/data
-    env:
-      DATABASE_URL: postgres://cris:cris-ci@localhost:5432/cris
-      # Chromium dins del paquet de Playwright, com en local (apps/core/tests/e2e/conftest.py).
       PLAYWRIGHT_BROWSERS_PATH: "0"
-      PROVES_PART: ${{ matrix.part }}/${{ strategy.job-total }}
+      PYTHONPATH: ${{ github.workspace }}/prova127
+      RETARD_LOG: /tmp/peticions.log
+      E2E: >-
+        apps/core/tests/e2e/test_flux_primer_euro.py apps/core/tests/e2e/test_flux_fer_se_soci.py
+        apps/core/tests/e2e/test_safata_avisos_enc004.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -218,61 +40,24 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      # Firefox i WebKit (el motor de Safari), només per a test_logotip.py (T-DX-54); la resta, Chromium.
-      - name: Navegadors de Playwright
-        run: python -m playwright install --with-deps chromium-headless-shell
-      - name: Proves e2e
-        if: needs.abast.outputs.docs_only != 'true'
-        run: pytest -m e2e -n 5 --dist worksteal apps/core/tests/e2e/test_flux_primer_euro.py apps/core/tests/e2e/test_flux_fer_se_soci.py apps/core/tests/e2e/test_safata_avisos_enc004.py
-      - name: Proves e2e que llegeixen docs/ (només PR de documentació, decisió 124)
-        if: needs.abast.outputs.docs_only == 'true'
-        # Codi 5: cap prova e2e a la llista, res a passar.
-        run: pytest -m e2e $(python tools/ci_docs_only.py --proves) || [ $? -eq 5 ]
-      - name: Captures de les proves e2e (només si fallen)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-captures-${{ matrix.part }}
-          path: .e2e-captures/
-          # La carpeta comença per punt: sense això, l'acció no la puja.
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 7
-
-  captures:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Captures del diari de 500 KB com a màxim
+      - run: python -m playwright install --with-deps chromium-headless-shell
+      - name: Abans, prova unitària
+        run: pytest -q --reuse-db apps/core/tests/test_pwa.py || true
+      - name: Abans, e2e amb retard
         run: |
-          grans=$(find docs/diari-de-construccio/captures -type f -size +500000c)
-          if [ -n "$grans" ]; then echo "Captures de més de 500 KB:"; echo "$grans"; exit 1; fi
-
-  secrets:
-    runs-on: ubuntu-latest
-    # Push: l'acció de gitleaks revisa els commits nous. PR: l'acció només rep 30 commits de
-    # l'API, així que un pas propi revisa tot el rang de la base al cap (decisió 078).
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - if: github.event_name != 'pull_request'
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Gitleaks sobre tota la PR, de la base al cap (decisió 078)
-        if: github.event_name == 'pull_request'
-        env:
-          # La mateixa versió que fa servir l'acció; suma del checksums.txt oficial de la versió.
-          GITLEAKS_VERSION: 8.24.3
-          GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          for r in 0 0.3 1.5; do
+            echo "=== ABANS, retard $r s"; : > /tmp/peticions.log
+            RETARD_SW=$r pytest -q -p retard_sw -m e2e -n 4 --reuse-db $E2E || true
+            echo "service worker: $(grep -c service-worker.js /tmp/peticions.log) peticions, $(grep service-worker.js /tmp/peticions.log | grep -c ESBORRADA) esborren la galeta"
+          done
+      - name: Arreglo
+        run: git apply -v prova127/arreglo.patch
+      - name: Després, prova unitària
+        run: pytest -q --reuse-db apps/core/tests/test_pwa.py apps/members/tests/test_policies_079.py
+      - name: Després, e2e amb retard
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
-          echo "Rang ${BASE_SHA}..${HEAD_SHA}: $(git rev-list --count --no-merges "${BASE_SHA}..${HEAD_SHA}") commits sense fusions"
-          "$RUNNER_TEMP/gitleaks" detect --source . --redact -v --exit-code=2 --log-level=info --log-opts="--no-merges ${BASE_SHA}..${HEAD_SHA}"
+          for r in 0 0.3 1.5; do
+            echo "=== DESPRES, retard $r s"; : > /tmp/peticions.log
+            RETARD_SW=$r pytest -q -p retard_sw -m e2e -n 4 --reuse-db $E2E || echo "HA FALLAT"
+            echo "service worker: $(grep -c service-worker.js /tmp/peticions.log) peticions, $(grep service-worker.js /tmp/peticions.log | grep -c ESBORRADA) esborren la galeta"
+          done
