@@ -271,7 +271,8 @@ def test_8_3_no_identity_document_copy_can_be_stored():
 # (test_join_041.py::test_under_14_images_consent_goes_to_the_minor_given_by_the_guardian_option_a);
 # una foto on es veuen persones no es publica sense el consentiment
 # (apps/website/tests/test_media_07.py, test_ca_m07_05_an_incomplete_photo_cannot_go_in_a_…).
-# Lligar cada foto al consentiment de cada persona que hi surt no ho diu el pla: P-1050.
+# Amb menors, la foto diu quines persones hi surten i totes en tenen el consentiment (P-1050 B,
+# decisió 128): apps/activities/tests/test_photos_minors_enc024.py.
 
 
 def test_5_an_under_14_images_consent_is_recorded_given_by_the_guardian(minor, make_admin):  # noqa: F811

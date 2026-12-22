@@ -150,6 +150,11 @@ urlpatterns = [
         environment.photo_retire_view,
         name="activity_environment_photo_retire",
     ),
+    path(  # ENC-024 (P-1050 B): les persones que surten a una foto amb menors
+        "activitats/<int:pk>/medi-ambient/fotos/<int:photo_id>/persones/",
+        environment.photo_people_view,
+        name="activity_environment_photo_people",
+    ),
     path(  # T-M02-58 (P-845): l'autor ha autoritzat el text nou
         "activitats/<int:pk>/medi-ambient/fotos/<int:photo_id>/permis-web/",
         environment.photo_reauthorise_view,

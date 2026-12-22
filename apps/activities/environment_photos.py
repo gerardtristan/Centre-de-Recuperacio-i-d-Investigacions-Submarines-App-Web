@@ -17,6 +17,11 @@ de persones) i aquí hi ha l'opció **més conservadora**, darrere de l'interrup
   Es desa quan (`web_permission_at`). Les fotos pujades amb el text antic («ús intern») no en
   tenen i no surten a la web fins que AC14 registra que l'autor ho ha tornat a autoritzar
   (`reauthorise`). El 02 no publica res (RN-M02-23); el 07 ho fa pel servei públic.
+- **Menors d'edat** (P-1050 B, decisió 128; ENC-024): si hi surten, la casella del consentiment no
+  compta. Només es pot publicar si diu quines persones hi surten i totes tenen el consentiment
+  d'imatges registrat (`core.consents`); es comprova en marcar-la i cada vegada que el 07 la
+  demana. Si una d'elles el retira, la foto es retira sola. Canviar les persones la desmarca. Una
+  foto amb persones pujada abans de demanar-ho (`shows_minors` buit) no es publica.
 - **Retirar** amb motiu: la fila i el fitxer es queden (traça), però no surt ni s'obre.
 """
 
@@ -25,8 +30,8 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit, business_settings, files
-from apps.core.models import PrivateFile
+from apps.core import audit, business_settings, consents, files
+from apps.core.models import Consent, PrivateFile
 from apps.members import services as people
 
 from . import environment, permissions
@@ -38,6 +43,8 @@ UPLOADED = "activities.environment_photo.uploaded"
 MARKED = "activities.environment_photo.publishable"
 RETIRED = "activities.environment_photo.retired"
 REAUTHORISED = "activities.environment_photo.web_permission"
+PEOPLE_CHANGED = "activities.environment_photo.people"
+IMAGES = "images"  # el tipus del consentiment d'imatges (`consents.KINDS`)
 # L'autor que es registra quan no se sap: un ajust del 07 (`website/0034`), el crèdit de la web.
 UNKNOWN_AUTHOR = "website.unknown_author"
 PHOTO_TYPES = frozenset({"image/jpeg", "image/png"})
@@ -66,7 +73,7 @@ def photos_for(activity):
 @transaction.atomic
 def upload(
     activity, uploaded, *, by, author, usage_permission, shows_people=False, people_consent=False,
-    author_person=None, request=None,
+    shows_minors=False, author_person=None, request=None,
 ) -> EnvironmentalPhoto:  # fmt: skip
     """`author_person` (P-849): l'autor, si és una persona de la plataforma; sense text d'autor,
     el crèdit és el seu nom d'ara."""
@@ -94,8 +101,8 @@ def upload(
         result=result, file=file, content_type=content_type, author=author[:120],
         author_person=author_person,
         usage_permission=True, web_permission_at=timezone.now(),
-        shows_people=bool(shows_people),
-        people_consent=bool(shows_people and people_consent), uploaded_by=by,
+        shows_people=bool(shows_people or shows_minors), shows_minors=bool(shows_minors),
+        people_consent=bool(shows_people and people_consent and not shows_minors), uploaded_by=by,
     )  # fmt: skip
     audit.record(UPLOADED, actor=by, target=photo, details={"activity": activity.pk},
                  request=request)  # fmt: skip
@@ -107,6 +114,23 @@ def _locked(photo, by):
     return EnvironmentalPhoto.objects.select_for_update().get(pk=photo.pk)
 
 
+def named_people(photo) -> list:
+    """Les persones que diu la foto, cadascuna amb si té el consentiment d'imatges registrat."""
+    return [
+        (person, consents.has_consent(person, IMAGES))
+        for person in photo.people.order_by("last_name", "first_name", "pk")
+    ]
+
+
+def people_ok(photo) -> bool:
+    """RN-M02-23: el consentiment de qui hi surt. Amb menors, el registrat de totes les persones
+    que diu la foto (P-1050 B); si no en diu cap, no."""
+    if photo.shows_minors:
+        named = named_people(photo)
+        return bool(named) and all(consent for _person, consent in named)
+    return not photo.shows_people or (photo.people_consent and photo.shows_minors is False)
+
+
 @transaction.atomic
 def mark_publishable(photo, *, by, request=None) -> EnvironmentalPhoto:
     """CA-M02-22: sense autor, sense permís o amb persones sense consentiment, es rebutja."""
@@ -115,12 +139,47 @@ def mark_publishable(photo, *, by, request=None) -> EnvironmentalPhoto:
         raise ValidationError(_("Aquesta foto està retirada."))
     if not (photo.author.strip() and photo.usage_permission):
         raise ValidationError(_("Cal l'autor de la foto i el seu permís d'ús."))
-    if photo.shows_people and not photo.people_consent:
-        raise ValidationError(_("Hi surten persones i no hi ha el seu consentiment."))
+    if not people_ok(photo):
+        raise ValidationError(
+            _("Hi surten menors d'edat: cal dir quines persones hi surten i que totes tinguin el "
+              "consentiment d'imatges registrat.")
+            if photo.shows_minors
+            else _("Hi surten persones i no hi ha el seu consentiment, o la foto no diu si hi "
+                   "surten menors d'edat.")
+        )  # fmt: skip
     if not photo.publishable:
         photo.publishable = True
         photo.save(update_fields=["publishable"])
         audit.record(MARKED, actor=by, target=photo, field="publishable", old=False, new=True,
+                     request=request)  # fmt: skip
+    return photo
+
+
+@transaction.atomic
+def change_person(photo, person_pk, *, add: bool, by, request=None) -> EnvironmentalPhoto:
+    """P-1050 B: hi afegeix o en treu una persona que hi surt. Al registre, pel seu identificador.
+    Una foto ja marcada es desmarca: qui la publica ha de tornar a mirar qui hi surt."""
+    photo = _locked(photo, by)
+    if photo.status != EnvironmentalPhoto.Status.ACTIVE:
+        raise ValidationError(_("Aquesta foto està retirada."))
+    if not photo.shows_minors:
+        raise ValidationError(_("Aquesta foto no diu que hi surtin menors d'edat."))
+    person = people.selectable_person(person_pk)
+    if person is None:
+        raise ValidationError(_("Tria una persona activa de la plataforma."))
+    if photo.people.filter(pk=person.pk).exists() == add:
+        return photo
+    if add:
+        photo.people.add(person)
+    else:
+        photo.people.remove(person)
+    audit.record(PEOPLE_CHANGED, actor=by, target=photo, field="people",
+                 old=None if add else person.pk, new=person.pk if add else None,
+                 request=request)  # fmt: skip
+    if photo.publishable:
+        photo.publishable = False
+        photo.save(update_fields=["publishable"])
+        audit.record(MARKED, actor=by, target=photo, field="publishable", old=True, new=False,
                      request=request)  # fmt: skip
     return photo
 
@@ -144,7 +203,10 @@ def retire(photo, *, by, reason: str, request=None) -> EnvironmentalPhoto:
     reason = (reason or "").strip()
     if not reason:
         raise ValidationError(_("Cal el motiu de la retirada."))
-    photo = _locked(photo, by)
+    return _retire(_locked(photo, by), by=by, reason=reason, request=request)
+
+
+def _retire(photo, *, by, reason, request=None) -> EnvironmentalPhoto:
     if photo.status == EnvironmentalPhoto.Status.RETIRED:
         return photo
     photo.status, photo.retired_reason, photo.publishable = (
@@ -155,3 +217,28 @@ def retire(photo, *, by, reason: str, request=None) -> EnvironmentalPhoto:
                  old=EnvironmentalPhoto.Status.ACTIVE, new=photo.status, reason=reason,
                  request=request)  # fmt: skip
     return photo
+
+
+@transaction.atomic
+def retire_with_person(person, *, by, reason: str, request=None) -> None:
+    """P-1050 B: retira les fotos actives que diuen que hi surt la persona. Sense AC14: ho crida
+    qui ja ha fet l'acció (retirar el consentiment o aprovar l'esborrat)."""
+    photos = EnvironmentalPhoto.objects.select_for_update(of=("self",)).filter(
+        people=person, status=EnvironmentalPhoto.Status.ACTIVE
+    )
+    for photo in photos:
+        _retire(photo, by=by, reason=reason, request=request)
+
+
+def on_consent_saved(sender, instance, created, **kwargs):
+    """«Si se'n retira un, la foto es retira» (P-1050 B), a la mateixa transacció."""
+    if (
+        created
+        and instance.action == Consent.Action.WITHDRAWN
+        and instance.legal_text.kind == IMAGES
+    ):
+        retire_with_person(
+            instance.person,
+            by=audit.system("consents"),
+            reason=_("S'ha retirat el consentiment d'imatges d'una persona que hi surt."),
+        )
