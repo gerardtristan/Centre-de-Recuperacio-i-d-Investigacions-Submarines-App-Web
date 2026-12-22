@@ -93,7 +93,6 @@ def inbox_view(request):
     if chosen is not None:
         found = found.filter(reason=chosen)
     context = {"messages_list": found, "reasons": reasons, "chosen": chosen}
-    context["can_manage_reasons"] = has_perm(request.user, REASONS)
     return render(request, "website/admin/contact_inbox.html", context)
 
 
