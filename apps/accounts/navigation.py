@@ -109,6 +109,7 @@ BASE_ROUTES = {
         (("equipment.costs.view", READ),),
     ),
     "administration:equipment_usage_rates": ((("settings.section.equipment", READ),),),  # VC-28
+    "administration:equipment_centres": ((("equipment.centres.manage", READ),),),  # MT8 (ENC-022)
     # T-M02-16b: AC9; l'instructor només hi veu les seves sessions (ho filtra la vista).
     "administration:attendance_sessions": ((("activities.attendance.record", READ),),),
     # T-M02-24b: AC20; l'instructor només hi veu les activitats on fa classe (ho filtra el servei).
@@ -388,6 +389,11 @@ ENTRIES = (
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
     ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
+    (
+        "administration:equipment_centres",
+        _("Centres i tarifes"),
+        ("administration:equipment_centre",),
+    ),  # ENC-022 (a): al costat de «Cost d'ús» (tots dos són preus); text provisional per a DISSENY
     (
         "administration:expenses",
         _("Despeses"),
@@ -679,6 +685,7 @@ GROUPS = (
             "administration:equipment_reviews",  # ENC-006 (c): DISSENY
             "administration:equipment_reports",
             "administration:equipment_usage_rates",
+            "administration:equipment_centres",  # ENC-022 (a): DISSENY
         ),
     ),
     (

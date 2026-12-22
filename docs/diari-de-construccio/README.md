@@ -968,3 +968,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-009d](ENC-009d.md) | Informe per departament, subtipus i projecte, amb el CSV en cèntims i protegit contra fórmules (ENC-009, punt d; MG8, D-23) | 21/12/2026 15:21 | da33710a | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-009e](ENC-009e.md) | Hores de voluntariat: per funció, mai per persona, i sense euros (ENC-009, punt e; MG13, D-22) | 21/12/2026 15:16 | b37017c0 | 8 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-009f](ENC-009f.md) | Factura manual i rectificatives, apagades amb la facturació (ENC-009, punt f; MG9, D-46 i D-47; P-02, P-47) | 21/12/2026 15:26 | 47098bbd | 14 unitàries noves i 2 e2e noves | [A comprovar] |
+| [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
