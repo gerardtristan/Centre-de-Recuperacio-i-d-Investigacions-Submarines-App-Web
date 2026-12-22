@@ -49,7 +49,10 @@ jobs:
         # Checklist C6 (porta 2): falla si algun paquet instal·lat té una vulnerabilitat coneguda
         # (base de dades de PyPI). Una excepció, només amb `--ignore-vuln <id>`, el motiu i la data
         # de revisió en aquesta línia.
-        run: pip-audit --skip-editable --progress-spinner off
+        # CVE-2026-137940 (Pillow 13.0.0, ImageMath: divisió entera INT32_MIN / -1): cap codi no fa servir
+        # ImageMath i encara no hi ha versió corregida. P-1043 (22/12/2026); es revisa el 05/01/2027 o
+        # quan surti la 13.0.1, i llavors es treu aquesta excepció.
+        run: pip-audit --skip-editable --progress-spinner off --ignore-vuln CVE-2026-137940
       - name: Lint
         run: |
           ruff check .

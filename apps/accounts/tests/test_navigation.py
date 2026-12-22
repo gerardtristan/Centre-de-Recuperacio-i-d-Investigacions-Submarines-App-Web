@@ -36,6 +36,7 @@ from apps.core.models import Role, RolePermission, Setting
 from apps.core.permissions import has_perm
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.under_construction import PERMISSION as UNDER_CONSTRUCTION
+from apps.invoicing.services import ENABLED_KINDS
 from apps.members.permissions import ROUTES
 from apps.members.tests.test_route_permissions import a_member
 
@@ -74,6 +75,13 @@ def admin_request(account, *, auth_at=None):
     return request
 
 
+# ENC-009 f: l'ajust de la facturació és una llista de tipus, no un sí o no; i, apagada, la
+# pantalla respon amb l'avís «La facturació no està activada» (no «no trobat»): només s'amaga
+# l'entrada.
+ON_VALUES = {ENABLED_KINDS: "ENROLMENT"}
+NOTICE_WHEN_OFF = {"administration:invoice_manual"}
+
+
 # --- Criteri d'acceptació: cap entrada sense el permís ------------------------------------------
 
 
@@ -86,14 +94,15 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
     client = login_as(account, AREA_ADMIN)
     shown = menu_links(client.get(reverse("administration:home")))
     assert len(shown) == len(set(shown))
-    declared = {}
+    declared, allowed = {}, {}
     for name in ENTRY_NAMES:
         if name in ROUTES:  # rutes del 01: el permís declarat a apps/members/permissions.py
             ok = all(has_perm(account, code, write=w) for code, w in ROUTES[name]["GET"])
         else:  # rutes de la 00: n'hi ha prou amb un dels grups
             ok = any(all(need_met(account, need) for need in group) for group in route_needs(name))
         # T-DX-145: una entrada amb ajust (`SWITCHES`) només surt amb l'ajust encès, com la vista
-        declared[name] = ok and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
+        switch_on = name not in SWITCHES or bool(business_settings.get(SWITCHES[name]))
+        allowed[name], declared[name] = ok, ok and switch_on
     # T-DX-331: un conjunt de pestanyes és una sola entrada, que porta a la primera pestanya que
     # el compte veu; les altres s'obren des de la pantalla i no són al menú.
     in_menu = dict(declared)
@@ -102,7 +111,8 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
             in_menu[route] = False
     for name in ENTRY_NAMES:
         assert (reverse(name) in shown) == in_menu[name], name
-        assert client.get(reverse(name)).status_code == (200 if declared[name] else 404), name
+        reachable = allowed[name] if name in NOTICE_WHEN_OFF else declared[name]
+        assert client.get(reverse(name)).status_code == (200 if reachable else 404), name
     assert set(shown) <= {reverse(name) for name in ENTRY_NAMES}
 
 
@@ -132,7 +142,7 @@ def test_every_admin_screen_carries_the_menu_the_account_and_the_logout(login_as
         role=Role.objects.get(code="administrator"), permission_code=UNDER_CONSTRUCTION, scope="all"
     )
     for key in SWITCHES.values():  # totes les entrades, també les que depenen d'un ajust
-        Setting.objects.filter(key=key).update(initial_value=True)
+        Setting.objects.filter(key=key).update(initial_value=ON_VALUES.get(key, True))
     client = login_as(account, AREA_ADMIN)
     member = a_member("Fitxa")
     children = {
