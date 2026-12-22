@@ -257,3 +257,29 @@ def test_the_keeper_filters_what_is_late(page, live_server, transactional_db, re
     expect(page.get_by_role("link", name=f"Material de {back.title}")).to_be_visible()
     expect(page.get_by_text("Sortida que encara no s'ha fet", exact=True)).to_have_count(0)
     review("material-no-retornat")
+
+
+def test_a_cancelled_activity_keeps_its_material_to_return(
+    page, live_server, transactional_db, review
+):
+    """ENC-032 (c): sense cap llista de lloguer enviada, el material lliurat ha de tornar."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    manager = make_admin("cursos.prova", "courses_manager")
+    activity = an_outing(manager)
+    regulator = EquipmentType.objects.get(name="Regulador")
+    soon = activity.starts_on + datetime.timedelta(days=200)
+    item = inventory.create_item(equipment_type=regulator, by=keeper, next_review_on=soon)
+    row = assignments.assign_club(enrolled(activity, "Alumna"), item, by=keeper)
+    handover.deliver(row, by=keeper)
+    Activity.objects.filter(pk=activity.pk).update(status="open")
+    activity.refresh_from_db()
+    cancellation.cancel_activity(activity, by=manager, reason="Mala mar (inventat).")
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_role("row", name=activity.title)).not_to_contain_text("Avisa el centre")
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    expect(page.get_by_role("row", name="Alumna")).to_contain_text("inscripció:")
+    review("material-cancellada-per-retornar")
+    page.get_by_role("button", name="Retorna", exact=True).click()
+    expect(page.get_by_text("Retornat.")).to_be_visible()

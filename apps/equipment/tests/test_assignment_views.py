@@ -6,10 +6,12 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
+from apps.activities import cancellation
+from apps.activities.models import Activity
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import assignments
+from apps.equipment import assignments, handover
 from apps.equipment.models import DiveCentre, EquipmentAssignment, EquipmentItem
 
 from .test_assignments import (  # noqa: F401 (fixtures)
@@ -189,3 +191,31 @@ def test_without_mt7_not_found(login_as, manager, keeper, make_admin, role):  # 
     data = {"inscripcio": student.pk, "origen": "own", "tipus": kind("Aletes").pk}
     assert client.post(page(activity), data).status_code == 404
     assert not EquipmentItem.objects.exists() and not EquipmentAssignment.objects.exists()
+
+
+def test_a_cancelled_activity_stays_listed_until_its_material_comes_back(
+    login_as,
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+):
+    """ENC-032 (c): el material lliurat s'ha de retornar encara que l'activitat es cancel·li i no
+    s'hagi enviat cap llista de lloguer; llavors no hi ha cap centre per avisar."""
+    out, planned = outing(manager), outing(manager)
+    Activity.objects.filter(pk__in=[out.pk, planned.pk]).update(status="open")
+    row = assignments.assign_club(enrolled(out, "Ana"), jacket(keeper), by=keeper)
+    handover.deliver(row, by=keeper)
+    assignments.assign_club(enrolled(planned, "Biel"), jacket(keeper), by=keeper)
+    for each in (out, planned):
+        each.refresh_from_db()
+        cancellation.cancel_activity(each, by=manager, reason="Mala mar inventada")
+    client = login_as(keeper, AREA_ADMIN)
+    html = main_of(client.get(LIST).content.decode())
+    assert page(out) in html and "Avisa el centre" not in html
+    assert page(planned) not in html  # res per retornar: les previstes ja són lliures
+    # La inscripció també és cancel·lada, però la fila hi és i es pot retornar.
+    html = main_of(client.get(page(out)).content.decode())
+    assert "Ana" in html and "Assigna material" not in html  # ja no hi ha a qui assignar-ne més
+    assert client.post(page(out), {"retorna": row.pk}).status_code == 303
+    row.refresh_from_db()
+    assert row.status == "returned"
+    assert page(out) not in main_of(client.get(LIST).content.decode())

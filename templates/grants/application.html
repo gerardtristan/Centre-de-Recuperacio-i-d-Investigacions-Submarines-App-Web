@@ -210,6 +210,7 @@
           {% include "accounts/_camp.html" with field=income_form.amount_cents %}
           {% include "accounts/_camp.html" with field=income_form.account %}
           {% include "accounts/_camp.html" with field=income_form.value_date %}
+          {{ income_form.key }}
           <p class="ajuda">{% translate "Una bestreta i el saldo són dos ingressos. El document és la resolució de la concessió." %}</p>
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
         </form>
@@ -222,7 +223,7 @@
       <h2 id="titol-despeses">{% translate "Despeses lligades" %}</h2>
       <table class="taula">
         <caption>{% translate "Les vigents entren al paquet de justificació. Una baixa es conserva." %}</caption>
-        <thead><tr><th scope="col">{% translate "Despesa" %}</th><th scope="col">{% translate "Factura" %}</th><th scope="col">{% translate "Import imputat" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_link %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
+        <thead><tr><th scope="col">{% translate "Despesa" %}</th><th scope="col">{% translate "Factura" %}</th><th scope="col">{% translate "Import imputat" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_open_documents %}<th scope="col">{% translate "Documents" %}</th>{% endif %}{% if can_link %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
         <tbody>
           {% for row in expense_links %}
             <tr>
@@ -230,6 +231,7 @@
               <td data-etiqueta="{% translate 'Factura' %}">{{ row.item.expense.invoice_number|default:"—" }}, {{ row.item.expense.invoice_date|date:"d/m/Y" }}</td>
               <td data-etiqueta="{% translate 'Import imputat' %}"><span class="import">{{ row.amount }}</span></td>
               <td data-etiqueta="{% translate 'Estat' %}">{% if row.item.removed_at %}<span class="estat estat-avis"><span aria-hidden="true">✕</span> {% blocktranslate with day=row.item.removed_at|date:"d/m/Y" %}Donada de baixa el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>{% endif %}</td>
+              {% if can_open_documents %}<td data-etiqueta="{% translate 'Documents' %}">{% for label, file in row.files %}<a class="boto boto-text boto-petit" href="{% url 'administration:private_file' file.pk %}">{{ label }}<span class="visualment-amagat"> · {{ row.item.expense.description }}</span></a>{% empty %}—{% endfor %}</td>{% endif %}
               {% if can_link %}
                 <td class="cel-accions">
                   {% if not row.item.removed_at %}
@@ -250,7 +252,7 @@
               {% endif %}
             </tr>
           {% empty %}
-            <tr><td colspan="{% if can_link %}5{% else %}4{% endif %}">{% translate "Encara no n'hi ha cap: el paquet de justificació sortiria buit." %}</td></tr>
+            <tr><td colspan="{% if can_link and can_open_documents %}6{% elif can_link or can_open_documents %}5{% else %}4{% endif %}">{% translate "Encara no n'hi ha cap: el paquet de justificació sortiria buit." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

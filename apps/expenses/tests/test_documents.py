@@ -88,11 +88,12 @@ def test_ca_m09_23_la_factura_es_desa_xifrada_i_nomes_lobren_el_tresorer_i_la_ju
         assert b"factura inventada" not in handle.read()
 
     url = reverse("administration:private_file", args=[file.pk])
-    for account in (treasurer, make_admin("board")):
-        response = admin_client(account).get(url)
-        assert (response.status_code, response.content) == (200, PDF)
-    # L'administrador, el responsable de cursos i qui l'ha pujada: «no trobat».
-    for account in (make_admin("administrator"), make_admin("courses_manager"), uploader):
+    response = admin_client(treasurer).get(url)
+    assert (response.status_code, response.content) == (200, PDF)
+    # L'administrador, el responsable de cursos i qui l'ha pujada: «no trobat». La junta, només els
+    # d'una despesa lligada a un ajut (ENC-032; grants/tests/test_expense_documents_enc032.py).
+    roles = ("administrator", "courses_manager", "board")
+    for account in (*(make_admin(role) for role in roles), uploader):
         assert admin_client(account).get(url).status_code == 404
 
 

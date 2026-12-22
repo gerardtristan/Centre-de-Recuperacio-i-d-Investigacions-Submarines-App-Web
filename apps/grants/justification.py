@@ -3,11 +3,12 @@ en una sol·licitud justificada, només amb un requeriment obert (T-M09A-15; RN-
 és de la T-M09A-10. `grants` llegeix les despeses però no hi escriu mai."""
 
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
+from apps.core.permissions import has_perm
 from apps.expenses.models import Expense
 
 from .models import GrantApplication, GrantExpenseLink, GrantRequirement
@@ -59,6 +60,20 @@ def eligible_expenses(application):
         found = found.filter(invoice_date__lte=call.eligible_expenses_to)
     linked = application.expense_links.filter(removed_at__isnull=True).values("expense_id")
     return found.exclude(pk__in=linked).select_related("supplier").order_by("-invoice_date", "-pk")
+
+
+def sees_document(account, file) -> bool:
+    """C5 (ENC-032): el fitxer és un document vigent d'una despesa lligada ara a una sol·licitud
+    d'ajut, i el compte en veu les despeses (AJ7, també en consulta)."""
+    if not has_perm(account, JUSTIFY):
+        return False
+    current = (
+        Q(expense__invoice_file=file)
+        | Q(expense__invoice_masked_file=file)
+        | Q(expense__payment_proof_file=file)
+        | Q(expense__payment_proof_masked_file=file)
+    )
+    return GrantExpenseLink.objects.filter(current, removed_at__isnull=True).exists()
 
 
 @transaction.atomic

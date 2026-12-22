@@ -16,9 +16,12 @@ S = GrantApplication.Status
 
 
 @transaction.atomic
-def record_grant_income(application, *, amount_cents, account, value_date, by) -> OtherIncome:
+def record_grant_income(
+    application, *, amount_cents, account, value_date, by, key=None
+) -> OtherIncome:
     """Un ingrés d'una sol·licitud concedida (o ja justificada): pot n'hi haver més d'un
-    (bestreta i saldo). La resolució de la concessió és el document de l'ingrés."""
+    (bestreta i saldo). La resolució de la concessió és el document de l'ingrés. `key` és la clau
+    del formulari: enviat dues vegades (un doble clic), torna el mateix ingrés."""
     require(by, INCOME)
     application = (
         GrantApplication.objects.select_for_update().select_related("call").get(pk=application.pk)
@@ -36,4 +39,5 @@ def record_grant_income(application, *, amount_cents, account, value_date, by) -
         document_file=application.resolution_file,
         grant_application=application,
         by=by,
+        key=key,
     )

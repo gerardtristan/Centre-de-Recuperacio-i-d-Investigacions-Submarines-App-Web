@@ -6,7 +6,7 @@
 {% block content %}
   <header class="capcalera-pagina">
     <h1>{% translate "Registre d'activitat" %}</h1>
-    {% if not show_ip %}<p>{% translate "Només hi surten les entrades de dades de socis." %}</p>{% endif %}
+    {% if not show_ip %}<p>{% if members and grants %}{% translate "Només hi surten les entrades de dades de socis i les dels ajuts." %}{% elif grants %}{% translate "Només hi surten les entrades dels ajuts." %}{% else %}{% translate "Només hi surten les entrades de dades de socis." %}{% endif %}</p>{% endif %}
   </header>
 
   <form class="formulari barra-filtres" method="get" action="{% url 'administration:audit_log' %}" novalidate>
