@@ -995,3 +995,7 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-030b](ENC-030b.md) | Canviar el títol i l'adreça d'una pàgina ja creada | 22/12/2026 20:11 | 08e4d3b3 | 14 unitàries + 1 e2e | [A comprovar] |
 | [ENC-030c](ENC-030c.md) | Cap bloc de la web que es pot afegir deixa de sortir | 22/12/2026 20:37 | b9cfb4ac | 12 unitàries + 1 e2e | [A comprovar] |
 | [ENC-030a](ENC-030a.md) | El llistat de subscriptors del butlletí i la seva exportació | 22/12/2026 20:41 | f03a7915 | 11 unitàries + 1 e2e | [A comprovar] |
+| [ENC-026](ENC-026.md) | Tres avisos que no arribaven, a la safata «Avisos»: homologacions, textos legals i canvis de diners (ENC-026, MAN-37; P-1070, P-1071) | 22/12/2026 19:27 | f97495e1 | 8 unitàries noves i 2 e2e noves | [A comprovar] |
+| [ENC-031](ENC-031.md) | Les pantalles «En construcció» no es veuen al servidor de proves sense el permís (ENC-031, MAN-39; P-90) | 22/12/2026 19:26 | 68be7b5b | 1 unitària nova | [A comprovar] |
+| [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |
+| [ENC-032a](ENC-032a.md) | Una llicència no queda pagada si el pagament s'ha anul·lat, l'avís del lloguer d'un menor va al representant i un doble clic a «Altres ingressos» fa un sol ingrés (ENC-032, primera part) | 22/12/2026 20:37 | 249aa251 | 10 unitàries noves i l'e2e ampliada | [A comprovar] |

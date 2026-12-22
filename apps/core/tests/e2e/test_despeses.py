@@ -192,7 +192,7 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     page.get_by_label("Data de valor").fill("2026-10-20")
     page.get_by_label("Departament").select_option(label="General")
     review("altres-ingressos-formulari")
-    page.get_by_role("button", name="Registra l'ingrés").click()
+    page.get_by_role("button", name="Registra l'ingrés").dblclick()  # ENC-032: un sol ingrés
 
     expect(page.get_by_text("Ingrés registrat")).to_be_visible()
     expect(page.get_by_role("table", name="1 ingrés, el més recent primer")).to_contain_text(

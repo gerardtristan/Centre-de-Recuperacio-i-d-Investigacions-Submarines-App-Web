@@ -308,6 +308,10 @@ class OtherIncome(models.Model):
         verbose_name=_("registrat per"),
     )
     recorded_at = models.DateTimeField(_("registrat"), auto_now_add=True)
+    # ENC-032: la clau del formulari d'«Altres ingressos». Enviat dues vegades, un sol ingrés.
+    request_key = models.UUIDField(
+        _("clau del formulari"), null=True, blank=True, unique=True, editable=False
+    )
 
     class Meta:
         verbose_name = _("altre ingrés")

@@ -300,11 +300,16 @@ SYSTEM = audit.system("licences.on_charge_paid")
 def on_charge_paid(event) -> None:
     """Subscriptor de `charge.paid` (049, RN-M06-09): una llicència `requested` del càrrec passa
     a `paid`. Si ja ho és (o ja no és sol·licitada), no fa res: la cua ja no repeteix un lliurament
-    fet (`EventDelivery`), i aquesta comprovació ho cobreix també si l'esdeveniment es repeteix."""
+    fet (`EventDelivery`), i aquesta comprovació ho cobreix també si l'esdeveniment es repeteix.
+    Si el càrrec ja no és pagat quan arriba (un pagament a mà anul·lat, ENC-017), tampoc."""
     payload = event.payload
     if payload.get("origin") != "licences":
         return
-    licence = Licence.objects.select_for_update().filter(charge_id=payload.get("charge")).first()
+    licence = (
+        Licence.objects.select_for_update(of=("self",))
+        .filter(charge_id=payload.get("charge"), charge__status=Charge.Status.PAID)
+        .first()
+    )
     if licence is None or licence.status != Licence.Status.REQUESTED:
         return
     licence.status = Licence.Status.PAID

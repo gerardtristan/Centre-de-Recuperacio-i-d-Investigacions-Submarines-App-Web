@@ -3,7 +3,7 @@
 import pytest
 
 from apps.core import audit, charges, events
-from apps.core.models import AuditEntry, Event, Payment
+from apps.core.models import AuditEntry, Charge, Event, Payment
 from apps.licences import services
 from apps.licences.models import Licence
 from apps.licences.tests.test_request import ask, options, priced, soci  # noqa: F401 (fixtures)
@@ -50,6 +50,19 @@ def test_a_cancelled_licence_is_not_revived(options, soci, annual, priced):  # n
     services.on_charge_paid(paid_event(licence))
     licence.refresh_from_db()
     assert licence.status == Licence.Status.CANCELLED
+    assert not AuditEntry.objects.filter(action=services.ACTION_PAID).exists()
+
+
+def test_a_payment_undone_before_the_event_arrives_does_not_pay_the_licence(
+    options, soci, annual, priced  # noqa: F811
+):  # fmt: skip
+    """ENC-017: el pagament a mà es pot anul·lar abans que la cua lliuri l'esdeveniment."""
+    licence = ask(soci, annual)
+    event = paid_event(licence)
+    Charge.objects.filter(pk=licence.charge_id).update(status=Charge.Status.PENDING)
+    services.on_charge_paid(event)
+    licence.refresh_from_db()
+    assert licence.status == Licence.Status.REQUESTED
     assert not AuditEntry.objects.filter(action=services.ACTION_PAID).exists()
 
 

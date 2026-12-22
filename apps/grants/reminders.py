@@ -19,7 +19,8 @@ aquell dia de distància. Un avís de requeriment és únic per requeriment i ti
 la data límit: si la data canvia, els que falten es calculen sobre la nova i els ja enviats (també
 l'immediat) no es repeteixen.
 
-L'avís a l'app arribarà amb les notificacions de l'app; ara, només el correu.
+Només s'envia el correu: l'avís a l'app que també demana la RN-M09A-04 encara no arriba a la safata
+«Avisos» (`core.notices`), que ja existeix.
 """
 
 import datetime

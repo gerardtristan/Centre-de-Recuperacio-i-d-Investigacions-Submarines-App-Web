@@ -143,6 +143,33 @@ def test_without_an_active_account_the_guest_link(manager, keeper, centre, switc
     assert not OutgoingEmail.objects.filter(template=rental_charges.NOTICE_TEMPLATE).exists()
 
 
+def test_the_link_of_a_child_under_14_goes_to_the_guardian(manager, keeper, centre, switch_on):  # noqa: F811
+    """ENC-025: el convidat menor de 14 anys no té correu propi; els seus van al representant."""
+    from apps.activities import guests
+    from apps.activities.tests.test_convidats_menors_enc025 import CHILD, GUARDIAN, TO
+    from apps.core.models import GuestLink, OutgoingEmail
+
+    child = enrolled(outing(manager), "Infant")
+    child.person.birth_date = CHILD
+    child.person.save(update_fields=["birth_date"])
+    guests.record_guardian(child, GUARDIAN, by=manager)
+    row = assignments.assign_rented(child, kind("Jaquet"), centre, by=keeper)
+    assert GuestLink.objects.get(charge=row.charge).person == child.person
+    assert OutgoingEmail.objects.latest("pk").to_address == TO
+
+
+def test_a_child_without_a_guardian_gets_no_notice(manager, keeper, centre, switch_on):  # noqa: F811
+    """El correu del menor no val: sense representant no surt res i el lloguer es desa igual."""
+    from apps.activities.tests.test_convidats_menors_enc025 import CHILD
+    from apps.core.models import OutgoingEmail
+
+    child = _with_email(enrolled(outing(manager), "Infant"), "infant@example.org", "desk")
+    child.person.birth_date = CHILD
+    child.person.save(update_fields=["birth_date"])
+    row = assignments.assign_rented(child, kind("Jaquet"), centre, by=keeper)
+    assert row.charge.status == "pending" and not OutgoingEmail.objects.exists()
+
+
 def test_the_notice_goes_out_with_the_edited_text(
     manager, keeper, centre, switch_on, make_admin  # noqa: F811
 ):  # fmt: skip

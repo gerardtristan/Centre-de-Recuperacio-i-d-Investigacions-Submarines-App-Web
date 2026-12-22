@@ -42,7 +42,8 @@
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
       {% include "_errata.html" %}
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      {{ form.key }}
+      {% for field in form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
     </form>
   {% endif %}
