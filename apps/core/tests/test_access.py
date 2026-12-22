@@ -12,6 +12,7 @@ PUBLIC_ROUTES = {
     # Service worker de la web instal·lable (T-M01-21): la pàgina d'entrada també el registra
     # i el fitxer no porta cap dada.
     "core:service_worker",
+    "core:favicon",
     # Ajuda per instal·lar la web a l'iPhone (041; T-M01-45): només text, cap dada.
     "core:install_help_iphone",
     # La política de privacitat vigent (T-DX-265; P-944, B): el text publicat, cap dada.
