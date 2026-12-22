@@ -188,27 +188,58 @@ def test_secretary_previews_and_publishes_the_leave_email(page, live_server, rev
     assert business_settings.get(key).startswith("Baixa feta\n\nHola,")
 
 
+def _open_settings_with_text(page, live_server, key):
+    """El text i la cel·la de l'administrador (els crea una migració), i «Ajustos» obert."""
+    area = key.split(".")[0]
+    Setting.objects.get_or_create(
+        key=key,
+        defaults={"module": area, "value_type": "text", "initial_value": "", "max_length": 5000},
+    )
+    RolePermission.objects.get_or_create(
+        role=Role.objects.get(code="administrator"),
+        permission_code=f"settings.section.{area}",
+        defaults={"scope": "all"},
+    )
+    login_admin(page, live_server.url, make_admin("admin.prova", "administrator").login)
+    menu_entry(page, "Ajustos").click()
+
+
+@pytest.mark.parametrize(
+    ("key", "section", "email", "shown"),
+    [
+        (
+            "texts-licences.avis-venciment-llicencia",
+            "llicències",
+            "Avís al titular que la llicència caduca",
+            "La teva llicència federativa (Llicència anual) caduca el 15/01/2027",
+        ),
+        (
+            "texts-equipment.avis-carrec-lloguer",
+            "material",
+            "Càrrec del material llogat",
+            "El lloguer té un càrrec de 12,00 €",
+        ),
+    ],
+    ids=["licences", "equipment"],
+)
+def test_administrator_previews_the_emails_of_a_module(
+    page, live_server, review, key, section, email, shown
+):
+    # ENC-018 (b): les àrees de llicències (`licences/0011`) i de material (`equipment/0014`).
+    _open_settings_with_text(page, live_server, key)
+    page.get_by_role("link", name=f"Textos dels correus: {section}").click()
+    review("textos-modul-apartat")
+    page.get_by_role("link", name=f"Canvia: {email}").click()
+    page.get_by_role("button", name="Vista prèvia").click()
+    expect(page.get_by_text(shown)).to_be_visible()
+    review("textos-modul-vista-previa")
+
+
 def test_administrator_edits_an_activity_email(page, live_server, review):
     # ENC-018: l'àrea dels correus d'activitats (`core/0117` i `activities/0037`), amb una variable
     # obligatòria que no es pot treure, la vista prèvia i la publicació.
     key = "texts-activities.termini-pagament"
-    Setting.objects.get_or_create(
-        key=key,
-        defaults={
-            "module": "texts-activities",
-            "value_type": "text",
-            "initial_value": "",
-            "max_length": 5000,
-        },
-    )
-    RolePermission.objects.get_or_create(
-        role=Role.objects.get(code="administrator"),
-        permission_code="settings.section.texts-activities",
-        defaults={"scope": "all"},
-    )
-    admin = make_admin("admin.prova", "administrator")
-    login_admin(page, live_server.url, admin.login)
-    menu_entry(page, "Ajustos").click()
+    _open_settings_with_text(page, live_server, key)
     page.get_by_role("link", name="Textos dels correus: activitats").click()
     review("textos-activitats-apartat")
 

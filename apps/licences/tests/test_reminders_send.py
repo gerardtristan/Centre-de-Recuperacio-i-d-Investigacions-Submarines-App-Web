@@ -3,8 +3,10 @@
 import datetime
 
 import pytest
+from django.core.exceptions import ValidationError
 
 from apps.accounts.models import Account
+from apps.core import business_settings, texts
 from apps.core.models import OutgoingEmail, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences import reminders, tasks
@@ -134,3 +136,21 @@ def test_the_daily_task_defers_one_task_per_batch(monkeypatch):
     monkeypatch.setattr(reminders, "send_batch", lambda days, ids: calls.append((days, ids)))
     tasks.send_reminder_batch.func(days_before=7, licence_ids=[4])
     assert calls[-1] == (7, [4])
+
+
+def test_the_holder_reminder_goes_out_with_the_edited_text(holders, secretary, make_admin):  # noqa: F811
+    key = "texts-licences.avis-venciment-llicencia"
+    admin = make_admin(Role.Code.ADMINISTRATOR)
+    holders(1)
+    with pytest.raises(ValidationError):  # sense l'enllaç per renovar-la, no es desa
+        business_settings.change(key, "Caduca el {data}\n\nHola!", admin)
+    business_settings.change(key, "Caduca el {data}\n\nEn {dies} dies. Renova-la: {enllac}", admin)
+    run(at(60))
+    (email,) = sent()
+    assert email.subject == "Caduca el 31/12/2027"
+    assert email.body_text.startswith("En 60 dies. Renova-la: http")
+    # L'avís intern a la secretaria té el text fix (P-383, opció A).
+    assert (
+        reminders.DIGEST_TEMPLATE not in texts.TEMPLATES
+        and len(sent(reminders.DIGEST_TEMPLATE)) == 1
+    )
