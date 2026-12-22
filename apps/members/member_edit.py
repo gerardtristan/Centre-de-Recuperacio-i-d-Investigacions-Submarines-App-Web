@@ -21,6 +21,10 @@ Decisió 079 (RN-M01-90, CA-M01-99 a 101):
   és menor d'edat, amb P5 i C2 (el permís que ja demana editar el document) i amb el valor
   anterior al registre. El d'un major o el d'algú sense data de naixement, no.
 
+**Retirar el consentiment d'imatges** (ENC-043, MAN-52): amb P5 i C2, per a qualsevol persona que
+ho demana al club; la política de privacitat diu que ho pot fer per escrit, i un menor de 14 anys no
+té compte. Motiu obligatori. Donar-lo, no.
+
 Fora d'abast: la data de naixement (T-M01-35), el tipus i l'estat (serveis de la T-M01-12 i la
 T-M01-17). Mai l'IBAN ni cap dada de salut.
 """
@@ -34,7 +38,8 @@ from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import audit, persons
+from apps.core import audit, consents, erasure, persons
+from apps.core.models import Consent, Person
 from apps.core.normalization import normalize_document
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import effective_permissions, has_perm
@@ -48,6 +53,8 @@ EDIT = "members.edit"  # P5
 EDIT_JOIN_DATE = "members.edit_join_date"  # P6
 JOIN_DATE_CORRECTED = "members.join_date_corrected"
 OWN_MEMBER = _("És el teu soci: no pots editar-ne les dades des de l'administració.")
+OWN_IMAGES = _("És el teu soci: retira el consentiment des del teu perfil.")
+REASON_MAX = 500
 
 NAME_FIELDS = ("first_name", "last_name")
 CONTACT_FIELDS = ("contact_email", "phone", "landline")
@@ -81,6 +88,46 @@ def editable_fields(user, perms=None) -> tuple[str, ...]:
 def can_correct_join_date(user, perms=None) -> bool:
     perms = effective_permissions(user) if perms is None else perms
     return has_perm(user, EDIT_JOIN_DATE, permissions=perms) and perms.get(roster.LIST) == SCOPE_ALL
+
+
+def can_withdraw_images(user, perms=None) -> bool:
+    """ENC-043: P5 amb edició i C2 («consentiments d'altres»), que demana P4 sencer."""
+    perms = effective_permissions(user) if perms is None else perms
+    return (
+        has_perm(user, EDIT, write=True, permissions=perms)
+        and roster.visibility_for(user, perms).identity
+    )
+
+
+def withdraw_image_consent(member, *, by, reason, request=None) -> Consent | None:
+    """La secretaria retira el consentiment d'imatges d'un soci que ho demana. El canal és
+    «presencial» també si ho demana per escrit: el motiu ho diu. Torna None si no en tenia cap.
+    Les fotos amb menors on consta es retiren soles (`activities.environment_photos`)."""
+    _check_account_active(by)
+    if not can_withdraw_images(by):
+        raise Http404
+    ensure_not_own_member(member, by, request=request, message=OWN_IMAGES)
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Cal el motiu."))
+    if len(reason) > REASON_MAX:
+        raise ValidationError(
+            _("El motiu pot tenir com a màxim %(max)d caràcters.") % {"max": REASON_MAX}
+        )
+    with transaction.atomic():
+        _check_account_active(by, lock=True)
+        person = Person.objects.select_for_update().get(pk=member.person_id)
+        if person.status != Person.Status.ACTIVE:
+            raise ValidationError(persons.ANONYMISED_NOT_EDITABLE)
+        under_14 = erasure.is_under_14(person)
+        return consents.withdraw_images(
+            person,
+            channel=Consent.Channel.IN_PERSON,
+            by=by,
+            given_by=Consent.GivenBy.GUARDIAN if under_14 else Consent.GivenBy.PERSON,
+            reason=reason,
+            request=request,
+        )
 
 
 def authorize(member, by, permission, *, request=None) -> None:
@@ -277,7 +324,7 @@ class JoinDateForm(forms.Form):
     )
     reason = forms.CharField(
         label=_("Motiu de la correcció"),
-        max_length=500,
+        max_length=REASON_MAX,
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text=_("Queda al registre d'activitat. No hi escriguis dades d'altres persones."),
     )

@@ -103,6 +103,7 @@ def _render_profile(request, *, form=None, email_form=None, birth_date_form=None
         "form": form or ProfileForm(initial=_profile_initial(person)),
         "consents": fixed_consents,
         "optional_consents": optional_consents,
+        "imported_images": consents.IMPORTED_IMAGES_KIND,  # ENC-043: també es pot retirar
         "email_form": email_form or ChangeEmailForm(has_totp=request.user.has_totp),
         "requests": person.member_requests.order_by("-created_at", "-id"),
         "licence_records": member.licence_records.order_by("-issued_on", "-id") if member else [],
@@ -160,18 +161,22 @@ CONSENT_ACTIONS = {"grant": consents.grant, "withdraw": consents.withdraw}
 def consent_view(request):
     """Dona o retira un consentiment opcional propi (Q-031). La persona surt de la sessió: un
     identificador enviat al formulari no hi té cap paper. Un tipus que no és opcional o sense
-    text vigent, o una acció desconeguda, es rebutgen sense canviar res."""
+    text vigent, o una acció desconeguda, es rebutgen sense canviar res. Retirar les imatges
+    retira també el consentiment que va venir de Cluber, i al revés (ENC-043)."""
     kind, action = request.POST.get("kind"), request.POST.get("action")
-    if kind not in changeable_consents() or action not in CONSENT_ACTIONS:
+    no_images = kind in consents.IMAGE_KINDS and action == "withdraw"
+    if not no_images and (kind not in changeable_consents() or action not in CONSENT_ACTIONS):
         raise Http404
     # Dels 14 als 17 anys, el mateix menor (RN-M01-78) [A validar: assessor, Q-016]. Un menor de
     # 14 anys no té compte personal (Q-012), de manera que no arriba aquí.
     person = request.user.person
     before = person.consents.filter(legal_text__kind=kind).order_by("-created_at", "-id").first()
     with transaction.atomic():
-        after = CONSENT_ACTIONS[action](
-            person, kind, channel=Consent.Channel.WEB, by=request.user, request=request
-        )
+        who = {"channel": Consent.Channel.WEB, "by": request.user, "request": request}
+        if no_images:
+            after = consents.withdraw_images(person, **who)
+        else:
+            after = CONSENT_ACTIONS[action](person, kind, **who)
         if (kind, action) == (newsletter.TEXT_KIND, "withdraw"):
             # ENC-040 (CA-17.3; decisió 122, punt 2): com la baixa, i deixa de rebre'l ara mateix.
             newsletter.unsubscribe_member(request.user, request=request)
