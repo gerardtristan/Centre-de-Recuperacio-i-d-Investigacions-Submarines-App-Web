@@ -403,8 +403,8 @@ ENTRIES = (
         _("Altres ingressos"),
         (),
     ),  # ENC-009 b; T-DX-343: abans dels catàlegs
+    ("administration:volunteer_hours", _("Hores de voluntariat"), ()),  # ENC-009 e; DISSENY (#932)
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
-    ("administration:volunteer_hours", _("Hores de voluntariat"), ()),  # ENC-009 e; DISSENY
     (
         "administration:margin_periods",
         _("Tancament de períodes"),
@@ -698,8 +698,8 @@ GROUPS = (
             "administration:expense_new",
             "administration:expenses_without_invoice",
             "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
-            "administration:expense_catalogues",  # ENC-009 a
             "administration:volunteer_hours",  # ENC-009 e: provisional, DISSENY
+            "administration:expense_catalogues",  # ENC-009 a
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
             "administration:grants_calendar",
