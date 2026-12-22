@@ -31,6 +31,7 @@ from .needs import needs_of
 
 ORIGIN = EquipmentAssignment.Origin
 A = EquipmentAssignment.Status
+UNRETURNED = "no-retornat"  # ENC-029: `?estat=no-retornat`
 
 
 class AssignForm(forms.Form):
@@ -111,6 +112,10 @@ def assignments_view(request):
     perms = request_permissions(request)
     if not has_perm(request.user, PARTICIPANTS, permissions=perms):
         raise Http404
+    if request.GET.get("estat") == UNRETURNED:
+        activities = handover.unreturned_activities(request.user)
+        context = {"activities": activities, "unreturned": True}
+        return render(request, "equipment/assignments.html", context)
     live = EquipmentAssignment.objects.filter(status__in=EquipmentAssignment.LIVE)
     # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
     candidates = (

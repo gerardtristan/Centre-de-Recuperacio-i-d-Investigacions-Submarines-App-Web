@@ -11,6 +11,7 @@
   </header>
   {% include "activities/_missatges.html" %}
   <h2>{% translate "Peces que vencen" %}</h2>
+  <div class="accions">{% if overdue %}<a class="boto boto-text" href="{% url 'administration:equipment_reviews' %}">{% translate "Totes les que vencen" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:equipment_reviews' %}?estat=vencudes">{% translate "Només les vençudes" %}</a>{% endif %}</div>
   <table class="taula">
     <caption>{% translate "Peces amb la revisió a prop o vençuda, per data" %}</caption>
     <thead>
@@ -30,7 +31,7 @@
           <td data-etiqueta="{% translate 'Estat' %}">{% if item.next_review_on < today %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Vençuda" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Venç aviat" %}</span>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">{% translate "Cap peça no venç aviat." %}</td></tr>
+        <tr><td colspan="4">{% if overdue %}{% translate "Cap peça no té la revisió vençuda." %}{% else %}{% translate "Cap peça no venç aviat." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

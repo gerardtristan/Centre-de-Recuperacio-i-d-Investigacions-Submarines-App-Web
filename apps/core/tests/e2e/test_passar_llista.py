@@ -2,6 +2,8 @@
 cobertura, la marca queda «Pendent d'enviar» i s'envia sola en tornar. Pantalles a 1280, 390 i
 320 px. Només dades inventades."""
 
+import datetime
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -141,3 +143,43 @@ def test_the_counter_follows_the_marks(page, live_server, transactional_db, page
     page.context.set_offline(False)
     page.evaluate("window.dispatchEvent(new Event('online'))")
     expect(counter).to_have_text("1 presents de 2 · 0 sense marcar")
+
+
+def test_past_sessions_without_a_roll_and_courses_with_a_proposal(
+    page, live_server, transactional_db, review
+):
+    """ENC-029: l'instructor troba la sessió que no va apuntar i el responsable, els cursos amb una
+    proposta de reforç per resoldre."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    teacher = make_admin("instructor.prova", "instructor")
+    activity = opened(a_course(manager))
+    past = timezone.localdate() - datetime.timedelta(days=3)
+    a_session(manager, activity, past, teacher.person)
+    ReinforcementRequest.objects.create(
+        enrolment=enrolled(activity, "Alumna"), proposed_by=teacher, classes=1,
+        reason="Repetir la flotabilitat (inventat).", status="proposed",
+    )  # fmt: skip
+    login_admin(page, live_server.url, teacher.login)
+    page.goto(f"{live_server.url}{reverse('administration:attendance_sessions')}")
+    expect(page.get_by_text("No tens cap sessió ni sortida per passar llista.")).to_be_visible()
+    page.get_by_role("link", name="Sessions passades sense llista").click()
+    expect(page.get_by_role("link", name="Obre la llista")).to_be_visible()
+    review("passar-llista-passades")
+    page.get_by_role("link", name="Obre la llista").click()
+    page.get_by_role("button", name="Hi és").first.click()
+    expect(page.locator("[data-estat]").get_by_text("Hi és")).to_be_visible()
+    page.goto(
+        f"{live_server.url}{reverse('administration:attendance_sessions')}?estat=sense-llista"
+    )
+    expect(page.get_by_text("No et queda cap sessió passada sense llista.")).to_be_visible()
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activities')}")
+    page.get_by_label("Estat").select_option(label="Amb reforç per resoldre")
+    page.get_by_role("button", name="Filtra").click()
+    link = page.get_by_role("row", name=activity.title).get_by_role("link")
+    expect(link).to_be_visible()
+    review("activitats-reforc-per-resoldre")
+    link.click()
+    expect(page.get_by_text("Repetir la flotabilitat (inventat).")).to_be_visible()

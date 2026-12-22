@@ -7,8 +7,9 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Material" %}</p>
     <h1>{% translate "Material dels participants" %}</h1>
-    <p class="text-2">{% translate "Les activitats que no han acabat i les que encara tenen material per retornar. Obre'n una per assignar, lliurar o retornar el material." %}</p>
+    <p class="text-2">{% if unreturned %}{% translate "Les activitats acabades amb material que no s'ha retornat dins el termini. Obre'n una per apuntar-ne la devolució." %}{% else %}{% translate "Les activitats que no han acabat i les que encara tenen material per retornar. Obre'n una per assignar, lliurar o retornar el material." %}{% endif %}</p>
   </header>
+  <div class="accions">{% if unreturned %}<a class="boto boto-text" href="{% url 'administration:equipment_assignments' %}">{% translate "Totes les activitats" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:equipment_assignments' %}?estat=no-retornat">{% translate "Material no retornat a temps" %}</a>{% endif %}</div>
   <table class="taula">
     <caption>{% blocktranslate count total=activities|length %}{{ total }} activitat{% plural %}{{ total }} activitats{% endblocktranslate %}</caption>
     <thead>
@@ -28,7 +29,7 @@
           <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_assignments' activity.pk %}">{% blocktranslate with title=activity.title %}Material de {{ title }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">{% translate "No hi ha cap activitat amb material per gestionar." %}</td></tr>
+        <tr><td colspan="4">{% if unreturned %}{% translate "Cap activitat acabada no té material per retornar fora de termini." %}{% else %}{% translate "No hi ha cap activitat amb material per gestionar." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

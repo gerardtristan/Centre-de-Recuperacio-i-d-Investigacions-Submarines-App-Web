@@ -54,6 +54,20 @@ REASON_HELP = _(
 )
 
 
+def waiting(kind):
+    """Les files de «Devolucions» d'un tipus: les que encara esperen una decisió."""
+    model, status, _label, _charge = KINDS[kind]
+    return model.objects.filter(status=status)
+
+
+def waiting_count(account) -> int:
+    """Cua de feina de l'Inici del tresorer (ENC-029): les files de «Devolucions». Sense B5 amb
+    edició, 0, com la llista."""
+    if not has_perm(account, refunds.REFUND, write=True):
+        return 0
+    return sum(waiting(kind).count() for kind in KINDS)
+
+
 def _failed(error) -> str:
     if isinstance(error, ValidationError):
         return " ".join(error.messages)
@@ -147,20 +161,18 @@ def _row(kind, obj, names):
 def refunds_view(request):
     """La llista «Devolucions» (ENC-002 b): propostes i devolucions pendents."""
     names = has_perm(request.user, NAMES)
-    enrolments = RefundProposal.objects.filter(status=RefundProposal.Status.PROPOSED)
-    licence_rows = LicenceRefundProposal.objects.filter(
-        status=LicenceRefundProposal.Status.PROPOSED
-    )
-    pending = RefundRequest.objects.filter(status=RefundRequest.Status.PENDING)
     proposals = [
-        _row("inscripcio", p, names) for p in enrolments.select_related("charge__person")
+        _row("inscripcio", p, names) for p in waiting("inscripcio").select_related("charge__person")
     ] + [
-        _row("llicencia", p, names) for p in licence_rows.select_related("licence__charge__person")
+        _row("llicencia", p, names)
+        for p in waiting("llicencia").select_related("licence__charge__person")
     ]
     proposals.sort(key=lambda row: row["obj"].created_at, reverse=True)
     requests = [
         _row("pendent", r, names)
-        for r in pending.select_related("payment__charge__person").order_by("-created_at")
+        for r in waiting("pendent")
+        .select_related("payment__charge__person")
+        .order_by("-created_at")
     ]
     p, r = len(proposals), len(requests)
     tables = [

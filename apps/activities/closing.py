@@ -22,7 +22,7 @@ from django.utils.translation import ngettext
 
 from apps.core.models import Charge
 
-from . import extensions, states
+from . import extensions, permissions, states
 from .models import Activity, Enrolment, RefundProposal, ReinforcementRequest
 
 S = Enrolment.Status
@@ -34,6 +34,14 @@ class ClosingBlocked(ValidationError):
     def __init__(self, reasons):
         super().__init__(list(reasons))
         self.reasons = list(reasons)
+
+
+def to_close_count(account) -> int:
+    """Cua de feina de l'Inici (ENC-029): les activitats fetes i encara no tancades, les mateixes
+    que «Cursos i sortides» amb l'estat «feta». Sense AC7, 0."""
+    if not permissions.can(account, permissions.MANAGE, write=False):
+        return 0
+    return Activity.objects.filter(status=Activity.Status.DONE).count()
 
 
 def closing_blockers(activity) -> list[str]:

@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -104,6 +105,29 @@ def day_of(activity, session):
 def can_record_now(activity, session, today=None) -> bool:
     today = today or timezone.localdate()
     return activity.status in ROLL_STATUSES and day_of(activity, session) <= today
+
+
+def unrecorded_sessions(account, now=None):
+    """Les sessions ja acabades sense cap marca (ENC-029), de la més antiga a la més nova, amb el
+    mateix abast que «Passar llista»: l'instructor, només les seves. Sense cap inscripció confirmada
+    no hi ha ningú per marcar, i en una activitat tancada ja no es passa llista."""
+    enrolled = Enrolment.objects.filter(activity=OuterRef("activity"), status=S.CONFIRMED)
+    return (
+        permissions.sessions_for(account, permissions.ATTENDANCE, write=False)
+        .filter(
+            Exists(enrolled),
+            ~Exists(Attendance.objects.filter(session=OuterRef("pk"))),
+            cancelled=False,
+            ends_at__lt=now or timezone.now(),
+            activity__status__in=ROLL_STATUSES,
+        )
+        .order_by("starts_at", "pk")
+    )
+
+
+def unrecorded_count(account) -> int:
+    """Cua de feina de l'Inici de l'instructor (ENC-029). Sense AC9, 0."""
+    return unrecorded_sessions(account).count()
 
 
 def _licence_valid(person, day) -> bool:

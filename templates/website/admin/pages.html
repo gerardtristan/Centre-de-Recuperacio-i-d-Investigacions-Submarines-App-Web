@@ -10,18 +10,21 @@
   {% include "accounts/_pestanyes_entrada.html" %}
   <p class="text-2">{% translate "Els canvis es desen en un esborrany; el públic veu l'última versió publicada." %}</p>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% if can_review %}
+    <div class="accions">{% if only_review %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}">{% translate "Totes les pàgines" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:website_pages' %}?estat=per-revisar">{% translate "Només les enviades a revisió" %}</a>{% endif %}</div>
+  {% endif %}
   <table class="taula">
-    <caption>{% translate "Per ordre del menú." %}</caption>
+    <caption>{% if only_review %}{% translate "Enviades a revisió, per ordre del menú." %}{% else %}{% translate "Per ordre del menú." %}{% endif %}</caption>
     <thead><tr><th scope="col">{% translate "Pàgina" %}</th><th scope="col">{% translate "Plantilla" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
     <tbody>
-      {% for page, has_draft in rows %}
+      {% for page, has_draft, in_review in rows %}
         <tr>
           <th scope="row" class="cel-nom"><a href="{% url 'administration:website_page_editor' page.pk %}">{{ page.title }}</a> <span class="codi">/{{ page.slug }}/</span>{% if can_assign %} <a href="{% url 'administration:website_page_editors' page.pk %}">{% translate "Qui l'edita" %}<span class="visualment-amagat">: {{ page.title }}</span></a>{% endif %}</th>
           <td data-etiqueta="{% translate 'Plantilla' %}">{{ page.get_template_display }}</td>
-          <td data-etiqueta="{% translate 'Estat' %}">{% if page.status == "published" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ page.get_status_display }}</span>{% elif page.status == "retired" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ page.get_status_display }}</span> <a href="{% url 'administration:website_page_versions' page.pk %}">{% translate "Recupera-la" %}<span class="visualment-amagat">: {{ page.title }}</span></a>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ page.get_status_display }}</span>{% endif %}{% if has_draft %} <span class="estat estat-info">{% translate "Amb canvis sense publicar" %}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if page.status == "published" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ page.get_status_display }}</span>{% elif page.status == "retired" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ page.get_status_display }}</span> <a href="{% url 'administration:website_page_versions' page.pk %}">{% translate "Recupera-la" %}<span class="visualment-amagat">: {{ page.title }}</span></a>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ page.get_status_display }}</span>{% endif %}{% if has_draft %} <span class="estat estat-info">{% translate "Amb canvis sense publicar" %}</span>{% endif %}{% if in_review %} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Enviada a revisió" %}</span>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Encara no hi ha cap pàgina." %}</td></tr>
+        <tr><td colspan="3">{% if only_review %}{% translate "Cap pàgina no espera la teva revisió." %}{% else %}{% translate "Encara no hi ha cap pàgina." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
