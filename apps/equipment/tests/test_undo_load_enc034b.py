@@ -203,6 +203,19 @@ class TestSimultaneous(CommittedDataTestCase):
         batch.refresh_from_db()
         assert batch.status == "confirmed"
 
+    def test_two_pieces_of_the_same_type_do_not_wait_for_each_other(self):
+        _by, _batch, item, _enrolment = self.prepare()
+        other = EquipmentItem.objects.get(code="A-1")
+
+        def lock_the_other():
+            with transaction.atomic(), connection.cursor() as cursor:
+                cursor.execute("SET LOCAL lock_timeout = '1s'")
+                return inventory.lock_item(other.pk)
+
+        with transaction.atomic():
+            inventory.lock_item(item.pk)
+            assert run_together([lock_the_other]) == [other]
+
     def test_a_piece_deleted_meanwhile_is_not_assigned(self):
         by, _batch, item, enrolment = self.prepare()
         done, refused = self.race(

@@ -142,8 +142,9 @@ def unload_items(batch) -> int:
 
 
 def lock_item(pk) -> EquipmentItem:
-    """La peça, bloquejada fins al final de la transacció."""
-    item = EquipmentItem.objects.select_for_update().select_related("type").filter(pk=pk).first()
+    """La peça, bloquejada fins al final de la transacció; el seu tipus, no."""
+    items = EquipmentItem.objects.select_for_update(of=("self",)).select_related("type")
+    item = items.filter(pk=pk).first()
     if item is None:
         raise ValidationError(_("Aquesta peça ja no hi és: s'ha desfet la càrrega que la portava."))
     return item
