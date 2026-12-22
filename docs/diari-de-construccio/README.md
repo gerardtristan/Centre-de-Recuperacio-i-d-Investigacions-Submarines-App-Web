@@ -960,3 +960,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-015](ENC-015.md) | Comptador de «candidats a impagat» per a la cua de feina del tresorer (ENC-015) | 22/12/2026 09:09 | f71cbfbe | 10 unitàries noves | [A comprovar] |
 | [neteja-codi-mort](neteja-codi-mort.md) | Neteja de codi mort: dues variables de context que ja no llegia cap pantalla (remeses i bústia de contacte) | 22/12/2026 09:10 | 2dda5add | cap prova nova | [A comprovar] |
 | [ENC-010](ENC-010.md) | Documents desfasats: portes del nivell 2 (F1, F2, F3, E6, F7, H2), la fila de la P-691 i els comentaris dels interruptors de la web | 22/12/2026 09:17 | f6511dc8 | només documentació i comentaris | [A comprovar] |
+| [T-DX-345](T-DX-345.md) | Un enllaç llarg ja no desplaça la fitxa d'un text | 22/12/2026 16:48 | 8362e03a | e2e nova; 1879 en verd | [A comprovar] |
