@@ -1924,3 +1924,25 @@ noves:
       El recàrrec ja és una dada amb versions (VC-45) i no es pot cobrar res sense el preu de la federació; un ajust a part
       repetiria el mateix valor en dos llocs. C és bona quan arribin els imports, però no abans.
     data: 2026-12-20
+  P-1050:
+    opcions:
+      A: "Com ara: la casella «hi ha el consentiment de les persones» de qui puja la foto, i les fotos de la web apagades fins que es decideixi."
+      B: "En pujar una foto amb persones, qui la puja marca també «hi surten menors d'edat»; una foto amb menors només es publica si diu quines persones hi surten i totes tenen el consentiment d'imatges registrat (si se'n retira un, la foto es retira)."
+      C: "Cap foto amb menors a la web: una foto marcada «hi surten menors d'edat» no es pot publicar mai."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      És el que demana el protocol (§5): el consentiment registrat a la plataforma, no una casella genèrica. C és més
+      segura però deixa fora les activitats amb menors; A només val mentre les fotos de la web siguin apagades.
+    data: 2026-12-22
+  P-1051:
+    opcions:
+      A: "Sense C1, el CSV per a la federació no porta la columna de la data de naixement, com el de llicències (construïda)."
+      B: "El President (AC26) rep també C1 a la matriu inicial."
+      C: "La data surt sempre al CSV, com diu RN-M02-53, per a qualsevol rol amb AC26."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      El protocol de menors diu que la data només la veuen la secretaria i l'administrador, i l'exportació de llicències
+      ja ho fa així; la secretaria, que tramita, la continua tenint.
+    data: 2026-12-22

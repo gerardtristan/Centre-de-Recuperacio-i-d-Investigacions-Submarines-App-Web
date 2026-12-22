@@ -51,3 +51,12 @@ def email_for(person, *, join_request=None, today=None, log=True) -> str:
     if not address and log:
         logger.info("Comunicació no enviada: la persona %s no té cap adreça.", person.pk)
     return address
+
+
+def for_core(person) -> str:
+    """La regla per als correus de la 00 (`mail.recipient_for`; ENC-019). Amb una alta aprovada,
+    `email_for`; sense (un convidat), el correu que es va escriure al seu formulari."""
+    approved = MemberRequest.objects.filter(
+        person=person, kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.APPROVED
+    ).exists()
+    return email_for(person) if approved else person.contact_email

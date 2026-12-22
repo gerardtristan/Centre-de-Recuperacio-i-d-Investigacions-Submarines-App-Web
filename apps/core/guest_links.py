@@ -5,7 +5,8 @@ limitada. Aquest mòdul és l'únic que crea, substitueix i revoca enllaços.
 
 Contracte per als altres mòduls (05b, 06 i 02):
 - `create(person, obj, purpose, by=...)`: genera l'enllaç d'un càrrec pendent i l'envia al correu
-  de contacte de la persona. Un enllaç nou deixa sense efecte l'anterior del mateix càrrec.
+  de la persona (`mail.recipient_for`: el del representant d'un menor de 14 anys, ENC-019). Un
+  enllaç nou deixa sense efecte l'anterior del mateix càrrec.
 - `resend(link, by=...)` i `revoke(link, by=...)`.
 - `resolve(token)`: l'enllaç d'un testimoni, només si encara funciona. No compta intents.
 - `for_request(request)`: l'enllaç obert en aquest navegador, si encara funciona. És el que han
@@ -98,7 +99,8 @@ def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
     person = charge.person
     if charge.status != Charge.Status.PENDING:
         raise ValidationError(_("Només es pot enviar un enllaç d'un càrrec pendent."))
-    if person.status != Person.Status.ACTIVE or not person.contact_email:
+    to = mail.recipient_for(person)
+    if person.status != Person.Status.ACTIVE or not to:
         raise ValidationError(_("La persona no té cap correu de contacte on enviar l'enllaç."))
     token = secrets.token_urlsafe(TOKEN_BYTES)
     link = GuestLink.objects.create(
@@ -121,7 +123,7 @@ def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
     )
     mail.queue_email(
         EMAIL_TEMPLATE,
-        to=person.contact_email,
+        to=to,
         person=person,
         context={
             "link": settings.PUBLIC_SITE_URL + reverse("core:guest_link", args=[token]),
