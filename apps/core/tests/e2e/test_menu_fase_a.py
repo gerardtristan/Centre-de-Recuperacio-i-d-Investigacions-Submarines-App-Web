@@ -97,9 +97,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Departaments, centres de cost i comptes",
     ]
     assert menu["Despeses i ajuts"] == [
-        "Despeses",  # ENC-009 a2
-        "Despesa nova",
-        "Despeses sense factura",
+        "Despeses",  # ENC-009 a2; T-DX-341: tres pestanyes
         "Altres ingressos",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
         "Factura manual",  # ENC-009 f; DISSENY (#934): amb la facturació encesa
         "Hores de voluntariat",  # ENC-009 e

@@ -8,8 +8,9 @@
     <p class="etiqueta-seccio">{% translate "Despeses" %}</p>
     <h1>{% translate "Despeses" %}</h1>
     <p class="text-2">{% translate "Obre una despesa per pagar-la, anul·lar-la o corregir-la." %}</p>
-    {% if can_record %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:expense_new' %}">{% translate "Registra una despesa" %}</a></div>{% endif %}
+    {% if can_record %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:expense_new' %}">{% translate "Despesa nova" %}</a></div>{% endif %}
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   <form class="formulari" method="get" action="{% url 'administration:expenses' %}" novalidate>
     <fieldset class="filtres">
       <legend>{% translate "Filtres" %}</legend>

@@ -4,10 +4,11 @@
 {% block title %}{% translate "Cost d'ús del material" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Ajustos · Material" %}</p>
+    <p class="etiqueta-seccio">{% translate "Tarifes i plantilles" %}</p>
     <h1>{% translate "Cost d'ús del material" %}</h1>
     <p class="text-2">{% translate "Quant costa al club cada dia que es fa servir una peça seva. Un canvi no toca les assignacions ja fetes." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

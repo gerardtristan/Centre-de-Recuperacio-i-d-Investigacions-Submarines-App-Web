@@ -4,10 +4,11 @@
 {% block title %}{% translate "Material típic" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Material" %}</p>
+    <p class="etiqueta-seccio">{% translate "Tarifes i plantilles" %}</p>
     <h1>{% translate "Material típic" %}</h1>
     <p class="text-2">{% translate "El material que fa servir cada participant, per fitxa del catàleg o per tipus de sortida. Una activitat nova el copia, i la inscripció pregunta qui porta el seu i qui el necessita. Una activitat amb llista pròpia no canvia quan canvies la plantilla." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% include "activities/_missatges.html" %}
   {% for group in groups %}
     <h2>{% if group.kind == "fitxa" %}{% translate "Fitxes del catàleg" %}{% else %}{% translate "Tipus de sortida" %}{% endif %}</h2>

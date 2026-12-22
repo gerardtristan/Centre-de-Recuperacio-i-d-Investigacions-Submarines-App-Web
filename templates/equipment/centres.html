@@ -4,10 +4,11 @@
 {% block title %}{% translate "Centres i tarifes" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Material" %}</p>
+    <p class="etiqueta-seccio">{% translate "Tarifes i plantilles" %}</p>
     <h1>{% translate "Centres i tarifes" %}</h1>
     <p class="text-2">{% translate "Els centres de busseig on el club lloga material i el que en cobren. Una tarifa nova no toca els lloguers ja assignats." %}</p>
   </header>
+  {% include "accounts/_pestanyes_entrada.html" %}
   {% include "activities/_missatges.html" %}
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} centre{% plural %}{{ total }} centres{% endblocktranslate %}</caption>
