@@ -42,3 +42,27 @@ def test_the_president_writes_and_sends_a_newsletter(page, live_server, transact
     expect(page.get_by_text("Destinataris")).to_be_visible()
     expect(page.locator("main")).not_to_contain_text("@example.org")
     review("butlleti-recomptes")
+
+
+def test_enc_030_the_administrator_downloads_the_subscribers(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-030 (a, WP7): des de «Butlletí», qui el rep ara i el fitxer CSV."""
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
+    for name in ("subscriptora.inventada", "un.altre.correu.inventat.forca.llarg", "pendent"):
+        subscription, _ = newsletter.subscribe(f"{name}@example.org", legal_text=text)
+        if name != "pendent":
+            newsletter.confirm(subscription.token)
+    administrator = make_admin("administracio.prova", "administrator")
+    login_admin(page, live_server.url, administrator.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_newsletters')}")
+    page.locator("main").get_by_role("link", name="Subscriptors").click()
+    expect(page.get_by_role("heading", name="Subscriptors del butlletí")).to_be_visible()
+    expect(page.locator("main")).to_contain_text("subscriptora.inventada@example.org")
+    expect(page.locator("main")).not_to_contain_text("pendent@example.org")
+    review("subscriptors")
+    page_checks.expect_download(reverse("administration:website_subscribers"))
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Baixa el CSV").click()
+    assert download.value.suggested_filename == "subscriptors-butlleti.csv"

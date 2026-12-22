@@ -9,7 +9,7 @@
     <p class="text-2">{% translate "Només el reben les subscripcions confirmades, i cada correu porta l'enllaç de baixa." %}</p>
   </header>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
-  {% if can_write %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_newsletter_add' %}">{% translate "Butlletí nou" %}</a></div>{% endif %}
+  {% if can_write or can_see_subscribers %}<div class="accions">{% if can_write %}<a class="boto boto-principal" href="{% url 'administration:website_newsletter_add' %}">{% translate "Butlletí nou" %}</a>{% endif %}{% if can_see_subscribers %}<a class="boto" href="{% url 'administration:website_subscribers' %}">{% translate "Subscriptors" %}</a>{% endif %}</div>{% endif %}
   <table class="taula">
     <caption>{% translate "Del més recent al més antic." %}</caption>
     <thead><tr><th scope="col">{% translate "Assumpte" %}</th><th scope="col">{% translate "Número" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>

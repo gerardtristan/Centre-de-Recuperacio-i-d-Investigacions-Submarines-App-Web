@@ -12,14 +12,16 @@
   queda al registre amb el valor anterior.
 - Butlletí (WP6, `website.newsletter`; P-M07-F, CA-M07-08 i 10): la llista, redactar un esborrany
   amb vista prèvia i el nombre de destinataris, enviar-lo amb confirmació i els recomptes. Mai cap
-  correu de subscriptor (WP7). Amb `website.newsletter_enabled` apagat, «no trobat».
+  correu de subscriptor. Amb `website.newsletter_enabled` apagat, «no trobat».
+- Subscriptors (WP7, `website.subscribers`; ENC-030): qui rep el butlletí i el CSV, amb registre.
 """
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -38,7 +40,7 @@ from apps.core.permissions import (
 from apps.core.views.locked_data import ConsultForm
 
 from . import contact, newsletter
-from .models import ContactMessage, ContactReason, Newsletter
+from .models import ContactMessage, ContactReason, Newsletter, NewsletterSubscription
 
 REASONS = "website.contact_reasons"  # WP8
 ACTION_REASON = "website.contact_reason_changed"
@@ -223,6 +225,7 @@ def reason_edit_view(request, pk=None):
 # --- Butlletí (WP6) ---------------------------------------------------------------------------
 
 NEWSLETTERS = "administration:website_newsletters"
+SUBSCRIBERS_PER_PAGE = 50  # mida de la pantalla, no un valor de negoci
 
 
 class NewsletterForm(forms.Form):
@@ -254,8 +257,26 @@ def newsletters_view(request):
     context = {
         "newsletters": Newsletter.objects.all(),
         "can_write": has_perm(request.user, newsletter.PERMISSION, write=True),
+        "can_see_subscribers": has_perm(request.user, newsletter.SUBSCRIBERS),
     }
     return render(request, "website/admin/newsletters.html", context)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def subscribers_view(request):
+    """WP7 (ENC-030): el llistat; amb un POST, el fitxer. El servei torna a mirar el permís."""
+    rows = newsletter.subscribers(request.user)
+    if request.method == "POST":
+        content = newsletter.export_subscribers(actor=request.user, request=request)
+        response = HttpResponse(content, content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="subscriptors-butlleti.csv"'
+        return response
+    pending = NewsletterSubscription.objects.filter(
+        status=NewsletterSubscription.Status.PENDING
+    ).count()
+    page = Paginator(rows, SUBSCRIBERS_PER_PAGE).get_page(request.GET.get("pagina"))
+    return render(request, "website/admin/subscribers.html", {"page": page, "pending": pending})
 
 
 def _newsletter_page(request, item, form, send_form=None):

@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-030 (WP7, `website.subscribers`; RN-M07-06): qui rep el butlletí ara. Seguretat i privacitat: el servidor exigeix WP7 (sense, «no trobat»); només hi ha el correu, la preferència i la data de confirmació; dels que no han confirmat, només quants. L'exportació és un POST i queda al registre d'activitat, sense cap correu. #}
+{% block title %}{% translate "Subscriptors del butlletí" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Butlletí" %}</p>
+    <h1>{% translate "Subscriptors del butlletí" %}</h1>
+    <p class="text-2">{% translate "Qui el rep ara. Qui es dona de baixa deixa de sortir aquí de seguida." %}</p>
+  </header>
+  {% if pending %}<p class="text-2">{% blocktranslate count n=pending %}{{ n }} persona encara no ha confirmat el correu i no el rep.{% plural %}{{ n }} persones encara no han confirmat el correu i no el reben.{% endblocktranslate %}</p>{% endif %}
+  {% if page.paginator.count %}
+    <form class="formulari" method="post">
+      {% csrf_token %}
+      <p class="ajuda">{% translate "El fitxer porta el correu i la preferència. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
+      <div class="accions"><button class="boto" type="submit">{% translate "Baixa el CSV" %}</button></div>
+    </form>
+    <table class="taula">
+      <caption>{% blocktranslate count n=page.paginator.count %}{{ n }} subscripció{% plural %}{{ n }} subscripcions{% endblocktranslate %}</caption>
+      <thead><tr><th scope="col">{% translate "Correu" %}</th><th scope="col">{% translate "Preferència" %}</th><th scope="col">{% translate "Confirmada el" %}</th></tr></thead>
+      <tbody>
+        {% for item in page %}
+          <tr>
+            <th scope="row" class="cel-nom text-llarg">{{ item.email }}</th>
+            <td data-etiqueta="{% translate 'Preferència' %}">{{ item.preference|default:_("Tot el butlletí") }}</td>
+            <td data-etiqueta="{% translate 'Confirmada el' %}">{{ item.confirmed_at|date:"d/m/Y"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
+        {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
+        <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="text-2">{% translate "Encara no hi ha cap subscripció confirmada." %}</p>
+  {% endif %}
+{% endblock %}

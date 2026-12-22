@@ -99,6 +99,7 @@ ACTION_LABELS = {
     "website.page_retired": _("Pàgina retirada"),
     "website.page_recovered": _("Pàgina recuperada"),
     "website.page_details_changed": _("Títol o adreça d'una pàgina canviats"),
+    "website.subscribers_exported": _("Llista de subscriptors exportada"),
     "website.chrome_saved": _("Menú i peu de la web desats"),
 }
 
