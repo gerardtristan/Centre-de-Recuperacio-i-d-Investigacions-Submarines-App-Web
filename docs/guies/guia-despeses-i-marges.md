@@ -82,7 +82,8 @@ El marge real queda **congelat**. Un moviment que arriba després (per exemple, 
 **On és:** «Despeses i ajuts → Informe per departament».
 1. Tria el departament, les dates i com s'agrupen els marges (per activitat, subtipus o projecte).
 2. Prem «Mostra l'informe». Hi ha els marges de les activitats tancades, les despeses sense activitat, els ajuts i els altres ingressos.
-3. «Baixa el CSV» en baixa la taula. Els imports hi són en cèntims.
+3. Per activitat, el nom de cada una obre el seu marge. La junta hi entra d'aquí, només per consultar.
+4. «Descarrega el CSV» en baixa la taula. Els imports hi són en cèntims.
 
 ## 8. Períodes
 **On és:** «Despeses i ajuts → Tancament de períodes». Cada període dura un mes, d'inici [A validar: tresorer].

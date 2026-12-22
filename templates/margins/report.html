@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-009 (d), D-23 i P-M09-E: informe per departament, subtipus i projecte (MG8; la Junta, en consulta). Només lectura. Seguretat, al servidor: sense MG8, «no trobat», també el CSV. Cap dada de cap persona: només departaments, activitats i imports. L'ajut surt en una línia pròpia, mai dins el marge d'una activitat (RN-M09-08). El CSV, en cèntims i protegit contra fórmules (CA-M09-20). #}
+{# ENC-009 (d), D-23 i P-M09-E: informe per departament, subtipus i projecte (MG8; la Junta, en consulta). Només lectura. Seguretat, al servidor: sense MG8, «no trobat», també el CSV. Cap dada de cap persona: només departaments, activitats i imports. L'ajut surt en una línia pròpia, mai dins el marge d'una activitat (RN-M09-08). ENC-045: agrupat per activitat, el nom porta al marge, només a qui té MG6 sobre l'activitat; la pantalla ho torna a comprovar. El CSV, en cèntims i protegit contra fórmules (CA-M09-20). #}
 {% block title %}{% translate "Informe per departament" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -27,8 +27,8 @@
         </tr>
       </thead>
       <tbody>
-        {% for name, amount in margins %}
-          <tr><th scope="row" class="cel-nom">{% blocktranslate %}Marge: {{ name }}{% endblocktranslate %}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td></tr>
+        {% for name, amount, url in margins %}
+          <tr><th scope="row" class="cel-nom">{% if url %}<a href="{{ url }}">{% endif %}{% blocktranslate %}Marge: {{ name }}{% endblocktranslate %}{% if url %}</a>{% endif %}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td></tr>
         {% empty %}
           <tr><td colspan="2">{% translate "Cap activitat tancada dins el període." %}</td></tr>
         {% endfor %}
@@ -40,6 +40,6 @@
         <tr><th scope="row" class="cel-nom">{% translate "Total del departament" %}</th><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ total }}</span></td></tr>
       </tfoot>
     </table>
-    <div class="accions"><a class="boto" href="?{{ csv_query }}" download>{% translate "Baixa el CSV" %}</a></div>
+    <div class="accions"><a class="boto" href="?{{ csv_query }}" download>{% translate "Descarrega el CSV" %}</a></div>
   {% endif %}
 {% endblock %}

@@ -146,12 +146,17 @@ Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia
 - **«Missatge als inscrits»** (a la fitxa): escriu l'assumpte i el text i prem «Envia el missatge». El reben els inscrits i la llista d'espera.
 - **«Avisos»** (a dalt del menú): el que la plataforma t'ha dit. «Ves-hi» obre la pantalla i «Marca com a llegit» el treu dels pendents.
 
-**Titulacions d'un soci** (Secretaria, Responsable de cursos i sortides i Administrador): a la fitxa del soci, «Titulacions…», «Carrega la titulació» i, quan s'ha vist el carnet, «Verifica». Avui només hi arriba qui pot obrir la fitxa dels socis, és a dir, la secretaria i l'administrador [A validar: com hi entra el responsable de cursos i sortides].
+**Titulacions d'un soci** (Secretaria, Responsable de cursos i sortides i Administrador)
+1. Obre «Titulacions…»: és a la fitxa del soci i a «Participants», al costat de cada soci inscrit.
+2. Omple el nivell o l'especialitat i prem «Carrega la titulació».
+3. Quan hagis vist el carnet, prem «Verifica».
 
 **Homologacions** (Secretaria, Administrador i President): «Activitats → Homologacions».
 1. La secretaria la demana amb «Demana una homologació»; el soci també la pot demanar.
 2. «Descarrega el CSV per a la federació» i tramita-les fora de la plataforma.
 3. Obre la «Fitxa» i prem «Marca tramitada». Quan la federació respongui, «Marca feta», amb el número nou, o «Rebutja», amb el motiu.
+
+**Els aptes d'un curs amb titulació oficial:** a la mateixa pantalla, «Titulacions i llicències per tramitar» diu qui falta tramitar i a qui li cal llicència. Si el curs no la inclou, «Demana la primera llicència» la demana, amb el seu preu.
 
 **Encara no actiu:** la foto del carnet de titulació, cobrar les tramitacions i «Importació de titulacions», que només es farà amb la plataforma en producció.
 

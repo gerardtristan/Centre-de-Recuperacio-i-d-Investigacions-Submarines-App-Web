@@ -1,6 +1,6 @@
 """R18-10 (P-1106; RN-M02-67; AC4): a «Les meves activitats», la sòcia cancel·la una inscripció
 sense pagament (la plaça queda lliure) i, quan l'activitat ja ha començat, només pot demanar la
-baixa a la secretaria (la inscripció continua). Pantalles a 1280, 390 i 320 px. Només dades
+baixa al club (la inscripció continua). Pantalles a 1280, 390 i 320 px. Només dades
 inventades."""
 
 import pytest
@@ -74,7 +74,9 @@ def test_once_started_the_member_can_only_ask_for_the_leave(
     review("demana-la-baixa")
     page.get_by_role("button", name="Envia la sol·licitud de baixa").click()
 
-    expect(page.get_by_role("status")).to_contain_text("Sol·licitud enviada")
+    expect(page.get_by_role("status")).to_contain_text(
+        "Sol·licitud enviada: el club te'n respondrà."
+    )
     expect(page.get_by_text("Sol·licitud de baixa enviada")).to_be_visible()
     expect(page.get_by_role("link", name=REQUEST)).to_have_count(0)  # només una per inscripció
     review("meves-activitats-sollicitud")

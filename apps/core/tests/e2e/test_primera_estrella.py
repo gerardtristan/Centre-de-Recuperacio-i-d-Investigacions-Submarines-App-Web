@@ -53,7 +53,9 @@ def test_first_star_until_the_licence_is_requested(page, live_server, transactio
     )  # fmt: skip
     login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
 
-    page.goto(f"{live_server.url}{reverse('administration:course_filings')}")
+    page.goto(f"{live_server.url}{reverse('administration:filings')}")
+    review("homologacions-enllac")
+    page.get_by_role("link", name="Titulacions i llicències per tramitar").click()  # ENC-045
     expect(
         page.get_by_role("heading", name="Titulacions i llicències per tramitar")
     ).to_be_visible()

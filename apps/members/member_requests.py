@@ -540,7 +540,7 @@ def _reprice_renewal_fee(member, change, *, by, request=None) -> None:
         return
     charges.cancel(
         charge,
-        _("Pas a simpatitzant acceptat: es genera la quota a preu de simpatitzant (085, T-5)."),
+        _("Pas a simpatitzant acceptat: es genera la quota a preu de simpatitzant."),
         by=by,
     )
     new = fees.issue_annual_fee(

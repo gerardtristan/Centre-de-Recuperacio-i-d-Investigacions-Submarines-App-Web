@@ -334,7 +334,7 @@ class MaterialCostForm(forms.Form):
     cost = EuroField(label=_("Cost de material previst per participant"), help_text="")
     note = forms.CharField(
         label=_("Motiu si no és l'estàndard"), required=False, widget=_text(2),
-        help_text=_("Obligatori si el cost no és el que calcula el 03."),
+        help_text=_("Obligatori si el cost no és l'estàndard, el que surt del material típic."),
     )  # fmt: skip
 
 

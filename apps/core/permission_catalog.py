@@ -650,7 +650,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "licences.import_m01",
         "LC11",
-        _("Passar els registres de llicència del 01 al 06"),
+        _("Passar a llicències els registres de la fitxa del soci"),
         initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),

@@ -1,7 +1,7 @@
 """El soci es dona de baixa d'una activitat des de «Les meves activitats» (R18-10; P-1106;
 RN-M02-67; AC4). Àrea personal: la inscripció és sempre una de la persona del compte (si no,
 «no trobat») i mai una de convidat. La pantalla diu què passarà segons el que el servei decideix
-(`member_cancellation.route`): cancel·lar, o enviar una sol·licitud de baixa a la secretaria."""
+(`member_cancellation.route`): cancel·lar, o enviar una sol·licitud de baixa al club."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -46,7 +46,7 @@ def cancel_view(request, pk):
                 member_cancellation.request_leave(
                     row, by=request.user, reason=reason, request=request
                 )
-                messages.success(request, _("Sol·licitud enviada: la secretaria te'n respondrà."))
+                messages.success(request, _("Sol·licitud enviada: el club te'n respondrà."))
             return see_other(PAGE)
         except ValidationError as exc:
             error = " ".join(exc.messages)
