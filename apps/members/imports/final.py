@@ -77,7 +77,9 @@ IMAGE_CONSENT_LANGUAGE = "es"  # el text de la capçalera de Cluber és en caste
 DUPLICATE_CODES = {"duplicate_document", "duplicate_member_number"}
 
 MESSAGES = {
-    "blocked": _("La importació final no està disponible fins que el 05a pugui rebre mandats."),
+    "blocked": _(
+        "La importació final no està disponible fins que la plataforma pugui rebre mandats."
+    ),
     "excluded_row_unknown": _("S'ha exclòs una fila que no existeix al fitxer."),
     "rows_unresolved": _("Hi ha files que no es poden importar i no s'han exclòs."),
     "nothing_to_import": _("No hi ha cap fila per importar."),

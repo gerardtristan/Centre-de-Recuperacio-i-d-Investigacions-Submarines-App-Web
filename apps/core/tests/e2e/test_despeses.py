@@ -265,7 +265,7 @@ def test_the_treasurer_reads_the_department_report(page, live_server, transactio
     expect(page.get_by_role("table", name="General: marges i totals")).to_contain_text("50,00")
     review("informe-departament")
     with page.expect_download() as download:
-        page.get_by_role("link", name="Baixa el CSV").click()
+        page.get_by_role("link", name="Descarrega el CSV").click()
     assert download.value.suggested_filename.endswith(".csv")
 
 

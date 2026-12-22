@@ -32,16 +32,16 @@ NO_OPERATIONAL_ADMIN = gettext_lazy(
     "(actiu, amb doble factor, no bloquejat i que no sigui d'emergència)."
 )
 SECOND_TREASURER = gettext_lazy(
-    "Ja hi ha un altre compte actiu amb el rol tresorer. El club treballa amb un sol tresorer "
-    "(P-48); es pot desar igualment."
+    "Ja hi ha un altre compte actiu amb el rol tresorer. El club treballa amb un sol "
+    "tresorer; es pot desar igualment."
 )
 LAST_ROLE = gettext_lazy(
     "El compte es quedarà sense cap rol: se'n tancaran les sessions i continuarà actiu, sense "
-    "accés a l'administració (RN-RP-11)."
+    "accés a l'administració."
 )
 SESSIONS_END = gettext_lazy(
     "Se'n tancaran les sessions d'administració: el compte haurà de tornar a entrar amb el doble "
-    "factor (RN-RP-11)."
+    "factor."
 )
 ALREADY_DONE = gettext_lazy("No s'ha desat res: el canvi ja estava fet.")
 ROLE_NOTICE_TEMPLATE = "avis-canvi-rol"

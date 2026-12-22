@@ -21,7 +21,7 @@ from apps.members import roster
 
 from .. import guardians, reports, requirement_acceptance
 from ..models import Activity, Enrolment
-from ..permissions import ENROL_IN_PERSON, REPORTS, REQUIREMENTS_ACCEPT, can
+from ..permissions import CERTIFICATIONS, ENROL_IN_PERSON, REPORTS, REQUIREMENTS_ACCEPT, can
 from .participant_manage import actions as manage_actions
 
 
@@ -101,11 +101,21 @@ def participants_view(request, pk):
         else None
         for e in enrolments
     ]
+    # ENC-045: «Titulacions…», només amb AC29 d'edició i d'un soci (P-572, opció A: un no soci no
+    # hi té pantalla), mai de qui ho mira; la pantalla ho torna a comprovar.
+    certify = has_perm(request.user, CERTIFICATIONS, write=True, permissions=perms)
+    cert_urls = [
+        reverse("administration:person_certifications", args=[e.person_id])
+        if certify and member_pk and e.person_id != request.user.person_id
+        else None
+        for member_pk, e in zip(member_ids, enrolments, strict=True)
+    ]
+    actions = (accept_urls, manage_urls, pay_urls, cert_urls)
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, accept_urls, manage_urls, pay_urls, unguarded, strict=True)),
-        "has_actions": any(accept_urls) or any(manage_urls) or any(pay_urls),
+        "rows": list(zip(rows, links, *actions, unguarded, strict=True)),
+        "has_actions": any(map(any, actions)),
     }
     return render(request, "activities/report_participants.html", context)
 

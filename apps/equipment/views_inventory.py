@@ -32,7 +32,7 @@ FIELDS = {
     "size": gettext_lazy("Talla"),
     "litres": gettext_lazy("Litres"),
     "purchased_on": gettext_lazy("Data de compra"),
-    "purchase_cost_cents": gettext_lazy("Cost de compra (cèntims)"),
+    "purchase_cost_cents": gettext_lazy("Cost de compra"),
     "next_review_on": gettext_lazy("Propera revisió"),
     "notes": gettext_lazy("Notes"),
 }
@@ -161,6 +161,8 @@ def _history(item) -> list[dict]:
         old, new = entry.old_value, entry.new_value
         if entry.field == "status":
             old, new = statuses.get(old, old), statuses.get(new, new)
+        elif entry.field == "purchase_cost_cents":  # al registre, en cèntims; a la vista, no
+            old, new = (None if cents is None else euros(cents) for cents in (old, new))
         rows.append({
             "entry": entry,
             "action": ACTIONS.get(entry.action, entry.action),

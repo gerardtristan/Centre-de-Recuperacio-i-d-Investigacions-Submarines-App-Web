@@ -105,7 +105,7 @@ def test_ca_m09a_09_i_10_les_regles_del_servei_surten_a_la_pantalla(
     second = grant(submitted_for(call, treasurer, general, treasurer.person), treasurer)
     j.link_expense(second, shared, 8000, by=treasurer)
     response = client.post(page(granted), link_data(shared, "30"), follow=True)
-    assert "ja té 8000 cèntims imputats de 10000" in html_of(response)
+    assert "ja té 80,00 € imputats de 100,00 €" in html_of(response)
     assert not GrantExpenseLink.objects.filter(application=granted).exists()
 
 

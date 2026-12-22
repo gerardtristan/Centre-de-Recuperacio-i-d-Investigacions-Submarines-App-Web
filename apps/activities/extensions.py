@@ -22,9 +22,9 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 
 **Senyals** (de Django, enviats dins la mateixa transacció que el canvi)
 
-- `activity_done(activity, by)`: l'enviarà `states.mark_done` (T-M02-03b).
-- `activity_duplicated(original, copy, by)`: l'enviarà la T-M02-07.
-- `enrolment_confirmed(enrolment)`: l'enviarà la T-M02-10.
+- `activity_done(activity, by)`: l'envia `states.mark_done` (T-M02-03b). Avui no té cap receptor.
+- `activity_duplicated(original, copy, by)`: l'envia la còpia d'una activitat (T-M02-07).
+- `enrolment_confirmed(enrolment)`: l'envia la confirmació d'una inscripció (T-M02-10).
 - `first_licence_included(activity, filing, licence_type, by)`: l'envia `filings` quan es crea la
   primera llicència inclosa (T-M02-51b); el 09 hi suma el cost previst (RN-M02-59).
 

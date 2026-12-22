@@ -8,11 +8,14 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
-from apps.core.models import Department, Role
+from apps.activities.tests.helpers import general
+from apps.core.models import Department, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.expenses import income
 from apps.expenses.tests.test_expenses import invoice
 from apps.treasury.models import TreasuryAccount
+
+from .test_reports_frozen import environmental, frozen
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -59,7 +62,7 @@ def test_the_treasurer_sees_the_grant_on_its_own_line_and_the_total(as_role, dep
     assert "Ajuts" in html and "3000,00" in html
     assert "Altres ingressos sense activitat" in html and "50,00" in html
     assert "Total del departament" in html and "3050,00" in html
-    assert "Baixa el CSV" in html
+    assert "Descarrega el CSV" in html
 
 
 def test_ca_m09_20_the_csv_is_in_cents_and_safe_from_formulas(as_role, department):
@@ -87,3 +90,26 @@ def test_without_mg8_it_is_not_found(as_role, department, role):
     client = as_role(role)
     assert client.get(URL, query(department)).status_code == 404
     assert client.get(URL, query(department, format="csv")).status_code == 404
+
+
+def test_enc_045_each_activity_links_its_margin_only_with_mg6(as_role, make_admin):  # noqa: F811
+    """La junta veu l'informe i el marge en consulta, però no té el menú «Activitats»: hi arriba
+    d'aquí. Agrupat per subtipus o projecte, una fila són diverses activitats: cap enllaç."""
+    manager, treasurer = make_admin(R.COURSES_MANAGER), make_admin(R.TREASURER)
+    first, second = environmental(manager, None), environmental(manager, None)
+    frozen(first, 13050, treasurer)
+    frozen(second, 8200, treasurer)
+    links = [
+        f'href="{reverse("administration:activity_margin", args=[a.pk])}"' for a in (first, second)
+    ]
+    board = as_role(R.BOARD)
+    html = main_of(board.get(URL, query(general())).content.decode())
+    assert all(link in html for link in links)
+    assert board.get(reverse("administration:activity_margin", args=[first.pk])).status_code == 200
+    grouped = main_of(board.get(URL, query(general(), agrupacio="subtype")).content.decode())
+    assert "Marge: Neteja" in grouped and not any(link in grouped for link in links)
+    RolePermission.objects.filter(
+        role__code=R.BOARD, permission_code="expenses.margin.view"
+    ).delete()
+    html = main_of(as_role(R.BOARD).get(URL, query(general())).content.decode())
+    assert "130,50 €" in html and not any(link in html for link in links)

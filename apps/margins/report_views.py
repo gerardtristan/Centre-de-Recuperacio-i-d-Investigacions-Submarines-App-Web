@@ -2,11 +2,13 @@
 departament, el període i l'agrupació (activitat, subtipus o projecte) i en veu els marges de les
 activitats tancades, les despeses sense activitat, els ajuts en una línia pròpia, els altres
 ingressos i el total. El CSV és el de `reports.to_csv`: en cèntims i protegit contra fórmules
-(CA-M09-20). Només lectura; sense MG8, «no trobat»."""
+(CA-M09-20). Només lectura; sense MG8, «no trobat». Agrupat per activitat, cada
+nom porta al seu marge."""
 
 from django import forms
 from django.http import HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -14,9 +16,9 @@ from django.views.decorators.http import require_GET
 
 from apps.core.charges import euros
 from apps.core.models import Department
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, request_permissions, require_perm
 
-from . import reports
+from . import reports, views
 
 REPORTS = "expenses.reports"  # MG8
 GROUP_LABELS = {
@@ -50,6 +52,14 @@ class ReportForm(forms.Form):
         return data
 
 
+def _margin_url(request, activity):
+    """ENC-045: el marge d'una activitat, només a qui el pot veure (MG6, amb el seu abast)."""
+    perms = request_permissions(request)
+    if activity is None or not has_perm(request.user, views.VIEW, activity, permissions=perms):
+        return None
+    return reverse(views.PAGE, args=[activity.pk])
+
+
 @never_cache
 @require_GET
 def report_view(request):
@@ -69,7 +79,10 @@ def report_view(request):
     context = {"form": form, "report": report}
     if report is not None:
         context.update(
-            margins=[(name, euros(c)) for name, c in report.activity_margins_cents.items()],
+            margins=[
+                (name, euros(c), _margin_url(request, report.activities.get(name)))
+                for name, c in report.activity_margins_cents.items()
+            ],
             totals=[
                 (_("Suma dels marges"), euros(report.margins_total_cents)),
                 (_("Despeses sense activitat"), euros(-report.expenses_without_activity_cents)),

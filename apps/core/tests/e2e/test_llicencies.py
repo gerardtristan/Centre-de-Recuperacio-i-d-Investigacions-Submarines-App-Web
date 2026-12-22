@@ -7,6 +7,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core import business_settings
@@ -111,6 +112,39 @@ def test_secretary_cancels_a_requested_licence(page, live_server, transactional_
     expect(page.get_by_role("row", name="Roca Prova")).to_contain_text("Cancel·lada")
     requested.refresh_from_db()
     assert (requested.status, requested.charge.status) == ("cancelled", "cancelled")
+
+
+def test_secretary_registers_a_licence_someone_already_has(
+    page, live_server, transactional_db, review
+):
+    """ENC-045 (T-M06-08; LC3): des del llistat, «Ja en tinc una» en nom d'una sòcia, triada amb
+    el selector. Vigent, externa i sense cap càrrec."""
+    LicenceType.objects.create(
+        name="Aficionat anual (inventat)", category="amateur", validity_rule="calendar_year"
+    )
+    person = make_member(3001, last="Vila Inventada").person
+    secretary = make_admin("secretaria.prova", "secretary")
+    login_admin(page, live_server.url, secretary.login)
+    menu_entry(page, "Llicències").click()
+    page.get_by_role("link", name="Registra la llicència que algú ja té").click()
+    expect(page.get_by_role("heading", name="Registra la llicència que algú ja té")).to_be_visible()
+    page.get_by_role("button", name="Registra la llicència").click()
+    expect(page.get_by_text("Tria la persona de la llista de la cerca.")).to_be_visible()
+    review("llicencia-registra-errors")
+
+    sp = page.get_by_role("group", name="Persona")
+    expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
+    sp.get_by_label("Nom o número de soci").fill("vila")
+    sp.get_by_role("button", name=re.compile("Anna Vila Inventada")).click()
+    page.get_by_label("Tipus").select_option(label="Aficionat anual (inventat)")
+    page.get_by_label("Número de la llicència").fill("CAT-12345")
+    page.get_by_label("Caduca el").fill((timezone.localdate() + datetime.timedelta(60)).isoformat())
+    review("llicencia-registra")
+    page.get_by_role("button", name="Registra la llicència").click()
+    expect(page.get_by_text("Llicència registrada. No cal tramitar-ne cap.")).to_be_visible()
+    review("llicencia-registrada")
+    row = Licence.objects.get()
+    assert (row.person, row.status, row.origin, row.charge) == (person, "active", "external", None)
 
 
 def test_admin_moves_the_card_records_to_licences(page, live_server, transactional_db, review):

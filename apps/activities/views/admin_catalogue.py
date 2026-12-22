@@ -24,6 +24,7 @@ from apps.core.permissions import permission_required, request_permissions
 
 from .. import catalogue
 from ..forms import (
+    AgencyForm,
     CataloguePriceForm,
     EntryForm,
     LevelForm,
@@ -32,6 +33,7 @@ from ..forms import (
     SubtypeForm,
 )
 from ..models import (
+    CertificationAgency,
     CertificationLevel,
     EnvironmentalProject,
     EnvironmentalSubtype,
@@ -72,9 +74,9 @@ def _attempt(request, form, action, success) -> bool:
 @require_http_methods(["GET", "POST"])
 def catalogue_view(request):
     """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient, els
-    projectes (T-M02-05c) i la llista de nivells (RN-M02-64): crear-ne, activar o desactivar tipus,
-    subtipus i nivells i canviar el mode de requisits d'un tipus (RN-M02-29; les sortides ja
-    creades no canvien)."""
+    projectes (T-M02-05c), les agències (ENC-045; VC-55) i la llista de nivells (RN-M02-64):
+    crear-ne, activar o desactivar tipus, subtipus, agències i nivells i canviar el mode de
+    requisits d'un tipus (RN-M02-29; les sortides ja creades no canvien)."""
     post = request.POST if request.method == "POST" else None
     general_mode = _general_mode(request)
     forms_ = {
@@ -83,6 +85,7 @@ def catalogue_view(request):
         ),
         "subtipus": SubtypeForm(post if post and "nou_subtipus" in post else None),
         "projecte": ProjectForm(post if post and "nou_projecte" in post else None),
+        "agencia": AgencyForm(post if post and "nou_agencia" in post else None),
         "nivell": LevelForm(post if post and "nou_nivell" in post else None),
     }
     if post is not None and _post_classification(request, post, forms_):
@@ -98,6 +101,7 @@ def catalogue_view(request):
         "types": OutingType.objects.select_related("default_department").order_by("name"),
         "subtypes": EnvironmentalSubtype.objects.order_by("name"),
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
+        "agencies": CertificationAgency.objects.order_by("name"),
         "levels": CertificationLevel.objects.select_related("agency").order_by("rank"),
         "modes": RequirementsMode.choices,
         "forms": forms_,
@@ -124,15 +128,24 @@ def _general_mode(request) -> dict:
 
 
 def _post_classification(request, post, forms_) -> bool:
-    """Una acció sobre els tipus, els subtipus o els projectes. Torna si s'ha desat."""
+    """Una acció sobre els tipus, els subtipus, els projectes, les agències o els nivells.
+    Torna si s'ha desat."""
     who = {"by": request.user, "request": request}
     if "actiu" in post:
-        model = {"tipus": OutingType, "nivell": CertificationLevel}.get(
-            post.get("classe"), EnvironmentalSubtype
-        )
+        models = {
+            "tipus": OutingType, "nivell": CertificationLevel, "agencia": CertificationAgency,
+        }  # fmt: skip
+        model = models.get(post.get("classe"), EnvironmentalSubtype)
         obj = get_object_or_404(model, pk=post.get("id"))
-        catalogue.set_active(obj, post["actiu"] == "1", **who)
-        messages.success(request, _("Desat. Les sortides ja creades no canvien."))
+        try:
+            catalogue.set_active(obj, post["actiu"] == "1", **who)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            done = _("Desat. Les sortides ja creades no canvien.")
+            if model is CertificationAgency:
+                done = _("Desat. Les titulacions que ja la tenen no canvien.")
+            messages.success(request, done)
         return True
     if "mode" in post:
         outing_type = get_object_or_404(OutingType, pk=post.get("id"))
@@ -147,6 +160,7 @@ def _post_classification(request, post, forms_) -> bool:
         "tipus": lambda data: catalogue.create_outing_type(**who, **data),
         "subtipus": lambda data: catalogue.create_subtype(**who, **data),
         "projecte": lambda data: catalogue.create_project(**who, **data),
+        "agencia": lambda data: catalogue.create_agency(**who, **data),
         "nivell": lambda data: catalogue.create_level(**who, **data),
     }
     key = next((key for key in actions if f"nou_{key}" in post), None)

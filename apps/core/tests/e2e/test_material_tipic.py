@@ -66,20 +66,31 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_template(
     for name, quantity in (("Jaquet", 1), ("Ploms", 2)):
         kind = EquipmentType.objects.get(name=name)
         typical.set_template_line(kind, quantity, by=keeper, outing_type=outing.outing_type)
+    # Un tipus propi: desactivar-ne un dels inicials no es desfaria en acabar la prova.
+    buoy = EquipmentType.objects.create(name="Boia inventada", sizing="none")
+    typical.set_template_line(buoy, 1, by=keeper, outing_type=outing.outing_type)
+    EquipmentType.objects.filter(pk=buoy.pk).update(active=False)
 
     login_admin(page, live_server.url, keeper.login)
     page.goto(f"{live_server.url}{reverse('administration:equipment_typical')}")
     row = page.get_by_role("row", name=outing.title)
     expect(row).to_contain_text("Segueix la plantilla")
+    expect(row).to_contain_text("Boia inventada × 1 (desactivat)")
     review("material-tipic-activitats")
     row.get_by_role("link").click()
     expect(page.get_by_text("Aquesta activitat encara no té llista pròpia.")).to_be_visible()
+    # ENC-044: un tipus desactivat que encara hi és ho diu, i amb un zero es treu.
+    expect(page.get_by_label("Boia inventada")).to_have_accessible_description(
+        "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, posa-hi un zero."
+    )
     expect(page.get_by_label("Jaquet")).to_have_value("1")
     page.get_by_label("Aletes").fill("1")
     review("material-activitat-plantilla")
+    page.get_by_label("Boia inventada").fill("0")
     page.get_by_role("button", name="Desa el material de l'activitat").click()
     expect(page.get_by_text("Material típic de l'activitat desat.")).to_be_visible()
     expect(page.get_by_text("Aquesta activitat encara no té llista pròpia.")).to_have_count(0)
+    expect(page.get_by_label("Boia inventada")).to_have_count(0)
     review("material-activitat-propia")
 
     page.get_by_role("button", name="Surt").click()

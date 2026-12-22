@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import persons
+from apps.core import business_settings, persons
 from apps.core.charges import euros
 from apps.core.models import Department, Person
 from apps.core.permissions import accounts_with_perm
@@ -334,7 +334,7 @@ class MaterialCostForm(forms.Form):
     cost = EuroField(label=_("Cost de material previst per participant"), help_text="")
     note = forms.CharField(
         label=_("Motiu si no és l'estàndard"), required=False, widget=_text(2),
-        help_text=_("Obligatori si el cost no és el que calcula el 03."),
+        help_text=_("Obligatori si el cost no és l'estàndard, el que surt del material típic."),
     )  # fmt: skip
 
 
@@ -528,6 +528,14 @@ class EntryForm(forms.ModelForm):
                 CertificationLevel.objects.filter(active=True), CertificationLevel,
                 entry and getattr(entry, f"{name}_id"),
             ).order_by("rank")  # fmt: skip
+        official = self.fields["official_level"]  # RN-M02-52
+        official.queryset = _keep(
+            catalogue.official_levels(), CertificationLevel, entry and entry.official_level_id
+        ).order_by("rank")
+        official.help_text = _(
+            "Quan s'emet el certificat d'un apte, l'alumne surt a «Titulacions i llicències per "
+            "tramitar». Amb «Cap», no es tramita res. Només hi ha els nivells de %(agency)s."
+        ) % {"agency": business_settings.get(catalogue.TARGET_AGENCY_KEY)}
 
     def _post_clean(self):
         pass  # sense validar ni tocar el model: les regles són als serveis
@@ -574,6 +582,17 @@ class SubtypeForm(forms.ModelForm):
 
     def __init__(self, data=None):
         super().__init__(data, prefix="subtipus")
+
+
+class AgencyForm(forms.ModelForm):
+    """Agència de titulació nova (ENC-045; VC-55; AC6)."""
+
+    class Meta:
+        model = CertificationAgency
+        fields = ("name",)
+
+    def __init__(self, data=None):
+        super().__init__(data, prefix="agencia")
 
 
 class ProjectForm(forms.ModelForm):

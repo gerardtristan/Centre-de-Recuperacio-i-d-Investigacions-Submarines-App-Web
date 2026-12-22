@@ -1,84 +1,174 @@
 # Guia del responsable de cursos i sortides i de l'instructor
 
-**Per a qui és:** el responsable de cursos i sortides, els instructors i qui inscriu al club (taulell). **Estat:** esborrany de la T-M02-27 [A validar: responsable de cursos i sortides], posat al dia el 25/11/2026 amb els noms dels menús i dels botons de les pantalles que ja hi són. Els noms poden canviar quan la sessió de disseny revisi les pantalles. Les regles són al [pla, secció M02](../planning.md#M02-5-processos) i a les [regles de negoci](../planning.md#M02-7-regles).
+**Per a qui és:** el responsable de cursos i sortides, els instructors i qui inscriu al club (taulell). **Estat:** esborrany [A validar: responsable de cursos i sortides], posat al dia el 22/12/2026 amb els noms dels menús i dels botons tal com surten a la plataforma. Les regles són al [pla, secció M02](../planning.md#M02-5-processos) i a les [regles de negoci](../planning.md#M02-7-regles).
+
+**Com es llegeix:** «Activitats → Llocs» vol dir el grup «Activitats» del menú de l'administració i, a dins, l'entrada «Llocs». El menú només t'ensenya el que el teu rol pot obrir. Els exemples són inventats.
 
 ## 1. Què fa la plataforma amb les activitats
-- Porta el **catàleg** de cursos i especialitats (amb preus que canvien amb data d'entrada en vigor), els **nivells** i les **agències** de titulació, els **llocs** de sortida (amb el seu preu estàndard) i els **projectes** de medi ambient.
-- Crea **cursos** (a partir d'una fitxa del catàleg) i **sortides** (en un lloc), amb sessions o programa del dia, places, preus, requisits i termini de pagament.
-- Gestiona les **inscripcions** de socis, convidats i al taulell, el **pagament** (amb el 05b), la **llista d'espera**, les **cancel·lacions** i les **propostes de devolució**.
-- El dia de l'activitat: **llista** i incidències; als cursos, **avaluació per pràctica**, **resultat** (apte o no apte) i **certificat** del club amb la titulació.
-- **Informes** operatius: participants, ocupació i horari per imprimir.
+- Porta el **catàleg** de cursos i especialitats (amb preus que canvien amb data), els **nivells** de titulació, els **llocs** de sortida i els **projectes** de medi ambient.
+- Crea **cursos** (a partir d'una fitxa del catàleg) i **sortides** (en un lloc), amb sessions o programa del dia, places, preus i requisits.
+- Gestiona les **inscripcions** de socis, de convidats i al taulell, la **llista d'espera**, les **cancel·lacions** i les **propostes de devolució**.
+- El dia de l'activitat: **llista** i incidències; als cursos, **avaluació**, **resultat** i **certificat** del club.
+- **Informes** per treballar: participants, ocupació i horari per imprimir.
 
-Cap informe ni llista porta correus, telèfons, documents ni adreces. L'instructor només veu les activitats on fa classe.
+Cap informe ni llista porta correus, telèfons, documents ni adreces.
+
+**Encara no actiu:** els **cobraments reals**. El proveïdor de pagaments és de prova i no es mou cap diner fins que el club ho autoritzi. On la guia diu «paga», avui és una prova.
+
+### Qui ho fa (configuració inicial)
+| Què | Qui |
+|---|---|
+| Crear, publicar i cancel·lar activitats; catàleg i llocs; inscriure al taulell; llista d'espera | Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Passar llista i apuntar incidències | Instructor (les seves sessions), Responsable de cursos i sortides, Administrador i President |
+| Avaluar, posar apte o no apte i proposar un reforç | Només l'instructor que fa la classe |
+| Confirmar un reforç i emetre el certificat | Responsable de cursos i sortides, Administrador i President |
+| Acceptar algú que no compleix un requisit | Responsable de cursos i sortides i Administrador |
+| Registrar un pagament a mà i fer devolucions | Tresorer |
+| Homologacions | Secretaria, Administrador i President |
+
+L'administrador pot canviar aquests permisos.
 
 ## 2. Abans de crear: catàleg, llocs i nivells
-**On és:** al menú de l'administració, «Catàleg de cursos» (fitxes, tipus de sortida, subtipus i projectes de medi ambient) i «Llocs».
-- **Fitxa de curs o d'especialitat** («Fitxa nova» → «Crea la fitxa»; a la fitxa, «Desa les dades», «Desa els preus» i «Desactiva la fitxa»): nom, nivell (text que ha de coincidir amb un nivell de la llista perquè el certificat el doni), places per defecte, preus de soci i de no soci, preu de reforç, si és oberta a no socis, edat mínima i mode dels requisits («avís» o «bloqueig»). Un canvi de preu porta data d'entrada en vigor i una nota.
-- **Llocs** («Lloc nou» → «Crea el lloc»; a la fitxa del lloc, «Desa les dades», «Desa el preu» i «Desactiva el lloc»): nom, notes i preu estàndard de soci i de no soci (amb data). Una sortida en pren el preu vigent el dia que es crea. Un lloc desactivat no es tria per a res nou.
-- **Nivells i agències:** l'ordre del nivell diu quin és més alt (per als requisits).
+**On és:** «Activitats → Catàleg de cursos» i «Activitats → Llocs».
+
+**Una fitxa de curs o d'especialitat**
+1. Prem «Fitxa nova», omple el nom, les places per defecte, els preus i els requisits, i prem «Crea la fitxa».
+2. Per canviar-la, obre-la i prem «Desa les dades».
+3. Per canviar un preu, ves a «Preus nous», posa-hi la data i el motiu, i prem «Desa els preus». Les activitats ja creades conserven el seu preu.
+4. Si el curs dona un nivell que s'ha de tramitar a la federació, com la primera estrella, tria'l a «Nivell oficial que es tramita». Quan s'emeti el certificat d'un alumne apte, la secretaria el veurà a «Titulacions i llicències per tramitar». Val també per als cursos ja creats d'aquesta fitxa. Si no surt cap nivell, crea'l abans a «Nivells de titulació», amb l'agència de la federació. Si el preu del curs ja inclou la primera llicència, marca-ho a «Preus nous».
+5. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
+
+A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions.
+
+**Un lloc**
+1. Prem «Lloc nou», escriu-ne el nom i, si vols, les notes, la ubicació i el centre habitual. Prem «Crea el lloc».
+2. A la fitxa del lloc, posa-hi el preu a «Un preu estàndard nou» i prem «Desa el preu».
+3. Si ja no hi aneu, prem «Desactiva el lloc».
+
+El preu d'una sortida surt, per aquest ordre: del preu que hi escriguis tu, del preu del lloc o del preu base del centre habitual. Aquest últim és a «Llocs → Preu base per centre» («Desa el preu base»).
+
+El **material típic** de cada curs o tipus de sortida és a la [guia de material](guia-material.md).
 
 ## 3. Crear i publicar una activitat
-**On és:** menú «Cursos i sortides», botons «Curs nou» i «Sortida nova»; el formulari es desa amb «Desa l'activitat». A la fitxa de l'activitat hi ha «Edita», «Afegeix la sessió» (curs) o «Afegeix el bloc» (programa d'una sortida), els passos d'estat («Publica», «Tanca les inscripcions», «Reobre les inscripcions», «Marca-la com a feta») i «Cancel·la l'activitat», amb motiu. «Crea la còpia» la duplica.
-1. **Curs:** tria la fitxa; el que no escriguis es copia de la fitxa (places, preus vigents avui, si és oberta a no socis, departament i edat mínima). Afegeix les **sessions** (teoria, piscina o mar; hora; lloc; si és pràctica; instructors).
-2. **Sortida:** tria el tipus (i, si és de medi ambient, el subtipus i el projecte) i el lloc; el preu surt del lloc. Afegeix el **programa del dia** (trobada, briefing, immersió, tornada…).
-3. **Preu diferent de l'estàndard:** cal escriure'n el motiu.
-4. **Requisits:** nivell mínim, especialitats, llicència vigent el dia de l'activitat i edat mínima. Amb «avís», la persona s'inscriu i tu veus l'avís; amb «bloqueig», no es pot inscriure.
-5. **Publicar:** l'activitat passa a «oberta» i accepta inscripcions fins a la data límit.
+**On és:** «Activitats → Cursos i sortides». La llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.
 
-**Instructors (RN-M02-26):** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. Amb el mode «bloqueig» (l'inicial [A validar: junta]) no es pot assignar qui no ho compleix; amb «avís», s'assigna i la sessió surt marcada. Si un instructor deixa de complir-ho per a una sessió futura, la sessió també surt marcada.
+1. Prem «Curs nou» o «Sortida nova».
+2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Sortida:** tria el tipus i el lloc.
+3. Revisa les dates, les places, la «Data límit d'inscripció» i el preu. Si el preu no és l'estàndard, cal escriure'n el motiu.
+4. Posa-hi els **requisits**: nivell mínim, especialitats, edat mínima i si «Cal llicència vigent». A «Si algú no compleix els requisits», tria «Avís» (s'inscriu i tu ho veus marcat) o «Bloqueig» (no es pot inscriure).
+5. Prem «Desa l'activitat». Queda en «Esborrany»: encara no la veu ningú de fora.
+6. **Curs:** a la fitxa de l'activitat, obre «Afegeix una sessió», tria la classe (teoria, piscina o mar), les hores, el lloc i els instructors, i prem «Afegeix la sessió». Marca «És una pràctica que s'avalua» si toca.
+7. **Sortida:** a «Programa del dia», afegeix cada bloc (trobada, immersió, tornada…) amb «Afegeix el bloc».
+8. Prem «Publica». Un curs amb una sessió sense instructor no es pot publicar.
+
+**Els altres passos** són a l'apartat «Estat de l'activitat» de la fitxa:
+- «Tanca les inscripcions» i «Reobre les inscripcions» (amb una data límit nova, si cal). Quan arriba la data límit, es tanquen soles.
+- «Marca-la com a feta», quan ja s'ha fet. Després, «Què falta per tancar» diu què queda pendent abans que el tresorer la tanqui.
+- «Cancel·la l'activitat…», amb el motiu.
+
+**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu; «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
+
+**Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 
 ## 4. Inscripcions
-- **El soci** s'inscriu amb el seu compte i paga el preu de soci.
-- **El convidat** (si l'activitat és oberta a no socis) s'inscriu pel formulari públic: nom, cognoms, correu, privacitat i, si l'activitat no té edat mínima, «Soc major d'edat» (de moment el club no admet menors [A validar: junta, P-458]). Rep al correu l'enllaç per pagar, que només obre aquell càrrec.
-- **Al taulell**, qui té permís inscriu en nom de la persona (canal «presencial») des de la fitxa de l'activitat, amb «Inscriu el convidat».
-- A la web, el soci prem «Inscriu-te com a soci» i després «Inscriu-me»; el convidat, «Inscriu-te sense ser soci». Una inscripció pendent es paga amb «Paga-la» (també des de «Les meves activitats»).
-- Si hi ha plaça, la inscripció queda **pendent de pagament** amb un termini (les hores de l'ajust); si és gratuïta, **confirmada**. Si no hi ha plaça, va a la **llista d'espera**.
-- **Pagament:** amb targeta o Bizum pel proveïdor de pagaments. La inscripció es confirma sola quan arriba el pagament (mai pel navegador). Si el termini passa sense pagar, caduca i la plaça s'ofereix.
+**El soci i el convidat** s'inscriuen a la web (apartat 11).
+
+**Al taulell**, des de la fitxa de l'activitat:
+- **Algú que ja és a la plataforma:** a «Inscripció presencial d'una persona de la plataforma», busca'l i prem «Inscriu la persona».
+- **Un convidat** (si l'activitat és oberta a no socis): a «Inscripció presencial d'un convidat», omple el nom, els cognoms, el correu i la data de naixement, marca que accepta la política de privacitat i prem «Inscriu el convidat».
+
+**Un convidat de menys de 14 anys** només es pot inscriure al taulell:
+1. Omple el formulari del convidat amb la seva data de naixement i prem «Inscriu el convidat».
+2. La plataforma demana el representant (pare, mare o tutor legal): nom i cognoms, correu, telèfon i l'autorització. Omple-ho i torna a prémer «Inscriu el convidat».
+3. Tots els correus de la inscripció van al representant. No demanis cap document ni cap dada de salut.
+
+Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l i prem «Desa el representant». Mentre falta, no rep cap correu ni cap plaça de la llista d'espera.
+
+**Què passa després d'inscriure's**
+- Si hi ha plaça i l'activitat es paga, queda **pendent de pagament** durant el termini de l'activitat (d'inici, 72 hores). Si no paga a temps, caduca i la plaça s'ofereix a la llista d'espera.
+- Si és gratuïta, queda **confirmada**.
+- Si no hi ha plaça, va a la **llista d'espera**. L'activitat no es tanca perquè sigui plena.
+
+**Pagament al club:** el tresorer obre «Participants», prem «Registra un pagament a mà» al costat de la persona, omple el compte, la data i el motiu, prem «Revisa el pagament» i, si està bé, «Sí, registra el pagament».
+
+**No compleix un requisit:** a «Participants», la columna «Requisits per revisar» diu quin. Per acceptar-lo, prem «Accepta els requisits», escriu el motiu i confirma-ho.
 
 ## 5. Llista d'espera, cancel·lacions i devolucions
-- **Oferta de plaça:** quan s'allibera una plaça, el primer de la llista la rep amb un termini per acceptar-la (les hores de l'ajust o la data límit, el que arribi abans). Si l'accepta, paga com una inscripció nova; si no, passa al següent. Amb les inscripcions tancades no s'ofereix cap plaça.
-- **A mà:** pots canviar l'ordre de la llista o oferir una plaça a algú concret, amb motiu si te saltes l'ordre. [A validar: la pantalla per fer-ho encara no hi és.]
-- **El participant cancel·la** abans de la data límit [A validar: «Les meves activitats» encara no té el botó per cancel·lar]: si no havia pagat, el càrrec s'anul·la; si havia pagat, es crea una **proposta de devolució** de l'import pagat per al tresorer. Si cancel·la mentre paga, la inscripció es cancel·la igualment i, si el pagament acaba entrant, també surt la proposta.
-- **El club cancel·la l'activitat:** totes les inscripcions es cancel·len, els càrrecs pendents s'anul·len i els pagats tenen proposta del 100 %.
-- **Cap devolució** es fa sense el tresorer.
+**On és:** a la fitxa de l'activitat, «Participants» i, al costat de la persona, «Gestiona». Només hi surten les accions que es poden fer ara.
+- **La plaça s'ofereix sola.** Quan se n'allibera una, el primer de la llista rep un correu i té un termini per acceptar-la (d'inici, 48 hores). Si no l'accepta, passa al següent. Amb les inscripcions tancades no s'ofereix cap plaça.
+- **Canviar l'ordre:** «Canvia la posició a la llista d'espera», posició nova, motiu i «Mou».
+- **Oferir una plaça a algú concret:** «Ofereix-li una plaça» i «Ofereix la plaça». Si no és el primer de la llista, cal un motiu.
+- **Algú sense compte** a qui s'ha ofert una plaça: respon en nom seu amb «Accepta la plaça» o «No la vull».
+- **Cancel·lar en nom d'algú:** escriu el motiu i prem «Cancel·la la inscripció». Només abans de la data límit d'inscripció. No es pot desfer.
+
+**Quan un soci cancel·la** des de la seva àrea:
+- Si no ha pagat i l'activitat no ha començat, es cancel·la al moment.
+- Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que la resolgueu. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
+
+**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell.
+
+**Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import.
 
 ## 6. El dia de l'activitat (instructor)
-**On és:** menú «Passar llista» → «Obre la llista» de la sessió (també des del mòbil). A la llista: «Hi és» o «No hi és» per a cada alumne, «Registra la incidència» i, als cursos, «Avalua la pràctica».
-1. **Llista:** surten els confirmats amb el nom, les titulacions i si tenen la llicència vigent (sí o no). Marca present o absent; la mateixa marca dues vegades no canvia res.
-2. **Incidències:** retard, embarcació, material, meteorologia… Només dades operatives: **cap dada de salut** (un accident segueix el protocol del club).
-3. **Avaluació per pràctica (cursos):** només qui fa classe a la sessió, i mai a si mateix: assolit, no assolit o necessita reforç, amb una observació. Es pot corregir; el canvi queda al registre.
+**On és:** «Activitats → Passar llista», també des del mòbil. Hi ha «Les d'avui i les properes» i, si te n'has deixat alguna, «Sessions passades sense llista».
+1. El dia de la sessió o després, prem «Obre la llista». Hi surten els confirmats, amb el nom, les titulacions i si tenen la llicència vigent (sí o no). Si hi ha algú a «Pendents de pagament», resol-ho abans de començar.
+2. A cada persona, prem «Hi és» o «No hi és». Ho pots corregir.
+3. **Si passa res:** a «Incidències», tria la classe (retard, embarcació, material, meteorologia o una altra), escriu què ha passat i prem «Registra la incidència». **Cap dada de salut:** un accident segueix el protocol del club.
+4. **Als cursos, després de la pràctica:** «Avalua la pràctica», tria «Assolit», «No assolit» o «Necessita reforç», escriu una observació si cal i prem «Desa l'avaluació». Només ho pot fer qui fa la classe, i mai a si mateix.
+
+El **material** dels participants (lliurar i recollir) és a la [guia de material](guia-material.md).
 
 ## 7. Resultat, certificat i titulació (cursos)
-**On és:** des de la llista de la sessió, «Resultats del curs» («Desa el resultat», «Emet el certificat» i «Mostra el certificat»; al certificat, «Desa com a PDF»).
-1. **Resultat:** l'instructor posa apte o no apte (amb motiu). Es pot corregir fins que hi ha certificat.
-2. **Certificat:** el responsable l'emet només a un apte, amb número únic `C-AAAA-NNNN`. En emetre'l, l'alumne té la **titulació del club** al seu perfil (curs del club, C.R.I.S., nivell de la fitxa). El certificat es desa com a PDF des del navegador.
-3. **El meu progrés:** l'alumne veu només les seves avaluacions.
+**On és:** a la llista de la sessió, «Resultats del curs».
+1. **Resultat (instructor):** tria «Apte» o «No apte» (amb motiu) i prem «Desa el resultat». Es pot corregir fins que hi ha certificat.
+2. **Certificat (responsable):** a un apte, prem «Emet el certificat». Porta un número únic, i l'alumne té la **titulació del club** al seu perfil. Si la pantalla demana el «Nivell que dona el curs», tria'l abans.
+3. Per imprimir-lo, «Mostra el certificat» i «Desa com a PDF».
 
 ## 8. Classes de reforç (cursos)
-**On és:** a l'avaluació de la pràctica, «Proposa reforç» → «Envia la proposta»; el responsable les veu a «Classes de reforç del curs» («Confirma el reforç» o «Rebutja la proposta»).
-1. **Proposta (instructor):** a un alumne que necessita reforç, l'instructor que hi fa classe proposa d'1 a 10 classes amb un motiu pedagògic (sense dades de salut). No en pot proposar per a si mateix, i un alumne només en té una per resoldre alhora.
-2. **Confirmació (responsable):** hi posa una sessió per classe (data, lloc i instructor). Són sessions **només d'aquell alumne**: l'horari del grup no canvia. Es crea el càrrec amb el **preu de reforç** de la fitxa del curs, un per proposta [A validar: junta]; si la fitxa no en té, primer cal posar-n'hi un (pot ser 0, i llavors no hi ha càrrec). O la rebutja, amb motiu.
-3. Un curs pot acabar amb alumnes en reforç; mentre el càrrec no es pagui, el curs no es pot tancar. En duplicar el curs, les classes de reforç no es copien.
+1. **Proposta (instructor):** a la llista de la sessió, al costat d'un alumne que necessita reforç, prem «Proposa reforç». Posa-hi el nombre de classes (d'1 a 10) i el motiu, sense dades de salut, i prem «Envia la proposta».
+2. **Resposta (responsable):** a «Cursos i sortides», el filtre «Amb reforç per resoldre» ensenya els cursos amb propostes. Obre «Classes de reforç».
+3. Posa-hi una sessió per classe (data, lloc i instructor) i prem «Confirma el reforç». O escriu el motiu i prem «Rebutja la proposta».
+
+Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia. Es crea un càrrec amb el preu de reforç de la fitxa del curs, un per proposta [A validar: junta]. Si la fitxa no té aquest preu, posa-l'hi primer (pot ser 0).
 
 ## 9. Medi ambient
-- **Resultats** (fitxa de l'activitat → «Resultats ambientals» → «Desa els resultats»): després d'una sortida de medi ambient (quan ja s'ha fet), el responsable apunta els quilos de residus, les espècies observades (una per línia) i observacions. Es poden corregir; el canvi queda al registre.
-- **Fitxa del projecte:** suma els residus de totes les sortides del projecte i en llista les espècies.
-- Res d'això es publica des del 02. Les **fotos** encara no hi són.
+1. Quan la sortida ja s'ha fet, obre la fitxa de l'activitat i prem «Resultats ambientals».
+2. Apunta els quilos de residus, les espècies observades (una per línia) i les observacions. Prem «Desa els resultats». Es poden corregir.
+3. Per guardar-hi un fitxer, ves a «Adjunts privats», «Afegeix un adjunt» i «Desa l'adjunt».
 
-## 10. Informes
-**On és:** menú «Informes d'activitats» («Descarrega el CSV» i «Imprimeix»); des de la fitxa de l'activitat, «Participants» i «Horari per imprimir». «Missatge als inscrits» envia un avís als inscrits de l'activitat («Envia el missatge»).
-- **Participants** d'una activitat: l'instructor, només els confirmats (nom, titulacions, llicència sí o no); el responsable, també l'estat, la posició a la llista d'espera, el canal i els requisits per revisar; el preu, només qui pot veure els imports.
-- **Ocupació:** places ocupades, lliures i en llista d'espera de cada activitat (només recomptes).
-- **Horari per imprimir:** sessions o programa del dia, amb l'hora i el lloc, sense noms.
+**Per veure-ho tot junt:** «Activitats → Resultats ambientals», per projecte i any. A «Catàleg de cursos», el nom d'un projecte obre la seva pàgina amb el total. Els articles i les memòries van a «Activitats → Documents de recerca» («Desa el document»).
 
-**Titulacions:** a la fitxa d'un soci, «Titulacions» → «Carrega la titulació» (queda «sense verificar») i «Verifica» quan s'ha comprovat el carnet (permís AC29, P-459).
+**Encara no actiu:** les **fotos** de les sortides. La funció és feta però apagada.
 
-**Encara no està fet:** les fotos de medi ambient, la gestió a mà de la llista d'espera i el botó per cancel·lar una inscripció des de l'àrea del soci [A validar]. Els ajustos del mòdul són a «Ajustos», a l'apartat de les activitats [A validar: noms dels ajustos].
+## 10. Informes, missatges i titulacions
+- **«Participants»** (a la fitxa de l'activitat): qui hi ha, amb l'estat, la llista d'espera i els requisits. L'instructor només hi veu els confirmats. «Imprimeix» i «Descarrega el CSV».
+- **«Horari per imprimir»** (a la fitxa): sessions o programa del dia, sense noms.
+- **«Activitats → Informes d'activitats»:** places ocupades, lliures i en llista d'espera de cada activitat.
+- **«Missatge als inscrits»** (a la fitxa): escriu l'assumpte i el text i prem «Envia el missatge». El reben els inscrits i la llista d'espera.
+- **«Avisos»** (a dalt del menú): el que la plataforma t'ha dit. «Ves-hi» obre la pantalla i «Marca com a llegit» el treu dels pendents.
+
+**Titulacions d'un soci** (Secretaria, Responsable de cursos i sortides i Administrador)
+1. Obre «Titulacions…»: és a la fitxa del soci i a «Participants», al costat de cada soci inscrit.
+2. Omple el nivell o l'especialitat i prem «Carrega la titulació».
+3. Quan hagis vist el carnet, prem «Verifica».
+
+**Homologacions** (Secretaria, Administrador i President): «Activitats → Homologacions».
+1. La secretaria la demana amb «Demana una homologació»; el soci també la pot demanar.
+2. «Descarrega el CSV per a la federació» i tramita-les fora de la plataforma.
+3. Obre la «Fitxa» i prem «Marca tramitada». Quan la federació respongui, «Marca feta», amb el número nou, o «Rebutja», amb el motiu.
+
+**Els aptes d'un curs amb «Nivell oficial que es tramita»** (es tria a la fitxa del catàleg): a la mateixa pantalla, «Titulacions i llicències per tramitar» diu qui falta tramitar i a qui li cal llicència. Si el curs no la inclou, «Demana la primera llicència» la demana, amb el seu preu.
+
+**Encara no actiu:** la foto del carnet de titulació, cobrar les tramitacions i «Importació de titulacions», que només es farà amb la plataforma en producció.
+
+Els terminis i els altres valors del mòdul són a «Configuració → Ajustos», a l'apartat «Ajustos d'activitats».
 
 ## 11. Ajuda per inscriure's (per als socis i els convidats)
-- Busca l'activitat a la llista pública i obre-la: hi veuràs dates, lloc, preu i requisits.
-- **Soci:** entra amb el teu compte, obre l'activitat, prem «Inscriu-te com a soci» i després «Inscriu-me». Paga dins el termini que veuràs; si no, la plaça passa a una altra persona.
-- **Convidat:** prem «Inscriu-te sense ser soci» i omple el formulari amb el teu nom, cognoms i correu, accepta la privacitat i, si cal, confirma que ets major d'edat. Rebràs un correu amb l'enllaç per pagar.
-- **Llista d'espera:** si l'activitat és plena, t'apuntem a la llista. Si s'allibera una plaça, t'avisarem i tindràs un termini per acceptar-la.
-- **Les meves activitats:** hi veus les teves inscripcions, «Paga-la» si en tens una de pendent, «El meu progrés» als cursos i «Mira el certificat» quan en tens.
-- **Cancel·lar:** pots cancel·lar fins a la data límit d'inscripció. Si ja havies pagat, el tresorer revisarà la devolució. [A validar: com es cancel·la des de la plataforma.]
+- Busca l'activitat a «Cursos i sortides» i prem «Més informació»: hi veuràs les dates, el lloc, el preu i els requisits.
+- **Soci:** prem «Inscriu-te com a soci», entra amb el teu compte i prem «Inscriu-me».
+- **Convidat:** prem «Inscriu-te sense ser soci» i omple el nom, els cognoms, el correu i la data de naixement. Si té menys de 14 anys, no es pot fer a la web: parla amb el club.
+- **Material:** si el formulari ho pregunta, digues a cada peça si portes la teva o la necessites, i la talla.
+- **Pagar:** el soci, amb «Paga-la» a «Les meves activitats»; el convidat, amb l'enllaç que rep al correu. Si no pagues dins el termini, la plaça passa a una altra persona.
+- **Llista d'espera:** si l'activitat és plena, t'hi apuntem. Si s'allibera una plaça, t'avisarem i tindràs un termini per dir «Accepta la plaça» o «No la vull».
+- **Cancel·lar:** a «Les meves activitats», «Cancel·la la inscripció». Si ja has pagat o l'activitat ha començat, hi veuràs «Demana la baixa»: escriu el motiu i el club et respondrà. Qualsevol devolució la decideix el tresorer.
+- **Als cursos:** «El meu progrés» t'ensenya les teves avaluacions i «Mira el certificat», el certificat quan el tens.

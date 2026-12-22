@@ -11,7 +11,7 @@ from django.urls import reverse
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.models import CertificationFiling
 from apps.core.models import Charge, Role
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.licences.models import Licence
 
 from .test_certificates import course  # noqa: F401 (fixture)
@@ -77,3 +77,9 @@ def test_bad_requests_and_permissions(login_as, course, licence_type, secretary,
     assert "Tria un tipus de llicència" in page(client)
     for role in (Role.Code.INSTRUCTOR, Role.Code.TREASURER):  # sense AC26
         assert login_as(make_admin(role), AREA_ADMIN).get(URL).status_code == 404
+
+
+def test_enc_045_the_list_is_reached_from_filings(login_as, secretary):
+    """Fins ara no hi portava cap enllaç: només s'hi arribava sabent-ne l'adreça."""
+    text = login_as(secretary, AREA_ADMIN).get(reverse("administration:filings"))
+    assert f'href="{URL}"' in main_of(text.content.decode())

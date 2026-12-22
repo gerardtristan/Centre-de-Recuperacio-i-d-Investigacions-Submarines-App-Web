@@ -10,18 +10,17 @@
     <p class="text-2">{% translate "Les titulacions d'una altra agència que s'han de tramitar a la federació, per ordre de petició." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
-  {% if can_request or can_export %}
-    <div class="accions">
-      {% if can_request %}<a class="boto boto-principal" href="{% url 'administration:filing_request' %}">{% translate "Demana una homologació" %}</a>{% endif %}
-      {% if can_export %}
-        <form method="post" action="{% url 'administration:filings_csv' %}">
-          {% csrf_token %}
-          <button class="boto" type="submit">{% translate "Descarrega el CSV per a la federació" %}</button>
-        </form>
-      {% endif %}
-    </div>
-    {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les ja tramitades), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
-  {% endif %}
+  <div class="accions">
+    {% if can_request %}<a class="boto boto-principal" href="{% url 'administration:filing_request' %}">{% translate "Demana una homologació" %}</a>{% endif %}
+    {% if can_export %}
+      <form method="post" action="{% url 'administration:filings_csv' %}">
+        {% csrf_token %}
+        <button class="boto" type="submit">{% translate "Descarrega el CSV per a la federació" %}</button>
+      </form>
+    {% endif %}
+    <a class="boto" href="{% url 'administration:course_filings' %}">{% translate "Titulacions i llicències per tramitar" %}</a>{# ENC-045: el mateix permís (AC26) #}
+  </div>
+  {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les ja tramitades), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
 
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}</caption>

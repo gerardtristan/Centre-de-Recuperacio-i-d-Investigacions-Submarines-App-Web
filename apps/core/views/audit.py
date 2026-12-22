@@ -10,6 +10,8 @@
   aquell permís; l'adreça IP només la veu qui té M6 (decisions del 05/11/2026).
 """
 
+import re
+import unicodedata
 from datetime import datetime, time, timedelta
 
 from django import forms
@@ -25,8 +27,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from .. import business_settings, permission_matrix
-from ..audit import Action as A
+from .. import business_settings, consents, permission_matrix
+from ..audit_labels import ACTION_LABELS
+from ..charges import euros
 from ..models import AuditEntry, Person, Setting
 from ..permissions import has_perm, request_permissions
 
@@ -37,96 +40,6 @@ MEMBER_ACTION_PREFIX = "members."
 GRANT_ACTION_PREFIX = "grants."
 PER_PAGE = 50
 HIDDEN = _("ocult")
-
-# Accions en paraules (P1-2b). shortcut: les que no hi són surten amb la clau; s'hi afegeixen a
-# mesura que surtin al registre, o cada mòdul hi registrarà les seves si en calen moltes més.
-ACTION_LABELS = {
-    A.LOGIN_SUCCEEDED: _("Ha entrat"),
-    A.LOGIN_FAILED: _("Entrada fallida"),
-    A.ACCOUNT_LOCKED: _("Compte bloquejat per intents"),
-    A.IP_BLOCKED: _("Adreça bloquejada per intents"),
-    A.LOGOUT: _("Ha sortit"),
-    A.TOTP_ENROLLED: _("Ha activat el doble factor"),
-    A.TOTP_RESET: _("Doble factor restablert"),
-    A.TOTP_DISABLED: _("Doble factor desactivat"),
-    A.RESET_NOTICE: _("Avís de restabliment enviat"),
-    A.RECOVERY_CODE_USED: _("Ha fet servir un codi de recuperació"),
-    A.EMAIL_VERIFIED: _("Correu verificat"),
-    A.LOGIN_EMAIL_CHANGED: _("Correu d'entrada canviat"),
-    A.EMAIL_LINK_SENT: _("Enllaç d'entrada enviat"),
-    A.EMAIL_LINK_LIMITED: _("Enllaç d'entrada limitat"),
-    A.PASSWORD_RESET: _("Contrasenya restablerta"),
-    A.PASSWORD_RESET_BY_ADMIN: _("Contrasenya restablerta per un administrador"),
-    A.PASSWORD_CHANGED: _("Contrasenya canviada"),
-    A.ROLE_ASSIGNED: _("Rol assignat"),
-    A.ROLE_REMOVED: _("Rol retirat"),
-    A.PERMISSION_CHANGED: _("Permís canviat"),
-    A.ADMIN_ACCOUNT_DISABLED: _("Compte d'administrador desactivat"),
-    A.ADMIN_ACCOUNT_CREATED: _("Compte d'administrador creat"),
-    A.ADMIN_ACCOUNT_ACTIVATED: _("Compte d'administrador activat en el primer accés"),
-    A.FILE_URL_ISSUED: _("Enllaç a un fitxer"),
-    A.FILE_DELETED: _("Fitxer esborrat"),
-    A.FILE_OPENED: _("Fitxer obert"),
-    A.FILE_MOVED: _("Fitxer mogut"),
-    A.EMAIL_LIMIT_ALERT: _("Avís del límit diari de correus"),
-    A.CLUBER_PREVIEW: _("Importació de Cluber: vista prèvia"),
-    A.CLUBER_IMPORT_CONFIRMED: _("Importació de Cluber confirmada"),
-    A.BANK_STATEMENT_PREVIEW: _("Extracte del banc: vista prèvia"),
-    A.BANK_STATEMENT_CONFIRMED: _("Extracte del banc confirmat"),
-    A.BANK_STATEMENT_UNDONE: _("Extracte del banc desfet"),
-    A.JOIN_REQUEST_CREATED: _("Sol·licitud d'alta"),
-    A.JOIN_REQUEST_LIMITED: _("Sol·licitud d'alta limitada"),
-    A.MEMBERS_EXPORTED: _("Llista de socis exportada"),
-    A.PROFILE_UPDATED: _("Perfil actualitzat pel soci"),
-    A.ERASURE_REQUESTED: _("Esborrat de dades demanat"),
-    A.ERASURE_APPROVED: _("Esborrat de dades aprovat"),
-    A.ERASURE_REJECTED: _("Esborrat de dades rebutjat"),
-    A.ERASURE_EXECUTED: _("Dades esborrades"),
-    A.ERASURE_OWN_REJECTED: _("Esborrat propi rebutjat"),
-    A.EXPORT_REQUESTED: _("Còpia de les dades demanada"),
-    A.ACCOUNT_DISABLED_BY_ERASURE: _("Compte desactivat per l'esborrat"),
-    A.PERSONAL_AREA_NOT_FOUND: _("Accés a una fitxa d'un altre soci"),
-    "persons.updated": _("Dades de la persona canviades"),
-    "members.member_created": _("Soci creat"),
-    "members.status_changed": _("Estat del soci canviat"),
-    "members.type_changed": _("Tipus de soci canviat"),
-    "members.join_request.approved": _("Alta aprovada"),
-    "members.join_request.rejected": _("Alta rebutjada"),
-    "members.card.issued": _("Carnet emès"),
-    "members.card.revoked": _("Carnet revocat"),
-    "members.fee.generated": _("Quota generada"),
-    "charges.created": _("Càrrec creat"),
-    "charges.status_changed": _("Estat del càrrec canviat"),
-    "settings.changed": _("Ajust canviat"),
-    "settings.change_denied": _("Canvi d'ajust denegat"),
-    # AJ11 (ENC-032): les dels ajuts, per a qui només veu aquesta part.
-    "grants.call_created": _("Convocatòria d'ajut creada"),
-    "grants.call_changed": _("Convocatòria d'ajut canviada"),
-    "grants.call_copied": _("Convocatòria d'ajut copiada"),
-    "grants.eligibility_reviewed": _("Elegibilitat d'un ajut revisada"),
-    "grants.application_created": _("Sol·licitud d'ajut creada"),
-    "grants.application_copied": _("Sol·licitud d'ajut copiada"),
-    "grants.application_transitioned": _("Estat d'una sol·licitud d'ajut canviat"),
-    "grants.document_changed": _("Document d'una sol·licitud d'ajut canviat"),
-    "grants.responsible_changed": _("Responsable d'un ajut canviat"),
-    "grants.expense_linked": _("Despesa lligada a un ajut"),
-    "grants.expense_unlinked": _("Despesa donada de baixa d'un ajut"),
-    "grants.requirement_recorded": _("Requeriment d'un ajut apuntat"),
-    "grants.requirement_answered": _("Requeriment d'un ajut contestat"),
-    "grants.requirement_due_changed": _("Termini d'un requeriment canviat"),
-    "grants.justification_extension_set": _("Pròrroga de la justificació apuntada"),
-    "grants.package_built": _("Paquet de justificació generat"),
-    "grants.package_sent": _("Paquet de justificació enviat"),
-    "grants.reminder_sent": _("Avís d'un ajut enviat"),
-    "website.page_review_requested": _("Revisió d'una pàgina demanada"),
-    "website.page_published": _("Pàgina publicada"),
-    "website.page_retired": _("Pàgina retirada"),
-    "website.page_recovered": _("Pàgina recuperada"),
-    "website.page_details_changed": _("Títol o adreça d'una pàgina canviats"),
-    "website.subscribers_exported": _("Llista de subscriptors exportada"),
-    "website.newsletter_moved": _("Butlletí canviat a l'adreça nova del compte"),
-    "website.chrome_saved": _("Menú i peu de la web desats"),
-}
 
 
 def action_label(action: str) -> str:
@@ -150,29 +63,84 @@ _CHOICES_FROM = {
 }
 
 
-def _choices(entry, settings) -> dict:
-    """ENC-038: els noms dels codis que guarda l'entrada (`choices` del model, opcions de l'ajust
-    o abasts de la matriu). Buit si no en té: el valor surt tal com es va desar."""
-    if entry.field == "permission":
+# ENC-044: com es llegeixen els camps del registre que no són cap camp del model de l'objecte.
+_FIELD_LABELS = {
+    "allocations": _("Repartiment entre activitats (cèntims)"),
+    "charges": _("Càrrecs"),
+    "documents": _("Documents"),
+    "editor": _("Compte que pot editar la pàgina"),
+    "includes_first_licence": _("Inclou la primera llicència"),
+    "name": _("Nom"),
+    "permission": _("Permís"),
+    "price_member_cents": _("Preu de soci"),
+    "price_non_member_cents": _("Preu de no soci"),
+    "price_version": _("Versió del preu"),
+    "programme_blocks": _("Blocs del programa"),
+    "publish": _("Publicació programada"),
+    "refund": _("Devolució"),
+    "reinforcement_price_cents": _("Preu del reforç"),
+    "retire": _("Retirada programada"),
+    "revision": _("Revisió"),
+    "role": _("Rol"),
+    "settlement": _("Liquidació"),
+    "usual_centre": _("Centre habitual"),
+    "version": _("Versió"),
+}
+_CENTS = re.compile(r" (\(cèntims\)|en cèntims)$")  # l'import surt en euros
+
+
+def _model_field(target_type: str, field: str):
+    try:
+        return apps.get_model(target_type)._meta.get_field(field)
+    except (LookupError, ValueError, FieldDoesNotExist):
+        return None
+
+
+def _field_label(target_type: str, field: str, settings) -> str:
+    """«status» → «Estat»: el nom del camp del model o de l'ajust. Sense nom, el camp tal com és."""
+    if target_type == "core.setting":
+        return business_settings.setting_label(field) if field in settings else field
+    if field.startswith("consent:"):
+        kind = consents.LABELS.get(field.removeprefix("consent:"))
+        return _("Consentiment: %(kind)s") % {"kind": kind} if kind else field
+    name = getattr(_model_field(target_type, field), "verbose_name", None)
+    name = name or _FIELD_LABELS.get(field)
+    if not name:
+        return field
+    return capfirst(_CENTS.sub("", str(name)) if field.endswith("_cents") else name)
+
+
+def _choices(target_type: str, field: str) -> dict:
+    """ENC-038: els noms dels codis que guarda l'entrada (`choices` del model o abasts de la
+    matriu). Buit si no en té: el valor surt tal com es va desar."""
+    if field == "permission":
         return permission_matrix.SCOPE_LABELS
-    if entry.target_type == "core.setting":
-        setting = settings.get(entry.field)
-        return business_settings.choice_labels(setting) if setting else {}
-    if entry.field.startswith("consent:"):
+    if field.startswith("consent:"):
         source = ("core.consent", "action")
     else:
-        source = (entry.target_type, entry.field)
-    model, field = _CHOICES_FROM.get(source, source)
-    try:
-        return dict(getattr(apps.get_model(model)._meta.get_field(field), "flatchoices", ()))
-    except (LookupError, ValueError, FieldDoesNotExist):
-        return {}
+        source = _CHOICES_FROM.get((target_type, field), (target_type, field))
+    return dict(getattr(_model_field(*source), "flatchoices", ()))
 
 
-def _value(value, choices):
+def _value(value, target_type: str, field: str, settings):
+    """Un valor del registre, tal com es llegeix: noms, euros i llistes (ENC-038 i ENC-044). El
+    que no se sap interpretar surt tal com es va desar."""
     if isinstance(value, bool):
         return _("Sí") if value else _("No")
-    return choices.get(value, value) if isinstance(value, str) else value
+    if value is not None and target_type == "core.setting" and field in settings:
+        return business_settings.display_value(settings[field], value)
+    if isinstance(value, dict):
+        parts = []
+        for name, inner in value.items():
+            shown = _value(inner, target_type, name, settings)
+            label = _field_label(target_type, name, settings)
+            parts.append(f"{label}: {'—' if shown in (None, '') else shown}")
+        return "; ".join(parts)
+    if isinstance(value, list):
+        return ", ".join(str(_value(v, target_type, field, settings)) for v in value) or None
+    if isinstance(value, int) and field.endswith("_cents"):
+        return euros(value)
+    return _choices(target_type, field).get(value, value) if isinstance(value, str) else value
 
 
 # Camps amb permís de camp: el valor només el veu qui té el permís (C1, C2).
@@ -223,6 +191,8 @@ class AuditFilterForm(forms.Form):
         for name, label in (("action", action_label), ("target_type", target_label)):
             values = visible.exclude(**{name: ""}).order_by(name).values_list(name, flat=True)
             choices = [(v, label(v)) for v in values.distinct()]
+            # Pel nom, que és el que es llegeix (ENC-046); NFKD: «Últims» va amb la U.
+            choices.sort(key=lambda c: unicodedata.normalize("NFKD", str(c[1])).casefold())
             self.fields[name].choices = [("", _("Totes"))] + choices
 
     def clean(self):
@@ -272,12 +242,15 @@ def _member_profile_changes():
 def _row(entry, *, perms, user, show_ip, settings):
     code = _field_permission(entry.field)
     hidden = code is not None and not has_perm(user, code, permissions=perms)
-    choices = _choices(entry, settings)
-    old, new = _value(entry.old_value, choices), _value(entry.new_value, choices)
+    old, new = (
+        _value(value, entry.target_type, entry.field, settings)
+        for value in (entry.old_value, entry.new_value)
+    )
     return {
         "entry": entry,
         "action": action_label(entry.action),
         "target": target_label(entry.target_type),
+        "field": _field_label(entry.target_type, entry.field, settings),
         "old": HIDDEN if hidden and entry.old_value is not None else old,
         "new": HIDDEN if hidden and entry.new_value is not None else new,
         "ip": entry.ip_address if show_ip else None,

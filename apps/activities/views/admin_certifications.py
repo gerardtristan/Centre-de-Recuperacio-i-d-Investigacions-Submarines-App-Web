@@ -1,7 +1,8 @@
 """Titulacions d'una persona a l'administració (T-M02-52b; RN-M02-32; AC29, P-459). S'hi arriba
-des de la fitxa del soci (P-572: només socis fins que hi hagi una fitxa de persona a
-l'administració). AC29 de consulta veu la llista; amb «Sí», carrega i verifica. Ningú no ho fa
-amb les seves pròpies. Els serveis (`certification_records`) ho tornen a comprovar tot.
+des de la fitxa del soci i, amb edició, des de «Participants» (ENC-045; P-572: només socis fins
+que hi hagi una fitxa de persona a l'administració). AC29 de consulta veu la llista; amb «Sí»,
+carrega i verifica. Ningú no ho fa amb les seves pròpies. Els serveis (`certification_records`)
+ho tornen a comprovar tot.
 """
 
 from django import forms
