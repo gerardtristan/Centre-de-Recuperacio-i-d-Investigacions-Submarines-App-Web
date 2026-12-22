@@ -44,17 +44,23 @@ from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
 from apps.activities import demo_rich_activities as activities_rich_activities
+from apps.activities import demo_year as activities_year
+from apps.activities import demo_year_outings as outings_year
 from apps.activities import guests
 from apps.core import audit, charges, consents, demo_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
 from apps.equipment import demo_data as equipment_demo
+from apps.equipment import demo_year as equipment_year
+from apps.expenses import demo_year as expenses_year
+from apps.grants import demo_year as grants_year
 from apps.licences import demo_year as licences_year
 from apps.licences import demo_year_life as licences_life
 from apps.licences import services as licences
 from apps.licences import types as licence_types
 from apps.licences.models import LicenceType, ValidityRule
+from apps.margins import demo_year as margins_year
 from apps.members import demo_data
 from apps.members import demo_rich as members_rich
 from apps.members import demo_year as members_year
@@ -64,6 +70,7 @@ from apps.payments import demo_data as payments_demo
 from apps.payments import demo_year as payments_year
 from apps.treasury import demo_data as treasury_demo
 from apps.treasury import demo_year as treasury_year
+from apps.treasury import demo_year_bank as bank_year
 from apps.website import demo_data as website_demo
 
 ORIGIN = "seed_demo_data"
@@ -83,6 +90,9 @@ ROLE_ACCOUNTS = [
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
     members_life.plan, licences_life.plan, payments_year.plan,
+    equipment_year.plan, activities_year.plan, outings_year.plan,
+    margins_year.plan, expenses_year.plan, grants_year.plan,
+    bank_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
