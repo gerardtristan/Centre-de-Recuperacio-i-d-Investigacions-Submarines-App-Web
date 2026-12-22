@@ -1,16 +1,17 @@
 """Revisions del material: registre, enviament, tancament i peces que vencen (T-M03-14;
 RN-M03-15; CA-M03-11 i 12). Tot amb MT11. L'avís diari per correu (`send_due_notices`) el crida la
-tasca de la cua `equipment.review_notices`; l'avís a l'app espera un lloc on posar-lo."""
+tasca de la cua `equipment.review_notices`, amb l'avís a la safata (ENC-004)."""
 
 import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import audit, business_settings, mail
+from apps.core import audit, business_settings, mail, notices
 from apps.core.permissions import accounts_with_perm
 
 from .access import REVIEWS, require
@@ -146,6 +147,15 @@ def send_due_notices(today=None) -> int:
         return 0
     sent = 0
     for account in accounts_with_perm(REVIEWS, write=True):
+        # T-M03-14 (ENC-004): a la safata, també sense correu; un de sol mentre no es llegeix.
+        title = gettext("Hi ha material per revisar")
+        if not notices.unread(account).filter(title=title).exists():
+            notices.create(
+                account,
+                title,
+                gettext("Hi ha peces amb la revisió a punt de vèncer o ja vençuda."),
+                url=reverse("administration:equipment_reviews"),
+            )
         if account.notification_email:
             mail.queue_email(
                 NOTICE_TEMPLATE, to=account.notification_email, person=account.person,
