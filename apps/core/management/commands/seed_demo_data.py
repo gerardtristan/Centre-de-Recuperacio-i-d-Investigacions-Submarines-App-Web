@@ -58,6 +58,7 @@ from apps.licences import demo_year as licences_year
 from apps.licences import services as licences
 from apps.licences import types as licence_types
 from apps.licences.models import LicenceType, ValidityRule
+from apps.margins import demo_year as margins_year
 from apps.members import demo_data
 from apps.members import demo_rich as members_rich
 from apps.members import demo_year as members_year
@@ -65,6 +66,7 @@ from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.payments import demo_data as payments_demo
 from apps.treasury import demo_data as treasury_demo
 from apps.treasury import demo_year as treasury_year
+from apps.treasury import demo_year_bank as bank_year
 from apps.website import demo_data as website_demo
 
 ORIGIN = "seed_demo_data"
@@ -84,7 +86,7 @@ ROLE_ACCOUNTS = [
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
     equipment_year.plan, activities_year.plan,
-    expenses_year.plan, grants_year.plan,
+    margins_year.plan, expenses_year.plan, grants_year.plan, bank_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}

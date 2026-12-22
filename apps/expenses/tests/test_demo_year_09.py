@@ -1,4 +1,4 @@
-"""Despeses, altres ingressos, voluntariat i ajuts del conjunt «any»
+"""Despeses, altres ingressos, voluntariat, ajuts, banc i caixa del conjunt «any»
 (docs/guies/dades-demo-any.md, 13 i 16), amb una sola càrrega per a tot el fitxer."""
 
 import datetime
@@ -12,9 +12,13 @@ from apps.activities.models import Activity, OutingType
 from apps.activities.tests.test_demo_year import join
 from apps.core import demo_year
 from apps.core.management.commands.seed_demo_data import YEAR_PLANS
-from apps.core.models import Department
+from apps.core.models import AuditEntry, Department
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, VolunteerHours
 from apps.grants.models import GrantApplication, GrantExpenseLink, GrantRequirement
+from apps.margins.models import Period
+from apps.treasury import demo_year_bank
+from apps.treasury.balances import balance
+from apps.treasury.models import CashCount, Movement, StatementLineState, TreasuryAccount
 
 pytestmark = pytest.mark.django_db
 TODAY = datetime.date(2026, 12, 22)
@@ -116,3 +120,40 @@ def test_els_quatre_ajuts(year):
     assert [d.ready for d in found["J2"].documents.order_by("pk")] == [True, True, False, False]
     assert found["J2"].call.closes_on == TODAY + datetime.timedelta(days=25)
     assert GrantApplication.objects.count() == 4
+
+
+def test_el_banc_es_conciliat_fins_al_novembre_i_te_sis_linies_al_desembre(year):
+    states = StatementLineState.objects.select_related("statement_line")
+    pending = states.exclude(status="reconciled").order_by("statement_line__value_date")
+    assert pending.count() == 6
+    assert {s.statement_line.value_date.month for s in pending} == {12}
+    orphans = {concept: cents for _day, concept, cents in demo_year_bank.WITHOUT_MATCH}
+    amounts = {s.statement_line.concept: s.statement_line.amount_cents for s in pending}
+    assert orphans.items() <= amounts.items()
+    bank = TreasuryAccount.objects.get(kind="bank")
+    until = datetime.date(2026, 11, 30)
+    assert not demo_year_bank._entries(demo_year.START, until)
+    last = states.filter(status="reconciled").order_by("statement_line__pk").last()
+    assert last.statement_line.balance_cents == balance(bank, until)
+
+
+def test_la_caixa_quadra_i_l_exercici_de_2025_es_tancat(year):
+    counts = CashCount.objects.order_by("counted_on")
+    assert [count.difference_cents for count in counts] == [0, 0, 0, 0, -500]
+    closed = Period.objects.filter(status="closed").order_by("starts_on")
+    assert (closed.first().starts_on, closed.last().ends_on) == (
+        demo_year.START, datetime.date(2025, 12, 31),
+    )  # fmt: skip
+    entries = AuditEntry.objects.filter(action="margins.period_closed")
+    assert {day(entry.created_at) for entry in entries} == {datetime.date(2026, 1, 31)}
+    assert Period.objects.filter(status="open").count() == 12
+
+
+def test_el_saldo_final_surt_dels_moviments_del_document(year):
+    """16.3. Els cobraments amb targeta del desembre encara són al proveïdor (al trànsit)."""
+    total = sum(balance(account, TODAY) for account in TreasuryAccount.objects.all())
+    collected = Movement.objects.filter(kind__in=["income"]).aggregate(t=Sum("amount_cents"))["t"]
+    federation = Expense.objects.filter(invoice_number__startswith="PROVA-FED").aggregate(
+        total=Sum("amount_cents")
+    )["total"]
+    assert total == (collected or 0) + 827_600 - 1_242_400 - (federation or 0) - 500

@@ -45,10 +45,10 @@ def _euros(cents: int) -> str:
     return f"{sign}{abs(cents) // 100},{abs(cents) % 100:02d}"
 
 
-def _csv(today, rows) -> bytes:
+def _csv(today, rows, *, opening=250_000) -> bytes:
     """Extracte en CSV amb el perfil del banc (`BANK_STATEMENT_CSV_PROFILE`): data, concepte,
     import i saldo, amb «;» i coma decimal."""
-    lines, balance = ["Data;Concepte;Import;Saldo"], 250_000
+    lines, balance = ["Data;Concepte;Import;Saldo"], opening
     for days_ago, concept, cents in rows:
         balance += cents
         day = today - datetime.timedelta(days=days_ago)
