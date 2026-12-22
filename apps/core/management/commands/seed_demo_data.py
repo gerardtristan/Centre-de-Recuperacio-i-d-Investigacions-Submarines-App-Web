@@ -52,6 +52,8 @@ from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
 from apps.equipment import demo_data as equipment_demo
 from apps.equipment import demo_year as equipment_year
+from apps.expenses import demo_year as expenses_year
+from apps.grants import demo_year as grants_year
 from apps.licences import demo_year as licences_year
 from apps.licences import services as licences
 from apps.licences import types as licence_types
@@ -82,6 +84,7 @@ ROLE_ACCOUNTS = [
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
     equipment_year.plan, activities_year.plan,
+    expenses_year.plan, grants_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
