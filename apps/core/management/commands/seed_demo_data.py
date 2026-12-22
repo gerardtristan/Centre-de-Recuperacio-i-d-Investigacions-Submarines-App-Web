@@ -51,14 +51,17 @@ from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
 from apps.equipment import demo_data as equipment_demo
 from apps.licences import demo_year as licences_year
+from apps.licences import demo_year_life as licences_life
 from apps.licences import services as licences
 from apps.licences import types as licence_types
 from apps.licences.models import LicenceType, ValidityRule
 from apps.members import demo_data
 from apps.members import demo_rich as members_rich
 from apps.members import demo_year as members_year
+from apps.members import demo_year_life as members_life
 from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.payments import demo_data as payments_demo
+from apps.payments import demo_year as payments_year
 from apps.treasury import demo_data as treasury_demo
 from apps.treasury import demo_year as treasury_year
 from apps.website import demo_data as website_demo
@@ -79,6 +82,7 @@ ROLE_ACCOUNTS = [
 # Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
+    members_life.plan, licences_life.plan, payments_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
