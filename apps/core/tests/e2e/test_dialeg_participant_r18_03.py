@@ -37,10 +37,11 @@ def test_the_name_opens_the_card_in_a_dialog_and_closing_returns_the_focus(
     _manager, treasurer, outing, _row = _data()
     login_admin(page, live_server.url, treasurer.login)
     page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
-    link = page.get_by_role("link", name="Alumna Prova")
+    link = page.get_by_role("link", name="Alumna Prova", exact=True)
     expect(link).to_be_visible()
-    expect(page.get_by_role("link", name="Convidada Prova")).to_have_count(0)  # un convidat
-    expect(page.get_by_text("Convidada Prova")).to_be_visible()
+    # Una convidada no té fitxa: el nom no és cap enllaç (sí que en té el del pagament a mà).
+    expect(page.get_by_role("link", name="Convidada Prova", exact=True)).to_have_count(0)
+    expect(page.get_by_role("rowheader", name="Convidada Prova")).to_be_visible()
     review("participants-nom-amb-enllac")
 
     link.focus()
