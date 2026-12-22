@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M03-17: càrrega inicial de l'inventari (P-M03-G; CA-M03-17), amb les peces de l'extracte bancari. Seguretat i privacitat: MT13 al servidor a totes les rutes (sense permís, «no trobat»); el fitxer es llegeix en memòria i no es desa; cap columna de notes ni de cost, perquè no hi entrin dades personals ni imports; confirmar és un POST amb CSRF, torna a validar cada fila i queda al registre d'activitat. Amagar un botó no és cap control. #}
+{# T-M03-17: càrrega inicial de l'inventari (P-M03-G; CA-M03-17), amb les peces de l'extracte bancari. Seguretat i privacitat: MT13 al servidor a totes les rutes (sense permís, «no trobat»); el fitxer es llegeix en memòria i no es desa; cap columna de notes ni de cost, perquè no hi entrin dades personals ni imports; confirmar i desfer són POST amb CSRF, tornen a comprovar-ho tot i queden al registre d'activitat; desfer porta el motiu. Amagar un botó no és cap control. #}
 {% block title %}{% translate "Càrrega de l'inventari" %} · C.R.I.S.{% endblock %}
 {% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -8,6 +8,8 @@
   <h1>{% translate "Càrrega de l'inventari" %}</h1>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if error %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha carregat res." %}</strong> {{ error }}</div>{% endif %}
+
+  {% if undo_error %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desfet res." %}</strong> {{ undo_error }}</div>{% endif %}
 
   {% if preview %}
     <h2>{% translate "Previsualització" %}</h2>
@@ -72,6 +74,45 @@
         <a class="boto boto-text" href="{% url 'administration:equipment_inventory' %}">{% translate "Torna a l'inventari" %}</a>
       </div>
     </form>
+
+    <table class="taula">
+      <caption>{% translate "Càrregues fetes, de la més recent a la més antiga. Una càrrega es pot desfer si encara no s'ha assignat, revisat ni canviat cap de les seves peces." %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Carregat el" %}</th>
+          <th scope="col">{% translate "Estat" %}</th>
+          <th scope="col">{% translate "Peces noves" %}</th>
+          <th scope="col">{% translate "Ja hi eren" %}</th>
+          <th scope="col">{% translate "Excloses" %}</th>
+          <th scope="col">{% translate "Desfer" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for batch in batches %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ batch.created_at|date:"d/m/Y H:i" }}</th>
+            <td data-etiqueta="{% translate 'Estat' %}">{% if batch.status == "confirmed" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Feta" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desfeta" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Peces noves' %}">{{ batch.new_count }}</td>
+            <td data-etiqueta="{% translate 'Ja hi eren' %}">{{ batch.duplicate_count }}</td>
+            <td data-etiqueta="{% translate 'Excloses' %}">{{ batch.excluded_count }}</td>
+            <td data-etiqueta="{% translate 'Desfer' %}">
+              {% if batch.status == "confirmed" %}
+                <form class="formulari" method="post" action="{% url 'administration:equipment_load_undo' batch.pk %}">
+                  {% csrf_token %}
+                  <div class="camp">
+                    <label for="motiu-{{ batch.pk }}">{% translate "Motiu per desfer-la" %}</label>
+                    <input type="text" id="motiu-{{ batch.pk }}" name="motiu" maxlength="500" required>
+                  </div>
+                  <button class="boto boto-petit" type="submit">{% translate "Desfés" %}</button>
+                </form>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">{% translate "Encara no s'ha fet cap càrrega." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
 
     <table class="taula">
       <caption>{% translate "Tipus de material que pots posar a la columna «Tipus»" %}</caption>

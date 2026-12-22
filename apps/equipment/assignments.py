@@ -34,6 +34,7 @@ from . import rental_charges
 from .access import require
 from .centres import rate_on
 from .costs import usage_cost_on
+from .inventory import lock_item
 from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
 
@@ -112,7 +113,7 @@ def _create(enrolment, *, by, session, details=None, **fields) -> EquipmentAssig
 @transaction.atomic
 def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssignment:
     enrolment = _confirmed(enrolment, by, session)
-    item = EquipmentItem.objects.select_for_update().get(pk=item.pk)
+    item = lock_item(item.pk)
     if item.status != EquipmentItem.Status.AVAILABLE:
         raise ValidationError(_("Aquesta peça no està disponible."))
     first, last = days_of(enrolment.activity, session)

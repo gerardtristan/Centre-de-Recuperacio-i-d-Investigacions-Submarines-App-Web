@@ -379,6 +379,7 @@ ENTRIES = (
             "administration:equipment_load",  # T-M03-17 (MT13)
             "administration:equipment_load_confirm",
             "administration:equipment_load_template",
+            "administration:equipment_load_undo",
         ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (

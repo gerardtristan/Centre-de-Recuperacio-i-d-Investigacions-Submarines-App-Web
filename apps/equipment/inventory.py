@@ -13,7 +13,7 @@ from apps.core.models import AuditEntry
 
 from .access import INVENTORY, require
 from .measures import clean_measure
-from .models import EquipmentItem
+from .models import EquipmentAssignment, EquipmentItem, EquipmentReview
 
 ITEM_CREATED = "equipment.item_created"
 ITEM_CHANGED = "equipment.item_changed"
@@ -118,6 +118,37 @@ def load_items(items, *, batch, by, reserved=()) -> None:
         audit.record(ITEM_CREATED, actor=by, target=item, details=details)
 
 
+def unload_items(batch) -> int:
+    """Esborra les peces d'una càrrega (`imports.undo`) i en torna el nombre. Si alguna ja s'ha
+    assignat, revisat o canviat, no n'esborra cap. Les bloqueja abans de mirar-ho: una assignació
+    a mitges acaba primer i es veu, i una de nova ja no troba la peça."""
+    items = EquipmentItem.objects.select_for_update().filter(import_batch=batch).order_by("pk")
+    codes = {item.pk: item.code for item in items}
+    changed = AuditEntry.objects.filter(
+        action__in=(ITEM_CHANGED, ITEM_STATUS),
+        target_type=EquipmentItem._meta.label_lower,
+        target_id__in=[str(pk) for pk in codes],
+    )
+    touched = {int(pk) for pk in changed.values_list("target_id", flat=True)}
+    for related in (EquipmentAssignment, EquipmentReview):
+        touched |= set(related.objects.filter(item__in=codes).values_list("item_id", flat=True))
+    if touched:
+        raise ValidationError(
+            _("Aquestes peces ja s'han assignat, revisat o canviat: %(codes)s.")
+            % {"codes": ", ".join(codes[pk] for pk in sorted(touched))}
+        )
+    EquipmentItem.objects.filter(pk__in=codes).delete()
+    return len(codes)
+
+
+def lock_item(pk) -> EquipmentItem:
+    """La peça, bloquejada fins al final de la transacció."""
+    item = EquipmentItem.objects.select_for_update().select_related("type").filter(pk=pk).first()
+    if item is None:
+        raise ValidationError(_("Aquesta peça ja no hi és: s'ha desfet la càrrega que la portava."))
+    return item
+
+
 @transaction.atomic
 def update_item(item, *, by, **changes) -> EquipmentItem:
     """Les dades d'una peça (el codi i el tipus no canvien). Una peça donada de baixa no es toca."""
@@ -125,7 +156,7 @@ def update_item(item, *, by, **changes) -> EquipmentItem:
     unknown = set(changes) - set(EDITABLE)
     if unknown:
         raise TypeError(f"Camps desconeguts: {sorted(unknown)}")
-    item = EquipmentItem.objects.select_for_update().select_related("type").get(pk=item.pk)
+    item = lock_item(item.pk)
     if item.status == S.RETIRED:
         raise ValidationError(_("Una peça donada de baixa no es modifica."))
     before = {name: _audit_value(getattr(item, name)) for name in changes}
@@ -146,7 +177,7 @@ def update_item(item, *, by, **changes) -> EquipmentItem:
 def change_status(item, to_status, *, by, reason="") -> EquipmentItem:
     """RN-M03-04. Donar de baixa porta el motiu; una peça donada de baixa no torna."""
     require(by, INVENTORY)
-    item = EquipmentItem.objects.select_for_update().get(pk=item.pk)
+    item = lock_item(item.pk)
     return _set_status(item, to_status, by=by, reason=reason)
 
 
