@@ -15,8 +15,11 @@ from apps.activities.tests.test_filings import levels, padi_cert  # noqa: F401 (
 from apps.core.models import LegalText, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
+from apps.members.fee_rules import local_today
 from apps.members.models import Member, MemberRequest
 from apps.members.tests.test_admissions import a_person, a_request, a_type
+from apps.members.tests.test_cards import make_member as a_fee_member
+from apps.members.tests.test_instalments_049 import annual
 from apps.members.tests.test_roster import make_member
 from apps.payments.models import DirectDebitRemittance
 from apps.treasury.tests.test_reconciliation import lines
@@ -166,6 +169,21 @@ def test_the_treasurer_sees_the_unpaid_the_bank_lines_and_the_remittances(make_a
     # la xifra és el que la llista de destí ensenya
     listed = admin_client(treasurer).get(unpaid).context["page"].paginator.count
     assert listed == found["socis impagats"][0]
+
+
+def test_the_treasurer_sees_the_candidates_to_unpaid(make_admin):  # noqa: F811
+    """T-DX-344 (ENC-015): la xifra és la dels socis que el filtre de destí ensenya."""
+    treasurer = make_admin(R.TREASURER)
+    assert not any("candidat" in text for text in queue(treasurer))  # a 0 no surt
+    overdue = local_today() - datetime.timedelta(days=40)
+    annual(a_fee_member("Anna", 1301, document="00000001R"), overdue)
+    fees_url = reverse("administration:fees") + "?quota=candidat"
+    assert queue(treasurer)["candidat a impagat"] == (1, fees_url)
+    assert admin_client(treasurer).get(fees_url).context["page"].paginator.count == 1
+    annual(a_fee_member("Berta", 1302, document="00000002W"), overdue)
+    assert queue(treasurer)["candidats a impagat"] == (2, fees_url)
+    # la secretaria té el permís de la pantalla, però la xifra és de la feina del tresorer
+    assert not any("candidat" in text for text in queue(make_admin(R.SECRETARY)))
 
 
 def test_the_secretary_does_not_see_the_treasurer_queue_and_vice_versa(make_admin):  # noqa: F811

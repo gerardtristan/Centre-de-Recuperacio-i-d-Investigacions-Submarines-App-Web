@@ -55,6 +55,7 @@ PROFILES = {
         "events",
         "receipts",
         "returns",
+        "candidates",
         "unpaid",
         "unreconciled",
         "no_invoice",
@@ -89,8 +90,8 @@ def sources() -> dict[str, Source]:
     from apps.activities import filings
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
+    from apps.members import fees, roster
     from apps.members import licences as record_licences
-    from apps.members import roster
     from apps.members.member_requests import RESOLVABLE
     from apps.members.models import Member, MemberRequest
     from apps.payments import payment_admin_views, remittances, return_views, reviews
@@ -166,6 +167,12 @@ def sources() -> dict[str, Source]:
             "administration:payments_returns",
             ngettext_lazy("retornat per decidir", "retornats per decidir", "n"),
             lambda account: return_views.pending_returns().count(),
+        ),
+        "candidates": Source(
+            "administration:fees",
+            ngettext_lazy("candidat a impagat", "candidats a impagat", "n"),
+            fees.unpaid_candidates_count,  # ENC-015: marcar-ho continua sent a mà (P9)
+            f"?quota={fees.CANDIDATE}",
         ),
         "unpaid": Source(
             "administration:members_list",

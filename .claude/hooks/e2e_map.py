@@ -906,6 +906,7 @@ MAP = {
     ),
     "test_inici_cua_de_feina.py": (
         "apps/accounts/work_queue.py",
+        "apps/members/fees.py",
         "templates/accounts/_cua_de_feina.html",
         "templates/accounts/admin_home.html",
     ),
