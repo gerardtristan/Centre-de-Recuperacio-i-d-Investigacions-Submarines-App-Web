@@ -1924,3 +1924,14 @@ noves:
       El recàrrec ja és una dada amb versions (VC-45) i no es pot cobrar res sense el preu de la federació; un ajust a part
       repetiria el mateix valor en dos llocs. C és bona quan arribin els imports, però no abans.
     data: 2026-12-20
+  P-1043:
+    opcions:
+      A: "Ignorar només la CVE-2026-137940 al pip-audit del CI, amb el motiu i la data de revisió al costat, fins que surti la Pillow 13.0.1 o el 05/01/2027."
+      B: "Esperar la Pillow 13.0.1 sense excepció: cap PR no es fusiona mentre no surti."
+      C: "Tornar a la Pillow 12.3.0: desapareix aquesta CVE però en tornen desenes que la 13.0.0 ja corregeix."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      El codi no fa servir mai ImageMath, que és on és l'error, i la 13.0.0 és la versió més segura que hi ha; l'excepció és
+      d'un sol identificador, amb data, i el CI continua fallant per qualsevol altra vulnerabilitat.
+    data: 2026-12-22
