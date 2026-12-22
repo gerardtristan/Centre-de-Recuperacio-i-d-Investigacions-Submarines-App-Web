@@ -51,7 +51,7 @@ Dissenyar i construir, per mòduls prioritzats i validats amb la junta, una plat
 /apps/                         core (base comuna, 00), accounts (comptes), members (socis, 01)
 /templates/                    plantilles de Django
 /static/                       fitxers estàtics; vendor/htmx i vendor/sortablejs servits des del VPS (046, 106)
-/.github/workflows/ci.yml      pipeline: lint, migracions, proves, check --deploy, gitleaks
+/.github/workflows/ci.yml      pipeline: lint, migracions, proves i e2e en paral·lel (127), check --deploy, gitleaks
 ```
 
 ## Documents clau
@@ -77,7 +77,8 @@ pip install -e ".[dev]"
 cp .env.example .env            # i omple-hi els valors (mai dades reals)
 docker compose up -d db         # PostgreSQL local
 python manage.py runserver      # http://localhost:8000
-pytest                          # proves
+pytest                          # proves (amb -n 2, en dos processos; decisió 127)
+python tools/verifica.py        # tot el que passa el CI; CRIS_PROVES_PROCESSOS=1 per a un sol procés
 ruff check . && ruff format --check .   # lint
 ```
 
