@@ -13,6 +13,7 @@ urlpatterns = [
     path("salut/cua/", views.queue_health, name="queue_health"),
     path("fitxers/<uuid:file_id>/", views.private_file, name="private_file"),
     path("service-worker.js", pwa.service_worker, name="service_worker"),  # T-M01-21
+    path("favicon.ico", pwa.favicon, name="favicon"),
     # Enllaços de convidat (T-M00-02): públiques declarades; l'enllaç és la credencial.
     path("convidat/", guest.guest_view, name="guest"),
     path("convidat/enllac-nou/", guest.guest_link_request_view, name="guest_link_request"),

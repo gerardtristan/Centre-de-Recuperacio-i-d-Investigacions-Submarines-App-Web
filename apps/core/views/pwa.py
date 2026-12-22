@@ -26,6 +26,15 @@ def service_worker(request):
 
 @login_not_required
 @require_GET
+def favicon(request):
+    """Resposta buida: les pàgines no declaren cap icona i el navegador la demana pel seu compte a
+    cada una. La pàgina «no trobat» llegeix la sessió: amb la galeta d'abans d'entrar, la resposta
+    esborraria la de la sessió nova (com el service worker, `members/policies.py`)."""
+    return HttpResponse(status=204)
+
+
+@login_not_required
+@require_GET
 def install_help_iphone(request):
     """Com s'instal·la la web a l'iPhone (decisió 041: a l'iPhone només des de Safari, sense
     botiga). Pública i només de text: no llegeix ni mostra cap dada de la sessió."""
