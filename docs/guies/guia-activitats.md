@@ -37,7 +37,7 @@ L'administrador pot canviar aquests permisos.
 3. Per canviar un preu, ves a «Preus nous», posa-hi la data i el motiu, i prem «Desa els preus». Les activitats ja creades conserven el seu preu.
 4. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
 
-A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits.
+A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions.
 
 **Un lloc**
 1. Prem «Lloc nou», escriu-ne el nom i, si vols, les notes, la ubicació i el centre habitual. Prem «Crea el lloc».

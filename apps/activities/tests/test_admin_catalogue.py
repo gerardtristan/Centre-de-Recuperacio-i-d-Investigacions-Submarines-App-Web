@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import catalogue
 from apps.activities.models import (
+    CertificationAgency,
     EnvironmentalProject,
     EnvironmentalSubtype,
     OutingType,
@@ -238,3 +239,35 @@ def test_r18_01b_the_empty_mode_option_says_the_value_of_the_general_setting(cli
     assert mode_selects and not any(">Cap<" in select for select in mode_selects)
     business_settings.change(KEY, "block", manager, "Prova.")
     assert shown().count("El de l'ajust general (Bloqueig)") == OutingType.objects.count() + 1
+
+
+def test_enc_045_agencies_are_added_and_deactivated_on_the_catalogue_page(
+    client_of,
+    manager,
+    make_admin,  # noqa: F811
+):
+    """VC-55: les agències són una llista de negoci, que s'amplia des de l'app amb AC6."""
+    data = {"nou_agencia": "1", "agencia-name": "Agència inventada"}
+    assert client_of(make_admin(R.SECRETARY)).post(LIST, data).status_code == 404
+    assert not CertificationAgency.objects.filter(name="Agència inventada").exists()
+    client = client_of(manager)
+    assert client.post(LIST, data).status_code == 303
+    agency = CertificationAgency.objects.get(name="Agència inventada")
+    assert AuditEntry.objects.filter(
+        action=catalogue.TYPE_CREATED, target_type="activities.certificationagency"
+    ).exists()
+    page = html.unescape(main_of(client.get(LIST).content.decode()))
+    assert "Agències de titulació" in page and "Agència inventada" in page
+    again = client.post(LIST, data)  # repetida: l'error surt al formulari i no es desa res
+    assert again.status_code == 200 and "data-errata" in again.content.decode()
+    assert CertificationAgency.objects.filter(name="Agència inventada").count() == 1
+    off = {"classe": "agencia", "id": agency.pk, "actiu": "0"}
+    assert client.post(LIST, off).status_code == 303
+    agency.refresh_from_db()
+    assert not agency.active
+    # La de destinació de les homologacions no es desactiva: surt el motiu, sense cap error 500.
+    target = catalogue.target_agency()
+    response = client.post(LIST, {**off, "id": target.pk}, follow=True)
+    assert "És l'agència de destinació" in html.unescape(response.content.decode())
+    target.refresh_from_db()
+    assert target.active

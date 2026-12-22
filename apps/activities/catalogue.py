@@ -251,7 +251,8 @@ def update_entry(entry, *, by, request=None, **fields) -> list[str]:
 
 
 def set_active(obj, active: bool, *, by, request=None) -> bool:
-    """Activa o desactiva una fitxa, un tipus, un subtipus o un lloc. Torna si ha canviat."""
+    """Activa o desactiva una fitxa, un tipus, un subtipus, un nivell, una agència o un lloc.
+    Torna si ha canviat."""
     if isinstance(obj, Place):
         permissions.require(by, permissions.PLACES_MANAGE)
     else:
@@ -262,6 +263,14 @@ def set_active(obj, active: bool, *, by, request=None) -> bool:
     )  # fmt: skip
     if not isinstance(obj, kinds):
         raise ValidationError(_("Això no es pot activar ni desactivar."))
+    if (  # VC-55: la destinació és una agència activa
+        not active
+        and isinstance(obj, CertificationAgency)
+        and obj.name == business_settings.get(TARGET_AGENCY_KEY)
+    ):
+        raise ValidationError(
+            _("És l'agència de destinació de les homologacions: canvia-la abans a «Ajustos».")
+        )
     with transaction.atomic():
         locked = type(obj).objects.select_for_update().get(pk=obj.pk)
         if locked.active == bool(active):

@@ -576,6 +576,17 @@ class SubtypeForm(forms.ModelForm):
         super().__init__(data, prefix="subtipus")
 
 
+class AgencyForm(forms.ModelForm):
+    """Agència de titulació nova (ENC-045; VC-55; AC6)."""
+
+    class Meta:
+        model = CertificationAgency
+        fields = ("name",)
+
+    def __init__(self, data=None):
+        super().__init__(data, prefix="agencia")
+
+
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = EnvironmentalProject

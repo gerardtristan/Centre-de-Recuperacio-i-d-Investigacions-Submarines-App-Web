@@ -66,6 +66,15 @@ def test_vc_55_the_target_must_be_an_active_agency(manager):
         catalogue.check_target_agency("PADI")
 
 
+def test_enc_045_the_target_agency_cannot_be_deactivated(manager):
+    """VC-55: la destinació és una agència activa. Desactivada, cap homologació oberta no es
+    podria acabar."""
+    fecdas = catalogue.target_agency()
+    with pytest.raises(ValidationError, match="agència de destinació"):
+        catalogue.set_active(fecdas, False, by=manager)
+    assert catalogue.target_agency() == fecdas
+
+
 def test_vc_55_agencies_are_kept_by_ac6_and_never_deleted_with_certifications(
     manager,
     make_admin,  # noqa: F811

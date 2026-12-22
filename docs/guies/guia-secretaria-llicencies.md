@@ -10,6 +10,7 @@
 | Què (configuració inicial) | Qui |
 |---|---|
 | Veure el llistat | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Registrar la llicència que algú ja té | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
 | Tramitar, confirmar i cancel·lar | Secretaria, Administrador i President |
 | Registrar un pagament a mà i fer una devolució | Tresorer |
 | Canviar els preus | Tresorer, Administrador i President |
@@ -93,7 +94,12 @@ Són les que no tenen data de caducitat confirmada, com les que venien de Cluber
 ## 7. «Ja en tinc una»
 Si una persona ja té la llicència d'una altra banda, la registra ella mateixa a «La meva llicència», a l'apartat «Ja en tinc una», amb «Registra-la». Hi posa el número, el tipus i la data de caducitat. No es cobra ni es tramita.
 
-La secretaria encara no ho pot fer en nom d'una altra persona: no hi ha cap pantalla [A validar: secretaria, si la vol].
+**En nom d'una altra persona:**
+1. A «Llistat», prem «Registra la llicència que algú ja té».
+2. Escriu almenys 3 lletres del nom, o el número de soci, i tria la persona de la llista.
+3. Omple el tipus, el número i la data de caducitat, i prem «Registra la llicència».
+
+La llicència surt vigent al llistat i, si no dius res més, comença avui. Si la persona ja en té una del mateix tipus sense data, no se'n registra cap altra: posa la data a la que ja hi ha, a «Per confirmar».
 
 ## 8. La pàgina pública per a no socis
 **Encara no actiu.** La pàgina és feta però apagada fins que la junta ho decideixi; mentrestant no existeix per a ningú de fora. També està apagada la llicència d'un dia.

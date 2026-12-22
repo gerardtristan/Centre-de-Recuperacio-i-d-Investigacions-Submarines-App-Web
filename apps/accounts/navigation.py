@@ -272,6 +272,7 @@ ENTRIES = (
             "administration:licences_file",
             "administration:licences_export",
             "administration:licences_cancel",  # ENC-007
+            "administration:licences_declare",  # ENC-045 (LC3)
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
     (

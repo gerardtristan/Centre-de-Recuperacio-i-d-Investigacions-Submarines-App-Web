@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M02-05b i 05c: catàlegs de cursos i d'especialitats, tipus de sortida, subtipus i projectes (AC6; RN-M02-01 i 29; CA-M02-03). El servidor comprova AC6 a cada acció. Preus d'avui de cada fitxa; el detall, els preus nous amb data i l'historial són a la fitxa. Una fitxa no s'esborra: es desactiva. #}
+{# T-M02-05b i 05c: catàlegs de cursos i d'especialitats, tipus de sortida, subtipus, projectes i, des de l'ENC-045, agències de titulació (AC6; RN-M02-01 i 29; CA-M02-03; VC-55). El servidor comprova AC6 a cada acció. Preus d'avui de cada fitxa; el detall, els preus nous amb data i l'historial són a la fitxa. Una fitxa no s'esborra: es desactiva. #}
 {% block title %}{% translate "Catàleg de cursos" %} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -111,6 +111,35 @@
     {% csrf_token %}
     {% with form=forms.subtipus %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
     <div class="accions"><button class="boto" type="submit" name="nou_subtipus" value="1">{% translate "Crea el subtipus" %}</button></div>
+  </form>
+
+  <h2 id="agencies">{% translate "Agències de titulació" %}</h2>
+  <p class="text-2">{% translate "Les que es poden triar en crear un nivell i en carregar una titulació. Una de desactivada ja no surt; les titulacions que la tenen no canvien." %}</p>
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Agències de titulació" %}</caption>
+    <thead><tr><th scope="col">{% translate "Agència" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
+    <tbody>
+      {% for agency in agencies %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ agency.name }}</th>
+          <td data-etiqueta="{% translate 'Estat' %}">
+            <form method="post" class="accions">
+              {% csrf_token %}<input type="hidden" name="classe" value="agencia"><input type="hidden" name="id" value="{{ agency.pk }}">
+              {% include "activities/_place_status.html" with place=agency %}
+              {% if agency.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ agency.name }}</span></button>
+              {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ agency.name }}</span></button>{% endif %}
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2">{% translate "Encara no hi ha cap agència." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form class="formulari" method="post" action="#agencies" novalidate>
+    {% csrf_token %}
+    {% with form=forms.agencia %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+    <div class="accions"><button class="boto" type="submit" name="nou_agencia" value="1">{% translate "Crea l'agència" %}</button></div>
   </form>
 
   <h2 id="nivells">{% translate "Nivells de titulació" %}</h2>
