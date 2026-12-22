@@ -446,6 +446,12 @@ MAP = {
         "apps/equipment/centres.py",
         "templates/equipment/centre*.html",
     ),
+    "test_material_tipic.py": (
+        "apps/equipment/views_typical.py",
+        "apps/equipment/typical.py",
+        "apps/equipment/needs.py",
+        "templates/equipment/typical*.html",
+    ),
     "test_passar_llista.py": (
         "apps/activities/views/attendance.py",
         "apps/activities/admin_urls.py",
