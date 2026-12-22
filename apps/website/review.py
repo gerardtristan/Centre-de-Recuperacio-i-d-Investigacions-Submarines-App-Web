@@ -13,7 +13,7 @@ from apps.activities import public as activities
 
 from . import blocks as catalog
 from . import media, pages
-from .models import MediaAsset, Page
+from .models import MediaAsset, Page, Redirect
 from .routes import route_taken
 
 MD_LINK = re.compile(r"\]\((/[^)\s]*)\)")
@@ -34,11 +34,16 @@ def _internal_links(blocks) -> list[str]:
 
 
 def _broken(path: str) -> bool:
-    """Una pàgina interna que no és cap pàgina publicada ni cap pantalla de la plataforma."""
+    """Una pàgina interna que no és cap pàgina publicada (ni la seva adreça antiga) ni cap pantalla
+    de la plataforma."""
     first = path.strip("/").split("/")[0]
     if not first or route_taken(first):
         return False
-    return not Page.objects.filter(slug=first, status=Page.Status.PUBLISHED).exists()
+    live = Page.Status.PUBLISHED
+    return not (
+        Page.objects.filter(slug=first, status=live).exists()
+        or Redirect.objects.filter(from_path=f"/{first}/", page__status=live).exists()
+    )
 
 
 def review(page, blocks) -> list[str]:

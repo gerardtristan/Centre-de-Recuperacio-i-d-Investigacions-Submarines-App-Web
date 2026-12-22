@@ -30,6 +30,7 @@ urlpatterns = [
     # T-M07-06b (WP1): vista prèvia, desat automàtic, compartir, publicar i tornar a una versió.
     path("web/pagines/<int:pk>/previa/", editor_live.preview_view, name="website_page_preview"),
     path("web/pagines/<int:pk>/desa/", editor_live.autosave_view, name="website_page_autosave"),
+    path("web/pagines/<int:pk>/dades/", editor_live.details_view, name="website_page_details"),
     path("web/pagines/<int:pk>/comparteix/", editor_live.share_view, name="website_page_share"),
     path("web/pagines/<int:pk>/publica/", editor_live.publish_view, name="website_page_publish"),
     path(

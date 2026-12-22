@@ -16,8 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import editor, pages
 from . import render as renderer
+from .editor_views import DetailsForm, revision_of, save_block
 from .editor_views import _editor as render_editor
-from .editor_views import revision_of, save_block
 from .models import Page, PageVersion
 
 EDITOR = "administration:website_page_editor"
@@ -62,6 +62,21 @@ def autosave_view(request, pk):
     # `revision` és None si algú altre havia desat abans: la pantalla ha de tornar a carregar
     # abans de fer cap altra acció sobre la llista.
     return JsonResponse({"base": base, "revision": revision, "others": others})
+
+
+@never_cache
+@require_POST
+def details_view(request, pk):
+    """ENC-030 (b): el títol i l'adreça d'una pàgina ja creada (RN-M07-18, CA-M07-19)."""
+    page = _page(request, pk)
+    if page.status == Page.Status.PUBLISHED:
+        pages.require_publish(request.user, page)
+    form = DetailsForm(request.POST, instance=page, prefix="pagina")
+    if not form.is_valid():
+        return render_editor(request, _page(request, pk), details=form, status=400)
+    page, _warnings = pages.save_page(_page(request, pk), actor=request.user, **form.cleaned_data)
+    messages.success(request, _("Títol i adreça desats."))
+    return redirect(EDITOR, page.pk)
 
 
 @never_cache

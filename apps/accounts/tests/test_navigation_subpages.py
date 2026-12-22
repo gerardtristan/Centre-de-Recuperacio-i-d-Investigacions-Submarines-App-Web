@@ -26,6 +26,7 @@ STANDALONE = {
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
     "administration:website_page_autosave",
+    "administration:website_page_details",  # ENC-030 (b)
     "administration:website_page_share",
     "administration:website_page_publish",
     "administration:website_page_request_review",  # T-M07-26, POST de l'editor

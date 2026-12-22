@@ -263,3 +263,36 @@ def test_t_m07_40_image_and_gallery_blocks_show_the_photo_credit(
     for img in page.locator("figure img").all():
         page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle())
     review("web-credits-imatge-galeria")
+
+
+def test_enc_030_the_title_and_address_of_a_published_page_change(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-030 (b): una adreça repetida es rebutja; amb una de nova, l'antiga hi porta."""
+    from apps.website import pages
+
+    president = make_admin("presidencia.prova", "president")
+    text = [{"kind": "text", "title": "Benvinguts", "body": "Text inventat."}]
+    for slug, title in (("sortides-inventada", "Sortides"), ("cursos-inventats", "Cursos")):
+        web = pages.save_page(None, actor=president, slug=slug, title=title)[0]
+        pages.publish_page(web, text, president)
+    web = Page.objects.get(slug="sortides-inventada")
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    details = page.get_by_role("region", name="Títol i adreça")
+    details.get_by_label("Títol", exact=True).fill("Sortides de mar (inventada)")
+    details.get_by_label("Adreça").fill("cursos-inventats")
+    page_checks.expect(400, reverse("administration:website_page_details", args=[web.pk]))
+    details.get_by_role("button", name="Desa el títol i l'adreça").click()
+    details = page.get_by_role("region", name="Títol i adreça")
+    expect(details.locator(".camp").get_by_text("Ja hi ha una pàgina")).to_be_visible()
+    details.scroll_into_view_if_needed()
+    review("editor-adreca-repetida")
+    details.get_by_label("Adreça").fill("sortides-de-mar")
+    details.get_by_role("button", name="Desa el títol i l'adreça").click()
+    expect(page.get_by_text("Títol i adreça desats.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Editor: Sortides de mar (inventada)")).to_be_visible()
+    review("editor-adreca")
+    page.goto(f"{live_server.url}/sortides-inventada/")
+    page.wait_for_url("**/sortides-de-mar/")
+    expect(page.get_by_role("heading", name="Sortides de mar (inventada)").first).to_be_visible()

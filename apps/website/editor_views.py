@@ -9,6 +9,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -21,6 +22,12 @@ from .editor_forms import GROUPS, KINDS, BlockForm, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"])
+DetailsForm = forms.modelform_factory(  # ENC-030 (b)
+    Page,
+    fields=["title", "slug"],
+    help_texts={"slug": gettext_lazy("La part final de l'adreça: minúscules, xifres i guions.")},
+    error_messages={"slug": {"unique": gettext_lazy("Ja hi ha una pàgina amb aquesta adreça.")}},
+)
 
 
 @never_cache
@@ -52,7 +59,7 @@ def pages_view(request):
     return render(request, "website/admin/pages.html", context)
 
 
-def _editor(request, page, *, form=None, selected=None, status=200):
+def _editor(request, page, *, form=None, selected=None, status=200, details=None):
     blocks, revision = pages.draft_state(page)
     if selected is None:
         bloc = request.GET.get("bloc", "")
@@ -69,8 +76,12 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         form = BlockForm(target["kind"], block=target)
     label = f"{KINDS['shared']}: {names.get(chosen.get('shared'), '')}" if is_shared else (
         KINDS[chosen["kind"]] if chosen else "")  # fmt: skip
+    can_publish = pages.can_publish(request.user, page)
+    if details is None and (can_publish or page.status != Page.Status.PUBLISHED):
+        details = DetailsForm(instance=page, prefix="pagina")
     context = {
         "page": page,
+        "details": details,
         "items": [
             (
                 i,
@@ -100,7 +111,7 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "review": review.review(page, blocks),
         "revision": revision,
         # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
-        "can_publish": pages.can_publish(request.user, page),
+        "can_publish": can_publish,
         "review_flow": pages.review_flow(),
         "in_review": pages.in_review(page),
     }
