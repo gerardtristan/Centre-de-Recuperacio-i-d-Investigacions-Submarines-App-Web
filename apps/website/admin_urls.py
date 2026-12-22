@@ -37,7 +37,7 @@ urlpatterns = [
         editor_live.request_review_view,
         name="website_page_request_review",
     ),
-    # T-M07-20a (WP1, fa de WP9 i WP10): patrons i blocs compartits des de l'editor.
+    # T-M07-20a: patrons (WP10) i blocs compartits (WP9, P-1202) des de l'editor (WP1a).
     path(
         "web/pagines/<int:pk>/biblioteca/", library_views.library_view, name="website_page_library"
     ),
