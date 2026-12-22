@@ -14,6 +14,8 @@ urlpatterns = [
         "llicencies/<int:licence_id>/confirma/", confirm_views.confirm_view, name="licences_confirm"
     ),  # fmt: skip
     path("llicencies/", views.list_view, name="licences"),
+    # ENC-012 (T-M06-14; LC11): el pas únic dels registres de la fitxa del 01.
+    path("llicencies/pas-de-la-fitxa/", confirm_views.import_m01_view, name="licences_import_m01"),
     path("llicencies/exporta/", views.export_view, name="licences_export"),
     path("llicencies/preus/", views.prices_view, name="licences_prices"),
     path("llicencies/<int:licence_id>/tramita/", views.file_view, name="licences_file"),

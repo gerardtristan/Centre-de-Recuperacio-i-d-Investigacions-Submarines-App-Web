@@ -1,0 +1,46 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-012 (T-M06-14; P-M06-H; CA-M06-14; LC11): el pas únic dels registres de llicència de la fitxa del soci (01) a llicències del 06. La prova no escriu res; «Passa-les» i «Desfés» porten motiu, que queda al registre d'activitat. Seguretat: només LC11 (l'administrador, a l'àrea amb doble factor), comprovat a la vista i al servei; POST amb CSRF. Minimització: només comptadors i els noms dels tipus que el 06 no coneix, cap nom de persona. Amb dades reals, només a producció i amb el sí del propietari. #}
+{% block title %}{% translate "Passa els registres de la fitxa a llicències" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Llicències" %}</p>
+    <h1>{% translate "Passa els registres de la fitxa a llicències" %}</h1>
+  </header>
+  <p class="text-2">{% translate "Les llicències apuntades a la fitxa del soci (o que vénen de Cluber) no compten per als requisits de les activitats fins que passen a llicències. Aquesta prova no canvia res: diu què passaria." %}</p>
+  {% for message in messages %}
+    <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+  {% endfor %}
+  <ul class="deposito-comptadors" aria-label="{% translate 'Resultat de la prova' %}">
+    {% for label, total in counts %}<li><b>{{ total }}</b><span>{{ label }}</span></li>{% endfor %}
+  </ul>
+  {% if unknown %}
+    <div class="avis avis-avis" role="note"><strong>{% translate "Tipus que no existeixen a llicències" %}</strong>{% for name, total in unknown %}«{{ name }}» ({{ total }}){% if not forloop.last %}, {% else %}. {% endif %}{% endfor %}{% translate "Aquests registres no passen. Crea el tipus a «Tipus i preus de llicència» amb el mateix nom, o corregeix el registre a la fitxa, i torna a fer la prova." %}</div>
+  {% endif %}
+  {% if pending %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      <p class="text-2">{% blocktranslate count total=pending %}Passarà {{ total }} registre a llicència vigent. Els que no tenen caducitat queden «pendents de confirmar».{% plural %}Passaran {{ total }} registres a llicències vigents. Els que no tenen caducitat queden «pendents de confirmar».{% endblocktranslate %}</p>
+      {% include "accounts/_camp.html" with field=form.motiu %}
+      <input type="hidden" name="confirma" value="1">
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Sí, passa-les a llicències" %}</button></div>
+    </form>
+  {% else %}
+    <p class="text-2">{% translate "No hi ha cap registre nou per passar." %}</p>
+  {% endif %}
+  {% if latest %}
+    <section aria-labelledby="desfes-titol">
+      <h2 id="desfes-titol">{% translate "Desfés l'últim pas" %}</h2>
+      <p class="text-2">{% blocktranslate with date=latest.confirmed_at|date:"d/m/Y H:i" count total=latest.new_count %}Pas del {{ date }}: {{ total }} llicència. Només es desfà si no ha canviat des de llavors; els registres de la fitxa es queden.{% plural %}Pas del {{ date }}: {{ total }} llicències. Només es desfà si cap no ha canviat des de llavors; els registres de la fitxa es queden.{% endblocktranslate %}</p>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" with form=undo_form %}
+        {% include "accounts/_camp.html" with field=undo_form.motiu %}
+        <input type="hidden" name="desfes" value="{{ latest.pk }}">
+        <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Desfés el pas" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a></p>
+{% endblock %}

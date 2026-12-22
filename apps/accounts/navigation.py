@@ -255,7 +255,7 @@ ENTRIES = (
     (
         "administration:licence_bulk_confirm",
         _("Llicències per confirmar (fitxa)"),
-        (),
+        ("administration:licences_import_m01",),  # ENC-012: el pas dels registres de la fitxa
     ),
     (
         "administration:licences",

@@ -71,7 +71,7 @@ def test_ca_m06_32_fifteen_of_twenty_confirmed_in_bulk_get_reminders_and_reach_t
     for member in members:
         LicenceRecord.objects.create(member=member, licence_type=annual.name,
                                      issued_on=D(2026, 1, 10), source="cluber")  # fmt: skip
-    imports.confirm(make_admin(R.ADMINISTRATOR))
+    imports.confirm(make_admin(R.ADMINISTRATOR), reason="Prova inventada")
     for event in Event.objects.filter(name=events.LICENCE_ISSUED):
         events.deliver(event.pk)
     licences = list(Licence.objects.order_by("pk"))
