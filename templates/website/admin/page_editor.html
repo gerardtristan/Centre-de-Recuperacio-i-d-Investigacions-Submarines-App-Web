@@ -121,6 +121,20 @@
     </form>
   </section>
   </div>
+  <section class="targeta" aria-labelledby="titol-dades">
+    <h2 id="titol-dades">{% translate "Títol i adreça" %}</h2>
+    {% if details %}
+      <p class="ajuda">{% if page.status == "published" %}{% translate "La pàgina és publicada: el canvi es veu de seguida, sense tornar-la a publicar. Si canvies l'adreça, l'antiga porta a la nova." %}{% else %}{% translate "El canvi es veurà quan es publiqui la pàgina." %}{% endif %}</p>
+      <form class="formulari" method="post" action="{% url 'administration:website_page_details' page.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" with form=details %}
+        {% for field in details %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa el títol i l'adreça" %}</button></div>
+      </form>
+    {% else %}
+      <p class="text-2">{% translate "La pàgina és publicada: el títol i l'adreça només els canvia qui la pot publicar." %}</p>
+    {% endif %}
+  </section>
   <section class="targeta" aria-labelledby="titol-compartir">
     <h2 id="titol-compartir">{% translate "En compartir" %}</h2>
     <article>

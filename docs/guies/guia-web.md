@@ -48,6 +48,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 
 ## 6. Vista prèvia i compartir
 - **Vista prèvia:** l'esborrany tal com quedarà. Només la veus tu, amb la sessió oberta. Prem un bloc de la vista prèvia per editar-lo. **Mostra-la en fosc** (o **en clar**) canvia el tema.
+- **Títol i adreça:** canvia'ls i prem **Desa el títol i l'adreça**. Si la pàgina és publicada, el canvi es veu de seguida i només el pot fer qui la pot publicar; l'adreça antiga porta a la nova, i els enllaços que ja circulen continuen funcionant. No es pot fer servir l'adreça d'una altra pàgina ni la d'una pantalla de la plataforma.
 - **En compartir:** com es veurà la pàgina quan algú la comparteixi. Omple **Títol per compartir** (fins a 60 caràcters es veu sencer) i **Descripció per compartir** (fins a 150), i prem **Desa les dades per compartir**. Si són més llargs, surt un avís, però es desa igual.
 
 ## 7. Revisar i publicar
