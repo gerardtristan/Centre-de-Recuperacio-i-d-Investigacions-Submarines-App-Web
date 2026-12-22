@@ -24,7 +24,15 @@ from apps.core.models import Role
 from apps.core.permission_catalog import CATALOG
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_access import PUBLIC_ROUTES, _routes
-from apps.payments import mandates, refunds, remittances, returns, reviews, sepa_xml
+from apps.payments import (
+    mandates,
+    manual_corrections,
+    refunds,
+    remittances,
+    returns,
+    reviews,
+    sepa_xml,
+)
 from apps.treasury import reconciliation, services, settlements, structure, structure_views
 from apps.treasury.tests.test_views import client_for
 
@@ -77,6 +85,8 @@ ADMIN_ROUTES = {
     # ENC-002: els serveis del 02 i del 06 demanen, a més, AC18 i LC7 (proves de cada mòdul).
     "administration:payments_refund": {"GET": {w(B5)}, "POST": {w(B5)}},
     "administration:payments_refunds": {"GET": {w(B5)}},
+    # ENC-017 (P-333): amb l'interruptor apagat, «no trobat» per a tothom; una quota demana P10.
+    "administration:payments_manual_revert": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:payments_refund_decision": {"GET": {w(B5)}, "POST": {w(B5)}},
     "administration:payments_mandates": {"GET": {r(A4)}},
     "administration:payments_mandate_revoke": {"GET": {w(A6)}, "POST": {w(A6)}},
@@ -279,6 +289,10 @@ SERVICE_CHECKS = {
         lambda by: reviews.link_event(None, None, reason="x", method="card", by=by),
     ),
     reviews.discard_event: (B6, lambda by: reviews.discard_event(None, reason="x", by=by)),
+    manual_corrections.revert: (
+        M14,
+        lambda by: manual_corrections.revert(None, reason="x", by=by),
+    ),
 }
 
 # Serveis sense permís de rol propi, i per què.
@@ -319,6 +333,7 @@ UNCHECKED = {
     reviews.can_record_paid: "consulta (`close` la crida abans de «Pagat»)",
     reviews.open_charge_reviews: "consulta (la vista demana B6)",
     reviews.event_actions_enabled: "consulta (interruptor de la P-935)",
+    manual_corrections.enabled: "consulta (interruptor de la P-333)",
     reviews.open_events: "consulta (la vista demana B6)",
     returns.check_codes: "validació: la crida `business_settings.change`, amb el seu permís",
     returns.send_alternative: "correu: `register_return` (B4) o la targeta guardada (sistema)",
@@ -347,6 +362,7 @@ MONEY_MODULES = [
     returns,
     mandates,
     reviews,
+    manual_corrections,
 ]
 
 

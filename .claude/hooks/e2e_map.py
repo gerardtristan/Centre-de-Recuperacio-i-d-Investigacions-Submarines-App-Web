@@ -765,6 +765,12 @@ MAP = {
         "templates/payments/refund*.html",
         "templates/payments/payments.html",
     ),
+    "test_anulla_pagament_a_ma_enc017.py": (
+        "apps/payments/manual_corrections.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/payments/manual_revert.html",
+        "templates/payments/payments.html",
+    ),
     "test_devolucions_descarta_dx340.py": (
         "apps/payments/refund_views.py",
         "templates/payments/refund_decision.html",

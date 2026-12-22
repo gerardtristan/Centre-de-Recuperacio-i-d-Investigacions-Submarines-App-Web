@@ -16,6 +16,7 @@
 
 from django import forms
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import OuterRef, Subquery
 from django.http import Http404
@@ -30,7 +31,7 @@ from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.members.roster import FEES
 
-from . import providers, refunds, reviews
+from . import manual_corrections, providers, refunds, reviews
 from .attempts import MAY_BE_CHARGED
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
@@ -138,6 +139,22 @@ def payments_view(request):
     for row in charge_reviews:
         row["manual"] = manual(row["charge"])
 
+    corrections = manual_corrections.enabled()  # ENC-017 (P-333, D2): apagat
+
+    def revert(attempt):
+        """ENC-017: «Anul·la el pagament a mà» d'un intent a mà pagat; la ruta ho torna a
+        comprovar tot."""
+        charge = attempt.charge
+        return bool(
+            corrections
+            and can_manual
+            and attempt.method == PaymentAttempt.Method.MANUAL
+            and _paid(attempt)
+            and charge.person_id != request.user.person_id
+            and has_perm(request.user, MANUAL_PAYMENT, charge, write=True, permissions=perms)
+            and (with_fees or getattr(charge, "annual_fee", None) is None)
+        )
+
     form = AttemptFilterForm(request.GET or None)
     status = form.cleaned_data["estat"] if form.is_valid() else ""
     listed = attempts.filter(status=status) if status else attempts
@@ -158,7 +175,12 @@ def payments_view(request):
         "form": form,
         "page": page,
         "rows": [
-            {**_row(a, names), "manual": manual(a.charge, a), "refund": can_refund and _paid(a)}
+            {
+                **_row(a, names),
+                "manual": manual(a.charge, a),
+                "refund": can_refund and _paid(a),
+                "revert": revert(a),
+            }
             for a in page
         ],
         "actions": can_close or can_manual or can_refund,
@@ -400,3 +422,59 @@ def event_review_view(request, event_id):
     context = {"row": _event_row(event), "link": link, "discard": discard, "can_link": can_link}
     context["form"] = discard if action == "descarta" else link  # el resum d'errors (Errata)
     return render(request, "payments/event_review.html", context)
+
+
+class ManualRevertForm(forms.Form):
+    reason = forms.CharField(
+        label=_("Motiu"),
+        max_length=reviews.MAX_NOTE,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=_(
+            "Quin error es corregeix. Queda al registre d'activitat i al rebut anul·lat. No hi "
+            "posis dades personals: el número de càrrec ja identifica el cas."
+        ),
+        error_messages={"required": _("Cal un motiu per anul·lar el pagament.")},
+    )
+
+
+@never_cache
+@permission_required(MANUAL_PAYMENT, write=True)
+@require_http_methods(["GET", "POST"])
+def manual_revert_view(request, payment_id):
+    """ENC-017 (P-333 A): anul·lar amb motiu un pagament registrat a mà per error. Interruptor
+    apagat, un pagament que no és a mà o una quota sense P10: «no trobat». El servei torna a
+    comprovar M14 amb el càrrec, el motiu, l'estat i que no estigui ja anul·lat."""
+    if not manual_corrections.enabled():
+        raise Http404
+    payment = get_object_or_404(
+        Payment.objects.select_related("charge__person", "charge__annual_fee"),
+        pk=payment_id,
+        method=Payment.Method.MANUAL,
+    )
+    charge = payment.charge
+    if getattr(charge, "annual_fee", None) is not None:
+        require_perm(request, FEES)  # com el registre a mà d'una quota
+    form = ManualRevertForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            manual_corrections.revert(payment, reason=form.cleaned_data["reason"], by=request.user)
+        except ValidationError as error:
+            form.add_error(None, " ".join(error.messages))
+        else:
+            messages.success(
+                request,
+                gettext(
+                    "Pagament anul·lat: el càrrec torna a estar pendent, l'ingrés té el seu "
+                    "contramoviment i el rebut queda anul·lat."
+                ),
+            )
+            return redirect("administration:payments_list")
+    context = {
+        "payment": payment,
+        "charge": charge,
+        "payer": charge.person if has_perm(request.user, NAMES) else None,
+        "amount": euros(payment.amount_cents),
+        "open": charge.status == Charge.Status.PAID and not hasattr(payment, "cancellation"),
+        "form": form,
+    }
+    return render(request, "payments/manual_revert.html", context)
