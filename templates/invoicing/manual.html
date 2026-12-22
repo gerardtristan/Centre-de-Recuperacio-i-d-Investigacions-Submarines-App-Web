@@ -1,0 +1,32 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-009 (f), D-46 i P-M09-F pas 3: factura manual a una empresa o entitat (MG9). Apagada amb la facturació (`billing.enabled_charge_kinds` buit; P-02 i P-47): llavors només l'avís, cap formulari, i el POST respon «no trobat». Seguretat, al servidor: sense MG9, «no trobat»; el servei torna a comprovar el permís, l'interruptor i les línies. El PDF no s'obre d'aquí (P-592). #}
+{% block title %}{% translate "Factura manual" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Factures" %}</p>
+    <h1>{% translate "Factura manual" %}</h1>
+    <p class="text-2">{% translate "Una factura a una empresa o entitat, per exemple d'un patrocini. El número, el PDF i el QR els dona el servei de facturació." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% if not enabled %}
+    <div class="avis avis-avis" role="note">{% translate "La facturació no està activada: el club encara no ha decidit quan començar a facturar. Mentrestant, no es pot emetre cap factura." %}</div>
+  {% else %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      {{ lines.management_form }}
+      {% for line in lines %}
+        <fieldset>
+          <legend>{% blocktranslate with n=forloop.counter %}Línia {{ n }}{% endblocktranslate %}</legend>
+          {% if line.non_field_errors %}<div class="avis avis-error" role="alert">{{ line.non_field_errors.0 }}</div>{% endif %}
+          {% for field in line %}{% include "accounts/_camp.html" %}{% endfor %}
+        </fieldset>
+      {% endfor %}
+      <p class="text-2">{% translate "Les línies buides no compten. L'IVA és 0 fins que la gestoria ho decideixi." %}</p>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Emet la factura" %}</button></div>
+    </form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:invoice_rectifications' %}">{% translate "Rectificatives de les devolucions" %}</a></p>
+{% endblock %}

@@ -35,7 +35,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.invitations import has_active_personal_account
-from apps.core import audit, consents, guest_links, persons
+from apps.core import audit, consents, guest_links, mail, persons
 from apps.core.models import Consent, Person
 from apps.members import services as members
 
@@ -134,6 +134,6 @@ def enrol_existing(activity, person_pk, *, by, request=None) -> Enrolment:
         row = enrolments.enrol(
             activity, person, channel=Enrolment.Channel.DESK, actor=by, request=request
         )
-        if row.charge_id and person.contact_email and not has_active_personal_account(person):
+        if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
     return row

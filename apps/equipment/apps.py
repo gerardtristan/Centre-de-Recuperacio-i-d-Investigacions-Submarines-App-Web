@@ -63,6 +63,21 @@ class EquipmentConfig(AppConfig):
             dispatch_uid="equipment.closing.activity",
         )
 
+        # ENC-021: l'exportació i l'esborrat RGPD del material (L-M03-07).
+        from apps.core import privacy as core_privacy
+
+        from . import privacy
+
+        core_privacy.register(
+            "material",
+            core_privacy.Module(
+                export=privacy.export_personal_data,
+                anonymise=privacy.anonymise,
+                audit_targets=privacy.audit_targets,
+                notes=privacy.admin_notes,
+            ),
+        )
+
         # ENC-018: els textos dels correus, editables a Configuració → Ajustos (T-M00-08).
         from apps.core import texts
 
