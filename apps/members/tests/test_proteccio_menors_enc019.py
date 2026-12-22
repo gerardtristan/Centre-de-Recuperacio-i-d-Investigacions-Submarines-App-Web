@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from django.apps import apps as django_apps
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 
@@ -26,7 +27,7 @@ from apps.core.models import Charge, Consent, OutgoingEmail, PrivateFile, Role
 from apps.core.permission_catalog import CATALOG
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.tests.test_join_041 import GUARDIAN_EMAIL, UNDER14, approved_minor, member_of
-from apps.members.tests.test_roster import DETAIL, admin_client
+from apps.members.tests.test_roster import DETAIL, admin_client, make_member
 from apps.website.models import MediaAsset
 from conftest import PASSWORD
 
@@ -107,6 +108,69 @@ def test_8_4_enc019_the_answer_to_an_in_person_erasure_goes_to_the_guardian(mino
     request = erasure.register_in_person(minor, by=make_admin(R.SECRETARY), guardian_checked=True)
     erasure.reject(request, by=make_admin(R.ADMINISTRATOR), reason="Prova inventada")
     assert sent_to(erasure.REJECTED_EMAIL) == [GUARDIAN_EMAIL]
+
+
+# Un soci importat de Cluber no té cap alta (`MemberRequest`): la regla és la mateixa. Sense el
+# correu del representant (T-M01-44, procediment de la secretaria), no s'envia res al menor.
+IMPORTED_UNDER14 = datetime.date.fromisoformat(UNDER14)
+IMPORTED_ADULT = datetime.date(1985, 3, 9)
+IMPORTED_EMAIL = "importat@example.org"
+
+
+def _imported(birth_date, number=902):
+    return make_member(number, "Nil", "Importat", birth_date=birth_date,
+                       contact_email=IMPORTED_EMAIL).person  # fmt: skip
+
+
+def _pay_link(person, make_admin):  # noqa: F811
+    admin = make_admin(R.ADMINISTRATOR)
+    department = charges.create_department("Cursos", by=admin)
+    charge = charges.create_charge(
+        person, kind=Charge.Kind.ENROLMENT, amount_cents=1000, concept="Bateig",
+        origin="activities", department=department, by=admin,
+    )  # fmt: skip
+    return guest_links.create(person, charge, by=audit.system("activities-guest-enrolment"))
+
+
+def _erasure_answer(person, make_admin):  # noqa: F811
+    if erasure.is_under_14(person):
+        request = erasure.register_in_person(
+            person, by=make_admin(R.SECRETARY), guardian_checked=True
+        )
+    else:
+        request, _created = erasure.request_erasure(person, by=make_admin(R.SECRETARY))
+    erasure.reject(request, by=make_admin(R.ADMINISTRATOR), reason="Prova inventada")
+
+
+def test_8_1_enc019_an_imported_under_14_without_guardian_gets_no_pay_link(make_admin):  # noqa: F811
+    person = _imported(IMPORTED_UNDER14)
+    with pytest.raises(ValidationError):
+        _pay_link(person, make_admin)
+    assert sent_to(guest_links.EMAIL_TEMPLATE) == []
+
+
+def test_8_4_enc019_an_imported_under_14_without_guardian_gets_no_erasure_answer(make_admin):  # noqa: F811
+    _erasure_answer(_imported(IMPORTED_UNDER14), make_admin)
+    assert sent_to(erasure.REJECTED_EMAIL) == []
+
+
+def test_an_imported_adult_member_still_gets_both_at_their_own_address(make_admin):  # noqa: F811
+    person = _imported(IMPORTED_ADULT)
+    _pay_link(person, make_admin)
+    _erasure_answer(person, make_admin)
+    assert sent_to(guest_links.EMAIL_TEMPLATE) == [IMPORTED_EMAIL]
+    assert sent_to(erasure.REJECTED_EMAIL) == [IMPORTED_EMAIL]
+
+
+def test_a_guest_without_membership_gets_the_address_of_their_form(make_person):
+    """Un convidat (sense fitxa de soci ni alta) no té cap representant registrat: el formulari
+    del convidat del 02 no en demana (el del 06 només admet majors d'edat). L'única adreça és la
+    que es va escriure al formulari."""
+    guest = make_person("Pau", "Convidat", contact_email="convidat@example.org",
+                        birth_date=IMPORTED_UNDER14)  # fmt: skip
+    from apps.core import mail
+
+    assert mail.recipient_for(guest) == "convidat@example.org"
 
 
 def test_8_1_no_module_writes_directly_to_a_persons_contact_email():
