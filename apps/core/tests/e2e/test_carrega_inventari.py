@@ -1,6 +1,6 @@
 """Càrrega inicial de l'inventari al navegador (ENC-034, T-M03-17; CA-M03-17; MT13): el
-responsable de material puja el full, veu què entrarà i ho confirma. Pantalles a 1280 i 390 px.
-Només dades inventades."""
+responsable de material puja el full, veu què entrarà, ho confirma i ho desfà. Pantalles a 1280 i
+390 px. Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -49,3 +49,11 @@ def test_the_keeper_loads_the_inventory_from_a_file(
     review("carrega-inventari-feta")
     codes = EquipmentItem.objects.order_by("code").values_list("code", flat=True)
     assert list(codes) == ["ARM-03", "MAT-0007", "MAT-0008", "VELL-1"]
+
+    # ENC-034 (b): la càrrega surt a la llista i es desfà amb motiu.
+    page.get_by_label("Motiu per desfer-la").fill("Full inventat equivocat")
+    page.get_by_role("button", name="Desfés").click()
+    expect(page.get_by_text("s'han esborrat 3 peces de l'inventari")).to_be_visible()
+    expect(page.get_by_role("table", name="Càrregues fetes")).to_contain_text("Desfeta")
+    review("carrega-inventari-desfeta")
+    assert EquipmentItem.objects.get().code == "VELL-1"

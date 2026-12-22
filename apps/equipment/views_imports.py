@@ -6,7 +6,7 @@ l'extracte bancari; `_upload` sí que està protegida."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -21,11 +21,15 @@ from .access import LOAD
 from .models import EquipmentType
 from .views import _csv
 
+HISTORY = 20
 
-def _page(request, *, preview=None, error=None, status=200):
+
+def _page(request, *, preview=None, error=None, undo_error=None, status=200):
     context = {
         "preview": preview,
         "error": error,
+        "undo_error": undo_error,
+        "batches": imports.batches()[:HISTORY],
         "columns": imports.COLUMNS,
         "types": EquipmentType.objects.filter(active=True),
     }
@@ -76,6 +80,28 @@ def confirm_view(request):
         ngettext(
             "S'ha afegit %(count)s peça a l'inventari.",
             "S'han afegit %(count)s peces a l'inventari.",
+            count,
+        )
+        % {"count": count},
+    )
+    return redirect("administration:equipment_load")
+
+
+@never_cache
+@permission_required(LOAD, write=True)
+@require_POST
+def undo_view(request, batch_id):
+    batch = get_object_or_404(imports.batches(), pk=batch_id)
+    reason = request.POST.get("motiu", "")
+    try:
+        count = imports.undo(batch, by=request.user, reason=reason, request=request)
+    except ValidationError as error:
+        return _page(request, undo_error=error.messages[0], status=400)
+    messages.success(
+        request,
+        ngettext(
+            "Càrrega desfeta: s'ha esborrat %(count)s peça de l'inventari.",
+            "Càrrega desfeta: s'han esborrat %(count)s peces de l'inventari.",
             count,
         )
         % {"count": count},

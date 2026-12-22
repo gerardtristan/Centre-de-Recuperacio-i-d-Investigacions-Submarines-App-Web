@@ -10,6 +10,7 @@ sola transacció. El fitxer no es desa.
   les files excloses. Com que dues files sense codi no es poden comparar, el mateix contingut no es
   carrega dues vegades.
 - Un tipus que no és a la llista activa és un error: no se'n crea cap.
+- `undo` esborra les peces d'una càrrega si encara no se n'ha tocat cap; si no, no desfà res.
 """
 
 import csv
@@ -44,6 +45,7 @@ COLUMNS = (
 )
 PREVIEWED = "equipment.inventory_load_previewed"
 LOADED = "equipment.inventory_loaded"
+UNDONE = "equipment.inventory_load_undone"
 NEW, EXISTING, ERROR = "new", "existing", "error"
 MAX_CELL = 61  # cap valor vàlid no arriba a 61 caràcters (el tipus en té 60)
 _SALT = "apps.equipment.imports"
@@ -220,3 +222,28 @@ def confirm(token: str, *, by, exclude_errors=False, request=None) -> int:
         request=request,
     )  # fmt: skip
     return len(items)
+
+
+def batches():
+    """Les càrregues, de la més recent."""
+    return ImportBatch.objects.filter(kind=ImportBatch.Kind.EQUIPMENT).order_by("-pk")
+
+
+@transaction.atomic
+def undo(batch, *, by, reason: str, request=None) -> int:
+    """Desfà una càrrega, tot o res, amb el motiu al registre. Torna quantes peces ha esborrat."""
+    require(by, LOAD)
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Escriu el motiu per desfer la càrrega."))
+    locked = ImportBatch.objects.select_for_update().get(pk=batch.pk)
+    confirmed = locked.status == ImportBatch.Status.CONFIRMED
+    if locked.kind != ImportBatch.Kind.EQUIPMENT or not confirmed:
+        raise ValidationError(_("Aquesta càrrega no es pot desfer."))
+    pieces = inventory.unload_items(locked)
+    core_imports.mark_undone(locked, by=by)
+    audit.record(
+        UNDONE, actor=by, target=locked, reason=reason, details={"pieces": pieces},
+        request=request,
+    )  # fmt: skip
+    return pieces

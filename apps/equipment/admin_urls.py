@@ -26,6 +26,11 @@ urlpatterns = [
         "material/inventari/carrega/plantilla/",
         views_imports.template_view,
         name="equipment_load_template",
+    ),
+    path(
+        "material/inventari/carrega/<int:batch_id>/desfes/",
+        views_imports.undo_view,
+        name="equipment_load_undo",
     ),  # T-M03-17
     path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
     path(

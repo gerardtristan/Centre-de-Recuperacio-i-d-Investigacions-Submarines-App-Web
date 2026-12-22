@@ -1014,3 +1014,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-041](ENC-041.md) | El PDF d'una factura d'una persona esborrada es pot destruir quan venç el termini legal, apagat fins a la P-1074 (ENC-041, MAN-55; T-M09-29) | 22/12/2026 23:06 | 960b014a | 6 unitàries noves | [A comprovar] |
 | [T-DX-341-342](T-DX-341-342.md) | Menú: «Despeses» i «Tarifes i plantilles» amb pestanyes | 22/12/2026 23:08 | 6a417006 | unitàries i e2e en verd | [A comprovar] |
 | [ENC-042](ENC-042.md) | Quant de temps es guarda un mandat que ja no val: la P-1077 i el que cal saber per construir-ne la destrucció (ENC-042) | 22/12/2026 23:12 | 24c7ed52 | Només documentació | [A comprovar] |
+| [ENC-034b](ENC-034b.md) | Una càrrega de l'inventari es pot desfer amb un motiu, si encara no se n'ha tocat cap peça (T-M03-17, segona part) | 22/12/2026 22:59 | 46068225, a32b6063 | 16 unitàries noves i 1 e2e ampliada | [A comprovar] |
