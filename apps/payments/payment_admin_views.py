@@ -31,7 +31,7 @@ from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.members.roster import FEES
 
-from . import manual_corrections, providers, refunds, reviews
+from . import manual_corrections, providers, refunds, resend, reviews
 from .attempts import MAY_BE_CHARGED
 from .models import PaymentAttempt, ProviderEvent, ReviewClosure
 
@@ -169,6 +169,7 @@ def payments_view(request):
         "closed_total": closures.count(),
         "closed_shown": CLOSED_SHOWN,
         "can_close": can_close,
+        "can_resend": has_perm(request.user, resend.RESEND, write=True, permissions=perms),  # B7
         "event_actions": reviews.event_actions_enabled(),  # P-935 (D2): apagat
         "events": [_event_row(e) for e in events],
         "receipts": receipts,
