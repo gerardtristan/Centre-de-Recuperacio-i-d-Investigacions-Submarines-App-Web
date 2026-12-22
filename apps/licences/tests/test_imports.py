@@ -2,6 +2,8 @@
 inventades: mai dades reals de socis."""
 
 import datetime
+import time
+from unittest import mock
 
 import pytest
 from django.http import Http404
@@ -14,6 +16,7 @@ from apps.licences.models import Licence, LicenceType
 from apps.members.models import LicenceRecord
 from apps.members.services import licence_record
 from apps.members.tests.test_cards import make_member
+from conftest import CommittedDataTestCase, run_together
 
 D = datetime.date
 R = Role.Code
@@ -117,3 +120,47 @@ def test_only_lc11(make_admin, records, role):  # noqa: F811
 def test_an_unknown_type_never_creates_a_type(admin, records):
     imports.confirm(admin, reason="Prova inventada")
     assert not LicenceType.objects.filter(name="Tipus que el 06 no té").exists()
+
+
+class TestSimultaneous(CommittedDataTestCase):
+    def test_two_confirms_at_once_pass_each_record_only_once(self):
+        """Un doble clic a «Passa-les»: dues confirmacions alhora. Sense el pany, totes dues
+        veurien els registres com a nous i els passarien dues vegades."""
+        from apps.accounts.models import Account
+        from apps.core.models import Person
+
+        LicenceType.objects.create(
+            name="Aficionat anual (inventat)", category="amateur", validity_rule="calendar_year"
+        )
+        for first, number in (("Anna", 1), ("Pau", 2)):
+            LicenceRecord.objects.create(
+                member=make_member(first, number=number, document=f"{number:08d}Z"),
+                licence_type="Aficionat anual (inventat)", issued_on=D(2027, 1, 10),
+                expires_on=END_2027, source="cluber",
+            )  # fmt: skip
+        person = Person.objects.create(first_name="Admin", origin="in_person")
+        actor = Account.objects.create_admin(person, "admin.simultani")
+        # Aquí es prova el pany, no el permís (LC11 el prova test_only_lc11).
+        allowed = mock.patch.object(imports, "has_perm", return_value=True)
+        allowed.start()
+        self.addCleanup(allowed.stop)
+        original = imports.licence_records
+
+        def slow_records():
+            rows = original()
+            time.sleep(1)  # totes dues han llegit abans que cap no hagi desat
+            return rows
+
+        slow = mock.patch.object(imports, "licence_records", slow_records)
+        slow.start()
+        self.addCleanup(slow.stop)
+
+        def confirm():
+            try:
+                return imports.confirm(actor, reason="Doble clic (motiu inventat)").pk
+            except imports.NothingToImport:
+                return "res"
+
+        results = run_together([confirm, confirm])
+        assert results.count("res") == 1
+        assert Licence.objects.count() == 2

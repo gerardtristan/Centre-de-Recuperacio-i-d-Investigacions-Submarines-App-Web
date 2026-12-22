@@ -23,7 +23,7 @@ import json
 from collections import Counter
 from dataclasses import asdict, dataclass
 
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import ProtectedError
 from django.http import Http404
 from django.utils import timezone
@@ -119,6 +119,11 @@ def _reason(reason: str) -> str:
 
 @transaction.atomic
 def confirm(actor, *, reason: str) -> ImportBatch:
+    _require(actor)
+    # Un pany per transacció abans de llegir: dues confirmacions alhora (un doble clic) no
+    # passen dues vegades el mateix registre; la segona veu el que ha desat la primera.
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ["licences.import_m01"])
     rows = preview(actor)
     reason = _reason(reason)
     new = [row for row in rows if row.result in (NEW, NO_EXPIRY)]
