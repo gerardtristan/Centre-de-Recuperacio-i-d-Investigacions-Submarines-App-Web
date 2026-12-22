@@ -7,7 +7,7 @@ Una ruta o un servei nou sense declarar fa fallar la prova. Només dades inventa
 
 T8 (excloure una línia) i T10 (la llista «a revisar») tenen cadascun el seu codi (P-190, 095);
 T11 encara no té pantalla (P-243). A7, A8 i B8 són configuració de l'entorn;
-A9 no el té ningú. T2, T3 i B7 són al catàleg però encara no tenen cap pantalla ni servei."""
+A9 no el té ningú. T2 i T3 són al catàleg però encara no tenen cap pantalla ni servei."""
 
 import inspect
 import sys
@@ -29,6 +29,7 @@ from apps.payments import (
     manual_corrections,
     refunds,
     remittances,
+    resend,
     returns,
     reviews,
     sepa_xml,
@@ -44,6 +45,7 @@ T6, T7, T9 = "treasury.transfer", "treasury.cash_count", "treasury.export"
 T8, T10 = reconciliation.EXCLUDE, reconciliation.REVIEW  # P-190 (095)
 A4, A5, A6 = "payments.mandates.view", "payments.campaign.send", "payments.mandates.revoke"
 B3, B4, B5, B6 = "payments.remittances", "payments.returns", "payments.refund", "payments.view"
+B7 = "payments.resend"
 M14 = "core.charges.record_manual"  # P-12: pagament a mà
 
 
@@ -88,6 +90,7 @@ ADMIN_ROUTES = {
     # ENC-017 (P-333): amb l'interruptor apagat, «no trobat» per a tothom; una quota demana P10.
     "administration:payments_manual_revert": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:payments_refund_decision": {"GET": {w(B5)}, "POST": {w(B5)}},
+    "administration:payments_resend": {"GET": {w(B7)}, "POST": {w(B7)}},  # ENC-032
     "administration:payments_mandates": {"GET": {r(A4)}},
     "administration:payments_mandate_revoke": {"GET": {w(A6)}, "POST": {w(A6)}},
     "administration:payments_campaign": {"GET": {r(A4)}, "POST": {r(A4), w(A5)}},
@@ -277,6 +280,7 @@ SERVICE_CHECKS = {
     refunds.discard: (B5, lambda by: refunds.discard(None, reason="x", by=by)),
     returns.register_return: (B4, lambda by: returns.register_return(None, "AM04", by=by)),
     returns.confirm: (B4, lambda by: returns.confirm(None, returns.RETRY, by=by)),
+    resend.resend: (B7, lambda by: resend.resend(None, by=by)),
     # A6, o el soci mateix des del compte personal (A2).
     mandates.revoke_mandate: (A6, lambda by: mandates.revoke_mandate(MEMBER, by=by)),
     reviews.close: (B6, lambda by: reviews.close(None, outcome="failed", note="x", by=by)),
@@ -333,6 +337,7 @@ UNCHECKED = {
     reviews.can_record_paid: "consulta (`close` la crida abans de «Pagat»)",
     reviews.open_charge_reviews: "consulta (la vista demana B6)",
     reviews.event_actions_enabled: "consulta (interruptor de la P-935)",
+    resend.resendable: "consulta (la vista demana B7)",
     manual_corrections.enabled: "consulta (interruptor de la P-333)",
     reviews.open_events: "consulta (la vista demana B6)",
     returns.check_codes: "validació: la crida `business_settings.change`, amb el seu permís",
@@ -363,6 +368,7 @@ MONEY_MODULES = [
     mandates,
     reviews,
     manual_corrections,
+    resend,
 ]
 
 
