@@ -264,6 +264,12 @@ MAP = {
         "templates/accounts/_admin_nav.html",
         "static/css/comptes.css",
     ),
+    "test_taules_dx348.py": (
+        "templates/core/audit_log.html",
+        "templates/equipment/activity_assignments.html",
+        "static/css/comptes.css",
+        "static/css/disposicio.css",
+    ),
     "test_text_llarg_dx345.py": (
         "templates/core/setting_detail.html",
         "static/css/tokens.css",
