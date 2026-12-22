@@ -971,3 +971,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [Decisió 127](decisio-127.md) | Les proves en paral·lel, al CI i en local | 22/12/2026 19:37 | da41d8b9 | 17.478 (8 noves) | verd (51138245248) |
+| [T-DX-347](T-DX-347.md) | Els dies d'avís de la vigència, una vegada per pàgina | 22/12/2026 21:12 | 0e8cc0d2 | 28 en verd (vigència) | [A comprovar] |
