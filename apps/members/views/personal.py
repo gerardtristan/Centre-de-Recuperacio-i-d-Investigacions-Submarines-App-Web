@@ -51,8 +51,9 @@ def own_member(request) -> Member | None:
 
 def own_consents(person):
     """Últim estat de cada text de la persona, com a la fitxa (T-M01-15): els obligatoris, només
-    lectura, i els opcionals (Q-031) que tenen un text vigent publicat, que es poden donar o
-    retirar des del perfil (amb `None` si encara no n'hi ha cap fila, i el text vigent)."""
+    lectura i amb el text vigent (ENC-026), i els opcionals (Q-031) que tenen un text vigent
+    publicat, que es poden donar o retirar des del perfil (amb `None` si encara no n'hi ha cap
+    fila, i el text vigent)."""
     latest = {}
     for consent in person.consents.select_related("legal_text").order_by("created_at", "id"):
         latest[consent.legal_text.kind] = consent
@@ -60,7 +61,11 @@ def own_consents(person):
         (kind, LEGAL_LABELS[kind], latest.pop(kind, None), text)
         for kind, text in changeable_consents(persons.language_for(person)).items()
     ]
-    fixed = [(LEGAL_LABELS.get(kind, kind), consent) for kind, consent in sorted(latest.items())]
+    language = persons.language_for(person)
+    fixed = [
+        (LEGAL_LABELS.get(kind, kind), consent, consents.current_text(kind, language))
+        for kind, consent in sorted(latest.items())
+    ]
     return fixed, optional
 
 

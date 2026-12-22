@@ -21,10 +21,11 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import audit, mail, permissions
+from . import audit, mail, notices, permissions
 from .models import Role, Setting, SettingVersion
 from .permissions import has_perm
 
@@ -305,7 +306,8 @@ def _save(pk, value, user, note, effective_from) -> SettingVersion:
     family = family_of(setting.key)
     if setting.affects_money or needs_totp(setting):
         notify_money_change(
-            what=_notice_label(setting.key, family) if family in NOTICES else setting.key,
+            what=setting_label(setting.key) if family in NOTICES else setting.key,
+            setting=setting,
             template=NOTICES.get(family, EMAIL_TEMPLATE),
             previous=display_value(setting, previous),
             new=display_value(setting, value),
@@ -333,34 +335,41 @@ def display_value(setting: Setting, value) -> str:
     return str(value)
 
 
-def money_change_recipients():
-    """Comptes que reben l'avís com a tresorer o com a junta: comptes d'administrador actius
-    amb el rol Tresorer o Junta i amb correu de notificació. Una adreça rep un sol correu.
-    Qui forma la llista de la junta és S-AJ-02 [A validar: junta]."""
+def _money_change_accounts():
+    """Els comptes d'administrador actius amb el rol Tresorer o Junta, també sense correu de
+    notificació. Un tresorer o membre de la junta sense compte d'administrador no hi pot ser:
+    cap dada de la plataforma no diu qui és (P-1071)."""
     from apps.accounts.models import Account
 
-    accounts = (
+    return (
         Account.objects.filter(
             kind=Account.Kind.ADMIN,
             status=Account.Status.ACTIVE,
             role_assignments__role__code__in=[Role.Code.TREASURER, Role.Code.BOARD],
             role_assignments__removed_at__isnull=True,
         )
-        .exclude(notification_email="")
         .select_related("person")
         .distinct()
         .order_by("pk")
     )
+
+
+def money_change_recipients():
+    """Els de `_money_change_accounts` que tenen correu de notificació. Una adreça rep un sol
+    correu."""
     by_address = {}
-    for account in accounts:
+    for account in _money_change_accounts().exclude(notification_email=""):
         by_address.setdefault(account.notification_email, account)
     return list(by_address.values())
 
 
-def _notice_label(key: str, family: str) -> str:
-    """El nom llegible de la fila, com a la pantalla: «<permís>: <sufix>»."""
-    perm = permissions.CATALOG[permission_code(key)]
-    return f"{perm.description}: {FAMILIES[family](key.removeprefix(family + '.'))}"
+def setting_label(key: str) -> str:
+    """El nom que l'ajust té a la pantalla d'ajustos: «<permís>» o, en una família, «<permís>:
+    <sufix>». Sense permís al catàleg, la clau."""
+    family, perm = family_of(key), permissions.CATALOG.get(permission_code(key))
+    if family:
+        return f"{perm.description}: {FAMILIES[family](key.removeprefix(family + '.'))}"
+    return str(perm.description) if perm else key
 
 
 def notify_money_change(
@@ -372,11 +381,16 @@ def notify_money_change(
     note: str,
     effective_from,
     template: str = EMAIL_TEMPLATE,
+    setting: Setting | None = None,
 ) -> list:
     """RN-AJ-04: un correu al tresorer i a la junta amb el valor, l'anterior, el nou, qui l'ha
     canviat, la nota i la data d'entrada en vigor. Els catàlegs i les tarifes el criden en desar
     una fila que afecta diners, dins la mateixa transacció. És un avís: no demana cap
-    aprovació. Torna els correus posats a la cua."""
+    aprovació. Torna els correus posats a la cua.
+
+    ENC-026: el mateix avís, a la safata de cada compte, també del que no té correu. Diu què ha
+    canviat i els valors; qui i la nota (dades d'una altra persona) són al correu i al registre. Si
+    és un ajust (`setting`), hi posa el nom de la pantalla i hi porta qui la pot obrir."""
     context = {
         "what": what,
         "previous": previous,
@@ -392,4 +406,14 @@ def notify_money_change(
         )
         if email is not None:
             emails.append(email)
+    text = _("%(what)s: %(previous)s → %(new)s") % {
+        "what": setting_label(setting.key) if setting else what, "previous": previous, "new": new
+    }  # fmt: skip
+    if effective_from:
+        text += _(", des del %(date)s") % {"date": effective_from.strftime("%d/%m/%Y")}
+    for account in _money_change_accounts():
+        url = ""
+        if setting and can_view(account, setting.module):
+            url = reverse("administration:setting_detail", args=[setting.module, setting.key])
+        notices.create(account, _("Ha canviat un valor de diners"), f"{text}.", url=url)
     return emails

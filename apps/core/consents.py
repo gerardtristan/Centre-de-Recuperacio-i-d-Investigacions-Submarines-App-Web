@@ -19,12 +19,13 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, OuterRef, Subquery
 from django.http import Http404
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from . import audit, texts
+from . import audit, notices, texts
 from .models import Consent, LegalText
 from .permissions import has_perm
 from .persons import language_for
@@ -52,6 +53,10 @@ KINDS = {
 # es publiquen mai des de la plataforma.
 IMPORTED_IMAGES_KIND = "cluber_images"
 IMPORTED_KINDS = frozenset({IMPORTED_IMAGES_KIND})
+# ENC-026: una versió nova d'aquests avisa qui té donat el consentiment. La resta no afecta ningú
+# de fora del moment en què es dona: l'autorització del representant, la declaració d'una
+# inscripció, el mandat ja signat (en conserva el text) i la invitació de la campanya.
+NOTIFIED_KINDS = ("privacy", "membership_terms", "newsletter", "images")
 
 
 def normalise(content: str) -> str:
@@ -113,7 +118,28 @@ def publish_text(kind: str, content: str, *, by, note: str = "") -> LegalText:
         reason=note,
         details={"kind": kind, "version": text.version},
     )
+    if kind in NOTIFIED_KINDS:
+        _notify_new_version(kind)
     return text
+
+
+def _notify_new_version(kind: str) -> None:
+    """ENC-026 (P-1070, opció A): un avís a la safata del compte personal de cada persona que té
+    donat aquest consentiment. Només informa: no toca cap consentiment ni en demana cap de nou
+    (Q-029). Sense correu; sense compte personal actiu, cap avís."""
+    from apps.accounts.models import Account
+
+    last = Consent.objects.filter(person=OuterRef("person"), legal_text__kind=kind)
+    accounts = Account.objects.filter(
+        kind=Account.Kind.PERSONAL, status=Account.Status.ACTIVE
+    ).annotate(last_action=Subquery(last.order_by("-created_at", "-id").values("action")[:1]))
+    title = _("Text legal actualitzat: %(name)s") % {"name": KINDS[kind]}
+    text = _(
+        "El club n'ha publicat una versió nova. La pots llegir al teu perfil, a «Consentiments». "
+        "No cal que tornis a acceptar res."
+    )
+    for account in accounts.filter(last_action=Consent.Action.GRANTED).select_related("person"):
+        notices.create(account, title, text, url=reverse("members:profile"))
 
 
 # Versió de la junta (decisió 115, punt 4; T-M01-16b): un fitxer per tipus, `<tipus>.txt`.

@@ -2,10 +2,12 @@
 l'administració. La targeta de l'Inici i «Marca com a llegit», que no esborra
 l'avís. Captures a 1280, 390 i 320 px. Dades inventades."""
 
+import datetime
+
 import pytest
 from playwright.sync_api import expect
 
-from apps.core import notices
+from apps.core import business_settings, consents, notices
 
 from .conftest import login_admin, make_admin
 from .test_safata_avisos_dx336 import login_member
@@ -47,3 +49,46 @@ def test_admin_tray_shows_only_the_admin_accounts_notices(page, live_server, rev
     expect(page.locator("#barra-lateral")).to_be_visible()
     expect(page.locator("details.apoderado-avis")).to_have_count(1)
     review("safata-admin")
+
+
+# --- ENC-026 (MAN-37): avisos que no arribaven ---------------------------------------------------
+
+
+def test_the_member_reads_the_new_legal_text_from_the_notice(
+    page, live_server, builder, member, texts, review
+):
+    login_member(page, live_server, builder, member)
+    consents.publish_text("membership_terms", "Condicions inventades, versió nova.", by=texts)
+    page.goto(f"{live_server.url}/avisos/")
+    notice = page.locator("details.apoderado-avis")
+    expect(notice).to_have_count(1)
+    notice.locator("summary").click()
+    expect(notice).to_contain_text("No cal que tornis a acceptar res.")
+    review("safata-text-legal")
+    notice.locator('a[href="/socis/perfil/"]').click()
+    expect(page.get_by_role("heading", name="Consentiments")).to_be_visible()
+    text = page.locator("details", has_text="Condicions inventades, versió nova.")
+    text.locator("summary").click()
+    expect(text.get_by_text("Condicions inventades, versió nova.")).to_be_visible()
+    review("perfil-text-vigent")
+
+
+def test_the_treasurer_without_an_email_sees_the_money_change(page, live_server, texts, review):
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    treasurer.notification_email = ""
+    treasurer.save()
+    business_settings.change(
+        "activities.homologation_fee_cents", 1500, treasurer, note="Acord inventat",
+        effective_from=datetime.date(2099, 1, 1),
+    )  # fmt: skip
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}/gestio/avisos/")
+    notice = page.locator("details.apoderado-avis")
+    expect(notice).to_have_count(1)
+    notice.locator("summary").click()
+    expect(notice).to_contain_text("0,00 € → 15,00 €")
+    review("safata-canvi-diners")
+    notice.locator("a").click()
+    expect(page).to_have_url(
+        f"{live_server.url}/gestio/ajustos/activities/activities.homologation_fee_cents/"
+    )

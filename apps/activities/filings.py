@@ -28,6 +28,10 @@ RN-M02-50, 51, 53 i 55; CA-M02-53 i 54).
   `requested` d'un tipus, sense cap foto ni document d'identitat. No es desa; l'exportació queda
   al registre amb l'empremta (com RN-M06-11). Format definitiu: P-444.
 
+- **Avís al titular** (ENC-026): quan una homologació passa a tramitada, feta o rebutjada, un avís a
+  la safata del seu compte personal. Sense correu nou (RN-M02-50); sense compte (un convidat o un
+  menor de 14 anys, ENC-019), cap avís.
+
 Sense correus nous. Les pantalles són de les vistes del 02.
 """
 
@@ -38,11 +42,13 @@ import io
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.accounts.models import Account
-from apps.core import audit, business_settings
+from apps.core import audit, business_settings, notices
 from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm
 from apps.licences import first
@@ -64,6 +70,20 @@ COST_NOT_PLANNED = "activities.filing.licence_cost_not_planned"  # RN-M02-59: av
 REQUESTED = "activities.filing.requested"
 STATUS_CHANGED = "activities.filing.status_changed"
 EXPORTED = "activities.filing.exported"
+HOLDER_NOTICES = {  # ENC-026: títol i text de l'avís al titular d'una homologació
+    F.Status.FILED: (
+        gettext_lazy("La teva homologació és a la federació"),
+        gettext_lazy("El club l'ha tramitada: %(level)s. Rebràs un altre avís quan es tanqui."),
+    ),
+    F.Status.DONE: (
+        gettext_lazy("La teva homologació ja està feta"),
+        gettext_lazy("%(level)s: la titulació nova és a «Les meves titulacions»."),
+    ),
+    F.Status.REJECTED: (
+        gettext_lazy("La teva homologació s'ha rebutjat"),
+        gettext_lazy("%(level)s: el motiu és a «Les meves titulacions»."),
+    ),
+}
 
 
 def _own_or_ac25(certification, by) -> None:
@@ -220,6 +240,13 @@ def _change(locked, new, *, by, reason="", details=None, request=None) -> None:
         reason=reason, details=details, request=request,
     )  # fmt: skip
     locked.status = new
+    if locked.kind == F.Kind.HOMOLOGATION:
+        title, text = HOLDER_NOTICES[new]
+        source = locked.source_certification
+        notices.create_for_person(
+            locked.person, title, text % {"level": source.level or source.speciality},
+            url=reverse("activities:my_certifications"),
+        )  # fmt: skip
 
 
 @transaction.atomic

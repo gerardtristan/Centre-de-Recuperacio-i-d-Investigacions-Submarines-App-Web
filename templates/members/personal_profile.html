@@ -59,11 +59,12 @@
     <h2 id="consentiments-titol">{% translate "Consentiments" %}</h2>
     {% if consents or optional_consents %}
       <ul class="historial">
-        {% for label, consent in consents %}
+        {% for label, consent, text in consents %}
           <li>
             <strong>{{ label }}</strong>
             <span>{% if consent.action == "granted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ consent.get_action_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ consent.get_action_display }}</span>{% endif %}</span>
             <span class="text-2">{% blocktranslate with date=consent.created_at|date:"d/m/Y" version=consent.legal_text.version %}El {{ date }} · versió {{ version }}{% endblocktranslate %}</span>
+            {% if text %}<details><summary>{% blocktranslate with version=text.version %}Llegeix el text (versió {{ version }}){% endblocktranslate %}</summary>{{ text.content|linebreaks }}</details>{% endif %}
           </li>
         {% endfor %}
         {# Q-031: opcionals amb text vigent. Cada canvi és una fila nova; la persona surt de la sessió. #}
