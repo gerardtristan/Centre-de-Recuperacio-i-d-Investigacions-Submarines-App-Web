@@ -33,9 +33,13 @@ def lock_codes() -> None:
         cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ["equipment.codes"])
 
 
-def next_codes(count: int) -> list[str]:
+def next_codes(count: int, *, reserved=()) -> list[str]:
+    """Els codis següents, després dels de l'inventari i dels de `reserved` que serien vàlids."""
     codes = EquipmentItem.objects.filter(code__istartswith="MAT-").values_list("code", flat=True)
-    last = max((int(match.group(1)) for code in codes if (match := CODE.match(code))), default=0)
+    numbers = [match.group(1) for code in codes if (match := CODE.match(code))]
+    file_numbers = [match.group(1) for code in reserved if (match := CODE.match(code))]
+    numbers += [digits for digits in file_numbers if len(digits) <= MAX_DIGITS]
+    last = max(map(int, numbers), default=0)
     return [f"MAT-{number:04d}" for number in range(last + 1, last + 1 + count)]
 
 
@@ -46,7 +50,9 @@ def next_code() -> str:
 def _check(item) -> None:
     item.size, item.litres = clean_measure(item.type, item.size, item.litres)
     if item.type.requires_review and not isinstance(item.next_review_on, datetime.date):
-        raise ValidationError(_("Aquest tipus de material porta la data de la propera revisió."))
+        raise ValidationError(
+            _("Falta la data de la propera revisió: aquest tipus de material la necessita.")
+        )
     cost = item.purchase_cost_cents
     if cost is not None and (isinstance(cost, bool) or not isinstance(cost, int) or cost < 0):
         raise ValidationError(_("El cost de compra és un enter de cèntims, zero o més."))
@@ -95,15 +101,16 @@ def create_item(*, equipment_type, by, code="", **fields) -> EquipmentItem:
     return item
 
 
-def load_items(items, *, batch, by) -> None:
+def load_items(items, *, batch, by, reserved=()) -> None:
     """Les peces d'una càrrega (`imports.confirm`): validades amb `new_item` i amb els codis
-    bloquejats. Primer les que porten codi, perquè els automàtics vinguin després."""
+    bloquejats. Els automàtics venen després de tots els del fitxer (`reserved`), també els de les
+    files excloses: si en prenguessin un, la fila corregida ja no podria entrar."""
     coded = [item for item in items if item.code]
     blank = [item for item in items if not item.code]
     for item in items:
         item.import_batch = batch
     EquipmentItem.objects.bulk_create(coded)
-    for item, code in zip(blank, next_codes(len(blank)), strict=True):
+    for item, code in zip(blank, next_codes(len(blank), reserved=reserved), strict=True):
         item.code = code
     EquipmentItem.objects.bulk_create(blank)
     for item in items:
