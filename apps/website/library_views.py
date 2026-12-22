@@ -1,7 +1,8 @@
 """Patrons i blocs compartits des de l'editor (T-M07-20a, decisió 106): desar la pàgina com a
 patró, inserir-ne un, fer compartit el bloc triat, inserir-ne un i canviar-ne el contingut (es
-canvia a totes les pàgines on surt). Tot demana WP1 i els serveis ho tornen a comprovar; els
-canvis a l'esborrany porten la revisió de la pantalla (CA-M07-32)."""
+canvia a totes les pàgines on surt). La pàgina demana WP1a; fer o canviar un bloc compartit, WP9
+(P-1202, el servei); els serveis ho tornen a comprovar. Els canvis a l'esborrany porten la revisió
+de la pantalla (CA-M07-32)."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
