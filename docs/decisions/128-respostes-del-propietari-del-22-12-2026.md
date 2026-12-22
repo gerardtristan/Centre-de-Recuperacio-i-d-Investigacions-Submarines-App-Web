@@ -2,7 +2,7 @@
 
 - **Data:** 22/12/2026
 - **Estat:** Acceptada (sí escrit del propietari del 22/12/2026). Cap interruptor no s'encén per aquesta decisió: la facturació (VC-34) i les fotos de la web (`website.public_images_enabled`) continuen apagades.
-- **Completa:** la [028](028-esborrat-rgpd-i-registre-d-activitat.md) i la [058](058-respostes-fecdas-gestoria-i-cursos.md), punt 7 (esborrat RGPD i bloqueig), la [115](115-respostes-del-propietari-del-14-12-2026.md) (edat dels no socis, P-458) i el [protocol de protecció de menors](../protocols/proteccio-de-menors.md), §5, §6 i §8. Canvia la RN-M02-35 i precisa la RN-M02-23 i la RN-M07-05 (D1): cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.md), a la mateixa PR que el codi.
+- **Completa:** la [028](028-esborrat-rgpd-i-registre-d-activitat.md) i la [058](058-respostes-fecdas-gestoria-i-cursos.md), punt 7 (esborrat RGPD i bloqueig), la [115](115-respostes-del-propietari-del-14-12-2026.md) (edat dels no socis, P-458) i el [protocol de protecció de menors](../protocols/proteccio-de-menors.md), §5, §6 i §8. Canvia la RN-M02-35 i precisa la RN-M02-23, la RN-M02-53 i la RN-M07-05 (D1): cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.md), a les PR del codi.
 
 ## Context
 
