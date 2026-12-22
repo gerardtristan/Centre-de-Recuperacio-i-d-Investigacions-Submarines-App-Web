@@ -42,7 +42,7 @@
               <button class="boto boto-petit" type="submit" name="action" value="hide">{% if block.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}<span class="visualment-amagat">: {{ name }}</span></button>
               <button class="boto boto-petit boto-text" type="submit" name="action" value="remove">{% translate "Treu" %}<span class="visualment-amagat">: {{ name }}</span></button>
             </form>
-            {% if block.kind != "shared" %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+            {% if block.kind != "shared" and can_share %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
               {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="make_shared"><input type="hidden" name="index" value="{{ index }}">
               <div class="camp"><label for="compartit-nom">{% translate "Nom per fer-lo compartit" %}</label><input id="compartit-nom" name="name" maxlength="100"></div>
               <div class="accions"><button class="boto boto-petit" type="submit">{% translate "Fes-lo compartit" %}</button></div>

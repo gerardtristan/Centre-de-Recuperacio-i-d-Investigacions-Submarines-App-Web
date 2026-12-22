@@ -16,7 +16,7 @@ from apps.core import business_settings
 from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
-from . import editor, library, page_editors, page_templates, pages, review, video
+from . import editor, library, menus, page_editors, page_templates, pages, review, video
 from .editor_forms import GROUPS, KINDS, BlockForm, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
@@ -60,11 +60,12 @@ def _editor(request, page, *, form=None, selected=None, status=200):
     names = dict(SharedBlock.objects.values_list("pk", "name"))
     chosen = blocks[selected] if selected is not None else None
     is_shared = bool(chosen) and chosen["kind"] == "shared"
+    can_share = has_perm(request.user, menus.PERMISSION, write=True)  # WP9 (P-1202)
     # D'un bloc compartit, el formulari edita el seu contingut (T-M07-20a).
     target = chosen
     if is_shared:
         target = library.current_shared([chosen.get("shared")]).get(chosen.get("shared"))
-    if form is None and target:
+    if form is None and target and (can_share or not is_shared):
         form = BlockForm(target["kind"], block=target)
     label = f"{KINDS['shared']}: {names.get(chosen.get('shared'), '')}" if is_shared else (
         KINDS[chosen["kind"]] if chosen else "")  # fmt: skip
@@ -83,6 +84,7 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "selected": selected,
         "selected_kind": label,
         "shared_selected": is_shared,
+        "can_share": can_share,
         "patterns": Pattern.objects.all(),
         "shared_blocks": SharedBlock.objects.all(),
         "last": len(blocks) - 1,
