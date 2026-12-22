@@ -10,6 +10,7 @@
   aquell permís; l'adreça IP només la veu qui té M6 (decisions del 05/11/2026).
 """
 
+import re
 from datetime import datetime, time, timedelta
 
 from django import forms
@@ -25,8 +26,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from .. import business_settings, permission_matrix
+from .. import business_settings, consents, permission_matrix
 from ..audit import Action as A
+from ..charges import euros
 from ..models import AuditEntry, Person, Setting
 from ..permissions import has_perm, request_permissions
 
@@ -150,29 +152,84 @@ _CHOICES_FROM = {
 }
 
 
-def _choices(entry, settings) -> dict:
-    """ENC-038: els noms dels codis que guarda l'entrada (`choices` del model, opcions de l'ajust
-    o abasts de la matriu). Buit si no en té: el valor surt tal com es va desar."""
-    if entry.field == "permission":
+# ENC-044: com es llegeixen els camps del registre que no són cap camp del model de l'objecte.
+_FIELD_LABELS = {
+    "allocations": _("Repartiment entre activitats (cèntims)"),
+    "charges": _("Càrrecs"),
+    "documents": _("Documents"),
+    "editor": _("Compte que pot editar la pàgina"),
+    "includes_first_licence": _("Inclou la primera llicència"),
+    "name": _("Nom"),
+    "permission": _("Permís"),
+    "price_member_cents": _("Preu de soci"),
+    "price_non_member_cents": _("Preu de no soci"),
+    "price_version": _("Versió del preu"),
+    "programme_blocks": _("Blocs del programa"),
+    "publish": _("Publicació programada"),
+    "refund": _("Devolució"),
+    "reinforcement_price_cents": _("Preu del reforç"),
+    "retire": _("Retirada programada"),
+    "revision": _("Revisió"),
+    "role": _("Rol"),
+    "settlement": _("Liquidació"),
+    "usual_centre": _("Centre habitual"),
+    "version": _("Versió"),
+}
+_CENTS = re.compile(r" (\(cèntims\)|en cèntims)$")  # l'import surt en euros
+
+
+def _model_field(target_type: str, field: str):
+    try:
+        return apps.get_model(target_type)._meta.get_field(field)
+    except (LookupError, ValueError, FieldDoesNotExist):
+        return None
+
+
+def _field_label(target_type: str, field: str, settings) -> str:
+    """«status» → «Estat»: el nom del camp del model o de l'ajust. Sense nom, el camp tal com és."""
+    if target_type == "core.setting":
+        return business_settings.setting_label(field) if field in settings else field
+    if field.startswith("consent:"):
+        kind = consents.LABELS.get(field.removeprefix("consent:"))
+        return _("Consentiment: %(kind)s") % {"kind": kind} if kind else field
+    name = getattr(_model_field(target_type, field), "verbose_name", None)
+    name = name or _FIELD_LABELS.get(field)
+    if not name:
+        return field
+    return capfirst(_CENTS.sub("", str(name)) if field.endswith("_cents") else name)
+
+
+def _choices(target_type: str, field: str) -> dict:
+    """ENC-038: els noms dels codis que guarda l'entrada (`choices` del model o abasts de la
+    matriu). Buit si no en té: el valor surt tal com es va desar."""
+    if field == "permission":
         return permission_matrix.SCOPE_LABELS
-    if entry.target_type == "core.setting":
-        setting = settings.get(entry.field)
-        return business_settings.choice_labels(setting) if setting else {}
-    if entry.field.startswith("consent:"):
+    if field.startswith("consent:"):
         source = ("core.consent", "action")
     else:
-        source = (entry.target_type, entry.field)
-    model, field = _CHOICES_FROM.get(source, source)
-    try:
-        return dict(getattr(apps.get_model(model)._meta.get_field(field), "flatchoices", ()))
-    except (LookupError, ValueError, FieldDoesNotExist):
-        return {}
+        source = _CHOICES_FROM.get((target_type, field), (target_type, field))
+    return dict(getattr(_model_field(*source), "flatchoices", ()))
 
 
-def _value(value, choices):
+def _value(value, target_type: str, field: str, settings):
+    """Un valor del registre, tal com es llegeix: noms, euros i llistes (ENC-038 i ENC-044). El
+    que no se sap interpretar surt tal com es va desar."""
     if isinstance(value, bool):
         return _("Sí") if value else _("No")
-    return choices.get(value, value) if isinstance(value, str) else value
+    if value is not None and target_type == "core.setting" and field in settings:
+        return business_settings.display_value(settings[field], value)
+    if isinstance(value, dict):
+        parts = []
+        for name, inner in value.items():
+            shown = _value(inner, target_type, name, settings)
+            label = _field_label(target_type, name, settings)
+            parts.append(f"{label}: {'—' if shown in (None, '') else shown}")
+        return "; ".join(parts)
+    if isinstance(value, list):
+        return ", ".join(str(_value(v, target_type, field, settings)) for v in value) or None
+    if isinstance(value, int) and field.endswith("_cents"):
+        return euros(value)
+    return _choices(target_type, field).get(value, value) if isinstance(value, str) else value
 
 
 # Camps amb permís de camp: el valor només el veu qui té el permís (C1, C2).
@@ -272,12 +329,15 @@ def _member_profile_changes():
 def _row(entry, *, perms, user, show_ip, settings):
     code = _field_permission(entry.field)
     hidden = code is not None and not has_perm(user, code, permissions=perms)
-    choices = _choices(entry, settings)
-    old, new = _value(entry.old_value, choices), _value(entry.new_value, choices)
+    old, new = (
+        _value(value, entry.target_type, entry.field, settings)
+        for value in (entry.old_value, entry.new_value)
+    )
     return {
         "entry": entry,
         "action": action_label(entry.action),
         "target": target_label(entry.target_type),
+        "field": _field_label(entry.target_type, entry.field, settings),
         "old": HIDDEN if hidden and entry.old_value is not None else old,
         "new": HIDDEN if hidden and entry.new_value is not None else new,
         "ip": entry.ip_address if show_ip else None,
