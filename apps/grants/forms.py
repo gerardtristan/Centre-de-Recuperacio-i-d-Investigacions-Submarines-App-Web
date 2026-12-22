@@ -229,6 +229,7 @@ class IncomeForm(forms.Form):
         label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
     )
     value_date = date_field(_("Data de valor"))
+    key = forms.UUIDField(widget=forms.HiddenInput)  # un doble clic no fa dos ingressos
 
 
 # T-M09A-20b (P-M09A-E; AJ5): la resolució de l'organisme. El fitxer el comprova i el desa xifrat

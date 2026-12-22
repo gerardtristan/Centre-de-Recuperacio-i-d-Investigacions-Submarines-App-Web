@@ -30,6 +30,14 @@ class GrantsConfig(AppConfig):
         expenses.expense_annulled.connect(package.on_expense_annulled)
         documents.document_marked_illegible.connect(package.on_document_marked_illegible)
 
+        # C5 (ENC-032): la junta obre els documents de les despeses lligades a un ajut que veu.
+        from apps.core import files
+
+        from . import justification
+
+        for kind in documents.FILE_KINDS:
+            files.register_access_check(kind, justification.sees_document)
+
         # ENC-021: l'exportació i l'esborrat RGPD dels ajuts (P-1044 A, decisió 128).
         from apps.core import privacy as core_privacy
 

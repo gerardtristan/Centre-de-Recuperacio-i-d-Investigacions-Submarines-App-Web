@@ -14,7 +14,7 @@ material (del club, llogat o propi), lliurar-lo, retornar-lo i marcar-lo com a n
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -119,6 +119,18 @@ def confirmed(activity):
     )
 
 
+def _with_material(activity):
+    """Els confirmats i qui encara té material lliurat, encara que s'hagi cancel·lat: ha de
+    tornar."""
+    out = EquipmentAssignment.objects.filter(activity=activity, status=A.DELIVERED)
+    return (
+        Enrolment.objects.filter(activity=activity)
+        .filter(Q(status=Enrolment.Status.CONFIRMED) | Q(pk__in=out.values("enrolment_id")))
+        .select_related("person")
+        .order_by("person__last_name", "person__first_name", "pk")
+    )
+
+
 def _activity_for(request, activity_id):
     activity = get_object_or_404(Activity, pk=activity_id)
     if not has_perm(request.user, PARTICIPANTS, activity, permissions=request_permissions(request)):
@@ -131,24 +143,29 @@ def _activity_for(request, activity_id):
 def assignments_view(request):
     """Les activitats amb material per gestionar: les que no han acabat i les que encara tenen
     material previst o lliurat. Una de cancel·lada només hi surt si ja s'havia enviat una llista de
-    lloguer: cal avisar el centre (RN-M03-22). Només les que el compte pot veure (MT7 per
-    objecte)."""
+    lloguer (cal avisar el centre, RN-M03-22) o si encara té material lliurat, que ha de tornar.
+    Només les que el compte pot veure (MT7 per objecte)."""
     perms = request_permissions(request)
     if not has_perm(request.user, PARTICIPANTS, permissions=perms):
         raise Http404
     live = EquipmentAssignment.objects.filter(status__in=EquipmentAssignment.LIVE)
     # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
-    sent = RentalList.objects.filter(sent_at__isnull=False)
-    cancelled = Activity.Status.CANCELLED
+    sent = RentalList.objects.filter(sent_at__isnull=False, activity=OuterRef("pk"))
+    cancelled = Q(status=Activity.Status.CANCELLED)
     candidates = (
-        Activity.objects.filter(~Q(status=cancelled) | Q(pk__in=sent.values("activity_id")))
+        Activity.objects.annotate(tell_centre=Q(cancelled, Exists(sent)))
+        .filter(
+            ~cancelled
+            | Q(tell_centre=True)
+            | Q(pk__in=live.filter(status=A.DELIVERED).values("activity_id"))
+        )
         .filter(Q(ends_on__gte=timezone.localdate()) | Q(pk__in=live.values("activity_id")))
         .order_by("starts_on", "pk")
     )
     activities = [
         a for a in candidates if has_perm(request.user, PARTICIPANTS, a, permissions=perms)
     ]
-    context = {"activities": activities, "cancelled": cancelled}
+    context = {"activities": activities}
     return render(request, "equipment/assignments.html", context)
 
 
@@ -242,12 +259,14 @@ def activity_assignments_view(request, activity_id):
         needs.setdefault(need.enrolment_id, []).append(need)
     people = [
         {"enrolment": e, "rows": by_enrolment.get(e.pk) or [None], "needs": needs.get(e.pk, [])}
-        for e in confirmed(activity)
+        for e in _with_material(activity)
     ]
     context = {
         "activity": activity,
         "people": people,
         "form": form,
+        # Sense cap confirmat (una activitat cancel·lada), no hi ha a qui assignar res més.
+        "can_add": any(p["enrolment"].status == Enrolment.Status.CONFIRMED for p in people),
         "can_assign": can_assign,
         "can_mark": can_mark,
         "can_rent": can_rent,

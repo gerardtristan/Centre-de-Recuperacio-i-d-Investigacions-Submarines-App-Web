@@ -186,7 +186,9 @@ def on_charge_paid(event) -> None:
     """Subscriptor de `charge.paid` (049): la factura ordinària d'un càrrec pagat, si la
     facturació està activada per al seu tipus (CA-M09-19). Idempotent per càrrec (CA-M09-16)."""
     charge = Charge.objects.select_related("person").get(pk=event.payload["charge"])
-    if charge.kind not in enabled_kinds():
+    # L'esdeveniment pot arribar tard: si el pagament ja s'ha retornat o anul·lat, cap factura. Si
+    # es torna a pagar, n'arriba un altre.
+    if charge.status != Charge.Status.PAID or charge.kind not in enabled_kinds():
         return
     invoice, created = Invoice.objects.get_or_create(
         series=Invoice.Series.ORDINARY,

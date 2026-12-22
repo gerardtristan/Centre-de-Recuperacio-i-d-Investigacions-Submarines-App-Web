@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-006 (b): activitats amb material per gestionar (MT7 per objecte: l'instructor només hi veu les seves). Les que no han acabat i les que encara tenen material previst o lliurat; una de cancel·lada, només si el centre ja tenia la llista de lloguer (RN-M03-22). Sense MT7, «no trobat». Cap import ni cap dada personal en aquesta llista. #}
+{# ENC-006 (b): activitats amb material per gestionar (MT7 per objecte: l'instructor només hi veu les seves). Les que no han acabat i les que encara tenen material previst o lliurat; una de cancel·lada, només si el centre ja tenia la llista de lloguer (RN-M03-22) o si encara té material lliurat. Sense MT7, «no trobat». Cap import ni cap dada personal en aquesta llista. #}
 {% block title %}{% translate "Material dels participants" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -24,7 +24,7 @@
         <tr>
           <th scope="row" class="cel-nom">{{ activity.title }}</th>
           <td data-etiqueta="{% translate 'Dies' %}">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %}</td>
-          <td data-etiqueta="{% translate 'Estat' %}">{{ activity.get_status_display }}{% if activity.status == cancelled %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Avisa el centre" %}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{{ activity.get_status_display }}{% if activity.tell_centre %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Avisa el centre" %}</span>{% endif %}</td>
           <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_assignments' activity.pk %}">{% blocktranslate with title=activity.title %}Material de {{ title }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}

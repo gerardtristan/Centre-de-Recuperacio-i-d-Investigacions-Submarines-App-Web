@@ -225,7 +225,7 @@ def documents_view(request, pk):
     perms = request_permissions(request)
     can = {code: scope_for(request.user, code, permissions=perms) == SCOPE_ALL
            for code in (services.RECORD, services.PAY)}  # fmt: skip
-    if not any(can.values()):
+    if not documents.sees_expenses(request.user, permissions=perms):
         raise Http404
     expense = get_object_or_404(Expense.objects.select_related("supplier", "department"), pk=pk)
     if request.method == "POST":

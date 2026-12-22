@@ -7,7 +7,7 @@ from django.db import IntegrityError, transaction
 from django.http import Http404
 
 from apps.core import events
-from apps.core.models import AuditEntry, Department, Event, OutgoingEmail, Person
+from apps.core.models import AuditEntry, Charge, Department, Event, OutgoingEmail, Person
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.invoicing import services
 from apps.invoicing.models import Invoice, InvoiceLine
@@ -60,6 +60,17 @@ def test_ca_m09_16_un_charge_paid_repetit_fa_una_sola_factura(enabled):
     )
     assert InvoiceLine.objects.get().description == "Concepte del càrrec"
     assert invoice.qr_payload.startswith("fake-verifactu:")
+
+
+@pytest.mark.parametrize("status", ["pending", "returned", "cancelled"])
+def test_un_carrec_que_ja_no_es_pagat_en_lliurar_l_esdeveniment_no_es_factura(enabled, status):
+    """ENC-032 (c): entre el pagament i el lliurament (la cua torna a provar durant hores) el
+    pagament es pot haver retornat o anul·lat."""
+    charge = pay()
+    reason = "Anul·lat (inventat)" if status == "cancelled" else ""
+    Charge.objects.filter(pk=charge.pk).update(status=status, cancel_reason=reason)
+    deliver_last()
+    assert not Invoice.objects.exists()
 
 
 def test_un_tipus_no_activat_no_es_factura(enabled):

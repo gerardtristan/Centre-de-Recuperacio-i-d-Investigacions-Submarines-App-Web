@@ -2053,3 +2053,14 @@ noves:
     perque: >-
       Amb el codi d'ara, el material queda lliure en el mateix moment i no es pot quedar a mitges. C hi afegeix una espera i no hi guanya res.
     data: 2026-12-22
+
+  P-1083:
+    opcions:
+      A: "Només els de les despeses lligades a un ajut, com és ara."
+      B: "Els de totes les despeses del club, des d'una pantalla per a la junta."
+      C: "Cap: només els obre el tresorer."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La junta els necessita per revisar la justificació d'un ajut. La resta de factures i comprovants poden portar dades bancàries i no calen per justificar cap ajut.
+    data: 2026-12-22

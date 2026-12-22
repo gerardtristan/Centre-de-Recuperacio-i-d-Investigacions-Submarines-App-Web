@@ -2,8 +2,9 @@
 
 - M6 (`core.audit.view`) hi veu totes les entrades; P20 (`members.audit.view`), només les de
   dades de socis: accions «members.*» (decisió del responsable, 05/11/2026) i, des de la 072
-  (Q-079), els canvis de perfil de la persona d'un soci. Sense cap dels
-  dos, «no trobat». L'abast s'aplica a la consulta abans de cap filtre ni pàgina.
+  (Q-079), els canvis de perfil de la persona d'un soci; AJ11 (`grants.audit.view`, ENC-032),
+  només les dels ajuts: accions «grants.*». Amb P20 i AJ11, les dues parts; sense cap dels tres,
+  «no trobat». L'abast s'aplica a la consulta abans de cap filtre ni pàgina.
 - Només lectura: només GET; l'únic formulari és el dels filtres, amb GET.
 - Els valors dels camps amb permís de camp (C1, C2) surten emmascarats si el lector no té
   aquell permís; l'adreça IP només la veu qui té M6 (decisions del 05/11/2026).
@@ -29,7 +30,9 @@ from ..permissions import has_perm, request_permissions
 
 ALL_ENTRIES = "core.audit.view"  # M6
 MEMBER_ENTRIES = "members.audit.view"  # P20
+GRANT_ENTRIES = "grants.audit.view"  # AJ11
 MEMBER_ACTION_PREFIX = "members."
+GRANT_ACTION_PREFIX = "grants."
 PER_PAGE = 50
 HIDDEN = _("ocult")
 
@@ -94,6 +97,25 @@ ACTION_LABELS = {
     "charges.status_changed": _("Estat del càrrec canviat"),
     "settings.changed": _("Ajust canviat"),
     "settings.change_denied": _("Canvi d'ajust denegat"),
+    # AJ11 (ENC-032): les dels ajuts, per a qui només veu aquesta part.
+    "grants.call_created": _("Convocatòria d'ajut creada"),
+    "grants.call_changed": _("Convocatòria d'ajut canviada"),
+    "grants.call_copied": _("Convocatòria d'ajut copiada"),
+    "grants.eligibility_reviewed": _("Elegibilitat d'un ajut revisada"),
+    "grants.application_created": _("Sol·licitud d'ajut creada"),
+    "grants.application_copied": _("Sol·licitud d'ajut copiada"),
+    "grants.application_transitioned": _("Estat d'una sol·licitud d'ajut canviat"),
+    "grants.document_changed": _("Document d'una sol·licitud d'ajut canviat"),
+    "grants.responsible_changed": _("Responsable d'un ajut canviat"),
+    "grants.expense_linked": _("Despesa lligada a un ajut"),
+    "grants.expense_unlinked": _("Despesa donada de baixa d'un ajut"),
+    "grants.requirement_recorded": _("Requeriment d'un ajut apuntat"),
+    "grants.requirement_answered": _("Requeriment d'un ajut contestat"),
+    "grants.requirement_due_changed": _("Termini d'un requeriment canviat"),
+    "grants.justification_extension_set": _("Pròrroga de la justificació apuntada"),
+    "grants.package_built": _("Paquet de justificació generat"),
+    "grants.package_sent": _("Paquet de justificació enviat"),
+    "grants.reminder_sent": _("Avís d'un ajut enviat"),
     "website.page_review_requested": _("Revisió d'una pàgina demanada"),
     "website.page_published": _("Pàgina publicada"),
     "website.page_retired": _("Pàgina retirada"),
@@ -232,13 +254,16 @@ def _row(entry, *, perms, user, show_ip):
 def audit_log_view(request):
     perms = request_permissions(request)
     user = request.user
-    if has_perm(user, ALL_ENTRIES, permissions=perms):
-        visible, show_ip = AuditEntry.objects.all(), True
-    elif has_perm(user, MEMBER_ENTRIES, permissions=perms):
-        visible = AuditEntry.objects.filter(
-            Q(action__startswith=MEMBER_ACTION_PREFIX) | _member_profile_changes()
-        )
-        show_ip = False
+    show_ip = has_perm(user, ALL_ENTRIES, permissions=perms)
+    members = has_perm(user, MEMBER_ENTRIES, permissions=perms)
+    grants = has_perm(user, GRANT_ENTRIES, permissions=perms)
+    if show_ip:
+        visible = AuditEntry.objects.all()
+    elif members or grants:
+        part = Q(action__startswith=GRANT_ACTION_PREFIX) if grants else Q()
+        if members:
+            part |= Q(action__startswith=MEMBER_ACTION_PREFIX) | _member_profile_changes()
+        visible = AuditEntry.objects.filter(part)
     else:
         raise Http404
 
@@ -252,5 +277,12 @@ def audit_log_view(request):
         request.GET.get("pagina")
     )
     rows = [_row(e, perms=perms, user=user, show_ip=show_ip) for e in page]
-    context = {"form": form, "page": page, "rows": rows, "show_ip": show_ip}
+    context = {
+        "form": form,
+        "page": page,
+        "rows": rows,
+        "show_ip": show_ip,
+        "members": members,
+        "grants": grants,
+    }
     return render(request, "core/audit_log.html", context)

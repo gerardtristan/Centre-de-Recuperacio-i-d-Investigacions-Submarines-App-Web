@@ -28,9 +28,11 @@ la Junta, si no és seva), «no trobat» abans de mirar el formulari.
 
 Despeses lligades (ENC-009 a3; D-35; AJ7): la fitxa les llista (AJ7, també en consulta) i el
 tresorer i l'administrador en lliguen i en donen de baixa (AJ7 per escriure; la Junta només les
-consulta). `justification` torna a comprovar el permís, l'estat i els límits."""
+consulta). `justification` torna a comprovar el permís, l'estat i els límits. Amb C5 (tresorer i
+junta), l'enllaç a la factura i al comprovant de cada despesa lligada (ENC-032)."""
 
 import datetime
+from uuid import uuid4
 
 from django import forms
 from django.contrib import messages
@@ -48,6 +50,8 @@ from apps.core import files
 from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.views.audit import GRANT_ENTRIES
+from apps.expenses.documents import OPEN_DOCUMENTS
 
 from . import income, justification, package, requirements, services
 from .calendar import calendar
@@ -242,6 +246,7 @@ def grants_view(request):
     context = {
         "calls": calls,
         "can_edit": has_perm(request.user, services.CALLS, write=True, permissions=perms),
+        "can_audit": has_perm(request.user, GRANT_ENTRIES, permissions=perms),  # AJ11
     }
     return render(request, "grants/grants.html", context)
 
@@ -521,19 +526,32 @@ def _after_submission_context(user, application, perms):
     can_amend = submitted and can(requirements.AMENDMENTS)
     can_link = granted and can(JUSTIFY)
     links = []
+    # C5 (051): el tresorer i la junta. L'enllaç és un ajut; `files.can_access` ho torna a mirar.
+    can_open = has_perm(user, OPEN_DOCUMENTS, permissions=perms)
     if has_perm(user, JUSTIFY, permissions=perms):  # AJ7, també en consulta (la Junta)
         links = [
             {
                 "item": item,
                 "amount": euros(item.amount_cents),
+                "files": [
+                    (label, file)
+                    for label, file in (
+                        (_("Factura"), item.expense.invoice_file),
+                        (_("Comprovant del banc"), item.expense.payment_proof_file),
+                    )
+                    if can_open and file and not item.removed_at
+                ],
                 "unlink_form": LinkRequirementForm(
                     application=application, auto_id=f"baixa-{item.pk}-%s"
                 ),
             }
-            for item in application.expense_links.select_related("expense__supplier")
+            for item in application.expense_links.select_related(
+                "expense__supplier", "expense__invoice_file", "expense__payment_proof_file"
+            )
         ]
     return {
         "expense_links": links,
+        "can_open_documents": can_open,
         "can_link": can_link,
         "link_form": ExpenseLinkForm(application=application, auto_id="lliga-%s")
         if can_link
@@ -568,5 +586,5 @@ def _after_submission_context(user, application, perms):
         "copy_form": CopyForm(application=application, auto_id="copia-%s"),
         "requirement_form": RequirementForm(auto_id="requeriment-%s"),
         "extension_form": ExtensionForm(auto_id="prorroga-%s"),
-        "income_form": IncomeForm(auto_id="ingres-%s"),
+        "income_form": IncomeForm(auto_id="ingres-%s", initial={"key": uuid4()}),
     }
