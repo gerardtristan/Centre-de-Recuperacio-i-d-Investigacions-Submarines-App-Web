@@ -49,8 +49,10 @@ EMAIL_HOST_USER = ""
 EMAIL_HOST_PASSWORD = ""
 EMAIL_USE_TLS = False
 
-# Pantalles «En construcció» i signatura del mandat amb el text d'esborrany, com en local.
-SHOW_UNDER_CONSTRUCTION = env.bool("SHOW_UNDER_CONSTRUCTION", default=True)
+# ENC-031 (MAN-39): com a producció, només un compte d'administrador amb el permís DX1 (P-90) veu
+# les pantalles «En construcció». Fix: la variable de l'entorn no les obre a un soci.
+SHOW_UNDER_CONSTRUCTION = False
+# Signatura del mandat amb el text d'esborrany, com en local.
 MANDATE_SIGNING_ENABLED = env.bool("MANDATE_SIGNING_ENABLED", default=True)
 SHOW_VERSION_STAMP = env.bool("SHOW_VERSION_STAMP", default=True)  # T-DX-316
 
