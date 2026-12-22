@@ -4,7 +4,9 @@ Tot va darrere de l'ajust `billing.enabled_charge_kinds` (VC-34), que neix buit:
 està desactivada i el justificant és el rebut del 05b fins que es responguin la P-02 i la P-47 i
 la junta l'activi. El número el dona el servei (`providers`); el 09 no numera mai."""
 
+import logging
 import re
+from uuid import uuid4
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -33,6 +35,7 @@ PAY_EXPENSES = "expenses.pay"  # MG2: qui rep els avisos del tresorer (P-473)
 MANUAL_REQUESTED = "invoicing.manual_requested"
 RECTIFICATION_REQUESTED = "invoicing.rectification_requested"
 _TRAILING_NUMBER = re.compile(r"(\d+)$")
+logger = logging.getLogger(__name__)
 
 
 class InvoicingDisabled(ValidationError):
@@ -209,12 +212,23 @@ def on_charge_paid(event) -> None:
 
 
 def retry_failed() -> int:
-    """Torna a demanar les factures fallides (per a la tasca de la cua). Torna quantes s'emeten."""
+    """Torna a demanar les factures fallides (tasca `invoicing.retry_failed`, cada dia). Amb la
+    facturació apagada no fa res. Una factura amb un error no atura les altres: es torna a provar
+    l'endemà. Torna quantes s'emeten."""
+    # shortcut: el servei no rep cap clau; si va emetre la factura i la resposta es va perdre, en
+    # faria una altra. Cal abans de connectar un servei real (P-293).
+    if not enabled_kinds():
+        return 0
     issued = 0
-    for invoice in Invoice.objects.filter(status=Invoice.Status.FAILED).order_by("pk"):
-        with transaction.atomic():
-            locked = Invoice.objects.select_for_update().get(pk=invoice.pk)
-            issued += _send(locked).status == Invoice.Status.ISSUED
+    failed = Invoice.objects.filter(status=Invoice.Status.FAILED).order_by("pk")
+    for pk in list(failed.values_list("pk", flat=True)):
+        try:
+            with transaction.atomic():
+                invoice = failed.select_for_update().filter(pk=pk).first()
+                if invoice is not None:  # si no, una altra execució l'ha emesa mentrestant
+                    issued += _send(invoice).status == Invoice.Status.ISSUED
+        except Exception:
+            logger.exception("No s'ha pogut tornar a demanar la factura %s", pk)
     return issued
 
 
@@ -224,9 +238,10 @@ def require(by) -> None:
 
 
 @transaction.atomic
-def issue_manual(*, customer_name, customer_tax_id, lines, by) -> Invoice:
+def issue_manual(*, customer_name, customer_tax_id, lines, by, key=None) -> Invoice:
     """`invoicing.issue_manual` (M09-8): una factura a una empresa, amb línies (descripció,
-    quantitat, preu unitari en cèntims). Demana MG9 i la facturació activada."""
+    quantitat, preu unitari en cèntims). Demana MG9 i la facturació activada. `key` és la clau
+    del formulari: enviat dues vegades (un doble clic), torna la mateixa factura."""
     require(by)
     if not enabled_kinds():
         raise InvoicingDisabled(_("La facturació no està activada."))
@@ -249,14 +264,32 @@ def issue_manual(*, customer_name, customer_tax_id, lines, by) -> Invoice:
     if not rows:
         raise ValidationError(_("Una factura porta almenys una línia."))
     total = sum(quantity * unit for _description, quantity, unit in rows)
-    invoice = Invoice.objects.create(
-        series=Invoice.Series.ORDINARY,
-        customer_name=customer_name[:140],
-        customer_tax_id=customer_tax_id,
-        base_cents=total,
-        tax_cents=0,
-        total_cents=total,
+    # Dues peticions alhora: la segona s'espera a l'índex únic fins que la primera acaba.
+    invoice, created = Invoice.objects.get_or_create(
+        request_key=key or uuid4(),
+        defaults={
+            "series": Invoice.Series.ORDINARY,
+            "customer_name": customer_name[:140],
+            "customer_tax_id": customer_tax_id,
+            "base_cents": total,
+            "tax_cents": 0,
+            "total_cents": total,
+        },
     )
+    if not created:
+        sent = list(invoice.lines.values_list("description", "quantity", "unit_cents"))
+        if (invoice.customer_name, invoice.customer_tax_id, sent) != (
+            customer_name[:140],
+            customer_tax_id,
+            rows,
+        ):
+            raise ValidationError(
+                _(
+                    "Aquest formulari ja s'ha enviat amb unes altres dades. Torna a obrir la "
+                    "pàgina per fer una altra factura."
+                )
+            )
+        return invoice
     InvoiceLine.objects.bulk_create(
         InvoiceLine(invoice=invoice, description=d, quantity=q, unit_cents=u, total_cents=q * u)
         for d, q, u in rows

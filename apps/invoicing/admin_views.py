@@ -6,6 +6,8 @@ pantalla només en diu l'avís i el POST respon «no trobat». Els serveis (`iss
 PDF d'una factura manual no s'obre des d'aquí: qui l'obre és la P-592. A la llista de devolucions,
 cap nom: el número de la factura, la data i l'import. Sense MG9, «no trobat»."""
 
+from uuid import uuid4
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -28,6 +30,7 @@ MAX_LINES = 3  # shortcut: tres línies per factura; si en cal més, un formset 
 
 
 class ManualForm(forms.Form):
+    key = forms.UUIDField(widget=forms.HiddenInput)  # un doble clic no fa dues factures
     customer_name = forms.CharField(label=gettext_lazy("Empresa o entitat"), max_length=140)
     customer_tax_id = forms.CharField(label=gettext_lazy("NIF o CIF"), max_length=20)
 
@@ -67,7 +70,8 @@ def _done(name):
 @require_http_methods(["GET", "POST"])
 def manual_view(request):
     enabled = _gate(request)
-    form, lines = ManualForm(request.POST or None), LineFormSet(request.POST or None)
+    form = ManualForm(request.POST or None, initial={"key": uuid4()})
+    lines = LineFormSet(request.POST or None)
     if request.method == "POST" and form.is_valid() and lines.is_valid():
         rows = [(r["description"], r["quantity"], _cents(r["unit"]))
                 for r in lines.cleaned_data if r.get("description")]  # fmt: skip
@@ -111,10 +115,11 @@ def rectifications_view(request):
     if request.method == "POST":
         pk = request.POST.get("devolucio", "")
         refund = get_object_or_404(Movement, pk=int(pk) if pk.isdigit() else 0,
-                                   kind=Movement.Kind.REFUND)  # fmt: skip
+                                   kind=Movement.Kind.REFUND, payment__isnull=False)  # fmt: skip
+        # Com a màxim n'hi ha una: `invoice_one_per_charge`. Les manuals no tenen càrrec.
         invoice = get_object_or_404(
             Invoice, series=Invoice.Series.ORDINARY, status=Invoice.Status.ISSUED,
-            charge_id=refund.payment.charge_id if refund.payment_id else None,
+            charge_id=refund.payment.charge_id,
         )  # fmt: skip
         try:
             done = services.issue_rectification(
@@ -123,8 +128,12 @@ def rectifications_view(request):
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
-            messages.success(request, _("Rectificativa %(number)s emesa.") % {
-                "number": done.number or "—"})  # fmt: skip
+            if done.status == Invoice.Status.ISSUED:
+                messages.success(request, _("Rectificativa %(number)s emesa.") % {
+                    "number": done.number})  # fmt: skip
+            else:
+                messages.error(request, _("El servei de facturació ha fallat: la rectificativa "
+                                          "queda «fallida» i es tornarà a demanar."))  # fmt: skip
         return _done("administration:invoice_rectifications")
     rows = [{"refund": r, "number": n, "amount": euros(r.amount_cents)}
             for r, n in (_pending_refunds() if enabled else [])]  # fmt: skip
