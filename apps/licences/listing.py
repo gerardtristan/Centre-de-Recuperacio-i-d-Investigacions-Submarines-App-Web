@@ -49,7 +49,7 @@ def expiring(days: int, today: datetime.date | None = None):
             expires_on__lte=today + datetime.timedelta(days=days),
         )
         .exclude(validity_rule=ValidityRule.SINGLE_DAY)
-        .select_related("person", "licence_type")
+        .select_related("person", "licence_type", "charge")
         .order_by("expires_on", "person__last_name", "person__first_name", "pk")
     )
 

@@ -15,6 +15,7 @@ from apps.activities.tests.helpers import an_outing
 from apps.core import audit, charges, events
 from apps.core.models import Charge, Department, Event, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.licences.listing import licence_list
 from apps.licences.models import Licence, LicenceType
 from apps.treasury.tests.test_views import client_for
 
@@ -102,6 +103,15 @@ def test_nobody_gets_the_link_for_their_own_charge(case, make_admin):
     assert shows(treasurer, url, LABEL) is False
 
 
+def copy_row(row, person):
+    """La mateixa fila per a una altra persona, amb el seu propi càrrec pendent."""
+    values = {
+        f.attname: getattr(row, f.attname) for f in row._meta.concrete_fields if f.name != "id"
+    }
+    charge = charge_of(person, row.charge.origin, row.charge.kind)
+    type(row).objects.create(**values | {"person_id": person.pk, "charge_id": charge.pk})
+
+
 def test_the_charge_of_each_row_is_read_with_the_list(case, make_admin, make_person):
     row, url, _settled = case
     client = client_for(make_admin(R.TREASURER))
@@ -114,10 +124,29 @@ def test_the_charge_of_each_row_is_read_with_the_list(case, make_admin, make_per
 
     one = queries()
     for name in ("Anna", "Marta"):
-        person = make_person(name, "Font")
-        charge = charge_of(person, row.charge.origin, row.charge.kind)
-        type(row).objects.create(**{
-            f.attname: getattr(row, f.attname) for f in row._meta.concrete_fields if f.name != "id"
-        } | {"person_id": person.pk, "charge_id": charge.pk})  # fmt: skip
+        copy_row(row, make_person(name, "Font"))
     assert queries() == one
     assert client.get(url).content.decode().count(LABEL) == 3
+
+
+def test_the_expiry_filter_reads_the_charges_with_the_list(licence, make_admin, make_person):
+    """Amb el filtre de venciment les files venen d'`expiring`, no de la llista sencera: les
+    consultes de la llista no creixen amb les llicències."""
+    today = timezone.localdate()
+    Licence.objects.update(
+        status=Licence.Status.ACTIVE, expiry_confirmed=True, starts_on=today, expires_on=today
+    )
+    licence.refresh_from_db()
+    treasurer = make_admin(R.TREASURER)
+
+    def queries():
+        with CaptureQueriesContext(connection) as captured:
+            rows = licence_list(treasurer, expiring_within=60)
+        assert all(row.payable_charge_id for row in rows)
+        return len(captured), len(rows)
+
+    one, rows = queries()
+    assert rows == 1
+    for name in ("Anna", "Marta", "Rosa"):
+        copy_row(licence, make_person(name, "Font"))
+    assert queries() == (one, 4)
