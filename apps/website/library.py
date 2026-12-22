@@ -7,8 +7,8 @@
   queda una còpia a la pàgina) i per pintar o publicar una pàgina amb blocs compartits (cada
   referència pren el contingut de l'última versió i hi conserva el seu `hidden`).
 
-Tot demana WP1 (fa de WP10 i WP9 fins que el torn del nucli els separi, T-M07-21 i T-M07-26) i
-queda al registre amb la versió anterior.
+Els patrons demanen WP10 i els blocs compartits WP9 (`website.chrome`, P-1202 = A, decisió 123);
+inserir-los en una pàgina és editar-la (WP1a). Tot queda al registre amb la versió anterior.
 """
 
 from django.core.exceptions import ValidationError
@@ -21,8 +21,8 @@ from apps.core import audit
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
+from .menus import PERMISSION as SHARED_PERMISSION  # WP9
 from .models import PageDraft, Pattern, PatternVersion, SharedBlock, SharedBlockVersion
-from .pages import require
 
 PATTERNS_PERMISSION = "website.patterns"  # WP10 (T-M07-26)
 
@@ -61,7 +61,8 @@ def save_pattern(name: str, blocks: list, actor) -> PatternVersion:
 
 @transaction.atomic
 def save_shared(shared, block: dict, actor) -> SharedBlockVersion:
-    require(actor)
+    if not has_perm(actor, SHARED_PERMISSION, write=True):
+        raise Http404
     if not isinstance(block, dict) or any(b.get("kind") == "shared"
                                           for b in catalog.walk([block])):  # fmt: skip
         raise ValidationError(_("Un bloc compartit no pot ser una referència a un altre."))

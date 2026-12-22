@@ -22,7 +22,14 @@ def create(account, title, text="", url="") -> Notice | None:
         raise ValueError("L'enllaç d'un avís ha de ser un camí de la plataforma.")
     if not account.is_active or account.person.status != Person.Status.ACTIVE:
         return None
+    title = str(title)[: Notice._meta.get_field("title").max_length]  # mai un error per la mida
     return Notice.objects.create(account=account, title=title, text=text, url=url)
+
+
+def create_for_person(person, title, text="", url="") -> Notice | None:
+    """L'avís al compte personal de la persona; sense compte (un convidat), cap."""
+    account = person.accounts.filter(kind="personal").first()
+    return create(account, title, text, url) if account else None
 
 
 def for_account(account):
