@@ -1,11 +1,11 @@
-"""Excepció de client de l'art. 21.2 LSSI (T-M07-36; decisió 108, C.3; P-710, resposta pendent de
-la gestoria).
+"""Excepció de client de l'art. 21.2 LSSI (T-M07-36; decisió 108, C.3; P-710, definitiva a la 115).
 
 Qui paga una quota, una inscripció a una activitat o a un curs, o una llicència (l'esdeveniment
 `charge.paid` de la 00, que ja escolten el 02 i el 06) rep per defecte el butlletí del club, amb la
 baixa a cada correu. **Irreversible (D2):** tot és darrere de `website.client_exception_enabled`,
 **apagat**: apagat, el subscriptor no dona d'alta ningú i `newsletter.recipients` no envia res a
-cap alta d'aquesta base (tampoc a les que es van fer mentre era encès).
+cap alta d'aquesta base (tampoc a les que es van fer mentre era encès). A producció, només
+s'encén amb el sí del propietari.
 
 - Mai es dona d'alta qui ja hi té una subscripció (pendent, confirmada o de baixa) ni qui ha dit
   que no (`ClientObjection`): la casella «No vull rebre informació d'activitats» en donar les dades
@@ -13,7 +13,7 @@ cap alta d'aquesta base (tampoc a les que es van fer mentre era encès).
 - El correu és el de contacte de la persona del càrrec i, si no en té, el d'entrada del seu compte
   personal; un «no» o una subscripció amb qualsevol dels seus correus val per a tots. Una persona
   anonimitzada, mai.
-- En enviar (`current_emails`; T-M07-42, decisió 110, P-710 provisional): només reben el butlletí
+- En enviar (`current_emails`; T-M07-42, decisions 110 i 115, P-710): només reben el butlletí
   per aquesta base els socis actius i qui ha pagat una activitat, un curs o una llicència dins
   `website.client_exception_months` (12 d'inici). Una alta d'abans que ja no hi entra no rep res.
 """
