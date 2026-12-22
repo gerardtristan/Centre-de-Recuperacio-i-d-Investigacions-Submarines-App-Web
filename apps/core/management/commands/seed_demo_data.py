@@ -62,6 +62,7 @@ from apps.payments import demo_data as payments_demo
 from apps.treasury import demo_data as treasury_demo
 from apps.treasury import demo_year as treasury_year
 from apps.website import demo_data as website_demo
+from apps.website import demo_year as website_year
 
 ORIGIN = "seed_demo_data"
 ADMIN_LOGIN = "admin-demo"
@@ -79,6 +80,7 @@ ROLE_ACCOUNTS = [
 # Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
+    website_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
