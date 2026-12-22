@@ -982,3 +982,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-033](ENC-033.md) | Facturació: les fallides es tornen a demanar cada dia, «Rectificatives» diu què ha passat i un doble clic fa una sola factura (MAN-45) | 22/12/2026 19:43 | fd3de9ab | 11 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-030d](ENC-030d.md) | Web: si una publicació o una retirada programada falla, qui la va programar en rep un avís amb el motiu (ENC-030, part d) | 22/12/2026 19:55 | 32245020 | 6 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-030b](ENC-030b.md) | Canviar el títol i l'adreça d'una pàgina ja creada | 22/12/2026 20:11 | 08e4d3b3 | 14 unitàries + 1 e2e | [A comprovar] |
+| [ENC-030c](ENC-030c.md) | Cap bloc de la web que es pot afegir deixa de sortir | 22/12/2026 20:37 | b9cfb4ac | 12 unitàries + 1 e2e | [A comprovar] |
