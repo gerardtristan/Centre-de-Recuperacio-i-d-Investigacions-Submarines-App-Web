@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.core import business_settings
 
 from . import blocks as catalog
-from . import pages
+from . import editor_forms, pages
 from .models import Page, PageDraft, PageEditing
 
 HISTORY_MAX = 50  # límit tècnic: la sessió no creix sense límit
@@ -28,7 +28,7 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
     """`IndexError` o `ValueError` si l'acció no té sentit amb aquesta llista."""
     blocks = copy.deepcopy(blocks)
     if action == "add":
-        if kind not in catalog.CATALOG:
+        if not any(kind in kinds for _label, kinds in editor_forms.groups()):
             raise ValueError(kind)
         blocks.insert(index + 1 if blocks else 0, {"kind": kind})
         return blocks

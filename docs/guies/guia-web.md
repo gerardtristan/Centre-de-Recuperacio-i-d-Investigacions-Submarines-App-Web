@@ -29,7 +29,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 
 **Blocs de la pàgina.** Prem un bloc per editar-lo. Del bloc triat surten **Amunt**, **Avall**, **Duplica**, **Amaga** (o **Mostra**) i **Treu**. També el pots arrossegar per la nansa (⋮⋮). Un bloc amagat es desa però no surt a la web.
 
-**Bloc nou.** Tria el tipus a **Bloc nou** i prem **Afegeix el bloc**: s'afegeix després del bloc triat (o al final).
+**Bloc nou.** Tria el tipus a **Bloc nou** i prem **Afegeix el bloc**: s'afegeix després del bloc triat (o al final). Només surten els tipus que ara es veurien a la web: el butlletí, el contacte, el vídeo de YouTube i el fitxer hi són quan l'administrador n'encén l'interruptor. Un bloc que ja hi era es conserva, i el revisor avisa que no surt.
 
 **El formulari del bloc.** Omple els camps i prem **Desa el bloc**. Mentre escrius, es desa sol cada pocs segons (d'entrada, 20) i surt «Desat.». Si una dada no és correcta, surt l'error i no es desa res.
 
@@ -44,6 +44,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 ## 5. Fotos i vídeos
 - Les fotos es trien de la **biblioteca de la web**. Una foto només es pot publicar si té autor, permís d'ús i text alternatiu i, si s'hi veuen persones, el seu consentiment. Les fotos no surten al públic mentre l'ajust de les imatges públiques sigui apagat (P-663).
 - **Vídeo de YouTube:** escriu l'identificador del vídeo (els 11 caràcters de l'adreça). Fins que el visitant no prem el bloc, no es carrega res de Google: veu la miniatura i l'avís «En prémer, es carrega YouTube (Google)». La miniatura la desa la plataforma i, fins que algú revisa si s'hi veuen persones, el bloc no es pot publicar. **D'inici, YouTube és apagat**, fins que la junta validi el text de l'avís.
+- **Fitxer (PDF):** tria un PDF de la biblioteca; a la web surt com un enllaç per baixar-lo. Amb els PDF apagats (com ara), el bloc no es pot afegir.
 - **Vídeo propi:** només MP4; la pujada és apagada fins que es decideixi com treure'n les dades amagades (com el lloc).
 
 ## 6. Vista prèvia i compartir

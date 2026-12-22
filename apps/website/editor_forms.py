@@ -10,7 +10,7 @@ from apps.activities import public as activities
 from apps.activities.models import Activity
 
 from . import blocks as catalog
-from . import media
+from . import media, render
 from .models import FaqTopic, MediaAsset
 
 KINDS = {
@@ -80,6 +80,11 @@ RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra."
 ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
 
 
+def groups() -> list:
+    """`GROUPS` amb els blocs que ara es poden afegir (ENC-030): cap que no sortiria a la web."""
+    return [(label, [k for k in kinds if render.addable(k)]) for label, kinds in GROUPS]
+
+
 def summary(block: dict) -> str:
     """El nom del bloc a la llista: el tipus i el primer text que porti."""
     text = next((block[k] for k in ("title", "text", "label", "question") if block.get(k)), "")
@@ -138,6 +143,10 @@ def _field(name: str, spec: catalog.Field, tabs: list):
         return forms.TypedChoiceField(label=label, choices=topics, coerce=int, required=False)
     if t in ("int", "filters"):  # el departament, pel número fins que hi hagi el selector
         return forms.IntegerField(label=label, required=False, min_value=spec.min or 1)
+    if name == "file":
+        found = MediaAsset.objects.filter(status=MediaAsset.Status.ACTIVE, content_type=media.PDF)
+        choices = [("", "—")] + [(str(a.key), a.alt_text) for a in found if a.publishable]
+        return forms.ChoiceField(label=label, choices=choices, required=False)
     if t == "media":
         return _photo_field(forms.ChoiceField, label, tabs)
     if t in ("target", "url"):
@@ -146,7 +155,7 @@ def _field(name: str, spec: catalog.Field, tabs: list):
         valid = RegexValidator(rf"\A{catalog.ANCHOR.pattern}\Z", ANCHOR_ERROR)
         return forms.CharField(label=label, required=False, max_length=spec.max,
                                help_text=HELP[t], validators=[valid, _not_reserved])  # fmt: skip
-    return forms.CharField(label=label, required=False, max_length=100)  # ref, youtube
+    return forms.CharField(label=label, required=False, max_length=100)  # vídeo propi, youtube
 
 
 def _fields(kind: str):

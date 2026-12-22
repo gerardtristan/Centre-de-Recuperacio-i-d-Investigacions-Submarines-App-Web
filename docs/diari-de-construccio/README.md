@@ -993,3 +993,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-027](ENC-027.md) | Enllaç al pagament a mà des d'un participant i des d'una llicència (ENC-027, MAN-38; P-1112) | 22/12/2026 20:29 | f923059e, 06ccbfb2 | 9 unitàries noves i 1 e2e nova | [A comprovar] |
 | [ENC-030d](ENC-030d.md) | Web: si una publicació o una retirada programada falla, qui la va programar en rep un avís amb el motiu (ENC-030, part d) | 22/12/2026 19:55 | 32245020 | 6 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-030b](ENC-030b.md) | Canviar el títol i l'adreça d'una pàgina ja creada | 22/12/2026 20:11 | 08e4d3b3 | 14 unitàries + 1 e2e | [A comprovar] |
+| [ENC-030c](ENC-030c.md) | Cap bloc de la web que es pot afegir deixa de sortir | 22/12/2026 20:37 | b9cfb4ac | 12 unitàries + 1 e2e | [A comprovar] |

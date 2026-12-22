@@ -49,13 +49,19 @@ def public_detail_view(request, slug):
 
 @login_not_required
 @never_cache
-@switched_on(IMAGES)
-@require_safe
 def media_view(request, key):
-    """La foto d'una pàgina o d'una notícia publicades (CA-M07-05; P-489). `?w=480` dona la mida
-    en WebP si n'hi ha. Un PDF, sempre com a descàrrega (RN-M07-19). L'original (el vídeo propi)
-    també per trossos, per a Safari de l'iPhone (P-774)."""
+    """La foto d'una pàgina o d'una notícia publicades (CA-M07-05; P-489), amb les fotos enceses, o
+    un PDF, amb els PDF encesos (P-691). Abans de mirar el mètode, com `switched_on`."""
     asset = media.public_asset(str(key))
+    if not business_settings.get(media.PDF_SWITCH if asset.content_type == media.PDF else IMAGES):
+        raise Http404
+    return _media(request, asset)
+
+
+@require_safe
+def _media(request, asset):
+    """`?w=480` dona la mida en WebP si n'hi ha. Un PDF, sempre com a descàrrega (RN-M07-19).
+    L'original (el vídeo propi) també per trossos, per a Safari de l'iPhone (P-774)."""
     width = request.GET.get("w", "")
     if asset.content_type == media.PDF:
         response = FileResponse(
