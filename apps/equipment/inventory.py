@@ -5,7 +5,7 @@ import datetime
 import re
 
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
@@ -23,13 +23,24 @@ S = EquipmentItem.Status
 # RN-M03-04: disponible ⇄ en revisió; disponible → baixa; en revisió → baixa.
 TRANSITIONS = {S.AVAILABLE: {S.IN_REVIEW, S.RETIRED}, S.IN_REVIEW: {S.AVAILABLE, S.RETIRED}}
 # El format dels codis és codi (VC-30): MAT-0001, MAT-0002…
-CODE = re.compile(r"^MAT-(\d+)$")
+CODE = re.compile(r"^MAT-(\d+)$", re.IGNORECASE)
+MAX_DIGITS = 6  # d'un codi MAT escrit a mà: un de més llarg deixaria la numeració sense lloc
+
+
+def lock_codes() -> None:
+    """Fins al final de la transacció, ningú més no posa cap codi (alta a mà o càrrega)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ["equipment.codes"])
+
+
+def next_codes(count: int) -> list[str]:
+    codes = EquipmentItem.objects.filter(code__istartswith="MAT-").values_list("code", flat=True)
+    last = max((int(match.group(1)) for code in codes if (match := CODE.match(code))), default=0)
+    return [f"MAT-{number:04d}" for number in range(last + 1, last + 1 + count)]
 
 
 def next_code() -> str:
-    codes = EquipmentItem.objects.filter(code__startswith="MAT-").values_list("code", flat=True)
-    numbers = [int(match.group(1)) for code in codes if (match := CODE.match(code))]
-    return f"MAT-{max(numbers, default=0) + 1:04d}"
+    return next_codes(1)[0]
 
 
 def _check(item) -> None:
@@ -48,20 +59,33 @@ def _audit_value(value):
     return str(value) if value is not None and not isinstance(value, (int, str)) else value
 
 
-@transaction.atomic
-def create_item(*, equipment_type, by, code="", **fields) -> EquipmentItem:
-    """Alta d'una peça. Sense codi, el següent `MAT-NNNN`."""
-    require(by, INVENTORY)
+def new_item(equipment_type, code="", **fields) -> EquipmentItem:
+    """Una peça validada i sense desar; el codi pot ser buit (l'alta o la càrrega l'hi posen)."""
     unknown = set(fields) - set(EDITABLE)
     if unknown:
         raise TypeError(f"Camps desconeguts: {sorted(unknown)}")
     if not equipment_type.active:
         raise ValidationError(_("Aquest tipus de material està desactivat."))
-    code = (code or "").strip() or next_code()
+    code = (code or "").strip()
     if len(code) > 20:
         raise ValidationError(_("El codi té 20 caràcters com a màxim."))
+    if (match := CODE.match(code)) and len(match.group(1)) > MAX_DIGITS:
+        raise ValidationError(_("Un codi MAT porta sis xifres com a màxim."))
     item = EquipmentItem(code=code, type=equipment_type, **fields)
     _check(item)
+    return item
+
+
+@transaction.atomic
+def create_item(*, equipment_type, by, code="", **fields) -> EquipmentItem:
+    """Alta d'una peça. Sense codi, el següent `MAT-NNNN`."""
+    require(by, INVENTORY)
+    item = new_item(equipment_type, code, **fields)
+    lock_codes()
+    if not item.code:
+        item.code = next_code()
+    elif EquipmentItem.objects.filter(code__iexact=item.code).exists():
+        raise ValidationError(_("Ja hi ha una peça amb aquest codi."))
     try:
         with transaction.atomic():
             item.save()
@@ -69,6 +93,22 @@ def create_item(*, equipment_type, by, code="", **fields) -> EquipmentItem:
         raise ValidationError(_("Ja hi ha una peça amb aquest codi.")) from error
     audit.record(ITEM_CREATED, actor=by, target=item, details={"type": equipment_type.name})
     return item
+
+
+def load_items(items, *, batch, by) -> None:
+    """Les peces d'una càrrega (`imports.confirm`): validades amb `new_item` i amb els codis
+    bloquejats. Primer les que porten codi, perquè els automàtics vinguin després."""
+    coded = [item for item in items if item.code]
+    blank = [item for item in items if not item.code]
+    for item in items:
+        item.import_batch = batch
+    EquipmentItem.objects.bulk_create(coded)
+    for item, code in zip(blank, next_codes(len(blank)), strict=True):
+        item.code = code
+    EquipmentItem.objects.bulk_create(blank)
+    for item in items:
+        details = {"type": item.type.name, "batch": batch.pk}
+        audit.record(ITEM_CREATED, actor=by, target=item, details=details)
 
 
 @transaction.atomic
