@@ -34,7 +34,8 @@ RN-M07-21 i 22):
   `department` (enter); un valor no vàlid s'ignora.
 - `publishable_photos(activity)`: només les fotos de medi ambient actives, marcades com a
   publicables (CA-M02-22) i que encara compleixen autor, permís i, si hi surten persones,
-  consentiment, d'una activitat feta i publicada. El permís ha de ser el del text nou (la web del
+  consentiment (amb menors, el registrat de cada persona que diu la foto; P-1050 B), d'una
+  activitat feta i publicada. El permís ha de ser el del text nou (la web del
   club, amb el nom de l'autor de crèdit; P-845, decisió 111): una foto pujada amb el text antic
   no surt, encara que estigui marcada, fins que l'autor ho torna a autoritzar. Amb
   `activities.environment_photos_enabled` apagat (P-41), cap. Mai carnets de titulació (104),
@@ -292,19 +293,19 @@ def publishable_photos(activity, *, today=None) -> list[PublicPhoto]:
     found = _past(today or timezone.localdate()).filter(pk=pk).first()
     if found is None:
         return []
-    photos = (
-        EnvironmentalPhoto.objects.filter(
-            result__activity=found,
-            status=EnvironmentalPhoto.Status.ACTIVE,
-            publishable=True,
-            usage_permission=True,
-            web_permission_at__isnull=False,  # P-845: el permís amb el text nou
-        )  # fmt: skip
-        .exclude(author__regex=r"^\s*$")
-        .exclude(shows_people=True, people_consent=False)
-    )
+    photos = EnvironmentalPhoto.objects.filter(
+        result__activity=found,
+        status=EnvironmentalPhoto.Status.ACTIVE,
+        publishable=True,
+        usage_permission=True,
+        web_permission_at__isnull=False,  # P-845: el permís amb el text nou
+    ).exclude(author__regex=r"^\s*$")  # fmt: skip
     alt = _("Foto de l'activitat «%(title)s»") % {"title": found.title}
-    return [PublicPhoto(p.pk, found.pk, p.content_type, alt, p.author) for p in photos]
+    return [
+        PublicPhoto(p.pk, found.pk, p.content_type, alt, p.author)
+        for p in photos
+        if environment_photos.people_ok(p)
+    ]
 
 
 def publishable_photo(pk, *, today=None) -> PublicPhoto | None:

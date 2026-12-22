@@ -2,6 +2,8 @@
 la facturació (`billing.enabled_charge_kinds` buit, P-02 i P-47): mentre ho estiguin, només l'avís i
 cap formulari; el POST, «no trobat». Sense MG9, «no trobat». Només dades inventades."""
 
+from uuid import uuid4
+
 import pytest
 from django.urls import reverse
 
@@ -29,6 +31,7 @@ def as_role(login_as, make_admin):  # noqa: F811
 
 def manual_form(**extra):
     data = {
+        "key": str(uuid4()),  # ENC-033: la clau del formulari
         "customer_name": "Empresa Inventada SL",
         "customer_tax_id": "B00000000",
         "form-TOTAL_FORMS": "3",

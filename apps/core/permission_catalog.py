@@ -1084,6 +1084,36 @@ PERMISSIONS: tuple[Permission, ...] = (
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
         initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
+    # ENC-018 (`core/0117`): una àrea per mòdul amb algun correu editable. D'inici, només
+    # l'administrador (097, P-380). Pagaments i el 09 esperen la P-383.
+    _perm(
+        "settings.section.texts-activities",
+        "AJ00-T2",
+        _("Textos dels correus: activitats"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.section.texts-licences",
+        "AJ00-T3",
+        _("Textos dels correus: llicències"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.section.texts-equipment",
+        "AJ00-T4",
+        _("Textos dels correus: material"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.section.texts-website",
+        "AJ00-T5",
+        _("Textos dels correus: web pública"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # Pagaments (05b): «Cons.» per als rols que hi poden editar algun valor. VC-17, només
     # l'administrador; VC-11 i VC-16, només el tresorer.
     _perm(

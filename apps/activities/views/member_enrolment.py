@@ -13,6 +13,9 @@ M02-8; CA-M02-06, 12, 13, 28 i 29).
 - Qui no és soci (convidat amb compte, decisió 108) no s'inscriu sense la data de naixement ni
   sota l'edat mínima el dia que comença (T-M02-63; RN-M02-35; P-458). Si la persona encara no la
   té, se li demana i es desa amb el servei del nucli (`persons.set_birth_date`) en inscriure's.
+- Un convidat de menys de 14 anys no s'inscriu al web (ENC-025; P-1052 B, decisió 128): el missatge
+  diu que es posi en contacte amb el club, sense dir per què. La data que acaba d'escriure no es
+  desa. L'inscriu el taulell, amb l'autorització del representant.
 """
 
 from django import forms
@@ -29,7 +32,7 @@ from apps.core import persons
 from apps.members.services import is_member
 from apps.website import clients
 
-from .. import enrolment, extensions, public, requirements
+from .. import enrolment, extensions, guardians, public, requirements
 from ..forms import birth_date_field, check_age
 from ..models import Activity, Enrolment
 
@@ -125,5 +128,6 @@ def member_enrol_view(request, pk):
         "member": member,
         "check": requirements.check(activity, person),
         "can_enrol": current is None and (member or info.open_to_non_members),
+        "contact_club": guardians.CONTACT_CLUB if guardians.needed(person) else "",
     }
     return render(request, "activities/member_enrol.html", context)

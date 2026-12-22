@@ -292,8 +292,8 @@ CSV_HEADER = (
 def federation_csv(kind=F.Kind.HOMOLOGATION, *, by, request=None) -> str:
     """El CSV de les tramitacions `requested` d'un tipus. Cap foto ni document d'identitat."""
     permissions.require(by, permissions.FILINGS)
-    # ENC-019 (protocol de menors, §8): la data de naixement només amb C1, com a l'exportació de
-    # llicències (`licences.filing.export`); sense, la columna no hi és.
+    # P-1051 A, decisió 128 (protocol de menors, §8): la data de naixement només amb C1, com a
+    # l'exportació de llicències (`licences.filing.export`); sense, la columna no hi és.
     birth_date = has_perm(by, BIRTH_DATE_FIELD)
     rows = (
         F.objects.filter(kind=kind, status=F.Status.REQUESTED)

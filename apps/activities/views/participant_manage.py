@@ -6,6 +6,8 @@ fila amb només les accions que el compte pot fer ara:
 - **Plaça oferta d'un convidat sense compte personal actiu** (AC5): «Accepta la plaça» i «No la
   vull». Qui té compte la respon a «Les meves activitats».
 - **Cancel·la en nom del participant** (AC5, amb motiu, abans de la data límit; RN-M02-12).
+- **Representant** d'un convidat menor de 14 anys (AC5; ENC-025, P-1052 B): el registra, si la
+  inscripció és d'abans i no en té, o el corregeix.
 
 Sense cap acció possible, «no trobat». Els serveis (`waitlist`, `deadlines`, `cancellation`)
 tornen a comprovar el permís, l'estat i les regles, i deixen el registre amb el valor anterior.
@@ -23,8 +25,9 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.invitations import has_active_personal_account
 
-from .. import cancellation, deadlines, waitlist
+from .. import cancellation, deadlines, guardians, guests, waitlist
 from .. import enrolment as enrolments
+from ..forms import GuardianForm
 from ..models import Activity, Enrolment
 from ..permissions import ENROL_IN_PERSON, WAITLIST, can
 from . import see_other
@@ -32,12 +35,14 @@ from . import see_other
 S = Enrolment.Status
 PAGE = "administration:activity_participants"
 MOVE, OFFER, ACCEPT, DECLINE, CANCEL = "mou", "ofereix", "accepta", "rebutja", "cancella"
+GUARDIAN = "representant"
 DONE = {
     MOVE: gettext_lazy("Posició desada. Queda al registre amb l'anterior."),
     OFFER: gettext_lazy("Plaça oferta. La persona rep el correu amb el termini per acceptar-la."),
     ACCEPT: gettext_lazy("Plaça acceptada."),
     DECLINE: gettext_lazy("Plaça rebutjada. Passa al següent de la llista."),
     CANCEL: gettext_lazy("Inscripció cancel·lada. Queda al registre amb el motiu."),
+    GUARDIAN: gettext_lazy("Representant desat. Els correus de la inscripció li arribaran."),
 }
 
 
@@ -55,10 +60,18 @@ def actions(user, activity, row, now=None) -> set[str]:
             found |= {ACCEPT, DECLINE}
         if row.status in Enrolment.LIVE and activity.registration_closes_at > now:
             found.add(CANCEL)
+        if row.status in Enrolment.LIVE and guardians.needed(row.person):
+            found.add(GUARDIAN)
     return found
 
 
-def _do(action, row, request):
+def _guardian_form(row, data=None):
+    current = getattr(row, "guardian", None)
+    initial = {f"guardian_{name}": getattr(current, name, "") for name in guardians.FIELDS}
+    return GuardianForm(data, initial=initial, prefix="rep")
+
+
+def _do(action, row, request, form):
     data, by = request.POST, request.user
     reason = data.get("motiu", "")
     if action == MOVE:
@@ -73,6 +86,10 @@ def _do(action, row, request):
         deadlines.accept_offer(row, actor=by, request=request)
     elif action == DECLINE:
         deadlines.decline_offer(row, actor=by, request=request)
+    elif action == GUARDIAN:
+        if not form.is_valid():
+            raise ValidationError(guardians.REQUIRED)
+        guests.record_guardian(row, form.cleaned_data, by=by, request=request)
     else:
         cancellation.cancel_enrolment(row, by=by, reason=reason, request=request)
 
@@ -82,19 +99,22 @@ def _do(action, row, request):
 def manage_view(request, pk, enrolment_pk):
     activity = get_object_or_404(Activity, pk=pk)
     row = get_object_or_404(
-        Enrolment.objects.select_related("person"), pk=enrolment_pk, activity=activity
+        Enrolment.objects.select_related("person", "guardian"), pk=enrolment_pk, activity=activity
     )
     allowed = actions(request.user, activity, row)
     if not allowed:
         raise Http404
     error = None
+    form = _guardian_form(row) if GUARDIAN in allowed else None
     if request.method == "POST":
         action = request.POST.get("accio")
         # Amb les inscripcions tancades, l'oferta la refusa el servei amb el seu missatge.
         if action not in allowed and not (action == OFFER and MOVE in allowed):
             raise Http404
+        if action == GUARDIAN:
+            form = _guardian_form(row, request.POST)
         try:
-            _do(action, row, request)
+            _do(action, row, request, form)
         except ValidationError as exc:
             error = " ".join(exc.messages)
         else:
@@ -107,5 +127,7 @@ def manage_view(request, pk, enrolment_pk):
         "last_position": enrolments.waitlist(activity).count(),
         "error": error,
         "data": request.POST,
+        "guardian_form": form,
+        "guardian_missing": form is not None and getattr(row, "guardian", None) is None,
     }
     return render(request, "activities/participant_manage.html", context)

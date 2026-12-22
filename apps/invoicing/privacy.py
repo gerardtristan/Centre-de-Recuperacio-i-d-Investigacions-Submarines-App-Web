@@ -6,11 +6,12 @@ M09-12; L-M09-07; decisions 028 i 058, punt 7). Es registra a la base comuna des
 - **Bloqueig, no anonimització:** les factures no s'esborren ni es modifiquen. La fila no porta
   cap dada personal (només la persona); la identitat del client la bloqueja la 00, xifrada, amb
   el càrrec de la factura (`locked_data.lock`: una factura a una persona sempre neix d'un càrrec).
-  El PDF porta el nom i el document: es conserva, però ja no s'obre des de la plataforma
-  (`pdf_can_open`, P-1045). Les entrades del registre de les factures no porten dades personals
-  i no se substitueixen, com les dels càrrecs.
-- **No s'esborra** mentre té una factura demanada o fallida (`blockers`, P-1046): si s'emetés
-  després, sortiria a nom de la referència.
+  El PDF porta el nom i el document: es conserva, però la vista de fitxers ja no l'obre
+  (`pdf_can_open`). Només s'obre amb M13 i un motiu, des de «Dades bloquejades»
+  (`locked_data.open_file`; P-1045 B, decisió 128). Les entrades del registre de les factures no
+  porten dades personals i no se substitueixen, com les dels càrrecs.
+- **No s'esborra** mentre té una factura demanada o fallida (`blockers`; P-1046 A, decisió 128): si
+  s'emetés després, sortiria a nom de la referència.
 """
 
 from django.utils.translation import gettext as _
@@ -49,9 +50,9 @@ def describe(person) -> list[str]:
     return [
         ngettext(
             "Té %(count)s factura a nom seu: es conserva, bloquejada, fins al final del termini "
-            "legal, i el PDF ja no s'obre des de la plataforma.",
+            "legal, i el PDF només s'obre amb motiu, des de «Dades bloquejades».",
             "Té %(count)s factures a nom seu: es conserven, bloquejades, fins al final del "
-            "termini legal, i els PDF ja no s'obren des de la plataforma.",
+            "termini legal, i els PDF només s'obren amb motiu, des de «Dades bloquejades».",
             count,
         )
         % {"count": count}
@@ -70,7 +71,8 @@ def blockers(person) -> list[str]:
 
 
 def pdf_can_open(file) -> bool:
-    """Guarda d'`ISSUED_INVOICE`: el PDF d'una persona anonimitzada no s'obre (bloqueig)."""
+    """Guarda d'`ISSUED_INVOICE`: el PDF d'una persona anonimitzada no s'obre per la vista de
+    fitxers, sense motiu (bloqueig); vegeu `locked_data.open_file`."""
     return file.owner_id is None or file.owner.status == Person.Status.ACTIVE
 
 

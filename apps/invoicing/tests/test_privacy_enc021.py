@@ -1,5 +1,6 @@
 """ENC-021: les factures a l'exportació i a l'esborrat RGPD (M09-8 `invoicing.block`; L-M09-07;
-P-1045 i P-1046; decisions 028 i 058, punt 7). Soci i no soci. Només dades inventades."""
+P-1045 B i P-1046 A, decisió 128; decisions 028 i 058, punt 7). Soci i no soci. Obrir el PDF amb
+M13 i motiu: `test_locked_pdf_enc023.py`. Només dades inventades."""
 
 import pytest
 

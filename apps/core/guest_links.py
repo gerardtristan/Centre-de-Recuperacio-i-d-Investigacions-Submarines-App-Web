@@ -244,15 +244,20 @@ def request_new(request, email: str) -> None:
                 REQUEST_LIMITED, actor=audit.ANONYMOUS, details={"scope": "origin"}, request=request
             )
             return
-        current = list(
-            GuestLink.objects.filter(
+        # ENC-025: qui no té correu propi (un convidat menor de 14 anys) el demana amb el del
+        # representant. L'enllaç sempre surt cap a `mail.recipient_for`; sense destinatari, res.
+        current = [
+            link
+            for link in GuestLink.objects.filter(
                 replaced_by__isnull=True,
                 revoked_at__isnull=True,
                 charge__status=Charge.Status.PENDING,
                 person__status=Person.Status.ACTIVE,
-                person__contact_email=email,
-            ).select_related("charge")
-        )
+                person__contact_email__in=[email, ""],
+            ).select_related("charge", "person")
+            if (to := mail.recipient_for(link.person))
+            and email in (link.person.contact_email, normalize_email(to))
+        ]
         if not email or not current:
             return
         if not limits.guest_link_request_allowed(accepted, email):

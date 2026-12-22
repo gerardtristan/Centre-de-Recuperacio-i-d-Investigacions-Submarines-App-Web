@@ -254,3 +254,21 @@ def test_the_subject_is_not_html_escaped(template):
         template, to="x@example.org", context={"reason": "Cursos & sortides", "answer": "a"}
     )
     assert "Cursos & sortides" in email.subject
+
+
+def test_the_reply_goes_out_with_the_edited_text_and_the_notice_is_fixed(make_admin):  # noqa: F811
+    """ENC-018 (d): la resposta al visitant s'edita; l'avís intern, no (P-383, opció A)."""
+    from django.core.exceptions import ValidationError
+
+    from apps.core import business_settings, texts
+
+    key, admin = "texts-website.resposta-contacte", make_admin(R.ADMINISTRATOR)
+    with pytest.raises(ValidationError, match="resposta"):  # sense la resposta, no es desa
+        business_settings.change(key, "Hola\n\nGràcies per escriure'ns.", admin)
+    business_settings.change(key, "Sobre «{motiu}»\n\n{resposta}\n\nFins aviat!", admin)
+    message = _message()
+    contact.reply(message, actor=make_admin(R.SECRETARY), answer="Es paga al gener (inventat).")
+    email = OutgoingEmail.objects.get()
+    assert email.subject == f"Sobre «{message.reason.name}»"
+    assert email.body_text == "Es paga al gener (inventat).\n\nFins aviat!\n"
+    assert contact.NOTICE_TEMPLATE not in texts.TEMPLATES

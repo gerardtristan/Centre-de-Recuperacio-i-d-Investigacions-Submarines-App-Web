@@ -136,7 +136,8 @@
       <form class="formulari" method="post">
         {% csrf_token %}
         {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
-        {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search %}
+        {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search triada=desk_person_chosen %}
+        {% if desk_person_guardian %}{% include "activities/_representant.html" with fields=desk_person_guardian %}{% endif %}
         <div class="accions"><button class="boto" type="submit" name="inscripcio_persona" value="1">{% translate "Inscriu la persona" %}</button></div>
       </form>
     </section>
@@ -144,10 +145,10 @@
   {% if desk_form %}
     <section aria-labelledby="presencial-titol">
       <h2 id="presencial-titol">{% translate "Inscripció presencial d'un convidat" %}</h2>
-      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Demana-li la data de naixement: la plataforma comprova sola l'edat mínima de l'activitat. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Si ja és a la plataforma, busca-la a l'apartat anterior." %}</p>
+      <p class="text-2">{% translate "Per a qui no és soci i s'inscriu en persona. Demana-li la data de naixement: la plataforma comprova sola l'edat mínima de l'activitat. Si l'activitat es paga, l'enllaç per pagar li arriba al correu. Si ja és a la plataforma, busca-la a l'apartat anterior. Si té menys de 14 anys, en desar et demanarem les dades i l'autorització del representant." %}</p>
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
-        {% with form=desk_form %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+        {% with form=desk_form %}{% include "_errata.html" %}{% for field in form.shown_fields %}{% include "accounts/_camp.html" %}{% endfor %}{% if form.child %}{% include "activities/_representant.html" with fields=form.guardian_fields %}{% endif %}{% endwith %}
         <div class="accions"><button class="boto" type="submit" name="inscripcio_presencial" value="1">{% translate "Inscriu el convidat" %}</button></div>
       </form>
     </section>
