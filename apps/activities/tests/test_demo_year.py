@@ -25,38 +25,24 @@ from apps.activities.models import (
     TrainingCatalogueEntry,
 )
 from apps.core import demo_year
-from apps.core.models import AuditEntry, Payment, Person
+from apps.core.models import AuditEntry, Payment
 from apps.equipment import demo_year as equipment_year
 from apps.equipment.models import CentreRate, DiveCentre
 from apps.licences import demo_year as licences_year
 from apps.licences.models import Licence
 from apps.margins.models import MarginSnapshot
 from apps.members import demo_year as members_year
-from apps.members.models import Member, MembershipType, MemberStatusChange
+from apps.members import demo_year_life as members_life
 from apps.treasury import demo_year as treasury_year
 
 pytestmark = pytest.mark.django_db
 TODAY = datetime.date(2026, 12, 22)
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
 SECRET = "PROVESCRISNOESSECRETPROVESCRIS22"  # noqa: S105 gitleaks:allow (TOTP de prova)
-APPS = (accounts_year, treasury_year, licences_year, members_year, equipment_year, activities_year)
-
-
-def join(year, row):
-    """Els socis 141 a 156 arriben amb les quotes, en una altra branca: aquí, actius i prou."""
-    person = members_year.create_person(
-        year, row["Núm."], Person.Origin.WEB, **members_year.person_fields(row)
-    )
-    kind = MembershipType.objects.get(full_rights=row["Tipus"] == "Ple dret")
-    member = Member.objects.create(
-        person=person, member_number=int(row["Núm."]), type=kind,
-        status=Member.Status.ACTIVE, joined_on=timezone.localdate(),
-    )  # fmt: skip
-    MemberStatusChange.objects.create(
-        member=member, to_status=Member.Status.ACTIVE, to_type=kind, effective_on=member.joined_on
-    )
-    if person.contact_email:
-        accounts_year.open_personal(year, row["Núm."])
+APPS = (
+    accounts_year, treasury_year, licences_year, members_year, members_life, equipment_year,
+    activities_year,
+)  # fmt: skip
 
 
 @pytest.fixture(scope="module")
@@ -65,9 +51,6 @@ def year(django_db_setup, django_db_blocker):
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
         for app in APPS:
             app.plan(year)
-        for row in demo_year.table("4"):
-            if int(row["Núm."]) > members_year.LAST_IMPORTED:
-                year.at(year.day(row["Alta"]), "12:00", join, year, row)
         year.run()
         yield year
         transaction.set_rollback(True)
@@ -135,7 +118,7 @@ def test_els_cobraments_dels_cursos_mes_a_mes(year):
 def test_l_assistencia_i_les_avaluacions(year):
     absent = Attendance.objects.filter(present=False)
     assert absent.count() == 3 + 1 + 3 + 1 + 1
-    held = {code: activities_year._sessions(code) for code in ("C01", "C12")}
+    held = {code: activities_year.course_sessions(code) for code in ("C01", "C12")}
     first = Attendance.objects.filter(enrolment__activity=year.get("activity", "C01"))
     assert first.count() == 19 * 5 == len(held["C01"]) * 5
     # Del C12, només les sessions que ja s'han fet.
@@ -150,8 +133,9 @@ def test_els_resultats_els_certificats_i_les_tramitacions(year):
     outcomes = Counter(CourseOutcome.objects.values_list("result", flat=True))
     assert outcomes == {"pass": 53 - 4 - 3, "fail": 3}  # el C12 encara no té resultats
     assert CourseOutcome.objects.exclude(certificate_number="").count() == 46
-    assert CertificationFiling.objects.filter(status="done").count() == 4 + 5 + 4
-    assert CertificationFiling.objects.filter(status="filed").count() == 3  # C09
+    filings = CertificationFiling.objects.filter(course_outcome__isnull=False)
+    assert filings.filter(status="done").count() == 4 + 5 + 4
+    assert filings.filter(status="filed").count() == 3  # C09
     roger = DiverCertification.objects.filter(
         person=year.get("person", "141"), level__name="B1E", source="club_course"
     ).get()

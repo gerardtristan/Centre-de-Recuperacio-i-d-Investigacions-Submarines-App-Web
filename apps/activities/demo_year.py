@@ -154,7 +154,7 @@ def _instructors() -> dict[str, str]:
     return {row["Persona (núm. de soci)"].split(" (")[0]: row["Usuari"] for row in rows}
 
 
-def _sessions(code: str) -> list[tuple]:
+def course_sessions(code: str) -> list[tuple]:
     """Les línies «- **Teoria**, Aula FECDAS, 19:00-21:00: dt 14/10/2025, …» d'un curs."""
     pattern = r"- \*\*(\w+)[^*]*\*\*, ([^,]+), ([\d:]+)-([\d:]+): (.+)"
     return sorted(
@@ -165,7 +165,7 @@ def _sessions(code: str) -> list[tuple]:
 
 
 def plan_course(year, row):
-    code, programme = row["Codi"], _sessions(row["Codi"])
+    code, programme = row["Codi"], course_sessions(row["Codi"])
     first, last = programme[0][0], programme[-1][0]
     login = _instructors()[row["Instructor"]]
     at = partial(_until_today, year)

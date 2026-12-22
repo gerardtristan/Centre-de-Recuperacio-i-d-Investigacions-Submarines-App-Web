@@ -26,9 +26,10 @@ from apps.core import demo_year
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.licences import demo_year as licences_year
 from apps.members import demo_year as members_year
+from apps.members import demo_year_life as members_life
 from apps.treasury import demo_year as treasury_year
 
-from .test_demo_year import PASSWORD, SECRET, TODAY, join
+from .test_demo_year import PASSWORD, SECRET, TODAY
 
 pytestmark = pytest.mark.django_db
 S = Enrolment.Status
@@ -44,15 +45,9 @@ STATES = {
 def year(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock(), transaction.atomic():
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
-        for app in (accounts_year, treasury_year, licences_year, members_year):
+        for app in (accounts_year, treasury_year, licences_year, members_year, members_life):
             app.plan(year)
         year.at(demo_year.START, "09:05", activities_year.create_catalogue, year)
-        for row in demo_year.table("4"):
-            if int(row["Núm."]) > members_year.LAST_IMPORTED:
-                year.at(year.day(row["Alta"]), "12:00", join, year, row)
-        # El soci pendent 157 també arriba amb les quotes: aquí, la persona i prou.
-        name = {"first_name": "Òscar", "last_name": "Vilanova Reñé"}
-        year.at("D−6", "12:00", members_year.create_person, year, "305", "web", **name)
         outings_year.plan(year)
         year.run()
         yield year
@@ -100,9 +95,9 @@ def test_320_participacions_amb_les_absencies_i_la_llista_d_espera(year):
 
 
 def test_els_cobraments_mes_a_mes_i_les_devolucions(year):
-    charges = enrolments(DONE, year).filter(charge__status=Charge.Status.PAID).values("charge")
+    paid = enrolments(DONE, year).filter(charge__status=Charge.Status.PAID)
     months = (
-        Payment.objects.filter(charge__in=charges)
+        Payment.objects.filter(charge__in=list(paid.values_list("charge", flat=True)))
         .annotate(month=TruncMonth("paid_at"))
         .values_list("month")
         .annotate(total=Sum("amount_cents"))
