@@ -12,7 +12,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import translation
 
-from apps.core import business_settings, mail, texts
+from apps.core import business_settings, mail, permissions, texts
 from apps.core.models import (
     AuditEntry,
     OutgoingEmail,
@@ -65,8 +65,10 @@ def url(key, name="setting_detail"):
 
 def test_every_editable_email_has_its_setting_priority_and_a_valid_default():
     for key, entry in texts.EMAILS.items():
-        setting = Setting.objects.get(key=key)  # el crea `core/0047`
-        assert (setting.module, setting.value_type, setting.initial_value) == (AREA, "text", "")
+        setting = Setting.objects.get(key=key)  # el crea `core/0047` o la migració del mòdul
+        area = key.split(".")[0]  # ENC-018: `texts-<mòdul>`, un apartat amb el seu permís
+        assert (setting.module, setting.value_type, setting.initial_value) == (area, "text", "")
+        assert business_settings.section_code(area) in permissions.CATALOG
         assert entry.template in mail.TEMPLATE_PRIORITIES
         texts.validate(key, str(entry.default))
 
@@ -145,6 +147,12 @@ def test_values_are_inserted_once_and_never_rendered_as_a_template(make_admin):
 def test_the_subject_is_a_single_line():
     subject, body = texts.preview(LEAVE, "Assumpte   amb  espais\nCos")
     assert (subject, body) == ("Assumpte amb espais", "Cos\n")
+
+
+def test_a_value_with_line_breaks_in_the_subject_stays_in_the_subject():
+    # ENC-018: un motiu escrit en dues línies no empeny la resta de l'assumpte al cos.
+    subject, body = texts._fill("Baixa: {motiu} (club)\nCos", {"motiu": "Una\ndues"})
+    assert (subject, body) == ("Baixa: Una dues (club)", "Cos\n")
 
 
 # --- Permís ---------------------------------------------------------------------------------
@@ -235,6 +243,11 @@ def test_every_default_text_in_every_language_uses_only_its_variables():
                 used = set(texts._VAR.findall(str(entry.default)))
                 assert used <= set(entry.vars), (code, key, used)
                 texts.validate(key, str(entry.default))
+
+
+def test_the_preview_of_every_default_text_fills_every_variable():
+    for key in texts.EMAILS:
+        assert "{" not in "".join(texts.preview(key, "")), key
 
 
 def test_a_long_subject_is_rejected_with_a_message(make_admin):
@@ -393,6 +406,13 @@ def test_initial_cell_of_each_role_in_the_members_area(role):
 
 def test_no_cell_of_the_old_section_is_left():
     assert not RolePermission.objects.filter(permission_code=OLD_CODE).exists()
+
+
+@pytest.mark.parametrize("area", ["activities", "licences", "equipment", "website"])
+def test_the_area_of_each_module_starts_only_with_the_administrator(area):
+    # ENC-018 (`core/0117`): 097, P-380: «l'administrador edita totes les àrees».
+    cells = RolePermission.objects.filter(permission_code=f"settings.section.texts-{area}")
+    assert list(cells.values_list("role__code", "scope")) == [(R.ADMINISTRATOR, "all")]
 
 
 def test_an_email_of_another_area_is_editable(monkeypatch):

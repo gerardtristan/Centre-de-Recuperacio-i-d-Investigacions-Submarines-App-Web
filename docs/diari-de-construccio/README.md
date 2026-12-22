@@ -970,4 +970,8 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-009f](ENC-009f.md) | Factura manual i rectificatives, apagades amb la facturació (ENC-009, punt f; MG9, D-46 i D-47; P-02, P-47) | 21/12/2026 15:26 | 47098bbd | 14 unitàries noves i 2 e2e noves | [A comprovar] |
 | [ENC-022a](ENC-022a.md) | Centres de busseig i tarifes de lloguer per tipus de material (ENC-022, punt a; MT8) | 21/12/2026 23:35 | 382e3045 | 8 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-017](ENC-017.md) | Corregir un pagament registrat a mà, anul·lant-lo amb motiu (P-333 A, interruptor apagat) | 22/12/2026 14:35 | 4e0622cf | 9 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-018b](ENC-018b.md) | Els textos dels correus de llicències i material, editables des de l'app (ENC-018, segona part) | 22/12/2026 16:53 | 51e04b13 | 2 unitàries noves i 2 e2e | [A comprovar] |
+| [ENC-018d](ENC-018d.md) | Els textos dels correus de la web pública, editables des de l'app (ENC-018, quarta part) | 22/12/2026 17:00 | 38afc368 | 6 unitàries noves i 1 e2e | [A comprovar] |
 | [D-128](D-128.md) | Decisió 128: respostes del propietari del 22/12/2026 (P-1044 A, P-1045 B, P-1046 A, P-1050 B, P-1051 A, P-1052 B; també la P-1043 A) | 22/12/2026 18:37 | e457ae46 | Només documentació | [A comprovar] |

@@ -28,6 +28,12 @@ urlpatterns = [
         refund_views.refund_view,
         name="payments_refund",
     ),
+    # ENC-017 (P-333 A, darrere de l'interruptor): anul·lar un pagament registrat a mà.
+    path(
+        "pagaments/<int:payment_id>/anulla/",
+        payment_admin_views.manual_revert_view,
+        name="payments_manual_revert",
+    ),
     path("pagaments/devolucions/", refund_views.refunds_view, name="payments_refunds"),
     path(
         "pagaments/devolucions/<str:kind>/<int:pk>/",
