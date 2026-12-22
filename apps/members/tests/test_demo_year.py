@@ -20,6 +20,9 @@ from apps.members import demo_year as members_year
 from apps.members.models import Member, MemberCard
 from apps.treasury import demo_year as treasury_year
 
+# La marca fa que pytest prepari la base; la càrrega és d'una sola transacció, que es desfà.
+pytestmark = pytest.mark.django_db
+
 TODAY = datetime.date(2026, 12, 22)
 START = demo_year.START
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
