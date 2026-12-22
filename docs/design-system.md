@@ -165,7 +165,7 @@ Alternatives del sistema (si no hi ha connexió): Arial Narrow o Arial; Segoe UI
 
 **Risc que continua obert (1.5):** els tres wireframes carreguen les fonts de Google Fonts. Les pantalles del mòdul 01 són dins d'aquests tres fitxers i comparteixen aquella càrrega: no se n'ha afegit cap de nova. Fins que les fonts s'allotgin a `assets/fonts/`, qui obre un wireframe connectat a internet envia la seva adreça IP a Google; sense connexió, es veuen les alternatives del sistema.
 
-- **Text escrit per algú (T-DX-345):** on surt un text que escriu una persona (el valor d'un ajust, el text d'un correu i la seva vista prèvia), l'element porta `text-llarg`: un enllaç o una paraula sense espais es parteix al final de la línia i la pàgina no es desplaça de costat a 320 px. Per a claus i referències, `codi` ja ho fa; els blocs de la web, també (§6.27).
+- **Text escrit per algú (T-DX-345):** on surt un text que escriu una persona (el valor d'un ajust, el text d'un correu i la seva vista prèvia), l'element porta `text-llarg`: un enllaç o una paraula sense espais es parteix al final de la línia i la pàgina no es desplaça de costat a 320 px. Per a claus i referències, `codi` ja ho fa; els blocs de la web, també (§6.27). En una taula apilada (mòbil), la cel·la `text-llarg` va sota l'etiqueta i alineada a l'esquerra; a l'escriptori, el `codi` de la mateixa taula no es parteix (`comptes.css`).
 
 ## 4. Espaiat, formes i mides
 - **Espaiat:** `--e-1` a `--e-8` = 4, 8, 12, 16, 24, 32, 48 i 64 px. No se'n fan servir d'altres.

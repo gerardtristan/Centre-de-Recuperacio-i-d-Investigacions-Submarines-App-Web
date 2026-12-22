@@ -26,6 +26,8 @@ def test_a_long_link_in_an_email_text_fits_at_320(page, live_server, texts, revi
     login_admin(page, live_server.url, texts.login)
     page.goto(f"{live_server.url}{detail}")
     review("text-llarg-fitxa")
+    # A l'escriptori, la columna del text no encongeix «Qui» fins a partir el nom d'usuari.
+    assert page.locator("td .codi").evaluate("e => e.getClientRects().length") == 1
     page.get_by_role("button", name="Vista prèvia").click()
     expect(page.get_by_role("region", name="Vista prèvia amb dades inventades")).to_be_visible()
     review("text-llarg-previa")
