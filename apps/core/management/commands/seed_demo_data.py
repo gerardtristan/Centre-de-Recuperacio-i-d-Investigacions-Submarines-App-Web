@@ -45,6 +45,7 @@ from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
 from apps.activities import demo_rich_activities as activities_rich_activities
 from apps.activities import demo_year as activities_year
+from apps.activities import demo_year_outings as outings_year
 from apps.activities import guests
 from apps.core import audit, charges, consents, demo_year
 from apps.core.crypto import encrypt
@@ -81,7 +82,7 @@ ROLE_ACCOUNTS = [
 # Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
 YEAR_PLANS: list = [
     accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
-    equipment_year.plan, activities_year.plan,
+    equipment_year.plan, activities_year.plan, outings_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}

@@ -199,7 +199,7 @@ def _clock(_year):
     states.advance_by_clock()
 
 
-def open_course(year, row, programme, login):
+def open_course(year, row, programme, login, *, publish=True, **extra):
     by, entry = year.get("admin", "cursos-demo"), year.get("entry", row["Catàleg"])
     listed = next(r for r in demo_year.table("3.6") if r["Nom"] == entry.name)
     first, last = programme[0][0], programme[-1][0]
@@ -207,7 +207,6 @@ def open_course(year, row, programme, login):
     if row["Catàleg"] == "BATEIG":
         centre = "Batejos"
     places = {place for *_rest, place in programme}
-    extra = {}
     if demo_year.cents(row["Preu"]) != entry.price_member_cents:
         price = demo_year.cents(row["Preu"])
         extra |= {"price_member_cents": price, "price_non_member_cents": price,
@@ -230,7 +229,8 @@ def open_course(year, row, programme, login):
             starts_at=year._moment(day, start), ends_at=year._moment(day, end),
             is_practice=kind != Session.Kind.THEORY,
         )  # fmt: skip
-    states.publish(course, by=by)
+    if publish:
+        states.publish(course, by=by)
 
 
 def enrol(year, code, number, method=""):
