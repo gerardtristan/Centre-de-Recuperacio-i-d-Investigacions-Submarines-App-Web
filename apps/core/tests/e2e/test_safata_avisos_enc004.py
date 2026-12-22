@@ -7,7 +7,14 @@ import datetime
 import pytest
 from playwright.sync_api import expect
 
+from apps.activities.tests.helpers import an_outing
 from apps.core import business_settings, consents, notices
+from apps.core.models import Department
+from apps.expenses.models import ExpenseCategory
+from apps.grants import reminders
+from apps.grants import services as grants
+from apps.grants.models import GrantCall
+from apps.margins import planned
 
 from .conftest import login_admin, make_admin
 from .test_safata_avisos_dx336 import login_member
@@ -92,3 +99,46 @@ def test_the_treasurer_without_an_email_sees_the_money_change(page, live_server,
     expect(page).to_have_url(
         f"{live_server.url}/gestio/ajustos/activities/activities.homologation_fee_cents/"
     )
+
+
+# --- ENC-035 (MAN-47): marge baix i terminis dels ajuts -------------------------------------------
+
+
+def test_the_treasurer_without_an_email_sees_the_low_margin_and_the_grant_deadline(
+    page, live_server, transactional_db, review
+):
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    treasurer.notification_email = ""
+    treasurer.save()
+    activity = an_outing(make_admin("cursos.prova", "courses_manager"), title="Sortida inventada")
+    planned.set_planned_cost(
+        activity, ExpenseCategory.objects.get(name="Embarcació"), 25000, by=treasurer
+    )
+    closes_on = datetime.date(2099, 4, 30)
+    call = GrantCall.objects.create(
+        body="Diputació Inventada", name="Medi marí", created_by=treasurer, closes_on=closes_on
+    )
+    application = grants.create_application(
+        call, responsible=treasurer.person, by=treasurer,
+        department=Department.objects.get(name=Department.GENERAL),
+    )  # fmt: skip
+    reminders.send_due(closes_on - datetime.timedelta(days=14))
+
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}/gestio/avisos/")
+    rows = page.locator("details.apoderado-avis")
+    margin = rows.filter(has_text="Marge previst per sota del llindar")
+    grant = rows.filter(has_text="Un ajut tanca aviat")
+    expect(margin).to_have_count(1)
+    expect(grant).to_have_count(1)
+    margin.locator("summary").click()
+    grant.locator("summary").click()
+    expect(margin).to_contain_text("«Sortida inventada»: el marge previst és de -250,00 €")
+    expect(grant).to_contain_text("«Medi marí» (Diputació Inventada)")
+    review("safata-marge-i-ajut")
+    margin.locator("a").click()
+    expect(page).to_have_url(f"{live_server.url}/gestio/marges/{activity.pk}/")
+    page.goto(f"{live_server.url}/gestio/avisos/")
+    grant.locator("summary").click()
+    grant.locator("a").click()
+    expect(page).to_have_url(f"{live_server.url}/gestio/ajuts/sollicituds/{application.pk}/")

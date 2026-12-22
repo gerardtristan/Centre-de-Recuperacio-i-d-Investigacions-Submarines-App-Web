@@ -19,8 +19,8 @@ aquell dia de distància. Un avís de requeriment és únic per requeriment i ti
 la data límit: si la data canvia, els que falten es calculen sobre la nova i els ja enviats (també
 l'immediat) no es repeteixen.
 
-Només s'envia el correu: l'avís a l'app que també demana la RN-M09A-04 encara no arriba a la safata
-«Avisos» (`core.notices`), que ja existeix.
+Cada avís va també a la safata «Avisos» (ENC-035, MAN-47) dels mateixos comptes, també dels que no
+tenen correu, amb l'enllaç a la fitxa (AJ3).
 """
 
 import datetime
@@ -29,11 +29,14 @@ import logging
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.db.models.functions import Coalesce
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.accounts.models import Account
-from apps.core import audit, business_settings, mail
-from apps.core.permissions import accounts_with_perm
+from apps.core import audit, business_settings, mail, notices
+from apps.core.permissions import accounts_with_perm, has_perm
 
 from .models import GrantApplication, GrantReminder, GrantRequirement
 
@@ -48,7 +51,14 @@ JUSTIFY_TEMPLATE = "avis-ajut-justificacio"
 # El «tresorer» dels avisos: qui configura els dies dels avisos (AJ10; d'inici el Tresorer i
 # l'Administrador). Els destinataris surten de la matriu, mai d'un rol escrit al codi (P-503).
 TREASURER = "grants.alert_days"
+VIEW = "grants.view"  # AJ3: qui pot obrir l'enllaç de l'avís
 REMINDER_SENT = "grants.reminder_sent"
+NOTICE_TITLES = {
+    CLOSE_TEMPLATE: gettext_lazy("Un ajut tanca aviat"),
+    RESPONSE_TEMPLATE: gettext_lazy("Avui és la data prevista de resposta d'un ajut"),
+    JUSTIFY_TEMPLATE: gettext_lazy("La justificació d'un ajut venç aviat"),
+    REQUIREMENT_TEMPLATE: gettext_lazy("Un requeriment d'esmena d'un ajut té data límit"),
+}
 S = GrantApplication.Status
 
 
@@ -56,22 +66,38 @@ def _date(value) -> str:
     return value.strftime("%d/%m/%Y")
 
 
-def addresses(responsible) -> dict[str, object]:
-    """{adreça: persona}: els comptes d'administrador actius del responsable i el tresorer. Una
-    adreça, un correu."""
-    found = {}
+def accounts(responsible) -> list:
+    """Els comptes d'administrador actius del responsable i el tresorer, sense repetir-ne cap."""
     own = Account.objects.filter(
         person=responsible, kind=Account.Kind.ADMIN, status=Account.Status.ACTIVE
-    ).exclude(notification_email="")
-    for account in [*own.select_related("person"), *accounts_with_perm(TREASURER)]:
+    )
+    return list(dict.fromkeys([*own.select_related("person"), *accounts_with_perm(TREASURER)]))
+
+
+def addresses(responsible) -> dict[str, object]:
+    """{adreça: persona} d'aquests comptes. Una adreça, un correu."""
+    found = {}
+    for account in accounts(responsible):
         if account.notification_email:
             found.setdefault(account.notification_email, account.person)
     return found
 
 
+def _notify(application, template, due_on, responsible) -> None:
+    """L'avís a la safata: només la convocatòria, l'organisme, la referència i la data."""
+    text = _("«%(call)s» (%(body)s), sol·licitud %(application_id)s. Data: %(date)s.") % _context(
+        application, date=_date(due_on)
+    )
+    for account in accounts(responsible):
+        url = ""
+        if has_perm(account, VIEW):
+            url = reverse("administration:grant_application", args=[application.pk])
+        notices.create(account, NOTICE_TITLES[template], text, url=url)
+
+
 def remind(application, *, kind, due_on, template, context, responsible, requirement=None) -> bool:
-    """Envia un avís un sol cop: la fila de `GrantReminder` i els correus van junts; si la fila ja
-    hi és (restricció única), no s'envia res."""
+    """Envia un avís un sol cop: la fila de `GrantReminder`, els correus i els avisos de la safata
+    van junts; si la fila ja hi és (restricció única), no s'envia res."""
     try:
         with transaction.atomic():
             reminder = GrantReminder.objects.create(
@@ -80,6 +106,7 @@ def remind(application, *, kind, due_on, template, context, responsible, require
             sent = addresses(responsible)
             for address, person in sent.items():
                 mail.queue_email(template, to=address, person=person, context=context)
+            _notify(application, template, due_on, responsible)
             audit.record(
                 REMINDER_SENT,
                 actor=audit.system("grants.reminders"),

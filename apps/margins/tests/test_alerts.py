@@ -3,7 +3,7 @@
 import pytest
 from django.db import IntegrityError, transaction
 
-from apps.core import business_settings
+from apps.core import business_settings, notices
 from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.margins import alerts, planned
@@ -66,6 +66,41 @@ def test_treure_un_cost_previst_tambe_comprova_el_marge(activity, treasurer, add
     cost = planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
     planned.remove_planned_cost(cost, by=treasurer)  # marge previst 0: cap avís nou
     assert sent().count() == 2
+
+
+def tray(account):
+    return [(n.title, n.text, n.url) for n in notices.for_account(account)]
+
+
+def test_enc_035_l_avis_tambe_a_la_safata_un_cop_per_previsio(activity, treasurer, make_admin):  # noqa: F811
+    """RN-M09-14 (MAN-47): correu i app. Cap dels comptes no té correu: la safata no en depèn."""
+    responsible, secretary = make_admin("courses_manager"), make_admin("secretary")
+    activity.responsible = responsible.person
+    activity.save()
+    for _ in range(2):  # la segona vegada, la previsió no canvia
+        planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
+    title = "Marge previst per sota del llindar"
+    text = "«Sortida inventada»: el marge previst és de -10,00 € i el llindar, de 0,00 €."
+    url = f"/gestio/marges/{activity.pk}/"
+    assert tray(responsible) == tray(treasurer) == [(title, text, url)]
+    assert not tray(secretary)  # sense MG2 ni l'activitat
+    planned.set_planned_cost(activity, boat(), 1500, by=treasurer)
+    assert len(tray(responsible)) == len(tray(treasurer)) == 2
+
+
+def test_enc_035_l_enllac_nomes_si_el_compte_pot_obrir_el_marge(activity, treasurer, make_admin):  # noqa: F811
+    secretary = make_admin("secretary")  # responsable, però sense MG6
+    activity.responsible = secretary.person
+    activity.save()
+    planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
+    assert [url for _title, _text, url in tray(secretary)] == [""]
+
+
+def test_enc_035_el_tresorer_responsable_en_rep_un_de_sol(activity, treasurer):  # noqa: F811
+    activity.responsible = treasurer.person
+    activity.save()
+    planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
+    assert len(tray(treasurer)) == 1
 
 
 def test_un_avis_sempre_per_sota_del_llindar_i_nomes_insert(activity):  # noqa: F811
