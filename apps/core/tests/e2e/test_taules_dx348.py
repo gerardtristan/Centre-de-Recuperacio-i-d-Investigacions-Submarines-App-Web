@@ -11,6 +11,7 @@ from apps.activities.tests.test_attendance import enrolled
 from apps.core import audit
 from apps.equipment import assignments, handover
 from apps.equipment.tests.test_assignments import jacket, outing
+from apps.grants.models import GrantApplication
 
 from .conftest import login_admin, make_admin
 
@@ -40,6 +41,23 @@ def test_the_audit_log_does_not_split_words(page, live_server, transactional_db,
     for word in ("submitted", "preparing"):
         cell = page.get_by_role("cell", name=word, exact=True).first
         assert cell.evaluate(LINES) == 1, word
+
+
+def test_the_audit_log_shows_names_not_codes(page, live_server, transactional_db, review):
+    """ENC-038: un canvi d'estat o de rol surt amb el nom que té a la resta de pantalles."""
+    admin = make_admin("admin.prova", "administrator")
+    for action, target, field, old, new in (
+        ("grants.application_transitioned", GrantApplication(pk=1), "status", "preparing",
+         "submitted"),
+        (audit.Action.ROLE_ASSIGNED, admin, "role", None, "courses_manager"),
+    ):  # fmt: skip
+        audit.record(action, actor=admin, target=target, field=field, old=old, new=new)
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:audit_log')}")
+    expect(page.get_by_role("cell", name="Presentada", exact=True)).to_be_visible()
+    expect(page.get_by_role("cell", name="Responsable de cursos i sortides")).to_be_visible()
+    expect(page.get_by_role("cell", name="submitted")).to_have_count(0)
+    review("registre-noms")
 
 
 def test_the_filter_fields_are_not_stretched(page, live_server, transactional_db, review):

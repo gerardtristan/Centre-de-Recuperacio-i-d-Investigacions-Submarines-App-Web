@@ -143,6 +143,7 @@ def test_the_list_shows_the_action_to_m14_only(paid, treasurer, make_admin):  # 
     assert LINK not in board.get(reverse(LIST)).content.decode()
     page = admin_client(treasurer).get(reverse(URL, args=[paid.pk]))
     assert page.status_code == 200 and "Sí, anul·la el pagament" in page.content.decode()
+    assert ">Torna als pagaments</a>" in page.content.decode()  # ENC-038
 
 
 def test_the_fee_editors_notice_says_what_happened():

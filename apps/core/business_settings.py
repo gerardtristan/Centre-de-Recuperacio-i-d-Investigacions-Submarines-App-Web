@@ -306,7 +306,7 @@ def _save(pk, value, user, note, effective_from) -> SettingVersion:
     family = family_of(setting.key)
     if setting.affects_money or needs_totp(setting):
         notify_money_change(
-            what=setting_label(setting.key) if family in NOTICES else setting.key,
+            what=setting_label(setting.key),
             setting=setting,
             template=NOTICES.get(family, EMAIL_TEMPLATE),
             previous=display_value(setting, previous),
