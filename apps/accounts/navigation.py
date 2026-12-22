@@ -41,6 +41,7 @@ BASE_ROUTES = {
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
+        (("grants.audit.view", READ),),  # AJ11 (ENC-032 c)
     ),
     "administration:gdpr_requests": ((("core.gdpr.handle", READ),),),  # M11 (T-M01-22)
     "administration:guest_links": ((("core.guest_links.manage", READ),),),  # M5 (T-M00-02)
