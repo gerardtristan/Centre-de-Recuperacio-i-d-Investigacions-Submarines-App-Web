@@ -89,10 +89,11 @@ def object_to_person(person) -> None:
         object_to(email)
 
 
-def objected_since(person, since) -> bool:
-    """Un «no» d'algun correu de la persona després de `since`: aprovar una alta no reactiva el
-    butlletí de qui se n'ha donat de baixa després de sol·licitar-la (propietari, 17/12/2026)."""
-    hashes = set().union(*map(_hashes, _emails(person)))
+def objected_since(person, since, *, emails=None) -> bool:
+    """Un «no» d'algun correu de la persona (o només d'`emails`) després de `since`: aprovar una
+    alta no reactiva el butlletí de qui se n'ha donat de baixa després de sol·licitar-la
+    (propietari, 17/12/2026)."""
+    hashes = set().union(*map(_hashes, emails or _emails(person)))
     return ClientObjection.objects.filter(email_hash__in=hashes, at__gt=since).exists()
 
 

@@ -470,6 +470,9 @@ def confirm_email_change(token: str, *, request=None) -> Account | None:
     person = account.person
     if normalize_email(person.contact_email) == old_email:
         persons.update(person, by=account, request=request, contact_email=new_email)
+    from apps.website import newsletter  # ENC-040 (b): el butlletí hi va també
+
+    newsletter.follow_login(account, old_email, request=request)
     mail.queue_email(
         "avis-canvi-correu", to=old_email, person=person, context={"when": timezone.now()}
     )
