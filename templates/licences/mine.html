@@ -87,7 +87,7 @@
 
   <section class="targeta" aria-labelledby="ja-titol">
     <h2 id="ja-titol">{% translate "Ja en tinc una" %}</h2>
-    <p class="text-2">{% translate "Si ja tens la llicència de la federació, registra-la aquí i no te'n tramitarem cap altra." %}</p>
+    <p class="text-2">{% translate "Si ja tens la llicència de la federació, registra-la aquí i no te'n tramitarem cap altra." %}{% if waiting_note %} {{ waiting_note }}{% endif %}</p>
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
       {% with form=declare_form %}{% include "_errata.html" %}{% endwith %}

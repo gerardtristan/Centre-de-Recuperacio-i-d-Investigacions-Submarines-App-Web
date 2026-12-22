@@ -11,6 +11,8 @@ from apps.accounts.security import AREA_PERSONAL
 from apps.core.models import Charge
 from apps.licences import personal_views, prices, services
 from apps.licences.models import Licence
+from apps.members.models import LicenceRecord, Member
+from apps.members.tests.test_admissions import a_type
 
 URL = reverse("licences:mine")
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
@@ -91,6 +93,23 @@ def test_declare_an_existing_one(client_of, member, priced):
         "F-31",
     )
     assert "Llicència registrada." in response.content.decode()
+
+
+def test_the_one_waiting_for_its_date_cannot_be_registered_again(client_of, member, priced):
+    """ENC-028: «Falta la data de caducitat» i «Ja en tinc una» poden sortir alhora."""
+    account, client = client_of()
+    note = "Si és la llicència de dalt, no la registris: declara&#x27;n la caducitat."
+    assert note not in client.get(URL).content.decode()
+    LicenceRecord.objects.create(
+        member=Member.objects.create(person=account.person, member_number=31, type=a_type(),
+                                     joined_on=datetime.date(2020, 1, 1)),
+        licence_type=priced.name, issued_on=datetime.date(2026, 1, 10), source="cluber",
+    )  # fmt: skip
+    assert client.get(URL).content.decode().count(note) == 1  # al bloc «Ja en tinc una»
+    data = {"j-tipus": priced.pk, "j-numero": "F-31", "j-venciment": "2099-12-31", "declara": "1"}
+    html = client.post(URL, data).content.decode()
+    assert html.count(note) == 2  # i l'error del formulari
+    assert not Licence.objects.exists()
 
 
 def test_an_expired_declaration_shows_the_error(client_of, member, priced):

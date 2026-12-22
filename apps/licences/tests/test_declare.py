@@ -5,6 +5,7 @@ import datetime
 import pytest
 from django.http import Http404
 
+from apps.accounts.models import Account
 from apps.core.models import AuditEntry, Charge, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences import services
@@ -14,9 +15,12 @@ from apps.licences.services import (
     DayLicencesDisabled,
     InvalidFederationNumber,
     NotAvailable,
+    WaitingForDate,
     declare_existing,
 )
-from apps.licences.tests.test_request import TODAY, options, soci  # noqa: F401 (fixtures)
+from apps.licences.tests.test_request import PASSWORD, TODAY, options, soci  # noqa: F401
+from apps.members.models import LicenceRecord
+from apps.members.tests.test_roster import make_member
 
 D = datetime.date
 R = Role.Code
@@ -84,3 +88,44 @@ def test_an_inactive_type_or_a_disabled_single_day(options, soci, annual):  # no
     annual.save()
     with pytest.raises(NotAvailable):
         declare(soci, soci.person, annual)
+
+
+# --- ENC-028: la mateixa llicència, dues vegades --------------------------------------------------
+
+
+@pytest.fixture
+def undated(annual):
+    """Un soci amb un registre de la fitxa sense caducitat, del tipus «Aficionat anual»."""
+    member = make_member(31, "Marta")
+    record = LicenceRecord.objects.create(
+        member=member, licence_type=f" {annual.name.upper()} ", issued_on=D(2027, 1, 10),
+        source="cluber",
+    )  # fmt: skip
+    return record, Account.objects.create_personal(member.person, "marta31@example.org", PASSWORD)
+
+
+def test_a_licence_waiting_for_its_date_is_not_registered_again(options, undated, annual):  # noqa: F811
+    record, account = undated
+    with pytest.raises(WaitingForDate, match="declara'n la caducitat"):
+        declare(account, account.person, annual)
+    assert not Licence.objects.exists()
+    # D'un altre tipus, sí; i del mateix, quan el registre ja té data (per exemple, el d'enguany).
+    other = LicenceType.objects.create(
+        name="Una altra (inventada)", category="amateur", validity_rule=ValidityRule.CALENDAR_YEAR
+    )
+    assert declare(account, account.person, other).origin == "external"
+    LicenceRecord.objects.filter(pk=record.pk).update(
+        expires_on=D(2027, 3, 1), expiry_declared=True
+    )
+    assert declare(account, account.person, annual).origin == "external"
+
+
+def test_nor_when_the_record_has_moved_and_still_has_no_date(options, soci, annual):  # noqa: F811
+    moved = Licence.objects.create(
+        person=soci.person, licence_type=annual, validity_rule=annual.validity_rule,
+        status="active", origin="imported_m01", expiry_confirmed=False, starts_on=D(2027, 1, 10),
+    )  # fmt: skip
+    with pytest.raises(WaitingForDate):
+        declare(soci, soci.person, annual)
+    services.declare_expiry(moved, D(2027, 3, 1), actor=soci)
+    assert declare(soci, soci.person, annual).origin == "external"
