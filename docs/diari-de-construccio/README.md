@@ -1019,3 +1019,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-043](ENC-043.md) | La secretaria pot retirar el consentiment d'imatges de qui ho demana al club, també el d'un menor de 14 anys, i el que va venir de Cluber (ENC-043, MAN-52) | 22/12/2026 23:23 | 61a080d2 | 20 unitàries noves i 2 e2e noves | [A comprovar] |
 | [DEMO-ANY-1](DEMO-ANY-1.md) | Un any de dades de demostració: el document, l'opció `--conjunt any` i el motor que posa els fets per ordre | 23/12/2026 00:05 | 3366afb1 | 20 unitàries noves | [A comprovar] |
 | [DEMO-ANY-3](DEMO-ANY-3.md) | Un any de dades de demostració: el catàleg de cursos, els llocs, els centres amb tarifes i els dotze cursos sencers | 23/12/2026 00:35 | 79a953cf | 16 unitàries noves | [A comprovar] |
+| [DEMO-ANY-5](DEMO-ANY-5.md) | Un any de dades de demostració: les 38 sortides, xerrades i trobades fetes i les 12 activitats futures | 23/12/2026 00:32 | aa4aade9 | 6 unitàries noves | [A comprovar] |
