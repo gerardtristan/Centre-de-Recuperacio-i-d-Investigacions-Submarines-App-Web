@@ -10,6 +10,7 @@ INCLUDED = "Aficionat (any natural)"  # la dels cursos B1E (9 i 3.6)
 
 def plan(year):
     year.at(demo_year.START, "08:20", set_prices, year)
+    year.at(demo_year.START, "08:35", choose_first_licence, year)
 
 
 def set_prices(year):
@@ -27,4 +28,8 @@ def set_prices(year):
             note="Preu de prova: el cost real de la federació encara no se sap.",
             actor=admin,
         )
-    business_settings.change("licences.first_licence_type", INCLUDED, admin)
+
+
+def choose_first_licence(year):
+    by = year.get("admin", "tresorer-demo")
+    business_settings.change("licences.first_licence_type", INCLUDED, by)
