@@ -1968,6 +1968,17 @@ noves:
       La llista d'alternatives és un text que el club pot canviar, i la plataforma no pot saber què vol dir cada una:
       A respecta el que la persona ha triat amb qualsevol llista. Amb D, la pàgina promet una cosa que no es fa.
     data: 2026-12-22
+  P-1076:
+    opcions:
+      A: "La casella també atura el butlletí, com si la persona se n'hagués donat de baixa."
+      B: "El butlletí continua, i la casella ho diu: «Si reps el butlletí, continuarà arribant fins que te'n donis de baixa»."
+      C: "En marcar-la, la pantalla pregunta si també es vol deixar de rebre el butlletí."
+      D: "Es deixa com ara: el butlletí continua arribant i la casella no en diu res."
+    recomanada: A
+    perque: >-
+      El butlletí parla sobretot d'activitats: qui marca la casella espera no rebre'l més. Si algú el vol tornar a rebre,
+      s'hi subscriu amb un clic des del seu compte; enviar-lo a qui ha dit que no és pitjor.
+    data: 2026-12-22
   P-1053:
     opcions:
       A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."

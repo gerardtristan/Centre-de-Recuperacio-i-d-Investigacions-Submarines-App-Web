@@ -282,6 +282,45 @@ def unsubscribe_member(account, *, request=None) -> None:
     dismiss_member_notice(account)  # T-M07-34: qui es dona de baixa no torna a veure l'avís
 
 
+ACTION_MOVED = "website.newsletter_moved"
+
+
+@transaction.atomic
+def follow_login(account, old_email: str, *, request=None) -> None:
+    """ENC-040 (b): la persona ha canviat i verificat el correu d'entrada, i la seva subscripció
+    hi va (P-630 A): si es quedés a l'adreça antiga, ni el perfil ni l'àrea del soci no l'aturarien
+    (CA-17.3). És la mateixa fila: els enllaços de baixa ja enviats continuen valent.
+
+    Només amb el consentiment donat per la persona: una altra podria haver subscrit la bústia
+    antiga. Una alta de client no és cap consentiment i no es mou. Si l'adreça nova ha dit que no
+    després d'aquell consentiment, val el «no» (122, punt 2); si ja hi té una subscripció
+    confirmada, en queda una de sola."""
+    consent = (
+        account.person.consents.filter(legal_text__kind=TEXT_KIND)
+        .order_by("-created_at", "-id")
+        .first()
+    )
+    if consent is None or consent.action != Consent.Action.GRANTED:
+        return
+    rows = NewsletterSubscription.objects.select_for_update()
+    confirmed = {"status": Status.CONFIRMED, "basis": NewsletterSubscription.Basis.CONSENT}
+    moving = rows.filter(email=normalise(old_email), **confirmed).first()
+    if moving is None:
+        return
+    new_email = normalise(account.login)
+    there = rows.filter(email=new_email)
+    if there.filter(**confirmed).exists() or clients.objected_since(
+        account.person, consent.created_at, emails=[new_email]
+    ):
+        forget(moving)
+        return
+    if (other := there.first()) is not None:  # pendent o de client: mana el consentiment
+        forget(other)
+    moving.email = new_email
+    moving.save(update_fields=["email"])
+    audit.record(ACTION_MOVED, actor=account, target=moving, request=request)
+
+
 def show_member_notice(account) -> bool:
     """T-M07-34 (decisió 108, C.6): l'avís discret per subscriure's surt a un compte personal que
     no té cap subscripció amb el seu correu d'entrada (P-630 A) i no l'ha tancat, només amb el
