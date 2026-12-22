@@ -25,7 +25,7 @@ Les proves corrien en un sol procés: uns 40 minuts les unitàries (de 36 a 58, 
    - En acabar esborra les bases de cada procés, també si falla o s'interromp, i cap altra.
    - La base del primer procés de les e2e es queda amb el nom de sempre, `test_<base>_verificacio`: la fan servir el pas «migracions» i el hook de fi de torn, que no canvia.
 7. **`pytest-xdist` 3.8.0, versió exacta i només de proves.** La 3.9.0 tenia onze dies.
-8. **Cap prova no s'ha deixat en sèrie ni s'ha tret.** Una e2e, la llesca 2 de `test_flux_primer_euro.py`, va fallar en una de les sis primeres execucions en paral·lel ([51138276935](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/51138276935)). Ja fallava de tant en tant en un sol procés. La causa es busca a part, en una altra PR.
+8. **Cap prova no s'ha deixat en sèrie ni s'ha tret.** Una e2e, la llesca 2 de `test_flux_primer_euro.py`, ha fallat en dues de les vuit primeres execucions completes en paral·lel ([51138276935](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/51138276935) i [51145501933](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/51145501933), aquesta a master). La causa s'ha trobat: és un error de l'aplicació, no de la prova, i s'arregla en una altra PR ([diari](../diari-de-construccio/error-entrada-service-worker.md)). No s'ha mesurat mai cada quant fallava en un sol procés. (Corregit el 22/12/2026: hi deia «una de les sis» i «ja fallava de tant en tant en un sol procés».)
 
 ## Abans i després
 
