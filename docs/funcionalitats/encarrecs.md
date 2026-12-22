@@ -27,7 +27,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | — |
 | [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
 | [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | P-333 (per encendre-ho) | — |
-| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — | — |
+| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — | en part: (a) activitats |
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | — |
 | [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | ENC-009 i ENC-012 (les pantalles; l'ENC-006 és fet) | — |
 | [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | — |

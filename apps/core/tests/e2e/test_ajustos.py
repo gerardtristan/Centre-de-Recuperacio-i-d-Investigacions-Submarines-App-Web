@@ -2,9 +2,10 @@
 canvia un valor de pagaments des del menú (un valor fora de rang no es desa) i el tresorer, amb
 «Cons.», veu el valor i l'historial sense formulari. Ajustos de socis (T-M01-32): el tresorer
 programa un preu i canvia els recordatoris. Codis de retorn (P-291): el tresorer en canvia
-l'acció. Textos dels correus (T-M00-08), àrea de socis: la secretaria edita el de la baixa. Tipus de
-soci (T-M01-52): l'administrador en crea un amb el seu preu i el desactiva. Mètodes del proveïdor
-(P-131): l'administrador atura el Bizum amb nota i un codi TOTP nou. Pantalles a 1280, 390 i
+l'acció. Textos dels correus (T-M00-08), àrea de socis: la secretaria edita el de la baixa; àrea
+d'activitats (ENC-018): l'administrador edita el del termini de pagament. Tipus de soci (T-M01-52):
+l'administrador en crea un amb el seu preu i el desactiva. Mètodes del proveïdor (P-131):
+l'administrador atura el Bizum amb nota i un codi TOTP nou. Pantalles a 1280, 390 i
 320 px."""
 
 from datetime import datetime, timedelta
@@ -185,6 +186,49 @@ def test_secretary_previews_and_publishes_the_leave_email(page, live_server, rev
     expect(page.get_by_role("cell", name="Text inventat")).to_be_visible()
     review("textos-desat")
     assert business_settings.get(key).startswith("Baixa feta\n\nHola,")
+
+
+def test_administrator_edits_an_activity_email(page, live_server, review):
+    # ENC-018: l'àrea dels correus d'activitats (`core/0117` i `activities/0037`), amb una variable
+    # obligatòria que no es pot treure, la vista prèvia i la publicació.
+    key = "texts-activities.termini-pagament"
+    Setting.objects.get_or_create(
+        key=key,
+        defaults={
+            "module": "texts-activities",
+            "value_type": "text",
+            "initial_value": "",
+            "max_length": 5000,
+        },
+    )
+    RolePermission.objects.get_or_create(
+        role=Role.objects.get(code="administrator"),
+        permission_code="settings.section.texts-activities",
+        defaults={"scope": "all"},
+    )
+    admin = make_admin("admin.prova", "administrator")
+    login_admin(page, live_server.url, admin.login)
+    menu_entry(page, "Ajustos").click()
+    page.get_by_role("link", name="Textos dels correus: activitats").click()
+    review("textos-activitats-apartat")
+
+    page.get_by_role("link", name="Canvia: Termini per pagar la inscripció").click()
+    text = "Paga {activitat}\n\nHola,\n\nPaga {import} abans del {termini}."
+    page.get_by_label("Valor nou").fill(text)
+    page.get_by_role("button", name="Desa el valor").click()
+    expect(
+        page.get_by_text("Falta una variable obligatòria d'aquest correu: {enllac}.")
+    ).to_be_visible()
+    review("textos-activitats-falta-enllac")
+
+    page.get_by_label("Valor nou").fill(f"{text}\n{{enllac}}")
+    page.get_by_role("button", name="Vista prèvia").click()
+    expect(page.get_by_text("Paga 45,00 € abans del 15/01/2027 10:00.")).to_be_visible()
+    review("textos-activitats-vista-previa")
+
+    page.get_by_role("button", name="Desa el valor").click()
+    expect(page.get_by_text("Valor desat.")).to_be_visible()
+    assert business_settings.get(key) == f"{text}\n{{enllac}}"
 
 
 def test_secretary_edits_a_profile_help_text_and_the_member_sees_it(
