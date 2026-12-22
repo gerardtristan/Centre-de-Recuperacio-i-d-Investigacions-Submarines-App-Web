@@ -30,7 +30,7 @@ class GrantsConfig(AppConfig):
         expenses.expense_annulled.connect(package.on_expense_annulled)
         documents.document_marked_illegible.connect(package.on_document_marked_illegible)
 
-        # ENC-021: l'exportació i l'esborrat RGPD dels ajuts (P-1044).
+        # ENC-021: l'exportació i l'esborrat RGPD dels ajuts (P-1044 A, decisió 128).
         from apps.core import privacy as core_privacy
 
         from . import privacy

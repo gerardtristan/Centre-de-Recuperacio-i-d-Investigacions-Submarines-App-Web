@@ -983,3 +983,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-018a](ENC-018a.md) | Els textos dels correus d'activitats, editables des de l'app, i una àrea de textos per mòdul (ENC-018, primera part) | 22/12/2026 16:38 | 499ebdcd | 28 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-018b](ENC-018b.md) | Els textos dels correus de llicències i material, editables des de l'app (ENC-018, segona part) | 22/12/2026 16:53 | 51e04b13 | 2 unitàries noves i 2 e2e | [A comprovar] |
 | [ENC-018d](ENC-018d.md) | Els textos dels correus de la web pública, editables des de l'app (ENC-018, quarta part) | 22/12/2026 17:00 | 38afc368 | 6 unitàries noves i 1 e2e | [A comprovar] |
+| [ENC-023](ENC-023.md) | El PDF d'una factura d'una persona esborrada s'obre amb M13 i motiu, i cada obertura queda al registre (P-1045 B) | 22/12/2026 19:41 | 79cb0949 | 7 unitàries noves i 1 e2e | [A comprovar] |

@@ -179,8 +179,8 @@ MANDATE_SIGNING_ENABLED = env.bool("MANDATE_SIGNING_ENABLED", default=False)
 # T-M01-22c (085, A-1; P-416): exportació RGPD amb les notes de l'administració revisades.
 # Lliurar-les no es pot desfer: apagat fins que el propietari ho digui (D2).
 GDPR_ADMIN_NOTES_EXPORT_ENABLED = env.bool("GDPR_ADMIN_NOTES_EXPORT_ENABLED", default=False)
-# ENC-021 (P-1044): esborrar el responsable d'una sol·licitud d'ajut oberta. Apagat, l'esborrat
-# no s'aprova fins que la sol·licitud té una altra persona responsable (D2).
+# ENC-021 (P-1044 A, decisió 128): esborrar el responsable d'una sol·licitud d'ajut oberta. Es queda
+# apagat: l'esborrat no s'aprova fins que la sol·licitud té una altra persona responsable.
 GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED = env.bool(
     "GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED", default=False
 )

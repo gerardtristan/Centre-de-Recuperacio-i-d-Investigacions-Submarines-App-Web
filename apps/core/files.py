@@ -306,6 +306,11 @@ def open_decrypted(account, file: PrivateFile, *, request=None) -> bytes:
         details={"kind": file.kind},
         request=request,
     )
+    return read_decrypted(file)
+
+
+def read_decrypted(file: PrivateFile) -> bytes:
+    """Només per als serveis que ja han comprovat el permís i deixat el registre."""
     with storages["private"].open(file.storage_key, "rb") as handle:
         return crypto.decrypt_bytes(handle.read())
 
@@ -325,8 +330,7 @@ def open_published(file: PrivateFile) -> bytes:
     expired = file.expires_at and file.expires_at <= timezone.now()
     if file.deleted_at is not None or expired or (guard is not None and not guard(file)):
         raise Http404
-    with storages["private"].open(file.storage_key, "rb") as handle:
-        return crypto.decrypt_bytes(handle.read())
+    return read_decrypted(file)
 
 
 def purge_expired() -> int:

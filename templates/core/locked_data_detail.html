@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M00-04: consulta de les dades bloquejades d'una persona (M13, protegit; CA-19.3, RN-91). Seguretat i privacitat: M13 al servidor (sense permís, «no trobat»); un GET només mostra la referència i el formulari; les dades només surten a la resposta d'un POST amb motiu, que queda al registre d'activitat (qui, quan i motiu, cap valor); la resposta no es desa a la memòria cau; només el mínim que identifica qui va pagar (nom i document; decisió 115) i els registres econòmics, sense correu, telèfon, adreça ni data de naixement. Amagar el resultat no és cap control: el servei torna a comprovar M13 i el motiu. #}
+{# T-M00-04: consulta de les dades bloquejades d'una persona (M13, protegit; CA-19.3, RN-91). Seguretat i privacitat: M13 al servidor (sense permís, «no trobat»); un GET només mostra la referència i el formulari; les dades només surten a la resposta d'un POST amb motiu, que queda al registre d'activitat (qui, quan i motiu, cap valor); la resposta no es desa a la memòria cau; només el mínim que identifica qui va pagar (nom i document; decisió 115) i els registres econòmics, sense correu, telèfon, adreça ni data de naixement. ENC-023 (P-1045 B, decisió 128): el PDF de cada factura s'obre amb un POST propi que repeteix el motiu escrit; el servei torna a comprovar M13, el motiu i que el fitxer sigui d'aquesta persona, i cada obertura té la seva entrada al registre. Amagar el resultat no és cap control: el servei torna a comprovar M13 i el motiu. #}
 {% block title %}{% translate "Dades bloquejades" %} · {{ item.person.anonymous_ref }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -45,6 +45,36 @@
         </tbody>
       </table>
     </section>
+    {% if result.files %}
+      <section aria-labelledby="factures-titol">
+        <h2 id="factures-titol">{% translate "Factures" %}</h2>
+        <p class="text-2">{% translate "El PDF porta el nom i el document. Cada obertura queda al registre d'activitat amb el motiu que has escrit." %}</p>
+        <table class="taula">
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Fitxer" %}</th>
+              <th scope="col">{% translate "Data" %}</th>
+              <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for file in result.files %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ file.download_name }}</th>
+                <td data-etiqueta="{% translate 'Data' %}">{{ file.created_at|date:"d/m/Y" }}</td>
+                <td class="cel-accions">
+                  <form method="post" action="{% url 'administration:locked_data_file' item.pk file.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="reason" value="{{ form.cleaned_data.reason }}">
+                    <button class="boto boto-petit" type="submit">{% translate "Obre el PDF" %}<span class="visualment-amagat">: {{ file.download_name }}</span></button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
   {% else %}
     <form class="formulari targeta" method="post" action="{% url 'administration:locked_data_detail' item.pk %}" aria-labelledby="consulta-titol" novalidate>
       {% csrf_token %}
