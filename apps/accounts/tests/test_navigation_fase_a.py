@@ -29,9 +29,7 @@ def test_material_is_its_own_group_between_activities_and_money():
         "administration:equipment_assignments",  # ENC-006 (b)
         "administration:equipment_reviews",  # ENC-006 (c)
         "administration:equipment_reports",
-        "administration:equipment_usage_rates",
-        "administration:equipment_centres",  # ENC-022 (a)
-        "administration:equipment_typical",  # ENC-022 (b)
+        "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles»
     )
     assert "administration:equipment_reports" not in group("Activitats")
     assert "administration:equipment_usage_rates" not in group("Configuració")
@@ -64,9 +62,7 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
         "Material dels participants",  # ENC-006 (b)
         "Revisions",  # ENC-006 (c)
         "Informes",
-        "Cost d'ús",
-        "Centres i tarifes",  # ENC-022 (a)
-        "Material típic",  # ENC-022 (b)
+        "Tarifes i plantilles",  # T-DX-342: Cost d'ús · Centres i tarifes · Material típic
     ]
 
 
@@ -87,9 +83,7 @@ def test_money_is_in_three_groups_by_job():
     assert "administration:bank_statement" in group("Tresoreria")
     assert "Importacions" not in labels
     assert group("Despeses i ajuts") == (
-        "administration:expenses",  # ENC-009 a2
-        "administration:expense_new",
-        "administration:expenses_without_invoice",
+        "administration:expenses",  # ENC-009 a2; T-DX-341: tres pestanyes
         "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
         "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
         "administration:volunteer_hours",  # ENC-009 e

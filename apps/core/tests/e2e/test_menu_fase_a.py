@@ -51,9 +51,7 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
         "Material dels participants",  # ENC-006 (b)
         "Revisions",  # ENC-006 (c)
         "Informes",
-        "Cost d'ús",
-        "Centres i tarifes",  # ENC-022 (a)
-        "Material típic",  # ENC-022 (b)
+        "Tarifes i plantilles",  # T-DX-342: tres pestanyes
     ]
     assert "Informes" not in menu["Activitats"]
     expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")

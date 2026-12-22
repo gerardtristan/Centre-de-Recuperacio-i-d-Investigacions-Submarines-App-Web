@@ -719,7 +719,7 @@ GROUPS = (
             "administration:equipment_assignments",  # ENC-006 (b): DISSENY
             "administration:equipment_reviews",  # ENC-006 (c): DISSENY
             "administration:equipment_reports",
-            "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles» (3 pestanyes)
+            "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles»
         ),
     ),
     (

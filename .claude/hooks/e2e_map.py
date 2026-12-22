@@ -264,6 +264,16 @@ MAP = {
         "templates/accounts/_admin_nav.html",
         "static/css/comptes.css",
     ),
+    "test_menu_pestanyes_dx341.py": (
+        "apps/accounts/navigation.py",
+        "templates/accounts/_pestanyes_entrada.html",
+        "templates/expenses/list.html",
+        "templates/expenses/new.html",
+        "templates/expenses/without_invoice.html",
+        "templates/equipment/usage_rates.html",
+        "templates/equipment/centres.html",
+        "templates/equipment/typical.html",
+    ),
     "test_taules_dx348.py": (
         "templates/core/audit_log.html",
         "templates/equipment/activity_assignments.html",

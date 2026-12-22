@@ -3,6 +3,7 @@ entrades germanes que passen a ser pestanyes d'una sola entrada del menú d'admi
 (P-1120 A, 19/12/2026), un grup cada vegada. Cap permís no canvia. Només dades inventades."""
 
 import re
+from html import unescape
 
 import pytest
 from django.template.loader import get_template
@@ -52,7 +53,8 @@ def strip_of(client, name):
     page = client.get(reverse(name))
     assert page.status_code == 200, name
     match = STRIP.search(page.content.decode())
-    return [(u, bool(c), t) for u, c, t in TAB.findall(match.group(1))] if match else []
+    found = TAB.findall(match.group(1)) if match else []
+    return [(u, bool(c), unescape(t)) for u, c, t in found]
 
 
 def menu(response):
@@ -152,3 +154,42 @@ def test_the_in_person_page_does_not_send_to_an_entry_that_no_longer_exists(logi
     source = get_template("members/join_in_person.html").template.source
     assert "a Sol·licituds" not in source
     assert source.count("Altes i sol·licituds, pestanya Altes") == 3
+
+
+def entries_of(client, group):
+    return menu(client.get(reverse("administration:home"))).get(group, [])
+
+
+def test_expenses_and_material_prices_are_one_entry_each(login_as, make_admin):  # noqa: F811
+    """T-DX-341 i 342 (P-1126 A, P-1127 B): una entrada per conjunt, amb les seves pestanyes; qui
+    no en pot obrir cap no la veu."""
+    treasurer = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    expenses = entries_of(treasurer, "Despeses i ajuts")
+    assert "Despeses" in expenses
+    assert not {"Despesa nova", "Despeses sense factura"} & set(expenses)
+
+    keeper = login_as(make_admin(Role.Code.EQUIPMENT_MANAGER), AREA_ADMIN)
+    material = entries_of(keeper, "Material")
+    assert "Tarifes i plantilles" in material
+    assert not {"Cost d'ús", "Centres i tarifes", "Material típic"} & set(material)
+    for kept in ("Inventari", "Material dels participants", "Revisions", "Informes"):
+        assert kept in material, kept
+
+    instructor = login_as(make_admin(Role.Code.INSTRUCTOR), AREA_ADMIN)
+    assert "Tarifes i plantilles" not in entries_of(instructor, "Material")
+    assert "Despeses" not in entries_of(instructor, "Despeses i ajuts")
+
+
+def test_the_new_expense_button_is_only_for_who_can_record(login_as, make_admin):  # noqa: F811
+    """P-1126 A: «Despesa nova» al llistat només amb el permís de crear-ne; qui només paga o
+    consulta veu el llistat sense el botó."""
+    button = f'<a class="boto boto-principal" href="{reverse("administration:expense_new")}">'
+    for role in Role.Code.values:
+        if role in ("member", "visitor", "guest"):
+            continue
+        client = login_as(make_admin(role), AREA_ADMIN)
+        page = client.get(reverse("administration:expenses"))
+        if page.status_code != 200:
+            continue
+        can_record = client.get(reverse("administration:expense_new")).status_code == 200
+        assert (button + "Despesa nova</a>" in page.content.decode()) is can_record, role
