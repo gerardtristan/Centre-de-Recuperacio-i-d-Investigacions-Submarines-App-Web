@@ -142,6 +142,7 @@ def test_a_photo_with_minors_says_who_appears(page, live_server, texts, review, 
     persones hi surten i veu qui no té el consentiment d'imatges registrat."""
     ona = Person.objects.create(first_name="Ona", last_name="Prova Inventada", origin="in_person")
     Person.objects.create(first_name="Pol", last_name="Prova Inventat", origin="in_person")
+    consents.publish_text("images", "Text de prova: ús d'imatges.", by=texts)
     consents.grant(ona, "images", channel="web")
     photo = _photos_page(page, live_server, tmp_path)
     page.get_by_label("Foto (JPEG o PNG)").set_input_files(str(photo))
