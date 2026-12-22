@@ -99,6 +99,15 @@ def test_one_change_keeps_the_rest_of_the_template(keeper, older):
     ]
 
 
+def test_the_lines_come_in_the_same_order_after_a_change(keeper, manager):
+    """Sense ordre, la base de dades en pot tornar primer la fila que no s'ha canviat."""
+    outing = an_open_outing(manager)
+    for name in ("Ploms", "Jaquet", "Aletes"):
+        typical.set_activity_lines(outing, {kind(name): 1}, by=keeper)
+    typical.set_activity_lines(outing, {kind("Aletes"): 2}, by=keeper)
+    assert [t.name for t, _quantity in typical.lines_for(outing)] == ["Aletes", "Jaquet", "Ploms"]
+
+
 def test_an_empty_list_is_refused_while_the_template_has_lines(login_as, keeper, older):
     client = login_as(keeper, AREA_ADMIN)
     response = client.post(page(older), {field("Jaquet"): "0", field("Ploms"): ""})

@@ -25,15 +25,20 @@ def _owner(activity) -> dict:
 
 
 def template_lines(activity):
-    return TypicalEquipmentTemplate.objects.filter(**_owner(activity)).select_related(
-        "equipment_type"
+    return (
+        TypicalEquipmentTemplate.objects.filter(**_owner(activity))
+        .select_related("equipment_type")
+        .order_by("equipment_type__name")
     )
 
 
 def lines_for(activity) -> list[tuple]:
-    """(tipus, quantitat per participant): el de l'activitat o, si encara no en té, la plantilla."""
-    own = ActivityTypicalEquipment.objects.filter(activity=activity).select_related(
-        "equipment_type"
+    """(tipus, quantitat per participant), per nom: el de l'activitat o, si encara no en té, la
+    plantilla."""
+    own = (
+        ActivityTypicalEquipment.objects.filter(activity=activity)
+        .select_related("equipment_type")
+        .order_by("equipment_type__name")
     )
     rows = list(own) or list(template_lines(activity))
     return [(row.equipment_type, row.quantity_per_participant) for row in rows]
