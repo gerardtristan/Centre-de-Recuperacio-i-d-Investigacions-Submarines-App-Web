@@ -37,6 +37,13 @@ def test_staging_ignores_an_outside_mail_host_in_the_environment(monkeypatch):
     assert (staging.EMAIL_HOST, staging.EMAIL_PORT) == ("mailpit", 1025)
 
 
+def test_staging_never_opens_the_under_construction_screens_to_everyone(monkeypatch):
+    """ENC-031 (MAN-39): ni amb la variable encesa a l'entorn; només amb DX1, com a producció."""
+    monkeypatch.setenv("SHOW_UNDER_CONSTRUCTION", "true")
+    staging = importlib.reload(importlib.import_module("config.settings.staging"))
+    assert staging.SHOW_UNDER_CONSTRUCTION is False
+
+
 def test_staging_accepts_only_the_tunnels_and_the_laptop(staging):
     assert staging.ALLOWED_HOSTS == ["localhost", "127.0.0.1", ".trycloudflare.com", ".ts.net"]
     assert staging.CSRF_TRUSTED_ORIGINS == ["https://*.trycloudflare.com", "https://*.ts.net"]
