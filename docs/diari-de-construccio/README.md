@@ -974,3 +974,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-022b](ENC-022b.md) | Material típic per fitxa del catàleg o tipus de sortida (ENC-022, punt b; MT5) | 21/12/2026 23:58 | 2868fe2d | 7 unitàries noves i 1 e2e | [A comprovar] |
 | [Decisió 127](decisio-127.md) | Les proves en paral·lel, al CI i en local | 22/12/2026 19:37 | da41d8b9 | 17.478 (8 noves) | verd (51138245248) |
 | [D-128](D-128.md) | Decisió 128: respostes del propietari del 22/12/2026 (P-1044 A, P-1045 B, P-1046 A, P-1050 B, P-1051 A, P-1052 B; també la P-1043 A) | 22/12/2026 18:37 | e457ae46 | Només documentació | [A comprovar] |
+| [ENC-028a](ENC-028a.md) | El pas de la fitxa (01) a llicències (06) conserva la caducitat que ha declarat el soci (ENC-028, primera part; RN-M01-77, RN-M06-24) | 22/12/2026 19:15 | c6332ff4 | 6 unitàries noves | [A comprovar] |

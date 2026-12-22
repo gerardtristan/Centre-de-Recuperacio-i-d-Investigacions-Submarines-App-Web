@@ -8,7 +8,9 @@ amb `version` i `occurred_at`. Aquí s'aplica cada esdeveniment a `LicenceRecord
 - només si la `version` és més gran que `source_version` (RN-M01-40): un esdeveniment repetit o
   més vell no fa res; es compara la versió, mai l'hora;
 - `licence.cancelled` omple `cancelled_on`; res s'esborra (RN-M01-36). `licence.expired` no hi
-  arriba: la caducitat ja surt de la data.
+  arriba: la caducitat ja surt de la data;
+- mentre el 06 no té cap data confirmada, la que ha declarat el soci es queda com a declarada
+  (RN-M01-77, ENC-028): ni l'esdeveniment ni la comprovació diària no l'esborren.
 El 01 no importa cap model del 06: només llegeix el contingut de l'esdeveniment.
 """
 
@@ -24,6 +26,13 @@ SYSTEM = audit.system("members.licence_copy")
 ACTION = "members.licence_copy_applied"
 ACTION_DETACHED = "members.licence_copy_detached"
 NAMES = (events.LICENCE_ISSUED, events.LICENCE_RENEWED, events.LICENCE_CANCELLED)
+
+
+def _expiry(record, confirmed) -> dict:
+    """La caducitat confirmada del 06; si encara no n'hi ha cap, la que ha declarat el soci."""
+    if confirmed is None and record.expiry_declared:
+        return {"expires_on": record.expires_on, "expiry_declared": True}
+    return {"expires_on": confirmed, "expiry_declared": False}
 
 
 def on_licence_event(event) -> None:
@@ -49,8 +58,9 @@ def on_licence_event(event) -> None:
         record.issued_on = datetime.date.fromisoformat(payload["starts_on"])
         # Buida si el 06 encara no l'ha confirmada (RN-M06-24): al 01, caducitat desconeguda.
         expires = payload["expires_on"]
-        record.expires_on = datetime.date.fromisoformat(expires) if expires else None
-        record.expiry_declared = False
+        confirmed = datetime.date.fromisoformat(expires) if expires else None
+        for field, value in _expiry(record, confirmed).items():
+            setattr(record, field, value)
     created = record.pk is None
     record.licence_ref = payload["licence"]
     record.source_version = version
@@ -122,7 +132,7 @@ def daily_check() -> dict:
         if row is None:
             counts["to_review"].append(record.pk)  # RN-M01-42
             continue
-        wanted = _wanted(row)
+        wanted = _wanted(row) | _expiry(record, row["expires_on"])
         changes = {f: (getattr(record, f), v) for f, v in wanted.items() if getattr(record, f) != v}
         if changes:
             for field, (_old, new) in changes.items():
