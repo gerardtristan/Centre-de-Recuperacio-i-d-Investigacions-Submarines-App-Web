@@ -58,7 +58,7 @@ Escriu, si vols, la **Nota de la versió (opcional)** i prem **Publica l'esborra
 ## 8. Versions, programació, retirar i recuperar
 A l'editor, prem **Versions i programació**:
 - **Comparar:** tria **Abans** i **Després** (una versió o l'**Esborrany actual**) i prem **Compara**: surt bloc per bloc si és igual, canviat, afegit o tret.
-- **Programar:** tria l'**Acció** (publicar o retirar) i el **Dia i hora** (hora de Barcelona), i prem **Programa**. Una publicació programada publica l'esborrany tal com sigui en aquell moment, a nom teu. Es pot **Anul·la**r fins que arriba l'hora. Si llavors no es pot fer (un bloc a mig fer o ja no tens permís), queda «No s'ha pogut fer» amb el motiu i no es publica res.
+- **Programar:** tria l'**Acció** (publicar o retirar) i el **Dia i hora** (hora de Barcelona), i prem **Programa**. Es publica l'esborrany tal com és quan ho programes, a nom teu: si algú el canvia abans de l'hora, no es publica. Es pot **Anul·la**r fins que arriba l'hora. Si llavors no es pot fer (un bloc a mig fer o ja no tens permís), queda «No s'ha pogut fer» amb el motiu, no es publica res i en reps un avís a la safata.
 - **Retira la pàgina:** deixa de veure's a la web; no s'esborra res. **Recupera la pàgina** la torna a esborrany amb el contingut de l'última versió (si ja hi havia un esborrany amb canvis, es conserva) i no es veu fins que la tornes a publicar.
 
 ## 9. Què queda al registre

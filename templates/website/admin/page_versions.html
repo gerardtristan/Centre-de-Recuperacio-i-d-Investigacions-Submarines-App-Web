@@ -50,7 +50,7 @@
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Programa" %}</button></div>
     </form>
-    <p class="ajuda">{% translate "Una publicació programada publica l'esborrany tal com sigui en aquell moment." %}</p>
+    <p class="ajuda">{% translate "Es publica l'esborrany tal com és ara. Si algú el canvia abans de l'hora, no es publica i reps un avís." %}</p>
     {% if scheduled %}
       <table class="taula">
         <caption>{% translate "Accions programades d'aquesta pàgina." %}</caption>
