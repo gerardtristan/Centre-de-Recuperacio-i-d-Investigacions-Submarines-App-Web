@@ -6,7 +6,9 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
     <h1>{% translate "Passar llista" %}</h1>
+    {% if unrecorded %}<p class="text-2">{% translate "Les sessions que ja han acabat i encara no tenen cap assistència apuntada." %}</p>{% endif %}
   </header>
+  <div class="accions">{% if unrecorded %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}">{% translate "Les d'avui i les properes" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}?estat=sense-llista">{% translate "Sessions passades sense llista" %}</a>{% endif %}</div>
   {% if items %}
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Sessions i sortides on pots passar llista, per data" %}</caption>
@@ -25,6 +27,6 @@
       </tbody>
     </table>
   {% else %}
-    <p>{% translate "No tens cap sessió ni sortida per passar llista." %}</p>
+    <p>{% if unrecorded %}{% translate "No et queda cap sessió passada sense llista." %}{% else %}{% translate "No tens cap sessió ni sortida per passar llista." %}{% endif %}</p>
   {% endif %}
 {% endblock %}

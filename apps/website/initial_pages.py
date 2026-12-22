@@ -53,7 +53,9 @@ def load(actor, photos: dict | None = None) -> dict:
     photos, made = photos or {}, {"pages": 0, "links": 0}
     by_slug = {}
     for spec in data["pages"]:
-        page = Page.objects.filter(slug=spec["slug"]).first()
+        page = Page.objects.filter(slug=spec["slug"]).first() or Page.objects.filter(
+            redirects__from_path=f"/{spec['slug']}/"  # ha canviat d'adreça (ENC-030)
+        ).first()  # fmt: skip
         if page is None:
             fields = {k: spec[k] for k in ("slug", "title", "template")}
             page = pages.save_page(None, actor=actor, **fields)[0]

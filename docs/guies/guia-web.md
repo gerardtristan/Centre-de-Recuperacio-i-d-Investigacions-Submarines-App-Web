@@ -29,7 +29,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 
 **Blocs de la pàgina.** Prem un bloc per editar-lo. Del bloc triat surten **Amunt**, **Avall**, **Duplica**, **Amaga** (o **Mostra**) i **Treu**. També el pots arrossegar per la nansa (⋮⋮). Un bloc amagat es desa però no surt a la web.
 
-**Bloc nou.** Tria el tipus a **Bloc nou** i prem **Afegeix el bloc**: s'afegeix després del bloc triat (o al final).
+**Bloc nou.** Tria el tipus a **Bloc nou** i prem **Afegeix el bloc**: s'afegeix després del bloc triat (o al final). Només surten els tipus que ara es veurien a la web: el butlletí, el contacte, el vídeo de YouTube i el fitxer hi són quan l'administrador n'encén l'interruptor. Un bloc que ja hi era es conserva, i el revisor avisa que no surt.
 
 **El formulari del bloc.** Omple els camps i prem **Desa el bloc**. Mentre escrius, es desa sol cada pocs segons (d'entrada, 20) i surt «Desat.». Si una dada no és correcta, surt l'error i no es desa res.
 
@@ -44,10 +44,12 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 ## 5. Fotos i vídeos
 - Les fotos es trien de la **biblioteca de la web**. Una foto només es pot publicar si té autor, permís d'ús i text alternatiu i, si s'hi veuen persones, el seu consentiment. Les fotos no surten al públic mentre l'ajust de les imatges públiques sigui apagat (P-663).
 - **Vídeo de YouTube:** escriu l'identificador del vídeo (els 11 caràcters de l'adreça). Fins que el visitant no prem el bloc, no es carrega res de Google: veu la miniatura i l'avís «En prémer, es carrega YouTube (Google)». La miniatura la desa la plataforma i, fins que algú revisa si s'hi veuen persones, el bloc no es pot publicar. **D'inici, YouTube és apagat**, fins que la junta validi el text de l'avís.
+- **Fitxer (PDF):** tria un PDF de la biblioteca; a la web surt com un enllaç per baixar-lo. Amb els PDF apagats (com ara), el bloc no es pot afegir.
 - **Vídeo propi:** només MP4; la pujada és apagada fins que es decideixi com treure'n les dades amagades (com el lloc).
 
 ## 6. Vista prèvia i compartir
 - **Vista prèvia:** l'esborrany tal com quedarà. Només la veus tu, amb la sessió oberta. Prem un bloc de la vista prèvia per editar-lo. **Mostra-la en fosc** (o **en clar**) canvia el tema.
+- **Títol i adreça:** canvia'ls i prem **Desa el títol i l'adreça**. Si la pàgina és publicada, el canvi es veu de seguida i només el pot fer qui la pot publicar; l'adreça antiga porta a la nova, i els enllaços que ja circulen continuen funcionant. No es pot fer servir l'adreça d'una altra pàgina ni la d'una pantalla de la plataforma.
 - **En compartir:** com es veurà la pàgina quan algú la comparteixi. Omple **Títol per compartir** (fins a 60 caràcters es veu sencer) i **Descripció per compartir** (fins a 150), i prem **Desa les dades per compartir**. Si són més llargs, surt un avís, però es desa igual.
 
 ## 7. Revisar i publicar
@@ -58,7 +60,7 @@ Escriu, si vols, la **Nota de la versió (opcional)** i prem **Publica l'esborra
 ## 8. Versions, programació, retirar i recuperar
 A l'editor, prem **Versions i programació**:
 - **Comparar:** tria **Abans** i **Després** (una versió o l'**Esborrany actual**) i prem **Compara**: surt bloc per bloc si és igual, canviat, afegit o tret.
-- **Programar:** tria l'**Acció** (publicar o retirar) i el **Dia i hora** (hora de Barcelona), i prem **Programa**. Una publicació programada publica l'esborrany tal com sigui en aquell moment, a nom teu. Es pot **Anul·la**r fins que arriba l'hora. Si llavors no es pot fer (un bloc a mig fer o ja no tens permís), queda «No s'ha pogut fer» amb el motiu i no es publica res.
+- **Programar:** tria l'**Acció** (publicar o retirar) i el **Dia i hora** (hora de Barcelona), i prem **Programa**. Es publica l'esborrany tal com és quan ho programes, a nom teu: si algú el canvia abans de l'hora, no es publica. Es pot **Anul·la**r fins que arriba l'hora. Si llavors no es pot fer (un bloc a mig fer o ja no tens permís), queda «No s'ha pogut fer» amb el motiu, no es publica res i en reps un avís a la safata.
 - **Retira la pàgina:** deixa de veure's a la web; no s'esborra res. **Recupera la pàgina** la torna a esborrany amb el contingut de l'última versió (si ja hi havia un esborrany amb canvis, es conserva) i no es veu fins que la tornes a publicar.
 
 ## 9. Què queda al registre

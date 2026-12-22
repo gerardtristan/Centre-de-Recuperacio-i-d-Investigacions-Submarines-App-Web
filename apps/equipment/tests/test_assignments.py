@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.activities.models import Enrolment, Session
 from apps.activities.tests.helpers import a_place, an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.core.models import AuditEntry, Role
+from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, inventory, places
 from apps.equipment.models import (
@@ -129,6 +129,44 @@ def rented_jacket(centre, keeper):
         centre=centre, label="Jaquet", equipment_type=kind("Jaquet"), cost_cents=1000,
         member_price_cents=1200, valid_from=JUNE, created_by=keeper,
     )  # fmt: skip
+
+
+def test_ca_m03_20_an_ad_hoc_rental_takes_the_typed_cost(manager, keeper, make_admin):  # noqa: F811
+    """ENC-032 (MT6b): el cost és el que escriu qui registra el lloguer; el preu per a l'alumne,
+    el de la tarifa. Fora de les seves sessions, «no trobat»."""
+    centre, teacher = DiveCentre.objects.create(name="Centre A"), make_admin(R.INSTRUCTOR)
+    rented_jacket(centre, keeper)  # tarifa: cost 1000, preu 1200
+    mine, other = outing(manager), outing(manager)
+    a_session(manager, mine, JUNE, teacher.person)
+    jacket_type, student = kind("Jaquet"), enrolled(mine)
+    row = assignments.assign_rented(student, jacket_type, centre, by=teacher, cost_cents=1500)
+    assert (row.cost_cents, row.participant_price_cents) == (1500, 1200)
+    entry = AuditEntry.objects.get(action=assignments.ASSIGNED)
+    assert (entry.actor_account_id, entry.details["cost_cents"]) == (teacher.pk, 1500)
+    assert entry.details["rate_cost_cents"] == 1000
+    free = assignments.assign_rented(student, jacket_type, centre, by=teacher, cost_cents=0)
+    assert free.cost_cents == 0  # un zero escrit és un cost, no «el de la tarifa»
+    with pytest.raises(Http404):
+        assignments.assign_rented(
+            enrolled(other, "B"), jacket_type, centre, by=teacher, cost_cents=1500
+        )
+    with pytest.raises(ValidationError, match="tarifa"):  # sense tarifa, encara no
+        assignments.assign_rented(student, kind("Aletes"), centre, by=teacher, cost_cents=1500)
+
+
+def test_mt6b_and_mt6_are_checked_apart(manager, keeper, make_admin):  # noqa: F811
+    centre, teacher = DiveCentre.objects.create(name="Centre A"), make_admin(R.INSTRUCTOR)
+    rented_jacket(centre, keeper)
+    activity = outing(manager)
+    a_session(manager, activity, JUNE, teacher.person)
+    student, jacket_type = enrolled(activity), kind("Jaquet")
+
+    RolePermission.objects.filter(
+        role__code=R.INSTRUCTOR, permission_code=assignments.ADHOC
+    ).delete()
+    with pytest.raises(Http404):
+        assignments.assign_rented(student, jacket_type, centre, by=teacher, cost_cents=1500)
+    assert assignments.assign_rented(student, jacket_type, centre, by=teacher).cost_cents == 1000
 
 
 def test_ca_m03_23_a_rental_without_centre_uses_the_usual_centre_of_the_place(manager, keeper):

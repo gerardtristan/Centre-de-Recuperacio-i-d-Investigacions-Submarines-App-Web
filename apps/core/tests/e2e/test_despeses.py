@@ -192,7 +192,7 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     page.get_by_label("Data de valor").fill("2026-10-20")
     page.get_by_label("Departament").select_option(label="General")
     review("altres-ingressos-formulari")
-    page.get_by_role("button", name="Registra l'ingrés").click()
+    page.get_by_role("button", name="Registra l'ingrés").dblclick()  # ENC-032: un sol ingrés
 
     expect(page.get_by_text("Ingrés registrat")).to_be_visible()
     expect(page.get_by_role("table", name="1 ingrés, el més recent primer")).to_contain_text(
@@ -329,6 +329,35 @@ def test_the_manual_invoice_form_when_invoicing_is_on(
     page.locator('input[name="form-0-quantity"]').fill("1")
     page.locator('input[name="form-0-unit"]').fill("300,00")
     review("factura-manual")
-    page.get_by_role("button", name="Emet la factura").click()
-    expect(page.get_by_text("emesa (300,00 €)")).to_be_visible()
+    page.get_by_role("button", name="Emet la factura").dblclick()  # ENC-033: una sola factura
+    expect(page.get_by_text("emesa (300,00 €)").first).to_be_visible()
     assert Invoice.objects.get().total_cents == 30000
+
+
+def test_a_failed_rectification_says_so(page, live_server, transactional_db, review, monkeypatch):
+    """ENC-033: si el servei de facturació falla, «Rectificatives» no diu «emesa». Dades
+    inventades."""
+    from apps.invoicing import services
+    from apps.invoicing.models import Invoice
+    from apps.invoicing.providers.fake import FakeInvoicingProvider
+    from apps.invoicing.tests.test_invoices import deliver_last, pay
+    from apps.invoicing.tests.test_rectifications import refund
+    from apps.treasury.tests.test_record_income import record
+
+    FakeInvoicingProvider.reset()
+    monkeypatch.setattr(services, "enabled_kinds", lambda on=None: {"enrolment"})
+    payment = pay().payments.get()
+    deliver_last()
+    record(payment)
+    refund(payment, 2000)
+    FakeInvoicingProvider.fail_next = 1
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_rectifications')}")
+    page.get_by_label("Motiu").fill("Baixa de la sortida")
+    page.get_by_role("button", name="Emet la rectificativa").click()
+    expect(page.get_by_text("la rectificativa queda «fallida»")).to_be_visible()
+    expect(page.get_by_text("Cap devolució pendent de rectificativa.")).to_be_visible()
+    review("rectificativa-fallida")
+    assert Invoice.objects.get(series="R").status == Invoice.Status.FAILED

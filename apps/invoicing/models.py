@@ -71,6 +71,10 @@ class Invoice(models.Model):
         _("estat"), max_length=9, choices=Status.choices, default=Status.REQUESTED
     )
     attempts = models.PositiveSmallIntegerField(_("intents"), default=0)
+    # ENC-033: la clau del formulari de «Factura manual». Enviat dues vegades, una sola factura.
+    request_key = models.UUIDField(
+        _("clau del formulari"), null=True, blank=True, unique=True, editable=False
+    )
     created_at = models.DateTimeField(_("creada"), auto_now_add=True)
 
     class Meta:

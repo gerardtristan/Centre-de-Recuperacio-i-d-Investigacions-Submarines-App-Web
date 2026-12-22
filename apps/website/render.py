@@ -23,8 +23,8 @@ T-M07-19) o, mentre no existeix, amb `website/blocs/_provisional/<kind>.html`, a
 
 El vídeo de YouTube porta `embed_url` (només `youtube-nocookie.com`, que obre el clic) i `notice`
 (l'avís, P-574), i surt només amb `website.youtube_enabled`; el vídeo propi porta `video` com una
-foto (`url`). No es pinta encara `file` (els PDF, T-M07-07). El butlletí i el contacte,
-només amb el seu ajust encès.
+foto (`url`). El bloc de fitxer porta `file`, un PDF de la biblioteca, igual (`url`), i surt només
+amb els PDF encesos (P-691). El butlletí i el contacte, amb el seu ajust encès (`switched_off`).
 """
 
 import uuid
@@ -45,9 +45,34 @@ from . import featured, library, media, news, video
 from . import help as faq
 from .models import FaqTopic, MediaAsset
 
-NOT_YET = {"file"}
 IMAGES = "website.public_images_enabled"
-SWITCHES = {"newsletter": "website.newsletter_enabled", "contact_form": "website.contact_enabled"}
+SWITCHES = {
+    "newsletter": "website.newsletter_enabled",
+    "contact_form": "website.contact_enabled",
+    "file": media.PDF_SWITCH,
+}
+PHOTO_ONLY = {"image", "gallery", "carousel", "map"}  # sense foto, no pinten res
+
+
+def switched_off(block: dict) -> bool:
+    """El bloc no surt a la web perquè el seu interruptor és apagat (ENC-030). El vídeo propi, com
+    les fotos; el de YouTube, amb el seu (CA-M07-25)."""
+    kind = block["kind"]
+    if kind == "video":
+        key = IMAGES if block.get("source") == "own" else video.ENABLED
+    else:
+        key = IMAGES if kind in PHOTO_ONLY else SWITCHES.get(kind)
+    return key is not None and not business_settings.get(key)
+
+
+def addable(kind: str) -> bool:
+    """El bloc es pot afegir a l'editor: surt a la web o només porta fotos (una pàgina es prepara
+    abans d'encendre-les; el revisor ho diu)."""
+    return (
+        kind in PHOTO_ONLY
+        or not switched_off({"kind": kind})
+        or (kind == "video" and not switched_off({"kind": kind, "source": "own"}))
+    )
 
 
 @dataclass(frozen=True)
@@ -86,6 +111,15 @@ def _images(blocks) -> dict:
     return images
 
 
+def _files(blocks) -> dict:
+    """Els PDF publicables dels blocs de fitxer, amb els PDF encesos (RN-M07-19, P-691)."""
+    keys = {_key(k) for k in media.block_file_keys(blocks, public_only=True)} - {None}
+    if not keys or not business_settings.get(media.PDF_SWITCH):
+        return {}
+    found = MediaAsset.objects.filter(key__in=keys, content_type=media.PDF)
+    return {str(a.key): _image(a) for a in found if a.publishable}
+
+
 def _fields(schema: dict, data: dict, images: dict) -> dict:
     """Markdown convertit i fotos resoltes, amb el mateix nom de camp."""
     out = dict(data)
@@ -93,7 +127,7 @@ def _fields(schema: dict, data: dict, images: dict) -> dict:
         value = data.get(name)
         if field.type == "md":
             out[name] = catalog.render_markdown(value)
-        elif field.type == "media" or name == "video":  # el vídeo propi, com una foto
+        elif field.type == "media" or name in ("video", "file"):  # com una foto: `url`
             out[name] = images.get(value)
         elif field.type == "items" and isinstance(field.item, dict):
             out[name] = [_fields(field.item, item, images) for item in value or []]
@@ -172,23 +206,22 @@ def _data(block: dict) -> dict:
     return {}
 
 
-def _video_shown(block: dict, images: dict) -> bool:
-    """CA-M07-25: YouTube, només amb `website.youtube_enabled`; el vídeo propi (RN-M07-26), si el
-    fitxer es pot publicar i, com les fotos, amb `website.public_images_enabled` encès."""
-    if block.get("source") == "own":
+def _shown(block: dict, images: dict) -> bool:
+    """Amb l'interruptor encès i, el PDF i el vídeo propi (RN-M07-26), si es poden publicar."""
+    if block.get("hidden") or switched_off(block):
+        return False
+    if block["kind"] == "file":
+        return block.get("file") in images
+    if block["kind"] == "video" and block.get("source") == "own":
         return block.get("video") in images
-    return business_settings.get(video.ENABLED)
+    return True
 
 
 def _render(blocks, page, images) -> str:
     parts = []
     for block in blocks:
         kind = block["kind"]
-        if block.get("hidden") or kind in NOT_YET:
-            continue
-        if kind in SWITCHES and not business_settings.get(SWITCHES[kind]):
-            continue
-        if kind == "video" and not _video_shown(block, images):
+        if not _shown(block, images):
             continue
         context = _fields(catalog.CATALOG[kind], block, images) | _data(block)
         if kind == "section":
@@ -219,7 +252,7 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     dins d'un `data-bloc` amb el seu número (clic per triar-lo, RN-M07-23)."""
     # Els compartits: la versió fixada en publicar; a la vista prèvia de l'esborrany, la vigent.
     blocks = library.resolve(catalog.upgrade_all(blocks), latest=preview)
-    images = _images(blocks)
+    images = _images(blocks) | _files(blocks)
     if not preview:
         return _render(blocks, page, images)
     # Una foto de l'esborrany que la web pública encara no serveix, per la vista amb sessió

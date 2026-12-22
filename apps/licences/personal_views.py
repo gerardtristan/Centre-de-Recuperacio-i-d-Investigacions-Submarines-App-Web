@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.core import business_settings
 from apps.core.charges import euros
+from apps.members import licences as record_licences
 from apps.members.services import is_member, licence_record
 from apps.website import clients
 
@@ -134,10 +135,21 @@ def mine_view(request):
         .select_related("licence_type")
         .order_by("-expires_on", "-pk")
     ]
+    undated = [
+        (record, record_licences.declare_form(record))
+        for record in record_licences.declarable(person)
+    ]
+    # ENC-028: a «Ja en tinc una», l'avís de no registrar la que encara espera la data. El servei
+    # refusa la del mateix tipus.
+    waiting = undated or any(
+        row["status"] == "unconfirmed" and row["licence"].expires_on is None for row in licences
+    )
     context = {
         "licences": licences,
         # T-DX-224b (F9): sense cap llicència del 06, el registre mínim del 01, com l'inici.
         "record": None if licences else licence_record(person),
+        "undated": undated,
+        "waiting_note": services.WaitingForDate.message if waiting else "",
         "offer": _offer(types, person, today),
         "request_form": request_form,
         "declare_form": declare_form,

@@ -24,7 +24,6 @@ from apps.accounts.invitations import has_active_personal_account
 from apps.activities.deadlines import paying
 from apps.core import audit, business_settings, charges, guest_links, mail
 from apps.core.models import Charge
-from apps.members import recipients
 
 from .models import EquipmentAssignment
 
@@ -75,14 +74,12 @@ def charge_for(assignment, *, by) -> Charge | None:
 def notify(assignment, charge) -> bool:
     """L'avís del càrrec al participant, a la cua i dins de la mateixa transacció."""
     person = assignment.enrolment.person
-    if not has_active_personal_account(person):  # el canal no ho diu: el taulell és DESK
-        if not person.contact_email:
-            return False
-        guest_links.create(person, charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
-        return True
-    to = recipients.email_for(person)
+    to = mail.recipient_for(person)  # d'un menor de 14 anys, el del representant (ENC-025)
     if not to:
         return False
+    if not has_active_personal_account(person):  # el canal no ho diu: el taulell és DESK
+        guest_links.create(person, charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
+        return True
     context = {
         "title": assignment.activity.title,
         "equipment": assignment.equipment_type.name,

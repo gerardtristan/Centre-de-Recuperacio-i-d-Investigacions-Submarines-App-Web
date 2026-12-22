@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M09A-18 (AJ3; CA1, CA4): les convocatòries d'ajut amb les seves sol·licituds i l'estat de cadascuna. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); el botó «Convocatòria nova» només amb AJ1, que la vista torna a comprovar. Cap dada personal: les sol·licituds surten pel número i l'estat. #}
+{# T-M09A-18 (AJ3; CA1, CA4): les convocatòries d'ajut amb les seves sol·licituds i l'estat de cadascuna. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); el botó «Convocatòria nova» només amb AJ1 i el «Registre d'activitat» només amb AJ11, que les vistes tornen a comprovar. Cap dada personal: les sol·licituds surten pel número i l'estat. #}
 {% block title %}{% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -12,6 +12,7 @@
   <div class="accions">
     {% if can_edit %}<a class="boto boto-principal" href="{% url 'administration:grant_call_new' %}">{% translate "Convocatòria nova" %}</a>{% endif %}
     <a class="boto" href="{% url 'administration:grants_calendar' %}">{% translate "Calendari d'ajuts" %}</a>
+    {% if can_audit %}<a class="boto" href="{% url 'administration:audit_log' %}">{% translate "Registre d'activitat" %}</a>{% endif %}
   </div>
   <table class="taula">
     <caption>{% translate "De la que tanca més tard a les que no tenen tancament." %}</caption>

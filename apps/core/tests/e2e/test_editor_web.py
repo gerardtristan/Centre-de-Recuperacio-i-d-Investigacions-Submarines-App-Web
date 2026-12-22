@@ -263,3 +263,81 @@ def test_t_m07_40_image_and_gallery_blocks_show_the_photo_credit(
     for img in page.locator("figure img").all():
         page.wait_for_function("i => i.complete && i.naturalWidth > 0", arg=img.element_handle())
     review("web-credits-imatge-galeria")
+
+
+def test_enc_030_the_title_and_address_of_a_published_page_change(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-030 (b): una adreça repetida es rebutja; amb una de nova, l'antiga hi porta."""
+    from apps.website import pages
+
+    president = make_admin("presidencia.prova", "president")
+    text = [{"kind": "text", "title": "Benvinguts", "body": "Text inventat."}]
+    for slug, title in (("sortides-inventada", "Sortides"), ("cursos-inventats", "Cursos")):
+        web = pages.save_page(None, actor=president, slug=slug, title=title)[0]
+        pages.publish_page(web, text, president)
+    web = Page.objects.get(slug="sortides-inventada")
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    details = page.get_by_role("region", name="Títol i adreça")
+    details.get_by_label("Títol", exact=True).fill("Sortides de mar (inventada)")
+    details.get_by_label("Adreça").fill("cursos-inventats")
+    page_checks.expect(400, reverse("administration:website_page_details", args=[web.pk]))
+    details.get_by_role("button", name="Desa el títol i l'adreça").click()
+    details = page.get_by_role("region", name="Títol i adreça")
+    expect(details.locator(".camp").get_by_text("Ja hi ha una pàgina")).to_be_visible()
+    details.scroll_into_view_if_needed()
+    review("editor-adreca-repetida")
+    details.get_by_label("Adreça").fill("sortides-de-mar")
+    details.get_by_role("button", name="Desa el títol i l'adreça").click()
+    expect(page.get_by_text("Títol i adreça desats.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Editor: Sortides de mar (inventada)")).to_be_visible()
+    review("editor-adreca")
+    page.goto(f"{live_server.url}/sortides-inventada/")
+    page.wait_for_url("**/sortides-de-mar/")
+    expect(page.get_by_role("heading", name="Sortides de mar (inventada)").first).to_be_visible()
+
+
+def test_enc_030_the_file_block_is_added_and_downloaded(
+    page, live_server, transactional_db, review
+):
+    """ENC-030 (c): amb els PDF apagats, «Fitxer» no s'ofereix; encesos, es tria i es baixa."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.core.models import Setting
+    from apps.website import media, pages
+
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="documents-inventats", title="Documents")[0]
+    pages.save_draft(web, [{"kind": "heading", "text": "Documents", "level": 2}], president)
+    login_admin(page, live_server.url, president.login)
+    editor = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
+    page.goto(editor)
+    kinds = page.get_by_label("Bloc nou")
+    expect(kinds.locator("option", has_text="Imatge").first).to_be_attached()
+    expect(kinds.locator('option[value="file"], option[value="newsletter"]')).to_have_count(0)
+
+    Setting.objects.filter(key=media.PDF_SWITCH).update(initial_value=True)
+    media.upload(SimpleUploadedFile("horari.pdf", b"%PDF-1.7\n%inventat\n"), actor=president,
+                 alt_text="Horari de cursos (inventat)", shows_people=False,
+                 author="Autora Inventada", licence_note="Cedida al club")  # fmt: skip
+    page.goto(editor)
+    kinds.select_option(label="Fitxer")
+    page.get_by_role("button", name="Afegeix el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    page.get_by_label("Fitxer (PDF)").select_option(label="Horari de cursos (inventat)")
+    page.get_by_role("textbox", name="Text", exact=True).fill("Horari de cursos")
+    page.get_by_role("button", name="Desa el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    page.goto(f"{editor}?bloc=1")
+    review("editor-fitxer")
+    page.get_by_role("button", name="Publica l'esborrany").click()
+    expect(page.get_by_text("Publicada la versió 1.")).to_be_visible()
+
+    page.goto(f"{live_server.url}/documents-inventats/")
+    link = page.get_by_role("link", name="Horari de cursos")
+    expect(link).to_be_visible()
+    review("web-fitxer")
+    with page.expect_download() as download:
+        link.click()
+    assert download.value.suggested_filename.endswith(".pdf")

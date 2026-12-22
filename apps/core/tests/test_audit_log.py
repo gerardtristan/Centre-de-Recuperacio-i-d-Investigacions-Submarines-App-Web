@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
-from apps.core.models import AuditEntry, Person, Role, RolePermission
+from apps.core.models import AccountRole, AuditEntry, Person, Role, RolePermission
 from apps.core.tests.conftest import (
     main_of,
     make_admin,  # noqa: F401 (fixture)
@@ -55,6 +55,11 @@ def entry(action, *, account, when, target=("", ""), field="", old=None, new=Non
         new_value=new,
         ip_address=ip,
     )
+
+
+def _with_role(account, code):
+    AccountRole.objects.create(admin_account=account, role=Role.objects.get(code=code))
+    return account
 
 
 def actions_in(response):
@@ -384,3 +389,77 @@ def test_p20_sees_profile_changes_of_members_only(people):
     assert actions_in(response).count("persons.profile_updated") == 1
     assert "persons.updated" in actions_in(response)
     assert str(other_person.pk) not in targets
+
+
+# --- AJ11 (ENC-032 c): el registre dels ajuts ---------------------------------------------------
+
+
+@pytest.fixture
+def grants_log(people, log, make_admin):  # noqa: F811
+    m6 = people["m6"]
+    entry(
+        "grants.application_transitioned",
+        account=m6,
+        when=at(6),
+        target=("grants.grantapplication", "7"),
+        field="status",
+        old="draft",
+        new="submitted",
+        ip="192.0.2.12",
+    )
+    entry("grantsx.altre_modul", account=m6, when=at(6), target=("grants.grantcall", "7"))
+    entry("settings.changed", account=m6, when=at(6), target=("core.setting", "grants.alert_days"))
+    entry("files.opened", account=m6, when=at(6), target=("core.privatefile", "7"))
+    return make_admin("treasurer", username="ona.aj11", person=_person("Ona", "Vila"))
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"action": "auth.login_succeeded"},
+        {"action": "members.status_changed"},
+        {"action": "grantsx.altre_modul"},
+        {"target_type": "core.setting"},
+        {"target_type": "members.member", "target_id": "7"},
+        {"target_id": "7"},
+        {"account": "marta.m6"},
+        {"date_from": "2026-11-01", "date_to": "2026-11-30"},
+        {"pagina": "999"},
+        {"abast": "all", "permis": "core.audit.view", "show_ip": "1"},
+    ],
+)
+def test_aj11_sees_only_grants_entries_whatever_the_query(grants_log, params):
+    response = client_for(grants_log).get(URL, params)
+    assert response.status_code == 200
+    assert actions_in(response) == ["grants.application_transitioned"]
+    content = response.content.decode()
+    assert "192.0.2." not in content and "Adreça IP" not in content
+    assert "Només hi surten les entrades dels ajuts." in content
+    form = response.context["form"]
+    assert [v for v, _ in form.fields["action"].choices if v] == ["grants.application_transitioned"]
+    assert [v for v, _ in form.fields["target_type"].choices if v] == ["grants.grantapplication"]
+
+
+def test_aj11_other_accounts_of_the_log_are_not_revealed(grants_log):
+    page = client_for(grants_log).get(URL, {"account": "pau.p20"})
+    assert actions_in(page) == []  # en Pau té entrades, però cap d'ajuts
+
+
+def test_p20_and_aj11_together_see_both_and_nothing_else(people, grants_log):
+    both = client_for(_with_role(people["p20"], "treasurer"))
+    seen = set(actions_in(both.get(URL)))
+    assert {a.split(".")[0] for a in seen} == {"members", "grants"}
+    assert "Adreça IP" not in both.get(URL).content.decode()
+
+
+def test_without_aj11_the_treasurer_has_no_log(grants_log):
+    RolePermission.objects.filter(permission_code="grants.audit.view").delete()
+    assert client_for(grants_log).get(URL).status_code == 404
+    grants = client_for(grants_log).get(reverse("administration:grants")).content.decode()
+    assert URL not in grants
+
+
+def test_the_grants_page_links_to_the_log_with_aj11(grants_log):
+    html = main_of(client_for(grants_log).get(reverse("administration:grants")).content.decode())
+    assert URL in html

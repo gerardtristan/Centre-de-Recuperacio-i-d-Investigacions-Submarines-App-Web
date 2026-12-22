@@ -41,6 +41,7 @@ BASE_ROUTES = {
     "administration:audit_log": (
         (("core.audit.view", READ),),
         (("members.audit.view", READ),),
+        (("grants.audit.view", READ),),  # AJ11 (ENC-032 c)
     ),
     "administration:gdpr_requests": ((("core.gdpr.handle", READ),),),  # M11 (T-M01-22)
     "administration:guest_links": ((("core.guest_links.manage", READ),),),  # M5 (T-M00-02)
@@ -212,6 +213,7 @@ ENTRIES = (
             "administration:website_newsletter_add",
             "administration:website_newsletter_edit",
             "administration:website_newsletter_send",
+            "administration:website_subscribers",  # ENC-030 (WP7)
         ),
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
@@ -260,7 +262,7 @@ ENTRIES = (
     (
         "administration:licence_bulk_confirm",
         _("Llicències per confirmar (fitxa)"),
-        ("administration:licences_import_m01",),  # ENC-012: el pas dels registres de la fitxa
+        (),  # ENC-028: només per a qui no té la llista única (`REPLACED_BY`)
     ),
     (
         "administration:licences",
@@ -275,7 +277,11 @@ ENTRIES = (
     (
         "administration:licences_unconfirmed",
         _("Llicències per confirmar"),
-        ("administration:licences_confirm",),
+        (
+            "administration:licences_confirm",
+            "administration:licences_import_m01",  # ENC-012: el pas dels registres de la fitxa
+            "administration:licence_bulk_confirm",  # ENC-028: un enviament amb errors
+        ),
     ),  # T-M06-24b; T-DX-331: pestanya «Per confirmar» de «Llicències»
     ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
     (
@@ -501,6 +507,7 @@ ENTRIES = (
             "administration:payments_event_review",  # T-DX-266
             "administration:payments_refund",  # ENC-002: «Torna els diners»
             "administration:payments_manual_revert",  # ENC-017 (P-333)
+            "administration:payments_resend",  # ENC-032 (B7)
         ),
     ),  # T-DX-47
     (
@@ -921,6 +928,11 @@ def _allowed(account, name, permissions) -> bool:
     )
 
 
+# ENC-028 (052): qui pot obrir la llista única del 06 (LC5) hi té també els registres de la fitxa;
+# l'entrada del 01 només surt a qui els pot confirmar i no té aquella llista.
+REPLACED_BY = {"administration:licence_bulk_confirm": "administration:licences_unconfirmed"}
+
+
 def _build(request) -> AdminNav | None:
     if not hasattr(request, "session") or not session_area_is_valid(request, AREA_ADMIN):
         return None
@@ -941,6 +953,7 @@ def _build(request) -> AdminNav | None:
         for name, label, children in ENTRIES
         if _allowed(account, name, permissions)
         and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
+        and not (name in REPLACED_BY and _allowed(account, REPLACED_BY[name], permissions))
     )
     return AdminNav(entries, account.get_username(), account.has_totp)
 

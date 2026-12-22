@@ -12,8 +12,9 @@ from django.utils.translation import gettext as _
 from apps.activities import public as activities
 
 from . import blocks as catalog
-from . import media, pages
-from .models import MediaAsset, Page
+from . import media, pages, render
+from .editor_forms import KINDS
+from .models import MediaAsset, Page, Redirect
 from .routes import route_taken
 
 MD_LINK = re.compile(r"\]\((/[^)\s]*)\)")
@@ -34,11 +35,16 @@ def _internal_links(blocks) -> list[str]:
 
 
 def _broken(path: str) -> bool:
-    """Una pàgina interna que no és cap pàgina publicada ni cap pantalla de la plataforma."""
+    """Una pàgina interna que no és cap pàgina publicada (ni la seva adreça antiga) ni cap pantalla
+    de la plataforma."""
     first = path.strip("/").split("/")[0]
     if not first or route_taken(first):
         return False
-    return not Page.objects.filter(slug=first, status=Page.Status.PUBLISHED).exists()
+    live = Page.Status.PUBLISHED
+    return not (
+        Page.objects.filter(slug=first, status=live).exists()
+        or Redirect.objects.filter(from_path=f"/{first}/", page__status=live).exists()
+    )
 
 
 def review(page, blocks) -> list[str]:
@@ -50,6 +56,11 @@ def review(page, blocks) -> list[str]:
     except ValidationError as error:
         warnings += [_("%(problem)s Així no es podrà publicar.") % {"problem": m}
                      for m in error.messages]  # fmt: skip
+    for name in sorted({str(KINDS[b["kind"]]) for b in visible if render.switched_off(b)}):
+        warnings.append(
+            _("El bloc «%(name)s» no surt a la web: el seu interruptor és apagat a «Ajustos».")
+            % {"name": name}
+        )
     keys = set(media.block_media_keys(blocks, public_only=True))
     photos = {catalog.activity_photo(k) for k in keys} - {None}  # T-M07-30
     keys = {k for k in keys if not catalog.activity_photo(k)}

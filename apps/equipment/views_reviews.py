@@ -25,6 +25,7 @@ from .models import EquipmentItem, EquipmentReview
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 Kind, Result = EquipmentReview.Kind, EquipmentReview.Result
+OVERDUE = "vencudes"  # ENC-029: `?estat=vencudes`
 
 
 class ScheduleForm(forms.Form):
@@ -99,9 +100,12 @@ def reviews_view(request):
             messages.success(request, _("Revisió programada."))
             return _done("administration:equipment_review", review.pk)
     today = timezone.localdate()
+    overdue = request.GET.get("estat") == OVERDUE
+    due = reviews.overdue_items(today) if overdue else reviews.due_items(today)
     context = {
         "today": today,
-        "due": reviews.due_items(today).select_related("type"),
+        "due": due.select_related("type"),
+        "overdue": overdue,
         "open": EquipmentReview.objects.filter(done_on__isnull=True).select_related("item__type"),
         "form": form,
     }

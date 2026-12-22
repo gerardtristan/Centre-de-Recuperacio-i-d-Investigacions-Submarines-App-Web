@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import business_settings
-from apps.core.charges import euros
+from apps.core.charges import MANUAL_PAYMENT, euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.members.services import membership_fees
 
@@ -86,10 +86,9 @@ def list_view(request):
         "can_cancel": has_perm(
             request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
         ),
+        "can_pay": has_perm(request.user, MANUAL_PAYMENT, write=True, permissions=perms),
         "paid_count": Licence.objects.filter(status=Licence.Status.PAID).count(),
-        "unconfirmed_count": Licence.objects.filter(
-            status=Licence.Status.ACTIVE, expiry_confirmed=False
-        ).count(),
+        "unconfirmed_count": imports.to_confirm_count(request.user),
     }
     return render(request, "licences/list.html", context)
 

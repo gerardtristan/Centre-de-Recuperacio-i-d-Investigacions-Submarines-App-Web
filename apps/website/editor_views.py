@@ -9,6 +9,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -17,10 +18,17 @@ from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
-from .editor_forms import GROUPS, KINDS, BlockForm, summary
+from .editor_forms import KINDS, BlockForm, groups, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
+TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
 NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"])
+DetailsForm = forms.modelform_factory(  # ENC-030 (b)
+    Page,
+    fields=["title", "slug"],
+    help_texts={"slug": gettext_lazy("La part final de l'adreça: minúscules, xifres i guions.")},
+    error_messages={"slug": {"unique": gettext_lazy("Ja hi ha una pàgina amb aquesta adreça.")}},
+)
 
 
 @never_cache
@@ -43,16 +51,23 @@ def pages_view(request):
     drafts = dict(PageDraft.objects.values_list("page_id", "blocks"))
     latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
-    rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk))
-            for page in pages.editable(request.user)]  # fmt: skip
+    waiting = set(pages.sent_to_review(request.user).values_list("pk", flat=True))
+    publishable = pages.editable(request.user, pages.PUBLISH_PERMISSION)
+    can_review = pages.review_flow() and publishable.exists()
+    only_review = can_review and request.GET.get("estat") == TO_REVIEW
+    listed = pages.to_review(request.user) if only_review else pages.editable(request.user)
+    rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk),
+             page.pk in waiting)
+            for page in listed]  # fmt: skip
     # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
     # a comprovar a la pantalla).
     can_assign = has_perm(request.user, page_editors.MANAGE)
-    context = {"rows": rows, "form": form, "can_assign": can_assign}
+    context = {"rows": rows, "form": form, "can_assign": can_assign,
+               "can_review": can_review, "only_review": only_review}  # fmt: skip
     return render(request, "website/admin/pages.html", context)
 
 
-def _editor(request, page, *, form=None, selected=None, status=200):
+def _editor(request, page, *, form=None, selected=None, status=200, details=None):
     blocks, revision = pages.draft_state(page)
     if selected is None:
         bloc = request.GET.get("bloc", "")
@@ -69,8 +84,12 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         form = BlockForm(target["kind"], block=target)
     label = f"{KINDS['shared']}: {names.get(chosen.get('shared'), '')}" if is_shared else (
         KINDS[chosen["kind"]] if chosen else "")  # fmt: skip
+    can_publish = pages.can_publish(request.user, page)
+    if details is None and (can_publish or page.status != Page.Status.PUBLISHED):
+        details = DetailsForm(instance=page, prefix="pagina")
     context = {
         "page": page,
+        "details": details,
         "items": [
             (
                 i,
@@ -89,7 +108,7 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "shared_blocks": SharedBlock.objects.all(),
         "last": len(blocks) - 1,
         "form": form,
-        "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in GROUPS],
+        "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
         "history": editor.can(request, page),
         "base": editor.fingerprint(target) if target else "",
         "others": editor.touch(page, request.user),
@@ -100,7 +119,7 @@ def _editor(request, page, *, form=None, selected=None, status=200):
         "review": review.review(page, blocks),
         "revision": revision,
         # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
-        "can_publish": pages.can_publish(request.user, page),
+        "can_publish": can_publish,
         "review_flow": pages.review_flow(),
         "in_review": pages.in_review(page),
     }

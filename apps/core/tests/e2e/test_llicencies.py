@@ -12,6 +12,8 @@ from playwright.sync_api import expect
 from apps.core import business_settings
 from apps.core.models import Person
 from apps.licences.models import Licence, LicenceType
+from apps.members.models import LicenceRecord
+from apps.members.tests.test_roster import make_member
 
 from .conftest import login_admin, make_admin, menu_entry
 
@@ -275,20 +277,44 @@ def test_secretary_confirms_pending_licences(page, live_server, transactional_db
     unconfirmed_licence("Eva", "Mas Prova", annual)
     unconfirmed_licence("Pau", "Pons Prova", annual)
     declared = unconfirmed_licence("Rita", "Riu Prova", annual, expires_on=D(2026, 9, 30))
+    LicenceRecord.objects.create(
+        member=make_member(31, "Marc", "Font Prova"), licence_type=annual.name,
+        issued_on=D(2026, 1, 10), source="cluber",
+    )  # fmt: skip
+    told = LicenceRecord.objects.create(
+        member=make_member(32, "Noa", "Vila Prova"), licence_type=annual.name, source="cluber",
+        issued_on=D(2026, 1, 10), expires_on=D(2026, 10, 31), expiry_declared=True,
+    )  # fmt: skip
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
     page.goto(f"{live_server.url}{reverse('administration:licences')}")
-    page.get_by_role("link", name="3 per confirmar").click()
+    page.get_by_role("link", name="5 per confirmar").click()
     expect(page.get_by_role("heading", name="Llicències per confirmar")).to_be_visible()
+    # ENC-028: a sota, el registre de la fitxa que encara no ha passat a llicències.
+    records = page.locator("#registres-de-la-fitxa")
+    expect(records.get_by_role("row", name="Font Prova")).to_be_visible()
     review("llicencies-per-confirmar")
+    records.get_by_role("checkbox", name="Font Prova").check()
+    records.get_by_role("button", name="Confirma els registres seleccionats").click()
+    expect(page.get_by_text("Confirmada 1 llicència amb caducitat")).to_be_visible()
+    # El que el soci ja ha declarat no és a la confirmació en bloc: es confirma a la fitxa.
+    expect(records.get_by_role("checkbox")).to_have_count(0)
+    records.get_by_role("row", name="Vila Prova").get_by_role("link", name="Confirma…").click()
+    expect(page.get_by_label("Data de caducitat")).to_have_value("2026-10-31")
+    page.get_by_role("button", name="Desa").click()
+    expect(page.get_by_role("heading", name="Noa Vila Prova")).to_be_visible()
+    told.refresh_from_db()
+    assert (told.expires_on, told.expiry_declared) == (D(2026, 10, 31), False)
+    page.goto(f"{live_server.url}{reverse('administration:licences_unconfirmed')}")
+    expect(page.locator("#registres-de-la-fitxa")).to_have_count(0)
     page.get_by_role("checkbox", name="Aficionat anual (inventat) de Eva Mas Prova").check()
-    page.get_by_role("button", name="Confirma les seleccionades").click()
+    page.get_by_role("button", name="Confirma les llicències seleccionades").click()
     expect(page.get_by_text("Confirmada 1 llicència")).to_be_visible()
     page.get_by_role("row", name="Riu Prova").get_by_role("link", name="Confirma…").click()
     expect(page.get_by_label("Caduca el")).to_have_value("2026-09-30")
     review("llicencia-confirma-caducitat")
     page.get_by_role("button", name="Confirma la caducitat").click()
-    expect(page.get_by_text("Caducitat confirmada.")).to_be_visible()
+    expect(page.get_by_text("Caducitat confirmada.", exact=True)).to_be_visible()
     declared.refresh_from_db()
     assert declared.expiry_confirmed
 
@@ -309,6 +335,7 @@ def test_member_declares_the_expiry_of_a_pending_licence(
     login_personal(page, live_server.url, builder.personal(member.person))
     page.goto(f"{live_server.url}{reverse('licences:mine')}")
     expect(page.get_by_text("Pendent de confirmar")).to_be_visible()
+    expect(page.get_by_text("Si és la llicència de dalt, no la registris")).to_be_visible()
     review("la-meva-llicencia-per-confirmar")
     form = page.locator("form", has=page.get_by_role("button", name="Desa la data"))
     form.get_by_label("Caduca el").fill("2026-12-31")
@@ -316,6 +343,32 @@ def test_member_declares_the_expiry_of_a_pending_licence(
     expect(page.get_by_text("Data desada. La secretaria la confirmarà.")).to_be_visible()
     pending.refresh_from_db()
     assert (pending.expires_on, pending.expiry_confirmed) == (D(2026, 12, 31), False)
+
+
+def test_member_declares_the_expiry_of_a_card_record_in_the_same_place(
+    page, live_server, builder, member, review
+):
+    """ENC-028: el registre de la fitxa es declara a «La meva llicència»; el perfil hi porta."""
+    from .test_carnet_079 import login_personal
+
+    record = LicenceRecord.objects.create(
+        member=member, licence_type="Aficionat anual (inventat)", issued_on=D(2026, 1, 10),
+        source="cluber",
+    )  # fmt: skip
+    login_personal(page, live_server.url, builder.personal(member.person))
+    page.goto(f"{live_server.url}{reverse('members:profile')}")
+    page.get_by_role("link", name="Declara la caducitat").click()
+    section = page.get_by_role("region", name="Falta la data de caducitat")
+    expect(section).to_be_visible()
+    expect(page.get_by_text("Si és la llicència de dalt, no la registris")).to_be_visible()
+    review("la-meva-llicencia-registre-sense-data")
+    section.locator("input[type=date]").fill("2026-12-31")
+    section.get_by_role("button", name="Declara la caducitat").click()
+    expect(page.get_by_text("Queda pendent que la secretaria la confirmi.")).to_be_visible()
+    expect(section).to_have_count(0)
+    expect(page.get_by_text("Si és la llicència de dalt, no la registris")).to_have_count(0)
+    record.refresh_from_db()
+    assert (record.expires_on, record.expiry_declared) == (D(2026, 12, 31), True)
 
 
 def test_visitor_requests_a_licence_as_a_guest(page, live_server, texts, review):

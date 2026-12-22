@@ -18,7 +18,8 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit, files, mail
 from apps.core.models import PrivateFile
-from apps.core.permissions import has_perm
+from apps.core.permission_catalog import SCOPE_ALL
+from apps.core.permissions import has_perm, scope_for
 
 from .models import DocumentIllegibleMark, Expense
 from .services import PAY, RECORD, ExpenseLocked, ExpenseRejected, _require, open_marks
@@ -31,6 +32,13 @@ MASKED_COPY_ATTACHED = "expenses.masked_copy_attached"
 MASKING_NOT_NEEDED = "expenses.masking_not_needed"
 MARKED_ILLEGIBLE = "expenses.document_marked_illegible"
 DOCUMENT_REPLACED = "expenses.document_replaced"
+
+# Els tipus que obre C5 (ENC-032: `files.register_access_check`).
+FILE_KINDS = (
+    PrivateFile.Kind.EXPENSE_INVOICE,
+    PrivateFile.Kind.EXPENSE_BANK_PROOF,
+    PrivateFile.Kind.EXPENSE_MASKED_COPY,
+)
 
 # M09-6: PDF, JPG o PNG.
 DOCUMENT_TYPES = frozenset({"application/pdf", "image/jpeg", "image/png"})
@@ -45,6 +53,14 @@ _FIELDS = {
 # Senyal intern (M09-ajuts-8): l'apartat d'ajuts avisa el tresorer si el document és en una
 # versió enviada d'un paquet (RN-M09A-18). Arguments: `expense`, `document`.
 document_marked_illegible = Signal()
+
+
+def sees_expenses(account, file=None, *, permissions=None) -> bool:
+    """Veu els documents de qualsevol despesa: registrar-les (MG1) o pagar-les (MG2), totes. És
+    el que demana la pantalla dels documents; obrir-los, a més, és C5."""
+    return any(
+        scope_for(account, code, permissions=permissions) == SCOPE_ALL for code in (RECORD, PAY)
+    )
 
 
 def _treasurer(by) -> None:

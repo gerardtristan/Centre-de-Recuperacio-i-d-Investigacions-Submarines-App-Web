@@ -16,12 +16,14 @@ from apps.activities.tests.test_filings import levels, padi_cert  # noqa: F401 (
 from apps.core.models import ErasureRequest, LegalText, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
+from apps.licences import imports
+from apps.licences.models import Licence, LicenceType
 from apps.members.fee_rules import local_today
-from apps.members.models import Member, MemberRequest
+from apps.members.models import LicenceRecord, Member, MemberRequest
 from apps.members.tests.test_admissions import a_person, a_request, a_type
 from apps.members.tests.test_cards import make_member as a_fee_member
 from apps.members.tests.test_instalments_049 import annual
-from apps.members.tests.test_roster import make_member
+from apps.members.tests.test_roster import make_member, remove_permission
 from apps.payments.models import DirectDebitRemittance
 from apps.treasury.tests.test_reconciliation import lines
 from apps.website.models import ContactMessage, ContactReason, Page
@@ -165,6 +167,50 @@ def test_the_secretary_sees_the_pending_homologations(levels, make_admin):  # no
     assert found["homologacions pendents"][0] == filings.pending(by=secretary).count()
     # només amb el permís de la llista: el tresorer no té AC26, i la xifra no hi és
     assert "homologacions pendents" not in queue(make_admin(R.TREASURER))
+
+
+def test_the_licences_to_confirm_are_one_figure_with_the_rows_of_both_sections(make_admin):  # noqa: F811
+    """ENC-028: amb LC5, una sola xifra: les llicències del 06 i els registres de la fitxa que
+    encara no hi han passat. Sense LC5, la de la fitxa es queda com era."""
+    single = reverse("administration:licences_unconfirmed")
+    annual = LicenceType.objects.create(
+        name="Anual (inventada)", category="amateur", validity_rule="calendar_year"
+    )
+    for number in (1, 2, 3):
+        member = make_member(number, "Soci")
+        LicenceRecord.objects.create(
+            member=member, licence_type=annual.name, issued_on=datetime.date(2026, 1, 10),
+            source="cluber",
+        )  # fmt: skip
+    Licence.objects.create(
+        person=make_member(4, "Eva").person, licence_type=annual, status="active",
+        validity_rule="calendar_year", origin="imported_m01", expiry_confirmed=False,
+        starts_on=datetime.date(2026, 1, 10),
+    )  # fmt: skip
+    # El soci ja n'ha dit la data i ningú no l'ha confirmada: també hi és.
+    LicenceRecord.objects.create(
+        member=make_member(5, "Rita"), licence_type=annual.name, source="cluber",
+        issued_on=datetime.date(2026, 1, 10), expires_on=datetime.date(2026, 12, 31),
+        expiry_declared=True,
+    )  # fmt: skip
+    secretary = make_admin(R.SECRETARY)
+    found = queue(secretary)
+    assert found["llicències per confirmar"] == (5, single)
+    assert not any("de la fitxa" in text for text in found)
+    context = admin_client(secretary).get(single).context
+    rows = [len(context[name]) for name in ("licences", "records", "declared_records")]
+    assert rows == [1, 3, 1]
+    # Qui no té P19 (el president) no veu els registres de la fitxa ni els compta.
+    president = make_admin(R.PRESIDENT)
+    assert imports.to_confirm_count(president) == 1
+    context = admin_client(president).get(single).context
+    assert not context["records"] and not context["declared_records"]
+    remove_permission(R.SECRETARY, "licences.file")
+    found = queue(make_admin(R.SECRETARY))
+    assert found["llicències de la fitxa per confirmar"] == (
+        3, reverse("administration:licence_bulk_confirm"),
+    )  # fmt: skip
+    assert "llicències per confirmar" not in found and imports.to_confirm_count(secretary) == 0
 
 
 def test_the_treasurer_sees_the_unpaid_the_bank_lines_and_the_remittances(make_admin):  # noqa: F811

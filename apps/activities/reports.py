@@ -5,7 +5,9 @@ plataforma (`members.roster.to_csv`: UTF-8 amb BOM, «;» i cap cel·la que semb
 - **Permís i abast.** AC20. Amb l'abast «les seves sessions» (l'instructor), només les activitats
   on fa classe; fora, «no trobat» i registre (`permissions.require` amb l'objecte).
 - **Minimització (C3).** L'instructor només hi veu els confirmats, amb nom, titulacions i
-  llicència vigent sí o no. La resta de rols amb AC20 hi veuen també l'estat, la posició a la
+  llicència vigent sí o no. La llicència, només amb LC10 sobre l'activitat (RN-M06-22, ENC-032): el
+  responsable hi veu «vigent», «en tràmit» o «no», mai cap data ni la categoria; sense LC10, cap
+  columna. La resta de rols amb AC20 hi veuen també l'estat, la posició a la
   llista d'espera, el canal i els requisits per revisar; el preu, només amb AC19. Cap correu,
   telèfon, document ni adreça en cap informe.
 - **L'horari** no porta cap nom de persona: les sessions (curs) o els blocs del programa
@@ -45,9 +47,11 @@ def _yes_no(value) -> str:
     return str(_("Sí") if value else _("No"))
 
 
-def _licence_valid(person, day) -> bool:
-    info = licences.current(person, day)
-    return info is not None and info.status == licences.CurrentStatus.ACTIVE
+def _licences(viewer, activity, rows) -> dict | None:
+    """La llicència de cada participant que `viewer` pot veure (LC10) el dia que comença
+    l'activitat, o `None` si no en pot veure cap."""
+    people = [row.person for row in rows]
+    return licences.participant_statuses(viewer, people, activity.starts_on, context=activity)
 
 
 def _name(person) -> str:
@@ -76,32 +80,39 @@ def participants_table(activity, *, viewer, request=None):
     les inscripcions, en el mateix ordre (per a les accions de la fila)."""
     permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
     rows = Enrolment.objects.filter(activity=activity).select_related(
-        "person__member", "requirements_accepted_by__person"
+        "person__member", "requirements_accepted_by__person", "charge"
     )
     rows = rows.order_by("person__last_name", "person__first_name", "id")
     if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
-        headers = [_("Nom"), _("Titulacions"), _("Llicència vigent")]
+        headers = [_("Nom"), _("Titulacions")]
         rows = list(rows.filter(status=S.CONFIRMED))
         body = [
-            [
-                _name(row.person),
-                ", ".join(str(c) for c in certifications.of(row.person)),
-                _yes_no(_licence_valid(row.person, activity.starts_on)),
-            ]
+            [_name(row.person), ", ".join(str(c) for c in certifications.of(row.person))]
             for row in rows
         ]
+        seen = _licences(viewer, activity, rows)
+        if seen is not None:
+            headers.append(_("Llicència vigent"))
+            for cells, row in zip(body, rows, strict=True):
+                cells.append(_yes_no(seen[row.person_id] == licences.ParticipantStatus.VALID))
         return [str(h) for h in headers], body, [_member_id(row.person) for row in rows], rows
     show_price = permissions.can(viewer, permissions.INCOME, write=False)
     headers = [_("Nom"), _("Inscripció"), _("Posició a la llista d'espera"), _("Canal"),
                _("Requisits per revisar")]  # fmt: skip
+    rows = list(rows.exclude(status__in=Enrolment.ENDED))
+    seen = _licences(viewer, activity, rows)
+    if seen is not None:
+        headers.append(_("Llicència"))
     if show_price:
         headers += [_("Preu (cèntims)"), _("Tipus de preu")]
     body, people, enrolled = [], [], []
-    for row in rows.exclude(status__in=Enrolment.ENDED):
+    for row in rows:
         cells = [
             _name(row.person), row.get_status_display(), row.waitlist_position or "",
             row.get_channel_display(), _requirements(row),
         ]  # fmt: skip
+        if seen is not None:
+            cells.append(licences.ParticipantStatus(seen[row.person_id]).label)
         if show_price:
             cells += [row.price_cents, row.get_price_kind_display()]
         body.append(cells)

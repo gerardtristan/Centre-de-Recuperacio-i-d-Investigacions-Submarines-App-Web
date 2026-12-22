@@ -20,7 +20,7 @@ destacades, els blocs compartits) demana l'abast «Sí».
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import F, Max
 from django.http import Http404
 from django.utils.translation import gettext as _
 
@@ -39,6 +39,7 @@ ACTION_REVIEW_REQUESTED = "website.page_review_requested"
 ACTION_PUBLISHED = "website.page_published"
 ACTION_RETIRED = "website.page_retired"
 ACTION_RECOVERED = "website.page_recovered"
+ACTION_DETAILS = "website.page_details_changed"  # títol o adreça (ENC-030)
 
 SHARE_TITLE_MAX = 60
 SHARE_DESCRIPTION_MAX = 150
@@ -75,11 +76,11 @@ def can_publish(actor, page: Page | None = None) -> bool:
     return allowed(actor, PUBLISH_PERMISSION, page)
 
 
-def editable(actor):
-    """Les pàgines que el compte pot editar (WP1a): totes o les assignades."""
-    if allowed(actor, PERMISSION):
+def editable(actor, code=PERMISSION):
+    """Les pàgines que el compte pot editar (WP1a) o, amb WP1b, publicar: totes o les assignades."""
+    if allowed(actor, code):
         return Page.objects.all()
-    if scope_for(actor, PERMISSION) is None:
+    if scope_for(actor, code) is None:
         return Page.objects.none()
     mine = PageEditor.objects.filter(account=actor).values("page")
     return Page.objects.filter(pk__in=mine)
@@ -89,10 +90,32 @@ def review_flow() -> bool:
     return business_settings.get(REVIEW_FLOW)
 
 
+def _sent_to_review():
+    return PageDraft.objects.filter(review_revision=F("revision"))
+
+
 def in_review(page: Page) -> bool:
     """L'esborrany s'ha enviat a revisió i ningú no l'ha canviat des de llavors."""
-    draft = PageDraft.objects.filter(page=page).first()
-    return draft is not None and draft.review_revision == draft.revision
+    return _sent_to_review().filter(page=page).exists()
+
+
+def sent_to_review(actor):
+    """Les pàgines de la llista del compte que són `in_review` (ENC-029), per a la marca. Cap amb el
+    flux de revisió apagat: la marca no voldria dir res."""
+    if not review_flow():
+        return Page.objects.none()
+    return editable(actor).filter(pk__in=_sent_to_review().values("page"))
+
+
+def to_review(actor):
+    """Les de `sent_to_review` que el compte pot publicar (WP1b): les que li toca revisar."""
+    return sent_to_review(actor).filter(pk__in=editable(actor, PUBLISH_PERMISSION))
+
+
+def to_review_count(account) -> int:
+    """Cua de feina de l'Inici (ENC-029): les files de «Pàgines» amb el filtre «Per revisar».
+    Sense WP1a, que és el de la llista, o sense WP1b, 0."""
+    return to_review(account).count()
 
 
 @transaction.atomic
@@ -130,23 +153,31 @@ def share_warnings(page: Page) -> list[str]:
 
 def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
     """Crea (`page=None`) o canvia una pàgina. Plantilla, accent o adreça fora de la llista o
-    d'una ruta existent: `ValidationError` i no es desa res (CA-M07-19)."""
+    d'una ruta existent: `ValidationError` i no es desa res (CA-M07-19). El títol i l'adreça d'una
+    de publicada es veuen de seguida: demanen WP1b. Canviar-los queda al registre (ENC-030)."""
     require(actor, page)
     unknown = set(fields) - EDITABLE_FIELDS
     if unknown:
         raise ValueError(f"Camps no editables: {sorted(unknown)}")
     page = page or Page()
-    old_slug = Page.objects.filter(pk=page.pk).values_list("slug", flat=True).first()
-    for name, value in fields.items():
-        setattr(page, name, value)
-    page.full_clean()
     with transaction.atomic():
+        old = Page.objects.select_for_update().filter(pk=page.pk).first()
+        if old:
+            page.status = old.status  # si algú l'ha publicat o retirat mentrestant, no es desfà
+        for name, value in fields.items():
+            setattr(page, name, value)
+        changes = {n: (getattr(old, n), getattr(page, n)) for n in ("title", "slug")} if old else {}
+        if page.status == Page.Status.PUBLISHED and any(a != b for a, b in changes.values()):
+            require_publish(actor, page)
+        page.full_clean()
         page.save()
-        # RN-M07-18 (T-M07-24): l'adreça nova és de la pàgina, i l'anterior d'una publicada hi
-        # porta amb una 301. Les redireccions antigues segueixen la pàgina (`Redirect.page`).
-        Redirect.objects.filter(from_path=f"/{page.slug}/").delete()
-        if old_slug and old_slug != page.slug and page.status == Page.Status.PUBLISHED:
-            Redirect.objects.update_or_create(from_path=f"/{old_slug}/", defaults={"page": page})
+        # RN-M07-18 (T-M07-24): l'adreça anterior d'una pàgina que ha estat publicada hi porta amb
+        # una 301. Les redireccions antigues segueixen la pàgina (`Redirect.page`). La d'una altra
+        # pàgina amb aquesta adreça no es toca: serveix fins que aquesta es publica (`page_view`).
+        page.redirects.filter(from_path=f"/{page.slug}/").delete()
+        if old and old.slug != page.slug and page.versions.exists():
+            Redirect.objects.update_or_create(from_path=f"/{old.slug}/", defaults={"page": page})
+        audit.record_changes(ACTION_DETAILS, actor=actor, target=page, changes=changes)
     return page, share_warnings(page)
 
 
@@ -244,7 +275,10 @@ def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = N
         )  # fmt: skip
     from .library import pin  # l'esborrany publica la versió vigent de cada compartit
 
-    return publish_page(page, pin(blocks, repin=True), actor, note)
+    version = publish_page(page, pin(blocks, repin=True), actor, note)
+    # ENC-029: publicat, ja no espera cap revisió (abans la marca es quedava per sempre).
+    PageDraft.objects.filter(page=page).update(review_revision=None)
+    return version
 
 
 @transaction.atomic

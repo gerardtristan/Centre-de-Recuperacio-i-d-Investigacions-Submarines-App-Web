@@ -24,6 +24,7 @@ import datetime
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -162,8 +163,9 @@ def correct_record(record, *, by, licence_type, issued_on, expires_on, request=N
 
 # --- Confirmació en bloc de les caducitats d'any natural (T-M01-36; RN-M01-56, CA-M01-44) -------
 # La plataforma no sap quines llicències són d'any natural (el tipus és text lliure fins a la 06):
-# ho decideix la secretaria en seleccionar-les. Una caducitat declarada pel soci ja té data i, per
-# tant, no surt aquí: la secretaria la confirma a la fitxa (`correct_record`; RN-M01-77).
+# ho decideix la secretaria en seleccionar-les. Una caducitat declarada pel soci no hi entra: la
+# llista única del 06 l'ensenya a part (ENC-028) i es confirma a la fitxa (`correct_record`;
+# RN-M01-77).
 
 CONFIRMED_IN_BULK = "members.licence_record.expiry_confirmed_in_bulk"
 IN_LICENCES_ADMIN = _("Aquesta llicència ja és al mòdul de llicències: corregeix-la allà.")
@@ -171,12 +173,13 @@ NOT_PENDING = _("Algun registre ja no està pendent de confirmar. Torna a carreg
 NOTHING_SELECTED = _("Selecciona almenys un registre.")
 
 
-def pending_records(by):
-    """Registres sense caducitat de persones no anonimitzades, sense els del soci de qui confirma
-    (S-M01-22). Només llegeix: el permís el comprova la vista i el torna a comprovar el servei."""
+def unconfirmed_records(by):
+    """Registres sense caducitat confirmada (buida o declarada pel soci) de persones no
+    anonimitzades, sense els del soci de qui confirma (S-M01-22). Només llegeix: el permís el
+    comprova la vista i el torna a comprovar el servei."""
     return (
         LicenceRecord.objects.filter(
-            expires_on__isnull=True,
+            Q(expires_on__isnull=True) | Q(expiry_declared=True),
             member__person__status=Person.Status.ACTIVE,
             licence_ref__isnull=True,  # passat al 06: es confirma allà (T-M06-24)
         )
@@ -184,6 +187,11 @@ def pending_records(by):
         .select_related("member__person")
         .order_by("member__member_number", "pk")
     )
+
+
+def pending_records(by):
+    """Els d'`unconfirmed_records` que encara no tenen cap data: els de la confirmació en bloc."""
+    return unconfirmed_records(by).filter(expires_on__isnull=True)
 
 
 def confirm_in_bulk(record_ids, *, year, by, request=None) -> int:
@@ -247,6 +255,16 @@ ALREADY_KNOWN = _("Aquesta llicència ja té data de caducitat: no la pots decla
 IN_LICENCES = _("Aquesta llicència ja és al mòdul de llicències: declara-la a «La meva llicència».")
 
 
+def declarable(person):
+    """Els registres de la persona que encara pot declarar: sense caducitat i que no són al 06."""
+    return LicenceRecord.objects.filter(
+        member__person=person,
+        expires_on__isnull=True,
+        licence_ref__isnull=True,
+        cancelled_on__isnull=True,
+    ).order_by("-issued_on", "-pk")
+
+
 def declare_expiry(record, *, by, expires_on, request=None) -> None:
     """El soci declara la caducitat d'un registre seu que la té desconeguda. Es desa a
     `expires_on` amb la marca «declarada» fins que la secretaria la confirma a la fitxa. Un
@@ -279,6 +297,8 @@ def declare_expiry(record, *, by, expires_on, request=None) -> None:
 
 
 class DeclareExpiryForm(forms.Form):
+    """El de «La meva llicència» (06), l'únic lloc on el soci declara una caducitat (ENC-028)."""
+
     expires_on = forms.DateField(
         label=_("Declara la data de caducitat"),
         help_text=_("Quedarà «declarada per tu» fins que la secretaria la confirmi."),
@@ -289,6 +309,10 @@ class DeclareExpiryForm(forms.Form):
             "invalid": _("Escriu una data vàlida, per exemple 31/12/2027."),
         },
     )
+
+
+def declare_form(record, data=None) -> DeclareExpiryForm:
+    return DeclareExpiryForm(data, prefix=f"llicencia-{record.pk}")
 
 
 def _current_year() -> int:
@@ -313,29 +337,12 @@ class BulkConfirmForm(forms.Form):
             "invalid_pk_value": NOT_PENDING,
         },
     )
-    year = forms.IntegerField(
-        label=_("Any de caducitat"),
-        help_text=_(
-            "Les llicències seleccionades caducaran el 31/12 d'aquest any. Només pot ser "
-            "l'any actual o el següent."
-        ),
-    )
+    year = forms.TypedChoiceField(label=_("Caduquen el 31/12 de"), coerce=int)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        this_year, next_year = allowed_years()
-        self.fields["year"].min_value = this_year
-        self.fields["year"].max_value = next_year
-        self.fields["year"].widget.attrs.update({"min": this_year, "max": next_year})
-
-    def clean_year(self):
-        year = self.cleaned_data["year"]
-        if year not in allowed_years():
-            raise forms.ValidationError(
-                _("L'any de caducitat ha de ser %(this)s o %(next)s.")
-                % {"this": allowed_years()[0], "next": allowed_years()[1]}
-            )
-        return year
+        # Només aquest any o el següent (085); el servei ho torna a comprovar.
+        self.fields["year"].choices = [(year, year) for year in allowed_years()]
 
 
 class LicenceRecordForm(forms.Form):

@@ -6,6 +6,9 @@
   desa**: queda una `RentalList` amb l'empremta, qui i quan, i una entrada al registre.
 - `to_csv(content)`: CSV per enviar pel canal del club, protegit contra fórmules.
 - `mark_sent(rental_list, by=…)`: «enviada», una sola vegada.
+- `centres_to_warn(activity)`: si l'activitat s'ha cancel·lat, els centres que ja tenien la llista
+  (RN-M03-22; L-M03-05; CA-M03-22). El que cobrin per la cancel·lació no es cobra als
+  participants: és una despesa de l'activitat al 09.
 """
 
 import csv
@@ -19,11 +22,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.activities.models import Activity
 from apps.core import audit
 
 from .access import require
 from .costs import rentals_for
-from .models import EquipmentNeed, RentalList
+from .models import DiveCentre, EquipmentNeed, RentalList
 
 MANAGE = "equipment.rental_lists.manage"  # MT9
 GENERATED = "equipment.rental_list_generated"
@@ -105,6 +109,13 @@ def mark_sent(rental_list, *, by, now=None) -> RentalList:
         row.save(update_fields=["sent_at", "sent_by"])
         audit.record(SENT, actor=by, target=row, details={"fingerprint": row.fingerprint})
     return row
+
+
+def centres_to_warn(activity) -> list[DiveCentre]:
+    if activity.status != Activity.Status.CANCELLED:
+        return []
+    sent = RentalList.objects.filter(activity=activity, sent_at__isnull=False)
+    return list(DiveCentre.objects.filter(pk__in=sent.values("centre_id")).order_by("name"))
 
 
 def unsent(activity) -> list[RentalList]:

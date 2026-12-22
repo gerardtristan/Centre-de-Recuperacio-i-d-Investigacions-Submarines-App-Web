@@ -1946,3 +1946,55 @@ noves:
       B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
       adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
     data: 2026-12-22
+  P-1053:
+    opcions:
+      A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."
+      B: "El menor s'inscriu com ara, i a «Participants» surt «Falta l'autorització» fins que el taulell o el responsable registra que la té (qui i quan, sense cap document). Sense ella, no es pot marcar com a assistent."
+      C: "Com els convidats de menys de 14 anys: només l'inscriu el taulell, amb les dades del representant i l'autorització."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Compleix el protocol i deixa constància de l'autorització sense guardar cap document ni tancar el web als joves de 14 a 17 anys, que ja poden tenir compte. C és més segura, però dona més feina al taulell.
+    data: 2026-12-22
+  P-1080:
+    opcions:
+      A: "Com fins ara: la llista demana «Informes operatius» (AC20) i la junta hi veu els noms."
+      B: "La llista i el CSV demanen AC8. La junta deixa de veure els noms dels participants; continua veient l'ocupació i l'horari."
+      C: "La llista i el CSV demanen AC8, i la matriu dona AC8 de consulta a la junta: continua veient els noms, i l'administrador l'hi pot treure des de l'app."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      És el que ja diu la matriu aprovada (la junta no té AC8), i per seguir una activitat a la junta li calen els números, no els noms.
+      Si la junta els necessita, C és millor que A: el permís passa a fer el que diu.
+    data: 2026-12-22
+  P-1081:
+    opcions:
+      A: "Es queda a la matriu com ara, sense cap efecte."
+      B: "Treure'l de la matriu: les propostes continuen creant-se soles en cancel·lar."
+      C: "Construir una acció «Proposa una devolució» per a qui té AC17, per als casos que no surten sols (per exemple, una part de l'import)."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Un permís que no fa res enganya qui edita la matriu. Si un dia cal proposar devolucions a mà (C), s'hi torna a posar amb la pantalla.
+    data: 2026-12-22
+  P-1082:
+    opcions:
+      A: "Deixar el codi i la regla com són ara, encara que no coincideixin."
+      B: "Deixar el codi i corregir RN-M03-21: el 03 ho sap pel desat de la inscripció o de l'activitat, dins de la mateixa operació."
+      C: "Canviar el codi perquè esperi els esdeveniments de la cua, com diu la regla. Entre la cancel·lació i l'avís, el material encara surt ocupat."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Amb el codi d'ara, el material queda lliure en el mateix moment i no es pot quedar a mitges. C hi afegeix una espera i no hi guanya res.
+    data: 2026-12-22
+
+  P-1083:
+    opcions:
+      A: "Només els de les despeses lligades a un ajut, com és ara."
+      B: "Els de totes les despeses del club, des d'una pantalla per a la junta."
+      C: "Cap: només els obre el tresorer."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La junta els necessita per revisar la justificació d'un ajut. La resta de factures i comprovants poden portar dades bancàries i no calen per justificar cap ajut.
+    data: 2026-12-22

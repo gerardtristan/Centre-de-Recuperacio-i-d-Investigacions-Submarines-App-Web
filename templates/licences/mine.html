@@ -51,6 +51,22 @@
   {% else %}
     <p>{% translate "Encara no tens cap llicència a la plataforma." %}</p>
   {% endif %}
+  {% if undated %}{# ENC-028: els registres de la fitxa que encara no han passat al 06, l'únic lloc on es declaren (RN-M01-77) #}
+  <section class="targeta" aria-labelledby="falta-data-titol">
+    <h2 id="falta-data-titol">{% translate "Falta la data de caducitat" %}</h2>
+    {% for record, form in undated %}
+      <dl class="dades-soci">
+        <div><dt>{% translate "Tipus" %}</dt><dd>{{ record.licence_type }}</dd></div>
+        <div><dt>{% translate "Data d'alta" %}</dt><dd><time datetime="{{ record.issued_on|date:'Y-m-d' }}">{{ record.issued_on|date:"d/m/Y" }}</time></dd></div>
+      </dl>
+      <form class="formulari" method="post" action="{% url 'members:declare_expiry' record.pk %}" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Declara la caducitat" %}<span class="visualment-amagat"> {{ record.licence_type }}</span></button></div>
+      </form>
+    {% endfor %}
+  </section>
+  {% endif %}
 
   {% if offer %}
   <section class="targeta" aria-labelledby="demana-titol">
@@ -71,7 +87,7 @@
 
   <section class="targeta" aria-labelledby="ja-titol">
     <h2 id="ja-titol">{% translate "Ja en tinc una" %}</h2>
-    <p class="text-2">{% translate "Si ja tens la llicència de la federació, registra-la aquí i no te'n tramitarem cap altra." %}</p>
+    <p class="text-2">{% translate "Si ja tens la llicència de la federació, registra-la aquí i no te'n tramitarem cap altra." %}{% if waiting_note %} {{ waiting_note }}{% endif %}</p>
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
       {% with form=declare_form %}{% include "_errata.html" %}{% endwith %}

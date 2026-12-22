@@ -3,6 +3,9 @@ tancar-la (AJ8), desfer l'últim canvi (AJ9), copiar-la (AJ4), requeriments i pr
 l'ingrés (AJ6). Sense el permís (o, la Junta, si no és seva), «no trobat».
 Només dades inventades."""
 
+import re
+from uuid import uuid4
+
 import pytest
 from django.urls import reverse
 
@@ -211,6 +214,7 @@ def test_el_tresorer_registra_l_ingres_d_un_ajut_concedit(
         "amount_cents": "1200",
         "account": bank.pk,
         "value_date": "2027-07-01",
+        "key": uuid4(),
     }
     client = login_as(treasurer, AREA_ADMIN)
     assert "Registra l&#x27;ingrés" not in html_of(client.get(page(submitted)))
@@ -234,6 +238,27 @@ def test_el_tresorer_registra_l_ingres_d_un_ajut_concedit(
     assert client.post(page(granted), data).status_code == 404
     assert OtherIncome.objects.count() == 1
     assert income.INCOME == "grants.income"
+
+
+def test_un_doble_clic_no_registra_dos_ingressos(login_as, submitted, treasurer):  # noqa: F811
+    """ENC-032 (c): el formulari porta la clau, com el d'«Altres ingressos» (ENC-032 a)."""
+    granted = grant(submitted, treasurer)
+    client = login_as(treasurer, AREA_ADMIN)
+    html = client.get(page(granted)).content.decode()
+    key = re.search(r'name="key" value="([0-9a-f-]{36})"', html).group(1)
+    data = {
+        "action": "income",
+        "amount_cents": "1200",
+        "account": TreasuryAccount.objects.get(name="Banc principal").pk,
+        "value_date": "2027-07-01",
+        "key": key,
+    }
+    client.post(page(granted), data)
+    client.post(page(granted), data)
+    assert OtherIncome.objects.count() == 1
+    # Les mateixes dades des d'un formulari nou són un altre ingrés (bestreta i saldo iguals).
+    client.post(page(granted), {**data, "key": uuid4()})
+    assert OtherIncome.objects.count() == 2
 
 
 @pytest.mark.parametrize("role", [R.SECRETARY, R.PRESIDENT])

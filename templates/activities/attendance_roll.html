@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-16b (P-M02-E; C3; CA-M02-16 i 17): la llista d'una sessió o d'una sortida, pensada per a 390 px. Dels confirmats: nom, titulacions i llicència vigent sí o no; cap contacte, document ni pagament. Els pendents de pagament només els veu qui té AC9 sobre totes les activitats (`roll.unpaid`, buit per a l'instructor). Cada marca s'envia sola amb static/js/passar-llista.js i, sense cobertura, queda «Pendent d'enviar» fins que torna la connexió; sense JavaScript, el formulari funciona igual. Les incidències són només operatives: mai dades de salut (RN-M02-17). #}
+{# T-M02-16b (P-M02-E; C3; CA-M02-16 i 17): la llista d'una sessió o d'una sortida, pensada per a 390 px. Dels confirmats: nom, titulacions i, amb LC10 sobre la sessió o l'activitat (`roll.shows_licence`, RN-M06-22), la llicència: l'instructor, sí o no; la resta, també «en tràmit»; cap contacte, document ni pagament. Els pendents de pagament només els veu qui té AC9 sobre totes les activitats (`roll.unpaid`, buit per a l'instructor). Cada marca s'envia sola amb static/js/passar-llista.js i, sense cobertura, queda «Pendent d'enviar» fins que torna la connexió; sense JavaScript, el formulari funciona igual. Les incidències són només operatives: mai dades de salut (RN-M02-17). #}
 {% block title %}{% translate "Passar llista" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -17,12 +17,12 @@
 
   <table class="taula" data-passar-llista>
     <caption class="visualment-amagat">{% translate "Inscrits confirmats, per cognom" %}</caption>
-    <thead><tr><th scope="col">{% translate "Persona" %}</th><th scope="col">{% translate "Llicència" %}</th><th scope="col">{% translate "Assistència" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Persona" %}</th>{% if roll.shows_licence %}<th scope="col">{% translate "Llicència" %}</th>{% endif %}<th scope="col">{% translate "Assistència" %}</th></tr></thead>
     <tbody>
       {% for row in roll.rows %}
         <tr data-fila="{{ row.enrolment_id }}" data-marca="{% if row.present is True %}1{% elif row.present is False %}0{% endif %}">
           <th scope="row" class="cel-nom">{{ row.name }}{% if row.certifications %}<br><span class="text-2">{{ row.certifications|join:", " }}</span>{% endif %}</th>
-          <td data-etiqueta="{% translate 'Llicència' %}">{% if row.licence_valid %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No vigent" %}</span>{% endif %}</td>
+          {% if roll.shows_licence %}<td data-etiqueta="{% translate 'Llicència' %}">{% if row.licence == "valid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>{% elif row.licence == "in_progress" %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "En tràmit" %}</span>{% elif row.licence == "unconfirmed" %}<span class="estat estat-avis"><span aria-hidden="true">?</span> {% translate "Pendent de confirmar" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No vigent" %}</span>{% endif %}</td>{% endif %}
           <td data-etiqueta="{% translate 'Assistència' %}">
             <span data-estat>{% if row.present is True %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Hi és" %}</span>{% elif row.present is False %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "No hi és" %}</span>{% else %}<span class="estat estat-info"><span aria-hidden="true">●</span> {% translate "Sense marcar" %}</span>{% endif %}</span>
             {% if roll.can_record %}
@@ -36,7 +36,7 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Cap inscripció confirmada." %}</td></tr>
+        <tr><td colspan="{% if roll.shows_licence %}3{% else %}2{% endif %}">{% translate "Cap inscripció confirmada." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

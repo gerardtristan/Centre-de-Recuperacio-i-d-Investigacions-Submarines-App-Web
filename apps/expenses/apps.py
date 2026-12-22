@@ -6,6 +6,14 @@ class ExpensesConfig(AppConfig):
     verbose_name = "Despeses"
 
     def ready(self):
+        # C5 (ENC-032): amb el permís, els documents de les despeses que es poden veure.
+        from apps.core import files
+
+        from . import documents
+
+        for kind in documents.FILE_KINDS:
+            files.register_access_check(kind, documents.sees_expenses)
+
         # ENC-021: l'exportació i l'esborrat RGPD de les despeses.
         from apps.core import privacy as core_privacy
 

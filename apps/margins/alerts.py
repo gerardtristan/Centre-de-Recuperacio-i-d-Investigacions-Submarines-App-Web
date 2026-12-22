@@ -3,8 +3,9 @@
 Quan es desa la previsió d'una activitat (els costos previstos, T-M09-09) i el marge previst queda
 per sota del llindar (`margin.low_margin_threshold_cents`, VC-31; d'inici 0 €, S-M09-04), el
 responsable de l'activitat i el tresorer reben un correu. Un sol avís per cada previsió: si el
-marge previst no canvia, no se'n repeteix cap (`LowMarginAlert`). L'avís a l'app arribarà amb les
-notificacions de l'app; ara, només el correu."""
+marge previst no canvia, no se'n repeteix cap (`LowMarginAlert`). Només s'envia el correu:
+l'avís a l'app que també demana la RN-M09-14 encara no arriba a la safata «Avisos»
+(`core.notices`), que ja existeix."""
 
 from apps.core import audit, business_settings, mail
 from apps.core.charges import euros

@@ -31,6 +31,7 @@ def _store(owner, kind=Kind.EXPENSE_INVOICE, content=PDF, content_type="applicat
 def no_module_guards(monkeypatch):
     """Sense les condicions que hi afegeixen els mòduls (p. ex. VC-56 del 02): només el nucli."""
     monkeypatch.setattr(files, "_ACCESS_GUARDS", {})
+    monkeypatch.setattr(files, "_ACCESS_CHECKS", {})
 
 
 @pytest.fixture
@@ -107,7 +108,9 @@ def test_encrypted_files_never_get_a_signed_url(personal_account, make_admin):
 @pytest.mark.parametrize(
     "kind", [Kind.EXPENSE_INVOICE, Kind.EXPENSE_BANK_PROOF, Kind.GRANT_PACKAGE]
 )
-def test_justification_documents_only_for_treasurer_and_board(personal_account, make_admin, kind):
+def test_justification_documents_only_for_treasurer_and_board(
+    personal_account, make_admin, kind, no_module_guards
+):
     file = _store(personal_account.person, kind=kind)
     assert files.can_access(make_admin(Role.Code.TREASURER), file)
     assert files.can_access(make_admin(Role.Code.BOARD), file)
@@ -225,6 +228,20 @@ def test_delete_now_hides_the_file_removes_the_content_and_audits(
     assert not storages["private"].exists(file.storage_key)
     entry = AuditEntry.objects.get(action=Action.FILE_DELETED)
     assert (entry.actor_account, entry.target_id) == (personal_account, str(file.pk))
+
+
+def test_with_registered_checks_the_permission_also_needs_one_of_them(
+    personal_account, make_admin, monkeypatch
+):
+    """C5 (ENC-032): el permís del tipus i, a més, veure l'objecte en alguna pantalla."""
+    monkeypatch.setattr(files, "_ACCESS_CHECKS", {})
+    file = _store(personal_account.person)
+    board, administrator = make_admin(Role.Code.BOARD), make_admin(Role.Code.ADMINISTRATOR)
+    files.register_access_check(file.kind, lambda account, file: False)
+    assert not files.can_access(board, file)
+    files.register_access_check(file.kind, lambda account, file: True)
+    assert files.can_access(board, file)
+    assert not files.can_access(administrator, file)  # sense C5, cap comprovació no l'obre
 
 
 def test_a_registered_guard_closes_the_kind_for_everyone(personal_account, make_admin, monkeypatch):

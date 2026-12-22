@@ -17,6 +17,7 @@ no s'encén a producció sense la P-42).
 - `request_from_join`: el mateix des de l'aprovació d'una alta (P-994, T-DX-264).
 """
 
+import hashlib
 import secrets
 from datetime import timedelta
 
@@ -33,6 +34,7 @@ from apps.core import audit, business_settings, consents, mail
 from apps.core.models import Consent, OutgoingEmail
 from apps.core.permissions import has_perm
 from apps.core.persons import ANONYMOUS_EMAIL_DOMAIN
+from apps.members.roster import to_csv
 
 from . import clients
 from .models import (
@@ -377,6 +379,30 @@ ACTION_SENT = "website.newsletter_sent"
 # Tècnic, no de negoci: quants correus posa a la cua cada tasca. La cua i el límit diari (T-M00-06)
 # decideixen quan surten.
 BATCH_SIZE = 50
+
+
+SUBSCRIBERS = "website.subscribers"  # WP7
+ACTION_EXPORTED = "website.subscribers_exported"
+
+
+def subscribers(actor):
+    """WP7 (ENC-030): qui rep el butlletí ara, per correu. Una baixa o un correu sense confirmar no
+    hi surten."""
+    if not business_settings.get(ENABLED) or not has_perm(actor, SUBSCRIBERS):
+        raise Http404
+    return recipients().order_by("email")
+
+
+def export_subscribers(*, actor, request=None) -> bytes:
+    """El CSV, protegit contra fórmules: només el correu i la preferència, que és el que cal per
+    enviar el butlletí. Mai l'enllaç de baixa. Queda al registre, sense cap correu (RN-M07-14)."""
+    rows = list(subscribers(actor).values_list("email", "preference"))
+    content = to_csv([_("Correu"), _("Preferència")], rows)
+    audit.record(
+        ACTION_EXPORTED, actor=actor, request=request,
+        details={"rows": len(rows), "sha256": hashlib.sha256(content).hexdigest()},
+    )  # fmt: skip
+    return content
 
 
 def _require(actor, *, write=True):

@@ -11,7 +11,7 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
-from apps.core.models import RolePermission
+from apps.core.models import RolePermission, Setting
 from apps.core.permission_catalog import SCOPE_OWN_PAGES
 from apps.website import pages
 from apps.website.models import PageEditor
@@ -73,3 +73,29 @@ def test_the_scoped_account_sees_only_its_page(
     path = reverse("administration:website_page_editor", args=[other.pk])
     page_checks.expect(404, path)
     assert page.goto(f"{live_server.url}{path}").status == 404
+
+
+def test_the_pages_sent_to_review_are_marked_and_filtered(
+    page, live_server, transactional_db, review
+):
+    """ENC-029: amb el flux de revisió encès, la marca a la llista i el filtre de les que qui
+    publica ha de revisar, que es buida en publicar."""
+    admin, _scoped, mine, other = _setup()
+    Setting.objects.filter(key=pages.REVIEW_FLOW).update(initial_value=True)
+    for item in (mine, other):
+        pages.save_draft(
+            item, [{"kind": "text", "title": "Títol inventat", "body": "Text."}], admin
+        )
+    pages.request_review(mine, admin)
+    login_admin(page, live_server.url, admin.login)
+    expect(page.locator("#barra-lateral")).to_be_visible()
+    page.goto(f"{live_server.url}{reverse('administration:website_pages')}")
+    expect(page.locator(".estat", has_text="Enviada a revisió")).to_have_count(1)
+    review("pagines-revisio-marca")
+    page.get_by_role("link", name="Només les enviades a revisió").click()
+    expect(page.get_by_role("link", name="Secció inventada", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Altra inventada", exact=True)).to_have_count(0)
+    review("pagines-per-revisar")
+    pages.publish_draft(mine, admin)
+    page.reload()
+    expect(page.get_by_text("Cap pàgina no espera la teva revisió.")).to_be_visible()

@@ -54,11 +54,11 @@ def test_returning_to_an_old_address_drops_its_redirect(client, editor):
     pages.save_page(page, actor=editor, slug="sortides-noves")
     pages.save_page(page, actor=editor, slug="sortides-inventades")
     assert list(Redirect.objects.values_list("from_path", flat=True)) == ["/sortides-noves/"]
-    # Una pàgina nova pren l'adreça d'una redirecció: és seva.
+    # Una pàgina nova pren l'adreça d'una redirecció: és seva quan es publica (ENC-030).
     other = _published(editor, "altra-inventada")
     pages.save_page(other, actor=editor, slug="altra-nova")
-    pages.save_page(None, actor=editor, slug="altra-inventada", title="Nova")
-    assert not Redirect.objects.filter(from_path="/altra-inventada/").exists()
+    _published(editor, "altra-inventada")
+    assert client.get("/altra-inventada/").status_code == 200
 
 
 @override_settings(PUBLIC_SITE_URL=SITE)

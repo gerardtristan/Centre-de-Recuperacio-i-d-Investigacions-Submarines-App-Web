@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# ENC-006 (b): material dels participants confirmats d'una activitat (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar i retornar: MT6; «No s'ha fet servir»: MT10. Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Cap import: el cost i el marge són de MT12, i el càrrec del lloguer continua apagat (P-531). Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
+{% load i18n payments_money %}
+{# ENC-006 (b): material dels participants confirmats d'una activitat, i de qui ha cancel·lat i encara el té (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar i retornar: MT6; «No s'ha fet servir»: MT10. Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Lloguer puntual: MT6b (qui el registra escriu el cost del centre). Del llogat es veu el preu per al participant només amb C4; mai el cost ni el marge, que són de MT12. El càrrec del lloguer continua apagat (P-531). Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
 {% block title %}{% translate "Material" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -26,14 +26,14 @@
       {% for person in people %}
         {% for row in person.rows %}
           <tr>
-            <th scope="row" class="cel-nom">{{ person.enrolment.person }}</th>
+            <th scope="row" class="cel-nom">{{ person.enrolment.person }}{% if person.enrolment.status != "confirmed" %} <span class="text-2">({% blocktranslate with status=person.enrolment.get_status_display %}inscripció: {{ status }}{% endblocktranslate %})</span>{% endif %}</th>
             <td data-etiqueta="{% translate 'Va dir' %}">{% for need in person.needs %}{{ need.equipment_type.name }}{% if need.size %} {{ need.size }}{% elif need.litres %} {{ need.litres }} l{% endif %} ({% if need.brings_own %}{% translate "porta el seu" %}{% else %}{% translate "el necessita" %}{% endif %}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
             {% if row is None %}
               <td data-etiqueta="{% translate 'Material' %}">{% translate "Sense material assignat" %}</td>
               <td data-etiqueta="{% translate 'Estat' %}">—</td>
               <td class="cel-accions"></td>
             {% else %}
-              <td data-etiqueta="{% translate 'Material' %}">{{ row.equipment_type.name }} · {{ row.get_origin_display }}{% if row.item %} · <span class="codi">{{ row.item.code }}</span>{% if row.item.size %} {{ row.item.size }}{% elif row.item.litres %} {{ row.item.litres }} l{% endif %}{% elif row.centre %} · {{ row.centre.name }}{% endif %}</td>
+              <td data-etiqueta="{% translate 'Material' %}">{{ row.equipment_type.name }} · {{ row.get_origin_display }}{% if row.item %} · <span class="codi">{{ row.item.code }}</span>{% if row.item.size %} {{ row.item.size }}{% elif row.item.litres %} {{ row.item.litres }} l{% endif %}{% elif row.centre %} · {{ row.centre.name }}{% if can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}{% endif %}</td>
               <td data-etiqueta="{% translate 'Estat' %}">{% include "equipment/_assignment_status.html" %}</td>
               <td class="cel-accions">
                 {% if row.status == status.PLANNED or row.status == status.DELIVERED %}
@@ -60,7 +60,7 @@
       {% endfor %}
     </tbody>
   </table>
-  {% if can_assign and people %}
+  {% if form and can_add %}
     <h2 id="assigna">{% translate "Assigna material" %}</h2>
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}

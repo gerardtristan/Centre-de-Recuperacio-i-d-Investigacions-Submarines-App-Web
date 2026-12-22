@@ -18,9 +18,11 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit, business_settings
+from apps.core.permissions import has_perm
 
 from . import inventory, rental_charges
 from .access import require
+from .detail import PARTICIPANTS
 from .models import EquipmentAssignment, EquipmentItem
 
 ASSIGN = "equipment.assignments.manage"  # MT6
@@ -115,3 +117,17 @@ def unreturned(today):
         .select_related("activity", "item", "equipment_type")
         .order_by("activity__ends_on", "pk")
     )
+
+
+def unreturned_activities(account) -> list:
+    """Les activitats amb material d'`unreturned` que el compte pot veure (MT7 per objecte), per a
+    «Material dels participants» amb el filtre «Material no retornat a temps» (ENC-029)."""
+    if not has_perm(account, PARTICIPANTS):
+        return []
+    found = {row.activity_id: row.activity for row in unreturned(timezone.localdate())}
+    return [activity for activity in found.values() if has_perm(account, PARTICIPANTS, activity)]
+
+
+def unreturned_count(account) -> int:
+    """Cua de feina de l'Inici (ENC-029): activitats, com les files de la llista, i no peces."""
+    return len(unreturned_activities(account))

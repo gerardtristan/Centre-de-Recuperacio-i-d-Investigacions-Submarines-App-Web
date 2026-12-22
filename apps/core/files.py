@@ -242,10 +242,22 @@ def register_access_guard(kind: str, guard) -> None:
     _ACCESS_GUARDS[kind] = guard
 
 
+# On es veu cada tipus, amb el compte que l'obre (C5, ENC-032): si algun mòdul hi registra una
+# pantalla, el permís del tipus no és prou i cal que alguna d'aquestes comprovacions sigui certa.
+_ACCESS_CHECKS: dict[str, list] = {}
+
+
+def register_access_check(kind: str, check) -> None:
+    """El crida un mòdul al seu `AppConfig.ready`: `check(account, file)` diu si el compte veu
+    l'objecte del fitxer a la pantalla del mòdul."""
+    _ACCESS_CHECKS.setdefault(kind, []).append(check)
+
+
 def can_access(account, file: PrivateFile) -> bool:
     """El compte pot obrir el fitxer? El titular, amb el seu compte personal; un compte
-    d'administrador, només amb el permís del tipus de fitxer (rol i objecte). Abans de tot, la
-    condició que el mòdul hagi registrat per al tipus (`register_access_guard`)."""
+    d'administrador, només amb el permís del tipus de fitxer (rol i objecte) i, si n'hi ha, alguna
+    de les comprovacions de `register_access_check`. Abans de tot, la condició que el mòdul hagi
+    registrat per al tipus (`register_access_guard`)."""
     from apps.accounts.models import Account
 
     if file.deleted_at is not None or (file.expires_at and file.expires_at <= timezone.now()):
@@ -261,7 +273,10 @@ def can_access(account, file: PrivateFile) -> bool:
             and account.person_id == file.owner_id
             and file.kind not in _ADMIN_ONLY_KINDS
         )
-    return has_perm(account, _KIND_PERMISSION[file.kind], file.owner)
+    if not has_perm(account, _KIND_PERMISSION[file.kind], file.owner):
+        return False
+    checks = _ACCESS_CHECKS.get(file.kind)
+    return not checks or any(check(account, file) for check in checks)
 
 
 def signed_url(account, file: PrivateFile, *, request=None) -> str:

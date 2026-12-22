@@ -12,7 +12,8 @@ ho fa amb aquests serveis.
 - `participant_status(account, person, on, context)`: el que pot veure de la llicència d'un
   participant l'instructor («vigent sí o no») o el responsable de l'activitat («vigent», «en
   tràmit» o «no») per a la data de la sessió o de l'activitat (RN-M06-22, LC10). Mai la data de
-  venciment, el número federatiu, la categoria ni el document.
+  venciment, el número federatiu, la categoria ni el document. `participant_statuses` és el mateix
+  per a tota la llista d'una activitat (ENC-032).
 """
 
 import datetime
@@ -29,6 +30,7 @@ from apps.core import audit, business_settings, charges, events
 from apps.core.models import Charge, Department
 from apps.core.permission_catalog import SCOPE_ALL, SCOPE_OWN_SESSIONS
 from apps.core.permissions import has_perm, scope_for
+from apps.members import licences as record_licences
 from apps.members.services import is_member
 from apps.payments import refunds
 
@@ -116,14 +118,31 @@ def participant_status(account, person, on: datetime.date, context=None) -> str:
     sessions» o «les seves activitats», el permís només val si `context` cau dins l'abast (la
     comprovació la registra el 02 amb `register_scope_check`; si no n'hi ha, es nega). Sense
     permís, «no trobat». Que `person` sigui participant de `context` ho comprova el 02."""
+    scope = _participant_scope(account, context)
+    if scope is None:
+        raise Http404
+    return _seen_status(current(person, on), scope)
+
+
+def participant_statuses(account, people, on: datetime.date, context=None) -> dict | None:
+    """`participant_status` de cada persona d'una llista (id de la persona → estat). Sense LC10
+    sobre `context`, `None`: la llista del 02 surt sense la columna."""
+    scope = _participant_scope(account, context)
+    if scope is None:
+        return None
+    return {person.pk: _seen_status(current(person, on), scope) for person in people}
+
+
+def _participant_scope(account, context) -> str | None:
     scope = scope_for(account, PARTICIPANT_PERMISSION)
     # Amb un abast per objecte, sense `context` no hi ha res a comprovar: es nega (`has_perm`
     # sense objecte diria que sí).
     if scope is None or (scope != SCOPE_ALL and context is None):
-        raise Http404
-    if not has_perm(account, PARTICIPANT_PERMISSION, obj=context):
-        raise Http404
-    info = current(person, on)
+        return None
+    return scope if has_perm(account, PARTICIPANT_PERMISSION, obj=context) else None
+
+
+def _seen_status(info, scope) -> str:
     if info is None:
         return ParticipantStatus.NO
     if info.status == CurrentStatus.ACTIVE:
@@ -300,11 +319,16 @@ SYSTEM = audit.system("licences.on_charge_paid")
 def on_charge_paid(event) -> None:
     """Subscriptor de `charge.paid` (049, RN-M06-09): una llicència `requested` del càrrec passa
     a `paid`. Si ja ho és (o ja no és sol·licitada), no fa res: la cua ja no repeteix un lliurament
-    fet (`EventDelivery`), i aquesta comprovació ho cobreix també si l'esdeveniment es repeteix."""
+    fet (`EventDelivery`), i aquesta comprovació ho cobreix també si l'esdeveniment es repeteix.
+    Si el càrrec ja no és pagat quan arriba (un pagament a mà anul·lat, ENC-017), tampoc."""
     payload = event.payload
     if payload.get("origin") != "licences":
         return
-    licence = Licence.objects.select_for_update().filter(charge_id=payload.get("charge")).first()
+    licence = (
+        Licence.objects.select_for_update(of=("self",))
+        .filter(charge_id=payload.get("charge"), charge__status=Charge.Status.PAID)
+        .first()
+    )
     if licence is None or licence.status != Licence.Status.REQUESTED:
         return
     licence.status = Licence.Status.PAID
@@ -331,13 +355,31 @@ DECLARE_PERMISSION = "licences.declare_existing"  # LC3 (per a una altra persona
 ACTION_DECLARED = "licences.declared_existing"
 
 
+class WaitingForDate(LicenceRequestError):
+    message = _("Si és la llicència de dalt, no la registris: declara'n la caducitat.")
+
+
+def _waits_for_date(person, licence_type) -> bool:
+    """ENC-028: la persona ja té una llicència d'aquest tipus i encara no n'ha dit la caducitat:
+    una del 06 sense confirmar o un registre de la fitxa que no hi ha passat. A la fitxa el tipus
+    és text: es compara com al pas (`imports.preview`)."""
+    name = licence_type.name.strip().lower()
+    return Licence.objects.filter(
+        person=person, licence_type=licence_type, status=Licence.Status.ACTIVE,
+        expiry_confirmed=False, expires_on=None,
+    ).exists() or any(
+        record.licence_type.strip().lower() == name for record in record_licences.declarable(person)
+    )  # fmt: skip
+
+
 def declare_existing(
     person, licence_type: LicenceType, *, federation_number: str, expires_on, actor,
     starts_on=None, today=None,
 ) -> Licence:  # fmt: skip
     """RN-M06-14 (CA-M06-12): desa una llicència que la persona ja té, `active` i d'origen
     `external`, sense càrrec ni tramitació. La pot declarar la mateixa persona (el «Propi» de
-    LC3) o un compte amb LC3; si no, «no trobat». Sense data d'inici, avui (P-443)."""
+    LC3) o un compte amb LC3; si no, «no trobat». Sense data d'inici, avui (P-443). Si ja en té
+    una del mateix tipus sense data, no es registra dues vegades (ENC-028)."""
     own = actor is not None and getattr(actor, "person_id", None) == person.pk
     if not own and not has_perm(actor, DECLARE_PERMISSION, write=True):
         raise Http404
@@ -353,6 +395,8 @@ def declare_existing(
         raise InvalidFederationNumber
     if expires_on < today:
         raise DateInPast
+    if _waits_for_date(person, licence_type):
+        raise WaitingForDate
     start = min(starts_on or today, expires_on)
     with transaction.atomic():
         licence = Licence.objects.create(

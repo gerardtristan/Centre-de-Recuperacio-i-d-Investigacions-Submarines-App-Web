@@ -15,7 +15,7 @@ from apps.activities.models import Activity, Attendance, Enrolment, Incident, Se
 from apps.core.models import AppendOnlyError, AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_course, a_person, a_place, an_outing
+from .helpers import a_course, a_licence, a_person, a_place, an_outing
 
 pytestmark = pytest.mark.django_db
 S = Enrolment.Status
@@ -68,10 +68,10 @@ def test_the_instructor_sees_only_confirmed_students_with_the_c3_fields(course):
     roll = attendance.roll(course.activity, course.first, viewer=course.own, today=DAY)
     assert roll.can_record and [row.name for row in roll.rows] == ["Alumna Prova"]
     row = roll.rows[0]
-    assert (row.present, row.licence_valid, row.certifications) == (None, False, ())
+    assert (row.present, row.licence, row.certifications) == (None, "no", ())
     assert roll.unpaid == ()  # l'instructor no veu qui no ha pagat
     assert set(row.__dataclass_fields__) == {
-        "enrolment_id", "name", "certifications", "licence_valid", "present",
+        "enrolment_id", "name", "certifications", "licence", "present",
     }  # fmt: skip
 
 
@@ -80,6 +80,22 @@ def test_p_m02_e_4_the_manager_also_sees_who_has_not_paid(course, manager):
     assert [row.name for row in roll.rows] == ["Alumna Prova"]
     assert [row.name for row in roll.unpaid] == ["Pendent Prova"]
     assert (roll.present, roll.unmarked) == (0, 1)
+
+
+def test_rn_m06_22_the_licence_on_the_roll_follows_lc10(course, manager):
+    """ENC-032 (LC10): l'instructor només veu sí o no; el responsable de l'activitat, també «en
+    tràmit»; qui té AC9 però no és el responsable, res."""
+    a_licence(course.student.person, DAY, status="paid")
+
+    def seen(viewer):
+        roll = attendance.roll(course.activity, course.first, viewer=viewer, today=DAY)
+        return roll.shows_licence, roll.rows[0].licence
+
+    assert seen(course.own) == (True, "no")
+    assert seen(manager) == (False, None)
+    Activity.objects.filter(pk=course.activity.pk).update(responsible=manager.person)
+    course.activity.refresh_from_db()
+    assert seen(manager) == (True, "in_progress")
 
 
 def test_ca_m02_16_another_instructors_session_is_not_found_and_logged(course):
