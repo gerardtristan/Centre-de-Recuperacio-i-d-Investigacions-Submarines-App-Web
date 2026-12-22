@@ -54,6 +54,16 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     application.refresh_from_db()
     assert application.status == "justified"
 
+    page.goto(f"{live_server.url}/gestio/avisos/")  # ENC-035 (b): l'avís del paquet, a la safata
+    notice = page.locator("details.apoderado-avis").filter(
+        has_text="Hi ha despeses fora d'un paquet de justificació"
+    )
+    notice.locator("summary").click()
+    expect(notice).to_contain_text("Despeses que n'han quedat fora: 1.")
+    review("safata-paquet")
+    notice.locator("a").click()
+    expect(page).to_have_url(f"{live_server.url}{url}")
+
 
 def test_an_empty_package_asks_for_a_confirmation(page, live_server, transactional_db, review):
     """ENC-037 (MAN-49): l'avís i la casella, abans de generar-lo i abans d'enviar-lo."""

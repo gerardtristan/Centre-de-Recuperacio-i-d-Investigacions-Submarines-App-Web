@@ -26,10 +26,14 @@ import zipfile
 
 from django.db import transaction
 from django.db.models import Max
+from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.core import audit, files, mail
+from apps.core import audit, files, mail, notices
+from apps.core.charges import euros
 from apps.core.models import PrivateFile
+from apps.core.permissions import has_perm
 from apps.expenses import documents
 from apps.expenses.models import Expense
 
@@ -42,6 +46,28 @@ from .services import GrantError, S, _move, require
 PACKAGE_BUILT = "grants.package_built"
 PACKAGE_SENT = "grants.package_sent"
 NOTICE_TEMPLATE = "avis-ajut-paquet"
+NOTICES = {  # el títol i el detall de cada avís a la safata (ENC-035 b)
+    "excluded": (
+        gettext_lazy("Hi ha despeses fora d'un paquet de justificació"),
+        gettext_lazy(
+            "Despeses que n'han quedat fora: %(count)s. Els motius són a la pantalla de la "
+            "justificació."
+        ),
+    ),
+    "annulled": (
+        gettext_lazy("S'ha anul·lat una despesa d'un paquet enviat"),
+        gettext_lazy(
+            "Versió %(version)s: despesa %(expense_id)s, de %(amount)s. El paquet enviat no canvia."
+        ),
+    ),
+    "illegible": (
+        gettext_lazy("Un document d'un paquet enviat és il·legible"),
+        gettext_lazy(
+            "Versió %(version)s: «%(document)s» de la despesa %(expense_id)s. El paquet enviat no "
+            "canvia."
+        ),
+    ),
+}
 OPEN_DOCUMENTS = "grants.documents.open"  # AJ12: el paquet només l'obren el tresorer i la junta
 Document = documents.Document
 _NAMES = {Document.INVOICE: "factura", Document.PAYMENT_PROOF: "comprovant"}
@@ -175,11 +201,22 @@ class PackageAlreadySent(GrantError):
 
 def _notify(application, kind, **context) -> None:
     """Avís al responsable i al tresorer (RN-M09A-11 i 18): només la sol·licitud, la convocatòria i
-    els números; cap document ni dada personal. `kind`: excluded, annulled o illegible."""
+    els números; cap document ni dada personal. `kind`: excluded, annulled o illegible. Per correu
+    i a la safata: allà, un avís igual que encara no s'ha llegit no es repeteix."""
     context = {"kind": kind, "application_id": application.pk, "call": application.call.name,
                "body": application.call.body, **context}  # fmt: skip
     for address, person in reminders.addresses(application.responsible).items():
         mail.queue_email(NOTICE_TEMPLATE, to=address, person=person, context=context)
+    title, detail = NOTICES[kind]
+    text = _("«%(call)s» (%(body)s), sol·licitud %(application_id)s.") % context
+    text = f"{text} {detail % context}"
+    for account in reminders.accounts(application.responsible):
+        if notices.unread(account).filter(title=title, text=text).exists():
+            continue
+        url = ""
+        if has_perm(account, JUSTIFY):
+            url = reverse("administration:grant_justification", args=[application.pk])
+        notices.create(account, title, text, url=url)
 
 
 @transaction.atomic
@@ -222,14 +259,17 @@ def _sent_versions_with(expense_id):
     """Les versions enviades que porten la despesa (JSON `items` del paquet)."""
     return PackageSubmission.objects.filter(
         package__items__contains=[{"expense": expense_id}]
-    ).select_related("application__call", "application__responsible")
+    ).select_related("application__call", "application__responsible", "package")
 
 
 def on_expense_annulled(sender, expense, **kwargs) -> None:
     """Subscriptor del senyal del 09 (RN-M09A-18; CA-M09A-16): avís; cap paquet no canvia."""
     for submission in _sent_versions_with(expense.pk):
+        cents = next(
+            i["amount_cents"] for i in submission.package.items if i["expense"] == expense.pk
+        )
         _notify(submission.application, "annulled", version=submission.version,
-                expense_id=expense.pk)  # fmt: skip
+                expense_id=expense.pk, amount=euros(cents))  # fmt: skip
 
 
 def on_document_marked_illegible(sender, expense, document, **kwargs) -> None:
