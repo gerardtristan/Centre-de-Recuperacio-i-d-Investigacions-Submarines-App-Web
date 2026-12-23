@@ -801,10 +801,10 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 <a id="enc-093"></a>
 ## ENC-093 · per a PILOT · important
 
-- **Què cal fer:** si la factura de cancel·lació del centre arriba quan el període de la sortida ja és tancat, la llista de control del període següent demana tancar l'activitat. Fins ara no la demanava ningú i la pèrdua no sortia a cap informe.
-- **On:** 09 (`margins/period_closing.py`, la llista de control).
-- **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) cap migració.
-- **Regla o pregunta:** L-M09-04, RN-M09-15, RN-M09-26 i RN-M09-32 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
+- **Què cal fer:** si la factura de cancel·lació del centre arriba quan el període de la sortida ja és tancat, la llista de control del període següent demana tancar l'activitat. Fins ara no la demanava ningú i la pèrdua no sortia a cap informe. El mateix amb qualsevol altre diner d'una cancel·lada: un patrocini, o la comissió d'un cobrament que s'ha tornat. I, amb un període reobert, l'error que l'ha fet reobrir es pot corregir de debò.
+- **On:** 09 (`margins/period_closing.py`, `margins/periods.py`, `margins/services.py`, `expenses/allocation.py` i `expenses/allocation_views.py`).
+- **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) mentre el període és reobert, les seves activitats tornen a sortir a «Reparteix entre activitats» i a «Altres ingressos», i un repartiment mal fet es pot refer; (6) una despesa anul·lada després de la fi del període continua al marge recalculat, com un ingrés; (7) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-07, RN-M09-15, RN-M09-16, RN-M09-26, RN-M09-32 i RN-T29 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
 
 <a id="enc-094"></a>
 ## ENC-094 · per a PILOT · important

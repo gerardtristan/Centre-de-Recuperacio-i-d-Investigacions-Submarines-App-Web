@@ -125,17 +125,19 @@ def _incomes(activity, movements) -> tuple[int, int, int]:
     return max(enrolments, 0), max(total - enrolments, 0), commissions
 
 
-def real_inputs(activity, *, movements=None) -> calc.MarginInputs:
-    """`movements`: els de la 04 que compten (per defecte, tots els vigents de l'activitat)."""
-    moved = activity_movements(activity) if movements is None else movements
-    enrolments, other_income, commissions = _incomes(activity, moved)
+def real_inputs(activity, *, until=None) -> calc.MarginInputs:
+    """Amb `until` (un període reobert), el que hi havia aquell dia: ni els moviments posteriors ni
+    les anul·lacions posteriors, tampoc les d'una despesa (RN-T29)."""
+    enrolments, other_income, commissions = _incomes(
+        activity, activity_movements(activity, until=until)
+    )
     material = activity_material_cost(activity)
     return calc.MarginInputs(
         enrolments_cents=enrolments,
         other_direct_income_cents=other_income,
-        real_costs_cents=allocated_costs(activity),
+        real_costs_cents=allocated_costs(activity, until=until),
         commissions_cents=commissions,
-        rental_invoiced_cents=rental_invoiced(activity),
+        rental_invoiced_cents=rental_invoiced(activity, until=until),
         rental_estimated_cents=material.rental_cost_estimated_cents,
         material_real_cents=material.club_use_cents,
         participants=attendance.participants(activity),
