@@ -3,7 +3,7 @@ en una sol·licitud justificada, només amb un requeriment obert (T-M09A-15; RN-
 és de la T-M09A-10. `grants` llegeix les despeses però no hi escriu mai."""
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q, Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -20,6 +20,7 @@ JUSTIFY = "grants.justification"  # AJ7
 EXPENSE_LINKED = "grants.expense_linked"
 EXPENSE_UNLINKED = "grants.expense_unlinked"
 S = GrantApplication.Status
+FINISHED = (S.CLOSED, S.DENIED)  # ja no es justifica res
 
 
 class ExpenseOutOfScope(GrantError):
@@ -63,11 +64,14 @@ def eligible_expenses(application):
     return found.exclude(pk__in=linked).select_related("supplier").order_by("-invoice_date", "-pk")
 
 
-def needs_supplier(expenses) -> bool:
-    """Alguna despesa és d'una sol·licitud que no és tancada: el paquet es pot tornar a generar i
-    ha de dir el proveïdor (RN-M09-31, decisió 130)."""
+def supplier_term(expenses) -> tuple:
+    """Mentre alguna despesa és d'una sol·licitud oberta, s'espera: el paquet es pot tornar a
+    generar i ha de dir el proveïdor. Després, el termini compta des que es va tancar o denegar
+    l'última: qui dona l'ajut encara en pot demanar les factures (RN-M09-31; P-1232 B, 131)."""
     links = GrantExpenseLink.objects.filter(expense__in=expenses, removed_at__isnull=True)
-    return links.exclude(application__status=S.CLOSED).exists()
+    if links.exclude(application__status__in=FINISHED).exists():
+        return True, None
+    return False, links.aggregate(last=Max("application__transitions__at"))["last"]
 
 
 def sees_document(account, file) -> bool:

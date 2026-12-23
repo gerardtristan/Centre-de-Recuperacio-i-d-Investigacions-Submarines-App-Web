@@ -1,15 +1,17 @@
 """El nom i el NIF d'un proveïdor que és una persona, passat el termini legal (ENC-052; P-1075 A,
-decisió 130; RN-M09-31, CA-M09-38, T-M09-29).
+decisió 130; ENC-064; P-1210 i P-1232, decisió 131; RN-M09-31, CA-M09-38, T-M09-29).
 
 El termini és el dels altres registres econòmics (`core.locked_data_retention_years`, 6 anys) i
 compta com allà: des del 31/12 de l'any de l'última despesa. Després, el nom i el NIF passen a ser
-una referència («PROV-0007») i el proveïdor queda inactiu. Els imports, les dates i els números de
-les despeses no canvien. Els clients d'una factura feta a mà: `apps/invoicing/retention.py`.
+una referència («PROV-0007»), també al registre d'activitat, i el proveïdor queda inactiu. Els
+imports, les dates i els números de les despeses no canvien. Els clients d'una factura feta a mà:
+`apps/invoicing/retention.py`.
 
 Que és una persona se sap pel format del document (`is_person`). Si no n'hi ha o no s'entén, no es
 toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha. S'espera si té una
 despesa per pagar o si un altre mòdul encara en necessita la identitat (`register_hold`: un ajut
-obert). Una persona amb més d'una fitxa té un sol termini.
+obert; quan es tanca o es denega, el termini compta des d'aquell dia, si és posterior a l'última
+despesa). Una persona amb més d'una fitxa té un sol termini.
 
 Apagat per defecte: no es pot desfer (`EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED`).
 """
@@ -55,7 +57,8 @@ _HOLDS: list = []
 
 def register_hold(check) -> None:
     """El crida un mòdul que encara pot necessitar la identitat d'un proveïdor. `check(expenses)`,
-    amb les seves despeses, torna si s'ha d'esperar."""
+    amb les seves despeses, torna si s'ha d'esperar i, si no, el moment des d'on també compta el
+    termini (o `None`)."""
     _HOLDS.append(check)
 
 
@@ -79,16 +82,22 @@ def _same_person(supplier) -> list[int]:
     return [pk for pk, other in every if normalize_document(other) == tax_id]
 
 
-def _limit(supplier):
-    """Últim dia que es conserven, o `None` si no té cap despesa o s'ha d'esperar."""
-    expenses = Expense.objects.filter(supplier__in=_same_person(supplier))
+def _limit(expenses):
+    """Últim dia que es conserven, o `None` si no n'hi ha cap o s'ha d'esperar."""
     if expenses.filter(status=Expense.Status.TO_PAY).exists():
         return None
     # `updated_at`: pagar-la o anul·lar-la anys després també compta.
     last = expenses.aggregate(invoiced=Max("invoice_date"), touched=Max("updated_at"))
-    if last["invoiced"] is None or any(check(expenses) for check in _HOLDS):
+    if last["invoiced"] is None:
         return None
-    return limit_after(max(last["invoiced"], timezone.localdate(last["touched"])))
+    dates = [last["invoiced"], timezone.localdate(last["touched"])]
+    for check in _HOLDS:
+        wait, since = check(expenses)
+        if wait:
+            return None
+        if since is not None:
+            dates.append(timezone.localdate(since))
+    return limit_after(max(dates))
 
 
 def destroy_expired(today=None) -> int:
@@ -106,7 +115,7 @@ def destroy_expired(today=None) -> int:
                 person, ref = is_person(supplier.tax_id), supplier.reference
                 if person is False or supplier.identity_destroyed:
                     continue
-                limit = _limit(supplier)
+                limit = _limit(Expense.objects.filter(supplier__in=_same_person(supplier)))
                 if limit is None or today <= limit:
                     continue
                 if person is None:
@@ -115,6 +124,7 @@ def destroy_expired(today=None) -> int:
                 supplier.name = supplier.tax_id = ref
                 supplier.active = False
                 supplier.save(update_fields=["name", "tax_id", "active"])
+                audit.substitute_third_party(supplier, ref)
                 details = audit_details(ref, limit)
                 audit.record(DESTROYED, actor=ACTOR, target=supplier, details=details)
             destroyed += 1
