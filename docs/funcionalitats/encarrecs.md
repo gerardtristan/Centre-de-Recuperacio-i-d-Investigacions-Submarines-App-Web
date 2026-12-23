@@ -96,6 +96,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
 | [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
+| [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -786,3 +787,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02; `apps/activities/services.py` i `duplicate.py`, amb el servei comú `apps/core/business_settings.py` (`notify_money_change`), que no canvia.
 - **Criteris d'acceptació:** en crear, en editar i en duplicar, un sol avís per desat, amb l'activitat, l'estàndard, el preu d'abans i el nou; cap si el preu no canvia, torna a l'estàndard o no hi ha estàndard; un esborrany també avisa; el reben els mateixos comptes que ja reben el canvi de preu d'un lloc (tresorer i junta).
 - **Regla o pregunta:** RN-M02-06, RN-M02-41, RN-M02-44, RN-AJ-04, CA-M02-02 i CA-M02-43. Cap regla no canvia. Sense migració. PR `risc:mitja`.
+
+<a id="enc-092"></a>
+## ENC-092 · per a PILOT · important
+
+- **Què cal fer:** si algú s'inscrivia mentre el responsable cancel·lava l'activitat, la inscripció quedava viva i es podia pagar sense cap proposta de devolució. I si el pagament entrava mentre es cancel·lava o caducava la inscripció, el càrrec quedava anul·lat, pagat i sense cap rastre per al tresorer.
+- **On:** 02 i 03; `apps/activities/cancellation.py`, `charges.py`, `deadlines.py`, `leave_requests.py`, `reinforcement.py` i `certificates.py`; `apps/equipment/assignments.py`.
+- **Criteris d'acceptació:** en cancel·lar l'activitat no queda cap inscripció viva ni cap càrrec pendent, guanyi qui guanyi; un pagament que arriba mentre es cancel·la deixa la proposta de devolució, i un que arriba mentre caduca confirma la inscripció; el pagament d'una inscripció d'una activitat cancel·lada no la confirma mai; tothom bloqueja l'activitat abans que les inscripcions.
+- **Regla o pregunta:** RN-M02-07, RN-M02-08, RN-M02-13, RN-M02-37 i el pas 4 de P-M02-D. Cap regla no canvia. Sense migració. PR `risc:alt` (pagaments); cap diner no es mou sol.

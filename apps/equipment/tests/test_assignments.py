@@ -2,6 +2,8 @@
 08; CA-M03-02, 03, 04 i 06; MT6). Només dades inventades."""
 
 import datetime
+import threading
+import time
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -10,10 +12,12 @@ from django.db.backends.postgresql.psycopg_any import DateRange
 from django.http import Http404
 from django.utils import timezone
 
+from apps.activities import cancellation
 from apps.activities.models import Enrolment, Session
 from apps.activities.tests.helpers import a_place, an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.core.models import AuditEntry, Role, RolePermission
+from apps.activities.tests.test_enrolment import _committed_manager
+from apps.core.models import AccountRole, AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, inventory, places
 from apps.equipment.models import (
@@ -24,6 +28,7 @@ from apps.equipment.models import (
     EquipmentType,
     UsageRate,
 )
+from conftest import CommittedDataTestCase, run_together
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -226,3 +231,31 @@ def test_mt6_by_role_and_by_object(manager, keeper, make_admin):  # noqa: F811
     )  # fmt: skip
     session.instructors.set([teacher.person])
     assignments.assign_own(row, kind("Aletes"), by=teacher)
+
+
+class TestAssigningWhileTheActivityIsCancelled(CommittedDataTestCase):
+    def test_enc_092_they_wait_for_each_other_and_the_piece_is_free_again(self):
+        """Tots dos bloquegen primer l'activitat: a l'inrevés, la base de dades n'aturaria un."""
+        account = _committed_manager()
+        AccountRole.objects.create(
+            admin_account=account, role=Role.objects.get(code=R.EQUIPMENT_MANAGER)
+        )
+        activity = outing(account)
+        row, inside, create = enrolled(activity), threading.Event(), assignments._create
+
+        def slowly(*args, **kwargs):
+            inside.set()
+            time.sleep(0.5)
+            return create(*args, **kwargs)
+
+        def cancels():
+            inside.wait(20)
+            cancellation.cancel_activity(activity, by=account, reason="Mala mar (inventat).")
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(assignments, "_create", slowly)
+            run_together([lambda: assignments.assign_own(row, kind("Aletes"), by=account), cancels])
+
+        row.refresh_from_db()
+        assert row.status == Enrolment.Status.CANCELLED
+        assert EquipmentAssignment.objects.get().status == EquipmentAssignment.Status.CANCELLED

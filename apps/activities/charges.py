@@ -8,26 +8,37 @@
   arriba dues vegades, una inscripció ja confirmada no canvia ni torna a avisar.
 - **No es fia de l'esdeveniment:** torna a llegir el càrrec i només confirma si és «pagat».
 - Una inscripció que ja no espera el pagament (caducada o cancel·lada, L-M02-01) **no es
-  confirma**: en queda una sola entrada al registre perquè es revisi. La proposta de devolució
-  d'aquest cas és de la T-M02-36 (RN-M02-37).
+  confirma**: en queda una sola entrada al registre perquè es revisi. Si es va cancel·lar mentre es
+  pagava, en queda la proposta de devolució (T-M02-36, RN-M02-37).
+- Una inscripció encara viva d'una activitat **cancel·lada** tampoc no es confirma: es cancel·la
+  amb el motiu del club i en queda la proposta de devolució (RN-M02-13; ENC-092).
 
 **Fora d'aquesta peça:** la confirmació per correu amb el calendari (T-M02-21) i la imputació de
 l'ingrés a l'activitat (04).
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
 from . import extensions
-from .models import Enrolment
+from .models import Activity, Enrolment
 
 S = Enrolment.Status
 CHARGE_ORIGIN = "activities"
 ACTOR = audit.system("activities.charge_paid")
 CONFIRMED = "activities.enrolment.confirmed"
 PAID_NOT_CONFIRMED = "activities.enrolment.paid_not_confirmed"
+
+
+def lock_charge(enrolment) -> Charge | None:
+    """El càrrec de la inscripció, amb l'estat d'ara i bloquejat fins al final de la transacció:
+    si el pagament acaba d'entrar, no s'anul·la com si encara fos pendent (ENC-092)."""
+    if enrolment.charge_id:
+        enrolment.charge = Charge.objects.select_for_update().get(pk=enrolment.charge_id)
+    return enrolment.charge
 
 
 @transaction.atomic
@@ -37,6 +48,12 @@ def on_charge_paid(event) -> Enrolment | None:
     payload = event.payload
     if payload.get("origin") != CHARGE_ORIGIN:
         return None
+    # Primer l'activitat i després la inscripció, com qui cancel·la (ENC-092).
+    activity = (
+        Activity.objects.select_for_update(of=("self",))
+        .filter(enrolments__charge=payload.get("charge"))
+        .first()
+    )
     enrolment = (
         Enrolment.objects.select_for_update(of=("self",))
         .select_related("charge")
@@ -54,6 +71,11 @@ def on_charge_paid(event) -> Enrolment | None:
         propose_refund(enrolment)
         enrolment.void_pending_since = None
         enrolment.save(update_fields=["void_pending_since", "updated_at"])
+        return None
+    if enrolment.status == S.PENDING_PAYMENT and activity.status == Activity.Status.CANCELLED:
+        from .cancellation import cancel_by_club
+
+        cancel_by_club(enrolment, by=ACTOR, reason=activity.cancellation_reason, now=timezone.now())
         return None
     if enrolment.status != S.PENDING_PAYMENT:
         seen = AuditEntry.objects.filter(
