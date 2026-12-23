@@ -452,6 +452,7 @@ ENTRIES = (
             "administration:margin_period_create",
             "administration:margin_period_close",
             "administration:margin_period_reopen",
+            "administration:invoice_failed",  # ENC-051: s'hi arriba també amb la facturació apagada
         ),
     ),  # T-M09-16; text i lloc revisats per DISSENY (#494)
     (

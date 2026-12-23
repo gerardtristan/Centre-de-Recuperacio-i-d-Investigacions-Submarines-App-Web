@@ -26,6 +26,7 @@ from apps.activities.models import Activity
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.expenses.models import ExpenseCategory
+from apps.invoicing.services import ISSUE
 
 from . import calc, closing, period_closing, planned, services
 from .models import Period
@@ -208,6 +209,8 @@ def _periods_page(request, closing=None):
         "can_create": can_create,
         "last_closed": last_closed if can_reopen else None,
         "reopen_form": ReopenPeriodForm() if can_reopen and last_closed else None,
+        # ENC-051: el camí a les fallides de la llista de control, també amb la facturació apagada
+        "can_invoice": has_perm(request.user, ISSUE, write=True, permissions=perms),
     }
     if closing is not None:
         period, form = closing

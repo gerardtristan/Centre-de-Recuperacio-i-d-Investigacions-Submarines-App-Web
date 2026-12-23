@@ -1,0 +1,49 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-051 (P-1086 A, decisió 130; L-M09-07): les factures que el servei no ha pogut emetre, i tancar-ne una com a «no s'emetrà», amb motiu (MG9). Funciona també amb la facturació apagada. Seguretat i privacitat, al servidor: sense MG9, «no trobat»; el servei torna a comprovar el permís, el motiu i que encara és fallida. Cap nom de persona a la llista: el número intern és el que surt a l'esborrat i a la llista de control. #}
+{% block title %}{% translate "Factures fallides" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Factures" %}</p>
+    <h1>{% translate "Factures fallides" %}</h1>
+    <p class="text-2">{% if enabled %}{% translate "Les factures que el servei de facturació no ha pogut emetre. Es tornen a demanar cada dia." %}{% else %}{% translate "Les factures que el servei de facturació no va poder emetre. La facturació no està activada: ara no es tornen a demanar." %}{% endif %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <div class="avis avis-avis" role="note">{% translate "Si una factura no s'ha d'emetre, tanca-la amb un motiu. La factura es conserva, però no es tornarà a demanar mai més i deixa d'aturar l'esborrat de les dades d'aquella persona. No es pot desfer." %}</div>
+  <table class="taula">
+    <caption>{% translate "Primer, les que encara són fallides" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Núm. intern" %}</th>
+        <th scope="col">{% translate "Demanada el" %}</th>
+        <th scope="col">{% translate "Concepte" %}</th>
+        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{% blocktranslate with pk=row.invoice.pk %}Factura {{ pk }}{% endblocktranslate %}</th>
+          <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ row.invoice.created_at|date:'Y-m-d' }}">{{ row.invoice.created_at|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Concepte' %}">{{ row.concept }}</td>
+          <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if row.failed %}
+              <form class="formulari" method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="factura" value="{{ row.invoice.pk }}">
+                <div class="camp">
+                  <label for="motiu-{{ row.invoice.pk }}">{% translate "Motiu (sense noms)" %}</label>
+                  <input type="text" id="motiu-{{ row.invoice.pk }}" name="motiu" maxlength="200" required>
+                </div>
+                <div class="accions"><button class="boto boto-perill boto-petit" type="submit">{% translate "Tanca-la: no s'emetrà" %}<span class="visualment-amagat"> ({% translate "núm. intern" %} {{ row.invoice.pk }})</span></button></div>
+              </form>
+            {% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ row.invoice.get_status_display }}</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% translate "Cap factura fallida." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

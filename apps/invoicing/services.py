@@ -28,6 +28,7 @@ ISSUE = "expenses.invoices.issue"  # MG9
 ACTOR = audit.system("invoicing")
 INVOICE_ISSUED = "invoicing.invoice_issued"
 INVOICE_FAILED = "invoicing.invoice_failed"
+INVOICE_ABANDONED = "invoicing.invoice_abandoned"
 PDF_NOT_STORED = "invoicing.pdf_not_stored"
 SERIES_GAP = "invoicing.series_gap"
 SERIES_GAP_TEMPLATE = "avis-salt-serie-factures"
@@ -240,6 +241,33 @@ def require(by) -> None:
 
 
 @transaction.atomic
+def abandon(invoice, *, reason, by) -> Invoice:
+    """P-1086 A (decisió 130): tanca una factura fallida com a «no s'emetrà», amb motiu. És un
+    estat final: la factura es conserva, no es torna a demanar mai més (`retry_failed` només
+    mira les fallides, i el seu càrrec ja en té una) i deixa d'aturar l'esborrat de la persona.
+    Demana MG9; val també amb la facturació apagada."""
+    require(by)
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Cal el motiu per tancar la factura."))
+    invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
+    if invoice.status != Invoice.Status.FAILED:  # un reintent l'ha emès, o ja és tancada
+        raise ValidationError(_("Només es pot tancar una factura fallida."))
+    invoice.status = Invoice.Status.ABANDONED
+    invoice.save(update_fields=["status"])
+    audit.record(
+        INVOICE_ABANDONED,
+        actor=by,
+        target=invoice,
+        field="status",
+        old=Invoice.Status.FAILED,
+        new=Invoice.Status.ABANDONED,
+        reason=reason,
+    )
+    return invoice
+
+
+@transaction.atomic
 def issue_manual(*, customer_name, customer_tax_id, lines, by, key=None) -> Invoice:
     """`invoicing.issue_manual` (M09-8): una factura a una empresa, amb línies (descripció,
     quantitat, preu unitari en cèntims). Demana MG9 i la facturació activada. `key` és la clau
@@ -323,9 +351,9 @@ def issue_rectification(invoice, refund_movement, *, reason, by) -> Invoice:
     if Invoice.objects.filter(refund_movement=refund).exists():
         raise AlreadyRectified(_("Aquesta devolució ja té la seva rectificativa."))
     rectified = sum(
-        invoice.rectifications.exclude(status=Invoice.Status.FAILED).values_list(
-            "total_cents", flat=True
-        )
+        invoice.rectifications.exclude(
+            status__in=[Invoice.Status.FAILED, Invoice.Status.ABANDONED]
+        ).values_list("total_cents", flat=True)
     )
     if rectified + refund.amount_cents > invoice.total_cents:
         raise AlreadyRectified(_("La rectificativa passaria de l'import de la factura."))

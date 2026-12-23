@@ -230,6 +230,7 @@ ACTION_LABELS = {
     "core.bank_statement.confirmed": _("Extracte del banc confirmat"),
     "core.bank_statement.preview": _("Extracte del banc: vista prèvia"),
     "core.bank_statement.undone": _("Extracte del banc desfet"),
+    "invoicing.invoice_abandoned": _("Factura tancada sense emetre"),
     "invoicing.invoice_failed": _("Factura fallida"),
     "invoicing.invoice_issued": _("Factura emesa"),
     "invoicing.manual_requested": _("Factura a mà demanada"),
