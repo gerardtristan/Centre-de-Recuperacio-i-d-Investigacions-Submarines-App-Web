@@ -91,10 +91,27 @@ def _refund_receipt(context) -> str:
 _CONCEPT = Var(gettext_lazy("concepte"), "Quota de soci (exemple)", lambda c: c["concept"])
 _AMOUNT = Var(gettext_lazy("import"), "55,00 €", lambda c: c["amount"])
 _PAY = Var(gettext_lazy("enllaç per pagar"), f"{_SITE}/socis/pagaments/1/", lambda c: c["link"])
+
+
+def _choose_link(context) -> str:
+    """A qui encara no té compte, l'enllaç l'hi fa crear primer (P-198 B): cal dir-l'hi."""
+    if "activation_hours" not in context:
+        return context["link"]
+    return (
+        context["link"]
+        + "\n\n"
+        + _(
+            "Encara no tens compte a la plataforma: aquest enllaç te'l fa crear primer i, quan hi "
+            "entris, podràs triar. Només serveix una vegada i caduca d'aquí a %(hours)s hores."
+        )
+        % {"hours": context["activation_hours"]}
+    )
+
+
 _CHOOSE = Var(
     gettext_lazy("enllaç per triar com es paga la quota"),
     f"{_SITE}/socis/pagaments/metode/",
-    lambda c: c["link"],
+    _choose_link,
 )
 _REFERENCE = Var(gettext_lazy("referència del mandat"), "CRIS000000M01", lambda c: c["reference"])
 _CREDITOR = Var(

@@ -7,6 +7,7 @@ RN-M01-87, CA-M01-90 i 91; especificació a docs/planning.md#M01-079-invitacio).
 - Qui la rep (`eligible`): la persona, al seu correu de contacte, si té 14 anys o més i no té
   compte personal. Mai el representant (Q-012). Si ja té compte personal, rep un avís sense
   enllaç (`send_for_approved_join`).
+- La campanya de mandats la fa servir al seu correu (`link_for`; P-198 B, decisió 131).
 - En fer-la servir es crea el compte personal **actiu** amb el correu de la persona: rebre
   l'enllaç verifica l'adreça (P-M01-A, pas 6). No s'obre cap sessió.
 - La pàgina respon igual per a un enllaç desconegut, caducat, ja fet servir, d'una persona que
@@ -17,6 +18,7 @@ import hashlib
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
+from urllib.parse import quote
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -38,6 +40,7 @@ VALIDITY = timedelta(hours=48)
 MIN_AGE = 14  # per sota, cap compte personal (Q-012)
 TOKEN_BYTES = 32
 SESSION_KEY = "link_invitation"
+NEXT_SESSION_KEY = "link_invitation_next"  # on va en entrar, si l'enllaç ho diu (P-198 B)
 INVITATION_TEMPLATE = "invitacio-compte"
 NOTICE_TEMPLATE = "alta-aprovada"
 CREATED = "accounts.invitation.created"
@@ -105,18 +108,34 @@ def create(person, *, by=None, request=None) -> str:
     return token
 
 
+def _link(token: str) -> str:
+    return settings.PUBLIC_SITE_URL + reverse("accounts:invitation_link", args=[token])
+
+
+def link_for(person, *, to: str, after: str, by=None) -> str:
+    """L'enllaç d'activació per posar-lo en un altre correu del club (P-198 B): un sol ús i la
+    mateixa caducitat; en entrar, la persona arriba a `after`. Buit si no el pot fer servir (ja té
+    compte, o el seu correu és el d'un altre compte) o si `to` no és el seu correu: rebre'l
+    verifica l'adreça, i el representant no l'ha de tenir (Q-012). Qui crida no ho ensenya."""
+    email = normalize_email(person.contact_email)
+    if normalize_email(to) != email or not eligible(person):
+        return ""
+    if Account.objects.filter(login=email).exists():
+        return ""
+    return f"{_link(create(person, by=by))}?next={quote(after)}"
+
+
 def send(person, *, by=None, request=None) -> bool:
     """Crea una invitació i n'envia l'enllaç al correu de la persona. Torna si s'ha enviat."""
     if not eligible(person):
         return False
     with transaction.atomic():
         token = create(person, by=by, request=request)
-        link = settings.PUBLIC_SITE_URL + reverse("accounts:invitation_link", args=[token])
         mail.queue_email(
             INVITATION_TEMPLATE,
             to=person.contact_email,
             person=person,
-            context={"link": link, "hours": hours()},
+            context={"link": _link(token), "hours": hours()},
         )
     return True
 

@@ -5,7 +5,9 @@
   campanya oberta alhora ([P-211](docs/decisions/pendents.md)).
 - Convidar: un correu per soci actiu sense mètode i amb adreça. Tornar-ho a fer només convida
   els que falten. Sense la signatura encesa no surt res (salvaguarda dura: la invitació porta a
-  una pàgina que ha de funcionar).
+  una pàgina que ha de funcionar). A qui encara no té compte, l'enllaç de tots els correus de la
+  campanya l'hi fa crear primer (P-198 B, decisió 131); cap pantalla ni registre de la campanya no
+  diu a qui.
 - Recordatoris: a qui no ha triat, als dies des de la invitació de l'ajust VC-11
   (`REMINDER_DAYS`). El darrer, quan el tresorer fixa la remesa (`send_final_reminders`).
 - Recompte per resposta, i tancar (P-135, opció per defecte A): tancada, no surt res més.
@@ -42,6 +44,7 @@ FINAL_REMINDER_TEMPLATE = "campanya-mandats-darrer-recordatori"
 # VC-11 (RN-M05a-14): dies des de la invitació, de 1 a 60; inicialment 7 i 14 (T-M05a-22).
 REMINDER_DAYS = "payments.mandate_campaign_reminder_days"
 ACTOR = audit.system("payments.campaign_reminders")
+WITHOUT_ACTIVE_MANDATE = "direct_debit_without_active_mandate"  # del recompte (P-305 B)
 
 
 class CampaignError(Exception):
@@ -96,8 +99,14 @@ def _without_method(members):
     return members.exclude(pk__in=FeePaymentPreference.objects.values("member"))
 
 
-def _link() -> str:
-    return settings.PUBLIC_SITE_URL + reverse("payments:fee_method")
+def _link(person, address: str, by) -> dict:
+    """L'enllaç del correu: «Com pago la quota» o, sense compte, crear-lo i arribar-hi."""
+    from apps.accounts import invitations  # aquí: els formularis d'accounts acaben important això
+
+    page = reverse("payments:fee_method")
+    if activation := invitations.link_for(person, to=address, after=page, by=by):
+        return {"link": activation, "activation_hours": invitations.hours()}
+    return {"link": settings.PUBLIC_SITE_URL + page}
 
 
 def check_can_send(campaign: MandateCampaign) -> None:
@@ -137,7 +146,10 @@ def send_invitations(campaign: MandateCampaign, *, by) -> int:
             MandateCampaignRecipient.objects.create(
                 campaign=campaign, member=member, invited_at=timezone.now()
             )
-            context = {"text": campaign.invitation_text.content, "link": _link()}
+            context = {
+                "text": campaign.invitation_text.content,
+                **_link(member.person, address, by),
+            }
             mail.queue_email(INVITATION_TEMPLATE, to=address, person=member.person, context=context)
         sent += 1
     audit.record(
@@ -188,7 +200,7 @@ def send_due_reminders(today=None) -> int:
                     REMINDER_TEMPLATE,
                     to=address,
                     person=recipient.member.person,
-                    context={"link": _link()},
+                    context=_link(recipient.member.person, address, ACTOR),
                 )
                 sent += 1
     if sent:
@@ -220,7 +232,10 @@ def send_final_reminders(collection_date, *, by) -> int:
         recipient.save(update_fields=["final_reminder_at"])
         address = recipients.email_for(recipient.member.person)
         if address:
-            context = {"link": _link(), "collection_date": collection_date}
+            context = {
+                **_link(recipient.member.person, address, by),
+                "collection_date": collection_date,
+            }
             mail.queue_email(
                 FINAL_REMINDER_TEMPLATE, to=address, person=recipient.member.person, context=context
             )
@@ -250,13 +265,17 @@ def record_answer(member, method: str) -> None:
 
 
 def campaign_status(campaign: MandateCampaign | None) -> dict:
-    """Recompte dels socis actius per resposta (P-M05a-E, pas 5), i quants s'han convidat."""
+    """Recompte dels socis actius per resposta (P-M05a-E, pas 5), i quants s'han convidat. Qui té
+    «domiciliació» amb el mandat caducat o bloquejat es compta a part (P-305 B): no entra a cap
+    remesa."""
     active = _active_members()
     methods = FeePaymentPreference.objects.filter(member__in=active).values_list(
-        "method", flat=True
+        "method", "mandate__status"
     )
-    counts = {method: 0 for method in FeeMethod.values}
-    for method in methods:
+    counts = {method: 0 for method in (*FeeMethod.values, WITHOUT_ACTIVE_MANDATE)}
+    for method, mandate_status in methods:
+        if method == FeeMethod.DIRECT_DEBIT and mandate_status != SepaMandate.Status.ACTIVE:
+            method = WITHOUT_ACTIVE_MANDATE
         counts[method] += 1
     total = active.count()
     return {

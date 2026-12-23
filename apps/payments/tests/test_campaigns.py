@@ -10,14 +10,15 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.models import Account
+from apps.accounts.models import Account, AccountInvitation
 from apps.core import business_settings
 from apps.core.models import AuditEntry, LegalText, OutgoingEmail, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.members.tests.test_cards import make_member
 from apps.payments import campaigns, preferences, tasks
-from apps.payments.models import MandateCampaign, MandateCampaignRecipient
+from apps.payments.models import MandateCampaign, MandateCampaignRecipient, SepaMandate
+from apps.payments.tests import test_mandates
 from apps.payments.tests.test_preferences import prefer
 from apps.treasury.tests.test_views import client_for
 from conftest import PASSWORD
@@ -26,6 +27,13 @@ pytestmark = pytest.mark.django_db
 
 INVITATION = campaigns.INVITATION_TEMPLATE
 REMINDER = campaigns.REMINDER_TEMPLATE
+# Les mateixes fixtures que les proves del mandat.
+member, account, text, sign = (
+    test_mandates.member,
+    test_mandates.account,
+    test_mandates.text,
+    test_mandates.sign,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -130,15 +138,43 @@ def test_ca_m05a_12_nomes_es_convida_els_socis_actius_sense_metode(
     member_with_email("Pere", 401, "00000002W", status=Member.Status.PENDING)
     member_with_email("Laia", 502, "00000003A", status=Member.Status.UNPAID)
     make_member("Marc", number=603, document="00000004G")  # sense correu (P-199)
+    Account.objects.create_personal(anna.person, "anna.prova@example.org", PASSWORD)
 
     assert campaigns.send_invitations(campaign, by=treasurer) == 1
 
     assert emails(INVITATION) == ["anna.prova@example.org"]
     email = OutgoingEmail.objects.get(template=INVITATION)
     assert "Text de prova de la invitació." in email.body_text
-    assert "https://cris1954.cat/socis/pagaments/metode/" in email.body_text
+    assert "\n\nhttps://cris1954.cat/socis/pagaments/metode/\n\n" in email.body_text
+    assert "Encara no tens compte" not in email.body_text
     entry = AuditEntry.objects.get(action="payments.campaign.invitations_sent")
     assert entry.details == {"sent": 1, "text_version": 1}
+
+
+def test_p_198_sense_compte_cada_correu_porta_un_enllac_d_activacio_nou(
+    campaign, treasurer, anna, jordi
+):
+    """Decisió 131. Els recordatoris també: l'enllaç de la invitació ja ha caducat."""
+    Account.objects.create_personal(jordi.person, "jordi.prova@example.org", PASSWORD)
+    campaigns.send_invitations(campaign, by=treasurer)
+    today = timezone.localdate(campaign.recipients.first().invited_at)
+    campaigns.send_due_reminders(today=today + timedelta(days=7))
+    campaigns.send_final_reminders(today + timedelta(days=30), by=treasurer)
+
+    start = "https://cris1954.cat/compte/invitacio/"
+    bodies = OutgoingEmail.objects.filter(person=anna.person).values_list("body_text", flat=True)
+    links = {line for body in bodies for line in body.splitlines() if line.startswith(start)}
+    assert len(bodies) == len(links) == 3
+    assert all(link.endswith("/?next=/socis/pagaments/metode/") for link in links)
+    assert all("Només serveix una vegada i caduca d'aquí a 48 hores." in body for body in bodies)
+    assert AccountInvitation.objects.filter(invalidated_at__isnull=True).count() == 1
+    assert set(AccountInvitation.objects.values_list("person", flat=True)) == {anna.person_id}
+    for body in OutgoingEmail.objects.filter(person=jordi.person).values_list("body_text"):
+        assert start not in body[0] and "/socis/pagaments/metode/" in body[0]
+    # La campanya no diu enlloc qui té compte: ni al registre ni al recompte.
+    for entry in AuditEntry.objects.filter(action__startswith="payments.campaign"):
+        assert set(entry.details) <= {"sent", "text_version", "collection_date"}
+    assert not [key for key in campaigns.campaign_status(campaign) if "account" in key]
 
 
 def test_tornar_a_enviar_nomes_convida_els_que_falten(campaign, treasurer, anna):
@@ -266,6 +302,7 @@ def test_recompte_per_resposta_i_tancar(campaign, treasurer, anna, jordi):
         "direct_debit": 0,
         "saved_card": 0,
         "pay_each_time": 1,
+        "direct_debit_without_active_mandate": 0,
         "no_answer": 1,
         "active": 2,
         "invited": 2,
@@ -274,3 +311,18 @@ def test_recompte_per_resposta_i_tancar(campaign, treasurer, anna, jordi):
     campaigns.close_campaign(campaign, by=treasurer)
     assert campaign.closed_at is not None
     assert AuditEntry.objects.get(action="payments.campaign.closed").details == status
+
+
+def test_p_305_el_recompte_separa_la_domiciliacio_sense_mandat_actiu(sign, member, account, jordi):
+    prefer(member, account, "direct_debit", mandate=sign())
+    prefer(jordi, account, "pay_each_time")
+
+    def counts():
+        status = campaigns.campaign_status(None)
+        keys = ("direct_debit", campaigns.WITHOUT_ACTIVE_MANDATE, "pay_each_time", "no_answer")
+        return [status[key] for key in keys]
+
+    assert counts() == [1, 0, 1, 0]
+    for inactive in ("expired", "blocked"):
+        SepaMandate.objects.update(status=inactive)
+        assert counts() == [0, 1, 1, 0]
