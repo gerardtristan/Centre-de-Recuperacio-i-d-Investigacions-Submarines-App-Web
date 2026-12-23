@@ -69,6 +69,7 @@ def test_the_treasurer_revokes_with_a_reason_and_the_member_is_told(make_admin, 
     assert entry.reason == REASON and entry.actor_account == treasurer
     email = OutgoingEmail.objects.get(template="mandat-revocat")
     assert email.to_address == "anna@example.org" and mandate.reference in email.subject
+    assert "Has revocat" not in email.body_text  # ho ha fet la tresoreria (P-1225)
     assert test_mandates.IBAN[4:] not in email.body_text
     # Un mandat ja revocat no es pot tornar a obrir.
     assert client.get(url(mandate)).status_code == 404
