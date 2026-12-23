@@ -1,9 +1,10 @@
 """Web del conjunt «any» (docs/guies/dades-demo-any.md, apartat 14): pàgines, menú i fotos com el
 conjunt de proves, notícies, butlletí, missatges de contacte i els avisos que l'app no crea sola.
 
-Encén el butlletí i el formulari de contacte (apagats d'inici: P-42 i P-486), que sense això no es
-podrien provar, i dona els missatges al Responsable de comunicació (apartats 2.1 i 15). Aquesta
-ordre no corre mai a producció (`seed_demo_data.check_can_run`)."""
+Encén les fotos de la web (P-1130 B: només les del repositori, `demo_data.PHOTOS`), el butlletí i
+el formulari de contacte (apagats d'inici: P-42 i P-486), que sense això no es podrien provar, i
+dona els missatges al Responsable de comunicació (apartats 2.1 i 15). Aquesta ordre no corre mai a
+producció (`seed_demo_data.check_can_run`)."""
 
 import datetime
 import re

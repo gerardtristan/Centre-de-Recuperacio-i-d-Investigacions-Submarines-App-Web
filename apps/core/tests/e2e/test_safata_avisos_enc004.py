@@ -49,6 +49,23 @@ def test_member_tray_home_card_menu_and_mark_read(page, live_server, builder, me
     expect(page.locator(".es-llegit .estat-neutre")).to_have_text("Llegit")
 
 
+def test_mark_all_read_empties_the_counter(page, live_server, builder, member, review):
+    """ENC-059: un sol botó, amb el teclat; el menú i la safata es queden sense número."""
+    login_member(page, live_server, builder, member)
+    account = member.person.accounts.get(kind="personal")
+    for n in range(3):
+        notices.create(account, f"Avís inventat {n}", "Text inventat.")
+    page.goto(f"{live_server.url}/avisos/")
+    expect(page.locator(".safata-capcalera .safata-comptador")).to_have_text("3 sense llegir")
+    review("safata-marca-ho-tot")
+    page.get_by_role("button", name="Marca-ho tot com a llegit").press("Enter")
+    expect(page.get_by_role("status").filter(has_text="són llegits")).to_be_visible()
+    expect(page.locator(".safata-comptador")).to_have_count(0)
+    expect(page.get_by_role("button", name="Marca-ho tot com a llegit")).to_have_count(0)
+    expect(page.locator("details.apoderado-avis.es-llegit")).to_have_count(3)
+    review("safata-tot-llegit")
+
+
 def test_admin_tray_shows_only_the_admin_accounts_notices(page, live_server, review):
     administrator = make_admin("administracio.prova", "administrator")
     notices.create(administrator, "Revisió de material pendent", "Text inventat.")

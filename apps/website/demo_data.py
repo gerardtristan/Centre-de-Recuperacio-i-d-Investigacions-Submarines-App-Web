@@ -18,6 +18,7 @@ from apps.core import business_settings, consents
 from . import contact, initial_pages, media, newsletter, pages
 from .models import ContactMessage, ContactReason, Newsletter, Page
 from .public_pages import HOME_ENABLED
+from .render import IMAGES
 
 # Fotos reals del club per a plantilles, mostres i captures (decisió 107; T-M07-20b). Només en
 # local: les carrega aquesta ordre, que no corre fora de desenvolupament ni amb dades.
@@ -78,7 +79,8 @@ def create(*, secretary, admin, publish: bool = False) -> dict:
 def publish_initial_pages(actor, *, allowed: bool) -> dict:
     """La web viva a la demo (R18-14, P-1110, decisions 106, 107 i 126): publica les pàgines
     inicials (de cris1954.cat, amb les fotos que ja són al repositori) i encén
-    `website.public_home_enabled`, **només aquest interruptor**. `allowed` ve de l'ordre, que
+    la portada i les fotos (P-1130 B, decisió 130), **només aquests dos interruptors**: la
+    biblioteca només té les fotos de `PHOTOS` (107). `allowed` ve de l'ordre, que
     només el posa a cert a desenvolupament amb DEBUG o a l'entorn de proves; si no, no publica res
     ni encén res (mai producció). Una pàgina que no es pot publicar (una foto que falta) es queda
     en esborrany i surt a `failed`, perquè no aturi tota la càrrega."""
@@ -98,7 +100,8 @@ def publish_initial_pages(actor, *, allowed: bool) -> dict:
         else:
             result["published"] += 1
     if Page.objects.filter(template=Page.Template.HOME, status=Page.Status.PUBLISHED).exists():
-        business_settings.change(HOME_ENABLED, True, actor, note)
+        for switch in (HOME_ENABLED, IMAGES):
+            business_settings.change(switch, True, actor, note)
         result["home"] = True
     return result
 

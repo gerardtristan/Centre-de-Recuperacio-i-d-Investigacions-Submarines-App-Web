@@ -2,6 +2,7 @@
 decisió 106). Es creen en esborrany, amb el registre, una sola vegada; res no es publica."""
 
 import json
+import re
 from io import StringIO
 
 import pytest
@@ -84,6 +85,18 @@ def test_the_content_has_no_personal_data():
     photos = {b["media"] for p in data["pages"] for b in p["blocks"] if "media" in b}
     for photo in photos:  # només fotos de la 107 que són al repositori
         assert (initial_pages.DATA.parents[2] / "static/img/web/cris1954" / photo[1:]).exists()
+
+
+def test_the_content_has_no_internal_codes():
+    """P-1131 C (decisió 130): cap referència nostra enmig d'un text que llegeix un visitant."""
+    data = json.loads(initial_pages.DATA.read_text(encoding="utf-8"))
+    code = re.compile(r"\b(?:(?:P|Q|ENC|RN|CA|T)-[\dM]\w*|(?:mòdul|decisió) \d+)", re.IGNORECASE)
+    assert code.findall("Tel. (P-728), ENC-057, T-M07-37 i mòdul 07") and not code.findall("P. 12")
+    for page in data["pages"]:
+        text = re.sub(r"https?://[^\s)\"]+", "", json.dumps(page, ensure_ascii=False))
+        assert code.findall(text) == [], page["slug"]
+        # Les dades que falten a l'avís legal les ha de donar el club (P-1132).
+        assert page["slug"] == "avis-legal" or "[A v" not in text, page["slug"]
 
 
 def test_the_command_needs_an_account_with_the_permissions(admin, make_admin):  # noqa: F811
