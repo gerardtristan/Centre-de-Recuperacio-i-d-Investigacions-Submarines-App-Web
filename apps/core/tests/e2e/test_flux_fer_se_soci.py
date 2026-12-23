@@ -75,7 +75,7 @@ def login_personal(page, base_url):
     page.get_by_label("Correu electrònic").fill(EMAIL)
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
-    expect(page.get_by_role("button", name="Surt")).to_be_visible()
+    expect(page.get_by_role("button", name="Surt").first).to_be_visible()
 
 
 PROOF = b"%PDF-1.7\n%rebut inventat\n"
