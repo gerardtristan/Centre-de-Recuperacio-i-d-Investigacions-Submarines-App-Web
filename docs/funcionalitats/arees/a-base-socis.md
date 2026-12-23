@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 35bdab29 (23/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -311,7 +311,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Administrador (M6, totes les entrades, amb la IP; P20, només les de socis); Tresorer (AJ11, veure: només les dels ajuts, sense la IP; des de la #977). Qui té P20 i AJ11 veu totes dues parts.
 - **On:** Accés i RGPD → Registre d'activitat (`/gestio/registre/`); el Tresorer hi té la mateixa entrada (des de la #980) i també el botó «Registre d'activitat» de la pantalla «Ajuts» (D-24).
-- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Des de la #988 (ENC-038), els estats, els rols, els consentiments i els abasts surten amb el nom en català; encara surten amb el codi intern les accions que no tenen text, els noms dels camps i alguns valors, com els imports, en cèntims ([MAN-56](../mancances.md#millora)). Només lectura.
+- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Tot surt amb el nom en català: els estats, els rols, els consentiments i els abasts (des de la #988, ENC-038), els camps, les llistes i els imports, en euros (#1000, ENC-044; els últims camps en anglès, a la #1020, ENC-050), i totes les accions (#1002, ENC-046; una prova falla si n'hi ha cap de nova sense nom). El que es desa no canvia. Una persona o un tipus que el registre guarda amb un número surt amb el número, i el repartiment d'una despesa, en cèntims (el nom del camp ho diu). Els filtres «Acció» i «Tipus d'objecte» van per ordre alfabètic. Només lectura.
 - **Estats:** — (les entrades no es modifiquen mai).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -553,7 +553,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 <a id="a-39"></a>
 ### A-39 · Cercar una persona (selector)
 
-- **Qui:** Qui fa servir una pantalla amb el selector (Administrador a A-16; C a medi ambient; Responsables d'activitats amb AC5 a la inscripció presencial, C-23, des de la #914).
+- **Qui:** Qui fa servir una pantalla amb el selector (Administrador a A-16; C a medi ambient; Responsables d'activitats amb AC5 a la inscripció presencial, C-23, des de la #914; els rols amb LC3 a «Registra la llicència que algú ja té», C-62, des de la #1001).
 - **On:** Dins de la pantalla (p. ex. `/gestio/comptes/nou/persona/`).
 - **Entra i surt:** com a mínim 3 lletres → fins a 10 persones amb nom i número de soci; mai persones anonimitzades ni tècniques.
 - **Estats:** —
@@ -562,7 +562,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.people_search`, `members.people_search_refused`.
 - **Estat:** funciona.
 - **Depèn de:** —
-- **Alimenta:** A-16; C-23 (inscripció presencial d'una persona que ja existeix); C (Documents de recerca i resultats ambientals).
+- **Alimenta:** A-16; C-23 (inscripció presencial d'una persona que ja existeix); C-62 (la llicència que algú ja té); C-55 (documents de recerca); C (Resultats ambientals).
 
 <a id="a-89"></a>
 ### A-89 · Safata d'avisos
@@ -1305,7 +1305,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Impagat a mà:** un retornat no fa res sol (A-78): el tresorer ha de marcar l'impagat a A-70. És la regla (decisió 040), però és una connexió que es fa a mà.
 - **«És soci» per als preus:** des de la #904 (decisió 125, MAN-31), el servei que fa servir C (preu de soci d'activitats i llicències, instructors) només compta el soci actiu: un impagat paga el preu de no soci. Els correus de fer-se soci d'E fan servir un servei nou que compta l'actiu i l'impagat (té fitxa de soci), perquè a un impagat no se li proposa fer-se soci. L'àrea del soci (inici, quotes, carnet, pagar) no canvia per a l'impagat.
 - **Pagaments d'exsocis:** A-71 només treu el pagament de la llista; tornar els diners és una devolució que el tresorer fa a mà, des de la #895 amb «Torna els diners» del llistat de pagaments (B-33).
-- **RGPD per mòduls:** cada app amb dades d'una persona es registra a l'exportació i a l'anonimització de la 00: el 02 (C-60), el 06 des de la #898 ([C-92](c-activitats-llicencies-material.md#c-92)) i, des de la #936 (ENC-021, MAN-43), el material ([C-93](c-activitats-llicencies-material.md#c-93)) i les despeses, els ajuts i les factures ([D-51](d-despeses-marge-ajuts.md#d-51)). Dos bloquejos nous de l'esborrat: una sol·licitud d'ajut oberta (P-1044 = A) i una factura demanada o fallida (P-1046 = A). Passat el termini legal, dues coses encara no es destrueixen: el PDF de les factures (fet a la #993, apagat fins a la P-1074; [MAN-55](../mancances.md#millora)), i el titular i l'IBAN xifrat d'un mandat que ja no val i els noms i NIF que no són de cap persona de la plataforma (P-1077 i P-1075; [MAN-58](../mancances.md#millora)).
+- **RGPD per mòduls:** cada app amb dades d'una persona es registra a l'exportació i a l'anonimització de la 00: el 02 (C-60), el 06 des de la #898 ([C-92](c-activitats-llicencies-material.md#c-92)) i, des de la #936 (ENC-021, MAN-43), el material ([C-93](c-activitats-llicencies-material.md#c-93)) i les despeses, els ajuts i les factures ([D-51](d-despeses-marge-ajuts.md#d-51)). Dos bloquejos nous de l'esborrat: una sol·licitud d'ajut oberta (P-1044 = A) i una factura demanada o fallida (P-1046 = A). Passat el termini legal, dues coses encara no es destrueixen: el PDF de les factures (fet a la #993, apagat fins a la P-1074; [MAN-55](../mancances.md#millora)), i el titular i l'IBAN xifrat d'un mandat que ja no val i els noms i NIF que no són de cap persona de la plataforma (P-1077 i P-1075; [MAN-58](../mancances.md#important)).
 - **Menors de 14 anys:** des de la #938 (ENC-019), l'enllaç de convidat (A-33, A-34) i la resposta de l'esborrat (A-25) van al representant, també per a qui ve de Cluber; sense adreça del representant, no s'envia res. Des de les #959 i #960 (P-1052 = B, ENC-025), un convidat de menys de 14 anys només l'inscriu el taulell, amb el representant i la seva autorització ([C-94](c-activitats-llicencies-material.md#c-94)): del menor no es desa ni correu ni telèfon, i tots els correus van al representant més recent.
 - **Revocar el carnet:** P21 només el té la Secretaria d'inici; l'Administrador no pot revocar un carnet ni lliurar carnets físics fins que no se li assigni.
 - **Carnet físic:** encara que s'encengui l'interruptor, el preu inicial és 0 € i amb 0 l'opció no surt: cal canviar també el preu.

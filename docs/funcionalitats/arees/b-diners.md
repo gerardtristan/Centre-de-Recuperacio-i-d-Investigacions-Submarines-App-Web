@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 35bdab29 (23/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -433,7 +433,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (B3, veure i editar).
 - **On:** Cobraments → Remeses i retornats → pestanya «Remeses» → remesa → «Descarrega el fitxer pain.008» (`…/<id>/fitxer/`) i «Marca com a enviada al banc» (`…/<id>/enviada/`).
-- **Entra i surt:** surt el fitxer pain.008 (l'únic lloc on surten els IBAN; es genera a cada descàrrega i no es desa). Marcar-la enviada demana la casella «He esborrat el fitxer del dispositiu».
+- **Entra i surt:** surt el fitxer pain.008 (l'únic lloc on surten els IBAN; es genera a cada descàrrega i no es desa). La pantalla avisa «A verificar: versió del banc» (P-233, oberta; des de la #1020, sense el codi de la pregunta). Marcar-la enviada demana la casella «He esborrat el fitxer del dispositiu».
 - **Estats:** remesa avisada → enviada al banc.
 - **Ajustos i interruptors:** `payments.sepa_creditor_identifier`; `PAYMENTS_LIVE_CHARGES_ALLOWED`.
 - **Avisos i correus:** —
@@ -842,5 +842,5 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Menú.** L'Administrador no té «Remeses» (B3 és protegit, només el Tresorer) ni «Extracte bancari» (M9, comença sense); la conciliació la veu (T1) però no la pot confirmar (T4). És coherent amb la matriu, però vol dir que si el tresorer falta, ningú no pot fer remeses ni importar l'extracte fins que l'administrador hi doni permís (B3 no es pot donar a ningú més).
 - **Interruptors i entorn de proves.** `MANDATE_SIGNING_ENABLED` és encès en local i al servidor de proves (`dev.py`, `staging.py`), de manera que a la demo la signatura i la campanya funcionen encara que a producció estiguin apagades. La transferència només s'ofereix si hi ha `CLUB_IBAN_TRANSFERENCIES`, que no té cap valor per defecte.
 - **Pantalla amb tots els pagaments propis** (P-1123 A, #882): l'inici d'un no soci amb compte té «Els meus pagaments» (A-40); el soci hi té els pagaments recents. No hi ha cap altra pantalla amb tots els pagaments d'una persona: només la de cada càrrec i el seu rebut.
-- **Mandats que ja no valen.** El titular i l'IBAN xifrat d'un mandat revocat, substituït o caducat ([B-20](#b-20), [B-25](#b-25)) es queden desats per sempre: res no els destrueix. Quant de temps s'han de guardar és la P-1077 (irreversible, oberta des de la #994; [MAN-58](../mancances.md#millora)).
+- **Mandats que ja no valen.** El titular i l'IBAN xifrat d'un mandat revocat, substituït o caducat ([B-20](#b-20), [B-25](#b-25)) es queden desats per sempre: res no els destrueix. Quant de temps s'han de guardar és la P-1077 (irreversible, oberta des de la #994; [MAN-58](../mancances.md#important)).
 - **Formats de banc provisionals.** L'extracte (CSV i Norma 43), el pain.008 i el pain.002 segueixen l'estàndard; el format del banc real és pendent (P-45, P-89, P-103, P-233, P-237, P-291).
