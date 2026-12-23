@@ -1,7 +1,8 @@
 """Pantalla del marge d'una activitat (P-M09-D; RN-M09-01 a 07 i 12; MG5, MG6 i MG7). Sense permís o
 fora de l'abast («les seves activitats»), «no trobat»: ho comproven el decorador i els serveis.
 
-- Marge **previst** (activitat no tancada) i, si ja és feta, el **real** que es congelaria.
+- Marge **previst** (activitat no tancada) i, si és feta o cancel·lada, el **real** que es
+  congelaria (L-M09-04).
 - Marge **congelat** (activitat tancada) amb els **ajustos posteriors** al costat (RN-M09-07).
 - Costos previstos per categoria (MG5) i tancament econòmic amb els motius que l'impedeixen (MG7).
 
@@ -22,6 +23,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.activities.closing import CLOSABLE
 from apps.activities.models import Activity
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
@@ -80,7 +82,12 @@ def activity_view(request, activity_id):
     perms = request_permissions(request)
     require_perm(request, VIEW, activity)
     snapshot = closing.current(activity)
-    context = {"activity": activity, "snapshot": snapshot}
+    context = {
+        "activity": activity,
+        "snapshot": snapshot,
+        "cancelled": activity.status == Activity.Status.CANCELLED,
+    }
+    closable = snapshot is None and activity.status in CLOSABLE
     if snapshot is not None:
         later = closing.later_adjustments(snapshot)
         context["frozen"] = {
@@ -91,14 +98,12 @@ def activity_view(request, activity_id):
         }
     else:
         context["forecast"] = _lines(services.activity_margin(activity))
-        if activity.status == Activity.Status.DONE:
+        if closable:
             context["real"] = _lines(services.activity_margin(activity, calc.REAL))
-    can_plan = activity.status != Activity.Status.CLOSED and has_perm(
+    can_plan = not planned.is_closed(activity) and has_perm(
         request.user, planned.PLANNED_COSTS, activity, write=True, permissions=perms
     )
-    can_close = activity.status == Activity.Status.DONE and has_perm(
-        request.user, closing.CLOSE, write=True, permissions=perms
-    )
+    can_close = closable and has_perm(request.user, closing.CLOSE, write=True, permissions=perms)
     context.update(
         planned=[(name, euros(c)) for name, c in planned.planned_costs(activity).items()],
         can_plan=can_plan,

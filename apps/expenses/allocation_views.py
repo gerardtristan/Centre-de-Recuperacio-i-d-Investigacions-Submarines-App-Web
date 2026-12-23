@@ -20,6 +20,7 @@ from django.views.decorators.http import require_http_methods
 from apps.activities.models import Activity
 from apps.core.charges import euros
 from apps.core.permissions import require_perm
+from apps.margins.models import MarginSnapshot
 
 from . import allocation
 from .models import Expense, ExpenseAllocation
@@ -27,8 +28,9 @@ from .views import _cents, _euros, _euros_of
 
 M = ExpenseAllocation.Method
 S = Activity.Status
-# Les que poden rebre una despesa: ni esborranys, ni cancel·lades, ni amb el marge congelat.
-OPEN_TO_COSTS = (S.OPEN, S.REGISTRATION_CLOSED, S.IN_PROGRESS, S.DONE)
+# Les que poden rebre una despesa: ni esborranys ni amb el marge congelat. Una cancel·lada, sí: la
+# factura de cancel·lació del centre (RN-M09-32).
+OPEN_TO_COSTS = (S.OPEN, S.REGISTRATION_CLOSED, S.IN_PROGRESS, S.DONE, S.CANCELLED)
 
 
 class ChooseForm(forms.Form):
@@ -36,7 +38,9 @@ class ChooseForm(forms.Form):
         label=gettext_lazy("Activitats"),
         # shortcut: totes les obertes a costos, la més recent primer; quan n'hi hagi centenars,
         # cal un filtre per dates.
-        queryset=Activity.objects.filter(status__in=OPEN_TO_COSTS).order_by("-starts_on", "-pk"),
+        queryset=Activity.objects.filter(status__in=OPEN_TO_COSTS)
+        .exclude(pk__in=MarginSnapshot.objects.values("activity"))
+        .order_by("-starts_on", "-pk"),
         widget=forms.CheckboxSelectMultiple,
     )
     criteri = forms.ChoiceField(
@@ -50,7 +54,10 @@ class ChooseForm(forms.Form):
 
 
 def _label(activity) -> str:
-    return f"{activity.title} ({activity.starts_on:%d/%m/%Y})"
+    what = f"{activity.starts_on:%d/%m/%Y}"
+    if activity.status == S.CANCELLED:
+        what = _("%(day)s, cancel·lada") % {"day": what}
+    return f"{activity.title} ({what})"
 
 
 def _amounts_form(activities, data=None, initial=None):

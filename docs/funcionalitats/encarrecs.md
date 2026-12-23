@@ -91,6 +91,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
 | [ENC-081](#enc-081) | PILOT | Important | Anul·lar una remesa, amb motiu | — (L-M05b-04) | en curs |
+| [ENC-084](#enc-084) | PILOT | Important | Tancar econòmicament una activitat cancel·lada amb despeses, amb la factura de cancel·lació del centre | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -741,3 +742,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05b, «Anul·la la remesa…» a la fitxa de la remesa (`payments/remittances.py`, `payments/remittance_views.py`); 09, la fitxa d'una despesa (`expenses/views.py`).
 - **Criteris d'acceptació:** (1) tot o res, amb motiu i registre d'activitat; (2) es rebutja si la remesa ja és casada amb el banc, si algun rebut ja és cobrat o retornat, o si l'extracte té una línia oberta amb el seu import; (3) amb el fitxer descarregat, demana la casella «He comprovat al banc que no n'ha abonat cap part», que queda al registre; (4) anul·lar i casar alhora no surten bé totes dues; (5) només qui pot crear remeses; (6) la confirmació diu que no s'ha d'anul·lar si el banc n'ha abonat una part, que el fitxer que ja és al banc s'anul·la allà i que els socis rebran un avís nou amb la remesa nova.
 - **Regla o pregunta:** [L-M05b-04 i L-M05b-05](../planning.md#M05b-9-criteris), RN-M05b-04 i P-224. Cap canvi de regla. PR `risc:alt` (pagaments).
+
+<a id="enc-084"></a>
+## ENC-084 · per a PILOT · important
+
+- **Què cal fer:** una activitat cancel·lada amb despeses es pot tancar econòmicament i el marge mostra la pèrdua; el tresorer hi reparteix la factura de cancel·lació del centre. Fins ara no s'hi podia repartir res, no es podia tancar i, si ja tenia una despesa, aquesta desapareixia de l'informe del departament.
+- **On:** 09 (`margins/closing.py`, `margins/views.py`, `margins/period_closing.py`, `expenses/allocation_views.py`) i 02 (`activities/closing.py`).
+- **Criteris d'acceptació:** (1) CA-M09-39, de principi a fi; (2) l'activitat continua «cancel·lada»: cap certificat, avís, càrrec ni devolució nova; (3) tancada, no es torna a tancar ni s'hi canvia res; (4) amb despeses i sense tancar, surt a la llista de control del període; (5) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-32, CA-M09-39 i T-M09-31 ([M09](../planning.md#M09-addenda-060)). PR `risc:alt`: toca els marges.

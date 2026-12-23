@@ -1,7 +1,8 @@
 """Tancar i reobrir períodes (T-M09-16; P-M09-G; RN-M09-15, 16, 24 i 26; CA-M09-13, 14, 15 i 29).
 
 - `checklist(period)`: la llista de control. Línies de l'extracte sense conciliar amb data dins el
-  període, activitats acabades dins el període sense tancar, despeses del període sense factura,
+  període, activitats acabades dins el període sense tancar (també les cancel·lades amb despeses
+  repartides, L-M09-04: fins que es tanquen, l'informe no les compta), despeses sense factura,
   despeses pagades dins el període sense conciliar i factures fallides del període; i els
   elements que el període anterior hi va portar com a excepció i encara no s'han resolt. Cada
   element té una clau estable i un text sense dades personals.
@@ -35,7 +36,7 @@ from apps.core import audit, business_settings, mail
 from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import scope_for
-from apps.expenses.models import Expense
+from apps.expenses.models import Expense, ExpenseAllocation
 from apps.expenses.services import without_invoice
 from apps.invoicing.models import Invoice
 from apps.treasury.models import Reconciliation, StatementLineState
@@ -87,6 +88,17 @@ def _own_items(period) -> list[dict]:
         items.append({
             "key": f"activity:{activity.pk}",
             "label": _("Activitat feta sense tancar: %(title)s.") % {"title": activity.title},
+        })  # fmt: skip
+    cancelled = Activity.objects.filter(
+        status=Activity.Status.CANCELLED, ends_on__range=(start, end),
+        pk__in=ExpenseAllocation.objects.exclude(expense__status=Expense.Status.ANNULLED)
+        .values("activity"),
+    ).exclude(pk__in=MarginSnapshot.objects.values("activity"))  # fmt: skip
+    for activity in cancelled.order_by("ends_on", "pk"):
+        items.append({
+            "key": f"activity:{activity.pk}",
+            "label": _("Activitat cancel·lada amb despeses, sense tancar: %(title)s.")
+            % {"title": activity.title},
         })  # fmt: skip
     for expense in without_invoice().filter(invoice_date__range=(start, end)).order_by("pk"):
         items.append({

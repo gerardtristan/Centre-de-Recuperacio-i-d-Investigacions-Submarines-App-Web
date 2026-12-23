@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static gastos %}
-{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si ja és feta); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07). Cap dada personal: només imports i categories. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
+{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07). Cap dada personal: només imports i categories. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
 {% block title %}{% translate "Marge de l'activitat" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/gastos.css' %}">{% endblock %}
 {% block content %}
@@ -67,7 +67,7 @@
           <ul>{% for reason in blockers %}<li>{{ reason }}</li>{% endfor %}</ul>
         </div>
       {% else %}
-        <p class="text-2">{% translate "En tancar-la, el marge real queda congelat i l'activitat ja no es pot tornar a obrir des d'aquí." %}</p>
+        <p class="text-2">{% translate "En tancar-la, el marge real queda congelat i l'activitat ja no es pot tornar a obrir des d'aquí." %}{% if cancelled %} {% translate "L'activitat continua cancel·lada i no s'avisa ningú." %}{% endif %}</p>
         <form method="post" action="{% url 'administration:activity_margin_close' activity.pk %}" class="accions">
           {% csrf_token %}
           <button class="boto boto-principal" type="submit">{% translate "Tanca l'activitat" %}</button>
