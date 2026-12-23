@@ -95,6 +95,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | en curs |
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
+| [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -777,3 +778,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02; `apps/activities/services.py`, `sessions.py`, `notifications.py` i `email_texts.py`; `templates/activities/public_list.html`.
 - **Criteris d'acceptació:** el missatge diu quantes places hi ha d'ocupades; inscriure's i baixar les places alhora no deixa mai més gent que places; un sol avís encara que canviïn tres camps, i cap si no canvia res del que importa; cap avís a la llista d'espera ni d'un esborrany; el text del correu s'edita a «Ajustos», com els altres.
 - **Regla o pregunta:** L-M02-03, L-M02-04, L-M02-09, RN-M02-07 i RN-M02-18. Cap regla no canvia. Migració `activities/0045`, només de dades (l'ajust buit del text nou). PR `risc:alt`, per la migració.
+
+<a id="enc-087"></a>
+## ENC-087 · per a PILOT · important
+
+- **Què cal fer:** el pla diu que, si una activitat es desa amb un preu diferent de l'estàndard, el tresorer en rep el correu i l'avís a l'app. No sortia cap avís: la nota era obligatòria i quedava al registre, però ningú no se n'assabentava.
+- **On:** 02; `apps/activities/services.py` i `duplicate.py`, amb el servei comú `apps/core/business_settings.py` (`notify_money_change`), que no canvia.
+- **Criteris d'acceptació:** en crear, en editar i en duplicar, un sol avís per desat, amb l'activitat, l'estàndard, el preu d'abans i el nou; cap si el preu no canvia, torna a l'estàndard o no hi ha estàndard; un esborrany també avisa; el reben els mateixos comptes que ja reben el canvi de preu d'un lloc (tresorer i junta).
+- **Regla o pregunta:** RN-M02-06, RN-M02-41, RN-M02-44, RN-AJ-04, CA-M02-02 i CA-M02-43. Cap regla no canvia. Sense migració. PR `risc:mitja`.
