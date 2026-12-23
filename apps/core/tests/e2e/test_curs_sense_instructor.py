@@ -15,6 +15,20 @@ from .conftest import login_admin, make_admin
 pytestmark = pytest.mark.e2e
 
 
+def test_a_course_without_sessions_is_not_published(page, live_server, transactional_db, review):
+    """P-1116 B (decisió 131; RN-M02-62): es desa com a esborrany i la fitxa diu què falta."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    course = a_course(manager, title="Curs inventat sense sessions")
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[course.pk])}")
+    notice = page.get_by_text("Aquest curs no es pot publicar: encara no té cap sessió.")
+    expect(notice).to_be_visible()
+    review("curs-sense-sessions")
+    page.get_by_role("button", name="Publica").click()
+    expect(page.get_by_text("No es pot publicar el curs: encara no té cap sessió.")).to_be_visible()
+    expect(page.get_by_role("button", name="Publica")).to_be_visible()  # continua en esborrany
+
+
 def test_a_course_without_instructor_is_not_published_until_one_is_added(
     page, live_server, transactional_db, review, monkeypatch
 ):

@@ -27,6 +27,10 @@ la mateixa fila (`EnrolmentGuardian`) sense cap dada del representant: cap docum
 - `unauthorised(inscripció)`: menor d'edat i sense cap autorització registrada, sigui quin sigui.
 - `can_authorise(compte, activitat)`: AC5, o ser-ne el responsable i poder-ne veure els
   participants (AC8).
+
+**Desfer** (`undo`; P-1221 B, decisió 131): una autorització registrada per error es desfà amb
+motiu mentre la persona no consti com a assistent. La desfà qui la podria registrar; la que porta
+les dades d'un representant, només AC5. La fila es buida i queda sense data, com si no hi fos.
 """
 
 from django.core.exceptions import ValidationError
@@ -37,17 +41,20 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.invitations import MIN_AGE
-from apps.core import audit
+from apps.core import audit, guest_links
+from apps.core.models import GuestLink
 from apps.core.normalization import normalize_email
 from apps.core.persons import AgeBand, age_band, age_on
 from apps.members import services as members
 
 from . import permissions
-from .models import Enrolment, EnrolmentGuardian
+from .models import Attendance, Enrolment, EnrolmentGuardian
 
 RECORDED = "activities.guardian.recorded"
 CHANGED = "activities.guardian.changed"
 AUTHORISED = "activities.guardian.authorised"
+UNDONE = "activities.guardian.undone"
+LINK_ACTOR = audit.system("activities.guardian_undone")
 FIELDS = ("name", "email", "phone")
 REQUIRED = _lazy(
     "Cal el nom, el correu i el telèfon del pare, la mare o el tutor legal i la seva autorització "
@@ -73,9 +80,13 @@ def missing(enrolment, now=None) -> bool:
     return needed(enrolment.person, now) and not found.exists()
 
 
+def authorised(enrolment) -> bool:
+    return getattr(getattr(enrolment, "guardian", None), "authorised_at", None) is not None
+
+
 def unauthorised(enrolment) -> bool:
     minor = age_band(enrolment.person, enrolment.activity.starts_on) == AgeBand.MINOR
-    return minor and not hasattr(enrolment, "guardian")
+    return minor and not authorised(enrolment)
 
 
 def can_authorise(by, activity) -> bool:
@@ -95,8 +106,52 @@ def authorise(enrolment, *, by, request=None) -> None:
     row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
     if row.status not in Enrolment.LIVE or not unauthorised(row) or needed(row.person):
         raise ValidationError(_("Aquesta inscripció no necessita que hi registris l'autorització."))
-    EnrolmentGuardian.objects.create(enrolment=row, authorised_at=timezone.now(), recorded_by=by)
+    EnrolmentGuardian.objects.update_or_create(
+        enrolment=row, defaults={"authorised_at": timezone.now(), "recorded_by": by}
+    )
     audit.record(AUTHORISED, actor=by, target=row, request=request)
+
+
+def attended(enrolment) -> bool:
+    return Attendance.objects.filter(enrolment=enrolment, present=True).exists()
+
+
+def can_undo(by, enrolment) -> bool:
+    if enrolment.guardian.email or needed(enrolment.person):
+        return permissions.can(by, permissions.ENROL_IN_PERSON, enrolment.activity)
+    return can_authorise(by, enrolment.activity)
+
+
+@transaction.atomic
+def undo(enrolment, *, reason, by, request=None) -> None:
+    """P-1221 B: treu l'autorització i, si n'hi ha, les dades del representant. El que hi havia va
+    al registre amb el motiu. L'enllaç per pagar que tenia el representant deixa de funcionar;
+    en registrar-ne un altre, `guests.record_guardian` n'envia un de nou."""
+    # Amb la inscripció bloquejada, com `attendance.mark`: no es pot marcar «Hi és» alhora.
+    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
+    if row.status not in Enrolment.LIVE or not authorised(row):
+        raise ValidationError(_("Aquesta inscripció no té cap autorització per desfer."))
+    if not can_undo(by, row):
+        raise Http404
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Escriu el motiu per desfer l'autorització."))
+    if attended(row):
+        raise ValidationError(
+            _("Aquesta persona ja consta com a assistent: l'autorització no es pot desfer.")
+        )
+    guardian = row.guardian
+    changes = {"authorised_at": (guardian.authorised_at, None)}
+    changes |= {name: (getattr(guardian, name), "") for name in FIELDS}
+    audit.record_changes(
+        UNDONE, actor=by, target=guardian, changes=changes, reason=reason, request=request
+    )
+    if guardian.email and row.charge_id:
+        for link in GuestLink.objects.filter(charge=row.charge_id, replaced_by=None):
+            guest_links.revoke(link, by=LINK_ACTOR, request=request)
+    for name, (_old, new) in changes.items():
+        setattr(guardian, name, new)
+    guardian.save(update_fields=list(changes))
 
 
 def latest(person):
@@ -125,7 +180,7 @@ def save(enrolment, data, *, by, request=None) -> EnrolmentGuardian:
     substitueix, `privacy.audit_targets`)."""
     fields = clean(data)
     row = EnrolmentGuardian.objects.select_for_update().filter(enrolment=enrolment).first()
-    created = row is None
+    created = row is None or row.authorised_at is None  # nova, o desfeta i tornada a registrar
     row = row or EnrolmentGuardian(enrolment=enrolment)
     changes = {name: (getattr(row, name), value) for name, value in fields.items()}
     if not created and all(old == new for old, new in changes.values()):

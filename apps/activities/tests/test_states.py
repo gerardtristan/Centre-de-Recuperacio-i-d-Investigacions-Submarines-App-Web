@@ -166,6 +166,8 @@ def test_rn_m02_02_every_step_from_every_state(manager, kind, status, step):
     call, target, sources = STEPS[step]
     activity = make(kind, manager, status)
     if status in sources:
+        if step == "publish" and kind == COURSE:  # RN-M02-62: una sessió amb instructor
+            a_session(activity, manager, 14).instructors.add(manager.person)
         call(activity, manager)
         assert activity.status == stored(activity) == target
         last = status_changes(activity)[-1]

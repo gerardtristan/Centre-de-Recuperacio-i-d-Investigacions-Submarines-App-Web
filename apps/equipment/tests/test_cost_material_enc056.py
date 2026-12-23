@@ -11,11 +11,11 @@ from django.urls import reverse
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import duplicate, material_cost, services
 from apps.activities.models import Activity, OutingType
-from apps.activities.tests.helpers import STARTS, an_open_outing, outing_type
+from apps.activities.tests.helpers import STARTS, a_place, an_open_outing, outing_type
 from apps.core.models import AuditEntry, Charge, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import typical
-from apps.equipment.models import EquipmentType, UsageRate
+from apps.equipment import places, typical
+from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -147,14 +147,14 @@ def test_the_page_says_it_and_recalculates_with_the_old_value_in_the_log(
     client, charges = login_as(manager, AREA_ADMIN), Charge.objects.count()
     page = shown(client, changed)
     assert NOTICE in page and BUTTON in page
-    assert "El cost previst és 4,50 € i, amb el material d'ara, seria 7,00 €." in page
+    assert "El cost previst és 4,50 € i ara seria 7,00 €." in page
     assert client.post(detail(changed), {"recalcula": "700"}).status_code == 303
     after = fresh(changed)
     assert (after.material_cost_cents, after.standard_material_cost_cents) == (700, 700)
     assert (after.material_cost_note, after.material_cost_outdated) == ("", False)
     entry = AuditEntry.objects.filter(action=material_cost.MATERIAL_COST_CHANGED).latest("pk")
     assert (entry.old_value, entry.new_value, entry.actor_account) == (450, 700, manager)
-    assert entry.reason == "Recalculat amb el material d'ara"
+    assert entry.reason == "Recalculat amb el material, les dates i el lloc d'ara"
     assert NOTICE not in shown(client, changed) and Charge.objects.count() == charges
 
 
@@ -187,6 +187,49 @@ def test_a_finished_activity_is_not_recalculated(changed, manager):
         material_cost.recalculate(changed, 700, by=manager)
 
 
+# --- Les dates o el lloc (P-1231 B, decisió 131) --------------------------------------------------
+
+MOVED = "Les dates o el lloc de l'activitat han canviat."
+
+
+def test_p1231_longer_dates_move_the_cost_and_the_page_says_why(login_as, outing, manager):
+    services.update_activity(outing, by=manager, title="Un altre títol")
+    assert not fresh(outing).material_cost_moved
+    services.update_activity(outing, by=manager, ends_on=STARTS + datetime.timedelta(days=1))
+    after = fresh(outing)
+    assert (after.material_cost_cents, after.material_cost_outdated) == (500, False)
+    assert material_cost.new_cost(after) == 1000  # dos dies de jaquet
+    client = login_as(manager, AREA_ADMIN)
+    page = shown(client, outing)
+    assert MOVED in page and NOTICE not in page and BUTTON in page
+    assert client.post(detail(outing), {"recalcula": "1000"}).status_code == 303
+    after = fresh(outing)
+    assert (after.material_cost_cents, after.material_cost_moved) == (1000, False)
+    assert MOVED not in shown(client, outing)
+
+
+def test_p1231_another_place_has_another_centre_and_another_rate(outing, manager, keeper):
+    place, centre = a_place(manager), DiveCentre.objects.create(name="Centre inventat")
+    places.set_usual_centre(place, centre, by=manager)
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=kind("Jaquet"), cost_cents=800,
+        member_price_cents=900, valid_from=datetime.date(2020, 1, 1), note="Inventada",
+        created_by=keeper,
+    )  # fmt: skip
+    services.update_activity(outing, by=manager, place=place)
+    assert fresh(outing).material_cost_moved
+    assert material_cost.new_cost(fresh(outing)) == 800
+
+
+def test_p1231_other_dates_with_the_same_cost_say_nothing(outing, manager):
+    """Encara que el cost s'hagi corregit a mà: les dates noves no el mouen."""
+    material_cost.set_material_cost(outing, 650, by=manager, note="Pactat (inventat)")
+    day = STARTS + datetime.timedelta(days=7)
+    services.update_activity(outing, by=manager, starts_on=day, ends_on=day)
+    assert not fresh(outing).material_cost_moved
+    assert material_cost.new_cost(fresh(outing)) is None
+
+
 # --- RN-M02-44: la còpia torna a calcular el cost -------------------------------------------------
 
 
@@ -195,7 +238,7 @@ def test_a_copy_costs_what_its_own_material_costs(changed, manager):
     material_cost.set_material_cost(changed, 450, by=manager, note="Oferta (inventada)")
     material_cost.mark_outdated([changed.pk])
     before = Activity.objects.values().get(pk=changed.pk)
-    assert a_copy(changed, manager) == (700, 700, "", False)
+    assert a_copy(changed, manager) == (700, 700, "", False, False)
     assert Activity.objects.values().get(pk=changed.pk) == before
 
 
@@ -205,4 +248,4 @@ def test_a_copy_that_follows_the_template_costs_what_the_template_costs(outing, 
     typical.set_template_line(kind("Ploms"), 3, by=keeper, outing_type=outing_type())
     before = fresh(original)
     assert (before.material_cost_cents, before.material_cost_outdated) == (0, True)
-    assert a_copy(original, manager) == (300, 300, "", False)
+    assert a_copy(original, manager) == (300, 300, "", False, False)

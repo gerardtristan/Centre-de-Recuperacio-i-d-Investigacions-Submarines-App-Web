@@ -106,8 +106,8 @@
       <h3>{% translate "Cost de material previst" %}</h3>
       <p class="text-2">{% translate "Per participant. És una previsió per al marge: no crea cap càrrec ni canvia el que paga ningú." %}</p>
       {% if material.new_cost %}
-        {# ENC-056 (P-1072 C; RN-M02-43): el material ha canviat des que es va calcular el cost. El botó, només amb AC23; obrir el desplegable i prémer-lo és la confirmació, i el servidor torna a comprovar la xifra. #}
-        <div class="avis avis-avis"><strong>{% translate "El material de l'activitat ha canviat." %}</strong> {% if material.cost %}{% blocktranslate with cost=material.cost new=material.new_cost %}El cost previst és {{ cost }} i, amb el material d'ara, seria {{ new }}.{% endblocktranslate %}{% else %}{% blocktranslate with new=material.new_cost %}No hi ha cap cost previst i, amb el material d'ara, seria {{ new }}.{% endblocktranslate %}{% endif %}</div>
+        {# ENC-056 (P-1072 C) i P-1231 B (RN-M02-43): el material, les dates o el lloc han canviat des que es va calcular el cost. El botó, només amb AC23; obrir el desplegable i prémer-lo és la confirmació, i el servidor torna a comprovar la xifra. #}
+        <div class="avis avis-avis">{% if activity.material_cost_outdated %}<strong>{% translate "El material de l'activitat ha canviat." %}</strong> {% endif %}{% if activity.material_cost_moved %}<strong>{% translate "Les dates o el lloc de l'activitat han canviat." %}</strong> {% endif %}{% if material.cost %}{% blocktranslate with cost=material.cost new=material.new_cost %}El cost previst és {{ cost }} i ara seria {{ new }}.{% endblocktranslate %}{% else %}{% blocktranslate with new=material.new_cost %}No hi ha cap cost previst i ara seria {{ new }}.{% endblocktranslate %}{% endif %}</div>
         {% if material.can_recalculate %}
           <details>
             <summary>{% translate "Recalcula el cost previst" %}</summary>
@@ -172,7 +172,8 @@
 
   <section aria-labelledby="sessions-titol">
     <h2 id="sessions-titol">{% translate "Sessions" %}</h2>
-    {% if blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Cada sessió en necessita un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
+    {% if missing_sessions %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: encara no té cap sessió." %}</strong> {% translate "Afegeix-n'hi almenys una, amb instructor. Pots desar el curs com a esborrany mentrestant." %}</div>
+    {% elif blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Cada sessió en necessita un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
     {% elif needs_instructor %}<div class="avis avis-avis" role="status"><strong>{% translate "Hi ha sessions sense instructor." %}</strong> {% translate "Posa-n'hi un abans que es facin." %}</div>{% endif %}
     {% if session_rows %}
       <table class="taula">
@@ -218,7 +219,7 @@
           </form>
         </details>
       {% endif %}{% endfor %}
-    {% else %}
+    {% elif not missing_sessions %}
       <p>{% translate "Encara no té cap sessió." %}</p>
     {% endif %}
     {% if schedule_editable %}

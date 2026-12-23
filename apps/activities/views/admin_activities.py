@@ -239,7 +239,7 @@ def _duplicate(request, activity):
 
 
 def _recalculate(request, activity):
-    """ENC-056 (P-1072 C; RN-M02-43): el cost previst amb el material d'ara. El servei comprova AC23
+    """ENC-056 (P-1072 C; RN-M02-43): el cost previst amb les dades d'ara. El servei comprova AC23
     i que la xifra sigui la que s'ha confirmat."""
     shown = request.POST["recalcula"]
     try:
@@ -380,7 +380,7 @@ def _detail(
         .values_list("pk", flat=True)
     )
     editable = states.is_editable(activity) and has_perm(request.user, MANAGE, write=True)
-    # RN-M02-62 (R18-04): un curs en esborrany no es publica si una sessió no té instructor
+    # RN-M02-62: un curs en esborrany no es publica sense cap sessió ni si una no té instructor
     unassigned = (
         list(states.sessions_missing_instructor(activity).values_list("pk", flat=True))
         if activity.status == S.DRAFT
@@ -408,6 +408,7 @@ def _detail(
         "needs_instructor": bool(without_instructor),
         "first_unassigned": unassigned[0] if unassigned and editable else None,
         "blocks_publish": bool(unassigned),
+        "missing_sessions": activity.status == S.DRAFT and states.missing_sessions(activity),
         "blocks": activity.programme_blocks.select_related("place"),
         "specialities": [entry.name for entry in activity.required_specialities.all()],
         "any_speciality": activity.specialities_rule == SpecialitiesRule.ANY,

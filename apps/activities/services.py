@@ -41,7 +41,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit, business_settings
 from apps.core.models import Department, Person
 
-from . import catalogue, material_cost, permissions, states
+from . import catalogue, extensions, material_cost, permissions, states
 from .models import (
     Activity,
     CertificationLevel,
@@ -438,11 +438,15 @@ def update_activity(
     price_changed = any(name in changes for name in (*PRICE_FIELDS, *STANDARD_FIELDS))
     if price_changed:
         _require_note(merged)
+    moved = bool({"starts_on", "ends_on", "place"} & set(changes))
+    cost_before = extensions.standard_material_cost(locked) if moved else None
     for name in changes:
         setattr(locked, name, fields[name])
         setattr(activity, name, fields[name])
+    if moved and extensions.standard_material_cost(locked) != cost_before:  # RN-M02-43 (P-1231 B)
+        locked.material_cost_moved = activity.material_cost_moved = True
     if changes:
-        locked.save(update_fields=[*changes, "updated_at"])
+        locked.save(update_fields=[*changes, "material_cost_moved", "updated_at"])
         audit.record_changes(
             ACTIVITY_UPDATED,
             actor=by,

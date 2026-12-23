@@ -10,6 +10,8 @@ fila amb només les accions que el compte pot fer ara:
   inscripció és d'abans i no en té, o el corregeix.
 - **Autorització** de la resta de menors (AC5 o el responsable de l'activitat; ENC-054, P-1053 B,
   RN-M02-69): registra que el club la té. Fins llavors no es pot marcar com a assistent.
+- **Desfés l'autorització** (P-1221 B, decisió 131): qui la pot registrar, amb motiu, mentre la
+  persona no consti com a assistent.
 
 Sense cap acció possible, «no trobat». Els serveis (`waitlist`, `deadlines`, `cancellation`)
 tornen a comprovar el permís, l'estat i les regles, i deixen el registre amb el valor anterior.
@@ -37,7 +39,7 @@ from . import see_other
 S = Enrolment.Status
 PAGE = "administration:activity_participants"
 MOVE, OFFER, ACCEPT, DECLINE, CANCEL = "mou", "ofereix", "accepta", "rebutja", "cancella"
-GUARDIAN, AUTHORISE = "representant", "autoritza"
+GUARDIAN, AUTHORISE, UNDO = "representant", "autoritza", "desfes"
 DONE = {
     MOVE: gettext_lazy("Posició desada. Queda al registre amb l'anterior."),
     OFFER: gettext_lazy("Plaça oferta. La persona rep el correu amb el termini per acceptar-la."),
@@ -46,6 +48,7 @@ DONE = {
     CANCEL: gettext_lazy("Inscripció cancel·lada. Queda al registre amb el motiu."),
     GUARDIAN: gettext_lazy("Representant desat. Els correus de la inscripció li arribaran."),
     AUTHORISE: gettext_lazy("Autorització registrada. Ja es pot marcar com a assistent."),
+    UNDO: gettext_lazy("Autorització desfeta. Queda al registre amb el motiu."),
 }
 
 
@@ -72,6 +75,13 @@ def actions(user, activity, row, now=None) -> set[str]:
         and guardians.can_authorise(user, activity)
     ):
         found.add(AUTHORISE)
+    if (
+        row.status in Enrolment.LIVE
+        and guardians.authorised(row)
+        and guardians.can_undo(user, row)
+        and not guardians.attended(row)
+    ):
+        found.add(UNDO)
     return found
 
 
@@ -104,6 +114,8 @@ def _do(action, row, request, form):
         if not AuthorisationForm(data).is_valid():
             raise ValidationError(_("Marca que el club té l'autorització."))
         guardians.authorise(row, by=by, request=request)
+    elif action == UNDO:
+        guardians.undo(row, reason=reason, by=by, request=request)
     else:
         cancellation.cancel_enrolment(row, by=by, reason=reason, request=request)
 

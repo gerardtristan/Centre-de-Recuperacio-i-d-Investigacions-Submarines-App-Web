@@ -59,14 +59,14 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 5. Prem «Desa l'activitat». Queda en «Esborrany»: encara no la veu ningú de fora.
 6. **Curs:** a la fitxa de l'activitat, obre «Afegeix una sessió», tria la classe (teoria, piscina o mar), les hores, el lloc i els instructors, i prem «Afegeix la sessió». Marca «És una pràctica que s'avalua» si toca.
 7. **Sortida:** a «Programa del dia», afegeix cada bloc (trobada, immersió, tornada…) amb «Afegeix el bloc».
-8. Prem «Publica». Un curs amb una sessió sense instructor no es pot publicar.
+8. Prem «Publica». Un curs necessita almenys una sessió, i cada sessió un instructor; si no, la fitxa diu què falta i es queda en esborrany.
 
 **Els altres passos** són a l'apartat «Estat de l'activitat» de la fitxa:
 - «Tanca les inscripcions» i «Reobre les inscripcions» (amb una data límit nova, si cal). Quan arriba la data límit, es tanquen soles.
 - «Marca-la com a feta», quan ja s'ha fet. Després, «Què falta per tancar» diu què queda pendent abans que el tresorer la tanqui.
 - «Cancel·la l'activitat…», amb el motiu.
 
-**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu (si el material de l'activitat canvia, surt un avís amb el cost d'ara i «Recalcula el cost previst»); «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
+**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu (si el material, les dates o el lloc canvien i el cost ja no és el mateix, surt un avís amb el cost d'ara i «Recalcula el cost previst»); «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
 
 **Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 
@@ -82,9 +82,9 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 2. La plataforma demana el representant (pare, mare o tutor legal): nom i cognoms, correu, telèfon i l'autorització. Omple-ho i torna a prémer «Inscriu el convidat».
 3. Tots els correus de la inscripció van al representant. No demanis cap document ni cap dada de salut.
 
-Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l i prem «Desa el representant». Mentre falta, no rep cap correu ni cap plaça de la llista d'espera.
+Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l i prem «Desa el representant». Mentre falta, no rep cap correu ni cap plaça de la llista d'espera. Un representant registrat per error es treu a la mateixa pantalla amb «Desfés l'autorització» i el motiu.
 
-**La resta de menors** (de 14 a 17 anys, i els socis de menys de 14) s'inscriuen com tothom. A «Participants» i a «Passar llista» hi surt «Falta l'autorització». Quan el club tingui l'autorització del pare, la mare o el tutor legal, obre «Gestiona», marca la casella i prem «Registra l'autorització». Ho fa qui inscriu al taulell o el responsable de l'activitat. Mentre falta, no es pot marcar «Hi és» a la llista. No demanis cap dada de salut i no pugis cap document.
+**La resta de menors** (de 14 a 17 anys, i els socis de menys de 14) s'inscriuen com tothom. A «Participants» i a «Passar llista» hi surt «Falta l'autorització». Quan el club tingui l'autorització del pare, la mare o el tutor legal, obre «Gestiona», marca la casella i prem «Registra l'autorització». Ho fa qui inscriu al taulell o el responsable de l'activitat. Mentre falta, no es pot marcar «Hi és» a la llista. Si l'has registrat per error, torna a «Gestiona», escriu el motiu i prem «Desfés l'autorització»; quan la persona ja consta com a assistent, no es pot. No demanis cap dada de salut i no pugis cap document.
 
 **Què passa després d'inscriure's**
 - Si hi ha plaça i l'activitat es paga, queda **pendent de pagament** durant el termini de l'activitat (d'inici, 72 hores). Si no paga a temps, caduca i la plaça s'ofereix a la llista d'espera.

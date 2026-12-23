@@ -302,6 +302,7 @@ ACTION_LABELS = {
     "activities.guardian.authorised": _("Autorització del representant d'un menor registrada"),
     "activities.guardian.changed": _("Representant d'un convidat menor canviat"),
     "activities.guardian.recorded": _("Representant d'un convidat menor apuntat"),
+    "activities.guardian.undone": _("Autorització del representant d'un menor desfeta"),
     "activities.incident.added": _("Incidència apuntada"),
     "activities.message.sent": _("Missatge als participants enviat"),
     "activities.out_of_scope": _("Accés denegat a una activitat"),
