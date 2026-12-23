@@ -76,6 +76,15 @@ def on_activity_saved(sender, instance, created, raw=False, **kwargs) -> None:
         copy_from_template(instance)
 
 
+def on_activity_changing(sender, instance, raw=False, update_fields=None, **kwargs) -> None:
+    """RN-M02-43: sense llista pròpia, un altre tipus de sortida és una altra plantilla. Abans de
+    desar-lo, la base de dades encara té l'anterior. En un curs, la fitxa no canvia mai."""
+    if raw or "outing_type" not in (update_fields or ()):
+        return
+    if lines_for(instance) != lines_for(Activity.objects.get(pk=instance.pk)):
+        material_cost.mark_outdated([instance.pk])
+
+
 def on_activity_duplicated(sender, original, copy, **kwargs) -> None:
     copy_from_original(original, copy)
 
