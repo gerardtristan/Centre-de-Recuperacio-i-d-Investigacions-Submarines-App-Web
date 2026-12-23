@@ -7,6 +7,7 @@ import datetime
 import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import enrolment, notifications, services, sessions
@@ -167,6 +168,16 @@ def test_rn_m02_18_a_session_change_goes_to_the_same_people(manager):
     course = with_people(an_open_course(manager))
     session = a_session(manager, course, course.starts_on)
     sessions.update_session(session, by=manager, place=a_place(manager))
+    assert sorted(changes().values_list("to_address", flat=True)) == TOLD
+
+
+def test_rn_m02_18_a_new_session_tells_them_too(manager):
+    course = with_people(an_open_course(manager))
+    start = timezone.make_aware(datetime.datetime.combine(course.starts_on, T(9)))
+    sessions.add_session(
+        course, by=manager, kind="pool", place=a_place(manager),
+        starts_at=start, ends_at=start + DAY / 12,
+    )  # fmt: skip
     assert sorted(changes().values_list("to_address", flat=True)) == TOLD
 
 

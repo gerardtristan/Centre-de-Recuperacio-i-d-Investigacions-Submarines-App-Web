@@ -12,8 +12,8 @@ de llocs, RN-M02-38 i CA-M02-47).
   és una funció («cap d'immersió»), mai un nom ni dades de contacte. El lloc del bloc és opcional:
   buit vol dir el de l'activitat.
 - Un lloc desactivat no es tria per a res nou (RN-M02-38); el que ja el té el conserva.
-- **Avís als inscrits** (RN-M02-18): un per desat, si canvia l'horari o el lloc d'una sessió, si se
-  cancel·la o si canvia el programa.
+- **Avís als inscrits** (RN-M02-18): un per desat, si s'afegeix una sessió, si en canvia
+  l'horari o el lloc, si se cancel·la o si canvia el programa.
 - **Permís:** AC7 amb edició; sense, «no trobat».
 
 El pla no limita les sessions als cursos ni el programa a les sortides (CA-M02-04 parla d'una
@@ -202,6 +202,7 @@ def add_session(
         },
         request=request,
     )
+    notifications.notify_activity_change(locked)  # RN-M02-18
     return session
 
 
