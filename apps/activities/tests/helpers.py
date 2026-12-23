@@ -218,4 +218,9 @@ def an_open_outing(manager, **fields):
 
 
 def an_open_course(manager, entry=None, **fields):
-    return opened(manager, a_course(manager, entry, **fields))
+    """Curs obert i encara sense sessions: cada prova hi posa les seves. Publicar-lo pel servei en
+    demanaria una (RN-M02-62), i això es prova a part."""
+    course = a_course(manager, entry, **fields)
+    Activity.objects.filter(pk=course.pk).update(status=S.OPEN, published_at=PUBLISHED)
+    course.refresh_from_db()
+    return course

@@ -171,8 +171,7 @@ def create(*, treasurer, secretary, admin, password) -> dict:
         return settlements.record_settlement(settings.PAYMENTS_PROVIDER, data, by=system)
 
     card = list(card)
-    reconciled = settle("LIQ-PROVA-001", card[:3])
-    settlements.confirm(reconciled, by=treasurer)
+    reconciled = settle("LIQ-PROVA-001", card[:3])  # es concilia més avall, amb la seva línia
     settle("LIQ-PROVA-002", card[3:5])
     settle("LIQ-PROVA-003", card[5:6], [SettlementLine("PROVA-DESCONEGUDA", 4000)])
 
@@ -194,7 +193,6 @@ def create(*, treasurer, secretary, admin, password) -> dict:
         _csv(
             today,
             [
-                (6, f"ABONAMENT LIQUIDACIO TPV {reconciled.external_id}", reconciled.net_cents),
                 (5, f"TRANSF {references.transfer_reference(paid)} QUOTA", paid.amount_cents),
                 (
                     4,
@@ -203,6 +201,7 @@ def create(*, treasurer, secretary, admin, password) -> dict:
                 ),
                 (3, "TRANSF D'UNA ALTRA ENTITAT (PROVA)", 4500),
                 (2, "COMISSIO MANTENIMENT COMPTE (PROVA)", -300),
+                (0, f"ABONAMENT LIQUIDACIO TPV {reconciled.external_id}", reconciled.net_cents),
             ],
         ),
         treasurer,
@@ -214,6 +213,7 @@ def create(*, treasurer, secretary, admin, password) -> dict:
     )
     reconciliation.refresh()
     reconciliation.confirm(_line(csv_batch, references.transfer_reference(paid)), by=treasurer)
+    settlements.confirm_line(_line(csv_batch, reconciled.external_id), reconciled.pk, by=treasurer)
     reason = "Transferència d'una altra entitat que no és nostra (dada de prova)."
     reconciliation.exclude(_line(csv_batch, "ALTRA ENTITAT"), reason=reason, by=treasurer)
 

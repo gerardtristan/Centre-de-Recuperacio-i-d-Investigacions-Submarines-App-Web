@@ -77,7 +77,6 @@ ADMIN_ROUTES = {
     "administration:treasury_settlements": {"GET": {r(T1)}},
     # P10, a més, si el càrrec és una quota (test_manual_payment).
     "administration:treasury_manual_payment": {"GET": {w(M14)}, "POST": {w(M14)}},
-    "administration:treasury_settlement_confirm": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:treasury_confirm_settlement_line": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:payments_list": {"GET": {r(B6)}},
     "administration:payments_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # T-M05b-16b
@@ -246,7 +245,7 @@ SERVICE_CHECKS = {
         M14,
         lambda by: services.record_manual_payment(None, account=None, reason="x", by=by),
     ),
-    settlements.confirm: (T4, lambda by: settlements.confirm(None, by=by)),
+    settlements.confirm: (T4, lambda by: settlements.confirm(None, by=by, statement_line=None)),
     settlements.confirm_line: (T4, lambda by: settlements.confirm_line(None, 0, by=by)),
     settlements.close_review: (T10, lambda by: settlements.close_review(None, note="x", by=by)),
     reconciliation.confirm: (T4, lambda by: reconciliation.confirm(None, by=by)),
@@ -256,7 +255,7 @@ SERVICE_CHECKS = {
         T8,
         lambda by: reconciliation.undo_exclusion(None, reason="x", by=by),
     ),
-    reconciliation.match: (T4, lambda by: reconciliation.match(None, [], by=by)),
+    reconciliation.match: (T4, lambda by: reconciliation.match(None, [], reason="x", by=by)),
     reconciliation.check_match: (T4, lambda by: reconciliation.check_match(None, [], by=by)),
     reconciliation.match_movements: (
         T4,

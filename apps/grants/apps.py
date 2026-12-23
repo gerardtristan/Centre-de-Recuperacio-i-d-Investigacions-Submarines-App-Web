@@ -38,10 +38,11 @@ class GrantsConfig(AppConfig):
         for kind in documents.FILE_KINDS:
             files.register_access_check(kind, justification.sees_document)
 
-        # RN-M09-31: el proveïdor d'un ajut obert no perd el nom ni el NIF.
+        # RN-M09-31: el proveïdor d'un ajut obert no perd el nom ni el NIF, i després el termini
+        # compta des que l'ajut es tanca o es denega.
         from apps.expenses import retention
 
-        retention.register_hold(justification.needs_supplier)
+        retention.register_hold(justification.supplier_term)
 
         # ENC-021: l'exportació i l'esborrat RGPD dels ajuts (P-1044 A, decisió 128).
         from apps.core import privacy as core_privacy

@@ -5,8 +5,9 @@ cada cobrament (CA-T04.4); `confirm` apunta comissions i traspàs en casar el ne
 format real és [A verificar: P-45 punt 9]: `SettlementData` és la forma de la 04, i l'adaptador
 de cada proveïdor (092) hi tradueix el seu. Una remesa SEPA (RN-T24, CA-T16.1) és una
 liquidació del trànsit «Remeses SEPA» que el 05b registra i confirma amb la línia de l'abonament
-(`confirm(..., statement_line=...)`). La línia del banc pel net d'una liquidació del proveïdor
-la proposa `reconciliation.refresh` i el tresorer la confirma amb `confirm_line` (T-M04-13b).
+(`confirm`). La línia del banc pel net d'una liquidació del proveïdor la proposa
+`reconciliation.refresh` i el tresorer la confirma amb `confirm_line` (T-M04-13b). Sense la línia
+del banc no se'n confirma cap (P-366, 131): fins que arriba, el net és al compte de trànsit.
 `close_review` tanca amb una nota una liquidació «a revisar» (T-M04-14c; P-390, resposta B).
 """
 
@@ -137,25 +138,14 @@ def split(total: int, amounts: list[int]) -> list[int]:
 
 
 @transaction.atomic
-def confirm(settlement: ProviderSettlement, *, by, statement_line=None) -> ProviderSettlement:
+def confirm(settlement: ProviderSettlement, *, by, statement_line) -> ProviderSettlement:
     """Confirma una liquidació rebuda (P-M04-F, pas 4; CA-T11.1): la comissió de cada cobrament
     al seu departament (`record_fee`; si ja n'hi ha una d'un altre import, es rebutja tot, P-116)
     i el traspàs del net del trànsit del proveïdor al banc, en dues potes enllaçades. Tot o res.
-    La crida la conciliació, amb T4 (RN-T16). Amb `statement_line` (la línia de l'abonament, del
-    mateix import que el net), la línia queda conciliada amb els càrrecs de la liquidació."""
+    La crida la conciliació, amb T4 (RN-T16). `statement_line`, la línia de l'abonament, del
+    mateix import que el net, queda conciliada amb els càrrecs de la liquidació."""
     if not has_perm(by, RECONCILE, write=True):
         raise Http404
-    if statement_line is None:
-        reconciliation.refresh()  # també agafa el pany
-        if StatementLineState.objects.filter(
-            status=StatementLineState.Status.PROPOSED, proposed_settlement=settlement
-        ).exists():  # sense la línia, quedaria òrfena (revisió de la #212, punt 2)
-            raise SettlementRejected(
-                _(
-                    "Aquesta liquidació està proposada a una línia de l'extracte: "
-                    "confirma-la des de Conciliació."
-                )
-            )
     settlement = ProviderSettlement.objects.select_for_update().get(pk=settlement.pk)
     if settlement.status != Status.RECEIVED:
         raise SettlementRejected(_("Només es confirma una liquidació rebuda i sense problemes."))
@@ -177,8 +167,7 @@ def confirm(settlement: ProviderSettlement, *, by, statement_line=None) -> Provi
         by=by,
         settlement=settlement,
     )
-    if statement_line is not None:
-        _reconcile_line(statement_line, settlement, by)
+    _reconcile_line(statement_line, settlement, by)
     settlement.status = Status.RECONCILED
     settlement.save(update_fields=["status"])
     audit.record(
@@ -188,7 +177,7 @@ def confirm(settlement: ProviderSettlement, *, by, statement_line=None) -> Provi
         details={
             "net_cents": settlement.net_cents,
             "fees_cents": settlement.fees_cents,
-            **({"line": statement_line.pk} if statement_line is not None else {}),
+            "line": statement_line.pk,
         },
     )
     return settlement

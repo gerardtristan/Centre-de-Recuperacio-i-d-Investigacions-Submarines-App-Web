@@ -6,7 +6,7 @@
 
 ## 1. Pagaments i «a revisar»
 La pantalla **Pagaments i «a revisar»** (adreça `pagaments/` de l'administració; encara no és al menú) mostra:
-- **A revisar:** els pagaments que necessiten una persona, amb el motiu. Per exemple, una notificació del proveïdor que no quadra amb cap pagament, o una transferència conciliada sense rebut.
+- **A revisar:** els pagaments que necessiten una persona, amb el motiu. Per exemple, una notificació del proveïdor que no quadra amb cap pagament, o una transferència conciliada sense rebut (el rebut surt sol quan acaba la targeta o el Bizum que hi havia en curs).
 - **Tots els intents de pagament**, amb filtre per estat.
 
 **Targeta guardada.** Ara per ara, el cobrament automàtic és **apagat**: els socis poden guardar la targeta i triar-la, però no es cobra res fins que s'encengui (amb el proveïdor real). Quan s'encengui, cada dia a les 5 del matí la plataforma cobrarà amb la targeta guardada les quotes vençudes dels socis que l'han triada, una sola vegada per quota, i només les vençudes fa com a molt 7 dies (ajust; [P-302](../decisions/pendents.md)). Les més antigues no es cobren amb la targeta: el soci rep el correu per pagar-les des de la pantalla i surten a «a revisar», sense correu per a cadascuna. Sempre que una quota no es cobra amb la targeta, reps un correu amb la quota, el càrrec i el motiu, i si el motiu és del soci (el banc la denega, demana autenticació o la targeta ja no serveix), el soci rep el correu per pagar-la d'una altra manera. Si el soci espera una transferència, no es cobra la targeta. Els intents hi surten com a «Targeta guardada» i el pagament, com a «Targeta». Al nivell 1 no es cobra res. Tots els casos són a la [taula d'estats finals](../estat/M05b.md#estats-finals-targeta-guardada).

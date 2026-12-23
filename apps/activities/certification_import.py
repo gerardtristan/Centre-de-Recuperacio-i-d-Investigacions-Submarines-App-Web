@@ -218,7 +218,7 @@ def preview(data: bytes, *, by) -> Preview:
     people = _people(records_)
     held = set(
         DiverCertification.objects.filter(
-            person_id__in={pk for pk, _reason in people.values() if pk}
+            person_id__in={pk for pk, _reason in people.values() if pk}, rejected_at=None
         ).values_list("person_id", "level_id", "speciality_id")
     )
     have = {(p, "level", level) for p, level, _ in held}
@@ -282,7 +282,7 @@ def confirm(data: bytes, *, by, fingerprint: str, request=None) -> dict:
             target = {"level": levels, "speciality": specialities}[item.kind][item.target_id]
             # Amb les persones bloquejades: una altra importació simultània no la duplica.
             if DiverCertification.objects.filter(
-                person_id=item.person_id, **{item.kind: target}
+                person_id=item.person_id, rejected_at=None, **{item.kind: target}
             ).exists():
                 continue
             certification = records.load(

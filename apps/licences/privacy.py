@@ -11,7 +11,10 @@ la 00 no importa el mòdul.
   passen a un text neutre, perquè una cancel·lada ha de tenir motiu (restricció de la base de
   dades). El càrrec i el cobrament no es toquen: la 00 en bloqueja la identitat abans
   (`locked_data.lock`). Les entrades del registre de les llicències passen a la referència
-  (`audit_targets`).
+  (`audit_targets`); de les del càrrec, només el motiu, que és el de la cancel·lació
+  (`audit_reasons`).
+- **No s'esborra** mentre té una llicència pagada o tramitada que la federació encara no ha emès
+  (`blockers`; P-1041 A, decisió 131): la federació necessita la identitat per emetre-la.
 """
 
 from django.utils.translation import gettext as _
@@ -19,6 +22,8 @@ from django.utils.translation import gettext as _
 from apps.core.privacy import note
 
 from .models import Licence, LicenceRefundProposal
+
+NOT_ISSUED = (Licence.Status.PAID, Licence.Status.FILED)
 
 
 def _licences(person):
@@ -75,6 +80,22 @@ def admin_notes(person) -> list[dict]:
 def audit_targets(person) -> dict:
     ids = list(_licences(person).values_list("pk", flat=True))
     return {"licences.licence": ids} if ids else {}
+
+
+def audit_reasons(person) -> dict:
+    charged = _licences(person).filter(charge__isnull=False)
+    return {"core.charge": list(charged.values_list("charge_id", flat=True))}
+
+
+def blockers(person) -> list[str]:
+    if not _licences(person).filter(status__in=NOT_ISSUED).exists():
+        return []
+    return [
+        _(
+            "Té una llicència pagada o tramitada que la federació encara no ha emès: l'esborrat "
+            "no es pot aprovar fins que s'emeti o es cancel·li."
+        )
+    ]
 
 
 def anonymise(person, *, by, request=None) -> None:

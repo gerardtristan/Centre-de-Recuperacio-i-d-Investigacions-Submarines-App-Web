@@ -11,6 +11,8 @@ AC23).
 - **Si el material canvia després** (P-1072 C, decisió 130), el cost no es mou sol. El 03 ho apunta
   amb `mark_outdated`; `new_cost` diu què costaria ara, i la fitxa n'avisa. L'avís se'n va amb
   `recalculate` (AC23, amb la xifra que s'ha confirmat) o amb una correcció a mà.
+- **Si canvien les dates o el lloc** (P-1231 B, decisió 131) i això mou el cost estàndard, el mateix
+  avís i el mateix botó; ho apunta `services.update_activity` a `material_cost_moved`.
 """
 
 from django.core.exceptions import ValidationError
@@ -28,6 +30,7 @@ SAVED = (
     "standard_material_cost_cents",
     "material_cost_note",
     "material_cost_outdated",
+    "material_cost_moved",
 )
 
 
@@ -47,8 +50,10 @@ def mark_outdated(activity_ids) -> None:
 
 
 def new_cost(activity) -> int | None:
-    """El cost que sortiria ara, si el material ha canviat i no és el que hi ha; si no, `None`."""
-    if not activity.material_cost_outdated or not states.is_editable(activity):
+    """El cost que sortiria ara, si el material, les dates o el lloc han canviat i no és el que hi
+    ha; si no, `None`."""
+    outdated = activity.material_cost_outdated or activity.material_cost_moved
+    if not outdated or not states.is_editable(activity):
         return None
     cost = extensions.standard_material_cost(activity)
     return None if cost == activity.material_cost_cents else cost
@@ -56,7 +61,7 @@ def new_cost(activity) -> int | None:
 
 @transaction.atomic
 def recalculate(activity, confirmed, *, by, request=None) -> Activity:
-    """El cost previst i l'estàndard passen a ser els del material d'ara. `confirmed` és la xifra
+    """El cost previst i l'estàndard passen a ser els d'ara. `confirmed` és la xifra
     que ha vist qui ho confirma: si mentrestant ha canviat, no es desa res."""
     permissions.require(by, permissions.MATERIAL_COST, activity, request=request)
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
@@ -64,7 +69,7 @@ def recalculate(activity, confirmed, *, by, request=None) -> Activity:
     if cost is None or cost != confirmed:
         raise ValidationError(_("El cost ha tornat a canviar. Mira'l i torna-ho a provar."))
     locked.standard_material_cost_cents = cost
-    reason = _("Recalculat amb el material d'ara")
+    reason = _("Recalculat amb el material, les dates i el lloc d'ara")
     return _save(activity, locked, cost, "", reason, by=by, request=request)
 
 
@@ -87,7 +92,7 @@ def set_material_cost(activity, cents, *, by, note="", request=None) -> Activity
 def _save(activity, locked, cents, note, reason, *, by, request) -> Activity:
     old = locked.material_cost_cents
     locked.material_cost_cents, locked.material_cost_note = cents, note
-    locked.material_cost_outdated = False
+    locked.material_cost_outdated = locked.material_cost_moved = False
     locked.save(update_fields=[*SAVED, "updated_at"])
     audit.record(
         MATERIAL_COST_CHANGED,

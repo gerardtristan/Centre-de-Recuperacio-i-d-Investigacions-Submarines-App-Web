@@ -8,8 +8,10 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.activities import catalogue
+from apps.activities.certification_records import ENABLED_KEY
 from apps.activities.models import CertificationAgency, DiverCertification
 from apps.activities.tests.helpers import a_member
+from apps.core.models import Setting
 from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
@@ -80,3 +82,47 @@ def test_the_secretary_verifies_and_loads_by_hand(page, live_server, transaction
     expect(page.get_by_text("Titulació carregada i verificada.")).to_be_visible()
     assert all(c.is_verified for c in DiverCertification.objects.all())
     review("titulacions-persona-verificades")
+
+
+def test_reject_withdraw_and_turn_off(page, live_server, transactional_db, review):
+    """P-1117 C (ENC-075): la secretaria en rebutja una amb motiu; la sòcia el veu, en retira una
+    altra i, amb l'ajust apagat, ja no en pot declarar cap."""
+    levels = two_levels()
+    account = a_member("Sòcia")
+    account.set_password(PASSWORD)
+    account.save()
+    for level in levels:
+        DiverCertification.objects.create(
+            person=account.person, level=level, agency=level.agency, source="declared",
+            issued_on="2019-01-01",
+        )  # fmt: skip
+    login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
+    page.goto(
+        f"{live_server.url}"
+        f"{reverse('administration:person_certifications', args=[account.person_id])}"
+    )
+    page.locator("summary", has_text="Rebutja… Open Water (inventat)").click()
+    page.get_by_label("Motiu del rebuig").first.fill("El carnet és d'un altre nivell (inventat).")
+    review("titulacions-persona-rebutja")
+    page.get_by_role("button", name="Rebutja la titulació").first.click()
+    expect(page.get_by_text("Titulació rebutjada.")).to_be_visible()
+    expect(page.get_by_role("table")).to_contain_text("El carnet és d'un altre nivell")
+    review("titulacions-persona-rebutjada")
+    page.context.clear_cookies()
+
+    page.goto(f"{live_server.url}/entrar/")
+    page.get_by_label("Correu electrònic").fill(account.login)
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    page.get_by_role("button", name="Entrar").click()
+    mine = f"{live_server.url}{reverse('activities:my_certifications')}"
+    page.goto(mine)
+    expect(page.get_by_role("table")).to_contain_text("El carnet és d'un altre nivell")
+    page.locator("summary", has_text="Retira… Advanced (inventat)").click()
+    review("meves-titulacions-retira")
+    page.get_by_role("button", name="Sí, retira-la").click()
+    expect(page.get_by_text("Titulació retirada.")).to_be_visible()
+    expect(page.get_by_role("table")).not_to_contain_text("Advanced (inventat)")
+    Setting.objects.filter(key=ENABLED_KEY).update(initial_value=False)
+    page.goto(mine)
+    expect(page.get_by_role("heading", name="Declara una titulació")).to_have_count(0)
+    review("meves-titulacions-apagat")

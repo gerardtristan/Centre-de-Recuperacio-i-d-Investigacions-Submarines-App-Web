@@ -433,11 +433,17 @@ def confirm_view(request, line_id):
 @require_POST
 def undo_view(request, reconciliation_id):
     found = get_object_or_404(Reconciliation, pk=reconciliation_id)
-    done = _("Conciliació desfeta: els càrrecs tornen a estar pendents i l'ingrés s'ha compensat.")
+    done = _(
+        "Conciliació desfeta: els càrrecs tornen a estar pendents i l'ingrés s'ha compensat. "
+        "La línia queda «a revisar»."
+    )
     if found.settlement and found.settlement.source != found.settlement.Source.REMITTANCE:
-        done = _("Conciliació desfeta: la liquidació torna a «rebuda» i el traspàs s'ha compensat.")
+        done = _(
+            "Conciliació desfeta: la liquidació torna a «rebuda» i el traspàs s'ha compensat. "
+            "La línia queda «a revisar»."
+        )
     elif found.matched_movements.exists():  # T-M04-12f (P-394)
-        done = _("Conciliació desfeta: la línia torna a «pendent». Els moviments no es toquen.")
+        done = _("Conciliació desfeta: la línia queda «a revisar». Els moviments no es toquen.")
     return _back_to_reconciliation(
         request,
         lambda: reconciliation.undo(found, reason=request.POST.get("motiu", ""), by=request.user),
@@ -519,7 +525,8 @@ def match_view(request, line_id):
         return _page(request, "treasury/match.html", context)
     try:
         if request.POST.get("confirma"):
-            reconciliation.match(line, ids, by=request.user)
+            reason = request.POST.get("motiu", "")
+            reconciliation.match(line, ids, reason=reason, by=request.user)
             messages.success(
                 request, _("Línia casada: els càrrecs consten com a pagats i l'ingrés és al banc.")
             )

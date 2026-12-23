@@ -271,13 +271,18 @@ ACTION_LABELS = {
     "activities.certification.import_undone": _("Importació de titulacions desfeta"),
     "activities.certification.imported": _("Importació de titulacions confirmada"),
     "activities.certification.loaded": _("Titulació carregada"),
+    "activities.certification.rejected": _("Titulació declarada rebutjada"),
     "activities.certification.verified": _("Titulació verificada"),
+    "activities.certification.withdrawn": _("Titulació declarada retirada per la persona"),
     "activities.enrolment.confirmed": _("Inscripció confirmada"),
     "activities.enrolment.created": _("Inscripció creada"),
     "activities.enrolment.leave_requested": _("Baixa d'una inscripció demanada"),
     "activities.enrolment.paid_not_confirmed": _("Inscripció pagada que no s'ha confirmat"),
     "activities.enrolment.requirements_accepted": _(
         "Inscripció acceptada sense tots els requisits"
+    ),
+    "activities.enrolment.requirements_rechecked": _(
+        "Requisits d'una inscripció tornats a mirar perquè ja no hi ha una titulació"
     ),
     "activities.enrolment.status_changed": _("Estat d'una inscripció canviat"),
     "activities.environment.results_recorded": _("Resultats ambientals apuntats"),
@@ -302,6 +307,7 @@ ACTION_LABELS = {
     "activities.guardian.authorised": _("Autorització del representant d'un menor registrada"),
     "activities.guardian.changed": _("Representant d'un convidat menor canviat"),
     "activities.guardian.recorded": _("Representant d'un convidat menor apuntat"),
+    "activities.guardian.undone": _("Autorització del representant d'un menor desfeta"),
     "activities.incident.added": _("Incidència apuntada"),
     "activities.message.sent": _("Missatge als participants enviat"),
     "activities.out_of_scope": _("Accés denegat a una activitat"),

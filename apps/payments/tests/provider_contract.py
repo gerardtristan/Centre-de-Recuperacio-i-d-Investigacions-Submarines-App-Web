@@ -50,7 +50,10 @@ class ProviderContract:
     def test_same_idempotency_key_gives_the_same_order(self, provider):
         key = uuid4()
         first = self.order(provider, key=key)
-        assert self.order(provider, key=key).external_id == first.external_id
+        again = self.order(provider, key=key)
+        assert again.external_id == first.external_id
+        if provider.capabilities().resume_order:  # P-83: s'hi pot tornar
+            assert again.pay_url == first.pay_url
         assert self.order(provider).external_id != first.external_id
 
     @pytest.mark.parametrize("method", ["transfer", "direct_debit", "saved_card", ""])

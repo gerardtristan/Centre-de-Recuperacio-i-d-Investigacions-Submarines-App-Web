@@ -11,8 +11,10 @@ entrada per camp que canvia). L'actor pot ser:
 Les entrades es creen dins de la transacció de l'acció: si l'acció es desfà, l'entrada també.
 Cap secret als valors (RN-52): els noms de camp i de detall que en semblen es rebutgen.
 
-Única modificació permesa (RN-89, decisió 028): en un esborrat RGPD, `substitute_identity`
-substitueix el que identifica la persona per la seva referència.
+Les úniques modificacions permeses, que limita la base de dades: en un esborrat RGPD,
+`substitute_identity` substitueix el que identifica la persona per la seva referència (RN-89,
+decisió 028); i passat el termini legal, `substitute_third_party` fa el mateix amb el nom i el NIF
+d'un proveïdor (P-1210 A, decisió 131).
 """
 
 from collections.abc import Mapping
@@ -214,13 +216,15 @@ def record_changes(
     )
 
 
-# --- Esborrat RGPD: única excepció a «només s'hi afegeixen files» (RN-51, RN-89; 028) --------
+# --- Les excepcions a «només s'hi afegeixen files»: l'esborrat RGPD (RN-51, RN-89; 028) i el
+# termini legal d'un proveïdor (RN-M09-31; 131) ------------------------------------------------
 
 _SUBSTITUTION_SETTING = "cris.rgpd_anonymise"
+_THIRD_PARTY_SETTING = "cris.third_party_destroy"
 
 
 @contextmanager
-def identity_substitution():
+def identity_substitution(setting=_SUBSTITUTION_SETTING):
     """Obre, només dins de la transacció en curs, l'excepció dels disparadors que protegeixen el
     registre d'activitat (core/0019) i l'historial dels socis (members/0018).
 
@@ -232,17 +236,19 @@ def identity_substitution():
     if not connection.in_atomic_block:
         raise RuntimeError("La substitució de la identitat només es fa dins d'una transacció.")
     with connection.cursor() as cursor:
-        cursor.execute("SELECT set_config(%s, 'on', true)", [_SUBSTITUTION_SETTING])
+        cursor.execute("SELECT set_config(%s, 'on', true)", [setting])
     yield
     with connection.cursor() as cursor:
-        cursor.execute("SELECT set_config(%s, 'off', true)", [_SUBSTITUTION_SETTING])
+        cursor.execute("SELECT set_config(%s, 'off', true)", [setting])
 
 
 def last_entry_id() -> int:
     return AuditEntry.objects.aggregate(last=Max("id"))["last"] or 0
 
 
-def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> int:
+def substitute_identity(
+    person, targets: Mapping[str, Any], *, up_to: int, reasons: Mapping[str, Any] | None = None
+) -> int:
     """Substitueix pel `anonymous_ref` de la persona el que la identifica a les entrades
     anteriors a l'esborrat (`id <= up_to`), sense tocar-ne l'acció, la data ni l'objecte
     (CA-19.4). Torna quantes entrades ha tocat.
@@ -254,16 +260,23 @@ def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> in
       anterior, el valor nou i el motiu (text lliure) passen a ser la referència, i
       l'adreça IP es buida si l'actor era anònim (un intent d'entrada al seu compte).
     - Les entrades de càrrecs, pagaments i quotes no són a `targets`: queden bloquejades amb el
-      registre econòmic (028, punt 2) i no porten cap dada personal pròpia.
+      registre econòmic (028, punt 2) i no porten cap dada personal pròpia, tret del motiu.
+    - Sobre els objectes de `reasons` (mateixa forma: registres que es conserven bloquejats), només
+      el motiu passa a ser la referència; els valors, l'estat o l'import, es queden (131).
 
     Les entrades que escriu el mateix esborrat (baixa, revocació, desactivació) són posteriors a
     `up_to`: només porten estats i motius fixos, i es conserven com a prova del que s'ha fet."""
     if person.status != Person.Status.ANONYMISED or not person.anonymous_ref:
         raise ValueError("La persona encara no està anonimitzada.")
     ref = person.anonymous_ref
-    own = Q(pk__in=[])
-    for label, ids in targets.items():
-        own |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
+
+    def on(objects):
+        match = Q(pk__in=[])
+        for label, ids in objects.items():
+            match |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
+        return match
+
+    own = on(targets)
     # Sense el gestor del model, que rebutja `update`: l'excepció la decideix el disparador.
     entries = QuerySet(AuditEntry).filter(id__lte=up_to)
     touched = set()
@@ -277,5 +290,25 @@ def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> in
         apply(entries.filter(acted, ip_address__isnull=False), ip_address=None)
         apply(entries.filter(own, old_value__isnull=False), old_value=ref)
         apply(entries.filter(own, new_value__isnull=False), new_value=ref)
-        apply(entries.filter(own).exclude(reason=""), reason=ref)
+        apply(entries.filter(own | on(reasons or {})).exclude(reason=""), reason=ref)
     return len(touched)
+
+
+def substitute_third_party(target, ref: str, fields=("name", "tax_id")) -> int:
+    """Substitueix per `ref` el nom i el NIF d'un tercer a les entrades sobre la seva fitxa: el
+    valor anterior, el nou i els detalls. Torna quantes entrades ha tocat.
+
+    La fitxa ja ha de portar la referència: el disparador (core/0119) ho comprova, i no deixa
+    canviar res més de l'entrada ni cap entrada d'un altre objecte."""
+    entries = QuerySet(AuditEntry).filter(**_target_fields(target))
+    touched = 0
+    with identity_substitution(_THIRD_PARTY_SETTING):
+        for entry in entries:
+            values = {}
+            if entry.field in fields:
+                values = {k: ref for k in ("old_value", "new_value") if getattr(entry, k)}
+            if known := {name: ref for name in fields if entry.details.get(name)}:
+                values["details"] = {**entry.details, **known}
+            if values:
+                touched += entries.filter(pk=entry.pk).update(**values)
+    return touched

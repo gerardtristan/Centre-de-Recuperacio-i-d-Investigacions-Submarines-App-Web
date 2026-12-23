@@ -431,7 +431,7 @@ def test_treasury_screens_on_the_desktop(page, live_server, transactional_db, se
     payer = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     collected(payer, 9000, "REF-A")
     collected(payer, 3500, "REF-B")
-    record_it()  # LIQ-001, rebuda: es pot confirmar
+    record_it()  # LIQ-001, rebuda: es confirma amb la seva línia del banc
     collected(payer, 5000, "REF-C")
     doubt = record_it(data(SettlementLine("REF-C", 4000), external_id="LIQ-DUBTE"))
     treasurer = make_admin("tresoreria.escriptori", "treasurer")
@@ -465,8 +465,10 @@ def test_treasury_screens_on_the_desktop(page, live_server, transactional_db, se
     assert_form_layout(page, errata=True)
     shoot_screen(page, folder, "tancar-liquidacio")
 
-    page.goto(f"{base}{reverse('administration:treasury_settlements')}")
-    page.get_by_role("link", name="Confirma…").click()
+    # P-366 (131): només es confirma des de la conciliació, amb la seva línia del banc.
+    (line,) = lines(treasurer, (12380, "ABONAMENT PROVEIDOR LIQ-001"))
+    confirm = reverse("administration:treasury_confirm_settlement_line", args=[line.pk])
+    page.goto(f"{base}{confirm}")
     assert_header(page)
     shoot_screen(page, folder, "confirma-liquidacio")
 
@@ -631,6 +633,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     expect(panel.get_by_text("Confirma el casament")).to_be_visible()
     expect(panel.get_by_role("heading", name="Casa la línia a mà")).to_be_focused()
     shoot_screen(page, folder, "conciliacio-panell-confirma")
+    panel.get_by_label("Motiu per casar-la a mà").fill("Ho ha avisat per telèfon (prova)")
     panel.get_by_role("button", name="Sí, casa-la").click()
     expect(page.get_by_role("status")).to_contain_text("Línia casada")
     expect(title).to_have_text("Queden 2 línies per conciliar")

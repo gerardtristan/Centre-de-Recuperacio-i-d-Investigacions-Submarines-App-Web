@@ -536,6 +536,9 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
         "apps/grants/package.py",
+        "apps/grants/retention.py",
+        "apps/expenses/retention.py",
+        "templates/expenses/documents.html",
         "templates/grants/*",
     ),
     "test_despeses_ajut.py": (  # ENC-009 (a3)
@@ -641,6 +644,7 @@ MAP = {
         "apps/website/render.py",
         "templates/website/blocs/image.html",
         "templates/website/blocs/gallery.html",
+        "apps/website/pdf_clean.py",
     ),
     "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
         "apps/website/blocks.py",
@@ -1255,6 +1259,7 @@ MAP = {
         "apps/core/privacy.py",
         "apps/core/views/gdpr.py",
         "apps/members/privacy.py",
+        "apps/licences/privacy.py",
         "apps/accounts/privacy.py",
         "templates/core/gdpr_*.html",
         "templates/members/personal_erase.html",

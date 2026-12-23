@@ -476,6 +476,9 @@ class Activity(models.Model):
     material_cost_outdated = models.BooleanField(
         _("el material ha canviat des que es va calcular el cost"), default=False
     )
+    material_cost_moved = models.BooleanField(  # P-1231 B: `services.update_activity`
+        _("les dates o el lloc han canviat des que es va calcular el cost"), default=False
+    )
     open_to_non_members = models.BooleanField(_("oberta a no socis"), default=False)
     required_level = models.CharField(_("titulació mínima"), max_length=60, blank=True)
     # Requisits de l'addenda de la 058 (RN-M02-27 i 28): `required_level` queda com a text
@@ -746,7 +749,9 @@ class DiverCertification(models.Model):
 
     - `source`: `club_course` (un curs del club), `declared` (ho diu la persona) o `imported`.
     - Verificada: `verified_by` i `verified_at` informats. En mode de bloqueig només compten les
-      verificades i les del club (RN-M02-30)."""
+      verificades i les del club (RN-M02-30).
+    - Rebutjada (P-1117 C, decisió 131): una declarada que la secretaria no accepta. La persona la
+      veu amb el motiu i no compta mai per a cap requisit (`certifications.of` no la torna)."""
 
     class Source(models.TextChoices):
         CLUB_COURSE = "club_course", _("Curs del club")
@@ -814,6 +819,13 @@ class DiverCertification(models.Model):
         "core.ImportBatch", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("lot d'importació"),
     )  # fmt: skip
+    # RN-M02-66 (P-1117 C). El motiu és text lliure, sense dades de salut (RN-M02-17).
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("rebutjada per"),
+    )  # fmt: skip
+    rejected_at = models.DateTimeField(_("rebutjada el"), null=True, blank=True)
+    rejection_reason = models.TextField(_("motiu del rebuig"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -835,6 +847,14 @@ class DiverCertification(models.Model):
                 | Q(verified_by__isnull=False, verified_at__isnull=False),
                 name="divercert_verified_by_and_at_together",
             ),
+            models.CheckConstraint(
+                condition=Q(rejected_by__isnull=True, rejected_at__isnull=True, rejection_reason="")
+                | (
+                    Q(rejected_by__isnull=False, rejected_at__isnull=False, verified_by=None)
+                    & ~Q(rejection_reason="")
+                ),
+                name="divercert_rejected_with_reason",
+            ),
         ]
 
     def __str__(self):
@@ -843,6 +863,16 @@ class DiverCertification(models.Model):
     @property
     def is_verified(self) -> bool:
         return self.verified_by_id is not None
+
+    @property
+    def is_rejected(self) -> bool:
+        return self.rejected_by_id is not None
+
+    @property
+    def is_undecided(self) -> bool:
+        """Declarada, i la secretaria encara no l'ha verificat ni rebutjat (RN-M02-66)."""
+        declared = self.source == self.Source.DECLARED
+        return declared and not self.is_verified and not self.is_rejected
 
 
 class EnvironmentalResult(models.Model):
@@ -1224,7 +1254,9 @@ class EnrolmentGuardian(models.Model):
     """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
     l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
     document ni cap dada de salut. Els camps són buits després de l'esborrat RGPD i en la resta de
-    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69)."""
+    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69). Desfeta
+    (`guardians.undo`; P-1221 B), la fila es queda buida i sense data: l'esborrat RGPD hi troba el
+    que en diu el registre d'activitat."""
 
     enrolment = models.OneToOneField(
         Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")
@@ -1232,7 +1264,7 @@ class EnrolmentGuardian(models.Model):
     name = models.CharField(_("nom i cognoms del representant"), max_length=200, blank=True)
     email = models.EmailField(_("correu del representant"), blank=True)
     phone = models.CharField(_("telèfon del representant"), max_length=30, blank=True)
-    authorised_at = models.DateTimeField(_("autorització registrada el"))
+    authorised_at = models.DateTimeField(_("autorització registrada el"), null=True, blank=True)
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
         verbose_name=_("registrada per"),

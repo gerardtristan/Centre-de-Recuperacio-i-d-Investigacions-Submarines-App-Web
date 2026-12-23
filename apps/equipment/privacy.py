@@ -7,7 +7,8 @@ comuna des de `EquipmentConfig.ready`; la 00 no importa el mòdul.
 - **Anonimització:** les necessitats i les assignacions es queden, lligades a la inscripció de la
   persona ja anonimitzada: els costos de l'activitat no canvien (L-M03-07). La nota, text lliure,
   passa a un text neutre. El càrrec del lloguer no es toca: la 00 en bloqueja la identitat. Les
-  entrades del registre de les assignacions passen a la referència (`audit_targets`).
+  entrades del registre de les assignacions passen a la referència (`audit_targets`); de les del
+  càrrec del lloguer, només el motiu, que en anul·lar-lo es copia de la nota (`audit_reasons`).
 """
 
 from django.utils.translation import gettext as _
@@ -68,6 +69,11 @@ def admin_notes(person) -> list[dict]:
 def audit_targets(person) -> dict:
     ids = list(_assignments(person).values_list("pk", flat=True))
     return {"equipment.equipmentassignment": ids} if ids else {}
+
+
+def audit_reasons(person) -> dict:
+    rentals = _assignments(person).filter(charge__isnull=False)
+    return {"core.charge": list(rentals.values_list("charge_id", flat=True))}
 
 
 def anonymise(person, *, by, request=None) -> None:

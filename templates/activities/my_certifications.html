@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# T-M02-44c (RN-M02-50): «Les meves titulacions» a l'àrea personal. Només les de la persona del compte (el servidor filtra; cap identificador de persona a la URL). «Demana l'homologació» només per a una titulació d'una agència que no és la de destinació i sense cap homologació oberta; el servidor ho torna a comprovar. Cap foto ni dada d'altres persones. T-DX-224b (auditoria P1-6): l'etiqueta és «Titulacions», i l'estat buit porta a les activitats del club. #}
+{# T-M02-44c (RN-M02-50): «Les meves titulacions» a l'àrea personal. Només les de la persona del compte (el servidor filtra; cap identificador de persona a la URL). «Demana l'homologació» només per a una titulació d'una agència que no és la de destinació i sense cap homologació oberta; el servidor ho torna a comprovar. Cap foto ni dada d'altres persones. P-1117 C (RN-M02-66): «Retira…» només en una declaració que ningú no ha verificat ni rebutjat, plegat perquè no es desfà; una de rebutjada diu el motiu; amb l'ajust apagat, el formulari no hi surt. T-DX-224b (auditoria P1-6): l'etiqueta és «Titulacions», i l'estat buit porta a les activitats del club. #}
 {% block title %}{% translate "Les meves titulacions" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -18,6 +18,7 @@
         <th scope="col">{% translate "Any" %}</th>
         <th scope="col">{% translate "Origen" %}</th>
         <th scope="col">{% translate "Homologació" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
     </thead>
     <tbody>
@@ -27,7 +28,8 @@
           <th scope="row" class="cel-nom">{{ cert.level|default:cert.speciality }}{% if cert.number %} <span class="text-2">({{ cert.number }})</span>{% endif %}</th>
           <td data-etiqueta="{% translate 'Agència' %}">{{ cert.agency|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Any' %}">{{ cert.issued_on|date:"Y"|default:"—" }}</td>
-          <td data-etiqueta="{% translate 'Origen' %}">{% if row.pending %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de verificar" %}</span>{% else %}{{ row.origin }}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Origen' %}">
+            {% if cert.is_rejected %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Rebutjada" %}</span> <span class="text-2">{{ cert.rejection_reason }}</span>{% elif row.pending %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de verificar" %}</span>{% else %}{{ row.origin }}{% endif %}</td>
           <td data-etiqueta="{% translate 'Homologació' %}">
             {% if filing %}{% if filing.status == "requested" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ filing.get_status_display }}</span>{% elif filing.status == "filed" %}<span class="estat estat-info"><span aria-hidden="true">→</span> {{ filing.get_status_display }}</span>{% elif filing.status == "done" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ filing.get_status_display }}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ filing.get_status_display }}</span>{% endif %}{% if filing.status == "rejected" and filing.reason %} <span class="text-2">{{ filing.reason }}</span>{% endif %}{% endif %}
             {% if row.can_request %}
@@ -39,14 +41,28 @@
             {% elif not filing %}—{% endif %}
             {% if row.can_photo %}<p><a href="{% url 'activities:my_certification_photo' cert.pk %}">{% translate "Foto del carnet" %}<span class="visualment-amagat">: {{ cert.level|default:cert.speciality }}</span></a></p>{% endif %}
           </td>
+          <td class="cel-accions">{% if row.can_withdraw %}
+            <div class="accions">
+              <details class="altes-rebuig">
+                <summary class="boto boto-petit">{% translate "Retira…" %}<span class="visualment-amagat"> {{ cert }}</span></summary>
+                <form class="formulari" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="accio" value="retira">
+                  <input type="hidden" name="titulacio" value="{{ cert.pk }}">
+                  <p>{% translate "S'esborra de la teva llista. Si estàs inscrit a una activitat que la demanava, conserves la plaça i el responsable veurà que et falta." %}</p>
+                  <div class="accions"><button class="boto" type="submit">{% translate "Sí, retira-la" %}<span class="visualment-amagat">: {{ cert }}</span></button></div>
+                </form>
+              </details>
+            </div>{% endif %}
+          </td>
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="5">{% translate "Encara no tens cap titulació apuntada al club." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les activitats" %}</a></td></tr>
+        <tr><td colspan="6">{% translate "Encara no tens cap titulació apuntada al club." %} <a href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les activitats" %}</a></td></tr>
       {% endfor %}
     </tbody>
   </table>
-  <form class="formulari" method="post" novalidate>
+  {% if form %}<form class="formulari" method="post" novalidate>
     {% csrf_token %}
     <h2>{% translate "Declara una titulació" %}</h2>
     <p class="text-2">{% translate "Diu quina titulació tens: la secretaria la comprovarà amb el carnet. Mentrestant queda «pendent de verificar» i, en les activitats que només accepten titulacions verificades, no compta. No cal pujar cap foto." %}</p>
@@ -54,5 +70,5 @@
     {% include "_errata.html" %}
     {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
     <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Declara la titulació" %}</button></div>
-  </form>
+  </form>{% else %}<p class="text-2">{% translate "Si en tens una que no hi surt, porta el carnet a la secretaria i l'apuntaran." %}</p>{% endif %}
 {% endblock %}

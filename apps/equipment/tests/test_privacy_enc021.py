@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.activities.models import Enrolment
 from apps.activities.tests.helpers import a_member, a_person
+from apps.core import charges
 from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -91,3 +92,22 @@ def test_non_member_assignment_is_kept_with_a_neutral_note(manager, keeper, admi
     core_privacy.anonymise_person(row.enrolment.person, by=administrator)
     assert EquipmentAssignment.objects.get(pk=row.pk).note == NEUTRAL
     assert section(row.enrolment.person)["necessitats"][0]["talla"] == "S"
+
+
+def test_enc063_the_reason_leaves_the_log_of_the_cancelled_rental_charge(
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+    administrator,  # noqa: F811
+):
+    """P-1138 B (decisió 131): en anul·lar el lloguer, el motiu es copia al càrrec."""
+    row = equipped(outing(manager), a_member().person, keeper, "M")
+    charge = charges.create_charge(
+        row.enrolment.person, kind="enrolment", amount_cents=500, concept="Lloguer inventat",
+        department=row.activity.department, origin="equipment", by=keeper,
+    )  # fmt: skip
+    EquipmentAssignment.objects.filter(pk=row.pk).update(charge=charge)
+    charges.cancel(charge, NOTE, by=keeper)
+
+    person = core_privacy.anonymise_person(row.enrolment.person, by=administrator)
+    entry = AuditEntry.objects.get(action="charges.status_changed", target_id=str(charge.pk))
+    assert (entry.new_value, entry.reason) == ("cancelled", person.anonymous_ref)

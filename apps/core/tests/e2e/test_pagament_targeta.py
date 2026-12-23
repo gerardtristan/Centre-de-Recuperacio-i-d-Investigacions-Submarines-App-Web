@@ -79,13 +79,23 @@ def test_ca_m05b_01_02_08_card_payment_screen_and_its_states(
     assert attempt.amount_cents == fee.charge.amount_cents
     capture("2-pagina-del-proveidor")
 
-    # P-83 (opció per defecte): torna sense pagar; l'intent continua en curs i no se n'obre cap.
+    # P-83 (opció B): torna sense pagar; l'intent continua en curs i no se n'obre cap altre.
     page.get_by_role("button", name="Torna sense pagar").click()
     expect(page).to_have_url(re.compile(r"\?tornada=ko$"))
     expect(page.get_by_text(CONFIRMING)).to_be_visible()
-    expect(page.get_by_text(re.compile("no en pots començar cap altre"))).to_be_visible()
+    expect(page.get_by_text(re.compile("és el mateix pagament"))).to_be_visible()
     expect(page.get_by_role("button", name="Paga amb targeta")).to_have_count(0)
     capture("3-en-curs-deixat-a-mitges")
+    again = page.get_by_role("button", name="Continua el pagament")
+    again.evaluate("boto => { boto.focus(); boto.dataset.vell = '1' }")
+    expect(page.locator("[data-vell]")).to_have_count(0, timeout=POLL)  # HTMX l'ha redibuixat
+    expect(again).to_be_focused()
+    again.click()
+    expect(page.get_by_role("heading", name="Pagament de proves")).to_be_visible()
+    order = PaymentAttempt.objects.get(charge=fee.charge).provider_order_id  # el mateix intent
+    assert order == attempt.provider_order_id
+    page.get_by_role("button", name="Torna sense pagar").click()
+    expect(page.get_by_text(CONFIRMING)).to_be_visible()
 
     # El proveïdor l'acaba com a fallit (T-M05b-05): HTMX ho mostra sense tornar a carregar.
     attempts.transition(attempt, PaymentAttempt.Status.FAILED, by=audit.system("proves"))

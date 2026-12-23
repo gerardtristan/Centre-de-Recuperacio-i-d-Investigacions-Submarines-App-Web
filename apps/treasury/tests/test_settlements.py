@@ -3,12 +3,14 @@ CA-T02.2, CA-T04.4, CA-T11.1 i CA-T11.2). Només dades inventades."""
 
 from dataclasses import replace
 from datetime import date
+from uuid import uuid4
 
 import pytest
 from django.conf import settings
 from django.db import DatabaseError, connection, transaction
 from django.http import Http404
 
+from apps.core import imports
 from apps.core.models import AuditEntry, Payment
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.treasury import services, settlements
@@ -62,6 +64,19 @@ def record_it(payload=None, provider=None):
     return settlements.record_settlement(
         provider or settings.PAYMENTS_PROVIDER, payload or data(), by=SYSTEM
     )
+
+
+def confirm(settlement, *, by):
+    """La confirma com la conciliació: amb una línia del banc pel net (P-366, 131)."""
+    batch = imports.open_confirmed(
+        "bank_statement", file_sha256=uuid4().hex * 2, by=by, counts={"new_count": 1}
+    )
+    row = {"row": 2, "result": "new", "value_date": settlement.settled_on, "balance_cents": None}
+    imports.add_lines(
+        batch, [{**row, "amount_cents": settlement.net_cents, "concept": "ABONAMENT (PROVA)"}]
+    )
+    line = imports.statement_lines(batch).get()
+    return settlements.confirm(settlement, by=by, statement_line=line)
 
 
 def transit_balance(transit):
@@ -196,7 +211,7 @@ class TestRecord:
 
 class TestConfirm:
     def test_ca_t11_1_fees_by_department_and_the_net_to_the_bank(self, two, transit, treasurer):
-        settlement = settlements.confirm(record_it(), by=treasurer)
+        settlement = confirm(record_it(), by=treasurer)
         assert settlement.status == Status.RECONCILED
         fees = {m.payment: m for m in Movement.objects.filter(kind=K.FEE)}
         assert (fees[two[0]].amount_cents, fees[two[1]].amount_cents) == (87, 33)
@@ -213,11 +228,11 @@ class TestConfirm:
 
     def test_ca_t02_2_the_transit_keeps_what_is_not_settled(self, two, person, transit, treasurer):
         collected(person, 4500, "REF-C")
-        settlements.confirm(record_it(), by=treasurer)
+        confirm(record_it(), by=treasurer)
         assert transit_balance(transit) == 4500
 
     def test_without_fees_only_the_transfer(self, two, treasurer):
-        settlements.confirm(record_it(data(fees=0)), by=treasurer)
+        confirm(record_it(data(fees=0)), by=treasurer)
         assert not Movement.objects.filter(kind=K.FEE).exists()
         assert Movement.objects.filter(kind=K.TRANSFER).count() == 2
 
@@ -225,21 +240,21 @@ class TestConfirm:
         settlement = record_it()
         for role in ("administrator", "secretary"):
             with pytest.raises(Http404):
-                settlements.confirm(settlement, by=make_admin(role))
+                settlements.confirm(settlement, by=make_admin(role), statement_line=None)
         assert ProviderSettlement.objects.get().status == Status.RECEIVED
 
     def test_only_a_received_settlement(self, two, treasurer):
-        settlement = settlements.confirm(record_it(), by=treasurer)
+        settlement = confirm(record_it(), by=treasurer)
         with pytest.raises(settlements.SettlementRejected):
-            settlements.confirm(settlement, by=treasurer)
+            confirm(settlement, by=treasurer)
         review = record_it(data(SettlementLine("REF-X", 100), fees=0, external_id="LIQ-002"))
         with pytest.raises(settlements.SettlementRejected):
-            settlements.confirm(review, by=treasurer)
+            confirm(review, by=treasurer)
 
     def test_p_116_a_different_fee_already_there_rolls_everything_back(self, two, treasurer):
         services.record_fee(two[0], 90, by=SYSTEM)
         with pytest.raises(services.FeeAlreadyRecorded):
-            settlements.confirm(record_it(), by=treasurer)
+            confirm(record_it(), by=treasurer)
         assert ProviderSettlement.objects.get().status == Status.RECEIVED
         assert not Movement.objects.filter(kind=K.TRANSFER).exists()
         assert Movement.objects.filter(kind=K.FEE).count() == 1
@@ -247,5 +262,5 @@ class TestConfirm:
     def test_without_a_single_bank_account_nothing_is_booked(self, two, treasurer):
         TreasuryAccount.objects.filter(kind="bank").update(active=False)
         with pytest.raises(settlements.SettlementRejected):
-            settlements.confirm(record_it(), by=treasurer)
+            confirm(record_it(), by=treasurer)
         assert not Movement.objects.filter(kind__in=[K.FEE, K.TRANSFER]).exists()

@@ -15,13 +15,16 @@ contingut i l'extensió hi ha de correspondre (`core.files.validate_upload`); Pi
 obrir la imatge com a aquest format i la torna a codificar, cosa que en treu l'EXIF, el GPS, els
 comentaris i qualsevol altra metadada (la rotació de l'EXIF s'aplica abans). Es desen també les
 mides en WebP (les fa el servidor, P-633 A) de `RENDITION_WIDTHS` més petites que l'original. El
-punt focal (`focal_x`, `focal_y`, en %) s'edita amb `update_details`. Els PDF no es tornen a
-codificar: la vista pública els serveix com a descàrrega. Com que un PDF pot portar el nom de
-qui l'ha fet (Author, Creator), la pujada de PDF és darrere de `website.pdf_uploads_enabled`,
-apagat fins a la P-691 (D2).
+punt focal (`focal_x`, `focal_y`, en %) s'edita amb `update_details`. D'un PDF se'n treuen les
+metadades (hi pot sortir el nom de qui l'ha fet), els adjunts i el JavaScript (`pdf_clean`, P-691 A
+de la decisió 131), i la vista pública el serveix com a descàrrega. La pujada de PDF continua
+darrere de `website.pdf_uploads_enabled`, apagat.
 """
 
 import io
+import logging
+import subprocess  # noqa: S404 (només executa `pdf_clean`, sense cap argument de fora)
+import sys
 import uuid
 import warnings
 
@@ -44,7 +47,10 @@ from apps.core.permissions import has_perm
 from apps.members import services as people
 
 from . import blocks as catalog
+from . import pdf_clean
 from .models import MediaAsset, NewsItem, Page, PageVersion, SharedBlockVersion, Tutorial
+
+logger = logging.getLogger(__name__)
 
 PERMISSION = "website.media"  # WP3
 ACTION_CHANGED = "website.media_changed"
@@ -57,7 +63,8 @@ WEB_IMAGE_TYPES = frozenset({"image/jpeg", "image/png"})
 UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_MB_KEY = "website.upload_max_mb"
-PDF_SWITCH = "website.pdf_uploads_enabled"  # P-691: apagat
+PDF_SWITCH = "website.pdf_uploads_enabled"  # apagat
+PDF_SECONDS = 20  # límit tècnic: menys que els 30 s de gunicorn, que tallaria la petició
 # P-41 (decisió 110): l'autor que es registra quan no se sap; el crèdit és «Foto: C.R.I.S.».
 UNKNOWN_AUTHOR = "website.unknown_author"
 MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0011`); llavors fora
@@ -67,6 +74,11 @@ DETAIL_FIELDS = (
     "shows_minors", "credit", "focal_x", "focal_y",
 )  # fmt: skip
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
+NOT_A_PDF = gettext_lazy("Aquest PDF està malmès o no es pot llegir. Torna'l a desar i prova-ho.")
+PDF_ENCRYPTED = gettext_lazy("Aquest PDF està protegit. Desa'n una còpia sense contrasenya.")
+PDF_TOO_COMPLEX = gettext_lazy(
+    "Aquest PDF costa massa de processar. Prova de dividir-lo o de desar-lo amb menys detall."
+)
 NOT_PUBLISHABLE = gettext_lazy(
     "Una foto no té autor, permís d'ús o text alternatiu, s'hi veuen persones sense el seu "
     "consentiment o menors d'edat, o és retirada."
@@ -139,7 +151,9 @@ def _store(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
         raise ValidationError(_("Ara mateix no es poden pujar PDF a la web."), code="type")
     uploaded.seek(0)
     data, renditions = uploaded.read(), {}
-    if content_type != PDF:
+    if content_type == PDF:
+        data = _clean_pdf(data)
+    else:
         data, renditions = _reencode(data, content_type)
     return _save(ContentFile(data), content_type, renditions, actor=actor, alt_text=alt_text,
                  shows_people=shows_people, **details)  # fmt: skip
@@ -187,6 +201,24 @@ def _check_size(uploaded) -> None:
         raise ValidationError(
             _("El fitxer supera la mida màxima de %(mb)s MB.") % {"mb": max_mb}, code="too_large"
         )
+
+
+def _clean_pdf(data: bytes) -> bytes:
+    """El PDF sense metadades, adjunts ni JavaScript (RN-M07-19), en un procés a part amb temps
+    màxim. Un que té contrasenya, que no es pot llegir o que costa massa es rebutja."""
+    try:
+        done = subprocess.run(  # noqa: S603 (ordre fixa; el PDF hi va per l'entrada estàndard)
+            [sys.executable, "-I", pdf_clean.__file__],
+            input=data, capture_output=True, timeout=PDF_SECONDS, check=False,
+        )  # fmt: skip
+    except subprocess.TimeoutExpired:
+        raise ValidationError(PDF_TOO_COMPLEX, code="too_complex") from None
+    if done.returncode == pdf_clean.ENCRYPTED_EXIT:
+        raise ValidationError(PDF_ENCRYPTED, code="encrypted")
+    if done.returncode or not done.stdout:
+        logger.warning("PDF de la web rebutjat: el procés ha acabat amb %s", done.returncode)
+        raise ValidationError(NOT_A_PDF, code="type")
+    return done.stdout
 
 
 def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:

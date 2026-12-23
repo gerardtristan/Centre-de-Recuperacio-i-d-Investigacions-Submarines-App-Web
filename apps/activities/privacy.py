@@ -19,7 +19,10 @@ fa classe** i les **activitats de què és responsable**.
   dia i si hi era). En anonimitzar, el motiu de la cancel·lació (text lliure, que pot dir alguna
   cosa de la persona) se substitueix per un text neutre; l'estat, el preu i l'assistència es
   queden. El motiu d'haver acceptat els requisits que faltaven (R18-08; també text lliure) segueix
-  el mateix camí: a l'exportació, i neutre en anonimitzar.
+  el mateix camí: a l'exportació, i neutre en anonimitzar. També els de la proposta de devolució,
+  la resolució d'un reforç, el resultat del curs i el rebuig d'una tramitació. Al registre
+  d'activitat, el motiu de tots passa a la referència (`audit_targets`; P-1138 B, decisió 131) i,
+  al càrrec de la inscripció, només el motiu, que és el mateix (`audit_reasons`).
 - **Fotos de què és autora** (T-M02-59; P-849, decisió 111, provisional): les fotos de les
   sortides lligades a la persona (`EnvironmentalPhoto.author_person`). A l'exportació, l'activitat,
   la data i si són publicables a la web, sense el fitxer. En anonimitzar, el crèdit passa a
@@ -37,6 +40,7 @@ fa classe** i les **activitats de què és responsable**.
   referència (`audit_targets`).
 """
 
+from django.db.models import Q
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
@@ -49,11 +53,14 @@ from .models import (
     Activity,
     Attendance,
     CertificationCardPhoto,
+    CertificationFiling,
+    CourseOutcome,
     DiverCertification,
     Enrolment,
     EnrolmentGuardian,
     EnvironmentalPhoto,
     PracticeAssessment,
+    RefundProposal,
     ReinforcementRequest,
     Session,
 )
@@ -80,6 +87,8 @@ def export(person) -> dict:
                 "data": c.issued_on,
                 "origen": c.get_source_display(),
                 "verificada": c.is_verified,
+                "rebutjada_el": c.rejected_at,
+                "motiu_del_rebuig": c.rejection_reason,
             }
             for c in _certifications(person)
         ],
@@ -201,8 +210,24 @@ def audit_targets(person) -> dict:
         "activities.divercertification": ids,
         "activities.environmentalphoto": list(photos),
         "activities.enrolmentguardian": list(guardians.values_list("pk", flat=True)),
+        # P-1138 B (decisió 131): els objectes amb un motiu escrit a mà sobre la persona.
+        "activities.enrolment": _pks(Enrolment, person=person),
+        "activities.refundproposal": _pks(RefundProposal, enrolment__person=person),
+        "activities.reinforcementrequest": _pks(ReinforcementRequest, enrolment__person=person),
+        "activities.courseoutcome": _pks(CourseOutcome, enrolment__person=person),
+        "activities.certificationfiling": _pks(CertificationFiling, person=person),
     }
     return {label: pks for label, pks in targets.items() if pks}
+
+
+def _pks(model, **match) -> list:
+    return list(model.objects.filter(**match).values_list("pk", flat=True))
+
+
+def audit_reasons(person) -> dict:
+    """El motiu de cancel·lar la inscripció també és al registre del càrrec que anul·la."""
+    paid = Enrolment.objects.filter(person=person, charge__isnull=False)
+    return {"core.charge": list(paid.values_list("charge_id", flat=True))}
 
 
 def describe(person) -> list[str]:
@@ -232,8 +257,8 @@ def describe(person) -> list[str]:
     if count := _certifications(person).count():
         lines.append(
             ngettext(
-                "Té %(count)s titulació: se n'esborrarà el número.",
-                "Té %(count)s titulacions: se n'esborrarà el número.",
+                "Té %(count)s titulació: se n'esborraran el número i el motiu si s'ha rebutjat.",
+                "Té %(count)s titulacions: se n'esborraran el número i el motiu si s'han rebutjat.",
                 count,
             )
             % {"count": count}
@@ -267,16 +292,22 @@ def anonymise(person, *, by, request=None) -> None:
     # T-M02-43 (RN-M02-54): les fotos dels carnets s'esborren al moment. La 00 fa caducar els
     # fitxers (`ERASABLE_KINDS`) a la mateixa transacció i els esborra en confirmar-la.
     CertificationCardPhoto.objects.filter(certification__person=person).delete()
-    # T-M02-16c: el motiu de la cancel·lació és text lliure; l'estat i el preu es queden. Una
-    # inscripció cancel·lada ha de tenir motiu (restricció de la base de dades): un text neutre.
-    Enrolment.objects.filter(person=person).exclude(cancelled_reason="").update(
-        cancelled_reason=_("Esborrat RGPD de la persona.")
-    )
-    # R18-08: el motiu d'haver acceptat els requisits que faltaven és text lliure; la restricció
-    # de la base de dades (acceptada = amb motiu) demana un text neutre. Qui i quan es queden.
-    Enrolment.objects.filter(person=person).exclude(requirements_accepted_reason="").update(
-        requirements_accepted_reason=_("Esborrat RGPD de la persona.")
-    )
+    # T-M02-16c, R18-08 i P-1138 B: els motius són text lliure. L'estat, el preu, qui i quan es
+    # queden. La base de dades demana un motiu (cancel·lada, acceptada, no apte, rebutjada): un
+    # text neutre.
+    neutral = _("Esborrat RGPD de la persona.")
+    own_photos = Q(author_person=person) | Q(people=person)
+    for rows, field in (
+        (Enrolment.objects.filter(person=person), "cancelled_reason"),
+        (Enrolment.objects.filter(person=person), "requirements_accepted_reason"),
+        (RefundProposal.objects.filter(enrolment__person=person), "reason"),
+        (RefundProposal.objects.filter(enrolment__person=person), "decision_reason"),
+        (ReinforcementRequest.objects.filter(enrolment__person=person), "decision_reason"),
+        (CourseOutcome.objects.filter(enrolment__person=person), "reason"),
+        (CertificationFiling.objects.filter(person=person), "reason"),
+        (EnvironmentalPhoto.objects.filter(own_photos), "retired_reason"),
+    ):
+        rows.exclude(**{field: ""}).update(**{field: neutral})
     # ENC-025: les dades del representant s'esborren; que hi va haver autorització, i quan, no.
     EnrolmentGuardian.objects.filter(enrolment__person=person).update(name="", email="", phone="")
     # T-M02-17: l'observació pot dir alguna cosa de la persona; el resultat es queda.
@@ -291,15 +322,18 @@ def anonymise(person, *, by, request=None) -> None:
         photo.author, photo.author_person = unknown, None
         photo.save(update_fields=["author", "author_person"])
         audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=photo, field="author",
-                     reason=_("Esborrat RGPD de la persona."),
+                     reason=neutral,
                      details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
     # ENC-024 (P-1050 B): les fotos amb menors on surt es retiren i en perden el lligam.
-    reason = _("Esborrat RGPD de la persona.")
-    environment_photos.retire_with_person(person, by=by, reason=reason, request=request)
+    environment_photos.retire_with_person(person, by=by, reason=neutral, request=request)
     for photo in EnvironmentalPhoto.objects.filter(people=person):
         photo.people.remove(person)
-        audit.record(PHOTO_PERSON_REMOVED, actor=by, target=photo, field="people", reason=reason,
+        audit.record(PHOTO_PERSON_REMOVED, actor=by, target=photo, field="people", reason=neutral,
                      details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
+    # RN-M02-66: el motiu del rebuig és text lliure; una rebutjada n'ha de tenir un.
+    _certifications(person).exclude(rejected_at=None).update(
+        rejection_reason=_("Esborrat RGPD de la persona.")
+    )
     for certification in _certifications(person).exclude(number=""):
         certification.number = ""
         certification.save(update_fields=["number"])
@@ -308,6 +342,6 @@ def anonymise(person, *, by, request=None) -> None:
             actor=by,
             target=certification,
             field="number",
-            reason=_("Esborrat RGPD de la persona."),
+            reason=neutral,
             request=request,
         )

@@ -226,19 +226,22 @@ def _payer(actor) -> tuple[object, dict]:
     return actor, {"started_by": actor}
 
 
-def _close_timed_out_bizum(charge: Charge) -> None:
-    """RN-M05b-04 i 07: un Bizum que la pantalla ja no espera només el tanca el proveïdor. Abans
-    d'obrir un intent nou, se li pregunta l'estat de l'ordre i s'aplica com fa la xarxa de
-    seguretat (`processing.settle`): caducada o denegada, l'intent es tanca i se'n pot obrir un
-    altre; pagada, el càrrec queda pagat; encara oberta, el nou s'espera (`AttemptInProgress`).
-    Fora de la transacció de `start_payment`, perquè el que es tanqui quedi fet encara que el nou
-    intent no es pugui obrir. Si el proveïdor no respon, no canvia res."""
+def _ask_about_open_order(charge: Charge, method: str) -> None:
+    """RN-M05b-04 i 07: l'ordre d'un Bizum que la pantalla ja no espera, o d'una targeta que es vol
+    reprendre (P-83), només la tanca el proveïdor. Abans d'obrir res, se li pregunta l'estat de
+    l'ordre i s'aplica com fa la xarxa de seguretat (`processing.settle`): caducada o denegada,
+    l'intent es tanca i se'n pot obrir un altre; pagada, el càrrec queda pagat; encara oberta, la
+    targeta es reprèn i el Bizum s'espera (`AttemptInProgress`). Fora de la transacció de
+    `start_payment`, perquè el que es tanqui quedi fet encara que el nou intent no es pugui obrir.
+    Si el proveïdor no respon, no canvia res."""
     attempt = (
-        PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS, method=BIZUM)
+        PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS)
         .exclude(provider_order_id="")
         .first()
     )
-    if attempt is None or not _timed_out(attempt):
+    if attempt is None or _card_under_review(attempt):
+        return
+    if not _timed_out(attempt) and not attempt.method == method == CARD:
         return
     try:
         provider = get_provider()
@@ -246,6 +249,16 @@ def _close_timed_out_bizum(charge: Charge) -> None:
             processing.settle(attempt, provider.get_order(attempt.provider_order_id))
     except Exception:
         logger.exception("No s'ha pogut consultar l'ordre de l'intent %s", attempt.pk)
+
+
+def _open_card(charge, provider, capabilities) -> PaymentAttempt | None:
+    """P-83 (B; decisió 131): l'intent amb targeta a mitges que es reprèn a la mateixa ordre, sense
+    intent ni ordre nous. Només si el proveïdor ho permet i l'import del càrrec no ha canviat."""
+    if not capabilities.resume_order:
+        return None
+    waiting = PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS, method=CARD)
+    waiting = waiting.filter(provider_code=provider.code, amount_cents=charge.amount_cents)
+    return waiting.exclude(provider_order_id="").first()
 
 
 def _in_progress(charge) -> bool:
@@ -271,6 +284,8 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
     `actor`: el compte que paga, actiu i de la persona del càrrec, o l'enllaç de convidat del
     càrrec mentre funciona (T-M05b-08).
 
+    Una targeta a mitges es reprèn: torna el mateix intent i la mateixa ordre (P-83).
+
     Errors: `MethodNotAllowed`, `NotOwnCharge` i `ChargeNotPayable`, `AttemptInProgress`
     (RN-M05b-04: el nou s'espera), `LiveChargesNotAllowed` i els altres `ProviderError`. Amb
     qualsevol error no en queda res: ni intent ni ordre que algú pugui pagar."""
@@ -280,7 +295,7 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
     if method not in attempts.SCREEN_METHODS:
         raise attempts.MethodNotAllowed(method)
     if _owns(actor, charge):
-        _close_timed_out_bizum(charge)
+        _ask_about_open_order(charge, method)
     with transaction.atomic():
         # El càrrec queda bloquejat fins al final: dues peticions alhora van una darrere l'altra
         # i, mentre es parla amb el proveïdor, ningú no pot pagar ni anul·lar el càrrec.
@@ -297,24 +312,32 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
         if not getattr(capabilities, method, False):
             raise attempts.MethodNotAllowed(method)
         _abandon_waiting_transfer(stored, by)
-        if _in_progress(stored):
-            raise attempts.AttemptInProgress
-        attempt = attempts.create_attempt(stored, method, **payer)
-        # Primer «en curs», que ocupa l'únic lloc del càrrec (índex únic), i després l'ordre:
-        # si l'índex atura l'intent, el proveïdor no arriba a rebre res.
-        attempt = attempts.transition(attempt, S.IN_PROGRESS, by=by)
+        resumed = _open_card(stored, provider, capabilities) if method == CARD else None
+        if resumed is None:
+            if _in_progress(stored):
+                raise attempts.AttemptInProgress
+            attempt = attempts.create_attempt(stored, method, **payer)
+            # Primer «en curs», que ocupa l'únic lloc del càrrec (índex únic), i després l'ordre:
+            # si l'índex atura l'intent, el proveïdor no arriba a rebre res.
+            attempt = attempts.transition(attempt, S.IN_PROGRESS, by=by)
+        else:
+            attempt = resumed
         guest = isinstance(actor, GuestLink)
         order = provider.create_order(
             stored, method, _urls(provider, stored, guest), attempt.idempotency_key
         )
-        attempt.provider_code = provider.code
-        attempt.provider_order_id = order.external_id
-        attempt.expires_at = order.expires_at
-        attempt.save(
-            update_fields=["provider_code", "provider_order_id", "expires_at", "updated_at"]
-        )
-        details = {"provider": provider.code, "order": order.external_id}
-        audit.record("payments.order_created", actor=by, target=attempt, details=details)
+        if resumed is None:
+            attempt.provider_code = provider.code
+            attempt.provider_order_id = order.external_id
+            attempt.expires_at = order.expires_at
+            attempt.save(
+                update_fields=["provider_code", "provider_order_id", "expires_at", "updated_at"]
+            )
+            details = {"provider": provider.code, "order": order.external_id}
+            audit.record("payments.order_created", actor=by, target=attempt, details=details)
+        elif order.external_id != attempt.provider_order_id:
+            # Mai dues ordres per pagar: sense la seva adreça, la nova no la pot pagar ningú.
+            raise ProviderError("El proveïdor no ha tornat la mateixa ordre.")
     return PaymentStart(
         attempt_id=attempt.pk,
         kind=IFRAME if capabilities.embedded_field else REDIRECT,

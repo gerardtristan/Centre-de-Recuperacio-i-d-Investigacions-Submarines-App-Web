@@ -14,7 +14,7 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.treasury import services, settlements
 from apps.treasury.models import CostCentre, Movement, StatementLineState, TreasuryAccount
 from apps.treasury.tests.test_record_income import SYSTEM, new_transit, paid, record
-from apps.treasury.tests.test_settlements import ON, collected, record_it
+from apps.treasury.tests.test_settlements import ON, collected, confirm, record_it
 
 pytestmark = pytest.mark.django_db
 K = Movement.Kind
@@ -159,7 +159,7 @@ def test_ca_t23_comissio_retorn_i_liquidacio_no_es_rebutgen_i_la_despesa_si(
 
     fee = services.record_fee(card.payment, 120, by=SYSTEM)
     returned = services.record_return(paid_and_recorded(person), by=SYSTEM)
-    settlements.confirm(settlement, by=treasurer)
+    confirm(settlement, by=treasurer)
 
     legs = Movement.objects.filter(kind=K.TRANSFER, settlement=settlement)
     for movement in (fee, returned, *legs):

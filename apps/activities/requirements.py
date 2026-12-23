@@ -85,6 +85,14 @@ class Result:
         """El que el responsable ha de veure marcat."""
         return tuple(check for check in self.checks if not check.met or check.flagged)
 
+    @property
+    def warning_text(self) -> str:
+        """El que es desa a `Enrolment.requirements_warning`: un requisit per línia."""
+        return "\n".join(
+            f"{check.label}. {check.detail}" if check.detail else check.label
+            for check in self.warnings
+        )
+
 
 def _level(activity, mode, held_rows) -> Check:
     minimum = activity.min_level

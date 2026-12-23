@@ -1,7 +1,8 @@
 """Tresoreria que mou diners, tercer tall de la T-M04-15: el tresorer fa un arqueig amb ajust,
-registra un traspàs de la caixa al banc, anul·la l'ajust amb motiu i confirma una liquidació del
-proveïdor. I anul·la una despesa, i dins un període tancat veu l'error (T-M04-15d). Tot en dos
-passos. Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
+registra un traspàs de la caixa al banc, anul·la l'ajust amb motiu i mira una liquidació del
+proveïdor (es confirma a la conciliació). I anul·la una despesa, i dins un període tancat veu
+l'error (T-M04-15d). Tot en dos passos. Pantalles a 1280, 390 i 320 px (clar i fosc). Només
+dades inventades."""
 
 import pytest
 from django.conf import settings
@@ -19,9 +20,7 @@ from .conftest import login_admin, make_admin
 pytestmark = pytest.mark.e2e
 
 
-def test_treasurer_counts_transfers_reverses_and_settles(
-    page, live_server, transactional_db, review
-):
+def test_treasurer_counts_transfers_and_reverses(page, live_server, transactional_db, review):
     new_transit(settings.PAYMENTS_PROVIDER, "Trànsit del proveïdor de prova")
     person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     collected(person, 9000, "REF-A")
@@ -65,9 +64,7 @@ def test_treasurer_counts_transfers_reverses_and_settles(
     page.goto(base + "liquidacions/")
     expect(page.get_by_text("LIQ-001")).to_be_visible()
     review("tresoreria-liquidacions")
-    page.get_by_role("link", name="Confirma…").click()
-    page.get_by_role("button", name="Sí, confirma-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Liquidació confirmada")
+    expect(page.get_by_role("row", name="LIQ-001")).to_contain_text("Espera la línia del banc")
 
 
 def test_treasurer_reverses_an_expense_and_meets_a_closed_period(

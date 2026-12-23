@@ -231,7 +231,7 @@
               <td data-etiqueta="{% translate 'Factura' %}">{{ row.item.expense.invoice_number|default:"—" }}, {{ row.item.expense.invoice_date|date:"d/m/Y" }}</td>
               <td data-etiqueta="{% translate 'Import imputat' %}"><span class="import">{{ row.amount }}</span></td>
               <td data-etiqueta="{% translate 'Estat' %}">{% if row.item.removed_at %}<span class="estat estat-avis"><span aria-hidden="true">✕</span> {% blocktranslate with day=row.item.removed_at|date:"d/m/Y" %}Donada de baixa el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>{% endif %}</td>
-              {% if can_open_documents %}<td data-etiqueta="{% translate 'Documents' %}">{% if row.files %}<div class="enllacos">{% for label, file in row.files %}<a href="{% url 'administration:private_file' file.pk %}">{{ label }}<span class="visualment-amagat"> · {{ row.item.expense.description }}</span></a>{% endfor %}</div>{% else %}—{% endif %}</td>{% endif %}
+              {% if can_open_documents %}<td data-etiqueta="{% translate 'Documents' %}">{% if row.files %}<div class="enllacos">{% for label, file in row.files %}<a href="{% url 'administration:private_file' file.pk %}">{{ label }}<span class="visualment-amagat"> · {{ row.item.expense.description }}</span></a>{% endfor %}</div>{% elif row.destroyed %}<span class="text-2">{% translate "Document destruït" %}</span>{% else %}—{% endif %}</td>{% endif %}
               {% if can_link %}
                 <td class="cel-accions">
                   {% if not row.item.removed_at %}

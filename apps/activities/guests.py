@@ -169,7 +169,7 @@ def record_guardian(enrolment, data, *, by, request=None) -> None:
     row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
     if row.status not in Enrolment.LIVE or not guardians.needed(row.person):
         raise ValidationError(_("Aquesta inscripció no necessita cap representant."))
-    before = mail.recipient_for(row.person)
+    before = "" if guardians.missing(row) else mail.recipient_for(row.person)
     guardians.save(row, data, by=by, request=request)
     if (
         row.status == Enrolment.Status.PENDING_PAYMENT

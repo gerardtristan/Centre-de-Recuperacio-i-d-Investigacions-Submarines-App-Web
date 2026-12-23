@@ -1,6 +1,6 @@
 {% extends base|default:"base_admin.html" %}
 {% load i18n %}
-{# T-M04-12e (P-M04-E, pas 3; LT2; RN-T17): casar a mà una línia pendent amb un o més càrrecs pendents. Cerca per referència o número de soci (els 20 més recents, cap IBAN; els que tenen un cobrament en curs o són a una altra proposta, sense casella), revisió amb la suma i confirmació. T4 al servidor en tots els passos; POST amb CSRF. Amagar l'enllaç no és cap control: el servei torna a comprovar el permís, l'estat, la suma i que cap càrrec sigui d'una altra proposta. #}
+{# T-M04-12e (P-M04-E, pas 3; LT2; RN-T17): casar a mà una línia pendent amb un o més càrrecs pendents. Cerca per referència o número de soci (els 20 més recents, cap IBAN; els que tenen un cobrament en curs o són a una altra proposta, sense casella), revisió amb la suma, motiu obligatori (P-337, 131) i confirmació. T4 al servidor en tots els passos; POST amb CSRF. Amagar l'enllaç no és cap control: el servei torna a comprovar el permís, l'estat, la suma i que cap càrrec sigui d'una altra proposta. #}
 {% block title %}{% translate "Casa la línia a mà" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio"><a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Conciliació" %}</a></p>
@@ -32,6 +32,11 @@
       {% for item in matched %}<input type="hidden" name="carrec" value="{{ item.charge.pk }}">{% endfor %}
       <input type="hidden" name="cerca" value="{{ query }}">
       <div class="avis avis-avis" role="status"><strong>{% translate "Confirma el casament" %}</strong>{% blocktranslate with amount=amount %}Els càrrecs sumen {{ amount }}, com la línia. Passaran a «pagat» per transferència i l'ingrés s'apuntarà al banc. Si t'equivoques, es desfà des de la conciliació, amb el motiu.{% endblocktranslate %}</div>
+      <div class="camp">
+        <label for="motiu">{% translate "Motiu per casar-la a mà" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
+        <textarea id="motiu" name="motiu" rows="3" required aria-describedby="motiu-ajuda"></textarea>
+        <p class="ajuda" id="motiu-ajuda">{% translate "Com saps de qui és aquesta transferència. Queda al registre d'activitat. No hi escriguis dades de salut." %}</p>
+      </div>
       <div class="accions">
         <button class="boto boto-principal" type="submit" name="confirma" value="1">{% translate "Sí, casa-la" %}</button>
         <a class="boto boto-text" href="{% url 'administration:treasury_match_line' line.pk %}?cerca={{ query|urlencode }}"{% if panell %} hx-get="{% url 'administration:treasury_match_line' line.pk %}?cerca={{ query|urlencode }}" hx-target="#panell-linia-cos"{% endif %}>{% translate "Cancel·la" %}</a>

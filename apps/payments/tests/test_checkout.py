@@ -16,6 +16,7 @@ from apps.payments import attempts, checkout, services
 from apps.payments.models import PaymentAttempt as Attempt
 from apps.payments.providers import base, fake
 from apps.payments.tests.provider_contract import FORBIDDEN_FIELDS
+from apps.payments.tests.test_processing import notify, run_queue
 from conftest import PASSWORD, CommittedDataTestCase, run_together
 
 pytestmark = pytest.mark.django_db
@@ -161,11 +162,20 @@ class TestCardOrder:
         assert services.PaymentStart is checkout.PaymentStart
 
 
+@pytest.fixture
+def without_resume(monkeypatch):
+    """Un proveïdor que no deixa tornar a una ordre oberta (P-45, [A verificar])."""
+    caps = fake.FakeProvider().capabilities()
+    caps = dataclasses.replace(caps, resume_order=False)
+    monkeypatch.setattr(fake.FakeProvider, "capabilities", lambda self: caps)
+
+
 class TestOneAttemptInProgress:
     def test_ca_m05b_08_with_an_attempt_in_progress_the_new_one_waits(
-        self, charge, personal_account, orders
+        self, charge, personal_account, orders, without_resume
     ):
-        """RN-M05b-04, opció conservadora: ni un segon intent ni una segona ordre."""
+        """RN-M05b-04, si el proveïdor no permet reprendre: ni un segon intent ni una segona
+        ordre."""
         checkout.start_payment(charge, "card", personal_account)
         with pytest.raises(attempts.AttemptInProgress):
             checkout.start_payment(charge, "card", personal_account)
@@ -173,7 +183,7 @@ class TestOneAttemptInProgress:
         assert len(orders) == 1
 
     def test_ca_m05b_08_the_database_index_also_stops_it(
-        self, charge, personal_account, orders, monkeypatch
+        self, charge, personal_account, orders, monkeypatch, without_resume
     ):
         """Si dues peticions passen alhora la comprovació, l'índex únic atura la segona abans
         que arribi al proveïdor, i no en queda cap intent a mitges."""
@@ -196,6 +206,85 @@ class TestOneAttemptInProgress:
         assert orders[0][3] != orders[1][3]  # una clau d'idempotència per intent
 
 
+class TestResumeTheSameOrder:
+    """P-83 (opció B; decisió 131): una targeta a mitges continua a la mateixa ordre. No hi pot
+    haver dos cobraments: ni intent ni ordre nous."""
+
+    def test_the_same_attempt_the_same_order_and_the_same_address(self, charge, personal_account):
+        first = checkout.start_payment(charge, "card", personal_account)
+        again = checkout.start_payment(charge, "card", personal_account)
+        assert again == first
+        attempt = Attempt.objects.get()
+        assert attempt.status == S.IN_PROGRESS and list(fake._orders) == [attempt.provider_order_id]
+        assert AuditEntry.objects.filter(action="payments.order_created").count() == 1
+
+    def test_it_is_paid_once(self, charge, personal_account):
+        checkout.start_payment(charge, "card", personal_account)
+        checkout.start_payment(charge, "card", personal_account)
+        attempt = Attempt.objects.get()
+        notify(attempt)
+        run_queue()
+        with pytest.raises(attempts.ChargeNotPayable):
+            checkout.start_payment(charge, "card", personal_account)
+        assert Payment.objects.get().amount_cents == 9000
+        assert list(fake._orders) == [attempt.provider_order_id]
+
+    def test_if_the_order_was_already_paid_nothing_is_reopened(self, charge, personal_account):
+        """La notificació s'ha perdut: es pregunta al proveïdor abans de tornar-hi ningú."""
+        checkout.start_payment(charge, "card", personal_account)
+        fake.FakeProvider().notification(Attempt.objects.get().provider_order_id, base.PAID)
+        with pytest.raises(attempts.ChargeNotPayable):
+            checkout.start_payment(charge, "card", personal_account)
+        assert Attempt.objects.get().status == S.PAID
+        assert Payment.objects.count() == 1
+
+    @pytest.mark.parametrize(
+        ("ended", "status"), [(base.DENIED, S.FAILED), (base.EXPIRED, S.EXPIRED)]
+    )
+    def test_if_the_order_is_closed_a_new_one_starts(self, charge, personal_account, ended, status):
+        first = checkout.start_payment(charge, "card", personal_account)
+        fake.FakeProvider().notification(Attempt.objects.get().provider_order_id, ended)
+        second = checkout.start_payment(charge, "card", personal_account)
+        assert second.attempt_id != first.attempt_id and second.url != first.url
+        assert Attempt.objects.get(pk=first.attempt_id).status == status
+
+    def test_another_order_is_never_offered(self, charge, personal_account, monkeypatch):
+        """Si el proveïdor en tornés una altra, no se'n dona l'adreça i no canvia res."""
+        checkout.start_payment(charge, "card", personal_account)
+        other = base.ProviderOrder("fake-altra", f"{SITE}/altra/", None)
+        monkeypatch.setattr(fake.FakeProvider, "_create_order", lambda *a: other)
+        with pytest.raises(base.ProviderError):
+            checkout.start_payment(charge, "card", personal_account)
+        attempt = Attempt.objects.get()
+        assert attempt.status == S.IN_PROGRESS and attempt.provider_order_id != "fake-altra"
+
+    @pytest.mark.parametrize("method", ["bizum", "transfer"])
+    def test_another_method_still_waits(self, charge, personal_account, settings, method):
+        settings.CLUB_IBAN_TRANSFERENCIES = "ES00 0000 0000 0000 0000 0000"
+        checkout.start_payment(charge, "card", personal_account)
+        with pytest.raises(attempts.AttemptInProgress):
+            checkout.start_payment(charge, method, personal_account)
+        assert Attempt.objects.count() == 1
+
+    def test_a_changed_amount_is_not_resumed(self, charge, personal_account):
+        checkout.start_payment(charge, "card", personal_account)
+        Charge.objects.filter(pk=charge.pk).update(amount_cents=5000)
+        with pytest.raises(attempts.AttemptInProgress):
+            checkout.start_payment(charge, "card", personal_account)
+
+    def test_nobody_resumes_the_payment_of_someone_else(
+        self, charge, personal_account, make_person
+    ):
+        checkout.start_payment(charge, "card", personal_account)
+        other = Account.objects.create_personal(
+            make_person("Pau", "Inventat"), "pau@example.org", PASSWORD
+        )
+        other.status = Account.Status.ACTIVE
+        other.save()
+        with pytest.raises(checkout.NotOwnCharge):
+            checkout.start_payment(charge, "card", other)
+
+
 class TestTwoAtOnce(CommittedDataTestCase):
     """CA-M05b-08 amb dues peticions de debò, cadascuna amb la seva connexió."""
 
@@ -208,14 +297,11 @@ class TestTwoAtOnce(CommittedDataTestCase):
         fake.reset()
 
         def pay():
-            try:
-                return checkout.start_payment(charge, "card", account).attempt_id
-            except attempts.AttemptInProgress:
-                return None
+            return checkout.start_payment(charge, "card", account).attempt_id
 
         results = run_together([pay, pay])
         attempt = Attempt.objects.get()
-        assert sorted(results, key=str) == [attempt.pk, None]
+        assert results == [attempt.pk, attempt.pk]  # la segona reprèn l'ordre de la primera
         assert attempt.status == S.IN_PROGRESS
         assert len(fake._orders) == 1
 
