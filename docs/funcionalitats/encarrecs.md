@@ -400,7 +400,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** destruir, passat el termini legal, el PDF de les factures d'una persona esborrada, que porta el nom i el document ([A-29](arees/a-base-socis.md#a-29), [D-51](arees/d-despeses-marge-ajuts.md#d-51), [MAN-55](mancances.md#millora)), i que el termini compti també l'última factura.
 - **On:** 00 i facturació; `apps/core/locked_data.py` (la mateixa tasca diària) i `apps/invoicing/`; variable `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED`.
 - **Criteris d'acceptació:** (1) apagat, no es destrueix res; (2) encès, només el PDF de persones esborrades amb el termini vençut i la identitat ja destruïda; (3) la factura conserva el número, els imports i les dates; (4) queda al registre, sense cap nom; (5) una factura posterior allarga el termini; (6) proves amb dades inventades.
-- **Regla o pregunta:** decisions 028 i 058 (punt 7) i T-M09-29 ([M09](../planning.md#M09)). PR `risc:alt` (RGPD). **Fet** a la #993, apagat fins que el propietari respongui la P-1074 (irreversible). La T-M09-29 queda feta en part: el nom i el NIF que no són de cap persona de la plataforma esperen la P-1075 ([MAN-58](mancances.md#important)).
+- **Regla o pregunta:** decisions 028 i 058 (punt 7) i T-M09-29 ([M09](../planning.md#M09)). PR `risc:alt` (RGPD). **Fet** a la #993, apagat (irreversible): la P-1074 té resposta (A, decisió 130), i encendre'l a producció demana el sí escrit del propietari. El nom i el NIF que no són de cap persona de la plataforma (P-1075 = A) són a l'[ENC-052](#enc-052).
 
 <a id="enc-042"></a>
 ## ENC-042 · per a PILOT · millora
