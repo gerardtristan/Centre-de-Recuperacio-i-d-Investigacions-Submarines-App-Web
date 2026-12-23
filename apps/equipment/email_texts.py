@@ -1,8 +1,8 @@
 """Textos editables dels correus del material (ENC-018; T-M00-08, `apps/core/texts.py`).
 
-Només el del càrrec del lloguer al participant: l'avís intern de les revisions no s'edita (P-383,
-opció A mentre no es respongui). El text per defecte és el que ja hi havia, PROVISIONAL [A validar:
-junta i tresorer, S-M03-03]. L'ajust buit el crea `equipment/0014`.
+Només el del càrrec del lloguer al participant: l'avís intern de les revisions no s'edita (la
+P-383, decisió 130, no l'hi inclou). El text per defecte és el que ja hi havia, PROVISIONAL [A
+validar: junta i tresorer, S-M03-03]. L'ajust buit el crea `equipment/0014`.
 """
 
 from django.utils.translation import gettext_lazy

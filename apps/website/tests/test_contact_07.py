@@ -257,7 +257,7 @@ def test_the_subject_is_not_html_escaped(template):
 
 
 def test_the_reply_goes_out_with_the_edited_text_and_the_notice_is_fixed(make_admin):  # noqa: F811
-    """ENC-018 (d): la resposta al visitant s'edita; l'avís intern, no (P-383, opció A)."""
+    """ENC-018 (d): la resposta al visitant s'edita; l'avís intern, no (P-383, decisió 130)."""
     from django.core.exceptions import ValidationError
 
     from apps.core import business_settings, texts

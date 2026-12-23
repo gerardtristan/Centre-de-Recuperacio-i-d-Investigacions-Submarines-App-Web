@@ -75,7 +75,9 @@ def test_si_la_data_de_tancament_canvia_l_avis_es_calcula_sobre_la_nova(detected
 
 
 def test_els_dies_son_un_ajust(detected, monkeypatch):
-    monkeypatch.setattr(reminders.business_settings, "get", lambda key, at=None: [10])
+    days = {reminders.DEADLINE_DAYS: [10], reminders.REQUIREMENT_DAYS: [10]}
+    # La resta d'ajustos (el text del correu, ENC-018), sense editar.
+    monkeypatch.setattr(reminders.business_settings, "get", lambda key, at=None: days.get(key, ""))
     assert reminders.send_due(D - timedelta(days=30)) == 0
     assert reminders.send_due(D - timedelta(days=10)) == 1
 

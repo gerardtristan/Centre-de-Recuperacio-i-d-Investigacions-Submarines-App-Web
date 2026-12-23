@@ -21,3 +21,10 @@ class MarginsConfig(AppConfig):
         extensions.first_licence_included.connect(
             included_licence.on_first_licence_included, dispatch_uid="margins.included_licence"
         )
+
+        # ENC-018 (e): els textos dels correus que s'editen des d'«Ajustos» (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)

@@ -39,3 +39,10 @@ class InvoicingConfig(AppConfig):
 
         files.register_access_guard(PrivateFile.Kind.ISSUED_INVOICE, privacy.pdf_can_open)
         locked_data.register_record_date(privacy.last_issued_on)  # ENC-041: el termini legal
+
+        # ENC-018 (e): els textos dels correus que s'editen des d'«Ajustos» (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)

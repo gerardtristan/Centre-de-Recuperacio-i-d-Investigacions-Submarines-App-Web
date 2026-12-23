@@ -1,7 +1,7 @@
 """Textos editables dels correus de les activitats (ENC-018; T-M00-08, `apps/core/texts.py`).
 
 Els que `notifications.py` envia als participants. L'avís intern de la sol·licitud de baixa no
-s'edita (P-383, opció A mentre no es respongui).
+s'edita: la P-383 (decisió 130) no l'hi inclou.
 
 El text per defecte és el que ja hi havia, PROVISIONAL [A validar: secretaria, i responsable de
 cursos i sortides els dels cursos]. Els paràgrafs que canviaven segons el cas són textos diferents

@@ -85,7 +85,7 @@ def test_every_email_to_a_participant_is_editable_and_the_internal_notice_is_not
     assert {f"{AREA}.{name}" for _t, _c, name, _e in CASES} == set(email_texts.EMAILS)
     edited = {entry.template for entry in email_texts.EMAILS.values()}
     assert edited == set(notifications.NOTICE_TITLES)  # els que van als participants
-    assert notifications.LEAVE_REQUEST not in texts.TEMPLATES  # P-383, opció A
+    assert notifications.LEAVE_REQUEST not in texts.TEMPLATES  # P-383, decisió 130
 
 
 def test_the_saved_text_goes_out_and_saving_it_empty_goes_back(

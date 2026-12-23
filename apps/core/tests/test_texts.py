@@ -408,9 +408,12 @@ def test_no_cell_of_the_old_section_is_left():
     assert not RolePermission.objects.filter(permission_code=OLD_CODE).exists()
 
 
-@pytest.mark.parametrize("area", ["activities", "licences", "equipment", "website", "payments"])
+@pytest.mark.parametrize(
+    "area", ["activities", "licences", "equipment", "website", "payments", "expenses"]
+)
 def test_the_area_of_each_module_starts_only_with_the_administrator(area):
-    # ENC-018 (`core/0117` i `payments/0035`): 097, P-380: «l'administrador edita totes les àrees».
+    # ENC-018 (`core/0117`, `payments/0035` i `expenses/0013`): 097, P-380: «l'administrador edita
+    # totes les àrees».
     cells = RolePermission.objects.filter(permission_code=f"settings.section.texts-{area}")
     assert list(cells.values_list("role__code", "scope")) == [(R.ADMINISTRATOR, "all")]
 

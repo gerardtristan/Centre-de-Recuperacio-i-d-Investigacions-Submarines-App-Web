@@ -2,7 +2,7 @@
 
 La resposta a un missatge de contacte, el que envolta cada butlletí i l'enllaç de baixa demanat. La
 confirmació del butlletí (un enllaç d'un sol ús) i l'avís intern d'un missatge nou no s'editen
-(P-383, opció A mentre no es respongui). Els textos per defecte són els que ja hi havia,
+(la P-383, decisió 130, no els hi inclou). Els textos per defecte són els que ja hi havia,
 PROVISIONALS [A validar: junta i secretaria]. Els ajustos buits els crea `website/0037`.
 """
 
