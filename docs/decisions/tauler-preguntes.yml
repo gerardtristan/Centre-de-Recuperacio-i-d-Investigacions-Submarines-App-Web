@@ -283,6 +283,39 @@ opcions:
       És l'única opció que evita que un soci pagui dues vegades. Qui ho resol és el tresorer, que
       ja té la llista de pagaments per revisar.
     data: 2026-12-23
+  P-1250:
+    opcions:
+      A: "Només les del període, i les cancel·lades amb despeses pendents de períodes anteriors, com ara."
+      B: "També les fetes de períodes anteriors que encara no s'han tancat."
+      C: "Les de la B i, a més, les acabades que ningú no ha marcat com a fetes."
+      D: "Cap més: un avís a part, fora de la llista de control."
+    recomanada: B
+    perque: >-
+      Una activitat oblidada no arriba mai a l'informe. Amb la B surt al període següent, igual que
+      ja passa amb les cancel·lades, i no atura el tancament d'un període per una marca que falta.
+    data: 2026-12-23
+  P-1251:
+    opcions:
+      A: "Sí: si ja és repartida a l'activitat, entra al marge recalculat."
+      B: "No, si es va pagar després del període."
+      C: "No, si la data de la factura és posterior al període."
+      D: "Ho tria el tresorer cada vegada."
+    recomanada: A
+    perque: >-
+      Qui reobre un període ho fa per corregir-lo, i la factura és un cost real de l'activitat. Cap
+      import no es compta dues vegades: el que entra al marge deixa de sortir com a ajust posterior.
+    data: 2026-12-23
+  P-1252:
+    opcions:
+      A: "El dia que es reparteix a l'activitat."
+      B: "El dia que es paga."
+      C: "La data de la factura."
+      D: "El dia que es reparteix, i a l'informe del període obert es veu el traspàs des del departament."
+    recomanada: A
+    perque: >-
+      És l'única data que no canvia mai l'informe d'un període que ja era tancat, també quan la
+      factura es paga dins un període i es reparteix en un altre.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:
