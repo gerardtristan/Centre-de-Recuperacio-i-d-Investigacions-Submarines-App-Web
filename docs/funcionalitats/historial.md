@@ -4,6 +4,27 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 23/12/2026
+
+**Funcions noves**
+- L'inventari de material es pot carregar de cop des d'un full de càlcul. Abans de confirmar-ho, la pantalla ensenya fila per fila què entrarà, què ja hi és i què té algun error (#982 i #983, [ENC-034](../diari-de-construccio/ENC-034.md)). Si no era el que tocava, la càrrega es pot desfer amb un motiu, mentre ningú no hagi fet servir ni canviat cap d'aquelles peces (#989, [ENC-034b](../diari-de-construccio/ENC-034b.md)). Ho poden fer el responsable de material i l'administrador.
+- «Tipus de material»: des de l'inventari es poden afegir tipus nous, canviar-los i desactivar els que ja no es fan servir. Un tipus desactivat ja no es demana a les inscripcions noves (#990, [ENC-039](../diari-de-construccio/ENC-039.md)).
+- El material típic es pot canviar per a una sola activitat, des de la seva fitxa, sense tocar la plantilla de les altres. Val per a les inscripcions noves: no canvia el material ja repartit ni cap import (#986, [ENC-036](../diari-de-construccio/ENC-036.md)).
+- La secretaria i l'administrador poden retirar el consentiment d'imatges d'un soci que ho demana al club, també si és un menor de 14 anys i ho demana el seu representant. Cal escriure'n el motiu, i les fotos amb menors on surt es retiren soles (#995, [ENC-043](../diari-de-construccio/ENC-043.md)).
+
+**Millores de la interfície**
+- Menú més curt: «Despeses» i «Tarifes i plantilles» són ara una sola entrada cadascuna, amb pestanyes a dins. Cadascú hi veu les mateixes coses que abans (#965, [T-DX-341 i T-DX-342](../diari-de-construccio/T-DX-341-342.md)).
+- Al registre d'activitat, els estats, els rols i els consentiments surten amb el seu nom i no amb un codi en anglès; encara en queden alguns per traduir. El correu que avisa d'un canvi de preu diu sempre el nom del que ha canviat, i a les pantalles per tornar diners i per anul·lar un pagament hi ha un enllaç per tornar als pagaments (#988, [ENC-038](../diari-de-construccio/ENC-038.md)).
+- Al registre d'activitat, les paraules curtes ja no surten partides i els filtres tenen la mateixa alçada; i al material dels participants, els botons ja no es toquen (#963, [T-DX-348](../diari-de-construccio/T-DX-348.md)).
+
+**Canvis de com funciona**
+- Més avisos a la safata, a més del correu: quan el marge previst d'una activitat és massa baix i quan s'acosta un termini d'un ajut (#984, [ENC-035](../diari-de-construccio/ENC-035.md)), i quan una despesa queda fora de la justificació d'un ajut o canvia després d'haver-la enviat (#985, [ENC-035b](../diari-de-construccio/ENC-035b.md)).
+- Si la justificació d'un ajut no porta cap despesa, la pantalla ho avisa i cal confirmar-ho abans de generar-la i abans d'enviar-la (#987, [ENC-037](../diari-de-construccio/ENC-037.md)).
+
+**Coses que s'han apagat o encès**
+- Butlletí, que continua apagat: qui en retiri el consentiment al seu perfil deixarà de rebre'l al moment (#991, [ENC-040](../diari-de-construccio/ENC-040.md)), i si algú canvia el correu amb què entra, el rebrà a l'adreça nova (#992, [ENC-040b](../diari-de-construccio/ENC-040b.md)).
+- La destrucció del PDF de les factures d'una persona que ha demanat esborrar les seves dades, quan ja ha passat el termini legal, és feta però arriba apagada fins que es decideixi: no es pot desfer (#993, [ENC-041](../diari-de-construccio/ENC-041.md)).
+
 ## 22/12/2026
 
 **Funcions noves**
@@ -282,6 +303,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980).
+No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997).
 
-**Revisat fins a la PR #980, commit `e2dddc68`** (22/12/2026).
+**Revisat fins a la PR #997, commit `35bdab29`** (23/12/2026).
