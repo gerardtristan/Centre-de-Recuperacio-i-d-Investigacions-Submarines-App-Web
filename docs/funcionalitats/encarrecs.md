@@ -27,7 +27,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | fet a la #935 (a la cua des de la #943) |
 | [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
 | [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | — (P-333 = A; P-1087, per encendre-ho) | fet a la #953 (apagat) |
-| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — (P-383 = B) | en part: (a) #954 · (b) #955 · (d) #956 |
+| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — (P-383 = B) | en part: (a) #954 · (b) #955 · (c) {018c} · (d) #956 |
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | fet a la #938 (el que en surt, ENC-024 i ENC-025, també fet) |
 | [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | — (falta que les llegeixi cada responsable) | fet a la #999 |
 | [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | fet a la #936 |
@@ -215,7 +215,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** que els textos de tots els correus es puguin canviar des de l'app, com ja es fa amb els de l'àrea de socis ([F-18](arees/f-dashboard-configuracio.md#f-18)): els de pagaments, activitats, llicències, material, ajuts i web ([MAN-32](mancances.md)). En PR petites, una per mòdul.
 - **On:** el servei de textos editables del 00 (T-M00-08) i Configuració → Ajustos → Textos dels correus i de l'ajuda; els correus de cada mòdul (05a i 05b, 02, 06, 03, 09 i 07).
 - **Criteris d'acceptació:** (1) cada correu té el seu text per defecte i la llista de variables, amb les obligatòries que no es poden treure; (2) vista prèvia amb dades inventades sense desar; (3) desar-lo buit torna al text per defecte; (4) permís «veure» i «veure i editar» per apartat, que assigna l'administrador, i registre del valor anterior; (5) el correu que surt fa servir el text desat.
-- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. **En part:** (a) activitats, a la #954; (b) llicències i material, a la #955; (d) web, a la #956. Queden (c) pagaments i (e) ajuts, despeses, marges i facturació, que **esperen la P-383** (si s'editen els avisos interns i els correus que porten un enllaç d'un sol ús o de convidat): sense resposta, es queden amb el text fix.
+- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. **En part:** (a) activitats, a la #954; (b) llicències i material, a la #955; (d) web, a la #956. (c) pagaments, a la {018c}, amb totes les variables obligatòries (P-383 = B, [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md)). Queda (e): ajuts, despeses, marges i facturació. Els correus de compte i seguretat es queden al codi.
 
 <a id="enc-019"></a>
 ## ENC-019 · per a PILOT · important
