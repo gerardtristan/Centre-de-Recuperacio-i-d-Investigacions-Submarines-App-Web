@@ -50,9 +50,9 @@ RN-M07-21 i 22):
   publicable o `None`). `public_list` també filtra per `department`.
 
 **Fora d'aquesta peça:** el preu «que
-et correspon» segons si ets soci i el botó d'inscriure's (T-M02-11 i T-M02-14) i l'enllaç al
-butlletí quan no hi ha cap activitat (mòdul 07). Una sortida sense enllaç propi a la previsió fa
-servir el de l'ajust `activities.marine_forecast_url` (VC-25, RN-M02-24; T-M02-28b).
+et correspon» segons si ets soci i el botó d'inscriure's (T-M02-11 i T-M02-14). Una sortida
+sense enllaç propi a la previsió fa servir el de l'ajust `activities.marine_forecast_url`
+(VC-25, RN-M02-24; T-M02-28b).
 """
 
 import datetime
