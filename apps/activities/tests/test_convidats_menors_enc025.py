@@ -25,6 +25,7 @@ from apps.core.models import (
 )
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
+from apps.website import clients
 
 from .helpers import a_member, a_personal_account, an_open_outing
 
@@ -157,6 +158,19 @@ def test_the_screen_asks_for_the_representative_only_when_needed(login_as, manag
     sent |= {f"presencial-{k}": "on" if v is True else v for k, v in GUARDIAN.items()}
     assert client.post(detail(outing), sent).status_code == 303
     assert Enrolment.objects.get().guardian.phone == GUARDIAN["guardian_phone"]
+
+
+def test_the_no_to_information_is_kept_with_the_address_of_the_representative(
+    login_as, manager, outing
+):
+    """Com a «Fer-se soci» (T-M07-36d): el taulell no demana cap correu del menor."""
+    client = login_as(manager, AREA_ADMIN)
+    sent = {"inscripcio_presencial": "1", "presencial-first_name": "Nil",
+            "presencial-last_name": "Petit Inventat", "presencial-birth_date": "2016-05-01",
+            "presencial-accept_privacy": "on", f"presencial-{clients.FIELD}": "on"}  # fmt: skip
+    sent |= {f"presencial-{k}": "on" if v is True else v for k, v in GUARDIAN.items()}
+    assert client.post(detail(outing), sent).status_code == 303
+    assert clients.objected(TO)
 
 
 def test_a_known_child_chosen_in_the_search_needs_it_too(login_as, manager, outing):

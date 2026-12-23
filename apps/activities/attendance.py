@@ -88,7 +88,7 @@ class Roll:
 
     @property
     def unauthorised(self) -> bool:
-        return any(row.unauthorised for row in self.rows)
+        return any(row.unauthorised for row in (*self.rows, *self.unpaid))
 
     @property
     def unmarked(self) -> int:

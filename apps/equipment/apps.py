@@ -7,7 +7,7 @@ class EquipmentConfig(AppConfig):
     verbose_name = "Material"
 
     def ready(self):
-        from django.db.models.signals import post_save
+        from django.db.models.signals import post_save, pre_save
 
         from apps.activities import extensions
 
@@ -42,6 +42,11 @@ class EquipmentConfig(AppConfig):
             typical.on_activity_saved,
             sender="activities.Activity",
             dispatch_uid="equipment.typical.created",
+        )
+        pre_save.connect(
+            typical.on_activity_changing,
+            sender="activities.Activity",
+            dispatch_uid="equipment.typical.changing",
         )
         extensions.activity_duplicated.connect(
             typical.on_activity_duplicated, dispatch_uid="equipment.typical.duplicated"
