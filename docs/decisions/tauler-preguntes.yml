@@ -130,7 +130,49 @@ opcions:
       En un text lliure no se sap quin tros és un nom: triar línies en deixaria. Passat el termini, la
       data, l'import i el saldo són prou per entendre el moviment.
     data: 2026-12-23
-
+  P-1236:
+    opcions:
+      A: "Conserva la plaça; la llista torna a dir què li falta i el responsable ho ha de tornar a acceptar (com s'ha fet)."
+      B: "Conserva la plaça i també l'acceptació que ja tenia."
+      C: "La inscripció es cancel·la sola."
+      D: "Com l'A, i el responsable de l'activitat en rep un avís."
+    recomanada: A
+    perque: >-
+      L'acceptació es va fer amb una altra informació, i cancel·lar una plaça ja pagada tocaria
+      diners. Amb la D el responsable se n'assabenta sense obrir la llista: és el pas següent si cal.
+    data: 2026-12-23
+  P-1237:
+    opcions:
+      A: "Queda «rebuda» i els diners consten al compte de trànsit (com s'ha fet)."
+      B: "Una línia del banc es pot casar amb diverses liquidacions, si la suma és exacta."
+      C: "El tresorer la confirma amb un motiu i la diferència s'apunta com a comissió."
+      D: "S'espera a saber com paga el proveïdor (P-45) i llavors es tria."
+    recomanada: D
+    perque: >-
+      Encara no hi ha proveïdor contractat ni cap pagament real. Si paga diverses liquidacions
+      juntes, la B és la que quadra sense inventar cap comissió.
+    data: 2026-12-23
+  P-1238:
+    opcions:
+      A: "No: no paga cap càrrec ni mou diners (com s'ha fet)."
+      B: "Sí, obligatori."
+      C: "Opcional."
+      D: "Només si la línia ve d'una conciliació desfeta."
+    recomanada: A
+    perque: >-
+      Els moviments ja són al banc i porten el seu concepte; el registre ja diu qui els ha casat.
+    data: 2026-12-23
+  P-1239:
+    opcions:
+      A: "No: s'espera el temps de l'ajust (com s'ha fet)."
+      B: "Sí, a la mateixa ordre, si el proveïdor ho permet."
+      C: "S'escurça l'espera, que ja és un ajust."
+      D: "Es decideix quan hi hagi proveïdor (P-45)."
+    recomanada: B
+    perque: >-
+      És el mateix que ja fa la targeta i no es pot cobrar dues vegades. No es pot fer fins que el
+      proveïdor digui si una ordre de Bizum es pot reprendre.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:

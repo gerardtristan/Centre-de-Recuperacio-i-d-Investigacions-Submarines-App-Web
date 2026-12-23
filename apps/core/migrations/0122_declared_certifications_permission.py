@@ -40,6 +40,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0118_remove_refund_propose_permission")]
+    dependencies = [("core", "0119_audit_third_party_reference")]
 
     operations = [migrations.RunPython(load, unload)]
