@@ -3,9 +3,9 @@
 pagaments.
 
 - **Esborrat:** els mandats de la persona passen a «bloquejat», amb una entrada al registre per a
-  cadascun. No s'esborra res: el mandat i l'IBAN xifrat es conserven fins al final del termini
-  (044). Un mandat bloquejat no es fa servir, no es revoca ni es reactiva (cap servei no treballa
-  amb mandats que no siguin actius).
+  cadascun. No s'esborra res: l'IBAN xifrat i el titular es conserven fins al final del termini
+  (044; els destrueix `retention`, si l'interruptor és encès). Un mandat bloquejat no es fa servir,
+  no es revoca ni es reactiva (cap servei no treballa amb mandats que no siguin actius).
 - **Exportació:** els mandats amb l'IBAN emmascarat i el mètode de la quota; mai l'IBAN sencer.
 """
 
@@ -33,8 +33,9 @@ def export(person) -> dict:
             {
                 "referencia": mandate.reference,
                 "estat": mandate.get_status_display(),
-                "titular": mandate.holder_name,
-                "compte": str(mandate.bank_account),  # «ES … 1234»
+                # Buits si ja s'han destruït (`retention`); el compte, «ES … 1234».
+                "titular": mandate.holder_name or None,
+                "compte": str(mandate.bank_account) if hasattr(mandate, "bank_account") else None,
                 "signat_el": mandate.signed_at,
                 "revocat_el": mandate.revoked_at,
             }

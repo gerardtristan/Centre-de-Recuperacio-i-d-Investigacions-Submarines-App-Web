@@ -102,7 +102,7 @@
           <th scope="row" class="cel-nom">{{ member.person }}<br><span class="codi">{% blocktranslate with number=member.member_number|stringformat:"04d" %}Soci {{ number }}{% endblocktranslate %}</span></th>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ item.amount_cents|euros }}</span></td>
           <td data-etiqueta="{% translate 'Mandat' %}"><span class="codi">{{ item.mandate.reference }}</span></td>
-          <td data-etiqueta="{% translate 'IBAN' %}"><span class="codi">{{ item.mandate.bank_account.iban_country }} … {{ item.mandate.bank_account.iban_last4 }}</span></td>
+          <td data-etiqueta="{% translate 'IBAN' %}">{% if item.mandate.bank_account %}<span class="codi">{{ item.mandate.bank_account.iban_country }} … {{ item.mandate.bank_account.iban_last4 }}</span>{% else %}{% translate "Ja no es conserva" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Avís previ' %}">{% if item.prenotified_at %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ item.prenotified_at|date:"d/m/Y" }}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Sense avís" %}</span>{% endif %}</td>
         </tr>
       {% endwith %}{% endfor %}

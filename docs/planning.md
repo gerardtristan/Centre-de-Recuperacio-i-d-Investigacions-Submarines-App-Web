@@ -2682,8 +2682,8 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | L-M05a-02 | Dos socis paguen des del mateix IBAN | Dos mandats, un per soci, amb referències diferents |
 | L-M05a-03 | IBAN d'un país de la zona SEPA fora d'Espanya | S'admet si el banc l'accepta [A verificar: banc]; si no, missatge clar |
 | L-M05a-04 | El soci revoca el mandat amb una remesa ja enviada | Avís al tresorer (RN-M05a-09) |
-| L-M05a-05 | El soci es dona de baixa (M01) | El mandat es revoca amb motiu «baixa»; l'IBAN es conserva xifrat el temps de la 044 i després es destrueix |
-| L-M05a-06 | Esborrat RGPD | Mandat i IBAN **bloquejats**, no anonimitzats, fins al final del termini (044; 028) |
+| L-M05a-05 | El soci es dona de baixa (M01) | El mandat es revoca amb motiu «baixa»; l'IBAN, xifrat, i el nom del titular es conserven sis anys des que un mandat deixa de valer, com la resta de registres econòmics (VC-63), i després es destrueixen; la referència i les dates es queden (P-1077 A, [decisió 130](decisions/130-respostes-del-propietari-del-23-12-2026.md)) |
+| L-M05a-06 | Esborrat RGPD | Mandat i IBAN **bloquejats**, no anonimitzats, fins al final del termini de L-M05a-05 (044; 028; decisió 130) |
 | L-M05a-07 | Es perd la clau de xifratge | No es poden generar remeses; els socis han de tornar a signar. Per això la clau té còpia fora del servidor ([M05a-12](#M05a-12-seguretat)) |
 | L-M05a-08 | Soci sense compte personal activat rep la invitació | L'enllaç porta a activar el compte primer |
 | L-M05a-09 | El proveïdor deixa de permetre la tokenització | L'opció desapareix; les targetes guardades continuen fins que caduquen o el soci les esborra |
@@ -2737,7 +2737,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 - **Notificacions:** endpoint públic declarat, només POST, firma o empremta verificades, llista d'IP si el proveïdor la dona, limitació de peticions.
 - **Secrets del proveïdor:** variables d'entorn per entorn; claus de proves i de producció separades.
 - **Base legal:** execució del contracte de soci; finalitat única, cobrament de quotes; informació al text del mandat (044) [A validar: responsable de protecció de dades, Q-15].
-- **Conservació:** mentre el mandat sigui vigent; després, la prova del mandat el termini de reclamació (13 mesos) més el que digui el propietari; després es destrueix [A validar: propietari, Q-14].
+- **Conservació:** mentre el mandat sigui vigent; després, el termini de L-M05a-05 (decisió 130), que cobreix els 13 mesos de reclamació [A verificar: banc, abans d'encendre la destrucció].
 - **Dades dins la UE:** proveïdor, servidors i subencarregats dins la UE (035) [A verificar: P-45 punt 3].
 
 <a id="M05a-13-riscos"></a>
