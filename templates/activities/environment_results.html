@@ -49,7 +49,7 @@
     <p class="text-2">{% translate "Documents (PDF) d'aquesta sortida. Són privats: només els veu qui té accés als resultats ambientals, s'obren amb registre i no es publiquen enlloc. Cap dada de salut." %}{% if photos is None %} {% translate "Les fotos de la sortida es pugen a part i només quan la junta ho activa (drets d'imatge)." %}{% endif %}</p>
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Adjunts de la sortida" %}</caption>
-      <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th>{% if can_withdraw %}<th scope="col">{% translate "Accions" %}</th>{% endif %}</tr></thead>
+      <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th>{% if can_withdraw %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
       <tbody>
         {% for document in attachments %}
           <tr>
