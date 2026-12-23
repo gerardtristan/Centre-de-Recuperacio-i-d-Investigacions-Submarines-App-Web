@@ -30,6 +30,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.permissions import has_perm, permission_required, require_perm
+from apps.treasury import reconciliation
 
 from . import remittances, sepa_xml
 from .models import DirectDebitRemittance
@@ -92,6 +93,7 @@ def remittances_view(request):
                 messages.success(request, _("Remesa creada. Els avisos previs surten per la cua."))
                 return redirect("administration:payments_remittance", remittance.pk)
         elif form.is_valid():
+            reconciliation.refresh()  # les transferències proposades, al dia, com en crear-la
             preview = remittances.preview(form.cleaned_data["collection_date"])
     else:
         form = RemittanceForm(initial={"collection_date": earliest})

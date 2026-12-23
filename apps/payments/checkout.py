@@ -24,6 +24,7 @@ from apps.core import audit, business_settings, charges, guest_links, mail
 from apps.core.models import Charge, GuestLink, OutgoingEmail, Person
 from apps.members import recipients
 from apps.members.models import Member
+from apps.treasury import reconciliation
 from apps.treasury import services as treasury
 
 from . import attempts, processing
@@ -572,7 +573,10 @@ def due_saved_card_charges(today):
         .select_related("annual_fee")
         .order_by("pk")
     )
-    return [(c, cards[c.annual_fee.member_id]) for c in due]
+    rows = [(c, cards[c.annual_fee.member_id]) for c in due]
+    if rows:  # un cop per passada i sense cap càrrec bloquejat, per a `attempts.uncollectable`
+        reconciliation.refresh()
+    return rows
 
 
 def send_saved_card_prenotices() -> int:
