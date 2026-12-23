@@ -8,9 +8,9 @@ pantalles de tresoreria que ja hi ha.
 - Tot el que mou diners es fa en dos passos: el primer POST mostra què passarà (els comptes,
   l'import, el saldo calculat i la diferència) i el segon ho fa. Un error del servei no desa res
   i surt al formulari.
-- Liquidacions del proveïdor (T1 per veure-les; T4 per confirmar una de «rebuda»,
-  `settlements.confirm`, també en dos passos). Els motius de les «a revisar», amb el codi del
-  problema i la referència del cobrament, sense cap nom.
+- Liquidacions del proveïdor (T1), només per veure-les: es confirmen a la conciliació amb la seva
+  línia del banc (P-366, 131). Els motius de les «a revisar», amb el codi del problema i la
+  referència del cobrament, sense cap nom.
 - Imports en euros amb coma («12,50»), convertits a cèntims abans de cridar el servei.
 - Pagament a mà d'un càrrec pendent (P-12; M14 i P10, `services.record_manual_payment`), en dos
   passos: el compte on entra i el motiu; després, l'import i qui paga. El segon pas desa
@@ -36,10 +36,10 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.core import charges
 from apps.core.charges import euros
 from apps.core.models import Charge
-from apps.core.permissions import has_perm, permission_required, require_perm
+from apps.core.permissions import permission_required, require_perm
 from apps.members.roster import FEES
 
-from . import services, settlements
+from . import services
 from .balances import balance
 from .models import Movement, ProviderSettlement, TreasuryAccount
 
@@ -265,31 +265,7 @@ def settlements_view(request):
             "-settled_on", "-pk"
         )
     ]
-    can_confirm = has_perm(request.user, settlements.RECONCILE, write=True)
-    context = {"rows": rows, "can_confirm": can_confirm}
-    return render(request, "treasury/settlements.html", context)
-
-
-@never_cache
-@permission_required(settlements.RECONCILE, write=True)
-@require_http_methods(["GET", "POST"])
-def settlement_confirm_view(request, settlement_id):
-    settlement = get_object_or_404(ProviderSettlement, pk=settlement_id)
-    if request.method == "POST":
-        try:
-            settlements.confirm(settlement, by=request.user)
-        except ValidationError as error:
-            messages.error(request, " ".join(error.messages))
-        else:
-            messages.success(request, _("Liquidació confirmada: comissions i traspàs al banc."))
-        return redirect("administration:treasury_settlements")
-    context = {
-        "settlement": settlement,
-        "net": euros(settlement.net_cents),
-        "fees": euros(settlement.fees_cents),
-        "items": settlement.items.count(),
-    }
-    return render(request, "treasury/settlement_confirm.html", context)
+    return render(request, "treasury/settlements.html", {"rows": rows})
 
 
 CONFIRM_MAX_AGE = 15 * 60  # segons que val el testimoni de la confirmació

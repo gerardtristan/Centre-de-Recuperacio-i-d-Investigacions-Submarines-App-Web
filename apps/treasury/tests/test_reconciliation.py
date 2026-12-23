@@ -265,7 +265,20 @@ class TestReferencesIn:
         ]:
             assert references.references_in(text) == [reference], text
 
-    def test_p_100_another_prefix_or_glued_text_is_not_a_reference(self):
+    def test_p_100_an_issued_reference_is_still_found_after_the_prefix_changes(
+        self, settings, treasurer, charge
+    ):
+        old, quota = ref(charge(9000)), charge(3500)
+        settings.TRANSFER_REFERENCE_PREFIX = "CLUB"
+        new = ref(quota)
+        assert (old[:5], new[:5]) == ("CRIS-", "CLUB-")
+        assert references.references_in(f"TRANSF {old} {new.replace('-', '')}") == [old, new]
+        (line,) = lines(treasurer, (9000, f"TRANSF {old.lower()}"))
+        reconciliation.refresh()
+        assert state(line)[0] == State.PROPOSED
+        assert reconciliation.pending_charges(old)[0][0].amount_cents == 9000
+
+    def test_p_100_a_prefix_never_issued_or_glued_text_is_not_a_reference(self):
         code = "7K3Q9"
         c = references.check_character(code)
         for text in [f"OLD-{code}-{c}", f"XCRIS-{code}-{c}", f"CRIS-{code}-{c}9", ""]:

@@ -134,7 +134,7 @@ class TestProposal:
         assert proposal(plain) == (State.PENDING, "", None)
 
     def test_a_confirmed_settlement_is_no_longer_proposed(self, two, treasurer):
-        settlements.confirm(received(), by=treasurer)
+        base.confirm(received(), by=treasurer)
         assert proposal(bank_line(treasurer)) == (State.PENDING, "", None)
 
 
@@ -171,16 +171,27 @@ class TestConfirmLine:
         assert not Movement.objects.filter(kind__in=[K.FEE, K.TRANSFER]).exists()
         assert not Reconciliation.objects.exists()
 
-    def test_review_2_proposed_on_a_line_it_is_not_confirmed_without_it(self, two, treasurer):
+    def test_p_366_without_its_line_it_waits_and_the_screen_says_where(self, two, treasurer):
+        """Sense la línia del banc no es confirma enlloc: el net es queda al trànsit, i
+        «Liquidacions» diu què s'espera i on es confirma, sense cap botó ni formulari."""
         settlement = received()
-        line = bank_line(treasurer)
-        with pytest.raises(settlements.SettlementRejected, match="Conciliació"):
+        with pytest.raises(TypeError):
             settlements.confirm(settlement, by=treasurer)
-        url = reverse("administration:treasury_settlement_confirm", args=[settlement.pk])
-        response = client_for(treasurer).post(url, follow=True)
-        assert "confirma-la des de Conciliació" in response.content.decode()
+        client = client_for(treasurer)
+        page = reverse("administration:treasury_settlements")
+        html = main_of(client.get(page).content.decode())
+        assert "Espera la línia del banc" in html and "compte de trànsit" in html
+        assert reverse("administration:treasury_reconciliation") in html
+        assert "<form" not in html and "Confirma…" not in html
+        assert client.post(f"{page}{settlement.pk}/confirma/").status_code == 404
         assert not Movement.objects.filter(kind__in=[K.FEE, K.TRANSFER]).exists()
-        assert proposal(line) == (State.PROPOSED, "", settlement)
+        # Una línia tardana, fora de la finestra, no es proposa però es casa a mà (P-395).
+        settlement.settled_on = date(2026, 10, 1)
+        settlement.save(update_fields=["settled_on"])
+        line = bank_line(treasurer)
+        assert proposal(line) == (State.PENDING, "", None)
+        settlements.confirm_line(line, settlement.pk, by=treasurer)
+        assert "Espera la línia del banc" not in main_of(client.get(page).content.decode())
 
     def test_only_with_t4(self, two, treasurer, make_admin):
         settlement = received()
@@ -238,7 +249,11 @@ class TestUndo:
         assert Movement.objects.filter(kind=K.FEE).count() == 2  # P-365
         settlement.refresh_from_db()
         assert settlement.status == Status.RECEIVED
-        # Revisió 8: la mateixa parella (línia, liquidació) no es torna a proposar.
+        # P-113 (131): «a revisar», sense proposta; i, si se n'exclou i es desfà l'exclusió, la
+        # mateixa parella (línia, liquidació) tampoc no es torna a proposar (revisió 8).
+        assert proposal(line) == (State.PENDING, reconciliation.Reason.UNDONE, None)
+        reconciliation.exclude(line, reason=REASON, by=treasurer)
+        reconciliation.undo_exclusion(line, reason=REASON, by=treasurer)
         assert proposal(line) == (State.PENDING, "", None)
         assert AuditEntry.objects.get(action=reconciliation.UNDONE).reason == REASON
         # Una altra línia sí, i es confirma sense repetir les comissions.

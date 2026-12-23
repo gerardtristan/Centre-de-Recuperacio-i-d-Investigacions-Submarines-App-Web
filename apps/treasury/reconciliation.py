@@ -17,6 +17,8 @@ torna a calcular les que encara són obertes (pendents o proposades), perquè el
   encaixa amb dues línies, «a revisar» sense proposta, i el tresorer tria entre les candidates
   (`settlement_choices`). Una parella (línia, liquidació) desfeta no es torna a proposar. Es
   confirma amb `settlements.confirm_line` i es desfà amb `undo`.
+- **A revisar per «conciliació desfeta»** (P-113, 131): una línia que `undo` ha deixat així no es
+  torna a calcular, i no té cap proposta fins que el tresorer la casa o l'exclou.
 - **Pendent**: la resta (sortides, línies sense cap coincidència). Que tota línia sense
   referència vagi a revisar (LT2) és la P-101.
 Cada canvi d'estat queda al registre d'activitat (RN-T13), sense el concepte de la línia.
@@ -29,11 +31,12 @@ proposta d'una línia. Cada càrrec passa a «pagat» amb un pagament per transf
 ingrés al banc; si és una quota, s'avisa el 01. `undo()` la desfà (CA-T10.4 a CA-T10.6, 045).
 
 `match()` (T-M04-12e; P-M04-E pas 3; LT2; RN-T17): el tresorer casa a mà una línia d'entrada
-pendent amb un o més càrrecs pendents que en sumen l'import exacte, i passa el mateix que en
-confirmar una proposta. `pending_charges()` els busca per referència o número de soci.
-`match_movements()` (T-M04-12f; CA-T07.2): una línia pendent, d'entrada o de sortida, amb un o
-més moviments del banc que ja hi són (`matchable_movements`), sense moure cap diner; i, a mà, una
-liquidació rebuda amb el net exacte (`settlement_choices`, P-395). Es desfan amb `undo` (P-394).
+pendent amb un o més càrrecs pendents que en sumen l'import exacte, amb un motiu obligatori que
+queda al registre (P-337, 131), i passa el mateix que en confirmar una proposta.
+`pending_charges()` els busca per referència o número de soci. `match_movements()` (T-M04-12f;
+CA-T07.2): una línia pendent, d'entrada o de sortida, amb un o més moviments del banc que ja hi
+són (`matchable_movements`), sense moure cap diner; i, a mà, una liquidació rebuda amb el net
+exacte (`settlement_choices`, P-395). Es desfan amb `undo` (P-394).
 
 `exclude()` (T-M04-14; RN-T15, CA-T12.1, LT11): el tresorer exclou una línia pendent o proposada
 (T-M04-14d, 097) amb motiu obligatori. No crea cap moviment ni toca cap càrrec; la proposta es
@@ -73,7 +76,7 @@ from .models import (
     TransferReference,
     TreasuryAccount,
 )
-from .references import references_in, transfer_reference
+from .references import prefixes, references_in, transfer_reference
 
 STATE_CHANGED = "treasury.statement_line_state_changed"
 CONFIRMED = "treasury.reconciliation_confirmed"
@@ -180,6 +183,11 @@ def unreconciled_count(account) -> int:
     return statement_lines().exclude(pk__in=closed).count()
 
 
+def _recalculated(state) -> bool:
+    """`refresh` només torna a calcular les línies obertes, i cap de «conciliació desfeta»."""
+    return state is None or (state.status in OPEN and state.review_reason != Reason.UNDONE)
+
+
 @transaction.atomic
 def refresh() -> None:
     """Estat de totes les línies obertes. Idempotent: si res no ha canviat, no escriu res."""
@@ -202,7 +210,8 @@ def refresh() -> None:
             "proposed_charges"
         )
     }
-    found = {line.pk: references_in(line.concept) for line in lines}
+    known = prefixes()
+    found = {line.pk: references_in(line.concept, known) for line in lines}
     charges_by_reference = {
         row.reference: row.charge
         for row in TransferReference.objects.filter(
@@ -220,18 +229,14 @@ def refresh() -> None:
         if row["n"] == 1
     }
     settlement_for = _settlement_candidates(
-        [
-            line
-            for line in lines
-            if not found[line.pk] and (line.pk not in states or states[line.pk].status in OPEN)
-        ]
+        [line for line in lines if not found[line.pk] and _recalculated(states.get(line.pk))]
     )
     taken, new_plain = set(), []
     # Primer les línies amb referència: un càrrec ja proposat no compta per a les que no en
     # tenen (AMOUNT_ONLY).
     for line in sorted(lines, key=lambda line: not found[line.pk]):
         state = states.get(line.pk)
-        if state is not None and state.status not in OPEN:
+        if not _recalculated(state):
             continue
         settlement, candidates = None, settlement_for.get(line.pk)
         if candidates is None:
@@ -463,14 +468,18 @@ def check_match(line, charge_ids, *, by) -> list[Charge]:
 
 
 @transaction.atomic
-def match(line, charge_ids, *, by) -> Reconciliation:
+def match(line, charge_ids, *, reason: str, by) -> Reconciliation:
     """Casar a mà (T-M04-12e; P-M04-E pas 3; LT2): el tresorer casa una línia pendent amb un o
-    més càrrecs pendents que en sumen l'import exacte. Després, el mateix que `confirm` (i es
-    desfà amb `undo`), sense inventar cap referència que la línia no porti."""
+    més càrrecs pendents que en sumen l'import exacte, amb motiu (P-337, 131: se salta la
+    referència de la RN-T18). Després, el mateix que `confirm` (i es desfà amb `undo`), sense
+    inventar cap referència que la línia no porti."""
     _ensure_can_reconcile(by)
+    reason = (reason or "").strip()
+    if not reason:
+        raise ReconciliationRejected(_("Per casar una línia a mà cal escriure'n el motiu."))
     refresh()  # també agafa el pany
     state, matched = _matchable(line, charge_ids, lock=True)
-    return _reconcile(state, matched, by=by, manual=True)
+    return _reconcile(state, matched, by=by, manual=True, reason=reason)
 
 
 def matchable_movements(line):
@@ -486,8 +495,7 @@ def matchable_movements(line):
             direction=Movement.Direction.IN if line.amount_cents > 0 else Movement.Direction.OUT,
             amount_cents__lte=abs(line.amount_cents),
             reversal__isnull=True,
-            # Les potes d'una liquidació es casen amb la liquidació; la d'una confirmada sense
-            # línia, no (P-366, opció A per defecte: aquella línia s'exclou).
+            # Les potes d'una liquidació es casen amb la liquidació (P-366, 131).
             settlement__isnull=True,
         )
         .exclude(kind=Movement.Kind.REVERSAL)
@@ -556,7 +564,7 @@ def match_movements(line, movement_ids, *, by) -> Reconciliation:
     return reconciliation
 
 
-def _reconcile(state, matched, *, by, manual=False) -> Reconciliation:
+def _reconcile(state, matched, *, by, manual=False, reason="") -> Reconciliation:
     """Pagament per transferència, ingrés al banc i avís al 01 de cada càrrec; conciliació i
     línia «conciliada». Dins la transacció de qui la crida."""
     line_date = state.statement_line.value_date
@@ -590,6 +598,7 @@ def _reconcile(state, matched, *, by, manual=False) -> Reconciliation:
         CONFIRMED,
         actor=by,
         target=reconciliation,
+        reason=reason,
         details={
             "line": state.statement_line_id,
             "charges": [charge.pk for charge in matched],
@@ -606,7 +615,8 @@ def undo(reconciliation: Reconciliation, *, reason: str, by) -> ReconciliationUn
     per a cada càrrec casat, el contramoviment de l'ingrés i «pagat → pendent» amb el pagament
     anul·lat (`charges.revert_paid_transfer`; el 05b hi reacciona sol); si és una quota, l'avís
     a qui edita les quotes, sense tocar el soci ni el carnet (P-110, opció per defecte). La línia
-    torna a «pendent» i es torna a calcular: amb la mateixa referència, es tornarà a proposar."""
+    torna a «pendent» i queda «a revisar» per «conciliació desfeta», sense cap proposta, fins que
+    el tresorer la casa o l'exclou (P-113, 131)."""
     _ensure_can_reconcile(by)
     reason = (reason or "").strip()
     if not reason:
@@ -646,7 +656,7 @@ def undo(reconciliation: Reconciliation, *, reason: str, by) -> ReconciliationUn
     state = StatementLineState.objects.select_for_update().get(
         statement_line=reconciliation.statement_line_id
     )
-    _apply(state, StatementLineState.Status.PENDING, "", [], created=False, actor=by)
+    _apply(state, StatementLineState.Status.PENDING, Reason.UNDONE, [], created=False, actor=by)
     audit.record(
         UNDONE,
         actor=by,

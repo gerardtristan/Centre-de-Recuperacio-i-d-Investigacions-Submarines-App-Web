@@ -480,7 +480,6 @@ ENTRIES = (
             "administration:treasury_transfer",
             "administration:treasury_cash_count",
             "administration:treasury_settlements",
-            "administration:treasury_settlement_confirm",
         ),
     ),
     (

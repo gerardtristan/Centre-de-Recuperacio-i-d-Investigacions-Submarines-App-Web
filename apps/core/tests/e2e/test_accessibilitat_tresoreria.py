@@ -78,10 +78,12 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
         )  # fmt: skip
         for n in (1, 2)
     ]
-    lines(
+    *_, unnamed, deposit = lines(
         treasurer,
         (9000, f"TRANSF {transfer_reference(quotes[0])} P INVENTAT"),  # proposada
         (9500, f"TRANSF {transfer_reference(quotes[1])} P INVENTAT"),  # a revisar
+        (9000, "TRANSF SENSE REFERENCIA"),
+        (12380, "ABONAMENT PROVEIDOR LIQ-001"),
     )
     results, base = {}, live_server.url
     login_admin(page, base, treasurer.login)
@@ -120,8 +122,17 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     page.goto(admin_url(base, "treasury_settlements"))
     expect(page.get_by_text("LIQ-001")).to_be_visible()
     screen(page, "tresoreria-liquidacions", results)
-    page.get_by_role("link", name="Confirma…").click()
+    page.goto(admin_url(base, "treasury_confirm_settlement_line", deposit.pk))
     screen(page, "tresoreria-liquidacio-confirma", results)
+
+    page.goto(admin_url(base, "treasury_match_line", unnamed.pk))
+    page.get_by_label("Referències de transferència o números de soci").fill(
+        transfer_reference(quotes[1])
+    )
+    page.get_by_role("button", name="Cerca").click()
+    page.get_by_label("Quota 2 (prova)").check()
+    page.get_by_role("button", name="Revisa el casament").click()
+    screen(page, "tresoreria-casa-a-ma-motiu", results)
 
     page.goto(admin_url(base, "treasury_reconciliation"))
     expect(page.get_by_role("row", name="02/11/2026")).to_contain_text("Proposada")

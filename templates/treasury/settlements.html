@@ -1,13 +1,13 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M04-15 (tercer tall), C5: liquidacions dels proveïdors de cobrament i de les remeses (P-M04-F; RN-T21, RN-T24; CA-T11.1 i CA-T11.2). Sense wireframe propi: segueix les pantalles de tresoreria. Veure-les és T1; «Confirma…» surt només amb T4 i porta a un segon pas, i el servidor ho torna a comprovar. De les «a revisar», el motiu i la referència del cobrament: cap nom ni dada bancària. Una «a revisar» tancada (T-M04-14c) surt «Revisada i tancada», amb l'enllaç a «Tancades». #}
+{# T-M04-15 (tercer tall), C5: liquidacions dels proveïdors de cobrament i de les remeses (P-M04-F; RN-T21, RN-T24; CA-T11.1 i CA-T11.2). Sense wireframe propi: segueix les pantalles de tresoreria. Veure-les és T1; aquí no se'n confirma cap (P-366, 131): les «rebudes» diuen que es confirmen a la conciliació, amb la seva línia del banc, i on és el net mentrestant. De les «a revisar», el motiu i la referència del cobrament: cap nom ni dada bancària. Una «a revisar» tancada (T-M04-14c) surt «Revisada i tancada», amb l'enllaç a «Tancades». #}
 {% block title %}{% translate "Liquidacions" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Tresoreria" %}</p>
     <h1>{% translate "Liquidacions" %}</h1>
-    <p class="text-2">{% translate "Els abonaments agrupats del proveïdor i de les remeses. Confirmar-ne una apunta les comissions i passa el net del compte de trànsit al banc." %}</p>
+    <p class="text-2">{% translate "Els abonaments agrupats del proveïdor i de les remeses. Una liquidació rebuda es confirma a Conciliació, amb la seva línia del banc: llavors s'apunten les comissions i el net passa del compte de trànsit al banc." %}</p>
   </header>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
@@ -23,7 +23,6 @@
         <th scope="col" class="cel-import">{% translate "Brut" %}</th>
         <th scope="col" class="cel-import">{% translate "Comissions" %}</th>
         <th scope="col" class="cel-import">{% translate "Net" %}</th>
-        {% if can_confirm %}<th scope="col">{% translate "Acció" %}</th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -37,15 +36,15 @@
             {% elif settlement.status == "to_review" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ settlement.get_status_display }}</span>
               {% for reference, problem in row.problems %}<p class="text-2"><span class="codi">{{ reference }}</span> {{ problem }}</p>{% endfor %}
             {% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ settlement.get_status_display }}</span>
+              <p class="text-2">{% translate "Espera la línia del banc amb el mateix net; fins llavors, els diners consten al compte de trànsit." %} <a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Ves a Conciliació" %}</a></p>
             {% endif %}
           </td>
           <td data-etiqueta="{% translate 'Brut' %}" class="cel-import"><span class="import">{{ row.gross }}</span></td>
           <td data-etiqueta="{% translate 'Comissions' %}" class="cel-import"><span class="import">{{ row.fees }}</span></td>
           <td data-etiqueta="{% translate 'Net' %}" class="cel-import"><span class="import">{{ row.net }}</span></td>
-          {% if can_confirm %}{% if settlement.status == "received" %}<td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:treasury_settlement_confirm' settlement.pk %}">{% translate "Confirma…" %}</a></td>{% else %}<td></td>{% endif %}{% endif %}
         </tr>
       {% endwith %}{% empty %}
-        <tr><td colspan="{% if can_confirm %}7{% else %}6{% endif %}">{% translate "Encara no hi ha cap liquidació." %}</td></tr>
+        <tr><td colspan="6">{% translate "Encara no hi ha cap liquidació." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

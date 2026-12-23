@@ -77,9 +77,4 @@ urlpatterns = [
         name="treasury_manual_payment",
     ),
     path("tresoreria/liquidacions/", entry_views.settlements_view, name="treasury_settlements"),
-    path(
-        "tresoreria/liquidacions/<int:settlement_id>/confirma/",
-        entry_views.settlement_confirm_view,
-        name="treasury_settlement_confirm",
-    ),
 ]

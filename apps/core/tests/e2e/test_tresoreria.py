@@ -146,8 +146,13 @@ def test_treasurer_confirms_and_undoes_a_reconciliation(
     review("conciliacio-desfer-motiu")
     row.get_by_role("button", name="Desfés la conciliació").click()
     expect(page.get_by_role("status")).to_contain_text("Conciliació desfeta")
-    # P-113 (opció per defecte): amb la mateixa referència, la línia es torna a proposar.
-    expect(row).to_contain_text("Proposada")
+    # P-113 (131): «a revisar», sense proposta, encara que porti la mateixa referència.
+    expect(row).to_contain_text("A revisar")
+    expect(row).to_contain_text("Conciliació desfeta")
+    review("conciliacio-desfeta-a-revisar")
+    page.goto(f"{live_server.url}{reverse('administration:treasury_review')}")
+    expect(page.get_by_role("row", name="02/11/2026")).to_contain_text("Conciliació desfeta")
+    review("a-revisar-conciliacio-desfeta")
 
 
 def test_treasurer_downloads_the_csv_for_the_gestoria(
@@ -201,6 +206,7 @@ def test_treasurer_matches_a_line_by_hand(page, live_server, transactional_db, r
 
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}{reverse('administration:treasury_reconciliation')}")
+    page.set_viewport_size({"width": 390, "height": 800})  # la pàgina a part, no el panell
     page.get_by_role("row", name="02/11/2026").get_by_role("link", name="Casa a mà…").click()
     expect(page.get_by_role("heading", name="Casa la línia a mà")).to_be_visible()
     search = " ".join(transfer_reference(quota) for quota in quotes)
@@ -212,6 +218,7 @@ def test_treasurer_matches_a_line_by_hand(page, live_server, transactional_db, r
 
     page.get_by_role("button", name="Revisa el casament").click()
     expect(page.get_by_role("status")).to_contain_text("Els càrrecs sumen 125,00 €")
+    page.get_by_label("Motiu per casar-la a mà").fill("Són germans i ho han avisat (prova)")
     review("casa-a-ma-revisio")
     page.get_by_role("button", name="Sí, casa-la").click()
     expect(page.get_by_role("status")).to_contain_text("Línia casada")
@@ -263,7 +270,7 @@ def test_treasurer_closes_a_settlement_to_review(page, live_server, transactiona
 def test_treasurer_reconciles_a_provider_settlement(page, live_server, transactional_db, review):
     """T-M04-13b (P-M04-F, passos 2 a 4): la línia del banc pel net d'una liquidació rebuda surt
     proposada amb la liquidació; el tresorer en revisa les comissions, la confirma i la desfà amb
-    el motiu, i es torna a proposar."""
+    el motiu, i queda «a revisar»."""
     new_transit()
     person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     collected(person, 9000, "REF-A")
@@ -278,6 +285,11 @@ def test_treasurer_reconciles_a_provider_settlement(page, live_server, transacti
     expect(row).to_contain_text("Proposada")
     expect(row).to_contain_text("LIQ-001")
     review("conciliacio-liquidacio-proposada")
+    # P-366 (131): a «Liquidacions» no es confirma; diu què espera i porta a la conciliació.
+    page.goto(f"{live_server.url}{reverse('administration:treasury_settlements')}")
+    expect(page.get_by_role("row", name="LIQ-001")).to_contain_text("Espera la línia del banc")
+    review("liquidacions-espera-la-linia")
+    page.get_by_role("link", name="Ves a Conciliació").click()
 
     row.get_by_role("link", name="Revisa i confirma…").click()
     expect(page.get_by_role("heading", name="Confirma la liquidació")).to_be_visible()
@@ -291,8 +303,7 @@ def test_treasurer_reconciles_a_provider_settlement(page, live_server, transacti
     row.get_by_label("Motiu per desfer-la").fill("Casada amb una altra liquidació (prova)")
     row.get_by_role("button", name="Desfés la conciliació").click()
     expect(page.get_by_role("status")).to_contain_text("la liquidació torna a «rebuda»")
-    # La mateixa parella no es torna a proposar (revisió de la #212, punt 8).
-    expect(row).to_contain_text("Pendent")
+    expect(row).to_contain_text("Conciliació desfeta")  # P-113 (131)
 
 
 def test_treasurer_chooses_between_two_settlements(page, live_server, transactional_db, review):

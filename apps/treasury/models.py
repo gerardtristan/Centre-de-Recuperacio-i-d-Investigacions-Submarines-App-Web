@@ -496,6 +496,7 @@ class StatementLineState(UndeletableModel):
             "settlement_ambiguous",
             _("Més d'una liquidació o línia amb aquest import: cal triar-la"),
         )
+        UNDONE = "undone", _("Conciliació desfeta")  # P-113 (131): `refresh` no la recalcula
 
     # L'estat no és cap conciliació: no bloqueja desfer l'extracte (V-06; només ho fa una
     # `Reconciliation` vigent, `reconciliation.has_live_reconciliations`).

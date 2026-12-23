@@ -2,7 +2,8 @@
 d'un alfabet sense 0, O, 1 ni I (no es confonen en llegir-los o dictar-los) i un caràcter de
 control Luhn mod N, que detecta qualsevol caràcter canviat i gairebé qualsevol parell de veïns
 intercanviat. Una per càrrec, única; es genera la primera vegada que es demana i no canvia.
-El prefix és `TRANSFER_REFERENCE_PREFIX` (VC-10). El servei és `treasury.transfer_reference`."""
+El prefix de les noves és `TRANSFER_REFERENCE_PREFIX` (VC-10); si canvia, les ja emeses continuen
+valent (P-100, 131). El servei és `treasury.transfer_reference`."""
 
 import re
 import secrets
@@ -10,6 +11,7 @@ import secrets
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import IntegrityError, transaction
+from django.db.models.functions import Left, Length
 
 from apps.core import audit
 from apps.core.models import Charge
@@ -35,31 +37,41 @@ def check_character(code: str, alphabet: str = ALPHABET) -> str:
 
 
 def is_valid(reference: str) -> bool:
-    """És una referència d'aquesta plataforma: prefix configurat, codi de l'alfabet i control
-    correcte. No diu si existeix cap càrrec amb aquesta referència."""
+    """Té la forma d'una referència: qualsevol prefix ben format (P-100, 131), codi de l'alfabet i
+    control correcte. No diu si existeix cap càrrec amb aquesta referència."""
     prefix, _, rest = reference.rpartition("-")
     prefix, _, code = prefix.rpartition("-")
     return (
-        prefix == _prefix()
+        PREFIX_PATTERN.fullmatch(prefix) is not None
         and len(code) == CODE_LENGTH
         and all(char in ALPHABET for char in code)
         and rest == check_character(code)
     )
 
 
-def references_in(text: str) -> list[str]:
+def prefixes() -> set[str]:
+    """El prefix configurat i els de les referències ja emeses, que no canvien mai (P-100, 131)."""
+    tail = CODE_LENGTH + 3  # els dos guions, el codi i el control
+    issued = TransferReference.objects.annotate(
+        prefix=Left("reference", Length("reference") - tail)
+    )
+    return {_prefix(), *issued.values_list("prefix", flat=True).distinct()}
+
+
+def references_in(text: str, known: set[str] | None = None) -> list[str]:
     """Referències vàlides que apareixen en un text (el concepte d'una línia de l'extracte), en
     la forma desada i sense repetir. El banc o qui paga poden canviar els guions per espais,
     punts, barres o guions baixos, treure'ls o escriure en minúscules; el caràcter de control
-    continua decidint (P-100: només el prefix configurat ara)."""
-    prefix = _prefix()
+    continua decidint. `known`, els `prefixes()` ja llegits, per a qui mira molts textos: només els
+    emesos, perquè tres paraules soltes d'un concepte no semblin una referència."""
+    prefix = "|".join(sorted(known or prefixes()))
     sep = r"[-\s./_]{0,3}"
     body = rf"([{ALPHABET}]{{{CODE_LENGTH}}})"
-    pattern = rf"(?<![A-Z0-9]){prefix}{sep}{body}{sep}([{ALPHABET}])(?![A-Z0-9])"
+    pattern = rf"(?<![A-Z0-9])({prefix}){sep}{body}{sep}([{ALPHABET}])(?![A-Z0-9])"
     return list(
         dict.fromkeys(
-            f"{prefix}-{code}-{check}"
-            for code, check in re.findall(pattern, text.upper())
+            f"{found}-{code}-{check}"
+            for found, code, check in re.findall(pattern, text.upper())
             if check == check_character(code)
         )
     )
