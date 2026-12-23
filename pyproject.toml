@@ -34,6 +34,10 @@ dependencies = [
     # o WebP i el torna a codificar, cosa que en treu l'EXIF i el GPS; també les mides en WebP.
     # Fixat a la 13.0 (16/10/2026, 42 dies quan es va afegir); sense dependències.
     "Pillow>=13.0,<13.1",
+    # PDF de la web pública sense metadades, adjunts ni JavaScript (P-691 A, decisió 131; RN-M07-19).
+    # Python pur, llicència BSD-3-Clause, sense dependències. Fixat a la 7.3 (7.3.1 del 08/12/2026,
+    # 15 dies quan es va afegir): la 7.4 en tenia menys de deu. Cap vulnerabilitat des de la 7.2.0.
+    "pypdf>=7.3.1,<7.4",
     # Entrar i crear el compte personal amb Google (OpenID Connect; decisió 108, D.2): estat, nonce,
     # intercanvi del codi i validació de l'id_token amb les claus de Google. Fixat a la 1.9.5
     # (05/11/2026, 22 dies): les següents tenien menys de dues setmanes. Cap vulnerabilitat des de la 1.9.1.

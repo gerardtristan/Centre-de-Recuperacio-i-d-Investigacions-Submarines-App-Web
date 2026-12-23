@@ -14,6 +14,7 @@ from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import media, pages
 from apps.website.models import MediaAsset, Page, PageVersion
+from apps.website.tests.test_pdf_enc065 import plain_pdf
 
 pytestmark = pytest.mark.django_db
 COMPLETE = {"author": "Autora Inventada", "licence_note": "Cedida al club"}
@@ -123,7 +124,7 @@ def test_the_focal_point_is_a_detail_with_the_previous_value_recorded(editor):
         media.update_details(asset, actor=editor, focal_x=101)
 
 
-PDF = b"%PDF-1.7\n%inventat\n"
+PDF = plain_pdf()
 
 
 @pytest.fixture
@@ -131,7 +132,7 @@ def pdfs_on():
     Setting.objects.filter(key=media.PDF_SWITCH).update(initial_value=True)
 
 
-def test_p691_pdf_uploads_are_switched_off_until_the_answer(editor):
+def test_p691_pdf_uploads_are_switched_off(editor):
     assert Setting.objects.get(key=media.PDF_SWITCH).initial_value is False
     with pytest.raises(ValidationError):
         upload(editor, "horari.pdf", PDF)
@@ -159,7 +160,7 @@ def test_each_block_field_takes_only_its_file_type(editor, pdfs_on):
 
 def test_rn_m07_19_a_pdf_is_served_only_as_a_download(editor, client, pdfs_on):
     Setting.objects.filter(key="website.public_images_enabled").update(initial_value=True)
-    pdf = upload(editor, "horari.pdf", b"%PDF-1.7\n%inventat\n")
+    pdf = upload(editor, "horari.pdf", PDF)
     assert pdf.content_type == "application/pdf" and pdf.renditions == {}
     page = pages.save_page(None, actor=editor, slug="documents", title="Documents")[0]
     # El bloc «file» del catàleg de la 106 el porta la T-M07-04: aquí la versió es crea directa.
