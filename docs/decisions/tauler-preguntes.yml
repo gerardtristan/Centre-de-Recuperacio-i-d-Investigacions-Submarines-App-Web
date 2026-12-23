@@ -338,6 +338,28 @@ opcions:
       És el que ja passa quan es cancel·la una inscripció o una activitat sencera, i una peça que
       ningú no farà servir queda lliure per a una altra.
     data: 2026-12-24
+  P-1253:
+    opcions:
+      A: "Com la inscripció: el pendent s'anul·la i el pagat es proposa per tornar. Si ja ha fet alguna classe de reforç i no l'ha pagada, la continua devent."
+      B: "Sempre com la inscripció, encara que hagi fet classes."
+      C: "El reforç no es torna mai: el pagat queda pagat i el pendent es continua devent."
+      D: "Només es torna o s'anul·la la part de les classes que no ha fet."
+    recomanada: A
+    perque: >-
+      Tracta el reforç igual que el curs i no perdona una classe que ja s'ha fet. El tresorer
+      continua decidint cada devolució.
+    data: 2026-12-24
+  P-1256:
+    opcions:
+      A: "El tresorer el pot anul·lar amb un motiu, des de la pantalla del marge de l'activitat."
+      B: "S'anul·la sol si no es paga en el termini de les inscripcions, i la classe no es confirma."
+      C: "El curs es pot tancar igualment i el deute queda apuntat a la persona."
+      D: "Res, com ara: cal esperar que pagui o portar-lo com a excepció cada període."
+    recomanada: A
+    perque: >-
+      Deixa que una persona ho decideixi i ho deixa escrit, i no perdona cap deute sol. Si l'alumne
+      acaba pagant més tard, és millor cobrar-ho que anul·lar-ho automàticament.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
