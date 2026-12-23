@@ -44,7 +44,11 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     expect(page.get_by_text("no et demanarem el codi del doble factor")).to_be_visible()
     review("claus-acces-buida")
     page.get_by_label("Nom de la clau").fill("Mòbil de prova")
-    page.get_by_role("button", name="Afegeix la clau").click()
+    # Dues peticions seguides (el repte i desar la clau) amb l'autenticador al mig: s'espera la
+    # resposta de l'última. Tot plegat no cabia sempre en els 5 s d'un `expect` (ENC-060).
+    with page.expect_response(f"**{reverse('accounts:passkey_register')}") as saved:
+        page.get_by_role("button", name="Afegeix la clau").click()
+    assert saved.value.ok
     expect(page.get_by_text("Clau d'accés afegida.")).to_be_visible()
     review("claus-acces-una")
     assert Passkey.objects.get().name == "Mòbil de prova"
@@ -57,6 +61,8 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     page.get_by_role("button", name="Surt").first.click()
     page.goto(f"{live_server.url}{reverse('accounts:login')}")
     review("claus-acces-entrada")
-    page.get_by_role("button", name="Entra amb una clau d'accés").click()
+    with page.expect_response(f"**{reverse('accounts:passkey_login')}") as entered:
+        page.get_by_role("button", name="Entra amb una clau d'accés").click()
+    assert entered.value.ok
     expect(page.get_by_role("button", name="Surt").first).to_be_visible()  # sense el codi
     assert Passkey.objects.get().sign_count >= 0 and Passkey.objects.get().last_used_at

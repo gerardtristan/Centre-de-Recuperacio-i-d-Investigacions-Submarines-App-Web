@@ -51,6 +51,7 @@ def test_create_edit_preview_schedule_publish_and_restore(
     expect(blocks.get_by_role("link", name="Títol · Cursos de busseig (inventat)")).to_be_visible()
 
     # Arrossegar: el text passa a dalt.
+    page.wait_for_load_state()  # sense editor-web.js, arrossegar no desa res (ENC-060)
     handle = page.locator("[data-nansa]")
     handle.nth(1).drag_to(handle.nth(0))
     page.wait_for_url(re.compile(r"/pagines/\d+/$"))

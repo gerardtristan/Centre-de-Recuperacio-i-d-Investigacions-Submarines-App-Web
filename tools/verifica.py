@@ -7,7 +7,7 @@
 Passa el mateix que el CI: totes les proves (`pytest`, també axe), ruff, `ruff format --check`,
 `makemigrations --check`, `manage.py check`, la comprovació de desplegament amb la configuració
 de producció i valors de mostra generats en cada execució (cap secret real), i la suite e2e
-sencera. És **obligatòria abans del commit quan el hook l'ha deixada pendent**.
+sencera. És **opcional**: la verificació completa la fa el CI abans de cada fusió (decisió 129).
 
 - El resultat es desa per a l'empremta exacta del contingut verificat. Si el contingut canvia
   durant l'execució, el resultat no es desa com a verd.

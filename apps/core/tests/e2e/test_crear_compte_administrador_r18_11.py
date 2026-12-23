@@ -38,6 +38,7 @@ def test_administrator_creates_an_administrator_account(page, live_server, texts
     ).to_have_attribute("aria-current", "page")
     review("dades")
 
+    page.wait_for_load_state()  # sense selector-persones.js, escriure no busca (ENC-060)
     page.get_by_label("Nom o número de soci").fill("Mart")
     page.get_by_role("button", name="Marta Roca Inventada").click()
     page.get_by_label("Nom d'usuari").fill(USERNAME)

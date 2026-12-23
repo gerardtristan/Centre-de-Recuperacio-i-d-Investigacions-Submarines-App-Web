@@ -2,9 +2,10 @@
 
 1. **Hook de fi de torn** (`.claude/hooks/stop_check.py`): ràpid i amb un límit de 90 s. Mai no
    passa la suite sencera ni deixa res en segon pla.
-2. **Verificació completa** (aquest fitxer, `python tools/verifica.py`): explícita, abans del commit
-   quan el hook l'ha deixada pendent. Passa tot el que passa el CI.
-3. **CI** (`.github/workflows/ci.yml`): sense canvis; és la porta final.
+2. **Verificació completa en local** (`python tools/verifica.py`): passa tot el que passa el CI. És
+   opcional (decisió 129).
+3. **CI** (`.github/workflows/ci.yml`): la verificació completa de debò, abans de cada fusió; és la
+   porta final.
 
 Aquest mòdul té el que comparteixen el hook i la verificació completa:
 

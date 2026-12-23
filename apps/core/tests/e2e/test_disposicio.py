@@ -635,6 +635,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     expect(page.get_by_role("status")).to_contain_text("Línia casada")
     expect(title).to_have_text("Queden 2 línies per conciliar")
     expect(rows[3]).to_contain_text("Conciliada")
+    page.wait_for_load_state()  # sense els guions, l'enllaç obre la pàgina a part (ENC-060)
 
     # Accés denegat: el panell ho diu i ofereix la pàgina; no hi encasta cap error.
     href = rows[4].get_by_role("link", name="Casa a mà…").get_attribute("href")

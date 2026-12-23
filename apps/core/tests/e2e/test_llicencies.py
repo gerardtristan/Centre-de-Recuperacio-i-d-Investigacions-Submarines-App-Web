@@ -134,6 +134,7 @@ def test_secretary_registers_a_licence_someone_already_has(
 
     sp = page.get_by_role("group", name="Persona")
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
+    page.wait_for_load_state()  # sense selector-persones.js, escriure no busca (ENC-060)
     sp.get_by_label("Nom o número de soci").fill("vila")
     sp.get_by_role("button", name=re.compile("Anna Vila Inventada")).click()
     page.get_by_label("Tipus").select_option(label="Aficionat anual (inventat)")

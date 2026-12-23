@@ -242,6 +242,15 @@ SETTLED_JS = """
 """
 
 
+# Cert quan la pàgina es pot mirar: carregada, amb les lletres posades i sense cap canvi d'HTMX a
+# mitges. No s'espera «networkidle» (mig segon sense cap petició): una petició que no canvia la
+# pantalla, com un logotip diferit que triga, aturava la prova 30 s amb la pàgina a punt (ENC-060).
+READY_JS = """
+() => document.readyState === "complete" && document.fonts.status === "loaded"
+  && !document.querySelector(".htmx-request, .htmx-swapping, .htmx-settling")
+"""
+
+
 def axe_audit(page) -> dict:
     """axe en clar i en fosc: violacions greus, avisos i el que necessita revisió manual."""
     out = {}
@@ -262,7 +271,7 @@ def axe_audit(page) -> dict:
 
 
 def audit(page, name: str, results: dict) -> None:
-    page.wait_for_load_state("networkidle")
+    page.wait_for_function(READY_JS)
     axe = axe_audit(page)
     structure = page.evaluate(STRUCTURE_JS)
     focusable = page.evaluate(COUNT_FOCUSABLE_JS)
@@ -433,3 +442,18 @@ def test_the_audit_reads_each_theme_after_its_transitions(page):
     found = axe_audit(page)
     for theme in THEMES:
         assert found[theme]["violacions"] == [], (theme, found[theme]["violacions"])
+
+
+def test_the_audit_does_not_wait_for_a_request_that_changes_nothing(page):
+    """Control de l'auditoria (ENC-060): amb una imatge diferida que no arriba mai, la pàgina és a
+    punt i s'audita. Amb «networkidle», aquesta prova s'aturava als 30 s."""
+    page.route("**/static/logotip-lent.png", lambda route: None)  # retinguda per sempre
+    page.set_content(
+        """<!doctype html><html lang="ca"><head><title>Imatge lenta</title></head><body>
+        <main><h1>Imatge lenta</h1>
+        <img src="http://prova.invalid/static/logotip-lent.png" loading="lazy" alt="Logotip"
+         width="10" height="10"></main></body></html>"""
+    )
+    results = {}
+    audit(page, "imatge-lenta", results)
+    assert problems(results) == []
