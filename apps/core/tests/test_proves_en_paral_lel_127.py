@@ -23,6 +23,13 @@ def test_each_test_is_in_exactly_one_part(total):
         assert [in_part(name, f"{n}/{total}") for n in range(1, total + 1)].count(True) == 1
 
 
+@pytest.mark.parametrize("total", [2, 4, 5])
+def test_a_file_that_loads_the_demo_year_goes_whole_to_one_part(total):
+    names = [f"apps/core/tests/test_demo_year_0.py::test_{i}[{i}-à]" for i in range(50)]
+    parts = [[in_part(name, f"{n}/{total}") for n in range(1, total + 1)] for name in names]
+    assert parts[0].count(True) == 1 and all(part == parts[0] for part in parts)
+
+
 @pytest.fixture
 def db_env():
     """Una base inventada al servidor de les proves. No es crea mai: només les `test_…`."""

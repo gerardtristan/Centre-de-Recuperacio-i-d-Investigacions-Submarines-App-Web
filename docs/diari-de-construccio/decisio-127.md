@@ -24,6 +24,7 @@
 - **Les captures de les e2e que fallen no es pujaven mai.** La carpeta comença per punt i l'acció de GitHub se la saltava. Arreglat i comprovat.
 - **Una e2e inestable.** La llesca 2 de `test_flux_primer_euro.py` ha fallat en dues de les vuit primeres execucions completes en paral·lel, una d'elles a master: després d'entrar, el navegador no tenia la sessió d'administració. No s'ha tret ni s'ha suavitzat. La causa és un error de l'aplicació, que s'arregla a part: [error-entrada-service-worker](error-entrada-service-worker.md). No s'ha mesurat mai cada quant fallava en un sol procés. (Corregit el 22/12/2026: hi deia «una de les sis» i que ja fallava abans.)
 - Cap grup de proves no s'ha hagut de deixar en sèrie.
+- **L'any de dades va allargar el CI (23/12/2026).** Set fitxers de proves carreguen un any de dades un sol cop per fitxer. Repartits prova a prova, el carregaven fins a quatre vegades, i el CI va passar d'uns 10 minuts a uns 19. Ara cada un d'aquests fitxers va sencer a una part. Les quatre parts juntes tenen les mateixes 17.704 proves que sense repartir, sense cap de repetida.
 
 ## Com se sap que funciona
 - **Les mateixes proves:** 17.000 unitàries i 470 e2e abans; 17.008 i 470 ara. Les 8 de més són les d'aquesta tasca.
