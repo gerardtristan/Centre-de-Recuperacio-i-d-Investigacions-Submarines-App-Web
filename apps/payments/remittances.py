@@ -179,10 +179,15 @@ def build_remittance(period: str, collection_date: date, actor) -> DirectDebitRe
         raise Http404
     if collection_date < earliest_collection_date():
         raise PrenotificationTooLate
-    # Amb els càrrecs bloquejats es torna a mirar: una quota que s'anul·la alhora no hi entra.
-    ids = [fee.charge_id for fee, _mandate in preview(collection_date).included]
+    ids = {fee.charge_id for fee, _mandate in preview(collection_date).included}
+    # Una línia de l'extracte importada quan el càrrec era «retornat» encara no el proposa. Abans
+    # de bloquejar-los: qui casa una remesa té els seus i espera el pany de `refresh`.
+    reconciliation.refresh()
     list(Charge.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
+    # Amb els càrrecs bloquejats es torna a mirar: una quota que s'anul·la alhora no hi entra, i
+    # una que torna a ser pendent mentrestant, sense haver-ne mirat l'extracte, tampoc.
     selection = preview(collection_date)
+    selection.included = [row for row in selection.included if row[0].charge_id in ids]
     if not selection.included:
         raise EmptyRemittance
     remittance = DirectDebitRemittance.objects.create(
