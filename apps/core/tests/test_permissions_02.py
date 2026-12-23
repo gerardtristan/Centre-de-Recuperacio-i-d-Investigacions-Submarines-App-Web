@@ -51,6 +51,8 @@ MATRIX = {
     "activities.requirements.accept": (None, None, Y, None, None, None, Y, None, None),  # AC30
     # P-1136 (decisió 131; RN-M02-67): respondre les baixes demanades; la Secretaria, sense AC5.
     "activities.leave_requests.decide": (None, Y, Y, None, Y, None, Y, Y, None),  # AC31
+    # P-1137 (decisió 131): la fitxa resumida d'un participant, sense dades de contacte.
+    "activities.participant_card.view": (OWN_S, None, Y, *(None,) * 6),  # AC32
 }
 CELLS = [(code, role, row[i]) for code, row in MATRIX.items() for i, role in enumerate(ROLES)]
 

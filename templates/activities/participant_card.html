@@ -10,7 +10,7 @@
   </header>
   <div class="targeta">{% include "activities/_participant_card_dades.html" %}</div>
   <p class="enllacos">
-    <a href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}</a> ·
+    {% if card.member_pk %}<a href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}</a> ·{% endif %}
     <a href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Torna als participants" %}</a>
   </p>
 {% endblock %}

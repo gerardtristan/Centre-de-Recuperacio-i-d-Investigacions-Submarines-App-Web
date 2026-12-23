@@ -1,8 +1,9 @@
 """R18-03 (P-1114; decisió 126): a la llista de participants, el nom d'un soci obre una fitxa
 resumida en un diàleg (tipus de soci i requisits). S'hi va amb el teclat, Esc el tanca i el focus
-torna al nom. Qui no té «Socis: llista» (el responsable de cursos) hi veu el nom com a text i la
-ruta és «no trobat»; un convidat tampoc no és mai un enllaç. Pantalles a 1280, 390 i 320 px.
-Només dades inventades."""
+torna al nom. El responsable de cursos i l'instructor de l'activitat també l'obren, sense cap enllaç
+a la fitxa del soci (P-1137 C; AC32); un instructor d'una altra activitat, «no trobat», i qui no té
+cap dels dos permisos hi veu el nom com a text. Un convidat no és mai un enllaç. Pantalles a 1280,
+390 i 320 px. Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -66,11 +67,36 @@ def test_the_name_opens_the_card_in_a_dialog_and_closing_returns_the_focus(
     expect(link).to_be_focused()
 
 
-def test_without_members_list_the_name_is_plain_text_and_the_route_is_not_found(
+def test_the_courses_manager_opens_the_card_without_the_link_to_the_member(
+    page, live_server, transactional_db, review
+):
+    manager, _treasurer, outing, _row = _data()
+    login_admin(page, live_server.url, manager.login)
+    page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
+    page.get_by_role("link", name="Alumna Prova", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Alumna Prova")
+    expect(dialog.get_by_text("Titulacions")).to_be_visible()
+    expect(dialog.get_by_text("Edat mínima: 16 anys")).to_be_visible()
+    expect(dialog.get_by_role("link")).to_have_count(0)
+    expect(dialog).not_to_contain_text("@")
+    review("fitxa-participant-responsable")
+
+
+def test_the_instructor_of_another_activity_gets_not_found(
     page, live_server, transactional_db, page_checks
 ):
-    manager, _treasurer, outing, row = _data()
-    login_admin(page, live_server.url, manager.login)
+    _manager, _treasurer, outing, row = _data()
+    login_admin(page, live_server.url, make_admin("instruccio.prova", "instructor").login)
+    url = reverse("administration:activity_participant_card", args=[outing.pk, row.pk])
+    page_checks.expect(404, url)
+    assert page.goto(live_server.url + url).status == 404
+
+
+def test_without_the_permission_the_name_is_plain_text_and_the_route_is_not_found(
+    page, live_server, transactional_db, page_checks
+):
+    _manager, _treasurer, outing, row = _data()
+    login_admin(page, live_server.url, make_admin("material.prova", "equipment_manager").login)
     page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
     expect(page.get_by_role("rowheader", name="Alumna Prova")).to_be_visible()
     expect(page.get_by_role("link", name="Alumna Prova", exact=True)).to_have_count(0)
