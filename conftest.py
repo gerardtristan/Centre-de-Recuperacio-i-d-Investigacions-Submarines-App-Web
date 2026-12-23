@@ -25,14 +25,19 @@ OTHER_PASSWORD = "contrasenya-de-proves-1954-altra"  # noqa: S105 gitleaks:allow
 
 def in_part(nodeid, part):
     """El repartiment del CI en parts (decisió 127): «2/3» és la segona de tres. Va pel nom de la
-    prova, no per l'ordre: cada prova és en una part i només en una."""
+    prova, no per l'ordre: cada prova és en una part i només en una. Els fitxers `test_demo_year…`
+    hi van sencers: cadascun carrega un any de dades, i repartits el carregarien a cada part."""
     number, total = map(int, part.split("/"))
-    return zlib.crc32(nodeid.encode()) % total == number - 1
+    file = nodeid.partition("::")[0]
+    name = file if "test_demo_year" in file else nodeid
+    return zlib.crc32(name.encode()) % total == number - 1
 
 
 def pytest_collection_modifyitems(items):
     if part := os.environ.get("PROVES_PART"):
         items[:] = [item for item in items if in_part(item.nodeid, part)]
+    # L'any de dades, primer: xdist reparteix el final de la cua, i cada procés el carregaria.
+    items.sort(key=lambda item: "test_demo_year" not in item.nodeid)
 
 
 @pytest.fixture

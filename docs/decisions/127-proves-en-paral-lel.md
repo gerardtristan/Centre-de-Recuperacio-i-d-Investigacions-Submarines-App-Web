@@ -14,7 +14,7 @@ Les proves corrien en un sol procés: uns 40 minuts les unitàries (de 36 a 58, 
 1. **Les proves es reparteixen en parts, i cada part les passa en quatre processos.**
    - `proves-parts` (quatre parts) passa «Proves i cobertura»; `e2e-parts` (tres parts), les del navegador. Cada part és una màquina de GitHub.
    - Dins de cada part, `pytest-xdist` obre quatre processos. Cada procés té la seva base de proves.
-   - Quina prova va a cada part surt del seu nom (`in_part`, a `conftest.py`). Cada prova és en una part i només en una, i una de nova hi entra sola.
+   - Quina prova va a cada part surt del seu nom (`in_part`, a `conftest.py`). Cada prova és en una part i només en una, i una de nova hi entra sola. Els fitxers `test_demo_year…` van sencers a una part, perquè cadascun carrega un any de dades un sol cop (23/12/2026).
 2. **Les comprovacions obligatòries no canvien de nom:** `proves`, `e2e`, `captures` i `secrets`.
    - `proves` i `e2e` esperen les seves parts i només passen si **totes** han acabat bé. Una part que falla, es cancel·la o se salta les fa fallar.
    - Porten `if: always()` a posta: sense això, GitHub se les saltaria quan falla una part, i una comprovació saltada compta com a passada.
