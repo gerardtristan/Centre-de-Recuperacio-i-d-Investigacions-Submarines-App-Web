@@ -95,14 +95,14 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | fet a la #1084 |
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | fet a la #1081 |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | fet a la #1082 |
-| [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
-| [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | en curs |
-| [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
-| [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
-| [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
-| [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | en curs |
-| [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | en curs |
-| [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | en curs |
+| [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | fet a la #1086 |
+| [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | fet a la #1090 |
+| [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | fet a la #1087 |
+| [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | fet a la #1088 |
+| [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | fet a la #1089 |
+| [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | fet a la #1092 |
+| [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | fet a la #1091 |
+| [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | fet a la #1093 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
