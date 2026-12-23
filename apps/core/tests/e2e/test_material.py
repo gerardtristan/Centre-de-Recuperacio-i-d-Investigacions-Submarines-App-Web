@@ -14,7 +14,7 @@ from apps.activities import cancellation
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.equipment import assignments, handover, inventory
+from apps.equipment import assignments, handover, inventory, reviews
 from apps.equipment.models import (
     CentreRate,
     DiveCentre,
@@ -287,3 +287,33 @@ def test_a_cancelled_activity_keeps_its_material_to_return(
     review("material-cancellada-per-retornar")
     page.get_by_role("button", name="Retorna", exact=True).click()
     expect(page.get_by_text("Retornat.")).to_be_visible()
+
+
+def test_enc_086_a_retired_piece_is_marked_and_not_delivered(
+    page, live_server, transactional_db, review
+):
+    """CA-M03-12: la peça que no supera la revisió surt marcada a les assignacions futures."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    activity = an_outing(make_admin("cursos.prova", "courses_manager"))
+    kind = EquipmentType.objects.get(name="Regulador")
+    soon = activity.starts_on + datetime.timedelta(days=200)
+    bad, good = (
+        inventory.create_item(equipment_type=kind, by=keeper, next_review_on=soon) for _ in "ab"
+    )
+    assignments.assign_club(enrolled(activity, "Alumna"), bad, by=keeper)
+    assignments.assign_club(enrolled(activity, "Benet"), good, by=keeper)
+    failed = reviews.schedule_review(bad, kind="regulator_service", due_on=soon, by=keeper)
+    reviews.close_review(failed, done_on=timezone.localdate(), result="failed", by=keeper)
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_text("Material que no es pot lliurar")).to_be_visible()
+    review("material-peca-de-baixa-llista")
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    marked = page.get_by_role("row", name="Alumna")
+    expect(marked).to_contain_text("Peça donada de baixa")
+    expect(marked.get_by_role("button", name="Lliura")).to_have_count(0)
+    expect(
+        page.get_by_role("row", name="Benet").get_by_role("button", name="Lliura")
+    ).to_be_visible()
+    review("material-peca-de-baixa")
