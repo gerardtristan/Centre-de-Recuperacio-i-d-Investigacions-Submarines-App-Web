@@ -1302,6 +1302,26 @@ opcions:
     perque: >-
       Qui dona l'ajut pot demanar les factures un cop tancat. Comptar des del tancament ho cobreix sense haver d'apuntar res més.
     data: 2026-12-23
+  P-1224:
+    opcions:
+      A: "S'esborra sola el dia de la baixa, com el mandat."
+      B: "La persona la pot treure des del seu compte, encara que ja no sigui sòcia."
+      C: "Les dues coses."
+      D: "Es queda desada, com ara; no se li cobra res."
+    recomanada: A
+    perque: >-
+      És una dada de pagament que ja no fa falta. Si la persona torna, en guarda una de nova.
+    data: 2026-12-23
+  P-1225:
+    opcions:
+      A: "Un sol text que valgui per als dos casos: «El teu mandat ha quedat revocat»."
+      B: "Dos textos: un si ho fa el soci i un altre si ho fa la tresoreria."
+      C: "No enviar cap correu quan ho fa la tresoreria."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Diu la veritat en els dos casos, demana que responguin si no ho havien demanat, i es pot canviar des d'«Ajustos».
+    data: 2026-12-23
 
 noves:
   P-444:
