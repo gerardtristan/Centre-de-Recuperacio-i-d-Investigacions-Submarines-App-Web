@@ -32,7 +32,7 @@
           <form method="post" action="{% url 'administration:payments_remittance_file' remittance.pk %}">{% csrf_token %}<button class="boto boto-principal" type="submit">{% translate "Descarrega el fitxer pain.008" %}</button></form>
         {% endif %}
       </div>
-      {% if remittance.status == "notified" %}<p class="text-2">{% translate "El fitxer porta els IBAN sencers: puja'l a la banca en línia i esborra'l del dispositiu." %} <span class="a-validar">{% translate "A verificar: versió del banc (P-233)" %}</span></p>{% endif %}
+      {% if remittance.status == "notified" %}<p class="text-2">{% translate "El fitxer porta els IBAN sencers: puja'l a la banca en línia i esborra'l del dispositiu." %} <span class="a-validar">{% translate "A verificar: versió del banc" %}</span></p>{% endif %}
       {% if remittance.status == "notified" and remittance.file_hash %}
         <form class="formulari" method="post" action="{% url 'administration:payments_remittance_sent' remittance.pk %}">
           {% csrf_token %}
