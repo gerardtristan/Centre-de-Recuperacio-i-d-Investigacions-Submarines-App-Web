@@ -26,8 +26,7 @@ devolució de l'import pagat.
 dada personal. Avui no s'hi subscriu cap mòdul: el 03 allibera el material amb el `post_save` de la
 inscripció i de l'activitat (`equipment.closing`).
 
-**Fora d'aquesta peça:** els avisos als inscrits i a la llista d'espera (T-M02-21) i les
-pantalles.
+**Avisos** (T-M02-21b): a cada inscrit, amb `notifications.notify_cancelled`.
 """
 
 from django.core.exceptions import ValidationError
