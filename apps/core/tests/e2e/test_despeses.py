@@ -190,9 +190,14 @@ def test_the_treasurer_pays_and_annuls_an_expense(page, live_server, transaction
 
 def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db, review):
     """ENC-009 (b), D-21: «Altres ingressos». El tresorer registra un patrocini i el veu a la
-    llista amb el moviment a la tresoreria. Dades inventades."""
+    llista amb el moviment a la tresoreria. És per a una sortida: compta al seu marge (ENC-088;
+    RN-M09-03). Dades inventades."""
+    from apps.activities.models import Activity
+    from apps.activities.tests.helpers import an_outing
     from apps.expenses.models import OtherIncome
 
+    outing = an_outing(make_admin("cursos.prova", "courses_manager"), title="Sortida inventada")
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.OPEN)
     treasurer = make_admin("tresorer.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
 
@@ -204,6 +209,8 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     page.get_by_label("Compte on entra").select_option(label="Banc principal")
     page.get_by_label("Data de valor").fill("2026-10-20")
     page.get_by_label("Departament").select_option(label="General")
+    label = f"Sortida inventada ({outing.starts_on:%d/%m/%Y})"
+    page.get_by_label("Activitat, si és per a una").select_option(label=label)
     review("altres-ingressos-formulari")
     page.get_by_role("button", name="Registra l'ingrés").dblclick()  # ENC-032: un sol ingrés
 
@@ -211,8 +218,14 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     expect(page.get_by_role("table", name="1 ingrés, el més recent primer")).to_contain_text(
         "Nàutica Inventada SL"
     )
+    expect(page.get_by_role("table")).to_contain_text(label)
     review("altres-ingressos")
-    assert OtherIncome.objects.get().amount_cents == 120050
+    record = OtherIncome.objects.get()
+    assert (record.amount_cents, record.activity) == (120050, outing)
+    page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[outing.pk])}")
+    income = page.locator("dl > div", has_text="Altres ingressos directes")
+    expect(income).to_contain_text("1200,50")
+    review("marge-amb-patrocini")
 
 
 def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db, review):

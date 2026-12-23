@@ -98,6 +98,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
 | [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | en curs |
 | [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
+| [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -804,3 +805,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02; `apps/activities/services.py` i `duplicate.py`, amb el servei comú `apps/core/business_settings.py` (`notify_money_change`), que no canvia.
 - **Criteris d'acceptació:** en crear, en editar i en duplicar, un sol avís per desat, amb l'activitat, l'estàndard, el preu d'abans i el nou; cap si el preu no canvia, torna a l'estàndard o no hi ha estàndard; un esborrany també avisa; el reben els mateixos comptes que ja reben el canvi de preu d'un lloc (tresorer i junta).
 - **Regla o pregunta:** RN-M02-06, RN-M02-41, RN-M02-44, RN-AJ-04, CA-M02-02 i CA-M02-43. Cap regla no canvia. Sense migració. PR `risc:mitja`.
+
+<a id="enc-088"></a>
+## ENC-088 · per a PILOT · important
+
+- **Què cal fer:** el marge d'una activitat comptava zero en «Altres ingressos directes» i no veia les classes de reforç pagades. Ara hi compten, un sol cop, els reforços, els patrocinis lligats a l'activitat i el lloguer cobrat al participant, menys les devolucions i amb les comissions. Un ajut no es pot posar mai a una activitat.
+- **On:** 09 (`margins/services.py`, `margins/reports.py`, `expenses/models.py`, `expenses/income.py` i `expenses/income_views.py`, pantalla «Altres ingressos»).
+- **Criteris d'acceptació:** (1) el marge real i el previst porten aquests ingressos i les seves comissions; (2) cap ingrés no compta dues vegades: el que porta l'activitat és al marge i no a la línia del departament; (3) un ajut amb activitat es rebutja al servei i a la base de dades (CA-M09-09 i CA-M09A-12); (4) un marge congelat no canvia: el que arriba després surt com a ajust posterior, i una activitat tancada no s'ofereix a «Altres ingressos»; (5) un ingrés anul·lat resta a l'informe el dia que s'anul·la; (6) el lloguer al participant continua apagat.
+- **Regla o pregunta:** RN-M09-02, 03, 06, 07 i 08, RN-M02-15 i RN-M03-11 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges i porta la migració `expenses/0014`.

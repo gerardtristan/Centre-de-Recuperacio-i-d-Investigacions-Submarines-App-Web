@@ -7,7 +7,7 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Despeses i ajuts" %}</p>
     <h1>{% translate "Altres ingressos" %}</h1>
-    <p class="text-2">{% translate "Patrocinis, donatius i ajuts: els ingressos que no són cap cobrament. Cadascun crea el seu moviment a la tresoreria. Un ajut es registra des de la seva sol·licitud." %}</p>
+    <p class="text-2">{% translate "Patrocinis, donatius i ajuts: els ingressos que no són cap cobrament. Cadascun crea el seu moviment a la tresoreria. Un patrocini d'una activitat compta al seu marge. Un ajut es registra des de la seva sol·licitud." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
   <table class="taula">
@@ -18,6 +18,7 @@
         <th scope="col">{% translate "Tipus" %}</th>
         <th scope="col">{% translate "Data de valor" %}</th>
         <th scope="col">{% translate "Departament" %}</th>
+        <th scope="col">{% translate "Activitat" %}</th>
         <th scope="col" class="cel-import">{% translate "Import" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
       </tr>
@@ -29,11 +30,12 @@
           <td data-etiqueta="{% translate 'Tipus' %}">{{ record.get_kind_display }}</td>
           <td data-etiqueta="{% translate 'Data de valor' %}"><time datetime="{{ movement.value_date|date:'Y-m-d' }}">{{ movement.value_date|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Departament' %}">{{ record.department }}</td>
+          <td data-etiqueta="{% translate 'Activitat' %}">{{ row.activity|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
           <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Anul·lat" %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "A la tresoreria" %}</span>{% if can_reverse %} <a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la…" %}<span class="visualment-amagat">: {{ record.payer }}</span></a>{% endif %}{% endif %}</td>
         </tr>
       {% endwith %}{% empty %}
-        <tr><td colspan="6">{% translate "Cap ingrés." %}</td></tr>
+        <tr><td colspan="7">{% translate "Cap ingrés." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
