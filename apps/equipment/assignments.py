@@ -27,6 +27,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities import enrolment as enrolments
 from apps.activities.models import Enrolment
 from apps.core import audit
 
@@ -100,6 +101,7 @@ def available_items(activity, equipment_type, *, size="", litres=None, session=N
 def _confirmed(enrolment, by, session, code=ASSIGN):
     activity = enrolment.activity
     require(by, code, session or activity)
+    enrolments.lock(activity)  # primer l'activitat, com qui la cancel·la (ENC-092)
     enrolment = Enrolment.objects.select_for_update().get(pk=enrolment.pk)
     if enrolment.status != Enrolment.Status.CONFIRMED:
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))

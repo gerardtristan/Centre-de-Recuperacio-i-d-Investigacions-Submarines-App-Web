@@ -124,8 +124,9 @@ def confirm(proposal, *, by, sessions_data, request=None) -> ReinforcementReques
     `instructors`."""
     permissions.require(by, permissions.REINFORCEMENT_DECIDE)
     locked = _locked(proposal)
-    row = locked.enrolment
-    activity = enrolments.lock(row.activity)
+    activity = enrolments.lock(locked.enrolment.activity)
+    # Després d'esperar l'activitat: potser l'acaben de cancel·lar (ENC-092).
+    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=locked.enrolment_id)
     if activity.status not in ALLOWED:
         raise ValidationError(_("Ara no es pot confirmar reforç en aquesta activitat."))
     if row.status != S.CONFIRMED:

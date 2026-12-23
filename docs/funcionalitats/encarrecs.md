@@ -100,6 +100,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
 | [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
 | [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
+| [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -822,3 +823,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/period_closing.py`, `margins/closing.py`, `margins/services.py`, `margins/views.py` i `templates/margins/activity.html`).
 - **Criteris d'acceptació:** (1) CA-M09-26, amb una comissió tardana de veritat: no hi compta, surt a la llista i es queda al període obert amb la data de valor original; (2) recalcular demana MG7, una casella i un període reobert, i queda al registre; (3) el marge anterior es conserva; (4) l'anul·lació d'una comissió, d'un patrocini o d'una despesa surt com a ajust posterior; (5) d'una factura tardana de lloguer només compta la diferència amb l'estimació; (6) cap migració.
 - **Regla o pregunta:** RN-M09-04, 07, 16 i 24, RN-T29 i RN-T31 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-092"></a>
+## ENC-092 · per a PILOT · important
+
+- **Què cal fer:** si algú s'inscrivia mentre el responsable cancel·lava l'activitat, la inscripció quedava viva i es podia pagar sense cap proposta de devolució. I si el pagament entrava mentre es cancel·lava o caducava la inscripció, el càrrec quedava anul·lat, pagat i sense cap rastre per al tresorer.
+- **On:** 02 i 03; `apps/activities/cancellation.py`, `charges.py`, `deadlines.py`, `leave_requests.py`, `reinforcement.py` i `certificates.py`; `apps/equipment/assignments.py`.
+- **Criteris d'acceptació:** en cancel·lar l'activitat no queda cap inscripció viva ni cap càrrec pendent, guanyi qui guanyi; un pagament que arriba mentre es cancel·la deixa la proposta de devolució, i un que arriba mentre caduca confirma la inscripció; el pagament d'una inscripció d'una activitat cancel·lada no la confirma mai; tothom bloqueja l'activitat abans que les inscripcions.
+- **Regla o pregunta:** RN-M02-07, RN-M02-08, RN-M02-13, RN-M02-37 i el pas 4 de P-M02-D. Cap regla no canvia. Sense migració. PR `risc:alt` (pagaments); cap diner no es mou sol.

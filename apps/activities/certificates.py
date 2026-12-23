@@ -30,6 +30,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit
 
 from . import assessment, filings, notifications, permissions
+from . import enrolment as enrolments
 from .models import (
     Activity,
     CertificationLevel,
@@ -126,6 +127,8 @@ def issue(enrolment, *, by, level=None, today=None, request=None) -> CourseOutco
     `level`: el nivell que dona el curs, si no és una especialitat."""
     permissions.require(by, permissions.CERTIFICATE)
     today = today or timezone.localdate()
+    # Primer l'activitat (ENC-092): el cost de la llicència inclosa també la bloqueja (RN-M02-59).
+    enrolments.lock(enrolment.activity)
     row = (
         Enrolment.objects.select_for_update(of=("self",))
         .select_related("activity__catalogue_entry", "person")

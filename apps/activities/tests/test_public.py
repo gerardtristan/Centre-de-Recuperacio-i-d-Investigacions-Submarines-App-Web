@@ -91,7 +91,8 @@ def test_ca_m02_48_the_place_shows_its_name_and_nothing_else(manager, make_admin
     teacher = make_admin(Role.Code.INSTRUCTOR).person
     Person.objects.filter(pk=teacher.pk).update(first_name="Instructora", last_name="Inventada")
     outing = an_outing(manager, place=place, meeting_point="Moll inventat")
-    Activity.objects.filter(pk=outing.pk).update(material_cost_cents=1234)
+    # Un import que no coincideix amb cap identificador del text (amb 1234, de vegades sí).
+    Activity.objects.filter(pk=outing.pk).update(material_cost_cents=987654)
     sessions.add_session(
         outing,
         by=manager,
@@ -109,7 +110,7 @@ def test_ca_m02_48_the_place_shows_its_name_and_nothing_else(manager, make_admin
     assert data.sessions[0].place == place.name
     assert data.blocks[0].place == place.name  # el bloc sense lloc mostra el de l'activitat
     text = repr(data) + ics.build(outing, outing.sessions.all(), now=NOW)
-    for forbidden in ("Nota interna", "12,34", "1234", "Instructora", "Inventada", "Responsable"):
+    for forbidden in ("Nota interna", "76,54", "987654", "Instructora", "Inventada", "Responsable"):
         assert forbidden not in text
     assert "standard" not in repr(data) and "material" not in repr(data)
 

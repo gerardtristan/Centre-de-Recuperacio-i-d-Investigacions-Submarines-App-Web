@@ -48,6 +48,7 @@ from apps.payments import checkout
 
 from . import enrolment as enrolments
 from . import extensions, guardians, notifications, permissions
+from .charges import lock_charge
 from .models import Activity, Enrolment
 
 S = Enrolment.Status
@@ -167,8 +168,8 @@ def _run_activity(activity_id, now) -> dict:
     activity = Activity.objects.select_for_update(of=("self",)).get(pk=activity_id)
     rows = Enrolment.objects.select_for_update(of=("self",)).filter(activity=activity)
     unpaid = rows.filter(status=S.PENDING_PAYMENT, payment_due_at__lte=now)
-    for row in unpaid.select_related("charge"):
-        if row.charge.status == Charge.Status.PAID or paying(row.charge):
+    for row in unpaid:
+        if lock_charge(row).status == Charge.Status.PAID or paying(row.charge):
             continue
         enrolments.change_status(row, S.EXPIRED, actor=SYSTEM, reason=UNPAID_REASON)
         row.payment_due_at = None
