@@ -1,13 +1,14 @@
 """ENC-093: la factura de cancel·lació arriba quan el període de la sortida ja és tancat. La llista
 de control la demana igualment, fins que l'activitat es tanca amb la pèrdua o es porta amb un motiu
-al període següent (L-M09-04; RN-M09-15, 26 i 32; CA-M09-29 i 39). Només dades inventades."""
+al període següent (L-M09-04; RN-M09-15, 26 i 32; CA-M09-29 i 39). També qualsevol cancel·lada amb
+diners a la tresoreria: un patrocini o la comissió d'un cobrament tornat. Només dades inventades."""
 
 import datetime
 
 import pytest
 from django.utils import timezone
 
-from apps.activities.models import Activity
+from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.helpers import an_outing, general
 from apps.activities.tests.test_attendance import opened
 from apps.core.models import Role
@@ -15,15 +16,19 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.expenses import allocation, services
 from apps.expenses.models import Expense, ExpenseCategory, Supplier
 from apps.expenses.tests.test_expenses import data, invoice
-from apps.margins import closing, period_closing, reports
+from apps.margins import calc, closing, period_closing, reports
+from apps.margins import services as margins
 from apps.margins.models import Period
+from apps.margins.tests.test_closing import SYSTEM, paid_enrolment
+from apps.margins.tests.test_direct_income_enc088 import sponsor
+from apps.treasury import services as treasury
 from apps.treasury.models import TreasuryAccount
 
 pytestmark = pytest.mark.django_db
 JUNE = (datetime.date(2027, 6, 1), datetime.date(2027, 6, 30))
 JULY = (datetime.date(2027, 7, 1), datetime.date(2027, 7, 31))
 AUGUST = (datetime.date(2027, 8, 1), datetime.date(2027, 8, 31))
-LABEL = "Activitat cancel·lada amb despeses, sense tancar: Sortida amb vent."
+LABEL = "Activitat cancel·lada amb despeses o ingressos, sense tancar: Sortida amb vent."
 
 
 @pytest.fixture
@@ -88,3 +93,55 @@ def test_an_outing_of_a_later_period_waits_for_its_own(late):
     start = datetime.date(2027, 8, 10)
     Activity.objects.filter(pk=late.activity.pk).update(starts_on=start, ends_on=start)
     assert (_asked(late.july), _asked(late.august)) == ([], [LABEL])
+
+
+# --- Una cancel·lada amb altres diners ------------------------------------------------------------
+
+
+@pytest.fixture
+def cancelled(make_admin):  # noqa: F811
+    """Una sortida del juny cancel·lada, encara sense diners, i el juny obert."""
+    manager = make_admin(Role.Code.COURSES_MANAGER)
+    activity = opened(an_outing(manager, title="Sortida amb vent"), Activity.Status.CANCELLED)
+    return activity, Period.objects.create(starts_on=JUNE[0], ends_on=JUNE[1]), manager
+
+
+def test_a_sponsorship_of_a_cancelled_outing_asks_to_close_it(cancelled, treasurer):
+    activity, june, manager = cancelled
+    sponsor(treasurer, activity, 20000)
+    assert _asked(june) == [LABEL]
+    snapshot = closing.close_activity(activity, by=treasurer)
+    assert snapshot.margin_cents == 20000 and _asked(june) == []
+    # Un d'anul·lat abans de tancar-la ja no és de ningú.
+    other = opened(an_outing(manager, title="Una altra"), Activity.Status.CANCELLED)
+    movement = sponsor(treasurer, other, 500).movement
+    treasury.reverse(movement, reason="No es va cobrar (inventat).", by=treasurer)
+    assert _asked(june) == []
+
+
+def test_the_bank_fee_of_a_refunded_payment_asks_to_close_it(cancelled, treasurer):
+    """RN-M02-13 i RN-T11: es torna tot i la comissió queda com a cost de l'activitat."""
+    activity, june, _manager = cancelled
+    payment = paid_enrolment(activity, amount=6000, fee=90)
+    treasury.record_refund(payment, 6000, reason="Vent fort (inventat).", by=SYSTEM)
+    Enrolment.objects.filter(activity=activity).update(
+        status=Enrolment.Status.CANCELLED, cancelled_reason="Vent fort (inventat)."
+    )
+    assert margins.activity_margin(activity, calc.REAL).margin_cents == -90
+    assert _asked(june) == [LABEL]
+
+
+def test_the_list_does_not_ask_the_database_once_per_activity(cancelled, treasurer):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    activity, june, manager = cancelled
+    sponsor(treasurer, activity, 100)
+    with CaptureQueriesContext(connection) as one:
+        period_closing.checklist(june)
+    for number in range(3):
+        extra = opened(an_outing(manager, title=f"Vent {number}"), Activity.Status.CANCELLED)
+        sponsor(treasurer, extra, 100)
+    with CaptureQueriesContext(connection) as four:
+        assert len(period_closing.checklist(june)) == 4
+    assert len(four) == len(one)

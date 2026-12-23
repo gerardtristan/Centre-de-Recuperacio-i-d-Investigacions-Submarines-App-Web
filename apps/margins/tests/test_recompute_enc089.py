@@ -154,6 +154,103 @@ def test_rn_m09_04_a_late_rental_invoice_only_adds_the_deviation(  # noqa: F811
     assert closing.later_adjustments(snapshot).costs_cents == 100  # mai totes dues
 
 
+# --- Corregir l'error que ha fet reobrir el període -----------------------------------------------
+
+
+def close_and_reopen(activity, treasurer, admin, *, meanwhile=lambda: None):  # noqa: F811
+    """Tanca l'activitat i el novembre, i l'administració el reobre el 6 de desembre."""
+    first = closing.close_activity(activity, by=treasurer, now=at(11, 20))
+    november = period(NOV)
+    items = period_closing.checklist(november)
+    reasons = {item["key"]: "Es mira el mes vinent (inventat)." for item in items}
+    period_closing.close(november, by=treasurer, now=at(12, 1), exceptions=reasons)
+    meanwhile()
+    period_closing.reopen(november, by=admin, reason="Repartiment mal fet.", now=at(12, 6))
+    return first, november
+
+
+def test_rn_m09_16_the_wrong_allocation_is_corrected_while_the_period_is_reopened(
+    done, treasurer, admin, manager  # noqa: F811
+):  # fmt: skip
+    """La factura es va repartir a l'activitat equivocada: es refà i el marge es recalcula."""
+    right = opened(an_outing(manager, title="Una altra sortida"), A.DONE)
+    spent = boat_invoice(treasurer, 2500)
+    allocation.allocate(spent, [done], "equal", by=treasurer)
+    first, november = close_and_reopen(done, treasurer, admin)
+
+    allocation.allocate(spent, [right], "equal", by=treasurer)
+    second = period_closing.recompute_margin(done, by=treasurer)
+    assert (first.margin_cents, second.margin_cents) == (-2500, 0)
+    # Ja recalculada, encara es pot tornar a corregir; amb el període tancat altre cop, no.
+    allocation.allocate(spent, [done], "equal", by=treasurer)
+    items = period_closing.checklist(november)
+    reasons = {item["key"]: "Es mira el mes vinent (inventat)." for item in items}
+    period_closing.close(november, by=treasurer, exceptions=reasons)
+    with pytest.raises(services.ExpenseRejected, match="activitat tancada"):
+        allocation.allocate(spent, [right], "equal", by=treasurer)
+
+
+def test_the_activity_of_a_reopened_period_is_offered_again(login_as, reopened, treasurer):  # noqa: F811
+    """A «Reparteix entre activitats» i a «Altres ingressos»; quan es torna a tancar, ja no."""
+    activity = reopened.activity
+    spent = boat_invoice(treasurer, 2500)
+    client = login_as(treasurer, AREA_ADMIN)
+    pages = [reverse("administration:expense_allocate", args=[spent.pk]),
+             reverse("administration:other_income")]  # fmt: skip
+    option = f'value="{activity.pk}"'
+
+    def offered():
+        return [
+            option in main_of(client.get(page).content.decode()).split(field, 1)[-1]
+            for page, field in zip(pages, ('name="activitats"', 'name="activity"'), strict=True)
+        ]
+
+    assert offered() == [True, True]
+    data = {"criteri": "equal", "activitats": [activity.pk], f"import-{activity.pk}": "25,00"}
+    assert client.post(pages[0], data).status_code == 303
+    second = period_closing.recompute_margin(activity, by=treasurer)
+    assert second.margin_cents == 6000 - 2500
+
+    items = period_closing.checklist(reopened.period)
+    reasons = {item["key"]: "Es mira el mes vinent (inventat)." for item in items}
+    period_closing.close(reopened.period, by=treasurer, exceptions=reasons)
+    assert offered() == [False, False]
+
+
+@pytest.mark.parametrize("paid_first", [True, False])
+def test_rn_t29_a_cost_annulled_after_the_period_stays_in_the_recomputed_margin(
+    done, treasurer, admin, paid_first  # noqa: F811
+):  # fmt: skip
+    """Com un ingrés: l'anul·lació del desembre és un ajust del desembre, no del novembre."""
+    spent = boat_invoice(treasurer, 2500)
+    allocation.allocate(spent, [done], "equal", by=treasurer)
+    if paid_first:
+        bank = TreasuryAccount.objects.get(name="Banc principal")
+        services.pay(spent, account=bank, value_date=datetime.date(2026, 11, 10), by=treasurer)
+
+    def annul():
+        services.annul(Expense.objects.get(pk=spent.pk), reason="Duplicada.", by=treasurer)
+
+    first, _november = close_and_reopen(done, treasurer, admin, meanwhile=annul)
+    second = period_closing.recompute_margin(done, by=treasurer)
+    assert (first.margin_cents, second.margin_cents) == (-2500, -2500)
+    assert closing.later_adjustments(second).margin_effect_cents == 2500
+    assert margins.activity_margin(done, calc.REAL).margin_cents == 0
+
+
+def test_a_cost_annulled_within_the_reopened_period_leaves_the_margin(done, treasurer, admin):  # noqa: F811
+    spent = boat_invoice(treasurer, 2500)
+    allocation.allocate(spent, [done], "equal", by=treasurer)
+    bank = TreasuryAccount.objects.get(name="Banc principal")
+    services.pay(spent, account=bank, value_date=datetime.date(2026, 11, 10), by=treasurer)
+    close_and_reopen(done, treasurer, admin)
+    services.annul(Expense.objects.get(pk=spent.pk), reason="Duplicada.", by=treasurer,
+                   value_date=NOV[1])  # fmt: skip
+    second = period_closing.recompute_margin(done, by=treasurer)
+    assert second.margin_cents == 0
+    assert closing.later_adjustments(second).margin_effect_cents == 0
+
+
 def _frozen(activity, by):
     """El marge real d'ara com a congelat, sense els motius de tancament del 03."""
     margin = calc.compute(margins.real_inputs(activity), calc.REAL)
