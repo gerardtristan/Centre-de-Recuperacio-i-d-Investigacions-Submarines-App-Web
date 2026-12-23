@@ -7,7 +7,7 @@ import re
 from apps.core import demo_year
 
 from . import attendance, cancellation, catalogue, environment, services, sessions, states
-from .demo_year import CLOSED_AFTER, ENVIRONMENT, close, enrol, open_course
+from .demo_year import ENVIRONMENT, enrol, open_course
 from .models import Enrolment, Incident, RefundProposal, Session
 
 DAY = datetime.timedelta(days=1)
@@ -40,12 +40,28 @@ PAYMENT_HOURS = 240  # el màxim: els pendents de pagar no caduquen l'endemà de
 
 def plan(year):
     year.at(demo_year.START, "09:06", create_missing_places, year)
-    more = {row["Codi"]: row for row in demo_year.table("10.2")}
-    for row in demo_year.table("10.1"):
-        plan_done(year, more[row["Codi"]] | row)
+    for row in _done():
+        plan_done(year, row)
     done = {row["Codi"]: row for row in demo_year.table("10.1")}
     for row in demo_year.table("11"):
         plan_future(year, row, done)
+
+
+def closed(year):
+    """(codi, últim dia) de les activitats tancades del document: les tanca el 09 (`margins`)."""
+    for row in _done():
+        if row["Estat"] == "Tancada":
+            yield row["Codi"], _last_day(year, row)
+
+
+def _done():
+    more = {row["Codi"]: row for row in demo_year.table("10.2")}
+    return [more[row["Codi"]] | row for row in demo_year.table("10.1")]
+
+
+def _last_day(year, row):
+    day, last = year.day(row["Dia"]), re.search(r"Del \d+ al (\d+)/", row["Nota"])
+    return day.replace(day=int(last[1])) if last else day
 
 
 def create_missing_places(year):
@@ -61,8 +77,7 @@ def create_missing_places(year):
 
 def plan_done(year, row):
     code, note, day = row["Codi"], row["Nota"], year.day(row["Dia"])
-    last = re.search(r"Del \d+ al (\d+)/", note)
-    ends = day.replace(day=int(last[1])) if last else day
+    ends = _last_day(year, row)
     limit = re.search(r"Inscripcions fins al ([\d/]+)", note)
     closes = year.day(limit[1]) if limit else day - 2 * DAY
     opens = max(day - 25 * DAY, demo_year.START)
@@ -89,8 +104,6 @@ def plan_done(year, row):
     year.at(closes, "20:00", states.advance_by_clock)
     absent = re.search(r"No es presenta el (\d+)", note)
     year.at(ends, "21:00", hold, year, code, f"{code}/{absent[1]}" if absent else None)
-    if row["Estat"] == "Tancada":
-        year.at(ends + CLOSED_AFTER, "20:00", close, year, code)
 
 
 def open_outing(year, row, day, ends, closes, *, publish=True, **extra):

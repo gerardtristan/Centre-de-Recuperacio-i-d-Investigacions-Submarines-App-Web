@@ -8,6 +8,7 @@ import pytest
 from django.db import transaction
 from django.utils import timezone
 
+from apps.activities import demo_year as activities_year
 from apps.activities import demo_year_outings as outings_year
 from apps.activities.models import OutingType
 from apps.activities.tests.test_demo_year import APPS, PASSWORD, SECRET, TODAY
@@ -25,6 +26,7 @@ from apps.equipment.models import (
     RentalList,
     TypicalEquipmentTemplate,
 )
+from apps.margins import demo_year as margins_year
 from apps.margins.models import MarginSnapshot
 
 pytestmark = pytest.mark.django_db
@@ -38,6 +40,7 @@ def year(django_db_setup, django_db_blocker):
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
         for app in (*APPS, outings_year, equipment_year):
             app.plan(year)
+        margins_year.plan_closings(year, activities_year, outings_year)
         year.run()
         yield year
         transaction.set_rollback(True)

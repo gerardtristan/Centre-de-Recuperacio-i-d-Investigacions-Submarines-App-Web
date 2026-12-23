@@ -6,7 +6,6 @@ from functools import cache, partial
 
 from apps.accounts.models import Account
 from apps.core import business_settings, demo_year
-from apps.margins import closing
 from apps.payments.demo_year import pay
 
 from . import (
@@ -37,7 +36,7 @@ KINDS = {
 }  # fmt: skip
 # Oberts a no socis sense cap preu de no soci a la taula: G01 i G09 s'hi inscriuen (9 i 11).
 OPEN_ENTRIES = {"B1E", "BATEIG"}
-FILED_AFTER, FILING_DONE_AFTER, CLOSED_AFTER = map(datetime.timedelta, (7, 15, 10))  # 9.1 i 10
+FILED_AFTER, FILING_DONE_AFTER = map(datetime.timedelta, (7, 15))  # 9.1
 
 # El que l'apartat 9.1 diu en prosa. La resta de sessions: present i «Assolit».
 ACHIEVED, NOT_ACHIEVED, NEEDS = "achieved", "not_achieved", "needs_reinforcement"
@@ -71,6 +70,13 @@ def plan(year):
     year.at(demo_year.START, "09:05", create_catalogue, year)
     for row in demo_year.table("9"):
         plan_course(year, row)
+
+
+def closed(_year):
+    """(codi, últim dia) dels cursos tancats del document: els tanca el 09 (`margins`)."""
+    for row in demo_year.table("9"):
+        if row["Estat a D"] == "Tancada":
+            yield row["Codi"], course_sessions(row["Codi"])[-1][0]
 
 
 # --- Catàlegs (3.2, 3.3 i 3.6) ----------------------------------------------------------------
@@ -183,7 +189,6 @@ def plan_course(year, row):
     at(last + FILED_AFTER, "18:00", file_titles, code)
     if row["Estat a D"] == "Tancada":
         at(last + FILING_DONE_AFTER, "18:00", finish_titles, code, last)
-        at(last + CLOSED_AFTER, "20:00", close, code)
 
 
 def _until_today(year, day, hour, fact, *args):
@@ -301,7 +306,3 @@ def finish_titles(year, code, last):
             filing, by=year.get("admin", "secretaria-demo"), target_level=filing.target_level,
             number=f"PROVA-T-{filing.person.member.member_number}", issued_on=last,
         )  # fmt: skip
-
-
-def close(year, code):
-    closing.close_activity(year.get("activity", code), by=year.get("admin", "tresorer-demo"))

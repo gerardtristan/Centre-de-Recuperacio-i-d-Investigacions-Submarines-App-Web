@@ -25,6 +25,7 @@ from apps.activities.models import (
 from apps.core import demo_year
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.licences import demo_year as licences_year
+from apps.margins import demo_year as margins_year
 from apps.members import demo_year as members_year
 from apps.members import demo_year_life as members_life
 from apps.treasury import demo_year as treasury_year
@@ -49,6 +50,7 @@ def year(django_db_setup, django_db_blocker):
             app.plan(year)
         year.at(demo_year.START, "09:05", activities_year.create_catalogue, year)
         outings_year.plan(year)
+        margins_year.plan_closings(year, outings_year)
         year.run()
         yield year
         transaction.set_rollback(True)
