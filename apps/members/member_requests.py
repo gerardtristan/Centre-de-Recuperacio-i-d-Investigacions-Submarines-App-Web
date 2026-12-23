@@ -651,17 +651,30 @@ def _replace_card_after_downgrade(member, change, *, by) -> None:
         )
 
 
-def _cancel_later_fees(member, effective_on, *, by, reason) -> list[int]:
-    """RN-M01-20 (Q-056): anul·la amb motiu les quotes sense pagar que vencen després de la data
-    efectiva de la baixa. Les anteriors es mantenen: se segueixen devent."""
+def _cancel_later_fees(member, effective_on, *, by) -> None:
+    """RN-M01-20 (Q-056): anul·la amb motiu les quotes pendents que vencen després de la data
+    efectiva de la baixa. Les anteriors es mantenen: se segueixen devent. Una que és en una remesa
+    o que el banc ha retornat s'espera (`on_fee_released`): la baixa tira endavant igualment."""
     later = AnnualFee.objects.filter(
-        member=member, charge__status__in=UNPAID_CHARGE, due_on__gt=effective_on
+        member=member, charge__status=Charge.Status.PENDING, due_on__gt=effective_on
     ).select_related("charge")
-    cancelled = []
+    reason = _("Baixa amb data efectiva %(date)s.") % {"date": effective_on.strftime("%d/%m/%Y")}
     for fee in later:
-        charges.cancel(fee.charge, reason, by=by)
-        cancelled.append(fee.pk)
-    return cancelled
+        try:
+            charges.cancel(fee.charge, reason, by=by)
+        except charges.CancelNotAllowed:  # L-M05b-07: el rebut es manté
+            continue
+
+
+def on_fee_released(annual_fee_id) -> None:
+    """La 05b l'avisa quan una quota deixa de ser al banc sense cobrar-se: s'anul·la la remesa o es
+    decideix un retorn. Si el soci ja és de baixa, segueix ara la RN-M01-20 (L-M05b-07). Si el banc
+    la cobra, el pagament surt a «Pagaments per revisar» (`services.on_fee_paid`, RN-M01-89)."""
+    fee = AnnualFee.objects.get(pk=annual_fee_id)
+    # El pany del soci: una baixa alhora s'espera, i la que ja s'ha fet es veu aquí.
+    member = Member.objects.select_for_update(of=("self",)).get(pk=fee.member_id)
+    if member.status == Member.Status.LEFT and member.left_on:
+        _cancel_later_fees(member, member.left_on, by=audit.system(LEAVES_ORIGIN))
 
 
 def _apply_leave(locked, *, by, request=None) -> None:
@@ -671,12 +684,7 @@ def _apply_leave(locked, *, by, request=None) -> None:
     effective_on = locked.effective_on
     date = effective_on.strftime("%d/%m/%Y")
     member = Member.objects.select_related("person").get(pk=locked.member_id)
-    _cancel_later_fees(
-        member,
-        effective_on,
-        by=by,
-        reason=_("Baixa amb data efectiva %(date)s.") % {"date": date},
-    )
+    _cancel_later_fees(member, effective_on, by=by)
     _change_status(
         member,
         Member.Status.LEFT,

@@ -17,7 +17,7 @@ from apps.core import audit, business_settings
 from apps.expenses.models import ExpenseCategory
 
 from .models import PlannedCost
-from .planned import PLANNED_COST_SET, _check_low_margin
+from .planned import PLANNED_COST_SET, _check_low_margin, is_closed
 
 CATEGORY_KEY = "activities.included_licence_expense_category"  # VC-60
 
@@ -30,7 +30,7 @@ def add_included_licence_cost(activity, amount_cents: int, *, actor, note="") ->
     name = business_settings.get(CATEGORY_KEY)
     category = ExpenseCategory.objects.filter(name=name, active=True).first() if name else None
     activity = Activity.objects.select_for_update().get(pk=activity.pk)
-    if category is None or activity.status == Activity.Status.CLOSED:
+    if category is None or is_closed(activity):
         return False
     planned = PlannedCost.objects.select_for_update().filter(activity=activity, category=category)
     planned = planned.first()

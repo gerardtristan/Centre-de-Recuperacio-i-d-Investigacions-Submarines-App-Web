@@ -26,4 +26,19 @@
     {% translate "A partir d'avui, de la més propera a la més llunyana." as caption %}{% translate "Cap data a partir d'avui." as empty %}
     {% include "grants/_events.html" with events=upcoming caption=caption empty=empty %}
   </section>
+
+  {% if open_calls %}
+    <section class="targeta" aria-labelledby="titol-obertes">
+      <h2 id="titol-obertes">{% translate "Convocatòries sense data de tancament" %}</h2>
+      <ul>{% for call in open_calls %}<li><a href="{% url 'administration:grant_call' call.pk %}">{{ call }}</a> · {% translate "Oberta tot l'any" %}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  {% if orphans %}
+    <section class="targeta" aria-labelledby="titol-sense-responsable">
+      <h2 id="titol-sense-responsable">{% translate "Sense responsable" %}</h2>
+      <p class="text-2">{% translate "Qui en portava aquestes sol·licituds ja no té cap rol dels ajuts. Mentrestant, els avisos van al tresorer." %}</p>
+      <ul>{% for application in orphans %}<li><a href="{% url 'administration:grant_application' application.pk %}">{% blocktranslate with ref=application.pk call=application.call status=application.get_status_display %}Núm. {{ ref }} · {{ call }} · {{ status }}{% endblocktranslate %}</a></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
 {% endblock %}

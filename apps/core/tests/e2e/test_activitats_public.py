@@ -11,6 +11,7 @@ from playwright.sync_api import expect
 from apps.activities.apps import CANCELLATION_TEXT
 from apps.activities.tests.helpers import an_open_course, an_open_outing
 from apps.core.models import Setting
+from apps.website import newsletter
 
 from .conftest import make_admin
 
@@ -39,3 +40,13 @@ def test_anyone_lists_and_opens_an_activity(page, live_server, transactional_db,
     expect(page.get_by_role("link", name="Inscriu-te sense ser soci")).to_be_visible()
     expect(page.get_by_text("Text inventat: es retorna l'import")).to_be_visible()
     review("activitats-public-detall")
+
+
+def test_without_activities_it_offers_the_newsletter(page, live_server, transactional_db, review):
+    """L-M02-09 (ENC-083): només amb el butlletí encès."""
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    page.goto(f"{live_server.url}{reverse('activities:public_list')}")
+    expect(page.get_by_text("Ara no hi ha cap activitat oberta.")).to_be_visible()
+    review("activitats-public-buit")
+    page.get_by_role("link", name="Subscriu-te al butlletí per saber quan n'obrim de noves").click()
+    expect(page).to_have_url(f"{live_server.url}{reverse('website:newsletter')}")

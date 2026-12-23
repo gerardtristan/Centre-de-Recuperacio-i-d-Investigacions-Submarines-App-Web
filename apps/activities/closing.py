@@ -7,7 +7,8 @@ CA-M02-23; M02-8: `closing_blockers` i `mark_closed`).
   pendent).
 - `mark_closed(activitat, actor=…)`: passa una activitat feta a «tancada». **Només la crida el
   09** (`margins.close_activity`), que és qui comprova el seu permís (MG7): cap pantalla del 02
-  la crida. Amb algun motiu pendent, `ClosingBlocked`.
+  la crida. Amb algun motiu pendent, `ClosingBlocked`. Una de cancel·lada continua cancel·lada
+  (L-M09-04): el tancament és només el marge congelat del 09, i no obre certificats ni avisos.
 
 Els motius són frases sense dades personals: diuen quantes coses falten, no de qui són.
 
@@ -26,6 +27,7 @@ from . import extensions, permissions, states
 from .models import Activity, Enrolment, RefundProposal, ReinforcementRequest
 
 S = Enrolment.Status
+CLOSABLE = (Activity.Status.DONE, Activity.Status.CANCELLED)
 
 
 class ClosingBlocked(ValidationError):
@@ -99,14 +101,16 @@ def closing_blockers(activity) -> list[str]:
 
 @transaction.atomic
 def mark_closed(activity, *, actor, now=None, request=None) -> Activity:
-    """`done → closed` (M02-8). Només per al 09. `ClosingBlocked` si queda res pendent."""
+    """`done → closed` (M02-8); una cancel·lada no canvia d'estat (L-M09-04). Només per al 09.
+    `ClosingBlocked` si queda res pendent."""
     locked = states._lock(activity)
-    if locked.status != Activity.Status.DONE:
-        raise states.InvalidTransition(_("Només es tanca una activitat que ja s'ha fet."))
+    if locked.status not in CLOSABLE:
+        raise states.InvalidTransition(_("Només es tanca una activitat feta o cancel·lada."))
     reasons = closing_blockers(locked)
     if reasons:
         raise ClosingBlocked(reasons)
-    states._apply(
-        locked, Activity.Status.CLOSED, actor=actor, now=now or timezone.now(), request=request
-    )
+    if locked.status == Activity.Status.DONE:
+        states._apply(
+            locked, Activity.Status.CLOSED, actor=actor, now=now or timezone.now(), request=request
+        )
     return states._refresh(activity, locked)

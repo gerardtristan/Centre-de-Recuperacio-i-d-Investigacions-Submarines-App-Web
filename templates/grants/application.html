@@ -200,7 +200,7 @@
     <section class="targeta" aria-labelledby="titol-ingressos">
       <h2 id="titol-ingressos">{% translate "Ingressos de l'ajut" %}</h2>
       {% if incomes %}
-        <ul>{% for row in incomes %}<li>{{ row.item.movement.value_date|date:"d/m/Y" }}: <span class="import">{{ row.amount }}</span></li>{% endfor %}</ul>
+        <ul>{% for row in incomes %}<li>{{ row.item.movement.value_date|date:"d/m/Y" }}: <span class="import">{{ row.amount }}</span> · {{ row.item.department }}</li>{% endfor %}</ul>
       {% else %}
         <p class="text-2">{% translate "Encara no n'ha arribat cap." %}</p>
       {% endif %}
@@ -210,6 +210,7 @@
           {% include "accounts/_camp.html" with field=income_form.amount_cents %}
           {% include "accounts/_camp.html" with field=income_form.account %}
           {% include "accounts/_camp.html" with field=income_form.value_date %}
+          {% include "accounts/_camp.html" with field=income_form.department %}
           {{ income_form.key }}
           <p class="ajuda">{% translate "Una bestreta i el saldo són dos ingressos. El document és la resolució de la concessió." %}</p>
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>

@@ -77,6 +77,7 @@ class PaymentsConfig(AppConfig):
 
         # P-12: cap pagament a mà amb un intent que potser ja ha cobrat el càrrec.
         charges.register_manual_payment_guard(attempts.ensure_manual_payment_allowed)
+        charges.register_cancel_guard(attempts.ensure_cancel_allowed)  # RN-M05b-22
 
         # T-M05b-06: una transferència conciliada a la 04 dona l'intent per pagat i el rebut.
         post_save.connect(on_payment_saved, sender=Payment, dispatch_uid="payments.transfer_paid")

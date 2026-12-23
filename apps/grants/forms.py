@@ -229,6 +229,13 @@ class IncomeForm(forms.Form):
         label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
     )
     value_date = date_field(_("Data de valor"))
+    department = forms.ModelChoiceField(  # L-M09-05
+        label=_("Departament"),
+        queryset=Department.objects.filter(active=True).order_by("name"),
+        required=False,
+        empty_label=_("El de la sol·licitud"),
+        help_text=_("Si l'ajut cobreix dos departaments, registra un ingrés per a cadascun."),
+    )
     key = forms.UUIDField(widget=forms.HiddenInput)  # un doble clic no fa dos ingressos
 
 

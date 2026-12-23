@@ -10,7 +10,8 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.grants.models import GrantCall
+from apps.core.models import Department
+from apps.grants.models import GrantApplication, GrantCall
 
 from .conftest import login_admin, make_admin
 
@@ -32,6 +33,21 @@ def test_the_board_sees_the_grants_calendar(page, live_server, transactional_db,
     expect(upcoming).to_contain_text("Tancament de la convocatòria")
     expect(upcoming).to_contain_text("Medi marí 2027")
     review("calendari-ajuts")
+
+    # ENC-085 (L-M09A-01 i L-M09A-05): sense data de tancament i sense responsable.
+    call = GrantCall.objects.create(body="Ajuntament Inventat", name="Costa neta", created_by=board)
+    orphan = GrantApplication.objects.create(
+        call=call, responsible=make_admin("secretaria.prova", "secretary").person,
+        department=Department.objects.get(name="General"), created_by=board,
+    )  # fmt: skip
+    page.reload()
+    opened = page.get_by_role("region", name="Convocatòries sense data de tancament")
+    expect(opened).to_contain_text("Ajuntament Inventat: Costa neta · Oberta tot l'any")
+    review("calendari-ajuts-oberta-i-sense-responsable")
+    lost = page.get_by_role("region", name="Sense responsable")
+    lost.get_by_role("link", name=f"Núm. {orphan.pk}").click()
+    expect(page).to_have_url(re.compile(rf"/ajuts/sollicituds/{orphan.pk}/$"))
+    page.go_back()
 
     page.get_by_role("link", name="Mes següent").focus()
     page.keyboard.press("Enter")

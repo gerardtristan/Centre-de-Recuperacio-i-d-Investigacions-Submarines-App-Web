@@ -376,6 +376,30 @@ def test_a_failed_rectification_says_so(page, live_server, transactional_db, rev
     assert Invoice.objects.get(series="R").status == Invoice.Status.FAILED
 
 
+def test_a_refund_without_an_invoice_says_why(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """ENC-085 (L-M09-08): cobrat abans d'activar la facturació i retornat després. Dades
+    inventades."""
+    from apps.invoicing import services
+    from apps.invoicing.tests.test_invoices import deliver_last, pay
+    from apps.invoicing.tests.test_rectifications import refund
+    from apps.treasury.tests.test_record_income import record
+
+    payment = pay().payments.get()
+    deliver_last()
+    record(payment)
+    refund(payment, 2000)
+    monkeypatch.setattr(services, "enabled_kinds", lambda on=None: {"enrolment"})
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:invoice_rectifications')}")
+    table = page.get_by_role("table", name="Devolucions sense rectificativa possible")
+    expect(table).to_contain_text("El cobrament no té cap factura")
+    review("rectificatives-sense-factura")
+
+
 def test_the_treasurer_closes_a_failed_invoice_with_invoicing_off(
     page, live_server, transactional_db, review, monkeypatch
 ):

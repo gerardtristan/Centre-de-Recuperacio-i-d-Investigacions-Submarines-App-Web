@@ -10,6 +10,7 @@ cap nom: el número de la factura, la data i l'import. Sense MG9, «no trobat».
 llavors quan una fallida es queda sense sortida. Tampoc no hi surt cap nom de persona: el número
 intern és el que diu l'esborrat (`privacy.blockers`) i la llista de control d'un període."""
 
+from functools import cache
 from uuid import uuid4
 
 from django import forms
@@ -112,6 +113,22 @@ def _pending_refunds():
     return [(refund, numbers[refund.payment.charge_id]) for refund in refunds]
 
 
+def _refunds_without_invoice():
+    """L-M09-08: les devolucions d'un cobrament sense factura, perquè es va cobrar abans d'activar
+    la facturació. No se'n fa rectificativa. Una devolució d'abans d'activar-la no hi surt."""
+    invoiced = Invoice.objects.filter(series=Invoice.Series.ORDINARY, charge__isnull=False).exclude(
+        status=Invoice.Status.ABANDONED
+    )
+    refunds = (
+        Movement.objects.filter(kind=Movement.Kind.REFUND, payment__isnull=False)
+        .exclude(payment__charge__in=invoiced.values("charge"))
+        .select_related("payment__charge")
+        .order_by("value_date", "pk")
+    )
+    kinds = cache(services.enabled_kinds)  # un ajust per dia, no per devolució
+    return [r for r in refunds if r.payment.charge.kind in kinds(r.value_date)]
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def rectifications_view(request):
@@ -141,7 +158,10 @@ def rectifications_view(request):
         return _done("administration:invoice_rectifications")
     rows = [{"refund": r, "number": n, "amount": euros(r.amount_cents)}
             for r, n in (_pending_refunds() if enabled else [])]  # fmt: skip
-    return render(request, "invoicing/rectifications.html", {"enabled": enabled, "rows": rows})
+    without = [{"refund": r, "amount": euros(r.amount_cents)}
+               for r in (_refunds_without_invoice() if enabled else [])]  # fmt: skip
+    context = {"enabled": enabled, "rows": rows, "without": without}
+    return render(request, "invoicing/rectifications.html", context)
 
 
 @never_cache

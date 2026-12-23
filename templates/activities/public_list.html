@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load i18n %}
-{# T-M02-08b (RN-M02-24; CA-M02-05): les activitats publicades, de la més propera a la més llunyana. Pública: només dades de `public.py`, cap dada personal. #}
+{% load i18n website_nav %}
+{# T-M02-08b (RN-M02-24; CA-M02-05; L-M02-09): les activitats publicades, de la més propera a la més llunyana; sense cap, l'enllaç al butlletí si l'ajust és encès (es mira només sense activitats, com a la portada). Pública: només dades de `public.py`, cap dada personal. #}
 {% block title %}{% translate "Cursos i sortides" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Activitats" %}{% endblock %}
 {% block content %}
@@ -39,7 +39,7 @@
           <td class="cel-accions"><a class="boto boto-petit" href="{% url 'activities:public_detail' activity.pk %}">{% translate "Més informació" %}<span class="visualment-amagat">: {{ activity.title }}</span></a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">{% translate "Ara mateix no hi ha cap activitat publicada." %}</td></tr>
+        <tr><td colspan="6">{% translate "Ara no hi ha cap activitat oberta." %}{% newsletter_enabled as butlleti %}{% if butlleti %} <a href="{% url 'website:newsletter' %}">{% translate "Subscriu-te al butlletí per saber quan n'obrim de noves" %}</a>{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

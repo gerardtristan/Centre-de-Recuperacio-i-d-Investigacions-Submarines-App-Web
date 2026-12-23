@@ -33,7 +33,20 @@ Al detall de la remesa, prem **Descarrega el fitxer pain.008**. El fitxer es gen
 **El fitxer porta els IBAN sencers.** Puja'l a la banca en línia i esborra'l del dispositiu el mateix dia, sense enviar-lo per correu ni deixar-lo en carpetes sincronitzades (decisió [044](../decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md)). Cada descàrrega queda al registre amb l'empremta del fitxer. La versió del fitxer que demana el banc s'ha de verificar [A verificar: P-233].
 
 ## 5. Marcar la remesa com a enviada i casar l'abonament del banc
-Encara no es pot fer des de la plataforma [pendent: T-M05b-11]. Quan hi sigui, marcar-la com a enviada demanarà confirmar que has esborrat el fitxer, i l'abonament del banc es casarà a la conciliació com una liquidació ([P-M05b-E, passos 6 a 8](../planning.md#M05b-5-processos)).
+Al detall de la remesa ([P-M05b-E, passos 6 a 8](../planning.md#M05b-5-processos)):
+1. Quan hagis pujat el fitxer al banc, marca **He esborrat el fitxer del dispositiu** i prem **Marca com a enviada al banc**.
+2. Quan l'abonament sigui a l'extracte importat, escriu la **Comissió del banc** si n'ha descomptat cap i prem **Cerca l'abonament**. Tria la línia amb **Casa aquesta línia…** i prem **Sí, casa l'abonament**. Totes les quotes passen a pagades i cada soci rep el rebut. No es pot desfer.
+
+### Si un soci és de baixa mentre la seva quota és en una remesa
+El banc cobra el rebut igualment, i per això una quota que és en una remesa no es pot anul·lar ni eximir. La baixa tira endavant. Quan casis l'abonament, el pagament surt a **Pagaments per revisar** (a **Quotes i impagats**) i decideixes si tornes els diners.
+
+### Anul·lar una remesa
+Si l'has creat per error, o si el banc l'ha rebutjada sencera, prem **Anul·la la remesa…** al detall, escriu el motiu i prem **Sí, anul·la la remesa**. Les quotes queden pendents: es poden tornar a pagar o entrar en una remesa nova. No es pot desfer.
+- **Si el banc n'ha abonat una part, encara que sigui menys del total, no l'anul·lis:** hi hauria socis que pagarien dues vegades. Si ja has descarregat el fitxer, cal marcar **He comprovat al banc que no n'ha abonat cap part**, i queda al registre.
+- **Si el fitxer ja és al banc, anul·la'l primer allà.** Des de la plataforma no s'atura cap cobrament.
+- Els socis avisats no reben cap correu de l'anul·lació. Si la quota entra en una remesa nova, reben un altre avís amb la data nova.
+- La quota d'un soci que mentrestant és de baixa i que vencia després de la baixa queda anul·lada, i no entra enlloc més.
+- No es pot anul·lar una remesa que el banc ja ha abonat, ni si l'extracte té una línia oberta amb el mateix import: primer casa-la o exclou-la.
 
 ## 6. Rebuts retornats
 Pantalla **Retornats** (menú **Cobraments › Remeses i retornats**, pestanya **Retornats**; adreça `pagaments/retornats/` de l'administració) ([P-M05b-F](../planning.md#M05b-5-processos), [regles](../planning.md#M05b-7-regles)). Hi tens dues maneres de registrar els rebuts que el banc ha tornat:
@@ -43,6 +56,8 @@ Pantalla **Retornats** (menú **Cobraments › Remeses i retornats**, pestanya *
 En registrar un retorn, la quota queda retornada, la tresoreria apunta la sortida i la comissió, i el soci rep l'avís. Segons el motiu, la plataforma proposa:
 - **Reintent** (fons insuficients, AM04): la quota torna a la remesa següent. Quantes vegades com a molt és un ajust (2 d'entrada).
 - **Alternativa de pagament** (la resta de motius): el soci rep un enllaç per pagar d'una altra manera. Amb compte tancat o sense mandat (AC04, MD01), el mandat queda bloquejat i el soci rep també l'enllaç per signar-ne un de nou.
+
+Si el soci ja és de baixa i la quota vencia després de la baixa, no se li demana cap pagament: la quota queda anul·lada.
 
 Els que esperen la teva decisió surten a **Per decidir**. Si no queda cap reintent possible, l'alternativa s'aplica i s'envia en registrar-lo ([P-292](../decisions/pendents.md)). Quins codis proposen un reintent i quins bloquegen el mandat ho pots canviar a **Ajustos** > **Ajustos de pagaments**: **Codis de retorn que proposen un reintent** i **Codis de retorn que bloquegen el mandat**, de quatre lletres o xifres, separats per comes, espais o punts i comes. La plataforma els desa en majúscules, ordenats i separats per comes (per exemple, «md01 ac04» queda «AC04, MD01»). Un codi no pot ser a totes dues llistes: per moure'l, primer treu-lo de la que és. Els codis que no són a cap llista proposen l'alternativa. El canvi val per als retorns que registris a partir d'aquell moment. Els valors inicials són provisionals fins que el banc confirmi quins codis arriben ([P-291](../decisions/pendents.md)).
 

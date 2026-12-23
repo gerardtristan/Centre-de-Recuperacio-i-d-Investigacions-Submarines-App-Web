@@ -113,6 +113,11 @@ def calendar_view(request):
         "next": _shift(first, 1),
         "events": calendar(first, last),
         "upcoming": calendar(today, datetime.date.max),  # totes les dates a partir d'avui
+        # L-M09A-01: sense tancament no té cap data; surt a part, com a oberta.
+        "open_calls": GrantCall.objects.filter(closes_on=None)
+        .exclude(opens_on__gt=today)
+        .order_by("body", "name", "pk"),
+        "orphans": services.orphan_applications(),  # L-M09A-05
     }
     return render(request, "grants/calendar.html", context)
 
@@ -161,10 +166,13 @@ def justification_view(request, pk):
         _post_justification(request, application)
         return redirect("administration:grant_justification", application.pk)
     sent = {s.package_id: s for s in application.submissions.all()}
+    granted = application.amount_granted_cents
     packages = [
         {
             "package": item,
             "included": euros(item.totals["included_cents"]),
+            # L-M09A-03: es compara amb el concedit, no amb el demanat.
+            "percent": item.totals["included_cents"] * 100 / granted if granted else None,
             "submission": sent.get(item.pk),
         }
         for item in application.packages.select_related("file").order_by("-pk")
@@ -172,6 +180,7 @@ def justification_view(request, pk):
     context = {
         "application": application,
         "packages": packages,
+        "granted": euros(granted) if granted else "",
         "requirements": application.requirements.filter(answered_on__isnull=True),
         "can_build": has_perm(request.user, JUSTIFY, write=True, permissions=perms)
         and has_perm(request.user, package.OPEN_DOCUMENTS, permissions=perms),
@@ -576,7 +585,7 @@ def _after_submission_context(user, application, perms):
         ],
         "incomes": [
             {"item": item, "amount": euros(item.amount_cents)}
-            for item in application.incomes.select_related("movement").order_by("pk")
+            for item in application.incomes.select_related("movement", "department").order_by("pk")
         ],
         "can_finish": status in (S.DENIED, S.JUSTIFIED) and can(services.CLOSE),
         "can_undo": application.transitions.exists() and can(services.UNDO),

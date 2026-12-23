@@ -11,11 +11,19 @@ from apps.core import audit
 from apps.core.permissions import has_perm
 from apps.expenses.services import ExpenseRejected
 
-from .models import PlannedCost
+from .models import MarginSnapshot, PlannedCost
 
 PLANNED_COSTS = "expenses.planned_costs"  # MG5
 PLANNED_COST_SET = "margins.planned_cost_set"
 PLANNED_COST_REMOVED = "margins.planned_cost_removed"
+
+
+def is_closed(activity) -> bool:
+    """Tancada econòmicament: també una cancel·lada amb el marge congelat (L-M09-04)."""
+    return (
+        activity.status == Activity.Status.CLOSED
+        or MarginSnapshot.objects.filter(activity=activity).exists()
+    )
 
 
 def _editable(activity, by) -> Activity:
@@ -23,7 +31,7 @@ def _editable(activity, by) -> Activity:
     if not has_perm(by, PLANNED_COSTS, activity, write=True):
         raise Http404
     activity = Activity.objects.select_for_update().get(pk=activity.pk)
-    if activity.status == Activity.Status.CLOSED:
+    if is_closed(activity):
         raise ExpenseRejected(_("L'activitat ja és tancada: els costos previstos no canvien."))
     return activity
 

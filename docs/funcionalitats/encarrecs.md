@@ -90,6 +90,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | fet a la #1075 |
 | [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
+| [ENC-081](#enc-081) | PILOT | Important | Anul·lar una remesa, amb motiu | — (L-M05b-04) | fet a la #1080 |
+| [ENC-084](#enc-084) | PILOT | Important | Tancar econòmicament una activitat cancel·lada amb despeses, amb la factura de cancel·lació del centre | — | fet a la #1083 |
+| [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | fet a la #1084 |
+| [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | fet a la #1081 |
+| [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | fet a la #1082 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -732,3 +737,43 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 00 (`accounts/work_queue.py`), 09 (`expenses/services.py`), 02 (`views/message.py`) i 04 (`treasury/reconciliation.py`).
 - **Criteris d'acceptació:** cada error, primer amb la prova que el reprodueix; cap migració; el rebut que espera es continua veient a «Pagaments»; la conciliació d'una transferència amb una targeta o un Bizum en curs continua com a la P-137 (B).
 - **Regla o pregunta:** P-137 (B, decisió 131), P-224 i RN-T17. PR `risc:alt`: toca la conciliació.
+
+<a id="enc-081"></a>
+## ENC-081 · per a PILOT · important
+
+- **Què cal fer:** anul·lar una remesa creada per error, o rebutjada sencera pel banc, amb motiu. Els intents queden «fallit» i les quotes es poden tornar a pagar o entrar en una remesa nova. De passada, la data de valor en pagar una despesa, i la del contramoviment en anul·lar-la, no poden ser futures (s'acceptava l'any 9999).
+- **On:** 05b, «Anul·la la remesa…» a la fitxa de la remesa (`payments/remittances.py`, `payments/remittance_views.py`); 09, la fitxa d'una despesa (`expenses/views.py`).
+- **Criteris d'acceptació:** (1) tot o res, amb motiu i registre d'activitat; (2) es rebutja si la remesa ja és casada amb el banc, si algun rebut ja és cobrat o retornat, o si l'extracte té una línia oberta amb el seu import; (3) amb el fitxer descarregat, demana la casella «He comprovat al banc que no n'ha abonat cap part», que queda al registre; (4) anul·lar i casar alhora no surten bé totes dues; (5) només qui pot crear remeses; (6) la confirmació diu que no s'ha d'anul·lar si el banc n'ha abonat una part, que el fitxer que ja és al banc s'anul·la allà i que els socis rebran un avís nou amb la remesa nova.
+- **Regla o pregunta:** [L-M05b-04 i L-M05b-05](../planning.md#M05b-9-criteris), RN-M05b-04 i P-224. Cap canvi de regla. PR `risc:alt` (pagaments).
+
+<a id="enc-084"></a>
+## ENC-084 · per a PILOT · important
+
+- **Què cal fer:** una activitat cancel·lada amb despeses es pot tancar econòmicament i el marge mostra la pèrdua; el tresorer hi reparteix la factura de cancel·lació del centre. Fins ara no s'hi podia repartir res, no es podia tancar i, si ja tenia una despesa, aquesta desapareixia de l'informe del departament.
+- **On:** 09 (`margins/closing.py`, `margins/views.py`, `margins/period_closing.py`, `expenses/allocation_views.py`) i 02 (`activities/closing.py`).
+- **Criteris d'acceptació:** (1) CA-M09-39, de principi a fi; (2) l'activitat continua «cancel·lada»: cap certificat, avís, càrrec ni devolució nova; (3) tancada, no es torna a tancar ni s'hi canvia res; (4) amb despeses i sense tancar, surt a la llista de control del període; (5) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-32, CA-M09-39 i T-M09-31 ([M09](../planning.md#M09-addenda-060)). PR `risc:alt`: toca els marges.
+
+<a id="enc-085"></a>
+## ENC-085 · per a PILOT · millora
+
+- **Què cal fer:** sis casos límit petits del mòdul 09. (1) Un ajut per a dos departaments: un ingrés per a cadascun, a la mateixa sol·licitud. (2) Una factura que falla avisa el tresorer a la safata. (3) Una devolució sense factura surt a «Rectificatives» amb el motiu. (4) Una convocatòria sense tancament surt al calendari com a oberta. (5) La justificació es compara amb l'import concedit. (6) Una sol·licitud que s'ha quedat sense responsable surt al calendari, i els avisos van al tresorer.
+- **On:** 09 (`grants/income.py`, `grants/views.py`, `grants/reminders.py`, `invoicing/services.py` i `invoicing/admin_views.py`).
+- **Criteris d'acceptació:** cada cas, amb la prova que primer falla; cap migració ni cap correu nou; la facturació continua apagada.
+- **Regla o pregunta:** L-M09-05, L-M09-06, L-M09-08, L-M09A-01, L-M09A-03 i L-M09A-05 ([09](../planning.md#M09-9-criteris) i [ajuts](../planning.md#M09-ajuts-9-criteris)). PR `risc:alt`: toca els ingressos i les factures.
+
+<a id="enc-082"></a>
+## ENC-082 · per a PILOT · important
+
+- **Què cal fer:** una baixa, una exempció o una anul·lació de la quota anul·lava un càrrec que ja era en una remesa enviada, i després la remesa no es podia casar mai. Ara el càrrec no s'anul·la mentre és al banc: la baixa tira endavant i la quota espera; eximir-la o anul·lar-la es rebutja amb un missatge clar. De passada, el llistat de remeses buit diu quants socis tenen la domiciliació activa (L-M05b-10).
+- **On:** 00 (`core/charges.py`, la guarda comuna de `cancel`), 05b (`payments/attempts.py`, `remittances.py`, `returns.py`) i 01 (`members/member_requests.py`).
+- **Criteris d'acceptació:** (1) una baixa amb la quota a la remesa no impedeix casar l'abonament; (2) si el banc cobra, el pagament surt a «Pagaments per revisar» i no es torna res sol; (3) si la remesa s'anul·la o el rebut torna, la quota posterior a la baixa s'anul·la amb motiu i no s'envia cap alternativa de pagament; (4) crear una remesa i anul·lar una quota alhora no deixa cap càrrec anul·lat a la remesa; (5) casar una remesa que no es pot casar dona un missatge, no un error 500.
+- **Regla o pregunta:** [L-M05b-07 i L-M05b-10](../planning.md#M05b-9-criteris), RN-M05b-22, RN-M01-20 i RN-M01-89. Cap canvi de regla. PR `risc:alt` (pagaments).
+
+<a id="enc-083"></a>
+## ENC-083 · per a PILOT · important
+
+- **Què cal fer:** tres casos límit del pla que no estaven construïts. (1) Les places d'una activitat no poden baixar per sota de les ocupades (L-M02-03). (2) Si canvien les dates, el lloc, el punt de trobada o el programa del dia d'una activitat oberta o posterior, els inscrits confirmats, pendents de pagament i amb plaça oferta reben el correu de canvi de programa, un per desat (RN-M02-18, L-M02-04). (3) Sense cap activitat publicada, la llista pública enllaça el butlletí, només si és encès (L-M02-09).
+- **On:** 02; `apps/activities/services.py`, `sessions.py`, `notifications.py` i `email_texts.py`; `templates/activities/public_list.html`.
+- **Criteris d'acceptació:** el missatge diu quantes places hi ha d'ocupades; inscriure's i baixar les places alhora no deixa mai més gent que places; un sol avís encara que canviïn tres camps, i cap si no canvia res del que importa; cap avís a la llista d'espera ni d'un esborrany; el text del correu s'edita a «Ajustos», com els altres.
+- **Regla o pregunta:** L-M02-03, L-M02-04, L-M02-09, RN-M02-07 i RN-M02-18. Cap regla no canvia. Migració `activities/0045`, només de dades (l'ajust buit del text nou). PR `risc:alt`, per la migració.

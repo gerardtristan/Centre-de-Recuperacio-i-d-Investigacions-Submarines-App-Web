@@ -91,15 +91,19 @@ def responsible_people():
     )
 
 
-def orphan_rows() -> list[dict]:
-    """RN-RP-12 (T-RP-02b): sol·licituds no tancades el responsable de les quals ja no pot ser-ho.
-    L'enllaç va a la pantalla on es canvia (T-M09A-17, P-800)."""
-    applications = (
+def orphan_applications():
+    """Les sol·licituds no tancades el responsable de les quals ja no pot ser-ho (L-M09A-05)."""
+    return (
         GrantApplication.objects.exclude(status=S.CLOSED)
         .exclude(responsible__in=responsible_people())
         .select_related("call", "responsible")
         .order_by("pk")
     )
+
+
+def orphan_rows() -> list[dict]:
+    """RN-RP-12 (T-RP-02b): `orphan_applications` per a «Sense responsable». L'enllaç va a la
+    pantalla on es canvia (T-M09A-17, P-800)."""
     return [
         {
             "kind": gettext("Sol·licitud d'ajut"),
@@ -109,7 +113,7 @@ def orphan_rows() -> list[dict]:
             "url": reverse("administration:grant_responsible", args=[application.pk]),
             "link": gettext("Canvia el responsable"),
         }
-        for application in applications
+        for application in orphan_applications()
     ]
 
 

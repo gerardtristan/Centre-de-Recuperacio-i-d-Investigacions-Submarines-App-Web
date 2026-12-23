@@ -9,6 +9,9 @@
   l'abonament (T-M05b-11b; CA-T16.1): el tresorer escriu la comissió, tria una de les línies
   candidates (`remittances.candidate_lines`, tornades a comprovar al servidor) i ho confirma en
   un segon pas; liquidar també demana T4, que comprova la 04.
+- Anul·lar-la (ENC-081, L-M05b-04) té pàgina pròpia: què passa amb les quotes, el fitxer i els
+  avisos, el motiu i, si n'hi ha fitxer, la casella d'haver-ho comprovat al banc. Si ja no es
+  pot, la pàgina diu per què i no té formulari.
 - L'IBAN dels deutors, sempre emmascarat a la pantalla (P-121) i sense desxifrar. Només el
   fitxer pain.008 el porta: es genera a cada descàrrega i no es desa (RN-M05b-12).
 """
@@ -18,6 +21,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -26,7 +30,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.permissions import has_perm, permission_required, require_perm
-from apps.treasury.settlements import SettlementRejected
 
 from . import remittances, sepa_xml
 from .models import DirectDebitRemittance
@@ -92,10 +95,12 @@ def remittances_view(request):
             preview = remittances.preview(form.cleaned_data["collection_date"])
     else:
         form = RemittanceForm(initial={"collection_date": earliest})
+    created = DirectDebitRemittance.objects.order_by("-collection_date", "-pk")
     context = {
         "form": form,
         "preview": preview,
-        "remittances": DirectDebitRemittance.objects.order_by("-collection_date", "-pk"),
+        "remittances": created,
+        "direct_debit_members": None if created else remittances.direct_debit_members(),
         "can_manage": has_perm(request.user, MANAGE, write=True),
         "exhausted": remittances.EXHAUSTED,  # CA-M05b-32: la proposta d'alternativa
     }
@@ -121,6 +126,25 @@ def _items(remittance):
 
 class SentForm(forms.Form):
     file_deleted = forms.BooleanField(label=gettext_lazy("He esborrat el fitxer del dispositiu"))
+
+
+class CancelForm(forms.Form):
+    reason = forms.CharField(
+        label=gettext_lazy("Motiu"),
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=gettext_lazy("Queda al registre d'activitat. No hi posis dades personals."),
+        error_messages={"required": gettext_lazy("Cal un motiu per anul·lar la remesa.")},
+    )
+    not_collected = forms.BooleanField(
+        label=gettext_lazy("He comprovat al banc que no n'ha abonat cap part"),
+        error_messages={"required": remittances.NOT_COLLECTED_REQUIRED},
+    )
+
+    def __init__(self, *args, remittance, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not remittance.file_hash:  # sense fitxer, no ha pogut arribar mai al banc
+            del self.fields["not_collected"]
 
 
 class SettleForm(forms.Form):
@@ -182,6 +206,31 @@ def remittance_sent_view(request, remittance_id):
 
 @never_cache
 @permission_required(MANAGE, write=True)
+@require_http_methods(["GET", "POST"])
+def remittance_cancel_view(request, remittance_id):
+    remittance = get_object_or_404(DirectDebitRemittance, pk=remittance_id)
+    form = CancelForm(request.POST or None, remittance=remittance)
+    if request.method == "POST" and form.is_valid():
+        try:
+            remittances.cancel_remittance(remittance, **form.cleaned_data, by=request.user)
+        except ValidationError as error:
+            form.add_error(None, " ".join(error.messages))
+        else:
+            messages.success(
+                request, _("Remesa anul·lada: les quotes es poden tornar a pagar o a domiciliar.")
+            )
+            return redirect("administration:payments_remittance", remittance.pk)
+    context = {
+        "remittance": remittance,
+        "problem": remittances.cancel_problem(remittance),
+        "notified": remittance.items.filter(prenotified_at__isnull=False).count(),
+        "form": form,
+    }
+    return render(request, "payments/remittance_cancel.html", context)
+
+
+@never_cache
+@permission_required(MANAGE, write=True)
 @require_POST
 def remittance_settle_view(request, remittance_id):
     require_perm(request, RECONCILE, write=True)
@@ -197,7 +246,7 @@ def remittance_settle_view(request, remittance_id):
         return _detail(request, remittance, form, confirm_line=line)
     try:
         remittances.settle_remittance(remittance, line, fees_cents=fee, by=request.user)
-    except (remittances.WrongStatus, SettlementRejected, LiveChargesNotAllowed):
+    except (remittances.WrongStatus, ValidationError, LiveChargesNotAllowed):
         messages.error(request, _("No s'ha pogut casar l'abonament: no ha canviat res."))
     else:
         messages.success(request, _("Abonament casat: les quotes de la remesa són pagades."))
@@ -209,7 +258,11 @@ def remittance_settle_view(request, remittance_id):
 @require_POST
 def remittance_notices_view(request, remittance_id):
     remittance = get_object_or_404(DirectDebitRemittance, pk=remittance_id)
-    pending = remittances.send_prenotifications(remittance)
+    try:
+        pending = remittances.send_prenotifications(remittance)
+    except remittances.WrongStatus:
+        messages.error(request, _("Aquesta remesa està anul·lada: ja no envia avisos."))
+        return redirect("administration:payments_remittance", remittance.pk)
     if pending:
         messages.error(request, _("Hi ha deutors sense adreça: cal avisar-los per una altra via."))
     else:

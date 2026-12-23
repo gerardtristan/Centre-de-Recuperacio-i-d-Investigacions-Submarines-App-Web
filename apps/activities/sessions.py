@@ -12,14 +12,15 @@ de llocs, RN-M02-38 i CA-M02-47).
   és una funció («cap d'immersió»), mai un nom ni dades de contacte. El lloc del bloc és opcional:
   buit vol dir el de l'activitat.
 - Un lloc desactivat no es tria per a res nou (RN-M02-38); el que ja el té el conserva.
+- **Avís als inscrits** (RN-M02-18): un per desat, si s'afegeix una sessió, si en canvia
+  l'horari o el lloc, si se cancel·la o si canvia el programa.
 - **Permís:** AC7 amb edició; sense, «no trobat».
 
 El pla no limita les sessions als cursos ni el programa a les sortides (CA-M02-04 parla d'una
 activitat amb sessions i blocs), i aquí tampoc es limita.
 
-**Fora d'aquesta peça:** les sessions de reforç (`reinforcement_for`, T-M02-18), l'avís als inscrits
-quan canvia una sessió o el programa (RN-M02-18, T-M02-21), treure de les sessions futures qui perd
-el rol d'instructor (decisió 101, T-M02-04) i les pantalles (T-M02-06).
+**Fora d'aquesta peça:** les sessions de reforç (`reinforcement_for`, T-M02-18) i les pantalles
+(T-M02-06).
 """
 
 import datetime
@@ -201,6 +202,7 @@ def add_session(
         },
         request=request,
     )
+    notifications.notify_activity_change(locked)  # RN-M02-18
     return session
 
 
@@ -352,6 +354,7 @@ def set_programme(activity, blocks, *, by, request=None) -> list[ProgrammeBlock]
         new=len(cleaned),
         request=request,
     )
+    notifications.notify_activity_change(locked)  # RN-M02-18
     return created
 
 

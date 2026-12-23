@@ -64,6 +64,8 @@ CASES = [
      "canvi-programa", "ara és el 15/01/2027 a les 10:00, Port."),
     ("canvi-programa", {"day": DAY, "time": "10:00", "place": "Port", "cancelled": True},
      "canvi-programa-cancellada", "S'ha cancel·lat la sessió del 15/01/2027"),
+    ("canvi-programa", {"starts_on": DAY, "ends_on": DAY, "place": "Port", "meeting_point": ""},
+     "canvi-programa-activitat", "queda així:\nDia: 15/01/2027\nLloc: Port\n\nTrobaràs"),
     ("missatge-activitat", {"subject": "Canvi d'hora", "body": "Ens veiem al moll.",
                             "sender": "Pau Exemple"},
      "missatge-activitat", "Ens veiem al moll.\n\n— Pau Exemple, de part del club"),

@@ -535,6 +535,7 @@ ENTRIES = (
             "administration:payments_remittance_notices",
             "administration:payments_remittance_sent",
             "administration:payments_remittance_settle",
+            "administration:payments_remittance_cancel",
         ),
     ),  # T-DX-47
     (

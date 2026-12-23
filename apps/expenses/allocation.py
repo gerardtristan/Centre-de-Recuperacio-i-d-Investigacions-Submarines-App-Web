@@ -11,14 +11,16 @@ MG3). Cap altra app escriu aquests models.
   departament de la despesa, sense activitat.
 - Tornar a repartir substitueix el repartiment anterior; el registre guarda l'anterior i el nou.
   Si alguna part ja és d'una activitat tancada (marge congelat), no es torna a repartir.
+- Una activitat cancel·lada també en rep (RN-M09-32): la factura de cancel·lació del centre.
 """
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils.translation import gettext as _
 
 from apps.activities import attendance
 from apps.core import audit
+from apps.margins.models import MarginSnapshot
 
 from .models import Expense, ExpenseAllocation
 from .services import ExpenseRejected, _require
@@ -85,7 +87,9 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
         raise AllocationExceedsAmount(_("La suma dels repartiments passa de l'import."))
     current = ExpenseAllocation.objects.filter(expense=expense)
     # RN-M09-07: el que ja és dins un marge congelat no es toca; només s'hi pot afegir.
-    if current.filter(activity__status="closed").exists():
+    # Una cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04).
+    frozen = MarginSnapshot.objects.values("activity")
+    if current.filter(Q(activity__status="closed") | Q(activity__in=frozen)).exists():
         raise ExpenseRejected(
             _("Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir.")
         )

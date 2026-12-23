@@ -514,6 +514,8 @@ MAP = {
         "apps/margins/views.py",
         "apps/margins/admin_urls.py",
         "templates/margins/*",
+        "apps/margins/closing.py",  # ENC-084: tancar una cancel·lada
+        "apps/expenses/allocation_views.py",
     ),
     "test_convocatories_ajuts.py": (
         "apps/grants/views.py",
@@ -533,6 +535,7 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
         "apps/grants/calendar.py",
+        "apps/grants/services.py",
         "templates/grants/*",
     ),
     "test_justificacio_ajut.py": (

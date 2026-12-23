@@ -5,7 +5,8 @@ L-M03-05; CA-M03-09 i 14).
   crida a `closing_blockers`, i el 09 abans de tancar). Motius sense dades personals: peces
   previstes o lliurades sense tancar (CA-M03-09), necessitats «necessito» sense cap assignació i
   llistes de lloguer no enviades, i els càrrecs de lloguer sense pagar (CA-M03-19; només amb
-  l'interruptor de RN-M03-11 encès n'hi pot haver).
+  l'interruptor de RN-M03-11 encès n'hi pot haver). En una activitat cancel·lada no hi ha cap
+  llista per enviar: només compten les ja enviades, per avisar el centre (L-M03-05).
 - Quan una inscripció deixa d'estar viva (cancel·lada o caducada) o l'activitat es cancel·la, les
   assignacions previstes passen a «cancel·lades» i les peces queden lliures (CA-M03-14). Les ja
   lliurades no es toquen: s'han de retornar. El 03 escolta el `post_save` dels models del 02
@@ -69,7 +70,7 @@ def pending_reasons(activity) -> list[str]:
             )
             % {"count": count}
         )
-    if count := len(unsent(activity)):
+    if activity.status != Activity.Status.CANCELLED and (count := len(unsent(activity))):
         reasons.append(
             ngettext(
                 "Hi ha %(count)s llista de lloguer sense enviar.",

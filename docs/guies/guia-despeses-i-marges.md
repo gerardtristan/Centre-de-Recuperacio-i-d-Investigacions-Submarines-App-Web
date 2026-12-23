@@ -43,7 +43,7 @@ El fitxer queda xifrat. Només l'obren el tresorer i la junta, amb «Obre el doc
 - **Només hi surt el compte del club o d'una empresa:** prem «No cal: no porta dades bancàries de cap persona».
 
 **Pagar, corregir o anul·lar:** a la pestanya «Llistat», prem la descripció de la despesa.
-- **Pagar:** tria el compte i la data i prem «Paga la despesa». Es crea la sortida a la tresoreria. No envia cap transferència: fes-la al banc.
+- **Pagar:** tria el compte i la data, que no pot ser futura, i prem «Paga la despesa». Es crea la sortida a la tresoreria. No envia cap transferència: fes-la al banc.
 - **Corregir:** «Corregeix» i «Desa els canvis». Només mentre és «Per pagar».
 - **Anul·lar:** escriu el motiu i prem «Anul·la la despesa». Una de pagada s'anul·la amb un contramoviment. Després, «Registra'n una de nova amb aquestes dades» t'estalvia tornar-la a escriure.
 
