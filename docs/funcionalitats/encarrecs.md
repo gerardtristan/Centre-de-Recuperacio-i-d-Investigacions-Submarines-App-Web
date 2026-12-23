@@ -88,6 +88,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-076](#enc-076) | PILOT | Important | Pantalla «Sol·licituds de baixa» d'una activitat | — (P-1136 = C, sense cap devolució automàtica) | fet a la #1069 i #1070 |
 | [ENC-077](#enc-077) | PILOT | Important | La fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració | — (P-1137 = C, P-1118 = B) | fet a la #1071 |
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | en curs |
+| [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -714,3 +715,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** `apps/activities/`.
 - **Criteris d'acceptació:** (1) un PDF es pot pujar abans; (2) es retira amb motiu i queda al registre; (3) l'adreça del mapa es canvia des de l'app i només admet `https:`.
 - **Regla o pregunta:** P-1133 = C, P-1119 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.
+
+<a id="enc-079"></a>
+## ENC-079 · per a PILOT · millora
+
+- **Què cal fer:** que les proves que desfan i refan migracions deixin la base de proves tal com l'han trobada. Tres (agències, ubicació dels llocs i nivells) s'enduien els rols, els permisos i els ajustos, i la passada següent amb `--reuse-db` fallava en altres fitxers.
+- **On:** 00; `conftest.py` (`CommittedDataTestCase`) i les proves de migració de cada mòdul.
+- **Criteris d'acceptació:** (1) l'error, reproduït abans d'arreglar-lo; (2) un sol arreglo, a la peça comuna, que també val per a les proves de migració que vinguin; (3) cap prova saltada ni desactivada.
+- **Regla o pregunta:** cap pregunta. PR `risc:baix`: només proves.
