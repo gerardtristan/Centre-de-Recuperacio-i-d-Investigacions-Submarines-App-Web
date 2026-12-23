@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.core import audit, business_settings
+from apps.core import audit, business_settings, charges
 from apps.core.models import Charge
 
 from .models import PaymentAttempt
@@ -109,6 +109,21 @@ def ensure_manual_payment_allowed(charge: Charge, *, deciding=None) -> None:
         raise ValidationError(MANUAL_IN_FLIGHT)
     if _S.PAID in states:
         raise ValidationError(MANUAL_ALREADY_PAID)
+
+
+def ensure_cancel_allowed(charge: Charge) -> None:
+    """RN-M05b-22 i L-M05b-07: guarda d'anul·lar un càrrec (`charges.register_cancel_guard`). El
+    que ja és en una remesa el cobrarà el banc, i la remesa es casa sencera: amb un càrrec
+    anul·lat no es podria casar mai. Una targeta o un Bizum en curs no l'aturen: si acaben
+    cobrats, el pagament queda «a revisar» (`processing`)."""
+    at_the_bank = PaymentAttempt.objects.filter(charge=charge, status=_S.SENT_TO_BANK)
+    if charge.status == Charge.Status.PENDING and at_the_bank.exists():
+        raise charges.CancelNotAllowed(
+            _(
+                "Aquest càrrec és en una remesa: no es pot anul·lar fins que el banc el cobri o "
+                "s'anul·li la remesa."
+            )
+        )
 
 
 def create_attempt(

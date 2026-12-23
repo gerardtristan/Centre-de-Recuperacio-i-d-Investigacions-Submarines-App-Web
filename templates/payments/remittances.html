@@ -80,7 +80,7 @@
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ remittance.total_cents|euros }}</span></td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "Encara no hi ha cap remesa." %}</td></tr>
+        <tr><td colspan="5">{% translate "Encara no has generat cap remesa." %} {% blocktranslate count total=direct_debit_members %}Hi ha {{ total }} soci amb la domiciliació activa.{% plural %}Hi ha {{ total }} socis amb la domiciliació activa.{% endblocktranslate %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

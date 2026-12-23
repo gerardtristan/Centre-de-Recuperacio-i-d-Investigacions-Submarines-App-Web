@@ -335,6 +335,7 @@ UNCHECKED = {
     remittances.send_prenotifications: "`build_remittance` i la vista, amb B3",
     remittances.candidate_lines: "consulta (la vista demana B3)",
     remittances.cancel_problem: "consulta (la vista demana B3)",
+    remittances.direct_debit_members: "consulta: només el nombre (la vista demana B3)",
     returns.max_attempts: "consulta",
     returns.can_retry: "consulta",
     returns.codes: "consulta (P-291)",

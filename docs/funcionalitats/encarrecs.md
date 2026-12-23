@@ -90,6 +90,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | en curs |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | en curs |
 | [ENC-081](#enc-081) | PILOT | Important | Anul·lar una remesa, amb motiu | — (L-M05b-04) | en curs |
+| [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -732,3 +733,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05b, «Anul·la la remesa…» a la fitxa de la remesa (`payments/remittances.py`, `payments/remittance_views.py`); 09, la fitxa d'una despesa (`expenses/views.py`).
 - **Criteris d'acceptació:** (1) tot o res, amb motiu i registre d'activitat; (2) es rebutja si la remesa ja és casada amb el banc, si algun rebut ja és cobrat o retornat, o si l'extracte té una línia oberta amb el seu import; (3) amb el fitxer descarregat, demana la casella «He comprovat al banc que no n'ha abonat cap part», que queda al registre; (4) anul·lar i casar alhora no surten bé totes dues; (5) només qui pot crear remeses; (6) la confirmació diu que no s'ha d'anul·lar si el banc n'ha abonat una part, que el fitxer que ja és al banc s'anul·la allà i que els socis rebran un avís nou amb la remesa nova.
 - **Regla o pregunta:** [L-M05b-04 i L-M05b-05](../planning.md#M05b-9-criteris), RN-M05b-04 i P-224. Cap canvi de regla. PR `risc:alt` (pagaments).
+
+<a id="enc-082"></a>
+## ENC-082 · per a PILOT · important
+
+- **Què cal fer:** una baixa, una exempció o una anul·lació de la quota anul·lava un càrrec que ja era en una remesa enviada, i després la remesa no es podia casar mai. Ara el càrrec no s'anul·la mentre és al banc: la baixa tira endavant i la quota espera; eximir-la o anul·lar-la es rebutja amb un missatge clar. De passada, el llistat de remeses buit diu quants socis tenen la domiciliació activa (L-M05b-10).
+- **On:** 00 (`core/charges.py`, la guarda comuna de `cancel`), 05b (`payments/attempts.py`, `remittances.py`, `returns.py`) i 01 (`members/member_requests.py`).
+- **Criteris d'acceptació:** (1) una baixa amb la quota a la remesa no impedeix casar l'abonament; (2) si el banc cobra, el pagament surt a «Pagaments per revisar» i no es torna res sol; (3) si la remesa s'anul·la o el rebut torna, la quota posterior a la baixa s'anul·la amb motiu i no s'envia cap alternativa de pagament; (4) crear una remesa i anul·lar una quota alhora no deixa cap càrrec anul·lat a la remesa; (5) casar una remesa que no es pot casar dona un missatge, no un error 500.
+- **Regla o pregunta:** [L-M05b-07 i L-M05b-10](../planning.md#M05b-9-criteris), RN-M05b-22, RN-M01-20 i RN-M01-89. Cap canvi de regla. PR `risc:alt` (pagaments).

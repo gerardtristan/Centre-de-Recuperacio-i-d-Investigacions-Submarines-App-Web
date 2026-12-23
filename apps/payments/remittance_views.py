@@ -30,7 +30,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.permissions import has_perm, permission_required, require_perm
-from apps.treasury.settlements import SettlementRejected
 
 from . import remittances, sepa_xml
 from .models import DirectDebitRemittance
@@ -96,10 +95,12 @@ def remittances_view(request):
             preview = remittances.preview(form.cleaned_data["collection_date"])
     else:
         form = RemittanceForm(initial={"collection_date": earliest})
+    created = DirectDebitRemittance.objects.order_by("-collection_date", "-pk")
     context = {
         "form": form,
         "preview": preview,
-        "remittances": DirectDebitRemittance.objects.order_by("-collection_date", "-pk"),
+        "remittances": created,
+        "direct_debit_members": None if created else remittances.direct_debit_members(),
         "can_manage": has_perm(request.user, MANAGE, write=True),
         "exhausted": remittances.EXHAUSTED,  # CA-M05b-32: la proposta d'alternativa
     }
@@ -245,7 +246,7 @@ def remittance_settle_view(request, remittance_id):
         return _detail(request, remittance, form, confirm_line=line)
     try:
         remittances.settle_remittance(remittance, line, fees_cents=fee, by=request.user)
-    except (remittances.WrongStatus, SettlementRejected, LiveChargesNotAllowed):
+    except (remittances.WrongStatus, ValidationError, LiveChargesNotAllowed):
         messages.error(request, _("No s'ha pogut casar l'abonament: no ha canviat res."))
     else:
         messages.success(request, _("Abonament casat: les quotes de la remesa són pagades."))
