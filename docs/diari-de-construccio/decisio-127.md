@@ -32,7 +32,7 @@
   - amb una prova unitària i una e2e que fallen a posta, `proves` i `e2e` surten vermelles, encara que les altres parts passin ([51134999087](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/51134999087));
   - amb unes 300 línies sense proves, `proves` surt vermella amb totes les parts verdes: «total of 97.01 is less than fail-under=97.60» ([51138276935](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/51138276935)).
 - `test_proves_en_paral_lel_127.py`: cada prova és en una sola part, i les bases s'esborren acabi com acabi la verificació, sense tocar-ne cap altra.
-- **En local:** la verificació completa amb dos processos es fa a la branca que ajunta les PR acabades, que inclou aquesta: [A comprovar]. Amb un sol procés durava uns 78 minuts.
+- **En local:** la verificació completa amb dos processos ha durat 67 minuts el 23/12/2026 (17.694 unitàries i 515 e2e) i uns 95 el dia abans, amb més feina oberta al mateix portàtil. Amb un sol procés durava uns 78 minuts. En local s'hi guanya poc: el límit és el disc.
 
 ## Seguretat i privacitat
 - Cap permís nou al CI. Gitleaks, l'auditoria de dependències i el llindar no canvien.
