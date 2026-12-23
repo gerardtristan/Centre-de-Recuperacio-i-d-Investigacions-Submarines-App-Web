@@ -95,8 +95,16 @@ def test_the_content_has_no_internal_codes():
     for page in data["pages"]:
         text = re.sub(r"https?://[^\s)\"]+", "", json.dumps(page, ensure_ascii=False))
         assert code.findall(text) == [], page["slug"]
-        # Les dades que falten a l'avís legal les ha de donar el club (P-1132).
-        assert page["slug"] == "avis-legal" or "[A v" not in text, page["slug"]
+        assert "[A v" not in text, page["slug"]
+
+
+def test_the_magazine_is_recommended_with_text_and_a_link_without_its_cover():
+    """P-727 B (decisió 131): la coberta és d'un tercer."""
+    data = json.loads(initial_pages.DATA.read_text(encoding="utf-8"))
+    home = next(p for p in data["pages"] if p["slug"] == "inici")["blocks"]
+    magazine = [b for b in home if "acusub" in json.dumps(b).lower()]
+    assert [b["kind"] for b in magazine] == ["text"]
+    assert "https://acusub.com/" in magazine[0]["body"]
 
 
 def test_the_command_needs_an_account_with_the_permissions(admin, make_admin):  # noqa: F811
