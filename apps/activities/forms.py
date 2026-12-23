@@ -501,6 +501,11 @@ class CataloguePriceForm(PlacePriceForm):
             )  # fmt: skip
 
 
+def _modes(general_choice) -> list:
+    """R18-01b: l'opció buida diu el valor de l'ajust general, no «Cap»."""
+    return [("", general_choice), *RequirementsMode.choices]
+
+
 class EntryForm(forms.ModelForm):
     """Fitxa del catàleg: nova (amb el catàleg i els preus inicials) o les dades que no són preus.
     Els serveis (`catalogue.create_entry` i `update_entry`) ho tornen a comprovar."""
@@ -515,11 +520,12 @@ class EntryForm(forms.ModelForm):
         fields = ("kind", "name", *catalogue.PRICE_FIELDS, *catalogue.EDITABLE_FIELDS[1:])
         widgets = {"description": _text(), "requirements": _text(3)}
 
-    def __init__(self, data=None, *, entry=None):
+    def __init__(self, data=None, *, entry=None, general_choice):
         super().__init__(data, instance=entry)
         if entry is not None:
             for name in self.NEW_ONLY:
                 del self.fields[name]
+        self.fields["default_requirements_mode"].choices = _modes(general_choice)
         self.fields["department"].queryset = _keep(
             Department.objects.filter(active=True), Department, entry and entry.department_id
         )
@@ -568,11 +574,8 @@ class OutingTypeForm(forms.ModelForm):
     def __init__(self, data=None, *, general_choice=None):
         super().__init__(data, prefix="tipus")
         self.fields["default_department"].queryset = Department.objects.filter(active=True)
-        if general_choice:  # R18-01b: l'opció buida diu el valor de l'ajust, com a l'edició
-            self.fields["default_requirements_mode"].choices = [
-                ("", general_choice),
-                *RequirementsMode.choices,
-            ]
+        if general_choice:
+            self.fields["default_requirements_mode"].choices = _modes(general_choice)
 
 
 class SubtypeForm(forms.ModelForm):

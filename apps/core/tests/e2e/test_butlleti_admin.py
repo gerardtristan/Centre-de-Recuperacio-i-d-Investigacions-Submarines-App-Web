@@ -64,5 +64,5 @@ def test_enc_030_the_administrator_downloads_the_subscribers(
     review("subscriptors")
     page_checks.expect_download(reverse("administration:website_subscribers"))
     with page.expect_download() as download:
-        page.get_by_role("button", name="Baixa el CSV").click()
+        page.get_by_role("button", name="Descarrega el CSV").click()
     assert download.value.suggested_filename == "subscriptors-butlleti.csv"

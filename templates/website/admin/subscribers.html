@@ -13,7 +13,7 @@
     <form class="formulari" method="post">
       {% csrf_token %}
       <p class="ajuda">{% translate "El fitxer porta el correu i la preferència. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
-      <div class="accions"><button class="boto" type="submit">{% translate "Baixa el CSV" %}</button></div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Descarrega el CSV" %}</button></div>
     </form>
     <table class="taula">
       <caption>{% blocktranslate count n=page.paginator.count %}{{ n }} subscripció{% plural %}{{ n }} subscripcions{% endblocktranslate %}</caption>
