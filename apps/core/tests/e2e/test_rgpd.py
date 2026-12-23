@@ -4,6 +4,7 @@ reautenticació). Cada pantalla es desa a 1280, 390 i 320 px (clar i fosc) i es 
 320 px no es desplaça de costat. Els formularis s'envien només amb el teclat.
 """
 
+import datetime
 import json
 import time
 from pathlib import Path
@@ -14,6 +15,7 @@ from django.conf import settings
 from django.core.files.storage import storages
 from playwright.sync_api import expect
 
+from apps.activities.tests.helpers import a_licence
 from apps.core import erasure
 from apps.core.models import ErasureRequest, Person, PrivateFile
 from apps.members.models import Member
@@ -156,3 +158,16 @@ def test_admin_rejects_and_approves_erasure_requests_with_the_keyboard(
     expect(page.get_by_role("heading", name="Pendents (0)")).to_be_visible()
     expect(page.get_by_text(person.anonymous_ref).first).to_be_visible()
     review("llista-resoltes")
+
+
+def test_a_licence_in_process_holds_the_erasure_with_the_reason(
+    page, live_server, builder, member, texts, review
+):
+    """P-1041 A (decisió 131): la sol·licitud diu per què ha d'esperar i no deixa aprovar."""
+    a_licence(member.person, datetime.date(2027, 3, 15), status="filed")
+    asked, _created = erasure.request_erasure(member.person, by=builder.personal(member.person))
+    login_admin(page, live_server.url, texts.login)
+    page.goto(f"{live_server.url}/{ADMIN}/rgpd/{asked.pk}/")
+    expect(page.get_by_text("la federació encara no ha emès")).to_be_visible()
+    expect(page.get_by_role("button", name="Aprova i executa l'esborrat")).to_have_count(0)
+    review("llicencia-en-tramit")

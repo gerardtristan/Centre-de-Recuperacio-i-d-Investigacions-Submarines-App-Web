@@ -79,6 +79,7 @@ class EquipmentConfig(AppConfig):
                 export=privacy.export_personal_data,
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
+                audit_reasons=privacy.audit_reasons,
                 notes=privacy.admin_notes,
             ),
         )

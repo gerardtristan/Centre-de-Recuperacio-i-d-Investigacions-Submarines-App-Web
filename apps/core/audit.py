@@ -242,7 +242,9 @@ def last_entry_id() -> int:
     return AuditEntry.objects.aggregate(last=Max("id"))["last"] or 0
 
 
-def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> int:
+def substitute_identity(
+    person, targets: Mapping[str, Any], *, up_to: int, reasons: Mapping[str, Any] | None = None
+) -> int:
     """Substitueix pel `anonymous_ref` de la persona el que la identifica a les entrades
     anteriors a l'esborrat (`id <= up_to`), sense tocar-ne l'acció, la data ni l'objecte
     (CA-19.4). Torna quantes entrades ha tocat.
@@ -254,16 +256,23 @@ def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> in
       anterior, el valor nou i el motiu (text lliure) passen a ser la referència, i
       l'adreça IP es buida si l'actor era anònim (un intent d'entrada al seu compte).
     - Les entrades de càrrecs, pagaments i quotes no són a `targets`: queden bloquejades amb el
-      registre econòmic (028, punt 2) i no porten cap dada personal pròpia.
+      registre econòmic (028, punt 2) i no porten cap dada personal pròpia, tret del motiu.
+    - Sobre els objectes de `reasons` (mateixa forma: registres que es conserven bloquejats), només
+      el motiu passa a ser la referència; els valors, l'estat o l'import, es queden (131).
 
     Les entrades que escriu el mateix esborrat (baixa, revocació, desactivació) són posteriors a
     `up_to`: només porten estats i motius fixos, i es conserven com a prova del que s'ha fet."""
     if person.status != Person.Status.ANONYMISED or not person.anonymous_ref:
         raise ValueError("La persona encara no està anonimitzada.")
     ref = person.anonymous_ref
-    own = Q(pk__in=[])
-    for label, ids in targets.items():
-        own |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
+
+    def on(objects):
+        match = Q(pk__in=[])
+        for label, ids in objects.items():
+            match |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
+        return match
+
+    own = on(targets)
     # Sense el gestor del model, que rebutja `update`: l'excepció la decideix el disparador.
     entries = QuerySet(AuditEntry).filter(id__lte=up_to)
     touched = set()
@@ -277,5 +286,5 @@ def substitute_identity(person, targets: Mapping[str, Any], *, up_to: int) -> in
         apply(entries.filter(acted, ip_address__isnull=False), ip_address=None)
         apply(entries.filter(own, old_value__isnull=False), old_value=ref)
         apply(entries.filter(own, new_value__isnull=False), new_value=ref)
-        apply(entries.filter(own).exclude(reason=""), reason=ref)
+        apply(entries.filter(own | on(reasons or {})).exclude(reason=""), reason=ref)
     return len(touched)

@@ -207,7 +207,11 @@ def anonymise(person, *, by, request=None, known_addresses=(), contact_email="")
         # tots dos poden dur el nom. El permís es manté, amb un text neutre.
         asset.author, asset.author_person, asset.credit = media.unknown_author(), None, ""
         asset.licence_note = _("Permís de l'autor, anterior a l'esborrat RGPD.")
-        asset.save(update_fields=["author", "author_person", "credit", "licence_note"])
+        if asset.retired_reason:  # text lliure (P-1138 B, decisió 131)
+            asset.retired_reason = _("Esborrat RGPD de la persona.")
+        asset.save(
+            update_fields=["author", "author_person", "credit", "licence_note", "retired_reason"]
+        )
         audit.record(PHOTO_AUTHOR_ANONYMISED, actor=by, target=asset, field="author",
                      reason=_("Esborrat RGPD de la persona."), details={"ref": ref},
                      request=request)  # fmt: skip

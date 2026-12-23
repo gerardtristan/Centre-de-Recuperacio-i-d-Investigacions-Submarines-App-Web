@@ -101,6 +101,7 @@ class ActivitiesConfig(AppConfig):
                 export=privacy.export,
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
+                audit_reasons=privacy.audit_reasons,
                 describe=privacy.describe,
             ),
         )
