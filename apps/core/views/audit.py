@@ -63,7 +63,8 @@ _CHOICES_FROM = {
 }
 
 
-# ENC-044: com es llegeixen els camps del registre que no són cap camp del model de l'objecte.
+# ENC-044 i ENC-050: com es llegeixen els camps del registre que no són cap camp del model de
+# l'objecte, o que hi són sense nom.
 _FIELD_LABELS = {
     "allocations": _("Repartiment entre activitats (cèntims)"),
     "charges": _("Càrrecs"),
@@ -71,6 +72,7 @@ _FIELD_LABELS = {
     "editor": _("Compte que pot editar la pàgina"),
     "includes_first_licence": _("Inclou la primera llicència"),
     "name": _("Nom"),
+    "number": _("Número"),
     "permission": _("Permís"),
     "price_member_cents": _("Preu de soci"),
     "price_non_member_cents": _("Preu de no soci"),
@@ -83,6 +85,7 @@ _FIELD_LABELS = {
     "revision": _("Revisió"),
     "role": _("Rol"),
     "settlement": _("Liquidació"),
+    "status": _("Estat"),
     "usual_centre": _("Centre habitual"),
     "version": _("Versió"),
 }
@@ -104,7 +107,8 @@ def _field_label(target_type: str, field: str, settings) -> str:
         kind = consents.LABELS.get(field.removeprefix("consent:"))
         return _("Consentiment: %(kind)s") % {"kind": kind} if kind else field
     name = getattr(_model_field(target_type, field), "verbose_name", None)
-    name = name or _FIELD_LABELS.get(field)
+    if not name or name == field.replace("_", " "):  # sense nom, Django hi posa el del camp
+        name = _FIELD_LABELS.get(field, name)
     if not name:
         return field
     return capfirst(_CENTS.sub("", str(name)) if field.endswith("_cents") else name)
