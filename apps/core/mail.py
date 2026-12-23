@@ -409,6 +409,22 @@ def _close(email: OutgoingEmail, status: str) -> None:
         email.last_error = ""
 
 
+def withdraw(email_ids, reason: str) -> list[int]:
+    """Els correus que encara esperen (a la cua o ajornats) i que ja no toca enviar: queden
+    «fallit» amb el motiu, i ni surten ni es reintenten. Un que ja ha sortit no canvia. Torna
+    els que ha aturat."""
+    waiting = OutgoingEmail.objects.select_for_update().filter(
+        pk__in=[pk for pk in email_ids if pk],
+        status__in=[OutgoingEmail.Status.QUEUED, OutgoingEmail.Status.DEFERRED],
+    )
+    stopped = list(waiting.order_by("pk"))
+    for email in stopped:
+        email.last_error = reason
+        _close(email, OutgoingEmail.Status.FAILED)
+        email.save()
+    return [email.pk for email in stopped]
+
+
 def anonymise_recipient(person, addresses) -> int:
     """Treu l'adreça del destinatari dels enviaments d'una persona ja anonimitzada (028; risc
     anotat a la T-M01-10). `addresses` són les adreces que tenia: també cobreix els correus que
