@@ -377,7 +377,7 @@ class AuthorisationForm(forms.Form):
         label=_(
             "El club té l'autorització del pare, la mare o el tutor legal per a aquesta activitat"
         ),
-        help_text=_("Queda registrat qui ho apunta i quan. No es pot desfer."),
+        help_text=_("Queda registrat qui ho apunta i quan."),
     )
 
 

@@ -476,6 +476,9 @@ class Activity(models.Model):
     material_cost_outdated = models.BooleanField(
         _("el material ha canviat des que es va calcular el cost"), default=False
     )
+    material_cost_moved = models.BooleanField(  # P-1231 B: `services.update_activity`
+        _("les dates o el lloc han canviat des que es va calcular el cost"), default=False
+    )
     open_to_non_members = models.BooleanField(_("oberta a no socis"), default=False)
     required_level = models.CharField(_("titulació mínima"), max_length=60, blank=True)
     # Requisits de l'addenda de la 058 (RN-M02-27 i 28): `required_level` queda com a text
@@ -1224,7 +1227,9 @@ class EnrolmentGuardian(models.Model):
     """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
     l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
     document ni cap dada de salut. Els camps són buits després de l'esborrat RGPD i en la resta de
-    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69)."""
+    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69). Desfeta
+    (`guardians.undo`; P-1221 B), la fila es queda buida i sense data: l'esborrat RGPD hi troba el
+    que en diu el registre d'activitat."""
 
     enrolment = models.OneToOneField(
         Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")
@@ -1232,7 +1237,7 @@ class EnrolmentGuardian(models.Model):
     name = models.CharField(_("nom i cognoms del representant"), max_length=200, blank=True)
     email = models.EmailField(_("correu del representant"), blank=True)
     phone = models.CharField(_("telèfon del representant"), max_length=30, blank=True)
-    authorised_at = models.DateTimeField(_("autorització registrada el"))
+    authorised_at = models.DateTimeField(_("autorització registrada el"), null=True, blank=True)
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
         verbose_name=_("registrada per"),

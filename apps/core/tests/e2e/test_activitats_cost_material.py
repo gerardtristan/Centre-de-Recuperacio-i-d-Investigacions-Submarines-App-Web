@@ -74,3 +74,14 @@ def test_the_page_warns_that_the_material_changed_and_recalculates(
     expect(page.get_by_text("Cost de material previst recalculat.")).to_be_visible()
     expect(notice).to_have_count(0)
     assert Activity.objects.get().material_cost_cents == 1000
+
+    # P-1231 B (decisió 131): la sortida passa a durar dos dies.
+    services.update_activity(outing, by=manager, ends_on=datetime.date(2027, 6, 15))
+    page.reload()
+    notice = page.get_by_text("Les dates o el lloc de l'activitat han canviat.")
+    expect(notice).to_be_visible()
+    page.get_by_text("Recalcula el cost previst").click()
+    review("activitats-cost-dates-canviades")
+    page.get_by_role("button", name="Sí, recalcula'l").click()
+    expect(notice).to_have_count(0)
+    assert Activity.objects.get().material_cost_cents == 2000
