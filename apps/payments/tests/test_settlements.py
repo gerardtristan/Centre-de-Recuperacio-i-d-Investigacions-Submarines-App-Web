@@ -14,7 +14,7 @@ from apps.payments.tests.test_processing import notify, paying_attempt, run_queu
 from apps.treasury import settlements as treasury
 from apps.treasury.balances import balances
 from apps.treasury.models import ProviderSettlement, TreasuryAccount
-from apps.treasury.tests.test_settlements import collected
+from apps.treasury.tests.test_settlements import collected, confirm
 
 pytestmark = pytest.mark.django_db
 Status = ProviderSettlement.Status
@@ -64,7 +64,7 @@ class TestImport:
         entry = AuditEntry.objects.get(action=treasury.RECORDED)
         assert (entry.actor_kind, entry.actor_origin) == ("system", settlements.ORIGIN)
         # CA-T11.1: en confirmar-la, comissions i traspàs; el trànsit queda a zero (M04-7).
-        treasury.confirm(settlement, by=make_admin("treasurer"))
+        confirm(settlement, by=make_admin("treasurer"))
         transit = TreasuryAccount.objects.get(kind="transit", provider_code="fake")
         assert balances(TODAY).get(pk=transit.pk).balance_cents == 0
 
