@@ -71,7 +71,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | fet a la #1049 |
 | [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 (el text del correu, #1046) |
-| [ENC-062](#enc-062) | PILOT | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | en curs |
+| [ENC-062](#enc-062) | PILOT | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | fet a la {073} |
 | [ENC-063](#enc-063) | PILOT | Important | L'esborrat d'una persona neteja els motius lliures i s'espera si té una llicència en tràmit | — (P-1138 = B, P-1222 = A, P-1041 = A) | fet a la #1055 |
 | [ENC-064](#enc-064) | PILOT | Millora | Les destruccions arriben al registre d'activitat i als documents, i els ajuts compten des que es tanquen | — (P-1210 = A, P-1211 = A, P-1232 = B) | fet a la #1056 i #1057 |
 | [ENC-065](#enc-065) | PILOT | Important | Els PDF de la web, sense metadades | — (P-691 = A, amb la dependència `pypdf`) | fet a la #1061 |
