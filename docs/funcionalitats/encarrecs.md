@@ -102,6 +102,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
 | [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | en curs |
 | [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | en curs |
+| [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -840,3 +841,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05b (`payments/attempts.py`, `uncollectable`, la regla única; `remittances.py` i `checkout.py`), 04 (`treasury/reconciliation.py`) i 00 (`core/mail.py`, `withdraw`).
 - **Criteris d'acceptació:** (1 i 2) la previsualització diu el motiu, crear la remesa no l'agafa, i torna a entrar-hi quan es decideix que no estava pagada; la targeta guardada tampoc no avisa ni cobra; (3) mai pagada i en una remesa alhora, provat amb dues connexions; (4) la remesa s'anul·la i la transferència es confirma; (5) cap correu mentre un altre cobrament és en curs; (6) l'avís no surt, no s'esborra i queda amb el motiu; un que ja ha sortit no canvia.
 - **Regla o pregunta:** [P-392](../decisions/pendents.md), [RN-M05b-04, RN-M05b-10](../planning.md#M05b-7-regles), RN-M05b-31 i [L-M05b-04](../planning.md#M05b-9-criteris). Cap canvi de regla: el soci que paga des de la pantalla continua com diu la P-982. Migració `payments/0039` (una columna buida). PR `risc:alt` (pagaments i migració).
+
+<a id="enc-093"></a>
+## ENC-093 · per a PILOT · important
+
+- **Què cal fer:** si la factura de cancel·lació del centre arriba quan el període de la sortida ja és tancat, la llista de control del període següent demana tancar l'activitat. Fins ara no la demanava ningú i la pèrdua no sortia a cap informe.
+- **On:** 09 (`margins/period_closing.py`, la llista de control).
+- **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-15, RN-M09-26 i RN-M09-32 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
