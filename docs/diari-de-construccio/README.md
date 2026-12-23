@@ -1037,3 +1037,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-049](ENC-049.md) | La fitxa del catàleg diu quin és l'ajust general de requisits, i «Descarrega el CSV» al butlletí (ENC-049) | 23/12/2026 02:52 | 47f923ee | 1 unitària nova i 1 e2e adaptada | [A comprovar] |
 | [ENC-050](ENC-050.md) | Els camps sense nom del registre d'activitat surten en català, i un codi intern menys a la remesa (ENC-050) | 23/12/2026 03:23 | 28b70c8a | 5 casos nous a una unitària | [A comprovar] |
 | [ENC-057](ENC-057.md) | La web pública no ensenya cap codi intern, i la demo surt amb les fotos del club que ja són al repositori (ENC-057, decisió 130) | 23/12/2026 08:48 | f809b8f6 | 1 unitària nova i 5 ampliades | [A comprovar] |
+| [ENC-059](ENC-059.md) | «Marca-ho tot com a llegit» a la safata d'avisos, sense tocar els que arriben mentre es llegeix (ENC-059) | 23/12/2026 08:51 | 969da14b | 3 casos unitaris nous i 1 e2e nova | [A comprovar] |
