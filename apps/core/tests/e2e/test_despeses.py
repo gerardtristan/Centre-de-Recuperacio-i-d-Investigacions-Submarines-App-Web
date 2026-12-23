@@ -265,22 +265,30 @@ def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db,
 
 
 def test_the_treasurer_reads_the_department_report(page, live_server, transactional_db, review):
-    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Dades
-    inventades."""
+    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Amb un
+    ajust posterior d'una sortida tancada al setembre (ENC-094). Dades inventades."""
+    from apps.activities.models import Activity
+    from apps.activities.tests.helpers import an_outing
     from apps.core.models import Department
     from apps.expenses import income
+    from apps.margins.tests.test_reports_frozen import frozen
     from apps.treasury.models import TreasuryAccount
 
     treasurer = make_admin("tresorer.prova", "treasurer")
-    income.record_other_income(
-        kind="sponsorship",
-        payer="Empresa Inventada",
-        amount_cents=5000,
-        account=TreasuryAccount.objects.get(name="Banc principal"),
-        value_date=datetime.date(2026, 10, 21),
-        department=Department.objects.get(name="General"),
-        by=treasurer,
-    )
+    outing = an_outing(make_admin("cursos.prova", "courses_manager"), title="Sortida inventada")
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.CLOSED)
+    frozen(outing, 12000, treasurer, day=datetime.date(2026, 9, 20))
+    for amount, activity in ((5000, None), (3000, outing)):
+        income.record_other_income(
+            kind="sponsorship",
+            payer="Empresa Inventada",
+            amount_cents=amount,
+            account=TreasuryAccount.objects.get(name="Banc principal"),
+            value_date=datetime.date(2026, 10, 21),
+            department=Department.objects.get(name="General"),
+            by=treasurer,
+            activity=activity,
+        )
     login_admin(page, live_server.url, treasurer.login)
 
     page.goto(f"{live_server.url}{reverse('administration:margin_report')}")
@@ -288,7 +296,9 @@ def test_the_treasurer_reads_the_department_report(page, live_server, transactio
     page.get_by_label("Des del").fill("2026-10-01")
     page.get_by_label("Fins al").fill("2026-10-31")
     page.get_by_role("button", name="Mostra l'informe").click()
-    expect(page.get_by_role("table", name="General: marges i totals")).to_contain_text("50,00")
+    table = page.get_by_role("table", name="General: marges i totals")
+    expect(table.get_by_role("row", name="Ajustos posteriors")).to_contain_text("30,00")
+    expect(table.get_by_role("row", name="Total del departament")).to_contain_text("80,00")
     review("informe-departament")
     with page.expect_download() as download:
         page.get_by_role("link", name="Descarrega el CSV").click()

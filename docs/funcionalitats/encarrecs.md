@@ -98,6 +98,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
 | [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
 | [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | en curs |
+| [ENC-094](#enc-094) | PILOT | Important | «Ajustos posteriors» a l'informe per departament: el que entra per a una activitat ja tancada | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -804,3 +805,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/period_closing.py`, la llista de control).
 - **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) cap migració.
 - **Regla o pregunta:** L-M09-04, RN-M09-15, RN-M09-26 i RN-M09-32 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
+
+<a id="enc-094"></a>
+## ENC-094 · per a PILOT · important
+
+- **Què cal fer:** l'informe per departament té una línia «Ajustos posteriors», a la pantalla i al CSV, amb el que ha entrat dins el període per a activitats que ja eren tancades: devolucions, comissions, altres ingressos directes, repartiments d'una factura tardana i anul·lacions. Fins ara aquests diners només es veien a la pantalla de cada activitat.
+- **On:** 09 (`margins/adjustments.py`, `margins/reports.py`, `margins/report_views.py` i `templates/margins/report.html`).
+- **Criteris d'acceptació:** (1) cada import surt al període on entra i una sola vegada: ni al marge congelat o recalculat, ni a «Despeses sense activitat», ni a «Altres ingressos»; (2) la suma dels informes de tots els períodes és el marge real d'ara, també amb un període reobert i un marge recalculat; (3) l'informe d'un període tancat no canvia quan s'anul·la una despesa pagada (RN-T29); (4) el «Marge de les activitats» del tauler continua sent el congelat, i el text ho diu; (5) cap migració.
+- **Regla o pregunta:** CA-M09-11, CA-M09-22, CA-M09-25, RN-M09-04, 07, 16 i 24 i L-M09-02 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
