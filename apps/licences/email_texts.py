@@ -1,8 +1,8 @@
 """Textos editables dels correus de les llicències (ENC-018; T-M00-08, `apps/core/texts.py`).
 
-Només l'avís al titular: els avisos interns a l'administració no s'editen (P-383, opció A mentre no
-es respongui). El text per defecte és el que ja hi havia, PROVISIONAL [A validar: secretaria]. Sense
-el número federatiu. L'ajust buit el crea `licences/0011`.
+Només l'avís al titular: els avisos interns a l'administració no s'editen (la P-383, decisió 130, no
+els hi inclou). El text per defecte és el que ja hi havia, PROVISIONAL [A validar: secretaria].
+Sense el número federatiu. L'ajust buit el crea `licences/0011`.
 """
 
 from django.utils.translation import gettext_lazy
