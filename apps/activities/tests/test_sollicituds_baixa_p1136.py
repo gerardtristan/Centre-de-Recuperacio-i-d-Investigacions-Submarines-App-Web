@@ -19,6 +19,7 @@ from apps.activities import (
     privacy,
 )
 from apps.activities.models import Activity, Enrolment, LeaveRequest, RefundProposal
+from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Charge, Notice, OutgoingEmail, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
@@ -255,16 +256,23 @@ def test_the_member_sees_the_answer_and_can_ask_again_only_after_a_refusal(
 # --- RGPD ---------------------------------------------------------------------------------------
 
 
-def test_the_requests_are_exported_and_their_reasons_erased_also_from_the_log(manager, secretary):
+def test_the_requests_are_exported_and_their_reasons_erased_also_from_the_log(
+    manager,
+    secretary,
+    make_admin,  # noqa: F811
+):
     leave, account = ask(manager)
     pending, other = ask(manager)
     decide(leave, secretary, True)
     (row,) = privacy.export(account.person)["sollicituds_de_baixa"]
     assert (row["motiu"], row["resposta"], row["estat"]) == (ASK, ANSWER, "Acceptada")
+    admin = make_admin(R.ADMINISTRATOR)
     for person in (account.person, other.person):
-        assert privacy.audit_targets(person)["activities.leaverequest"]
-        privacy.anonymise(person, by=secretary)
+        core_privacy.anonymise_person(person, by=admin)
     leave.refresh_from_db()
     pending.refresh_from_db()
     assert ASK not in leave.reason and ANSWER not in leave.decision_reason
     assert leave.decision_reason and pending.reason != ASK and pending.decision_reason == ""
+    log = AuditEntry.objects.filter(target_type="activities.leaverequest")
+    assert log.count() == 3  # dues de demanades i una de resposta: hi són, sense el text lliure
+    assert not log.filter(reason__in=(ASK, ANSWER)).exists()
