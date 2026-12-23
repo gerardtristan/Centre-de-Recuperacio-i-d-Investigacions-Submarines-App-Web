@@ -16,9 +16,10 @@ Un càrrec «a revisar» sense intent (P-406: la targeta guardada que no arriba 
 una entrada del registre sobre el càrrec (`processing.TO_REVIEW`). Es tanca amb una nota afegint-ne
 una altra sobre la primera (`CHARGE_CLOSED`): no s'esborra ni es canvia res.
 
-Una notificació «a revisar» sense intent (P-935 A, decisió 120, provisional; T-DX-266), només
-amb l'interruptor `EVENT_ACTIONS` encès: es lliga a un càrrec si és un cobrament del mateix import
-(M14 i les guardes del pagament a mà), o es descarta amb un motiu, que no mou cap diner. Lligar-la
+Una notificació «a revisar» sense intent es tanca amb una nota (P-378 B, decisió 131): queda
+descartada, no mou cap diner i surt a «Tancats». Només amb l'interruptor `EVENT_ACTIONS` encès
+(P-935 A, decisió 120, provisional; T-DX-266) també es pot lligar a un càrrec, si és un cobrament
+del mateix import (M14 i les guardes del pagament a mà). Lligar-la
 (P-1001, resposta del propietari del 17/12/2026: el compte de trànsit del proveïdor) obre l'intent
 de l'ordre notificada i el paga com una notificació (`processing.pay`): l'ingrés va al trànsit del
 proveïdor i la liquidació el troba per l'ordre i el passa al banc. La notificació no diu si va ser
@@ -174,9 +175,9 @@ def open_events():
 
 
 def _lock_open(event, by) -> ProviderEvent:
-    """Amb l'interruptor encès i B6 amb edició; la notificació bloquejada i encara oberta (dos
-    clics alhora: el segon espera i la troba decidida)."""
-    if not event_actions_enabled() or not has_perm(by, VIEW, write=True):
+    """Amb B6 i edició; la notificació bloquejada i encara oberta (dos clics alhora: el segon
+    espera i la troba decidida)."""
+    if not has_perm(by, VIEW, write=True):
         raise Http404
     locked = ProviderEvent.objects.select_for_update().get(pk=event.pk)
     if not open_events().filter(pk=locked.pk).exists():
@@ -185,11 +186,14 @@ def _lock_open(event, by) -> ProviderEvent:
 
 
 def link_event(event, charge, *, reason: str, method: str, by) -> ProviderEventDecision:
-    """«Lliga-la a un càrrec»: amb M14 i les guardes del pagament a mà (càrrec pendent i no seu,
+    """«Lliga-la a un càrrec»: amb l'interruptor encès (si no, «no trobat»), M14 i les guardes del
+    pagament a mà (càrrec pendent i no seu,
     cap altre intent que el pugui cobrar), només si la notificació és un cobrament del mateix
     import i moneda amb una referència del proveïdor. El càrrec es paga com amb una notificació:
     intent amb el mètode que tria el tresorer (targeta o Bizum, P-1006 B), pagament, ingrés al
     trànsit del proveïdor i rebut (P-1001). Tot o res."""
+    if not event_actions_enabled():
+        raise Http404
     reason = _note(reason)
     if method not in LINK_METHODS:
         raise ValueError(_("Tria si s'ha cobrat amb targeta o amb Bizum."))
@@ -238,7 +242,8 @@ def link_event(event, charge, *, reason: str, method: str, by) -> ProviderEventD
 
 
 def discard_event(event, *, reason: str, by) -> ProviderEventDecision:
-    """«Descarta-la»: surt de la llista amb el motiu al registre. No mou cap diner."""
+    """«Tanca-la» (P-378 B): surt de la llista amb la nota al registre i passa a «Tancats». No
+    mou cap diner."""
     reason = _note(reason)
     with transaction.atomic():
         locked = _lock_open(event, by)

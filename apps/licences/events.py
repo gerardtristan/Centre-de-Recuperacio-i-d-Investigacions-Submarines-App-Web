@@ -12,10 +12,12 @@
 import datetime
 
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.core import events as core_events
-from apps.core import mail
+from apps.core import mail, notices
 from apps.core.permissions import accounts_with_perm
 
 from .models import Licence
@@ -83,6 +85,23 @@ def notify(permission: str, template: str, context: dict) -> int:
             )
             sent += 1
     return sent
+
+
+def notify_payment_reverted(charge) -> int:
+    """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una llicència i el càrrec torna a
+    ser pendent. La llicència no canvia sola: l'avís va a qui la tramita (LC5)."""
+    licence = Licence.objects.filter(charge=charge).select_related("licence_type").first()
+    if licence is None:
+        return 0
+    return notices.send_to_editors(
+        "licences.file",
+        mail.PAYMENT_REVERTED,
+        {"what": "licence", "concept": charge.concept, "charge_id": charge.pk},
+        title=_("El pagament s'ha anul·lat i el càrrec torna a estar pendent"),
+        text=_("Llicència %(id)s (%(type)s). No canvia sola: decideix si es manté.")
+        % {"id": licence.pk, "type": licence.licence_type.name},
+        url=reverse("administration:licences"),
+    )
 
 
 def read_source() -> list[dict]:
