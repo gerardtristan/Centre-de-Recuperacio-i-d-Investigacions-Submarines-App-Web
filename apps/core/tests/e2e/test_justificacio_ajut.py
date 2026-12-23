@@ -33,7 +33,7 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     application = GrantApplication.objects.create(
         call=call, responsible=treasurer.person, department=Department.objects.get(name="General"),
         created_by=treasurer, status="granted", submitted_on=datetime.date(2027, 2, 1),
-        submission_ref="RE-1", amount_requested_cents=100000,
+        submission_ref="RE-1", amount_requested_cents=100000, amount_granted_cents=80000,
     )  # fmt: skip
     complete = expense(treasurer, amount=50000, number="F-1")
     for document in (documents.Document.INVOICE, documents.Document.PAYMENT_PROOF):
@@ -50,6 +50,7 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     page.get_by_role("button", name="Genera el paquet").click()
     expect(page.get_by_text("Paquet generat.")).to_be_visible()
     expect(page.get_by_text(f"Despesa núm. {without.pk}: Sense factura")).to_be_visible()
+    expect(page.get_by_text("de 800,00 € concedits (62,5 %)")).to_be_visible()  # L-M09A-03
     review("justificacio-paquet")
     page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat").click()
     expect(page.get_by_text("Versió 1 enviada.")).to_be_visible()

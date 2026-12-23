@@ -11,11 +11,13 @@ from uuid import uuid4
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import audit, business_settings, files, mail
+from apps.core import audit, business_settings, files, mail, notices
+from apps.core.charges import euros
 from apps.core.models import Charge, PrivateFile
 from apps.core.permissions import accounts_with_perm, has_perm
 from apps.treasury.models import Movement
@@ -113,6 +115,19 @@ def _notify_gap(series: str, expected: int, got: int | None) -> None:
             sent.add(address)
 
 
+def _notify_failed(invoice: Invoice) -> None:
+    """L-M09-06: l'avís a la safata de qui té MG2 (P-473), sense cap dada del client."""
+    text = gettext(
+        "El servei de facturació ha fallat amb la factura núm. intern %(pk)s (%(total)s). "
+        "Es torna a demanar cada dia."
+    ) % {"pk": invoice.pk, "total": euros(invoice.total_cents)}
+    for account in accounts_with_perm(PAY_EXPENSES, write=True):
+        url = ""
+        if has_perm(account, ISSUE, write=True):
+            url = reverse("administration:invoice_failed")
+        notices.create(account, gettext("Una factura no s'ha pogut emetre"), text, url)
+
+
 def _send(invoice: Invoice) -> Invoice:
     """Demana la factura al servei. Si no respon o torna un número repetit, queda «fallida» i al
     registre, i `retry_failed` la torna a demanar (L-M09-06)."""
@@ -140,6 +155,8 @@ def _send(invoice: Invoice) -> Invoice:
         invoice.status = Invoice.Status.FAILED
         invoice.save()
         audit.record(INVOICE_FAILED, actor=ACTOR, target=invoice, details={"error": str(error)})
+        if invoice.attempts == 1:  # un reintent que torna a fallar no avisa cada dia
+            _notify_failed(invoice)
         return invoice
     invoice.number, invoice.provider_ref, invoice.qr_payload = (
         issued.number,

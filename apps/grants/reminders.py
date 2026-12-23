@@ -39,6 +39,7 @@ from apps.core import audit, business_settings, mail, notices
 from apps.core.permissions import accounts_with_perm, has_perm
 
 from .models import GrantApplication, GrantReminder, GrantRequirement
+from .services import responsible_people
 
 logger = logging.getLogger(__name__)
 
@@ -67,9 +68,13 @@ def _date(value) -> str:
 
 
 def accounts(responsible) -> list:
-    """Els comptes d'administrador actius del responsable i el tresorer, sense repetir-ne cap."""
+    """Els comptes d'administrador actius del responsable i el tresorer, sense repetir-ne cap. Un
+    responsable que ja no té el rol no en rep cap: van al tresorer (L-M09A-05)."""
     own = Account.objects.filter(
-        person=responsible, kind=Account.Kind.ADMIN, status=Account.Status.ACTIVE
+        person=responsible,
+        person__in=responsible_people(),
+        kind=Account.Kind.ADMIN,
+        status=Account.Status.ACTIVE,
     )
     return list(dict.fromkeys([*own.select_related("person"), *accounts_with_perm(TREASURER)]))
 

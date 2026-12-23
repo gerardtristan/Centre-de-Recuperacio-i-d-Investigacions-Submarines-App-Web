@@ -66,4 +66,13 @@ def test_the_treasurer_records_a_requirement_and_the_grant_income(
     review("fitxa-sollicitud-concedida")
     page.get_by_role("button", name="Registra l'ingrés").click()
     expect(page.get_by_text("Ingrés registrat.")).to_be_visible()
+    # ENC-085 (L-M09-05): la part de l'altre departament és un segon ingrés.
+    Department.objects.create(name="Fons marí")
+    page.reload()
+    page.get_by_label("Import rebut").fill("800")
+    page.get_by_label("Compte", exact=True).select_option(label="Banc principal")
+    page.get_by_label("Data de valor").fill("2027-07-01")
+    page.get_by_label("Departament", exact=True).select_option(label="Fons marí")
+    page.get_by_role("button", name="Registra l'ingrés").click()
+    expect(page.get_by_text("800,00 € · Fons marí")).to_be_visible()
     review("fitxa-sollicitud-ingres")

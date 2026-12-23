@@ -43,7 +43,7 @@
       <p>{% if row.submission %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% blocktranslate with n=row.submission.version day=row.submission.sent_on|date:"d/m/Y" %}Enviat: versió {{ n }}, el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-neutre">{% translate "Sense enviar" %}</span>{% endif %}</p>
       <dl class="dades-soci">
         <div><dt>{% translate "Despeses incloses" %}</dt><dd>{{ row.package.totals.included }}</dd></div>
-        <div><dt>{% translate "Import imputat" %}</dt><dd><span class="import">{{ row.included }}</span></dd></div>
+        <div><dt>{% translate "Import imputat" %}</dt><dd><span class="import">{{ row.included }}</span>{% if granted %} {% blocktranslate with percent=row.percent|floatformat:1 %}de {{ granted }} concedits ({{ percent }} %){% endblocktranslate %}{% endif %}</dd></div>
         <div><dt>{% translate "Despeses excloses" %}</dt><dd>{{ row.package.totals.excluded }}</dd></div>
         <div><dt>{% translate "Comprovants" %}</dt><dd>{% if row.package.masked %}{% translate "Còpies amb l'IBAN tapat" %}{% else %}{% translate "Originals (la convocatòria no accepta còpies)" %}{% endif %}</dd></div>
       </dl>
