@@ -53,6 +53,9 @@ CASES = [
     ("avis-previ-remesa", {**CHARGE, **MANDATE, "collection_date": DAY}, "avis-previ-remesa",
      "Concepte: Quota d'exemple\nImport: 55,00 €\nReferència del mandat: CRIS000001M01\n"
      "Identificador de creditor: CREDITOR-INVENTAT\nCompte: ES … 0000\n"),
+    ("avis-previ-targeta", {**CHARGE, "collection_date": DAY, "last4": "0000"},
+     "avis-previ-targeta",
+     "Concepte: Quota d'exemple\nImport: 55,00 €\nDia: 15/01/2027\nTargeta: acabada en 0000\n"),
     ("mandat-signat", MANDATE, "mandat-signat", "de la quota de soci del C.R.I.S. el 15/01/2027."),
     ("mandat-revocat", MANDATE, "mandat-revocat",
      "El teu mandat de domiciliació CRIS000001M01 (compte ES … 0000) ha quedat revocat."),

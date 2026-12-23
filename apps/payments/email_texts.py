@@ -10,7 +10,7 @@ codi.
 
 Els textos per defecte són els que ja hi havia, PROVISIONALS [A validar: junta i tresorer]. Els
 paràgrafs que canviaven segons el cas són textos diferents (`when`). Els ajustos buits els crea
-`payments/0035`, `payments/0036` i `payments/0037`.
+`payments/0035` a `payments/0038`.
 """
 
 from django.utils.translation import gettext as _
@@ -158,6 +158,28 @@ _EMAILS = {
             "referencia": _REFERENCE,
             "creditor": _CREDITOR,
             "compte": _ACCOUNT,
+        },
+    ),
+    "avis-previ-targeta": _email(
+        "avis-previ-targeta",
+        gettext_lazy("Avís abans de cobrar la quota amb la targeta guardada"),
+        gettext_lazy(
+            "El {data} cobrarem la quota amb la teva targeta\n\nHola,\n\n"
+            "El C.R.I.S. cobrarà la quota amb la targeta que tens guardada:\n\n"
+            "Concepte: {concepte}\nImport: {import}\nDia: {data}\n"
+            "Targeta: acabada en {targeta}\n\n"
+            "No cal que facis res. Si vols canviar de targeta o pagar la quota d'una altra "
+            "manera, fes-ho abans d'aquest dia:\n\n{enllac}\n\n"
+            "Si alguna dada no és correcta, respon aquest correu."
+        ),
+        {
+            "data": _COLLECTED_ON,
+            "concepte": _CONCEPT,
+            "import": _AMOUNT,
+            "targeta": Var(
+                gettext_lazy("quatre últimes xifres de la targeta"), "0000", lambda c: c["last4"]
+            ),
+            "enllac": _CHOOSE,
         },
     ),
     "mandat-signat": _email(

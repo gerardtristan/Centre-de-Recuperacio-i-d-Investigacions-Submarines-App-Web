@@ -1,10 +1,11 @@
 """ENC-061 (L-M05a-05): la baixa d'un soci revoca el mandat amb el motiu «baixa», quan té efecte i a
-la mateixa transacció. Una quota pendent continua devent-se, però ja no entra a cap remesa. Només
-dades inventades."""
+la mateixa transacció. Una quota pendent continua devent-se, però ja no entra a cap remesa. ENC-071
+(P-1224): la targeta guardada s'esborra igual. Només dades inventades."""
 
 import datetime
 
 import pytest
+from django.db import transaction
 
 from apps.core import charges
 from apps.core import privacy as core_privacy
@@ -12,8 +13,9 @@ from apps.core.models import AuditEntry, Charge, OutgoingEmail, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members import member_requests, services
 from apps.members.models import Member, MemberRequest
-from apps.payments import attempts, mandates, preferences, remittances
-from apps.payments.models import FeePaymentPreference, SepaMandate
+from apps.payments import attempts, cards, mandates, preferences, remittances
+from apps.payments.models import CardSetup, FeePaymentPreference, SavedCard, SepaMandate
+from apps.payments.providers import base, fake
 from apps.payments.tests.test_mandate_revoked_after_remittance import (  # noqa: F401 (fixtures)
     NOTICE,
     built,
@@ -21,6 +23,7 @@ from apps.payments.tests.test_mandate_revoked_after_remittance import (  # noqa:
     send,
     treasurer,
 )
+from apps.payments.tests.test_preferences import card, prefer
 from apps.payments.tests.test_remittances import (  # noqa: F401 (fixtures)
     collection_date,
     iban,
@@ -157,3 +160,58 @@ def test_a_readmitted_member_signs_a_new_mandate_and_the_old_one_does_not_return
     )  # fmt: skip
     old = SepaMandate.objects.exclude(pk=new.pk).get()
     assert (new.reference[-3:], old.status, old.revoked_reason) == ("M02", S.REVOKED, "baixa")
+
+
+# --- P-1224 A (decisió 131): la targeta guardada, com el mandat ---
+
+
+@pytest.fixture
+def carded(signer, settings):  # noqa: F811
+    settings.PUBLIC_SITE_URL = "https://socis.example.org"
+    member = new_member(3, mandate=False).member
+    saved = card(member, provider_card_id="ref-opaca-inventada")
+    prefer(member, signer, "saved_card", saved_card=saved)
+    return member
+
+
+def removed():
+    return AuditEntry.objects.get(action=cards.REMOVED)
+
+
+def test_p_1224_leaving_removes_the_saved_card(carded, secretary):
+    leave(carded, secretary)
+    assert SavedCard.objects.get().status == "removed"
+    assert (removed().actor_account, removed().reason) == (secretary, "baixa")
+    assert "ref-opaca-inventada" not in str((removed().details, removed().target_id))
+    assert FeePaymentPreference.objects.get().method == "pay_each_time"
+    assert set(OutgoingEmail.objects.values_list("template", flat=True)) == {"baixa-efectiva"}
+
+
+def test_a_scheduled_leave_removes_it_that_day(carded, secretary, monkeypatch):
+    day = services.local_today() + datetime.timedelta(days=3)
+    leave(carded, secretary, effective_on=day)
+    assert SavedCard.objects.get().status == "active"
+    monkeypatch.setattr(services.timezone, "localdate", lambda *args: day)
+    member_requests.apply_due_leaves(day)
+    assert SavedCard.objects.get().status == "removed"
+    assert removed().actor_account == secretary
+
+
+def test_a_card_still_being_saved_is_not_kept_after_leaving(carded, secretary, signer):  # noqa: F811
+    cards.start_setup(carded, signer)
+    setup = CardSetup.objects.get()
+    leave(carded, secretary)
+    # El banc la confirma després de la baixa: no se'n guarda cap i queda «a revisar».
+    fake.FakeProvider().notification(setup.provider_order_id, base.PAID)
+    state = fake.FakeProvider().get_order(setup.provider_order_id)
+    with transaction.atomic():
+        assert "ja tancada" in cards.settle_setup(setup, state)
+    assert list(SavedCard.objects.values_list("status", flat=True)) == ["removed"]
+
+
+def test_the_erasure_of_an_active_member_removes_it_too(carded, make_admin):  # noqa: F811
+    admin = make_admin(Role.Code.ADMINISTRATOR)
+    charges.cancel(Charge.objects.get(), "Prova inventada", by=admin)
+    core_privacy.anonymise_person(carded.person, by=admin)
+    assert SavedCard.objects.get().status == "removed"
+    assert removed().actor_account == admin

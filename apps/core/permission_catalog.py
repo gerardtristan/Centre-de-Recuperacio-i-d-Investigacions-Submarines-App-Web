@@ -1242,6 +1242,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL},
     ),
+    # P-302 B (decisió 131): dies abans del cobrament que surt l'avís previ. `core/0125`.
+    _perm(
+        "settings.edit.payments.saved_card_notice_days",
+        "AJ5b-18",
+        _("Dies abans de cobrar una quota amb la targeta guardada en què s'avisa el soci"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # P-291 (095): codis de retorn del banc i l'acció de cada un. Les cel·les, a `payments/0021`.
     _perm(
         "settings.edit.payments.return_codes_retry",

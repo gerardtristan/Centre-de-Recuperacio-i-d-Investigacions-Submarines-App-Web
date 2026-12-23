@@ -191,6 +191,7 @@ ACTION_LABELS = {
     "payments.returns_file.imported": _("Fitxer de retorns importat"),
     "payments.review_closed": _("Intent de pagament a revisar tancat"),
     "payments.saved_card.outcome": _("Quota no cobrada amb la targeta guardada"),
+    "payments.saved_card.prenotice": _("Avís previ del cobrament amb la targeta guardada"),
     "payments.saved_card.removed": _("Targeta guardada treta"),
     "payments.saved_card.replaced": _("Targeta guardada substituïda"),
     "payments.saved_card.saved": _("Targeta guardada"),

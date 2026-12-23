@@ -169,6 +169,21 @@ def remove_card(member, *, by) -> SavedCard | None:
 
     if not _is_own(by, member):
         raise Http404
+    return _remove_active(member, by)
+
+
+def on_member_left(member, by) -> None:
+    """P-1224, opció A: el dia de la baixa, la targeta s'esborra sola, com el mandat (la crida
+    `mandates.on_member_left`, a la mateixa transacció). Una autenticació que encara és oberta es
+    tanca abans: si el banc la confirma després, no es guarda cap targeta."""
+    for setup in CardSetup.objects.select_for_update().filter(
+        person=member.person, status=IN_PROGRESS
+    ):
+        _fail(setup, "member_left")
+    _remove_active(member, by, reason="baixa")
+
+
+def _remove_active(member, by, reason: str = "") -> SavedCard | None:
     card = (
         SavedCard.objects.select_for_update()
         .filter(person=member.person, status=SavedCard.Status.ACTIVE)
@@ -178,7 +193,7 @@ def remove_card(member, *, by) -> SavedCard | None:
         return None
     card.status = SavedCard.Status.REMOVED
     card.save(update_fields=["status"])
-    audit.record(REMOVED, actor=by, target=card)
+    audit.record(REMOVED, actor=by, target=card, reason=reason)
     preference = preferences.current(member)
     if preference is None or preference.method == FeeMethod.SAVED_CARD:
         preferences.set_preference(member, FeeMethod.PAY_EACH_TIME, by=by)
