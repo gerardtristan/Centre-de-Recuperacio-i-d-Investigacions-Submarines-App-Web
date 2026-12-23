@@ -120,6 +120,18 @@ def test_review_the_erasure_also_blanks_an_own_credit(admin, images_on):  # noqa
     assert asset.publishable  # el permís de l'autor no es perd: el crèdit passa a «C.R.I.S.»
 
 
+def test_enc063_the_erasure_blanks_the_reason_of_a_retired_photo(admin):  # noqa: F811
+    person = a_person(NAME)
+    asset = _photo(admin, author_person=person, **PERMISSION)
+    media.retire(asset, actor=admin, reason=f"Ho demana {NAME}")
+
+    privacy.anonymise_person(person, by=admin)
+
+    asset.refresh_from_db()
+    assert (asset.status, asset.retired_reason) == ("retired", "Esborrat RGPD de la persona.")
+    assert not AuditEntry.objects.filter(reason__contains=NAME).exists()
+
+
 def test_review_an_anonymised_person_cannot_be_the_author(admin):  # noqa: F811
     from django.core.exceptions import ValidationError
 

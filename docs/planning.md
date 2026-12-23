@@ -2683,7 +2683,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | L-M05a-03 | IBAN d'un país de la zona SEPA fora d'Espanya | S'admet si el banc l'accepta [A verificar: banc]; si no, missatge clar |
 | L-M05a-04 | El soci revoca el mandat amb una remesa ja enviada | Avís al tresorer (RN-M05a-09) |
 | L-M05a-05 | El soci es dona de baixa (M01) | El mandat es revoca amb motiu «baixa»; l'IBAN, xifrat, i el nom del titular es conserven sis anys des que un mandat deixa de valer, com la resta de registres econòmics (VC-63), i després es destrueixen; la referència i les dates es queden (P-1077 A, [decisió 130](decisions/130-respostes-del-propietari-del-23-12-2026.md)) |
-| L-M05a-06 | Esborrat RGPD | Mandat i IBAN **bloquejats**, no anonimitzats, fins al final del termini de L-M05a-05 (044; 028; decisió 130) |
+| L-M05a-06 | Esborrat RGPD | Mandat i IBAN **bloquejats**, no anonimitzats, fins al final del termini de L-M05a-05 (044; 028; decisió 130). El motiu que l'administració va escriure en revocar-lo passa a la referència «A-NNNN», al mandat i al registre d'activitat (P-1222 A, decisió 131) |
 | L-M05a-07 | Es perd la clau de xifratge | No es poden generar remeses; els socis han de tornar a signar. Per això la clau té còpia fora del servidor ([M05a-12](#M05a-12-seguretat)) |
 | L-M05a-08 | Soci sense compte personal activat rep la invitació | L'enllaç porta a activar el compte primer |
 | L-M05a-09 | El proveïdor deixa de permetre la tokenització | L'opció desapareix; les targetes guardades continuen fins que caduquen o el soci les esborra |
@@ -3952,7 +3952,7 @@ Cap altra app escriu als models del 02. Errors com a excepcions de domini amb mi
 | L-M02-04 | Es canvia la data d'una activitat amb inscripcions pagades | S'avisa (RN-M02-18); qui no pugui venir pot cancel·lar amb la regla de RN-M02-13 [A validar: junta] |
 | L-M02-05 | Un instructor deixa de tenir el rol | Les seves sessions futures queden sense instructor i surten marcades al responsable (es fa a la T-M02-04, [101](decisions/101-el-cas-l-m02-05-es-fa-a-la-t-m02-04.md)) |
 | L-M02-06 | Activitat gratuïta | Sense càrrec; `confirmed` directament; la llista d'espera funciona igual |
-| L-M02-07 | Esborrat RGPD d'un participant | Inscripcions i assistència anonimitzades; càrrecs i pagaments bloquejats fins al termini legal (028); els recomptes de places i de residus no canvien |
+| L-M02-07 | Esborrat RGPD d'un participant | Inscripcions i assistència anonimitzades; càrrecs i pagaments bloquejats fins al termini legal (028); els recomptes de places i de residus no canvien. Els motius escrits a mà de les seves inscripcions (acceptar un requisit, cancel·lar i la resta) surten de la inscripció i del registre d'activitat, on queden l'acció i la referència «A-NNNN» (P-1138 B, decisió 131) |
 | L-M02-08 | Un menor vol inscriure's | No hi ha data de naixement (P-33): el responsable ho resol fora de la plataforma fins que es decideixi |
 | L-M02-09 | Cap activitat publicada | «Ara no hi ha cap activitat oberta» i enllaç per rebre el butlletí (07) |
 | L-M02-10 | Duplicar una activitat cancel·lada | Permès: la còpia és `draft` i neta |
@@ -6225,7 +6225,7 @@ Cap altra app escriu als models del 06.
 | L-M06-03 | El càrrec caduca sense pagar | La llicència queda `requested` i la secretaria la pot cancel·lar |
 | L-M06-04 | Dues persones amb el mateix document | Les uneix la 00 (perfil únic); el 06 no crea persones duplicades |
 | L-M06-05 | La federació canvia el preu a mig any | Versió nova del preu; les demanades conserven l'anterior |
-| L-M06-06 | Esborrat RGPD del titular | Llicència anonimitzada; el càrrec i el cobrament es bloquegen (028) |
+| L-M06-06 | Esborrat RGPD del titular | Llicència anonimitzada; el càrrec i el cobrament es bloquegen (028). Mentre en té una de pagada o tramitada que la federació encara no ha emès, l'esborrat queda en espera, amb el motiu a la sol·licitud, fins que s'emet o es cancel·la (P-1041 A, decisió 131) |
 | L-M06-07 | *(Condicional a `licences.day_enabled`.)* La llicència d'un dia es demana per a una data passada | Es rebutja (`DateInPast`); amb l'opció desactivada, ni tan sols es pot triar |
 | L-M06-08 | Un soci demana l'any següent el 15/12 però es dona de baixa abans de l'1/1 | El preu de soci es va fixar amb `is_member` a la data en què la va demanar (el 15/12, RN-M06-04); la secretaria cancel·la la llicència amb proposta de devolució (P-M06-G) [A validar: tresorer, S-M06-14] |
 

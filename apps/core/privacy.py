@@ -73,12 +73,18 @@ def _nothing(person) -> list:
     return []
 
 
+def _no_targets(person) -> dict:
+    return {}
+
+
 @dataclass(frozen=True)
 class Module:
     """Funcions RGPD d'un mòdul. `export(persona)` torna un diccionari; `anonymise(persona, by=,
     request=)` fa la part del mòdul amb la persona ja anonimitzada; `audit_targets(persona)`
     torna {tipus: identificadors} dels seus objectes **no econòmics** (els valors de les seves
-    entrades del registre se substitueixen); `describe(persona)` torna frases sense dades
+    entrades del registre se substitueixen); `audit_reasons(persona)`, els dels registres que es
+    conserven bloquejats (càrrecs, mandats): només se'n substitueix el motiu, que és text lliure
+    (P-1138 i P-1222, decisió 131); `describe(persona)` torna frases sense dades
     personals per al resum de qui aprova; `blockers(persona)`, per què no es pot executar;
     `notes(persona)`, els textos lliures que l'administració ha escrit sobre la persona (amb
     `note`), per a l'exportació amb les notes revisades (085, A-1). Amb `addresses`, `anonymise`
@@ -89,6 +95,7 @@ class Module:
     export: Callable
     anonymise: Callable
     audit_targets: Callable
+    audit_reasons: Callable = _no_targets
     describe: Callable = _nothing
     blockers: Callable = _nothing
     notes: Callable = _nothing
@@ -423,7 +430,7 @@ def anonymise_person(person, *, by, request=None) -> Person:
         locked.save()
 
         # 2. Els mòduls, amb la persona ja anonimitzada (els seus disparadors ho exigeixen).
-        targets = {"core.person": [locked.pk]}
+        targets, reasons = {"core.person": [locked.pk]}, {}
         for module in _MODULES.values():
             extra = (
                 {"known_addresses": frozenset(known_addresses), "contact_email": contact_email}
@@ -433,6 +440,8 @@ def anonymise_person(person, *, by, request=None) -> Person:
             module.anonymise(locked, by=by, request=request, **extra)
             for label, ids in module.audit_targets(locked).items():
                 targets.setdefault(label, []).extend(ids)
+            for label, ids in module.audit_reasons(locked).items():
+                reasons.setdefault(label, []).extend(ids)
 
         # 3. Comptes, sessions i invitacions (CA-19.1; 079, punt 10).
         targets["accounts.account"] = accounts_privacy.anonymise(
@@ -453,7 +462,7 @@ def anonymise_person(person, *, by, request=None) -> Person:
         )
         targets["core.erasurerequest"] = list(locked.erasure_requests.values_list("pk", flat=True))
         # 5. Registre d'activitat (CA-19.4), només les entrades anteriors a l'esborrat.
-        audit.substitute_identity(locked, targets, up_to=before)
+        audit.substitute_identity(locked, targets, reasons=reasons, up_to=before)
         if blocked is not None:
             locked_data.record_locked(locked, by=by, request=request)
     return locked

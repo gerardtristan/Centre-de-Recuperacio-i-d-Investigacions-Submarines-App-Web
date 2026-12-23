@@ -8,12 +8,12 @@ import pytest
 from django.core.serializers.json import DjangoJSONEncoder
 
 from apps.activities.tests.helpers import a_member, a_personal_account
-from apps.core import audit, business_settings, charges, events
+from apps.core import audit, business_settings, charges, erasure, events
 from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Event, LegalText, LockedIdentity, Payment, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences import guests, prices, services
-from apps.licences.filing import mark_active
+from apps.licences.filing import mark_active, mark_filed
 from apps.licences.models import Licence, LicenceRefundProposal
 from apps.licences.services import cancel, declare_existing, request
 from apps.treasury import services as treasury
@@ -153,3 +153,57 @@ def test_guest_licence_is_exported_and_anonymised(options, priced, administrator
     assert person.first_name == person.anonymous_ref
     assert licence.charge.status == "paid"
     assert LockedIdentity.objects.filter(person=person).exists()
+
+
+def test_enc063_the_cancellation_reason_leaves_the_log_of_the_charge(
+    options, priced, secretary, administrator
+):
+    """P-1138 B (decisió 131): cancel·lar una llicència sense pagar copia el motiu al càrrec."""
+    member = a_member()
+    licence = request(member.person, priced, actor=member, today=TODAY)
+    cancel(licence, REASON, actor=secretary)
+
+    person = core_privacy.anonymise_person(member.person, by=administrator)
+    entry = AuditEntry.objects.get(
+        action="charges.status_changed", target_id=str(licence.charge_id)
+    )
+    assert (entry.new_value, entry.reason) == ("cancelled", person.anonymous_ref)
+    assert not AuditEntry.objects.filter(reason=REASON).exists()
+
+
+# --- P-1041 A (decisió 131): una llicència que la federació encara no ha emès --------------------
+
+
+def test_p1041_a_paid_or_filed_licence_holds_the_erasure_until_it_is_issued(
+    options, priced, secretary, administrator
+):
+    member = a_member()
+    person = member.person
+    licence = request(person, priced, actor=member, today=TODAY)
+    pay(licence)
+    pending, _created = erasure.request_erasure(person, by=member)
+    (why,) = erasure.blockers(person)  # pagada: el càrrec ja no l'atura
+    assert "la federació encara no ha emès" in why
+    with pytest.raises(erasure.ErasureNotAllowed):
+        erasure.approve(pending, by=administrator)
+    pending.refresh_from_db()
+    assert pending.status == "pending"
+
+    mark_filed(licence, actor=secretary, today=TODAY)
+    assert erasure.blockers(person) == [why]
+    assert erasure.blockers(a_member("Una altra").person) == []
+
+    mark_active(licence, NUMBER, actor=secretary, today=TODAY)
+    assert erasure.blockers(person) == []
+    erasure.approve(pending, by=administrator)
+    licence.refresh_from_db()
+    assert (pending.status, licence.federation_number) == ("executed", "")
+
+
+def test_p1041_cancelling_the_licence_also_releases_the_erasure(options, priced, secretary):
+    member = a_member()
+    licence = request(member.person, priced, actor=member, today=TODAY)
+    pay(licence)
+    assert len(erasure.blockers(member.person)) == 1
+    cancel(licence, REASON, actor=secretary)
+    assert erasure.blockers(member.person) == []

@@ -10,7 +10,7 @@ from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.tests.test_cards import make_member
-from apps.payments import expiry, mandates, preferences
+from apps.payments import expiry, mandates, preferences, retention
 from apps.payments.models import MandateBankAccount, SepaMandate
 from apps.payments.tests import test_mandates
 from apps.payments.tests.test_preferences import prefer
@@ -110,3 +110,43 @@ def test_l_exportacio_porta_els_mandats_emmascarats(sign, member, account):
     assert data["mandats"][0]["referencia"] == mandate.reference
     assert data["mandats"][0]["compte"] == "ES … 0001"
     assert test_mandates.IBAN[4:] not in str(data)
+
+
+def test_p1222_the_written_reason_becomes_the_reference_at_the_mandate_and_the_log(
+    sign,
+    member,
+    admin,
+    make_admin,  # noqa: F811
+):
+    """P-1222 A (decisió 131). La data, qui ho va fer i la referència del mandat es queden; el
+    termini de conservació, que surt d'aquesta entrada, no canvia."""
+    why = "Ho demana la Berta Inventada per carta"
+    mandate = sign()
+    treasurer = make_admin(Role.Code.TREASURER)
+    mandates.revoke_mandate(member, by=treasurer, reason=why)
+    mandate.refresh_from_db()
+    revoked_at, limit = mandate.revoked_at, retention.expires_on(mandate)
+
+    erase(member.person, admin)
+
+    mandate.refresh_from_db()
+    ref = mandate.member.person.anonymous_ref
+    assert (mandate.revoked_reason, mandate.revoked_at, mandate.revoked_by) == (
+        ref, revoked_at, treasurer,
+    )  # fmt: skip
+    entry = AuditEntry.objects.get(action="payments.mandate.revoked")
+    assert (entry.reason, entry.details) == (ref, {"reference": mandate.reference})
+    assert not AuditEntry.objects.filter(reason=why).exists()
+    assert retention.expires_on(mandate) == limit
+
+
+def test_p1222_a_fixed_reason_and_the_mandates_of_others_are_kept(sign, member, admin):
+    mandate = sign()
+    mandates.revoke_mandate(member, by=admin)
+
+    erase(member.person, admin)
+
+    mandate.refresh_from_db()
+    assert mandate.revoked_reason == mandates.MEMBER_REQUEST
+    entry = AuditEntry.objects.get(action="payments.mandate.revoked")
+    assert entry.reason == mandates.MEMBER_REQUEST

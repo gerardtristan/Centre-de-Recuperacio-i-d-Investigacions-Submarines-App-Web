@@ -1255,6 +1255,7 @@ MAP = {
         "apps/core/privacy.py",
         "apps/core/views/gdpr.py",
         "apps/members/privacy.py",
+        "apps/licences/privacy.py",
         "apps/accounts/privacy.py",
         "templates/core/gdpr_*.html",
         "templates/members/personal_erase.html",

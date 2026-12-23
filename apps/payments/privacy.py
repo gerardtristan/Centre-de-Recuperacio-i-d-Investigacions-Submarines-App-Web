@@ -5,7 +5,9 @@ pagaments.
 - **Esborrat:** els mandats de la persona passen a «bloquejat», amb una entrada al registre per a
   cadascun. No s'esborra res: l'IBAN xifrat i el titular es conserven fins al final del termini
   (044; els destrueix `retention`, si l'interruptor és encès). Un mandat bloquejat no es fa servir,
-  no es revoca ni es reactiva (cap servei no treballa amb mandats que no siguin actius).
+  no es revoca ni es reactiva (cap servei no treballa amb mandats que no siguin actius). Si
+  l'administració l'havia revocat, el motiu que hi va escriure passa a la referència, al mandat i
+  al registre d'activitat (`audit_reasons`; P-1222 A, decisió 131). Els motius fixos es queden.
 - **Exportació:** els mandats amb l'IBAN emmascarat i el mètode de la quota; mai l'IBAN sencer.
 """
 
@@ -15,10 +17,12 @@ from django.utils.translation import gettext as _
 from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
-from . import processing
+from . import mandates, processing
 from .models import FeePaymentPreference, ProviderEventDecision, ReviewClosure, SepaMandate
 
 REASON = "esborrat de dades personals (L-M05a-06)"
+# Els motius que posa la plataforma: no són text lliure.
+FIXED_REASONS = ("", SepaMandate.REPLACED, mandates.MEMBER_REQUEST, mandates.MEMBER_LEFT)
 
 
 def _mandates(person):
@@ -61,12 +65,15 @@ def anonymise(person, *, by, request=None) -> None:
             details={"reference": mandate.reference},
             request=request,
         )
+    _mandates(person).exclude(revoked_reason__in=FIXED_REASONS).update(
+        revoked_reason=person.anonymous_ref
+    )
 
 
 def audit_targets(person) -> dict:
     """Els tancaments d'«a revisar» dels seus càrrecs (T-M05b-16b i P-406): la nota és text
-    lliure. Els mandats no: es bloquegen, no s'anonimitzen, i les seves entrades només porten la
-    referència."""
+    lliure. Els mandats no: es bloquegen, no s'anonimitzen; del registre només en surt el motiu
+    escrit a mà (`audit_reasons`)."""
     closures = ReviewClosure.objects.filter(attempt__charge__person=person)
     # P-406: els tancaments dels càrrecs «a revisar» sense intent són sobre l'entrada que tanquen.
     reviews = AuditEntry.objects.filter(
@@ -81,6 +88,12 @@ def audit_targets(person) -> dict:
         AuditEntry._meta.label_lower: list(reviews.values_list("pk", flat=True)),
         ProviderEventDecision._meta.label_lower: list(linked.values_list("pk", flat=True)),
     }
+
+
+def audit_reasons(person) -> dict:
+    """Els mandats revocats amb un motiu escrit a mà, que `anonymise` ja ha substituït."""
+    revoked = _mandates(person).filter(revoked_reason=person.anonymous_ref)
+    return {SepaMandate._meta.label_lower: list(revoked.values_list("pk", flat=True))}
 
 
 def describe(person) -> list[str]:
