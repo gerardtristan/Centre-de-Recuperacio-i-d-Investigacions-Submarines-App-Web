@@ -21,6 +21,8 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Al registre d'activitat, totes les accions tenen un nom en català (#1002, [ENC-046](../diari-de-construccio/ENC-046.md)), i els camps, les llistes i els imports s'entenen, amb els imports en euros. A «Material típic», un tipus desactivat surt amb la marca «(desactivat)» (#1000, [ENC-044](../diari-de-construccio/ENC-044.md)).
 - Enllaços que faltaven: de «Participants» a les titulacions de cada soci, per al responsable de cursos i sortides; d'«Homologacions» a les titulacions per tramitar; i de l'informe per departament al marge de cada activitat, també per a la junta. Els textos de les pantalles i els missatges d'error ja no porten números de mòdul ni codis interns; en queden pocs, com els títols de la matriu de permisos i dos textos de la web de la demostració (P-1131) (#1001, [ENC-045](../diari-de-construccio/ENC-045.md)).
 - Dos enllaços que portaven a «no trobat» només surten a qui hi pot entrar (#1015, [ENC-048](../diari-de-construccio/ENC-048.md)).
+- A la fitxa d'un curs del catàleg, si no es tria cap mode de requisits, ara diu quin val: el de l'ajust general. Abans deia «Cap». I als subscriptors del butlletí, el botó diu «Descarrega el CSV», com a la resta de pantalles (#1018, [ENC-049](../diari-de-construccio/ENC-049.md)).
+- Al registre d'activitat, els últims camps que sortien en anglès («Role», «Name», «Status») surten en català. I la pantalla d'una remesa ja no ensenya un codi intern (#1020, [ENC-050](../diari-de-construccio/ENC-050.md)).
 
 **Canvis de com funciona**
 - Més avisos a la safata, a més del correu: quan el marge previst d'una activitat és massa baix i quan s'acosta un termini d'un ajut (#984, [ENC-035](../diari-de-construccio/ENC-035.md)), i quan una despesa queda fora de la justificació d'un ajut o canvia després d'haver-la enviat (#985, [ENC-035b](../diari-de-construccio/ENC-035b.md)).
@@ -310,6 +312,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017).
 
-**Revisat fins a la PR #1017, commit `fcb798a9`** (23/12/2026).
+**Revisat fins a la PR #1020, commit `e5e90ba6`** (23/12/2026; la #1020, llegida a la seva branca).

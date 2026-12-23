@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` fcb798a9 (23/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -311,7 +311,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Administrador (M6, totes les entrades, amb la IP; P20, només les de socis); Tresorer (AJ11, veure: només les dels ajuts, sense la IP; des de la #977). Qui té P20 i AJ11 veu totes dues parts.
 - **On:** Accés i RGPD → Registre d'activitat (`/gestio/registre/`); el Tresorer hi té la mateixa entrada (des de la #980) i també el botó «Registre d'activitat» de la pantalla «Ajuts» (D-24).
-- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Tot surt amb el nom en català: els estats, els rols, els consentiments i els abasts (des de la #988, ENC-038), els camps, les llistes i els imports, en euros (#1000, ENC-044), i totes les accions (#1002, ENC-046; una prova falla si n'hi ha cap de nova sense nom). El que es desa no canvia. Una persona o un tipus que el registre guarda amb un número surt amb el número, i el repartiment d'una despesa, en cèntims (el nom del camp ho diu). Els filtres «Acció» i «Tipus d'objecte» van per ordre alfabètic. Només lectura.
+- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Tot surt amb el nom en català: els estats, els rols, els consentiments i els abasts (des de la #988, ENC-038), els camps, les llistes i els imports, en euros (#1000, ENC-044; els últims camps en anglès, a la #1020, ENC-050), i totes les accions (#1002, ENC-046; una prova falla si n'hi ha cap de nova sense nom). El que es desa no canvia. Una persona o un tipus que el registre guarda amb un número surt amb el número, i el repartiment d'una despesa, en cèntims (el nom del camp ho diu). Els filtres «Acció» i «Tipus d'objecte» van per ordre alfabètic. Només lectura.
 - **Estats:** — (les entrades no es modifiquen mai).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —

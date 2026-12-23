@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` fcb798a9 (23/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -620,7 +620,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador (WP7; ningú més, d'inici). Des de la #974 (ENC-030 a).
 - **On:** Web pública → Butlletí → «Subscriptors» (`/gestio/web/butlleti/subscriptors/`).
-- **Entra i surt:** la llista dels qui avui rebrien el butlletí, amb el correu, la preferència i el dia que ho van confirmar, de 50 en 50; dels que encara no han confirmat, només quants són. «Baixa el CSV» dona el correu i la preferència, protegit contra fórmules. No s'hi pot afegir ni treure ningú. Importar la llista actual de Brevo no és fet (P-42).
+- **Entra i surt:** la llista dels qui avui rebrien el butlletí, amb el correu, la preferència i el dia que ho van confirmar, de 50 en 50; dels que encara no han confirmat, només quants són. «Descarrega el CSV» (el nom del botó des de la #1018, ENC-049) dona el correu i la preferència, protegit contra fórmules. No s'hi pot afegir ni treure ningú. Importar la llista actual de Brevo no és fet (P-42).
 - **Estats:** — (només lectura).
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat: «no trobat»).
 - **Avisos i correus:** —

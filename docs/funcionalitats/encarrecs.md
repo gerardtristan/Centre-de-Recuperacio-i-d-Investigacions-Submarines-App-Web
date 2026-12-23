@@ -58,6 +58,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-046](#enc-046) | PILOT | Millora | Un nom en català per a cada acció del registre d'activitat | — | fet a la #1002 |
 | [ENC-047](#enc-047) | PILOT | Important | El nivell oficial que es tramita, a la fitxa del catàleg | — | fet a la #1003 |
 | [ENC-048](#enc-048) | PILOT | Millora | Enllaços que només surten amb el permís i l'import a l'avís d'una despesa anul·lada | — | fet a la #1015 |
+| [ENC-049](#enc-049) | PILOT | Millora | Dos textos: l'ajust general de requisits a la fitxa del catàleg i «Descarrega el CSV» | — | fet a la #1018 |
+| [ENC-050](#enc-050) | PILOT | Millora | Els últims camps en anglès del registre d'activitat i un codi intern a la remesa | — | fet a la #1020 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -363,7 +365,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** petits arranjaments de text trobats a les revisions: els valors del registre d'activitat, amb el nom en català ([A-22](arees/a-base-socis.md#a-22), [MAN-56](mancances.md#resoltes)); el nom de l'ajust al correu d'un canvi de diners ([F-15](arees/f-dashboard-configuracio.md#f-15)); «Torna als pagaments» ([B-33](arees/b-diners.md#b-33), [B-56](arees/b-diners.md#b-56)); el grup del menú a «Altres ingressos»; i avisos més clars sobre els ajuts en aprovar un esborrat ([A-25](arees/a-base-socis.md#a-25)).
 - **On:** 00, 05b i 09; `apps/core/views/audit.py`, `apps/core/business_settings.py`, `apps/grants/privacy.py` i les plantilles.
 - **Criteris d'acceptació:** (1) un estat, un rol o un consentiment surt amb el nom que ja té al codi; (2) cap permís ni cap dada no canvia; (3) una prova per a cada cas.
-- **Regla o pregunta:** cap pregunta. PR `risc:mitja`. **Fet** a la #988. El que quedava del registre (les accions sense text, la columna «Camp» i els imports) ho han fet l'[ENC-044](#enc-044) i l'[ENC-046](#enc-046).
+- **Regla o pregunta:** cap pregunta. PR `risc:mitja`. **Fet** a la #988. El que quedava del registre (les accions sense text, la columna «Camp» i els imports) ho han fet l'[ENC-044](#enc-044), l'[ENC-046](#enc-046) i l'[ENC-050](#enc-050).
 
 <a id="enc-039"></a>
 ## ENC-039 · per a PILOT · millora
@@ -444,3 +446,19 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02 i 09; el catàleg, «Resultats ambientals» i el correu `avis-ajut-paquet`.
 - **Criteris d'acceptació:** (1) l'enllaç d'un projecte només surt amb AC14, i el de l'activitat, amb AC7; (2) el correu diu l'import, i cap dada personal; (3) la matriu no canvia.
 - **Regla o pregunta:** RN-M09A-18. Cap pregunta. PR `risc:baix`. **Fet** a la #1015.
+
+<a id="enc-049"></a>
+## ENC-049 · per a PILOT · millora
+
+- **Què cal fer:** dos textos petits de la passada de revisió: a la fitxa del catàleg, «Mode de requisits per defecte» deia «Cap» quan el que val és l'ajust general ([C-01](arees/c-activitats-llicencies-material.md#c-01)); i als subscriptors del butlletí, «Baixa el CSV» quan la resta de pantalles diuen «Descarrega el CSV» ([E-47](arees/e-web.md#e-47)).
+- **On:** 02 i 07; `apps/activities/forms.py` i `templates/website/admin/subscribers.html`.
+- **Criteris d'acceptació:** (1) l'opció buida diu el valor de l'ajust general, com als tipus de sortida; (2) el que es desa no canvia.
+- **Regla o pregunta:** cap pregunta. PR `risc:baix`. **Fet** a la #1018.
+
+<a id="enc-050"></a>
+## ENC-050 · per a PILOT · millora
+
+- **Què cal fer:** dues coses que va trobar la passada del catàleg fins a la #1017: uns quants camps del registre d'activitat sortien en anglès («Role», «Name», «Status»; [A-22](arees/a-base-socis.md#a-22), [MAN-56](mancances.md#resoltes)), i la pantalla d'una remesa ensenyava el codi «(P-233)» ([B-28](arees/b-diners.md#b-28)).
+- **On:** 00 i 05b; `apps/core/views/audit.py` i `templates/payments/remittance.html`.
+- **Criteris d'acceptació:** (1) «Rol», «Nom», «Número» i «Estat» surten en català a tots els objectes; (2) el que es desa no canvia; (3) l'avís de la remesa continua, perquè la P-233 és oberta.
+- **Regla o pregunta:** cap pregunta nova. PR `risc:baix`. **Fet** a la #1020. No toca els textos «(P-727)» i «(P-728)» de la web de la demostració, que esperen la P-1131, ni els noms d'objectes amb número de mòdul, que demanen una migració.

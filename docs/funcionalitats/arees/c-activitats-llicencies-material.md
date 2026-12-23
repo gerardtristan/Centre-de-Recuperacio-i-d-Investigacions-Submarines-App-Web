@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` fcb798a9 (23/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 
@@ -11,7 +11,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC6, veure i editar).
 - **On:** Activitats → Catàleg de cursos (`/gestio/activitats/cataleg/`, fitxa nova `/gestio/activitats/cataleg/nova/`, fitxa `/gestio/activitats/cataleg/<id>/`)
-- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Res no s'esborra: s'activa o es desactiva. Des de la #1003 (ENC-047) s'hi tria també el «Nivell oficial que es tramita»: quan s'emet el certificat d'un apte (C-41), s'obre la tramitació de primera estrella (C-47), també als cursos ja creats de la fitxa; amb «Cap», no es tramita res. Només s'hi trien nivells actius de l'agència de destinació; el que la fitxa ja tenia s'hi queda encara que es desactivi. D'inici no hi ha cap nivell: primer s'han de crear a C-03 amb aquella agència. Quins cursos en porten [A verificar: responsable de cursos i sortides].
+- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Si no es tria cap mode de requisits, val l'ajust general, i des de la #1018 (ENC-049) l'opció ho diu: «El de l'ajust general (Avís)». Res no s'esborra: s'activa o es desactiva. Des de la #1003 (ENC-047) s'hi tria també el «Nivell oficial que es tramita»: quan s'emet el certificat d'un apte (C-41), s'obre la tramitació de primera estrella (C-47), també als cursos ja creats de la fitxa; amb «Cap», no es tramita res. Només s'hi trien nivells actius de l'agència de destinació; el que la fitxa ja tenia s'hi queda encara que es desactivi. D'inici no hi ha cap nivell: primer s'han de crear a C-03 amb aquella agència. Quins cursos en porten [A verificar: responsable de cursos i sortides].
 - **Estats:** fitxa activa ↔ desactivada.
 - **Ajustos i interruptors:** `activities.default_requirements_mode` (mode de requisits general, «avís» d'inici; la pantalla en mostra el valor i l'enllaç a l'ajust); `activities.homologation_target_agency` (FECDAS: de quina agència són els nivells oficials).
 - **Avisos i correus:** —
