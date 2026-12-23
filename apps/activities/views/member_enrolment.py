@@ -109,7 +109,7 @@ def member_enrol_view(request, pk):
                     answers=_answers(form), request=request,
                 )  # fmt: skip
                 if form.cleaned_data.get(clients.FIELD):
-                    clients.object_to_person(person)
+                    clients.object_to_person(person, request=request)
         except ValidationError as error:
             form.add_error(None, error.messages[0])
         else:

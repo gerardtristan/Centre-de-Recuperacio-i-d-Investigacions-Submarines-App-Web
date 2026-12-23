@@ -9,7 +9,8 @@ s'encén amb el sí del propietari.
 
 - Mai es dona d'alta qui ja hi té una subscripció (pendent, confirmada o de baixa) ni qui ha dit
   que no (`ClientObjection`): la casella «No vull rebre informació d'activitats» en donar les dades
-  (`object_to`, que han de cridar els formularis del 01, el 02 i el 06) o qualsevol baixa.
+  (`object_to`, que han de cridar els formularis del 01, el 02 i el 06; també atura el butlletí:
+  P-1076 A, decisió 130) o qualsevol baixa.
 - El correu és el de contacte de la persona del càrrec i, si no en té, el d'entrada del seu compte
   personal; un «no» o una subscripció amb qualsevol dels seus correus val per a tots. Una persona
   anonimitzada, mai.
@@ -57,16 +58,17 @@ def _hash(email: str, key: str | None = None) -> str:
 @transaction.atomic
 def object_to(email: str) -> None:
     """La persona diu que no (casella en donar les dades o baixa): no es tornarà a donar d'alta
-    per aquesta via. Es desa encara que l'interruptor sigui apagat. Una alta que ja tenia per
-    aquesta via es dona de baixa: el «no» val també després d'haver pagat."""
+    per aquesta via, i la subscripció d'aquesta adreça s'acaba, també la que tenia el consentiment
+    (P-1076 A, decisió 130). Val encara que els interruptors siguin apagats. El consentiment de la
+    00 no es toca: l'adreça la pot haver escrit una altra persona (`object_to_person`)."""
     if email and email.strip():
         objection, created = ClientObjection.objects.get_or_create(email_hash=_hash(email))
         if not created:  # la data és la de l'últim «no» (`objected_since`)
             ClientObjection.objects.filter(pk=objection.pk).update(at=timezone.now())
         from .newsletter import forget  # el butlletí importa aquest mòdul
 
-        client = NewsletterSubscription.objects.filter(basis=NewsletterSubscription.Basis.CLIENT)
-        for subscription in client.select_for_update().filter(email=email.strip().lower()):
+        rows = NewsletterSubscription.objects.select_for_update()
+        for subscription in rows.filter(email=email.strip().lower()):
             forget(subscription)
 
 
@@ -79,14 +81,20 @@ def objection_field() -> forms.BooleanField:
     return forms.BooleanField(
         label=gettext_lazy("No vull rebre informació d'activitats del C.R.I.S."), required=False,
         help_text=gettext_lazy("Marca-la si no vols que el club t'enviï informació de les seves "
-                               "activitats. Cada correu porta l'enllaç per donar-te'n de baixa."),
+                               "activitats. Si reps el butlletí, també el deixaràs de rebre."),
     )  # fmt: skip
 
 
-def object_to_person(person) -> None:
-    """Com `object_to`, amb tots els correus de la persona (`_emails`)."""
+@transaction.atomic
+def object_to_person(person, *, request=None) -> None:
+    """La casella amb la sessió oberta: com `object_to`, amb tots els correus de la persona
+    (`_emails`), i, com la baixa des del seu compte, retira el consentiment del butlletí."""
+    from .newsletter import unsubscribe_member
+
     for email in _emails(person):
         object_to(email)
+    for account in person.accounts.filter(kind="personal"):
+        unsubscribe_member(account, request=request)
 
 
 def objected_since(person, since, *, emails=None) -> bool:

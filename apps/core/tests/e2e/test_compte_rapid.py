@@ -37,8 +37,9 @@ def test_a_visitor_creates_the_account_in_one_screen(page, live_server, transact
     review("compte-rapid-enviat")
     account = Account.objects.get(login="nura.blau@example.org")
     assert account.status == Account.Status.PENDING
-    assert consents.has_consent(account.person, "newsletter")
     assert clients.objected("nura.blau@example.org")
+    # P-1076 A (decisió 130): amb les dues caselles marcades, el «no» també val per al butlletí.
+    assert not consents.has_consent(account.person, "newsletter")
 
 
 def test_join_is_announced_without_a_session_and_comes_back_after_login(
