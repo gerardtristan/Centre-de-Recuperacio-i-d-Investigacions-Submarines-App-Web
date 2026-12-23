@@ -305,6 +305,7 @@ ENTRIES = (
             "administration:activity_margin",
             "administration:activity_margin_planned",
             "administration:activity_margin_close",
+            "administration:activity_margin_recompute",
         ),
     ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
     ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)

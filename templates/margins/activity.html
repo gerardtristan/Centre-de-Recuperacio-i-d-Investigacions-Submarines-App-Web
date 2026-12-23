@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static gastos %}
-{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07). Cap dada personal: només imports i categories. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
+{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07) i, si el període s'ha reobert, els moviments tardans i «Recalcula el marge» (ENC-089; RN-M09-24). Cap dada personal: només imports i categories. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
 {% block title %}{% translate "Marge de l'activitat" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/gastos.css' %}">{% endblock %}
 {% block content %}
@@ -19,11 +19,35 @@
       <h2 id="titol-congelat">{% translate "Marge congelat" %}</h2>
       <dl class="dades-soci">
         <div><dt>{% translate "Marge" %}</dt><dd><span class="import">{{ frozen.margin }}</span>{% if frozen.negative %} <span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Pèrdua" %}</span>{% endif %}</dd></div>
-        <div><dt>{% translate "Tancada el" %}</dt><dd><time datetime="{{ frozen.closed_at|date:'Y-m-d' }}">{{ frozen.closed_at|date:"d/m/Y" }}</time></dd></div>
+        <div><dt>{% if snapshot.supersedes_id %}{% translate "Recalculat el" %}{% else %}{% translate "Tancada el" %}{% endif %}</dt><dd><time datetime="{{ frozen.closed_at|date:'Y-m-d' }}">{{ frozen.closed_at|date:"d/m/Y" }}</time></dd></div>
         <div><dt>{% translate "Ajustos posteriors" %}</dt><dd>{% if frozen.later %}<span class="import">{{ frozen.later }}</span>{% else %}{% translate "Cap" %}{% endif %}</dd></div>
       </dl>
       <p class="text-2">{% translate "Un moviment que arriba després del tancament no canvia aquest marge: surt com a ajust posterior i compta al període on entra." %}</p>
     </section>
+    {% if reopened %}
+      <section class="targeta" aria-labelledby="titol-reobert">
+        <h2 id="titol-reobert">{% blocktranslate with start=reopened.starts_on|date:"d/m/Y" end=reopened.ends_on|date:"d/m/Y" %}Període reobert: del {{ start }} al {{ end }}{% endblocktranslate %}</h2>
+        <table class="taula">
+          <caption>{% translate "Moviments tardans. Van entrar després d'aquest període: no compten al marge recalculat i no es mouen d'on són." %}</caption>
+          <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Data de valor" %}</th><th scope="col">{% translate "Va entrar el" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th></tr></thead>
+          <tbody>
+            {% for row in late %}
+              <tr><th scope="row" class="cel-nom">{{ row.kind }}</th><td data-etiqueta="{% translate 'Data de valor' %}"><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"d/m/Y" }}</time></td><td data-etiqueta="{% translate 'Va entrar el' %}"><time datetime="{{ row.entered|date:'Y-m-d' }}">{{ row.entered|date:"d/m/Y" }}</time></td><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td></tr>
+            {% empty %}
+              <tr><td colspan="4">{% translate "Cap moviment tardà." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if can_recompute %}
+          <p class="text-2">{% translate "Recalcula'l quan hagis corregit l'error. El marge nou substitueix el d'ara, que queda guardat, i porta el motiu de la reobertura." %}</p>
+          <form class="formulari" method="post" action="{% url 'administration:activity_margin_recompute' activity.pk %}">
+            {% csrf_token %}
+            <label class="casella"><input type="checkbox" name="confirmo" value="1" required> <span>{% translate "He corregit l'error i vull substituir el marge congelat" %}</span></label>
+            <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Recalcula el marge" %}</button></div>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
   {% else %}
     <section class="targeta" aria-labelledby="titol-previst">
       <h2 id="titol-previst">{% translate "Marge previst" %}</h2>

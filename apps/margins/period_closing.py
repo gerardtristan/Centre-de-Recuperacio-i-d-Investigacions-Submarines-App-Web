@@ -17,9 +17,7 @@
   canvien (RN-M09-28, CA-M09-35). El primer període comença el dia que tria el tresorer.
 - `recompute_margin(activity, by=…)`: amb el període del marge congelat reobert, MG7 fa un marge
   nou que substitueix l'anterior (`supersedes`, amb el motiu de la reobertura) i que no inclou els
-  moviments tardans (RN-M09-24).
-
-**Fora d'aquesta peça:** la pantalla, amb les vistes del 09.
+  moviments tardans (RN-M09-24). És a la pantalla del marge de l'activitat.
 """
 
 import calendar
@@ -271,35 +269,38 @@ def _period_of(day):
 
 
 def late_movements(activity, period):
-    """RN-M09-24: moviments d'origen extern que van entrar al període obert amb una data de valor
-    original dins el període reobert. Surten a part i no compten al marge recalculat."""
-    return services.activity_movements(activity).filter(
-        original_value_date__range=(period.starts_on, period.ends_on)
-    )
+    """Els moviments que van entrar després del període reobert: els d'origen extern que hi tenen la
+    data de valor original (RN-M09-24) i els altres, com una devolució posterior (RN-M09-07).
+    Surten a part i no compten al marge recalculat."""
+    return services.activity_movements(activity).filter(value_date__gt=period.ends_on)
+
+
+def reopening(snapshot) -> PeriodEvent | None:
+    """La darrera reobertura del període on es va tancar l'activitat, posterior al tancament."""
+    first = reports.first_closed_at(snapshot)
+    period = _period_of(timezone.localdate(first))
+    if period is None:
+        return None
+    reopenings = period.events.filter(action=PeriodEvent.Action.REOPEN, at__gt=first)
+    return reopenings.order_by("-at").first()
 
 
 def recompute_margin(activity, *, by) -> MarginSnapshot:
     """Un marge nou que substitueix el congelat, només amb el seu període reobert (RN-M09-07)."""
     if scope_for(by, closing.CLOSE) != SCOPE_ALL:
         raise Http404
-    current = closing.current(activity)
-    if current is None:
-        raise ValidationError(_("Aquesta activitat no té cap marge congelat."))
-    first = reports.first_closed_at(current)
-    period = _period_of(timezone.localdate(first))
-    reopened = (
-        period is not None
-        and period.status == S.OPEN
-        and period.events.filter(action=PeriodEvent.Action.REOPEN, at__gt=first)
-        .order_by("-at")
-        .first()
-    )
-    if not reopened:
-        raise ValidationError(_("Només es recalcula el marge d'un període reobert."))
-    late = late_movements(activity, period).values("pk")
-    counted = services.activity_movements(activity).exclude(pk__in=late)
-    margin = calc.compute(services.real_inputs(activity, movements=counted), calc.REAL)
     with transaction.atomic():
+        # Els panys: dos recàlculs alhora, o un recàlcul mentre es torna a tancar el període.
+        Activity.objects.select_for_update().get(pk=activity.pk)
+        current = closing.current(activity)
+        if current is None:
+            raise ValidationError(_("Aquesta activitat no té cap marge congelat."))
+        reopened = reopening(current)
+        period = reopened and Period.objects.select_for_update().get(pk=reopened.period_id)
+        if not period or period.status != S.OPEN:
+            raise ValidationError(_("Només es recalcula el marge d'un període reobert."))
+        counted = services.activity_movements(activity, until=period.ends_on)
+        margin = calc.compute(services.real_inputs(activity, movements=counted), calc.REAL)
         snapshot = MarginSnapshot.objects.create(
             activity=activity,
             income_enrolments_cents=margin.income_enrolments_cents,
