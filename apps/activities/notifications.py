@@ -238,6 +238,23 @@ def notify_leave_request(enrolment, reason, *, paid) -> int:
     return sent
 
 
+def notify_payment_reverted(charge) -> int:
+    """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una inscripció i el càrrec torna a
+    ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5)."""
+    enrolment = Enrolment.objects.filter(charge=charge).select_related("activity").first()
+    if enrolment is None:
+        return 0
+    return notices.send_to_editors(
+        permissions.ENROL_IN_PERSON,
+        mail.PAYMENT_REVERTED,
+        {"what": "enrolment", "concept": charge.concept, "charge_id": charge.pk},
+        title=_("El pagament s'ha anul·lat i el càrrec torna a estar pendent"),
+        text=_("Inscripció a «%(title)s». No canvia sola: decideix si es manté.")
+        % {"title": enrolment.activity.title},
+        url=reverse("administration:activity_participants", args=[enrolment.activity_id]),
+    )
+
+
 def _live_rows(activity, session=None):
     if session is not None and session.reinforcement_for_id:
         return [session.reinforcement_for]

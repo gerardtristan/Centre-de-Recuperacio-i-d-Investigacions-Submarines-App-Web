@@ -9,6 +9,7 @@
   quota). Un intent «a revisar» es tanca amb una nota (T-M05b-16b; P-82, opció per defecte):
   surt de la llista oberta i passa a «Tancats», però l'intent no canvia d'estat ni es mou cap
   diner (`reviews.close`). Un càrrec, amb «Revisada» i una nota (`reviews.close_charge_review`).
+  Una notificació sense intent, igual, i surt a «Tancats» (P-378 B, `reviews.discard_event`).
 - El nom del pagador només surt a qui pot consultar el llistat de socis (P4, «dades mínimes» n'hi
   ha prou; P-247). El servidor no el passa a la plantilla si no. Cap IBAN ni dada de targeta: el
   05b no en té cap.
@@ -33,7 +34,7 @@ from apps.members.roster import FEES
 
 from . import manual_corrections, providers, refunds, resend, reviews
 from .attempts import MAY_BE_CHARGED
-from .models import PaymentAttempt, ProviderEvent, ReviewClosure
+from .models import PaymentAttempt, ProviderEvent, ProviderEventDecision, ReviewClosure
 
 VIEW = "payments.view"  # B6
 NAMES = "members.list"  # P4: qui pot veure el nom del pagador (P-247)
@@ -110,9 +111,15 @@ def payments_view(request):
         for c in closures.order_by("-closed_at", "-pk")[:CLOSED_SHOWN]
     ]
     # La nota és text lliure: només amb P4 o a qui pot tancar (B6 amb edició); la resta, «—».
-    notes = _notes([row["closure"].pk for row in closed]) if names or can_close else {}
-    for row in closed:
-        row["note"] = notes.get(str(row["closure"].pk), "")
+    decisions = ProviderEventDecision.objects.select_related("event", "decided_by__person")
+    closed_events = [
+        {**_event_row(d.event), "closure": d}
+        for d in decisions.order_by("-decided_at", "-pk")[:CLOSED_SHOWN]
+    ]
+    for rows in (closed, closed_events):
+        notes = _notes([row["closure"] for row in rows]) if names or can_close else {}
+        for row in rows:
+            row["note"] = notes.get(str(row["closure"].pk), "")
     # Les «error» no: la xarxa de seguretat les torna a provar (T-M05b-05).
     events = reviews.open_events()
     receipts = [
@@ -168,6 +175,8 @@ def payments_view(request):
         "closed": closed,
         "closed_total": closures.count(),
         "closed_shown": CLOSED_SHOWN,
+        "closed_events": closed_events,
+        "closed_events_total": decisions.count(),
         "can_close": can_close,
         "can_resend": has_perm(request.user, resend.RESEND, write=True, permissions=perms),  # B7
         "event_actions": reviews.event_actions_enabled(),  # P-935 (D2): apagat
@@ -207,12 +216,14 @@ def _event_row(event):
     }
 
 
-def _notes(closure_ids) -> dict[str, str]:
-    """{tancament: nota}, de l'entrada del registre (`reviews.close`)."""
+def _notes(closures) -> dict[str, str]:
+    """{tancament: nota}, de l'entrada del registre (`reviews.close`, `discard_event`)."""
+    if not closures:
+        return {}
     entries = AuditEntry.objects.filter(
-        action=reviews.CLOSED,
-        target_type=ReviewClosure._meta.label_lower,
-        target_id__in=[str(pk) for pk in closure_ids],
+        action__in=[reviews.CLOSED, reviews.EVENT_DISCARDED, reviews.EVENT_LINKED],
+        target_type=closures[0]._meta.label_lower,
+        target_id__in=[str(closure.pk) for closure in closures],
     )
     return dict(entries.values_list("target_id", "reason"))
 
@@ -371,11 +382,11 @@ class EventLinkForm(forms.Form):
 
 class EventDiscardForm(forms.Form):
     reason = forms.CharField(
-        label=_("Motiu"),
+        label=_("Nota"),
         max_length=reviews.MAX_NOTE,
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text=REASON_HELP,
-        error_messages={"required": _("Cal un motiu per descartar-la.")},
+        error_messages={"required": _("Cal una nota per tancar-la.")},
     )
 
 
@@ -383,13 +394,12 @@ class EventDiscardForm(forms.Form):
 @permission_required(VIEW, write=True)
 @require_http_methods(["GET", "POST"])
 def event_review_view(request, event_id):
-    """P-935 A (decisió 120, provisional; T-DX-266): lligar a un càrrec o descartar una notificació
-    sense intent. Amb l'interruptor apagat, «no trobat». Lligar-la demana M14 (sense, «no
-    trobat»); els serveis tornen a comprovar els permisos i les guardes."""
-    if not reviews.event_actions_enabled():
-        raise Http404
+    """Tancar una notificació sense intent amb una nota (P-378 B, decisió 131), que no mou diners.
+    Lligar-la a un càrrec (P-935 A, decisió 120, provisional) demana l'interruptor encès i M14;
+    si no, «no trobat». Els serveis tornen a comprovar els permisos i les guardes."""
     event = get_object_or_404(reviews.open_events(), pk=event_id)
-    can_link = has_perm(request.user, MANUAL_PAYMENT, write=True)
+    linking = reviews.event_actions_enabled()
+    can_link = linking and has_perm(request.user, MANUAL_PAYMENT, write=True)
     action = request.POST.get("accio")
     if action == "lliga" and not can_link:
         raise Http404
@@ -413,15 +423,16 @@ def event_review_view(request, event_id):
                 return redirect("administration:payments_list")
         elif action == "descarta" and discard.is_valid():
             reviews.discard_event(event, reason=discard.cleaned_data["reason"], by=request.user)
-            messages.success(request, gettext("Notificació descartada. No s'ha mogut cap diner."))
+            messages.success(request, gettext("Notificació tancada. No s'ha mogut cap diner."))
             return redirect("administration:payments_list")
     except reviews.NotClosable:
-        messages.error(request, gettext("Aquesta notificació ja està lligada o descartada."))
+        messages.error(request, gettext("Aquesta notificació ja està lligada o tancada."))
         return redirect("administration:payments_list")
     except reviews.PaidRefused as refused:
         link.add_error("charge", str(refused))
     context = {"row": _event_row(event), "link": link, "discard": discard, "can_link": can_link}
-    context["form"] = discard if action == "descarta" else link  # el resum d'errors (Errata)
+    context["linking"] = linking
+    context["form"] = link if action == "lliga" else discard  # el resum d'errors (Errata)
     return render(request, "payments/event_review.html", context)
 
 

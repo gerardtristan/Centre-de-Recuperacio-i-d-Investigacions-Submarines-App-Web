@@ -13,7 +13,9 @@ ja envien el correu: el correu no canvia. Regles:
 from django.http import Http404
 from django.utils import timezone
 
+from . import mail
 from .models import Notice, Person
+from .permissions import accounts_with_perm
 
 
 def create(account, title, text="", url="") -> Notice | None:
@@ -24,6 +26,19 @@ def create(account, title, text="", url="") -> Notice | None:
         return None
     title = str(title)[: Notice._meta.get_field("title").max_length]  # mai un error per la mida
     return Notice.objects.create(account=account, title=title, text=text, url=url)
+
+
+def send_to_editors(code, template, context, *, title, text="", url="") -> int:
+    """L'avís intern «a qui pot fer X» (079): la safata de cada compte d'administrador que ara té
+    el permís `code` amb edició i un correu per adreça. Cap dada personal. Torna els correus."""
+    sent = set()
+    for account in accounts_with_perm(code, write=True):
+        create(account, title, text, url)
+        address = account.notification_email
+        if address and address not in sent:
+            mail.queue_email(template, to=address, person=account.person, context=context)
+            sent.add(address)
+    return len(sent)
 
 
 def create_for_person(person, title, text="", url="") -> Notice | None:

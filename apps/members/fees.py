@@ -41,6 +41,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -624,18 +625,17 @@ NOTICE_TEMPLATE = "avis-quota-tresorer"
 NOTICE_PAID_WHILE_UNPAID = "paid_while_unpaid"
 NOTICE_RETURNED = "returned"
 NOTICE_TRANSFER_REVERTED = "transfer_reverted"  # 045, P-110
+NOTICE_REFUNDED = "refunded"  # P-251 C (decisió 131): tornada del tot
 NOTICE_DOWNGRADE_FULL_PRICE = "downgrade_full_price"  # 073, P-334 (T-M01-43)
 NOTICE_DOWNGRADE_FEE_CANCELLED = "downgrade_fee_cancelled"  # T-M01-43
 NOTICE_SENT = "members.fee.treasurer_notified"
 
 
 def notify_fee_editors(fee, event: str) -> int:
-    """Correu als comptes d'administrador amb el permís d'edició de les quotes (P8 amb edició,
-    Q-057) i amb correu de notificació: només el número de soci, el període i el tipus de la
-    quota; cap nom ni cap altra dada. Una adreça rep un sol correu. Torna quants n'ha posat a la
-    cua; queda al registre d'activitat. Qui el crida és dins la transacció del canvi."""
-    from apps.core.permissions import accounts_with_perm
-
+    """Avís a la safata i correu als comptes d'administrador amb el permís d'edició de les quotes
+    (P8 amb edició, Q-057): només el número de soci, el període i el tipus de la quota; cap nom ni
+    cap altra dada. Una adreça rep un sol correu. Torna quants n'ha posat a la cua; queda al
+    registre d'activitat. Qui el crida és dins la transacció del canvi."""
     member = fee.member
     context = {
         "event": event,
@@ -643,20 +643,21 @@ def notify_fee_editors(fee, event: str) -> int:
         "period": fee.period,
         "fee_kind": str(fee.get_kind_display()),
     }
-    sent = set()
-    for account in accounts_with_perm(EDIT_PERMISSION, write=True):
-        address = account.notification_email
-        if not address or address in sent:
-            continue
-        if mail.queue_email(NOTICE_TEMPLATE, to=address, person=account.person, context=context):
-            sent.add(address)
+    sent = notices.send_to_editors(
+        EDIT_PERMISSION,
+        NOTICE_TEMPLATE,
+        context,
+        title=render_to_string(f"emails/{NOTICE_TEMPLATE}.ca.subject.txt", context).strip(),
+        text=f"{context['fee_kind']}, {fee.period}",
+        url=reverse("administration:fees"),
+    )
     audit.record(
         NOTICE_SENT,
         actor=audit.system("members.notify_fee_editors"),
         target=fee,
-        details={"event": event, "recipients": len(sent)},
+        details={"event": event, "recipients": sent},
     )
-    return len(sent)
+    return sent
 
 
 # --- Pagaments per revisar (079, A-17; RN-M01-89; CA-M01-98) ---------------------------------

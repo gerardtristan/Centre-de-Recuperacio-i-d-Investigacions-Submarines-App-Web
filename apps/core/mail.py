@@ -60,6 +60,7 @@ ALERT_TEMPLATE = "avis-limit-correu"
 # T-M07-33 (RFC 2369 i 8058): les úniques capçaleres que un mòdul pot afegir a un correu.
 ALLOWED_HEADERS = ("List-Unsubscribe", "List-Unsubscribe-Post")
 _Priority = OutgoingEmail.Priority
+PAYMENT_REVERTED = "avis-pagament-anullat"  # P-1087 (131): l'envien el 02 i el 06
 # RN-A8: la prioritat de cada plantilla de `templates/emails/`, en un sol lloc. És l'ordre en
 # què surten els correus ajornats (V-07). Una plantilla nova s'hi afegeix abans de fer-la
 # servir: una prova compara aquesta llista amb la carpeta.
@@ -121,6 +122,7 @@ TEMPLATE_PRIORITIES = {
     "avis-llicencia-pagada": _Priority.CONFIRMATION,  # CA-M06-07, a la secretaria (T-M06-05)
     "avis-devolucio-llicencia": _Priority.CONFIRMATION,  # CA-M06-13, al tresorer (T-M06-12)
     "avis-llicencia-no-tramitada": _Priority.CONFIRMATION,  # CA-M06-23, a qui tramita (T-M06-19)
+    PAYMENT_REVERTED: _Priority.CONFIRMATION,
     "avis-liquidacio-rebutjada": _Priority.CONFIRMATION,  # P-227 (095; T-M05b-14)
     "avis-compte-emergencia": _Priority.CONFIRMATION,  # CA-10.2 (T-M00-03)
     "avis-canvi-rol": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-02)

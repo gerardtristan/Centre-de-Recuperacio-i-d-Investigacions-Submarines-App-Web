@@ -196,7 +196,7 @@ ACTION_LABELS = {
     "payments.settlement_rejected": _("Liquidació del proveïdor rebutjada"),
     "payments.transfer_receipt_pending": _("Pagament sense rebut: hi ha un altre intent en curs"),
     "payments.transfer_reminder_sent": _("Recordatori de transferència enviat"),
-    "payments.unmatched_event_discarded": _("Notificació sense intent descartada"),
+    "payments.unmatched_event_discarded": _("Notificació sense intent tancada amb una nota"),
     "payments.unmatched_event_linked": _("Notificació sense intent lligada a un càrrec"),
     # Tresoreria i factures
     "treasury.account_created": _("Compte de tresoreria creat"),

@@ -1388,6 +1388,15 @@ MAP = {
         "apps/payments/payment_admin_views.py",
         "templates/payments/event_review.html",
     ),
+    # ENC-070a (P-378, P-1087): tancar una notificació amb una nota, i l'avís a qui porta la fila.
+    "test_a_revisar_i_avisos_enc070a.py": (
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "apps/payments/manual_corrections.py",
+        "apps/core/notices.py",
+        "templates/payments/event_review.html",
+        "templates/payments/payments.html",
+    ),
     # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
     "test_codis_fora_p12b.py": (
         "apps/dashboard/indicators.py",

@@ -10,7 +10,9 @@ proveïdor torna la mateixa devolució (CA-M05b-22) i la 04 només l'apunta una 
 l'apunt, la crida al proveïdor i el «feta» van a la mateixa transacció.
 
 Devolució total → càrrec «anul·lat» i rebut anul·lat amb una nota; parcial → el càrrec
-continua «pagat» (RN-M05b-17). El correu al pagador i l'anotació al rebut: P-229.
+continua «pagat» (RN-M05b-17). Si és una quota tornada del tot, qui edita les quotes rep l'avís
+per decidir què passa amb el soci (P-251 C, decisió 131). El correu al pagador i l'anotació al
+rebut: P-229.
 """
 
 from uuid import UUID
@@ -25,6 +27,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit, charges
 from apps.core.models import Charge, Payment, validate_cents
 from apps.core.permissions import has_perm
+from apps.members import fees as member_fees
 from apps.treasury import services as treasury
 
 from .models import PaymentAttempt, Receipt, ReceiptCancellation, RefundRequest
@@ -106,6 +109,9 @@ def _complete(request: RefundRequest, by) -> RefundRequest:
     if total:
         charges.cancel(payment.charge, request.reason, by=by)
         _cancel_receipt(payment.charge, request.reason)
+        fee = getattr(payment.charge, "annual_fee", None)
+        if fee is not None:  # P-251 C: el soci i el carnet no canvien sols (decisió 040)
+            member_fees.notify_fee_editors(fee, member_fees.NOTICE_REFUNDED)
     if request.channel == Channel.PROVIDER:
         done = get_provider().refund(payment, request.amount_cents, request.key)
         request.provider_refund_id = done.external_id

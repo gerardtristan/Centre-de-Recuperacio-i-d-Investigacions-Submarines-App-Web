@@ -3,8 +3,9 @@ trànsit del proveïdor, resposta del propietari del 17/12/2026). Una notificaci
 revisar» sense intent es pot lligar a un càrrec (només amb M14 i les guardes del pagament a mà:
 càrrec pendent, import igual) com un cobrament del proveïdor, amb l'ingrés al seu trànsit que la
 liquidació passa al banc, o descartar amb un motiu, que queda al registre.
-Tot darrere de l'interruptor `payments.unmatched_notification_actions_enabled`, apagat (D2,
-irreversible: diners). Només dades inventades."""
+Lligar-la va darrere de l'interruptor `payments.unmatched_notification_actions_enabled`, apagat
+(D2, irreversible: diners). Tancar-la amb una nota no mou diners i no el demana (P-378 B, decisió
+131). Només dades inventades."""
 
 from datetime import timedelta
 
@@ -18,7 +19,7 @@ from django.utils import timezone
 from apps.core import business_settings, charges, permissions
 from apps.core.models import AppendOnlyError, AuditEntry, Charge, Payment, Setting
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.payments import privacy, reviews, settlements
+from apps.payments import payment_admin_views, privacy, reviews, settlements
 from apps.payments.models import ProviderEvent, ProviderEventDecision, Receipt
 from apps.payments.providers import fake
 from apps.payments.tests.test_payments_list import (  # noqa: F401 (fixture)
@@ -79,7 +80,7 @@ def discard(account, event, reason=REASON):
     return client_for(account).post(url(event), {"accio": "descarta", "descarta-reason": reason})
 
 
-# Apagat: exactament com abans.
+# Apagat: es tanca amb una nota (P-378 B), però no es lliga.
 
 
 def test_the_switch_is_off_and_editable_by_the_treasurer_and_the_administrator(make_admin):  # noqa: F811
@@ -94,21 +95,51 @@ def test_the_switch_is_off_and_editable_by_the_treasurer_and_the_administrator(m
     assert not business_settings.can_edit(make_admin(R.SECRETARY), setting)
 
 
-def test_off_the_list_has_no_action_and_the_page_does_not_exist(
-    make_admin,  # noqa: F811
-    event,
-    charge,
-):
+def test_off_it_is_closed_with_a_note_but_never_linked(make_admin, event, charge):  # noqa: F811
     treasurer = make_admin(R.TREASURER)
     page = html(client_for(treasurer))
-    assert url(event) not in page
-    assert "Lligar-la a un càrrec o descartar-la des d'aquí encara no és possible." in page
-    assert client_for(treasurer).get(url(event)).status_code == 404
+    assert url(event) in page and "Després, tanca-la amb una nota." in page
+    text = main_of(client_for(treasurer).get(url(event)).content.decode())
+    assert ">Tanca-la</button>" in text and "Lliga-la" not in text and "tresorer" not in text
     assert link(treasurer, event, charge).status_code == 404
-    assert discard(treasurer, event).status_code == 404
-    assert not ProviderEventDecision.objects.exists() and not Payment.objects.exists()
     with pytest.raises(Http404):
-        reviews.discard_event(event, reason=REASON, by=treasurer)
+        reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
+    assert not ProviderEventDecision.objects.exists() and reviews.open_events().exists()
+
+    assert discard(treasurer, event).status_code == 302
+    assert not Payment.objects.exists() and not Movement.objects.exists()
+    charge.refresh_from_db()
+    assert charge.status == Charge.Status.PENDING
+
+
+@pytest.mark.parametrize("role", MANAGEMENT_ROLES)
+def test_closing_needs_b6_with_edit(make_admin, event, role):  # noqa: F811
+    account = make_admin(role)
+    allowed = role in (R.TREASURER, R.ADMINISTRATOR)
+    assert discard(account, event).status_code == (302 if allowed else 404)
+    assert ProviderEventDecision.objects.exists() is allowed
+    if not allowed:
+        with pytest.raises(Http404):
+            reviews.discard_event(event, reason=REASON, by=account)
+
+
+def test_a_closed_one_is_under_closed_with_the_note(make_admin, event):  # noqa: F811
+    treasurer = make_admin(R.TREASURER)
+    reviews.discard_event(event, reason=REASON, by=treasurer)
+    page = html(client_for(treasurer))
+    closed = page.split('id="notificacions-tancades"')[1].split("</table>")[0]
+    assert "1 notificació del proveïdor tancada" in closed and event.order_id in closed
+    assert "Tancada, sense moure diners" in closed and REASON in closed
+    assert str(treasurer.person) in closed and 'id="notificacions-sense-intent"' not in page
+
+
+def test_the_note_is_hidden_without_names_nor_edit(make_admin, event, monkeypatch):  # noqa: F811
+    """La nota és text lliure: com la dels intents, només amb P4 o B6 amb edició."""
+    treasurer = make_admin(R.TREASURER)
+    reviews.discard_event(event, reason=REASON, by=treasurer)
+    monkeypatch.setattr(payment_admin_views, "has_perm", lambda *args, **kwargs: False)
+    page = html(client_for(treasurer))
+    assert event.order_id in page and REASON not in page
 
 
 # Encès.
@@ -129,7 +160,7 @@ def test_the_review_page_marks_the_payments_list_in_the_menu(make_admin, switch_
 def test_on_the_list_offers_review(make_admin, switch_on, event):  # noqa: F811
     page = html(client_for(make_admin(R.TREASURER)))
     assert f'href="{url(event)}"' in page
-    assert "Lliga-la al càrrec que s'ha cobrat o descarta-la amb un motiu." in page
+    assert "Lliga-la al càrrec que s'ha cobrat o tanca-la amb una nota." in page
 
 
 def test_the_treasurer_links_it_as_a_provider_payment_into_the_transit(
@@ -141,7 +172,7 @@ def test_the_treasurer_links_it_as_a_provider_payment_into_the_transit(
 ):
     treasurer = make_admin(R.TREASURER)
     text = main_of(client_for(treasurer).get(url(event)).content.decode())
-    assert ">Lliga-la a un càrrec</button>" in text and ">Descarta-la</button>" in text
+    assert ">Lliga-la a un càrrec</button>" in text and ">Tanca-la</button>" in text
     # P-1001: el diner va sempre al trànsit del proveïdor; no es tria cap compte.
     assert 'name="lliga-account"' not in text and "Compte on han entrat" not in text
     response = link(treasurer, event, charge)
@@ -267,7 +298,7 @@ def test_discard_needs_a_reason_and_leaves_a_record(make_admin, switch_on, event
     admin = make_admin(R.ADMINISTRATOR)  # descartar no mou diners: B6 amb edició n'hi ha prou
     response = discard(admin, event, reason="  ")
     assert response.status_code == 200
-    assert "Cal un motiu per descartar-la." in main_of(response.content.decode())
+    assert "Cal una nota per tancar-la." in main_of(response.content.decode())
     assert not ProviderEventDecision.objects.exists()
 
     assert discard(admin, event).status_code == 302
