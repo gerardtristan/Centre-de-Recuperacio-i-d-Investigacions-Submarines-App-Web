@@ -1,6 +1,7 @@
 """Textos editables dels correus de la web pública (ENC-018; T-M00-08, `apps/core/texts.py`).
 
-La resposta a un missatge de contacte, el que envolta cada butlletí i l'enllaç de baixa demanat. La
+La resposta a un missatge de contacte, el que envolta cada butlletí, l'enllaç de baixa demanat i
+l'avís que el butlletí s'ha aturat (`website/0040`). La
 confirmació del butlletí (un enllaç d'un sol ús) i l'avís intern d'un missatge nou no s'editen
 (la P-383, decisió 130, no els hi inclou). Els textos per defecte són els que ja hi havia,
 PROVISIONALS [A validar: junta i secretaria]. Els ajustos buits els crea `website/0037`.
@@ -83,6 +84,27 @@ EMAILS = {
         ),
         {
             "enllac": Var(gettext_lazy("enllaç de baixa"), _UNSUBSCRIBE, lambda c: c["link"]),
+        },
+        required=("enllac",),
+    ),
+    # P-1230 B (decisió 131): només a una adreça que s'hi havia subscrit.
+    f"{AREA}.butlleti-aturat": EmailText(
+        "butlleti-aturat",
+        gettext_lazy("Avís que el butlletí s'ha aturat"),
+        gettext_lazy(
+            "Ja no rebràs el butlletí del C.R.I.S.\n\nHola,\n\n"
+            "En un formulari del web del C.R.I.S., algú ha escrit aquesta adreça i ha marcat que "
+            "no vol rebre informació d'activitats. Per això hem aturat el butlletí.\n\n"
+            "Si has estat tu, no cal que facis res.\n\n"
+            "Si no has estat tu o has canviat d'opinió, t'hi pots tornar a subscriure aquí:\n\n"
+            "{enllac}"
+        ),
+        {
+            "enllac": Var(
+                gettext_lazy("enllaç per tornar-s'hi a subscriure"),
+                "https://cris1954.cat/butlleti/",
+                lambda c: c["link"],
+            ),
         },
         required=("enllac",),
     ),

@@ -191,7 +191,7 @@ def _create(request, identity, data, texts, email):
     # Dues altes alhora amb el mateix correu s'esperen (com «Crea el compte»).
     limits.lock_recipient(limits.recipient_key(email))
     if data.get(clients.FIELD):
-        clients.object_to(email)  # T-M07-36e: com a «Crea el compte»
+        clients.object_to(email, notify=True)  # T-M07-36e: com a «Crea el compte»
     if Account.objects.filter(login=email).exists():
         return None
     known = signup._person_without_account(email)

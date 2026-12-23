@@ -56,19 +56,22 @@ def _hash(email: str, key: str | None = None) -> str:
 
 
 @transaction.atomic
-def object_to(email: str) -> None:
+def object_to(email: str, *, notify: bool = False) -> None:
     """La persona diu que no (casella en donar les dades o baixa): no es tornarà a donar d'alta
     per aquesta via, i la subscripció d'aquesta adreça s'acaba, també la que tenia el consentiment
     (P-1076 A, decisió 130). Val encara que els interruptors siguin apagats. El consentiment de la
-    00 no es toca: l'adreça la pot haver escrit una altra persona (`object_to_person`)."""
+    00 no es toca: l'adreça la pot haver escrit una altra persona (`object_to_person`). Per això un
+    formulari públic hi posa `notify`: qui s'hi havia subscrit rep un correu (P-1230 B, 131)."""
     if email and email.strip():
         objection, created = ClientObjection.objects.get_or_create(email_hash=_hash(email))
         if not created:  # la data és la de l'últim «no» (`objected_since`)
             ClientObjection.objects.filter(pk=objection.pk).update(at=timezone.now())
-        from .newsletter import forget  # el butlletí importa aquest mòdul
+        from .newsletter import forget, notify_stopped  # el butlletí importa aquest mòdul
 
         rows = NewsletterSubscription.objects.select_for_update()
         for subscription in rows.filter(email=email.strip().lower()):
+            if notify:
+                notify_stopped(subscription)  # abans de `forget`, que en substitueix el correu
             forget(subscription)
 
 

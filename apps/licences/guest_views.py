@@ -88,7 +88,7 @@ def guest_request_view(request):
                     send_link=limits.join_receipt_allowed(accepted, data["contact_email"]),
                 )
                 if data.get(clients.FIELD):  # T-M07-36
-                    clients.object_to(data["contact_email"])
+                    clients.object_to(data["contact_email"], notify=True)
         except (ValidationError, services.LicenceRequestError) as error:
             if not form.non_field_errors():
                 form.add_error(

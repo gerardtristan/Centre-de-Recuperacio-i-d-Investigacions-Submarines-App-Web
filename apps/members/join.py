@@ -228,7 +228,7 @@ def submit(
         # si ja hi ha una alta pendent: els correus escrits (el rebut d'un menor va al
         # representant) i, «per a mi», tots els de la persona del compte.
         for email in {fields["contact_email"], receipt_address(data)}:
-            clients.object_to(email)
+            clients.object_to(email, notify=web)  # P-1230 B: a l'alta presencial, no
         if for_self:
             clients.object_to_person(person, request=request)
     # D'un en un per persona: dues sol·licituds alhora no en creen dues de pendents.
