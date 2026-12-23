@@ -53,6 +53,7 @@ from .models import (
     Enrolment,
     EnrolmentGuardian,
     EnvironmentalPhoto,
+    LeaveRequest,
     PracticeAssessment,
     ReinforcementRequest,
     Session,
@@ -145,6 +146,20 @@ def export(person) -> dict:
             .select_related("activity", "guardian")
             .order_by("created_at", "pk")
         ],  # fmt: skip
+        # ENC-076 (P-1136 C): les baixes que ha demanat i la resposta.
+        "sollicituds_de_baixa": [
+            {
+                "activitat": r.enrolment.activity.title,
+                "demanada_el": r.created_at,
+                "motiu": r.reason,
+                "estat": r.get_status_display(),
+                "resposta": r.decision_reason,
+                "resposta_el": r.decided_at,
+            }
+            for r in LeaveRequest.objects.filter(enrolment__person=person)
+            .select_related("enrolment__activity")
+            .order_by("created_at", "pk")
+        ],  # fmt: skip
         "assistencia": [
             {
                 "activitat": a.enrolment.activity.title,
@@ -203,6 +218,10 @@ def audit_targets(person) -> dict:
         "activities.divercertification": ids,
         "activities.environmentalphoto": list(photos),
         "activities.enrolmentguardian": list(guardians.values_list("pk", flat=True)),
+        # ENC-076: el motiu del soci i el de la resposta.
+        "activities.leaverequest": list(
+            LeaveRequest.objects.filter(enrolment__person=person).values_list("pk", flat=True)
+        ),
     }
     return {label: pks for label, pks in targets.items() if pks}
 
@@ -279,6 +298,10 @@ def anonymise(person, *, by, request=None) -> None:
     Enrolment.objects.filter(person=person).exclude(requirements_accepted_reason="").update(
         requirements_accepted_reason=_("Esborrat RGPD de la persona.")
     )
+    # ENC-076: els motius d'una baixa demanada i de la resposta; una de resposta n'ha de tenir un.
+    leaves = LeaveRequest.objects.filter(enrolment__person=person)
+    leaves.update(reason=_("Esborrat RGPD de la persona."))
+    leaves.exclude(decision_reason="").update(decision_reason=_("Esborrat RGPD de la persona."))
     # ENC-025: les dades del representant s'esborren; que hi va haver autorització, i quan, no.
     EnrolmentGuardian.objects.filter(enrolment__person=person).update(name="", email="", phone="")
     # T-M02-17: l'observació pot dir alguna cosa de la persona; el resultat es queda.

@@ -58,6 +58,7 @@ AC27 = FIRST_LICENCE_VIEW = "activities.first_licence.view"  # addenda de la 104
 AC28 = FIRST_LICENCE_MANAGE = "activities.first_licence.manage"
 AC29 = CERTIFICATIONS = "activities.certifications.manage"  # P-459 (105)
 AC30 = REQUIREMENTS_ACCEPT = "activities.requirements.accept"  # P-1104 (126)
+AC31 = LEAVE_REQUESTS = "activities.leave_requests.decide"  # P-1136 (131)
 C3 = STUDENT_FIELDS = "activities.field.student_for_instructor"
 C7 = MATERIAL_COST_FIELD = "activities.field.material_cost"
 

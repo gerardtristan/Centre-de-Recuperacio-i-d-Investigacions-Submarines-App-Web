@@ -1596,6 +1596,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
+    # P-1136 C (decisió 131; RN-M02-67): respondre les sol·licituds de baixa. Qui té AC5 i la
+    # secretaria, que no té AC5 perquè no fa inscripcions presencials (S-M02-16).
+    _perm(
+        "activities.leave_requests.decide",
+        "AC31",
+        _("Respondre les sol·licituds de baixa d'una activitat, amb motiu"),
+        initial=dict.fromkeys((*_ACTIVITY_MANAGERS, R.SECRETARY), _ALL),
+        touches_personal_data=True,
+        touches_money=True,
+    ),
     _perm(
         "activities.field.material_cost",
         "C7",
