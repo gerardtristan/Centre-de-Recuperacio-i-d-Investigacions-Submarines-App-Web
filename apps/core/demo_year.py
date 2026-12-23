@@ -17,6 +17,7 @@ import re
 from collections import deque
 from contextlib import contextmanager
 from functools import cache, partial
+from types import SimpleNamespace
 from unittest import mock
 
 from django.conf import settings
@@ -34,6 +35,8 @@ START = datetime.date(2025, 9, 1)
 DEFAULT_TIME = "18:00"
 NOTICES_READ_AFTER = datetime.timedelta(days=30)
 WEEKDAYS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"]
+# El context que la cua dona a una tasca amb `pass_context`: aquí, sempre el primer intent.
+FIRST_TRY = SimpleNamespace(job=SimpleNamespace(attempts=0))
 
 
 # --- El document ------------------------------------------------------------------------------
@@ -214,4 +217,4 @@ class Year:
                     body_text="", body_html="", headers={},
                 )  # fmt: skip
             else:
-                task(**kwargs)
+                task(*([FIRST_TRY] if task.pass_context else []), **kwargs)
