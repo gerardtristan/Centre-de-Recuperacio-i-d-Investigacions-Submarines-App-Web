@@ -18,6 +18,12 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - El tresorer i l'administrador poden tancar, amb un motiu, una factura que ha fallat i que no s'emetrà. La factura es conserva i ja no atura l'esborrat de les dades d'una persona (#1025, [ENC-051](../diari-de-construccio/ENC-051.md)).
 - L'administrador pot canviar des de l'app el text dels correus de pagaments que reben els socis: l'avís abans de cobrar la quota, el mandat, la confirmació d'un pagament o un recordatori. L'import, la data i l'enllaç no es poden treure (#1035, [ENC-018c](../diari-de-construccio/ENC-018c.md)).
 - També pot canviar els avisos de pagaments que rep la tresoreria (#1036, [ENC-018c2](../diari-de-construccio/ENC-018c2.md)), i els correus de despeses, marges, ajuts i factures (#1039, [ENC-018e](../diari-de-construccio/ENC-018e.md)).
+- «Sol·licituds de baixa»: quan un soci ja no pot cancel·lar sol una activitat, la seva petició arriba a una pantalla on algú la respon, sempre amb un motiu que el soci rep per correu. La poden respondre la secretaria, el tresorer, el responsable de cursos, el president i l'administrador. Si l'activitat era pagada, el tresorer decideix la devolució (#1069 i #1070, [ENC-076](../diari-de-construccio/ENC-076.md)).
+- Un soci pot retirar una titulació que va declarar per error, mentre ningú no l'hagi verificat. I qui les verifica la pot rebutjar, amb un motiu que el soci veu. Un ajust nou permet apagar les declaracions; comença encès, com fins ara (#1063, [ENC-075](../diari-de-construccio/ENC-075.md)).
+- L'autorització d'un menor registrada per error es pot desfer, amb un motiu, mentre la persona no consti com a assistent (#1059, [ENC-074](../diari-de-construccio/ENC-074.md)).
+- El tresorer i l'administrador poden tancar amb una nota un avís del proveïdor de pagaments que no quadra amb cap pagament (#1067, [ENC-070a](../diari-de-construccio/ENC-070a.md)).
+- Si una quota no s'ha pogut cobrar, el correu per pagar-la d'una altra manera es pot tornar a enviar des de la fitxa del soci (#1068, [ENC-070b](../diari-de-construccio/ENC-070b.md)).
+- Els documents d'una sortida de medi ambient es poden pujar també abans de fer-la, i se'n pot retirar un amb un motiu (#1075, [ENC-078](../diari-de-construccio/ENC-078.md)).
 
 **Millores de la interfície**
 - Menú més curt: «Despeses» i «Tarifes i plantilles» són ara una sola entrada cadascuna, amb pestanyes a dins. Cadascú hi veu les mateixes coses que abans (#965, [T-DX-341 i T-DX-342](../diari-de-construccio/T-DX-341-342.md)).
@@ -30,6 +36,11 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Al registre d'activitat, els últims camps que sortien en anglès («Role», «Name», «Status») surten en català. I la pantalla d'una remesa ja no ensenya un codi intern (#1020, [ENC-050](../diari-de-construccio/ENC-050.md)).
 - A la safata d'avisos, un botó per marcar-los tots com a llegits d'un sol cop (#1028, [ENC-059](../diari-de-construccio/ENC-059.md)).
 - Els textos de les pàgines inicials de la web ja no porten codis interns, com «(P-728)» (#1027, [ENC-057](../diari-de-construccio/ENC-057.md)).
+- A la pantalla de pagament, si algú deixa a mitges un pagament amb targeta, hi troba «Continua el pagament» i és el mateix pagament, no un de nou (#1062, [ENC-069](../diari-de-construccio/ENC-069.md)).
+- El responsable de cursos i l'instructor obren des de «Participants» la fitxa resumida d'una persona, amb les titulacions i els requisits, sense cap dada de contacte. L'instructor, només a les seves sessions. I el llistat de persones sense fitxa de soci ja no barreja alumnes i convidats amb qui administra la plataforma (#1071, [ENC-077](../diari-de-construccio/ENC-077.md)).
+- A «Mandats», la tresoreria veu qui té triada la domiciliació però té el mandat caducat, revocat o bloquejat (#1074, [ENC-072](../diari-de-construccio/ENC-072.md)).
+- A la web, l'avís legal i la política de galetes comencen dient que el text és provisional, perquè la junta encara no l'ha aprovat. I «Formació i cursos» ensenya els propers cursos amb el preu de cada un, sense cap preu escrit a mà (#1065, [ENC-067](../diari-de-construccio/ENC-067.md)).
+- El servei de mapes d'«Obre al mapa» es pot canviar a «Ajustos» (#1075, [ENC-078](../diari-de-construccio/ENC-078.md)).
 
 **Canvis de com funciona**
 - Més avisos a la safata, a més del correu: quan el marge previst d'una activitat és massa baix i quan s'acosta un termini d'un ajut (#984, [ENC-035](../diari-de-construccio/ENC-035.md)), i quan una despesa queda fora de la justificació d'un ajut o canvia després d'haver-la enviat (#985, [ENC-035b](../diari-de-construccio/ENC-035b.md)).
@@ -41,6 +52,15 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - El correu que diu que un mandat del banc s'ha revocat ja no diu «Has revocat» quan ho ha fet la tresoreria (#1046, [error-text-mandat-revocat](../diari-de-construccio/error-text-mandat-revocat.md)).
 - En duplicar una activitat, la còpia surt amb el cost de material previst ja calculat. Abans sortia sense cost (#1037, [error-duplicar-cost-material](../diari-de-construccio/error-duplicar-cost-material.md)).
 - Tres correccions: l'avís del cost de material surt també quan es canvia el tipus d'una sortida; si es marca «No vull rebre informació d'activitats» en inscriure un menor de 14 anys, es desa per al seu representant; i «Falta l'autorització» surt també a la llista de qui encara no ha pagat (#1045, [errors-revisio-23-12](../diari-de-construccio/errors-revisio-23-12.md)).
+- Un curs ja no es pot publicar si no té cap sessió. I l'avís que el cost de material ha quedat antic surt també quan canvien les dates o el lloc (#1059, [ENC-074](../diari-de-construccio/ENC-074.md)).
+- Qui rep una devolució ho sap per correu i ho veu al rebut (#1068, [ENC-070b](../diari-de-construccio/ENC-070b.md)). Quan es tornen tots els diners d'una quota o es desfà un pagament apuntat a mà, l'estat del soci, la inscripció i la llicència no canvien sols: la plataforma avisa qui ho ha de decidir (#1067, [ENC-070a](../diari-de-construccio/ENC-070a.md)).
+- Si arriba una transferència mentre la mateixa persona té un pagament amb targeta obert, el rebut surt sol quan la targeta acaba (#1062, [ENC-069](../diari-de-construccio/ENC-069.md)).
+- Conciliació amb el banc: casar una línia a mà demana un motiu, una conciliació desfeta torna a quedar «a revisar» i una liquidació del proveïdor només es confirma amb la seva línia del banc (#1058, [ENC-068](../diari-de-construccio/ENC-068.md)).
+- La campanya per signar el mandat del banc envia als socis que encara no tenen compte un enllaç per crear-lo, i després els deixa a «Com pago la quota». Abans els enviava a una pàgina que els demanava entrar (#1074, [ENC-072](../diari-de-construccio/ENC-072.md)).
+- Quan un soci es dona de baixa, la targeta que tenia guardada per a les quotes s'esborra el mateix dia (#1073, [ENC-071](../diari-de-construccio/ENC-071.md)).
+- En esborrar les dades d'una persona, els motius que algú havia escrit en cancel·lar-li una inscripció o revocar-li el mandat també surten del registre d'activitat. I l'esborrat s'espera si la federació encara li ha d'emetre una llicència (#1055, [ENC-063](../diari-de-construccio/ENC-063.md)).
+- Si una part interna de la plataforma falla i ja no es torna a provar, l'administrador rep un correu (#1066, [ENC-073](../diari-de-construccio/ENC-073.md)).
+- Quatre correccions: una transferència que arriba tard ja no pot deixar una remesa sense casar amb el banc; la data d'una factura d'una despesa no pot ser futura; la confirmació d'un missatge als inscrits es veu a la mateixa pantalla, sense cap enllaç que porti a «no trobat»; i a l'Inici del tresorer ja no surt «transferències sense rebut», perquè el rebut surt sol (#1077, [ENC-080](../diari-de-construccio/ENC-080.md)).
 
 **Coses que s'han apagat o encès**
 - Butlletí, que continua apagat: qui en retiri el consentiment al seu perfil deixarà de rebre'l al moment (#991, [ENC-040](../diari-de-construccio/ENC-040.md)), i si algú canvia el correu amb què entra, el rebrà a l'adreça nova (#992, [ENC-040b](../diari-de-construccio/ENC-040b.md)).
@@ -50,6 +70,10 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Feta però apagada: sis anys després de l'última despesa o factura, el nom i el NIF d'un proveïdor o client que és una persona se substitueixen per una referència (#1040, [ENC-052](../diari-de-construccio/ENC-052.md)).
 - Feta però apagada: sis anys després que un mandat del banc deixi de valer, se'n destrueixen el número de compte i el nom del titular (#1041, [ENC-053](../diari-de-construccio/ENC-053.md)).
 - Aquestes destruccions no es poden desfer i no s'encendran sense el sí escrit del propietari. Se n'han corregit uns quants casos: per exemple, si en falla una, les altres continuen, i una persona amb més d'una fitxa té un sol termini (#1050, [errors-destruccions-23-12](../diari-de-construccio/errors-destruccions-23-12.md)).
+- El propietari ha respost les preguntes que quedaven sobre aquestes destruccions, que continuen apagades. Quan s'encenguin, el nom d'un proveïdor sortirà també del registre d'activitat (#1056, [ENC-064a](../diari-de-construccio/ENC-064a.md)) i es destruiran la factura i el comprovant del banc que el porten a dins; la pantalla hi dirà «Document destruït» (#1057, [ENC-064b](../diari-de-construccio/ENC-064b.md)). Si la despesa és d'un ajut, els sis anys compten des que l'ajut es tanca.
+- Feta però apagada, com el cobrament amb targeta guardada: el soci rebrà un correu uns dies abans amb l'import, el dia i la targeta. Sense aquest correu no es cobra (#1073, [ENC-071](../diari-de-construccio/ENC-071.md)).
+- Butlletí, que continua apagat: si algú atura el butlletí d'una altra persona des d'un formulari públic, aquella adreça rep un correu que ho diu (#1064, [ENC-066](../diari-de-construccio/ENC-066.md)).
+- Pujar PDF a la web, que continua apagat: la plataforma en treu el nom de qui l'ha fet abans de desar-lo (#1061, [ENC-065](../diari-de-construccio/ENC-065.md)).
 
 ## 22/12/2026
 
@@ -329,6 +353,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078).
 
-**Revisat fins a la PR #1052, commit `0394e6ee`** (23/12/2026; la #1052, que agrupa les #1049 a #1051, llegida a la seva branca).
+**Revisat fins a la PR #1078, commit `34e8a2f1`** (23/12/2026).

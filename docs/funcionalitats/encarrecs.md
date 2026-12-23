@@ -11,10 +11,10 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | ENC | Per a | Prioritat | Què | Espera | PR |
 |---|---|---|---|---|---|
 | [ENC-001](#enc-001) | PILOT | Bloqueja deixar Cluber | Pantalla per llançar la importació final de Cluber | — | fet a la #894 |
-| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 i P-251 per encendre-ho) | fet a la #895 i #905 |
+| [ENC-002](#enc-002) | PILOT | Bloqueja deixar Cluber | Devolucions i propostes de devolució | — (P-229 = A i P-251 = C, fetes a l'[ENC-070](#enc-070)) | fet a la #895 i #905 |
 | [ENC-003](#enc-003) | DISSENY | Important | Component i wireframe de la safata d'avisos | — (P-1200 = A, 19/12/2026) | fet a la #885 |
 | [ENC-004](#enc-004) | PILOT | Important | Safata d'avisos i els quatre avisos que l'esperen | — (P-1200 = A; ENC-003 fet a la #885) | fet: (a) #921 · (b) #923 · menú, #922 |
-| [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 per a qui rep les baixes) | fet a la #918 |
+| [ENC-005](#enc-005) | PILOT | Important | Llista d'espera, acceptar una plaça oferta i cancel·lar en nom del participant | — (P-1136 = C: [ENC-076](#enc-076)) | fet a la #918 |
 | [ENC-006](#enc-006) | PILOT | Important | Pantalles del material (03) | — | fet a la #910 (a), #913 (b), #915 (c) i #916 (d) |
 | [ENC-007](#enc-007) | PILOT | Important | Cancel·lar una llicència | — | fet a la #912 |
 | [ENC-008](#enc-008) | PILOT | Important | Dades inicials de les llicències (T-M06-21) | — (P-1201 = A: la llicència d'un dia, apagada) | fet a la #911 |
@@ -26,7 +26,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-014](#enc-014) | PILOT | Important | Quatre comptadors per a la cua de feina de l'Inici d'administració (#881) | — | fet a la #887, #890 i #892 |
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | fet a la #935 (a la cua des de la #943) |
 | [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
-| [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | — (P-333 = A; P-1087, per encendre-ho) | fet a la #953 (apagat) |
+| [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | — (P-333 = A i P-1087 = A; encendre-ho espera el sí) | fet a la #953 (apagat) |
 | [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — (P-383 = B) | fet: (a) #954 · (b) #955 · (c) #1035 i #1036 · (d) #956 · (e) #1039 |
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | fet a la #938 (el que en surt, ENC-024 i ENC-025, també fet) |
 | [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | — (falta que les llegeixi cada responsable) | fet a la #999 |
@@ -39,7 +39,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-027](#enc-027) | PILOT | Millora | Enllaç al pagament a mà des dels participants i les llicències | — | fet a la #967 |
 | [ENC-028](#enc-028) | PILOT | Millora | Una sola llista de llicències per confirmar | — | fet: (a) #947 · la llista única, #968 i #969 |
 | [ENC-029](#enc-029) | PILOT i DISSENY | Millora | Cues de feina que falten a l'Inici d'administració | — | en part: DISSENY, #943 i #944 · PILOT, #970 |
-| [ENC-030](#enc-030) | PILOT | Millora | Web: subscriptors, adreça i títol d'una pàgina, blocs que no es pinten i avís si falla una publicació | — (P-42, P-682 i P-691, fora de l'encàrrec) | fet: (d) #971 · (b) #972 · (c) #973 · (a) #974 |
+| [ENC-030](#enc-030) | PILOT | Millora | Web: subscriptors, adreça i títol d'una pàgina, blocs que no es pinten i avís si falla una publicació | — (fora de l'encàrrec: P-42; P-682 = A; P-691 = A, a l'[ENC-065](#enc-065)) | fet: (d) #971 · (b) #972 · (c) #973 · (a) #974 |
 | [ENC-031](#enc-031) | PILOT | Millora | Qui pot obrir les pantalles en construcció | — | fet a la #952 |
 | [ENC-032](#enc-032) | PILOT | Millora | Permisos sense funció i esdeveniments sense receptor (sense canviar la matriu) | — (la resta, a l'[ENC-055](#enc-055)) | fet: (a) #975 · (b) #976 · (c) #977 · (d) #978 · comentaris, #1002 · la resta, #1026 |
 | [ENC-033](#enc-033) | PILOT | Millora | Tornar a demanar cada dia les factures fallides | — (la facturació continua apagada: P-02 i P-47) | fet a la #966 |
@@ -61,13 +61,13 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-049](#enc-049) | PILOT | Millora | Dos textos: l'ajust general de requisits a la fitxa del catàleg i «Descarrega el CSV» | — | fet a la #1018 |
 | [ENC-050](#enc-050) | PILOT | Millora | Els últims camps en anglès del registre d'activitat i un codi intern a la remesa | — | fet a la #1020 |
 | [ENC-051](#enc-051) | PILOT | Important | Tancar una factura fallida que no s'emetrà | — | fet a la #1025 |
-| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | fet a la #1040 (apagat; errors, #1050). Per encendre-ho: P-1210, P-1211, P-1232 i el sí escrit del propietari |
+| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | fet a la #1040 (apagat; errors, #1050). Per encendre-ho: P-1235 i el sí escrit del propietari (la resta, a l'[ENC-064](#enc-064)) |
 | [ENC-053](#enc-053) | PILOT | Millora | Passat el termini legal, destruir l'IBAN i el titular d'un mandat que ja no val | — | fet a la #1041 (apagat; errors, #1050). Per encendre-ho: la confirmació del banc i el sí escrit del propietari |
-| [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — (P-1220 i P-1221, obertes, no l'aturen) | fet a la #1030 (un detall, #1045) |
+| [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — (P-1220 = A; P-1221 = B, a l'[ENC-074](#enc-074)) | fet a la #1030 (un detall, #1045) |
 | [ENC-055](#enc-055) | PILOT | Important | Participants amb AC8, AC17 fora de la matriu i la RN-M03-21 corregida | — | fet a la #1026 |
-| [ENC-056](#enc-056) | PILOT | Millora | Tornar a calcular el cost de material previst d'una activitat | — (P-1231, oberta, no l'atura) | fet a la #1031 (errors, #1037 i #1045) |
+| [ENC-056](#enc-056) | PILOT | Millora | Tornar a calcular el cost de material previst d'una activitat | — (P-1231 = B, a l'[ENC-074](#enc-074)) | fet a la #1031 (errors, #1037 i #1045) |
 | [ENC-057](#enc-057) | PILOT | Important | La web sense codis interns, i amb les fotos del club a la demo | — | fet a la #1027 |
-| [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — (P-1230, per encendre el butlletí) | fet a la #1032 (apagat; un error, #1045) |
+| [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — (P-1230 = B i P-1233 = B, a l'[ENC-066](#enc-066)) | fet a la #1032 (apagat; un error, #1045) |
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | fet a la #1049 |
 | [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 (el text del correu, #1046) |
@@ -110,7 +110,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** (a) a la fitxa d'un pagament pagat, «Torna els diners» (total o parcial, amb motiu), que crida `payments.refunds.refund`; (b) una llista «Devolucions» amb les propostes pendents (`RefundProposal` del 02 i `LicenceRefundProposal` del 06) i les sol·licituds de devolució, amb «Fes la devolució» i «Descarta» (amb motiu, `refunds.discard`).
 - **On:** 05b, 02 i 06; Cobraments → Pagaments (`/gestio/pagaments/`) i una entrada nova «Devolucions» al grup Cobraments; `apps/payments/refunds.py`, `apps/payments/payment_admin_views.py`, `templates/payments/payments.html`.
 - **Criteris d'acceptació:** (1) només el tresorer (B5) veu els botons i la llista; la resta, «no trobat»; (2) la devolució fa un moviment nou a la tresoreria, no en modifica cap; (3) no es pot tornar més del que s'ha pagat; (4) tornar a enviar el formulari no fa una segona devolució (clau única); (5) prova de cap a cap amb el proveïdor de proves: inscripció pagada → cancel·lada → proposta → devolució feta → rebut anul·lat.
-- **Regla o pregunta:** regles de T-M05b-13, T-M02-15 i T-M06-12 i decisió 095 (P-250). Es construeix amb l'opció per defecte que ja té el servei; abans d'encendre-ho a producció cal la resposta de P-229 (correu al pagador i nota al rebut) i P-251 (devolució total d'una quota i el soci). PR `risc:alt` (diners, encara que sigui amb el proveïdor de proves). La devolució tampoc no crida `invoicing.issue_rectification` ([D-47](arees/d-despeses-marge-ajuts.md#d-47)): amb la facturació apagada no cal; si el pla del [09](../planning.md#M09) ho demana en encendre-la, cal connectar-ho.
+- **Regla o pregunta:** regles de T-M05b-13, T-M02-15 i T-M06-12 i decisió 095 (P-250). Es construeix amb l'opció per defecte que ja té el servei; la P-229 (correu al pagador i nota al rebut) i la P-251 (devolució total d'una quota i el soci) ja tenen resposta i són fetes a l'[ENC-070](#enc-070). PR `risc:alt` (diners, encara que sigui amb el proveïdor de proves). La devolució tampoc no crida `invoicing.issue_rectification` ([D-47](arees/d-despeses-marge-ajuts.md#d-47)): amb la facturació apagada no cal; si el pla del [09](../planning.md#M09) ho demana en encendre-la, cal connectar-ho.
 
 <a id="enc-003"></a>
 ## ENC-003 · per a DISSENY · important
@@ -134,7 +134,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** (a) a Participants d'una activitat, la llista d'espera amb la posició, «Mou» (canviar la posició, amb motiu) i «Ofereix la plaça» (amb motiu si se salta l'ordre); (b) a «Les meves activitats», «Accepta la plaça» i «No la vull» per a una plaça oferta: avui el correu `oferta-placa` diu que s'accepta allà i no hi ha cap botó, i la plaça caduca sola ([C-28](arees/c-activitats-llicencies-material.md#c-28)); per a un convidat, ho fa qui té AC5; (c) «Cancel·la en nom del participant» (AC5, amb motiu; [C-31](arees/c-activitats-llicencies-material.md#c-31)).
 - **On:** 02; Activitats → Cursos i sortides → fitxa → Participants (`/gestio/activitats/<id>/participants/`); `apps/activities/waitlist.py` (`move`, `offer_to`), la vista i la plantilla de participants.
 - **Criteris d'acceptació:** (1) només amb AC16 d'edició, i amb l'abast «les seves activitats» només a les seves; (2) cap forat a les posicions; (3) cada moviment al registre amb la posició anterior; (4) amb les inscripcions tancades no es pot oferir cap plaça; (5) e2e a 1280 i 390 px.
-- **Regla o pregunta:** RN-M02-09, AC5 i AC16 ([M02](../planning.md#M02)). Qui rep la sol·licitud de baixa d'un soci a una activitat és la [P-1136](../decisions/pendents.md) (oberta): el punt (c) no en depèn.
+- **Regla o pregunta:** RN-M02-09, AC5 i AC16 ([M02](../planning.md#M02)). Qui rep la sol·licitud de baixa d'un soci a una activitat és la [P-1136](../decisions/pendents.md) (= C, feta a l'[ENC-076](#enc-076)): el punt (c) no en depèn.
 
 <a id="enc-006"></a>
 ## ENC-006 · per a PILOT · important
@@ -232,7 +232,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** corregir un pagament registrat a mà per error ([MAN-18](mancances.md)) anul·lant-lo amb motiu, mai editant-lo: el pagament i el seu ingrés no es modifiquen; la correcció deixa els seus propis moviments i el rebut anul·lat.
 - **On:** 04 i 05b, i el càrrec del 00; Cobraments → Pagaments, a la fitxa d'un pagament registrat a mà (`/gestio/pagaments/`); el registre manual de la P-12 i la correcció de la [045](../decisions/045-correccio-transferencia-conciliada-per-error.md), que resol el mateix cas per a una transferència conciliada.
 - **Criteris d'acceptació:** (1) només qui pot fer el registre manual (M14) veu l'acció, i amb motiu obligatori; (2) cap pagament, ingrés ni rebut no s'edita ni s'esborra: es fan anul·lacions i contramoviments; (3) tot o res; (4) registre d'activitat amb qui, quan, el motiu i el valor anterior; (5) tornar a enviar el formulari no fa una segona correcció; (6) un pagament que no és manual no té l'acció.
-- **Regla o pregunta:** «les correccions són anul·lacions amb motiu» (`CLAUDE.md`). Com queda el càrrec (torna a pendent, opció A, recomanada, o anul·lat, opció B) és la [P-333](../decisions/pendents.md), oberta: es construeix amb l'opció recomanada del [tauler](../decisions/tauler-preguntes.yml) darrere d'un interruptor apagat, que no s'encén a producció sense la resposta del tresorer (D2). PR `risc:alt` (diners). **Fet** a la #953 ([B-56](arees/b-diners.md#b-56)), apagat amb `payments.manual_payment_correction_enabled`. La P-333 ja té resposta (A, decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md)); per encendre'l falta la P-1087: què passa amb la inscripció o la llicència.
+- **Regla o pregunta:** «les correccions són anul·lacions amb motiu» (`CLAUDE.md`). Com queda el càrrec (torna a pendent, opció A, recomanada, o anul·lat, opció B) és la [P-333](../decisions/pendents.md), oberta: es construeix amb l'opció recomanada del [tauler](../decisions/tauler-preguntes.yml) darrere d'un interruptor apagat, que no s'encén a producció sense la resposta del tresorer (D2). PR `risc:alt` (diners). **Fet** a la #953 ([B-56](arees/b-diners.md#b-56)), apagat amb `payments.manual_payment_correction_enabled`. La P-333 ja té resposta (A, decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md)); la P-1087 (què passa amb la inscripció o la llicència) també (A, decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md)), feta a l'[ENC-070](#enc-070). Per encendre'l falta el sí.
 
 <a id="enc-018"></a>
 ## ENC-018 · per a PILOT · important
@@ -336,7 +336,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** les parts de la web que falten ([MAN-34](mancances.md#millora)), en PR petites: (a) el llistat de subscriptors al butlletí i la seva exportació (WP7); (b) canviar l'adreça i el títol d'una pàgina ja creada, amb la redirecció de l'adreça antiga, que el codi ja sap fer ([E-02](arees/e-web.md#e-02)); (c) els blocs que no es pinten: «Fitxer» i «Secció»; (d) un avís si falla una publicació programada ([E-16](arees/e-web.md#e-16)).
 - **On:** 07; `apps/website/` (subscripcions, pàgines, `render.NOT_YET`, `run_scheduled_actions`) i `apps/core/notices.py` per a (d). Les entrades del menú són de DISSENY.
 - **Criteris d'acceptació:** (1) (a) només amb WP7, amb cada exportació al registre d'activitat, protegida contra fórmules i sense cap dada que no calgui per al butlletí; (2) (b) amb els permisos de les pàgines que diu la matriu (WP1a i WP1b), l'adreça antiga porta a la nova i no se'n pot repetir cap; (3) (c) cap bloc que es pugui afegir deixa de sortir a la web, i mentre no es pugui pintar no es pot afegir; (4) (d) avisa a la safata qui la va programar, amb el motiu; (5) cap interruptor de la web no s'encén; (6) e2e a 1280 i 390 px.
-- **Regla o pregunta:** regles del [07](../planning.md#M07-7-regles). Fora d'aquest encàrrec: la importació de Brevo (P-42) i pujar PDF (P-691). El bloc «Secció» espera la P-682: mentrestant, l'opció per defecte. PR `risc:alt` la (a) (dades personals); la resta, `risc:mitja`. **Fet:** (d) a la #971, un avís a la safata de qui l'havia programat ([E-16](arees/e-web.md#e-16)); (b) a la #972 ([E-46](arees/e-web.md#e-46)); (c) a la #973, «Fitxer» ja es pinta amb l'interruptor encès i «Bloc nou» només ofereix el que sortiria a la web ([E-25](arees/e-web.md#e-25), [E-09](arees/e-web.md#e-09)); (a) a la #974 ([E-47](arees/e-web.md#e-47)). «Secció» continua sense poder-se afegir (P-682). El que queda és a MAN-34.
+- **Regla o pregunta:** regles del [07](../planning.md#M07-7-regles). Fora d'aquest encàrrec: la importació de Brevo (P-42) i pujar PDF (P-691). El bloc «Secció» espera la P-682: mentrestant, l'opció per defecte. PR `risc:alt` la (a) (dades personals); la resta, `risc:mitja`. **Fet:** (d) a la #971, un avís a la safata de qui l'havia programat ([E-16](arees/e-web.md#e-16)); (b) a la #972 ([E-46](arees/e-web.md#e-46)); (c) a la #973, «Fitxer» ja es pinta amb l'interruptor encès i «Bloc nou» només ofereix el que sortiria a la web ([E-25](arees/e-web.md#e-25), [E-09](arees/e-web.md#e-09)); (a) a la #974 ([E-47](arees/e-web.md#e-47)). «Secció» continua sense poder-se afegir (P-682 = A, decisió 131), i els PDF es netegen des de l'[ENC-065](#enc-065) (P-691 = A). El que queda és a MAN-34.
 
 <a id="enc-031"></a>
 ## ENC-031 · per a PILOT · millora
@@ -512,7 +512,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** Sis anys després de l'última despesa o factura, el nom i el NIF d'un proveïdor o client que sigui una persona passen a ser una referència.
 - **On:** 09; `apps/expenses` i `apps/invoicing`, tasca periòdica.
 - **Criteris d'acceptació:** (1) interruptor apagat; (2) cap import, data ni número no canvia; (3) si no se sap que és una persona, no es toca; (4) repetir-ho no fa res més.
-- **Regla o pregunta:** P-1075 = A i RN-M09-31. No s'encén a producció sense el sí escrit del propietari. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1040 ([D-53](arees/d-despeses-marge-ajuts.md#d-53)), apagat, amb errors corregits a la #1050. Encendre-la a producció demana el sí escrit del propietari (H8 de la [checklist](../checklist-produccio.md)) i les respostes a la P-1210 (el registre d'activitat), la P-1211 (els documents) i la P-1232 (la despesa d'un ajut).
+- **Regla o pregunta:** P-1075 = A i RN-M09-31. No s'encén a producció sense el sí escrit del propietari. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1040 ([D-53](arees/d-despeses-marge-ajuts.md#d-53)), apagat, amb errors corregits a la #1050. Encendre-la a producció demana el sí escrit del propietari (H8 de la [checklist](../checklist-produccio.md)) i la resposta a la P-1235; la P-1210 (el registre d'activitat), la P-1211 (els documents) i la P-1232 (la despesa d'un ajut) són fetes a l'[ENC-064](#enc-064).
 
 <a id="enc-053"></a>
 ## ENC-053 · per a PILOT · millora
@@ -528,7 +528,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** Que un menor de 14 a 17 anys, o un soci de menys de 14, surti a «Participants» amb «Falta l'autorització» fins que el taulell o el responsable registra que la té.
 - **On:** 02; Participants i Passar llista.
 - **Criteris d'acceptació:** (1) qui i quan, sense cap document; (2) sense ella no es pot marcar com a assistent, tampoc sense connexió; (3) qui no pot veure l'edat, no la veu; (4) exportació i esborrat RGPD.
-- **Regla o pregunta:** P-1053 = B i [protocol de menors](../protocols/proteccio-de-menors.md), §6. PR `risc:alt` (menors i RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1030 ([C-97](arees/c-activitats-llicencies-material.md#c-97)); a la #1045, la marca surt també a «Pendents de pagament». Obertes, sense aturar res: P-1220 (a quines activitats) i P-1221 (desfer-la).
+- **Regla o pregunta:** P-1053 = B i [protocol de menors](../protocols/proteccio-de-menors.md), §6. PR `risc:alt` (menors i RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1030 ([C-97](arees/c-activitats-llicencies-material.md#c-97)); a la #1045, la marca surt també a «Pendents de pagament». Després, P-1220 = A (a totes les activitats) i P-1221 = B (es pot desfer: [ENC-074](#enc-074)).
 
 <a id="enc-055"></a>
 ## ENC-055 · per a PILOT · important
@@ -544,7 +544,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** Que la fitxa de l'activitat avisi que el material típic ha canviat i porti un botó per tornar a calcular el cost previst.
 - **On:** 02 i 03; fitxa de l'activitat.
 - **Criteris d'acceptació:** (1) el cost no canvia sol; (2) el botó, només amb AC23, amb confirmació i registre; (3) corregir-lo a mà també treu l'avís.
-- **Regla o pregunta:** P-1072 = C, RN-M02-43 i RN-M03-25. Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1031 ([C-15](arees/c-activitats-llicencies-material.md#c-15)); a la #1037, la còpia d'una activitat surt amb el cost calculat, i a la #1045, l'avís surt també en canviar el tipus d'una sortida. Les dates i el lloc són la P-1231.
+- **Regla o pregunta:** P-1072 = C, RN-M02-43 i RN-M03-25. Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1031 ([C-15](arees/c-activitats-llicencies-material.md#c-15)); a la #1037, la còpia d'una activitat surt amb el cost calculat, i a la #1045, l'avís surt també en canviar el tipus d'una sortida. Les dates i el lloc (P-1231 = B), a l'[ENC-074](#enc-074).
 
 <a id="enc-057"></a>
 ## ENC-057 · per a PILOT · important
@@ -560,7 +560,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** Que qui escriu el butlletí marqui a quines preferències arriba, i que la casella «No vull rebre informació d'activitats» també l'aturi.
 - **On:** 07, 02 i 06; Butlletí i formularis d'inscripció i de llicència.
 - **Criteris d'acceptació:** (1) qui no n'ha triat cap el rep sempre; (2) la casella val com una baixa; (3) el butlletí continua apagat.
-- **Regla o pregunta:** P-1073 i P-1076 = A, i RN-M07-06. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1032 ([E-40](arees/e-web.md#e-40), [E-41](arees/e-web.md#e-41)); a la #1045, el «no» d'un menor de 14 anys es desa per al representant. Abans d'encendre el butlletí, la P-1230; la P-1233 (una preferència que canvia de nom) no bloqueja res.
+- **Regla o pregunta:** P-1073 i P-1076 = A, i RN-M07-06. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1032 ([E-40](arees/e-web.md#e-40), [E-41](arees/e-web.md#e-41)); a la #1045, el «no» d'un menor de 14 anys es desa per al representant. La P-1230 i la P-1233 (= B) són fetes a l'[ENC-066](#enc-066).
 
 <a id="enc-059"></a>
 ## ENC-059 · per a PILOT · millora
