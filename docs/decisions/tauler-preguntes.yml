@@ -250,6 +250,17 @@ opcions:
       Dona temps de canviar de targeta o de manera de pagar, i encara cap a la finestra de 7 dies
       en què es cobra una quota vençuda. Es pot canviar des d'«Ajustos» quan es vulgui.
     data: 2026-12-23
+  P-1247:
+    opcions:
+      A: "Sí: les de qualsevol departament que ja tingui un ingrés d'aquell ajut."
+      B: "No, com ara: només les del departament de la sol·licitud."
+      C: "Una sol·licitud per a cada departament."
+      D: "Sí, les de qualsevol departament, amb un motiu escrit."
+    recomanada: A
+    perque: >-
+      Si l'organisme dona diners per a dos departaments, també vol veure les despeses de tots dos.
+      Lligar-ho a l'ingrés evita justificar despeses que no tenen res a veure amb l'ajut.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:
