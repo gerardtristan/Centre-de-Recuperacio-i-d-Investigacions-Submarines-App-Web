@@ -108,6 +108,29 @@ opcions:
       activar-la una sola vegada a mà és segur i manté la garantia a la base de dades (RN-M03-02),
       que C perdria si mai hi ha un altre camí d'escriptura.
     data: 2026-11-21
+  P-1234:
+    opcions:
+      A: "Es queden bloquejats amb el registre econòmic (com s'ha fet)."
+      B: "Se substitueixen per la referència el mateix dia de l'esborrat."
+      C: "Se substitueixen quan venç el termini legal, alhora que es destrueix la identitat bloquejada."
+      D: "Una altra opció: la dius tu."
+    recomanada: C
+    perque: >-
+      Mentre dura el termini legal, el motiu pot caldre per explicar un import; després ja no hi ha
+      cap raó per conservar un text que pot dir coses de la persona.
+    data: 2026-12-23
+  P-1235:
+    opcions:
+      A: "Passats els sis anys, es buida el concepte de totes les línies i el pagador passa a una referència. Queden la data, l'import, el saldo i una empremta per detectar línies repetides."
+      B: "Només a les línies casades amb un pagament a un tercer ja destruït; el pagador es queda."
+      C: "Es queden com ara, i l'interruptor de les destruccions no s'encén."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      En un text lliure no se sap quin tros és un nom: triar línies en deixaria. Passat el termini, la
+      data, l'import i el saldo són prou per entendre el moviment.
+    data: 2026-12-23
+
 noves:
   P-444:
     opcions:
