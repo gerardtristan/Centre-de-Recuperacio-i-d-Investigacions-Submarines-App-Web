@@ -1097,7 +1097,7 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 - Conciliació bancària: feta fins al 30/11/2026. Al desembre, 6 moviments del banc sense casar, dos dels quals no tenen cap parella: comissió bancària de 4,50 € i transferència de 38,00 € amb el concepte «sortida ullastres».
 
 ## 14. Web, notícies, butlletí, missatges i avisos
-Les pàgines publicades, el menú i les fotos, com fa ara `apps/website/demo_data.py`. A més:
+Les pàgines publicades, el menú i les fotos, com fa ara `apps/website/demo_data.py`, amb les fotos enceses (només les del repositori; P-1130 B, decisió 130). A més:
 
 ### 14.1 Notícies
 | Data | Títol | Text | Imatge | Estat |
