@@ -82,6 +82,10 @@ if (-not (Test-Path (Join-Path $Local 'secrets.env'))) {
     Desa 'secrets.env' $linies
 }
 $Secrets = Llegeix 'secrets.env'
+# La càrrega d'un any hi desa factures xifrades: sense la clau, l'aplicació no arrencaria.
+if (-not $Secrets['FILE_ENCRYPTION_KEYS']) {
+    Atura 'Aquest portàtil no té la clau FILE_ENCRYPTION_KEYS a local\secrets.env. Com s''hi posa: guia, apartat «Si alguna cosa no va».'
+}
 if (-not (Test-Path (Join-Path $Local 'acces.caddy'))) {
     $resum = & docker run --rm $CaddyImage caddy hash-password --plaintext $Secrets['ACCES_CONTRASENYA']
     if ($LASTEXITCODE -ne 0 -or -not $resum) { Atura 'No s''ha pogut preparar la contrasenya del davant.' }
@@ -155,10 +159,10 @@ Desa 'adreca.env' $Adreces
 Pas 'Arrencant el servidor de proves'
 Compose @Perfil up -d
 
-Pas 'Esperant que l''aplicació respongui (la primera vegada carrega un any de dades inventades)'
+Pas 'Esperant que l''aplicació respongui (la primera vegada carrega un any de dades inventades: uns minuts, i fins a un quart en un portàtil lent)'
 $credencial = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("proves:$($Secrets['ACCES_CONTRASENYA'])"))
 $llesta = $false
-for ($i = 0; $i -lt 100 -and -not $llesta; $i++) {
+for ($i = 0; $i -lt 300 -and -not $llesta; $i++) {
     try {
         $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri 'http://localhost:8080/salut/' -ErrorAction Stop `
             -Headers @{ Authorization = "Basic $credencial" }
