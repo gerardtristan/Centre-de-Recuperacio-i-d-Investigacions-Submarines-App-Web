@@ -43,6 +43,16 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-031](#enc-031) | PILOT | Millora | Qui pot obrir les pantalles en construcció | — | fet a la #952 |
 | [ENC-032](#enc-032) | PILOT | Millora | Permisos sense funció i esdeveniments sense receptor (sense canviar la matriu) | P-1080 (AC8), P-1081 (AC17) i P-1082 (esdeveniments), per a la resta | en part: (a) #975 · (b) #976 · (c) #977 · (d) #978 |
 | [ENC-033](#enc-033) | PILOT | Millora | Tornar a demanar cada dia les factures fallides | — (la facturació continua apagada: P-02 i P-47) | fet a la #966 |
+| [ENC-034](#enc-034) | PILOT | Millora | Carregar l'inventari del club des d'un fitxer, i poder-ho desfer | — | fet: (a) #982 i #983 · (b) #989 |
+| [ENC-035](#enc-035) | PILOT | Millora | Avisos de marge baix i d'ajuts, a la safata | — | fet: (a) #984 · (b) #985 |
+| [ENC-036](#enc-036) | PILOT | Millora | Material típic d'una activitat concreta | — (P-1072, amb l'opció per defecte) | fet a la #986 |
+| [ENC-037](#enc-037) | PILOT | Millora | Avís si la justificació d'un ajut no porta cap despesa | — (P-1084, amb l'opció per defecte) | fet a la #987 |
+| [ENC-038](#enc-038) | PILOT | Millora | Noms en català al registre d'activitat i textos petits | — | fet a la #988 |
+| [ENC-039](#enc-039) | PILOT | Millora | Pantalla dels tipus de material | — (P-1085, amb l'opció per defecte) | fet a la #990 |
+| [ENC-040](#enc-040) | PILOT | Millora | Butlletí: el consentiment retirat, el canvi de correu i la preferència | P-1073 i P-1076, per a la resta i per encendre'l | en part: (a) #991 · (b) #992 |
+| [ENC-041](#enc-041) | PILOT | Millora | Passat el termini legal, destruir el PDF de les factures d'una persona esborrada | P-1074 (per encendre-ho) i P-1075 | fet a la #993 (apagat) |
+| [ENC-042](#enc-042) | PILOT | Millora | Quant de temps es guarden el titular i l'IBAN d'un mandat que ja no val | P-1077 (per construir-ho) | en part a la #994 (només la pregunta) |
+| [ENC-043](#enc-043) | PILOT | Millora | Retirar el consentiment d'imatges des de la fitxa del soci | — | fet a la #995 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -74,7 +84,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** el servei d'avisos dins l'app (un avís per compte, llegit o no) i connectar-hi els quatre que l'esperen: l'avís de renovació de la quota (T-M01-43c), el de la campanya de mandats en fixar la remesa (T-M05a-13e), els avisos d'activitats (T-M02-21) i el de revisions de material (T-M03-14).
 - **On:** 00 (servei comú) i 01, 05a, 02 i 03; les plantilles de l'ENC-003.
 - **Criteris d'acceptació:** cada avís arriba només al compte que toca; marcar-lo com a llegit no l'esborra; un compte desactivat o anonimitzat no en rep; el correu continua com ara.
-- **Regla o pregunta:** P-1200 = A (19/12/2026) i el disseny de l'ENC-003, fet a la #885: el servei segueix el §6.36 del [sistema de disseny](../design-system.md) i les dues pantalles en construcció (`/en-construccio/safata-avisos/` i `safata-avisos-admin`, [F-34](arees/f-dashboard-configuracio.md#f-34)). Ja no espera cap pregunta. Toca `apps/core` (una migració): cal agafar el torn del nucli. PR `risc:alt` (migració). **Fet** a la #921 (el servei i les dues safates; [A-89](arees/a-base-socis.md#a-89)), la #922 (menú, DISSENY) i la #923 (els quatre avisos). Els que encara no hi arriben: [ENC-026](#enc-026) i MAN-47.
+- **Regla o pregunta:** P-1200 = A (19/12/2026) i el disseny de l'ENC-003, fet a la #885: el servei segueix el §6.36 del [sistema de disseny](../design-system.md) i les dues pantalles en construcció (`/en-construccio/safata-avisos/` i `safata-avisos-admin`, [F-34](arees/f-dashboard-configuracio.md#f-34)). Ja no espera cap pregunta. Toca `apps/core` (una migració): cal agafar el torn del nucli. PR `risc:alt` (migració). **Fet** a la #921 (el servei i les dues safates; [A-89](arees/a-base-socis.md#a-89)), la #922 (menú, DISSENY) i la #923 (els quatre avisos). Els que no hi arribaven: [ENC-026](#enc-026) i [ENC-035](#enc-035), tots dos fets.
 
 <a id="enc-005"></a>
 ## ENC-005 · per a PILOT · important
@@ -220,7 +230,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** les dues pantalles del 03 que falten perquè el material dels participants (ENC-006) funcioni de cap a cap ([MAN-44](mancances.md)): (a) a cada centre de busseig, editar-lo, desactivar-lo i les tarifes de lloguer per tipus de material (cost, preu de soci i de no soci, des de, retirar-la amb nota; [C-07](arees/c-activitats-llicencies-material.md#c-07)); (b) les plantilles de material típic per fitxa del catàleg o tipus de sortida (tipus i quantitat; [C-80](arees/c-activitats-llicencies-material.md#c-80)), perquè el bloc «Material» de la inscripció ([C-81](arees/c-activitats-llicencies-material.md#c-81)) surti.
 - **On:** 03; Material (`/gestio/material/…`); `apps/equipment/centres.py` (centres i tarifes amb versions), `apps/equipment/typical.py` (`set_template_line`), `views.py`, `admin_urls.py`; l'entrada del menú, a `apps/accounts/navigation.py` (avisar DISSENY, i la P-1127 si el grup Material creix).
 - **Criteris d'acceptació:** (1) les tarifes, amb MT8 d'edició (el Responsable de cursos, només veure); les plantilles, amb MT5; sense, «no trobat»; (2) una tarifa nova és una versió amb data d'entrada en vigor, registre i l'avís de canvi de diners al tresorer (regla «Valors i llistes de negoci»); cap preu escrit al codi; (3) amb una tarifa vigent, «llogat a un centre» s'assigna a Material dels participants i la línia surt a la llista de lloguer (prova de cap a cap); (4) amb una plantilla, el bloc «Material» surt a la inscripció d'una activitat nova; (5) e2e a 1280 i 390 px.
-- **Regla o pregunta:** regles del [03](../planning.md#M03) (T-M03-05 i T-M03-06). Cap pregunta. El càrrec del lloguer al participant continua apagat (P-531). PR `risc:alt` la de les tarifes (diners). **Fet** a la #928 (a) i la #930 (b). La llista de material típic d'una activitat concreta no hi entrava (MAN-46).
+- **Regla o pregunta:** regles del [03](../planning.md#M03) (T-M03-05 i T-M03-06). Cap pregunta. El càrrec del lloguer al participant continua apagat (P-531). PR `risc:alt` la de les tarifes (diners). **Fet** a la #928 (a) i la #930 (b). La llista de material típic d'una activitat concreta no hi entrava: és l'[ENC-036](#enc-036).
 
 <a id="enc-023"></a>
 ## ENC-023 · per a PILOT · important
@@ -252,7 +262,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** fer arribar tres avisos que avui no arriben ([MAN-37](mancances.md#millora)), amb la safata que ja existeix ([A-89](arees/a-base-socis.md#a-89)): (a) el titular d'una homologació, quan es tramita, es fa o es rebutja ([C-46](arees/c-activitats-llicencies-material.md#c-46)); (b) les persones amb compte, quan es publica una versió nova d'un text legal que els afecta ([F-21](arees/f-dashboard-configuracio.md#f-21)); (c) el tresorer i la junta, quan canvia un valor de diners, també sense correu de notificació ([F-15](arees/f-dashboard-configuracio.md#f-15)).
 - **On:** 02 i 00; `apps/activities/filings.py`, `apps/core/consents.py`, `apps/core/business_settings.py` (`notify_money_change`) i `apps/core/notices.py` (`create`, `create_for_person`).
 - **Criteris d'acceptació:** (1) cada avís arriba només al compte que toca i porta a una pantalla que pot obrir; (2) l'avís de l'homologació no diu el motiu del rebuig ni cap dada d'una altra persona; (3) publicar un text legal no fa tornar a acceptar res; (4) els correus que ja s'envien no canvien; (5) un compte desactivat no rep res; (6) proves de cada cas.
-- **Regla o pregunta:** P-1200 = A i [sistema de disseny](../design-system.md), §6.36. Qui és «la junta» a l'avís de diners continua sent la S-AJ-02 [A validar]: es fa servir la mateixa llista que el correu. A qui s'avisa d'un text legal nou no ho diu el pla: una opció per defecte i la pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:mitja`. Els avisos de marge baix i d'ajuts (MAN-47) no hi entren. **Fet** a la #951: qui rep l'avís d'un text legal és la P-1070, i la junta sense compte d'administrador, la P-1071, totes dues obertes amb l'opció per defecte construïda. La #951 no toca la S-AJ-02.
+- **Regla o pregunta:** P-1200 = A i [sistema de disseny](../design-system.md), §6.36. Qui és «la junta» a l'avís de diners continua sent la S-AJ-02 [A validar]: es fa servir la mateixa llista que el correu. A qui s'avisa d'un text legal nou no ho diu el pla: una opció per defecte i la pregunta al [tauler](../decisions/tauler-preguntes.yml) (D2). PR `risc:mitja`. Els avisos de marge baix i d'ajuts (MAN-47) no hi entren: són a l'[ENC-035](#enc-035). **Fet** a la #951: qui rep l'avís d'un text legal és la P-1070, i la junta sense compte d'administrador, la P-1071, totes dues obertes amb l'opció per defecte construïda. La #951 no toca la S-AJ-02.
 
 <a id="enc-027"></a>
 ## ENC-027 · per a PILOT · millora
@@ -300,7 +310,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** revisar els permisos que no governen cap funció i els esdeveniments que ningú no escolta ([MAN-36](mancances.md#millora)), i fer **només el que no canvia la matriu de permisos**: (a) connectar o treure els esdeveniments `enrolment.cancelled`, `activity.cancelled` i `activity_done`, amb els comentaris que en parlen; (b) fer servir un permís que ja té la regla o la tasca escrita al pla (per exemple, LC10, que té el servei fet; el registre d'activitat dels ajuts, AJ11; el lloguer puntual, MT6b, T-M03-23). Treure, ajuntar o reassignar un permís (B7, AC8, AC17, MT13 i els que quedin) és una pregunta per a la junta, no feina d'aquest encàrrec. DB2 es queda: el pla el reserva (RN-M08-06).
 - **On:** 02, 03, 05b, 06, 09 i 00; `apps/core/events.py`, `apps/activities/extensions.py`, `apps/core/permission_catalog.py` (només comentaris).
 - **Criteris d'acceptació:** (1) una taula a la PR amb cada permís i cada esdeveniment, què en diu el pla i què se n'ha fet; (2) cap fila de la matriu ni cap permís inicial no canvia (la prova de la matriu passa igual); (3) cap esdeveniment sense receptor queda documentat com si en tingués; (4) una prova per a cada funció nova; (5) la pregunta per a la junta, amb opcions A a D i recomanació, al [tauler](../decisions/tauler-preguntes.yml) i a [pendents](../decisions/pendents.md).
-- **Regla o pregunta:** [matriu](../planning.md#rols-i-permisos-059-matriu) i decisió 059. La pregunta per a la junta, l'ha d'obrir qui faci l'encàrrec. PR `risc:mitja`; `risc:alt` si toca diners o permisos. **En part:** (a) a la #975, repàs dels altres llocs on passava el mateix (una llicència amb el càrrec anul·lat, l'avís del lloguer, el doble clic a «Altres ingressos») i dels comentaris dels avisos per correu; (b) a la #976, LC10 i MT6b; (c) a la #977, AJ11 i el C5 de la junta; (d) a la #978, B7 ([B-57](arees/b-diners.md#b-57)). Les preguntes: AC8 (P-1080), AC17 (P-1081), els esdeveniments de cancel·lació (P-1082) i els documents que obre la junta (P-1083). **Queda** el criteri (3): `apps/activities/cancellation.py` encara diu que el 03 i el 09 escolten els dos esdeveniments de cancel·lació, i `apps/activities/extensions.py`, que `activity_done` s'enviarà, sense dir que ningú no l'escolta; i MT13 (la càrrega inicial de l'inventari, T-M03-17), que no té ni funció ni pregunta.
+- **Regla o pregunta:** [matriu](../planning.md#rols-i-permisos-059-matriu) i decisió 059. La pregunta per a la junta, l'ha d'obrir qui faci l'encàrrec. PR `risc:mitja`; `risc:alt` si toca diners o permisos. **En part:** (a) a la #975, repàs dels altres llocs on passava el mateix (una llicència amb el càrrec anul·lat, l'avís del lloguer, el doble clic a «Altres ingressos») i dels comentaris dels avisos per correu; (b) a la #976, LC10 i MT6b; (c) a la #977, AJ11 i el C5 de la junta; (d) a la #978, B7 ([B-57](arees/b-diners.md#b-57)). Les preguntes: AC8 (P-1080), AC17 (P-1081), els esdeveniments de cancel·lació (P-1082) i els documents que obre la junta (P-1083). **Queda** el criteri (3): `apps/activities/cancellation.py` encara diu que el 03 i el 09 escolten els dos esdeveniments de cancel·lació, i `apps/activities/extensions.py`, que `activity_done` s'enviarà, sense dir que ningú no l'escolta. L'MT13 (la càrrega inicial de l'inventari, T-M03-17) ja té funció des de la #982 ([ENC-034](#enc-034)).
 
 <a id="enc-033"></a>
 ## ENC-033 · per a PILOT · millora
@@ -309,3 +319,83 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09; `apps/invoicing/` (`tasks.py` i `services.py`) i les pantalles «Factura manual» i «Rectificatives».
 - **Criteris d'acceptació:** (1) amb la facturació apagada, la tasca no fa res; (2) una factura que falla no atura les altres; (3) quan la factura surt, la persona ja es pot esborrar; (4) tornar a enviar el formulari no fa una segona factura; (5) si el servei falla, la pantalla ho diu; (6) una prova per a cada cas.
 - **Regla o pregunta:** P-1046 = A (decisió 128) i regles del [09](../planning.md#M09-7-regles). Cap pregunta. PR `risc:alt` (facturació i una migració). **Fet** a la #966. La facturació continua apagada (P-02 i P-47); abans de connectar un servei real (P-293), cada petició ha de portar una clau perquè un segon intent no faci una altra factura.
+
+<a id="enc-034"></a>
+## ENC-034 · per a PILOT · millora
+
+- **Què cal fer:** la càrrega inicial de l'inventari (T-M03-17; el permís MT13 no governava res, [MAN-36](mancances.md#millora)): (a) pujar un full de càlcul, veure què entrarà i confirmar-ho; (b) desfer una càrrega.
+- **On:** 03; Material → Inventari → «Carrega l'inventari des d'un fitxer» (`/gestio/material/inventari/carrega/`); `apps/equipment/imports.py` i `views_imports.py`.
+- **Criteris d'acceptació:** (1) la previsualització no escriu cap peça i diu l'error de cada fila; (2) confirmar és tot o res; una peça que ja hi és no canvia i un tipus que no existeix és un error; (3) el mateix contingut no es carrega dues vegades; (4) desfer demana motiu i només es pot si cap peça no s'ha assignat, revisat ni canviat; (5) només amb MT13; (6) tot queda al registre d'activitat; (7) dades inventades.
+- **Regla o pregunta:** P-M03-G i CA-M03-17 ([M03](../planning.md#M03)). Cap pregunta. PR `risc:alt` (importació i migració). **Fet:** (a) a la #982 (el servei) i la #983 (la pantalla); (b) a la #989 ([C-95](arees/c-activitats-llicencies-material.md#c-95)). La T-M03-17 queda completa.
+
+<a id="enc-035"></a>
+## ENC-035 · per a PILOT · millora
+
+- **Què cal fer:** que l'avís de marge baix i els dels ajuts arribin també a la safata, a més del correu ([MAN-47](mancances.md#resoltes)): (a) el marge baix ([D-12](arees/d-despeses-marge-ajuts.md#d-12)) i els terminis ([D-43](arees/d-despeses-marge-ajuts.md#d-43)); (b) els del paquet de justificació ([D-36](arees/d-despeses-marge-ajuts.md#d-36) i [D-44](arees/d-despeses-marge-ajuts.md#d-44)).
+- **On:** 09; `apps/margins/alerts.py`, `apps/grants/reminders.py` i `package.py`, amb el servei d'avisos de la 00 ([A-89](arees/a-base-socis.md#a-89)).
+- **Criteris d'acceptació:** (1) els reben els mateixos comptes que el correu, també sense correu de notificació; (2) l'enllaç només hi és si el compte pot obrir la pantalla; (3) cap avís no es repeteix; (4) els correus no canvien; (5) una prova per a cada avís.
+- **Regla o pregunta:** RN-M09-14, RN-M09A-04 i RN-M09A-18 ([M09](../planning.md#M09)). Cap pregunta. PR `risc:alt`. **Fet:** (a) a la #984 i (b) a la #985. El correu d'una despesa anul·lada d'un paquet enviat encara no en diu l'import, que RN-M09A-18 demana; l'avís de la safata, sí.
+
+<a id="enc-036"></a>
+## ENC-036 · per a PILOT · millora
+
+- **Què cal fer:** veure i canviar la llista de material típic d'una activitat concreta ([C-80](arees/c-activitats-llicencies-material.md#c-80), [MAN-46](mancances.md#resoltes)). El servei ja existia.
+- **On:** 03 i 02; el botó «Material típic» de la fitxa de l'activitat i la taula «Properes activitats» de «Material típic»; `apps/equipment/typical.py`.
+- **Criteris d'acceptació:** (1) només amb MT5; (2) sense llista pròpia, la pantalla ensenya la plantilla i en desar-la es copia; (3) una activitat feta o cancel·lada només es consulta; (4) no canvia les inscripcions fetes, el material assignat ni cap càrrec; (5) queda al registre; (6) e2e a 1280 i 390 px.
+- **Regla o pregunta:** RN-M03-17 ([M03](../planning.md#M03)). Si s'ha de tornar a calcular el cost previst és la P-1072 (reversible): per defecte, no canvia. PR `risc:mitja`. **Fet** a la #986.
+
+<a id="enc-037"></a>
+## ENC-037 · per a PILOT · millora
+
+- **Què cal fer:** que un ajut no es pugui marcar «justificat» amb un paquet sense cap despesa sense que ningú se n'adoni ([D-36](arees/d-despeses-marge-ajuts.md#d-36), [D-37](arees/d-despeses-marge-ajuts.md#d-37), [MAN-49](mancances.md#resoltes)).
+- **On:** 09; «Justificació de l'ajut»; `apps/grants/package.py` i `views.py`.
+- **Criteris d'acceptació:** (1) un avís i una casella obligatòria abans de generar-lo i abans d'enviar-lo, també si totes les despeses han quedat excloses; (2) el servidor ho torna a comprovar; (3) la confirmació queda al registre d'activitat; (4) un paquet amb despeses funciona com ara.
+- **Regla o pregunta:** el pla no diu res d'un paquet buit: P-1084 (reversible), per defecte no es prohibeix. PR `risc:alt`. **Fet** a la #987.
+
+<a id="enc-038"></a>
+## ENC-038 · per a PILOT · millora
+
+- **Què cal fer:** petits arranjaments de text trobats a les revisions: els valors del registre d'activitat, amb el nom en català ([A-22](arees/a-base-socis.md#a-22), [MAN-56](mancances.md#millora)); el nom de l'ajust al correu d'un canvi de diners ([F-15](arees/f-dashboard-configuracio.md#f-15)); «Torna als pagaments» ([B-33](arees/b-diners.md#b-33), [B-56](arees/b-diners.md#b-56)); el grup del menú a «Altres ingressos»; i avisos més clars sobre els ajuts en aprovar un esborrat ([A-25](arees/a-base-socis.md#a-25)).
+- **On:** 00, 05b i 09; `apps/core/views/audit.py`, `apps/core/business_settings.py`, `apps/grants/privacy.py` i les plantilles.
+- **Criteris d'acceptació:** (1) un estat, un rol o un consentiment surt amb el nom que ja té al codi; (2) cap permís ni cap dada no canvia; (3) una prova per a cada cas.
+- **Regla o pregunta:** cap pregunta. PR `risc:mitja`. **Fet** a la #988. El que queda del registre (les accions sense text, la columna «Camp» i els imports) és a MAN-56 i el fa l'ENC-046, en marxa.
+
+<a id="enc-039"></a>
+## ENC-039 · per a PILOT · millora
+
+- **Què cal fer:** la pantalla dels tipus de material ([C-96](arees/c-activitats-llicencies-material.md#c-96), [MAN-54](mancances.md#resoltes)): afegir-ne, canviar-los i desactivar-los.
+- **On:** 03; Material → Inventari → «Tipus de material» (`/gestio/material/tipus/`); `apps/equipment/`.
+- **Criteris d'acceptació:** (1) l'editen els qui tenen MT8 d'edició i el Responsable de cursos només el veu; la matriu no canvia; (2) el nom és únic, sense distingir majúscules ni accents; (3) un tipus no s'esborra mai; (4) la mida d'un tipus en ús no canvia; (5) queda al registre.
+- **Regla o pregunta:** T-M03-02 i VC-27 ([M03](../planning.md#M03)); regla «Valors i llistes de negoci» de `CLAUDE.md`. Què passa amb un tipus desactivat a les inscripcions noves és la P-1085 (reversible): per defecte, no es demana. PR `risc:mitja`. **Fet** a la #990. Dos detalls sense encàrrec: a «Material típic» un tipus desactivat surt sense cap marca, i el nom de l'MT8 a la matriu només parla de centres i tarifes.
+
+<a id="enc-040"></a>
+## ENC-040 · per a PILOT · millora
+
+- **Què cal fer:** que el butlletí faci cas del que diu la persona ([MAN-50](mancances.md#millora)): (a) retirar el consentiment al perfil atura el butlletí ([A-31](arees/a-base-socis.md#a-31)); (b) la subscripció segueix el correu d'entrada quan canvia ([A-11](arees/a-base-socis.md#a-11), [E-36](arees/e-web.md#e-36)); i què se'n fa de la preferència que tria el subscriptor ([E-35](arees/e-web.md#e-35), [E-40](arees/e-web.md#e-40)).
+- **On:** 07, 01 i 00; `apps/website/newsletter.py`, `apps/members/views/personal.py` i `apps/accounts/email_links.py`.
+- **Criteris d'acceptació:** (1) l'efecte de retirar-lo és immediat, també en un enviament que ja és a la cua; (2) la subscripció només es mou amb el consentiment de la mateixa persona, i un «no» posterior de l'adreça nova mana; (3) els enllaços de baixa ja enviats continuen valent; (4) `website.newsletter_enabled` continua apagat; (5) proves amb dades inventades.
+- **Regla o pregunta:** CA-17.3 de la [spec 00](../../specs/00-base-comuna/spec.md) i decisió [122](../decisions/122-retirada-del-butlleti-posterior-a-la-sollicitud.md). PR `risc:alt` (RGPD). **En part:** (a) a la #991 i (b) a la #992. **Queda** la preferència (P-1073) i si qui marca «No vull rebre informació d'activitats» ha de continuar rebent-lo (P-1076): totes dues irreversibles, obertes, i s'han de respondre abans d'encendre el butlletí.
+
+<a id="enc-041"></a>
+## ENC-041 · per a PILOT · millora
+
+- **Què cal fer:** destruir, passat el termini legal, el PDF de les factures d'una persona esborrada, que porta el nom i el document ([A-29](arees/a-base-socis.md#a-29), [D-51](arees/d-despeses-marge-ajuts.md#d-51), [MAN-55](mancances.md#millora)), i que el termini compti també l'última factura.
+- **On:** 00 i facturació; `apps/core/locked_data.py` (la mateixa tasca diària) i `apps/invoicing/`; variable `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED`.
+- **Criteris d'acceptació:** (1) apagat, no es destrueix res; (2) encès, només el PDF de persones esborrades amb el termini vençut i la identitat ja destruïda; (3) la factura conserva el número, els imports i les dates; (4) queda al registre, sense cap nom; (5) una factura posterior allarga el termini; (6) proves amb dades inventades.
+- **Regla o pregunta:** decisions 028 i 058 (punt 7) i T-M09-29 ([M09](../planning.md#M09)). PR `risc:alt` (RGPD). **Fet** a la #993, apagat fins que el propietari respongui la P-1074 (irreversible). La T-M09-29 queda feta en part: el nom i el NIF que no són de cap persona de la plataforma esperen la P-1075 ([MAN-58](mancances.md#important)).
+
+<a id="enc-042"></a>
+## ENC-042 · per a PILOT · millora
+
+- **Què cal fer:** decidir quant de temps es guarden el titular i l'IBAN xifrat d'un mandat que ja no val ([B-20](arees/b-diners.md#b-20), [B-25](arees/b-diners.md#b-25), [MAN-58](mancances.md#important)), i després destruir-los. Avui no es destrueixen mai.
+- **On:** 05a i 00; `apps/payments/` (el mandat i el seu IBAN xifrat).
+- **Criteris d'acceptació:** (1) la pregunta, amb opcions i recomanació, al [tauler](../decisions/tauler-preguntes.yml) i a [pendents](../decisions/pendents.md); (2) quan hi hagi resposta, una tasca que destrueixi només el que ha vençut, apagada fins al sí del propietari.
+- **Regla o pregunta:** espera la P-1077 (irreversible: RGPD i dades xifrades); decisions [044](../decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md) i 115 (Q-14). **En part** a la #994: només la pregunta, sense codi. No bloqueja el nivell 1.
+
+<a id="enc-043"></a>
+## ENC-043 · per a PILOT · millora
+
+- **Què cal fer:** que la secretaria pugui retirar el consentiment d'imatges d'un soci que ho demana al club, també d'un menor de 14 anys, que no té compte ([A-90](arees/a-base-socis.md#a-90), [MAN-52](mancances.md#resoltes)).
+- **On:** 01 i 00; fitxa del soci → «Consentiments»; `apps/members/member_edit.py` i `apps/core/consents.py`.
+- **Criteris d'acceptació:** (1) motiu obligatori i al registre d'activitat; (2) només es pot retirar, mai donar; (3) ningú no ho fa del seu propi soci; (4) es retira també el consentiment que venia de Cluber; (5) les fotos amb menors on consta la persona es retiren soles ([C-52](arees/c-activitats-llicencies-material.md#c-52)); (6) amb P5, P4 i C2, i sense, «no trobat»; (7) dades inventades.
+- **Regla o pregunta:** decisió 128 (P-1050 = B) i [protocol de menors](../protocols/proteccio-de-menors.md), §5. Cap pregunta. PR `risc:alt` (RGPD). **Fet** a la #995.
