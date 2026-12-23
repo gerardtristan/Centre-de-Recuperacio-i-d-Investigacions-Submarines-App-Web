@@ -48,11 +48,16 @@ def purge_expired_files(timestamp: int) -> None:
 
 
 # 049 (T-M05b-21): lliura un esdeveniment als subscriptors, com a mínim una vegada. Reintents
-# espaiats (4, 16, 64… segons); els subscriptors que ja l'han rebut no es tornen a executar.
-@app.task(
-    name="core.deliver_event",
-    queue="events",
-    retry=RetryStrategy(max_attempts=events.MAX_ATTEMPTS, exponential_wait=4),
-)
-def deliver_event(event_id: int) -> None:
-    events.deliver(event_id)
+# espaiats (4, 16, 64… segons); els subscriptors que ja l'han rebut no es tornen a executar. Quan
+# la cua no ho ha de tornar a provar, s'avisa l'administrador (P-245 B).
+EVENT_RETRY = RetryStrategy(max_attempts=events.MAX_ATTEMPTS, exponential_wait=4)
+
+
+@app.task(name="core.deliver_event", queue="events", retry=EVENT_RETRY, pass_context=True)
+def deliver_event(context, event_id: int) -> None:
+    try:
+        events.deliver(event_id)
+    except events.DeliveryFailed as error:
+        if EVENT_RETRY.get_retry_decision(exception=error, job=context.job) is None:
+            events.alert_failed(event_id, error.args)
+        raise

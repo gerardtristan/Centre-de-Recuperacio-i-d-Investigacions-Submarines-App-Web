@@ -79,6 +79,7 @@ ACTION_LABELS = {
     "events.delivery_failed": _("Esdeveniment intern no lliurat"),
     "events.delivery_repeated": _("Esdeveniment intern que ja era lliurat"),
     "events.emitted": _("Esdeveniment intern creat"),
+    "events.failure_alerted": _("Avís d'un esdeveniment intern no lliurat"),
     "guest_links.created": _("Enllaç de convidat creat"),
     "guest_links.origin_blocked": _("Adreça bloquejada per enllaços de convidat no vàlids"),
     "guest_links.request_limited": _("Petició d'un enllaç de convidat limitada"),

@@ -132,6 +132,7 @@ TEMPLATE_PRIORITIES = {
     "esborrat-fet": _Priority.CONFIRMATION,  # RGPD (T-M01-22)
     "esborrat-rebutjat": _Priority.CONFIRMATION,
     ALERT_TEMPLATE: _Priority.CONFIRMATION,
+    "avis-tasca-interna-fallida": _Priority.CONFIRMATION,  # P-245 B, a l'administrador
     # Recordatoris.
     "recordatori-quota": _Priority.REMINDER,
     "avis-renovacio": _Priority.REMINDER,  # 073, CA-M01-70 (T-M01-43)
