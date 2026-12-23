@@ -7,7 +7,7 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
 from apps.core.models import Person
-from conftest import CommittedDataTestCase, copy_rows
+from conftest import CommittedDataTestCase, copy_rows, restore_rows
 
 
 def contents():
@@ -28,3 +28,13 @@ class TestMigrationDataSurvivesTheCleanup(CommittedDataTestCase):
         self._fixture_teardown()  # la neteja del final de la prova
         after = contents()
         assert [key[0] for key in before if before[key] != after[key]] == []
+
+    def test_the_new_keys_continue_after_the_restored_rows(self):
+        """Refer una taula en torna a començar el comptador de claus: una fila nova repetia la clau
+        d'una de restaurada."""
+        rows = copy_rows()
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER SEQUENCE core_setting_id_seq RESTART")
+            restore_rows(rows)
+            cursor.execute("SELECT nextval('core_setting_id_seq') > MAX(id) FROM core_setting")
+            assert cursor.fetchone()[0]
