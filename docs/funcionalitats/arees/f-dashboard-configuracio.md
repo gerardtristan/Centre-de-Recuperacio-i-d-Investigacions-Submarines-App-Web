@@ -1,6 +1,6 @@
 # F. Dashboard i configuració comuna
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` dd0cf259 (23/12/2026), més la PR #1052 (0394e6ee, llegida a la seva branca). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
 
 Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i, des de la #886, la Junta (P-1122 A, en lectura: sense DB2). **No el tenen** l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports.
 
@@ -17,7 +17,7 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** F-02 a F-07; F-10.
+- **Depèn de:** F-02 a F-07; F-10; F-13.
 - **Alimenta:** enllaços al detall: A (Llistat de socis, P4), A (Quotes i impagats, P10), C (Llicències, LC4), C (Informes d'activitats, AC20), C (Informes de material, MT4/MT11), D (Calendari d'ajuts, AJ3), D (Despeses sense factura, MG2), B (Comptes i saldos, T1), B (Campanya de mandats, A4), E (Missatges de contacte, WP5).
 
 <a id="f-02"></a>
@@ -148,7 +148,7 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 ## Ajustos
 
-Hi ha **16 apartats** i **163 valors** (comptant els dos de la quota anual, un per tipus de soci amb preu, i els 26 textos d'ajuda del dashboard). «Veure» = `settings.section.<apartat>` amb «Cons.»; «edita tot» = la mateixa amb «Sí»; «edita un valor» = `settings.edit.<clau>` amb l'apartat a «Cons.». Configuració inicial:
+Hi ha **18 apartats** i **195 valors** (comptant els dos de la quota anual, un per tipus de soci amb preu, i els 26 textos d'ajuda del dashboard). «Veure» = `settings.section.<apartat>` amb «Cons.»; «edita tot» = la mateixa amb «Sí»; «edita un valor» = `settings.edit.<clau>` amb l'apartat a «Cons.». Configuració inicial:
 
 | Apartat (codi) | Ref. | Valors | Veuen | Editen (configuració inicial) |
 |---|---|---|---|---|
@@ -159,6 +159,8 @@ Hi ha **16 apartats** i **163 valors** (comptant els dos de la quota anual, un p
 | Textos dels correus: llicències (`texts-licences`) | AJ00-T3 | 1 | Administrador | Administrador; des de la #955 |
 | Textos dels correus: material (`texts-equipment`) | AJ00-T4 | 1 | Administrador | Administrador; des de la #955 |
 | Textos dels correus: web pública (`texts-website`) | AJ00-T5 | 3 | Administrador | Administrador; des de la #956 |
+| Textos dels correus: pagaments (`texts-payments`) | AJ00-T6 | 19 | Administrador | Administrador, tot («Sí»); des de les #1035 i #1036 |
+| Textos dels correus: despeses, marges, ajuts i facturació (`texts-expenses`) | AJ00-T7 | 13 | Administrador | Administrador, tot («Sí»); des de la #1039 |
 | Pagaments (`payments`) | AJ5b | 19 | Tresorer, Administrador | Tresorer: avís previ, recordatori de transferència, targeta no confirmada (2), notificacions sense intent, intents de domiciliació, recordatoris de la campanya, finestra de la targeta guardada, codis de retorn (2), països de l'IBAN, identificador de creditor, interruptor per corregir un pagament a mà (AJ5b-17, #953). Administrador: el mateix interruptor, espera del Bizum, xarxa de seguretat (2), targeta no confirmada (2), notificacions sense intent, països, creditor, mètodes del proveïdor (amb doble factor) |
 | Llicències (`licences`) | AJ06 | 6 | Secretaria, Tresorer, Administrador | Administrador: no socis, d'un dia. Secretaria: dies d'avís, dies «per renovar», obertura de l'any vinent, tipus de la primera llicència. Tresorer: tipus de la primera llicència |
 | Material (`equipment`) | AJ03 | 3 | Responsable de material, Tresorer, Administrador | Resp. de material: dies d'avís de revisió, dies de no retornat. Tresorer: cost d'ús, lloguer. Administrador: lloguer |
@@ -206,12 +208,12 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **On:** Configuració → Ajustos → <apartat> → <valor> (`/gestio/ajustos/<apartat>/<clau>/`).
 - **Entra i surt:** entra el valor nou (enter, import en euros, sí/no, opció, text, adreça https, dia i mes, llista d'enters), la nota (obligatòria en els de diners i en els que demanen doble factor) i, si el valor en té, «En vigor des de». Es comprova el tipus, el rang, que la data no sigui anterior a avui i les regles pròpies d'alguns valors (països de l'IBAN, identificador de creditor). Surt una versió nova (l'anterior no es toca) i l'historial de canvis amb qui, quan, valor anterior, nou i nota. Tornar al valor inicial és un canvi més.
 - **Estats:** —
-- **Ajustos i interruptors:** qualsevol dels 163.
+- **Ajustos i interruptors:** qualsevol dels 195.
 - **Avisos i correus:** F-15 si el valor és de diners; `avis-canvi-metodes-pagament` si és un mètode del proveïdor (F-16).
 - **Registre d'activitat:** `settings.changed` (valor anterior, nou, nota, data d'entrada en vigor).
 - **Estat:** funciona.
 - **Depèn de:** F-12; F-26 (qui hi té permís).
-- **Alimenta:** totes les àrees: cada mòdul llegeix el valor vigent a la data (A, B, C, D, E i F-01); F-14; F-15; F-30 i F-31 (entrades que depenen d'un interruptor).
+- **Alimenta:** totes les àrees: cada mòdul llegeix el valor vigent a la data (A, B, C, D, E i F-01); F-14; F-15; F-30 i F-31 (entrades que depenen d'un interruptor); F-18.
 
 <a id="f-14"></a>
 ### F-14 · Programar un canvi amb data d'entrada en vigor
@@ -232,7 +234,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** El sistema, en desar un valor de diners (F-13) o una fila d'un catàleg o tarifa amb diners d'un altre mòdul.
 - **On:** correu per la cua i, des de la #951, la safata «Avisos» de l'administració (A-89).
-- **Entra i surt:** un correu a cada compte d'administrador actiu amb el rol Tresorer o Junta i adreça de notificació (una adreça, un correu) amb què ha canviat (des de la #988, sempre amb el nom de l'ajust i no amb la clau interna), el valor anterior, el nou, qui, la nota i la data d'entrada en vigor. És un avís, no demana aprovació; si el correu falla, el canvi es manté. Des de la #951 (ENC-026), el mateix canvi (què, valor anterior, nou i des de quan) surt també a la safata de cada compte d'administrador actiu amb aquests rols, encara que no tingui adreça de notificació; qui ho ha fet i la nota només són al correu. L'enllaç només hi és si el compte pot veure l'ajust. Qui és de la junta i no té compte d'administrador no se n'assabenta (P-1071, oberta: opció per defecte construïda).
+- **Entra i surt:** un correu a cada compte d'administrador actiu amb el rol Tresorer o Junta i adreça de notificació (una adreça, un correu) amb què ha canviat (des de la #988, sempre amb el nom de l'ajust i no amb la clau interna), el valor anterior, el nou, qui, la nota i la data d'entrada en vigor. És un avís, no demana aprovació; si el correu falla, el canvi es manté. Des de la #951 (ENC-026), el mateix canvi (què, valor anterior, nou i des de quan) surt també a la safata de cada compte d'administrador actiu amb aquests rols, encara que no tingui adreça de notificació; qui ho ha fet i la nota només són al correu. L'enllaç només hi és si el compte pot veure l'ajust. Qui és de la junta i no té compte d'administrador no se n'assabenta: per això cada persona de la junta ha de tenir un compte d'administració, encara que només miri (P-1071 = B, decisió 130; H6 de la checklist).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** plantilla `avis-canvi-diners` al Tresorer i a la Junta (qui forma la llista de la junta, S-AJ-02 [A validar]).
@@ -274,16 +276,16 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 <a id="f-18"></a>
 ### F-18 · Editar el text d'un correu (amb vista prèvia)
 
-- **Qui:** Administrador (AJ00-T1 a T5, «Sí»); Secretaria, només els de socis (AJ00-T1, «Sí»).
-- **On:** Configuració → Ajustos → Textos dels correus: socis, activitats, llicències, material o web pública → <correu> (`/gestio/ajustos/texts-<àrea>/<clau>/`; les quatre últimes, des de les #954, #955 i #956, ENC-018).
-- **Entra i surt:** el text pla (primera línia l'assumpte, la resta el cos), amb les variables `{nom}` de la llista del correu; les obligatòries no es poden treure i qualsevol altra `{…}` es rebutja. «Vista prèvia» el mostra amb dades inventades sense desar. Desar-lo buit torna al text per defecte (al codi). 30 textos. **Socis** (11): baixa efectiva, recordatori de quota (abans i després del venciment), avís de renovació (3 variants), rebut de la sol·licitud d'alta, alta rebutjada, benvinguda a qui crea un compte i no és soci, seguiment per fer-se soci (només a subscrits, amb l'enllaç de baixa obligatori) i el paràgraf de protecció de dades del primer correu quan les dades les ha donat una altra persona. **Activitats** (14, dels 10 correus als participants): confirmació, termini per pagar, plaça oferta, canvi de programa (2), missatge, reforç confirmat (2), resultat (2), certificat, recordatori i cancel·lació (2); al del termini per pagar no se'n poden treure l'import, el termini ni l'enllaç. **Llicències** (1): el venciment. **Material** (1): el càrrec d'un lloguer. **Web** (3): la resposta a un contacte, el butlletí i l'enllaç de baixa. L'assumpte surt sempre en text pla. Continuen al codi els avisos interns, els que porten un enllaç d'un sol ús o de convidat i tots els de pagaments, ajuts, despeses, marges i facturació (P-383, oberta).
+- **Qui:** Administrador (AJ00-T1 a T7, «Sí»); Secretaria, només els de socis (AJ00-T1, «Sí»).
+- **On:** Configuració → Ajustos → Textos dels correus: socis, activitats, llicències, material, web pública, pagaments o «despeses, marges, ajuts i facturació» → <correu> (`/gestio/ajustos/texts-<àrea>/<clau>/`; ENC-018: de la segona a la cinquena, des de les #954, #955 i #956; pagaments, des de les #1035 i #1036, i l'última, des de la #1039).
+- **Entra i surt:** el text pla (primera línia l'assumpte, la resta el cos), amb les variables `{nom}` de la llista del correu; les obligatòries no es poden treure i qualsevol altra `{…}` es rebutja. «Vista prèvia» el mostra amb dades inventades sense desar. Desar-lo buit torna al text per defecte (al codi). 62 textos. **Socis** (11): baixa efectiva, recordatori de quota (abans i després del venciment), avís de renovació (3 variants), rebut de la sol·licitud d'alta, alta rebutjada, benvinguda a qui crea un compte i no és soci, seguiment per fer-se soci (només a subscrits, amb l'enllaç de baixa obligatori) i el paràgraf de protecció de dades del primer correu quan les dades les ha donat una altra persona. **Activitats** (14, dels 10 correus als participants): confirmació, termini per pagar, plaça oferta, canvi de programa (2), missatge, reforç confirmat (2), resultat (2), certificat, recordatori i cancel·lació (2); al del termini per pagar no se'n poden treure l'import, el termini ni l'enllaç. **Llicències** (1): el venciment. **Material** (1): el càrrec d'un lloguer. **Web** (3): la resposta a un contacte, el butlletí i l'enllaç de baixa. **Pagaments** (19): avís previ d'una remesa, mandat signat, revocat i caducat, els tres de la campanya de mandats, pagament confirmat, recordatori d'una transferència, alternativa de pagament (4 casos) i els avisos a la tresoreria (6). Totes les dades que porten (import, referència, enllaç, dates, compte emmascarat) són obligatòries. **Despeses, marges, ajuts i facturació** (13): despesa sense factura, document il·legible, marge baix, reobertura d'un període, salt de la sèrie de factures i els avisos dels ajuts (8); tot obligatori, tret del nom de l'organisme. L'assumpte surt sempre en text pla. Es queden al codi (P-383 = B, decisió 130) els de compte i seguretat, els que porten un enllaç d'un sol ús o de convidat i els avisos interns de socis, activitats, llicències, material i web.
 - **Estats:** —
-- **Ajustos i interruptors:** les claus `texts-members.*`, `texts-activities.*`, `texts-licences.*`, `texts-equipment.*` i `texts-website.*`. Els de benvinguda i seguiment només s'envien amb `website.join_emails_enabled` (apagat).
-- **Avisos i correus:** canvia el text de les plantilles `baixa-efectiva`, `recordatori-quota`, `avis-renovacio`, `rebut-sollicitud-alta`, `alta-rebutjada`, `benvinguda-compte`, `seguiment-fer-se-soci`, `confirmacio-inscripcio`, `termini-pagament`, `oferta-placa`, `canvi-programa`, `canvi-programa-cancellada`, `missatge-activitat`, `reforc-confirmat`, `resultat-curs`, `certificat-emes`, `recordatori-activitat`, `cancellacio-activitat`, `cancellacio-inscripcio`, `avis-venciment-llicencia`, `avis-carrec-lloguer`, `resposta-contacte`, `butlleti`, `enllac-baixa-butlleti`.
+- **Ajustos i interruptors:** les claus `texts-members.*`, `texts-activities.*`, `texts-licences.*`, `texts-equipment.*`, `texts-website.*`, `texts-payments.*` i `texts-expenses.*`. Els de benvinguda i seguiment només s'envien amb `website.join_emails_enabled` (apagat).
+- **Avisos i correus:** canvia el text de les plantilles `baixa-efectiva`, `recordatori-quota`, `avis-renovacio`, `rebut-sollicitud-alta`, `alta-rebutjada`, `benvinguda-compte`, `seguiment-fer-se-soci`, `confirmacio-inscripcio`, `termini-pagament`, `oferta-placa`, `canvi-programa`, `canvi-programa-cancellada`, `missatge-activitat`, `reforc-confirmat`, `resultat-curs`, `certificat-emes`, `recordatori-activitat`, `cancellacio-activitat`, `cancellacio-inscripcio`, `avis-venciment-llicencia`, `avis-carrec-lloguer`, `resposta-contacte`, `butlleti`, `enllac-baixa-butlleti`, `avis-previ-remesa`, `mandat-signat`, `mandat-revocat`, `mandat-caducat`, `campanya-mandats-invitacio`, `campanya-mandats-recordatori`, `campanya-mandats-darrer-recordatori`, `pagament-confirmat`, `recordatori-transferencia`, `alternativa-pagament`, `avis-pagament-revisar`, `quota-targeta-revisar`, `avis-mandat-revocat-remesa`, `avis-liquidacio-rebutjada`, `avis-despesa-sense-factura`, `avis-document-illegible`, `avis-marge-baix`, `avis-reobertura-periode`, `avis-salt-serie-factures`, `avis-ajut-tancament`, `avis-ajut-resposta`, `avis-ajut-justificacio`, `avis-ajut-requeriment`, `avis-ajut-paquet`.
 - **Registre d'activitat:** `settings.changed`.
 - **Estat:** funciona; des de la #937 un enllaç llarg dins el text ja no fa sortir la pàgina d'un mòbil petit (els textos de benvinguda i seguiment són provisionals, P-771).
 - **Depèn de:** F-13.
-- **Alimenta:** A (Baixa; Recordatoris de quota; Avís de renovació; Sol·licitud d'alta; Rebutjar una alta; Avís de dades d'una altra persona); E (Correus de benvinguda i seguiment per fer-se soci; E-30, E-35 i E-40); C-11, C-13, C-16, C-21, C-26, C-27, C-28, C-29, C-30, C-31, C-39, C-40, C-41, C-42, C-74 i C-85 (el text dels seus correus).
+- **Alimenta:** A (Baixa; Recordatoris de quota; Avís de renovació; Sol·licitud d'alta; Rebutjar una alta; Avís de dades d'una altra persona); E (Correus de benvinguda i seguiment per fer-se soci; E-30, E-35 i E-40); C-11, C-13, C-16, C-21, C-26, C-27, C-28, C-29, C-30, C-31, C-39, C-40, C-41, C-42, C-74 i C-85; B-06 a B-10, B-13, B-14, B-16, B-19, B-20, B-22 a B-27, B-29, B-30, B-32, B-34, B-47, B-48 i B-57; D-01, D-04, D-12, D-19, D-32, D-36, D-43, D-44 i D-45 (el text dels seus correus).
 
 <a id="f-19"></a>
 ### F-19 · Editar el text d'ajuda d'una pantalla
@@ -323,7 +325,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Entra i surt:** el text nou (text pla) i una nota. Dos passos: «Revisa» el mostra com el veurà la persona amb una empremta; «Publica» només desa si el text i la nota són els revisats. Surt una versió nova numerada, en català, vigent des d'ara; les anteriors i els consentiments donats no canvien i no cal tornar a acceptar. Els textos importats de Cluber no es publiquen.
 - **Estats:** versió anterior → històrica; nova → vigent.
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** cap correu. Des de la #951 (ENC-026), un avís a la safata del compte personal actiu de qui té donat el consentiment d'aquell text (privacitat, condicions de soci, butlletí o imatges), que porta al perfil a llegir-lo; no cal acceptar res. Opció per defecte aplicada (D2, reversible, P-1070).
+- **Avisos i correus:** cap correu. Des de la #951 (ENC-026), un avís a la safata del compte personal actiu de qui té donat el consentiment d'aquell text (privacitat, condicions de soci, butlletí o imatges), que porta al perfil a llegir-lo; no cal acceptar res. Qui no té compte no el rep, i es queda així (P-1070 = A, decisió 130).
 - **Registre d'activitat:** `legal_texts.published`.
 - **Estat:** funciona.
 - **Depèn de:** F-20; A-31 (qui té donat el consentiment, per a l'avís).
@@ -364,7 +366,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** només Administrador (M3b, protegit). Tots els altres, també el President, «no trobat».
 - **On:** Accés i RGPD → Rols i permisos (`/gestio/permisos/?modul=<mòdul>&rol=<rol>`).
-- **Entra i surt:** filtre per mòdul (00, 01, 02, 03, 04, 05, 06, 07, 08, 09 marge, 09 ajuts, Ajustos) i rol. Surt una fila per permís (referència, descripció) i una cel·la per rol de gestió amb l'abast: «—», «Sí», «Cons.», «Cons. (dades mínimes)», «Les seves activitats», «Les seves sessions», «Les que en sigui responsable», «Les seves pàgines». Els permisos protegits surten sense control.
+- **Entra i surt:** filtre per mòdul (00, 01, 02, 03, 04, 05, 06, 07, 08, 09 marge, 09 ajuts, Ajustos) i rol. Surt una fila per permís (referència, descripció) i una cel·la per rol de gestió amb l'abast: «—», «Sí», «Cons.», «Cons. (dades mínimes)», «Les seves activitats», «Les seves sessions», «Les que en sigui responsable», «Les seves pàgines». Els permisos protegits surten sense control. Des de la #1026, la fila AC17 («Proposar devolucions») ja no hi és: no feia res (P-1081 = B).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -399,7 +401,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Registre d'activitat:** `roles.permission_changed` (una entrada per cel·la, amb abans, després i nota).
 - **Estat:** funciona.
 - **Depèn de:** F-25; F-27; A (Doble factor del compte d'administrador).
-- **Alimenta:** tots els menús i pantalles de totes les àrees (cada vista llegeix els permisos efectius); F-30; F-11; A (Sessions dels comptes d'administrador).
+- **Alimenta:** tots els menús i pantalles de totes les àrees (cada vista llegeix els permisos efectius); F-30; F-11; A (Sessions dels comptes d'administrador); F-13.
 
 <a id="f-27"></a>
 ### F-27 · Regles protegides de la matriu
@@ -470,7 +472,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** B (Signar el mandat: interruptor); E (Butlletí: interruptor); A (Fitxa de soci); A-89 (nombre d'avisos).
+- **Depèn de:** B (Signar el mandat: interruptor); E (Butlletí: interruptor); A (Fitxa de soci); A-89 (nombre d'avisos); F-13.
 - **Alimenta:** pantalles personals de A, B, C, D i E.
 
 <a id="f-32"></a>
@@ -524,12 +526,12 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **On:** ordre de terminal. Només corre en local (configuració de desenvolupament o proves amb `DEBUG` i base local) o al servidor de proves (`DEMO_DATA_ALLOWED` i `STAGING_TOTP_SECRET` propi); sempre amb una base buida. Mai a producció.
 - **Entra i surt:** crea, a través dels serveis (amb el seu registre d'activitat): persones inventades (cognoms de fauna marina, correus `@example.org`), textos legals de la junta (F-22) i consentiments, socis de la revisió amb quotes, carnets, sol·licituds, llicències i un fitxer de Cluber inventat; tresoreria (moviments, liquidacions, extractes CSV i Norma 43, remeses); pagaments en cada estat, retornats, devolució, convidats i mandats; activitats, inscripcions, avaluacions i material; web (contacte, subscripcions, un butlletí en esborrany, pàgines publicades i la portada encesa). Crea un compte d'administració per rol (admin, secretaria, tresorer, president, instructor, cursos) amb la contrasenya de proves i el TOTP de prova (al servidor de proves, el secret del servidor) i comptes personals per a alguns socis. Escriu a la pantalla els comptes i els enllaços. Tot això és el conjunt «proves», el de sempre. Des de les #1004 a #1014, `--conjunt any` crea un any de vida inventada del club, de l'1/09/2025 al dia de la càrrega i amb activitats futures, amb la data de cada fet i pels serveis de l'app: dotze comptes d'administració amb tots els rols, 52 socis actius, quotes i remeses, cursos i sortides, material, despeses, ajuts, banc i web ([guia](../../guies/dades-demo-any.md)). És el que carrega el servidor de proves; triga uns minuts.
 - **Estats:** tots els estats de prova de cada mòdul.
-- **Ajustos i interruptors:** encén `website.public_home_enabled` (només a la demo i al servidor de proves). El conjunt «any» encén també `website.newsletter_enabled`, `website.contact_enabled` i `members.cards.physical_and_number_enabled`, i omple `licences.first_licence_type`. `DEMO_DATA_ALLOWED` (entorn; només el servidor de proves). `DEMO_PASSWORD` (entorn; només en local i al servidor de proves): una contrasenya curta per a tots els comptes del conjunt «any»; buida, la de proves de sempre.
+- **Ajustos i interruptors:** encén `website.public_home_enabled` i, des de la #1027 (P-1130 = B), `website.public_images_enabled` (només a la demo i al servidor de proves, amb les fotos del repositori). El conjunt «any» encén també `website.newsletter_enabled`, `website.contact_enabled` i `members.cards.physical_and_number_enabled`, i omple `licences.first_licence_type`. `DEMO_DATA_ALLOWED` (entorn; només el servidor de proves). `DEMO_PASSWORD` (entorn; només en local i al servidor de proves): una contrasenya curta per a tots els comptes del conjunt «any»; buida, la de proves de sempre.
 - **Avisos i correus:** els que facin els serveis (a la bústia de proves).
 - **Registre d'activitat:** el de cada servei.
 - **Estat:** funciona.
 - **Depèn de:** F-22; serveis de A, B, C, D i E.
-- **Alimenta:** dades de prova de totes les àrees; E (Portada pública encesa a la demo; amb el conjunt «any», també el butlletí i el contacte).
+- **Alimenta:** dades de prova de totes les àrees; E (Portada pública i fotos, E-06, enceses a la demo; amb el conjunt «any», també el butlletí i el contacte).
 
 <a id="f-36"></a>
 ### F-36 · Enviar un correu de prova
@@ -553,12 +555,12 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Indicador «Assistents a conferències»:** és al catàleg (i té text d'ajuda editable) però no surt mai fins que existeixi el mòdul 11.
 - **Cua de feina (F-29):** des de la #881 substitueix la safata «Per revisar» i és per perfil. Des de la #890 i la #892 hi surten també les homologacions pendents (secretaria) i els socis impagats, les línies de l'extracte sense conciliar i les remeses per enviar (tresorer). Des de la #943 i la #944 hi surten també els candidats a impagat (tresorer) i les sol·licituds RGPD i els missatges de contacte (administrador). El Responsable de cursos, l'Instructor, el Responsable de material, el Responsable de comunicació i la Junta encara no tenen cua: des de la #970 els recomptes són fets i falta posar-los a l'Inici (MAN-21, [ENC-029](../encarrecs.md#enc-029)). Des de la #968, les llicències per confirmar són una sola xifra. El president no en té cap de despeses: una despesa no té estat «per aprovar». Un compte amb un d'aquests rols conserva les targetes del menú a l'Inici.
 - **Pantalles en construcció (F-34):** des de la #952 (ENC-031), al servidor de proves el menú i l'adreça demanen el mateix permís, DX1, que d'inici no té cap rol: perquè algú les vegi, l'administrador li ha d'assignar a la matriu.
-- **Textos editables:** cinc àrees: socis, activitats, llicències, material i web pública (ENC-018, #954 a #956). Els correus de pagaments, ajuts, despeses, marges i facturació no es poden editar des de l'app fins que es respongui la P-383 ([MAN-32](../mancances.md#important)).
-- **Textos legals:** només l'Administrador publica (M12); la versió de la junta es publica a mà amb una ordre de terminal (F-22). Des de la #951, publicar una versió nova deixa un avís a la safata de qui té donat aquell consentiment (P-1070).
+- **Textos editables:** set àrees: socis, activitats, llicències, material, web pública, pagaments, i despeses, marges, ajuts i facturació (ENC-018, #954 a #956, #1035, #1036 i #1039; MAN-32, resolta). Els de compte i seguretat, els d'un enllaç d'un sol ús i els avisos interns de socis, activitats, llicències, material i web es queden al codi (P-383 = B). Els textos per defecte de pagaments són provisionals [A validar: junta i tresorer].
+- **Textos legals:** només l'Administrador publica (M12); la versió de la junta es publica a mà amb una ordre de terminal (F-22). Des de la #951, publicar una versió nova deixa un avís a la safata de qui té donat aquell consentiment (P-1070 = A).
 - **Interruptors d'autenticació a l'apartat «Socis»:** Google i les claus d'accés (`accounts.*`) són a l'apartat d'ajustos de socis, que veuen la Secretaria i el Tresorer.
-- **Avís de canvis de diners (F-15):** el correu va al Tresorer i a la Junta només si tenen compte d'administrador actiu amb correu de notificació; l'avís a la safata, des de la #951, no demana el correu. Qui és de la junta sense compte d'administrador no el rep (P-1071); qui forma la llista de la junta és S-AJ-02 [A validar].
+- **Avís de canvis de diners (F-15):** el correu va al Tresorer i a la Junta només si tenen compte d'administrador actiu amb correu de notificació; l'avís a la safata, des de la #951, no demana el correu. Qui és de la junta sense compte d'administrador no el rep: el club ha de donar un compte a cada persona de la junta abans de producció (P-1071 = B, H6 de la checklist); qui forma la llista de la junta és S-AJ-02 [A validar].
 - **Funcions comunes sense àrea al repartiment:** la web instal·lable (service worker i `/ajuda/iphone/`, `core/views/pwa.py`) no és a cap àrea; no l'he catalogada aquí. Des de la #950, el service worker, el manifest i `/favicon.ico` (pública, buida) no toquen la sessió: abans, una d'aquestes peticions endarrerida podia tornar a la pantalla d'entrada qui acabava d'entrar.
-- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980), a 35bdab29 (fins a la #997) i a e5e90ba6 (fins a la #1018, i la #1020).
+- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980), a 35bdab29 (fins a la #997), a e5e90ba6 (fins a la #1018, i la #1020) i a 0394e6ee (fins a la #1052).
 
 <a id="interruptors"></a>
 ## Tots els interruptors i ajustos encès/apagat
@@ -583,13 +585,13 @@ Ajustos sí/no (es canvien des de Configuració → Ajustos, F-13) i variables d
 | `payments.provider.bizum_enabled` | Mètode Bizum actiu | encès | Administrador (AJ5b-11, amb doble factor) | — (proveïdor real: P-44, P-45) |
 | `payments.provider.saved_card_enabled` | Mètode targeta guardada actiu | encès | Administrador (AJ5b-11, amb doble factor) | — (proveïdor real: P-44, P-45) |
 | `payments.card_unconfirmed_review_enabled` | Passar a «a revisar» un pagament amb targeta que el banc no confirma | apagat | Tresorer i Administrador (AJ5b-13) | resposta del tresorer (P-982) |
-| `payments.manual_payment_correction_enabled` | Anul·lar amb motiu un pagament registrat a mà per error (B-56) | apagat | Tresorer i Administrador (AJ5b-17) | resposta del tresorer (P-333) |
+| `payments.manual_payment_correction_enabled` | Anul·lar amb motiu un pagament registrat a mà per error (B-56) | apagat | Tresorer i Administrador (AJ5b-17) | P-1087 i el sí per encendre'l (P-333 = A) |
 | `payments.unmatched_notification_actions_enabled` | Lligar a un càrrec o descartar una notificació del proveïdor sense intent | apagat | Tresorer i Administrador (AJ5b-16) | resposta del tresorer (P-935) |
-| `website.newsletter_enabled` | Butlletí (alta pública, menús i enviaments) | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ07-4) | P-42, P-706, P-1073 i P-1076 |
+| `website.newsletter_enabled` | Butlletí (alta pública, menús i enviaments) | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ07-4) | P-42, P-706 i P-1230 |
 | `website.contact_enabled` | Formulari de contacte públic | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ07-6) | P-486 |
-| `website.public_images_enabled` | Imatges públiques de la web | apagat | Administrador (AJ07-8) | decisió 105 (P-663) |
+| `website.public_images_enabled` | Imatges públiques de la web | apagat (encès per `seed_demo_data` a la demo i al servidor de proves, des de la #1027) | Administrador (AJ07-8) | decisió 105 (P-663) |
 | `website.review_flow_enabled` | Flux de revisió de les pàgines abans de publicar | apagat | Administrador (AJ07-11) | decisió del club (RN-M07-24, addenda 106) |
-| `website.public_home_enabled` | Portada pública a `/` per a qui no té sessió | apagat (encès per `seed_demo_data` a la demo) | Administrador (AJ07-12) | P-772 |
+| `website.public_home_enabled` | Portada pública a `/` per a qui no té sessió | apagat (encès per `seed_demo_data` a la demo i al servidor de proves) | Administrador (AJ07-12) | P-772 |
 | `website.youtube_enabled` | Vídeos de YouTube a la web | apagat | Administrador (AJ07-15) | P-574, P-685 |
 | `website.video_upload_enabled` | Pujar vídeos propis a la web | apagat | Administrador (AJ07-17) | P-610, P-687 |
 | `website.pdf_uploads_enabled` | Pujar PDF a la web i, des de la #973, el bloc «Fitxer» i servir els PDF al públic | apagat | Administrador (AJ07-20) | P-691 |
@@ -601,7 +603,9 @@ Ajustos sí/no (es canvien des de Configuració → Ajustos, F-13) i variables d
 | `CLUBER_FINAL_IMPORT_ALLOWED` (entorn) | «Confirma la importació» i «Desfés la importació» de Cluber (A-88; pantalla des de la #894) | apagat (no és a la configuració: només s'encén si val exactament «cert») | qui desplega | la importació real, només a producció, amb còpies i el sí del propietari (decisió 115, punt 6) |
 | `GDPR_ADMIN_NOTES_EXPORT_ENABLED` (entorn) | Exportació RGPD amb les notes de l'administració | apagat | qui desplega | el sí del propietari (P-416) |
 | `GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED` (entorn) | Esborrar (RGPD) una persona que és responsable d'una sol·licitud d'ajut oberta (D-51) | apagat | qui desplega | — (P-1044 = A, 22/12/2026: es queda apagat) |
-| `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED` (entorn) | Destruir, passat el termini legal, el PDF de les factures d'una persona esborrada (A-29; des de la #993) | apagat | qui desplega | P-1074 i el sí del propietari (no es pot desfer) |
+| `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED` (entorn) | Destruir, passat el termini legal, el PDF de les factures d'una persona esborrada (A-29; des de la #993) | apagat | qui desplega | el sí escrit del propietari, H8 (P-1074 = A; no es pot desfer) |
+| `EXPIRED_MANDATE_DATA_DESTROY_ENABLED` (entorn) | Destruir, passat el termini legal, l'IBAN i el titular d'un mandat que ja no val (B-58; des de la #1041) | apagat | qui desplega | que el banc confirmi els sis anys [A verificar] i el sí escrit del propietari, H8 (P-1077 = A; no es pot desfer) |
+| `EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED` (entorn) | Canviar per una referència, passat el termini legal, el nom i el NIF d'un proveïdor o client que és una persona (D-53; des de la #1040) | apagat | qui desplega | P-1210, P-1211, P-1232 i el sí escrit del propietari, H8 (P-1075 = A; no es pot desfer) |
 | `SAVED_CARD_AUTO_CHARGE_ENABLED` (entorn) | Cobrament automàtic de les quotes amb la targeta guardada | apagat | qui desplega | proveïdor real verificat (P-44, P-45; P-302) |
 | `SHOW_UNDER_CONSTRUCTION` (entorn) | Pantalles en construcció visibles per a tothom amb sessió | apagat; encès només en local (al servidor de proves, fixat apagat des de la #952) | qui desplega | — (a producció, apagat i DX1) |
 | `SHOW_VERSION_STAMP` (entorn) | Marca de versió al peu | apagat; encès al servidor de proves | qui desplega | — (producció, apagat) |

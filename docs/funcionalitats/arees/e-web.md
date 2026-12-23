@@ -1,10 +1,10 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e5e90ba6 (23/12/2026), més la PR #1020. Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` dd0cf259 (23/12/2026), més la PR #1052 (0394e6ee, llegida a la seva branca). Mòduls: 07 Web pública. Apps: `website`.
 
-**Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
+**Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
-**A la demo** (`seed_demo_data`, conjunt «proves», `apps/website/demo_data.py`, R18-14, P-1110): es carreguen les fotos de `static/img/web/cris1954/`, es creen les pàgines inicials de cris1954.cat, **es publiquen** i s'encén **només** `website.public_home_enabled`. Les fotos no surten a la web de la demo perquè `website.public_images_enabled` continua apagat (P-1130). També hi crea 3 missatges de contacte (nou, respost i tancat), 3 subscripcions (confirmada, pendent i de baixa) i un butlletí en esborrany. El conjunt «any» (`--conjunt any`, #1013), que és el que carrega el servidor de proves, hi afegeix notícies i butlletins ja enviats, encén també `website.contact_enabled` i `website.newsletter_enabled` i dona WP5 al Responsable de comunicació; les fotos continuen sense sortir. Els valors inicials de l'app no canvien. Fora de la demo i de l'entorn de proves, les pàgines queden en esborrany i no s'encén res.
+**A la demo** (`seed_demo_data`, conjunt «proves», `apps/website/demo_data.py`, R18-14, P-1110): es carreguen les fotos de `static/img/web/cris1954/`, es creen les pàgines inicials de cris1954.cat, **es publiquen** i s'encenen **només** `website.public_home_enabled` i, des de la #1027 (ENC-057, P-1130 = B), `website.public_images_enabled`: la web de la demo surt amb les fotos del club que ja són al repositori ([decisió 107](../../decisions/107-fotos-reals-del-club-per-a-plantilles-mostres-i-captures.md)). A producció, les fotos continuen apagades. També hi crea 3 missatges de contacte (nou, respost i tancat), 3 subscripcions (confirmada, pendent i de baixa) i un butlletí en esborrany. El conjunt «any» (`--conjunt any`, #1013), que és el que carrega el servidor de proves, hi afegeix notícies i butlletins ja enviats, encén també `website.contact_enabled` i `website.newsletter_enabled` i dona WP5 al Responsable de comunicació; hi surten les mateixes fotos. Els valors inicials de l'app no canvien. Fora de la demo i de l'entorn de proves, les pàgines queden en esborrany i no s'encén res.
 
 Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacades, **WP1b** publicar, programar, retirar i restaurar, **WP2** notícies, **WP3** fotos i fitxers, **WP6** butlletí, **WP9** menús, capçalera i peu, **WP10** patrons. Tots aquests els tenen l'Administrador, el President i el Responsable de comunicació, amb «veure i editar». WP1a i WP1b també admeten l'abast «només les seves pàgines». **WP4** (preguntes freqüents i tutorials): els mateixos tres rols i la Junta. **WP5** (missatges de contacte): la Secretaria i l'Administrador. **WP7** (llistat de subscriptors), **WP8** (motius de contacte) i **WP11** (missatges bloquejats): només l'Administrador.
 
@@ -35,7 +35,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona. Fora de la demo no hi ha cap pàgina publicada d'inici (vegeu E-19).
-- **Depèn de:** E-13; E-20; E-21; E-25; E-26; E-27; E-46; C (Llista pública d'activitats i fitxa pública); C (Fotos d'activitat publicables).
+- **Depèn de:** E-13; E-20; E-21; E-25; E-26; E-27; E-46; C (Llista pública d'activitats i fitxa pública); C (Fotos d'activitat publicables); E-06.
 - **Alimenta:** E-07; E-29; E-34; A (Fer-se soci).
 
 <a id="e-03"></a>
@@ -49,7 +49,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** E-26.
+- **Depèn de:** E-26; E-06.
 - **Alimenta:** E-07; E-02 (bloc «Notícies recents»).
 
 <a id="e-04"></a>
@@ -77,7 +77,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** E-28.
+- **Depèn de:** E-28; E-06.
 - **Alimenta:** E-07; B (Pagar un càrrec), amb l'enllaç d'ajuda.
 
 <a id="e-06"></a>
@@ -90,8 +90,8 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Ajustos i interruptors:** `website.public_images_enabled` (apagat d'inici; AJ07-8, només l'Administrador); un PDF depèn només de `website.pdf_uploads_enabled` (E-25).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
-- **Estat:** apagada (interruptor `website.public_images_enabled`, espera la P-663, «qui la pot encendre», oberta; a la demo, la P-1130).
-- **Depèn de:** E-22; C (Fotos d'activitat amb permís web); A (Consentiments), a través del permís d'imatge de les persones que hi surten.
+- **Estat:** apagada (interruptor `website.public_images_enabled`, espera la P-663, «qui la pot encendre», oberta). A la demo i al servidor de proves és encesa des de la #1027 (P-1130 = B).
+- **Depèn de:** E-22; C (Fotos d'activitat amb permís web); A (Consentiments), a través del permís d'imatge de les persones que hi surten; F-35 (a la demo l'encén).
 - **Alimenta:** E-02; E-03; E-05; E-25.
 
 <a id="e-07"></a>
@@ -121,7 +121,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos i correus:** —
 - **Registre d'activitat:** — (crear una pàgina no deixa cap entrada).
 - **Estat:** funciona.
-- **Depèn de:** E-12 (les pàgines enviades a revisió); E-22 (les fotos de l'exemple).
+- **Depèn de:** E-12 (les pàgines enviades a revisió); E-22 (les fotos de l'exemple); E-19.
 - **Alimenta:** E-09; E-46 (títol i adreça).
 
 <a id="e-09"></a>
@@ -276,7 +276,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** qui instal·la la plataforma, amb l'ordre `python manage.py carrega_pagines_inicials --compte <entrada>`. El compte que s'hi dona ha de tenir WP1 i WP9.
 - **On:** ordre del servidor; no té pantalla.
-- **Entra i surt:** crea en esborrany les pàgines de cris1954.cat (`initial_pages.json`), el menú principal, el menú del peu i la capçalera i el peu, si encara no hi són. No publica res i no toca res del que ja existeixi; des de la #972, tampoc no torna a crear una pàgina que ha canviat d'adreça. A la demo, `seed_demo_data` també ho fa amb les fotos i, a més, publica les pàgines i encén la portada (R18-14).
+- **Entra i surt:** crea en esborrany les pàgines de cris1954.cat (`initial_pages.json`), el menú principal, el menú del peu i la capçalera i el peu, si encara no hi són. No publica res i no toca res del que ja existeixi; des de la #972, tampoc no torna a crear una pàgina que ha canviat d'adreça. A la demo, `seed_demo_data` també ho fa amb les fotos i, a més, publica les pàgines i encén la portada (R18-14) i les imatges (#1027). Des de la #1027 (P-1131 = C), els textos ja no porten codis interns com «(P-728)», i una prova falla si en torna a sortir cap; una pàgina que ja s'havia carregat conserva el text vell. A producció, la secretaria ha de validar cada dada (adreça, telèfon, horari i enllaços) abans de publicar-les (H7 de la checklist).
 - **Estats:** pàgines noves → esborrany.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -326,7 +326,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.menu_item_saved`, `website.menu_item_removed`, `website.chrome_saved`.
 - **Estat:** funciona.
-- **Depèn de:** E-13 (les pàgines que s'enllacen).
+- **Depèn de:** E-13 (les pàgines que s'enllacen); E-19.
 - **Alimenta:** E-01; E-02; E-03; E-04.
 
 <a id="e-22"></a>
@@ -513,7 +513,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat d'inici; AJ07-4, Administrador): apagat, «no trobat». `website.newsletter_confirm_hours` (48).
 - **Avisos i correus:** plantilla `confirmacio-butlleti` al correu entrat (a la cua, amb el límit per destinatari).
 - **Registre d'activitat:** — (la traça és la del butlletí: esdeveniments «demanada» i «confirmada», amb la versió del text).
-- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, oberta: confirmar Brevo i l'origen i el consentiment de la llista actual).
+- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, oberta: confirmar Brevo i l'origen i el consentiment de la llista actual; i la P-1230, E-41).
 - **Depèn de:** F (Textos legals), pel text del butlletí; A (límit per origen); A-31 (retirar el consentiment en dona de baixa).
 - **Alimenta:** E-35; E-40; E-43; E-45; E-47; A (Consentiments).
 
@@ -522,27 +522,27 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Qualsevol persona amb l'enllaç del correu (pública); també el programa de correu, amb la baixa d'un clic.
 - **On:** `/butlleti/baixa/<testimoni>/`.
-- **Entra i surt:** obrir l'enllaç només mostra la pàgina. Allà es pot triar una alternativa («Només les sortides i els cursos», «Un resum al mes») o donar-se de baixa. Si l'enllaç no és vàlid, es demana el correu i s'hi envia un enllaç nou, amb la mateixa resposta tant si està subscrit com si no. La baixa substitueix el correu per una adreça anonimitzada, retira el consentiment, desa un «no» per a l'excepció de client i amaga l'avís de l'inici. L'alternativa triada es desa, surt al llistat de subscriptors (E-47), però encara no la mira cap enviament ([MAN-50](../mancances.md#millora), P-1073).
+- **Entra i surt:** obrir l'enllaç només mostra la pàgina. Allà es pot triar una alternativa («Només les sortides i els cursos», «Un resum al mes») o donar-se de baixa. Si l'enllaç no és vàlid, es demana el correu i s'hi envia un enllaç nou, amb la mateixa resposta tant si està subscrit com si no. La baixa substitueix el correu per una adreça anonimitzada, retira el consentiment, desa un «no» per a l'excepció de client i amaga l'avís de l'inici. L'alternativa triada es desa, surt al llistat de subscriptors (E-47), i des de la #1032 (P-1073 = A) decideix quins butlletins rep (E-40).
 - **Estats:** pendent o confirmada → baixa.
 - **Ajustos i interruptors:** `website.newsletter_alternatives` (llista, una per línia). Funciona sempre, també amb el butlletí apagat.
 - **Avisos i correus:** plantilla `enllac-baixa-butlleti` (quan l'enllaç no és vàlid).
 - **Registre d'activitat:** — (esdeveniment de baixa del butlletí; la retirada del consentiment la registra la 00).
 - **Estat:** funciona.
 - **Depèn de:** E-34; E-40; E-43; F-18 (text del correu).
-- **Alimenta:** E-41; E-47 (la preferència); A (Consentiments).
+- **Alimenta:** E-40 (la preferència); E-41; E-47 (la preferència); A (Consentiments).
 
 <a id="e-36"></a>
 ### E-36 · El butlletí des de l'àrea del soci
 
 - **Qui:** El soci, o qualsevol persona amb compte personal, a la seva àrea. Un compte d'administrador rep «no trobat».
 - **On:** Menú del soci → Configuració → Butlletí (`/socis/butlleti/`); l'entrada s'amaga si l'interruptor és apagat.
-- **Entra i surt:** es pot subscriure al moment, sense doble confirmació, perquè el correu d'entrada ja és verificat. També pot triar l'alternativa o donar-se de baixa. Els avisos de quotes i activitats continuen arribant, perquè no són el butlletí. Des de la #991 (ENC-040), retirar el consentiment del butlletí al perfil (A-31) en dona de baixa al moment, també d'un enviament que ja és a la cua, i compta com un «no» per a l'excepció de client (E-41). Des de la #992 (ENC-040 b), si la persona canvia el correu d'entrada (A-11), la subscripció passa a l'adreça nova.
+- **Entra i surt:** es pot subscriure al moment, sense doble confirmació, perquè el correu d'entrada ja és verificat. També pot triar l'alternativa, que decideix quins butlletins rep (E-40), o donar-se de baixa. Els avisos de quotes i activitats continuen arribant, perquè no són el butlletí. Des de la #991 (ENC-040), retirar el consentiment del butlletí al perfil (A-31) en dona de baixa al moment, també d'un enviament que ja és a la cua, i compta com un «no» per a l'excepció de client (E-41). Des de la #992 (ENC-040 b), si la persona canvia el correu d'entrada (A-11), la subscripció passa a l'adreça nova.
 - **Estats:** sense subscripció → confirmada → baixa.
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat); `website.newsletter_alternatives`.
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.newsletter_subscribed` (amb l'origen «area»); `website.newsletter_moved` (canvi de correu, A-11); el consentiment, a la 00.
-- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, la P-1073 i la P-1076).
-- **Depèn de:** A-31 (consentiments); A-11 (canvi de correu); F (Textos legals).
+- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42 i la P-1230).
+- **Depèn de:** A-31 (consentiments); A-11 (canvi de correu); E-41 (el «no» d'un formulari); F (Textos legals).
 - **Alimenta:** E-40; E-41 (un «no»); E-43; E-47.
 
 <a id="e-37"></a>
@@ -564,13 +564,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** la persona que crea el compte personal o que fa «Fer-se soci» per a ella mateixa (els formularis són de A).
 - **On:** el formulari de compte nou i el de «Fer-se soci» de A; el 07 hi posa el servei.
-- **Entra i surt:** si es marca la casella, el consentiment de la 00 es dona al moment. La subscripció confirmada es crea en confirmar el correu del compte (senyal `email_verified`) o al moment, a «Fer-se soci» amb sessió. L'alta «per a una altra persona» no subscriu ningú. Encendre l'interruptor més endavant no subscriu ningú a posteriori (P-706).
+- **Entra i surt:** si es marca la casella, el consentiment de la 00 es dona al moment. La subscripció confirmada es crea en confirmar el correu del compte (senyal `email_verified`) o al moment, a «Fer-se soci» amb sessió. L'alta «per a una altra persona» no subscriu ningú. Si es marquen alhora aquesta casella i «No vull rebre informació d'activitats», val el «no» i no se subscriu ningú (#1032, P-1076 = A). Encendre l'interruptor més endavant no subscriu ningú a posteriori (P-706).
 - **Estats:** sense subscripció → confirmada.
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat: només queda desat el consentiment).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.newsletter_subscribed` (amb l'origen «signup» o «join»).
 - **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42 i la P-706, oberta).
-- **Depèn de:** A (Compte nou i verificació del correu); A (Fer-se soci); A (Consentiments).
+- **Depèn de:** A (Compte nou i verificació del correu); A (Fer-se soci); A (Consentiments); E-41 (el «no»).
 - **Alimenta:** E-40; E-43; E-47.
 
 <a id="e-39"></a>
@@ -592,13 +592,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP6, veure i editar). Veuen quants destinataris hi ha, mai qui són.
 - **On:** Web pública → Butlletí (`/gestio/web/butlleti/`, `…/nou/`, `…/<id>/`, `…/<id>/envia/`); l'entrada del menú s'amaga si l'interruptor és apagat.
-- **Entra i surt:** s'entren l'assumpte i el text de l'esborrany. Enviar demana confirmar-ho i es fa una sola vegada. Es crea un enviament per a cada subscripció confirmada (també les de qui va triar rebre'n menys, perquè la preferència encara no es mira: [MAN-50](../mancances.md#millora), P-1073; i per a les de client, si E-41 és encès i encara hi entren), que es posen a la cua en lots de 50 (tasca `website.send_newsletter_batch`). Surten els recomptes: destinataris, enviats, fallits i baixes posteriors. L'Administrador hi té el botó «Subscriptors» (E-47, des de la #974).
+- **Entra i surt:** s'entren l'assumpte i el text de l'esborrany. Enviar demana confirmar-ho i es fa una sola vegada. Des de la #1032 (ENC-058, P-1073 = A), el formulari porta una casella per a cada alternativa de l'ajust, amb quantes subscripcions l'han triada (mai qui), totes marcades d'inici: qui l'envia desmarca les que no han de rebre aquell butlletí. Qui no n'ha triat cap el rep sempre, i també qui en té una que ja no és a l'ajust (P-1233, oberta, reversible). Si amb la tria no l'ha de rebre ningú, no s'envia. Es crea un enviament per a cada subscripció confirmada que hi entra (també les de client, si E-41 és encès), que es posen a la cua en lots de 50 (tasca `website.send_newsletter_batch`). Surten els recomptes: destinataris, enviats, fallits i baixes posteriors. L'Administrador hi té el botó «Subscriptors» (E-47, des de la #974).
 - **Estats:** butlletí esborrany → enviat.
-- **Ajustos i interruptors:** `website.newsletter_enabled` (apagat: «no trobat»).
+- **Ajustos i interruptors:** `website.newsletter_enabled` (apagat: «no trobat»); `website.newsletter_alternatives` (les caselles).
 - **Avisos i correus:** plantilla `butlleti` a cada subscriptor, amb l'enllaç de baixa i la baixa d'un clic (prioritat de butlletí dins del límit diari de la 00). El text que envolta el contingut es canvia a Ajustos des de la #956.
-- **Registre d'activitat:** `website.newsletter_sent` (amb el nombre de destinataris).
-- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, la P-1073 (la preferència de cada subscriptor) i la P-1076 (si l'ha de continuar rebent qui després marca «No vull rebre informació d'activitats»); la P-485, que el butlletí surti per la cua pròpia, està resposta).
-- **Depèn de:** E-34; E-36; E-38; E-41; A (Cua de correu); F-18 (text del correu).
+- **Registre d'activitat:** `website.newsletter_sent` (amb el nombre de destinataris i les alternatives desmarcades).
+- **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, la P-706 i la P-1230, E-41; la P-1073 i la P-1076 ja tenen resposta, A, i són fetes a la #1032; la P-485, que el butlletí surti per la cua pròpia, està resposta).
+- **Depèn de:** E-34; E-35 (la preferència); E-36; E-38; E-41; A (Cua de correu); F-18 (text del correu).
 - **Alimenta:** E-35; E-47.
 
 <a id="e-41"></a>
@@ -606,14 +606,14 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** El sistema (reacció a l'esdeveniment `charge.paid`). La casella «No vull rebre informació d'activitats del C.R.I.S.» la marca la persona als formularis de A i de C.
 - **On:** —
-- **Entra i surt:** quan es paga una quota, una inscripció o una llicència, la persona queda subscrita al butlletí «com a client», sense doble confirmació, amb el correu de contacte o el d'un compte actiu. No es fa si ja té una subscripció (de qualsevol tipus) o si ha dit que no. En enviar, només reben el butlletí per aquesta via els socis actius i qui ha pagat una activitat, un curs o una llicència dins del termini. La casella i qualsevol baixa desen un «no» (com a empremta del correu), també amb l'interruptor apagat.
-- **Estats:** sense subscripció → confirmada (de client); un «no» → baixa.
+- **Entra i surt:** quan es paga una quota, una inscripció o una llicència, la persona queda subscrita al butlletí «com a client», sense doble confirmació, amb el correu de contacte o el d'un compte actiu. No es fa si ja té una subscripció (de qualsevol tipus) o si ha dit que no. En enviar, només reben el butlletí per aquesta via els socis actius i qui ha pagat una activitat, un curs o una llicència dins del termini. La casella i qualsevol baixa desen un «no» (com a empremta del correu), també amb l'interruptor apagat. Des de la #1032 (P-1076 = A), la casella atura també el butlletí a què l'adreça ja estava subscrita, confirmat o pendent; amb la sessió oberta, també retira el consentiment (A-31). En un formulari públic l'adreça encara no s'ha verificat: algú podria aturar el butlletí d'una altra persona (P-1230, oberta: s'ha de respondre abans d'encendre el butlletí).
+- **Estats:** sense subscripció → confirmada (de client); un «no» → baixa, també d'una subscripció amb consentiment.
 - **Ajustos i interruptors:** `website.client_exception_enabled` (apagat d'inici; AJ07-24, Administrador); `website.client_exception_months` (12).
 - **Avisos i correus:** — (rep el butlletí de E-40).
 - **Registre d'activitat:** `website.client_exception_added` (actor del sistema `website.client_exception`).
 - **Estat:** apagada (interruptor `website.client_exception_enabled`; la P-710 està resposta, definitiva a la decisió 115, i ara espera el sí del propietari).
-- **Depèn de:** B (Pagar un càrrec: esdeveniment `charge.paid`); A (Socis actius); C (Inscripcions i llicències, amb la casella del «no»); E-35 i E-36 (un «no»).
-- **Alimenta:** E-40; E-47.
+- **Depèn de:** B (Pagar un càrrec: esdeveniment `charge.paid`); A (Socis actius); A-08 i A-42 (la casella del «no»); C (Inscripcions, C-21 i C-23, i llicències, C-61 i C-64, amb la casella del «no»); E-35 i E-36 (un «no»).
+- **Alimenta:** E-36 i E-38 (el «no»); E-40; E-47; A-31 (retira el consentiment).
 
 <a id="e-47"></a>
 ### E-47 · Subscriptors del butlletí: veure'ls i exportar-los
@@ -702,6 +702,6 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Menú del peu:** les pàgines inicials el creen, però la pantalla de menú (E-21) només edita el menú principal.
 - **Avisos que falten:** des de la #971, qui programa una publicació rep un avís si falla (E-16). Encara ningú no en rep cap quan s'envia una pàgina a revisió (E-12) ni quan es retira o se li assigna una pàgina (E-18).
 - **«Mira com es fa» (E-05):** només és a la pantalla de pagar un càrrec. Els tutorials lligats a altres pantalles no surten enlloc fins que la pantalla no hi posi l'etiqueta.
-- **Demo:** la web de la demo surt sense fotos (P-1130), perquè `seed_demo_data` encén la portada però no les imatges públiques (cap dels dos conjunts).
+- **Demo:** des de la #1027 (P-1130 = B), la web de la demo i la del servidor de proves surten amb les fotos del club que ja són al repositori: els dos conjunts de `seed_demo_data` encenen les imatges públiques. Una base que ja era carregada no canvia sola. A producció, l'interruptor continua apagat (P-663).
 - **Missatges de contacte nous:** des de la #881 són una xifra de la cua de feina de la secretaria a l'Inici de l'administració ([F-29](f-dashboard-configuracio.md#f-29)), a més del correu als comptes del motiu i de la xifra al dashboard. Des de la #944 també ho són a la cua de l'administrador, cadascú amb els motius dels seus rols.
 - **Límit del contacte i del butlletí:** comparteixen el límit per origen de «Fer-se soci» (marcat `shortcut:` al codi). Si algú fa moltes altes des d'una adreça, se li bloquegen també el contacte i el butlletí.
