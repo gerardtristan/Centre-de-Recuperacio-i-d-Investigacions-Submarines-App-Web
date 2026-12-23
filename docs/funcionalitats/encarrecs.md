@@ -72,18 +72,18 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | fet a la #1049 |
 | [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 (el text del correu, #1046) |
 | [ENC-062](#enc-062) | PILOT | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | en curs |
-| [ENC-063](#enc-063) | PILOT | Important | L'esborrat d'una persona neteja els motius lliures i s'espera si té una llicència en tràmit | — (P-1138 = B, P-1222 = A, P-1041 = A) | en curs |
-| [ENC-064](#enc-064) | PILOT | Millora | Les destruccions arriben al registre d'activitat i als documents, i els ajuts compten des que es tanquen | — (P-1210 = A, P-1211 = A, P-1232 = B) | en curs |
+| [ENC-063](#enc-063) | PILOT | Important | L'esborrat d'una persona neteja els motius lliures i s'espera si té una llicència en tràmit | — (P-1138 = B, P-1222 = A, P-1041 = A) | fet a la #1055 |
+| [ENC-064](#enc-064) | PILOT | Millora | Les destruccions arriben al registre d'activitat i als documents, i els ajuts compten des que es tanquen | — (P-1210 = A, P-1211 = A, P-1232 = B) | fet a la #1056 i #1057 |
 | [ENC-065](#enc-065) | PILOT | Important | Els PDF de la web, sense metadades | — (P-691 = A, amb la dependència `pypdf`) | en curs |
 | [ENC-066](#enc-066) | PILOT | Millora | Butlletí: un avís a qui l'hi aturen, i les preferències antigues a la pantalla d'enviar | — (P-1230 = B, P-1233 = B) | en curs |
 | [ENC-067](#enc-067) | PILOT | Important | Textos provisionals de la web: avís legal, galetes, formació i la revista | — (P-1132 = C, P-730 = B, P-726 = B, P-727 = B) | en curs |
-| [ENC-068](#enc-068) | PILOT | Important | Conciliació: referències amb qualsevol prefix, línies desfetes, motiu en casar a mà i liquidacions només amb la seva línia | — (P-100 = B, P-113 = C, P-337 = B, P-366 = B) | en curs |
+| [ENC-068](#enc-068) | PILOT | Important | Conciliació: referències amb qualsevol prefix, línies desfetes, motiu en casar a mà i liquidacions només amb la seva línia | — (P-100 = B, P-113 = C, P-337 = B, P-366 = B) | fet a la #1058 |
 | [ENC-069](#enc-069) | PILOT | Important | Una targeta deixada a mitges i les transferències | — (P-83 = B, P-137 = B, P-138 = C, P-139 = B) | en curs |
 | [ENC-070](#enc-070) | PILOT | Important | Notificacions sense intent, devolucions i pagaments anul·lats: que algú se n'assabenti | — (P-378 = B, P-251 = C, P-1087 = A, P-310 = A, P-229 = A i RN-M05b-17) | en curs |
 | [ENC-071](#enc-071) | PILOT | Important | Targeta guardada: avís abans de cobrar i esborrat el dia de la baixa | — (P-302 = B, P-1224 = A) | en curs |
 | [ENC-072](#enc-072) | PILOT | Important | Mandats: triar i signar en un sol pas, invitació amb activació i estat del mandat al llistat | — (P-197 = B, P-198 = B, P-305 = B) | en curs |
 | [ENC-073](#enc-073) | PILOT | Millora | Un avís quan un esdeveniment intern esgota els reintents | — (P-245 = B) | en curs |
-| [ENC-074](#enc-074) | PILOT | Important | Cursos amb sessió, autoritzacions que es poden desfer i cost antic per dates o lloc | — (P-1116 = B, P-1221 = B, P-1231 = B) | en curs |
+| [ENC-074](#enc-074) | PILOT | Important | Cursos amb sessió, autoritzacions que es poden desfer i cost antic per dates o lloc | — (P-1116 = B, P-1221 = B, P-1231 = B) | fet a la #1059 |
 | [ENC-075](#enc-075) | PILOT | Important | Titulacions declarades: retirar, rebutjar i apagar | — (P-1117 = C) | en curs |
 | [ENC-076](#enc-076) | PILOT | Important | Pantalla «Sol·licituds de baixa» d'una activitat | — (P-1136 = C, sense cap devolució automàtica) | en curs |
 | [ENC-077](#enc-077) | PILOT | Important | La fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració | — (P-1137 = C, P-1118 = B) | en curs |
