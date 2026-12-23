@@ -131,10 +131,13 @@ def test_les_remeses(year):
     ]
     mandates = Counter(SepaMandate.objects.values_list("member__member_number", "status"))
     assert mandates.pop((134, "revoked")) == 1
-    assert len(mandates) == len(
-        {r["Núm."] for r in demo_year.table("5") if r["Mètode"] == "Domiciliació"}
-    )
-    assert {status for _number, status in mandates} == {"active"}
+    numbers = {int(r["Núm."]) for r in demo_year.table("5") if r["Mètode"] == "Domiciliació"}
+    # L-M05a-05: el d'un soci de baixa queda revocat el dia de la baixa (ENC-061).
+    gone = {n for n in numbers if Member.objects.get(member_number=n).left_on}
+    assert gone
+    assert mandates == {(n, "revoked" if n in gone else "active"): 1 for n in numbers}
+    for mandate in SepaMandate.objects.filter(revoked_reason="baixa"):
+        assert timezone.localdate(mandate.revoked_at) == mandate.member.left_on
 
 
 def test_les_properes_renovacions_surten_soles(year):
