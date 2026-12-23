@@ -172,7 +172,7 @@ def _post_classification(request, post, forms_) -> bool:
 @permission_required(CATALOGUE, write=True)
 @require_http_methods(["GET", "POST"])
 def entry_add_view(request):
-    form = EntryForm(request.POST or None)
+    form = EntryForm(request.POST or None, general_choice=_general_mode(request)["choice"])
     created = []
 
     def create(data):
@@ -189,7 +189,11 @@ def entry_add_view(request):
 def entry_detail_view(request, pk):
     entry = get_object_or_404(TrainingCatalogueEntry, pk=pk)
     post = request.POST if request.method == "POST" else None
-    entry_form = EntryForm(post if post and "desa_fitxa" in post else None, entry=entry)
+    entry_form = EntryForm(
+        post if post and "desa_fitxa" in post else None,
+        entry=entry,
+        general_choice=_general_mode(request)["choice"],
+    )
     price_form = CataloguePriceForm(
         post if post and "nou_preu" in post else None, entry=entry, user=request.user
     )

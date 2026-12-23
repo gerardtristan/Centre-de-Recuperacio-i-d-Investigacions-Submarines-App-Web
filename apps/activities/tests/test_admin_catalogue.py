@@ -140,6 +140,15 @@ def test_t_m02_05c_types_subtypes_and_projects_on_the_catalogue_page(client_of, 
     assert EnvironmentalProject.objects.get().objective == "Comptar nacres."
 
 
+def test_enc_049_the_entry_forms_say_the_general_mode_too(client_of, manager):
+    """Com als tipus (R18-01b): «El de l'ajust general (Avís)», no «Cap»."""
+    client = client_of(manager)
+    for url in (ADD, detail(an_entry(manager))):
+        page = html.unescape(main_of(client.get(url).content.decode()))
+        select = page[page.index('name="default_requirements_mode"') :].split("</select>")[0]
+        assert '<option value="" selected>El de l\'ajust general (Avís)</option>' in select, url
+
+
 def test_enc_048_a_project_is_a_link_only_with_ac14(client_of, make_admin, manager):  # noqa: F811
     project = EnvironmentalProject.objects.create(
         name="Projecte inventat", department=general(), objective="Comptar nacres."
