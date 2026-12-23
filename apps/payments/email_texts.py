@@ -173,12 +173,13 @@ _EMAILS = {
         gettext_lazy("Mandat de domiciliació revocat"),
         gettext_lazy(
             "Mandat de domiciliació {referencia} revocat\n\nHola,\n\n"
-            "Has revocat el mandat de domiciliació {referencia} (compte {compte}). No el farem "
-            "servir per cobrar cap quota més.\n\n"
+            # També quan el revoca la tresoreria a petició escrita (P-1225).
+            "El teu mandat de domiciliació {referencia} (compte {compte}) ha quedat revocat. No "
+            "el farem servir per cobrar cap quota més.\n\n"
             "A partir d'ara pagaràs cada quota amb targeta, Bizum o transferència quan es "
             "generi. Si vols tornar a domiciliar-la, pots signar un mandat nou a la "
             "plataforma.\n\n"
-            "Si no has revocat aquest mandat, respon aquest correu."
+            "Si no ho has fet ni ho has demanat, respon aquest correu."
         ),
         {"referencia": _REFERENCE, "compte": _ACCOUNT},
     ),
