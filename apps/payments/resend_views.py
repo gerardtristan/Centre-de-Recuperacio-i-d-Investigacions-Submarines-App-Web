@@ -1,6 +1,7 @@
 """«Reenvia un enllaç de pagament» (B7; ENC-032): els càrrecs pendents amb un enllaç de convidat o
-una alternativa de pagament ja enviats. B7 amb edició al servidor; sense, «no trobat». El nom del
-pagador, només amb P4 (P-247); l'adreça no surt ni es pot canviar."""
+una alternativa de pagament ja enviats, i el botó de «Quotes» de la fitxa del soci (P-310 A,
+decisió 131), que hi torna sense passar per cap pantalla de pagaments. B7 amb edició al servidor;
+sense, «no trobat». El nom del pagador, només amb P4 (P-247); l'adreça no surt ni es pot canviar."""
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -31,7 +32,11 @@ def resend_view(request):
                 messages.success(request, _("Ja s'ha reenviat fa un moment: no cal repetir-ho."))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
-        response = redirect("administration:payments_resend")
+        fee = getattr(charge, "annual_fee", None)
+        if "fitxa" in request.POST and fee is not None:
+            response = redirect("administration:member_detail", fee.member_id)
+        else:
+            response = redirect("administration:payments_resend")
         response.status_code = 303  # tornar enrere no torna a enviar el formulari
         return response
     names = has_perm(request.user, NAMES)

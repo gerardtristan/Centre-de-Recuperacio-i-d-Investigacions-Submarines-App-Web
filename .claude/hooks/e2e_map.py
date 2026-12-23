@@ -1397,6 +1397,14 @@ MAP = {
         "templates/payments/event_review.html",
         "templates/payments/payments.html",
     ),
+    # ENC-070b (P-310, P-229): reenviar l'alternativa des de la fitxa, i la devolució al rebut.
+    "test_alternativa_i_devolucio_enc070b.py": (
+        "apps/payments/resend.py",
+        "apps/payments/resend_views.py",
+        "apps/payments/refunds.py",
+        "templates/members/member_detail.html",
+        "templates/payments/receipt.html",
+    ),
     # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
     "test_codis_fora_p12b.py": (
         "apps/dashboard/indicators.py",
