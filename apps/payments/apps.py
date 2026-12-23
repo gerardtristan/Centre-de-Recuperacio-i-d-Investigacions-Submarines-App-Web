@@ -26,9 +26,12 @@ class PaymentsConfig(AppConfig):
             ),
         )
 
-        from apps.core import business_settings
+        # ENC-018 (c): els textos dels correus, editables a Configuració → Ajustos (P-383 B).
+        from apps.core import business_settings, texts
 
-        from . import mandates, returns
+        from . import email_texts, mandates, returns
+
+        texts.register_emails(email_texts.EMAILS)
 
         # P-291: les llistes de codis de retorn no poden compartir cap codi.
         for key in returns.RETURN_CODE_LISTS:
