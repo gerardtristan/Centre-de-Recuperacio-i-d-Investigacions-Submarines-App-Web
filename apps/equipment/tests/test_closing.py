@@ -1,18 +1,25 @@
 """T-M03-15 (comprovació de tancament) i T-M03-16 (cancel·lacions): «material pendent» i peces
 alliberades (RN-M03-13 i 20; L-M03-05; CA-M03-09 i 14). Només dades inventades."""
 
+import threading
+import time
+
 import pytest
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
 
 from apps.activities import cancellation, states
 from apps.activities import closing as activities_closing
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import enrolled, opened
-from apps.core.models import AuditEntry
+from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, closing, handover, rentals
 from apps.equipment.models import DiveCentre, EquipmentAssignment, EquipmentNeed
+from conftest import CommittedDataTestCase, run_together
 
 from .test_assignments import jacket, keeper, kind, manager, outing  # noqa: F401 (fixtures)
+from .test_blocked_piece_enc086 import _committed_admin
 
 pytestmark = pytest.mark.django_db
 A = EquipmentAssignment.Status
@@ -74,3 +81,63 @@ def test_l_m03_05_a_cancelled_activity_frees_planned_but_not_delivered(manager, 
     assert released.count() == 1
     activity.save()
     assert released.count() == 1
+
+
+class TestDeliveringWhileTheActivityIsCancelled(CommittedDataTestCase):
+    """RN-M03-20 i L-M03-05: el que ja s'ha lliurat no s'allibera, s'ha de retornar."""
+
+    def setUp(self):
+        self.keeper = _committed_admin(Role.Code.EQUIPMENT_MANAGER)
+        self.manager = _committed_admin(Role.Code.COURSES_MANAGER)
+        self.activity = outing(self.manager)
+        enrolment = enrolled(self.activity)
+        assignments.assign_own(enrolment, kind("Aletes"), by=self.keeper)
+        self.piece = assignments.assign_club(enrolment, jacket(self.keeper), by=self.keeper)
+
+    def cancel(self):
+        cancellation.cancel_activity(self.activity, by=self.manager, reason="Mala mar (inventat).")
+
+    def test_a_delivery_just_before_is_kept_and_the_piece_is_claimed(self):
+        delivering = threading.Event()
+
+        def deliver():
+            with transaction.atomic():
+                handover.deliver(self.piece, by=self.keeper)
+                delivering.set()
+                time.sleep(1)
+
+        def cancel():
+            delivering.wait(20)
+            self.cancel()
+
+        run_together([deliver, cancel])
+        self.piece.refresh_from_db()
+        assert self.piece.status == A.DELIVERED
+        assert "1 peça de material" in closing.pending_reasons(self.activity)[0]
+
+    def test_a_delivery_in_the_middle_waits_and_is_rejected(self):
+        """Les assignacions queden totes bloquejades abans d'alliberar la primera."""
+        result, threads, record = [], [], closing.audit.record
+
+        def deliver():
+            try:
+                result.append(handover.deliver(self.piece, by=self.keeper).status)
+            except ValidationError as error:
+                result.append(error.messages[0])
+            finally:
+                connection.close()
+
+        def record_and_deliver(action, **kwargs):
+            if action == closing.RELEASED and not threads:
+                threads.append(threading.Thread(target=deliver))
+                threads[0].start()
+                threads[0].join(1)
+            return record(action, **kwargs)
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(closing.audit, "record", record_and_deliver)
+            self.cancel()
+        threads[0].join(20)
+        self.piece.refresh_from_db()
+        assert (self.piece.status, self.piece.delivered_at) == (A.CANCELLED, None)
+        assert result == ["Aquest canvi d'estat de l'assignació no és permès."]
