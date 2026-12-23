@@ -64,6 +64,9 @@ def test_a_late_invoice_goes_to_a_closed_activity_only_when_confirmed(setup):
     assert client.post(url(spent), {**data, "confirmo": "on"}).status_code == 303
     assert ExpenseAllocation.objects.get().amount_cents == 30000
     assert_adjustment(client, closed, -30000, "-300,00")
+    # Ja no es pot canviar: la pantalla ho diu i no torna a oferir el formulari.
+    html = main_of(client.get(url(spent)).content.decode())
+    assert "no es torna a repartir" in html and "<form" not in html
 
 
 def test_an_open_and_a_closed_activity_share_an_invoice(setup):

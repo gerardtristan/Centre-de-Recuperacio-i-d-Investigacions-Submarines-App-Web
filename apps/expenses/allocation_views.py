@@ -159,6 +159,7 @@ def allocate_view(request, pk):
         "expense": expense,
         "amount": euros(expense.amount_cents),
         "current": current,
+        "final": allocation.is_final(expense),
         "choose": choose,
         "amounts_form": amounts_form,
     }

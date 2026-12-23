@@ -8,6 +8,8 @@
     <h1>{% translate "Reparteix entre activitats" %}</h1>
     <p class="text-2">{% blocktranslate with description=expense.description %}«{{ description }}», {{ amount }}. La suma no pot passar de l'import; el que no es reparteix queda al departament de la despesa.{% endblocktranslate %}</p>
   </header>
+  {% if final %}<div class="avis avis-avis" role="note">{% translate "Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir. Per corregir-la, anul·la-la des de la seva fitxa i registra-la de nou." %}</div>
+  {% else %}
   {% if current %}<div class="avis avis-avis" role="note">{% translate "Aquesta despesa ja està repartida. Si la tornes a repartir, el repartiment nou substitueix l'anterior." %}</div>{% endif %}
   <form class="targeta formulari" method="get" novalidate>
     <h2>{% translate "1. Activitats i criteri" %}</h2>
@@ -35,6 +37,7 @@
       {% for field in amounts_form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el repartiment" %}</button></div>
     </form>
+  {% endif %}
   {% endif %}
   <p class="enllacos"><a href="{% url 'administration:expense' expense.pk %}">{% translate "Torna a la despesa" %}</a></p>
 {% endblock %}
