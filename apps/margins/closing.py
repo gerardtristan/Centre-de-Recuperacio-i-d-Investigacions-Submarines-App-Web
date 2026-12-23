@@ -5,7 +5,8 @@ CA-M09-10 i 11; MG7).
   amb els motius si el 02 (`closing_blockers`, també el material pendent del 03) o el 09 (despeses
   repartides a l'activitat sense factura, RN-M09-12) tenen res pendent. Si no, calcula el marge
   real, el congela (`MarginSnapshot`, només INSERT) i crida `activities.mark_closed`, tot en una
-  sola transacció.
+  sola transacció. Una activitat cancel·lada també es tanca, amb la pèrdua (L-M09-04): continua
+  «cancel·lada» i el que diu que és tancada és el marge congelat.
 - `later_adjustments(snapshot)`: el que ha entrat després del tancament (devolucions, comissions o
   repartiments tardans). El marge congelat no canvia: surt al costat com a «ajust posterior» i
   compta al període on entra (CA-M09-11).
@@ -19,9 +20,11 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.activities import closing as activities
+from apps.activities.states import InvalidTransition
 from apps.core import audit
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import scope_for
@@ -63,6 +66,8 @@ def close_activity(activity, *, by, now=None, request=None) -> MarginSnapshot:
     with transaction.atomic():
         # Bloqueja l'activitat i torna a comprovar els motius del 02 dins la transacció.
         activities.mark_closed(activity, actor=by, now=now, request=request)
+        if current(activity) is not None:  # una cancel·lada no canvia d'estat en tancar-la
+            raise InvalidTransition(_("Aquesta activitat ja és tancada econòmicament."))
         late = blockers(activity)  # una despesa sense factura repartida mentrestant
         if late:
             raise ClosingBlocked(late)

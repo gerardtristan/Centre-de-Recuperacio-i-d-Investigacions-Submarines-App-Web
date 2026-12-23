@@ -90,6 +90,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | fet a la #1075 |
 | [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
+| [ENC-084](#enc-084) | PILOT | Important | Tancar econòmicament una activitat cancel·lada amb despeses, amb la factura de cancel·lació del centre | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -732,3 +733,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 00 (`accounts/work_queue.py`), 09 (`expenses/services.py`), 02 (`views/message.py`) i 04 (`treasury/reconciliation.py`).
 - **Criteris d'acceptació:** cada error, primer amb la prova que el reprodueix; cap migració; el rebut que espera es continua veient a «Pagaments»; la conciliació d'una transferència amb una targeta o un Bizum en curs continua com a la P-137 (B).
 - **Regla o pregunta:** P-137 (B, decisió 131), P-224 i RN-T17. PR `risc:alt`: toca la conciliació.
+
+<a id="enc-084"></a>
+## ENC-084 · per a PILOT · important
+
+- **Què cal fer:** una activitat cancel·lada amb despeses es pot tancar econòmicament i el marge mostra la pèrdua; el tresorer hi reparteix la factura de cancel·lació del centre. Fins ara no s'hi podia repartir res, no es podia tancar i, si ja tenia una despesa, aquesta desapareixia de l'informe del departament.
+- **On:** 09 (`margins/closing.py`, `margins/views.py`, `margins/period_closing.py`, `expenses/allocation_views.py`) i 02 (`activities/closing.py`).
+- **Criteris d'acceptació:** (1) CA-M09-39, de principi a fi; (2) l'activitat continua «cancel·lada»: cap certificat, avís, càrrec ni devolució nova; (3) tancada, no es torna a tancar ni s'hi canvia res; (4) amb despeses i sense tancar, surt a la llista de control del període; (5) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-32, CA-M09-39 i T-M09-31 ([M09](../planning.md#M09-addenda-060)). PR `risc:alt`: toca els marges.
