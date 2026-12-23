@@ -170,7 +170,8 @@ def assignments_view(request):
     activities = [
         a for a in candidates if has_perm(request.user, PARTICIPANTS, a, permissions=perms)
     ]
-    context = {"activities": activities}
+    blocked = assignments.blocked_activities(timezone.localdate())
+    context = {"activities": activities, "blocked": blocked}
     return render(request, "equipment/assignments.html", context)
 
 
@@ -253,11 +254,13 @@ def activity_assignments_view(request, activity_id):
     rows = (
         EquipmentAssignment.objects.filter(activity=activity)
         .exclude(status=A.CANCELLED)
-        .select_related("equipment_type", "item", "centre")
+        .select_related("activity", "session", "equipment_type", "item", "centre")
         .order_by("equipment_type__name", "pk")
     )
     by_enrolment: dict[int, list] = {}
+    today = timezone.localdate()
     for row in rows:
+        row.blocked = assignments.blocked(row, today)  # CA-M03-12
         by_enrolment.setdefault(row.enrolment_id, []).append(row)
     needs: dict[int, list] = {}
     for need in needs_of(activity):

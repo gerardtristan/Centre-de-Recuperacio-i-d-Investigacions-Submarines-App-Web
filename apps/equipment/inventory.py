@@ -150,6 +150,19 @@ def lock_item(pk) -> EquipmentItem:
     return item
 
 
+def unusable(item, last_day) -> str:
+    """RN-M03-03: per què una peça no es pot assignar ni lliurar per fer-la servir fins a
+    `last_day`; buit, si es pot. Tant és si la baixa ve d'una revisió fallida, de la fitxa o d'una
+    pèrdua."""
+    if item.status == S.RETIRED:
+        return str(_("peça donada de baixa"))
+    if item.status == S.IN_REVIEW:
+        return str(_("peça en revisió"))
+    if item.next_review_on is not None and item.next_review_on < last_day:
+        return str(_("revisió vençuda abans de l'últim dia"))
+    return ""
+
+
 @transaction.atomic
 def update_item(item, *, by, **changes) -> EquipmentItem:
     """Les dades d'una peça (el codi i el tipus no canvien). Una peça donada de baixa no es toca."""

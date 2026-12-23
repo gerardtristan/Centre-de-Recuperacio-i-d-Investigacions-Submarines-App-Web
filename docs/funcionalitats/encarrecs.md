@@ -95,6 +95,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | en curs |
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
+| [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -777,3 +778,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02; `apps/activities/services.py`, `sessions.py`, `notifications.py` i `email_texts.py`; `templates/activities/public_list.html`.
 - **Criteris d'acceptació:** el missatge diu quantes places hi ha d'ocupades; inscriure's i baixar les places alhora no deixa mai més gent que places; un sol avís encara que canviïn tres camps, i cap si no canvia res del que importa; cap avís a la llista d'espera ni d'un esborrany; el text del correu s'edita a «Ajustos», com els altres.
 - **Regla o pregunta:** L-M02-03, L-M02-04, L-M02-09, RN-M02-07 i RN-M02-18. Cap regla no canvia. Migració `activities/0045`, només de dades (l'ajust buit del text nou). PR `risc:alt`, per la migració.
+
+<a id="enc-086"></a>
+## ENC-086 · per a PILOT · important
+
+- **Què cal fer:** una peça que no superava la revisió quedava de baixa, però les assignacions futures no ho deien i «Lliura» continuava actiu: es podia donar a un participant un regulador que no havia passat la revisió. Ara surt marcada, no hi ha botó i el servidor ho rebutja. Val igual per a una baixa feta a mà, una peça perduda, una d'en revisió i una amb la revisió que venç abans de l'últim dia.
+- **On:** 03, «Material dels participants» i el material d'una activitat. La regla és en un sol lloc (`equipment/inventory.py`, `unusable`) i la fan servir assignar, lliurar i les marques (`equipment/assignments.py`, `handover.py`).
+- **Criteris d'acceptació:** (1) la marca diu per què i surt a l'assignació i a la llista d'activitats; (2) `deliver` ho rebutja i no en queda cap rastre com si s'hagués lliurat; (3) quan la peça torna de la revisió, es pot lliurar; (4) donar de baixa i lliurar alhora no deixa cap peça de baixa lliurada; (5) acabada l'activitat, un lliurament que ja es va fer es pot apuntar; (6) cap avís nou.
+- **Regla o pregunta:** [CA-M03-12, RN-M03-03 i RN-M03-04](../planning.md#M03-9-criteris). Cap canvi de regla ni migració. PR `risc:mitja`.
