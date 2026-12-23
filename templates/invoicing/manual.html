@@ -29,5 +29,5 @@
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Emet la factura" %}</button></div>
     </form>
   {% endif %}
-  <p class="enllacos"><a href="{% url 'administration:invoice_rectifications' %}">{% translate "Rectificatives de les devolucions" %}</a></p>
+  <p class="enllacos"><a href="{% url 'administration:invoice_rectifications' %}">{% translate "Rectificatives de les devolucions" %}</a><a href="{% url 'administration:invoice_failed' %}">{% translate "Factures fallides" %}</a></p>
 {% endblock %}

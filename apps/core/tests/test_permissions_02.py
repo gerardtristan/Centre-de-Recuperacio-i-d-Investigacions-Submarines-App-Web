@@ -3,11 +3,14 @@ inicial de la 059 per al 02 (planning.md#rols-i-permisos-059-matriu) i les de le
 llocs (planning.md#M02-addenda-llocs) i de la 104 (planning.md#M02-addenda-104), copiades a mà:
 si el catàleg se n'aparta, la prova falla."""
 
-import pytest
+import importlib
 
-from apps.core.models import Role
+import pytest
+from django.apps import apps as django_apps
+
+from apps.core.models import PermissionMatrixVersion, Role, RolePermission
 from apps.core.permission_catalog import CATALOG
-from apps.core.permissions import has_perm, scope_for
+from apps.core.permissions import effective_permissions, has_perm, scope_for
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
 R = Role.Code
@@ -29,7 +32,6 @@ MATRIX = {
     "activities.environment.manage": (None, None, Y, None, None, None, Y, Y, CONS),  # AC14
     "activities.message.send": (None, None, Y, None, Y, None, Y, Y, None),  # AC15
     "activities.waitlist.manage": (None, None, Y, None, Y, None, Y, Y, None),  # AC16
-    "activities.refund.propose": (None, None, Y, None, Y, None, Y, Y, None),  # AC17
     "activities.refund.execute": (None, None, None, None, Y, None, None, None, None),  # AC18
     "activities.income.view": (None, None, CONS, None, Y, None, Y, None, None),  # AC19
     "activities.reports.view": (OWN_S, None, Y, CONS, Y, None, Y, Y, CONS),  # AC20
@@ -77,3 +79,39 @@ def test_read_only_cells_do_not_write(make_admin):  # noqa: F811
     assert not has_perm(board, "activities.reports.view", write=True)
     assert has_perm(equipment, "activities.places.view")
     assert not has_perm(equipment, "activities.places.manage")  # RN-M02-46
+
+
+def test_p1080_only_the_board_loses_the_names():
+    """P-1080 B (decisió 130): la llista de participants passa d'AC20 a AC8. A la configuració
+    inicial, l'única diferència entre tots dos permisos és la junta."""
+    names, reports = (
+        dict(CATALOG[code].initial)
+        for code in ("activities.participants.view", "activities.reports.view")
+    )
+    assert reports.pop(R.BOARD) == CONS
+    assert names == reports
+
+
+def test_p1081_the_unused_refund_permission_leaves_the_matrix_and_can_come_back(make_admin):  # noqa: F811
+    """P-1081 B (decisió 130): la migració treu les cel·les, també una d'editada, i deixa la versió
+    de la matriu; desfer-la les torna tal com eren. Una fila perduda no fa petar cap compte."""
+    migration = importlib.import_module(
+        "apps.core.migrations.0118_remove_refund_propose_permission"
+    )
+    assert migration.CODE not in CATALOG
+    cells = RolePermission.objects.filter(permission_code=migration.CODE)
+    assert not cells.exists()
+    migration.unload(django_apps, None)
+    before = set(cells.values_list("role__code", "scope"))
+    assert before == {
+        (r, Y) for r in (R.COURSES_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT)
+    }
+    cells.create(role=Role.objects.get(code=R.BOARD), permission_code=migration.CODE, scope=CONS)
+    assert migration.CODE not in effective_permissions(make_admin(R.BOARD))
+    migration.load(django_apps, None)
+    assert not cells.exists()
+    version = PermissionMatrixVersion.objects.order_by("-number").first()
+    edited = {"role": R.BOARD, "permission": migration.CODE, "before": CONS, "after": None}
+    assert edited in version.diff and len(version.diff) == 5
+    migration.unload(django_apps, None)
+    assert set(cells.values_list("role__code", "scope")) == before | {(R.BOARD, CONS)}

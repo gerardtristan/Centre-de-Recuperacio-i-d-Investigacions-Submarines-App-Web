@@ -162,7 +162,7 @@ def test_the_button_and_the_screen_need_ac30(login_as, make_admin, world):  # no
     for role in (Role.Code.TREASURER, Role.Code.PRESIDENT, Role.Code.BOARD):
         client = login_as(make_admin(role), AREA_ADMIN)
         url = participants_url(world.activity)
-        if client.get(url).status_code == 200:  # veu la llista (AC20), però no el botó
+        if client.get(url).status_code == 200:  # veu la llista (AC8), però no el botó
             assert BUTTON not in page(client, url)
         assert client.get(accept_url(world.missing)).status_code == 404
         assert client.post(accept_url(world.missing), {"motiu": REASON}).status_code == 404

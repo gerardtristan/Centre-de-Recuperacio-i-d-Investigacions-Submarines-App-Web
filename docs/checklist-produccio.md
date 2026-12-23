@@ -146,6 +146,7 @@ Els fa el propietari quan es prepari el nivell 1 (resposta del 16/12/2026). Cale
 | H4 | Dades de salut | No es guarden a la plataforma | Revisió del model de dades | 1 |
 | H5 | Protocol per a menors | Si hi ha menors, protocol i persona de referència fora de l'app. Si hi ha socis menors, el mandat SEPA de la seva quota l'ha de signar el titular del compte bancari. [A validar: el club té socis menors d'edat?] | Confirmar amb la junta | 3 · N2 |
 | H6 | Comptes de la junta | Cada persona de la junta té un compte d'administració amb el rol Junta, encara que només miri: sense compte, no li arriba l'avís quan canvia un valor de diners (P-1071 B, [130](decisions/130-respostes-del-propietari-del-23-12-2026.md)) | Comparar la llista de la junta amb els comptes actius que tenen aquest rol | 3 · N2 |
+| H7 | Dades de la web validades | La secretaria valida l'adreça, el telèfon, l'horari i els enllaços de les pàgines inicials (també els de les fotos i els del menú) abans de publicar-les. Fins llavors es queden en esborrany a producció (P-1131 C, decisió 130) | La secretaria repassa cada pàgina a l'editor i ho confirma per escrit, amb la data | 3 |
 
 ### I. Funcions d'IA (només si s'afegeixen)
 No aplica a l'abast actual. Si més endavant s'afegeix una funció amb un model d'IA (per exemple, identificar espècies), cal: avaluacions amb casos reals, proves contra injecció de prompts, alternativa quan el servei no respongui, gestió dels límits de context i límit de despesa.

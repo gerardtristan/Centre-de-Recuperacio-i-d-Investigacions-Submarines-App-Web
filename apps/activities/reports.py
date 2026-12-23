@@ -1,13 +1,15 @@
-"""Informes operatius (T-M02-24; AC20): participants d'una activitat, horari per imprimir i
-ocupació de les activitats. Portat de la branca aparcada; el CSV és el de la resta de la
+"""Informes operatius (T-M02-24): participants d'una activitat (AC8), horari per imprimir i
+ocupació de les activitats (AC20). Portat de la branca aparcada; el CSV és el de la resta de la
 plataforma (`members.roster.to_csv`: UTF-8 amb BOM, «;» i cap cel·la que sembli una fórmula).
 
-- **Permís i abast.** AC20. Amb l'abast «les seves sessions» (l'instructor), només les activitats
-  on fa classe; fora, «no trobat» i registre (`permissions.require` amb l'objecte).
+- **Permís i abast.** Tot el que porta noms (la llista, el CSV i la fitxa resumida) demana AC8; els
+  recomptes i l'horari, AC20 (P-1080 B, decisió 130: la junta no veu cap nom). Amb l'abast «les
+  seves sessions» (l'instructor), només les activitats on fa classe; fora, «no trobat» i registre
+  (`permissions.require` amb l'objecte).
 - **Minimització (C3).** L'instructor només hi veu els confirmats, amb nom, titulacions i
   llicència vigent sí o no. La llicència, només amb LC10 sobre l'activitat (RN-M06-22, ENC-032): el
   responsable hi veu «vigent», «en tràmit» o «no», mai cap data ni la categoria; sense LC10, cap
-  columna. La resta de rols amb AC20 hi veuen també l'estat, la posició a la
+  columna. La resta de rols amb AC8 hi veuen també l'estat, la posició a la
   llista d'espera, el canal i els requisits per revisar; el preu, només amb AC19. Cap correu,
   telèfon, document ni adreça en cap informe.
 - **L'horari** no porta cap nom de persona: les sessions (curs) o els blocs del programa
@@ -78,12 +80,12 @@ def _requirements(row) -> str:
 def participants_table(activity, *, viewer, request=None):
     """Capçaleres, files, de cada fila el soci de la persona o `None` (per enllaçar la fitxa) i
     les inscripcions, en el mateix ordre (per a les accions de la fila)."""
-    permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
+    permissions.require(viewer, permissions.PARTICIPANTS, activity, write=False, request=request)
     rows = Enrolment.objects.filter(activity=activity).select_related(
         "person__member", "requirements_accepted_by__person", "charge"
     )
     rows = rows.order_by("person__last_name", "person__first_name", "id")
-    if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
+    if scope_for(viewer, permissions.PARTICIPANTS) == SCOPE_OWN_SESSIONS:
         headers = [_("Nom"), _("Titulacions")]
         rows = list(rows.filter(status=S.CONFIRMED))
         body = [
@@ -134,16 +136,16 @@ class ParticipantCard:
 
 def participant_card(activity, enrolment_id, *, viewer, request=None) -> ParticipantCard:
     """La fitxa d'una inscripció viva d'`activity` per al diàleg de la llista de participants.
-    Permís: AC20 amb l'objecte (com la llista) i `members.list`, el mateix que protegeix l'enllaç a
+    Permís: AC8 amb l'objecte (com la llista) i `members.list`, el mateix que protegeix l'enllaç a
     la fitxa del soci. Sense algun dels dos, o si la persona no té fitxa de soci (un convidat),
     «no trobat». Mai document, data de naixement, adreça ni telèfon; les titulacions, només amb
     AC29 (dada personal)."""
-    permissions.require(viewer, permissions.REPORTS, activity, write=False, request=request)
+    permissions.require(viewer, permissions.PARTICIPANTS, activity, write=False, request=request)
     if not has_perm(viewer, roster.LIST):
         raise Http404
     rows = Enrolment.objects.filter(activity=activity, pk=enrolment_id)
     rows = rows.exclude(status__in=Enrolment.ENDED).select_related("person__member__type")
-    if scope_for(viewer, permissions.REPORTS) == SCOPE_OWN_SESSIONS:
+    if scope_for(viewer, permissions.PARTICIPANTS) == SCOPE_OWN_SESSIONS:
         rows = rows.filter(status=S.CONFIRMED)  # com la llista: l'instructor, només els confirmats
     row = rows.first()
     member = row and getattr(row.person, "member", None)

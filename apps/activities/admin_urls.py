@@ -95,7 +95,7 @@ urlpatterns = [
         outcomes.certificate_view,
         name="course_certificate",
     ),
-    # T-M02-24b: informes operatius (AC20; l'instructor, només les seves activitats)
+    # T-M02-24b: informes operatius (AC20; els participants, AC8; l'instructor, només les seves)
     path("activitats/informes/", reports.occupancy_view, name="activity_reports"),
     path(
         "activitats/<int:pk>/participants/",
@@ -103,7 +103,7 @@ urlpatterns = [
         name="activity_participants",
     ),
     path("activitats/<int:pk>/horari/", reports.schedule_view, name="activity_schedule"),
-    # R18-03 (P-1114): la fitxa resumida d'un participant, en un diàleg de la llista (AC20 + P4)
+    # R18-03 (P-1114): la fitxa resumida d'un participant, en un diàleg de la llista (AC8 + P4)
     path(
         "activitats/<int:pk>/participants/<int:enrolment_pk>/fitxa/",
         reports.participant_card_view,

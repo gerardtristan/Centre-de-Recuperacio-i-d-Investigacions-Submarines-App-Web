@@ -81,6 +81,47 @@ def test_marking_read_needs_a_post(personal_account, login_as):
     assert notice.read_at is None
 
 
+@pytest.mark.parametrize("area", [AREA_PERSONAL, AREA_ADMIN])
+def test_marking_all_read_only_reaches_what_the_page_showed(
+    make_person,
+    make_admin,  # noqa: F811
+    login_as,
+    area,  # noqa: F811
+):
+    """ENC-059: un sol POST, només els avisos del compte i només els que hi havia en pintar la
+    pàgina; el comptador baixa a zero, el botó se'n va i cap avís no s'esborra."""
+    person = make_person()
+    own = personal(make_person, "anna@example.org", person=person)
+    admin = make_admin("administrator", person=person)
+    account, other = (admin, own) if area == AREA_ADMIN else (own, admin)
+    zone = "administration" if area == AREA_ADMIN else "core"
+    notices.create(account, "Primer")
+    notices.create(account, "Segon")
+    before = notices.mark_read(account, notices.create(account, "Ja llegit").pk).read_at
+    foreign = notices.create(other, "De l'altre compte")
+    client = login_as(account, area)
+    html = tray(client, area)
+    shown = re.search(r'name="avisos" value="([\d,]+)"', html)[1]
+    assert "Marca-ho tot com a llegit" in html and len(shown.split(",")) == 2
+    late = notices.create(account, "Arriba després")
+    url = reverse(f"{zone}:notices_read_all")
+    assert client.get(url).status_code == 405
+    data = {"avisos": f"{shown},{foreign.pk},x,-1,{10**30}"}
+    html = client.post(url, data, follow=True).content.decode()
+    assert "tots els avisos que hi havia a la pàgina són llegits" in html
+    assert list(notices.unread(account)) == [late]
+    assert notices.unread_count(other) == 1
+    assert Notice.objects.get(title="Ja llegit").read_at == before
+    html = client.post(url, {"avisos": str(late.pk)}, follow=True).content.decode()
+    assert COUNTER not in html and "Marca-ho tot com a llegit" not in html
+    assert notices.for_account(account).count() == 4
+
+
+def test_without_unread_notices_there_is_no_mark_all_button(personal_account, login_as):
+    client = login_as(personal_account, AREA_PERSONAL)
+    assert "Marca-ho tot com a llegit" not in tray(client)
+
+
 def test_another_accounts_notice_is_not_found(make_person, login_as):
     anna = personal(make_person, "anna@example.org")
     biel = personal(make_person, "biel@example.org")

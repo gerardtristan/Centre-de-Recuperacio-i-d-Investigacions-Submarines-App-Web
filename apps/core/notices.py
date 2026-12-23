@@ -6,8 +6,8 @@ ja envien el correu: el correu no canvia. Regles:
 - el text és net (la pantalla l'escapa) i no porta mai dades d'una altra persona: ho garanteix
   qui el crea, amb el mateix text que el correu a la persona;
 - l'enllaç és un camí de la plataforma i la pantalla de destí torna a comprovar el permís;
-- obrir la safata no marca res: ho fa `mark_read` (un POST), només sobre un avís del compte, i
-  no l'esborra.
+- obrir la safata no marca res: ho fan `mark_read` i `mark_all_read` (un POST), només sobre avisos
+  del compte, i no els esborren.
 """
 
 from django.http import Http404
@@ -57,3 +57,9 @@ def mark_read(account, pk) -> Notice:
         notice.read_at = timezone.now()
         notice.save(update_fields=["read_at"])
     return notice
+
+
+def mark_all_read(account, pks) -> int:
+    """«Marca-ho tot com a llegit» (ENC-059): els avisos sense llegir de `pks`, els que la pàgina
+    ensenyava. Un que ha arribat després, o el d'un altre compte, no es toca."""
+    return unread(account).filter(pk__in=pks).update(read_at=timezone.now())

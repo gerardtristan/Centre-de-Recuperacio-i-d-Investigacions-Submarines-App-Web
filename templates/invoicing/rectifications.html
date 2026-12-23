@@ -47,5 +47,5 @@
       </tbody>
     </table>
   {% endif %}
-  <p class="enllacos"><a href="{% url 'administration:invoice_manual' %}">{% translate "Factura manual" %}</a></p>
+  <p class="enllacos"><a href="{% url 'administration:invoice_manual' %}">{% translate "Factura manual" %}</a><a href="{% url 'administration:invoice_failed' %}">{% translate "Factures fallides" %}</a></p>
 {% endblock %}

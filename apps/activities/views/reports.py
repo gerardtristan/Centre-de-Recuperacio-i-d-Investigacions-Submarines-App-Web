@@ -1,5 +1,5 @@
-"""Informes operatius (T-M02-24b; AC20): ocupació de les activitats, participants d'una activitat
-i horari per imprimir, amb les descàrregues en CSV.
+"""Informes operatius (T-M02-24b): ocupació de les activitats i horari per imprimir (AC20) i
+participants d'una activitat (AC8; P-1080 B, decisió 130), amb les descàrregues en CSV.
 
 Els serveis (`reports.py`) comproven el permís i l'abast (l'instructor, només les activitats on fa
 classe; fora, «no trobat» i registre) i decideixen què es veu (C3). Les pàgines s'imprimeixen o es
@@ -21,7 +21,14 @@ from apps.members import roster
 
 from .. import guardians, reports, requirement_acceptance
 from ..models import Activity, Enrolment
-from ..permissions import CERTIFICATIONS, ENROL_IN_PERSON, REPORTS, REQUIREMENTS_ACCEPT, can
+from ..permissions import (
+    CERTIFICATIONS,
+    ENROL_IN_PERSON,
+    PARTICIPANTS,
+    REPORTS,
+    REQUIREMENTS_ACCEPT,
+    can,
+)
 from .participant_manage import actions as manage_actions
 
 
@@ -43,13 +50,17 @@ def _amount(cents: int) -> str:
 def occupancy_view(request):
     if request.GET.get("format") == "csv":
         return _csv(reports.occupancy_csv(viewer=request.user), "ocupacio-activitats.csv")
-    return render(
-        request, "activities/reports.html", {"rows": reports.occupancy(viewer=request.user)}
-    )
+    perms = request_permissions(request)
+    rows = [  # «Participants», només amb AC8 sobre l'activitat; la pantalla ho torna a comprovar
+        (row, has_perm(request.user, PARTICIPANTS, row.activity, permissions=perms))
+        for row in reports.occupancy(viewer=request.user)
+    ]
+    names = has_perm(request.user, PARTICIPANTS, permissions=perms)
+    return render(request, "activities/reports.html", {"rows": rows, "names": names})
 
 
 @never_cache
-@permission_required(REPORTS)
+@permission_required(PARTICIPANTS)
 @require_http_methods(["GET", "POST"])
 def participants_view(request, pk):
     activity = get_object_or_404(Activity, pk=pk)
@@ -116,12 +127,13 @@ def participants_view(request, pk):
         "headers": headers,
         "rows": list(zip(rows, links, *actions, unguarded, strict=True)),
         "has_actions": any(map(any, actions)),
+        "reports_link": has_perm(request.user, REPORTS, permissions=perms),
     }
     return render(request, "activities/report_participants.html", context)
 
 
 @never_cache
-@permission_required(REPORTS)
+@permission_required(PARTICIPANTS)
 @require_GET
 def participant_card_view(request, pk, enrolment_pk):
     """R18-03 (P-1114): la fitxa resumida d'un participant. Amb HTMX, només el diàleg; sense, la
