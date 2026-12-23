@@ -8,6 +8,9 @@ AC23).
 - `set_material_cost(activity, cents, by=…, note=…)`: qui té AC23 el canvia; si difereix de
   l'estàndard, la nota és obligatòria. El canvi va al registre amb el valor anterior. És una
   previsió: no crea cap càrrec ni canvia cap import que pagui un participant.
+- **Si el material canvia després** (P-1072 C, decisió 130), el cost no es mou sol. El 03 ho apunta
+  amb `mark_outdated`; `new_cost` diu què costaria ara, i la fitxa n'avisa. L'avís se'n va amb
+  `recalculate` (AC23, amb la xifra que s'ha confirmat) o amb una correcció a mà.
 """
 
 from django.core.exceptions import ValidationError
@@ -20,6 +23,12 @@ from . import extensions, permissions, states
 from .models import Activity
 
 MATERIAL_COST_CHANGED = "activities.activity.material_cost_changed"
+SAVED = (
+    "material_cost_cents",
+    "standard_material_cost_cents",
+    "material_cost_note",
+    "material_cost_outdated",
+)
 
 
 def copy_standard(activity) -> Activity:
@@ -30,6 +39,33 @@ def copy_standard(activity) -> Activity:
         )
         activity.standard_material_cost_cents = activity.material_cost_cents = standard
     return activity
+
+
+def mark_outdated(activity_ids) -> None:
+    """La llista de material d'aquestes activitats ha canviat. Ho crida el 03."""
+    Activity.objects.filter(pk__in=activity_ids).update(material_cost_outdated=True)
+
+
+def new_cost(activity) -> int | None:
+    """El cost que sortiria ara, si el material ha canviat i no és el que hi ha; si no, `None`."""
+    if not activity.material_cost_outdated or not states.is_editable(activity):
+        return None
+    cost = extensions.standard_material_cost(activity)
+    return None if cost == activity.material_cost_cents else cost
+
+
+@transaction.atomic
+def recalculate(activity, confirmed, *, by, request=None) -> Activity:
+    """El cost previst i l'estàndard passen a ser els del material d'ara. `confirmed` és la xifra
+    que ha vist qui ho confirma: si mentrestant ha canviat, no es desa res."""
+    permissions.require(by, permissions.MATERIAL_COST, activity, request=request)
+    locked = Activity.objects.select_for_update().get(pk=activity.pk)
+    cost = new_cost(locked)
+    if cost is None or cost != confirmed:
+        raise ValidationError(_("El cost ha tornat a canviar. Mira'l i torna-ho a provar."))
+    locked.standard_material_cost_cents = cost
+    reason = _("Recalculat amb el material d'ara")
+    return _save(activity, locked, cost, "", reason, by=by, request=request)
 
 
 @transaction.atomic
@@ -45,9 +81,14 @@ def set_material_cost(activity, cents, *, by, note="", request=None) -> Activity
     standard = locked.standard_material_cost_cents
     if standard is not None and cents != standard and not note:
         raise ValidationError(_("Cal dir per què el cost de material difereix de l'estàndard."))
+    return _save(activity, locked, cents, note, note, by=by, request=request)
+
+
+def _save(activity, locked, cents, note, reason, *, by, request) -> Activity:
     old = locked.material_cost_cents
     locked.material_cost_cents, locked.material_cost_note = cents, note
-    locked.save(update_fields=["material_cost_cents", "material_cost_note", "updated_at"])
+    locked.material_cost_outdated = False
+    locked.save(update_fields=[*SAVED, "updated_at"])
     audit.record(
         MATERIAL_COST_CHANGED,
         actor=by,
@@ -55,8 +96,9 @@ def set_material_cost(activity, cents, *, by, note="", request=None) -> Activity
         field="material_cost_cents",
         old=old,
         new=cents,
-        reason=note,
+        reason=reason,
         request=request,
     )
-    activity.material_cost_cents, activity.material_cost_note = cents, note
+    for name in SAVED:
+        setattr(activity, name, getattr(locked, name))
     return activity

@@ -184,12 +184,16 @@ def _material_cost(request, activity, form=None):
     """C7 per veure el cost previst; AC23 (per objecte) per canviar-lo (RN-M02-43, CA-M02-45)."""
     if not has_perm(request.user, MATERIAL_COST_FIELD, activity):
         return None
-    if form is None and states.is_editable(activity):
-        if has_perm(request.user, MATERIAL_COST, activity, write=True):
-            cost = activity.material_cost_cents
-            form = MaterialCostForm(initial={"cost": cost, "note": activity.material_cost_note})
+    can_change = has_perm(request.user, MATERIAL_COST, activity, write=True)
+    if form is None and states.is_editable(activity) and can_change:
+        cost = activity.material_cost_cents
+        form = MaterialCostForm(initial={"cost": cost, "note": activity.material_cost_note})
     cost, standard = activity.material_cost_cents, activity.standard_material_cost_cents
+    new = material_cost.new_cost(activity)  # ENC-056 (P-1072 C): el material ha canviat
     return {
+        "new_cents": new,
+        "new_cost": None if new is None else euros(new),
+        "can_recalculate": can_change,
         "cost": None if cost is None else euros(cost),
         "standard": None if standard is None else euros(standard),
         "differs": standard is not None and cost != standard,
@@ -231,6 +235,21 @@ def _duplicate(request, activity):
     else:
         messages.success(request, DUPLICATED)
         return see_other("administration:activity_edit", copy.pk)
+    return _to_detail(activity)
+
+
+def _recalculate(request, activity):
+    """ENC-056 (P-1072 C; RN-M02-43): el cost previst amb el material d'ara. El servei comprova AC23
+    i que la xifra sigui la que s'ha confirmat."""
+    shown = request.POST["recalcula"]
+    try:
+        material_cost.recalculate(
+            activity, int(shown) if shown.isdecimal() else None, by=request.user, request=request
+        )
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Cost de material previst recalculat. No canvia cap càrrec."))
     return _to_detail(activity)
 
 
@@ -427,7 +446,7 @@ def _detail(
 @permission_required(MANAGE)
 @require_http_methods(["GET", "POST"])
 def activity_detail_view(request, pk):
-    """GET: la fitxa. POST: el cost de material previst (AC23 per objecte; T-M02-40c) o la
+    """GET: la fitxa. POST: el cost de material previst (AC23 per objecte; T-M02-40c, ENC-056) o la
     inscripció presencial d'un convidat (AC5; T-M02-14)."""
     activity = _activity(pk)
     if request.method == "GET":
@@ -440,6 +459,8 @@ def activity_detail_view(request, pk):
         return _change_state(request, activity)
     if "duplica" in request.POST:
         return _duplicate(request, activity)
+    if "recalcula" in request.POST:
+        return _recalculate(request, activity)
     if any(key in request.POST for key in SCHEDULE_KEYS):
         require(request.user, MANAGE, request=request)
         return _edit_schedule(request, activity)

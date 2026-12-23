@@ -50,6 +50,9 @@
         pinta(fila, dades.get('present'));
       } else {
         pinta(fila, 'error'); // un error del servidor no es reintenta: cal tornar a marcar
+        return resposta.json().then(function (cos) {
+          if (cos.error) fila.querySelector('[data-estat]').append(' ', cos.error); // per què no
+        }, function () {});
       }
     }).catch(function () {
       pendents[clau] = { form: form, dades: dades };

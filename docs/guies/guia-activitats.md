@@ -66,7 +66,7 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 - «Marca-la com a feta», quan ja s'ha fet. Després, «Què falta per tancar» diu què queda pendent abans que el tresorer la tanqui.
 - «Cancel·la l'activitat…», amb el motiu.
 
-**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu; «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
+**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu (si el material de l'activitat canvia, surt un avís amb el cost d'ara i «Recalcula el cost previst»); «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
 
 **Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 
@@ -83,6 +83,8 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 3. Tots els correus de la inscripció van al representant. No demanis cap document ni cap dada de salut.
 
 Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l i prem «Desa el representant». Mentre falta, no rep cap correu ni cap plaça de la llista d'espera.
+
+**La resta de menors** (de 14 a 17 anys, i els socis de menys de 14) s'inscriuen com tothom. A «Participants» i a «Passar llista» hi surt «Falta l'autorització». Quan el club tingui l'autorització del pare, la mare o el tutor legal, obre «Gestiona», marca la casella i prem «Registra l'autorització». Ho fa qui inscriu al taulell o el responsable de l'activitat. Mentre falta, no es pot marcar «Hi és» a la llista. No demanis cap dada de salut i no pugis cap document.
 
 **Què passa després d'inscriure's**
 - Si hi ha plaça i l'activitat es paga, queda **pendent de pagament** durant el termini de l'activitat (d'inici, 72 hores). Si no paga a temps, caduca i la plaça s'ofereix a la llista d'espera.

@@ -1,0 +1,149 @@
+"""ENC-056 (P-1072 C, decisió 130; RN-M02-43; CA-M02-62): si el material de l'activitat canvia, el
+cost previst no es mou sol; la fitxa n'avisa i qui té AC23 el torna a calcular. Dades inventades."""
+
+import datetime
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.http import Http404
+from django.urls import reverse
+
+from apps.accounts.security import AREA_ADMIN
+from apps.activities import material_cost
+from apps.activities.models import Activity
+from apps.activities.tests.helpers import STARTS, an_open_outing, outing_type
+from apps.core.models import AuditEntry, Charge, Role
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.equipment import typical
+from apps.equipment.models import EquipmentType, UsageRate
+
+pytestmark = pytest.mark.django_db
+R = Role.Code
+NOTICE = "El material de l'activitat ha canviat."
+BUTTON = "Sí, recalcula'l"
+
+
+def kind(name):
+    return EquipmentType.objects.get(name=name)
+
+
+def fresh(activity):
+    return Activity.objects.get(pk=activity.pk)
+
+
+@pytest.fixture
+def keeper(make_admin):  # noqa: F811
+    return make_admin(R.EQUIPMENT_MANAGER)
+
+
+@pytest.fixture
+def manager(make_admin):  # noqa: F811
+    return make_admin(R.COURSES_MANAGER)
+
+
+@pytest.fixture
+def outing(manager, keeper):
+    """Una sortida seva d'un dia amb un jaquet (5,00 €) per participant a la llista i al cost."""
+    for name, cents in (("Jaquet", 500), ("Ploms", 100)):
+        UsageRate.objects.create(
+            equipment_type=kind(name), cost_per_day_cents=cents,
+            valid_from=datetime.date(2020, 1, 1),
+        )  # fmt: skip
+    typical.set_template_line(kind("Jaquet"), 1, by=keeper, outing_type=outing_type())
+    outing = an_open_outing(manager, responsible=manager.person, ends_on=STARTS)
+    assert (outing.material_cost_cents, outing.material_cost_outdated) == (500, False)
+    return outing
+
+
+@pytest.fixture
+def changed(outing, keeper):
+    typical.set_activity_lines(outing, {kind("Ploms"): 2}, by=keeper)
+    return fresh(outing)
+
+
+def detail(activity):
+    return reverse("administration:activity_detail", args=[activity.pk])
+
+
+def shown(client, activity):
+    return main_of(client.get(detail(activity)).content.decode()).replace("&#x27;", "'")
+
+
+def test_a_change_leaves_the_cost_and_says_what_it_would_be(changed):
+    assert changed.material_cost_cents == 500
+    assert material_cost.new_cost(changed) == 700
+
+
+def test_saving_the_same_list_or_going_back_says_nothing(outing, keeper):
+    typical.set_activity_lines(outing, {kind("Jaquet"): 1}, by=keeper)
+    assert not fresh(outing).material_cost_outdated
+    typical.set_activity_lines(outing, {kind("Jaquet"): 3}, by=keeper)
+    typical.set_activity_lines(outing, {kind("Jaquet"): 1}, by=keeper)
+    assert material_cost.new_cost(fresh(outing)) is None
+
+
+def test_another_price_without_a_change_of_material_says_nothing(outing):
+    UsageRate.objects.filter(equipment_type=kind("Jaquet")).update(cost_per_day_cents=900)
+    assert material_cost.new_cost(fresh(outing)) is None
+
+
+def test_the_template_only_touches_who_follows_it(outing, manager, keeper):
+    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
+    follower = an_open_outing(manager, ends_on=STARTS)  # sense plantilla: cap línia pròpia
+    assert follower.material_cost_cents == 0
+    typical.set_template_line(kind("Ploms"), 1, by=keeper, outing_type=outing_type())
+    assert material_cost.new_cost(fresh(follower)) == 100
+    assert not fresh(outing).material_cost_outdated  # té la seva llista
+
+
+def test_a_manual_correction_takes_the_notice_away(changed, manager):
+    material_cost.set_material_cost(changed, 650, by=manager, note="Pactat (inventat)")
+    assert material_cost.new_cost(fresh(changed)) is None
+
+
+def test_the_page_says_it_and_recalculates_with_the_old_value_in_the_log(
+    login_as, changed, manager
+):
+    material_cost.set_material_cost(changed, 450, by=manager, note="Oferta (inventada)")
+    material_cost.mark_outdated([changed.pk])
+    client, charges = login_as(manager, AREA_ADMIN), Charge.objects.count()
+    page = shown(client, changed)
+    assert NOTICE in page and BUTTON in page
+    assert "El cost previst és 4,50 € i, amb el material d'ara, seria 7,00 €." in page
+    assert client.post(detail(changed), {"recalcula": "700"}).status_code == 303
+    after = fresh(changed)
+    assert (after.material_cost_cents, after.standard_material_cost_cents) == (700, 700)
+    assert (after.material_cost_note, after.material_cost_outdated) == ("", False)
+    entry = AuditEntry.objects.filter(action=material_cost.MATERIAL_COST_CHANGED).latest("pk")
+    assert (entry.old_value, entry.new_value, entry.actor_account) == (450, 700, manager)
+    assert entry.reason == "Recalculat amb el material d'ara"
+    assert NOTICE not in shown(client, changed) and Charge.objects.count() == charges
+
+
+@pytest.mark.parametrize("value", ["699", "", "-1", "x"])
+def test_only_the_confirmed_amount_is_saved(login_as, changed, manager, value):
+    client = login_as(manager, AREA_ADMIN)
+    client.post(detail(changed), {"recalcula": value})
+    assert fresh(changed).material_cost_cents == 500
+    assert "El cost ha tornat a canviar." in client.get(detail(changed)).content.decode()
+
+
+def test_who_only_sees_the_cost_has_no_button(login_as, make_admin, changed):  # noqa: F811
+    president = make_admin(R.PRESIDENT)  # C7 sense AC23
+    client = login_as(president, AREA_ADMIN)
+    page = shown(client, changed)
+    assert NOTICE in page and BUTTON not in page
+    assert client.post(detail(changed), {"recalcula": "700"}).status_code == 404
+    other = make_admin(R.COURSES_MANAGER)  # AC23, només de les seves activitats
+    assert NOTICE not in shown(login_as(other, AREA_ADMIN), changed)
+    for account in (president, other):
+        with pytest.raises(Http404):
+            material_cost.recalculate(changed, 700, by=account)
+    assert fresh(changed).material_cost_cents == 500
+
+
+def test_a_finished_activity_is_not_recalculated(changed, manager):
+    Activity.objects.filter(pk=changed.pk).update(status=Activity.Status.DONE)
+    assert material_cost.new_cost(fresh(changed)) is None
+    with pytest.raises(ValidationError):
+        material_cost.recalculate(changed, 700, by=manager)

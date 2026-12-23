@@ -105,6 +105,8 @@ def participants_view(request, pk):
     # ENC-025: el representant que falta, només a qui el pot registrar (AC5) des de «Gestiona».
     desk = can(request.user, ENROL_IN_PERSON, activity)
     unguarded = [desk and e.status in Enrolment.LIVE and guardians.missing(e) for e in enrolments]
+    # ENC-054 (RN-M02-69): «Falta l'autorització», per a tothom qui veu la llista; cap edat ni data
+    unauthorised = [guardians.unauthorised(e) for e in enrolments]
     # ENC-027: el pagament a mà del càrrec (M14); la ruta i el servei ho tornen a comprovar
     pay_urls = [
         reverse("administration:treasury_manual_payment", args=[e.charge_id])
@@ -125,7 +127,7 @@ def participants_view(request, pk):
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, *actions, unguarded, strict=True)),
+        "rows": list(zip(rows, links, *actions, unguarded, unauthorised, strict=True)),
         "has_actions": any(map(any, actions)),
         "reports_link": has_perm(request.user, REPORTS, permissions=perms),
     }

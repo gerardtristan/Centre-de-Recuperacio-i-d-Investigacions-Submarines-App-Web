@@ -21,7 +21,7 @@
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
     </fieldset>
     {% if can_edit %}
-      <p class="text-2">{% translate "Val per a les inscripcions noves. Qui ja està inscrit no torna a respondre, i el material assignat, el cost de material previst i els càrrecs queden com estan." %}</p>
+      <p class="text-2">{% translate "Val per a les inscripcions noves. Qui ja està inscrit no torna a respondre, i el material assignat i els càrrecs queden com estan. El cost de material previst no canvia sol: la fitxa de l'activitat avisa si s'ha de revisar." %}</p>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el material de l'activitat" %}</button></div>
     {% endif %}
   </form>

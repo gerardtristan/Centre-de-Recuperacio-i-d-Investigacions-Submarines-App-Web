@@ -1,4 +1,5 @@
-"""Representant d'un convidat menor de 14 anys (ENC-025; P-1052 B, decisió 128; RN-M02-35).
+"""Representant d'un convidat menor de 14 anys (ENC-025; P-1052 B, decisió 128; RN-M02-35) i
+autorització de la resta de menors (ENC-054; P-1053 B, decisió 130; RN-M02-69).
 
 Un convidat (qui no és soci) de menys de 14 anys no s'inscriu al web: ho fa el taulell (AC5), amb
 el nom, el correu i el telèfon del pare, la mare o el tutor legal i la seva autorització per a
@@ -16,25 +17,37 @@ shortcut: els correus van al representant més recent del menor, no al de cada i
 inscripcions vives tenen representants diferents, tots van a l'últim; caldria passar la inscripció
 a la regla del destinatari i als enllaços de convidat.
 
-Els menors de 14 a 17 anys i els socis menors no canvien (protocol de menors, §6): la decisió 128
-només parla dels convidats de menys de 14 anys.
+**La resta de menors** (de 14 a 17 anys, i els socis de menys de 14) s'inscriuen com sempre. Fins
+que el taulell (AC5) o el responsable de l'activitat registra que el club té l'autorització del
+representant (`authorise`), a «Participants» i a «Passar llista» hi surt «Falta l'autorització» i
+no es poden marcar com a assistents (`attendance.mark`). Només es desa qui ho registra i quan, amb
+la mateixa fila (`EnrolmentGuardian`) sense cap dada del representant: cap document, cap nom. L'edat
+és la del dia que comença l'activitat; sense data de naixement no se sap, i no surt res.
+
+- `unauthorised(inscripció)`: menor d'edat i sense cap autorització registrada, sigui quin sigui.
+- `can_authorise(compte, activitat)`: AC5, o ser-ne el responsable i poder-ne veure els
+  participants (AC8).
 """
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.invitations import MIN_AGE
 from apps.core import audit
 from apps.core.normalization import normalize_email
-from apps.core.persons import age_on
+from apps.core.persons import AgeBand, age_band, age_on
 from apps.members import services as members
 
-from .models import EnrolmentGuardian
+from . import permissions
+from .models import Enrolment, EnrolmentGuardian
 
 RECORDED = "activities.guardian.recorded"
 CHANGED = "activities.guardian.changed"
+AUTHORISED = "activities.guardian.authorised"
 FIELDS = ("name", "email", "phone")
 REQUIRED = _lazy(
     "Cal el nom, el correu i el telèfon del pare, la mare o el tutor legal i la seva autorització "
@@ -56,10 +69,34 @@ def needed(person, now=None) -> bool:
 
 
 def missing(enrolment, now=None) -> bool:
-    return (
-        needed(enrolment.person, now)
-        and not EnrolmentGuardian.objects.filter(enrolment=enrolment).exists()
+    found = EnrolmentGuardian.objects.filter(enrolment=enrolment).exclude(email="")
+    return needed(enrolment.person, now) and not found.exists()
+
+
+def unauthorised(enrolment) -> bool:
+    minor = age_band(enrolment.person, enrolment.activity.starts_on) == AgeBand.MINOR
+    return minor and not hasattr(enrolment, "guardian")
+
+
+def can_authorise(by, activity) -> bool:
+    return permissions.can(by, permissions.ENROL_IN_PERSON, activity) or (
+        permissions.responsible_for(by, activity)
+        and permissions.can(by, permissions.PARTICIPANTS, activity, write=False)
     )
+
+
+@transaction.atomic
+def authorise(enrolment, *, by, request=None) -> None:
+    """RN-M02-69: qui pot (`can_authorise`) registra que el club té l'autorització per a aquesta
+    inscripció viva. Un convidat de menys de 14 anys necessita, a més, les dades del representant
+    (`guests.record_guardian`)."""
+    if not can_authorise(by, enrolment.activity):
+        raise Http404
+    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
+    if row.status not in Enrolment.LIVE or not unauthorised(row) or needed(row.person):
+        raise ValidationError(_("Aquesta inscripció no necessita que hi registris l'autorització."))
+    EnrolmentGuardian.objects.create(enrolment=row, authorised_at=timezone.now(), recorded_by=by)
+    audit.record(AUTHORISED, actor=by, target=row, request=request)
 
 
 def latest(person):

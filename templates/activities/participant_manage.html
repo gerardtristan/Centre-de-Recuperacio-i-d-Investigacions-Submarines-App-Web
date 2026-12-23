@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-005 (a) i (c): gestionar una inscripció des de Participants. Només hi surten les accions que el compte pot fer ara: la llista d'espera (AC16: «Mou» amb motiu, «Ofereix la plaça» amb motiu si se salta l'ordre i només amb les inscripcions obertes), la plaça oferta d'un convidat sense compte (AC5: «Accepta la plaça» i «No la vull») i «Cancel·la en nom del participant» (AC5, amb motiu, abans de la data límit). Amagar un botó no és el control: el servidor torna a comprovar el permís, l'estat i el motiu; cada canvi queda al registre d'activitat amb el valor anterior. Cap dada de contacte, tret del representant d'un convidat menor de 14 anys (ENC-025; P-1052 B, decisió 128): només el veu i el corregeix qui té AC5 amb edició sobre l'activitat, que és qui l'ha registrat. #}
+{# ENC-005 (a) i (c): gestionar una inscripció des de Participants. Només hi surten les accions que el compte pot fer ara: la llista d'espera (AC16: «Mou» amb motiu, «Ofereix la plaça» amb motiu si se salta l'ordre i només amb les inscripcions obertes), la plaça oferta d'un convidat sense compte (AC5: «Accepta la plaça» i «No la vull») i «Cancel·la en nom del participant» (AC5, amb motiu, abans de la data límit). Amagar un botó no és el control: el servidor torna a comprovar el permís, l'estat i el motiu; cada canvi queda al registre d'activitat amb el valor anterior. Cap dada de contacte, tret del representant d'un convidat menor de 14 anys (ENC-025; P-1052 B, decisió 128): només el veu i el corregeix qui té AC5 amb edició sobre l'activitat, que és qui l'ha registrat. ENC-054 (P-1053 B; RN-M02-69): «Registra l'autorització» de la resta de menors, amb AC5 o si el compte és el responsable de l'activitat; cap edat, cap data i cap document. #}
 {% block title %}{% translate "Gestiona la inscripció" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -19,6 +19,19 @@
         <input type="hidden" name="accio" value="representant">
         {% include "activities/_representant.html" with fields=guardian_form %}
         <div class="accions"><button class="boto" type="submit">{% translate "Desa el representant" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if authorisation_form %}
+    <section aria-labelledby="autoritza-titol">
+      <h2 id="autoritza-titol">{% translate "Autorització del representant" %}</h2>
+      <div class="avis avis-avis" role="status"><strong>{% translate "Falta l'autorització." %}</strong> {% translate "Fins que la registris, aquesta persona no es pot marcar com a assistent." %}</div>
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accio" value="autoritza">
+        {% for field in authorisation_form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Registra l'autorització" %}</button></div>
       </form>
     </section>
   {% endif %}
