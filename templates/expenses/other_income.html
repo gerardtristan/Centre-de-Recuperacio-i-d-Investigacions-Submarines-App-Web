@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-009 (b), D-21 i P-M09-C: altres ingressos (MG4). Patrocini, donatiu o un altre, amb el seu moviment a la tresoreria; un ajut va per la seva sol·licitud (D-34) i mai a cap activitat (RN-M09-08). Seguretat, al servidor: sense MG4, «no trobat»; el formulari, només amb «veure i editar», i el servei ho torna a comprovar. El concepte del moviment no porta el pagador (S-M09-03). #}
+{# ENC-009 (b), D-21 i P-M09-C: altres ingressos (MG4). Patrocini, donatiu o un altre, amb el seu moviment a la tresoreria; un ajut va per la seva sol·licitud (D-34) i mai a cap activitat (RN-M09-08). Seguretat, al servidor: sense MG4, «no trobat»; el formulari, només amb «veure i editar», i el servei ho torna a comprovar. El concepte del moviment no porta el pagador (S-M09-03). ENC-096: un ingrés tardà també pot anar a una activitat ja tancada, amb una casella que el servidor exigeix (RN-M09-07). #}
 {% block title %}{% translate "Altres ingressos" %} · {% translate "Despeses" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -45,7 +45,17 @@
       {% csrf_token %}
       {% include "_errata.html" %}
       {{ form.key }}
-      {% for field in form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}
+      {% for field in form.visible_fields %}{% if field.name != "tancada" and field.name != "confirmo" %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+      {% if form.tancada.field.queryset.exists %}
+        <details class="alternatives"{% if form.tancada.value %} open{% endif %}>
+          <summary>{% translate "L'ingrés és d'una activitat ja tancada" %}</summary>
+          <div class="formulari">
+            <div class="avis avis-avis" role="note">{% translate "El marge tancat no canvia: l'import sortirà com a ajust posterior." %}</div>
+            {% include "accounts/_camp.html" with field=form.tancada %}
+            {% include "accounts/_camp.html" with field=form.confirmo %}
+          </div>
+        </details>
+      {% endif %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra l'ingrés" %}</button></div>
     </form>
   {% endif %}

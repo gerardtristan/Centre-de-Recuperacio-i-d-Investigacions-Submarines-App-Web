@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-009 (c), D-16 i P-M09-B: repartir una despesa entre activitats (MG3). Pas 1, les activitats i el criteri; pas 2, la proposta del sistema, que es pot corregir. Seguretat, al servidor: sense MG3 amb edició, «no trobat»; el servei torna a comprovar el permís, l'estat i que la suma no passi de l'import (CA-M09-06). Tornar a repartir substitueix l'anterior, i el registre guarda l'anterior i el nou. Cap dada de cap persona: només el nombre de participants entra al càlcul. #}
+{# ENC-009 (c), D-16 i P-M09-B: repartir una despesa entre activitats (MG3). Pas 1, les activitats i el criteri; pas 2, la proposta del sistema, que es pot corregir. Seguretat, al servidor: sense MG3 amb edició, «no trobat»; el servei torna a comprovar el permís, l'estat i que la suma no passi de l'import (CA-M09-06). Tornar a repartir substitueix l'anterior, i el registre guarda l'anterior i el nou. ENC-096: una factura tardana també pot anar a una activitat ja tancada, a part i amb una casella que el servidor exigeix (L-M09-02 i RN-M09-07). Cap dada de cap persona: només el nombre de participants entra al càlcul. #}
 {% block title %}{% translate "Reparteix entre activitats" %} · {{ expense.description }} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -12,7 +12,14 @@
   <form class="targeta formulari" method="get" novalidate>
     <h2>{% translate "1. Activitats i criteri" %}</h2>
     {% include "_errata.html" with form=choose %}
-    {% for field in choose %}{% include "accounts/_camp.html" %}{% endfor %}
+    {% include "accounts/_camp.html" with field=choose.activitats %}
+    {% if choose.tancades.field.queryset.exists %}
+      <details class="alternatives"{% if choose.tancades.value %} open{% endif %}>
+        <summary>{% translate "La factura és d'una activitat ja tancada" %}</summary>
+        {% include "accounts/_camp.html" with field=choose.tancades %}
+      </details>
+    {% endif %}
+    {% include "accounts/_camp.html" with field=choose.criteri %}
     <div class="accions"><button class="boto" type="submit">{% translate "Proposa els imports" %}</button></div>
   </form>
   {% if amounts_form %}
@@ -23,6 +30,8 @@
       <p>{% translate "Aquesta és la proposta. Si canvies algun import, el repartiment queda com a fet a mà." %}</p>
       <input type="hidden" name="criteri" value="{{ choose.cleaned_data.criteri }}">
       {% for activity in choose.cleaned_data.activitats %}<input type="hidden" name="activitats" value="{{ activity.pk }}">{% endfor %}
+      {% for activity in choose.cleaned_data.tancades %}<input type="hidden" name="tancades" value="{{ activity.pk }}">{% endfor %}
+      {% if amounts_form.confirmo %}<div class="avis avis-avis" role="note">{% translate "El marge tancat no canvia: l'import sortirà com a ajust posterior." %}</div>{% endif %}
       {% for field in amounts_form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el repartiment" %}</button></div>
     </form>

@@ -5,8 +5,13 @@
    tresorer els confirma o els corregeix. Si els corregeix, el repartiment queda «a mà».
 3. El servei (`allocation.allocate`) torna a comprovar el permís, l'estat i que la suma no passi
    de l'import (CA-M09-06); el que no es reparteix queda al departament de la despesa.
+4. Una factura que arriba tard també pot anar a una activitat ja tancada (L-M09-02), que es tria a
+   part. El marge congelat no canvia: és un ajust posterior (RN-M09-07) i ja no es pot tornar a
+   repartir. Per això el servidor demana una casella de confirmació.
 
 Sense MG3 amb edició, «no trobat»."""
+
+from functools import partial
 
 from django import forms
 from django.contrib import messages
@@ -40,6 +45,14 @@ OPEN_ACTIVITIES = Activity.objects.filter(
     Q(status__in=OPEN_TO_COSTS) & ~Q(pk__in=MarginSnapshot.objects.values("activity"))
     | Q(pk__in=reopened_activities())
 ).order_by("-starts_on", "-pk")
+# Les del marge congelat, si el seu període no s'ha reobert (L-M09-02): sempre en una llista a part
+# i amb confirmació.
+CLOSED_ACTIVITIES = (
+    Activity.objects.filter(pk__in=MarginSnapshot.objects.values("activity"))
+    .exclude(pk__in=reopened_activities())
+    .order_by("-starts_on", "-pk")
+)
+CONFIRM = gettext_lazy("Marca la casella per confirmar que l'activitat ja és tancada.")
 
 
 class ChooseForm(forms.Form):
@@ -47,6 +60,13 @@ class ChooseForm(forms.Form):
         label=gettext_lazy("Activitats"),
         queryset=OPEN_ACTIVITIES,
         widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+    tancades = forms.ModelMultipleChoiceField(
+        label=gettext_lazy("Activitats ja tancades"),
+        queryset=CLOSED_ACTIVITIES,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
     )
     criteri = forms.ChoiceField(
         label=gettext_lazy("Criteri"), choices=M.choices, widget=forms.RadioSelect
@@ -56,19 +76,35 @@ class ChooseForm(forms.Form):
         super().__init__(*args, **kwargs)
         # Dues sortides poden tenir el mateix títol: la data les distingeix.
         self.fields["activitats"].label_from_instance = _label
+        self.fields["tancades"].label_from_instance = partial(_label, closed=True)
+
+    def clean(self):
+        data = super().clean()
+        chosen = ("activitats", "tancades")
+        if not any(name in self.errors or data[name] for name in chosen):
+            field = self.fields["activitats"]
+            self.add_error("activitats", field.error_messages["required"])
+        return data
 
 
-def _label(activity) -> str:
-    what = f"{activity.starts_on:%d/%m/%Y}"
+def _label(activity, closed=False) -> str:
+    what = [f"{activity.starts_on:%d/%m/%Y}"]
     if activity.status == S.CANCELLED:
-        what = _("%(day)s, cancel·lada") % {"day": what}
-    return f"{activity.title} ({what})"
+        what.append(_("cancel·lada"))
+    if closed:
+        what.append(_("tancada"))
+    return f"{activity.title} ({', '.join(what)})"
 
 
-def _amounts_form(activities, data=None, initial=None):
+def _amounts_form(activities, closed, data=None, initial=None):
     form = forms.Form(data, initial=initial)
     for activity in activities:
-        form.fields[f"import-{activity.pk}"] = _euros(f"{_label(activity)}, €")
+        form.fields[f"import-{activity.pk}"] = _euros(f"{_label(activity, activity in closed)}, €")
+    if closed:
+        form.fields["confirmo"] = forms.BooleanField(
+            label=_("Ho he comprovat: un cop desat, aquest repartiment ja no es pot canviar"),
+            error_messages={"required": CONFIRM},
+        )
     return form
 
 
@@ -99,10 +135,11 @@ def allocate_view(request, pk):
     choose = ChooseForm(data if "criteri" in data else None)
     amounts_form = None
     if choose.is_valid():
-        activities = list(choose.cleaned_data["activitats"])
+        closed = list(choose.cleaned_data["tancades"])
+        activities = [*choose.cleaned_data["activitats"], *closed]
         method = choose.cleaned_data["criteri"]
         if request.method == "POST":
-            amounts_form = _amounts_form(activities, request.POST)
+            amounts_form = _amounts_form(activities, closed, request.POST)
             if amounts_form.is_valid() and _save(request, expense, activities, method,
                                                  amounts_form):  # fmt: skip
                 messages.success(request, _("Repartiment desat."))
@@ -116,7 +153,7 @@ def allocate_view(request, pk):
                 choose.add_error(None, error)
             else:
                 initial = {f"import-{a.pk}": _euros_of(c) for a, c in proposal.items()}
-                amounts_form = _amounts_form(activities, initial=initial)
+                amounts_form = _amounts_form(activities, closed, initial=initial)
     current = ExpenseAllocation.objects.filter(expense=expense).select_related("activity")
     context = {
         "expense": expense,

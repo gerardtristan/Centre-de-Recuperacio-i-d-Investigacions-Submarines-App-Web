@@ -140,11 +140,10 @@ def test_the_treasurer_allocates_and_closes_from_the_screens(login_as, manager, 
     html = main_of(client.post(close, follow=True).content.decode())
     assert "Marge congelat" in html and "Pèrdua" in html
     assert "Desa el cost previst" not in html and close not in html
-    # Tancada, ja no s'ofereix per repartir-hi res més.
-    assert (
-        "Sortida amb vent"
-        not in main_of(client.get(allocate).content.decode()).split("<form", 1)[1]
-    )
+    # Tancada, només s'ofereix a part, per a una factura tardana (ENC-096).
+    form = main_of(client.get(allocate).content.decode()).split("<form", 1)[1]
+    assert form.index("activitat ja tancada") < form.index("Sortida amb vent")
+    assert "cancel·lada, tancada)" in form and 'name="activitats"' not in form
 
 
 @pytest.mark.django_db
