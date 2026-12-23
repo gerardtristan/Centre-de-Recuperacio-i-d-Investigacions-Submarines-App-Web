@@ -1282,6 +1282,16 @@ opcions:
     perque: >-
       Qui diu que no deixa de rebre'l de seguida, com vas respondre a la P-1076. I si ho ha fet una altra persona, el soci se n'assabenta i ho pot desfer.
     data: 2026-12-23
+  P-1231:
+    opcions:
+      A: "No avisa, com ara: només ho fa quan canvia el material."
+      B: "Sí, amb el mateix avís i el mateix botó per recalcular, i un text que digui que han canviat les dates o el lloc."
+      C: "Només avisa si canvien els dies que dura."
+      D: "Mentre l'activitat és un esborrany, el cost es torna a calcular sol."
+    recomanada: B
+    perque: >-
+      El marge previst queda igual d'antic que amb un canvi de material, i l'avís i el botó ja existeixen.
+    data: 2026-12-23
 
 noves:
   P-444:
