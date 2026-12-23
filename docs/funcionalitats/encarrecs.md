@@ -91,6 +91,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
 | [ENC-084](#enc-084) | PILOT | Important | Tancar econòmicament una activitat cancel·lada amb despeses, amb la factura de cancel·lació del centre | — | en curs |
+| [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -741,3 +742,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/closing.py`, `margins/views.py`, `margins/period_closing.py`, `expenses/allocation_views.py`) i 02 (`activities/closing.py`).
 - **Criteris d'acceptació:** (1) CA-M09-39, de principi a fi; (2) l'activitat continua «cancel·lada»: cap certificat, avís, càrrec ni devolució nova; (3) tancada, no es torna a tancar ni s'hi canvia res; (4) amb despeses i sense tancar, surt a la llista de control del període; (5) cap migració.
 - **Regla o pregunta:** L-M09-04, RN-M09-32, CA-M09-39 i T-M09-31 ([M09](../planning.md#M09-addenda-060)). PR `risc:alt`: toca els marges.
+
+<a id="enc-085"></a>
+## ENC-085 · per a PILOT · millora
+
+- **Què cal fer:** sis casos límit petits del mòdul 09. (1) Un ajut per a dos departaments: un ingrés per a cadascun, a la mateixa sol·licitud. (2) Una factura que falla avisa el tresorer a la safata. (3) Una devolució sense factura surt a «Rectificatives» amb el motiu. (4) Una convocatòria sense tancament surt al calendari com a oberta. (5) La justificació es compara amb l'import concedit. (6) Una sol·licitud que s'ha quedat sense responsable surt al calendari, i els avisos van al tresorer.
+- **On:** 09 (`grants/income.py`, `grants/views.py`, `grants/reminders.py`, `invoicing/services.py` i `invoicing/admin_views.py`).
+- **Criteris d'acceptació:** cada cas, amb la prova que primer falla; cap migració ni cap correu nou; la facturació continua apagada.
+- **Regla o pregunta:** L-M09-05, L-M09-06, L-M09-08, L-M09A-01, L-M09A-03 i L-M09A-05 ([09](../planning.md#M09-9-criteris) i [ajuts](../planning.md#M09-ajuts-9-criteris)). PR `risc:alt`: toca els ingressos i les factures.

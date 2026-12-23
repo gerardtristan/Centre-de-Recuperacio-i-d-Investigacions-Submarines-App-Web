@@ -535,6 +535,7 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
         "apps/grants/calendar.py",
+        "apps/grants/services.py",
         "templates/grants/*",
     ),
     "test_justificacio_ajut.py": (

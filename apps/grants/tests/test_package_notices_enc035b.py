@@ -5,6 +5,7 @@ import pytest
 from django.urls import reverse
 
 from apps.core import notices
+from apps.core.models import RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.expenses import documents
 from apps.expenses import services as expenses
@@ -76,12 +77,11 @@ def test_an_annulled_or_illegible_expense_of_a_sent_package_reaches_the_tray(
     ]  # fmt: skip
 
 
-def test_the_link_only_if_the_account_can_open_the_page(granted, treasurer, make_admin):  # noqa: F811
-    secretary = make_admin("secretary")  # responsable d'abans que ja no té cap permís dels ajuts
-    granted.responsible = secretary.person
-    granted.save()
+def test_the_link_only_if_the_account_can_open_the_page(granted, treasurer, board):  # noqa: F811
+    # La junta, sense AJ7 a la matriu. Qui ja no té el rol no en rep cap (L-M09A-05, ENC-085).
+    RolePermission.objects.filter(role__code="board", permission_code=p.JUSTIFY).delete()
     linked(granted, treasurer, 50000, "F-1")
     linked(granted, treasurer, 6500, "F-3", docs=(PROOF,))
     p.build_package(granted, treasurer)
-    assert [link for _title, _text, link in tray(secretary)] == [""]
+    assert [link for _title, _text, link in tray(board)] == [""]
     assert [link for _title, _text, link in tray(treasurer)] == [url(granted)]

@@ -46,6 +46,22 @@
         {% endfor %}
       </tbody>
     </table>
+    {% if without %}
+      <table class="taula">
+        <caption>{% translate "Devolucions sense rectificativa possible" %}</caption>
+        <thead><tr><th scope="col">{% translate "Concepte" %}</th><th scope="col">{% translate "Data de la devolució" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th><th scope="col">{% translate "Motiu" %}</th></tr></thead>
+        <tbody>
+          {% for row in without %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ row.refund.payment.charge.concept }}</th>
+              <td data-etiqueta="{% translate 'Data de la devolució' %}"><time datetime="{{ row.refund.value_date|date:'Y-m-d' }}">{{ row.refund.value_date|date:"d/m/Y" }}</time></td>
+              <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+              <td data-etiqueta="{% translate 'Motiu' %}">{% translate "El cobrament no té cap factura: no se'n fa cap de rectificativa." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
   {% endif %}
   <p class="enllacos"><a href="{% url 'administration:invoice_manual' %}">{% translate "Factura manual" %}</a><a href="{% url 'administration:invoice_failed' %}">{% translate "Factures fallides" %}</a></p>
 {% endblock %}
