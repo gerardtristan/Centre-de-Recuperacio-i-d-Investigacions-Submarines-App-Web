@@ -301,9 +301,9 @@ class TestPaidOnlyFromTrustedOrigins:
         charge.refresh_from_db()
         assert charge.status == S.PENDING
 
-    def test_manual_says_it_waits_for_p_12(self, admin, person, courses):
+    def test_manual_says_to_use_its_own_action(self, admin, person, courses):
         charge = new_charge(person, admin, department=courses)
-        with pytest.raises(ValidationError, match="P-12"):
+        with pytest.raises(ValidationError, match="amb motiu des de la seva acció"):
             charges.mark_paid(charge, pay(charge), origin="manual", by=admin)
 
     def test_the_payment_must_belong_to_the_charge(self, admin, person, courses):
