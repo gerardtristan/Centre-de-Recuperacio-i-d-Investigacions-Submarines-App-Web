@@ -57,6 +57,7 @@ from ..permissions import (
     MATERIAL_COST,
     MATERIAL_COST_FIELD,
     MESSAGE,
+    PARTICIPANTS,
     PLACES_VIEW,
     REINFORCEMENT_DECIDE,
     REPORTS,
@@ -394,7 +395,8 @@ def _detail(
         "editable": states.is_editable(activity),
         "margin_link": has_perm(request.user, MARGIN_VIEW, activity),
         "typical_link": has_perm(request.user, TYPICAL_EQUIPMENT, activity),  # ENC-036
-        "reports_link": has_perm(request.user, REPORTS, activity),  # T-M02-24b
+        "participants_link": has_perm(request.user, PARTICIPANTS, activity),  # AC8 (P-1080 B)
+        "schedule_link": has_perm(request.user, REPORTS, activity),  # AC20 (T-M02-24b)
         # T-M02-20b: resultats d'una sortida de medi ambient (AC14)
         "environment_link": environment.is_environmental(activity)
         and has_perm(request.user, ENVIRONMENT),

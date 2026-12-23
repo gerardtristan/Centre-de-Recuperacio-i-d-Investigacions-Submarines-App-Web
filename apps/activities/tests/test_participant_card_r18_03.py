@@ -1,5 +1,5 @@
 """El nom d'un participant obre una fitxa resumida en un diàleg (R18-03; P-1114; decisió 126).
-Permís comprovat al servidor: AC20 amb l'objecte i `members.list` (el mateix que protegeix l'enllaç
+Permís comprovat al servidor: AC8 amb l'objecte i `members.list` (el mateix que protegeix l'enllaç
 a la fitxa del soci). Mai document, data de naixement, adreça ni telèfon. Només dades inventades."""
 
 import datetime
