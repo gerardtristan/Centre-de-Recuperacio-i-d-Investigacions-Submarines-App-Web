@@ -72,8 +72,8 @@ def test_without_members_list_the_name_is_plain_text_and_the_route_is_not_found(
     manager, _treasurer, outing, row = _data()
     login_admin(page, live_server.url, manager.login)
     page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
-    expect(page.get_by_text("Alumna Prova")).to_be_visible()
-    expect(page.get_by_role("link", name="Alumna Prova")).to_have_count(0)
+    expect(page.get_by_role("rowheader", name="Alumna Prova")).to_be_visible()
+    expect(page.get_by_role("link", name="Alumna Prova", exact=True)).to_have_count(0)
     url = reverse("administration:activity_participant_card", args=[outing.pk, row.pk])
     page_checks.expect(404, url)
     assert page.goto(live_server.url + url).status == 404
