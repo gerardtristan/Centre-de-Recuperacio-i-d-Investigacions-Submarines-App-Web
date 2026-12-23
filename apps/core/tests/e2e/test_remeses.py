@@ -4,11 +4,16 @@ l'IBAN emmascarat, descarrega el fitxer pain.008, la marca com a enviada i casa 
 banc (T-M05b-11b); o l'anul·la amb motiu (ENC-081). Pantalles a 1280, 390 i 320 px (clar i fosc).
 Només dades inventades."""
 
+import datetime
+
 import pytest
+from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.accounts.models import Account
 from apps.core.models import LegalText
+from apps.members import member_requests, services
+from apps.members.models import AnnualFee
 from apps.members.tests.test_cards import make_member
 from apps.payments import remittances, sepa_xml
 from apps.payments.models import MandateBankAccount
@@ -45,7 +50,8 @@ def test_treasurer_previews_confirms_and_downloads_a_remittance(
     expect(page.get_by_role("heading", name="Remeses", exact=True)).to_be_visible()
     expect(page).to_have_url(f"{live_server.url}/{settings.ADMIN_URL_PATH}/pagaments/remeses/")
     expect(entry).to_have_attribute("aria-current", "page")
-    expect(page.get_by_text("Encara no hi ha cap remesa.")).to_be_visible()
+    expect(page.get_by_text("Hi ha 2 socis amb la domiciliació activa.")).to_be_visible()
+    review("remeses-cap")
     page.get_by_label("Període").fill("2026-12")
     page.get_by_role("button", name="Previsualitza").click()
 
@@ -126,3 +132,28 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     expect(page.get_by_role("row", name="2026-12", exact=False)).to_have_count(2)
     expect(page.get_by_text("Anul·lada", exact=False)).to_have_count(1)
     review("remeses-llistat")
+
+
+def test_enc_082_a_leave_goes_on_with_the_fee_in_a_remittance(
+    page, live_server, transactional_db, settings, review, monkeypatch
+):
+    due = services.local_today() + datetime.timedelta(days=5)  # venç després de la baixa
+    monkeypatch.setattr("apps.payments.tests.test_remittances.due_today", lambda: due)
+    two_fees(settings)
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    remittance = remittances.build_remittance("2026-12", collection_date(), treasurer)
+    sepa_xml.remittance_file(remittance, treasurer)
+    remittances.mark_remittance_sent(remittance, file_deleted=True, by=treasurer)
+    secretary = make_admin("secretaria.prova", "secretary")
+    fee = AnnualFee.objects.get(member__member_number=427)
+    leave = member_requests.request_leave(fee.member, by=secretary, reason="Canvi de ciutat")
+
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(live_server.url + reverse("administration:member_request_detail", args=[leave.pk]))
+    expect(page.get_by_text("Una que ja és en una remesa s'espera")).to_be_visible()
+    review("baixa-amb-la-quota-a-la-remesa")
+    page.get_by_label("Data efectiva de la baixa").fill(services.local_today().isoformat())
+    page.get_by_role("button", name="Valida la baixa").click()
+    expect(page.get_by_role("status")).to_be_visible()
+    fee = AnnualFee.objects.select_related("charge", "member").get(pk=fee.pk)
+    assert (fee.member.status, fee.charge.status) == ("left", "pending")

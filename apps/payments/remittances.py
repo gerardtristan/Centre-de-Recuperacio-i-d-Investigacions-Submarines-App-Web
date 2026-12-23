@@ -31,7 +31,7 @@ from apps.core import audit, business_settings, charges, mail
 from apps.core.imports import statement_lines
 from apps.core.models import Charge, Payment, Person
 from apps.core.permissions import has_perm
-from apps.members import recipients
+from apps.members import member_requests, recipients
 from apps.members import services as members
 from apps.members.models import AnnualFee
 from apps.treasury import reconciliation, settlements
@@ -157,6 +157,14 @@ def preview(collection_date: date) -> Preview:
     return result
 
 
+def direct_debit_members() -> int:
+    """L-M05b-10: quants socis paguen la quota amb un mandat actiu (els que poden entrar)."""
+    chosen = FeePaymentPreference.objects.filter(method=FeeMethod.DIRECT_DEBIT)
+    return SepaMandate.objects.filter(
+        status=SepaMandate.Status.ACTIVE, member__in=chosen.values("member")
+    ).count()
+
+
 def to_send_count(account) -> int:
     """Cua de feina de l'Inici: les remeses de la pantalla de remeses que encara no s'han enviat
     al banc (esborrany amb avisos per enviar, o avisada). Sense B3, 0: el comptador no diu res
@@ -176,6 +184,9 @@ def build_remittance(period: str, collection_date: date, actor) -> DirectDebitRe
         raise Http404
     if collection_date < earliest_collection_date():
         raise PrenotificationTooLate
+    # Amb els càrrecs bloquejats es torna a mirar: una quota que s'anul·la alhora no hi entra.
+    ids = [fee.charge_id for fee, _mandate in preview(collection_date).included]
+    list(Charge.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
     selection = preview(collection_date)
     if not selection.included:
         raise EmptyRemittance
@@ -337,8 +348,9 @@ def cancel_remittance(
     """L-M05b-04 (ENC-081): una remesa creada per error, o rebutjada sencera pel banc, amb motiu
     i tot o res. Cada intent queda «fallit» i cada rebut, «exclòs»; els càrrecs continuen
     pendents. No mou cap diner ni avisa ningú: el fitxer que ja és al banc s'anul·la allà, i la
-    remesa nova torna a enviar l'avís previ. El pany de la remesa és el de `settle_remittance`:
-    anul·lar-la i casar-la alhora no poden sortir bé totes dues.
+    remesa nova torna a enviar l'avís previ. La quota d'un soci que mentrestant és baixa segueix
+    la RN-M01-20 (`member_requests.on_fee_released`). El pany de la remesa és el de
+    `settle_remittance`: anul·lar-la i casar-la alhora no poden sortir bé totes dues.
 
     `not_collected`: el tresorer ha mirat al banc que no n'ha abonat cap part. Es demana sempre
     que n'hi ha fitxer: un abonament amb una comissió descomptada o sense els retornats immediats
@@ -353,10 +365,13 @@ def cancel_remittance(
         raise CancelRejected(problem)
     if remittance.file_hash and not not_collected:
         raise CancelRejected(NOT_COLLECTED_REQUIRED)
-    for item in remittance.items.select_related("attempt").order_by("pk"):
+    for item in remittance.items.select_related("attempt__charge").order_by("pk"):
         attempts.transition(item.attempt, PaymentAttempt.Status.FAILED, by=by, reason=reason)
         item.status = DirectDebitItem.Status.EXCLUDED
         item.save(update_fields=["status"])
+        fee = getattr(item.attempt.charge, "annual_fee", None)
+        if fee is not None:
+            member_requests.on_fee_released(fee.pk)
     old, remittance.status = remittance.status, DirectDebitRemittance.Status.CANCELLED
     remittance.save(update_fields=["status"])
     audit.record(

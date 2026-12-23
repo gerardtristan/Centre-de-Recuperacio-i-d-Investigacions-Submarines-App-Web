@@ -40,6 +40,10 @@ RESULTS = {
         "Retorn registrat. No queda cap reintent: s'ha aplicat l'alternativa de pagament i el "
         "soci la rep per correu si té adreça."
     ),
+    returns.ANNULLED: gettext_lazy(
+        "Retorn registrat. El soci ja és de baixa: la quota queda anul·lada i no se li demana cap "
+        "pagament."
+    ),
 }
 
 
@@ -190,6 +194,8 @@ def return_decision_view(request, item_id):
             messages.success(request, _("La quota entrarà a la remesa següent."))
         elif sent:
             messages.success(request, _("El soci rep l'alternativa de pagament per correu."))
+        elif item.attempt.charge.status == Charge.Status.CANCELLED:
+            messages.success(request, _("El soci ja és de baixa: la quota queda anul·lada."))
         else:
             messages.error(request, _("El soci no té adreça: cal avisar-lo per una altra via."))
     return redirect("administration:payments_returns")

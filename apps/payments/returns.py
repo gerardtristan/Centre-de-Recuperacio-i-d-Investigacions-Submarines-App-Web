@@ -33,7 +33,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit, business_settings, charges, mail
 from apps.core.models import AuditEntry, Charge, Setting
 from apps.core.permissions import has_perm
-from apps.members import recipients
+from apps.members import member_requests, recipients
 from apps.members import services as members
 from apps.treasury import services as treasury
 from apps.treasury.models import Movement
@@ -45,6 +45,7 @@ MAX_ATTEMPTS = "payments.max_direct_debit_attempts"  # VC-16, RN-M05b-15
 ALTERNATIVE_TEMPLATE = "alternativa-pagament"
 
 RETRY, ALTERNATIVE, SENT = "retry", "alternative", "alternative_sent"
+ANNULLED = "annulled"  # el soci ja és de baixa: la quota no es torna a demanar (RN-M01-20)
 CONFIRMED = "payments.return.confirmed"
 # P-291 (095): quins codis proposen un reintent i quins bloquegen el mandat són ajustos; d'entrada,
 # els exemples de RN-M05b-15. Un codi que no és a cap llista va a l'alternativa.
@@ -190,14 +191,16 @@ def register_return(
     )
     if proposal == ALTERNATIVE and not can_retry(item):
         confirm(item, ALTERNATIVE, by=by, note=_("Cap reintent possible: alternativa de pagament"))
-        return SENT
+        charge.refresh_from_db()
+        return ANNULLED if charge.status == Charge.Status.CANCELLED else SENT
     return proposal
 
 
 @transaction.atomic
 def confirm(item: DirectDebitItem, decision: str, *, by, note: str = "") -> bool:
     """P-M05b-F, passos 4 i 5 (048): reintent o alternativa. Torna si s'ha posat a la cua el
-    correu de l'alternativa (sense adreça o amb el reintent, no). Sense B4, «no trobat»."""
+    correu de l'alternativa (sense adreça o amb el reintent, no). La quota que el soci ja no deu
+    perquè és baixa s'anul·la, sense cap correu (RN-M01-20). Sense B4, «no trobat»."""
     _ensure_b4(by)
     if decision not in (RETRY, ALTERNATIVE):
         raise ValueError(decision)
@@ -215,8 +218,12 @@ def confirm(item: DirectDebitItem, decision: str, *, by, note: str = "") -> bool
         _("Reintent a la remesa següent") if decision == RETRY else _("Alternativa de pagament")
     )
     charges.reopen_returned(charge, note.strip() or default, by=by)
+    fee = getattr(charge, "annual_fee", None)
+    if fee is not None:
+        member_requests.on_fee_released(fee.pk)
+        charge.refresh_from_db()
     sent = False
-    if decision == ALTERNATIVE:
+    if decision == ALTERNATIVE and charge.status == Charge.Status.PENDING:
         sent = send_alternative(
             charge, new_mandate=item.mandate.status == SepaMandate.Status.BLOCKED
         )

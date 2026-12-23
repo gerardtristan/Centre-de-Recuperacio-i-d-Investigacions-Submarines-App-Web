@@ -349,14 +349,35 @@ def record_manual_payment(charge: Charge, *, reason: str, by, paid_on=None, proo
     return payment
 
 
+class CancelNotAllowed(ValidationError):
+    """Una guarda registrada no deixa anul·lar el càrrec ara (RN-M05b-22)."""
+
+
+_CANCEL_GUARDS = []
+
+
+def register_cancel_guard(guard):
+    """Com `register_manual_payment_guard`, abans d'anul·lar un càrrec: `guard(charge)`, amb el
+    càrrec bloquejat, llança `CancelNotAllowed`. El 05b hi posa els que són en una remesa
+    (`payments.attempts.ensure_cancel_allowed`)."""
+    if guard not in _CANCEL_GUARDS:
+        _CANCEL_GUARDS.append(guard)
+    return guard
+
+
+@transaction.atomic
 def cancel(charge: Charge, reason: str, *, by, category: str = "") -> Charge:
     """Pendent o pagat (devolució total) → anul·lat, amb motiu (CA-15.5). `category`: buida o
-    «exemption» (RN-M01-72); queda al càrrec i al registre."""
+    «exemption» (RN-M01-72); queda al càrrec i al registre. `CancelNotAllowed` si una guarda
+    registrada no ho deixa."""
     if not reason.strip():
         raise ValidationError(_("Per anul·lar un càrrec cal un motiu."))
     if category and category not in Charge.CancelCategory.values:
         raise ValidationError(_("Categoria d'anul·lació desconeguda."))
     details = {"category": category} if category else None
+    locked = Charge.objects.select_for_update().get(pk=charge.pk)
+    for guard in _CANCEL_GUARDS:
+        guard(locked)
     return _transition(charge, S.CANCELLED, by=by, reason=reason, details=details)
 
 
