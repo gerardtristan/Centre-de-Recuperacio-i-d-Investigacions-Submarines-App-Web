@@ -472,6 +472,10 @@ class Activity(models.Model):
         _("cost de material estàndard (cèntims)"), null=True, blank=True
     )
     material_cost_note = models.TextField(_("motiu del cost de material diferent"), blank=True)
+    # RN-M02-43 (P-1072 C): el 03 ho apunta amb `material_cost.mark_outdated`
+    material_cost_outdated = models.BooleanField(
+        _("el material ha canviat des que es va calcular el cost"), default=False
+    )
     open_to_non_members = models.BooleanField(_("oberta a no socis"), default=False)
     required_level = models.CharField(_("titulació mínima"), max_length=60, blank=True)
     # Requisits de l'addenda de la 058 (RN-M02-27 i 28): `required_level` queda com a text

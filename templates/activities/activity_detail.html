@@ -105,6 +105,21 @@
     {% if material %}
       <h3>{% translate "Cost de material previst" %}</h3>
       <p class="text-2">{% translate "Per participant. És una previsió per al marge: no crea cap càrrec ni canvia el que paga ningú." %}</p>
+      {% if material.new_cost %}
+        {# ENC-056 (P-1072 C; RN-M02-43): el material ha canviat des que es va calcular el cost. El botó, només amb AC23; obrir el desplegable i prémer-lo és la confirmació, i el servidor torna a comprovar la xifra. #}
+        <div class="avis avis-avis"><strong>{% translate "El material de l'activitat ha canviat." %}</strong> {% if material.cost %}{% blocktranslate with cost=material.cost new=material.new_cost %}El cost previst és {{ cost }} i, amb el material d'ara, seria {{ new }}.{% endblocktranslate %}{% else %}{% blocktranslate with new=material.new_cost %}No hi ha cap cost previst i, amb el material d'ara, seria {{ new }}.{% endblocktranslate %}{% endif %}</div>
+        {% if material.can_recalculate %}
+          <details>
+            <summary>{% translate "Recalcula el cost previst" %}</summary>
+            <form class="formulari" method="post" action="{% url 'administration:activity_detail' activity.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="recalcula" value="{{ material.new_cents }}">
+              <p>{% blocktranslate with new=material.new_cost %}El cost previst passarà a {{ new }} per participant. El valor anterior queda al registre d'activitat.{% endblocktranslate %}{% if activity.material_cost_note %} {% translate "El motiu que hi ha escrit s'esborrarà." %}{% endif %}</p>
+              <div class="accions"><button class="boto" type="submit">{% translate "Sí, recalcula'l" %}</button></div>
+            </form>
+          </details>
+        {% endif %}
+      {% endif %}
       <dl class="dades-soci">
         <div><dt>{% translate "Previst" %}</dt><dd>{% if material.cost %}<span class="import">{{ material.cost }}</span>{% else %}—{% endif %}</dd></div>
         <div><dt>{% translate "Estàndard (del material típic)" %}</dt><dd>{% if material.standard %}<span class="import">{{ material.standard }}</span>{% else %}—{% endif %}</dd></div>

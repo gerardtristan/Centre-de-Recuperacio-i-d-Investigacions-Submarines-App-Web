@@ -192,6 +192,7 @@ MAP = {
         "templates/members/personal_erase.html",
     ),
     "test_activitats_cost_material.py": (
+        "apps/activities/material_cost.py",
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),

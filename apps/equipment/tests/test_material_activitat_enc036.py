@@ -138,7 +138,9 @@ def test_people_enrolled_costs_and_charges_do_not_change(keeper, manager):
     )  # fmt: skip
     charges = list(Charge.objects.order_by("pk").values())
     typical.set_activity_lines(outing, {kind("Ploms"): 4, kind("Aletes"): 1}, by=keeper)
-    assert Activity.objects.values().get(pk=outing.pk) == before
+    # Només l'avís de la fitxa (ENC-056, P-1072 C); el cost i la resta, igual
+    after = Activity.objects.values().get(pk=outing.pk)
+    assert after == {**before, "material_cost_outdated": True}
     assert charges and list(Charge.objects.order_by("pk").values()) == charges
     assert [n.equipment_type.name for n in EquipmentNeed.objects.all()] == ["Ploms"]
 

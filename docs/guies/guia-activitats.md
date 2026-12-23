@@ -66,7 +66,7 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 - «Marca-la com a feta», quan ja s'ha fet. Després, «Què falta per tancar» diu què queda pendent abans que el tresorer la tanqui.
 - «Cancel·la l'activitat…», amb el motiu.
 
-**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu; «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
+**Altres accions de la fitxa:** «Edita»; «Cost de material previst», si no és l'estàndard, amb el motiu (si el material de l'activitat canvia, surt un avís amb el cost d'ara i «Recalcula el cost previst»); «Canvia la sessió»; «Cancel·la la sessió», amb motiu; i «Duplica l'activitat», que demana la data d'inici i es fa amb «Crea la còpia».
 
 **Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 
