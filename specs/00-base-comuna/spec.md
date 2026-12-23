@@ -463,7 +463,7 @@ Vegeu l'annex B (criteris CA-B1 a CA-B5).
 | ID | Regla | Font |
 |---|---|---|
 | RN-50 | Tot canvi en dades de socis o de persones i en diners deixa una entrada amb: qui (persona i compte concret, o convidat, o sistema), quan, què (objecte, camp, acció) i valor anterior | CLAUDE; CK C8 (registre d'activitat); decisió 015, punt 4; decisió 018, punt 5 |
-| RN-51 | Les entrades no es poden modificar ni esborrar. Única excepció: en un esborrat RGPD, el que identifica la persona se substitueix per una referència anònima (RN-89) | F §2; decisió 028 |
+| RN-51 | Les entrades no es poden modificar ni esborrar. Dues excepcions, que limita la base de dades: en un esborrat RGPD, el que identifica la persona se substitueix per una referència anònima (RN-89); i passat el termini legal, el nom i el NIF d'un proveïdor que és una persona, per la referència de la seva fitxa (RN-M09-31, decisió 131) | F §2; decisions 028 i 131 |
 | RN-52 | El registre no guarda mai secrets: contrasenyes, secrets TOTP, codis de recuperació, testimonis d'enllaços ni claus | CLAUDE (secrets fora dels registres); decisió 021 |
 | RN-53 | També queden al registre: inicis de sessió (correctes i fallits), restabliments, alta i baixa de TOTP, ús de codis de recuperació i de comptes d'emergència, assignació de rols, importacions i desfets, consentiments, sol·licituds RGPD, consultes de dades bloquejades i destruccions | Decisions 015 i 018 (registre per compte); F §9.13 («tot queda registrat»); decisió 028 |
 
