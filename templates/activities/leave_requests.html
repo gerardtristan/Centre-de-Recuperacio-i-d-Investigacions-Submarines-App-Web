@@ -1,0 +1,80 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-076 (P-1136 C; RN-M02-67; AC31): les baixes d'activitats que els socis demanen fora de termini. Una targeta per a cada pendent, amb un sol motiu i les dues respostes; les tancades, en una taula amb l'estat, qui les ha tractades i el motiu. Els formularis surten segons el permís i mai sobre la pròpia; el servidor ho torna a comprovar. Del participant, només el nom i si ha pagat: cap import ni dada de contacte. Cap diner no torna sol. #}
+{% block title %}{% translate "Sol·licituds de baixa" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+    <h1>{% translate "Sol·licituds de baixa" %}</h1>
+    <p class="text-2">{% translate "Baixes d'activitats que els socis ja no poden fer sols, perquè el termini ha passat o l'activitat ja ha començat. La inscripció continua fins que algú respon." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% for row in pending %}{% with leave=row.leave activity=row.leave.enrolment.activity %}
+    <section class="targeta altes-targeta" aria-labelledby="baixa-{{ leave.pk }}">
+      <h2 id="baixa-{{ leave.pk }}">{{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ leave.get_status_display }}</span></h2>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Activitat" %}</dt><dd>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></dd></div>
+        <div><dt>{% translate "Demanada el" %}</dt><dd><time datetime="{{ leave.created_at|date:'c' }}">{{ leave.created_at|date:"d/m/Y H:i" }}</time></dd></div>
+        <div><dt>{% translate "Pagament" %}</dt><dd>{% if row.paid %}{% translate "Pagada" %}{% else %}{% translate "Cap pagament fet" %}{% endif %}</dd></div>
+        <div><dt>{% translate "Motiu del soci" %}</dt><dd>{{ leave.reason|linebreaksbr }}</dd></div>
+      </dl>
+      {% if row.own %}
+        <div class="avis avis-sistema" role="note"><strong>{% translate "És la teva sol·licitud" %}</strong> {% translate "No la pots respondre tu. Ho ha de fer una altra persona amb permís." %}</div>
+      {% elif can_decide %}
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="sollicitud" value="{{ leave.pk }}">
+          {% if row.failed %}<div class="avis avis-error" role="alert">{{ row.failed.error }}</div>{% endif %}
+          <p>{% if row.paid %}{% translate "Si l'acceptes, la inscripció es cancel·la, la plaça queda lliure i es crea una proposta de devolució per al tresorer. Cap diner no torna sol." %}{% else %}{% translate "Si l'acceptes, la inscripció es cancel·la i la plaça queda lliure. No hi ha res per tornar." %}{% endif %} {% translate "La resposta no es pot desfer." %}</p>
+          <div class="camp">
+            <label for="motiu-{{ leave.pk }}">{% translate "Motiu de la resposta (obligatori)" %}</label>
+            <textarea id="motiu-{{ leave.pk }}" name="motiu" rows="3" maxlength="{{ max_reason }}" required aria-describedby="motiu-ajuda-{{ leave.pk }}">{{ row.failed.reason|default:"" }}</textarea>
+            <p class="ajuda" id="motiu-ajuda-{{ leave.pk }}">{% translate "El soci el rebrà amb la resposta. No hi escriguis dades de salut." %}</p>
+          </div>
+          <div class="accions">
+            <button class="boto" type="submit" name="decisio" value="accepta">{% translate "Accepta la baixa" %}<span class="visualment-amagat">: {{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }}</span></button>
+            <button class="boto" type="submit" name="decisio" value="rebutja">{% translate "No l'acceptis" %}<span class="visualment-amagat">: {{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }}</span></button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  {% endwith %}{% empty %}
+    <p>{% translate "No hi ha cap baixa per respondre." %}</p>
+  {% endfor %}
+
+  {% if page.object_list %}
+    <h2>{% translate "Tancades" %}</h2>
+    <table class="taula">
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Persona" %}</th>
+          <th scope="col">{% translate "Activitat" %}</th>
+          <th scope="col">{% translate "Demanada el" %}</th>
+          <th scope="col">{% translate "Estat" %}</th>
+          <th scope="col">{% translate "Tractada per" %}</th>
+          <th scope="col">{% translate "Motiu de la resposta" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leave in page %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }}</th>
+            <td data-etiqueta="{% translate 'Activitat' %}">{{ leave.enrolment.activity.title }}</td>
+            <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ leave.created_at|date:'Y-m-d' }}">{{ leave.created_at|date:"d/m/Y" }}</time></td>
+            <td data-etiqueta="{% translate 'Estat' %}">{% if leave.status == "accepted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ leave.get_status_display }}</span>{% elif leave.status == "refused" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ leave.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Ja no cal respondre-la" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Tractada per' %}">{% if leave.decided_by %}{{ leave.decided_by.person }} · <time datetime="{{ leave.decided_at|date:'Y-m-d' }}">{{ leave.decided_at|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
+            <td class="text-llarg" data-etiqueta="{% translate 'Motiu de la resposta' %}">{{ leave.decision_reason|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="accions" aria-label="{% translate 'Pàgines de les tancades' %}">
+        {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
+        <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+        {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+{% endblock %}

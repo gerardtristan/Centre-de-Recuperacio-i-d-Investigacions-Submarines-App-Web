@@ -118,6 +118,6 @@ def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
         audit.record(
             REQUESTED, actor=by, target=leave, reason=reason,
             details={"activity": row.activity_id, "enrolment": row.pk, "paid": paid(row),
-                     "notified": notifications.notify_leave_request(row, reason, paid=paid(row))},
+                     "notified": notifications.notify_leave_request(row, paid=paid(row))},
             request=request,
         )  # fmt: skip

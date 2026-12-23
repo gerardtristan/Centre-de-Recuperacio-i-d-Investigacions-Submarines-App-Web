@@ -9,7 +9,8 @@ from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.urls import reverse
 
-from apps.accounts.security import AREA_PERSONAL
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
+from apps.accounts.tests.test_work_queue import queue
 from apps.activities import (
     cancellation,
     leave_requests,
@@ -29,6 +30,7 @@ pytestmark = pytest.mark.django_db
 R, S = Role.Code, LeaveRequest.Status
 STARTED = moment(2027, 6, 14, 9)  # el dia que comença: el soci ja no pot cancel·lar sol
 ASK, ANSWER = "Motiu inventat del soci.", "Resposta inventada del club."
+URL = "administration:leave_requests"
 
 
 @pytest.fixture
@@ -155,18 +157,81 @@ def test_the_secretary_answers_but_still_cannot_cancel_for_the_participant(manag
 
 
 @pytest.mark.parametrize("role", [R.INSTRUCTOR, R.EQUIPMENT_MANAGER, R.HISTORY_DEPARTMENT, R.BOARD])
-def test_the_other_roles_get_not_found(role, manager, make_admin):  # noqa: F811
+def test_the_other_roles_get_not_found(role, manager, make_admin, login_as):  # noqa: F811
     leave, account = ask(manager)
     other = make_admin(role)
     with pytest.raises(Http404):
         decide(leave, other, True)
+    client = login_as(other, AREA_ADMIN)
+    assert client.get(reverse(URL)).status_code == 404
+    data = {"sollicitud": leave.pk, "decisio": "accepta", "motiu": ANSWER}
+    assert client.post(reverse(URL), data).status_code == 404
     with pytest.raises(Http404):  # ni el mateix soci amb el seu compte personal
         decide(leave, account, True)
     leave.refresh_from_db()
     assert leave.status == S.PENDING
 
 
-# --- El que en veu el soci ---------------------------------------------------------------
+# --- L'avís, la cua i la pantalla ---------------------------------------------------------------
+
+
+def test_the_mail_goes_to_who_has_the_permission_without_the_reason(manager, secretary, make_admin):  # noqa: F811
+    board = make_admin(R.BOARD)
+    for account, to in ((secretary, "secretaria"), (board, "junta")):
+        account.notification_email = f"{to}@example.org"
+        account.save()
+    ask(manager, paid=True)
+    (mail,) = OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST)
+    assert mail.to_address == "secretaria@example.org"
+    assert ASK not in mail.body_text and reverse(URL) in mail.body_text
+    assert "Cap diner no torna sol" in mail.body_text
+
+
+def test_the_queue_of_the_home_counts_the_pending_ones(manager, secretary, make_admin):  # noqa: F811
+    leave, _ = ask(manager)
+    assert leave_requests.pending_count(secretary) == 1
+    assert leave_requests.pending_count(make_admin(R.BOARD)) == 0
+    assert queue(secretary)["baixa d&#x27;activitat demanada"] == (1, reverse(URL))
+    decide(leave, secretary, False)
+    assert leave_requests.pending_count(secretary) == 0
+
+
+def test_the_screen_answers_and_keeps_the_history_without_contact_data(
+    login_as, manager, secretary
+):
+    leave, account = ask(manager, paid=True)
+    client = login_as(secretary, AREA_ADMIN)
+
+    def page():
+        return html.unescape(client.get(reverse(URL)).content.decode())
+
+    text = page()
+    assert ASK in text and leave.enrolment.activity.title in text and "Pagada" in text
+    assert "45,00" not in text  # cap import: Secretaria no veu els diners de l'activitat
+    assert f"soci{leave.enrolment_id}@example.org" not in text and "dades de salut" in text
+    data = {"sollicitud": leave.pk, "decisio": "rebutja", "motiu": " "}
+    failed = client.post(reverse(URL), data)
+    assert failed.status_code == 200
+    assert "Escriu el motiu" in html.unescape(failed.content.decode())
+    done = client.post(reverse(URL), data | {"motiu": ANSWER})
+    assert (done.status_code, done["Location"]) == (303, reverse(URL))
+    text = page()
+    assert "No hi ha cap baixa per respondre." in text and "Tancades" in text
+    assert ANSWER in text and str(secretary.person) in text
+    for wrong in ({"sollicitud": "x"}, {"decisio": "esborra"}, {"sollicitud": 999999}):
+        assert client.post(reverse(URL), data | wrong).status_code == 404
+
+
+def test_one_that_no_longer_needs_an_answer_goes_to_the_closed_ones(login_as, manager, secretary):
+    leave, _ = ask(manager)
+    cancellation.cancel_enrolment(
+        leave.enrolment, by=manager, reason="Motiu inventat.", now=moment(2027, 6, 1)
+    )
+    assert leave_requests.pending_count(secretary) == 0
+    client = login_as(secretary, AREA_ADMIN)
+    data = {"sollicitud": leave.pk, "decisio": "accepta", "motiu": ANSWER}
+    text = html.unescape(client.post(reverse(URL), data).content.decode())
+    assert "Ja no cal respondre-la" in text and "ja està tancada" in text
 
 
 def test_the_member_sees_the_answer_and_can_ask_again_only_after_a_refusal(

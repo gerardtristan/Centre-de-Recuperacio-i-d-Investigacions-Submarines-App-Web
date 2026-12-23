@@ -105,7 +105,7 @@ Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l
 
 **Quan un soci cancel·la** des de la seva àrea:
 - Si no ha pagat i l'activitat no ha començat, es cancel·la al moment.
-- Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que la resolgueu. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
+- Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que algú la respon a **Sol·licituds de baixa** (menú «Activitats»). Escriu-hi un motiu, que el soci rebrà, i prem **«Accepta la baixa»** o **«No l'acceptis»**. No es pot desfer, i ningú no pot respondre la seva. Si l'acceptes, la inscripció es cancel·la. Si no, continua, i el soci en pot demanar una altra. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
 
 **Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell.
 
@@ -175,5 +175,5 @@ Els terminis i els altres valors del mòdul són a «Configuració → Ajustos»
 - **Material:** si el formulari ho pregunta, digues a cada peça si portes la teva o la necessites, i la talla.
 - **Pagar:** el soci, amb «Paga-la» a «Les meves activitats»; el convidat, amb l'enllaç que rep al correu. Si no pagues dins el termini, la plaça passa a una altra persona.
 - **Llista d'espera:** si l'activitat és plena, t'hi apuntem. Si s'allibera una plaça, t'avisarem i tindràs un termini per dir «Accepta la plaça» o «No la vull».
-- **Cancel·lar:** a «Les meves activitats», «Cancel·la la inscripció». Si ja has pagat o l'activitat ha començat, hi veuràs «Demana la baixa»: escriu el motiu i el club et respondrà. Qualsevol devolució la decideix el tresorer.
+- **Cancel·lar:** a «Les meves activitats», «Cancel·la la inscripció». Si ja has pagat o l'activitat ha començat, hi veuràs «Demana la baixa»: escriu el motiu i el club et respondrà. La resposta, amb el motiu, t'arriba per correu i surt a «Les meves activitats». Qualsevol devolució la decideix el tresorer.
 - **Als cursos:** «El meu progrés» t'ensenya les teves avaluacions i «Mira el certificat», el certificat quan el tens.

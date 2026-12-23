@@ -239,6 +239,9 @@ MAP = {
         "apps/activities/views/member_cancellation.py",
         "templates/activities/member_cancel.html",
         "templates/activities/my_activities.html",
+        "apps/activities/leave_requests.py",  # ENC-076 (P-1136, AC31)
+        "apps/activities/views/leave_requests.py",
+        "templates/activities/leave_requests.html",
     ),
     "test_llista_espera_enc005.py": (  # ENC-005 (RN-M02-09, RN-M02-12, AC5, AC16)
         "apps/activities/views/participant_manage.py",
