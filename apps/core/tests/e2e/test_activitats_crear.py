@@ -1,6 +1,7 @@
 """Crear i editar una activitat al navegador (T-M02-06b; vistes de la T-M02-40): el
 responsable de cursos i sortides hi arriba pel menú, crea una sortida amb un lloc que porta el seu
-preu estàndard, prova un preu diferent sense motiu i el desa amb motiu, i edita la fitxa.
+preu estàndard, prova un preu diferent sense motiu i el desa amb motiu, i edita la fitxa. No pot
+baixar les places per sota de les ocupades (L-M02-03, ENC-083).
 Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
 
 import pytest
@@ -10,6 +11,7 @@ from playwright.sync_api import expect
 
 from apps.activities import catalogue
 from apps.activities.models import Activity
+from apps.activities.tests.test_attendance import enrolled
 
 from .conftest import login_admin, make_admin, menu_entry
 
@@ -58,4 +60,13 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     page.get_by_label("Títol").fill("Sortida inventada a la cala (canviada)")
     page.get_by_role("button", name="Desa l'activitat").click()
     expect(page.get_by_text("Canvis desats.")).to_be_visible()
-    assert Activity.objects.get().title == "Sortida inventada a la cala (canviada)"
+    outing = Activity.objects.get()
+    assert outing.title == "Sortida inventada a la cala (canviada)"
+
+    for name in ("Primera", "Segona", "Tercera"):
+        enrolled(outing, name)
+    page.get_by_role("link", name="Edita", exact=True).click()
+    page.get_by_label("Places").fill("2")
+    page.get_by_role("button", name="Desa l'activitat").click()
+    expect(page.get_by_text("n'hi ha 3 d'ocupades")).to_be_visible()
+    review("activitats-places-ocupades")

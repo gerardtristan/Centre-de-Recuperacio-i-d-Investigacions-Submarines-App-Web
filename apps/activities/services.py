@@ -17,6 +17,10 @@ de CA-M02-43).
   una activitat oberta o posterior no toca cap preu.
 - **Centre de cost**: opcional, actiu i del mateix departament (com el càrrec de la 00).
 - **Permís:** AC7 amb edició (`activities.manage`); sense, «no trobat».
+- **Places** (L-M02-03): no baixen per sota de les ocupades, comptades amb la fila de l'activitat
+  bloquejada, com en inscriure's.
+- **Avís als inscrits** (RN-M02-18; L-M02-04): si canvien les dates, el lloc o el punt de trobada
+  d'una activitat oberta o posterior, un sol correu per desat.
 - Una activitat neix en esborrany (`draft`). L'estat només el canvia `apps.activities.states`.
 
 Concrecions (diari de la T-M02-03c): una fitxa desactivada no es tria per a un curs nou; la data
@@ -24,10 +28,9 @@ límit d'inscripció no passa del dia d'inici; el motiu es demana quan un canvi 
 de la còpia estàndard; el termini de pagament i el mode de requisits per defecte són ajustos (VC-21
 i VC-24), creats a `activities/0004`; la pantalla per editar-los és de la T-M02-28.
 
-**Fora d'aquesta peça:** l'avís al tresorer del preu diferent (plantilla del correu, T-M02-06), els
-avisos als inscrits quan canvia el lloc o el programa (T-M02-21), el cost de material previst (AC23
-i C7, T-M02-40), no baixar les places per sota de les ocupades (L-M02-03, T-M02-12), duplicar
-(T-M02-07), els camps de l'addenda de la 058 (T-M02-29 i T-M02-32) i les pantalles (T-M02-06).
+**Fora d'aquesta peça:** l'avís al tresorer del preu diferent (plantilla del correu, T-M02-06), el
+cost de material previst (AC23 i C7, T-M02-40), duplicar (T-M02-07), els camps de l'addenda de la
+058 (T-M02-29 i T-M02-32) i les pantalles (T-M02-06).
 """
 
 import datetime
@@ -41,7 +44,15 @@ from django.utils.translation import gettext as _
 from apps.core import audit, business_settings
 from apps.core.models import Department, Person
 
-from . import catalogue, extensions, material_cost, permissions, states
+from . import (
+    catalogue,
+    enrolment,
+    extensions,
+    material_cost,
+    notifications,
+    permissions,
+    states,
+)
 from .models import (
     Activity,
     CertificationLevel,
@@ -401,6 +412,15 @@ def update_activity(
         if value is not None and not isinstance(value, _FOREIGN_KEYS[name]):
             raise ValidationError(_("El subtipus o el projecte no és vàlid."))
     fields = _clean(fields)
+    places = fields.get("max_places", locked.max_places)
+    if places < locked.max_places and places < (taken := enrolment.occupied(locked)):  # L-M02-03
+        raise ValidationError(
+            _(
+                "Les places no poden baixar a %(places)s: n'hi ha %(taken)s d'ocupades. Abans has "
+                "de cancel·lar inscripcions."
+            )
+            % {"places": places, "taken": taken}
+        )
     if "min_level" in fields and fields["min_level"] != locked.min_level:
         _check_new_level(fields["min_level"])
     held = sorted(locked.required_specialities.values_list("pk", flat=True))
@@ -467,4 +487,6 @@ def update_activity(
             new=wanted,
             request=request,
         )
+    if moved or "meeting_point" in changes:
+        notifications.notify_activity_change(locked)  # RN-M02-18, L-M02-04
     return sorted(changes)

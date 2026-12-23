@@ -267,17 +267,14 @@ def notify_leave_answer(leave) -> bool:
     return _send(LEAVE_ANSWER, row.person, context)
 
 
-def _live_rows(activity, session=None):
-    if session is not None and session.reinforcement_for_id:
-        return [session.reinforcement_for]
-    return Enrolment.objects.filter(activity=activity, status__in=Enrolment.LIVE).select_related(
-        "person"
-    )
+def _rows(activity, statuses):
+    return Enrolment.objects.filter(activity=activity, status__in=statuses).select_related("person")
 
 
 def notify_change(session) -> int:
     """CA-M02-20: un canvi d'horari o de lloc d'una sessió (o una sessió cancel·lada) d'una
-    activitat oberta, a tots els inscrits vius. Cada canvi és un avís nou."""
+    activitat oberta o posterior, a qui diu la RN-M02-18: `confirmed`, `pending_payment` i
+    `offered`, mai la llista d'espera. Cada canvi és un avís nou."""
     activity = session.activity
     if activity.status not in LIVE:
         return 0
@@ -286,7 +283,24 @@ def notify_change(session) -> int:
         "time": timezone.localtime(session.starts_at).strftime("%H:%M"),
         "place": session.place.name, "cancelled": session.cancelled,
     }  # fmt: skip
-    return sum(_send(CHANGE, row.person, context) for row in _live_rows(activity, session))
+    rows = _rows(activity, Enrolment.OCCUPYING)
+    if session.reinforcement_for_id:
+        rows = [session.reinforcement_for]
+    return sum(_send(CHANGE, row.person, context) for row in rows)
+
+
+def notify_activity_change(activity) -> int:
+    """RN-M02-18 i L-M02-04: han canviat les dates, el lloc, el punt de trobada o el programa. El
+    mateix correu que `notify_change` i a la mateixa gent, amb el text de tota l'activitat."""
+    if activity.status not in LIVE:
+        return 0
+    context = {
+        "title": activity.title, "starts_on": activity.starts_on, "ends_on": activity.ends_on,
+        "place": activity.place.name if activity.place_id else "",
+        "meeting_point": activity.meeting_point,
+    }  # fmt: skip
+    rows = _rows(activity, Enrolment.OCCUPYING)
+    return sum(_send(CHANGE, row.person, context) for row in rows)
 
 
 def send_message(activity, *, by, subject, body, request=None) -> int:
@@ -303,7 +317,7 @@ def send_message(activity, *, by, subject, body, request=None) -> int:
         )
     context = {"title": activity.title, "subject": subject, "body": body,
                "sender": str(by.person)}  # fmt: skip
-    sent = sum(_send(MESSAGE, row.person, context) for row in _live_rows(activity))
+    sent = sum(_send(MESSAGE, row.person, context) for row in _rows(activity, Enrolment.LIVE))
     audit.record(MESSAGE_SENT, actor=by, target=activity, details={"emails": sent},
                  request=request)  # fmt: skip
     return sent

@@ -94,6 +94,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-084](#enc-084) | PILOT | Important | Tancar econòmicament una activitat cancel·lada amb despeses, amb la factura de cancel·lació del centre | — | en curs |
 | [ENC-085](#enc-085) | PILOT | Millora | Sis casos límit petits dels ajuts i de la facturació | — | en curs |
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
+| [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -768,3 +769,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 00 (`core/charges.py`, la guarda comuna de `cancel`), 05b (`payments/attempts.py`, `remittances.py`, `returns.py`) i 01 (`members/member_requests.py`).
 - **Criteris d'acceptació:** (1) una baixa amb la quota a la remesa no impedeix casar l'abonament; (2) si el banc cobra, el pagament surt a «Pagaments per revisar» i no es torna res sol; (3) si la remesa s'anul·la o el rebut torna, la quota posterior a la baixa s'anul·la amb motiu i no s'envia cap alternativa de pagament; (4) crear una remesa i anul·lar una quota alhora no deixa cap càrrec anul·lat a la remesa; (5) casar una remesa que no es pot casar dona un missatge, no un error 500.
 - **Regla o pregunta:** [L-M05b-07 i L-M05b-10](../planning.md#M05b-9-criteris), RN-M05b-22, RN-M01-20 i RN-M01-89. Cap canvi de regla. PR `risc:alt` (pagaments).
+
+<a id="enc-083"></a>
+## ENC-083 · per a PILOT · important
+
+- **Què cal fer:** tres casos límit del pla que no estaven construïts. (1) Les places d'una activitat no poden baixar per sota de les ocupades (L-M02-03). (2) Si canvien les dates, el lloc, el punt de trobada o el programa del dia d'una activitat oberta o posterior, els inscrits confirmats, pendents de pagament i amb plaça oferta reben el correu de canvi de programa, un per desat (RN-M02-18, L-M02-04). (3) Sense cap activitat publicada, la llista pública enllaça el butlletí, només si és encès (L-M02-09).
+- **On:** 02; `apps/activities/services.py`, `sessions.py`, `notifications.py` i `email_texts.py`; `templates/activities/public_list.html`.
+- **Criteris d'acceptació:** el missatge diu quantes places hi ha d'ocupades; inscriure's i baixar les places alhora no deixa mai més gent que places; un sol avís encara que canviïn tres camps, i cap si no canvia res del que importa; cap avís a la llista d'espera ni d'un esborrany; el text del correu s'edita a «Ajustos», com els altres.
+- **Regla o pregunta:** L-M02-03, L-M02-04, L-M02-09, RN-M02-07 i RN-M02-18. Cap regla no canvia. Migració `activities/0045`, només de dades (l'ajust buit del text nou). PR `risc:alt`, per la migració.

@@ -6,7 +6,8 @@ s'edita: la P-383 (decisió 130) no l'hi inclou.
 El text per defecte és el que ja hi havia, PROVISIONAL [A validar: secretaria, i responsable de
 cursos i sortides els dels cursos]. Els paràgrafs que canviaven segons el cas són textos diferents
 (`when`). Cap variable no dona el motiu d'un «no apte» ni d'una cancel·lació del participant, ni cap
-dada d'una altra persona inscrita (RN-M02-19). Els ajustos buits els crea `activities/0037`.
+dada d'una altra persona inscrita (RN-M02-19). Els ajustos buits els crea `activities/0037` (i
+`0043` i `0045`).
 """
 
 from django.utils.translation import gettext as _
@@ -28,6 +29,20 @@ def _time_and_place(context) -> str:
         lines.append(_("Hora: %(time)s") % {"time": context["time"]})
     if context["place"]:
         lines.append(_("Lloc: %(place)s") % {"place": context["place"]})
+    return "".join(f"{line}\n" for line in lines)
+
+
+def _dates_and_place(context) -> str:
+    """Com queda l'activitat després d'un canvi (RN-M02-18): només el que en té."""
+    first, last = short_date(context["starts_on"]), short_date(context["ends_on"])
+    if first == last:
+        lines = [_("Dia: %(day)s") % {"day": first}]
+    else:
+        lines = [_("Dies: del %(first)s al %(last)s") % {"first": first, "last": last}]
+    if context["place"]:
+        lines.append(_("Lloc: %(place)s") % {"place": context["place"]})
+    if context["meeting_point"]:
+        lines.append(_("Punt de trobada: %(place)s") % {"place": context["meeting_point"]})
     return "".join(f"{line}\n" for line in lines)
 
 
@@ -278,7 +293,29 @@ _EMAILS = {
             "lloc": Var(gettext_lazy("lloc"), "Port (exemple)", lambda c: c["place"]),
         },
         required=("activitat", "data", "hora", "lloc"),
-        when=lambda c: not c["cancelled"],
+        when=lambda c: c.get("cancelled") is False,
+    ),
+    # RN-M02-18, L-M02-04: el mateix correu quan el canvi és de tota l'activitat.
+    "canvi-programa-activitat": EmailText(
+        "canvi-programa",
+        gettext_lazy("Canvi de dates, lloc, punt de trobada o programa d'una activitat"),
+        gettext_lazy(
+            "Canvi a «{activitat}»\n\nHola,\n\n"
+            "Hi ha canvis a «{activitat}». Ara queda així:\n{dates_i_lloc}\n"
+            "Trobaràs el programa al dia a la fitxa de l'activitat, a «Cursos i sortides» de la "
+            "web del club.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {
+            "activitat": _TITLE,
+            "dates_i_lloc": Var(
+                gettext_lazy("dates, lloc i punt de trobada"),
+                "Dia: 15/01/2027\nLloc: Port (exemple)\nPunt de trobada: Moll (exemple)\n",
+                _dates_and_place,
+            ),
+        },
+        required=("activitat", "dates_i_lloc"),
+        when=lambda c: "starts_on" in c,
     ),
     "canvi-programa-cancellada": EmailText(
         "canvi-programa",
@@ -291,7 +328,7 @@ _EMAILS = {
         ),
         {"activitat": _TITLE, "data": _DAY},
         required=("activitat", "data"),
-        when=lambda c: bool(c["cancelled"]),
+        when=lambda c: bool(c.get("cancelled")),
     ),
     # AC15: l'assumpte i el missatge els escriu l'organitzador; aquí només hi ha el que els envolta.
     "missatge-activitat": EmailText(
