@@ -70,7 +70,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — | fet a la #1032 |
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | en curs |
-| [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | en curs |
+| [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
