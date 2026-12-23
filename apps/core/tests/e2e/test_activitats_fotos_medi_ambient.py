@@ -153,6 +153,7 @@ def test_a_photo_with_minors_says_who_appears(page, live_server, texts, review, 
     expect(page.get_by_text("Foto desada. Digues quines persones hi surten.")).to_be_visible()
     expect(page.get_by_text("Encara no diu quines persones hi surten.")).to_be_visible()
     for name in ("Ona Prova Inventada", "Pol Prova Inventat"):
+        page.wait_for_load_state()  # sense selector-persones.js, escriure no busca (ENC-060)
         sp = page.get_by_role("group", name="Persona que surt a la foto")
         sp.get_by_label("Nom o número de soci").fill(name[:9])
         sp.get_by_role("button", name=re.compile(name)).click()

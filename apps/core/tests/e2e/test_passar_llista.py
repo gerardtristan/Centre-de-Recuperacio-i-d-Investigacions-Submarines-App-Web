@@ -42,6 +42,9 @@ def test_the_instructor_marks_offline_and_it_is_sent_later(
     review("passar-llista-sessions")
     page.get_by_role("link", name="Obre la llista").click()
     expect(page.get_by_role("heading", name=activity.title)).to_be_visible()
+    # El títol es veu abans que arribi passar-llista.js: si es talla la connexió llavors, el botó
+    # envia el formulari normal i surt la pàgina «sense connexió» del navegador (ENC-060).
+    page.wait_for_load_state()
 
     page_checks.ignore("ERR_INTERNET_DISCONNECTED")  # la prova talla la connexió a propòsit
     page.context.set_offline(True)

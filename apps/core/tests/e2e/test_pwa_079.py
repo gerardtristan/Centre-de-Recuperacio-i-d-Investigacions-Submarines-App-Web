@@ -154,6 +154,7 @@ def test_offline_card_copy_and_logout_keeps_the_theme(
     page.goto(f"{base}/")
     page.get_by_role("button", name="Surt").click()
     expect(page).to_have_url(f"{base}/entrar/")
+    page.wait_for_load_state()  # el tema el posa tema.js, que pot arribar després de l'adreça
     page.wait_for_function(
         "async () => (await (await caches.open('cris-carnet-v1')).keys()).length === 0"
     )

@@ -41,7 +41,7 @@ def login_personal(page, base_url, account):
     page.get_by_label("Correu electrònic").fill(account.login)
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
-    expect(page.get_by_role("button", name="Surt")).to_be_visible()
+    expect(page.get_by_role("button", name="Surt").first).to_be_visible()
 
 
 def test_member_prepares_and_downloads_their_data(

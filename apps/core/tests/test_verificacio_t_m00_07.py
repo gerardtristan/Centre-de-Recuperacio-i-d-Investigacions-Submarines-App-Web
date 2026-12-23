@@ -2,7 +2,7 @@
 
 - El mapa d'e2e és complet i no té patrons morts.
 - La selecció: conjunt mínim; fitxers del mapa; compartits, desconeguts o massa llargs deixen la
-  verificació completa obligatòria.
+  verificació completa per al CI (decisió 129).
 - Els resultats van lligats al contingut exacte: un canvi no reutilitza el resultat anterior.
 - Un error bloqueja una sola vegada; un temps esgotat és «no conclusiu», mai verd, i no bloqueja.
 - Una sola execució alhora, sense tocar mai el procés d'un altre; quan s'acaba el temps, es mata
@@ -177,9 +177,13 @@ def test_a_timeout_is_inconclusive_never_green_and_never_blocks():
 
 
 def test_green_with_the_full_verification_pending_only_reminds():
-    assert hook.decide(False, outcome("ok"), True) == {
-        "systemMessage": f"Verificació completa pendent abans del commit: {hook.FULL_COMMAND}."
-    }
+    """Decisió 129: diu que la completa la fa el CI i que en local és opcional."""
+    answer = hook.decide(False, outcome("ok"), True)
+    assert list(answer) == ["systemMessage"]
+    text = answer["systemMessage"]
+    assert "la verificació completa la fa el CI abans de la fusió (decisió 129)" in text
+    assert f"En local és opcional: {hook.FULL_COMMAND}." in text
+    assert "abans del commit" not in text
     assert hook.decide(False, outcome("ok"), False) is None
 
 
@@ -221,7 +225,7 @@ def test_hook_end_to_end_with_results_tied_to_the_content(repo):
     runner = FakeRunner()
     # Primera vegada: sense referència, tot és nou (desconegut) → mínim i completa pendent.
     answer = run_hook(repo, runner)
-    assert answer["systemMessage"].startswith("Verificació completa pendent")
+    assert "la fa el CI abans de la fusió" in answer["systemMessage"]
     assert any("test_smoke.py" in " ".join(c) for c in runner.calls)
     state = verificacio.load_state(repo)
     fp = verificacio.fingerprint(verificacio.snapshot(repo))

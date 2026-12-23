@@ -64,6 +64,7 @@ def test_mobile_bar_and_the_more_fan(page, live_server, builder, member, review,
 
     bar(page).get_by_role("link", name="Quotes").click()
     expect(bar(page).get_by_role("link", name="Quotes")).to_have_attribute("aria-current", "page")
+    page.wait_for_load_state()  # l'espai el donen ramillete.css i ramillete.js, que arriben després
     # La barra no tapa el final de la pàgina.
     padding = page.evaluate("parseFloat(getComputedStyle(document.body).paddingBottom)")
     assert padding >= bar(page).bounding_box()["height"] - 1

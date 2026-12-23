@@ -44,6 +44,7 @@ def test_the_president_edits_the_blocks_of_a_page(page, live_server, transaction
     expect(page.get_by_role("link", name="Text", exact=True)).to_be_visible()
     review("editor-bloc")
 
+    page.wait_for_load_state()  # sense editor-web.js, arrossegar no desa res (ENC-060)
     handle = page.locator("[data-nansa]")
     handle.nth(1).drag_to(handle.nth(0))
     page.wait_for_url(re.compile(r"/pagines/\d+/$"))  # el servidor ha desat l'ordre nou
@@ -55,6 +56,7 @@ def test_the_president_edits_the_blocks_of_a_page(page, live_server, transaction
     assert [b["kind"] for b in blocks_of("sortides-inventada")] == ["heading", "text"]
     page.get_by_role("button", name="Amaga").click()
     expect(page.locator("[data-editor-blocs]").get_by_text("Amagat")).to_be_visible()
+    page.wait_for_load_state()  # la drecera també és d'editor-web.js
     page.locator("h1").click()  # fora de cap camp: la drecera és de l'editor
     page.keyboard.press("Control+z")
     expect(page.locator("[data-editor-blocs]").get_by_text("Amagat")).to_have_count(0)
@@ -77,6 +79,7 @@ def test_the_preview_selects_a_block_and_autosaves(page, live_server, transactio
     preview = page.frame_locator("[data-vista-previa]")
     preview.locator('[data-bloc="1"]').click()
     expect(page.get_by_role("heading", name="Cita", exact=True)).to_be_visible()
+    page.wait_for_load_state()  # sense editor-web.js, el que s'escriu no es desa sol (ENC-060)
     page.get_by_role("textbox", name="Text", exact=True).fill("El mar ens uneix des de 1954.")
     expect(page.locator("[data-desat-estat]")).to_have_text("Desat.", timeout=15000)
     expect(preview.get_by_text("El mar ens uneix des de 1954.")).to_be_visible()
