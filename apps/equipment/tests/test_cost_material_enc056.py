@@ -9,7 +9,7 @@ from django.http import Http404
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
-from apps.activities import material_cost
+from apps.activities import duplicate, material_cost
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import STARTS, an_open_outing, outing_type
 from apps.core.models import AuditEntry, Charge, Role
@@ -59,6 +59,14 @@ def outing(manager, keeper):
 def changed(outing, keeper):
     typical.set_activity_lines(outing, {kind("Ploms"): 2}, by=keeper)
     return fresh(outing)
+
+
+def a_copy(activity, by):
+    """El cost de la còpia, tal com queda a la base de dades i a l'objecte que torna el servei."""
+    copy = duplicate.duplicate(activity, datetime.date(2028, 6, 13), by=by)
+    cost = [getattr(copy, name) for name in material_cost.SAVED]
+    assert cost == [getattr(fresh(copy), name) for name in material_cost.SAVED]
+    return tuple(cost)
 
 
 def detail(activity):
@@ -147,3 +155,24 @@ def test_a_finished_activity_is_not_recalculated(changed, manager):
     assert material_cost.new_cost(fresh(changed)) is None
     with pytest.raises(ValidationError):
         material_cost.recalculate(changed, 700, by=manager)
+
+
+# --- RN-M02-44: la còpia torna a calcular el cost -------------------------------------------------
+
+
+def test_a_copy_costs_what_its_own_material_costs(changed, manager):
+    """Ni la correcció feta a mà a l'original, ni el motiu, ni l'avís passen a la còpia."""
+    material_cost.set_material_cost(changed, 450, by=manager, note="Oferta (inventada)")
+    material_cost.mark_outdated([changed.pk])
+    before = Activity.objects.values().get(pk=changed.pk)
+    assert a_copy(changed, manager) == (700, 700, "", False)
+    assert Activity.objects.values().get(pk=changed.pk) == before
+
+
+def test_a_copy_that_follows_the_template_costs_what_the_template_costs(outing, manager, keeper):
+    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
+    original = an_open_outing(manager, ends_on=STARTS)  # sense plantilla: cap línia pròpia
+    typical.set_template_line(kind("Ploms"), 3, by=keeper, outing_type=outing_type())
+    before = fresh(original)
+    assert (before.material_cost_cents, before.material_cost_outdated) == (0, True)
+    assert a_copy(original, manager) == (300, 300, "", False)

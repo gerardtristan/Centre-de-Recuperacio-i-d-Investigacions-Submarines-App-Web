@@ -210,7 +210,8 @@ def test_rn_m02_44_prices_and_their_standard_copy_come_from_the_activity(manager
     )
     copy = duplicate.duplicate(original, NEW_START, by=manager)
     assert (copy.price_member_cents, copy.standard_price_member_cents) == (4000, 4500)
-    assert (copy.price_override_note, copy.material_cost_cents) == (REASON, None)
+    # Sense material típic, el cost previst és 0 (RN-M02-44, RN-M03-25)
+    assert (copy.price_override_note, copy.material_cost_cents) == (REASON, 0)
 
 
 def test_ca_m02_47_a_deactivated_place_is_left_empty_and_blocks_publishing(manager):

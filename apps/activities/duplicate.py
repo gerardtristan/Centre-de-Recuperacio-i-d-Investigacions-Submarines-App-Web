@@ -8,7 +8,8 @@
   sessions amb els seus instructors.
 - **Llocs (RN-M02-44):** si el lloc de l'activitat o d'un bloc està desactivat, el camp queda buit;
   una sessió conserva el seu (no pot quedar sense lloc, P-455). Publicar demana llocs actius
-  (`states.publish`). El cost de material previst no es copia: el tornarà a calcular el 03.
+  (`states.publish`). El cost de material previst no es copia: es torna a calcular amb el material
+  que el 03 ha deixat a la còpia.
 - **Desplaça** totes les dates i hores per la diferència entre la data d'inici nova i l'antiga.
   L'hora del rellotge es conserva encara que pel mig hi hagi un canvi d'hora.
 - **No copia:** l'estat (la còpia és `draft`), les dates de publicació i de final, el motiu de
@@ -41,7 +42,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import catalogue, extensions, permissions, sessions
+from . import catalogue, extensions, material_cost, permissions, sessions
 from .models import Activity, ProgrammeBlock, Session
 
 ACTIVITY_DUPLICATED = "activities.activity.duplicated"
@@ -156,4 +157,4 @@ def duplicate(activity, new_start, *, by, request=None) -> Activity:
         request=request,
     )
     extensions.activity_duplicated.send(sender=Activity, original=original, copy=copy, by=by)
-    return copy
+    return material_cost.copy_standard(copy)  # RN-M02-44: després del senyal, amb el seu material
