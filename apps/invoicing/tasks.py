@@ -13,9 +13,10 @@ def retry_failed(timestamp: int) -> None:
     services.retry_failed()
 
 
-# Cada dia, de matinada: el nom i el NIF dels clients de factures fetes a mà que són persones,
-# passat el termini legal (ENC-052; P-1075 A). Amb l'interruptor apagat no fa res.
+# Cada dia, de matinada: el nom i el NIF dels clients de factures fetes a mà que són persones, i el
+# PDF, passat el termini legal (ENC-052; P-1075 A; P-1211 A). Amb l'interruptor apagat no fa res.
 @app.periodic(cron="55 3 * * *")
 @app.task(name="invoicing.destroy_expired_identities", queue="maintenance")
 def destroy_expired_identities(timestamp: int) -> None:
     retention.destroy_expired()
+    retention.destroy_pdfs()

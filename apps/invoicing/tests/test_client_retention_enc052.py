@@ -5,7 +5,9 @@ dades inventades."""
 import datetime
 
 import pytest
+from django.core.files.storage import storages
 
+from apps.core import files
 from apps.core.models import AuditEntry, Notice
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.invoicing import retention, services, tasks
@@ -89,9 +91,10 @@ def test_an_unknown_document_is_kept_and_counted(invoice, switched_on, treasurer
 
 def test_the_daily_task_runs_it(monkeypatch):
     called = []
-    monkeypatch.setattr(retention, "destroy_expired", lambda: called.append(1))
+    monkeypatch.setattr(retention, "destroy_expired", lambda: called.append("noms"))
+    monkeypatch.setattr(retention, "destroy_pdfs", lambda: called.append("pdf"))
     tasks.destroy_expired_identities(0)
-    assert called == [1]
+    assert called == ["noms", "pdf"]
 
 
 def test_a_client_that_fails_does_not_stop_the_others(invoice, switched_on, caplog):
@@ -102,3 +105,52 @@ def test_a_client_that_fails_does_not_stop_the_others(invoice, switched_on, capl
     assert customer(right)[0].startswith("CLI-")
     assert f"factura {wrong.pk}" in caplog.text
     assert "Pau Prova" not in caplog.text and "X0000000T" not in caplog.text
+
+
+# --- El PDF de la factura (P-1211 A, decisió 131) ------------------------------------------------
+
+
+def has_pdf(invoice):
+    invoice.pdf_file.refresh_from_db()
+    file = invoice.pdf_file
+    return file.deleted_at is None and storages["private"].exists(file.storage_key)
+
+
+def test_p1211_the_pdf_of_the_client_goes_and_the_invoice_stays(invoice, switched_on):
+    anna, company = invoice(), invoice(CIF, "Escola Inventada SL")
+    assert has_pdf(anna) and has_pdf(company)
+    assert retention.destroy_pdfs(today=AFTER) == 0  # primer, la identitat
+    retention.destroy_expired(today=AFTER)
+    before = Invoice.objects.filter(pk=anna.pk).values().get()
+    assert retention.destroy_pdfs(today=datetime.date(2032, 12, 31)) == 0
+    assert retention.destroy_pdfs(today=AFTER) == 1
+    assert not has_pdf(anna) and has_pdf(company)
+    assert Invoice.objects.filter(pk=anna.pk).values().get() == before
+    assert retention.destroy_pdfs(today=AFTER) == 0
+
+
+def test_p1211_switched_off_or_failing_the_pdf_stays(
+    invoice, switched_on, settings, monkeypatch, caplog
+):
+    wrong, right = invoice("X0000000T", "Pau Prova"), invoice()
+    retention.destroy_expired(today=AFTER)
+    settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = False
+    assert retention.destroy_pdfs(today=AFTER) == 0 and has_pdf(right)
+    settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = True
+    real = files.destroy
+
+    def broken(file, **kwargs):
+        if file == wrong.pdf_file:
+            raise OSError("Prova")
+        real(file, **kwargs)
+
+    monkeypatch.setattr(files, "destroy", broken)
+    assert retention.destroy_pdfs(today=AFTER) == 1
+    assert has_pdf(wrong) and not has_pdf(right)
+    assert f"PDF de la factura {wrong.pk}" in caplog.text
+
+
+def test_p1210_the_log_never_had_the_name_of_the_client(invoice, treasurer):  # noqa: F811
+    invoice(name="Anna Prova")
+    written = str(list(AuditEntry.objects.values("details", "old_value", "new_value", "reason")))
+    assert "Anna Prova" not in written and DNI not in written

@@ -87,6 +87,8 @@ def _exclusion(expense, masked) -> str | None:
         label = Document(document).label
         if getattr(expense, f"{document}_file_id") is None:
             return _("Sense %(document)s") % {"document": label.lower()}
+        if getattr(expense, f"{document}_file").deleted_at is not None:
+            return _("Document destruït")
         if documents.illegible(expense, document):
             return _("%(document)s il·legible") % {"document": label}
         if masked and documents.shareable_file(expense, document) is None:

@@ -1,6 +1,8 @@
 """El nom i el NIF del client d'una factura feta a mà, si és una persona, passat el termini legal
 (ENC-052; P-1075 A, decisió 130; RN-M09-31). Com els proveïdors (`apps/expenses/retention.py`, amb
 el mateix interruptor apagat): sis anys des del 31/12 de l'any de l'última factura d'aquell client.
+Després, també el PDF de les factures, que porta el nom a dins (`destroy_pdfs`; P-1211 A, decisió
+131). El registre d'activitat no en desa mai el nom ni el NIF.
 
 La identitat del client que és una persona de la plataforma no és a la factura: la bloqueja i la
 destrueix la base comuna (`locked_data`).
@@ -11,10 +13,11 @@ from collections import defaultdict
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit, locked_data
+from apps.core import audit, files, locked_data
 from apps.core.normalization import normalize_document
 from apps.expenses.retention import audit_details, is_person, limit_after
 from apps.expenses.services import PAY
@@ -76,4 +79,31 @@ def destroy_expired(today=None) -> int:
             )
             % {"numbers": numbers},
         )
+    return destroyed
+
+
+def destroy_pdfs(today=None) -> int:
+    """Destrueix el PDF de les factures d'un client amb la identitat ja destruïda; torna quants. La
+    factura es queda amb el número, els imports i les dates. Un que falla no atura els altres i es
+    torna a provar l'endemà. Idempotent."""
+    if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    invoices = Invoice.objects.filter(
+        customer_person__isnull=True,
+        customer_tax_id__startswith="CLI-",
+        customer_name=F("customer_tax_id"),
+        pdf_file__deleted_at__isnull=True,
+        pdf_file__isnull=False,
+    )
+    for invoice in invoices.select_related("pdf_file").order_by("pk"):
+        try:
+            if today <= limit_after(invoice.issued_on or timezone.localdate(invoice.created_at)):
+                continue
+            with transaction.atomic():
+                files.destroy(invoice.pdf_file, actor=ACTOR)
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció del PDF de la factura %s", invoice.pk)
     return destroyed

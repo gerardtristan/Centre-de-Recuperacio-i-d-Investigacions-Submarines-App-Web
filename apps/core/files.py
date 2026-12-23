@@ -421,6 +421,14 @@ def delete_now(file: PrivateFile, *, actor, request=None) -> None:
     )
 
 
+def destroy(file: PrivateFile, *, actor) -> None:
+    """Com `delete_now`, per a un document amb el termini legal de conservació vençut: el contingut
+    s'esborra dins de la transacció. Si l'emmagatzematge falla, es desfà tot i es torna a provar
+    l'endemà: cap fitxer no queda com a destruït amb el contingut encara desat."""
+    delete_now(file, actor=actor)
+    storages["private"].delete(file.storage_key)
+
+
 # Tipus de fitxer sense obligació legal de conservació (RN-B8). Les fotos de titulacions
 # s'esborren al moment en un esborrat RGPD (RN-M02-54).
 ERASABLE_KINDS = frozenset({PrivateFile.Kind.GDPR_EXPORT, PrivateFile.Kind.CERTIFICATION_PHOTO})

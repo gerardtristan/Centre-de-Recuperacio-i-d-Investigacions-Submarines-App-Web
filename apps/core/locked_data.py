@@ -267,7 +267,7 @@ def destroy_expired_files(today=None) -> int:
             if last is None or today <= _limit(last):
                 continue
             with transaction.atomic():
-                files.delete_now(file, actor=audit.system(DESTROY_ORIGIN))
+                files.destroy(file, actor=audit.system(DESTROY_ORIGIN))
             destroyed += 1
         except Exception:
             logger.exception("Destrucció del fitxer bloquejat %s", file.pk)
