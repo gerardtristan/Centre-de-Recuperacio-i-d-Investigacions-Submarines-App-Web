@@ -169,6 +169,7 @@ ACTION_LABELS = {
     "payments.live_charge_refused": _("Cobrament real aturat: encara no és permès"),
     "payments.mandate.blocked": _("Mandat bloquejat"),
     "payments.mandate.created": _("Mandat signat"),
+    "payments.mandate.data_destroyed": _("Compte i titular d'un mandat antic destruïts"),
     "payments.mandate.expired": _("Mandat caducat"),
     "payments.mandate.revoked": _("Mandat revocat"),
     "payments.mandate.revoked_in_remittance": _("Mandat revocat amb un rebut ja en una remesa"),

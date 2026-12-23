@@ -5,7 +5,15 @@ from procrastinate.contrib.django import app
 
 from apps.accounts.models import Account
 
-from . import campaigns, checkout, expiry, processing, settlements, transfer_reminders
+from . import (
+    campaigns,
+    checkout,
+    expiry,
+    processing,
+    retention,
+    settlements,
+    transfer_reminders,
+)
 from .models import MandateCampaign
 
 
@@ -35,6 +43,14 @@ def review_unconfirmed_cards(timestamp: int) -> None:
 @app.task(name="payments.expire_mandates", queue="maintenance")
 def expire_mandates(timestamp: int) -> None:
     expiry.expire_mandates()
+
+
+# Cada dia, de matinada: destrueix l'IBAN i el titular dels mandats que fa anys que no valen
+# (ENC-053; P-1077). No fa res amb l'interruptor apagat.
+@app.periodic(cron="45 4 * * *")
+@app.task(name="payments.destroy_expired_mandate_data", queue="maintenance")
+def destroy_expired_mandate_data(timestamp: int) -> None:
+    retention.destroy_expired()
 
 
 # Cada dia, de matinada: les liquidacions del proveïdor cap a la 04 (T-M05b-14; P-226).

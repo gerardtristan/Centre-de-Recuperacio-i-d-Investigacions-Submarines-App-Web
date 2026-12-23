@@ -10,6 +10,7 @@ from playwright.sync_api import expect
 from apps.accounts.models import Account
 from apps.core.models import LegalText
 from apps.members.tests.test_cards import make_member
+from apps.payments.models import MandateBankAccount
 from apps.payments.tests.test_remittance_settlement import bank_line
 from apps.payments.tests.test_remittances import iban, new_member
 from conftest import PASSWORD
@@ -75,3 +76,10 @@ def test_treasurer_previews_confirms_and_downloads_a_remittance(
     page.get_by_role("button", name="Sí, casa l'abonament").click()
     expect(page.get_by_role("status")).to_contain_text("Abonament casat")
     expect(page.get_by_text("Liquidada")).to_be_visible()
+
+    # ENC-053: quan l'IBAN d'un mandat antic ja s'ha destruït, la remesa es continua obrint.
+    MandateBankAccount.objects.filter(mandate__member__member_number=427).delete()
+    page.reload()
+    expect(page.get_by_text("Ja no es conserva")).to_be_visible()
+    expect(page.get_by_text("ES … 0311")).to_be_visible()
+    review("remeses-iban-destruit")
