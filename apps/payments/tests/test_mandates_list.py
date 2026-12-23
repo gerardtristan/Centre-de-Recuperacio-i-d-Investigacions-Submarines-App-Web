@@ -3,6 +3,7 @@ P-121, P-193). Proves de permisos per rol i per abast. Només dades inventades."
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_PERSONAL
 from apps.core.models import Role
@@ -10,6 +11,7 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.members.tests.test_cards import make_member
 from apps.payments import admin_views, crypto
+from apps.payments.models import SepaMandate
 from apps.payments.tests import test_mandates
 from apps.payments.tests.test_preferences import card, prefer
 from apps.treasury.tests.test_views import client_for
@@ -99,3 +101,38 @@ def test_consultation_scope_only_has_method_yes_or_no(make_admin, members):  # n
     assert "Té mètode" in page and page.count(">Sí<") == 3 and page.count(">No<") == 1
     for hidden in ("CRIS001287M01", "ES …", "4242", "Domiciliació", "Targeta", "Filtra", "IBAN"):
         assert hidden not in page
+
+
+@pytest.mark.parametrize(
+    ("status", "label"), [("expired", "Caducat"), ("blocked", "Bloquejat"), ("revoked", "Revocat")]
+)
+def test_p_305_the_last_mandate_shows_its_status_and_never_the_account(
+    make_admin,  # noqa: F811
+    members,
+    sign,
+    status,
+    label,
+):
+    """Decisió 131: qui no té cap mandat actiu ensenya el darrer, amb l'estat i sense el compte."""
+    sign(test_mandates.OTHER_IBAN)  # substitueix el primer: només surt el darrer
+    page = html(client_for(make_admin(R.TREASURER)))
+    assert "CRIS001287M02" in page and "Actiu" in page and "CRIS001287M01" not in page
+
+    revoked = {"revoked_at": timezone.now(), "revoked_reason": "Prova"}
+    SepaMandate.objects.filter(reference="CRIS001287M02").update(
+        status=status, **(revoked if status == "revoked" else {})
+    )
+    page = html(client_for(make_admin(R.ADMINISTRATOR)))
+    assert "CRIS001287M02" in page and label in page and "Actiu" not in page
+    assert "ES …" not in page and "Revoca…" not in page
+    page = html(client_for(make_admin(R.SECRETARY)))  # «Cons.»: ni el mandat ni l'estat
+    assert "CRIS001287M02" not in page and label not in page
+
+
+def test_p_305_a_saved_card_and_an_old_mandate_both_show(make_admin, member, account, sign):  # noqa: F811
+    mandate = sign()
+    revoke = {"status": "revoked", "revoked_at": timezone.now(), "revoked_reason": "Prova"}
+    SepaMandate.objects.filter(pk=mandate.pk).update(**revoke)
+    prefer(member, account, "saved_card", saved_card=card(member))
+    page = html(client_for(make_admin(R.TREASURER)))
+    assert "4242" in page and mandate.reference in page and "Revocat" in page

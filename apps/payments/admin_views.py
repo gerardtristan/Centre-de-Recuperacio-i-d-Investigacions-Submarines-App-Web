@@ -54,11 +54,12 @@ def mandates_view(request):
     chosen = form.cleaned_data["metode"] if form and form.is_valid() else ""
     mandates = {}
     if full:
+        # P-305 B: el darrer de cada soci, amb el seu estat. Si en té un d'actiu, sempre és aquest.
         mandates = {
             m.member_id: m
-            for m in SepaMandate.objects.filter(
-                member__in=members, status=SepaMandate.Status.ACTIVE
-            )
+            for m in SepaMandate.objects.filter(member__in=members)
+            .order_by("member_id", "-pk")
+            .distinct("member_id")
             .select_related("bank_account")
             .defer("bank_account__iban_ciphertext")
         }

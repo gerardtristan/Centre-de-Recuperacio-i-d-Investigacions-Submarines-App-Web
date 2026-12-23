@@ -867,6 +867,8 @@ MAP = {
     "test_campanya_mandats.py": (
         "apps/payments/admin_views.py",
         "apps/payments/campaigns.py",
+        "apps/accounts/invitations.py",
+        "templates/accounts/invitation.html",
         "templates/payments/campaign.html",
     ),
     "test_remeses.py": (

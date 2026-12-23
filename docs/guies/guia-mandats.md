@@ -10,7 +10,7 @@ Avui **la signatura del mandat està apagada**: els socis no poden signar cap ma
 ## 2. La campanya de mandats
 Al menú, **Cobraments › Mandats i campanya**, pestanya **Campanya de mandats**. Serveix perquè cada soci actiu triï com pagarà la quota abans de la primera remesa ([P-M05a-E](../planning.md#M05a-5-processos)). Per veure-la cal el permís de veure mètodes i mandats; per obrir, enviar i tancar, el d'enviar la campanya. Tots dos els tenen el Tresorer i l'Administrador.
 
-**El recompte.** A dalt hi ha quants socis actius han triat **Domiciliació**, **Targeta guardada** o **Pagar cada vegada**, i quants són **Sense resposta**. Només són xifres: cap nom ni cap dada bancària.
+**El recompte.** A dalt hi ha quants socis actius han triat **Domiciliació**, **Targeta guardada** o **Pagar cada vegada**, i quants són **Sense resposta**. A **Domiciliació sense mandat actiu** hi ha els que van triar la domiciliació però tenen el mandat caducat o bloquejat: cal que en signin un de nou. Només són xifres: cap nom ni cap dada bancària.
 
 **Si no es pot enviar.** La pantalla diu **No es pot enviar cap campanya** i el motiu: la signatura del mandat no està activada, falta l'identificador de creditor o falta publicar el text de la invitació. Mentre surti, no hi ha cap botó per obrir ni enviar.
 
@@ -24,14 +24,14 @@ Al menú, **Cobraments › Mandats i campanya**, pestanya **Campanya de mandats*
 
 **Socis que la invitació no arriba**
 - **Sense correu:** la plataforma no els pot convidar. La pantalla diu que els atén la secretaria ([P-199](../decisions/pendents.md)).
-- **Sense compte personal activat:** reben la invitació, però per triar han d'entrar al seu compte. Què es fa amb ells és la [P-198](../decisions/pendents.md).
+- **Sense compte personal:** la invitació els porta un enllaç per crear-lo, i en entrar-hi arriben a **Com pago la quota**. L'enllaç només serveix una vegada i caduca al cap de 48 hores; cada recordatori en porta un de nou. La pantalla no diu qui té compte i qui no. Si el correu d'un menor va al representant, l'enllaç és el de sempre i no crea cap compte.
 
 **Encara no està fet:** l'avís dins l'app (només surt el correu; encara no hi ha servei d'avisos).
 
 ## 3. Qui té quin mètode
 Al menú, **Cobraments › Mandats i campanya**, pestanya **Mètodes i mandats**. Hi surten tots els socis actius amb el **Mètode** triat, el **Mandat o targeta** i l'**IBAN** emmascarat. Amb el filtre **Mètode** (Tots, domiciliació, targeta guardada, pagar cada vegada o Sense resposta) i **Filtra** veus només un grup; **Treu els filtres** els torna a mostrar tots. Si el teu permís és només de consulta, només veus si cada soci **Té mètode** (sí o no).
 
-**Atenció:** la columna **Mandat o targeta** només mostra el mandat **actiu**. Un soci amb «domiciliació» i un guió (—) vol dir que el seu mandat ja no és actiu (caducat o bloquejat, vegeu el punt 4): no entrarà a la remesa fins que en signi un de nou. El recompte de la campanya també el compta a «Domiciliació» ([P-305](../decisions/pendents.md)).
+**Atenció:** la columna **Mandat o targeta** mostra el **darrer** mandat de cada soci amb el seu estat (vegeu el punt 4). Un soci amb «domiciliació» i el mandat **Caducat** o **Bloquejat** no entrarà a la remesa fins que en signi un de nou. El compte només surt, emmascarat, si el mandat és actiu.
 
 **Targeta guardada:** feta contra el proveïdor de proves; amb el real, depèn que permeti guardar targetes ([P-45](../decisions/pendents.md), punt 6), i si no ho permet els socis no la veuen com a opció. La columna **Mandat o targeta** mostra els quatre darrers dígits i la caducitat; ni tu ni el soci no veieu mai el número. Cada soci té com a molt una targeta activa: si en guarda una de nova, l'anterior queda esborrada ([P-297](../decisions/pendents.md)).
 

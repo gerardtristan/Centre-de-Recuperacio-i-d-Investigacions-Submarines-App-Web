@@ -2484,7 +2484,7 @@ Llegenda com a [M01-4](#M01-4-rols). «Propi» es fa amb el compte personal; la 
 |---|---|---|---|
 | 1 | Soci | Obre «Com pago la quota» des de la franja de pagaments o des de l'avís de la campanya | `/socis/pagaments/metode` |
 | 2 | Sistema | Mostra les opcions disponibles: domiciliació (recomanada), targeta guardada (només si el proveïdor ho permet i està activat) i pagar cada vegada | — |
-| 3 | Soci | Tria. Domiciliació → P-M05a-B. Targeta → P-M05a-D. Pagar cada vegada → es desa la preferència; si té un mandat actiu, se li pregunta si el vol revocar, i si no respon el mandat queda actiu però no entra a cap remesa ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-134) | — |
+| 3 | Soci | Tria. Domiciliació → P-M05a-B: triar i signar és un sol pas, i en signar la preferència queda a «domiciliació» (P-125, P-197; decisió 131). Targeta → P-M05a-D. Pagar cada vegada → es desa la preferència; si té un mandat actiu, se li pregunta si el vol revocar, i si no respon el mandat queda actiu però no entra a cap remesa ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-134) | — |
 | 4 | Sistema | Desa la preferència amb data i compte, i la registra | — |
 
 ### P-M05a-B Signar el mandat SEPA
@@ -2515,9 +2515,9 @@ Llegenda com a [M01-4](#M01-4-rols). «Propi» es fa amb el compte personal; la 
 |---|---|---|---|
 | 1 | Tresorer | Obre la campanya: veu els socis actius (`members.active_members_for_mandates`) amb i sense mètode | `/gestio/pagaments/campanya` |
 | 2 | Tresorer | Revisa el text de la invitació (aprovat per la junta, comunicació de canvi de creditor, arquitectura §9.3) i l'envia | — |
-| 3 | Sistema | Envia a cada soci sense mètode un correu i un avís a l'app amb l'enllaç a P-M05a-A. Sense compte personal activat: l'enllaç porta a activar-lo primer | — |
+| 3 | Sistema | Envia a cada soci sense mètode un correu i un avís a l'app amb l'enllaç a P-M05a-A. Sense compte personal: l'enllaç porta a crear-lo primer, amb la invitació de RN-M01-87 (un sol ús, la mateixa caducitat, només al correu de la persona), i en entrar-hi s'arriba a P-M05a-A; els recordatoris en porten un de nou. Cap pantalla ni recompte no diu qui té compte (P-198, decisió 131) | — |
 | 4 | Sistema | Recordatoris als socis que encara no han triat (RN-M05a-14) | — |
-| 5 | Tresorer | Segueix el recompte: domiciliació, targeta guardada, pagar cada vegada, sense resposta | `/gestio/pagaments/campanya` |
+| 5 | Tresorer | Segueix el recompte: domiciliació, domiciliació sense mandat actiu, targeta guardada, pagar cada vegada, sense resposta. «Mètodes i mandats» ensenya el darrer mandat de cada soci amb el seu estat (P-305, decisió 131) | `/gestio/pagaments/campanya` |
 | 6 | — | Qui no triï res abans de la remesa paga amb targeta, Bizum o transferència (022; 05b) | — |
 
 ### P-M05a-F Pas al nivell 1 de producció (025, 042)
