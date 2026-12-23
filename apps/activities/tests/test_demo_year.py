@@ -1,4 +1,4 @@
-"""Catàlegs i cursos del conjunt «any» (docs/guies/dades-demo-any.md, 3.2 a 3.4, 3.6, 9 i 16), amb
+"""Catàlegs i cursos del conjunt «any» (docs/guies/dades-demo-any.md, 3.2, 3.3, 3.6, 9 i 16), amb
 una sola càrrega per a tot el fitxer."""
 
 import datetime
@@ -26,8 +26,6 @@ from apps.activities.models import (
 )
 from apps.core import demo_year
 from apps.core.models import AuditEntry, Payment
-from apps.equipment import demo_year as equipment_year
-from apps.equipment.models import CentreRate, DiveCentre
 from apps.licences import demo_year as licences_year
 from apps.licences.models import Licence
 from apps.margins.models import MarginSnapshot
@@ -40,8 +38,7 @@ TODAY = datetime.date(2026, 12, 22)
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
 SECRET = "PROVESCRISNOESSECRETPROVESCRIS22"  # noqa: S105 gitleaks:allow (TOTP de prova)
 APPS = (
-    accounts_year, treasury_year, licences_year, members_year, members_life, equipment_year,
-    activities_year,
+    accounts_year, treasury_year, licences_year, members_year, members_life, activities_year,
 )  # fmt: skip
 
 
@@ -73,19 +70,6 @@ def test_els_catalegs_del_document(year):
     assert year.get("place", "Boreas").notes.startswith("Zona: Palamós. Nivell habitual: B2E.")
     assert year.get("project", "MINKA") and year.get("subtype", "Restauració")
     assert year.get("outing_type", "Xerrada").default_department.name == "Història"
-
-
-def test_els_centres_i_les_tarifes_amb_data_de_vigencia(year):
-    assert DiveCentre.objects.count() == 2
-    boat = CentreRate.objects.filter(
-        centre=year.get("centre", "Centre de busseig de Palamós (prova)"),
-        label="Immersió amb vaixell i ampolla",
-    ).order_by("valid_from")
-    assert [(r.valid_from.year, r.valid_from.month, r.cost_cents) for r in boat] == [
-        (2025, 1, 2800), (2025, 9, 3000),
-    ]  # fmt: skip
-    assert boat[0].superseded_by == boat[1]
-    assert CentreRate.objects.count() == 7
 
 
 def test_dotze_cursos_i_53_alumnes_en_l_estat_que_toca(year):

@@ -1,4 +1,5 @@
-"""Material del conjunt «any» (docs/guies/dades-demo-any.md, 12), amb una sola càrrega."""
+"""Centres i material del conjunt «any» (docs/guies/dades-demo-any.md, 3.4 i 12), amb una
+sola càrrega per a tot el fitxer."""
 
 import datetime
 from collections import Counter
@@ -12,8 +13,11 @@ from apps.activities.models import OutingType
 from apps.activities.tests.test_demo_year import APPS, PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.models import AuditEntry, Notice
+from apps.equipment import demo_year as equipment_year
 from apps.equipment import handover
 from apps.equipment.models import (
+    CentreRate,
+    DiveCentre,
     EquipmentAssignment,
     EquipmentItem,
     EquipmentNeed,
@@ -32,11 +36,24 @@ STATES = {"Disponible": "available", "En revisió": "in_review", "Donada de baix
 def year(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock(), transaction.atomic():
         year = demo_year.Year(password=PASSWORD, totp_secret=SECRET, today=TODAY)
-        for app in (*APPS, outings_year):
+        for app in (*APPS, outings_year, equipment_year):
             app.plan(year)
         year.run()
         yield year
         transaction.set_rollback(True)
+
+
+def test_els_centres_i_les_tarifes_amb_data_de_vigencia(year):
+    assert DiveCentre.objects.count() == 2
+    boat = CentreRate.objects.filter(
+        centre=year.get("centre", "Centre de busseig de Palamós (prova)"),
+        label="Immersió amb vaixell i ampolla",
+    ).order_by("valid_from")
+    assert [(r.valid_from.year, r.valid_from.month, r.cost_cents) for r in boat] == [
+        (2025, 1, 2800), (2025, 9, 3000),
+    ]  # fmt: skip
+    assert boat[0].superseded_by == boat[1]
+    assert CentreRate.objects.count() == 7
 
 
 def test_les_77_peces_com_a_la_taula(year):
