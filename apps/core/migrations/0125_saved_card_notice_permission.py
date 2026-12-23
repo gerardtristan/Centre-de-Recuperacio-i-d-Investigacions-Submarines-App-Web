@@ -33,7 +33,7 @@ def unload(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0118_remove_refund_propose_permission"),
+        ("core", "0127_map_service_permission"),
         ("payments", "0038_saved_card_prenotice"),
     ]
 
