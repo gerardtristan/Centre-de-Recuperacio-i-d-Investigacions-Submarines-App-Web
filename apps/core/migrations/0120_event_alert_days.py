@@ -46,6 +46,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0123_leave_requests_permission")]
+    dependencies = [("core", "0124_participant_card_permission")]
 
     operations = [migrations.RunPython(load, unload)]

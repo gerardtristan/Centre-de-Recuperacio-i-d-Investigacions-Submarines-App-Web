@@ -217,6 +217,17 @@ opcions:
       És una dada legal i els dos números venen de respostes diferents. Només el document oficial ho
       resol, i canviar-ho són tres línies.
     data: 2026-12-23
+  P-1244:
+    opcions:
+      A: "Com ara: hi arriba pel correu i pel menú, fins que aquest rol tingui una cua pròpia."
+      B: "Una cua a l'Inici només amb aquesta xifra."
+      C: "Una cua sencera per al responsable de cursos (baixes, requisits per revisar, sessions sense llista)."
+      D: "Cap avís: que ho miri quan entri al menú."
+    recomanada: A
+    perque: >-
+      Avui no s'ha perdut cap baixa: el correu porta a la pantalla. La C és la bona a la llarga,
+      però cal saber què ha de veure aquest rol cada dia, i això ho diu qui fa la feina.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:
