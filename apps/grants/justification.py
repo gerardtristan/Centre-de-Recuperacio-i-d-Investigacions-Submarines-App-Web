@@ -63,6 +63,13 @@ def eligible_expenses(application):
     return found.exclude(pk__in=linked).select_related("supplier").order_by("-invoice_date", "-pk")
 
 
+def needs_supplier(expenses) -> bool:
+    """Alguna despesa és d'una sol·licitud que no és tancada: el paquet es pot tornar a generar i
+    ha de dir el proveïdor (RN-M09-31, decisió 130)."""
+    links = GrantExpenseLink.objects.filter(expense__in=expenses, removed_at__isnull=True)
+    return links.exclude(application__status=S.CLOSED).exists()
+
+
 def sees_document(account, file) -> bool:
     """C5 (ENC-032): el fitxer és un document vigent d'una despesa lligada ara a una sol·licitud
     d'ajut, i el compte en veu les despeses (AJ7, també en consulta)."""

@@ -39,18 +39,20 @@ si el club registra mai donatius de 100 € o més, la Llei 10/2010 (articles 25
 
 import datetime
 import json
+import logging
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import audit, business_settings, charges, crypto, files
+from . import audit, business_settings, charges, crypto, files, notices
 from .models import Charge, LockedIdentity, Payment, Person, PrivateFile
-from .permissions import has_perm
+from .permissions import accounts_with_perm, has_perm
 
 PERMISSION = "core.locked_data.view"  # M13
 LOCKED = "locked_data.locked"
@@ -62,6 +64,8 @@ RETENTION_YEARS = "core.locked_data_retention_years"
 FIELDS = ("first_name", "last_name", "id_document_type", "id_document_number")
 # Els fitxers de la persona que es conserven bloquejats (P-1045).
 FILE_KINDS = (PrivateFile.Kind.ISSUED_INVOICE,)
+
+logger = logging.getLogger(__name__)
 
 
 def lock(person: Person) -> LockedIdentity | None:
@@ -197,33 +201,49 @@ def expires_on(locked: LockedIdentity) -> datetime.date:
     return _limit(last_record_date(locked))
 
 
+def notify_kept(to: str, text: str, *, view: str = "", perm: str = "") -> None:
+    """Un avís a la safata de qui té el permís `to`: dades amb el termini vençut que no s'han
+    tocat. El mateix text no es repeteix cada dia: en surt un de nou quan canvia el nombre. Cap nom
+    ni cap document. L'enllaç a `view`, només per a qui la pot veure (`perm`)."""
+    title = _("Dades antigues que cal mirar")
+    for account in accounts_with_perm(to, write=True):
+        if notices.for_account(account).filter(title=title, text=text).exists():
+            continue
+        url = reverse(view) if view and has_perm(account, perm) else ""
+        notices.create(account, title, text, url=url)
+
+
 def destroy_expired(today=None) -> int:
     """Destrueix les dades bloquejades amb el termini vençut i en torna el nombre. Cada una, en
-    la seva transacció i amb una entrada al registre amb la referència. Idempotent."""
+    la seva transacció i amb una entrada al registre amb la referència: una que falla no atura les
+    altres. Idempotent."""
     today = today or timezone.localdate()
     destroyed = 0
     for candidate in LockedIdentity.objects.select_related("person").order_by("pk"):
-        if today <= expires_on(candidate):
-            continue
-        with transaction.atomic():
-            locked = LockedIdentity.objects.select_for_update().filter(pk=candidate.pk).first()
-            if locked is None:
+        try:
+            if today <= expires_on(candidate):
                 continue
-            limit = expires_on(locked)
-            if today <= limit:
-                continue
-            audit.record(
-                DESTROYED,
-                actor=audit.system(DESTROY_ORIGIN),
-                target=candidate.person,
-                details={
-                    "reference": candidate.person.anonymous_ref,
-                    "retention_years": retention_years(),
-                    "last_record_year": limit.year - retention_years(),
-                },
-            )
-            locked.delete()
-        destroyed += 1
+            with transaction.atomic():
+                locked = LockedIdentity.objects.select_for_update().filter(pk=candidate.pk).first()
+                if locked is None:
+                    continue
+                limit = expires_on(locked)
+                if today <= limit:
+                    continue
+                audit.record(
+                    DESTROYED,
+                    actor=audit.system(DESTROY_ORIGIN),
+                    target=candidate.person,
+                    details={
+                        "reference": candidate.person.anonymous_ref,
+                        "retention_years": retention_years(),
+                        "last_record_year": limit.year - retention_years(),
+                    },
+                )
+                locked.delete()
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció de les dades bloquejades %s", candidate.pk)
     return destroyed
 
 
@@ -242,10 +262,13 @@ def destroy_expired_files(today=None) -> int:
     )
     destroyed = 0
     for file in expired.order_by("pk"):
-        last = _last_record(file.owner_id)
-        if last is None or today <= _limit(last):
-            continue
-        with transaction.atomic():
-            files.delete_now(file, actor=audit.system(DESTROY_ORIGIN))
-        destroyed += 1
+        try:
+            last = _last_record(file.owner_id)
+            if last is None or today <= _limit(last):
+                continue
+            with transaction.atomic():
+                files.delete_now(file, actor=audit.system(DESTROY_ORIGIN))
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció del fitxer bloquejat %s", file.pk)
     return destroyed

@@ -38,6 +38,15 @@ class Supplier(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def reference(self) -> str:
+        """El que queda del nom i del NIF d'una persona passat el termini legal (`retention`)."""
+        return f"PROV-{self.pk:04d}"
+
+    @property
+    def identity_destroyed(self) -> bool:
+        return self.tax_id == self.reference
+
 
 class Expense(models.Model):
     """Despesa amb factura (M09-6, T-M09-04). Una despesa pagada o anul·lada no es modifica:
