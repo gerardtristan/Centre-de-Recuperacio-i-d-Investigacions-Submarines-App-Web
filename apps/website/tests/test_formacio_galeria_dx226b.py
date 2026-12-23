@@ -91,3 +91,4 @@ def test_the_training_page_shows_the_next_courses_with_the_price_of_the_activity
     html = client.get("/formacio/").content.decode()
     assert "Curs inventat B1" in html and "432,10" in html
     assert "Sortida inventada" not in html  # només cursos
+    assert "<em>" not in html  # els asteriscos de «1* - 2* - 3*» són estrelles, no cursiva
