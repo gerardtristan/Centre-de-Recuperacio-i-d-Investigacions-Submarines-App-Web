@@ -1,17 +1,19 @@
 """Textos editables dels correus de pagaments (ENC-018 c; P-383 B, decisió 130; T-M00-08,
 `apps/core/texts.py`).
 
-Els que el 05a i el 05b envien al soci o al pagador. El text no pot treure cap variable
-obligatòria: l'enllaç, l'import, la referència i totes les dades de l'avís previ de la domiciliació
-i dels mandats, que demanen la llei i el banc. El compte surt només emmascarat; mai l'IBAN sencer
-(RN-M05a-06). L'avís que ha canviat un mètode de pagament és de la configuració, de la base comuna,
-i es queda al codi.
+Els que el 05a i el 05b envien al soci o al pagador, i els avisos a la tresoreria, que només porten
+referències internes i cap dada personal. El text no pot treure cap variable obligatòria: l'enllaç,
+l'import, la referència i totes les dades de l'avís previ de la domiciliació i dels mandats, que
+demanen la llei i el banc. El compte surt només emmascarat; mai l'IBAN sencer (RN-M05a-06).
+L'avís que ha canviat un mètode de pagament és de la configuració, de la base comuna, i es queda al
+codi.
 
 Els textos per defecte són els que ja hi havia, PROVISIONALS [A validar: junta i tresorer]. Els
 paràgrafs que canviaven segons el cas són textos diferents (`when`). Els ajustos buits els crea
-`payments/0035`.
+`payments/0035` i `payments/0036`.
 """
 
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.core.texts import EmailText, Var, short_date
@@ -27,6 +29,46 @@ def _alternative(context) -> str:
     if context["saved_card"]:
         return "card"
     return "mandate" if context["mandate_link"] else "returned"
+
+
+def _attempt_and_event(context) -> str:
+    """Una línia per a cada referència interna que hi ha: un avís pot no tenir-ne cap."""
+    lines = []
+    if context["attempt_id"]:
+        lines.append(_("Intent de pagament: %(id)s") % {"id": context["attempt_id"]})
+    if context["event_id"]:
+        lines.append(_("Notificació del proveïdor: %(id)s") % {"id": context["event_id"]})
+    return "".join(f"{line}\n" for line in lines)
+
+
+def _remittances(context) -> str:
+    return "\n".join(
+        _("- Remesa %(period)s, cobrament el %(date)s")
+        % {"period": item["period"], "date": short_date(item["collection_date"])}
+        for item in context["remittances"]
+    )
+
+
+def _fee_and_charge(context) -> str:
+    if context["fee_id"]:
+        return _("quota %(fee)s, càrrec %(charge)s") % {
+            "fee": context["fee_id"],
+            "charge": context["charge_id"],
+        }
+    return _("càrrec %(charge)s") % {"charge": context["charge_id"]}
+
+
+def _member_notice(context) -> str:
+    """Si el soci ja ho sap; res si l'avís no era per a ell."""
+    if context["erased"]:
+        line = _("Dades esborrades (RGPD): no s'avisa el soci.")
+    elif context["no_email"]:
+        line = _("El soci no té cap adreça de correu: cal avisar-lo d'una altra manera.")
+    elif context["member_told"]:
+        line = _("El soci ha rebut el correu per pagar-la d'una altra manera.")
+    else:
+        return ""
+    return f"{line}\n"
 
 
 _CONCEPT = Var(gettext_lazy("concepte"), "Quota de soci (exemple)", lambda c: c["concept"])
@@ -54,6 +96,7 @@ _MANDATE = Var(
 _COLLECTED_ON = Var(
     gettext_lazy("dia del cobrament"), "15/01/2027", lambda c: short_date(c["collection_date"])
 )
+_REASON = Var(gettext_lazy("motiu"), "Motiu inventat.", lambda c: c["reason"])
 
 
 def _email(template, label, default, variables, when=None):
@@ -62,6 +105,21 @@ def _email(template, label, default, variables, when=None):
 
 
 _RETURNED = {"concepte": _CONCEPT, "import": _AMOUNT, "enllac": _PAY}
+# Una quota que la targeta guardada no ha cobrat, per a la tresoreria: tres casos, un sol text.
+_SAVED_CARD = {
+    "concepte": _CONCEPT,
+    "referencia": Var(
+        gettext_lazy("números interns de la quota i del càrrec"),
+        "quota 1, càrrec 1",
+        _fee_and_charge,
+    ),
+    "motiu": _REASON,
+    "avis_soci": Var(
+        gettext_lazy("si el soci ja està avisat (una línia, o res)"),
+        "El soci ha rebut el correu per pagar-la d'una altra manera.\n",
+        _member_notice,
+    ),
+}
 
 _EMAILS = {
     # --- Avís previ i mandats (RN-M05b-11, CA-M05a-04, RN-M05a-08): les dades són obligades ---
@@ -290,6 +348,105 @@ _EMAILS = {
         ),
         _RETURNED,
         when=lambda c: _alternative(c) == "unusable",
+    ),
+    # --- Avisos a la tresoreria: només referències internes, cap dada personal ---
+    "avis-pagament-revisar": _email(
+        "avis-pagament-revisar",
+        gettext_lazy("Avís a la tresoreria: un pagament a revisar"),
+        gettext_lazy(
+            "Un pagament ha quedat a revisar\n\nHola,\n\n"
+            "Un pagament ha quedat «a revisar» i no s'ha donat per pagat.\n\n"
+            "Motiu: {motiu}\n{referencies}\n"
+            "Revisa'l a la plataforma abans de fer cap devolució.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {
+            "motiu": _REASON,
+            "referencies": Var(
+                gettext_lazy("intent i notificació, una línia per a cada un que hi hagi"),
+                "Intent de pagament: 1\nNotificació del proveïdor: 1\n",
+                _attempt_and_event,
+            ),
+        },
+    ),
+    "quota-targeta-no-cobrada": _email(
+        "quota-targeta-revisar",
+        gettext_lazy("Avís a la tresoreria: quota no cobrada amb la targeta guardada"),
+        gettext_lazy(
+            "Quota no cobrada amb la targeta guardada\n\nHola,\n\n"
+            "La quota «{concepte}» ({referencia}) no s'ha cobrat amb la targeta guardada i "
+            "continua pendent.\n\n"
+            "Motiu: {motiu}\n{avis_soci}\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        _SAVED_CARD,
+        when=lambda c: not c["reviewed"] and not c["maybe_charged"],
+    ),
+    "quota-targeta-revisar": _email(
+        "quota-targeta-revisar",
+        gettext_lazy("Avís a la tresoreria: quota amb la targeta guardada per revisar"),
+        gettext_lazy(
+            "Una quota amb la targeta guardada per revisar\n\nHola,\n\n"
+            "La quota «{concepte}» ({referencia}) no s'ha cobrat amb la targeta guardada i "
+            "continua pendent.\n\n"
+            "Motiu: {motiu}\n{avis_soci}\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        _SAVED_CARD,
+        when=lambda c: c["reviewed"] and not c["maybe_charged"],
+    ),
+    "quota-targeta-comprovar": _email(
+        "quota-targeta-revisar",
+        gettext_lazy("Avís a la tresoreria: quota que potser s'ha cobrat amb la targeta"),
+        gettext_lazy(
+            "Una quota amb la targeta guardada per revisar\n\nHola,\n\n"
+            "La quota «{concepte}» ({referencia}): pot ser que s'hagi cobrat amb la targeta "
+            "guardada; comprova-ho al proveïdor abans de demanar res al soci.\n\n"
+            "Motiu: {motiu}\n{avis_soci}\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        _SAVED_CARD,
+        when=lambda c: bool(c["maybe_charged"]),
+    ),
+    "avis-mandat-revocat-remesa": _email(
+        "avis-mandat-revocat-remesa",
+        gettext_lazy("Avís a la tresoreria: mandat revocat amb un rebut ja al banc"),
+        gettext_lazy(
+            "Mandat {referencia} revocat amb un rebut ja al banc\n\nHola,\n\n"
+            "S'ha revocat el mandat de domiciliació {referencia}, però té un rebut en una "
+            "remesa que ja pot ser al banc:\n\n{remeses}\n\n"
+            "El banc presentarà el rebut igualment. Mira si encara el pots retirar al banc o si "
+            "caldrà tornar l'import al soci quan es cobri.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {
+            "referencia": _REFERENCE,
+            "remeses": Var(
+                gettext_lazy("remesa i dia del cobrament, una per línia"),
+                "- Remesa 2027-01, cobrament el 15/01/2027",
+                _remittances,
+            ),
+        },
+    ),
+    "avis-liquidacio-rebutjada": _email(
+        "avis-liquidacio-rebutjada",
+        gettext_lazy("Avís a la tresoreria: liquidació del proveïdor que no quadra"),
+        gettext_lazy(
+            "Una liquidació del proveïdor no quadra\n\nHola,\n\n"
+            "Una liquidació del proveïdor de pagaments no quadra i no s'ha apuntat a la "
+            "tresoreria.\n\n"
+            "Proveïdor: {proveidor}\nLiquidació: {liquidacio}\nMotiu: {motiu}\n\n"
+            "Revisa-la amb el proveïdor. Mentre no arribi una liquidació correcta, el trànsit "
+            "del proveïdor no es buida.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {
+            "proveidor": Var(gettext_lazy("proveïdor"), "exemple", lambda c: c["provider"]),
+            "liquidacio": Var(
+                gettext_lazy("número de la liquidació"), "LIQ-1", lambda c: c["external_id"]
+            ),
+            "motiu": _REASON._replace(get=lambda c: " ".join(str(e) for e in c["errors"])),
+        },
     ),
 }
 EMAILS = {f"{AREA}.{name}": entry for name, entry in _EMAILS.items()}

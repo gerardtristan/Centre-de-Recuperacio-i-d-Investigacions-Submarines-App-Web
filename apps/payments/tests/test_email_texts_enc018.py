@@ -9,7 +9,14 @@ from django.http import Http404
 from django.urls import reverse
 
 from apps.core import business_settings, texts
-from apps.core.models import AuditEntry, OutgoingEmail, Role, RolePermission, SettingVersion
+from apps.core.models import (
+    AuditEntry,
+    OutgoingEmail,
+    Role,
+    RolePermission,
+    Setting,
+    SettingVersion,
+)
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.payments import email_texts, mandates
@@ -34,6 +41,12 @@ CHARGE = {
     "link": "https://exemple.invalid/pagar/",
 }
 ALTERNATIVE = {**CHARGE, "mandate_link": "", "saved_card": False, "unusable": False}
+CARD_FEE = {
+    "concept": "Quota d'exemple", "fee_id": 7, "charge_id": 9, "reason": "Prova.",
+    "maybe_charged": False, "reviewed": False, "erased": False, "no_email": False,
+    "member_told": True,
+}  # fmt: skip
+TOLD = "El soci ha rebut el correu per pagar-la d'una altra manera.\n\n"
 
 # El context que hi posa cada servei, un cop per cas, el text que li toca i un tros del correu.
 CASES = [
@@ -62,6 +75,24 @@ CASES = [
      "alternativa-targeta-no-cobrada", "No hem pogut cobrar «Quota d'exemple» (55,00 €)"),
     ("alternativa-pagament", {**ALTERNATIVE, "saved_card": True, "unusable": True},
      "alternativa-targeta-inservible", "ja no es pot fer servir per pagar «Quota d'exemple»"),
+    ("avis-pagament-revisar", {"reason": "Prova.", "attempt_id": 4, "event_id": None},
+     "avis-pagament-revisar", "Motiu: Prova.\nIntent de pagament: 4\n\nRevisa'l"),
+    ("quota-targeta-revisar", CARD_FEE, "quota-targeta-no-cobrada",
+     f"(quota 7, càrrec 9) no s'ha cobrat amb la targeta guardada i continua pendent.\n\n"
+     f"Motiu: Prova.\n{TOLD}"),
+    ("quota-targeta-revisar", {**CARD_FEE, "reviewed": True, "erased": True},
+     "quota-targeta-revisar", "Dades esborrades (RGPD): no s'avisa el soci."),
+    ("quota-targeta-revisar",
+     {**CARD_FEE, "fee_id": "", "maybe_charged": True, "reviewed": True, "no_email": True},
+     "quota-targeta-comprovar", "(càrrec 9): pot ser que s'hagi cobrat amb la targeta guardada"),
+    ("quota-targeta-revisar", {**CARD_FEE, "member_told": False}, "quota-targeta-no-cobrada",
+     "Motiu: Prova.\n\nAquest correu"),
+    ("avis-mandat-revocat-remesa",
+     {**MANDATE, "remittances": [{"period": "2027-01", "collection_date": DAY}]},
+     "avis-mandat-revocat-remesa", "- Remesa 2027-01, cobrament el 15/01/2027\n"),
+    ("avis-liquidacio-rebutjada",
+     {"provider": "fals", "external_id": "LIQ-1", "errors": ["No quadra.", "Falta un import."]},
+     "avis-liquidacio-rebutjada", "Liquidació: LIQ-1\nMotiu: No quadra. Falta un import.\n"),
 ]  # fmt: skip
 
 
@@ -78,9 +109,11 @@ def test_each_case_has_one_text_with_its_values(template, context, name, expecte
     assert "&" not in subject  # l'assumpte és text pla: abans hi sortia «Quota d&#x27;exemple»
 
 
-def test_every_text_has_its_case_and_every_variable_is_required():
+def test_every_text_has_its_case_its_setting_and_every_variable_is_required():
     """P-383 B: «amb les variables obligatòries […] que el text no pot treure»."""
-    assert {f"{AREA}.{name}" for _t, _c, name, _e in CASES} == set(email_texts.EMAILS)
+    names = {f"{AREA}.{name}" for _t, _c, name, _e in CASES}
+    assert names == set(email_texts.EMAILS)
+    assert names == set(Setting.objects.filter(module=AREA).values_list("key", flat=True))
     for entry in email_texts.EMAILS.values():
         assert set(entry.required) == set(entry.vars)
 
@@ -93,6 +126,7 @@ def test_every_text_has_its_case_and_every_variable_is_required():
         *(("mandat-signat", v) for v in ("data", "referencia", "creditor", "compte", "enllac")),
         *(("alternativa-rebut-retornat", v) for v in ("concepte", "import", "enllac")),
         *(("recordatori-transferencia", v) for v in ("import", "referencia", "enllac")),
+        *(("quota-targeta-comprovar", v) for v in ("referencia", "motiu", "avis_soci")),
     ],
 )  # fmt: skip
 def test_a_text_without_a_required_variable_is_not_saved(make_admin, name, missing):  # noqa: F811
