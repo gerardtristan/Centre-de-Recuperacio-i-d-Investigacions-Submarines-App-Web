@@ -195,6 +195,28 @@ opcions:
       L'avís serveix perquè qui va triar rebre'l sàpiga que algú l'ha aturat. Qui no ho va triar no
       hi perd res que hagués demanat. La D contradiu la P-1230 B.
     data: 2026-12-23
+  P-1242:
+    opcions:
+      A: "Sí, amb el mateix avís que quan s'anul·la un pagament a mà (safata i correu)."
+      B: "No: el càrrec torna a sortir pendent al llistat (com ara)."
+      C: "Només a la safata, sense correu."
+      D: "Només al tresorer."
+    recomanada: A
+    perque: >-
+      El cas és el mateix que el de la P-1087: el càrrec torna a estar pendent i algú ha de decidir
+      si la plaça o la llicència es manté. Avisar no canvia res sol.
+    data: 2026-12-23
+  P-1243:
+    opcions:
+      A: "La junta mira la targeta del NIF i diu quin és; el mateix número va a tot arreu."
+      B: "G61454070 a tot arreu (el de l'avís legal de la web actual)."
+      C: "V08591042 a tot arreu (el del carnet i els rebuts)."
+      D: "Tots dos són bons, i cada document porta el que té ara."
+    recomanada: A
+    perque: >-
+      És una dada legal i els dos números venen de respostes diferents. Només el document oficial ho
+      resol, i canviar-ho són tres línies.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:
