@@ -65,7 +65,7 @@ def lines(by, *rows):
 
 def state(line):
     found = StatementLineState.objects.get(statement_line=line)
-    return found.status, found.review_reason, list(found.proposed_charges.all())
+    return found.status, found.review_reason, list(found.proposed_charges.order_by("pk"))
 
 
 def ref(charge):

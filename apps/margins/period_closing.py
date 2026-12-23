@@ -2,10 +2,11 @@
 
 - `checklist(period)`: la llista de control. Línies de l'extracte sense conciliar amb data dins el
   període, activitats acabades dins el període sense tancar (també les cancel·lades amb despeses
-  repartides, L-M09-04: fins que es tanquen, l'informe no les compta), despeses sense factura,
-  despeses pagades dins el període sense conciliar i factures fallides del període; i els
-  elements que el període anterior hi va portar com a excepció i encara no s'han resolt. Cada
-  element té una clau estable i un text sense dades personals.
+  o amb moviments a la 04, del període o d'un d'anterior, L-M09-04: fins que es tanquen, l'informe
+  no les compta), despeses sense factura, despeses pagades dins el període sense conciliar i
+  factures fallides del període; i els elements que el període anterior hi va portar com a
+  excepció i encara no s'han resolt. Cada element té una clau estable i un text sense dades
+  personals.
 - `close(period, by=…, exceptions={clau: motiu})`: MG11. Es tanca amb la llista buida o portant
   cada element al període següent amb motiu (RN-M09-26 [A validar: tresorer, S-M09-15]). Un
   element sense motiu bloqueja (CA-M09-29). Els períodes es tanquen per ordre.
@@ -17,9 +18,7 @@
   canvien (RN-M09-28, CA-M09-35). El primer període comença el dia que tria el tresorer.
 - `recompute_margin(activity, by=…)`: amb el període del marge congelat reobert, MG7 fa un marge
   nou que substitueix l'anterior (`supersedes`, amb el motiu de la reobertura) i que no inclou els
-  moviments tardans (RN-M09-24).
-
-**Fora d'aquesta peça:** la pantalla, amb les vistes del 09.
+  moviments tardans (RN-M09-24). És a la pantalla del marge de l'activitat.
 """
 
 import calendar
@@ -27,6 +26,7 @@ import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -89,15 +89,20 @@ def _own_items(period) -> list[dict]:
             "key": f"activity:{activity.pk}",
             "label": _("Activitat feta sense tancar: %(title)s.") % {"title": activity.title},
         })  # fmt: skip
+    # També les d'un període anterior: la factura del centre pot arribar amb ell ja tancat. Amb
+    # diners propis: una despesa, o un cobrament, una devolució, una comissió o un patrocini. El
+    # doble `OuterRef` és perquè `activity_movements` fa servir l'activitat dins una subconsulta.
+    costs = ExpenseAllocation.objects.exclude(expense__status=Expense.Status.ANNULLED)
     cancelled = Activity.objects.filter(
-        status=Activity.Status.CANCELLED, ends_on__range=(start, end),
-        pk__in=ExpenseAllocation.objects.exclude(expense__status=Expense.Status.ANNULLED)
-        .values("activity"),
-    ).exclude(pk__in=MarginSnapshot.objects.values("activity"))  # fmt: skip
+        Q(pk__in=costs.values("activity"))
+        | Exists(services.activity_movements(OuterRef(OuterRef("pk")))),
+        status=Activity.Status.CANCELLED,
+        ends_on__lte=end,
+    ).exclude(pk__in=MarginSnapshot.objects.values("activity"))
     for activity in cancelled.order_by("ends_on", "pk"):
         items.append({
             "key": f"activity:{activity.pk}",
-            "label": _("Activitat cancel·lada amb despeses, sense tancar: %(title)s.")
+            "label": _("Activitat cancel·lada amb despeses o ingressos, sense tancar: %(title)s.")
             % {"title": activity.title},
         })  # fmt: skip
     for expense in without_invoice().filter(invoice_date__range=(start, end)).order_by("pk"):
@@ -271,35 +276,37 @@ def _period_of(day):
 
 
 def late_movements(activity, period):
-    """RN-M09-24: moviments d'origen extern que van entrar al període obert amb una data de valor
-    original dins el període reobert. Surten a part i no compten al marge recalculat."""
-    return services.activity_movements(activity).filter(
-        original_value_date__range=(period.starts_on, period.ends_on)
-    )
+    """Els moviments que van entrar després del període reobert: els d'origen extern que hi tenen la
+    data de valor original (RN-M09-24) i els altres, com una devolució posterior (RN-M09-07).
+    Surten a part i no compten al marge recalculat."""
+    return services.activity_movements(activity).filter(value_date__gt=period.ends_on)
+
+
+def reopening(snapshot) -> PeriodEvent | None:
+    """La darrera reobertura del període on es va tancar l'activitat, posterior al tancament."""
+    first = reports.first_closed_at(snapshot)
+    period = _period_of(timezone.localdate(first))
+    if period is None:
+        return None
+    reopenings = period.events.filter(action=PeriodEvent.Action.REOPEN, at__gt=first)
+    return reopenings.order_by("-at").first()
 
 
 def recompute_margin(activity, *, by) -> MarginSnapshot:
     """Un marge nou que substitueix el congelat, només amb el seu període reobert (RN-M09-07)."""
     if scope_for(by, closing.CLOSE) != SCOPE_ALL:
         raise Http404
-    current = closing.current(activity)
-    if current is None:
-        raise ValidationError(_("Aquesta activitat no té cap marge congelat."))
-    first = reports.first_closed_at(current)
-    period = _period_of(timezone.localdate(first))
-    reopened = (
-        period is not None
-        and period.status == S.OPEN
-        and period.events.filter(action=PeriodEvent.Action.REOPEN, at__gt=first)
-        .order_by("-at")
-        .first()
-    )
-    if not reopened:
-        raise ValidationError(_("Només es recalcula el marge d'un període reobert."))
-    late = late_movements(activity, period).values("pk")
-    counted = services.activity_movements(activity).exclude(pk__in=late)
-    margin = calc.compute(services.real_inputs(activity, movements=counted), calc.REAL)
     with transaction.atomic():
+        # Els panys: dos recàlculs alhora, o un recàlcul mentre es torna a tancar el període.
+        Activity.objects.select_for_update().get(pk=activity.pk)
+        current = closing.current(activity)
+        if current is None:
+            raise ValidationError(_("Aquesta activitat no té cap marge congelat."))
+        reopened = reopening(current)
+        period = reopened and Period.objects.select_for_update().get(pk=reopened.period_id)
+        if not period or period.status != S.OPEN:
+            raise ValidationError(_("Només es recalcula el marge d'un període reobert."))
+        margin = calc.compute(services.real_inputs(activity, until=period.ends_on), calc.REAL)
         snapshot = MarginSnapshot.objects.create(
             activity=activity,
             income_enrolments_cents=margin.income_enrolments_cents,

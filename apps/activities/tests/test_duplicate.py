@@ -1,6 +1,6 @@
 """Duplicar una activitat (T-M02-07; decisió 026; RN-M02-21 i RN-M02-44; CA-M02-04, la part de
-duplicar de CA-M02-47; L-M02-10). Portades de la branca aparcada, sense la pantalla (T-M02-06) ni
-l'avís del preu diferent. Només dades inventades.
+duplicar de CA-M02-47; L-M02-10). Portades de la branca aparcada, sense la pantalla (T-M02-06).
+L'avís del preu diferent és a `test_avis_preu_diferent_enc087.py`. Només dades inventades.
 """
 
 import datetime

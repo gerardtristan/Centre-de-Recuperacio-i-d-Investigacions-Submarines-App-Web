@@ -46,7 +46,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from apps.core import files
+from apps.core import audit, files
 from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
@@ -83,8 +83,21 @@ from .models import (
 )
 
 VIEW = "grants.view"  # AJ3
+ACCESS_DENIED = "grants.access_denied"
 S = GrantApplication.Status
 LABELS = dict(S.choices)
+
+
+def _require(request, code, obj=None, *, write=False) -> str:
+    """Sense el permís, «no trobat», i l'intent queda al registre (CA-M09A-13)."""
+    try:
+        return require_perm(request, code, obj, write=write)
+    except Http404:
+        details = {"permission": code}
+        audit.record(
+            ACCESS_DENIED, actor=request.user, target=obj, details=details, request=request
+        )
+        raise
 
 
 def _month(value: str, today: datetime.date) -> datetime.date:
@@ -103,7 +116,7 @@ def _shift(first: datetime.date, months: int) -> datetime.date:
 @never_cache
 @require_GET
 def calendar_view(request):
-    require_perm(request, VIEW)
+    _require(request, VIEW)
     today = timezone.localdate()
     first = _month(request.GET.get("mes"), today)
     last = _shift(first, 1) - datetime.timedelta(days=1)
@@ -160,7 +173,7 @@ def _post_justification(request, application):
 @require_http_methods(["GET", "POST"])
 def justification_view(request, pk):
     perms = request_permissions(request)
-    require_perm(request, JUSTIFY)
+    _require(request, JUSTIFY)
     application = get_object_or_404(GrantApplication.objects.select_related("call"), pk=pk)
     if request.method == "POST":
         _post_justification(request, application)
@@ -218,8 +231,7 @@ def responsible_view(request, pk):
     application = get_object_or_404(
         GrantApplication.objects.select_related("call", "responsible"), pk=pk
     )
-    if not has_perm(request.user, services.PREPARE, application, write=True):
-        raise Http404
+    _require(request, services.PREPARE, application, write=True)
     valid = services.responsible_people().filter(pk=application.responsible_id).exists()
     form = ResponsibleForm(
         request.POST or None, initial={"responsible": application.responsible_id if valid else None}
@@ -253,7 +265,7 @@ def grants_view(request):
     """Les convocatòries, de la que tanca més tard a la que no té tancament, amb les seves
     sol·licituds i l'estat de cadascuna (AJ3)."""
     perms = request_permissions(request)
-    require_perm(request, VIEW)
+    _require(request, VIEW)
     calls = GrantCall.objects.prefetch_related("applications").order_by(
         F("closes_on").desc(nulls_last=True), "-pk"
     )
@@ -270,7 +282,7 @@ def grants_view(request):
 def call_view(request, pk):
     """La fitxa d'una convocatòria: les dades, els documents que demana i les sol·licituds."""
     perms = request_permissions(request)
-    require_perm(request, VIEW)
+    _require(request, VIEW)
     call = get_object_or_404(GrantCall.objects.select_related("previous_edition"), pk=pk)
     can_review = has_perm(request.user, services.ELIGIBILITY, write=True, permissions=perms)
     context = {
@@ -287,7 +299,7 @@ def call_view(request, pk):
 @require_POST
 def call_eligibility_view(request, pk):
     """P-M09A-B (AJ2): una persona marca la convocatòria elegible o no, amb les notes."""
-    require_perm(request, services.ELIGIBILITY, write=True)
+    _require(request, services.ELIGIBILITY, write=True)
     call = get_object_or_404(GrantCall, pk=pk)
     form = EligibilityForm(request.POST)
     if form.is_valid():
@@ -301,7 +313,7 @@ def call_eligibility_view(request, pk):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def call_form_view(request, pk=None):
-    require_perm(request, services.CALLS, write=True)
+    _require(request, services.CALLS, write=True)
     call = get_object_or_404(GrantCall, pk=pk) if pk else GrantCall()
     form = CallForm(request.POST or None, instance=call)
     if request.method == "POST" and form.is_valid():
@@ -319,7 +331,7 @@ def call_form_view(request, pk=None):
 @require_POST
 def call_copy_view(request, pk):
     """RN-M09A-14: la convocatòria de l'edició següent, sense dates; s'obre per posar-les-hi."""
-    require_perm(request, services.CALLS, write=True)
+    _require(request, services.CALLS, write=True)
     call = get_object_or_404(GrantCall, pk=pk)
     copy = services.copy_call(call, by=request.user)
     messages.success(request, _("Convocatòria copiada. Posa-hi les dates de l'edició nova."))
@@ -330,7 +342,7 @@ def call_copy_view(request, pk):
 @require_http_methods(["GET", "POST"])
 def application_new_view(request, pk):
     """P-M09A-A, pas 2 (AJ4): la Junta només en pot crear de què sigui responsable."""
-    scope = require_perm(request, services.PREPARE, write=True)
+    scope = _require(request, services.PREPARE, write=True)
     call = get_object_or_404(GrantCall, pk=pk)
     people = services.responsible_people()
     if scope == SCOPE_OWN_APPLICATIONS:
@@ -483,7 +495,7 @@ def application_view(request, pk):
     """La fitxa d'una sol·licitud (AJ3): l'estat, la història, els documents requerits i els
     canvis d'estat fins a «presentada» (AJ4)."""
     perms = request_permissions(request)
-    require_perm(request, VIEW)
+    _require(request, VIEW)
     application = get_object_or_404(
         GrantApplication.objects.select_related(
             "call", "responsible", "department", "resolution_file"

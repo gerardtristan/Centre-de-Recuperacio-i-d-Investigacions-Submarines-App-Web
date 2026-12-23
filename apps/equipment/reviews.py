@@ -85,7 +85,8 @@ def close_review(
     review, *, done_on, result, by, cost_cents=None, next_review_on=None, notes=""
 ) -> EquipmentReview:
     """Correcta: la peça torna a estar disponible amb la propera revisió. Fallida: la peça es dona
-    de baixa amb el motiu (CA-M03-12). Les assignacions futures es marcaran amb la T-M03-08."""
+    de baixa amb el motiu i les assignacions futures surten marcades (CA-M03-12; el càlcul és a
+    `assignments.blocked`)."""
     review = _open(review, by)
     if result not in EquipmentReview.Result.values:
         raise ValidationError(_("El resultat és «correcta» o «fallida»."))

@@ -381,15 +381,34 @@ def confirm(line, *, by) -> Reconciliation:
         or state.proposed_settlement_id  # es confirma amb `settlements.confirm_line`
     ):
         raise ReconciliationRejected(_("Aquesta línia no té cap proposta per confirmar."))
-    charges = list(state.proposed_charges.order_by("pk"))
-    # Una remesa es liquida sencera: amb un càrrec ja pagat, no es podria casar mai.
-    if PaymentAttempt.objects.filter(
-        charge__in=charges, status=PaymentAttempt.Status.SENT_TO_BANK
-    ).exists():
-        raise ReconciliationRejected(
-            _("Un dels càrrecs és en una remesa: casa'n abans l'abonament.")
-        )
+    ids = list(state.proposed_charges.values_list("pk", flat=True))
+    # Una remesa es liquida sencera: amb un càrrec ja pagat, no es podria casar mai. Es mira abans
+    # de bloquejar els càrrecs (qui casa la remesa els té i espera el pany de `refresh`) i després
+    # (una remesa que s'ha creat mentrestant).
+    at_the_bank = PaymentAttempt.objects.filter(
+        charge__in=ids, status=PaymentAttempt.Status.SENT_TO_BANK
+    )
+    in_remittance = ReconciliationRejected(
+        _("Un dels càrrecs és en una remesa: casa'n abans l'abonament.")
+    )
+    if at_the_bank.exists():
+        raise in_remittance
+    charges = list(Charge.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
+    if at_the_bank.exists():
+        raise in_remittance
+    if any(charge.status != Charge.Status.PENDING for charge in charges):
+        raise ReconciliationRejected(_("Un dels càrrecs ja no està pendent."))
     return _reconcile(state, charges, by=by)
+
+
+def proposed_charges(charge_ids) -> set[int]:
+    """Els càrrecs que una línia de l'extracte ja proposa i que el tresorer encara no ha
+    confirmat: pagats per transferència, si res no ho desmenteix."""
+    return set(
+        StatementLineState.objects.filter(
+            status=StatementLineState.Status.PROPOSED, proposed_charges__in=charge_ids
+        ).values_list("proposed_charges", flat=True)
+    )
 
 
 def _flagged(charges):
@@ -486,6 +505,9 @@ def match(line, charge_ids, *, reason: str, by) -> Reconciliation:
     if not reason:
         raise ReconciliationRejected(_("Per casar una línia a mà cal escriure'n el motiu."))
     refresh()  # també agafa el pany
+    # Primer sense bloquejar res, com `confirm`: qui casa una remesa té els càrrecs i espera el
+    # pany de `refresh`.
+    _matchable(line, charge_ids, lock=False)
     state, matched = _matchable(line, charge_ids, lock=True)
     return _reconcile(state, matched, by=by, manual=True, reason=reason)
 

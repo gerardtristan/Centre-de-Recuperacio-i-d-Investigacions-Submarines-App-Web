@@ -16,7 +16,7 @@ La pantalla **Pagaments i «a revisar»** (adreça `pagaments/` de l'administrac
 ## 2. Fer una remesa de quotes domiciliades
 Pantalla **Remeses** (menú **Cobraments › Remeses i retornats**, pestanya **Remeses**; adreça `pagaments/remeses/` de l'administració) ([P-M05b-E](../planning.md#M05b-5-processos)).
 1. A **Nova remesa**, escriu el **Període** (una etiqueta per trobar-la, per exemple «2026-12») i la **Data de cobrament**. La data ha de deixar temps per a l'avís previ: la pantalla proposa la primera data possible i no n'accepta cap d'anterior.
-2. Prem **Previsualitza**. Hi veus quants **rebuts** hi entren, l'**import total** i, a sota, les **quotes que no entren i per què**: dades personals esborrades, sense mandat actiu, no ha triat la domiciliació, o té un pagament en curs o en una altra remesa.
+2. Prem **Previsualitza**. Hi veus quants **rebuts** hi entren, l'**import total** i, a sota, les **quotes que no entren i per què**: dades personals esborrades, sense mandat actiu, no ha triat la domiciliació, o potser ja s'ha pagat: té un pagament en curs o en una altra remesa, un pagament **per revisar**, o una transferència **per confirmar a la conciliació**. Decideix el pagament o confirma la transferència abans de crear la remesa; si no era d'aquella quota, tornarà a entrar-hi.
 3. Si està bé, prem **Sí, crea la remesa**. Si canvies la data, cal tornar a previsualitzar.
 
 Hi entren les quotes pendents dels socis que han triat la domiciliació i tenen un mandat actiu ([regles](../planning.md#M05b-7-regles)). Quines quotes i quin període exactament: [P-230](../decisions/pendents.md).
@@ -44,9 +44,9 @@ El banc cobra el rebut igualment, i per això una quota que és en una remesa no
 Si l'has creat per error, o si el banc l'ha rebutjada sencera, prem **Anul·la la remesa…** al detall, escriu el motiu i prem **Sí, anul·la la remesa**. Les quotes queden pendents: es poden tornar a pagar o entrar en una remesa nova. No es pot desfer.
 - **Si el banc n'ha abonat una part, encara que sigui menys del total, no l'anul·lis:** hi hauria socis que pagarien dues vegades. Si ja has descarregat el fitxer, cal marcar **He comprovat al banc que no n'ha abonat cap part**, i queda al registre.
 - **Si el fitxer ja és al banc, anul·la'l primer allà.** Des de la plataforma no s'atura cap cobrament.
-- Els socis avisats no reben cap correu de l'anul·lació. Si la quota entra en una remesa nova, reben un altre avís amb la data nova.
+- L'avís del cobrament que encara no havia sortit ja no s'envia, i al detall surt «Sense avís». Els socis que ja l'havien rebut no reben cap correu de l'anul·lació. Si la quota entra en una remesa nova, reben un altre avís amb la data nova.
 - La quota d'un soci que mentrestant és de baixa i que vencia després de la baixa queda anul·lada, i no entra enlloc més.
-- No es pot anul·lar una remesa que el banc ja ha abonat, ni si l'extracte té una línia oberta amb el mateix import: primer casa-la o exclou-la.
+- No es pot anul·lar una remesa que el banc ja ha abonat, ni si l'extracte té una línia oberta amb el mateix import: primer casa-la o exclou-la. Una transferència d'un soci, amb la seva referència, no ho impedeix: anul·la la remesa i després confirma-la.
 
 ## 6. Rebuts retornats
 Pantalla **Retornats** (menú **Cobraments › Remeses i retornats**, pestanya **Retornats**; adreça `pagaments/retornats/` de l'administració) ([P-M05b-F](../planning.md#M05b-5-processos), [regles](../planning.md#M05b-7-regles)). Hi tens dues maneres de registrar els rebuts que el banc ha tornat:

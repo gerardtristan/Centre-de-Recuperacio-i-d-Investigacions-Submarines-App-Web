@@ -164,9 +164,11 @@ def returns_file_confirm_view(request):
             request,
             ngettext(
                 "Fitxer registrat: %(total)s retorn. Si espera la teva decisió, és a «Per "
-                "decidir»; si no, ja s'ha aplicat l'alternativa de pagament.",
+                "decidir»; si no, s'ha aplicat l'alternativa de pagament o, si el soci ja és de "
+                "baixa i no la deu, la quota queda anul·lada.",
                 "Fitxer registrat: %(total)s retorns. A «Per decidir» hi ha els que esperen la "
-                "teva decisió; als altres ja s'ha aplicat l'alternativa de pagament.",
+                "teva decisió; als altres s'ha aplicat l'alternativa de pagament o, si el soci ja "
+                "és de baixa i no la deu, la quota queda anul·lada.",
                 total,
             )
             % {"total": total},

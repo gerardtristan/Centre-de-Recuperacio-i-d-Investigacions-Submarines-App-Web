@@ -142,13 +142,13 @@ EXEMPTION = Charge.CancelCategory.EXEMPTION
 
 
 def _reject_returned(charge) -> None:
-    """RN-67 (spec 00): què es fa amb un càrrec retornat és de la 05b (Q-22); avui no té cap
-    transició. Es diu clar, en lloc de l'error genèric de la taula de transicions."""
+    """RN-67: d'un càrrec retornat, primer se'n decideix el retorn (05b, `returns.confirm`), que el
+    deixa pendent. Es diu clar, en lloc de l'error genèric de la taula de transicions."""
     if charge.status == Charge.Status.RETURNED:
         raise ValidationError(
             _(
-                "Una quota retornada encara no es pot eximir ni anul·lar: es resoldrà amb el "
-                "mòdul de cobraments."
+                "Una quota retornada no es pot eximir ni anul·lar fins que es decideix el retorn, "
+                "a «Remeses i retornats», pestanya «Retornats». Després torna a ser pendent."
             )
         )
 
@@ -184,8 +184,8 @@ def exempt_fee(fee, *, by, reason, request=None) -> FeeExemption:
     motiu; la reautenticació és de la vista.
 
     - Només una quota anual amb el càrrec pendent i sense cap pagament a mitges. Una de pagada
-      no: seria una devolució (05b). Una de retornada, tampoc encara: RN-67 deixa les
-      transicions des de «retornat» a la 05b (Q-22). Un suplement s'anul·la, no s'eximeix.
+      no: seria una devolució (05b). Una de retornada, tampoc fins que se'n decideix el
+      retorn (`_reject_returned`). Un suplement s'anul·la, no s'eximeix.
     - El càrrec queda anul·lat amb la categoria «exempció»; mai un pagament de 0 €.
     - El període eximit va del venciment de la quota (data d'aprovació en una alta; data de
       renovació en un soci que ja ho és) fins al mateix dia de l'any següent. Si ja ha acabat,

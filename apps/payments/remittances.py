@@ -2,9 +2,10 @@
 P-M05b-E, passos 1 a 3; RN-M05b-10 i 11; CA-M05b-12, 13 i 16).
 
 - Entren les quotes «pendent» que vencen com a molt el dia del cobrament, d'un soci que ha triat
-  la domiciliació i té un mandat actiu, sense cap intent en curs (RN-M05b-10; quines quotes,
-  [P-230](docs/decisions/pendents.md)), mai d'una persona esborrada ni amb un mandat bloquejat
-  ([P-213](docs/decisions/pendents.md)). La resta surt a la llista d'excloses amb el motiu.
+  la domiciliació i té un mandat actiu, si no és que potser ja s'han pagat (RN-M05b-10;
+  `attempts.uncollectable`; quines quotes, [P-230](docs/decisions/pendents.md)), mai d'una persona
+  esborrada ni amb un mandat bloquejat ([P-213](docs/decisions/pendents.md)). La resta surt a la
+  llista d'excloses amb el motiu.
 - Confirmar-la demana el nivell 2 (RN-M05a-11, `ensure_charges_allowed`) i una data de cobrament
   que deixi temps per a l'avís previ (RN-M05b-11, `payments.prenotification_days`).
 - En confirmar-la, cada deutor rep l'avís previ per la cua (P-M05b-E, pas 4; CA-M05b-14).
@@ -55,13 +56,11 @@ MANAGE = "payments.remittances"  # B3 (M05b-4)
 TO_SEND = (DirectDebitRemittance.Status.DRAFT, DirectDebitRemittance.Status.NOTIFIED)
 PRENOTIFICATION_DAYS = "payments.prenotification_days"  # VC-16 (S-M05b-06)
 PRENOTIFICATION_TEMPLATE = "avis-previ-remesa"
-IN_FLIGHT = attempts.IN_FLIGHT
 
 # Motius d'exclusió de la previsualització.
 ERASED = _("Dades personals esborrades")
 NO_MANDATE = _("Sense mandat actiu")
 NOT_DIRECT_DEBIT = _("No ha triat la domiciliació")
-IN_PROGRESS = _("Té un pagament en curs o en una altra remesa")
 EXHAUSTED = _("Intents esgotats")
 # P-1000 A (T-DX-270): sense el bloc de modificació del mandat, el banc el podria rebutjar.
 CREDITOR_CHANGED = _("Mandat signat amb un altre identificador de creditor")
@@ -121,11 +120,7 @@ def preview(collection_date: date) -> Preview:
         m.member_id: m
         for m in SepaMandate.objects.filter(member__in=members, status=SepaMandate.Status.ACTIVE)
     }
-    busy = set(
-        PaymentAttempt.objects.filter(
-            charge__in=[fee.charge_id for fee in fees], status__in=IN_FLIGHT
-        ).values_list("charge_id", flat=True)
-    )
+    busy = attempts.uncollectable([fee.charge_id for fee in fees])
     # RN-M05b-15 i 30: cap càrrec rep més rebuts dels permesos (els anteriors són retornats; els
     # d'una remesa anul·lada, «exclòs», no s'han cobrat mai i no compten).
     tries = Counter(
@@ -149,7 +144,7 @@ def preview(collection_date: date) -> Preview:
         elif fee.member_id not in debit:
             result.excluded.append((fee, NOT_DIRECT_DEBIT))
         elif fee.charge_id in busy:
-            result.excluded.append((fee, IN_PROGRESS))
+            result.excluded.append((fee, busy[fee.charge_id]))
         elif tries[fee.charge_id] >= limit:
             result.excluded.append((fee, EXHAUSTED))
         else:
@@ -184,10 +179,15 @@ def build_remittance(period: str, collection_date: date, actor) -> DirectDebitRe
         raise Http404
     if collection_date < earliest_collection_date():
         raise PrenotificationTooLate
-    # Amb els càrrecs bloquejats es torna a mirar: una quota que s'anul·la alhora no hi entra.
-    ids = [fee.charge_id for fee, _mandate in preview(collection_date).included]
+    ids = {fee.charge_id for fee, _mandate in preview(collection_date).included}
+    # Una línia de l'extracte importada quan el càrrec era «retornat» encara no el proposa. Abans
+    # de bloquejar-los: qui casa una remesa té els seus i espera el pany de `refresh`.
+    reconciliation.refresh()
     list(Charge.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
+    # Amb els càrrecs bloquejats es torna a mirar: una quota que s'anul·la alhora no hi entra, i
+    # una que torna a ser pendent mentrestant, sense haver-ne mirat l'extracte, tampoc.
     selection = preview(collection_date)
+    selection.included = [row for row in selection.included if row[0].charge_id in ids]
     if not selection.included:
         raise EmptyRemittance
     remittance = DirectDebitRemittance.objects.create(
@@ -260,17 +260,14 @@ def send_prenotifications(remittance: DirectDebitRemittance) -> list[DirectDebit
             "creditor": item.mandate.creditor_identifier,
             "masked_iban": str(item.mandate.bank_account),
         }
-        if (
-            not to
-            or mail.queue_email(
-                PRENOTIFICATION_TEMPLATE, to=to, person=charge.person, context=context
-            )
-            is None
-        ):
+        email = to and mail.queue_email(
+            PRENOTIFICATION_TEMPLATE, to=to, person=charge.person, context=context
+        )
+        if not email:
             pending.append(item)
             continue
-        item.prenotified_at = now
-        item.save(update_fields=["prenotified_at"])
+        item.prenotified_at, item.prenotice_email = now, email
+        item.save(update_fields=["prenotified_at", "prenotice_email"])
     if not pending and remittance.status == DirectDebitRemittance.Status.DRAFT:
         remittance.status = DirectDebitRemittance.Status.NOTIFIED
         remittance.save(update_fields=["status"])
@@ -332,7 +329,12 @@ def cancel_problem(remittance: DirectDebitRemittance) -> str:
             "El banc ja ha abonat aquesta remesa: no es pot anul·lar. Cada rebut es corregeix amb "
             "un retorn o una devolució."
         )
-    if candidate_lines(remittance).exists():
+    # Una línia proposada per a uns càrrecs porta la seva referència: és una transferència, no
+    # l'abonament. Si comptés, una remesa d'un sol rebut no es podria anul·lar ni casar mai.
+    transfers = StatementLineState.objects.filter(
+        status=StatementLineState.Status.PROPOSED, proposed_charges__isnull=False
+    )
+    if candidate_lines(remittance).exclude(pk__in=transfers.values("statement_line")).exists():
         return _(
             "L'extracte té una línia oberta amb l'import d'aquesta remesa: potser és l'abonament. "
             "Casa-la amb la remesa o, si és una altra cosa, casa-la o exclou-la a la conciliació "
@@ -347,7 +349,8 @@ def cancel_remittance(
 ) -> DirectDebitRemittance:
     """L-M05b-04 (ENC-081): una remesa creada per error, o rebutjada sencera pel banc, amb motiu
     i tot o res. Cada intent queda «fallit» i cada rebut, «exclòs»; els càrrecs continuen
-    pendents. No mou cap diner ni avisa ningú: el fitxer que ja és al banc s'anul·la allà, i la
+    pendents. Els avisos previs que encara no han sortit ja no surten (`mail.withdraw`). No mou
+    cap diner ni avisa ningú: el fitxer que ja és al banc s'anul·la allà, i la
     remesa nova torna a enviar l'avís previ. La quota d'un soci que mentrestant és baixa segueix
     la RN-M01-20 (`member_requests.on_fee_released`). El pany de la remesa és el de
     `settle_remittance`: anul·lar-la i casar-la alhora no poden sortir bé totes dues.
@@ -372,6 +375,9 @@ def cancel_remittance(
         fee = getattr(item.attempt.charge, "annual_fee", None)
         if fee is not None:
             member_requests.on_fee_released(fee.pk)
+    emails = remittance.items.values_list("prenotice_email", flat=True)
+    withdrawn = mail.withdraw(emails, str(_("Remesa anul·lada")))
+    remittance.items.filter(prenotice_email__in=withdrawn).update(prenotified_at=None)
     old, remittance.status = remittance.status, DirectDebitRemittance.Status.CANCELLED
     remittance.save(update_fields=["status"])
     audit.record(
@@ -386,6 +392,7 @@ def cancel_remittance(
             "items": remittance.item_count,
             "sha256": remittance.file_hash,
             "not_collected_checked": not_collected,
+            "withdrawn_notices": len(withdrawn),
         },
     )
     return remittance

@@ -3,6 +3,9 @@ RN-M03-12; HU-M03-11; MT6 i MT10).
 
 - Transicions (RN-M03-12): `planned → delivered → returned`; `planned → not_used / cancelled`;
   `delivered → not_used` (no s'ha fet servir). Cada canvi queda al registre amb l'estat anterior.
+- Una peça de baixa, en revisió o amb la revisió vençuda abans de l'últim dia no es lliura, i
+  l'assignació surt marcada on el responsable la veu (`assignments.blocked`; CA-M03-12,
+  RN-M03-03).
 - En retornar una peça del club, torna a estar disponible o passa a revisió (no es pot assignar).
 - `mark_not_used` és la quantitat real (MT10): una assignació que no s'ha fet servir no compta al
   cost (RN-M03-09) ni al registre de la persona.
@@ -22,6 +25,7 @@ from apps.core.permissions import has_perm
 
 from . import inventory, rental_charges
 from .access import require
+from .assignments import blocked
 from .detail import PARTICIPANTS
 from .models import EquipmentAssignment, EquipmentItem
 
@@ -52,8 +56,15 @@ def _move(assignment, to, *, by, code, reason="", **fields) -> EquipmentAssignme
     return row
 
 
+@transaction.atomic
 def deliver(assignment, *, by, now=None) -> EquipmentAssignment:
-    return _move(assignment, S.DELIVERED, by=by, code=ASSIGN, delivered_at=now or timezone.now())
+    now = now or timezone.now()
+    row = _move(assignment, S.DELIVERED, by=by, code=ASSIGN, delivered_at=now)
+    if row.item_id:
+        row.item = inventory.lock_item(row.item_id)  # una baixa alhora s'espera
+        if why := blocked(row, timezone.localdate(now)):
+            raise ValidationError(_("No es pot lliurar: %(why)s.") % {"why": why})
+    return row
 
 
 def give_back(assignment, *, by, to_review=False, note="", now=None) -> EquipmentAssignment:

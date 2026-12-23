@@ -11,6 +11,8 @@ from django.urls import reverse
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN
+from apps.activities.models import Activity
+from apps.activities.tests.helpers import an_outing
 from apps.core.models import AuditEntry, Department, Person, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.expenses import income
@@ -172,3 +174,37 @@ class TestSimultaneous(CommittedDataTestCase):
         first, second = run_together([record, record])
         assert first == second
         assert OtherIncome.objects.count() == Movement.objects.count() == 1
+
+
+# --- ENC-088: el patrocini d'una activitat (RN-M09-03) --------------------------------------------
+
+
+def _outing(make_admin, **extra):  # noqa: F811
+    activity = an_outing(make_admin(R.COURSES_MANAGER), title="Sortida inventada", **extra)
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.OPEN)
+    return activity
+
+
+def test_a_sponsorship_can_go_to_an_activity(as_role, make_admin):  # noqa: F811
+    activity = _outing(make_admin)
+    client = as_role(R.TREASURER)
+    label = f"Sortida inventada ({activity.starts_on:%d/%m/%Y})"
+    assert label in main_of(client.get(URL).content.decode())
+    assert client.post(URL, form(activity=activity.pk)).status_code == 303
+    record = OtherIncome.objects.get()
+    assert record.activity == activity
+    entry = AuditEntry.objects.get(action=income.OTHER_INCOME_RECORDED)
+    assert entry.details["activity"] == activity.pk
+    table = main_of(client.get(URL).content.decode()).split("</table>")[0]
+    assert label in table
+
+
+@pytest.mark.parametrize("status", [Activity.Status.DRAFT, Activity.Status.CLOSED])
+def test_a_draft_or_a_closed_one_is_not_offered(as_role, make_admin, status):  # noqa: F811
+    activity = _outing(make_admin)
+    client = as_role(R.TREASURER)
+    client.post(URL, form(activity=activity.pk, kind="grant"))  # un ajut, mai (CA-M09-09)
+    Activity.objects.filter(pk=activity.pk).update(status=status)
+    assert "Sortida inventada" not in main_of(client.get(URL).content.decode())
+    assert client.post(URL, form(activity=activity.pk)).status_code == 200
+    assert not OtherIncome.objects.exists() and not Movement.objects.exists()

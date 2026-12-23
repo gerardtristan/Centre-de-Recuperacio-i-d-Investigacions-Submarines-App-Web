@@ -100,7 +100,7 @@ def test_ca_m09_11_a_later_refund_does_not_change_the_frozen_margin(done, treasu
     snapshot.refresh_from_db()
     assert closing.current(done).margin_cents == 5970  # congelat
     adjustments = closing.later_adjustments(snapshot)
-    assert (adjustments.enrolments_cents, adjustments.costs_cents) == (-6000, 700)
+    assert (adjustments.income_cents, adjustments.costs_cents) == (-6000, 700)
     assert adjustments.margin_effect_cents == -6700
     with pytest.raises(AppendOnlyError):
         snapshot.save()

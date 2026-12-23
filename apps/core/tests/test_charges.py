@@ -330,6 +330,16 @@ class TestCancelling:
             "Inscripció duplicada"
         )
 
+    def test_enc_092_a_charge_just_paid_is_not_cancelled_as_pending(self, admin, person, courses):
+        charge = new_charge(person, admin, department=courses)
+        Charge.objects.filter(pk=charge.pk).update(status=S.PAID)  # entra el pagament
+        with pytest.raises(charges.CancelNotAllowed, match="s'acaba de pagar"):
+            charges.cancel(charge, "Baixa (prova)", by=admin)
+        charge.refresh_from_db()
+        assert charge.status == S.PAID
+        # Qui ja el sap pagat, sí: és la devolució total.
+        assert charges.cancel(charge, "Devolució (prova)", by=admin).status == S.CANCELLED
+
     def test_the_database_refuses_cancelled_without_reason(self, admin, person, courses):
         charge = new_charge(person, admin, department=courses)
         with pytest.raises(IntegrityError), transaction.atomic():

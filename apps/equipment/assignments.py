@@ -27,6 +27,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities import enrolment as enrolments
 from apps.activities.models import Enrolment
 from apps.core import audit
 
@@ -34,7 +35,7 @@ from . import rental_charges
 from .access import require
 from .centres import rate_on
 from .costs import usage_cost_on
-from .inventory import lock_item
+from .inventory import lock_item, unusable
 from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
 
@@ -64,6 +65,25 @@ def busy(period):
     )
 
 
+def blocked(row, today) -> str:
+    """Per què la peça d'una assignació viva no es pot fer servir (RN-M03-03; CA-M03-12); buit, si
+    es pot. Acabada l'activitat, també buit: un lliurament que ja es va fer es pot apuntar tard.
+    L'últim dia és el d'ara de l'activitat o de la sessió, encara que n'hagin canviat les dates."""
+    if row.item is None or row.status not in EquipmentAssignment.LIVE:
+        return ""
+    last = days_of(row.activity, row.session)[1]
+    return unusable(row.item, last) if last >= today else ""
+
+
+def blocked_activities(today) -> set[int]:
+    """Les activitats amb alguna assignació marcada (`blocked`), per a «Material dels
+    participants»."""
+    rows = EquipmentAssignment.objects.filter(
+        item__isnull=False, status__in=EquipmentAssignment.LIVE
+    ).select_related("item", "activity", "session")
+    return {row.activity_id for row in rows if blocked(row, today)}
+
+
 def available_items(activity, equipment_type, *, size="", litres=None, session=None):
     """Peces que es poden oferir: disponibles, de la talla, sense revisió vençuda i lliures."""
     last = days_of(activity, session)[1]
@@ -81,6 +101,7 @@ def available_items(activity, equipment_type, *, size="", litres=None, session=N
 def _confirmed(enrolment, by, session, code=ASSIGN):
     activity = enrolment.activity
     require(by, code, session or activity)
+    enrolments.lock(activity)  # primer l'activitat, com qui la cancel·la (ENC-092)
     enrolment = Enrolment.objects.select_for_update().get(pk=enrolment.pk)
     if enrolment.status != Enrolment.Status.CONFIRMED:
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))
@@ -114,11 +135,9 @@ def _create(enrolment, *, by, session, details=None, **fields) -> EquipmentAssig
 def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssignment:
     enrolment = _confirmed(enrolment, by, session)
     item = lock_item(item.pk)
-    if item.status != EquipmentItem.Status.AVAILABLE:
-        raise ValidationError(_("Aquesta peça no està disponible."))
     first, last = days_of(enrolment.activity, session)
-    if item.next_review_on is not None and item.next_review_on < last:
-        raise ValidationError(_("Aquesta peça té la revisió vençuda abans de l'últim dia."))
+    if why := unusable(item, last):
+        raise ValidationError(_("No es pot assignar: %(why)s.") % {"why": why})
     cost = ((last - first).days + 1) * usage_cost_on(item.type, first)
     return _create(
         enrolment, by=by, session=session, equipment_type=item.type, origin=ORIGIN.CLUB, item=item,

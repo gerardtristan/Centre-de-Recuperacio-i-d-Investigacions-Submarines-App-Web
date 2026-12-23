@@ -1,7 +1,8 @@
 """Crear i editar una activitat al navegador (T-M02-06b; vistes de la T-M02-40): el
 responsable de cursos i sortides hi arriba pel menú, crea una sortida amb un lloc que porta el seu
 preu estàndard, prova un preu diferent sense motiu i el desa amb motiu, i edita la fitxa. No pot
-baixar les places per sota de les ocupades (L-M02-03, ENC-083).
+baixar les places per sota de les ocupades (L-M02-03, ENC-083). El tresorer troba l'avís del preu
+diferent a la seva safata (RN-M02-41, ENC-087).
 Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
 
 import pytest
@@ -25,6 +26,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
         place, by=manager, price_member_cents=4500, price_non_member_cents=6000,
         valid_from=timezone.localdate(), note="Preu inicial inventat.",
     )  # fmt: skip
+    treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, manager.login)
     entry = menu_entry(page, "Cursos i sortides")
@@ -70,3 +72,12 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     page.get_by_role("button", name="Desa l'activitat").click()
     expect(page.get_by_text("n'hi ha 3 d'ocupades")).to_be_visible()
     review("activitats-places-ocupades")
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}/gestio/avisos/")
+    notice = "Preu de l'activitat «Sortida inventada a la cala» (soci / no soci; estàndard, 45,00 €"
+    expect(page.get_by_text(notice)).to_have_count(1)  # un sol avís, tot i l'edició del títol
+    page.locator("summary").filter(has_text="Ha canviat un valor de diners").click()
+    expect(page.get_by_text(notice)).to_be_visible()
+    review("activitats-avis-preu-tresorer")

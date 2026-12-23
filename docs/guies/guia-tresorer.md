@@ -27,7 +27,7 @@ A la fitxa d'un soci, la secció **Quotes** mostra totes les seves quotes. Al co
 
 A totes dues has d'escriure **el motiu** i tornar a posar la contrasenya i el codi de l'aplicació. Queda al registre amb el teu compte. No pots eximir ni anul·lar una quota teva.
 
-Límits: una quota pagada no es pot eximir (seria una devolució); una de retornada es resoldrà quan hi hagi el mòdul de cobraments; un soci marcat com a impagat continua impagat fins que el desmarquis.
+Límits: una quota pagada no es pot eximir (seria una devolució); d'una de retornada pel banc, primer se n'ha de decidir el retorn a **Remeses i retornats**, pestanya **Retornats**, i després torna a ser pendent; un soci marcat com a impagat continua impagat fins que el desmarquis.
 
 ### Registrar un pagament a mà (efectiu o presencial)
 Quan un soci et paga la quota en mà, a la fitxa del soci, al costat de la quota pendent, prem **Registra un pagament a mà…**.

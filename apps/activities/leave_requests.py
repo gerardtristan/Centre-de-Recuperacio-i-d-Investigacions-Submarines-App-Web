@@ -22,6 +22,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit
 
 from . import cancellation, notifications, permissions, states
+from . import enrolment as enrolments
 from .models import Enrolment, LeaveRequest
 
 S = LeaveRequest.Status
@@ -79,6 +80,7 @@ def decide(leave, *, accept: bool, reason, by, now=None, request=None) -> LeaveR
         )
     now = now or timezone.now()
     with transaction.atomic():
+        enrolments.lock(leave.enrolment.activity)  # abans de mirar si encara és viva (ENC-092)
         locked = _rows(LeaveRequest.objects.select_for_update(of=("self",))).get(pk=leave.pk)
         if locked.status != S.PENDING or locked.enrolment.status not in Enrolment.LIVE:
             raise ValidationError(_("Aquesta sol·licitud ja està tancada."))

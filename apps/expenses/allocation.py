@@ -10,17 +10,20 @@ MG3). Cap altra app escriu aquests models.
 - La suma no passa mai de l'import (`AllocationExceedsAmount`); el que no es reparteix queda al
   departament de la despesa, sense activitat.
 - Tornar a repartir substitueix el repartiment anterior; el registre guarda l'anterior i el nou.
-  Si alguna part ja és d'una activitat tancada (marge congelat), no es torna a repartir.
+  Si alguna part ja és d'una activitat tancada (marge congelat), no es torna a repartir, excepte
+  mentre el seu període és reobert: l'error es corregeix i el marge es recalcula (RN-M09-16).
 - Una activitat cancel·lada també en rep (RN-M09-32): la factura de cancel·lació del centre.
 """
 
 from django.db import transaction
 from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce, TruncDate
 from django.utils.translation import gettext as _
 
 from apps.activities import attendance
 from apps.core import audit
 from apps.margins.models import MarginSnapshot
+from apps.margins.periods import reopened_activities
 
 from .models import Expense, ExpenseAllocation
 from .services import ExpenseRejected, _require
@@ -89,7 +92,8 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
     # RN-M09-07: el que ja és dins un marge congelat no es toca; només s'hi pot afegir.
     # Una cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04).
     frozen = MarginSnapshot.objects.values("activity")
-    if current.filter(Q(activity__status="closed") | Q(activity__in=frozen)).exists():
+    closed = current.filter(Q(activity__status="closed") | Q(activity__in=frozen))
+    if closed.exclude(activity__in=reopened_activities()).exists():
         raise ExpenseRejected(
             _("Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir.")
         )
@@ -113,17 +117,25 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
     return rows
 
 
-def _live_allocations(activity):
-    return ExpenseAllocation.objects.filter(activity=activity).exclude(
-        expense__status=Expense.Status.ANNULLED
+def _live_allocations(activity, until=None):
+    """Amb `until`, també els de les despeses anul·lades després d'aquell dia (RN-T29): la data del
+    contramoviment o, si no estaven pagades, el dia que es van anul·lar."""
+    rows = ExpenseAllocation.objects.filter(activity=activity)
+    live = ~Q(expense__status=Expense.Status.ANNULLED)
+    if until is None:
+        return rows.filter(live)
+    annulled_on = Coalesce(
+        "expense__annulment__reversal_movement__value_date",
+        TruncDate("expense__annulment__annulled_at"),
     )
+    return rows.alias(annulled_on=annulled_on).filter(live | Q(annulled_on__gt=until))
 
 
-def allocated_costs(activity) -> dict[str, int]:
+def allocated_costs(activity, *, until=None) -> dict[str, int]:
     """Categoria → cèntims repartits a l'activitat (costos reals per al marge, RN-M09-04), sense
     les factures dels centres de lloguer (`rental_invoiced`). Les anul·lades no compten."""
     rows = (
-        _live_allocations(activity)
+        _live_allocations(activity, until)
         .filter(expense__category__is_material_rental=False)
         .values_list("expense__category__name")
         .annotate(total=Sum("amount_cents"))
@@ -131,8 +143,8 @@ def allocated_costs(activity) -> dict[str, int]:
     return dict(rows)
 
 
-def rental_invoiced(activity) -> int | None:
+def rental_invoiced(activity, *, until=None) -> int | None:
     """Cèntims de les factures dels centres de lloguer repartits a l'activitat, o `None` si encara
     no n'hi ha cap (RN-M03-10: mentrestant, el 09 fa servir l'estimació del 03)."""
-    rows = _live_allocations(activity).filter(expense__category__is_material_rental=True)
+    rows = _live_allocations(activity, until).filter(expense__category__is_material_rental=True)
     return rows.aggregate(total=Sum("amount_cents"))["total"]

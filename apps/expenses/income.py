@@ -44,12 +44,14 @@ def record_other_income(
     department,
     by,
     cost_centre=None,
+    activity=None,
     document_file=None,
     grant_application=None,
     key=None,
 ) -> OtherIncome:
-    """`expenses.record_other_income` (M09-8). Un ajut porta la resolució (`document_file`). Dins
-    un període tancat, la 04 respon `PeriodClosed` i no es desa res (RN-T30). `key` és la clau del
+    """`expenses.record_other_income` (M09-8). Un ajut porta la resolució (`document_file`) i mai
+    una activitat (RN-M09-08); els altres, si en porten, compten al seu marge (RN-M09-03). Dins un
+    període tancat, la 04 respon `PeriodClosed` i no es desa res (RN-T30). `key` és la clau del
     formulari: enviat dues vegades (un doble clic), torna el mateix ingrés."""
     _require(by, OTHER_INCOME)
     payer = (payer or "").strip()
@@ -59,6 +61,8 @@ def record_other_income(
         raise ExpenseRejected(_("Cal el pagador, de 140 caràcters com a màxim."))
     if kind == OtherIncome.Kind.GRANT and document_file is None:
         raise ExpenseRejected(_("Un ajut porta la resolució o el contracte."))
+    if kind == OtherIncome.Kind.GRANT and activity is not None:
+        raise ExpenseRejected(_("Un ajut no es posa mai a una activitat: compta al departament."))
     if grant_application is not None and kind != OtherIncome.Kind.GRANT:
         raise ExpenseRejected(_("Només un ajut es lliga a una sol·licitud d'ajut."))
     data = {
@@ -67,6 +71,7 @@ def record_other_income(
         "amount_cents": amount_cents,
         "department": department,
         "cost_centre": cost_centre,
+        "activity": activity,
         "document_file": document_file,
         "grant_application": grant_application,
     }
@@ -98,6 +103,7 @@ def record_other_income(
         OTHER_INCOME_RECORDED,
         actor=by,
         target=income,
-        details={"kind": kind, "amount_cents": amount_cents, "movement": movement.pk},
+        details={"kind": kind, "amount_cents": amount_cents, "movement": movement.pk}
+        | ({"activity": activity.pk} if activity else {}),
     )
     return income

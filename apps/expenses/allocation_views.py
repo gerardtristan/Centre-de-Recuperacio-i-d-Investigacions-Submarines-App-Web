@@ -11,6 +11,7 @@ Sense MG3 amb edició, «no trobat»."""
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -21,6 +22,7 @@ from apps.activities.models import Activity
 from apps.core.charges import euros
 from apps.core.permissions import require_perm
 from apps.margins.models import MarginSnapshot
+from apps.margins.periods import reopened_activities
 
 from . import allocation
 from .models import Expense, ExpenseAllocation
@@ -28,19 +30,22 @@ from .views import _cents, _euros, _euros_of
 
 M = ExpenseAllocation.Method
 S = Activity.Status
-# Les que poden rebre una despesa: ni esborranys ni amb el marge congelat. Una cancel·lada, sí: la
-# factura de cancel·lació del centre (RN-M09-32).
+# Les que poden rebre una despesa: ni esborranys ni amb el marge congelat, excepte mentre el seu
+# període és reobert (RN-M09-16). Una cancel·lada, sí: la factura de cancel·lació del centre
+# (RN-M09-32).
 OPEN_TO_COSTS = (S.OPEN, S.REGISTRATION_CLOSED, S.IN_PROGRESS, S.DONE, S.CANCELLED)
+# shortcut: totes les obertes a costos, la més recent primer; quan n'hi hagi centenars, cal un
+# filtre per dates.
+OPEN_ACTIVITIES = Activity.objects.filter(
+    Q(status__in=OPEN_TO_COSTS) & ~Q(pk__in=MarginSnapshot.objects.values("activity"))
+    | Q(pk__in=reopened_activities())
+).order_by("-starts_on", "-pk")
 
 
 class ChooseForm(forms.Form):
     activitats = forms.ModelMultipleChoiceField(
         label=gettext_lazy("Activitats"),
-        # shortcut: totes les obertes a costos, la més recent primer; quan n'hi hagi centenars,
-        # cal un filtre per dates.
-        queryset=Activity.objects.filter(status__in=OPEN_TO_COSTS)
-        .exclude(pk__in=MarginSnapshot.objects.values("activity"))
-        .order_by("-starts_on", "-pk"),
+        queryset=OPEN_ACTIVITIES,
         widget=forms.CheckboxSelectMultiple,
     )
     criteri = forms.ChoiceField(

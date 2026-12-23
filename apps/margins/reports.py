@@ -10,7 +10,7 @@ import io
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -86,6 +86,17 @@ def _frozen_margins(
     return margins, activities
 
 
+def _received(incomes, starts_on, ends_on) -> int:
+    """Els ingressos entrats dins el període menys els anul·lats dins el període: cada
+    contramoviment compta amb la seva data i un període tancat no canvia (RN-T25 i RN-T29)."""
+    period = (starts_on, ends_on)
+    totals = incomes.aggregate(
+        entered=Sum("amount_cents", filter=Q(movement__value_date__range=period)),
+        annulled=Sum("amount_cents", filter=Q(movement__reversal__value_date__range=period)),
+    )
+    return (totals["entered"] or 0) - (totals["annulled"] or 0)
+
+
 def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
     """`margins.department_report` (M09-8) per a un període (dates incloses). Les despeses
     pagades compten per la data de valor del pagament; la part repartida a activitats (T-M09-07)
@@ -100,20 +111,16 @@ def department_report(department, starts_on, ends_on, group_by="activity") -> De
         ExpenseAllocation.objects.filter(expense__in=expenses).aggregate(t=Sum("amount_cents"))["t"]
         or 0
     )
-    incomes = OtherIncome.objects.filter(
-        department=department, movement__value_date__range=(starts_on, ends_on)
-    )
-    grants = incomes.filter(kind=OtherIncome.Kind.GRANT)
+    # Els que porten l'activitat ja són dins el seu marge (RN-M09-03): aquí, només la resta.
+    incomes = OtherIncome.objects.filter(department=department, activity__isnull=True)
+    is_grant = Q(kind=OtherIncome.Kind.GRANT)
     margins, activities = _frozen_margins(department, starts_on, ends_on, group_by)
     return DepartmentReport(
         department=department.name,
         activity_margins_cents=margins,
         expenses_without_activity_cents=spent - allocated,
-        grants_cents=grants.aggregate(t=Sum("amount_cents"))["t"] or 0,
-        other_income_cents=incomes.exclude(kind=OtherIncome.Kind.GRANT).aggregate(
-            t=Sum("amount_cents")
-        )["t"]
-        or 0,
+        grants_cents=_received(incomes.filter(is_grant), starts_on, ends_on),
+        other_income_cents=_received(incomes.exclude(is_grant), starts_on, ends_on),
         activities=activities,
     )
 

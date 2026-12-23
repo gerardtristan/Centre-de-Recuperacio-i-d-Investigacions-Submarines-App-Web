@@ -3,7 +3,9 @@ fora de l'abast («les seves activitats»), «no trobat»: ho comproven el decor
 
 - Marge **previst** (activitat no tancada) i, si és feta o cancel·lada, el **real** que es
   congelaria (L-M09-04).
-- Marge **congelat** (activitat tancada) amb els **ajustos posteriors** al costat (RN-M09-07).
+- Marge **congelat** (activitat tancada) amb els **ajustos posteriors** al costat (RN-M09-07). Si el
+  període s'ha reobert, els **moviments tardans** a part (MG6) i «Recalcula el marge» (MG7),
+  mentre és obert (RN-M09-24, CA-M09-26).
 - Costos previstos per categoria (MG5) i tancament econòmic amb els motius que l'impedeixen (MG7).
 
 I la pantalla dels períodes (P-M09-G; T-M09-16): la llista, la llista de control del primer
@@ -96,6 +98,22 @@ def activity_view(request, activity_id):
             "closed_at": snapshot.closed_at,
             "later": euros(later.margin_effect_cents) if later.margin_effect_cents else None,
         }
+        reopening = period_closing.reopening(snapshot)
+        if reopening is not None:
+            period = reopening.period
+            context["reopened"] = period
+            context["late"] = [
+                {
+                    "kind": m.get_kind_display(),
+                    "date": m.original_value_date or m.value_date,
+                    "entered": m.value_date,
+                    "amount": euros(-m.amount_cents if m.direction == "out" else m.amount_cents),
+                }
+                for m in period_closing.late_movements(activity, period).order_by("value_date")
+            ]
+            context["can_recompute"] = period.status == Period.Status.OPEN and has_perm(
+                request.user, closing.CLOSE, write=True, permissions=perms
+            )
     else:
         context["forecast"] = _lines(services.activity_margin(activity))
         if closable:
@@ -146,6 +164,22 @@ def close_view(request, activity_id):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, _("Activitat tancada: el marge real queda congelat."))
+    return redirect(PAGE, activity_id=activity.pk)
+
+
+@never_cache
+@require_POST
+def recompute_view(request, activity_id):
+    activity = get_object_or_404(Activity, pk=activity_id)
+    require_perm(request, closing.CLOSE, write=True)
+    try:
+        if not request.POST.get("confirmo"):
+            raise ValidationError(_("Marca la casella per confirmar que el vols recalcular."))
+        period_closing.recompute_margin(activity, by=request.user)
+    except ValidationError as error:
+        _error(request, error)
+    else:
+        messages.success(request, _("Marge recalculat. L'anterior queda guardat."))
     return redirect(PAGE, activity_id=activity.pk)
 
 

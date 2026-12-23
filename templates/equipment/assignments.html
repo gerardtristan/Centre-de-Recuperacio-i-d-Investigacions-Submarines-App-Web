@@ -25,7 +25,7 @@
         <tr>
           <th scope="row" class="cel-nom">{{ activity.title }}</th>
           <td data-etiqueta="{% translate 'Dies' %}">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %}</td>
-          <td data-etiqueta="{% translate 'Estat' %}">{{ activity.get_status_display }}{% if activity.tell_centre %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Avisa el centre" %}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{{ activity.get_status_display }}{% if activity.tell_centre %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Avisa el centre" %}</span>{% endif %}{% if activity.pk in blocked %} <span class="estat estat-error"><span aria-hidden="true">!</span> {% translate "Material que no es pot lliurar" %}</span>{% endif %}</td>
           <td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_activity_assignments' activity.pk %}">{% blocktranslate with title=activity.title %}Material de {{ title }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}

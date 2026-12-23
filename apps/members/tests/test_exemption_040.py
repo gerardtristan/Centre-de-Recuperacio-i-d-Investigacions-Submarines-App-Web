@@ -226,13 +226,13 @@ class TestRejected:
             fees.exempt_fee(fee, by=treasurer, reason=REASON)
         assert snapshot() == before
 
-    def test_a_returned_fee_waits_for_the_payments_module(self, treasurer):
-        # RN-67 (spec 00): les transicions des de «retornat» són de la 05b (Q-22).
+    def test_a_returned_fee_waits_for_the_decision_on_the_return(self, treasurer):
+        # RN-67 (spec 00): des de «retornat», primer es decideix el retorn (05b).
         fee = fee_for(make_member())
         Charge.objects.filter(pk=fee.charge_id).update(status=Charge.Status.RETURNED)
         before = snapshot()
         for service in (fees.exempt_fee, fees.cancel_fee):
-            with pytest.raises(ValidationError, match="mòdul de cobraments"):
+            with pytest.raises(ValidationError, match="decideix el retorn"):
                 service(fee, by=treasurer, reason=REASON)
         assert snapshot() == before
 

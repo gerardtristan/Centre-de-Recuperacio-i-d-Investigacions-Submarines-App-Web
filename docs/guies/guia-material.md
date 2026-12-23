@@ -86,6 +86,8 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
 3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
 
+**Una peça marcada en vermell no es pot lliurar:** és de baixa, en revisió o amb la revisió vençuda abans de l'últim dia. A la llista, l'activitat diu «Material que no es pot lliurar». Assigna una altra peça al participant i, a la marcada, prem «No s'ha fet servir». Si era en revisió i torna bé, ja la podràs lliurar.
+
 A dalt de «Material dels participants», «Material no retornat a temps» ensenya el que fa dies que hauria d'haver tornat (d'inici, 7 dies).
 
 **El cost** es calcula sol: cost d'ús del material del club més el dels lloguers. Quan el tresorer registra la factura del centre, la factura substitueix l'estimació (mai totes dues).
@@ -98,7 +100,7 @@ A dalt de «Material dels participants», «Material no retornat a temps» ensen
 **On és:** «Material → Revisions». A «Peces que vencen» hi ha les que tenen la revisió dins dels dies de l'ajust (d'inici, 30 [A validar: junta]) i les vençudes.
 1. A «Programa una revisió», tria la peça, el tipus de revisió, la data prevista i qui la fa. Prem «Programa la revisió».
 2. Quan l'enviïs, obre la revisió i prem «Marca-la enviada». La peça passa a «En revisió».
-3. Quan torni, omple la data, el resultat, el cost i la propera revisió, i prem «Tanca la revisió». Si és «Correcta», la peça torna a estar disponible. Si és «Fallida», queda donada de baixa.
+3. Quan torni, omple la data, el resultat, el cost i la propera revisió, i prem «Tanca la revisió». Si és «Correcta», la peça torna a estar disponible. Si és «Fallida», queda donada de baixa i surt marcada a les activitats on ja era assignada.
 
 **Avís diari:** cada matí, si hi ha peces a prop de la revisió o vençudes, t'arriba un correu (cal que el teu compte tingui un correu de notificació) i un avís a «Avisos», a dalt del menú.
 

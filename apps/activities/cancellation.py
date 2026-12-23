@@ -20,6 +20,10 @@ mentre l'intent del 05b no acaba (RN-M05b-22). La inscripció es cancel·la igua
 acaba sense pagar; si acaba pagat, `charges.on_charge_paid` no confirma res i crea la proposta de
 devolució de l'import pagat.
 
+**Alhora** (ENC-092): qui s'inscriu, paga o cancel·la bloqueja primer l'activitat, després les
+inscripcions i al final el càrrec (`charges.lock_charge`). Així, en cancel·lar l'activitat, ja no hi
+pot entrar ningú, i un pagament que arriba pel mig deixa la proposta i no un càrrec anul·lat.
+
 **Esdeveniments** (T-M02-35; RN-M02-36; CA-M02-38): cada inscripció cancel·lada emet
 `enrolment.cancelled` i l'activitat cancel·lada, `activity.cancelled`, dins la mateixa transacció
 (`apps.core.events`: lliurats a la cua i un sol cop per subscriptor). Només identificadors, cap
@@ -42,6 +46,7 @@ from apps.payments import refunds
 
 from . import deadlines, notifications, permissions, states
 from . import enrolment as enrolments
+from .charges import lock_charge
 from .models import Enrolment, RefundProposal
 
 S = Enrolment.Status
@@ -59,7 +64,7 @@ def _cancel_row(row, *, by, reason, now, request=None) -> RefundProposal | None:
     """Cancel·la una inscripció viva ja bloquejada: anul·la el càrrec pendent (o el deixa per
     anul·lar quan acabi el pagament en curs) o proposa la devolució del pagat. Torna la proposta,
     si n'hi ha."""
-    charge = row.charge
+    charge = lock_charge(row)
     if row.status == S.OFFERED:  # RN-M02-03: una plaça oferta no acceptada caduca
         enrolments.change_status(row, S.EXPIRED, actor=by, reason=reason, request=request)
     else:
@@ -115,9 +120,8 @@ def retry_pending_voids() -> int:
         "pk", flat=True
     ):
         with transaction.atomic():
-            row = Enrolment.objects.select_for_update(of=("self",)).select_related("charge")
-            row = row.get(pk=pk)
-            charge = row.charge
+            row = Enrolment.objects.select_for_update(of=("self",)).get(pk=pk)
+            charge = lock_charge(row)
             if row.void_pending_since is None or (
                 charge.status == Charge.Status.PENDING and deadlines.paying(charge)
             ):
@@ -188,22 +192,28 @@ def cancel_live(
     return proposal
 
 
+def cancel_by_club(row, *, by, reason, now, request=None) -> RefundProposal | None:
+    """RN-M02-13: una inscripció ja bloquejada d'una activitat que el club ha cancel·lat, amb
+    l'esdeveniment i l'avís."""
+    _emit_enrolment(row, by="club")
+    proposal = _cancel_row(row, by=by, reason=reason, now=now, request=request)
+    notifications.notify_cancelled(row, by_club=True, reason=reason)  # T-M02-21b: amb el motiu
+    return proposal
+
+
 def cancel_activity(activity, *, by, reason, now=None, request=None) -> list[RefundProposal]:
     """El club cancel·la l'activitat: propostes del 100 % per als pagats (RN-M02-13)."""
     permissions.require(by, permissions.MANAGE)
     reason, now = _reason(reason), now or timezone.now()
     with transaction.atomic():
-        live = Enrolment.objects.select_for_update(of=("self",)).select_related("charge")
-        rows = list(live.filter(activity=activity, status__in=Enrolment.LIVE))
+        # Bloqueja l'activitat abans de llegir les inscripcions: qui s'hi inscrivia ja hi és.
         states.cancel(activity, by=by, reason=reason, now=now, request=request)
         events.emit(events.ACTIVITY_CANCELLED, {"activity": activity.pk})
-        for row in rows:  # també les que queden amb el càrrec per anul·lar (void_pending_since)
-            _emit_enrolment(row, by="club")
+        rows = Enrolment.objects.select_for_update(of=("self",))
         proposals = [
-            _cancel_row(row, by=by, reason=reason, now=now, request=request) for row in rows
+            cancel_by_club(row, by=by, reason=reason, now=now, request=request)
+            for row in rows.filter(activity=activity, status__in=Enrolment.LIVE)
         ]
-        for row in rows:  # T-M02-21b: amb el motiu del club
-            notifications.notify_cancelled(row, by_club=True, reason=reason)
     return [proposal for proposal in proposals if proposal is not None]
 
 

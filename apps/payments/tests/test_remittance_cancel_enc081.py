@@ -13,6 +13,7 @@ from django.http import Http404
 from django.urls import reverse
 
 from apps.accounts.models import Account
+from apps.core import mail
 from apps.core.models import (
     AuditEntry,
     Charge,
@@ -93,13 +94,13 @@ def test_a_new_remittance_warns_again_with_the_new_date(sent, treasurer):  # noq
     del rebut (RN-M05b-15: com a molt dos)."""
     cancel(sent, treasurer)
     cancel(remittances.build_remittance("b", collection_date(), treasurer), treasurer)
-    OutgoingEmail.objects.all().delete()
+    old = list(OutgoingEmail.objects.values_list("pk", flat=True))
     later = collection_date() + timedelta(days=3)
 
     again = remittances.build_remittance("c", later, treasurer)
 
     assert set(again.items.values_list("attempt_number", "status")) == {(1, "included")}
-    notices = OutgoingEmail.objects.filter(template=NOTICE)
+    notices = OutgoingEmail.objects.filter(template=NOTICE).exclude(pk__in=old)
     assert notices.count() == 2
     assert all(f"{later:%d/%m/%Y}" in notice.body_text for notice in notices)
 
@@ -174,7 +175,7 @@ def test_a_cancelled_remittance_does_nothing_more(signer, text, treasurer):  # n
     cancel(remittance, treasurer)
     assert remittances.to_send_count(treasurer) == 0
     Person.objects.filter(contact_email="").update(contact_email="tard@example.org")
-    OutgoingEmail.objects.all().delete()
+    emails = OutgoingEmail.objects.count()
 
     with pytest.raises(remittances.WrongStatus):
         remittances.send_prenotifications(remittance)
@@ -187,7 +188,7 @@ def test_a_cancelled_remittance_does_nothing_more(signer, text, treasurer):  # n
     client = client_for(treasurer)
     url = reverse("administration:payments_remittance_notices", args=[remittance.pk])
     assert "ja no envia avisos" in client.post(url, follow=True).content.decode()
-    assert not OutgoingEmail.objects.exists()
+    assert OutgoingEmail.objects.count() == emails
 
 
 def test_a_retry_goes_back_to_the_next_remittance(sent, treasurer):  # noqa: F811
@@ -239,6 +240,10 @@ class TestScreen:
         url = reverse("administration:payments_remittance_cancel", args=[sent.pk])
         assert url in main_of(client.get(detail).content.decode())
 
+        # Un avís que encara és a la cua ja no sortirà (ENC-091): no es diu que l'han rebut.
+        assert "l'avís del cobrament" not in main_of(client.get(url).content.decode())
+        for pk in OutgoingEmail.objects.values_list("pk", flat=True):
+            mail.deliver(pk)
         html = main_of(client.get(url).content.decode())
         assert "anul·la'l primer allà" in html and "amb la data nova" in html
         assert "P-" not in html and "ENC-" not in html

@@ -24,6 +24,7 @@ from apps.core import audit, business_settings, charges, guest_links, mail
 from apps.core.models import Charge, GuestLink, OutgoingEmail, Person
 from apps.members import recipients
 from apps.members.models import Member
+from apps.treasury import reconciliation
 from apps.treasury import services as treasury
 
 from . import attempts, processing
@@ -265,8 +266,9 @@ def _open_card(charge, provider, capabilities) -> PaymentAttempt | None:
 
 
 def _in_progress(charge) -> bool:
-    waiting = (S.IN_PROGRESS, S.SENT_TO_BANK)
-    return PaymentAttempt.objects.filter(charge=charge, status__in=waiting).exists()
+    """La pantalla del soci: un intent «a revisar» només l'atura amb la P-982 encesa. El que es
+    cobra sense ell segueix `attempts.uncollectable`."""
+    return PaymentAttempt.objects.filter(charge=charge, status__in=attempts.IN_FLIGHT).exists()
 
 
 def _urls(provider, charge, guest: bool) -> OrderUrls:
@@ -437,16 +439,17 @@ def _open_saved_card_attempt(charge: Charge, card: SavedCard | None, provider, t
         stored = Charge.objects.select_for_update().get(pk=charge.pk)
         if card is not None:
             card = SavedCard.objects.select_for_update().filter(pk=card.pk).first()
+        # Primer, si potser ja s'ha pagat: no es cobra ni es diu al soci que no s'ha pogut cobrar.
+        if attempts.uncollectable([stored.pk]):
+            if stored.attempts.filter(status=S.IN_PROGRESS, method=TRANSFER).exists():
+                raise CardNotUsable(TRANSFER_WAITING)
+            raise attempts.AttemptInProgress
         if case := _unusable(card, stored, provider, today):
             raise CardNotUsable(case)  # la causa real va abans que els arreus
         if stored.annual_fee.due_on < today - timedelta(days=business_settings.get(WINDOW)):
             raise CardNotUsable(ARREARS)
         if SavedCardAttempt.objects.filter(attempt__charge=stored, reached_provider=True).exists():
             raise AlreadyAttempted
-        if stored.attempts.filter(status=S.IN_PROGRESS, method=TRANSFER).exists():
-            raise CardNotUsable(TRANSFER_WAITING)  # si ja l'ha feta, pagaria dues vegades
-        if _in_progress(stored):
-            raise attempts.AttemptInProgress
         if not _prenotices(stored, card).filter(_ANNOUNCED, charge_on__lte=today).exists():
             raise NotAnnounced  # RN-M05b-20: sense avís enviat, no es cobra
         attempt = attempts.create_attempt(stored, SAVED_CARD)
@@ -570,7 +573,10 @@ def due_saved_card_charges(today):
         .select_related("annual_fee")
         .order_by("pk")
     )
-    return [(c, cards[c.annual_fee.member_id]) for c in due]
+    rows = [(c, cards[c.annual_fee.member_id]) for c in due]
+    if rows:  # un cop per passada i sense cap càrrec bloquejat, per a `attempts.uncollectable`
+        reconciliation.refresh()
+    return rows
 
 
 def send_saved_card_prenotices() -> int:
@@ -603,7 +609,7 @@ def _prenotify(charge: Charge, card: SavedCard | None, provider, today, earliest
             charge.status != Charge.Status.PENDING
             or charge_on > due_on + timedelta(days=business_settings.get(WINDOW))
             or _unusable(card, charge, provider, charge_on)
-            or _in_progress(charge)
+            or attempts.uncollectable([charge.pk])
             or _prenotices(charge, card).filter(_ANNOUNCED | waiting).exists()
         ):
             return False

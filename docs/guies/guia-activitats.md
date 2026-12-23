@@ -54,7 +54,7 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 
 1. Prem «Curs nou» o «Sortida nova».
 2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Sortida:** tria el tipus i el lloc.
-3. Revisa les dates, les places, la «Data límit d'inscripció» i el preu. Si el preu no és l'estàndard, cal escriure'n el motiu.
+3. Revisa les dates, les places, la «Data límit d'inscripció» i el preu. Si el preu no és l'estàndard, cal escriure'n el motiu, i en desar-ho el tresorer i la junta en reben un avís (també si és un esborrany o la còpia d'una altra activitat).
 4. Posa-hi els **requisits**: nivell mínim, especialitats, edat mínima i si «Cal llicència vigent». A «Si algú no compleix els requisits», tria «Avís» (s'inscriu i tu ho veus marcat) o «Bloqueig» (no es pot inscriure).
 5. Prem «Desa l'activitat». Queda en «Esborrany»: encara no la veu ningú de fora.
 6. **Curs:** a la fitxa de l'activitat, obre «Afegeix una sessió», tria la classe (teoria, piscina o mar), les hores, el lloc i els instructors, i prem «Afegeix la sessió». Marca «És una pràctica que s'avalua» si toca.

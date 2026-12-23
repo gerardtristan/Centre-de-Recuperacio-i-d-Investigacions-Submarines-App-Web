@@ -265,8 +265,8 @@ class DocumentIllegibleMark(models.Model):
 
 class OtherIncome(models.Model):
     """Ingrés que no és un càrrec: ajut, patrocini, donatiu o un altre (M09-6, T-M09-08). Compta
-    al departament i, si cal, al projecte; un ajut mai a una activitat (RN-M09-08). L'activitat i
-    el projecte (02) i la sol·licitud d'ajut (apartat d'ajuts) s'afegeixen amb els seus mòduls."""
+    al departament o, si porta l'activitat, al seu marge com a altre ingrés directe (RN-M09-03;
+    ENC-088); un ajut mai a una activitat (RN-M09-08). El projecte (02) encara no hi és."""
 
     class Kind(models.TextChoices):
         GRANT = "grant", _("Ajut")
@@ -288,6 +288,14 @@ class OtherIncome(models.Model):
         blank=True,
         related_name="+",
         verbose_name=_("centre de cost"),
+    )
+    activity = models.ForeignKey(
+        "activities.Activity",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("activitat"),
     )
     # Resolució o contracte; obligatori en un ajut.
     document_file = models.ForeignKey(
@@ -340,6 +348,11 @@ class OtherIncome(models.Model):
             models.CheckConstraint(
                 condition=models.Q(kind="grant") | models.Q(grant_application__isnull=True),
                 name="other_income_application_only_for_grants",
+            ),
+            # CA-M09-09 i CA-M09A-12: un ajut mai no es posa a una activitat (RN-M09-08).
+            models.CheckConstraint(
+                condition=~models.Q(kind="grant") | models.Q(activity__isnull=True),
+                name="other_income_grant_without_activity",
             ),
         ]
 
