@@ -131,19 +131,77 @@ def test_the_reports_of_every_period_add_up_to_the_real_margin_of_now(done, trea
         again = period_closing.recompute_margin(done, by=treasurer)
     assert report(NOV).margins_total_cents == again.margin_cents
     assert report(NOV).later_adjustments_cents == 0  # la despesa ja és al marge nou
+    # L'embarcació i el patrocini de novembre hi continuen: es van anul·lar al desembre (RN-T29).
+    assert again.margin_cents == 12000 + 1000 - 30 - 2500 - 700 - 300
     assert total() == real(done) == 12000 - 2000 + 500 - 60 - 700 - 300
     # Els tardans continuen al desembre (RN-M09-24); un cop recalculat, també el que arriba després.
     with on(12, 12):
         close(november, treasurer)
     with on(12, 20):
         treasury.record_refund(second, 100, reason="Una altra devolució inventada.", by=SYSTEM)
-    assert report(DEC).later_adjustments_cents == -30 - 2000 + 500 - 1000 - 100
+    assert report(DEC).later_adjustments_cents == -30 - 2000 + 500 - 1000 + 2500 - 100
     with on(1, 2, 2027):
         close(december, treasurer)
         spend(treasurer, 40, datetime.date(2027, 1, 2), done)
     assert report(JAN).later_adjustments_cents == -40
     assert total() == real(done)
     assert reports.department_report(general(), OCT[0], JAN[1]).total_cents == real(done)
+
+
+@pytest.fixture
+def reopened(done, treasurer, admin):  # noqa: F811
+    """Tanca l'activitat i el novembre; `meanwhile`, amb ell tancat; l'administració el reobre."""
+
+    def run(meanwhile=lambda: None):
+        november = period(NOV)
+        with on(11, 20):
+            closing.close_activity(done, by=treasurer)
+        with on(12, 1):
+            close(november, treasurer)
+        with on(12, 5):
+            meanwhile()
+        with on(12, 6):
+            period_closing.reopen(november, by=admin, reason="Un error (inventat).")
+        return november
+
+    return run
+
+
+@pytest.mark.parametrize(("rental", "pay"), [(False, True), (False, False), (True, True)])
+def test_rn_t29_a_cost_annulled_before_the_recompute_is_subtracted_on_its_day(  # noqa: F811
+    done, treasurer, reopened, rental, pay  # noqa: F811
+):  # fmt: skip
+    """El marge recalculat el manté; l'anul·lació surt al desembre, també si no estava pagada."""
+    with on(11, 14):
+        spent = spend(treasurer, 2500, datetime.date(2026, 11, 14), done, rental=rental, pay=pay)
+    reopened(lambda: services.annul(spent, reason="Duplicada (inventat).", by=treasurer))
+    assert (report(NOV).total_cents, report(DEC).total_cents) == (-2500, 2500)
+    with on(12, 6):
+        again = period_closing.recompute_margin(done, by=treasurer)
+    assert again.margin_cents == -2500
+    assert (report(NOV).total_cents, report(DEC).total_cents) == (-2500, 2500)
+    assert total() == real(done) == 0
+
+
+def test_rn_m09_16_a_corrected_allocation_counts_once_even_without_the_recompute(  # noqa: F811
+    done, manager, treasurer, reopened  # noqa: F811
+):  # fmt: skip
+    """La factura passa a una altra activitat: surt del període de la primera, on era l'error."""
+    right = opened(an_outing(manager, title="Una altra sortida"), Activity.Status.DONE)
+    with on(11, 14):
+        spent = spend(treasurer, 2500, datetime.date(2026, 11, 14), done)
+    november = reopened()
+    with on(12, 6):
+        allocation.allocate(spent, [right], "equal", by=treasurer)
+        closing.close_activity(right, by=treasurer)
+    lines = report(NOV)
+    assert (lines.margins_total_cents, lines.later_adjustments_cents) == (-2500, 2500)
+    assert (report(DEC).total_cents, total()) == (-2500, real(done) + real(right))
+    with on(12, 7):
+        assert period_closing.recompute_margin(done, by=treasurer).margin_cents == 0
+        close(november, treasurer)
+    assert (report(NOV).total_cents, report(NOV).later_adjustments_cents) == (0, 0)
+    assert total() == real(done) + real(right) == -2500
 
 
 def test_what_enters_after_the_closing_but_in_the_same_period(done, treasurer):  # noqa: F811
