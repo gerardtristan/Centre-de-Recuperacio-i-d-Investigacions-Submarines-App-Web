@@ -70,6 +70,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — | fet a la #1032 |
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | en curs |
+| [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -552,3 +553,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** Proves e2e, `test_periodes` i `.claude/hooks/`.
 - **Criteris d'acceptació:** (1) cap prova saltada ni desactivada; (2) cada causa, reproduïda o dita tal com és; (3) el hook no comprova menys que abans.
 - **Regla o pregunta:** Petició del propietari del 23/12/2026 i decisió 129. Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md).
+
+<a id="enc-061"></a>
+## ENC-061 · per a PILOT · important
+
+- **Què cal fer:** Que la baixa d'un soci revoqui el seu mandat de domiciliació amb motiu «baixa». Avui continua actiu fins que caduca, i una quota pendent encara podria entrar en una remesa.
+- **On:** 01 i 05a; aprovació de la baixa i `apps/payments/mandates.py`.
+- **Criteris d'acceptació:** (1) el mandat queda revocat quan la baixa té efecte, a la mateixa operació; (2) una quota pendent no entra a cap remesa nova i es pot pagar d'una altra manera; (3) si té un rebut que ja pot ser al banc, la tresoreria rep l'avís; (4) qui torna a ser soci en pot signar un de nou.
+- **Regla o pregunta:** Regla L-M05a-05, ja aprovada; error trobat a l'ENC-053 (23/12/2026). PR `risc:alt` (pagaments).
