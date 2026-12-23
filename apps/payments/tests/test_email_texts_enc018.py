@@ -54,7 +54,8 @@ CASES = [
      "Concepte: Quota d'exemple\nImport: 55,00 €\nReferència del mandat: CRIS000001M01\n"
      "Identificador de creditor: CREDITOR-INVENTAT\nCompte: ES … 0000\n"),
     ("mandat-signat", MANDATE, "mandat-signat", "de la quota de soci del C.R.I.S. el 15/01/2027."),
-    ("mandat-revocat", MANDATE, "mandat-revocat", "Has revocat el mandat de domiciliació CRIS0"),
+    ("mandat-revocat", MANDATE, "mandat-revocat",
+     "El teu mandat de domiciliació CRIS000001M01 (compte ES … 0000) ha quedat revocat."),
     ("mandat-caducat", {**MANDATE, "months": 36}, "mandat-caducat", "perquè fa 36 mesos que no"),
     ("campanya-mandats-invitacio", {"text": "Text de la junta.", "link": "https://exemple.invalid"},
      "campanya-mandats-invitacio", "Hola,\n\nText de la junta.\n\nTria com vols pagar"),

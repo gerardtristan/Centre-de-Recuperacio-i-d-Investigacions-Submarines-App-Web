@@ -37,7 +37,7 @@ Al menú, **Cobraments › Mandats i campanya**, pestanya **Mètodes i mandats**
 
 ## 4. Els estats d'un mandat
 - **Actiu:** el soci l'ha signat i es pot fer servir a les remeses. Cada soci en té com a molt un ([RN-M05a-02](../planning.md#M05a-7-regles)).
-- **Revocat:** l'ha revocat el soci des del seu compte o tu a petició escrita. Quan el soci canvia d'IBAN, l'anterior queda revocat amb el motiu «substituït». El soci passa a «pagar cada vegada».
+- **Revocat:** l'ha revocat el soci des del seu compte o tu a petició escrita. També es revoca sol, amb el motiu «baixa», el dia que el soci es dona de baixa ([L-M05a-05](../planning.md#M05a-9-criteris)); si deu alguna quota, l'ha de pagar d'una altra manera. Quan el soci canvia d'IBAN, l'anterior queda revocat amb el motiu «substituït». El soci passa a «pagar cada vegada».
 - **Caducat:** han passat 36 mesos sense cap cobrament. Ho fa una tasca diària i el soci rep un correu per signar-ne un de nou ([RN-M05a-08](../planning.md#M05a-7-regles)).
 - **Bloquejat:** el banc ha retornat un rebut perquè el compte és tancat o no hi ha mandat (vegeu [Rebuts retornats](guia-cobraments.md#6-rebuts-retornats)), o s'han esborrat les dades de la persona (RGPD). Un mandat bloquejat no es revoca, no caduca ni es torna a activar: el soci n'ha de signar un de nou.
 

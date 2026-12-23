@@ -487,9 +487,10 @@ def _enrol_at_desk(request, activity):
     if form.is_valid():
         try:
             guests.enrol_guest(activity, form.cleaned_data, by=request.user, request=request)
-            # T-M07-36; un menor de 14 anys no hi té correu (ENC-025): no se li pot enviar res
-            if form.cleaned_data.get(clients.FIELD) and form.cleaned_data.get("contact_email"):
-                clients.object_to(form.cleaned_data["contact_email"])
+            # T-M07-36; un menor de 14 anys no hi té correu (ENC-025): val el del representant
+            if form.cleaned_data.get(clients.FIELD):
+                email = "guardian_email" if form.child else "contact_email"
+                clients.object_to(form.cleaned_data[email])
         except ValidationError as error:
             form.add_error(None, error.messages[0])
         else:

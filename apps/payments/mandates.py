@@ -11,6 +11,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
@@ -22,7 +24,7 @@ from apps.core import audit, business_settings, mail
 from apps.core.models import Setting
 from apps.core.permissions import has_perm
 from apps.members import recipients
-from apps.members.models import Member
+from apps.members.models import Member, MemberRequest, MemberStatusChange
 
 from . import crypto, preferences, processing
 from .models import (
@@ -40,6 +42,7 @@ REVOKED_IN_REMITTANCE_TEMPLATE = "avis-mandat-revocat-remesa"  # RN-M05a-09 (T-M
 REVOKED_IN_REMITTANCE = "payments.mandate.revoked_in_remittance"
 REVOKE = "payments.mandates.revoke"  # A6 (M05a-4)
 MEMBER_REQUEST = "a petició del soci"  # motiu de la revocació des del compte personal
+MEMBER_LEFT = "baixa"  # motiu de L-M05a-05
 IBAN_FORMAT = re.compile(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
 # P-123 (095, provisional fins que el banc ho confirmi): països admesos al mandat, un ajust que
 # edita el Tresorer; de bon principi, tota la zona SEPA (`payments/0024`).
@@ -195,6 +198,14 @@ def revoke_mandate(member: Member, *, by, reason: str = MEMBER_REQUEST) -> SepaM
     un soci sempre ha de poder revocar. Ningú més, sense A6: «no trobat» (T-M05a-25)."""
     if not (_is_own(by, member) or has_perm(by, REVOKE, write=True)):
         raise Http404
+    mandate = _revoke_active(member, reason, by)
+    if mandate is not None:
+        mail_member(REVOKED_TEMPLATE, mandate)
+    return mandate
+
+
+def _revoke_active(member: Member, reason: str, by: Account) -> SepaMandate | None:
+    """La revocació, sense mirar permisos ni escriure al soci: ho fa qui la crida."""
     mandate = (
         SepaMandate.objects.select_for_update()
         .filter(member=member, status=SepaMandate.Status.ACTIVE)
@@ -203,12 +214,35 @@ def revoke_mandate(member: Member, *, by, reason: str = MEMBER_REQUEST) -> SepaM
     if mandate is None:
         return None
     _revoke(mandate, reason, by, timezone.now())
-    mail_member(REVOKED_TEMPLATE, mandate)
     preference = preferences.current(member)
     if preference is None or preference.method == FeeMethod.DIRECT_DEBIT:
         preferences.set_preference(member, FeeMethod.PAY_EACH_TIME, by=by)
     _warn_if_at_the_bank(mandate, by)
     return mandate
+
+
+@receiver(post_save, sender=MemberStatusChange, dispatch_uid="payments.member_left")
+def on_member_left(sender, instance: MemberStatusChange, created: bool, **kwargs) -> None:
+    """L-M05a-05: la baixa d'un soci revoca el mandat, quan té efecte i a la mateixa transacció. Tot
+    canvi d'estat del 01 passa per l'historial (`services._apply`), també la baixa programada i la
+    importació desfeta. El soci no en rep cap correu a part del de la baixa: «Has revocat el
+    mandat…» no seria veritat. Sense mandat actiu, no fa res."""
+    member = instance.member
+    if not created or instance.to_status != Member.Status.LEFT:
+        return
+    if member.person.anonymous_ref:  # l'esborrat RGPD el bloqueja (`privacy.anonymise`; L-M05a-06)
+        return
+    by = instance.actor_account
+    if by is None:  # la tasca diària aplica una baixa programada: consta qui la va validar
+        leaves = MemberRequest.objects.filter(
+            member=member,
+            kind=MemberRequest.Kind.LEAVE,
+            status=MemberRequest.Status.APPROVED,
+            applied_at__isnull=True,
+        )
+        leave = leaves.order_by("-resolved_at").first()
+        by = leave and leave.resolved_by
+    _revoke_active(member, MEMBER_LEFT, by)
 
 
 def _warn_if_at_the_bank(mandate: SepaMandate, by) -> None:

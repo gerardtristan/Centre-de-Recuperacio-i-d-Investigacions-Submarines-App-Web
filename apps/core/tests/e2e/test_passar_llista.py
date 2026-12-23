@@ -184,7 +184,8 @@ def test_a_minor_without_the_authorisation_cannot_be_marked_present(
     session = a_session(manager, activity, today, teacher.person)
     enrolled(activity, "Adulta")
     minor = enrolled(activity, "Jove")
-    Person.objects.filter(pk=minor.person_id).update(
+    unpaid = enrolled(activity, "Marina", "pending_payment")
+    Person.objects.filter(pk__in=[minor.person_id, unpaid.person_id]).update(
         birth_date=today.replace(today.year - 16, 1, 1)
     )
     roll = reverse("administration:attendance_roll_session", args=[activity.pk, session.pk])
@@ -206,6 +207,9 @@ def test_a_minor_without_the_authorisation_cannot_be_marked_present(
     page.context.clear_cookies()
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{roll}")
+    pending = page.get_by_role("listitem").filter(has_text="Marina Prova")
+    expect(pending).to_contain_text("Falta l'autorització")  # també qui encara no ha pagat
+    review("passar-llista-menor-pendent")
     page.get_by_role("link", name="Obre «Participants»").click()
     row = page.get_by_role("row", name="Jove Prova")
     expect(row).to_contain_text("Falta l'autorització")
@@ -215,7 +219,7 @@ def test_a_minor_without_the_authorisation_cannot_be_marked_present(
     page.get_by_label("El club té l'autorització").check()
     page.get_by_role("button", name="Registra l'autorització").click()
     expect(page.get_by_text("Autorització registrada.")).to_be_visible()
-    expect(page.get_by_text("Falta l'autorització")).to_have_count(0)
+    expect(row).not_to_contain_text("Falta l'autorització")
     page.goto(f"{live_server.url}{roll}")
     row = page.get_by_role("row", name="Jove Prova")
     row.get_by_role("button", name="Hi és", exact=True).click()

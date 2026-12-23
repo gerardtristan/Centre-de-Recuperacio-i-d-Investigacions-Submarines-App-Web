@@ -353,6 +353,7 @@ UNCHECKED = {
     mandates.next_reference: "càlcul",
     mandates.create_mandate: "el soci mateix des del compte personal (A2)",
     mandates.mail_member: "correu",
+    mandates.on_member_left: "senyal de l'historial del 01: qui valida la baixa té P7 (L-M05a-05)",
     sepa_xml.sepa_text: "format",
     sepa_xml.build: "intern de `remittance_file`",
     sepa_xml.check: "intern de `remittance_file`",

@@ -55,7 +55,7 @@
     <section class="targeta" aria-labelledby="titol-pendents">
       <h2 id="titol-pendents">{% translate "Pendents de pagament" %}</h2>
       <p class="text-2">{% translate "No surten a la llista fins que estiguin confirmats. Resol-ho abans de començar." %}</p>
-      <ul>{% for row in roll.unpaid %}<li>{{ row.name }}</li>{% endfor %}</ul>
+      <ul>{% for row in roll.unpaid %}<li>{{ row.name }}{% if row.unauthorised %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Falta l'autorització" %}</span>{% endif %}</li>{% endfor %}</ul>
     </section>
   {% endif %}
 

@@ -1254,7 +1254,7 @@ opcions:
     data: 2026-12-23
   P-1211:
     opcions:
-      A: "Es destrueixen amb el mateix termini, com el PDF de la P-1074; l'import, la data i el número es queden."
+      A: "Es destrueixen amb el mateix termini, com el PDF de la P-1074; l'import, la data i el número es queden. També els paquets de justificació i els comprovants del banc, i el nom surt del concepte de l'extracte i del pagador d'«Altres ingressos»."
       B: "Es conserven sempre."
       C: "Només es destrueix el PDF de les factures que emet el club."
       D: "Una altra opció."
@@ -1271,6 +1271,56 @@ opcions:
     recomanada: A
     perque: >-
       Qui demana l'esborrat no ha de quedar identificat en un text lliure. Convé la mateixa resposta que a la P-1138.
+    data: 2026-12-23
+  P-1230:
+    opcions:
+      A: "Com ara: el butlletí s'atura al moment, sense cap avís."
+      B: "El butlletí s'atura al moment i s'envia un correu a l'adreça que ho diu, amb l'enllaç per tornar-s'hi a subscriure."
+      C: "No s'atura fins que la persona ho confirma amb l'enllaç que rep per correu, com a la baixa de la web."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Qui diu que no deixa de rebre'l de seguida, com vas respondre a la P-1076. I si ho ha fet una altra persona, el soci se n'assabenta i ho pot desfer.
+    data: 2026-12-23
+  P-1231:
+    opcions:
+      A: "No avisa, com ara: només ho fa quan canvia el material."
+      B: "Sí, amb el mateix avís i el mateix botó per recalcular, i un text que digui que han canviat les dates o el lloc."
+      C: "Només avisa si canvien els dies que dura."
+      D: "Mentre l'activitat és un esborrany, el cost es torna a calcular sol."
+    recomanada: B
+    perque: >-
+      El marge previst queda igual d'antic que amb un canvi de material, i l'avís i el botó ja existeixen.
+    data: 2026-12-23
+  P-1232:
+    opcions:
+      A: "Des de l'última despesa, però mai mentre l'ajut és obert."
+      B: "Des que es tanca l'ajut, si és posterior a l'última despesa."
+      C: "Els anys que digui cada convocatòria, apuntats a la fitxa de l'ajut."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Qui dona l'ajut pot demanar les factures un cop tancat. Comptar des del tancament ho cobreix sense haver d'apuntar res més.
+    data: 2026-12-23
+  P-1224:
+    opcions:
+      A: "S'esborra sola el dia de la baixa, com el mandat."
+      B: "La persona la pot treure des del seu compte, encara que ja no sigui sòcia."
+      C: "Les dues coses."
+      D: "Es queda desada, com ara; no se li cobra res."
+    recomanada: A
+    perque: >-
+      És una dada de pagament que ja no fa falta. Si la persona torna, en guarda una de nova.
+    data: 2026-12-23
+  P-1225:
+    opcions:
+      A: "Un sol text que valgui per als dos casos: «El teu mandat ha quedat revocat»."
+      B: "Dos textos: un si ho fa el soci i un altre si ho fa la tresoreria."
+      C: "No enviar cap correu quan ho fa la tresoreria."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Diu la veritat en els dos casos, demana que responguin si no ho havien demanat, i es pot canviar des d'«Ajustos».
     data: 2026-12-23
 
 noves:

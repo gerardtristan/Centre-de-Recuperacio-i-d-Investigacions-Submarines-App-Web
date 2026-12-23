@@ -180,6 +180,19 @@ def test_the_instructor_sees_it_and_the_server_says_why(login_as, course):  # no
     assert not Attendance.objects.exists()
 
 
+def test_who_has_not_paid_carries_it_too_and_the_page_says_what_to_do(login_as, manager, outing):  # noqa: F811
+    row = born(enrolled(outing, "Pendent", S.PENDING_PAYMENT), SIXTEEN)
+    client, url = (
+        login_as(manager, AREA_ADMIN),
+        reverse("administration:attendance_roll", args=[outing.pk]),
+    )
+    page = text(client.get(url))
+    assert "Pendents de pagament" in page and page.count(f"</span> {BADGE}</span>") == 1
+    assert participants(outing) in page  # on es registra
+    guardians.authorise(row, by=manager)
+    assert BADGE not in text(client.get(url))
+
+
 # --- RGPD ----------------------------------------------------------------------------------------
 
 
