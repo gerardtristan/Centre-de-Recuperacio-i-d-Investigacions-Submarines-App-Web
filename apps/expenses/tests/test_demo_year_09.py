@@ -10,16 +10,19 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from apps.activities.models import Enrolment
+from apps.accounts.models import Account
+from apps.activities.models import Activity, Enrolment, EnvironmentalResult
 from apps.activities.tests.test_demo_year import PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.management.commands.seed_demo_data import YEAR_PLANS
-from apps.core.models import AuditEntry
+from apps.core.models import AuditEntry, Person
+from apps.equipment.models import EquipmentItem
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, VolunteerHours
 from apps.grants.models import GrantApplication, GrantExpenseLink, GrantRequirement
 from apps.margins import calc
 from apps.margins.models import Period
 from apps.margins.services import activity_margin
+from apps.members.models import Member
 from apps.treasury import demo_year_bank
 from apps.treasury.balances import balance
 from apps.treasury.models import CashCount, Movement, StatementLineState, TreasuryAccount
@@ -70,6 +73,43 @@ def collected(year) -> tuple[Counter, int]:
         column = column or ("Cursos" if activity.kind == "course" else "Sortides i trobades")
         found[f"{row.value_date:%m/%Y}", column] += row.amount_cents
     return found, others
+
+
+def test_els_recomptes_del_document(year):
+    """16.1, amb tot el conjunt carregat alhora."""
+    pending = year.get("person", "305")  # la fitxa 157 (6.3)
+    states = Counter(Member.objects.exclude(person=pending).values_list("status", flat=True))
+    done, courses, future = (
+        Activity.objects.filter(
+            pk__in=[year.get("activity", row["Codi"]).pk for row in demo_year.table(section)]
+        )
+        for section in ("10.1", "9", "11")
+    )
+    attended = Enrolment.objects.filter(status=Enrolment.Status.CONFIRMED)
+    results = EnvironmentalResult.objects.all()
+    guests = [year.get("person", row["Ref."]).pk for row in demo_year.table("7")]
+    kilos = sum(row.waste_grams for row in results) / 1000
+    found = [
+        states.total(),
+        f"{states['active']}/{states['unpaid']}/{states['left']}",
+        Person.objects.filter(pk__in=guests, member=None).count(),
+        Account.objects.filter(kind=Account.Kind.ADMIN).count(),
+        courses.count(),
+        attended.filter(activity__in=courses).count(),
+        done.count(),
+        done.filter(outing_type__is_environmental=True).count(),
+        attended.filter(activity__in=done).exclude(activity__status="cancelled").count(),
+        f"{kilos:.2f} kg".replace(".", ","),
+        len({name for row in results for name in row.species.splitlines()}),
+        EquipmentItem.objects.count(),
+        documented().count(),
+        int(VolunteerHours.objects.aggregate(total=Sum("hours"))["total"]),
+        future.count(),
+    ]
+    rows = demo_year.table("16.1")
+    assert dict(zip((row["Què"] for row in rows), map(str, found), strict=True)) == {
+        row["Què"]: row["Valor"] for row in rows
+    }
 
 
 def test_el_cobrat_per_mes_es_el_del_document(year):
@@ -123,12 +163,14 @@ def test_cada_despesa_imputada_ho_es_del_tot(year):
 
 
 def test_el_marge_real_de_cada_activitat(year):
-    """16.4. El cost d'ús del material del club (3.4), que el document no compta, a part."""
+    """16.4. El cost d'ús del material del club (3.4), que el document no compta, a part; el
+    lloguer de dos equips al centre (12.3), que tampoc no compta, l'app el suma al cost."""
+    rented = {"S12": 4_400, "S21": 4_400}
     for row in demo_year.table("16.4"):
         margin = activity_margin(year.get("activity", row["Codi"]), calc.REAL)
         found = (margin.income_enrolments_cents, margin.direct_costs_cents)
-        expected = tuple(demo_year.cents(row[key]) for key in ("Cobrat", "Despeses imputades"))
-        assert found == expected, row["Codi"]
+        income, costs = (demo_year.cents(row[key]) for key in ("Cobrat", "Despeses imputades"))
+        assert found == (income, costs + rented.get(row["Codi"], 0)), row["Codi"]
         assert margin.margin_cents == found[0] - found[1] - margin.material_cost_cents
 
 
