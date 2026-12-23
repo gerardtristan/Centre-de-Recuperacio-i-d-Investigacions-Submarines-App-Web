@@ -104,6 +104,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | fet a la #1091 |
 | [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | fet a la #1093 |
 | [ENC-094](#enc-094) | PILOT | Important | «Ajustos posteriors» a l'informe per departament: el que entra per a una activitat ja tancada | — | en curs |
+| [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -858,3 +859,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/adjustments.py`, `margins/reports.py`, `margins/report_views.py` i `templates/margins/report.html`).
 - **Criteris d'acceptació:** (1) cada import surt al període on entra i una sola vegada: ni al marge congelat o recalculat, ni a «Despeses sense activitat», ni a «Altres ingressos»; (2) la suma dels informes de tots els períodes és el marge real d'ara, també amb un període reobert i un marge recalculat; (3) l'informe d'un període tancat no canvia quan s'anul·la una despesa pagada (RN-T29); (4) el «Marge de les activitats» del tauler continua sent el congelat, i el text ho diu; (5) cap migració.
 - **Regla o pregunta:** CA-M09-11, CA-M09-22, CA-M09-25, RN-M09-04, 07, 16 i 24 i L-M09-02 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-096"></a>
+## ENC-096 · per a PILOT · important
+
+- **Què cal fer:** «Reparteix entre activitats» i «Altres ingressos» deixen triar una activitat ja tancada econòmicament. El servei ja ho permetia, però cap pantalla no hi arribava, i una factura o un patrocini que arribava tard només podia anar al departament.
+- **On:** 09 (`expenses/allocation_views.py`, `expenses/income_views.py`, `templates/expenses/allocate.html` i `templates/expenses/other_income.html`).
+- **Criteris d'acceptació:** (1) les tancades surten a part, plegades i amb «tancada» a l'etiqueta; (2) abans de desar, un avís diu que el marge tancat no canvia i cal marcar una casella; sense la casella, el servidor ho rebutja i no desa res; (3) l'import surt a «Ajustos posteriors» de la fitxa del marge i de l'informe, i el marge congelat no canvia; (4) un ajut continua sense poder anar a cap activitat, i un ingrés amb data d'un període tancat es rebutja com fins ara; (5) sense MG3 o MG4 amb edició, «no trobat»; (6) cap migració ni cap ruta nova.
+- **Regla o pregunta:** L-M09-02, RN-M09-07, RN-M09-08, RN-M09-16 i CA-M09-11 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.

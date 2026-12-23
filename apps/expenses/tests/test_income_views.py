@@ -199,12 +199,12 @@ def test_a_sponsorship_can_go_to_an_activity(as_role, make_admin):  # noqa: F811
     assert label in table
 
 
-@pytest.mark.parametrize("status", [Activity.Status.DRAFT, Activity.Status.CLOSED])
-def test_a_draft_or_a_closed_one_is_not_offered(as_role, make_admin, status):  # noqa: F811
+def test_a_draft_is_not_offered(as_role, make_admin):  # noqa: F811
+    """Una de tancada, a part i amb confirmació: `test_closed_activity_enc096`."""
     activity = _outing(make_admin)
     client = as_role(R.TREASURER)
     client.post(URL, form(activity=activity.pk, kind="grant"))  # un ajut, mai (CA-M09-09)
-    Activity.objects.filter(pk=activity.pk).update(status=status)
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.DRAFT)
     assert "Sortida inventada" not in main_of(client.get(URL).content.decode())
     assert client.post(URL, form(activity=activity.pk)).status_code == 200
     assert not OtherIncome.objects.exists() and not Movement.objects.exists()

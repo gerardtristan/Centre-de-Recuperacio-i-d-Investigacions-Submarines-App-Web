@@ -2,8 +2,11 @@
 càrrec i el formulari per registrar-ne un de patrocini, de donatiu o d'un altre tipus. El servei
 (`income.record_other_income`) torna a comprovar el permís i crea el moviment a la tresoreria. Un
 ajut no s'hi registra: va per la seva sol·licitud (D-34), que porta la resolució. Per corregir-ne
-un, s'anul·la el moviment amb motiu des de la tresoreria (T5). Sense MG4, «no trobat»."""
+un, s'anul·la el moviment amb motiu des de la tresoreria (T5). Un ingrés que arriba tard pot anar
+a una activitat ja tancada, que es tria a part i es confirma: el marge congelat no canvia i
+l'import és un ajust posterior (RN-M09-07). Sense MG4, «no trobat»."""
 
+from functools import partial
 from uuid import uuid4
 
 from django import forms
@@ -24,7 +27,7 @@ from apps.treasury.models import CostCentre, TreasuryAccount
 from apps.treasury.services import REVERSE
 
 from . import income
-from .allocation_views import OPEN_ACTIVITIES, _label
+from .allocation_views import CLOSED_ACTIVITIES, CONFIRM, OPEN_ACTIVITIES, _label
 from .models import OtherIncome
 from .views import _cents, _euros
 
@@ -69,18 +72,40 @@ class OtherIncomeForm(forms.Form):
     )
     activity = forms.ModelChoiceField(
         label=gettext_lazy("Activitat, si és per a una"),
-        queryset=OPEN_ACTIVITIES,  # com una despesa: mai una amb el marge congelat
+        queryset=OPEN_ACTIVITIES,
         required=False,
         empty_label=gettext_lazy("Cap"),
         help_text=gettext_lazy(
-            "L'ingrés compta al marge de l'activitat. Una de ja tancada econòmicament no surt a "
-            "la llista: deixa-ho en blanc i comptarà al departament."
+            "L'ingrés compta al marge de l'activitat. En blanc, compta al departament."
         ),
+    )
+    tancada = forms.ModelChoiceField(
+        label=gettext_lazy("Activitat ja tancada"),
+        queryset=CLOSED_ACTIVITIES,
+        required=False,
+        empty_label=gettext_lazy("Cap"),
+    )
+    confirmo = forms.BooleanField(
+        label=gettext_lazy("Ho he comprovat: l'ingrés és d'aquesta activitat ja tancada"),
+        required=False,
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["activity"].label_from_instance = _label  # la data les distingeix
+        self.fields["tancada"].label_from_instance = partial(_label, closed=True)
+
+    def clean(self):
+        """El servei rep una sola activitat: l'oberta o, amb la confirmació, la tancada."""
+        data = super().clean()
+        closed, confirmed = data.pop("tancada", None), data.pop("confirmo", False)
+        if closed and data.get("activity"):
+            self.add_error("tancada", _("Tria una sola activitat: l'oberta o la tancada."))
+        elif closed and not confirmed:
+            self.add_error("confirmo", CONFIRM)
+        elif closed:
+            data["activity"] = closed
+        return data
 
 
 @never_cache

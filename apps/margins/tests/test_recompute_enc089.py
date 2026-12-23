@@ -199,9 +199,10 @@ def test_the_activity_of_a_reopened_period_is_offered_again(login_as, reopened, 
              reverse("administration:other_income")]  # fmt: skip
     option = f'value="{activity.pk}"'
 
-    def offered():
+    def offered():  # a la llista de les obertes, que va abans de la de les tancades (ENC-096)
         return [
-            option in main_of(client.get(page).content.decode()).split(field, 1)[-1]
+            option
+            in main_of(client.get(page).content.decode()).split("ja tancada")[0].split(field)[-1]
             for page, field in zip(pages, ('name="activitats"', 'name="activity"'), strict=True)
         ]
 

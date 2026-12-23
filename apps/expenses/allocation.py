@@ -68,6 +68,18 @@ def propose(expense, activities, method) -> dict:
     return dict(zip(activities, split(expense.amount_cents, weights, order), strict=True))
 
 
+def is_final(expense) -> bool:
+    """RN-M09-07: el que ja és dins un marge congelat no es toca, si el període no s'ha reobert. Una
+    cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04)."""
+    frozen = MarginSnapshot.objects.values("activity")
+    return (
+        ExpenseAllocation.objects.filter(expense=expense)
+        .filter(Q(activity__status="closed") | Q(activity__in=frozen))
+        .exclude(activity__in=reopened_activities())
+        .exists()
+    )
+
+
 @transaction.atomic
 def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAllocation]:
     """`expenses.allocate` (M09-8). Per participants o a parts iguals, els imports de `propose`;
@@ -89,11 +101,7 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
     if sum(parts.values()) > expense.amount_cents:
         raise AllocationExceedsAmount(_("La suma dels repartiments passa de l'import."))
     current = ExpenseAllocation.objects.filter(expense=expense)
-    # RN-M09-07: el que ja és dins un marge congelat no es toca; només s'hi pot afegir.
-    # Una cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04).
-    frozen = MarginSnapshot.objects.values("activity")
-    closed = current.filter(Q(activity__status="closed") | Q(activity__in=frozen))
-    if closed.exclude(activity__in=reopened_activities()).exists():
+    if is_final(expense):
         raise ExpenseRejected(
             _("Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir.")
         )
