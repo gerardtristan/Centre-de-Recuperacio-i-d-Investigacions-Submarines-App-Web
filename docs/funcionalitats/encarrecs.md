@@ -105,6 +105,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | fet a la #1093 |
 | [ENC-094](#enc-094) | PILOT | Important | «Ajustos posteriors» a l'informe per departament: el que entra per a una activitat ja tancada | — | en curs |
 | [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | en curs |
+| [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -867,3 +868,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`expenses/allocation_views.py`, `expenses/income_views.py`, `templates/expenses/allocate.html` i `templates/expenses/other_income.html`).
 - **Criteris d'acceptació:** (1) les tancades surten a part, plegades i amb «tancada» a l'etiqueta; (2) abans de desar, un avís diu que el marge tancat no canvia i cal marcar una casella; sense la casella, el servidor ho rebutja i no desa res; (3) l'import surt a «Ajustos posteriors» de la fitxa del marge i de l'informe, i el marge congelat no canvia; (4) un ajut continua sense poder anar a cap activitat, i un ingrés amb data d'un període tancat es rebutja com fins ara; (5) sense MG3 o MG4 amb edició, «no trobat»; (6) cap migració ni cap ruta nova.
 - **Regla o pregunta:** L-M09-02, RN-M09-07, RN-M09-08, RN-M09-16 i CA-M09-11 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-095"></a>
+## ENC-095 · per a PILOT · important
+
+- **Què cal fer:** en canviar les dates d'una activitat o el dia d'una sessió, les peces del club ja assignades conservaven els dies vells: quedaven ocupades quan no calia i lliures quan es feien servir. Ara les previstes passen als dies nous, amb el cost d'ús recalculat. Si la peça ja és en una altra activitat, el canvi es fa igual, l'assignació surt marcada i no es pot lliurar fins que es torna a assignar. Qui canvia les dates veu quantes peces cal tornar a assignar. I si una peça es lliura mentre es cancel·la l'activitat, la cancel·lació ja no esborra el lliurament.
+- **On:** 03 (`equipment/assignments.py`, `follow_dates`; `closing.py`; `handover.py`) i 02 (`activities/extensions.py`, `register_date_follower`; `services.py`, `sessions.py`).
+- **Criteris d'acceptació:** (1) la peça queda lliure els dies vells i ocupada els nous; (2) una classe de reforç segueix la seva sessió, no l'activitat; (3) el que ja s'ha lliurat o tancat, el material llogat, el propi i el càrrec al participant no canvien; (4) amb la peça ocupada, cap error 500, provat amb dues peticions alhora; (5) el missatge no porta cap dada personal; (6) una peça lliurada just abans de cancel·lar l'activitat surt per retornar.
+- **Regla o pregunta:** [RN-M03-02, RN-M03-08, RN-M03-19 i RN-M03-20](../planning.md#M03-7-regles). Cap canvi de regla ni migració. PR `risc:mitja`.

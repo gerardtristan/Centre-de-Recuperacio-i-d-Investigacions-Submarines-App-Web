@@ -69,6 +69,8 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
    - **Propi:** queda apuntat que el porta.
 3. Prem «Assigna».
 
+**Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club que encara no s'han lliurat passen soles als dies nous, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies, el canvi de dates es fa igual i la peça surt marcada en vermell: cal assignar-ne una altra. El material llogat i el seu preu no canvien sols: revisa'l i, si cal, avisa el centre.
+
 **Un lloguer d'última hora:** escriu a «Cost del centre» el que ha cobrat el centre. Si ho deixes en blanc, val el cost de la tarifa.
 
 **Llista de lloguer** (per enviar al centre):
@@ -86,7 +88,7 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
 3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
 
-**Una peça marcada en vermell no es pot lliurar:** és de baixa, en revisió o amb la revisió vençuda abans de l'últim dia. A la llista, l'activitat diu «Material que no es pot lliurar». Assigna una altra peça al participant i, a la marcada, prem «No s'ha fet servir». Si era en revisió i torna bé, ja la podràs lliurar.
+**Una peça marcada en vermell no es pot lliurar:** és de baixa, en revisió, amb la revisió vençuda abans de l'últim dia o, si han canviat les dates, en una altra activitat aquells dies. A la llista, l'activitat diu «Material que no es pot lliurar». Assigna una altra peça al participant i, a la marcada, prem «No s'ha fet servir». Si era en revisió i torna bé, ja la podràs lliurar.
 
 A dalt de «Material dels participants», «Material no retornat a temps» ensenya el que fa dies que hauria d'haver tornat (d'inici, 7 dies).
 

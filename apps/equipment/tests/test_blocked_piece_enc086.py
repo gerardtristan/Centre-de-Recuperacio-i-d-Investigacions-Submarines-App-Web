@@ -105,7 +105,7 @@ def test_a_piece_back_from_the_review_can_be_delivered(manager, keeper):  # noqa
 
 
 def test_the_last_day_is_the_one_of_the_activity_now(manager, keeper):  # noqa: F811
-    """Els dies de l'assignació no segueixen un canvi de dates de l'activitat: compten els d'ara."""
+    """Compten les dates d'ara de l'activitat, no els dies que té desats l'assignació."""
     activity, item = outing(manager), jacket(keeper)
     row = assignments.assign_club(enrolled(activity), item, by=keeper)
     _retire(item, keeper)

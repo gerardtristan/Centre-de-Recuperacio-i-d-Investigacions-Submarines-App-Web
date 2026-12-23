@@ -317,3 +317,45 @@ def test_enc_086_a_retired_piece_is_marked_and_not_delivered(
         page.get_by_role("row", name="Benet").get_by_role("button", name="Lliura")
     ).to_be_visible()
     review("material-peca-de-baixa")
+
+
+def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
+    page, live_server, transactional_db, review
+):
+    """RN-M03-02: la peça que els dies nous és en una altra activitat surt marcada."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    kind = EquipmentType.objects.get(name="Regulador")
+    there, activity = an_outing(manager), an_outing(manager)
+    late = there.starts_on + datetime.timedelta(days=30)
+    Activity.objects.filter(pk=there.pk).update(starts_on=late, ends_on=late)
+    there.refresh_from_db()
+    busy, free = (
+        inventory.create_item(
+            equipment_type=kind, by=manager, next_review_on=late + datetime.timedelta(days=200)
+        )
+        for _ in "ab"
+    )
+    assignments.assign_club(enrolled(there, "Primera"), busy, by=manager)
+    assignments.assign_club(enrolled(activity, "Alumna"), busy, by=manager)
+    assignments.assign_club(enrolled(activity, "Benet"), free, by=manager)
+    login_admin(page, live_server.url, manager.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[activity.pk])}")
+    page.get_by_label("Data d'inici").fill(late.isoformat())
+    page.get_by_label("Data de final").fill(late.isoformat())
+    page.get_by_role("button", name="Desa").first.click()
+    expect(page.get_by_text("Canvis desats.")).to_be_visible()
+    expect(page.get_by_text("Cal tornar a assignar 1 peça del club")).to_be_visible()
+    review("material-canvi-de-dates-avis")
+
+    page.goto(
+        live_server.url
+        + reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    )
+    marked = page.get_by_role("row", name="Alumna")
+    expect(marked).to_contain_text("La peça és en una altra activitat aquells dies")
+    expect(marked.get_by_role("button", name="Lliura")).to_have_count(0)
+    expect(
+        page.get_by_role("row", name="Benet").get_by_role("button", name="Lliura")
+    ).to_be_visible()
+    review("material-canvi-de-dates-marca")

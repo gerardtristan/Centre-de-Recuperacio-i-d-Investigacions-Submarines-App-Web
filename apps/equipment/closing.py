@@ -14,6 +14,7 @@ L-M03-05; CA-M03-09 i 14).
   P-1082 B, decisió 130): no se subscriu als esdeveniments de la cua.
 """
 
+from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -82,9 +83,13 @@ def pending_reasons(activity) -> list[str]:
     return reasons
 
 
+@transaction.atomic
 def _release(rows, reason) -> int:
+    """Bloqueja totes les previstes abans d'alliberar la primera. La que mentrestant s'ha lliurat ja
+    no hi surt: PostgreSQL torna a mirar l'estat quan obté el pany. Qui hi arriba ja té l'activitat
+    bloquejada, el càrrec ve després (ENC-092) i aquí no es bloqueja cap peça: res no es creua."""
     released = 0
-    for row in rows.filter(status=A.PLANNED):
+    for row in rows.filter(status=A.PLANNED).select_for_update(of=("self",)):
         row.status = A.CANCELLED
         row.note = (f"{row.note}\n{reason}").strip()
         row.save(update_fields=["status", "note"])

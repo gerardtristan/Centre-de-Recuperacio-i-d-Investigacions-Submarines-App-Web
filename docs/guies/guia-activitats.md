@@ -71,6 +71,7 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 **Si canvies una activitat ja publicada:**
 - **Les places** no poden baixar per sota de les ocupades (confirmades, pendents de pagament i ofertes). La pantalla diu quantes n'hi ha: primer cal cancel·lar inscripcions.
 - **Les dates, el lloc, el punt de trobada, una sessió o el programa del dia:** en desar, els inscrits que tenen plaça reben un correu amb el canvi. Cada bloc del programa que afegeixes o treus és un desat i, per tant, un correu: deixa el programa fet abans de publicar.
+- **El material del club ja assignat** segueix les dates noves. Si en desar surt «Cal tornar a assignar…», alguna peça no es pot fer servir aquells dies: mira-ho a «Material → Material dels participants» o avisa el responsable de material.
 
 **Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 

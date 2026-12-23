@@ -11,7 +11,7 @@ class EquipmentConfig(AppConfig):
 
         from apps.activities import extensions
 
-        from . import centre_prices, closing, costs, detail, needs, places, typical
+        from . import assignments, centre_prices, closing, costs, detail, needs, places, typical
 
         # RN-M02-43 i RN-M03-25: el 02 copia aquest cost a l'activitat que es crea.
         extensions.register_material_cost_calculator(costs.standard_material_cost)
@@ -55,6 +55,8 @@ class EquipmentConfig(AppConfig):
         extensions.register_detail_section(detail.SECTION)
         # RN-M03-13: «material pendent» impedeix tancar l'activitat.
         extensions.register_closing_check(closing.pending_reasons)
+        # RN-M03-02 (ENC-095): les peces previstes segueixen les dates de l'activitat o la sessió.
+        extensions.register_date_follower(assignments.follow_dates)
         # RN-M03-20 i L-M03-05: una inscripció que ja no és viva o una activitat cancel·lada
         # alliberen les peces previstes.
         post_save.connect(
