@@ -68,6 +68,7 @@ figure { margin: 0; }
 .taula .cel-nom { text-align: left; font-weight: var(--p-semi); font-size: var(--t-m); }
 .taula .cel-nom .text-2 { font-weight: var(--p-normal); font-size: var(--t-s); }  /* T-DX-247: la segona línia del nom (una nota, una descripció) no és negreta */
 .taula td.cel-accions > .accions { justify-content: flex-end; }
+.taula td.cel-accions > .accions + .accions { margin-block-start: var(--e-2); }  /* T-DX-348: dos formularis a la mateixa fila no es toquen */
 .taula td.cel-accions::before { content: none; }
 /* T-DX-78: la fila buida (una cel·la amb colspan i sense etiqueta) va a l'esquerra (V13), i un
    formulari dins d'una cel·la passa sota l'etiqueta, a tota l'amplada (V14) */
@@ -115,8 +116,11 @@ figure { margin: 0; }
 @media (min-width: 1024px) { .taula td.cel-accions .boto, .taula td .estat { white-space: nowrap; } }
 
 /* Registre d'activitat (T-M01-07b): filtres en graella i valors llargs que es parteixen a 320 px */
-.filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--e-3); }
+.filtres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--e-3); align-items: start; }  /* T-DX-348: l'ajuda d'un camp no estira els del costat */
 .taula .cel-valor { overflow-wrap: anywhere; min-width: 0; text-align: right; }
+/* T-DX-348: a la taula ampla (9 columnes al registre) un mot curt no es parteix i una adreça llarga continua
+   partint-se. El bloc buit dona l'amplada mínima a tots els navegadors (min-width d'una cel·la no s'hi val). */
+@container cos (min-width: 56rem) { .taula td.cel-valor::after { content: ""; display: block; inline-size: 9ch; } }
 /* La llegenda, a tota l'amplada mentre la taula és apilada (display: block) */
 .taula caption { display: block; }
 @media (min-width: 600px) { .taula .cel-valor { text-align: left; } .taula caption { display: table-caption; } }

@@ -1,0 +1,44 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-039: tipus de material (T-M03-02; VC-27; MT8), amb les peces de «Centres i tarifes». Sense MT8, «no trobat»; amb MT8 de consulta es veu la llista sense formularis ni enllaços, i el servidor i el servei ho tornen a comprovar. Un tipus no s'esborra: es desactiva a la fitxa. Cap dada personal. #}
+{% block title %}{% translate "Tipus de material" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material" %}</p>
+    <h1>{% translate "Tipus de material" %}</h1>
+    <p class="text-2">{% translate "La llista que surt a l'inventari, a les tarifes dels centres i al material de les activitats." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <table class="taula">
+    <caption>{% blocktranslate with total=types|length %}{{ total }} tipus{% endblocktranslate %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Tipus" %}</th>
+        <th scope="col">{% translate "Mida" %}</th>
+        <th scope="col">{% translate "Revisió periòdica" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for type in types %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ type.name }}</th>
+          <td data-etiqueta="{% translate 'Mida' %}">{% if type.sizing == "none" %}—{% else %}{{ type.get_sizing_display }}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Revisió periòdica' %}">{% if type.requires_review %}{% translate "Sí" %}{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if type.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}</td>
+          {% if can_edit %}<td class="cel-accions"><a class="enllac-fila" href="{% url 'administration:equipment_type' type.pk %}">{% blocktranslate with name=type.name %}Canvia {{ name }}{% endblocktranslate %}</a></td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <h2>{% translate "Un tipus nou" %}</h2>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Afegeix el tipus" %}</button></div>
+    </form>
+  {% endif %}
+{% endblock %}

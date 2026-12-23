@@ -149,11 +149,15 @@ def test_a_setting_is_named_as_on_its_screen_and_links_there(make_admin, login_a
     label = business_settings.setting_label(key)
     assert label and key not in label
     treasurer, board = make_admin(R.TREASURER), make_admin(R.BOARD)
+    treasurer.notification_email = "tresorer@example.org"
+    treasurer.save()
     business_settings.change(
         key, 1500, treasurer, note="Prova", effective_from=datetime.date(2099, 1, 1)
     )
     notice = notices.for_account(treasurer).get()
     assert notice.text.startswith(f"{label}: 0,00 € → 15,00 €")
+    email = OutgoingEmail.objects.get(template=business_settings.EMAIL_TEMPLATE)
+    assert label in email.body_text and key not in email.body_text  # ENC-038
     assert login_as(treasurer, AREA_ADMIN).get(notice.url).status_code == 200
     # La junta que no pot obrir aquell apartat rep l'avís, sense cap enllaç que no pugui obrir.
     can_open = has_perm(board, "settings.section.activities")

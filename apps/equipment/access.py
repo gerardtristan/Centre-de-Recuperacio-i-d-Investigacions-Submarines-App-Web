@@ -9,6 +9,8 @@ from apps.core.permissions import has_perm
 INVENTORY = "equipment.inventory.manage"  # MT3
 TYPICAL = "equipment.typical.manage"  # MT5
 REVIEWS = "equipment.reviews.manage"  # MT11
+LOAD = "equipment.import.run"  # MT13
+TYPES = "equipment.centres.manage"  # MT8: qui té la VC-27 (tipus, centres i tarifes)
 
 
 def allowed(by, code, obj=None) -> bool:

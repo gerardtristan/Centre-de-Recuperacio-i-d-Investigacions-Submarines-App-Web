@@ -94,6 +94,8 @@ ROUTES = {
     "administration:member_totp_reset": _both((M2, WRITE), (P4, READ)),
     # 081, punt 16: C1 el comprova el servei (`birth_date.can_check`).
     "administration:member_birth_date_check": _both((P5, WRITE), (P4, READ)),
+    # ENC-043: C2 el comprova el servei (`member_edit.can_withdraw_images`).
+    "administration:member_images_withdraw": _both((P5, WRITE), (P4, READ)),
     # T-M01-40 (RN-M01-72 i RN-M01-94; 085): eximir o anul·lar una quota des de la fitxa.
     "administration:member_fee_exempt": _both((P22, WRITE), (P4, READ), (P10, READ)),
     "administration:member_fee_cancel": _both((P22, WRITE), (P4, READ), (P10, READ)),

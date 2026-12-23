@@ -66,6 +66,7 @@ from ..permissions import (
 from . import see_other
 
 MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l'enllaç
+TYPICAL_EQUIPMENT = "equipment.typical.manage"  # MT5: el material és del 03; només l'enllaç
 S = Activity.Status
 K = Activity.Kind
 PAGE_SIZE = 25
@@ -392,6 +393,7 @@ def _detail(
         "any_speciality": activity.specialities_rule == SpecialitiesRule.ANY,
         "editable": states.is_editable(activity),
         "margin_link": has_perm(request.user, MARGIN_VIEW, activity),
+        "typical_link": has_perm(request.user, TYPICAL_EQUIPMENT, activity),  # ENC-036
         "reports_link": has_perm(request.user, REPORTS, activity),  # T-M02-24b
         # T-M02-20b: resultats d'una sortida de medi ambient (AC14)
         "environment_link": environment.is_environmental(activity)

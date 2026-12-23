@@ -105,7 +105,7 @@ def test_rn_m09a_11_excluded_expenses_warn_the_treasurer(granted, treasurer):  #
     treasurer.notification_email = "tresoreria@example.org"
     treasurer.save()
     linked(granted, treasurer, 6500, "F-3", docs=(PROOF,))
-    p.build_package(granted, treasurer)
+    p.build_package(granted, treasurer, confirmed_empty=True)
     assert "1 despesa n'ha quedat fora" in notices("excluded").get().body_text
 
 
@@ -120,7 +120,7 @@ def test_a_package_is_sent_once_and_a_new_version_needs_the_requirement(justifie
 
 
 def test_only_a_granted_application_is_justified(granted, treasurer):  # noqa: F811
-    package = p.build_package(granted, treasurer)
+    package = p.build_package(granted, treasurer, confirmed_empty=True)
     GrantApplication.objects.filter(pk=granted.pk).update(status="submitted")
     with pytest.raises(p.GrantError):
         p.submit_package_version(granted, package, sent_on=SENT, by=treasurer)

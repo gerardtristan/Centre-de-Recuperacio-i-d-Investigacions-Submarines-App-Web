@@ -375,7 +375,15 @@ ENTRIES = (
     (
         "administration:equipment_inventory",
         _("Inventari"),
-        ("administration:equipment_item",),
+        (
+            "administration:equipment_item",
+            "administration:equipment_load",  # T-M03-17 (MT13)
+            "administration:equipment_load_confirm",
+            "administration:equipment_load_template",
+            "administration:equipment_load_undo",
+            "administration:equipment_types",  # ENC-039 (MT8)
+            "administration:equipment_type",
+        ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (
         "administration:equipment_assignments",
@@ -404,7 +412,7 @@ ENTRIES = (
     (
         "administration:equipment_typical",
         _("Material típic"),
-        ("administration:equipment_typical_owner",),
+        ("administration:equipment_typical_owner", "administration:equipment_activity_typical"),
     ),  # ENC-022 (b): després de «Cost d'ús» i «Centres i tarifes»; text provisional (DISSENY)
     (
         "administration:expenses",
@@ -658,6 +666,22 @@ TAB_SETS = {
             ("administration:licence_bulk_confirm", _("Registres de la fitxa")),
         ),
     ),
+    "administration:expenses": (  # T-DX-341 (P-1126 A)
+        _("Despeses"),
+        (
+            ("administration:expenses", _("Llistat")),
+            ("administration:expense_new", _("Nova")),
+            ("administration:expenses_without_invoice", _("Sense factura")),
+        ),
+    ),
+    "administration:equipment_usage_rates": (  # T-DX-342 (P-1127 B)
+        _("Tarifes i plantilles"),
+        (
+            ("administration:equipment_usage_rates", _("Cost d'ús")),
+            ("administration:equipment_centres", _("Centres i tarifes")),
+            ("administration:equipment_typical", _("Material típic")),
+        ),
+    ),
 }
 
 # T-DX-62 (sistema de disseny §6.1): el menú en 6 grups plegables (B15 i B16), en l'ordre de
@@ -698,9 +722,7 @@ GROUPS = (
             "administration:equipment_assignments",  # ENC-006 (b): DISSENY
             "administration:equipment_reviews",  # ENC-006 (c): DISSENY
             "administration:equipment_reports",
-            "administration:equipment_usage_rates",
-            "administration:equipment_centres",  # ENC-022 (a): DISSENY
-            "administration:equipment_typical",  # ENC-022 (b): DISSENY
+            "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles»
         ),
     ),
     (
@@ -729,9 +751,7 @@ GROUPS = (
         _("Despeses i ajuts"),
         "receipt",
         (
-            "administration:expenses",  # ENC-009 a2
-            "administration:expense_new",
-            "administration:expenses_without_invoice",
+            "administration:expenses",  # T-DX-341: «Despeses» (3 pestanyes)
             "administration:other_income",  # ENC-009 b; T-DX-343: la feina abans dels catàlegs
             "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
             "administration:volunteer_hours",  # ENC-009 e: provisional, DISSENY

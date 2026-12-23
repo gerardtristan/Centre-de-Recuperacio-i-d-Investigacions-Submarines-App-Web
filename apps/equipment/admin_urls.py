@@ -7,7 +7,9 @@ from . import (
     views,
     views_assignments,
     views_centres,
+    views_imports,
     views_inventory,
+    views_kinds,
     views_rentals,
     views_reviews,
     views_typical,
@@ -15,6 +17,24 @@ from . import (
 
 urlpatterns = [
     path("material/inventari/", views_inventory.inventory_view, name="equipment_inventory"),
+    path("material/inventari/carrega/", views_imports.load_view, name="equipment_load"),
+    path(
+        "material/inventari/carrega/confirma/",
+        views_imports.confirm_view,
+        name="equipment_load_confirm",
+    ),
+    path(
+        "material/inventari/carrega/plantilla/",
+        views_imports.template_view,
+        name="equipment_load_template",
+    ),
+    path(
+        "material/inventari/carrega/<int:batch_id>/desfes/",
+        views_imports.undo_view,
+        name="equipment_load_undo",
+    ),  # T-M03-17
+    path("material/tipus/", views_kinds.types_view, name="equipment_types"),  # ENC-039
+    path("material/tipus/<int:type_id>/", views_kinds.type_view, name="equipment_type"),
     path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
     path(
         "material/assignacions/",
@@ -56,6 +76,11 @@ urlpatterns = [
         views_typical.typical_owner_view,
         name="equipment_typical_owner",
     ),  # ENC-022 (b)
+    path(
+        "material/material-tipic-activitat/<int:pk>/",
+        views_typical.activity_typical_view,
+        name="equipment_activity_typical",
+    ),  # ENC-036
     path(
         "material/centres/preu-base/",
         views.centre_prices_view,

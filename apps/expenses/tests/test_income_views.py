@@ -53,6 +53,7 @@ def test_the_treasurer_records_a_sponsorship_with_its_movement(as_role):
     client = as_role(R.TREASURER)
     html = main_of(client.get(URL).content.decode())
     assert "Registra un ingrés" in html and "Cap ingrés." in html
+    assert 'etiqueta-seccio">Despeses i ajuts<' in html  # el grup del menú (ENC-038)
 
     response = client.post(URL, form())
     assert response.status_code == 303

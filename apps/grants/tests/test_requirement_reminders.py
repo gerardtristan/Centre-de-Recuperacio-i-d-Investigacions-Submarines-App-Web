@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 from django.db import IntegrityError, connection, transaction
 
+from apps.core import notices
 from apps.core.models import OutgoingEmail
 from apps.grants import reminders
 from apps.grants import requirements as r
@@ -45,6 +46,17 @@ def test_ca_m09a_17_el_primer_avis_en_registrar_lo(granted, treasurer, make_admi
     assert kinds() == ["requirement_now"]
     body = OutgoingEmail.objects.filter(template=reminders.REQUIREMENT_TEMPLATE).first().body_text
     assert "15/10/2027" in body and "Cal la factura" not in body  # mai la descripció
+
+
+def test_enc_035_el_requeriment_tambe_a_la_safata(granted, treasurer, make_admin):  # noqa: F811
+    board = make_admin("board")  # sense correu d'avisos
+    record(granted, treasurer, responsible=board.person)
+    reminders.send_due(D - timedelta(days=7))
+    for account in (board, treasurer):
+        found = notices.for_account(account)
+        assert {n.title for n in found} == {"Un requeriment d'esmena d'un ajut té data límit"}
+        assert len(found) == 2 and all("15/10/2027" in n.text for n in found)
+        assert not any("Cal la factura" in n.text for n in found)  # mai la descripció
 
 
 def test_ca_m09a_18_un_sol_avis_cada_dia_i_cap_si_s_ha_respost(granted, treasurer):  # noqa: F811

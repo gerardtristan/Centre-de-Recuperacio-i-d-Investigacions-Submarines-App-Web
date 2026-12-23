@@ -88,7 +88,7 @@ def test_dx107_ring_by_department_filter_and_total(as_role):
     url = reverse("administration:expenses_without_invoice")
     html = main_of(client.get(url).content.decode())
     assert "gastos-anell" in html and "350,50" in html  # total de les dues
-    assert "Registra una despesa" in html
+    assert "Despesa nova" in html
     html = main_of(client.get(url, {"departament": other.pk}).content.decode())
     assert "Compressor" in html and "Sortida a les Medes" not in html
     assert "Total del departament" in html and "100,00" in html

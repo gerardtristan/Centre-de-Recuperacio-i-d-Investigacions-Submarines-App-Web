@@ -29,11 +29,13 @@ def release_deferred_emails(timestamp: int) -> None:
 
 
 # Cada dia, de matinada: destrueix les dades bloquejades amb el termini de conservació vençut
-# (CA-19.5, RN-90; decisió 085, G-1). Els registres econòmics no es toquen.
+# (CA-19.5, RN-90; decisió 085, G-1) i, amb l'interruptor encès, els PDF de les seves factures
+# (P-1074). Els registres econòmics no es toquen.
 @app.periodic(cron="45 3 * * *")
 @app.task(name="core.destroy_expired_locked_data", queue="maintenance")
 def destroy_expired_locked_data(timestamp: int) -> None:
     locked_data.destroy_expired()
+    locked_data.destroy_expired_files()
 
 
 # Cada dia, de matinada: esborra les exportacions RGPD caducades (V-08) i els fitxers de les

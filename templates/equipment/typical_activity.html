@@ -1,0 +1,29 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-036 (MAN-46): el material típic d'una activitat concreta (RN-M03-17; MT5 sobre l'activitat). Sense MT5, «no trobat»; el servidor i el servei tornen a comprovar el permís i l'estat. Sense llista pròpia, el formulari surt amb la plantilla i desar-lo la copia. L'enllaç a la fitxa surt només amb AC7. Cap dada personal. #}
+{% block title %}{{ activity.title }} · {% translate "Material típic" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material típic · Activitat" %}</p>
+    <h1>{{ activity.title }}</h1>
+    <p class="text-2"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time> · {% translate "Quantes peces de cada tipus fa servir un participant. La inscripció pregunta qui porta el seu i qui el necessita. Zero o buit vol dir cap." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% if not_editable %}<div class="avis avis-avis">{{ not_editable }}</div>
+  {% elif not own and has_lines %}<div class="avis avis-sistema"><strong>{% translate "Aquesta activitat encara no té llista pròpia." %}</strong> {% blocktranslate with name=template_owner.name %}Segueix la plantilla «{{ name }}», que és la que surt aquí sota. Quan desis, l'activitat tindrà llista pròpia i ja no canviarà amb la plantilla.{% endblocktranslate %}</div>
+  {% elif not own %}<div class="avis avis-sistema"><strong>{% translate "Aquesta activitat no té material típic." %}</strong> {% translate "La inscripció no en demana cap." %}</div>
+  {% endif %}
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    <fieldset{% if not can_edit %} disabled{% endif %}>
+      <legend>{% translate "Quantitat per participant" %}</legend>
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    </fieldset>
+    {% if can_edit %}
+      <p class="text-2">{% translate "Val per a les inscripcions noves. Qui ja està inscrit no torna a respondre, i el material assignat, el cost de material previst i els càrrecs queden com estan." %}</p>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el material de l'activitat" %}</button></div>
+    {% endif %}
+  </form>
+  <p class="enllacos">{% if activity_link %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Torna a l'activitat" %}</a> · {% endif %}<a href="{% url 'administration:equipment_typical' %}">{% translate "Torna al material típic" %}</a></p>
+{% endblock %}

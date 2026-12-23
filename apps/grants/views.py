@@ -127,17 +127,21 @@ def _open_requirement(application, raw):
 
 def _post_justification(request, application):
     action = request.POST.get("action")
+    empty = request.POST.get("sense_despeses") == "1"  # ENC-037: la confirmació del paquet buit
     try:
         requirement = _open_requirement(application, request.POST.get("requeriment"))
         if action == "build":
-            package.build_package(application, request.user, requirement=requirement)
+            package.build_package(
+                application, request.user, requirement=requirement, confirmed_empty=empty
+            )
             messages.success(request, _("Paquet generat."))
         elif action == "send":
             chosen = get_object_or_404(application.packages, pk=request.POST.get("paquet") or None)
             sent_on = datetime.date.fromisoformat(request.POST.get("enviat", ""))
             done = package.submit_package_version(
-                application, chosen, sent_on=sent_on, by=request.user, requirement=requirement
-            )
+                application, chosen, sent_on=sent_on, by=request.user, requirement=requirement,
+                confirmed_empty=empty,
+            )  # fmt: skip
             messages.success(request, _("Versió %(n)s enviada.") % {"n": done.version})
         else:
             raise Http404
@@ -172,6 +176,7 @@ def justification_view(request, pk):
         "can_build": has_perm(request.user, JUSTIFY, write=True, permissions=perms)
         and has_perm(request.user, package.OPEN_DOCUMENTS, permissions=perms),
         "can_open": has_perm(request.user, package.OPEN_DOCUMENTS, permissions=perms),
+        "would_be_empty": package.would_be_empty(application),
         "today": timezone.localdate(),
     }
     return render(request, "grants/justification.html", context)

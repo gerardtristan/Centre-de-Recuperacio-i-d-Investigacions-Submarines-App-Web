@@ -264,6 +264,22 @@ MAP = {
         "templates/accounts/_admin_nav.html",
         "static/css/comptes.css",
     ),
+    "test_menu_pestanyes_dx341.py": (
+        "apps/accounts/navigation.py",
+        "templates/accounts/_pestanyes_entrada.html",
+        "templates/expenses/list.html",
+        "templates/expenses/new.html",
+        "templates/expenses/without_invoice.html",
+        "templates/equipment/usage_rates.html",
+        "templates/equipment/centres.html",
+        "templates/equipment/typical.html",
+    ),
+    "test_taules_dx348.py": (
+        "templates/core/audit_log.html",
+        "templates/equipment/activity_assignments.html",
+        "static/css/comptes.css",
+        "static/css/disposicio.css",
+    ),
     "test_text_llarg_dx345.py": (
         "templates/core/setting_detail.html",
         "static/css/tokens.css",
@@ -561,6 +577,25 @@ MAP = {
         "templates/_selector_persones*.html",
         "static/js/selector-persones.js",
         "templates/previews/selector_persones.html",
+    ),
+    "test_carrega_inventari.py": (
+        "apps/equipment/imports.py",
+        "apps/equipment/inventory.py",
+        "apps/equipment/views_imports.py",
+        "templates/equipment/load.html",
+    ),
+    "test_tipus_material.py": (
+        "apps/equipment/kinds.py",
+        "apps/equipment/needs.py",
+        "apps/equipment/views_kinds.py",
+        "templates/equipment/type.html",
+        "templates/equipment/types.html",
+    ),
+    "test_retirar_imatges_enc043.py": (
+        "apps/core/consents.py",
+        "apps/members/member_edit.py",
+        "templates/members/member_detail.html",
+        "templates/members/personal_profile.html",
     ),
     "test_casella_ajuda_dx206.py": (
         "templates/accounts/_camp.html",

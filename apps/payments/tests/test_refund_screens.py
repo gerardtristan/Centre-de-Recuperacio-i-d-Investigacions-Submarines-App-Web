@@ -128,6 +128,7 @@ def test_2_a_partial_refund_is_a_new_movement_and_the_income_does_not_change(tre
     assert Charge.objects.get(pk=card.charge_id).status == Charge.Status.PAID  # parcial
     page = main_of(client.get(refund_url(card)).content.decode())
     assert "Devolució feta: 40,00" in page and "80,00" in page  # queda per tornar
+    assert ">Torna als pagaments</a>" in page and ">Torna</a>" not in page  # ENC-038
 
 
 def test_3_no_more_than_what_was_paid(treasurer, card):

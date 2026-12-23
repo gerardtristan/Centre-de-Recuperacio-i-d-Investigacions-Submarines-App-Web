@@ -235,7 +235,7 @@ def on_consent_saved(sender, instance, created, **kwargs):
     if (
         created
         and instance.action == Consent.Action.WITHDRAWN
-        and instance.legal_text.kind == IMAGES
+        and instance.legal_text.kind in consents.IMAGE_KINDS  # ENC-043: també el de Cluber
     ):
         retire_with_person(
             instance.person,

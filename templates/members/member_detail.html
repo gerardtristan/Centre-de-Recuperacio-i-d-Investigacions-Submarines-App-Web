@@ -178,6 +178,23 @@
           {% else %}
             <p>{% translate "No hi ha cap consentiment registrat." %}</p>
           {% endif %}
+          {# ENC-043 (MAN-52): P5 amb C2; el servidor torna a comprovar el permís, el motiu i el conflicte d'interès. #}
+          {% if can_withdraw_images %}
+            <details class="altes-rebuig">
+              <summary class="boto boto-petit">{% translate "Retira el consentiment d'imatges…" %}</summary>
+              <form class="formulari" method="post" action="{% url 'administration:member_images_withdraw' member.pk %}">
+                {% csrf_token %}
+                <p>{% translate "Fes-ho quan t'ho demanin. Per a un menor de 14 anys, ho demana el pare, la mare o el tutor legal; des dels 14 anys, la mateixa persona." %}</p>
+                <p>{% translate "Les fotos de sortides amb menors d'edat on consta aquesta persona es retiren soles. Les altres fotos on surti les has de retirar a mà. Des d'aquí no es pot tornar a donar el consentiment." %}</p>
+                <div class="camp">
+                  <label for="motiu-imatges">{% translate "Motiu de la retirada" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
+                  <textarea id="motiu-imatges" name="motiu" rows="3" maxlength="{{ reason_max }}" aria-describedby="motiu-imatges-ajuda" required></textarea>
+                  <p class="ajuda" id="motiu-imatges-ajuda">{% translate "Escriu qui ho ha demanat i com: en persona o per correu. Queda al registre d'activitat. No hi escriguis dades de salut ni de cap document." %}</p>
+                </div>
+                <div class="accions"><button class="boto" type="submit">{% translate "Retira el consentiment" %}</button></div>
+              </form>
+            </details>
+          {% endif %}
         </section>
       {% endif %}
     </div>

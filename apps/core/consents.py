@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from . import audit, notices, texts
-from .models import Consent, LegalText
+from .models import Consent, LegalText, Person
 from .permissions import has_perm
 from .persons import language_for
 
@@ -53,6 +53,10 @@ KINDS = {
 # es publiquen mai des de la plataforma.
 IMPORTED_IMAGES_KIND = "cluber_images"
 IMPORTED_KINDS = frozenset({IMPORTED_IMAGES_KIND})
+# ENC-043: es retiren junts (`withdraw_images`). El de Cluber no compta com a donat enlloc més.
+IMAGE_KINDS = ("images", IMPORTED_IMAGES_KIND)
+# Els noms que es mostren, també dels textos que no es publiquen aquí.
+LABELS = {**KINDS, IMPORTED_IMAGES_KIND: gettext_lazy("Ús d'imatges (donat a Cluber)")}
 # ENC-026: una versió nova d'aquests avisa qui té donat el consentiment. La resta no afecta ningú
 # de fora del moment en què es dona: l'autorització del representant, la declaració d'una
 # inscripció, el mandat ja signat (en conserva el text) i la invitació de la campanya.
@@ -196,7 +200,18 @@ def has_consent(person, kind: str) -> bool:
     return last is not None and last.action == Consent.Action.GRANTED
 
 
-def _record(person, text, action, channel, by, request, old=None) -> Consent:
+def _record(
+    person,
+    text,
+    action,
+    channel,
+    by,
+    request,
+    old=None,
+    *,
+    given_by=Consent.GivenBy.PERSON,
+    reason="",
+) -> Consent:
     from apps.accounts.models import Account
 
     # CA-17.1: el presencial el registra un compte concret; l'importat de Cluber, el compte que
@@ -206,7 +221,12 @@ def _record(person, text, action, channel, by, request, old=None) -> Consent:
     if recorded and recorder is None:
         raise ValidationError(_("Aquest consentiment necessita el compte que el registra."))
     consent = Consent.objects.create(
-        person=person, legal_text=text, action=action, channel=channel, recorded_by=recorder
+        person=person,
+        legal_text=text,
+        action=action,
+        channel=channel,
+        recorded_by=recorder,
+        given_by=given_by,
     )
     audit.record(
         GRANTED if action == Consent.Action.GRANTED else WITHDRAWN,
@@ -215,6 +235,7 @@ def _record(person, text, action, channel, by, request, old=None) -> Consent:
         field=f"consent:{text.kind}",
         old=old,
         new=action,
+        reason=reason,
         details={"version": text.version, "channel": channel},
         request=request,
     )
@@ -286,15 +307,43 @@ def grant_accepted(
 
 
 @transaction.atomic
-def withdraw(person, kind: str, *, channel: str, by=None, request=None) -> Consent | None:
+def withdraw(
+    person,
+    kind: str,
+    *,
+    channel: str,
+    by=None,
+    request=None,
+    given_by=Consent.GivenBy.PERSON,
+    reason: str = "",
+) -> Consent | None:
     """Retira el consentiment: fila nova lligada a la versió que s'havia acceptat; l'anterior
-    no canvia i l'efecte és immediat (CA-17.3). Sense consentiment actiu, no fa res."""
+    no canvia i l'efecte és immediat (CA-17.3). Sense consentiment actiu, no fa res. Si el retira
+    la secretaria (ENC-043), `given_by` diu qui ho demana i `reason` va al registre."""
     last = _last(person, kind)
     if last is None or last.action != Consent.Action.GRANTED:
         return None
     return _record(
-        person, last.legal_text, Consent.Action.WITHDRAWN, channel, by, request, last.action
+        person,
+        last.legal_text,
+        Consent.Action.WITHDRAWN,
+        channel,
+        by,
+        request,
+        last.action,
+        given_by=given_by,
+        reason=reason,
     )
+
+
+@transaction.atomic
+def withdraw_images(person, **kwargs) -> Consent | None:
+    """ENC-043: retira alhora el consentiment d'imatges de la plataforma i el que va venir de
+    Cluber, amb els arguments de `withdraw`. Bloqueja la persona: dos clics alhora no deixen dues
+    retirades. Torna l'última fila nova, o None si no n'hi havia cap de donat."""
+    Person.objects.select_for_update().get(pk=person.pk)
+    withdrawn = [withdraw(person, kind, **kwargs) for kind in IMAGE_KINDS]
+    return next((row for row in withdrawn if row), None)
 
 
 def imported_text(kind: str, content: str, *, language: str, by) -> LegalText:

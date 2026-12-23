@@ -151,8 +151,8 @@ Les 56 entrades del menú d'administració, com són avui. «Dins» són les pan
 | 24 | Tresoreria: moviments | Quotes i tresoreria | Moviments (immutables): consulta, exportació i anul·lació | Exportar, anul·lar | Tres., Admin. | Tresoreria › Moviments | **N** |
 | 25 | Tresoreria: conciliació | Quotes i tresoreria | Conciliació de l'extracte amb els moviments | Confirmar, desfer, revisar, excloure, casar línia o moviments, liquidacions | Tres., Admin. | Tresoreria › Conciliació | **N, E** |
 | 26 | Departaments, centres de cost i comptes | Quotes i tresoreria | Departaments, centres de cost i comptes | Crear i editar | Tres., Admin. | Tresoreria › Estructura | **N** |
-| 27 | Despesa nova | Quotes i tresoreria | Registrar una despesa nova | Documents de la despesa | Tres., Admin., Pres. | Despeses i ajuts › Despesa nova |  |
-| 28 | Despeses sense factura | Quotes i tresoreria | Despeses pendents de factura | Documents d'una despesa | Tres., Admin. | Despeses i ajuts › Sense factura |  |
+| 27 | Despesa nova | Quotes i tresoreria | Registrar una despesa nova | Documents de la despesa | Tres., Admin., Pres. | Despeses i ajuts › Despeses (pestanya «Nova», fase B) |  |
+| 28 | Despeses sense factura | Quotes i tresoreria | Despeses pendents de factura | Documents d'una despesa | Tres., Admin. | Despeses i ajuts › Despeses (pestanya «Sense factura», fase B) |  |
 | 29 | Tancament de períodes | Quotes i tresoreria | Tancar i reobrir períodes de marge | Crear, tancar, reobrir | Tres., Admin. | Despeses i ajuts › Tancament de períodes |  |
 | 30 | Calendari d'ajuts | Quotes i tresoreria | Calendari d'ajuts: justificació i responsable | Justificació, responsable | Tres., Admin., Junta | Despeses i ajuts › Calendari d'ajuts | **F** |
 | 31 | Pagaments: llistat | Pagaments | Pagaments: llistat, intents a revisar, notificacions del proveïdor | Revisar un pagament, revisar un càrrec, revisar una notificació | Tres., Admin. | Cobraments › Pagaments | **N, E** |
@@ -180,7 +180,7 @@ Les 56 entrades del menú d'administració, com són avui. «Dins» són les pan
 | 53 | Butlletí | Web pública | Butlletí: esborranys, recomptes i enviament (només amb l'interruptor encès) (només amb l'interruptor encès) | Afegir, editar, enviar | Admin., Pres., Resp. web | Web pública › Butlletí |  |
 | 54 | Ajustos | Configuració | Ajustos: 12 apartats de valors configurables | Apartat, ajust (valor, data d'entrada en vigor, nota) | Secr., Resp. cursos, Resp. material, Tres., Admin., Pres., Resp. web | Configuració › Ajustos | **L** |
 | 55 | Textos legals | Configuració | Textos legals: publicar versions | Detall, revisió | Admin. | Configuració › Textos legals |  |
-| 56 | Cost d'ús del material | Configuració | Cost d'ús del material | — | Resp. material, Tres., Admin. | Material › Cost d'ús | **E** |
+| 56 | Cost d'ús del material | Configuració | Cost d'ús del material | — | Resp. material, Tres., Admin. | Material › Tarifes i plantilles (pestanya «Cost d'ús», fase B) | **E** |
 | 57 | Pantalles en construcció | Configuració | Pantalles en construcció (només amb el permís DX1) | 19 pantalles de mostra | — | Es queda a Configuració |  |
 
 **Lectura:** hi ha 57 entrades al catàleg (56 al menú més «Inici»). Les rutes que no pengen de cap entrada (24) són accions d'una pantalla (publicar una pàgina, lliurar un carnet, retirar una foto…), l'entrada i la sortida de la zona i els fitxers privats.
@@ -244,8 +244,8 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Tresoreria: moviments | Quotes i tresoreria | 2 | Tresoreria › Moviments | **N** |
 | Tresoreria: conciliació | Quotes i tresoreria | 2 | Tresoreria › Conciliació | **N, E** |
 | Departaments, centres de cost i comptes | Quotes i tresoreria | 2 | Tresoreria › Estructura | **N** |
-| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despesa nova |  |
-| Despeses sense factura | Quotes i tresoreria | 2 | Despeses i ajuts › Sense factura |  |
+| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despeses (pestanya «Nova», fase B) |  |
+| Despeses sense factura | Quotes i tresoreria | 2 | Despeses i ajuts › Despeses (pestanya «Sense factura», fase B) |  |
 | Tancament de períodes | Quotes i tresoreria | 2 | Despeses i ajuts › Tancament de períodes |  |
 | Calendari d'ajuts | Quotes i tresoreria | 2 | Despeses i ajuts › Calendari d'ajuts | **F** |
 | Pagaments: llistat | Pagaments | 2 | Cobraments › Pagaments | **N, E** |
@@ -255,7 +255,7 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Tresoreria: extracte bancari | Importacions | 2 | Tresoreria › Conciliació (botó «Importa un extracte», ja hi és) | **E** |
 | Dades bloquejades | Seguretat i RGPD | 2 | Accés i RGPD › Dades bloquejades |  |
 | Ajustos | Configuració | 2 | Configuració › Ajustos | **L** |
-| Cost d'ús del material | Configuració | 2 | Material › Cost d'ús | **E** |
+| Cost d'ús del material | Configuració | 2 | Material › Tarifes i plantilles (pestanya «Cost d'ús», fase B) | **E** |
 
 **Inici proposat:** Cua de feina: pagaments a revisar (ja hi és), retornats per decidir, impagats, línies sense conciliar, despeses sense factura i la propera remesa.
 
@@ -321,7 +321,7 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Informes d'activitats | Activitats | 2 | Activitats › Informes d'activitats |  |
 | Material: informes | Activitats | 2 | Material › Informes | **E** |
 | Ajustos | Configuració | 2 | Configuració › Ajustos | **L** |
-| Cost d'ús del material | Configuració | 2 | Material › Cost d'ús | **E** |
+| Cost d'ús del material | Configuració | 2 | Material › Tarifes i plantilles (pestanya «Cost d'ús», fase B) | **E** |
 
 **Inici proposat:** Cua de feina: material per revisar o amb avaria, préstecs sense retornar i el cost d'ús del mes. (Quan el 03 tingui inventari: aquí hi anirà.)
 
@@ -391,7 +391,7 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Resultats ambientals | Activitats | 2 | Activitats › Medi ambient (pestanya «Resultats», fase B) | **E** |
 | Documents de recerca | Activitats | 2 | Activitats › Medi ambient (pestanya «Documents», fase B) | **E** |
 | Material: informes | Activitats | 2 | Material › Informes | **E** |
-| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despesa nova |  |
+| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despeses (pestanya «Nova», fase B) |  |
 | Pàgines | Web pública | 2 | Web pública › Pàgines |  |
 | Activitats destacades | Web pública | 2 | Web pública › Pàgines (pestanya «Destacades», fase B) |  |
 | Menú, capçalera i peu | Web pública | 2 | Web pública › Menú, capçalera i peu |  |
@@ -437,8 +437,8 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Tresoreria: moviments | Quotes i tresoreria | 2 | Tresoreria › Moviments | **N** |
 | Tresoreria: conciliació | Quotes i tresoreria | 2 | Tresoreria › Conciliació | **N, E** |
 | Departaments, centres de cost i comptes | Quotes i tresoreria | 2 | Tresoreria › Estructura | **N** |
-| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despesa nova |  |
-| Despeses sense factura | Quotes i tresoreria | 2 | Despeses i ajuts › Sense factura |  |
+| Despesa nova | Quotes i tresoreria | 2 | Despeses i ajuts › Despeses (pestanya «Nova», fase B) |  |
+| Despeses sense factura | Quotes i tresoreria | 2 | Despeses i ajuts › Despeses (pestanya «Sense factura», fase B) |  |
 | Tancament de períodes | Quotes i tresoreria | 2 | Despeses i ajuts › Tancament de períodes |  |
 | Calendari d'ajuts | Quotes i tresoreria | 2 | Despeses i ajuts › Calendari d'ajuts | **F** |
 | Pagaments: llistat | Pagaments | 2 | Cobraments › Pagaments | **N, E** |
@@ -464,7 +464,7 @@ Cada taula té les entrades que aquell perfil veu avui (configuració inicial de
 | Butlletí *(amb l'interruptor)* | Web pública | 2 | Web pública › Butlletí |  |
 | Ajustos | Configuració | 2 | Configuració › Ajustos | **L** |
 | Textos legals | Configuració | 2 | Configuració › Textos legals |  |
-| Cost d'ús del material | Configuració | 2 | Material › Cost d'ús | **E** |
+| Cost d'ús del material | Configuració | 2 | Material › Tarifes i plantilles (pestanya «Cost d'ús», fase B) | **E** |
 
 **Inici proposat:** Avisos de la plataforma: menys de dos administradors operatius, elements sense responsable, sol·licituds RGPD properes al termini, comptes amb el doble factor pendent. Res del que ja és al menú.
 
@@ -655,6 +655,8 @@ Configuració (5)        Ajustos · Textos legals · Tipus de soci i llicència 
 
 Resultat per perfil (entrades sense «Inici», abans → després de la fase B): Admin. 51 → 40; Tres. 29 → 23; Pres. 22 → 18; Secr. 15 → 11; Resp. cursos 12 → 10; Resp. web 7 → 6. Després d'aquest càlcul, l'ENC-002 (#895) hi afegeix **«Devolucions»** a Cobraments, just darrere de «Pagaments» (és una pantalla a part, no una pestanya: les pestanyes de «Remeses i retornats» són retorns del banc, no devolucions als pagadors). Només la veu qui té B5 (avui, el tresorer): +1 a les entrades del tresorer (23 → 24); la resta de perfils no canvia.
 
+**El que s'ha construït a «Despeses i ajuts» i «Material»** (P-1126 A i P-1127 B, 22/12/2026) no és el que dibuixa aquest bloc: les entrades afegides després del mapa (ENC-009, ENC-022) es queden al menú, i només passen a pestanyes «Despeses» [Llistat | Nova | Sense factura] i «Tarifes i plantilles» [Cost d'ús | Centres i tarifes | Material típic].
+
 ### 7.3 Menú del soci: abans i després
 
 **Abans:**
@@ -718,6 +720,8 @@ El propietari va dir que sí el 19/12/2026 (P-1120 A i P-1121 A): les entrades g
 | 1 | Persones | «Altes i sol·licituds» (Altes · Canvis i baixes · Alta presencial); «Llicències» (Llistat · Per confirmar · Registres de la fitxa) | T-DX-331 |
 | 2 | Cobraments | «Remeses i retornats» (Remeses · Retornats); «Mandats i campanya» (Mètodes i mandats · Campanya de mandats). «Pagaments» (Llistat · Per revisar) no passa a pestanyes: «Per revisar» és una zona del mateix llistat, no una pantalla | T-DX-332 |
 | 3 | Web pública | «Pàgines i destacades» (Pàgines · Activitats destacades); «Ajuda de la web» (Preguntes freqüents · Tutorials); «Contacte» (Missatges · Motius) | T-DX-333 |
+| 4 | Despeses i ajuts (P-1126 A, 22/12/2026) | «Despeses» (Llistat · Nova · Sense factura), amb el botó «Despesa nova» sota la tira per a qui en pot crear | T-DX-341 |
+| 5 | Material (P-1127 B, 22/12/2026) | «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic). Inventari, Material dels participants, Revisions i Informes es queden com a entrades | T-DX-342 |
 | C | Inici d'administració | Cua de feina: secretaria i tresorer (T-DX-334); president, parcial (T-DX-335); després la resta de perfils, un a un | T-DX-334 (secretaria, tresorer i els comptadors de pagaments de l'administrador); T-DX-335 (president: altes i canvis, encara amb targetes); T-DX-337 (secretaria: homologacions pendents, comptador d'ENC-014); T-DX-338 (tresorer: socis impagats, línies sense conciliar i remeses per enviar, comptadors d'ENC-014); la web espera una xifra que sigui feina (pàgines a revisió, quan la llista les mostri); la resta, pendent |
 
 ### 8.2 PR de la part visual del document del propietari (punt 3 de les respostes)

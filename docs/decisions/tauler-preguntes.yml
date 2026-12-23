@@ -1793,26 +1793,6 @@ noves:
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
     data: 2026-12-18
-  P-1126:
-    opcions:
-      A: "Sí: «Despeses» passa a ser una sola entrada amb pestanyes Llistat · Nova · Sense factura (el grup baixa d'11 a 9 entrades; de 10 a 8 amb la facturació apagada), sense canviar cap permís."
-      B: "Només «Despesa nova» passa a ser un botó dins del llistat «Despeses»; «Despeses sense factura» es queda com a entrada."
-      C: "Es queda com està (11 entrades; 10 amb la facturació apagada)."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Són tres vistes d'una mateixa feina (mirar, afegir i completar despeses) i és el mateix criteri que ja s'ha aplicat a Persones, Cobraments i Web: menys entrades al menú i la feina en un sol lloc. Es pot desfer, perquè només és navegació.
-    data: 2026-12-21
-  P-1127:
-    opcions:
-      A: "Sí, dues entrades amb pestanyes: «Inventari i revisions» (Inventari · Revisions) i «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); el grup baixa de 7 a 4, sense canviar cap permís."
-      B: "Només «Tarifes i plantilles» (Cost d'ús · Centres i tarifes · Material típic); la resta es queda com està (el grup baixa de 7 a 5 entrades)."
-      C: "Es queda com està (7 entrades)."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      Les tres entrades de preus i plantilles són configuració del mòdul, es fan servir poc i l'instructor no les veu: juntes en una sola entrada deixen a la vista la feina del dia (inventari, participants, revisions i informes). Ajuntar també «Inventari» i «Revisions» amagaria les revisions, que són feina amb dates. Es pot desfer, perquè només és navegació.
-    data: 2026-12-21
   P-1130:
     opcions:
       A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
@@ -1946,6 +1926,73 @@ noves:
       B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
       adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
     data: 2026-12-22
+  P-1072:
+    opcions:
+      A: "Res: el cost previst queda com es va calcular en crear l'activitat, i qui el pot editar el corregeix a mà (el que hi ha construït)."
+      B: "Es torna a calcular sol cada vegada que canvia la llista, si ningú no l'ha canviat a mà. Queda al registre."
+      C: "Com A, i la fitxa de l'activitat avisa que el material ha canviat i porta un botó per tornar-lo a calcular."
+      D: "Una altra opció."
+    recomanada: C
+    perque: >-
+      El previst entra al marge: B el canviaria sense que ningú ho decidís. C ho deixa a qui ja el pot editar i evita
+      que quedi vell sense que ningú ho sàpiga.
+    data: 2026-12-22
+  P-1073:
+    opcions:
+      A: "Qui escriu el butlletí marca, abans d'enviar-lo, a quines preferències arriba. Qui no n'ha triat cap el rep sempre."
+      B: "La plataforma ho aplica sola: «només sortides» rep els butlletins d'activitats, i «un resum al mes», com a màxim un cada mes."
+      C: "Es treuen les alternatives de la pàgina de baixa fins que el club les necessiti: o reps el butlletí o te'n dones de baixa."
+      D: "Es deixa com ara: la preferència s'apunta i surt al fitxer de subscriptors, però tothom rep tots els butlletins."
+    recomanada: A
+    perque: >-
+      La llista d'alternatives és un text que el club pot canviar, i la plataforma no pot saber què vol dir cada una:
+      A respecta el que la persona ha triat amb qualsevol llista. Amb D, la pàgina promet una cosa que no es fa.
+    data: 2026-12-22
+  P-1074:
+    opcions:
+      A: "Es destrueix el PDF i es conserva la factura al registre: número, imports i dates, sense cap dada personal."
+      B: "El PDF es guarda per sempre, sense que ningú el pugui obrir (el que passa ara)."
+      C: "El PDF es guarda uns anys més que la resta, amb un termini propi, i després es destrueix."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      La llei demana guardar la factura 6 anys. Després, el club ja no té cap motiu per conservar el nom i el document
+      de qui ha demanat que l'esborrin. Destruir-lo no es pot desfer, i per això espera la teva resposta.
+    data: 2026-12-22
+  P-1075:
+    opcions:
+      A: "Sis anys després de l'última despesa o factura, el nom i el NIF de tot proveïdor o client que sigui una persona passen a ser una referència."
+      B: "Només els de qui ho ha demanat: es busquen pel NIF quan venç el termini. Caldria guardar, xifrada, la identitat de més persones que ara."
+      C: "Ho fa el tresorer a mà, si la persona ho demana."
+      D: "No es toquen mai (el que passa ara)."
+    recomanada: A
+    perque: >-
+      No cal guardar cap dada més ni endevinar si un proveïdor i un soci són la mateixa persona, i val igual per a
+      tothom, hagi demanat o no que l'esborrin. Amb D, el club es queda noms i NIF que la llei ja no li demana.
+    data: 2026-12-22
+  P-1076:
+    opcions:
+      A: "La casella també atura el butlletí, com si la persona se n'hagués donat de baixa."
+      B: "El butlletí continua, i la casella ho diu: «Si reps el butlletí, continuarà arribant fins que te'n donis de baixa»."
+      C: "En marcar-la, la pantalla pregunta si també es vol deixar de rebre el butlletí."
+      D: "Es deixa com ara: el butlletí continua arribant i la casella no en diu res."
+    recomanada: A
+    perque: >-
+      El butlletí parla sobretot d'activitats: qui marca la casella espera no rebre'l més. Si algú el vol tornar a rebre,
+      s'hi subscriu amb un clic des del seu compte; enviar-lo a qui ha dit que no és pitjor.
+    data: 2026-12-22
+  P-1077:
+    opcions:
+      A: "Sis anys des que el mandat deixa de valer, com la resta de registres econòmics. Després es destrueixen l'IBAN i el nom del titular; la referència i les dates es queden."
+      B: "L'IBAN, 14 mesos (els 13 per reclamar un rebut i un de marge); el nom del titular, sis anys."
+      C: "Tots dos, 14 mesos."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Segueix el termini que ja vas aprovar per als registres econòmics i no demana cap ajust nou. Amb B i C el club
+      guarda menys temps un compte bancari, però pot quedar-se sense la prova del mandat si algú reclama més tard. Cal
+      confirmar-ho amb el banc [A verificar].
+    data: 2026-12-22
   P-1053:
     opcions:
       A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."
@@ -1997,4 +2044,26 @@ noves:
     recomanada: A
     perque: >-
       La junta els necessita per revisar la justificació d'un ajut. La resta de factures i comprovants poden portar dades bancàries i no calen per justificar cap ajut.
+    data: 2026-12-22
+
+  P-1084:
+    opcions:
+      A: "Sí, però confirmant-ho a posta: la pantalla avisa i queda al registre, com és ara."
+      B: "No: sense cap despesa, el paquet no es pot generar ni enviar."
+      C: "Es pot generar per mirar-lo, però no enviar."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Evita que passi per error i no tanca la porta a un ajut que es justifiqui fora de la plataforma. Si no és mai el cas del club, B és més segura.
+    data: 2026-12-22
+
+  P-1085:
+    opcions:
+      A: "No es demana a les inscripcions noves, i la fitxa del tipus diu qui encara l'espera, com és ara. El cost previst no canvia fins que es tregui de «Material típic»."
+      B: "No es demana, i tampoc no compta al cost previst."
+      C: "Es continua demanant fins que algú el tregui de «Material típic»."
+      D: "No es pot desactivar mentre surti en una activitat per fer."
+    recomanada: A
+    perque: >-
+      Ningú no demana un material que després no se li podrà assignar, i cap import no canvia sense que algú ho decideixi.
     data: 2026-12-22

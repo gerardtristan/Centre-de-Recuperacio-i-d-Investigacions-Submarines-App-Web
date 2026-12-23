@@ -15,7 +15,7 @@ from apps.core import audit, business_settings, mail, notices
 from apps.core.permissions import accounts_with_perm, has_perm
 
 from .access import REVIEWS, require
-from .inventory import S, _set_status
+from .inventory import S, _set_status, lock_item
 from .models import EquipmentItem, EquipmentReview
 
 NOTICE_DAYS = "equipment.review_notice_days"  # VC-29
@@ -35,7 +35,7 @@ def _date(value, label):
 def schedule_review(item, *, kind, due_on, by, provider="", notes="") -> EquipmentReview:
     """Una revisió prevista d'una peça que no és de baixa; com a màxim una d'oberta per peça."""
     require(by, REVIEWS)
-    item = EquipmentItem.objects.select_for_update().get(pk=item.pk)
+    item = lock_item(item.pk)
     if item.status == S.RETIRED:
         raise ValidationError(_("Una peça donada de baixa no es revisa."))
     if kind not in EquipmentReview.Kind.values:
