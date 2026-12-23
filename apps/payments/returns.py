@@ -234,10 +234,11 @@ def unresolved_returns(charge_ids) -> tuple[set[int], set[int]]:
     """Per als candidats a «impagat» del 01 (T-M01-18d; 085, J-4): els càrrecs el darrer rebut
     dels quals és retornat i, d'aquests, els que tenen confirmat un reintent a la remesa
     següent (el darrer `confirm`; la decisió només queda al registre d'activitat). Un rebut nou
-    del reintent ja no és retornat: el resol."""
+    del reintent ja no és retornat: el resol, si no és d'una remesa anul·lada («exclòs»)."""
     latest = {}
     for pk, status, charge_id in (
         DirectDebitItem.objects.filter(attempt__charge_id__in=charge_ids)
+        .exclude(status=DirectDebitItem.Status.EXCLUDED)
         .order_by("pk")
         .values_list("pk", "status", "attempt__charge_id")
     ):

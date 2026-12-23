@@ -11,6 +11,8 @@ P-M05b-E, passos 1 a 3; RN-M05b-10 i 11; CA-M05b-12, 13 i 16).
 - Marcar-la enviada (pas 6) i, quan arriba l'abonament, liquidar-la (pas 8; RN-M05b-13, RN-T24,
   CA-M05b-17 i CA-T16.1): cada càrrec «pagat» per domiciliació, l'ingrés al trànsit «Remeses
   SEPA», el rebut al soci i la liquidació a la 04, conciliada amb la línia del banc.
+- Anul·lar-la amb motiu mentre el banc no l'hagi abonat (`cancel_remittance`, L-M05b-04): els
+  intents queden «fallit» i les quotes es poden tornar a pagar o entrar en una remesa nova.
 - Cap IBAN: la previsualització i el registre només porten la referència del mandat, i l'avís,
   l'IBAN emmascarat (P-121). Cap cobrament real: el fitxer pain.008 és de la T-M05b-10.
 """
@@ -19,6 +21,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
@@ -64,6 +67,9 @@ EXHAUSTED = _("Intents esgotats")
 CREDITOR_CHANGED = _("Mandat signat amb un altre identificador de creditor")
 
 
+NOT_COLLECTED_REQUIRED = _("Cal comprovar al banc que no ha abonat cap part de la remesa.")
+
+
 class PrenotificationTooLate(Exception):
     """RN-M05b-11: la data de cobrament no deixa temps per a l'avís previ."""
 
@@ -75,6 +81,10 @@ class EmptyRemittance(Exception):
 class WrongStatus(Exception):
     """La remesa no és a l'estat que demana el pas (avisada per enviar-la, enviada per
     liquidar-la), o el fitxer no s'ha descarregat o esborrat."""
+
+
+class CancelRejected(ValidationError):
+    """La remesa no es pot anul·lar; el missatge diu per què."""
 
 
 @dataclass
@@ -116,11 +126,12 @@ def preview(collection_date: date) -> Preview:
             charge__in=[fee.charge_id for fee in fees], status__in=IN_FLIGHT
         ).values_list("charge_id", flat=True)
     )
-    # RN-M05b-15 i 30: cap càrrec rep més rebuts dels permesos (els anteriors són retornats).
+    # RN-M05b-15 i 30: cap càrrec rep més rebuts dels permesos (els anteriors són retornats; els
+    # d'una remesa anul·lada, «exclòs», no s'han cobrat mai i no compten).
     tries = Counter(
-        DirectDebitItem.objects.filter(
-            attempt__charge__in=[fee.charge_id for fee in fees]
-        ).values_list("attempt__charge_id", flat=True)
+        DirectDebitItem.objects.filter(attempt__charge__in=[fee.charge_id for fee in fees])
+        .exclude(status=DirectDebitItem.Status.EXCLUDED)
+        .values_list("attempt__charge_id", flat=True)
     )
     limit = max_attempts()
     creditor = creditor_identifier()  # buit: el fitxer no surt (`NotConfigured`)
@@ -183,7 +194,11 @@ def build_remittance(period: str, collection_date: date, actor) -> DirectDebitRe
             started_by=actor,
         )
         attempts.transition(attempt, PaymentAttempt.Status.SENT_TO_BANK, by=actor)
-        previous = DirectDebitItem.objects.filter(attempt__charge=fee.charge).count()
+        previous = (
+            DirectDebitItem.objects.filter(attempt__charge=fee.charge)
+            .exclude(status=DirectDebitItem.Status.EXCLUDED)
+            .count()
+        )
         DirectDebitItem.objects.create(
             remittance=remittance,
             attempt=attempt,
@@ -217,6 +232,8 @@ def send_prenotifications(remittance: DirectDebitRemittance) -> list[DirectDebit
     Torna els rebuts sense avís (sense adreça o persona anonimitzada) perquè el tresorer avisi
     per una altra via ([P-232](docs/decisions/pendents.md)); es pot tornar a cridar."""
     remittance = DirectDebitRemittance.objects.select_for_update().get(pk=remittance.pk)
+    if remittance.status == DirectDebitRemittance.Status.CANCELLED:
+        raise WrongStatus(remittance.status)
     items = remittance.items.filter(prenotified_at__isnull=True).select_related(
         "attempt__charge__person", "mandate__bank_account"
     )
@@ -290,6 +307,73 @@ def candidate_lines(remittance: DirectDebitRemittance, fees_cents: int = 0):
         .exclude(pk__in=closed.values("statement_line"))
         .order_by("value_date", "pk")
     )
+
+
+def cancel_problem(remittance: DirectDebitRemittance) -> str:
+    """Per què la remesa no es pot anul·lar, o "" si es pot."""
+    if remittance.status == DirectDebitRemittance.Status.CANCELLED:
+        return _("Aquesta remesa ja està anul·lada.")
+    if (
+        remittance.status == DirectDebitRemittance.Status.SETTLED
+        or remittance.items.exclude(status=DirectDebitItem.Status.INCLUDED).exists()
+    ):
+        return _(
+            "El banc ja ha abonat aquesta remesa: no es pot anul·lar. Cada rebut es corregeix amb "
+            "un retorn o una devolució."
+        )
+    if candidate_lines(remittance).exists():
+        return _(
+            "L'extracte té una línia oberta amb l'import d'aquesta remesa: potser és l'abonament. "
+            "Casa-la amb la remesa o, si és una altra cosa, casa-la o exclou-la a la conciliació "
+            "abans d'anul·lar la remesa."
+        )
+    return ""
+
+
+@transaction.atomic
+def cancel_remittance(
+    remittance: DirectDebitRemittance, *, reason: str, not_collected: bool = False, by
+) -> DirectDebitRemittance:
+    """L-M05b-04 (ENC-081): una remesa creada per error, o rebutjada sencera pel banc, amb motiu
+    i tot o res. Cada intent queda «fallit» i cada rebut, «exclòs»; els càrrecs continuen
+    pendents. No mou cap diner ni avisa ningú: el fitxer que ja és al banc s'anul·la allà, i la
+    remesa nova torna a enviar l'avís previ. El pany de la remesa és el de `settle_remittance`:
+    anul·lar-la i casar-la alhora no poden sortir bé totes dues.
+
+    `not_collected`: el tresorer ha mirat al banc que no n'ha abonat cap part. Es demana sempre
+    que n'hi ha fitxer: un abonament amb una comissió descomptada o sense els retornats immediats
+    (L-M05b-05) no té l'import de la remesa, i la plataforma no el pot reconèixer sola."""
+    if not has_perm(by, MANAGE, write=True):  # B3, com crear-la
+        raise Http404
+    reason = (reason or "").strip()
+    if not reason:
+        raise CancelRejected(_("Cal un motiu per anul·lar la remesa."))
+    remittance = DirectDebitRemittance.objects.select_for_update().get(pk=remittance.pk)
+    if problem := cancel_problem(remittance):
+        raise CancelRejected(problem)
+    if remittance.file_hash and not not_collected:
+        raise CancelRejected(NOT_COLLECTED_REQUIRED)
+    for item in remittance.items.select_related("attempt").order_by("pk"):
+        attempts.transition(item.attempt, PaymentAttempt.Status.FAILED, by=by, reason=reason)
+        item.status = DirectDebitItem.Status.EXCLUDED
+        item.save(update_fields=["status"])
+    old, remittance.status = remittance.status, DirectDebitRemittance.Status.CANCELLED
+    remittance.save(update_fields=["status"])
+    audit.record(
+        "payments.remittance.cancelled",
+        actor=by,
+        target=remittance,
+        field="status",
+        old=old,
+        new=remittance.status,
+        reason=reason,
+        details={
+            "items": remittance.item_count,
+            "sha256": remittance.file_hash,
+            "not_collected_checked": not_collected,
+        },
+    )
+    return remittance
 
 
 @requires_charges("settle_remittance")  # CA-M05b-17: amb el nivell 1, res no es liquida

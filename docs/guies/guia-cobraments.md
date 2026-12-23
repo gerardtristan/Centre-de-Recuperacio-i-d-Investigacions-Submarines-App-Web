@@ -33,7 +33,16 @@ Al detall de la remesa, prem **Descarrega el fitxer pain.008**. El fitxer es gen
 **El fitxer porta els IBAN sencers.** Puja'l a la banca en línia i esborra'l del dispositiu el mateix dia, sense enviar-lo per correu ni deixar-lo en carpetes sincronitzades (decisió [044](../decisions/044-domiciliacio-sepa-iban-i-mandat-xifrats.md)). Cada descàrrega queda al registre amb l'empremta del fitxer. La versió del fitxer que demana el banc s'ha de verificar [A verificar: P-233].
 
 ## 5. Marcar la remesa com a enviada i casar l'abonament del banc
-Encara no es pot fer des de la plataforma [pendent: T-M05b-11]. Quan hi sigui, marcar-la com a enviada demanarà confirmar que has esborrat el fitxer, i l'abonament del banc es casarà a la conciliació com una liquidació ([P-M05b-E, passos 6 a 8](../planning.md#M05b-5-processos)).
+Al detall de la remesa ([P-M05b-E, passos 6 a 8](../planning.md#M05b-5-processos)):
+1. Quan hagis pujat el fitxer al banc, marca **He esborrat el fitxer del dispositiu** i prem **Marca com a enviada al banc**.
+2. Quan l'abonament sigui a l'extracte importat, escriu la **Comissió del banc** si n'ha descomptat cap i prem **Cerca l'abonament**. Tria la línia amb **Casa aquesta línia…** i prem **Sí, casa l'abonament**. Totes les quotes passen a pagades i cada soci rep el rebut. No es pot desfer.
+
+### Anul·lar una remesa
+Si l'has creat per error, o si el banc l'ha rebutjada sencera, prem **Anul·la la remesa…** al detall, escriu el motiu i prem **Sí, anul·la la remesa**. Les quotes queden pendents: es poden tornar a pagar o entrar en una remesa nova. No es pot desfer.
+- **Si el banc n'ha abonat una part, encara que sigui menys del total, no l'anul·lis:** hi hauria socis que pagarien dues vegades. Si ja has descarregat el fitxer, cal marcar **He comprovat al banc que no n'ha abonat cap part**, i queda al registre.
+- **Si el fitxer ja és al banc, anul·la'l primer allà.** Des de la plataforma no s'atura cap cobrament.
+- Els socis avisats no reben cap correu de l'anul·lació. Si la quota entra en una remesa nova, reben un altre avís amb la data nova.
+- No es pot anul·lar una remesa que el banc ja ha abonat, ni si l'extracte té una línia oberta amb el mateix import: primer casa-la o exclou-la.
 
 ## 6. Rebuts retornats
 Pantalla **Retornats** (menú **Cobraments › Remeses i retornats**, pestanya **Retornats**; adreça `pagaments/retornats/` de l'administració) ([P-M05b-F](../planning.md#M05b-5-processos), [regles](../planning.md#M05b-7-regles)). Hi tens dues maneres de registrar els rebuts que el banc ha tornat:

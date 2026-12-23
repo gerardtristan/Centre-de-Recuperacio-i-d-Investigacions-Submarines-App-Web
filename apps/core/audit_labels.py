@@ -181,6 +181,7 @@ ACTION_LABELS = {
     "payments.receipt_cancelled": _("Rebut anul·lat"),
     "payments.refund_discarded": _("Devolució descartada"),
     "payments.refunded": _("Devolució feta"),
+    "payments.remittance.cancelled": _("Remesa anul·lada"),
     "payments.remittance.created": _("Remesa creada"),
     "payments.remittance.file_generated": _("Fitxer d'una remesa generat"),
     "payments.remittance.prenotified": _("Avís previ d'una remesa enviat"),

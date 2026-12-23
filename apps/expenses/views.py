@@ -427,6 +427,12 @@ def list_view(request):
     return render(request, "expenses/list.html", context)
 
 
+def not_future(value):
+    """Com un traspàs o un arqueig (P-224): una data mal escrita aniria a un altre període."""
+    if value > timezone.localdate():
+        raise ValidationError(_("Aquesta data no pot ser futura."))
+
+
 class PayForm(forms.Form):
     account = forms.ModelChoiceField(
         TreasuryAccount.objects.filter(
@@ -437,6 +443,7 @@ class PayForm(forms.Form):
     )
     value_date = forms.DateField(
         label=gettext_lazy("Data de valor"),
+        validators=[not_future],
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )
 
@@ -452,6 +459,7 @@ class AnnulForm(forms.Form):
     value_date = forms.DateField(
         label=gettext_lazy("Data del contramoviment"),
         required=False,
+        validators=[not_future],
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         help_text=gettext_lazy("Si la deixes buida, avui. No pot ser d'un període tancat."),
     )

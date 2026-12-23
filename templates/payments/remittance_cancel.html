@@ -1,0 +1,42 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# ENC-081 (L-M05b-04): anul·lar una remesa creada per error o rebutjada sencera pel banc. Seguretat i privacitat, al servidor: B3 amb edició (sense, «no trobat»), el mateix permís que la crea; motiu obligatori i, si n'hi ha fitxer, la casella d'haver comprovat al banc que no n'ha abonat cap part (queda al registre); POST amb CSRF; el servei bloqueja la remesa i la rebutja si el banc ja l'ha abonat, si l'extracte té una línia que ho podria ser o si ja està anul·lada. No mou cap diner ni avisa ningú. Cap nom ni IBAN a la pantalla. #}
+{% block title %}{% translate "Anul·la la remesa" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:payments_remittance' remittance.pk %}">{% blocktranslate with period=remittance.period %}Remesa {{ period }}{% endblocktranslate %}</a></p>
+    <h1>{% translate "Anul·la la remesa" %}</h1>
+  </header>
+  <div class="amb-columna-lateral lateral-formulari">
+    {% if not problem %}{% include "_errata.html" %}{% endif %}
+    <div class="columna-principal">
+    <section class="targeta" aria-label="{% translate 'La remesa' %}">
+      <dl class="dades-soci">
+        <div><dt>{% translate "Període" %}</dt><dd>{{ remittance.period }}</dd></div>
+        <div><dt>{% translate "Estat" %}</dt><dd>{% include "payments/_remittance_status.html" %}</dd></div>
+        <div><dt>{% translate "Data de cobrament" %}</dt><dd><time datetime="{{ remittance.collection_date|date:'Y-m-d' }}">{{ remittance.collection_date|date:"d/m/Y" }}</time></dd></div>
+        <div><dt>{% translate "Rebuts" %}</dt><dd>{{ remittance.item_count }}</dd></div>
+        <div><dt>{% translate "Import total" %}</dt><dd><span class="import">{{ remittance.total_cents|euros }}</span></dd></div>
+      </dl>
+    </section>
+    {% if problem %}
+      <div class="avis avis-avis" role="alert">{{ problem }}</div>
+      <div class="accions"><a class="boto" href="{% url 'administration:payments_remittance' remittance.pk %}">{% translate "Torna a la remesa" %}</a></div>
+    {% else %}
+    <form class="targeta formulari" method="post" action="{% url 'administration:payments_remittance_cancel' remittance.pk %}" novalidate>
+      {% csrf_token %}
+      <p>{% translate "Anul·la-la si s'ha creat per error o si el banc l'ha rebutjada sencera. No es pot desfer. Les quotes queden pendents: es poden tornar a pagar o entrar en una remesa nova." %}</p>
+      <div class="avis avis-avis"><strong>{% translate "Primer, mira el compte del banc" %}</strong>{% translate "Si el banc n'ha abonat una part, encara que sigui menys del total, no l'anul·lis: hi hauria socis que pagarien dues vegades." %}{% if remittance.file_hash %} {% translate "I si el fitxer ja és al banc, anul·la'l primer allà: des d'aquí no s'atura cap cobrament." %}{% endif %}</div>
+      {% if notified %}
+        <p>{% blocktranslate count total=notified %}{{ total }} soci ja ha rebut l'avís del cobrament i no rebrà cap correu de l'anul·lació. Si la quota entra en una remesa nova, rebrà un altre avís amb la data nova.{% plural %}{{ total }} socis ja han rebut l'avís del cobrament i no rebran cap correu de l'anul·lació. Si la quota entra en una remesa nova, rebran un altre avís amb la data nova.{% endblocktranslate %}</p>
+      {% endif %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions">
+        <button class="boto boto-perill" type="submit">{% translate "Sí, anul·la la remesa" %}</button>
+        <a class="boto" href="{% url 'administration:payments_remittance' remittance.pk %}">{% translate "Torna a la remesa" %}</a>
+      </div>
+    </form>
+    {% endif %}
+    </div>
+  </div>
+{% endblock %}

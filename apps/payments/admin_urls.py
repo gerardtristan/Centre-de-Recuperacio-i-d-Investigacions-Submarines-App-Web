@@ -78,6 +78,11 @@ urlpatterns = [
         name="payments_remittance_sent",
     ),
     path(
+        "pagaments/remeses/<int:remittance_id>/anulla/",
+        remittance_views.remittance_cancel_view,
+        name="payments_remittance_cancel",
+    ),
+    path(
         "pagaments/remeses/<int:remittance_id>/abonament/",
         remittance_views.remittance_settle_view,
         name="payments_remittance_settle",
