@@ -496,6 +496,8 @@ MAP = {
         "apps/expenses/catalogues.py",
         "apps/expenses/admin_urls.py",
         "templates/expenses/*",
+        "apps/invoicing/admin_views.py",  # factures: manual, rectificatives i fallides
+        "templates/invoicing/*",
     ),
     "test_despesa_mobil.py": (
         "apps/expenses/views.py",

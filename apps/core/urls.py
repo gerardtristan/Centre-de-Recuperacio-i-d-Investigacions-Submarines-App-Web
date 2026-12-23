@@ -25,6 +25,7 @@ urlpatterns = [
     # ENC-004: la safata d'avisos del compte personal (la de l'administració, a admin_urls).
     path("avisos/", notices.notices_view, name="notices"),
     path("avisos/<int:pk>/llegit/", notices.notice_read_view, name="notice_read"),
+    path("avisos/llegits/", notices.notices_read_all_view, name="notices_read_all"),
 ]
 
 # Emmagatzematge local que imita Scaleway: només fora de producció (decisió 010).

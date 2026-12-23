@@ -4,7 +4,11 @@ Apagades amb la facturació: mentre `billing.enabled_charge_kinds` és buit (P-0
 pantalla només en diu l'avís i el POST respon «no trobat». Els serveis (`issue_manual` i
 `issue_rectification`) tornen a comprovar el permís, l'interruptor (la manual) i els imports. El
 PDF d'una factura manual no s'obre des d'aquí: qui l'obre és la P-592. A la llista de devolucions,
-cap nom: el número de la factura, la data i l'import. Sense MG9, «no trobat»."""
+cap nom: el número de la factura, la data i l'import. Sense MG9, «no trobat».
+
+«Factures fallides» (ENC-051; P-1086 A, decisió 130) funciona també amb la facturació apagada: és
+llavors quan una fallida es queda sense sortida. Tampoc no hi surt cap nom de persona: el número
+intern és el que diu l'esborrat (`privacy.blockers`) i la llista de control d'un període."""
 
 from uuid import uuid4
 
@@ -138,3 +142,36 @@ def rectifications_view(request):
     rows = [{"refund": r, "number": n, "amount": euros(r.amount_cents)}
             for r, n in (_pending_refunds() if enabled else [])]  # fmt: skip
     return render(request, "invoicing/rectifications.html", {"enabled": enabled, "rows": rows})
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def failed_view(request):
+    """Les factures fallides, i tancar-ne una com a «no s'emetrà», amb motiu; després, les que ja
+    s'han tancat."""
+    require_perm(request, services.ISSUE, write=True)
+    if request.method == "POST":
+        pk = request.POST.get("factura", "")
+        invoice = get_object_or_404(Invoice, pk=int(pk) if pk.isdecimal() else 0)
+        try:
+            services.abandon(invoice, reason=request.POST.get("motiu", ""), by=request.user)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(
+                request, _("La factura núm. intern %(pk)s no s'emetrà.") % {"pk": invoice.pk}
+            )
+        return _done("administration:invoice_failed")
+    S = Invoice.Status
+    invoices = Invoice.objects.filter(status__in=[S.FAILED, S.ABANDONED])
+    rows = [
+        {
+            "invoice": invoice,
+            "concept": ", ".join(line.description for line in invoice.lines.all()),
+            "amount": euros(invoice.total_cents),
+            "failed": invoice.status == S.FAILED,
+        }
+        for invoice in invoices.order_by("-status", "pk").prefetch_related("lines")  # fallides, 1r
+    ]
+    enabled = bool(services.enabled_kinds())
+    return render(request, "invoicing/failed.html", {"enabled": enabled, "rows": rows})

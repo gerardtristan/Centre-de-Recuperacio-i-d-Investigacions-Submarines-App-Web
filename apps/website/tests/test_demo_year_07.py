@@ -13,16 +13,18 @@ from apps.core import business_settings, demo_year
 from apps.core.models import AuditEntry, Notice, Person
 from apps.members import demo_year as members_year
 from apps.treasury import demo_year as treasury_year
-from apps.website import contact, initial_pages, newsletter
+from apps.website import contact, demo_data, initial_pages, newsletter
 from apps.website import demo_year as website_year
 from apps.website.models import (
     ContactMessage,
+    MediaAsset,
     NewsItem,
     Newsletter,
     NewsletterDelivery,
     NewsletterSubscription,
     Page,
 )
+from apps.website.render import IMAGES
 
 pytestmark = pytest.mark.django_db
 TODAY = datetime.date(2026, 12, 22)
@@ -61,6 +63,10 @@ def test_la_web_surt_publicada_amb_butlleti_i_contacte(year):
     assert set(published) == {page["slug"] for page in initial}
     assert business_settings.get(newsletter.ENABLED)
     assert business_settings.get(contact.ENABLED)
+    assert business_settings.get(IMAGES)  # P-1130 B: només les del repositori
+    index = (demo_data.PHOTOS / "fotos.yml").read_text(encoding="utf-8")
+    photos = {entry["alt"][:300] for entry in demo_data._entries(index)}
+    assert set(MediaAsset.objects.values_list("alt_text", flat=True)) == photos
 
 
 def test_les_noticies_tenen_l_estat_la_imatge_i_la_data_del_document(year):

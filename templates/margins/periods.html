@@ -64,6 +64,8 @@
     {% endif %}
   </section>
 
+  {% if can_invoice %}<p class="enllacos"><a href="{% url 'administration:invoice_failed' %}">{% translate "Factures fallides" %}</a></p>{% endif %}
+
   {% if reopen_form %}
     <section class="targeta" aria-labelledby="titol-reobrir">
       <h2 id="titol-reobrir">{% blocktranslate with start=last_closed.starts_on|date:"d/m/Y" end=last_closed.ends_on|date:"d/m/Y" %}Reobrir el període del {{ start }} al {{ end }}{% endblocktranslate %}</h2>
