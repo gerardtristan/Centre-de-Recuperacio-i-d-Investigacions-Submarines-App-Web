@@ -96,8 +96,9 @@ def uncollectable(charge_ids) -> dict:
     """{càrrec: motiu} dels que cap cobrament automàtic no ha de tocar, perquè potser ja s'han
     pagat: amb un intent que encara els pot cobrar o «a revisar» (P-392, RN-M05b-31), o amb una
     transferència que l'extracte proposa i ningú no ha confirmat. La regla única de la remesa, la
-    targeta guardada i el seu avís previ. El que el soci pot pagar des de la pantalla és a part
-    (`checkout`, P-982)."""
+    targeta guardada i el seu avís previ. Llegeix les propostes desades: qui la crida les posa al
+    dia abans de bloquejar cap càrrec (`reconciliation.refresh`). El que el soci pot pagar des de
+    la pantalla és a part (`checkout`, P-982)."""
     from apps.treasury import reconciliation  # la 04 importa el 05b
 
     found = PaymentAttempt.objects.filter(charge__in=charge_ids, status__in=MAY_BE_CHARGED)

@@ -505,6 +505,9 @@ def match(line, charge_ids, *, reason: str, by) -> Reconciliation:
     if not reason:
         raise ReconciliationRejected(_("Per casar una línia a mà cal escriure'n el motiu."))
     refresh()  # també agafa el pany
+    # Primer sense bloquejar res, com `confirm`: qui casa una remesa té els càrrecs i espera el
+    # pany de `refresh`.
+    _matchable(line, charge_ids, lock=False)
     state, matched = _matchable(line, charge_ids, lock=True)
     return _reconcile(state, matched, by=by, manual=True, reason=reason)
 

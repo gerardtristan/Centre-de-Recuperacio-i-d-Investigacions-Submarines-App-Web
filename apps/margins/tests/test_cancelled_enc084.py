@@ -156,7 +156,7 @@ def test_the_period_checklist_asks_to_close_a_cancelled_activity_with_costs(mana
     allocation.allocate(centre_invoice(treasurer), [activity], "equal", by=treasurer)
     assert period_closing.checklist(june) == [{
         "key": f"activity:{activity.pk}",
-        "label": "Activitat cancel·lada amb despeses, sense tancar: Sortida amb vent.",
+        "label": "Activitat cancel·lada amb despeses o ingressos, sense tancar: Sortida amb vent.",
     }]  # fmt: skip
     closing.close_activity(activity, by=treasurer)
     assert period_closing.checklist(june) == []
