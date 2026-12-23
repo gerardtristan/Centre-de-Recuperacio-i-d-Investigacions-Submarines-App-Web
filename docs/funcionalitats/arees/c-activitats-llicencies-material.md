@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 35bdab29 (23/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` fcb798a9 (23/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 
@@ -11,21 +11,21 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC6, veure i editar).
 - **On:** Activitats → Catàleg de cursos (`/gestio/activitats/cataleg/`, fitxa nova `/gestio/activitats/cataleg/nova/`, fitxa `/gestio/activitats/cataleg/<id>/`)
-- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Res no s'esborra: s'activa o es desactiva. El nivell oficial que dona el curs existeix a les dades, però cap pantalla no el pot posar, i sense no hi ha cap tramitació de primera estrella (C-47; [MAN-57](../mancances.md#important)).
+- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Res no s'esborra: s'activa o es desactiva. Des de la #1003 (ENC-047) s'hi tria també el «Nivell oficial que es tramita»: quan s'emet el certificat d'un apte (C-41), s'obre la tramitació de primera estrella (C-47), també als cursos ja creats de la fitxa; amb «Cap», no es tramita res. Només s'hi trien nivells actius de l'agència de destinació; el que la fitxa ja tenia s'hi queda encara que es desactivi. D'inici no hi ha cap nivell: primer s'han de crear a C-03 amb aquella agència. Quins cursos en porten [A verificar: responsable de cursos i sortides].
 - **Estats:** fitxa activa ↔ desactivada.
-- **Ajustos i interruptors:** `activities.default_requirements_mode` (mode de requisits general, «avís» d'inici; la pantalla en mostra el valor i l'enllaç a l'ajust).
+- **Ajustos i interruptors:** `activities.default_requirements_mode` (mode de requisits general, «avís» d'inici; la pantalla en mostra el valor i l'enllaç a l'ajust); `activities.homologation_target_agency` (FECDAS: de quina agència són els nivells oficials).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.catalogue.entry_created`, `activities.catalogue.entry_updated`, `activities.catalogue.active_changed`.
 - **Estat:** funciona.
-- **Depèn de:** C-03 (nivells).
-- **Alimenta:** C-02; C-09; C-24 (requisits copiats); C-39 (preu de reforç); C-41; C-47 (nivell oficial, que avui no es pot posar: MAN-57); C-80.
+- **Depèn de:** C-03 (nivells i agències).
+- **Alimenta:** C-02; C-09; C-24 (requisits copiats); C-39 (preu de reforç); C-41; C-47 (nivell oficial); C-80.
 
 <a id="c-02"></a>
 ### C-02 · Preus de les fitxes del catàleg (i «inclou la primera llicència»)
 
 - **Qui:** Responsables d'activitats (AC6, veure i editar). «Inclou la primera llicència»: Secretaria, Resp. cursos, Tresorer, Administrador i President (AC27, veure); Responsables d'activitats (AC28, veure i editar).
 - **On:** Activitats → Catàleg de cursos → fitxa → «Preu nou» (`/gestio/activitats/cataleg/<id>/`)
-- **Entra i surt:** preu de soci i de no soci (cèntims), data d'entrada en vigor, si inclou la primera llicència; surt una versió nova del preu. Les activitats ja creades no canvien.
+- **Entra i surt:** preu de soci i de no soci (cèntims), data d'entrada en vigor, si inclou la primera llicència (la casella surt marcada si la fitxa té nivell oficial, C-01); surt una versió nova del preu. Les activitats ja creades no canvien.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** avís de canvi de diners (plantilla comuna de F) al tresorer i a la junta.
@@ -35,18 +35,18 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Alimenta:** C-09 (preu estàndard copiat); C-48 (curs que inclou la primera llicència).
 
 <a id="c-03"></a>
-### C-03 · Tipus de sortida, subtipus de medi ambient, projectes i nivells de titulació
+### C-03 · Tipus de sortida, subtipus de medi ambient, projectes, nivells i agències de titulació
 
 - **Qui:** Responsables d'activitats (AC6, veure i editar).
 - **On:** Activitats → Catàleg de cursos, a la mateixa pàgina (`/gestio/activitats/cataleg/`)
-- **Entra i surt:** nom; per al tipus de sortida, el mode de requisits propi; per al projecte, objectiu i departament; per al nivell, l'ordre (rang) i l'agència. Res no s'esborra: s'activa o es desactiva.
+- **Entra i surt:** nom; per al tipus de sortida, el mode de requisits propi; per al projecte, objectiu i departament; per al nivell, l'ordre (rang) i l'agència; per a l'agència, el nom (des de la #1001, ENC-045; la instal·lació ja porta FECDAS, PADI, SSI, CMAS i NAUI). Res no s'esborra: s'activa o es desactiva. Una agència desactivada ja no es tria per a un nivell o una titulació nous, i les titulacions que la tenen no canvien; la de destinació de les homologacions no es pot desactivar sense canviar abans l'ajust. El nom d'un projecte només és un enllaç per a qui té AC14 (des de la #1015).
 - **Estats:** actiu ↔ desactivat.
-- **Ajustos i interruptors:** —
+- **Ajustos i interruptors:** `activities.homologation_target_agency` (FECDAS; la que no es pot desactivar).
 - **Avisos i correus:** —
-- **Registre d'activitat:** `activities.catalogue.type_created`, `activities.catalogue.default_mode_changed`, `activities.catalogue.level_created`, `activities.catalogue.active_changed`.
+- **Registre d'activitat:** `activities.catalogue.type_created` (també una agència), `activities.catalogue.default_mode_changed`, `activities.catalogue.level_created`, `activities.catalogue.active_changed`.
 - **Estat:** funciona.
 - **Depèn de:** B (Departaments, centres de cost i comptes) per al departament del projecte.
-- **Alimenta:** C-01; C-09; C-24 (nivells i mode); C-49; C-51 i C-54 (projectes); C-80.
+- **Alimenta:** C-01; C-09; C-24 (nivells i mode); C-43, C-49 i C-50 (nivells i agències); C-51 i C-54 (projectes); C-80.
 
 <a id="c-04"></a>
 ### C-04 · Llocs i centre habitual
@@ -357,7 +357,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C-01 (requisits copiats); C-10; C-43; C-49; C-77; A (Data de naixement); C-46; C-76 (les llicències passades de la fitxa).
+- **Depèn de:** C-03 (nivells i mode); C-01 (requisits copiats); C-10; C-43; C-49; C-77; A (Data de naixement); C-46; C-76 (les llicències passades de la fitxa).
 - **Alimenta:** C-20; C-21; C-23; C-25; C-57.
 
 <a id="c-25"></a>
@@ -438,11 +438,11 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Entra i surt:** motiu (sense dades de salut). Sense cap pagament i abans de començar, o fins als dies de l'ajust abans de l'inici: cancel·la (s'anul·la el càrrec pendent; si havia pagat, proposta de devolució). Fora de termini o començada: sol·licitud de baixa per correu.
 - **Estats:** confirmada, pendent o en llista d'espera → cancel·lada; o cap canvi (sol·licitud).
 - **Ajustos i interruptors:** `activities.member_cancel_deadline_days` (0: només sense pagament).
-- **Avisos i correus:** `cancellacio-inscripcio` al soci; `sollicitud-baixa-activitat` a qui té AC5 (no a la secretaria, tot i que la pantalla diu «la secretaria te'n respondrà»; P-1136), que des de la #918 la resol a Participants → «Gestiona» (C-31).
+- **Avisos i correus:** `cancellacio-inscripcio` al soci; `sollicitud-baixa-activitat` a qui té AC5 (no a la secretaria: P-1136, oberta; des de la #1001, la pantalla diu que respondrà «el club»), que des de la #918 la resol a Participants → «Gestiona» (C-31).
 - **Registre d'activitat:** `activities.enrolment.status_changed` o `activities.enrolment.leave_requested`.
 - **Estat:** funciona.
 - **Depèn de:** C-34; B (Anul·lar un càrrec); F-18 (text dels correus).
-- **Alimenta:** C-27 (la plaça s'ofereix); C-31 (la sol·licitud); C-32; C-91; A-89 (l'avís a la safata de l'alumne).
+- **Alimenta:** C-27 (la plaça s'ofereix); C-31 (la sol·licitud); C-32; C-33; C-91; A-89 (l'avís a la safata de l'alumne).
 
 <a id="c-31"></a>
 ### C-31 · Cancel·lar una inscripció en nom del participant
@@ -513,7 +513,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.attendance.marked` (correccions), `activities.incident.added`; fora d'abast: `activities.out_of_scope`.
 - **Estat:** funciona.
-- **Depèn de:** C-11; C-26; C-77.
+- **Depèn de:** C-49 (titulacions a la llista); C-11; C-26; C-77.
 - **Alimenta:** C-36; C-40; C-59; D (Repartiment de despeses); D (Marge previst i real).
 
 <a id="c-36"></a>
@@ -662,7 +662,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-46 · Homologacions a la federació
 
 - **Qui:** Secretaria, Administrador i President (AC26, veure i editar).
-- **On:** Activitats → Homologacions (`/gestio/homologacions/`, fitxa `/gestio/homologacions/<id>/`, CSV `/gestio/homologacions/csv/`)
+- **On:** Activitats → Homologacions (`/gestio/homologacions/`, fitxa `/gestio/homologacions/<id>/`, CSV `/gestio/homologacions/csv/`). Des de la #1001, hi ha l'enllaç a C-47.
 - **Entra i surt:** la llista de les demanades; el CSV per a la federació (sense fotos ni document; no es desa; des de la #938, la data de naixement només hi surt per a qui té C1: la Secretaria i l'Administrador, no el President); marcar tramitada; marcar feta amb el nivell de destinació, el número i la data (crea la titulació de la federació verificada i verifica la d'origen); rebutjar amb motiu.
 - **Estats:** demanada → tramitada → feta; demanada o tramitada → rebutjada.
 - **Ajustos i interruptors:** `activities.homologation_target_agency` (FECDAS).
@@ -670,28 +670,28 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.filing.status_changed`, `activities.filing.exported`.
 - **Estat:** funciona.
 - **Depèn de:** C-44; C-45.
-- **Alimenta:** A-89 (l'avís a la safata del titular); C-43; C-24 (la titulació nova compta); F-29 (xifra «homologacions pendents» de la secretaria: les demanades o tramitades; des de la #887 i la #890).
+- **Alimenta:** A-89 (l'avís a la safata del titular); C-43; C-24 (la titulació nova compta); F-29 (xifra «homologacions pendents» de la secretaria: les demanades o tramitades; des de la #887 i la #890); C-47 (l'enllaç).
 
 <a id="c-47"></a>
 ### C-47 · Titulacions i llicències per tramitar (primera estrella)
 
 - **Qui:** Secretaria, Administrador i President (AC26, veure i editar). «Demana la primera llicència»: qui té LC5 (Secretaria, Administrador i President).
-- **On:** Homologacions → «Titulacions i llicències per tramitar» (`/gestio/homologacions/curs/`)
-- **Entra i surt:** les tramitacions de curs obertes, amb «Cal llicència» si la persona no en té cap de vigent. Si el curs no inclou la llicència, «Demana la primera llicència» (es tria el tipus) crea la llicència sol·licitada amb el seu càrrec; per a un curs que la inclou, es rebutja. Es tramita com C-46. Avui la llista és sempre buida: una tramitació de curs només es crea si la fitxa del catàleg té el nivell oficial, i cap pantalla no el pot posar ([MAN-57](../mancances.md#important)).
+- **On:** Activitats → Homologacions → «Titulacions i llicències per tramitar» (`/gestio/homologacions/curs/`). L'enllaç hi és des de la #1001 (ENC-045); abans, cap pantalla no hi portava.
+- **Entra i surt:** les tramitacions de curs obertes, amb «Cal llicència» si la persona no en té cap de vigent. Si el curs no inclou la llicència, «Demana la primera llicència» (es tria el tipus) crea la llicència sol·licitada amb el seu càrrec; per a un curs que la inclou, es rebutja. Es tramita com C-46. Una tramitació de curs només es crea si la fitxa del catàleg té nivell oficial, que es tria a C-01 des de la #1003 (MAN-57, resolta).
 - **Estats:** com C-46; llicència nova «sol·licitada».
 - **Ajustos i interruptors:** `licences.first_licence_type` (buit).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.filing.status_changed`, `licences.first_requested`.
-- **Estat:** funciona, però sense cap tramitació possible fins que es pugui posar el nivell oficial (MAN-57).
-- **Depèn de:** C-01 (nivell oficial); C-41; C-77; C-48.
-- **Alimenta:** C-61 (la llicència apareix al titular); C-68; B (Pagar un càrrec).
+- **Estat:** funciona.
+- **Depèn de:** C-01 (nivell oficial); C-41; C-46 (l'enllaç); C-68 (desapareix «Cal llicència»); C-77; C-48.
+- **Alimenta:** B-01 (el càrrec); C-61 (la llicència apareix al titular); C-66; C-68; B (Pagar un càrrec).
 
 <a id="c-48"></a>
 ### C-48 · Primera llicència inclosa al curs
 
 - **Qui:** El sistema (en emetre el certificat, C-41, d'un curs que inclou la primera llicència).
 - **On:** —
-- **Entra i surt:** crea la llicència «pagada» a preu 0, sense càrrec, del tipus de l'ajust; i el 09 suma el cost de la federació al cost previst del curs (si no pot, ho deixa al registre per avisar el tresorer). Només passa amb una tramitació de curs, que avui no es pot crear ([MAN-57](../mancances.md#important)).
+- **Entra i surt:** crea la llicència «pagada» a preu 0, sense càrrec, del tipus de l'ajust; i el 09 suma el cost de la federació al cost previst del curs (si no pot, ho deixa al registre per avisar el tresorer). Només passa amb una tramitació de curs (C-47), que des de la #1003 es crea si la fitxa té nivell oficial.
 - **Estats:** llicència nova «pagada» (inclosa al curs).
 - **Ajustos i interruptors:** `licences.first_licence_type` (buit: mentre ho sigui no es crea res i la llista diu «falta triar el tipus»); `activities.included_licence_expense_category` (buit); `activities.homologation_department` (buit).
 - **Avisos i correus:** —
@@ -704,14 +704,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-49 · Titulacions d'una persona: carregar i verificar
 
 - **Qui:** Secretaria, Resp. cursos i Administrador (AC29, veure i editar); Junta (AC29, veure).
-- **On:** Persones → fitxa del soci → «Titulacions» (`/gestio/titulacions/persona/<id>/`)
+- **On:** Persones → fitxa del soci → «Titulacions» (`/gestio/titulacions/persona/<id>/`). Des de la #1001 (ENC-045), també «Titulacions…» a la fila d'un soci a Participants (C-57), amb AC29 d'edició: és el camí del Responsable de cursos i sortides, que no pot obrir la fitxa del soci. Un no soci no en té pantalla (P-572 = A).
 - **Entra i surt:** carregar una titulació (nivell o especialitat, agència, data, número; declarada o importada), també verificada en el mateix pas (homologació a mà); verificar una de declarada o importada. Ningú no carrega ni verifica les seves.
 - **Estats:** sense verificar → verificada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.certification.loaded`, `activities.certification.verified`.
 - **Estat:** funciona.
-- **Depèn de:** C-03; A (Fitxa del soci).
+- **Depèn de:** C-03; C-43 (les que declara el soci); C-50 (les importades); C-57 (l'enllaç); A (Fitxa del soci).
 - **Alimenta:** C-24; C-35 (titulacions a la llista); C-57.
 
 <a id="c-50"></a>
@@ -821,14 +821,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** com C-56 (AC20); el preu, només amb AC19 (Tresorer i Administrador, veure i editar; Resp. cursos, veure).
 - **On:** Informes d'activitats → activitat → «Participants» (`/gestio/activitats/<id>/participants/`; fitxa resumida `/gestio/activitats/<id>/participants/<inscripció>/fitxa/`)
-- **Entra i surt:** l'instructor veu els confirmats amb nom, titulacions i llicència sí o no; la resta, també l'estat, la posició a la llista d'espera, el canal i els requisits per revisar. Des de la #976, la columna de la llicència (a la pantalla i al CSV) la decideix LC10 (C-77): Resp. cursos a les seves activitats, Administrador i President hi veuen l'estat; Tresorer, Resp. material i Junta ja no la tenen. Des de la #967, «Registra un pagament a mà» a la fila, si el càrrec és pendent, qui mira és el tresorer (M14) i no és el seu (B-16). CSV amb noms (cada descàrrega al registre) i fitxa resumida en un diàleg. Des de la #918, «Gestiona» a la fila, només si el compte hi pot fer alguna cosa (C-28, C-29, C-31 i, des de la #960, C-94). «Falta el representant» només surt a qui el pot registrar (AC5). Cap correu, telèfon ni document.
+- **Entra i surt:** l'instructor veu els confirmats amb nom, titulacions i llicència sí o no; la resta, també l'estat, la posició a la llista d'espera, el canal i els requisits per revisar. Des de la #976, la columna de la llicència (a la pantalla i al CSV) la decideix LC10 (C-77): Resp. cursos a les seves activitats, Administrador i President hi veuen l'estat; Tresorer, Resp. material i Junta ja no la tenen. Des de la #967, «Registra un pagament a mà» a la fila, si el càrrec és pendent, qui mira és el tresorer (M14) i no és el seu (B-16). Des de la #1001, «Titulacions…» a la fila d'un soci, només amb AC29 d'edició i mai a la pròpia (C-49). CSV amb noms (cada descàrrega al registre) i fitxa resumida en un diàleg. Des de la #918, «Gestiona» a la fila, només si el compte hi pot fer alguna cosa (C-28, C-29, C-31 i, des de la #960, C-94). «Falta el representant» només surt a qui el pot registrar (AC5). Cap correu, telèfon ni document.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.participants.exported`; fora d'abast: `activities.out_of_scope`.
 - **Estat:** funciona.
-- **Depèn de:** C-21; C-24; C-77; C-49.
-- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-25; C-28; C-29; C-31; C-94; A (Fitxa del soci, enllaç).
+- **Depèn de:** C-21; C-24; C-25; C-77; C-49.
+- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-25; C-28; C-29; C-31; C-49 (l'enllaç a les titulacions); C-94; A (Fitxa del soci, enllaç).
 
 <a id="c-58"></a>
 ### C-58 · Horari per imprimir
@@ -891,15 +891,15 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 <a id="c-62"></a>
 ### C-62 · «Ja en tinc una»: registrar una llicència que ja es té
 
-- **Qui:** El titular, a la seva àrea (LC3 propi). Per a una altra persona: Secretaria, Resp. cursos, Tresorer, Administrador i President (LC3, veure i editar), però només hi ha el servei, sense pantalla.
-- **On:** El meu perfil → «La meva llicència» → «Registra-la» (`/socis/llicencia/`)
-- **Entra i surt:** tipus, número de la llicència i data de caducitat; surt una llicència vigent d'origen extern, sense càrrec ni tramitació. Des de la #969 no es pot registrar si ja n'hi ha una del mateix tipus que encara espera la data: s'ha de dir la data d'aquella (C-63).
+- **Qui:** El titular, a la seva àrea (LC3 propi). Per a una altra persona: Secretaria, Resp. cursos, Tresorer, Administrador i President (LC3, veure i editar), des de la #1001 (ENC-045).
+- **On:** El meu perfil → «La meva llicència» → «Registra-la» (`/socis/llicencia/`). Per a una altra persona: Persones → Llicències → pestanya «Llistat» → «Registra la llicència que algú ja té» (`/gestio/llicencies/ja-en-te/`).
+- **Entra i surt:** tipus, número de la llicència i data de caducitat; surt una llicència vigent d'origen extern, sense càrrec ni tramitació. Des de la #969 no es pot registrar si ja n'hi ha una del mateix tipus que encara espera la data: s'ha de dir la data d'aquella (C-63). Comença el dia que es registra (P-443). Per a una altra persona, primer es tria amb la cerca (A-39), i només val una que hi ha sortit; la pantalla no diu si ja en té cap.
 - **Estats:** llicència nova «vigent».
 - **Ajustos i interruptors:** `licences.day_enabled` (apagat).
 - **Avisos i correus:** —
-- **Registre d'activitat:** `licences.declared_existing`; esdeveniment `licence.issued` o `licence.renewed`.
+- **Registre d'activitat:** `licences.declared_existing` (qui ho ha fet, sense el número); esdeveniment `licence.issued` o `licence.renewed`.
 - **Estat:** funciona.
-- **Depèn de:** C-71.
+- **Depèn de:** C-67 (l'enllaç); C-71; A-39 (la cerca de la persona).
 - **Alimenta:** C-75 (esdeveniments cap al 01); C-77; A (Registre mínim de llicència de la fitxa); C-67.
 
 <a id="c-63"></a>
@@ -963,14 +963,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Secretaria, Resp. cursos, Tresorer, Administrador i President (LC4, veure i editar). Número federatiu, categoria i venciment: amb el camp C6 (els mateixos).
 - **On:** Persones → Llicències → pestanya «Llistat» (`/gestio/llicencies/`)
-- **Entra i surt:** filtres per tipus, estat, categoria i «caduca d'aquí a» (els trams de l'ajust); surt una fila per llicència amb l'estat que es veu i els recomptes de pagades i pendents de confirmar. Qui té LC11 hi troba «Passa els registres de la fitxa a llicències» (C-76, des de la #927). Des de la #967, «Registra un pagament a mà» a la fila d'una llicència amb el càrrec pendent, si qui mira és el tresorer (M14) i no és la seva (B-16).
+- **Entra i surt:** filtres per tipus, estat, categoria i «caduca d'aquí a» (els trams de l'ajust); surt una fila per llicència amb l'estat que es veu i els recomptes de pagades i pendents de confirmar. Qui té LC11 hi troba «Passa els registres de la fitxa a llicències» (C-76, des de la #927), i qui té LC3, «Registra la llicència que algú ja té» (C-62, des de la #1001). Des de la #967, «Registra un pagament a mà» a la fila d'una llicència amb el càrrec pendent, si qui mira és el tresorer (M14) i no és la seva (B-16).
 - **Estats:** —
 - **Ajustos i interruptors:** `licences.reminder_days` (60, 30 i 7); `licences.to_renew_days` (60).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** C-61; C-62; C-66.
-- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-68; C-69; C-70; C-72; C-76.
+- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-62 (l'enllaç); C-68; C-69; C-70; C-72; C-76.
 
 <a id="c-68"></a>
 ### C-68 · Marcar una llicència tramitada o vigent
@@ -1026,7 +1026,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.type_created`, `licences.type_active_changed`, `licences.price_added`.
 - **Estat:** funciona.
 - **Depèn de:** F (Avís de canvi d'un valor de diners).
-- **Alimenta:** C-61; C-64; C-48 (cost de la federació); D (Costos previstos); C-76.
+- **Alimenta:** C-61; C-62; C-64; C-48 (cost de la federació); D (Costos previstos); C-76.
 
 <a id="c-72"></a>
 ### C-72 · Cancel·lar una llicència
@@ -1162,7 +1162,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Qui:** Resp. material, Tresorer, Administrador i President (MT8, veure i editar); Resp. cursos (MT8, veure).
 - **On:** des de la #990 (ENC-039): Material → Inventari → «Tipus de material» (`/gestio/material/tipus/`; fitxa `/gestio/material/tipus/<id>/`).
 - **Entra i surt:** afegir un tipus (nom; mida: talla, litres o cap; i si cal revisió), canviar-lo i desactivar-lo; mai s'esborra. El nom no es pot repetir, sense distingir majúscules ni accents. La mida no es canvia si el tipus ja es fa servir, i «cal revisió» no es pot marcar si hi ha peces sense la data. La fitxa diu quantes inscripcions encara esperen material d'un tipus desactivat.
-- **Estats:** tipus actiu ↔ desactivat. Un de desactivat no es demana a les inscripcions noves (C-81; opció per defecte aplicada: D2, reversible, P-1085); a «Material típic» (C-80) continua sortint, sense cap marca que ho digui.
+- **Estats:** tipus actiu ↔ desactivat. Un de desactivat no es demana a les inscripcions noves (C-81; opció per defecte aplicada: D2, reversible, P-1085); a «Material típic» (C-80) continua sortint, amb la marca «(desactivat)» des de la #1000.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `equipment.type_created`, `equipment.type_changed`.
@@ -1189,14 +1189,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Resp. cursos, Resp. material, Tresorer, Administrador i President (MT5, veure i editar); el sistema el copia.
 - **On:** des de la #930 (ENC-022 b): Material → Tarifes i plantilles → pestanya «Material típic» (`/gestio/material/material-tipic/`; una fitxa del catàleg o un tipus de sortida, `…/<fitxa|sortida>/<id>/`; la pestanya, des de la #965). Des de la #986 (ENC-036), també la llista d'una activitat concreta: el botó «Material típic» de la seva fitxa (C-10) o la taula «Properes activitats» de la mateixa pestanya (`/gestio/material/material-tipic-activitat/<id>/`).
-- **Entra i surt:** plantilla per fitxa del catàleg o tipus de sortida (tipus de material i quantitat per participant; zero la treu); en crear una activitat, si la plantilla té línies, es copia a la llista pròpia de l'activitat; en duplicar-la, es copia la de l'original. Una activitat amb llista pròpia ja no segueix els canvis de la plantilla; una que no en té (per exemple, creada abans que la plantilla) fa servir la plantilla d'aquell moment. La taula «Properes activitats» diu quines tenen «Llista pròpia» i quines «Segueix la plantilla». En desar la llista d'una activitat que seguia la plantilla, passa a tenir-ne una de pròpia; no es pot deixar sense cap tipus si la plantilla en té, i d'una activitat feta o cancel·lada només es consulta. El canvi val per a les inscripcions noves: no toca les ja fetes, el material assignat, el cost previst (C-15) ni cap càrrec (opció per defecte aplicada: D2, reversible, P-1072).
+- **Entra i surt:** plantilla per fitxa del catàleg o tipus de sortida (tipus de material i quantitat per participant; zero la treu; des de la #1000, un tipus desactivat surt amb «(desactivat)» i el formulari diu què vol dir); en crear una activitat, si la plantilla té línies, es copia a la llista pròpia de l'activitat; en duplicar-la, es copia la de l'original. Una activitat amb llista pròpia ja no segueix els canvis de la plantilla; una que no en té (per exemple, creada abans que la plantilla) fa servir la plantilla d'aquell moment. La taula «Properes activitats» diu quines tenen «Llista pròpia» i quines «Segueix la plantilla». En desar la llista d'una activitat que seguia la plantilla, passa a tenir-ne una de pròpia; no es pot deixar sense cap tipus si la plantilla en té, i d'una activitat feta o cancel·lada només es consulta. El canvi val per a les inscripcions noves: no toca les ja fetes, el material assignat, el cost previst (C-15) ni cap càrrec (opció per defecte aplicada: D2, reversible, P-1072).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `equipment.typical_template_changed`, `equipment.activity_typical_changed`.
 - **Estat:** funciona.
 - **Depèn de:** C-01; C-03; C-09; C-10 (el botó); C-14; C-96 (els tipus).
-- **Alimenta:** C-15; C-81.
+- **Alimenta:** C-09 (la llista de l'activitat nova); C-15; C-81.
 
 <a id="c-81"></a>
 ### C-81 · Necessitats de material a la inscripció
@@ -1369,22 +1369,22 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ## Notes
 
 - **Serveis sense pantalla que trenquen un camí de punta a punta.**
-  - Plaça oferta (C-28), llista d'espera a mà (C-29) i cancel·lar en nom del participant (C-31): tenen pantalla des de la #918 (ENC-005). La sol·licitud de baixa de C-30 arriba per correu a qui té AC5, que ara la resol a Participants → «Gestiona». La pantalla del soci encara diu «la secretaria te'n respondrà», i la secretaria no la rep (P-1136).
+  - Plaça oferta (C-28), llista d'espera a mà (C-29) i cancel·lar en nom del participant (C-31): tenen pantalla des de la #918 (ENC-005). La sol·licitud de baixa de C-30 arriba per correu a qui té AC5, que ara la resol a Participants → «Gestiona». Des de la #1001, la pantalla del soci diu que respondrà «el club»; si també l'ha de rebre la secretaria és la P-1136.
   - Propostes de devolució (C-32 inscripcions, C-73 llicències): des de la #895 el tresorer les decideix a Cobraments → Devolucions, de manera que una proposta oberta ja no deixa l'activitat sense poder-se tancar (C-17). Les de llicències arriben des de la #912, quan es cancel·la una llicència pagada (C-72).
   - Passar els registres del 01 al 06 (C-76): té pantalla des de la #927 (ENC-012). El pas es fa a mà, cada vegada que hi ha registres nous a la fitxa.
   - Material: des de les #910, #913, #915 i #916 (ENC-006) l'inventari (C-78), el material dels participants (C-82, C-83), la llista de lloguer (C-84) i les revisions (C-86) tenen pantalla, i els informes de cost (C-90) ja es poden omplir. Les plantilles de material típic (C-80) en tenen des de la #930 i la llista d'una activitat concreta, des de la #986; els tipus de material (C-96), des de la #990, i la càrrega inicial de l'inventari (C-95), des de la #983. Queden sense pantalla el stock (C-79) i cancel·lar una assignació amb motiu (C-83, la fa sola C-91).
   - El camp «format del carnet» (físic o digital) de la llicència existeix des de la #911, buit, però cap pantalla no l'omple [A validar: secretaria].
   - Centres de busseig (C-07): des de la #928 (ENC-022) tenen pantalla per editar-los i entrar-hi les tarifes; amb una tarifa vigent, «llogat a un centre» (C-82) es pot assignar i la llista de lloguer (C-84) s'omple. El càrrec del lloguer al participant continua apagat (C-85, P-531).
 - **Connexions que falten o es fan a mà.**
-  - El nivell oficial que dona un curs (C-01) no es pot posar des de cap pantalla, ni el porten les dades inicials. Per això no es crea cap tramitació de primera estrella (C-47) ni la primera llicència inclosa (C-48), encara que se n'encengui l'ajust ([MAN-57](../mancances.md#important)).
-  - El 02 emet `enrolment.cancelled` i `activity.cancelled`, però cap mòdul no s'hi subscriu (un comentari del codi encara diu que hi escolten el 03 i el 09; el 03 reacciona en desar la inscripció o l'activitat). Què se'n fa és la P-1082.
+  - El nivell oficial que dona un curs es tria a la fitxa (C-01) des de la #1003 (MAN-57, resolta), però a mà i d'inici no n'hi ha cap: fins que algú no crea els nivells de l'agència de destinació (C-03) i els posa a les fitxes, no s'obre cap tramitació de primera estrella (C-47). La primera llicència inclosa (C-48) continua apagada (P-530).
+  - El 02 emet `enrolment.cancelled` i `activity.cancelled`, però cap mòdul no s'hi subscriu (el 03 reacciona en desar la inscripció o l'activitat; des de la #1002, els comentaris del codi ja ho diuen així). Què se'n fa és la P-1082.
   - El senyal `activity_done` (marcar feta) no té cap receptor (queda de la MAN-36).
   - Inscriure presencialment un soci ja existent: des de la #914 (ENC-013, P-1203 = A) C-23 primer busca la persona amb el selector i no la duplica.
   - L'avís al tresorer quan una activitat té un preu diferent de l'estàndard no s'envia (no trobat al codi).
   - Avís de material no retornat (C-88): des de la #970 hi ha la llista i el recompte, però cap tasca ni correu que avisi.
   - Cost de les revisions (C-86) i resultats ambientals (C-54): no arriben sols a les despeses ni als ajuts del 09 ([MAN-48](../mancances.md#millora)).
   - Una homologació avisa el titular des de la #951 (C-46), però només a la safata: qui no té compte personal no ho sap ([MAN-53](../mancances.md#millora)).
-- **Permisos de la matriu sense cap ús al codi:** AC8 (`activities.participants.view`, la llista de participants fa servir AC20, i per això la Junta hi veu els noms: P-1080) i AC17 (`activities.refund.propose`, la proposta és automàtica: P-1081). LC10 i MT6b ja s'hi fan servir des de la #976 (C-77, C-82), i MT13 (`equipment.import.run`), des de la #982 (C-95). El nom de l'MT8 a la matriu només parla de centres i tarifes, però des de la #990 governa també els tipus de material (C-96). Les agències de titulació no tenen cap pantalla per crear-ne.
+- **Permisos de la matriu sense cap ús al codi:** AC8 (`activities.participants.view`, la llista de participants fa servir AC20, i per això la Junta hi veu els noms: P-1080) i AC17 (`activities.refund.propose`, la proposta és automàtica: P-1081). LC10 i MT6b ja s'hi fan servir des de la #976 (C-77, C-82), i MT13 (`equipment.import.run`), des de la #982 (C-95). El nom de l'MT8 a la matriu només parla de centres i tarifes, però des de la #990 governa també els tipus de material (C-96). Les agències de titulació es creen i es desactiven a C-03 des de la #1001.
 - **Interruptors apagats:** `licences.non_members_enabled` (C-64), `licences.day_enabled` (C-65, P-1201 = A: apagat a les dades inicials), `activities.card_photos_enabled` (C-45), `activities.filing_fees_enabled` (C-44, P-427), `activities.environment_photos_enabled` (C-52), `equipment.rental_charges_enabled` (C-85, P-531), `CLUBER_CERTIFICATIONS_IMPORT_ALLOWED` (C-50). L'ajust `licences.first_licence_type` és buit (C-48, P-530).
 - **Inscripció de no socis des del web (C-22):** cal compte personal; qui no en té no s'hi pot inscriure fins al compte ràpid (P-692). Un convidat de menys de 14 anys només s'inscriu al taulell, amb el representant (C-94, #959). Dels de 14 a 17 anys i dels socis de menys de 14, no se'n demana cap autorització (P-1053).
 - **Textos dels correus:** des de les #954 i #955 (ENC-018), els d'activitats, el de venciment d'una llicència i el del càrrec d'un lloguer es canvien a Ajustos (F-18). Continuen al codi `sollicitud-baixa-activitat`, `avis-llicencia-pagada`, `avis-devolucio-llicencia`, `avis-llicencia-no-tramitada`, `resum-venciments-llicencies` i `avis-revisio-material`, que van a les persones que gestionen.

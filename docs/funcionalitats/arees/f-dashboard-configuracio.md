@@ -1,6 +1,6 @@
 # F. Dashboard i configuració comuna
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 35bdab29 (23/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` fcb798a9 (23/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
 
 Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i, des de la #886, la Junta (P-1122 A, en lectura: sense DB2). **No el tenen** l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports.
 
@@ -341,7 +341,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Registre d'activitat:** `legal_texts.published`.
 - **Estat:** funciona.
 - **Depèn de:** F-21.
-- **Alimenta:** F-20; F-23.
+- **Alimenta:** F-20; F-23; F-35.
 
 <a id="f-23"></a>
 ### F-23 · Llegir la política de privacitat vigent
@@ -520,16 +520,16 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 <a id="f-35"></a>
 ### F-35 · Carregar les dades de demostració
 
-- **Qui:** qui desenvolupa, amb l'ordre `seed_demo_data` (opcions `--seed`, fitxer de Cluber i `--without-cluber-batch`).
+- **Qui:** qui desenvolupa, amb l'ordre `seed_demo_data` (opcions `--conjunt`, `--seed`, fitxer de Cluber i `--without-cluber-batch`). El servidor de proves la fa sola el primer cop que arrenca.
 - **On:** ordre de terminal. Només corre en local (configuració de desenvolupament o proves amb `DEBUG` i base local) o al servidor de proves (`DEMO_DATA_ALLOWED` i `STAGING_TOTP_SECRET` propi); sempre amb una base buida. Mai a producció.
-- **Entra i surt:** crea, a través dels serveis (amb el seu registre d'activitat): persones inventades (cognoms de fauna marina, correus `@example.org`), textos legals de la junta (F-22) i consentiments, socis de la revisió amb quotes, carnets, sol·licituds, llicències i un fitxer de Cluber inventat; tresoreria (moviments, liquidacions, extractes CSV i Norma 43, remeses); pagaments en cada estat, retornats, devolució, convidats i mandats; activitats, inscripcions, avaluacions i material; web (contacte, subscripcions, un butlletí en esborrany, pàgines publicades i la portada encesa). Crea un compte d'administració per rol (admin, secretaria, tresorer, president, instructor, cursos) amb la contrasenya de proves i el TOTP de prova (al servidor de proves, el secret del servidor) i comptes personals per a alguns socis. Escriu a la pantalla els comptes i els enllaços.
+- **Entra i surt:** crea, a través dels serveis (amb el seu registre d'activitat): persones inventades (cognoms de fauna marina, correus `@example.org`), textos legals de la junta (F-22) i consentiments, socis de la revisió amb quotes, carnets, sol·licituds, llicències i un fitxer de Cluber inventat; tresoreria (moviments, liquidacions, extractes CSV i Norma 43, remeses); pagaments en cada estat, retornats, devolució, convidats i mandats; activitats, inscripcions, avaluacions i material; web (contacte, subscripcions, un butlletí en esborrany, pàgines publicades i la portada encesa). Crea un compte d'administració per rol (admin, secretaria, tresorer, president, instructor, cursos) amb la contrasenya de proves i el TOTP de prova (al servidor de proves, el secret del servidor) i comptes personals per a alguns socis. Escriu a la pantalla els comptes i els enllaços. Tot això és el conjunt «proves», el de sempre. Des de les #1004 a #1014, `--conjunt any` crea un any de vida inventada del club, de l'1/09/2025 al dia de la càrrega i amb activitats futures, amb la data de cada fet i pels serveis de l'app: dotze comptes d'administració amb tots els rols, 52 socis actius, quotes i remeses, cursos i sortides, material, despeses, ajuts, banc i web ([guia](../../guies/dades-demo-any.md)). És el que carrega el servidor de proves; triga uns minuts.
 - **Estats:** tots els estats de prova de cada mòdul.
-- **Ajustos i interruptors:** encén `website.public_home_enabled` (només a la demo i al servidor de proves). `DEMO_DATA_ALLOWED` (entorn; només el servidor de proves).
+- **Ajustos i interruptors:** encén `website.public_home_enabled` (només a la demo i al servidor de proves). El conjunt «any» encén també `website.newsletter_enabled`, `website.contact_enabled` i `members.cards.physical_and_number_enabled`, i omple `licences.first_licence_type`. `DEMO_DATA_ALLOWED` (entorn; només el servidor de proves). `DEMO_PASSWORD` (entorn; només en local i al servidor de proves): una contrasenya curta per a tots els comptes del conjunt «any»; buida, la de proves de sempre.
 - **Avisos i correus:** els que facin els serveis (a la bústia de proves).
 - **Registre d'activitat:** el de cada servei.
 - **Estat:** funciona.
 - **Depèn de:** F-22; serveis de A, B, C, D i E.
-- **Alimenta:** dades de prova de totes les àrees; E (Portada pública encesa a la demo).
+- **Alimenta:** dades de prova de totes les àrees; E (Portada pública encesa a la demo; amb el conjunt «any», també el butlletí i el contacte).
 
 <a id="f-36"></a>
 ### F-36 · Enviar un correu de prova
@@ -558,7 +558,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 - **Interruptors d'autenticació a l'apartat «Socis»:** Google i les claus d'accés (`accounts.*`) són a l'apartat d'ajustos de socis, que veuen la Secretaria i el Tresorer.
 - **Avís de canvis de diners (F-15):** el correu va al Tresorer i a la Junta només si tenen compte d'administrador actiu amb correu de notificació; l'avís a la safata, des de la #951, no demana el correu. Qui és de la junta sense compte d'administrador no el rep (P-1071); qui forma la llista de la junta és S-AJ-02 [A validar].
 - **Funcions comunes sense àrea al repartiment:** la web instal·lable (service worker i `/ajuda/iphone/`, `core/views/pwa.py`) no és a cap àrea; no l'he catalogada aquí. Des de la #950, el service worker, el manifest i `/favicon.ico` (pública, buida) no toquen la sessió: abans, una d'aquestes peticions endarrerida podia tornar a la pantalla d'entrada qui acabava d'entrar.
-- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980) i a 35bdab29 (fins a la #997).
+- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980), a 35bdab29 (fins a la #997) i a fcb798a9 (fins a la #1017).
 
 <a id="interruptors"></a>
 ## Tots els interruptors i ajustos encès/apagat
@@ -577,7 +577,7 @@ Ajustos sí/no (es canvien des de Configuració → Ajustos, F-13) i variables d
 | `licences.day_enabled` | Llicència d'un dia | apagat | Administrador (AJ06-1) | la decisió del club (P-1201 = A, decisió 123: apagat a les dades inicials) |
 | `members.instalments.enabled` | Pagament a terminis de la quota de ple dret | apagat | Tresorer i Administrador (AJ01-7) | import provisional (P-61, P-991, P-998) |
 | `members.exempt_full_rights_blocked` | Un soci exempt de quota per edat no pot passar a ple dret | apagat | Administrador i Tresorer (AJ01-14) | resposta de la junta (P-993; diners, D2) |
-| `members.cards.physical_and_number_enabled` | Número de carnet i carnet físic (i l'entrada «Carnets físics» del menú) | apagat | Administrador (AJ01-15) | decisió 119; P-999 |
+| `members.cards.physical_and_number_enabled` | Número de carnet i carnet físic (i l'entrada «Carnets físics» del menú) | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ01-15) | decisió 119; P-999 |
 | `members.left_profile_anonymise_enabled` | La tasca diària anonimitza els exsocis amb el termini de bloqueig vençut | apagat | Administrador (AJ01-20) | P-941, P-1002 (RGPD, D2) |
 | `payments.provider.card_enabled` | Mètode targeta actiu (si el proveïdor l'ofereix) | encès | Administrador (AJ5b-11, amb doble factor) | — (proveïdor real: P-44, P-45) |
 | `payments.provider.bizum_enabled` | Mètode Bizum actiu | encès | Administrador (AJ5b-11, amb doble factor) | — (proveïdor real: P-44, P-45) |
@@ -585,8 +585,8 @@ Ajustos sí/no (es canvien des de Configuració → Ajustos, F-13) i variables d
 | `payments.card_unconfirmed_review_enabled` | Passar a «a revisar» un pagament amb targeta que el banc no confirma | apagat | Tresorer i Administrador (AJ5b-13) | resposta del tresorer (P-982) |
 | `payments.manual_payment_correction_enabled` | Anul·lar amb motiu un pagament registrat a mà per error (B-56) | apagat | Tresorer i Administrador (AJ5b-17) | resposta del tresorer (P-333) |
 | `payments.unmatched_notification_actions_enabled` | Lligar a un càrrec o descartar una notificació del proveïdor sense intent | apagat | Tresorer i Administrador (AJ5b-16) | resposta del tresorer (P-935) |
-| `website.newsletter_enabled` | Butlletí (alta pública, menús i enviaments) | apagat | Administrador (AJ07-4) | P-42, P-706, P-1073 i P-1076 |
-| `website.contact_enabled` | Formulari de contacte públic | apagat | Administrador (AJ07-6) | P-486 |
+| `website.newsletter_enabled` | Butlletí (alta pública, menús i enviaments) | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ07-4) | P-42, P-706, P-1073 i P-1076 |
+| `website.contact_enabled` | Formulari de contacte públic | apagat (encès pel conjunt «any» de `seed_demo_data`) | Administrador (AJ07-6) | P-486 |
 | `website.public_images_enabled` | Imatges públiques de la web | apagat | Administrador (AJ07-8) | decisió 105 (P-663) |
 | `website.review_flow_enabled` | Flux de revisió de les pàgines abans de publicar | apagat | Administrador (AJ07-11) | decisió del club (RN-M07-24, addenda 106) |
 | `website.public_home_enabled` | Portada pública a `/` per a qui no té sessió | apagat (encès per `seed_demo_data` a la demo) | Administrador (AJ07-12) | P-772 |

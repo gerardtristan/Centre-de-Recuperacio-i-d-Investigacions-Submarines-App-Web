@@ -8,18 +8,25 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 **Funcions noves**
 - L'inventari de material es pot carregar de cop des d'un full de càlcul. Abans de confirmar-ho, la pantalla ensenya fila per fila què entrarà, què ja hi és i què té algun error (#982 i #983, [ENC-034](../diari-de-construccio/ENC-034.md)). Si no era el que tocava, la càrrega es pot desfer amb un motiu, mentre ningú no hagi fet servir ni canviat cap d'aquelles peces (#989, [ENC-034b](../diari-de-construccio/ENC-034b.md)). Ho poden fer el responsable de material i l'administrador.
+- A la fitxa d'un curs del catàleg es tria el nivell oficial que cal tramitar a la federació. Quan s'emet el certificat d'un alumne apte, l'alumne surt sol a «Titulacions i llicències per tramitar» (#1003, [ENC-047](../diari-de-construccio/ENC-047.md)). Abans cal crear els nivells de la FECDAS.
+- La secretaria i els altres rols amb el permís poden registrar la llicència federativa que una persona ja té d'una altra banda, des de «Llicències». No té cap cost ni s'ha de tramitar. I al catàleg de cursos es poden afegir i desactivar agències de titulació (#1001, [ENC-045](../diari-de-construccio/ENC-045.md)).
 - «Tipus de material»: des de l'inventari es poden afegir tipus nous, canviar-los i desactivar els que ja no es fan servir. Un tipus desactivat ja no es demana a les inscripcions noves (#990, [ENC-039](../diari-de-construccio/ENC-039.md)).
 - El material típic es pot canviar per a una sola activitat, des de la seva fitxa, sense tocar la plantilla de les altres. Val per a les inscripcions noves: no canvia el material ja repartit ni cap import (#986, [ENC-036](../diari-de-construccio/ENC-036.md)).
 - La secretaria i l'administrador poden retirar el consentiment d'imatges d'un soci que ho demana al club, també si és un menor de 14 anys i ho demana el seu representant. Cal escriure'n el motiu, i les fotos amb menors on surt es retiren soles (#995, [ENC-043](../diari-de-construccio/ENC-043.md)).
 
 **Millores de la interfície**
 - Menú més curt: «Despeses» i «Tarifes i plantilles» són ara una sola entrada cadascuna, amb pestanyes a dins. Cadascú hi veu les mateixes coses que abans (#965, [T-DX-341 i T-DX-342](../diari-de-construccio/T-DX-341-342.md)).
-- Al registre d'activitat, els estats, els rols i els consentiments surten amb el seu nom i no amb un codi en anglès; encara en queden alguns per traduir. El correu que avisa d'un canvi de preu diu sempre el nom del que ha canviat, i a les pantalles per tornar diners i per anul·lar un pagament hi ha un enllaç per tornar als pagaments (#988, [ENC-038](../diari-de-construccio/ENC-038.md)).
+- Al registre d'activitat, els estats, els rols i els consentiments surten amb el seu nom i no amb un codi en anglès; els que quedaven, a les #1000 i #1002. El correu que avisa d'un canvi de preu diu sempre el nom del que ha canviat, i a les pantalles per tornar diners i per anul·lar un pagament hi ha un enllaç per tornar als pagaments (#988, [ENC-038](../diari-de-construccio/ENC-038.md)).
 - Al registre d'activitat, les paraules curtes ja no surten partides i els filtres tenen la mateixa alçada; i al material dels participants, els botons ja no es toquen (#963, [T-DX-348](../diari-de-construccio/T-DX-348.md)).
+- Al registre d'activitat, totes les accions tenen un nom en català (#1002, [ENC-046](../diari-de-construccio/ENC-046.md)), i els camps, les llistes i els imports s'entenen, amb els imports en euros. A «Material típic», un tipus desactivat surt amb la marca «(desactivat)» (#1000, [ENC-044](../diari-de-construccio/ENC-044.md)).
+- Enllaços que faltaven: de «Participants» a les titulacions de cada soci, per al responsable de cursos i sortides; d'«Homologacions» a les titulacions per tramitar; i de l'informe per departament al marge de cada activitat, també per a la junta. Els textos de les pantalles i els missatges d'error ja no porten números de mòdul ni codis interns; en queden pocs, com els títols de la matriu de permisos i dos textos de la web de la demostració (P-1131) (#1001, [ENC-045](../diari-de-construccio/ENC-045.md)).
+- Dos enllaços que portaven a «no trobat» només surten a qui hi pot entrar (#1015, [ENC-048](../diari-de-construccio/ENC-048.md)).
 
 **Canvis de com funciona**
 - Més avisos a la safata, a més del correu: quan el marge previst d'una activitat és massa baix i quan s'acosta un termini d'un ajut (#984, [ENC-035](../diari-de-construccio/ENC-035.md)), i quan una despesa queda fora de la justificació d'un ajut o canvia després d'haver-la enviat (#985, [ENC-035b](../diari-de-construccio/ENC-035b.md)).
 - Si la justificació d'un ajut no porta cap despesa, la pantalla ho avisa i cal confirmar-ho abans de generar-la i abans d'enviar-la (#987, [ENC-037](../diari-de-construccio/ENC-037.md)).
+- El correu que avisa que s'ha anul·lat una despesa d'una justificació ja enviada diu també l'import (#1015, [ENC-048](../diari-de-construccio/ENC-048.md)).
+- Quan un soci demana la baixa d'una activitat fora de termini, la pantalla diu que respondrà el club. Deia que ho faria la secretaria, que no rep la sol·licitud (#1001, [ENC-045](../diari-de-construccio/ENC-045.md)).
 
 **Coses que s'han apagat o encès**
 - Butlletí, que continua apagat: qui en retiri el consentiment al seu perfil deixarà de rebre'l al moment (#991, [ENC-040](../diari-de-construccio/ENC-040.md)), i si algú canvia el correu amb què entra, el rebrà a l'adreça nova (#992, [ENC-040b](../diari-de-construccio/ENC-040b.md)).
@@ -303,6 +310,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017).
 
-**Revisat fins a la PR #997, commit `35bdab29`** (23/12/2026).
+**Revisat fins a la PR #1017, commit `fcb798a9`** (23/12/2026).
