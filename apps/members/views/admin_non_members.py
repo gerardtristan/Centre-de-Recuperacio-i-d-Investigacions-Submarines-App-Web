@@ -3,8 +3,9 @@ llicències d'un dia, comptes sense fitxa), en una pantalla de només lectura so
 
 No és un tipus de soci: cap acció d'edició ni de conversió. Només el que el permís cobreix: nom,
 correu, activitats i pagaments. Mai el document, la data de naixement, el telèfon ni l'adreça. Una
-persona anonimitzada (RGPD) hi surt amb la seva referència i sense correu, i la persona tècnica
-d'un compte d'emergència no hi surt. Les dades segueixen el bloqueig i l'anonimització de la P-941.
+persona anonimitzada (RGPD) hi surt amb la seva referència i sense correu. No hi surten la persona
+tècnica d'un compte d'emergència ni qui té un compte d'administrador (P-1118 B, decisió 131). Les
+dades segueixen el bloqueig i l'anonimització de la P-941.
 """
 
 from django.core.paginator import Paginator
@@ -12,6 +13,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from apps.accounts.models import Account
 from apps.core.models import Person
 from apps.core.permissions import permission_required
 
@@ -27,6 +29,7 @@ def non_members_view(request):
     people = (
         Person.objects.filter(member__isnull=True)
         .exclude(origin=Person.Origin.TECHNICAL)
+        .exclude(accounts__kind=Account.Kind.ADMIN)
         .prefetch_related("activity_enrolments__activity", "charges")
         .order_by("last_name", "first_name", "pk")
     )

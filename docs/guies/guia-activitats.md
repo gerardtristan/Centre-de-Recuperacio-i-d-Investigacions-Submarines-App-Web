@@ -143,7 +143,7 @@ Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia
 **Encara no actiu:** les **fotos** de les sortides. La funció és feta però apagada.
 
 ## 10. Informes, missatges i titulacions
-- **«Participants»** (a la fitxa de l'activitat): qui hi ha, amb l'estat, la llista d'espera i els requisits. L'instructor només hi veu els confirmats. «Imprimeix» i «Descarrega el CSV».
+- **«Participants»** (a la fitxa de l'activitat): qui hi ha, amb l'estat, la llista d'espera i els requisits. L'instructor només hi veu els confirmats. El nom d'un soci obre una fitxa resumida, amb el tipus de soci, les titulacions i si compleix cada requisit. No hi ha cap dada de contacte. L'instructor només l'obre a les seves activitats. «Imprimeix» i «Descarrega el CSV».
 - **«Horari per imprimir»** (a la fitxa): sessions o programa del dia, sense noms.
 - **«Activitats → Informes d'activitats»:** places ocupades, lliures i en llista d'espera de cada activitat.
 - **«Missatge als inscrits»** (a la fitxa): escriu l'assumpte i el text i prem «Envia el missatge». El reben els inscrits i la llista d'espera.

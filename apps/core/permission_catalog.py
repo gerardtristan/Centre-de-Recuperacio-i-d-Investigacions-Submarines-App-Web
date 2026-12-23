@@ -1606,6 +1606,16 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_personal_data=True,
         touches_money=True,
     ),
+    # P-1137 C (decisió 131): la fitxa resumida d'un participant (nom, tipus de soci, titulacions i
+    # requisits), sense cap dada de contacte. Qui té «Socis: llista» ja l'obre sense aquest permís.
+    _perm(
+        "activities.participant_card.view",
+        "AC32",
+        _("Fitxa resumida d'un participant: tipus de soci, titulacions i requisits"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_OWN_SESSIONS),
+        initial={R.INSTRUCTOR: SCOPE_OWN_SESSIONS, R.COURSES_MANAGER: _ALL},
+        touches_personal_data=True,
+    ),
     _perm(
         "activities.field.material_cost",
         "C7",

@@ -8,6 +8,6 @@
   {% include "activities/_participant_card_dades.html" %}
 </div>
 <div class="dialeg-peu">
-  <a class="boto" href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}<span class="visualment-amagat">: {{ card.name }}</span></a>
+  {% if card.member_pk %}<a class="boto" href="{% url 'administration:member_detail' card.member_pk %}">{% translate "Obre la fitxa del soci" %}<span class="visualment-amagat">: {{ card.name }}</span></a>{% endif %}
   <button type="button" class="boto boto-text" data-tanca>{% translate "Tanca" %}</button>
 </div>

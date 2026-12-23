@@ -128,20 +128,22 @@ class ParticipantCard:
     """La fitxa resumida d'un participant (R18-03; P-1114): només el que cal per decidir."""
 
     name: str
-    member_pk: int
+    member_pk: int | None  # `None`: qui mira no pot obrir la fitxa del soci (cap enllaç)
     member_type: str
-    certifications: list[str] | None  # `None`: qui mira no té AC29 (no se'n diu res)
+    certifications: list[str] | None  # `None`: qui mira no té AC29 ni AC32 (no se'n diu res)
     requirements: tuple[requirements.Check, ...]
 
 
 def participant_card(activity, enrolment_id, *, viewer, request=None) -> ParticipantCard:
     """La fitxa d'una inscripció viva d'`activity` per al diàleg de la llista de participants.
-    Permís: AC8 amb l'objecte (com la llista) i `members.list`, el mateix que protegeix l'enllaç a
-    la fitxa del soci. Sense algun dels dos, o si la persona no té fitxa de soci (un convidat),
-    «no trobat». Mai document, data de naixement, adreça ni telèfon; les titulacions, només amb
-    AC29 (dada personal)."""
+    Permís: AC8 amb l'objecte (com la llista) i, a més, AC32 també amb l'objecte (P-1137 C) o
+    `members.list`, el que protegeix la fitxa del soci: només amb aquest hi ha l'enllaç. Sense
+    això, o si la persona no té fitxa de soci (un convidat), «no trobat». Mai document, data de
+    naixement, correu, adreça ni telèfon; les titulacions, amb AC32 o AC29 (dada personal)."""
     permissions.require(viewer, permissions.PARTICIPANTS, activity, write=False, request=request)
-    if not has_perm(viewer, roster.LIST):
+    full = has_perm(viewer, roster.LIST)
+    summary = permissions.can(viewer, permissions.PARTICIPANT_CARD, activity, write=False)
+    if not (full or summary):
         raise Http404
     rows = Enrolment.objects.filter(activity=activity, pk=enrolment_id)
     rows = rows.exclude(status__in=Enrolment.ENDED).select_related("person__member__type")
@@ -152,10 +154,11 @@ def participant_card(activity, enrolment_id, *, viewer, request=None) -> Partici
     if not member:
         raise Http404
     held = None
-    if permissions.can(viewer, permissions.CERTIFICATIONS, write=False):
+    if summary or permissions.can(viewer, permissions.CERTIFICATIONS, write=False):
         held = [str(c) for c in certifications.of(row.person)]
     return ParticipantCard(
-        name=_name(row.person), member_pk=member.pk, member_type=member.type.name,
+        name=_name(row.person), member_pk=member.pk if full else None,
+        member_type=member.type.name,
         certifications=held, requirements=requirements.check(activity, row.person).checks,
     )  # fmt: skip
 

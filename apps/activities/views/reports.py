@@ -24,6 +24,7 @@ from ..models import Activity, Enrolment
 from ..permissions import (
     CERTIFICATIONS,
     ENROL_IN_PERSON,
+    PARTICIPANT_CARD,
     PARTICIPANTS,
     REPORTS,
     REQUIREMENTS_ACCEPT,
@@ -77,9 +78,11 @@ def participants_view(request, pk):
         rows = [[*c[:i], "—" if c[i] is None else _amount(c[i]), *c[i + 1 :]] for c in rows]
     # Cada cel·la amb la seva capçalera: a 390 px la taula es llegeix per targetes (data-etiqueta).
     rows = [list(zip(headers, cells, strict=True)) for cells in rows]
-    # El nom és un enllaç a la fitxa del soci només amb el permís que aquella pantalla exigeix.
+    # El nom obre la fitxa resumida amb AC32 en aquesta activitat (P-1137 C) o «Socis: llista».
     perms = request_permissions(request)
-    linked = has_perm(request.user, roster.LIST, permissions=perms)
+    linked = has_perm(request.user, roster.LIST, permissions=perms) or has_perm(
+        request.user, PARTICIPANT_CARD, activity, permissions=perms
+    )
     links = [
         linked
         and pk

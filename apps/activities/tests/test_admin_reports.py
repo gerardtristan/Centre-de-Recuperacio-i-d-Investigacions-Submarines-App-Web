@@ -132,10 +132,9 @@ def test_millores_c2_the_name_links_the_member_sheet_only_with_the_members_permi
     )
     treasurer = page(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), participants)
     assert f'<a href="{card}" hx-get="{card}"' in treasurer  # R18-03: el nom obre el diàleg
-    manager = page(login_as(world.manager, AREA_ADMIN), participants)  # sense «Socis: llista»
-    assert "Alumna Prova" in manager and sheet not in manager and card not in manager
-    teacher = page(login_as(world.teacher, AREA_ADMIN), participants)  # l'instructor, com sempre
-    assert "Alumna Prova" in teacher and sheet not in teacher and card not in teacher
+    for account in (world.manager, world.teacher):  # sense «Socis: llista», amb AC32 (P-1137 C)
+        body = page(login_as(account, AREA_ADMIN), participants)
+        assert "Alumna Prova" in body and card in body and sheet not in body
     Member.objects.filter(person=world.waiting.person).delete()  # un convidat: cap fitxa de soci
     treasurer = page(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), participants)
     assert "Espera Prova" in treasurer and ">Espera Prova</a>" not in treasurer
