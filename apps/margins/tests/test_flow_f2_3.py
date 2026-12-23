@@ -96,7 +96,8 @@ def test_f2_3_from_the_place_price_to_the_frozen_margin(make_admin):  # noqa: F8
     assert forecast.income_enrolments_cents == PARTICIPANTS * PRICE == 60000
     assert forecast.breakdown["costs_by_category"] == {"Embarcació": 25000, "Aire": 12000}
     assert forecast.material_cost_cents == PARTICIPANTS * 350
-    assert forecast.margin_cents == 60000 - 37000 - 3500 == 19500
+    fees = PARTICIPANTS * FEE  # RN-M09-06: també al previst, les comissions reals
+    assert forecast.margin_cents == 60000 - 37000 - 3500 - fees == 19200
 
     states.mark_done(activity, by=manager, now=moment(2027, 6, 16, 12))
     snapshot = closing.close_activity(activity, by=treasurer)

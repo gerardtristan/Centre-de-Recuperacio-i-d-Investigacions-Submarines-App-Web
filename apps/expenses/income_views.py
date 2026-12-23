@@ -24,6 +24,7 @@ from apps.treasury.models import CostCentre, TreasuryAccount
 from apps.treasury.services import REVERSE
 
 from . import income
+from .allocation_views import OPEN_ACTIVITIES, _label
 from .models import OtherIncome
 from .views import _cents, _euros
 
@@ -66,6 +67,20 @@ class OtherIncomeForm(forms.Form):
         required=False,
         empty_label=gettext_lazy("Cap"),
     )
+    activity = forms.ModelChoiceField(
+        label=gettext_lazy("Activitat, si és per a una"),
+        queryset=OPEN_ACTIVITIES,  # com una despesa: mai una amb el marge congelat
+        required=False,
+        empty_label=gettext_lazy("Cap"),
+        help_text=gettext_lazy(
+            "L'ingrés compta al marge de l'activitat. Una de ja tancada econòmicament no surt a "
+            "la llista: deixa-ho en blanc i comptarà al departament."
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["activity"].label_from_instance = _label  # la data les distingeix
 
 
 @never_cache
@@ -96,11 +111,18 @@ def other_income_view(request):
             response.status_code = 303  # tornar enrere no torna a enviar el formulari
             return response
     # shortcut: sense paginació; quan n'hi hagi uns quants centenars, cal paginar-la.
-    records = OtherIncome.objects.select_related("department", "movement__reversal").order_by(
-        "-movement__value_date", "-pk"
-    )
+    records = OtherIncome.objects.select_related(
+        "department", "activity", "movement__reversal"
+    ).order_by("-movement__value_date", "-pk")
     context = {
-        "rows": [{"income": r, "amount": euros(r.amount_cents)} for r in records],
+        "rows": [
+            {
+                "income": r,
+                "amount": euros(r.amount_cents),
+                "activity": _label(r.activity) if r.activity else "",
+            }
+            for r in records
+        ],
         "form": form if can_record else None,
         "can_reverse": has_perm(request.user, REVERSE, write=True, permissions=perms),
     }

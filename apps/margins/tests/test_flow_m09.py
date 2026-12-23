@@ -66,7 +66,7 @@ def test_t_m09_23_from_the_enrolment_to_the_closed_period(make_admin):  # noqa: 
     paid_expense(treasurer, "Altres", 1500, day, document, "F-2")  # sense activitat
 
     forecast = margins.activity_margin(activity)
-    assert forecast.margin_cents == 3 * PRICE - 5000
+    assert forecast.margin_cents == 3 * PRICE - 5000 - 3 * FEE  # RN-M09-06: comissions reals
 
     states.mark_done(activity, by=manager, now=moment(2027, 6, 16, 12))
     snapshot = closing.close_activity(activity, by=treasurer, now=moment(2027, 6, 20, 12))

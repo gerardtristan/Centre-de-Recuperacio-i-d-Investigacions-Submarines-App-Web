@@ -31,16 +31,19 @@ S = Activity.Status
 # Les que poden rebre una despesa: ni esborranys ni amb el marge congelat. Una cancel·lada, sí: la
 # factura de cancel·lació del centre (RN-M09-32).
 OPEN_TO_COSTS = (S.OPEN, S.REGISTRATION_CLOSED, S.IN_PROGRESS, S.DONE, S.CANCELLED)
+# shortcut: totes les obertes a costos, la més recent primer; quan n'hi hagi centenars, cal un
+# filtre per dates.
+OPEN_ACTIVITIES = (
+    Activity.objects.filter(status__in=OPEN_TO_COSTS)
+    .exclude(pk__in=MarginSnapshot.objects.values("activity"))
+    .order_by("-starts_on", "-pk")
+)
 
 
 class ChooseForm(forms.Form):
     activitats = forms.ModelMultipleChoiceField(
         label=gettext_lazy("Activitats"),
-        # shortcut: totes les obertes a costos, la més recent primer; quan n'hi hagi centenars,
-        # cal un filtre per dates.
-        queryset=Activity.objects.filter(status__in=OPEN_TO_COSTS)
-        .exclude(pk__in=MarginSnapshot.objects.values("activity"))
-        .order_by("-starts_on", "-pk"),
+        queryset=OPEN_ACTIVITIES,
         widget=forms.CheckboxSelectMultiple,
     )
     criteri = forms.ChoiceField(
