@@ -194,6 +194,7 @@ EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
 # propietari ho digui.
 EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = env.bool(
     "EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED", default=False
+)
 # ENC-053 (P-1077 A, decisió 130): destruir l'IBAN i el titular d'un mandat que ja no val quan venç
 # el termini. No es pot desfer: apagat fins que el propietari ho digui (D2; checklist H8).
 EXPIRED_MANDATE_DATA_DESTROY_ENABLED = env.bool(
