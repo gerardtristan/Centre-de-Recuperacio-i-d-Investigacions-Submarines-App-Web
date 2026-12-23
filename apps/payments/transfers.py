@@ -7,6 +7,9 @@ es fa la part del 05b, a la mateixa transacció: l'intent de transferència que 
 «pagat» (o se n'obre un, si el soci ha pagat sense passar per la pantalla) i s'emet el rebut,
 amb el correu al pagador. Si alguna cosa falla, la conciliació es desfà sencera.
 
+Si una targeta o un Bizum en curs ocupa l'únic lloc del càrrec, el rebut espera que acabi
+(`issue_waiting_receipt`; P-137, opció B; decisió 131).
+
 A l'inrevés (045; T-M05b-29): quan el tresorer torna a pendent un càrrec que una transferència
 conciliada va pagar per error (`charges.revert_paid_transfer`), l'intent pagat passa a
 «cancel·lat» (P-122) i el seu rebut queda anul·lat amb una nota, a la mateixa transacció. Res
@@ -21,12 +24,13 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.core import audit
-from apps.core.models import Payment, PaymentCancellation
+from apps.core.models import Charge, Payment, PaymentCancellation
 
 from . import attempts, receipts
 from .models import PaymentAttempt, Receipt, ReceiptCancellation
 
 S = PaymentAttempt.Status
+TRANSFER = PaymentAttempt.Method.TRANSFER
 RECEIPT_ON_SAVE = (Payment.Method.TRANSFER, Payment.Method.MANUAL)
 RECEIPT_PENDING = "payments.transfer_receipt_pending"
 RECEIPT_CANCELLED = "payments.receipt_cancelled"
@@ -60,12 +64,32 @@ def on_payment_saved(sender, instance: Payment, created: bool, **kwargs) -> None
     except attempts.AttemptInProgress:
         if manual:
             raise ValidationError(attempts.MANUAL_IN_FLIGHT) from None
-        # P-137 (opció per defecte): una targeta o un Bizum encara en curs ocupa l'únic lloc del
-        # càrrec. El càrrec queda pagat igualment; el rebut, no, i el tresorer ho veu al registre.
-        reason = "Pagament confirmat amb un altre intent en curs; sense rebut"
+        # P-137: una targeta o un Bizum encara en curs ocupa l'únic lloc del càrrec. El càrrec
+        # queda pagat igualment i el tresorer ho veu al registre; el rebut surt quan acabi.
+        reason = "Pagament confirmat amb un altre intent en curs; el rebut surt quan acabi"
         audit.record(RECEIPT_PENDING, actor=by, target=charge, reason=reason)
         return
     receipts.issue(attempt)
+
+
+def issue_waiting_receipt(ended: PaymentAttempt) -> None:
+    """P-137 (B): `ended` ja no és en curs (`attempts.transition`, a la mateixa transacció). Si el
+    càrrec l'havia pagat mentrestant una transferència, se n'obre l'intent pagat i se n'emet el
+    rebut. Una transferència desfeta (045) o un càrrec que ja té rebut no en treuen cap."""
+    transfer = Payment.objects.filter(
+        charge_id=ended.charge_id,
+        charge__status=Charge.Status.PAID,
+        method=Payment.Method.TRANSFER,
+        cancellation__isnull=True,
+    )
+    if not transfer.exists() or ended.charge.attempts.filter(status=S.PAID).exists():
+        return
+    by = audit.system("payments")
+    # Qui pagava, perquè l'enllaç del correu obri el rebut també a un convidat.
+    payer = {"started_by": ended.started_by, "guest_link": ended.guest_link}
+    attempt = attempts.create_attempt(ended.charge, TRANSFER, settled=True, **payer)
+    attempt = attempts.transition(attempt, S.IN_PROGRESS, by=by)
+    receipts.issue(attempts.transition(attempt, S.PAID, by=by))
 
 
 def on_cancellation_saved(sender, instance: PaymentCancellation, created: bool, **kwargs) -> None:

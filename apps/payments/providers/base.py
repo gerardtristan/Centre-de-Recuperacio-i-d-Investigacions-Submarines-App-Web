@@ -141,6 +141,9 @@ class Capabilities:
     tokenization: bool
     refund_bizum: bool
     embedded_field: bool
+    # P-83 (B): repetir `create_order` amb la clau d'una ordre oberta torna l'adreça de la mateixa
+    # ordre. Sense, l'intent a mitges s'espera [A verificar amb el proveïdor real: P-45].
+    resume_order: bool = False
 
 
 def _guard(operation: str) -> None:

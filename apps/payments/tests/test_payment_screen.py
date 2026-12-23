@@ -2,8 +2,8 @@
 P-M05b-A, passos 1, 4 i 6; CA-M05b-01, 02 i 08), consulta d'estat amb HTMX i pàgina de
 pagament del proveïdor fals. Només dades inventades.
 
-Intent deixat a mitges: P-83, opció per defecte (la conservadora): no se'n comença cap altre
-fins que l'anterior acabi, i la pantalla ho explica."""
+Targeta deixada a mitges: P-83, opció B (decisió 131): «Continua el pagament» torna a la mateixa
+ordre. Si el proveïdor no ho permet, s'espera i la pantalla ho explica."""
 
 import io
 import re
@@ -21,7 +21,7 @@ from apps.payments import attempts, checkout
 from apps.payments.models import PaymentAttempt as Attempt
 from apps.payments.models import ProviderEvent
 from apps.payments.providers import base, fake
-from apps.payments.tests.test_checkout import SITE, new_charge
+from apps.payments.tests.test_checkout import SITE, new_charge, without_resume  # noqa: F401
 from conftest import PASSWORD
 
 pytestmark = pytest.mark.django_db
@@ -159,9 +159,23 @@ class TestPaymentScreen:
         assert "No s'ha completat" in html and PAY in html
         assert "Pagat" not in html
 
-    def test_ca_m05b_08_p83_an_attempt_left_halfway_blocks_a_new_one(self, member, charge):
-        """P-83, opció per defecte: el soci torna sense pagar; «Paga» no obre cap altre intent
-        ni cap altra ordre, i la pantalla explica que s'espera la confirmació."""
+    def test_p83_a_card_left_halfway_continues_in_the_same_order(self, member, charge):
+        first = start(member, charge)
+        html = member.get(screen(charge) + "?tornada=ko").content.decode()
+        assert CONFIRMING in html and "Continua el pagament" in html and PAY not in html
+        assert "no en pots començar cap altre" not in html
+
+        assert start(member, charge)["Location"] == first["Location"]
+        assert Attempt.objects.count() == 1 and len(fake._orders) == 1
+
+    def test_ca_m05b_08_p83_without_the_provider_the_attempt_left_halfway_blocks_a_new_one(
+        self,
+        member,
+        charge,
+        without_resume,  # noqa: F811
+    ):
+        """Si el proveïdor no permet tornar a l'ordre, «Paga» no obre cap altre intent ni cap
+        altra ordre, i la pantalla explica que s'espera la confirmació."""
         start(member, charge)
         order = Attempt.objects.get().provider_order_id
         assert len(fake._orders) == 1
@@ -172,6 +186,7 @@ class TestPaymentScreen:
         assert Attempt.objects.count() == 1 and list(fake._orders) == [order]
         html = member.get(screen(charge)).content.decode()
         assert CONFIRMING in html and "no en pots començar cap altre" in html
+        assert "Continua el pagament" not in html
 
     def test_a_paid_charge_is_not_paid_again(self, member, charge):
         Charge.objects.filter(pk=charge.pk).update(status=Charge.Status.PAID)

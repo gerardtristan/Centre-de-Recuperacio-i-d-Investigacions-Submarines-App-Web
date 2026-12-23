@@ -1,5 +1,5 @@
-"""Pagar per transferència (T-M05b-06; P-M05b-C; CA-M05b-10 i 11; RN-M05b-05 i 09; P-136 i
-P-137, opcions per defecte). Només dades inventades: l'IBAN del club és de proves."""
+"""Pagar per transferència (T-M05b-06; P-M05b-C; CA-M05b-10 i 11; RN-M05b-05 i 09; P-136, opció per
+defecte; P-137 i P-138, decisió 131). Només dades inventades: l'IBAN del club és de proves."""
 
 import pytest
 from django.db import DatabaseError, connection, transaction
@@ -10,10 +10,11 @@ from apps.core import audit, charges
 from apps.core.models import AppendOnlyError, AuditEntry, Charge, Payment
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.payments import attempts, checkout, transfers
-from apps.payments.models import InvalidTransition, Receipt, ReceiptCancellation
+from apps.payments.models import InvalidTransition, Receipt, ReceiptCancellation, ReviewCode
 from apps.payments.models import PaymentAttempt as Attempt
 from apps.payments.providers import base, fake
 from apps.payments.tests.test_checkout import SITE, new_charge
+from apps.payments.tests.test_processing import notify, run_queue
 from apps.treasury import reconciliation
 from apps.treasury.tests.test_reconciliation import lines, ref, treasurer  # noqa: F401
 
@@ -109,6 +110,8 @@ class TestScreen:
         assert response.url == reverse("payments:charge", args=[charge.pk])
         page = screen(member, charge)
         assert "Esperant la transferència" in page
+        assert "Arriba al banc del club" in page  # P-138: qui ho confirma no és el proveïdor
+        assert "Confirmació del proveïdor" not in page
         assert "ES00 0000 0000 0000 0000 0000" in page
         assert "90,00" in page and ref(charge) in page
         for value in ("ES0000000000000000000000", "90,00", ref(charge)):
@@ -150,6 +153,7 @@ class TestReconciled:
         assert reverse("payments:receipt", args=[attempt.pk]) in page
         receipt_page = member.get(reverse("payments:receipt", args=[attempt.pk])).content.decode()
         assert receipt.number in receipt_page and "Transferència" in receipt_page
+        assert ref(charge) in receipt_page  # P-138; RN-M05b-19
 
     def test_paid_without_the_screen_still_gets_an_attempt_and_a_receipt(
         self,
@@ -161,7 +165,7 @@ class TestReconciled:
         assert (attempt.method, attempt.status, attempt.started_by) == (TRANSFER, S.PAID, None)
         assert Receipt.objects.filter(attempt=attempt).exists()
 
-    def test_p_137_with_a_card_payment_open_the_charge_is_paid_without_receipt(
+    def test_p_137_with_a_card_payment_open_the_receipt_waits(
         self,
         charge,
         personal_account,
@@ -175,6 +179,50 @@ class TestReconciled:
         assert not Receipt.objects.exists()
         entry = AuditEntry.objects.get(action=transfers.RECEIPT_PENDING)
         assert entry.reason.startswith("Pagament confirmat amb un altre intent")
+
+    @pytest.mark.parametrize("ended", [base.DENIED, base.EXPIRED, base.PAID])
+    @pytest.mark.parametrize("method", [Attempt.Method.CARD, Attempt.Method.BIZUM])
+    def test_p_137_the_receipt_comes_out_when_the_other_attempt_ends(
+        self,
+        charge,
+        personal_account,
+        treasurer,  # noqa: F811
+        method,
+        ended,
+    ):
+        checkout.start_payment(charge, method, personal_account)
+        confirm(charge, treasurer)
+        waiting = Attempt.objects.get()
+        for _ in range(2):  # la segona és la mateixa notificació, repetida
+            notify(waiting, ended)
+            run_queue()
+
+        receipt = Receipt.objects.get()
+        transfer = Attempt.objects.get(method=TRANSFER)
+        assert (receipt.attempt, transfer.status) == (transfer, S.PAID)
+        assert Payment.objects.count() == 1  # la transferència; la targeta no paga res
+        waiting.refresh_from_db()
+        # Si la targeta s'ha cobrat, és el duplicat de sempre (RN-M05b-08).
+        duplicate = (S.TO_REVIEW, ReviewCode.DUPLICATE)
+        closed = {base.DENIED: (S.FAILED, ""), base.EXPIRED: (S.EXPIRED, "")}
+        assert (waiting.status, waiting.review_code) == closed.get(ended, duplicate)
+        created = AuditEntry.objects.get(
+            action="payments.attempt_created", target_id=str(transfer.pk)
+        )
+        assert created.actor_account is None  # l'obre el sistema, no el soci
+
+    def test_p_137_an_undone_transfer_has_no_receipt(
+        self,
+        charge,
+        personal_account,
+        treasurer,  # noqa: F811
+    ):
+        checkout.start_payment(charge, Attempt.Method.CARD, personal_account)
+        confirm(charge, treasurer)
+        charges.revert_paid_transfer(charge, "Càrrec equivocat (prova)", by=treasurer)
+        attempts.transition(Attempt.objects.get(), S.FAILED, by=audit.system("proves"))
+        assert not Receipt.objects.exists()
+        assert not Attempt.objects.filter(method=TRANSFER).exists()
 
     def test_other_payments_are_left_alone(self, charge):
         attempt = attempts.create_attempt(charge, Attempt.Method.CARD)

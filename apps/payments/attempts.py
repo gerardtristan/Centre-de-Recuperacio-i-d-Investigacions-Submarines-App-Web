@@ -112,15 +112,16 @@ def ensure_manual_payment_allowed(charge: Charge, *, deciding=None) -> None:
 
 
 def create_attempt(
-    charge: Charge, method: str, *, started_by=None, guest_link=None
+    charge: Charge, method: str, *, started_by=None, guest_link=None, settled: bool = False
 ) -> PaymentAttempt:
     """Obre un intent «creat» per a un càrrec pendent, amb l'import del càrrec (RN-M05b-02): no
     hi ha manera de passar-ne un altre. `started_by`: el compte que paga, o res si és el sistema
-    o un convidat; `guest_link`: l'enllaç amb què paga el convidat (T-M05b-08)."""
+    o un convidat; `guest_link`: l'enllaç amb què paga el convidat (T-M05b-08). `settled`: l'obre
+    el sistema per a un càrrec que una transferència ja ha pagat (`transfers`, P-137)."""
     if method not in ENABLED_METHODS:
         raise MethodNotAllowed(method)
     charge = Charge.objects.get(pk=charge.pk)  # l'estat i l'import desats, no una còpia vella
-    if charge.status != Charge.Status.PENDING:
+    if charge.status != (Charge.Status.PAID if settled else Charge.Status.PENDING):
         raise ChargeNotPayable(charge.status)
     # RN-M05b-24: un Bizum en curs conserva el termini amb què ha començat.
     timeout = (
@@ -135,10 +136,10 @@ def create_attempt(
         ui_timeout_minutes=timeout,
     )
     details = {"charge": charge.pk, "method": method, "amount_cents": attempt.amount_cents}
-    if guest_link is not None:
-        actor = audit.guest(guest_link.person, guest_link.pk)
+    if settled or (started_by is None and guest_link is None):
+        actor = audit.system("payments")
     else:
-        actor = started_by or audit.system("payments")
+        actor = started_by or audit.guest(guest_link.person, guest_link.pk)
     audit.record("payments.attempt_created", actor=actor, target=attempt, details=details)
     return attempt
 
@@ -172,4 +173,8 @@ def transition(
             raise
         raise _CONFLICTS[name] from error
     audit.record("payments.attempt_status_changed", actor=by, target=locked, **change)
+    if change["old"] in IN_FLIGHT and new_status not in IN_FLIGHT:
+        from .transfers import issue_waiting_receipt  # `transfers` importa aquest mòdul
+
+        issue_waiting_receipt(locked)
     return locked
