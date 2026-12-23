@@ -436,6 +436,7 @@ MAP = {
         "templates/activities/activity_detail.html",
     ),
     "test_activitats_duplicar.py": (
+        "apps/activities/duplicate.py",
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),

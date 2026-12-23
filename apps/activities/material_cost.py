@@ -3,8 +3,8 @@ AC23).
 
 - `copy_standard(activity)`: en crear l'activitat, `standard_material_cost_cents` i
   `material_cost_cents` prenen el cost estàndard per participant que calcula el 03
-  (`extensions.standard_material_cost`); sense el 03, queden buits. La crida `services._create`
-  després de desar-la, perquè el 03 ja hi hagi copiat el material típic.
+  (`extensions.standard_material_cost`); sense el 03, queden buits. La criden `services._create` i
+  `duplicate` després de desar-la, perquè el 03 ja hi hagi copiat el material típic.
 - `set_material_cost(activity, cents, by=…, note=…)`: qui té AC23 el canvia; si difereix de
   l'estàndard, la nota és obligatòria. El canvi va al registre amb el valor anterior. És una
   previsió: no crea cap càrrec ni canvia cap import que pagui un participant.
