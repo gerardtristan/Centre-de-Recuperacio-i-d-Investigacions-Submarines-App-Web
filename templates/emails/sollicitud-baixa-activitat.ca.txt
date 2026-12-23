@@ -1,10 +1,10 @@
-{% load i18n %}{# R18-10 (P-1106; RN-M02-67): un soci demana la baixa d'una activitat fora de termini o ja començada. Va a qui pot cancel·lar la inscripció en nom del participant (AC5). TEXT PROVISIONAL [A validar: secretaria i tresorer]. El motiu és text lliure escrit pel soci; cap dada de contacte. #}{% autoescape off %}{% translate "Hola," %}
+{% load i18n %}{# R18-10 (P-1106; RN-M02-67): un soci demana la baixa d'una activitat fora de termini o ja començada. Va a qui la pot respondre (AC31; ENC-076). TEXT PROVISIONAL [A validar: secretaria i tresorer]. Sense el motiu, que és text lliure del soci, ni cap dada de contacte. #}{% autoescape off %}{% translate "Hola," %}
 
 {% blocktranslate %}{{ name }} demana la baixa de «{{ title }}» (comença el {{ starts_on }}). Ja no la pot cancel·lar des de la plataforma.{% endblocktranslate %}
-{% if paid %}{% translate "La inscripció és pagada: si s'accepta la baixa, cal una proposta de devolució per al tresorer." %}{% else %}{% translate "La inscripció no té cap pagament fet." %}{% endif %}
+{% if paid %}{% translate "La inscripció és pagada: si s'accepta la baixa, es crea una proposta de devolució per al tresorer. Cap diner no torna sol." %}{% else %}{% translate "La inscripció no té cap pagament fet." %}{% endif %}
 
-{% translate "Motiu:" %}
-{{ reason }}
+{% translate "El motiu és a «Sol·licituds de baixa», on la pots respondre:" %}
+{{ link }}
 
-{% translate "Si cal, contesta la persona per les vies de sempre. Aquest correu només és un avís de la plataforma del club." %}
+{% translate "Aquest correu només és un avís de la plataforma del club." %}
 {% endautoescape %}

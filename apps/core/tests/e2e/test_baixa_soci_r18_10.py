@@ -1,7 +1,8 @@
 """R18-10 (P-1106; RN-M02-67; AC4): a «Les meves activitats», la sòcia cancel·la una inscripció
 sense pagament (la plaça queda lliure) i, quan l'activitat ja ha començat, només pot demanar la
-baixa al club (la inscripció continua). Pantalles a 1280, 390 i 320 px. Només dades
-inventades."""
+baixa al club (la inscripció continua). ENC-076 (P-1136 C; AC31): la secretaria respon a
+«Sol·licituds de baixa», sempre amb motiu, i la sòcia en veu la resposta. Pantalles a 1280, 390 i
+320 px. Només dades inventades."""
 
 import pytest
 from django.db import transaction
@@ -9,12 +10,12 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.activities import enrolment
+from apps.activities import enrolment, member_cancellation
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.helpers import a_member, an_open_outing
 from apps.core.models import AuditEntry
 
-from .conftest import make_admin
+from .conftest import login_admin, make_admin
 from .test_activitats_meves import log_in
 
 pytestmark = pytest.mark.e2e
@@ -83,3 +84,33 @@ def test_once_started_the_member_can_only_ask_for_the_leave(
     row.refresh_from_db()
     assert row.status != Enrolment.Status.CANCELLED  # la inscripció continua
     assert AuditEntry.objects.filter(action="activities.enrolment.leave_requested").count() == 1
+
+
+def test_the_club_answers_the_leave_requests_with_a_reason(
+    page, live_server, transactional_db, review
+):
+    outing, account, row = _enrolled("Sortida inventada per respondre")
+    Activity.objects.filter(pk=outing.pk).update(starts_on=timezone.localdate())
+    row = Enrolment.objects.get(pk=row.pk)
+    member_cancellation.request_leave(row, by=account, reason=REASON)
+    login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
+    page.goto(live_server.url + reverse("administration:leave_requests"))
+    expect(page.get_by_role("heading", name="Sòcia Prova")).to_be_visible()
+    expect(page.get_by_text(REASON)).to_be_visible()
+    review("sollicituds-de-baixa")
+
+    page.get_by_label("Motiu de la resposta").fill("L'activitat ja ha començat (inventat).")
+    page.get_by_role("button", name="No l'acceptis").click()
+    expect(page.get_by_role("status")).to_contain_text("Baixa no acceptada")
+    expect(page.get_by_role("cell", name="No acceptada")).to_be_visible()
+    review("sollicituds-de-baixa-tancades")
+    assert row.leave_requests.get().status == "refused"
+
+    page.context.clear_cookies()
+    log_in(page, live_server, account)
+    page.goto(live_server.url + reverse("activities:mine"))
+    expect(page.get_by_text("El club no ha acceptat la teva baixa")).to_be_visible()
+    expect(page.get_by_role("link", name=REQUEST)).to_be_visible()  # en pot demanar una altra
+    review("meves-activitats-resposta")
+    row.refresh_from_db()
+    assert row.status != Enrolment.Status.CANCELLED

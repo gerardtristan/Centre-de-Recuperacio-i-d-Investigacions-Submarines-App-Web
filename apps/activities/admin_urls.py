@@ -14,6 +14,7 @@ from .views import (
     attendance,
     card_photos,
     environment,
+    leave_requests,
     message,
     outcomes,
     participant_manage,
@@ -41,6 +42,8 @@ urlpatterns = [
     path("activitats/cataleg/", entries.catalogue_view, name="catalogue"),
     path("activitats/cataleg/nova/", entries.entry_add_view, name="catalogue_entry_add"),
     path("activitats/cataleg/<int:pk>/", entries.entry_detail_view, name="catalogue_entry"),
+    # ENC-076 (P-1136 C; AC31): les baixes que els socis demanen fora de termini.
+    path("activitats/baixes/", leave_requests.leave_requests_view, name="leave_requests"),
     # T-M02-44b: homologacions a la federació (AC25 i AC26).
     path("homologacions/", filings.filings_view, name="filings"),
     path("homologacions/csv/", filings.filings_csv_view, name="filings_csv"),

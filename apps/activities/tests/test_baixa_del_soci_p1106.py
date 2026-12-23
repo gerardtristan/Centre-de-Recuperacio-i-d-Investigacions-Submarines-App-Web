@@ -238,7 +238,7 @@ def test_a_request_is_logged_and_mailed_to_who_can_answer_it(manager, admin):
     assert entry.target_id == str(row.leave_requests.get().pk) and entry.details["paid"] is True
     (mail,) = OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST)
     assert mail.to_address == "responsable@example.org"
-    assert row.activity.title in mail.body_text and REASON in mail.body_text
+    assert row.activity.title in mail.body_text and REASON not in mail.body_text  # ENC-076
     assert "proposta de devolució" in mail.body_text
     assert Enrolment.objects.get(pk=row.pk).status == S.CONFIRMED  # res no canvia
     assert not RefundProposal.objects.exists() and money_snapshot() == before

@@ -221,13 +221,15 @@ def notify_cancelled(enrolment, *, by_club, reason="") -> bool:
     return _once(enrolment, ReminderSent.Kind.CANCELLED, CANCELLED, context)
 
 
-def notify_leave_request(enrolment, reason, *, paid) -> int:
+def notify_leave_request(enrolment, *, paid) -> int:
     """R18-10 (RN-M02-67): la sol·licitud de baixa d'un soci fora de termini, a qui la pot respondre
-    (AC31, P-1136 C; surt de la matriu vigent, mai d'un rol escrit al codi)."""
+    (AC31, P-1136 C; surt de la matriu vigent, mai d'un rol escrit al codi). Sense el motiu, que és
+    text lliure del soci: és a la pantalla."""
     context = {
         "title": enrolment.activity.title, "starts_on": enrolment.activity.starts_on,
         "name": f"{enrolment.person.first_name} {enrolment.person.last_name}".strip(),
-        "reason": reason, "paid": paid,
+        "paid": paid,
+        "link": settings.PUBLIC_SITE_URL + reverse("administration:leave_requests"),
     }  # fmt: skip
     sent = 0
     for account in accounts_with_perm(permissions.LEAVE_REQUESTS, write=True):
