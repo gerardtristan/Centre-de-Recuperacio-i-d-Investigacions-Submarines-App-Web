@@ -272,6 +272,17 @@ opcions:
       La llista per triar es manté curta, es pot desfer en qualsevol moment i els resultats ja
       apuntats no canvien.
     data: 2026-12-23
+  P-1249:
+    opcions:
+      A: "No, mentre hi hagi un pagament per revisar, de targeta o Bizum: «No tornis a pagar: ho revisem»."
+      B: "Esperar el tresorer i encendre el que ja hi ha, només per a la targeta."
+      C: "Sí, però amb un avís abans de pagar."
+      D: "Sí, com ara."
+    recomanada: A
+    perque: >-
+      És l'única opció que evita que un soci pagui dues vegades. Qui ho resol és el tresorer, que
+      ja té la llista de pagaments per revisar.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:
