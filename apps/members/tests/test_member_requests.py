@@ -947,6 +947,7 @@ def test_c3_leave_detail_summarises_the_consequences(make_admin, marta):  # noqa
     )
     assert "el carnet es revoca" in html and "correu de confirmació" in html
     assert "01/01/2026" in html and "35,00 €" in html
+    assert "targeta guardada" in html  # ENC-090: la baixa també l'esborra (P-1224 A)
 
 
 def test_c3_personal_leave_page_explains_what_will_happen(marta):
@@ -957,6 +958,7 @@ def test_c3_personal_leave_page_explains_what_will_happen(marta):
         "anul·laran",
         "deixarà de ser vàlid",
         "Mantindràs el compte personal",
+        "targeta guardada",  # ENC-090 (P-1224 A)
     ):
         assert text in html
 

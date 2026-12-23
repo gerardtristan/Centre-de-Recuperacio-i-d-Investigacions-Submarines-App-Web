@@ -67,6 +67,7 @@
             <li>{% translate "A la data efectiva: el soci passa a «baixa», el carnet es revoca i el soci rep un correu de confirmació." %}</li>
             <li>{% translate "Les quotes sense pagar que vencen després de la data efectiva s'anul·len amb motiu; les que vencen abans o el mateix dia es continuen devent." %} {% translate "Una que ja és en una remesa s'espera: si el banc la cobra, la revisa el tresorer; si no, s'anul·la llavors." %}</li>
             <li>{% translate "Si té un mandat de domiciliació, es revoca a la data efectiva amb el motiu «baixa»: cap quota no entra a una remesa nova." %}</li>
+            <li>{% translate "Si té una targeta guardada per pagar la quota, s'esborra a la data efectiva." %}</li>
             {% if pending_change %}<li>{% translate "El canvi de tipus pendent d'aquest soci es cancel·la amb el motiu «baixa»." %}</li>{% endif %}
             {% if accepted_downgrade %}<li>{% translate "El pas a simpatitzant acceptat d'aquest soci es cancel·la amb el motiu «baixa»." %}</li>{% endif %}
           </ul>

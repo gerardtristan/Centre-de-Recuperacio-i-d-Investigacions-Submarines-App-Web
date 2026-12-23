@@ -4,6 +4,7 @@ revisar» (RN-M01-89); si la remesa s'anul·la o el banc la torna, segueix la RN
 inventades."""
 
 import datetime
+import html
 import threading
 import time
 from unittest import mock
@@ -20,8 +21,9 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.members import fees, services
 from apps.members.models import AnnualFee, Member
 from apps.members.tests.test_cards import make_member
-from apps.payments import remittances, returns
+from apps.payments import bank_returns, remittances, returns
 from apps.payments.models import DirectDebitRemittance, PaymentAttempt
+from apps.payments.tests.test_bank_returns import CONFIRM_URL, pain002, tx
 from apps.payments.tests.test_leave_revokes_enc061 import leave, secretary  # noqa: F401 (fixture)
 from apps.payments.tests.test_mandate_revoked_after_remittance import (  # noqa: F401 (fixtures)
     club,
@@ -137,6 +139,39 @@ def test_the_leave_does_not_wait_for_a_returned_fee(
     assert "ja és de baixa" in main_of(page.content.decode())
     assert fee_of(1).charge.status == S.CANCELLED
     assert not OutgoingEmail.objects.filter(template=returns.ALTERNATIVE_TEMPLATE).exists()
+
+
+def test_enc_090_the_bank_file_says_what_happened_to_who_left(
+    sent,
+    treasurer,  # noqa: F811
+    secretary,  # noqa: F811
+):
+    """El missatge deia que s'havia aplicat l'alternativa de pagament també a qui ja és baixa."""
+    leave(fee_of(1).member, secretary)
+    settle(sent, treasurer)
+    item = sent.items.get(attempt__charge=fee_of(1).charge)
+    preview = bank_returns.preview(pain002(tx(item.end_to_end_id, "MS02")), by=treasurer)
+
+    page = client_for(treasurer).post(CONFIRM_URL, {"testimoni": preview["token"]}, follow=True)
+
+    assert "si el soci ja és de baixa i no la deu, la quota queda anul·lada" in html.unescape(
+        main_of(page.content.decode())
+    )
+    assert fee_of(1).charge.status == S.CANCELLED
+
+
+def test_enc_090_a_returned_fee_can_be_annulled_once_the_return_is_decided(
+    sent,
+    treasurer,  # noqa: F811
+):
+    settle(sent, treasurer)
+    item = sent.items.get(attempt__charge=fee_of(1).charge)
+    returns.register_return(item, "AM04", by=treasurer)
+    with pytest.raises(ValidationError, match="decideix el retorn"):
+        fees.cancel_fee(fee_of(1), by=treasurer, reason="Prova")
+    returns.confirm(item, returns.RETRY, by=treasurer)
+    fees.cancel_fee(fee_of(1), by=treasurer, reason="Prova")
+    assert fee_of(1).charge.status == S.CANCELLED
 
 
 @pytest.mark.parametrize("action", ["cancel", "exempt"])

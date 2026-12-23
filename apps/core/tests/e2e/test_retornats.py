@@ -80,4 +80,5 @@ def test_treasurer_uploads_the_bank_returns_file(
     page.get_by_role("button", name="Confirma els retorns").click()
 
     expect(page.locator(".avis[role=status]")).to_contain_text("Fitxer registrat: 1 retorn.")
+    review("retornats-fitxer-registrat")
     expect(page.get_by_text("No hi ha cap retorn per decidir.")).to_be_visible()

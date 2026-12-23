@@ -16,7 +16,7 @@
   {% if own %}
     <div class="avis avis-error" role="alert">{% translate "Ningú no pot eximir ni anul·lar una quota seva. Ho ha de fer una altra persona amb permís." %}</div>
   {% elif not open %}
-    <div class="avis avis-avis" role="status">{% translate "Aquesta quota no és pendent: no s'hi pot fer res des d'aquí. Una de pagada només es pot retornar, i una de retornada es resoldrà amb el mòdul de cobraments." %}</div>
+    <div class="avis avis-avis" role="status">{% translate "Aquesta quota no és pendent: no s'hi pot fer res des d'aquí. Una de pagada només es pot tornar amb una devolució. Si el banc n'ha retornat el rebut, primer s'ha de decidir el retorn a «Remeses i retornats», pestanya «Retornats»; després torna a ser pendent." %}</div>
   {% else %}
     {% if mode == "exempt" %}
       {% if member.status == "unpaid" %}

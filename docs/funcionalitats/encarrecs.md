@@ -96,6 +96,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | fet a la #1081 |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | fet a la #1082 |
 | [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
+| [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -786,3 +787,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 03, «Material dels participants» i el material d'una activitat. La regla és en un sol lloc (`equipment/inventory.py`, `unusable`) i la fan servir assignar, lliurar i les marques (`equipment/assignments.py`, `handover.py`).
 - **Criteris d'acceptació:** (1) la marca diu per què i surt a l'assignació i a la llista d'activitats; (2) `deliver` ho rebutja i no en queda cap rastre com si s'hagués lliurat; (3) quan la peça torna de la revisió, es pot lliurar; (4) donar de baixa i lliurar alhora no deixa cap peça de baixa lliurada; (5) acabada l'activitat, un lliurament que ja es va fer es pot apuntar; (6) cap avís nou.
 - **Regla o pregunta:** [CA-M03-12, RN-M03-03 i RN-M03-04](../planning.md#M03-9-criteris). Cap canvi de regla ni migració. PR `risc:mitja`.
+
+<a id="enc-090"></a>
+## ENC-090 · per a PILOT · millora
+
+- **Què cal fer:** cinc detalls que el pla demana o que una pantalla deia malament. (1) La checklist de producció té el punt que falta: confirmar en bloc les llicències d'any natural abans d'obrir inscripcions (H9). (2) Un compte d'administració sense permís que obre els ajuts rep «no trobat», com fins ara, i l'intent queda al registre d'activitat. (3) Els textos de la baixa diuen que també s'esborra la targeta guardada. (4) En registrar el fitxer de retornats, el missatge diu que la quota de qui ja és de baixa i no la deu queda anul·lada. (5) El missatge d'una quota retornada diu on es decideix el retorn.
+- **On:** `docs/checklist-produccio.md`; 09 (`grants/views.py`); 01 (`members/fees.py`, les pantalles de la baixa i de resoldre una quota); 05b (`payments/return_views.py`).
+- **Criteris d'acceptació:** (1) el punt no es pot marcar amb la confirmació per fer; (2) l'entrada diu qui i amb quin permís, i qui sí que hi pot entrar no en deixa cap; (3) la promesa del text és certa: la baixa ja esborra la targeta; (4) singular i plural; (5) una quota retornada continua sense poder-se eximir ni anul·lar fins que es decideix.
+- **Regla o pregunta:** [CA-M02-36 i RN-M02-34](../planning.md#M02-9-criteris), [CA-M09A-13](../planning.md#M09-ajuts-9-criteris), [L-M05a-05](../planning.md#M05a-9-criteris) i P-1224 A. Cap canvi de regla ni migració, i el motor de permisos no es toca. PR `risc:mitja`.
