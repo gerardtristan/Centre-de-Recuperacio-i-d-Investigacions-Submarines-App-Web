@@ -106,6 +106,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-094](#enc-094) | PILOT | Important | «Ajustos posteriors» a l'informe per departament: el que entra per a una activitat ja tancada | — | en curs |
 | [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | en curs |
 | [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | en curs |
+| [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -876,3 +877,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 03 (`equipment/assignments.py`, `follow_dates`; `closing.py`; `handover.py`) i 02 (`activities/extensions.py`, `register_date_follower`; `services.py`, `sessions.py`).
 - **Criteris d'acceptació:** (1) la peça queda lliure els dies vells i ocupada els nous; (2) una classe de reforç segueix la seva sessió, no l'activitat; (3) el que ja s'ha lliurat o tancat, el material llogat, el propi i el càrrec al participant no canvien; (4) amb la peça ocupada, cap error 500, provat amb dues peticions alhora; (5) el missatge no porta cap dada personal; (6) una peça lliurada just abans de cancel·lar l'activitat surt per retornar.
 - **Regla o pregunta:** [RN-M03-02, RN-M03-08, RN-M03-19 i RN-M03-20](../planning.md#M03-7-regles). Cap canvi de regla ni migració. PR `risc:mitja`.
+
+<a id="enc-097"></a>
+## ENC-097 · per a PILOT · important
+
+- **Què cal fer:** en cancel·lar un curs o una inscripció, el càrrec d'un reforç confirmat es quedava com estava. Si era pendent, es podia pagar i el curs no es podia tancar mai. Si era pagat, el tresorer no en tenia cap proposta de devolució.
+- **On:** 02 (`activities/cancellation.py`, `settle_charges`; `charges.py`, `lock_charges`; `models.py`, `RefundProposal`; `privacy.py`) i 09 (`margins/services.py`, el marge previst).
+- **Criteris d'acceptació:** (1) si el club cancel·la el curs, el reforç pendent s'anul·la i ja no es pot pagar; (2) el pagat té la seva proposta, del 100 %, i el tresorer la fa o la descarta a part de la del curs; (3) un reforç que s'està pagant s'espera i es resol quan el pagament acaba; (4) si l'alumne es dona de baixa, igual, però el reforç que ja ha començat i no ha pagat es continua devent; (5) el motiu de la cancel·lació també s'esborra del registre d'aquest càrrec; (6) el marge previst només compta els reforços de qui continua inscrit.
+- **Regla o pregunta:** [RN-M02-12, 13, 15 i 37](../planning.md#M02-7-regles) i RN-M09-06. Cap regla no canvia. El pla no diu què passa amb un reforç ja començat quan és l'alumne qui es dona de baixa: [P-1253](../decisions/pendents.md). El lloguer de material pagat continua sense proposta (P-531 A, decisió 131). Migració `activities/0046` (dues restriccions). PR `risc:alt` (pagaments i migració).

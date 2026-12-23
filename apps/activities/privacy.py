@@ -241,9 +241,16 @@ def _pks(model, **match) -> list:
 
 
 def audit_reasons(person) -> dict:
-    """El motiu de cancel·lar la inscripció també és al registre del càrrec que anul·la."""
+    """El motiu de cancel·lar la inscripció també és al registre dels càrrecs que anul·la: el seu
+    i els dels reforços (ENC-097)."""
     paid = Enrolment.objects.filter(person=person, charge__isnull=False)
-    return {"core.charge": list(paid.values_list("charge_id", flat=True))}
+    extra = ReinforcementRequest.objects.filter(enrolment__person=person, charge__isnull=False)
+    return {
+        "core.charge": [
+            *paid.values_list("charge_id", flat=True),
+            *extra.values_list("charge_id", flat=True),
+        ]
+    }
 
 
 def describe(person) -> list[str]:

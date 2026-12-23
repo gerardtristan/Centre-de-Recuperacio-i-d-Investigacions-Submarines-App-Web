@@ -1207,18 +1207,19 @@ class LeaveRequest(models.Model):
 class RefundProposal(models.Model):
     """Proposta de devolució d'una inscripció cancel·lada després de pagar-la (M02-6; RN-M02-12 i
     RN-M02-13; CA-M02-14 i CA-M02-15; S-M02-23). Cap devolució automàtica: el tresorer (AC18) la
-    fa amb el 05b (`payments.refund`, idempotent per `refund_key`) o la rebutja amb motiu."""
+    fa amb el 05b (`payments.refund`, idempotent per `refund_key`) o la rebutja amb motiu. Una per
+    càrrec pagat: el de la inscripció i el de cada reforç (ENC-097)."""
 
     class Status(models.TextChoices):
         PROPOSED = "proposed", _("Proposada")
         DONE = "done", _("Feta")
         REJECTED = "rejected", _("Rebutjada")
 
-    enrolment = models.OneToOneField(
-        Enrolment, on_delete=models.PROTECT, related_name="refund_proposal",
+    enrolment = models.ForeignKey(
+        Enrolment, on_delete=models.PROTECT, related_name="refund_proposals",
         verbose_name=_("inscripció"),
     )  # fmt: skip
-    charge = models.ForeignKey(
+    charge = models.OneToOneField(
         "core.Charge", on_delete=models.PROTECT, related_name="+", verbose_name=_("càrrec")
     )
     amount_cents = models.PositiveIntegerField(_("import (cèntims)"))
