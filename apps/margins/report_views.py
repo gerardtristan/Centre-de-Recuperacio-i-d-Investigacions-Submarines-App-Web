@@ -1,9 +1,9 @@
 """«Informe per departament» (ENC-009 d; D-23; P-M09-E; MG8): el tresorer o la junta tria el
 departament, el període i l'agrupació (activitat, subtipus o projecte) i en veu els marges de les
-activitats tancades, les despeses sense activitat, els ajuts en una línia pròpia, els altres
-ingressos i el total. El CSV és el de `reports.to_csv`: en cèntims i protegit contra fórmules
-(CA-M09-20). Només lectura; sense MG8, «no trobat». Agrupat per activitat, cada
-nom porta al seu marge."""
+activitats tancades, els ajustos posteriors (CA-M09-11 i 25), les despeses sense activitat, els
+ajuts en una línia pròpia, els altres ingressos i el total. El CSV és el de `reports.to_csv`: en
+cèntims i protegit contra fórmules (CA-M09-20). Només lectura; sense MG8, «no trobat». Agrupat per
+activitat, cada nom porta al seu marge."""
 
 from django import forms
 from django.http import HttpResponse
@@ -85,6 +85,7 @@ def report_view(request):
             ],
             totals=[
                 (_("Suma dels marges"), euros(report.margins_total_cents)),
+                (_("Ajustos posteriors"), euros(report.later_adjustments_cents)),
                 (_("Despeses sense activitat"), euros(-report.expenses_without_activity_cents)),
                 (_("Ajuts"), euros(report.grants_cents)),
                 (_("Altres ingressos sense activitat"), euros(report.other_income_cents)),
