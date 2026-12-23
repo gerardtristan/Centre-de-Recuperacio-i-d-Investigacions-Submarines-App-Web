@@ -87,6 +87,8 @@ def export(person) -> dict:
                 "data": c.issued_on,
                 "origen": c.get_source_display(),
                 "verificada": c.is_verified,
+                "rebutjada_el": c.rejected_at,
+                "motiu_del_rebuig": c.rejection_reason,
             }
             for c in _certifications(person)
         ],
@@ -255,8 +257,8 @@ def describe(person) -> list[str]:
     if count := _certifications(person).count():
         lines.append(
             ngettext(
-                "Té %(count)s titulació: se n'esborrarà el número.",
-                "Té %(count)s titulacions: se n'esborrarà el número.",
+                "Té %(count)s titulació: se n'esborraran el número i el motiu si s'ha rebutjat.",
+                "Té %(count)s titulacions: se n'esborraran el número i el motiu si s'han rebutjat.",
                 count,
             )
             % {"count": count}
@@ -328,6 +330,10 @@ def anonymise(person, *, by, request=None) -> None:
         photo.people.remove(person)
         audit.record(PHOTO_PERSON_REMOVED, actor=by, target=photo, field="people", reason=neutral,
                      details={"ref": person.anonymous_ref}, request=request)  # fmt: skip
+    # RN-M02-66: el motiu del rebuig és text lliure; una rebutjada n'ha de tenir un.
+    _certifications(person).exclude(rejected_at=None).update(
+        rejection_reason=_("Esborrat RGPD de la persona.")
+    )
     for certification in _certifications(person).exclude(number=""):
         certification.number = ""
         certification.save(update_fields=["number"])

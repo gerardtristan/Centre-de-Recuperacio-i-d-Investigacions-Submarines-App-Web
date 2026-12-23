@@ -1,8 +1,8 @@
 """Titulacions d'una persona a l'administració (T-M02-52b; RN-M02-32; AC29, P-459). S'hi arriba
 des de la fitxa del soci i, amb edició, des de «Participants» (ENC-045; P-572: només socis fins
 que hi hagi una fitxa de persona a l'administració). AC29 de consulta veu la llista; amb «Sí»,
-carrega i verifica. Ningú no ho fa amb les seves pròpies. Els serveis (`certification_records`)
-ho tornen a comprovar tot.
+carrega, verifica i rebutja una declaració amb motiu (P-1117 C). Ningú no ho fa amb les seves.
+Els serveis (`certification_records`) ho tornen a comprovar tot.
 """
 
 from django import forms
@@ -74,16 +74,23 @@ def person_certifications_view(request, person_id):
     )
     form = LoadForm(request.POST if request.POST.get("accio") == "carrega" else None)
     if request.method == "POST":
-        if request.POST.get("accio") == "verifica":
+        action = request.POST.get("accio")
+        if action in ("verifica", "rebutja"):
             certification = get_object_or_404(
                 DiverCertification, pk=request.POST.get("titulacio"), person=person
             )
             try:
-                records.verify(certification, by=request.user, request=request)
+                if action == "verifica":
+                    records.verify(certification, by=request.user, request=request)
+                    done = _("Titulació verificada.")
+                else:
+                    reason = request.POST.get("motiu", "")
+                    records.reject(certification, by=request.user, reason=reason, request=request)
+                    done = _("Titulació rebutjada. Si la persona té compte, en rep un avís.")
             except ValidationError as error:
                 messages.error(request, error.messages[0])
             else:
-                messages.success(request, _("Titulació verificada."))
+                messages.success(request, done)
             return see_other("administration:person_certifications", person.pk)
         if form.is_valid():
             try:
@@ -101,8 +108,11 @@ def person_certifications_view(request, person_id):
                 return see_other("administration:person_certifications", person.pk)
     rows = [
         {"certification": c, "origin": certifications.ORIGIN_LABELS[certifications.origin(c)],
-         "can_verify": can_write and not c.is_verified and c.source in records.MANUAL_SOURCES}
-        for c in certifications.of(person).select_related("agency")
+         "can_reject": can_write and c.is_undecided,
+         "can_verify": can_write and not c.is_verified and not c.is_rejected
+         and c.source in records.MANUAL_SOURCES}
+        for c in certifications.of(person, with_rejected=True).select_related("agency")
     ]  # fmt: skip
-    context = {"person": person, "rows": rows, "form": form if can_write else None}
+    context = {"person": person, "rows": rows, "form": form if can_write else None,
+               "max_reason": records.MAX_REASON}  # fmt: skip
     return render(request, "activities/person_certifications.html", context)

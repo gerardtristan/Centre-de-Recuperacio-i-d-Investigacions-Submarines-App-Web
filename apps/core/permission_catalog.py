@@ -1995,6 +1995,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
+    # P-1117 C (decisió 131; RN-M02-66; VC-74): apagar les titulacions declarades pel soci.
+    _perm(
+        "settings.edit.activities.declared_certifications_enabled",
+        "AJ02-29",
+        _("Els socis poden declarar titulacions"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.

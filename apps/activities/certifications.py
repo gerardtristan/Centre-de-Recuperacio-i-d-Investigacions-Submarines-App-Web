@@ -63,9 +63,11 @@ class Held:
         return str(ORIGIN_LABELS[self.origin])
 
 
-def of(person):
-    """Les titulacions de la persona, amb el nivell i l'especialitat carregats."""
-    return DiverCertification.objects.filter(person=person).select_related("level", "speciality")
+def of(person, *, with_rejected=False):
+    """Les titulacions de la persona, amb el nivell i l'especialitat carregats. Les rebutjades
+    (RN-M02-66) només les demanen les pantalles que les ensenyen com a rebutjades."""
+    rows = DiverCertification.objects.filter(person=person).select_related("level", "speciality")
+    return rows if with_rejected else rows.filter(rejected_at=None)
 
 
 _BEST = {VERIFIED: 0, CLUB: 1, UNVERIFIED: 2}

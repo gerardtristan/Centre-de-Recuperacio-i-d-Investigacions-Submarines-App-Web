@@ -6,6 +6,8 @@ titulacions i, d'una titulació d'una agència que no és la de destinació, dem
   persona dona «no trobat». El servei (`filings.request_homologation`) ho torna a comprovar.
 - Es mostra l'estat de l'última homologació de cada titulació; mai el número d'una altra persona
   ni cap foto. Amb VC-56 encès, enllaça a la pujada de la foto del carnet (T-M02-42b).
+- P-1117 C (RN-M02-66, decisió 131): en pot retirar una declaració que encara no s'ha verificat ni
+  rebutjat, i veu el motiu d'una de rebutjada. Amb VC-74 apagat, el formulari no hi surt.
 - R18-09 (RN-M02-66, P-1105): la persona pot declarar una titulació (agència, nivell i any, sense
   foto). Es desa a nom del compte (la persona no es tria mai) i queda «pendent de verificar».
 """
@@ -78,20 +80,21 @@ def _rows(person):
     ):
         latest[filing.source_certification_id] = filing  # l'última de cada titulació
     rows = []
-    for cert in certifications.of(person).select_related("agency").order_by("pk"):
+    for cert in (
+        certifications.of(person, with_rejected=True).select_related("agency").order_by("pk")
+    ):
         filing = latest.get(cert.pk)
-        can_request = (
-            target is not None
-            and cert.agency_id not in (None, target.pk)
-            and (filing is None or filing.status not in F.OPEN)
+        foreign = (  # d'una agència que no és la de destinació, i no rebutjada
+            target is not None and cert.agency_id not in (None, target.pk) and not cert.is_rejected
         )
         rows.append({
             "certification": cert,
             "origin": certifications.ORIGIN_LABELS[certifications.origin(cert)],
             "pending": certifications.origin(cert) == certifications.UNVERIFIED,
             "filing": filing,
-            "can_request": can_request,
-            "can_photo": photos and target is not None and cert.agency_id not in (None, target.pk),
+            "can_request": foreign and (filing is None or filing.status not in F.OPEN),
+            "can_photo": photos and foreign,
+            "can_withdraw": cert.is_undecided and filing is None,
         })  # fmt: skip
     return rows, target
 
@@ -120,14 +123,18 @@ def my_certifications_view(request):
             raise Http404
         cert = get_object_or_404(DiverCertification, pk=pk, person=person)
         try:
-            filings.request_homologation(cert, by=request.user, request=request)
+            if request.POST.get("accio") == "retira":
+                certification_records.withdraw(cert, by=request.user, request=request)
+                done = _("Titulació retirada.")
+            else:
+                filings.request_homologation(cert, by=request.user, request=request)
+                done = _("Homologació demanada. La secretaria la tramitarà a la federació.")
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
-            messages.success(
-                request, _("Homologació demanada. La secretaria la tramitarà a la federació.")
-            )
+            messages.success(request, done)
         return see_other("activities:my_certifications")
     rows, target = _rows(person)
-    context = {"rows": rows, "target": target, "form": declare}
+    enabled = business_settings.get(certification_records.ENABLED_KEY) or declare.is_bound
+    context = {"rows": rows, "target": target, "form": declare if enabled else None}
     return render(request, "activities/my_certifications.html", context)

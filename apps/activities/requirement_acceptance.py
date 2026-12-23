@@ -10,7 +10,14 @@ inscripció (qui, quan i el motiu) i al registre d'activitat (qui, quan, el moti
 - Una inscripció que no porta cap requisit per revisar, o que ja ha acabat (cancel·lada o
   caducada), no s'accepta; una de ja acceptada tampoc (no es torna a acceptar amb un altre motiu).
 - Sense AC30, «no trobat» (`permissions.require`), també fora d'una vista.
+
+**Si una titulació desapareix** (`rechecked`; RN-M02-66, P-1117 C, decisió 131): quan la persona en
+retira una de declarada o la secretaria la rebutja, es torna a mirar què li falta a cada activitat
+on continua inscrita. Si ha canviat, la inscripció ho diu i l'acceptació que hi havia es treu,
+perquè era per a una altra cosa. **Ningú no perd la plaça.**
 """
+
+from contextlib import contextmanager
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -19,10 +26,11 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import permissions
+from . import permissions, requirements, states
 from .models import Enrolment
 
 ACCEPTED = "activities.enrolment.requirements_accepted"
+RECHECKED = "activities.enrolment.requirements_rechecked"
 MIN_REASON = 10  # un «ok» no és un motiu
 MAX_REASON = 500
 
@@ -81,3 +89,41 @@ def accept(enrolment, *, by, reason, request=None) -> Enrolment:
             request=request,
         )
     return row
+
+
+@contextmanager
+def rechecked(person, *, by, request=None):
+    """Embolcalla el canvi de les titulacions de `person`, dins la transacció de qui el fa."""
+    rows = list(
+        Enrolment.objects.select_for_update(of=("self",))
+        .filter(
+            person=person,
+            status__in=Enrolment.LIVE,
+            activity__status__in=states.EDITABLE_STATUSES,
+        )
+        .select_related("activity__min_level")
+        .order_by("pk")
+    )
+    before = [requirements.check(row.activity, person).warning_text for row in rows]
+    yield
+    for row, old in zip(rows, before, strict=True):
+        new = requirements.check(row.activity, person).warning_text
+        if new == old:
+            continue
+        audit.record(
+            RECHECKED, actor=by, target=row, field="requirements_warning",
+            old=row.requirements_warning, new=new,
+            details={"was_accepted": row.requirements_accepted_at is not None}, request=request,
+        )  # fmt: skip
+        row.requirements_warning = new
+        row.requirements_accepted_at = row.requirements_accepted_by = None
+        row.requirements_accepted_reason = ""
+        row.save(
+            update_fields=[
+                "requirements_warning",
+                "requirements_accepted_at",
+                "requirements_accepted_by",
+                "requirements_accepted_reason",
+                "updated_at",
+            ]
+        )

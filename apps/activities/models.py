@@ -749,7 +749,9 @@ class DiverCertification(models.Model):
 
     - `source`: `club_course` (un curs del club), `declared` (ho diu la persona) o `imported`.
     - Verificada: `verified_by` i `verified_at` informats. En mode de bloqueig només compten les
-      verificades i les del club (RN-M02-30)."""
+      verificades i les del club (RN-M02-30).
+    - Rebutjada (P-1117 C, decisió 131): una declarada que la secretaria no accepta. La persona la
+      veu amb el motiu i no compta mai per a cap requisit (`certifications.of` no la torna)."""
 
     class Source(models.TextChoices):
         CLUB_COURSE = "club_course", _("Curs del club")
@@ -817,6 +819,13 @@ class DiverCertification(models.Model):
         "core.ImportBatch", on_delete=models.PROTECT, null=True, blank=True, related_name="+",
         verbose_name=_("lot d'importació"),
     )  # fmt: skip
+    # RN-M02-66 (P-1117 C). El motiu és text lliure, sense dades de salut (RN-M02-17).
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("rebutjada per"),
+    )  # fmt: skip
+    rejected_at = models.DateTimeField(_("rebutjada el"), null=True, blank=True)
+    rejection_reason = models.TextField(_("motiu del rebuig"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -838,6 +847,14 @@ class DiverCertification(models.Model):
                 | Q(verified_by__isnull=False, verified_at__isnull=False),
                 name="divercert_verified_by_and_at_together",
             ),
+            models.CheckConstraint(
+                condition=Q(rejected_by__isnull=True, rejected_at__isnull=True, rejection_reason="")
+                | (
+                    Q(rejected_by__isnull=False, rejected_at__isnull=False, verified_by=None)
+                    & ~Q(rejection_reason="")
+                ),
+                name="divercert_rejected_with_reason",
+            ),
         ]
 
     def __str__(self):
@@ -846,6 +863,16 @@ class DiverCertification(models.Model):
     @property
     def is_verified(self) -> bool:
         return self.verified_by_id is not None
+
+    @property
+    def is_rejected(self) -> bool:
+        return self.rejected_by_id is not None
+
+    @property
+    def is_undecided(self) -> bool:
+        """Declarada, i la secretaria encara no l'ha verificat ni rebutjat (RN-M02-66)."""
+        declared = self.source == self.Source.DECLARED
+        return declared and not self.is_verified and not self.is_rejected
 
 
 class EnvironmentalResult(models.Model):

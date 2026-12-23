@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# R18-09 (RN-M02-66): «Ja he comprovat el carnet» carrega i verifica d'un sol pas, amb els mateixos serveis; una titulació declarada es mostra només amb l'any. T-M02-52b (RN-M02-32; AC29, P-459): les titulacions d'una persona, des de la fitxa del soci (P-572). Són dades personals: AC29 al servidor (sense, «no trobat»); la Junta només les consulta. Carregar i verificar demanen AC29 amb «Sí» i mai sobre les pròpies; els serveis ho tornen a comprovar. Cap foto ni document: les fotos dels carnets són de la T-M02-42. Components existents: taula, estat, formulari i Errata. #}
+{# P-1117 C (RN-M02-66): «Rebutja…», amb motiu, només en una declaració que ningú no ha verificat; plegat, com les altres accions rares. R18-09 (RN-M02-66): «Ja he comprovat el carnet» carrega i verifica d'un sol pas, amb els mateixos serveis; una titulació declarada es mostra només amb l'any. T-M02-52b (RN-M02-32; AC29, P-459): les titulacions d'una persona, des de la fitxa del soci (P-572). Són dades personals: AC29 al servidor (sense, «no trobat»); la Junta només les consulta. Carregar i verificar demanen AC29 amb «Sí» i mai sobre les pròpies; els serveis ho tornen a comprovar. Cap foto ni document: les fotos dels carnets són de la T-M02-42. Components existents: taula, estat, formulari i Errata. #}
 {% block title %}{% translate "Titulacions" %} · {{ person.first_name }} {{ person.last_name }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -22,6 +22,7 @@
         <th scope="col">{% translate "Número" %}</th>
         <th scope="col">{% translate "Data o any" %}</th>
         <th scope="col">{% translate "Origen" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
     </thead>
     <tbody>
@@ -33,19 +34,36 @@
           <td data-etiqueta="{% translate 'Data o any' %}">{% if c.issued_on %}{% if c.source == "declared" %}<time datetime="{{ c.issued_on|date:'Y' }}">{{ c.issued_on|date:"Y" }}</time>{% else %}<time datetime="{{ c.issued_on|date:'Y-m-d' }}">{{ c.issued_on|date:"d/m/Y" }}</time>{% endif %}{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Origen' %}">
             {% if c.is_verified %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ row.origin }}</span>
+            {% elif c.is_rejected %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Rebutjada" %}</span> <span class="text-2">{{ c.rejected_at|date:"d/m/Y" }} · {{ c.rejection_reason }}</span>
             {% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ row.origin }}</span>{% endif %}
-            {% if row.can_verify %}
+          </td>
+          <td class="cel-accions">{% if row.can_verify %}
+            <div class="accions">
               <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="accio" value="verifica">
                 <input type="hidden" name="titulacio" value="{{ c.pk }}">
                 <button class="boto boto-petit" type="submit">{% translate "Verifica" %}<span class="visualment-amagat"> {{ c }}</span></button>
               </form>
-            {% endif %}
+              {% if row.can_reject %}<details class="altes-rebuig">
+                <summary class="boto boto-petit">{% translate "Rebutja…" %}<span class="visualment-amagat"> {{ c }}</span></summary>
+                <form class="formulari" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="accio" value="rebutja">
+                  <input type="hidden" name="titulacio" value="{{ c.pk }}">
+                  <div class="camp">
+                    <label for="motiu-{{ c.pk }}">{% translate "Motiu del rebuig" %}</label>
+                    <textarea id="motiu-{{ c.pk }}" name="motiu" rows="3" maxlength="{{ max_reason }}" required aria-describedby="motiu-ajuda-{{ c.pk }}"></textarea>
+                    <p class="ajuda" id="motiu-ajuda-{{ c.pk }}">{% translate "La persona el veurà a «Les meves titulacions». No hi escriguis dades de salut." %}</p>
+                  </div>
+                  <div class="accions"><button class="boto" type="submit">{% translate "Rebutja la titulació" %}<span class="visualment-amagat">: {{ c }}</span></button></div>
+                </form>
+              </details>{% endif %}
+            </div>{% endif %}
           </td>
         </tr>
       {% endwith %}{% empty %}
-        <tr><td colspan="5">{% translate "Encara no té cap titulació." %}</td></tr>
+        <tr><td colspan="6">{% translate "Encara no té cap titulació." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -112,6 +112,10 @@ def request_homologation(certification, *, by, now=None, request=None) -> Certif
         raise ValidationError(_("Ara mateix no es poden demanar homologacions de pagament."))
     try:
         with transaction.atomic():
+            # RN-M02-66: bloquejada, com a `reject`; una de rebutjada o retirada no es tramita.
+            rows = DiverCertification.objects.select_for_update()
+            if rows.filter(pk=certification.pk, rejected_at=None).first() is None:
+                raise ValidationError(_("Aquesta titulació s'ha rebutjat o s'ha retirat."))
             filing = F.objects.create(
                 kind=F.Kind.HOMOLOGATION,
                 person_id=certification.person_id,
