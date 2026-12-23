@@ -11,12 +11,14 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.accounts.models import Account
+from apps.core import audit, mail
 from apps.core.models import LegalText
 from apps.members import member_requests, services
 from apps.members.models import AnnualFee
 from apps.members.tests.test_cards import make_member
-from apps.payments import remittances, sepa_xml
+from apps.payments import attempts, remittances, sepa_xml
 from apps.payments.models import MandateBankAccount
+from apps.payments.tests.test_no_double_charge_enc091 import proposed_transfer, to_review
 from apps.payments.tests.test_remittance_settlement import bank_line
 from apps.payments.tests.test_remittances import collection_date, iban, new_member
 from conftest import PASSWORD
@@ -104,6 +106,7 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     remittance = remittances.build_remittance("2026-12", collection_date(), treasurer)
     sepa_xml.remittance_file(remittance, treasurer)
     remittances.mark_remittance_sent(remittance, file_deleted=True, by=treasurer)
+    mail.deliver(remittance.items.first().prenotice_email_id)  # l'altre avís encara és a la cua
 
     login_admin(page, live_server.url, treasurer.login)
     index = f"{live_server.url}/{settings.ADMIN_URL_PATH}/pagaments/remeses/"
@@ -111,7 +114,7 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     review("remesa-enviada")
     page.get_by_role("link", name="Anul·la la remesa…").click()
     expect(page.get_by_text("anul·la'l primer allà")).to_be_visible()
-    expect(page.get_by_text("un altre avís amb la data nova")).to_be_visible()
+    expect(page.get_by_text("1 soci ja ha rebut l'avís")).to_be_visible()
     review("remesa-anulla")
     page.get_by_role("button", name="Sí, anul·la la remesa").click()  # sense motiu, no
     expect(page.get_by_text("Cal un motiu per anul·lar la remesa.").first).to_be_visible()
@@ -119,6 +122,7 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     page.get_by_label("He comprovat al banc que no n'ha abonat cap part").check()
     page.get_by_role("button", name="Sí, anul·la la remesa").click()
     expect(page.get_by_role("status")).to_contain_text("Remesa anul·lada")
+    expect(page.get_by_role("cell", name="Sense avís")).to_have_count(1)  # ENC-091
     review("remesa-anullada")
 
     # Les dues quotes tornen a entrar en una remesa nova; al llistat, totes dues amb l'estat.
@@ -132,6 +136,32 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     expect(page.get_by_role("row", name="2026-12", exact=False)).to_have_count(2)
     expect(page.get_by_text("Anul·lada", exact=False)).to_have_count(1)
     review("remeses-llistat")
+
+
+def test_enc_091_the_preview_says_why_a_fee_may_be_paid_already(
+    page, live_server, transactional_db, settings, review
+):
+    two_fees(settings)
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+    first, second = AnnualFee.objects.order_by("member__member_number")
+    proposed_transfer(first.charge, treasurer)
+    attempt = to_review(second.charge)
+
+    login_admin(page, live_server.url, treasurer.login)
+    index = f"{live_server.url}/{settings.ADMIN_URL_PATH}/pagaments/remeses/"
+    page.goto(index)
+    page.get_by_label("Període").fill("2026-12")
+    page.get_by_role("button", name="Previsualitza").click()
+    expect(page.get_by_text(str(attempts.TRANSFER_PROPOSED))).to_be_visible()
+    expect(page.get_by_text(str(attempts.UNDER_REVIEW))).to_be_visible()
+    review("remesa-potser-pagades")
+
+    by = audit.system("proves")
+    attempts.transition(attempt, "failed", by=by, reason="El banc no l'ha cobrat")
+    page.goto(index)
+    page.get_by_label("Període").fill("2026-12")
+    page.get_by_role("button", name="Previsualitza").click()
+    expect(page.get_by_role("alert")).to_contain_text("Es crearà 1 rebut")
 
 
 def test_enc_082_a_leave_goes_on_with_the_fee_in_a_remittance(

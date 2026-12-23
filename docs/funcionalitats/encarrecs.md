@@ -101,6 +101,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
 | [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
 | [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | en curs |
+| [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -831,3 +832,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02 i 03; `apps/activities/cancellation.py`, `charges.py`, `deadlines.py`, `leave_requests.py`, `reinforcement.py` i `certificates.py`; `apps/equipment/assignments.py`.
 - **Criteris d'acceptació:** en cancel·lar l'activitat no queda cap inscripció viva ni cap càrrec pendent, guanyi qui guanyi; un pagament que arriba mentre es cancel·la deixa la proposta de devolució, i un que arriba mentre caduca confirma la inscripció; el pagament d'una inscripció d'una activitat cancel·lada no la confirma mai; tothom bloqueja l'activitat abans que les inscripcions.
 - **Regla o pregunta:** RN-M02-07, RN-M02-08, RN-M02-13, RN-M02-37 i el pas 4 de P-M02-D. Cap regla no canvia. Sense migració. PR `risc:alt` (pagaments); cap diner no es mou sol.
+
+<a id="enc-091"></a>
+## ENC-091 · per a PILOT · important
+
+- **Què cal fer:** sis errors de pagaments d'una revisió independent. (1) Una quota amb un pagament «a revisar» entrava a la remesa i es cobrava amb la targeta guardada: es podia cobrar dues vegades. (2) Una quota amb una transferència proposada i sense confirmar, també. (3) Confirmar una transferència mentre es creava una remesa podia deixar la quota pagada i alhora al banc. (4) Una remesa d'un sol rebut i una transferència del mateix import es bloquejaven l'una a l'altra. (5) El soci rebia «No hem pogut cobrar la quota» mentre el banc la cobrava. (6) L'avís previ d'una remesa anul·lada que encara era a la cua s'enviava.
+- **On:** 05b (`payments/attempts.py`, `uncollectable`, la regla única; `remittances.py` i `checkout.py`), 04 (`treasury/reconciliation.py`) i 00 (`core/mail.py`, `withdraw`).
+- **Criteris d'acceptació:** (1 i 2) la previsualització diu el motiu, crear la remesa no l'agafa, i torna a entrar-hi quan es decideix que no estava pagada; la targeta guardada tampoc no avisa ni cobra; (3) mai pagada i en una remesa alhora, provat amb dues connexions; (4) la remesa s'anul·la i la transferència es confirma; (5) cap correu mentre un altre cobrament és en curs; (6) l'avís no surt, no s'esborra i queda amb el motiu; un que ja ha sortit no canvia.
+- **Regla o pregunta:** [P-392](../decisions/pendents.md), [RN-M05b-04, RN-M05b-10](../planning.md#M05b-7-regles), RN-M05b-31 i [L-M05b-04](../planning.md#M05b-9-criteris). Cap canvi de regla: el soci que paga des de la pantalla continua com diu la P-982. Migració `payments/0039` (una columna buida). PR `risc:alt` (pagaments i migració).

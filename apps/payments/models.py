@@ -902,6 +902,10 @@ class DirectDebitItem(UndeletableModel):
     )
     attempt_number = models.PositiveSmallIntegerField(_("intent"), default=1)
     prenotified_at = models.DateTimeField(_("avís previ enviat"), null=True, blank=True)
+    # Per aturar-lo si la remesa s'anul·la abans que surti (ENC-091).
+    prenotice_email = models.OneToOneField(
+        "core.OutgoingEmail", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
     status = models.CharField(
         _("estat"), max_length=10, choices=Status.choices, default=Status.INCLUDED
     )

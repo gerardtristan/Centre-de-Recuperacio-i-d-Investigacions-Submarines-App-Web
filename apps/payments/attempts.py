@@ -28,6 +28,10 @@ IN_FLIGHT = (_S.IN_PROGRESS, _S.SENT_TO_BANK)
 # A més dels en curs, els «a revisar» (una targeta o un Bizum sense resposta clara): potser ja
 # s'han cobrat. Cap pagament a mà no hi conviu (P-12).
 MAY_BE_CHARGED = (*IN_FLIGHT, _S.TO_REVIEW)
+# Per què cap cobrament automàtic no toca un càrrec (`uncollectable`).
+IN_PROGRESS = gettext_lazy("Té un pagament en curs o en una altra remesa")
+UNDER_REVIEW = gettext_lazy("Té un pagament per revisar")
+TRANSFER_PROPOSED = gettext_lazy("Té una transferència per confirmar")
 MANUAL_IN_FLIGHT = gettext_lazy(
     "Aquest càrrec té un pagament en curs o per revisar (targeta, Bizum, transferència o "
     "domiciliació): no es pot registrar a mà fins que es resolgui, per no cobrar-lo dues vegades."
@@ -86,6 +90,23 @@ def update_review(attempt: PaymentAttempt, *, reason: str, code: str, by) -> Pay
         details={"code": code},
     )
     return locked
+
+
+def uncollectable(charge_ids) -> dict:
+    """{càrrec: motiu} dels que cap cobrament automàtic no ha de tocar, perquè potser ja s'han
+    pagat: amb un intent que encara els pot cobrar o «a revisar» (P-392, RN-M05b-31), o amb una
+    transferència que l'extracte proposa i ningú no ha confirmat. La regla única de la remesa, la
+    targeta guardada i el seu avís previ. El que el soci pot pagar des de la pantalla és a part
+    (`checkout`, P-982)."""
+    from apps.treasury import reconciliation  # la 04 importa el 05b
+
+    found = PaymentAttempt.objects.filter(charge__in=charge_ids, status__in=MAY_BE_CHARGED)
+    states = list(found.values_list("charge_id", "status"))
+    return {
+        **{charge: IN_PROGRESS for charge, status in states if status in IN_FLIGHT},
+        **{charge: UNDER_REVIEW for charge, status in states if status == _S.TO_REVIEW},
+        **dict.fromkeys(reconciliation.proposed_charges(charge_ids), TRANSFER_PROPOSED),
+    }
 
 
 def others_may_collect(attempt: PaymentAttempt) -> bool:

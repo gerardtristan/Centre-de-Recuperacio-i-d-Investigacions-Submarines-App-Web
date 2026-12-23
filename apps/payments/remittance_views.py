@@ -223,7 +223,10 @@ def remittance_cancel_view(request, remittance_id):
     context = {
         "remittance": remittance,
         "problem": remittances.cancel_problem(remittance),
-        "notified": remittance.items.filter(prenotified_at__isnull=False).count(),
+        # Els que encara són a la cua no l'han rebut, i ja no el rebran.
+        "notified": remittance.items.filter(prenotified_at__isnull=False)
+        .exclude(prenotice_email__status__in=["queued", "deferred"])
+        .count(),
         "form": form,
     }
     return render(request, "payments/remittance_cancel.html", context)
