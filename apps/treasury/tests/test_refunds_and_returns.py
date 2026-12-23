@@ -51,7 +51,7 @@ def refund(payment, amount, reason=REASON, by=SYSTEM):
 
 
 def rows(payment, kind):
-    return list(Movement.objects.filter(payment=payment, kind=kind))
+    return list(Movement.objects.filter(payment=payment, kind=kind).order_by("recorded_at"))
 
 
 class TestRefund:
