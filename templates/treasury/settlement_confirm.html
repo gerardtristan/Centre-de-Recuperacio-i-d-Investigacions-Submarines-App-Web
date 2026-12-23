@@ -1,14 +1,10 @@
 {% extends base|default:"base_admin.html" %}
 {% load i18n %}
-{# T-M04-15 (tercer tall), C5: segon pas per confirmar una liquidació rebuda (P-M04-F, pas 4; CA-T11.1). Amb `line` (T-M04-13b, des de la conciliació): la línia del banc proposada pel net i el repartiment de les comissions per cobrament (P-M04-F, pas 3; VT-05), i en confirmar la línia queda conciliada. T4 amb edició al servidor; POST amb CSRF. Tot o res: si una comissió ja hi és amb un altre import, es rebutja (P-116) i no canvia res. Dels cobraments, la referència del proveïdor i els imports: cap nom. #}
+{# T-M04-13b, C5: confirmar una liquidació rebuda des de la conciliació, l'únic lloc on es confirma (P-M04-F, pas 4; CA-T11.1; P-366, 131): la línia del banc proposada pel net i el repartiment de les comissions per cobrament (P-M04-F, pas 3; VT-05), i en confirmar la línia queda conciliada. T4 amb edició al servidor; POST amb CSRF. Tot o res: si una comissió ja hi és amb un altre import, es rebutja (P-116) i no canvia res. Dels cobraments, la referència del proveïdor i els imports: cap nom. #}
 {% block title %}{% translate "Confirma la liquidació" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    {% if line %}
-      <p class="etiqueta-seccio"><a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Conciliació" %}</a></p>
-    {% else %}
-      <p class="etiqueta-seccio"><a href="{% url 'administration:treasury_settlements' %}">{% translate "Liquidacions" %}</a></p>
-    {% endif %}
+    <p class="etiqueta-seccio"><a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Conciliació" %}</a></p>
     <h1>{% block titol_pagina %}{% translate "Confirma la liquidació" %}{% endblock %}</h1>
   </header>
   {% block cos %}
@@ -30,10 +26,10 @@
     </form>
   {% else %}
   <dl class="dades-soci">
-    {% if line %}<div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept }} · <span class="import">{{ amount }}</span></dd></div>{% endif %}
+    <div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept }} · <span class="import">{{ amount }}</span></dd></div>
     <div><dt>{% translate "Abonament" %}</dt><dd>{{ settlement.settled_on|date:"d/m/Y" }} {{ settlement.provider_name }} · <span class="codi">{{ settlement.external_id }}</span></dd></div>
     <div><dt>{% translate "Cobraments" %}</dt><dd>{{ items }}</dd></div>
-    {% if line %}<div><dt>{% translate "Brut" %}</dt><dd><span class="import">{{ gross }}</span></dd></div>{% endif %}
+    <div><dt>{% translate "Brut" %}</dt><dd><span class="import">{{ gross }}</span></dd></div>
     <div><dt>{% translate "Comissions" %}</dt><dd><span class="import">{{ fees }}</span></dd></div>
     <div><dt>{% translate "Net al banc" %}</dt><dd><span class="import">{{ net }}</span></dd></div>
   </dl>
@@ -58,13 +54,13 @@
       </tbody>
     </table>
   {% endif %}
-  <form class="formulari" method="post" action="{% if line %}{% url 'administration:treasury_confirm_settlement_line' line.pk %}{% else %}{% url 'administration:treasury_settlement_confirm' settlement.pk %}{% endif %}">
+  <form class="formulari" method="post" action="{% url 'administration:treasury_confirm_settlement_line' line.pk %}">
     {% csrf_token %}
-    {% if line %}<input type="hidden" name="liquidacio" value="{{ settlement.pk }}">{% endif %}
-    <div class="avis avis-avis" role="alert"><strong>{% translate "Confirma la liquidació" %}</strong>{% blocktranslate with net=net fees=fees %}S'apuntaran {{ fees }} de comissions al departament de cada cobrament i {{ net }} passaran del compte de trànsit al banc.{% endblocktranslate %}{% if line %} {% translate "La línia del banc quedarà conciliada; si t'equivoques, es desfà des de la conciliació, amb el motiu." %}{% endif %}</div>
+    <input type="hidden" name="liquidacio" value="{{ settlement.pk }}">
+    <div class="avis avis-avis" role="alert"><strong>{% translate "Confirma la liquidació" %}</strong>{% blocktranslate with net=net fees=fees %}S'apuntaran {{ fees }} de comissions al departament de cada cobrament i {{ net }} passaran del compte de trànsit al banc.{% endblocktranslate %} {% translate "La línia del banc quedarà conciliada; si t'equivoques, es desfà des de la conciliació, amb el motiu." %}</div>
     <div class="accions">
       <button class="boto boto-principal" type="submit">{% translate "Sí, confirma-la" %}</button>
-      <a class="boto boto-text" href="{% if line %}{% url 'administration:treasury_reconciliation' %}{% else %}{% url 'administration:treasury_settlements' %}{% endif %}"{% if panell %} data-panell-tanca{% endif %}>{% translate "Cancel·la" %}</a>
+      <a class="boto boto-text" href="{% url 'administration:treasury_reconciliation' %}"{% if panell %} data-panell-tanca{% endif %}>{% translate "Cancel·la" %}</a>
     </div>
   </form>
   {% endif %}

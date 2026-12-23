@@ -30,9 +30,9 @@ from apps.payments.tests.test_payments_list import (  # noqa: F401 (fixture)
     html,
     person,
 )
-from apps.treasury import settlements as treasury_settlements
 from apps.treasury.balances import balances
 from apps.treasury.models import Movement, TreasuryAccount
+from apps.treasury.tests.test_settlements import confirm
 from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
@@ -192,7 +192,7 @@ def test_a_linked_payment_is_settled_from_the_transit_to_the_bank(
     finally:
         fake.reset()
     assert settlement.status == settlement.Status.RECEIVED
-    treasury_settlements.confirm(settlement, by=treasurer)
+    confirm(settlement, by=treasurer)
     assert balances(timezone.localdate()).get(pk=transit.pk).balance_cents == 0
 
 

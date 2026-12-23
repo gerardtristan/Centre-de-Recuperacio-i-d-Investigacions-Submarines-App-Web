@@ -384,7 +384,8 @@ def test_provider_settlement_import_and_confirm(treasurer):
         external_id="LIQ-PROVA",
     )
     (settlement,) = settlements.import_settlements()
-    treasury_settlements.confirm(settlement, by=treasurer)
+    line = bank_line(settlement.net_cents, treasurer, today())
+    treasury_settlements.confirm_line(line, settlement.pk, by=treasurer)
 
     assert at(transit) == 0 and at(bank) == 18000 - 120
     assert {treasury_settlements.RECORDED, treasury_settlements.CONFIRMED} <= actions()

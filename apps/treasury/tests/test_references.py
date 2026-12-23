@@ -62,7 +62,7 @@ class TestReference:
 
     @pytest.mark.parametrize(
         "reference",
-        ["CRIS-7K3Q9-X", "ALTRE-7K3Q9-{c}", "cris-7K3Q9-{c}", "CRIS-7K3Q-{c}", "CRIS7K3Q9{c}"]
+        ["CRIS-7K3Q9-X", "-7K3Q9-{c}", "cris-7K3Q9-{c}", "CRIS-7K3Q-{c}", "CRIS7K3Q9{c}"]
         + ["CRIS-7K3O9-{c}", "CRIS-7K3Q9-{c}-2", "", "CRIS--{c}"],
     )
     def test_anything_else_is_not_a_valid_reference(self, settings, reference):
@@ -71,6 +71,7 @@ class TestReference:
         assert check != "X"
         assert references.is_valid(f"CRIS-7K3Q9-{check}")
         assert not references.is_valid(reference.format(c=check))
+        assert references.is_valid(f"ALTRE-7K3Q9-{check}")  # P-100: qualsevol prefix ben format
 
     def test_the_longest_prefix_still_fits_in_twenty_characters(self, settings):
         settings.TRANSFER_REFERENCE_PREFIX = "A" * 12

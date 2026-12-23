@@ -29,6 +29,7 @@ pytestmark = pytest.mark.django_db
 State = StatementLineState.Status
 Rejected = reconciliation.ReconciliationRejected
 REASON = "Casada amb el càrrec equivocat (prova)"
+WHY = "És la quota: ho ha confirmat per telèfon (prova)"
 
 
 @pytest.fixture
@@ -44,7 +45,7 @@ class TestMatch:
     def test_lt2_a_line_without_reference_is_matched_with_several_charges(self, treasurer, charge):  # noqa: F811
         first, second, other = charge(9000), charge(3500), charge(3500)
         (line,) = lines(treasurer, (12500, "TRANSF SENSE REFERENCIA"))
-        done = reconciliation.match(line, [second.pk, first.pk], by=treasurer)
+        done = reconciliation.match(line, [second.pk, first.pk], reason=WHY, by=treasurer)
         assert set(done.matched_charges.all()) == {first, second}
         assert done.confirmed_by == treasurer
         assert Charge.objects.get(pk=other.pk).status == Charge.Status.PENDING
@@ -59,7 +60,7 @@ class TestMatch:
         assert sorted(incomes.values_list("amount_cents", flat=True)) == [3500, 9000]
         assert state(line) == (State.RECONCILED, "", [first, second])
         entry = AuditEntry.objects.get(action=reconciliation.CONFIRMED)
-        assert entry.actor_account == treasurer
+        assert (entry.actor_account, entry.reason) == (treasurer, WHY)
         assert entry.details["manual"] is True and entry.details["amount_cents"] == 12500
 
     def test_a_line_to_review_with_another_amount_is_matched_with_the_right_charges(
@@ -71,7 +72,7 @@ class TestMatch:
         (line,) = lines(treasurer, (10000, f"TRANSF {ref(quota)}"))
         reconciliation.refresh()
         assert state(line)[1] == StatementLineState.ReviewReason.AMOUNT_MISMATCH
-        reconciliation.match(line, [quota.pk, extra.pk], by=treasurer)
+        reconciliation.match(line, [quota.pk, extra.pk], reason=WHY, by=treasurer)
         assert state(line)[0] == State.RECONCILED
         # Només la referència que porta la línia; a l'altre càrrec no se n'inventa cap.
         assert Payment.objects.get(charge=quota).transfer_reference == ref(quota)
@@ -82,7 +83,7 @@ class TestMatch:
         member = make_member(status=Member.Status.PENDING)
         fee = add_fee(member)
         (line,) = lines(treasurer, (9000, "INGRES SOCI"))
-        reconciliation.match(line, [fee.charge.pk], by=treasurer)
+        reconciliation.match(line, [fee.charge.pk], reason=WHY, by=treasurer)
         member.refresh_from_db()
         assert member.status == Member.Status.ACTIVE
 
@@ -91,7 +92,7 @@ class TestMatch:
         quota = charge(9000)
         (line,) = lines(treasurer, (amount, "TRANSF"))
         with pytest.raises(Rejected, match="han de coincidir"):
-            reconciliation.match(line, [quota.pk], by=treasurer)
+            reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
         assert no_money_moved() and not Reconciliation.objects.exists()
 
     def test_a_charge_that_is_not_pending_is_refused(self, treasurer, charge):  # noqa: F811
@@ -103,14 +104,14 @@ class TestMatch:
         reconciliation.confirm(done_line, by=treasurer)
         for taken in (cancelled, paid):
             with pytest.raises(Rejected, match="ja no està pendent"):
-                reconciliation.match(line, [taken.pk], by=treasurer)
+                reconciliation.match(line, [taken.pk], reason=WHY, by=treasurer)
         assert Reconciliation.objects.count() == 1
 
     def test_a_charge_proposed_for_another_line_is_refused(self, treasurer, charge):  # noqa: F811
         quota = charge(9000)
         proposed, line = lines(treasurer, (9000, f"TRANSF {ref(quota)}"), (9000, "TRANSF"))
         with pytest.raises(Rejected, match="proposta d'una altra línia"):
-            reconciliation.match(line, [quota.pk], by=treasurer)
+            reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
         assert no_money_moved()
         reconciliation.refresh()
         assert state(proposed)[0] == State.PROPOSED
@@ -126,48 +127,57 @@ class TestMatch:
         )
         reconciliation.refresh()
         reconciliation.exclude(excluded, reason="No és del club", by=treasurer)
-        reconciliation.match(done, [quota.pk], by=treasurer)
+        reconciliation.match(done, [quota.pk], reason=WHY, by=treasurer)
         with pytest.raises(Rejected, match="no es pot casar"):
-            reconciliation.match(out, [charge(9000).pk], by=treasurer)
+            reconciliation.match(out, [charge(9000).pk], reason=WHY, by=treasurer)
         for line in (excluded, done):
             with pytest.raises(Rejected, match="no es pot casar"):
-                reconciliation.match(line, [charge(9000).pk], by=treasurer)
+                reconciliation.match(line, [charge(9000).pk], reason=WHY, by=treasurer)
         with pytest.raises(Rejected, match="ja té una proposta"):
-            reconciliation.match(proposed, [charge(9000).pk], by=treasurer)
+            reconciliation.match(proposed, [charge(9000).pk], reason=WHY, by=treasurer)
         assert Reconciliation.objects.count() == 1
 
     def test_a_line_that_now_has_a_proposal_says_so(self, treasurer, charge):  # noqa: F811
         quota = charge(9000)
         (line,) = lines(treasurer, (9000, f"TRANSF {ref(quota)}"))
         with pytest.raises(Rejected, match="ja té una proposta: revisa-la i confirma-la"):
-            reconciliation.match(line, [quota.pk], by=treasurer)
+            reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
+
+    @pytest.mark.parametrize("reason", ["", "  \n", None])
+    def test_p_337_without_a_reason_nothing_is_matched(self, treasurer, charge, reason):  # noqa: F811
+        quota = charge(9000)
+        (line,) = lines(treasurer, (9000, "TRANSF"))
+        with pytest.raises(Rejected, match="motiu"):
+            reconciliation.match(line, [quota.pk], reason=reason, by=treasurer)
+        assert no_money_moved() and not Reconciliation.objects.exists()
 
     def test_no_charge_or_an_unknown_one_is_refused(self, treasurer):
         (line,) = lines(treasurer, (9000, "TRANSF"))
         for ids in ([], [999999]):
             with pytest.raises(Rejected, match="Tria un o més"):
-                reconciliation.match(line, ids, by=treasurer)
+                reconciliation.match(line, ids, reason=WHY, by=treasurer)
 
     def test_rn_t16_only_with_t4(self, treasurer, make_admin, charge):  # noqa: F811
         quota = charge(9000)
         (line,) = lines(treasurer, (9000, "TRANSF"))
         for who in (make_admin("administrator"), make_admin("secretary"), SYSTEM):
-            for call in (reconciliation.match, reconciliation.check_match):
-                with pytest.raises(Http404):
-                    call(line, [quota.pk], by=who)
+            with pytest.raises(Http404):
+                reconciliation.match(line, [quota.pk], reason=WHY, by=who)
+            with pytest.raises(Http404):
+                reconciliation.check_match(line, [quota.pk], by=who)
         assert no_money_moved()
 
     def test_045_a_manual_match_is_undone_and_the_line_goes_back(self, treasurer, charge):  # noqa: F811
         quota = charge(9000)
         (line,) = lines(treasurer, (9000, "TRANSF SENSE REFERENCIA"))
-        done = reconciliation.match(line, [quota.pk], by=treasurer)
+        done = reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
         reconciliation.undo(done, reason=REASON, by=treasurer)
         quota.refresh_from_db()
         assert quota.status == Charge.Status.PENDING
         assert Movement.objects.filter(kind="reversal").count() == 1
-        assert state(line)[0] == State.PENDING
+        assert state(line)[:2] == (State.PENDING, StatementLineState.ReviewReason.UNDONE)
         # Es pot tornar a casar, ara bé.
-        reconciliation.match(line, [quota.pk], by=treasurer)
+        reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
         assert Reconciliation.objects.filter(undo__isnull=True).count() == 1
 
 
@@ -211,7 +221,7 @@ class TestNoDoubleCharge:
         fee = sent_remittance_fee(signer, text, treasurer)
         (line,) = lines(treasurer, (9000, "TRANSF"))
         with pytest.raises(Rejected, match="cobrament en curs"):
-            reconciliation.match(line, [fee.charge.pk], by=treasurer)
+            reconciliation.match(line, [fee.charge.pk], reason=WHY, by=treasurer)
         assert not Payment.objects.exists()
         (found,), _more = reconciliation.pending_charges("1")
         assert found.collecting
@@ -226,8 +236,8 @@ class TestNoDoubleCharge:
             )
         first, second = lines(treasurer, (9000, "TRANSF"), (3500, "TRANSF"))
         with pytest.raises(Rejected, match="cobrament en curs"):
-            reconciliation.match(first, [by_card.pk], by=treasurer)
-        reconciliation.match(second, [by_transfer.pk], by=treasurer)
+            reconciliation.match(first, [by_card.pk], reason=WHY, by=treasurer)
+        reconciliation.match(second, [by_transfer.pk], reason=WHY, by=treasurer)
         assert PaymentAttempt.objects.get(charge=by_transfer).status == PaymentAttempt.Status.PAID
 
     @pytest.mark.parametrize("method", ["card", "bizum"])
@@ -240,7 +250,7 @@ class TestNoDoubleCharge:
         )
         (line,) = lines(treasurer, (9000, "TRANSF"))
         with pytest.raises(Rejected, match="cobrament en curs"):
-            reconciliation.match(line, [quota.pk], by=treasurer)
+            reconciliation.match(line, [quota.pk], reason=WHY, by=treasurer)
         assert not Payment.objects.exists()
 
     def test_the_search_shows_them_without_a_checkbox(self, treasurer, signer, text, charge):  # noqa: F811
@@ -284,8 +294,17 @@ class TestMatchView:
         html = main_of(client.post(match_url(line), {"carrec": quota.pk}).content.decode())
         assert "Confirma el casament" in html and no_money_moved()
         assert 'role="status"' in html and 'role="alert"' not in html  # no és cap error
+        assert 'name="motiu"' in html
         response = client.post(match_url(line), {"carrec": quota.pk, "confirma": "1"}, follow=True)
+        # P-337: sense motiu torna a la cerca, amb la tria feta i sense haver pagat res.
+        assert (
+            "Per casar una línia a mà cal" in main_of(response.content.decode())
+            and no_money_moved()
+        )
+        sent = {"carrec": quota.pk, "confirma": "1", "motiu": WHY}
+        response = client.post(match_url(line), sent, follow=True)
         assert "Línia casada" in response.content.decode()
+        assert AuditEntry.objects.get(action=reconciliation.CONFIRMED).reason == WHY
         quota.refresh_from_db()
         assert quota.status == Charge.Status.PAID
 
@@ -296,7 +315,8 @@ class TestMatchView:
         client = client_for(treasurer)
         response = client.post(match_url(line), {"carrec": quota.pk, "cerca": "x"}, follow=True)
         assert "han de coincidir" in response.content.decode()
-        response = client.post(match_url(line), {"carrec": "²", "confirma": "1"}, follow=True)
+        sent = {"carrec": "²", "confirma": "1", "motiu": WHY}
+        response = client.post(match_url(line), sent, follow=True)
         assert "Tria un o més" in response.content.decode()
         assert no_money_moved()
 
@@ -309,7 +329,7 @@ class TestMatchView:
         (line,) = lines(treasurer, (9000, "TRANSF"))
         client = client_for(treasurer)
         charges.cancel(quota, "Anul·lada entre la revisió i la confirmació", by=SYSTEM)
-        data = {"carrec": quota.pk, "cerca": "CRIS 4321", "confirma": "1"}
+        data = {"carrec": quota.pk, "cerca": "CRIS 4321", "confirma": "1", "motiu": WHY}
         response = client.post(match_url(line), data)
         assert response["Location"].startswith(match_url(line))
         assert "cerca=CRIS+4321" in response["Location"]

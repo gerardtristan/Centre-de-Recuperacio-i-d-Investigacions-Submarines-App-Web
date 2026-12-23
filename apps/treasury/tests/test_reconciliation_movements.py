@@ -18,6 +18,7 @@ from apps.treasury.tests import test_settlements as base
 from apps.treasury.tests.test_movements import cash  # noqa: F401 (fixture)
 from apps.treasury.tests.test_reconciliation import charge, lines, ref  # noqa: F401 (fixture)
 from apps.treasury.tests.test_settlement_reconciliation import NET, bank_line, received
+from apps.treasury.tests.test_settlements import confirm
 from apps.treasury.tests.test_transfers_and_cash_counts import bank, deposit  # noqa: F401
 from apps.treasury.tests.test_views import client_for
 
@@ -260,7 +261,7 @@ class TestManualSettlement:
         (line,) = opened((-NET, "SORTIDA"), by=treasurer)
         assert reconciliation.settlement_choices(line) == []
 
-    def test_p366_the_bank_leg_of_one_confirmed_without_a_line_is_not_matchable(
+    def test_p366_the_bank_leg_of_a_settlement_is_not_matchable(
         self,
         two,
         treasurer,
@@ -270,10 +271,10 @@ class TestManualSettlement:
         settlement = received(
             SettlementLine("REF-C", 12500), external_id="LIQ-9", settled_on=date(2026, 9, 1)
         )
-        settlements.confirm(settlement, by=treasurer)
+        confirm(settlement, by=treasurer)
         leg = settlement.movements.get(account__kind="bank")
         line = bank_line(treasurer, amount=leg.amount_cents)
-        assert leg not in reconciliation.matchable_movements(line)  # opció A: s'exclou la línia
+        assert leg not in reconciliation.matchable_movements(line)
 
 
 class TestViews:

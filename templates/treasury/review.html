@@ -20,7 +20,7 @@
 
   {% if rows %}
     <h2>{% translate "Línies de l'extracte" %}</h2>
-    <p class="text-2">{% translate "Les que la conciliació no ha pogut proposar soles. Excloure una línia no crea cap moviment ni paga cap càrrec: queda «exclosa», amb el motiu, i surt d'aquesta llista." %}</p>
+    <p class="text-2">{% translate "Les que la conciliació no ha pogut proposar soles i les d'una conciliació desfeta. Excloure una línia no crea cap moviment ni paga cap càrrec: queda «exclosa», amb el motiu, i surt d'aquesta llista." %}</p>
     <table class="taula">
       <caption>{% translate "Línies de l'extracte a revisar, de la més antiga a la més recent per data de valor" %}</caption>
       <thead>
@@ -40,6 +40,7 @@
             {% if can_exclude or can_reconcile %}
               <td data-etiqueta="{% translate 'Acció' %}">
                 {% if can_reconcile and row.line.amount_cents > 0 %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_line' row.line.pk %}">{% translate "Casa a mà…" %}</a>{% endif %}
+                {% if can_reconcile and row.state.review_reason == "undone" %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_movements' row.line.pk %}">{% translate "Casa amb moviments…" %}</a>{% endif %}
                 {% if can_exclude %}<details class="altes-rebuig">
                   <summary class="boto boto-text">{% translate "Exclou…" %}</summary>
                   <form class="formulari" method="post" action="{% url 'administration:treasury_exclude_line' row.line.pk %}">

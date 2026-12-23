@@ -25,6 +25,7 @@ from apps.treasury.tests.test_reconciliation import (  # noqa: F401 (fixtures)
 
 pytestmark = pytest.mark.django_db
 State = StatementLineState.Status
+UNDONE = StatementLineState.ReviewReason.UNDONE
 REASON = "Casada amb el càrrec equivocat (prova)"
 
 
@@ -66,8 +67,11 @@ class TestUndo:
             REASON,
         )
         assert bank_balance() == 0
-        # La línia torna a pendent i es torna a calcular: la referència la torna a proposar.
-        assert state(line) == (State.PROPOSED, "", [quota])
+        # P-113 (131): pendent i «a revisar», sense proposta, encara que porti la referència.
+        assert state(line) == (State.PENDING, UNDONE, [])
+        reconciliation.refresh()
+        assert state(line) == (State.PENDING, UNDONE, [])
+        assert [s.statement_line for s in reconciliation.to_review()] == [line]
         entry = AuditEntry.objects.get(action=reconciliation.UNDONE)
         assert (entry.actor_account, entry.reason) == (treasurer, REASON)
         # V-06: sense cap conciliació vigent, l'extracte ja es pot desfer.
@@ -101,8 +105,24 @@ class TestUndo:
         done = Reconciliation.objects.create(statement_line=line, confirmed_by=treasurer)
         StatementLineState.objects.filter(statement_line=line).update(status=State.RECONCILED)
         reconciliation.undo(done, reason=REASON, by=treasurer)
-        assert state(line) == (State.PENDING, "", [])
+        assert state(line) == (State.PENDING, UNDONE, [])
         assert not Movement.objects.exists()
+
+    def test_p_113_only_the_treasurer_takes_it_out_of_the_review(self, treasurer, charge):  # noqa: F811
+        """Casar-la bé o excloure-la en treu la marca. El càrrec continua lliure per a una altra
+        línia, i desfer l'exclusió torna a calcular la línia, com sempre (097)."""
+        quota, right = charge(9000), charge(9000)
+        line, done = confirmed(treasurer, quota)
+        reconciliation.undo(done, reason=REASON, by=treasurer)
+        reconciliation.match(line, [right.pk], reason=REASON, by=treasurer)
+        assert state(line) == (State.RECONCILED, "", [right])
+        reconciliation.undo(
+            Reconciliation.objects.get(undo__isnull=True), reason=REASON, by=treasurer
+        )
+        reconciliation.exclude(line, reason=REASON, by=treasurer)
+        assert state(line) == (State.EXCLUDED, "", [])
+        reconciliation.undo_exclusion(line, reason=REASON, by=treasurer)
+        assert state(line) == (State.PROPOSED, "", [quota])
 
     def test_it_is_undone_only_once_and_with_a_reason(self, treasurer, charge):  # noqa: F811
         _line, done = confirmed(treasurer, charge())

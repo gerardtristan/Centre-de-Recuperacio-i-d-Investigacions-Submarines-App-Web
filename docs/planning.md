@@ -1979,7 +1979,7 @@ Llegenda com a [M01-4](#M01-4-rols). Totes les accions de gestió es fan amb el 
 | 1 | 05b | Registra la liquidació amb `record_settlement` (notificació o fitxer del proveïdor [A verificar: PaynoPain, P-45 punt 9]) o, per a una remesa SEPA, amb els rebuts que conté (RN-T24) |
 | 2 | Sistema | Quan arriba la línia del banc amb l'import net, la proposa |
 | 3 | Tresorer | Veu el brut, les comissions i el net. Si el proveïdor no detalla la comissió de cada cobrament, veu el repartiment proporcional (VT-05) abans de confirmar |
-| 4 | Sistema | En confirmar: traspàs del compte de trànsit al banc pel net i comissions per departament. Si la liquidació conté cobraments que no són a la plataforma, queda «a revisar» (CA-T11.2) |
+| 4 | Sistema | En confirmar: traspàs del compte de trànsit al banc pel net i comissions per departament. Només es confirma des de la conciliació, amb la seva línia del banc; fins llavors, el net és al compte de trànsit (decisió 131). Si la liquidació conté cobraments que no són a la plataforma, queda «a revisar» (CA-T11.2) |
 
 ### P-M04-G Exportar per a la gestoria (HU-T15)
 El tresorer filtra per període, compte, departament o centre de cost i descarrega un CSV amb data, compte, concepte, departament, centre de cost, entrada, sortida i referència, en euros amb dos decimals. Cap dada personal més enllà del concepte (RNF-T4).
@@ -2067,9 +2067,9 @@ Regles de la 00 que la 04 no canvia (027, RN-76): RN-60 a RN-73.
 | RN-T16 | Només el tresorer confirma una conciliació; la plataforma mai concilia sola | ARQ §4.6; RN-71 |
 | RN-T17 | Una línia es concilia una sola vegada, amb un o més càrrecs, moviments o una liquidació, si la suma coincideix exactament | Spec 04 |
 | RN-T17b | Sense saldo a favor ni pagaments parcials: l'excés d'una transferència es retorna pel banc i es registra com a devolució; un pagament de menys queda «a revisar» | QT-05 |
-| RN-T18 | Una transferència només posa un càrrec en «pagat» si coincideixen referència i import | ARQ §4.6 |
-| RN-T19 | Una conciliació que ha passat un càrrec a «pagat» només es desfà amb la transició «pagat → pendent» de la 045 (només transferències, amb motiu) | 045 |
-| RN-T20 | Referència de transferència: una per càrrec, única, prefix `TRANSFER_REFERENCE_PREFIX` i caràcter de control (VT-03). Es genera la primera vegada que es demana i no canvia | ARQ §4.6 |
+| RN-T18 | Una transferència només posa un càrrec en «pagat» si coincideixen referència i import, o si el tresorer casa la línia a mà amb la suma exacta i un motiu obligatori, que queda al registre (decisió 131) | ARQ §4.6 |
+| RN-T19 | Una conciliació que ha passat un càrrec a «pagat» només es desfà amb la transició «pagat → pendent» de la 045 (només transferències, amb motiu). La línia d'una conciliació desfeta queda «a revisar» amb el motiu «conciliació desfeta», sense proposta, fins que el tresorer la casa o l'exclou (decisió 131) | 045 |
+| RN-T20 | Referència de transferència: una per càrrec, única, prefix `TRANSFER_REFERENCE_PREFIX` i caràcter de control (VT-03). Es genera la primera vegada que es demana i no canvia. Si canvia el prefix, les ja emeses continuen valent: es validen pel codi i el control, i la conciliació les busca a la base de dades (decisió 131) | ARQ §4.6 |
 | RN-T21 | **[A verificar: PaynoPain, P-45 punt 9]** Una liquidació té brut, comissions, net, data i la llista de cobraments. Si el proveïdor no en dona el detall, el tresorer casa la línia del banc amb els cobraments del període | 043; `integracio-paylands.md` §7 |
 | RN-T22 | Dos nivells: departament i centre de cost (VT-02) | 013; Q-17 |
 | RN-T23 | La llista de departaments i centres de cost la fixa la junta; d'inici només hi ha les de CA-T14.1 | RN-74 |

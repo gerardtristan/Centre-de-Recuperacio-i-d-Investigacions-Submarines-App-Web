@@ -1,17 +1,15 @@
 """Pantalles de traspàs, arqueig, anul·lació i liquidacions (T-M04-15, tercer tall; T4 a T7).
 Proves per permís, dels dos passos i dels errors del servei. Només dades inventades."""
 
-import re
-
 import pytest
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import Department, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.treasury import services, settlements
+from apps.treasury import services
 from apps.treasury.balances import balance
-from apps.treasury.models import CashCount, Movement, ProviderSettlement, TreasuryAccount
+from apps.treasury.models import CashCount, Movement, TreasuryAccount
 from apps.treasury.tests.test_settlements import (  # noqa: F401 (fixtures)
     data,
     person,
@@ -133,36 +131,12 @@ def test_un_traspas_no_s_anulla_des_de_la_pantalla(client, accounts, treasurer):
     assert not Movement.objects.filter(kind=Movement.Kind.REVERSAL).exists()
 
 
-def test_liquidacions_amb_motius_i_confirmacio(client, two, treasurer):  # noqa: F811
-    received = record_it()
+def test_liquidacions_amb_motius_i_sense_confirmar(client, two, treasurer):  # noqa: F811
+    record_it()
     to_review = record_it(data(gross=None, external_id="LIQ-002"))  # cobraments ja liquidats
     html = main_of(client.get(SETTLEMENTS).content.decode())
-    assert "LIQ-001" in html and "Confirma…" in html
+    assert "LIQ-001" in html and "Espera la línia del banc" in html  # P-366: no es confirma aquí
     assert to_review.status == "to_review" and "ja és en una altra liquidació" in html
-
-    url = reverse("administration:treasury_settlement_confirm", args=[received.pk])
-    assert "Sí, confirma-la" in main_of(client.get(url).content.decode())
-    client.post(url)
-    assert ProviderSettlement.objects.get(pk=received.pk).status == "reconciled"
-
-
-def test_confirma_te_la_seva_columna_i_no_va_dins_de_l_estat(client, two, treasurer):  # noqa: F811
-    """T-DX-70: «Confirma…» anava dins de la cel·la «Estat», al costat de l'etiqueta; ara té la
-    columna «Acció», com a «A revisar»."""
-    record_it()
-    html = main_of(client.get(SETTLEMENTS).content.decode())
-    estat = re.search(r'<td data-etiqueta="Estat">(.*?)</td>', html, re.S).group(1)
-    accio = re.search(r'<td data-etiqueta="Acció">(.*?)</td>', html, re.S).group(1)
-    assert "Confirma…" not in estat and "Confirma…" in accio
-    assert '<th scope="col">Acció</th>' in html
-
-
-def test_confirmar_una_liquidacio_demana_t4(make_admin, two):  # noqa: F811
-    settlement = record_it()
-    client = client_for(make_admin(R.SECRETARY))
-    url = reverse("administration:treasury_settlement_confirm", args=[settlement.pk])
-    assert client.post(url).status_code == 404
-    assert ProviderSettlement.objects.get(pk=settlement.pk).status == settlements.Status.RECEIVED
 
 
 # --- T-M04-15d: anul·lar despeses i altres ingressos (#153) i el període tancat --------------
