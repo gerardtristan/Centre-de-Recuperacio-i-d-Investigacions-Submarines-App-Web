@@ -63,11 +63,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-051](#enc-051) | PILOT | Important | Tancar una factura fallida que no s'emetrà | — | fet a la #1025 |
 | [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | en curs |
 | [ENC-053](#enc-053) | PILOT | Millora | Passat el termini legal, destruir l'IBAN i el titular d'un mandat que ja no val | — | en curs |
-| [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — | en curs |
+| [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — | fet a la #1030 |
 | [ENC-055](#enc-055) | PILOT | Important | Participants amb AC8, AC17 fora de la matriu i la RN-M03-21 corregida | — | fet a la #1026 |
-| [ENC-056](#enc-056) | PILOT | Millora | Tornar a calcular el cost de material previst d'una activitat | — | en curs |
+| [ENC-056](#enc-056) | PILOT | Millora | Tornar a calcular el cost de material previst d'una activitat | — | fet a la #1031 |
 | [ENC-057](#enc-057) | PILOT | Important | La web sense codis interns, i amb les fotos del club a la demo | — | fet a la #1027 |
-| [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — | en curs |
+| [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — | fet a la #1032 |
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | en curs |
 
