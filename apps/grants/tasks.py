@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import reminders
+from . import reminders, retention
 
 
 # Cada dia al matí: els avisos de tancament, resposta i justificació (RN-M09A-04 i 05).
@@ -10,3 +10,11 @@ from . import reminders
 @app.task(name="grants.send_reminders", queue="maintenance")
 def send_reminders(timestamp: int) -> None:
     reminders.send_due()
+
+
+# Cada dia, de matinada, després dels proveïdors (`expenses`): els paquets de justificació amb el
+# termini legal vençut (P-1211 A). Amb l'interruptor apagat no fa res.
+@app.periodic(cron="5 4 * * *")
+@app.task(name="grants.destroy_expired_packages", queue="maintenance")
+def destroy_expired_packages(timestamp: int) -> None:
+    retention.destroy_expired_packages()

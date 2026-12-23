@@ -189,9 +189,10 @@ GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED = env.bool(
 EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
     "EXPIRED_INVOICE_PDFS_DESTROY_ENABLED", default=False
 )
-# ENC-052 (P-1075 A, decisió 130): substituir per una referència el nom i el NIF dels proveïdors i
-# dels clients que són persones, passat el termini legal. No es pot desfer: apagat fins que el
-# propietari ho digui.
+# ENC-052 i ENC-064 (P-1075 A, decisió 130; P-1210 A i P-1211 A, decisió 131): substituir per una
+# referència el nom i el NIF dels proveïdors i dels clients que són persones, també al registre
+# d'activitat, i destruir els documents que els porten, passat el termini legal. No es pot desfer:
+# apagat fins que el propietari ho digui.
 EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = env.bool(
     "EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED", default=False
 )

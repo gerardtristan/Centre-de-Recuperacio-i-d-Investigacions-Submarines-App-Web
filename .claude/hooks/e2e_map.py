@@ -536,6 +536,9 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
         "apps/grants/package.py",
+        "apps/grants/retention.py",
+        "apps/expenses/retention.py",
+        "templates/expenses/documents.html",
         "templates/grants/*",
     ),
     "test_despeses_ajut.py": (  # ENC-009 (a3)

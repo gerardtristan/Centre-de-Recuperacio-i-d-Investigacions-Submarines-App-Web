@@ -70,6 +70,17 @@ def _treasurer(by) -> None:
         raise Http404
 
 
+def _check_not_destroyed(expense) -> None:
+    """Un document nou tornaria a portar el nom que s'ha destruït (RN-M09-31)."""
+    if expense.supplier.identity_destroyed:
+        raise ExpenseRejected(
+            _(
+                "Els documents d'aquesta despesa es van destruir en vèncer el termini de "
+                "conservació."
+            )
+        )
+
+
 def _store(by, expense, uploaded, kind, name) -> PrivateFile:
     content_type = files.validate_upload(uploaded, allowed=DOCUMENT_TYPES)
     uploaded.seek(0)
@@ -100,6 +111,7 @@ def attach(expense: Expense, document: str, uploaded, *, by, request=None) -> Pr
     expense = Expense.objects.select_for_update().get(pk=expense.pk)
     if expense.status == Expense.Status.ANNULLED:
         raise ExpenseLocked(_("Una despesa anul·lada no rep cap document."))
+    _check_not_destroyed(expense)
     mark = _open_mark(expense, document)
     if getattr(expense, file_field) is not None and mark is None:
         raise ExpenseRejected(_("Aquesta despesa ja té el document. Si és il·legible, marca'l."))
@@ -124,6 +136,7 @@ def attach_masked_copy(expense: Expense, document: str, uploaded, *, by, request
     """El tresorer puja la còpia amb l'IBAN emmascarat d'un document vigent (CA-M09-24)."""
     _treasurer(by)
     expense = Expense.objects.select_for_update().get(pk=expense.pk)
+    _check_not_destroyed(expense)
     if getattr(expense, f"{document}_file") is None:
         raise ExpenseRejected(_("Primer cal el document original."))
     name = f"{_FIELDS[document][2]}-emmascarat"
@@ -165,6 +178,7 @@ def mark_illegible(
     if not reason:
         raise ExpenseRejected(_("Cal escriure el motiu."))
     expense = Expense.objects.get(pk=expense.pk)
+    _check_not_destroyed(expense)
     file = getattr(expense, f"{document}_file")
     if file is None:
         raise ExpenseRejected(_("Aquesta despesa no té aquest document."))

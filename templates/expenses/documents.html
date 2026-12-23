@@ -23,13 +23,15 @@
     <section class="targeta" aria-labelledby="doc-{{ row.code }}">
       <h2 id="doc-{{ row.code }}">{{ row.label }}</h2>
       <p>
-        {% if not row.file %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Encara no s'ha adjuntat" %}</span>
+        {% if row.destroyed %}<span class="estat estat-neutre">{% translate "Document destruït" %}</span>
+        {% elif not row.file %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Encara no s'ha adjuntat" %}</span>
         {% elif row.illegible %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Il·legible: cal pujar-lo de nou" %}</span>
         {% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Adjuntat" %}</span>{% endif %}
         {% if row.masking == "not_detected" %}<span class="estat estat-neutre">{% translate "Sense còpia emmascarada" %}</span>
         {% elif row.masking == "not_needed" %}<span class="estat estat-neutre">{% translate "No cal còpia emmascarada" %}</span>{% endif %}
       </p>
-      {% if row.file and can_open %}<p><a class="boto boto-text boto-petit" href="{% url 'administration:private_file' row.file.pk %}">{% translate "Obre el document" %}</a></p>{% endif %}
+      {% if row.destroyed %}<p class="text-2">{% translate "Portava el nom d'una persona i ha vençut el termini legal de conservació. L'import, la data i el número de la factura es queden." %}</p>
+      {% elif row.file and can_open %}<p><a class="boto boto-text boto-petit" href="{% url 'administration:private_file' row.file.pk %}">{% translate "Obre el document" %}</a></p>{% endif %}
       {% if row.can_upload %}
         <form class="formulari" method="post" enctype="multipart/form-data">
           {% csrf_token %}

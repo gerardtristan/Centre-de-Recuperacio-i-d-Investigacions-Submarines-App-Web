@@ -236,14 +236,21 @@ def documents_view(request, pk):
     rows = []
     for document, permission in UPLOAD_PERMISSION.items():
         file = getattr(expense, f"{document}_file")
+        destroyed = file is not None and file.deleted_at is not None  # RN-M09-31
+        if destroyed:
+            file = None
         illegible = file is not None and documents.illegible(expense, document)
         rows.append({
             "code": document,
             "label": Document(document).label,
             "file": file,
+            "destroyed": destroyed,
             "illegible": illegible,
             "masking": documents.masking_status(expense, document) if file is not None else "",
-            "can_upload": live and can[permission] and (file is None or illegible),
+            "can_upload": live
+            and can[permission]
+            and not destroyed
+            and (file is None or illegible),
         })  # fmt: skip
     context = {
         "expense": expense,

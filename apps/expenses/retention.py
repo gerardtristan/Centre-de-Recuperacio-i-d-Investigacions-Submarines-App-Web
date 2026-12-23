@@ -1,11 +1,13 @@
-"""El nom i el NIF d'un proveïdor que és una persona, passat el termini legal (ENC-052; P-1075 A,
-decisió 130; ENC-064; P-1210 i P-1232, decisió 131; RN-M09-31, CA-M09-38, T-M09-29).
+"""El nom i el NIF d'un proveïdor que és una persona, i els seus documents, passat el termini legal
+(ENC-052; P-1075 A, decisió 130; ENC-064; P-1210, P-1211 i P-1232, decisió 131; RN-M09-31,
+CA-M09-38, T-M09-29).
 
 El termini és el dels altres registres econòmics (`core.locked_data_retention_years`, 6 anys) i
 compta com allà: des del 31/12 de l'any de l'última despesa. Després, el nom i el NIF passen a ser
 una referència («PROV-0007»), també al registre d'activitat, i el proveïdor queda inactiu. Els
-imports, les dates i els números de les despeses no canvien. Els clients d'una factura feta a mà:
-`apps/invoicing/retention.py`.
+documents de les seves despeses es destrueixen (`destroy_documents`). Els imports, les dates i els
+números no canvien. Els clients d'una factura feta a mà: `apps/invoicing/retention.py`; els
+paquets de justificació: `apps/grants/retention.py`.
 
 Que és una persona se sap pel format del document (`is_person`). Si no n'hi ha o no s'entén, no es
 toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha. S'espera si té una
@@ -22,14 +24,16 @@ import re
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 from django.utils.translation import ngettext
 
-from apps.core import audit, locked_data
+from apps.core import audit, files, locked_data
+from apps.core.models import PrivateFile
 from apps.core.normalization import normalize_document
 from apps.members.forms import parse_document
 
+from . import documents
 from .catalogues import CATALOGUES
 from .models import Expense, Supplier
 from .services import PAY
@@ -140,4 +144,65 @@ def destroy_expired(today=None) -> int:
         ) % {"count": unrecognised}
         view = "administration:expense_catalogues"
         locked_data.notify_kept(PAY, text, view=view, perm=CATALOGUES)
+    return destroyed
+
+
+# --- Els documents que porten el nom (P-1211 A, decisió 131) ---------------------------------
+
+_FILES = ("invoice_file", "invoice_masked_file", "payment_proof_file", "payment_proof_masked_file")
+
+
+def documents_expired(expenses, today) -> bool:
+    """Si ja es pot destruir un fitxer amb els documents d'aquestes despeses: hi surt una persona
+    amb la identitat destruïda i a ningú més no li queda termini. D'una persona compten totes les
+    seves despeses; d'una empresa, només aquestes. Un NIF que no s'entén atura."""
+    suppliers = list(Supplier.objects.filter(expenses__in=expenses).distinct())
+    if not any(supplier.identity_destroyed for supplier in suppliers):
+        return False
+    for supplier in suppliers:
+        if supplier.identity_destroyed:
+            limit = _limit(supplier.expenses.all())
+        elif is_person(supplier.tax_id) is False:
+            limit = _limit(expenses.filter(supplier=supplier))
+        else:
+            return False
+        if limit is None or today <= limit:
+            return False
+    return True
+
+
+def _files(expense):
+    """Els fitxers d'una despesa que encara hi són: els vigents, els il·legibles i les còpies
+    substituïdes, que cap camp ja no apunta (`documents` posa el número de la despesa al nom)."""
+    ids = {getattr(expense, f"{name}_id") for name in _FILES} - {None}
+    ids.update(expense.illegible_marks.values_list("file", flat=True))
+    return PrivateFile.objects.filter(
+        Q(pk__in=ids) | Q(download_name__contains=f"-despesa-{expense.pk}."),
+        kind__in=documents.FILE_KINDS,
+        deleted_at__isnull=True,
+    )
+
+
+def destroy_documents(today=None) -> int:
+    """Destrueix les factures, els comprovants del banc i les còpies de les despeses d'un proveïdor
+    amb la identitat ja destruïda; torna quants fitxers. La fila de la despesa no canvia. Un fitxer
+    lligat també a la despesa d'algú altre s'espera; un que falla no atura els altres i es torna a
+    provar l'endemà. Idempotent."""
+    if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    for expense in Expense.objects.filter(supplier__tax_id__startswith="PROV-").order_by("pk"):
+        for file in _files(expense):
+            try:
+                uses = Q(pk=expense.pk) | Q(illegible_marks__file=file)
+                for name in _FILES:
+                    uses |= Q(**{name: file})
+                if not documents_expired(Expense.objects.filter(uses).distinct(), today):
+                    continue
+                with transaction.atomic():
+                    files.destroy(file, actor=ACTOR)
+                destroyed += 1
+            except Exception:
+                logger.exception("Destrucció del document %s", file.pk)
     return destroyed

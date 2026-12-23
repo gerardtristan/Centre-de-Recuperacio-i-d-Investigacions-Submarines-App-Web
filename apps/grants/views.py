@@ -167,7 +167,7 @@ def justification_view(request, pk):
             "included": euros(item.totals["included_cents"]),
             "submission": sent.get(item.pk),
         }
-        for item in application.packages.order_by("-pk")
+        for item in application.packages.select_related("file").order_by("-pk")
     ]
     context = {
         "application": application,
@@ -544,8 +544,13 @@ def _after_submission_context(user, application, perms):
                         (_("Factura"), item.expense.invoice_file),
                         (_("Comprovant del banc"), item.expense.payment_proof_file),
                     )
-                    if can_open and file and not item.removed_at
+                    if can_open and file and not file.deleted_at and not item.removed_at
                 ],
+                # RN-M09-31: tots els d'una despesa es destrueixen alhora.
+                "destroyed": any(
+                    file and file.deleted_at
+                    for file in (item.expense.invoice_file, item.expense.payment_proof_file)
+                ),
                 "unlink_form": LinkRequirementForm(
                     application=application, auto_id=f"baixa-{item.pk}-%s"
                 ),
