@@ -1322,6 +1322,16 @@ opcions:
     perque: >-
       Diu la veritat en els dos casos, demana que responguin si no ho havien demanat, i es pot canviar des d'«Ajustos».
     data: 2026-12-23
+  P-1233:
+    opcions:
+      A: "Rep tots els butlletins, com ara, fins que en triï una altra."
+      B: "La pantalla d'enviar també ensenya les preferències antigues que algú encara té, i qui l'envia decideix."
+      C: "En canviar el nom, qui tenia la vella passa sol a la nova."
+      D: "No rep cap butlletí fins que en triï una altra."
+    recomanada: B
+    perque: >-
+      Ningú no rep de més ni deixa de rebre res sense que el club ho vegi, i no cal endevinar si el nom nou vol dir el mateix que el vell.
+    data: 2026-12-23
 
 noves:
   P-444:
