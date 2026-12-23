@@ -209,6 +209,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # P-245 B (decisió 131)
+        "settings.edit.core.event_alert_days",
+        "AJ00-2",
+        _("Dies sense repetir l'avís d'una mateixa tasca interna que falla"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",

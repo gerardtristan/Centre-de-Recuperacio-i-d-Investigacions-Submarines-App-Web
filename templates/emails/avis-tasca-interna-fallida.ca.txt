@@ -1,0 +1,13 @@
+{% load i18n %}{# P-245 B (decisió 131). Cap dada personal: ni el contingut de l'esdeveniment ni el text de l'error. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "La plataforma del club ha provat unes quantes vegades una tasca interna i no l'ha pogut acabar. Ja no ho tornarà a provar sola. Ha fallat:" %}
+{% for name in subscribers %}
+- {{ name }}{% endfor %}
+
+{% translate "Els intents, amb la data i el tipus d'error, són al registre d'activitat:" %}
+{{ link }}
+
+{% translate "Passa aquest correu a qui manté la plataforma. Fins que no s'arregli, el que depèn d'aquesta tasca es pot quedar a mitges: per exemple, una inscripció pagada que no surt com a confirmada." %}
+
+{% blocktranslate count days=days %}Si la mateixa tasca torna a fallar abans d'un dia, no rebràs cap altre correu.{% plural %}Si la mateixa tasca torna a fallar abans de {{ days }} dies, no rebràs cap altre correu.{% endblocktranslate %}
+{% endautoescape %}
