@@ -20,6 +20,7 @@
 ## Problemes trobats
 - La primera càrrega real va fallar: guardar factures demana `FILE_ENCRYPTION_KEYS`, i les proves automàtiques sempre en tenen una. Un portàtil preparat abans del 24/11/2026 pot no tenir-la.
 - La càrrega pot passar dels 5 minuts que esperava l'script en un portàtil lent.
+- La verificació completa va trobar que les dades d'activitats importaven el mòdul del marge, i el 02 no ho pot fer. Ara les activitats les tanca el mòdul del marge, com a l'app. El resultat és el mateix: les proves de l'any sencer donen els mateixos imports.
 
 ## Com se sap que funciona
 - **Càrrega real, amb l'ordre:** 2.341 fets en 2 min 16 s amb la configuració de desenvolupament i en 2 min 9 s amb la del portàtil i una contrasenya curta. Els 68 comptes hi entren. Una segona càrrega es refusa.
