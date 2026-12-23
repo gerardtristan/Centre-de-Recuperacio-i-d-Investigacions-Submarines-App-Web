@@ -96,6 +96,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-082](#enc-082) | PILOT | Important | Una quota que és en una remesa no s'anul·la mentre és al banc | — (L-M05b-07, RN-M05b-22, RN-M01-20) | en curs |
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
 | [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
+| [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -786,3 +787,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/services.py`, `margins/reports.py`, `expenses/models.py`, `expenses/income.py` i `expenses/income_views.py`, pantalla «Altres ingressos»).
 - **Criteris d'acceptació:** (1) el marge real i el previst porten aquests ingressos i les seves comissions; (2) cap ingrés no compta dues vegades: el que porta l'activitat és al marge i no a la línia del departament; (3) un ajut amb activitat es rebutja al servei i a la base de dades (CA-M09-09 i CA-M09A-12); (4) un marge congelat no canvia: el que arriba després surt com a ajust posterior, i una activitat tancada no s'ofereix a «Altres ingressos»; (5) un ingrés anul·lat resta a l'informe el dia que s'anul·la; (6) el lloguer al participant continua apagat.
 - **Regla o pregunta:** RN-M09-02, 03, 06, 07 i 08, RN-M02-15 i RN-M03-11 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges i porta la migració `expenses/0014`.
+
+<a id="enc-089"></a>
+## ENC-089 · per a PILOT · important
+
+- **Què cal fer:** quan l'administració reobre un període per corregir un error, el tresorer pot recalcular el marge d'una activitat des de la seva pantalla. El servei ja existia i cap pantalla no el cridava. La pantalla llista a part els moviments tardans, que no hi compten. L'«ajust posterior» d'un marge congelat inclou també el que s'ha anul·lat.
+- **On:** 09 (`margins/period_closing.py`, `margins/closing.py`, `margins/services.py`, `margins/views.py` i `templates/margins/activity.html`).
+- **Criteris d'acceptació:** (1) CA-M09-26, amb una comissió tardana de veritat: no hi compta, surt a la llista i es queda al període obert amb la data de valor original; (2) recalcular demana MG7, una casella i un període reobert, i queda al registre; (3) el marge anterior es conserva; (4) l'anul·lació d'una comissió, d'un patrocini o d'una despesa surt com a ajust posterior; (5) d'una factura tardana de lloguer només compta la diferència amb l'estimació; (6) cap migració.
+- **Regla o pregunta:** RN-M09-04, 07, 16 i 24, RN-T29 i RN-T31 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.

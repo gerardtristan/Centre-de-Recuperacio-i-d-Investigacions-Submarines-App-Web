@@ -87,16 +87,20 @@ def _of_enrolments(activity) -> Q:
     )
 
 
-def activity_movements(activity):
+def activity_movements(activity, *, until=None):
     """Els moviments vigents de la 04 lligats a l'activitat, cadascun una vegada: cobraments de les
-    inscripcions i dels reforços (RN-M09-02) i altres ingressos directes (RN-M09-03)."""
+    inscripcions i dels reforços (RN-M09-02) i altres ingressos directes (RN-M09-03). Amb `until`,
+    els entrats i vigents aquell dia: una anul·lació posterior és del seu període (RN-T29)."""
     rentals = EquipmentAssignment.objects.filter(activity=activity, charge__isnull=False)
     others = OtherIncome.objects.filter(activity=activity)
+    in_force = Q(reversal__isnull=True)
+    if until is not None:
+        in_force = Q(value_date__lte=until) & (in_force | Q(reversal__value_date__gt=until))
     return Movement.objects.filter(
         _of_enrolments(activity)
         | Q(payment__charge__in=rentals.values("charge"))
         | Q(pk__in=others.values("movement")),
-        reversal__isnull=True,
+        in_force,
     ).exclude(kind=Movement.Kind.REVERSAL)
 
 
