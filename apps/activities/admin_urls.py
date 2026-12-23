@@ -142,6 +142,11 @@ urlpatterns = [
         environment.attachment_upload_view,
         name="activity_environment_attachment",
     ),
+    path(  # ENC-078 (P-1133 C)
+        "activitats/<int:pk>/medi-ambient/adjunts/<int:document_id>/retira/",
+        environment.attachment_withdraw_view,
+        name="activity_environment_attachment_withdraw",
+    ),
     # T-M02-61 (P-880 B): el selector de l'autor de la foto
     path(
         "activitats/<int:pk>/medi-ambient/fotos/autor/",

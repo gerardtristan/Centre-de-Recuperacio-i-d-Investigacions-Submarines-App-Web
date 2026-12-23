@@ -131,10 +131,11 @@ def test_an_anonymous_visitor_goes_to_the_login(manager):  # noqa: F811
     assert response.status_code == 302 and ResearchDocument.objects.count() == 0
 
 
-def test_the_attachment_is_only_for_a_done_environmental_outing(manager):  # noqa: F811
+def test_the_attachment_is_only_for_an_environmental_outing_not_cancelled(manager):  # noqa: F811
     client = admin_client(manager)
-    waiting = env_outing(manager, status=S.OPEN)
-    assert "quan ja s'ha fet" in text(attach(client, waiting, follow=True))
+    cancelled = env_outing(manager, status=S.CANCELLED)
+    assert "que no són cancel·lades" in text(attach(client, cancelled, follow=True))
+    assert "Desa l'adjunt" not in text(client.get(results_url(cancelled)))
     immersion = an_outing(manager, title="Immersió inventada")  # no és de medi ambient
     assert attach(client, immersion).status_code == 404
     assert not ResearchDocument.objects.exists() and not PrivateFile.objects.exists()
@@ -149,17 +150,6 @@ def test_a_wrong_attachment_stores_nothing(manager, extra):  # noqa: F811
     outing = env_outing(manager)
     assert attach(admin_client(manager), outing, **extra).status_code == 303
     assert not ResearchDocument.objects.exists() and not PrivateFile.objects.exists()
-
-
-def test_the_service_refuses_an_outing_that_is_not_done(manager):  # noqa: F811
-    from django.core.exceptions import ValidationError
-
-    waiting = env_outing(manager, status=S.OPEN)
-    with pytest.raises(ValidationError):
-        research_documents.upload(
-            SimpleUploadedFile("permis.pdf", PDF), title="Permís", by=manager, activity=waiting
-        )
-    assert not ResearchDocument.objects.exists()
 
 
 def test_attachments_do_not_mix_with_the_department_documents(manager, make_admin):  # noqa: F811

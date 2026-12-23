@@ -316,11 +316,20 @@ class Place(models.Model):
     @property
     def map_url(self) -> str:
         """RN-M02-63: l'enllaç «Obre al mapa», o buit si el lloc no té ubicació. Una pàgina de
-        mapes pública: mai un mapa incrustat ni cap script de tercers (035, 046)."""
+        mapes pública: mai un mapa incrustat ni cap script de tercers (035, 046). El servei és
+        l'ajust VC-76 (P-1119 B), que ja té els dos marcadors comprovats."""
+        from apps.core import business_settings
+
+        from . import catalogue
+
         if self.latitude is None or self.longitude is None:
             return ""
-        lat, lon = format(self.latitude, "f"), format(self.longitude, "f")
-        return f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=14/{lat}/{lon}"
+        url = business_settings.get(catalogue.MAP_SERVICE_KEY)
+        for marker, value in zip(
+            catalogue.MAP_MARKERS, (self.latitude, self.longitude), strict=True
+        ):
+            url = url.replace(marker, format(value, "f"))
+        return url
 
 
 class PlacePrice(AppendOnlyModel):
@@ -993,6 +1002,9 @@ class ResearchDocument(models.Model):
         Activity, on_delete=models.PROTECT, null=True, blank=True,
         related_name="research_documents", verbose_name=_("sortida"),
     )  # fmt: skip
+    # ENC-078 (P-1133 C): un adjunt retirat no surt a la llista ni es pot obrir; el fitxer es
+    # conserva i qui l'ha retirat i per què és al registre d'activitat.
+    withdrawn_at = models.DateTimeField(_("retirat el"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("document de recerca")

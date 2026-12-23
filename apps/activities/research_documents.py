@@ -8,25 +8,34 @@
   per la vista de fitxers privats, que torna a comprovar AC14 i ho registra.
 - **Res no es publica** (RN-M02-23) i la consulta no ensenya cap persona.
 - **Adjunts d'una sortida** (R18-15; P-1111, RN-M02-68): el mateix mecanisme, amb `activity`: el
-  departament és el de la sortida i, com els resultats, es pugen quan la sortida ja s'ha fet. Només
-  documents (PDF): les fotos continuen sent les de `environment_photos`, darrere de
-  l'interruptor `activities.environment_photos_enabled` (AJ02-26, drets d'imatge). No surten a la
-  consulta del departament i només els obre qui té AC14 (`files.can_access`).
+  departament és el de la sortida. Es pugen abans o després de fer-la (un permís, un projecte;
+  P-1133 C), mai si és cancel·lada. Només documents (PDF): les fotos continuen sent les de
+  `environment_photos`, darrere de l'interruptor `activities.environment_photos_enabled` (AJ02-26,
+  drets d'imatge). No surten a la consulta del departament i només els obre qui té AC14
+  (`files.can_access`).
+- **Retirar un adjunt** (`withdraw`; P-1133 C): AC14 amb edició i amb motiu, que queda al registre.
+  Ja no surt a la llista i ningú no l'obre (`can_open`); el fitxer no s'esborra.
 """
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit, files
 from apps.core.models import Department, PrivateFile
 
 from . import environment, permissions
-from .models import ResearchDocument
+from .models import Activity, ResearchDocument
 
 UPLOADED = "activities.research_document.uploaded"
+WITHDRAWN = "activities.research_document.withdrawn"
 DOCUMENT_TYPES = frozenset({"application/pdf"})
+
+
+def can_attach(activity) -> bool:
+    return environment.is_environmental(activity) and activity.status != Activity.Status.CANCELLED
 
 
 @transaction.atomic
@@ -38,9 +47,9 @@ def upload(
     if not title:
         raise ValidationError(_("Cal el títol del document."))
     if activity is not None:
-        if not environment.can_record(activity):
+        if not can_attach(activity):
             raise ValidationError(
-                _("Els adjunts es pugen d'una sortida de medi ambient quan ja s'ha fet.")
+                _("Només les sortides de medi ambient que no són cancel·lades tenen adjunts.")
             )
         department = activity.department
     elif not department.active:
@@ -62,14 +71,37 @@ def upload(
     return document
 
 
+def withdraw(document, *, by, reason: str, now=None, request=None) -> None:
+    """Retira l'adjunt d'una sortida (P-1133 C). No s'esborra res."""
+    permissions.require(by, permissions.ENVIRONMENT, document.activity, request=request)
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError(_("Cal el motiu de la retirada."))
+    with transaction.atomic():
+        live = ResearchDocument.objects.filter(
+            pk=document.pk, activity__isnull=False, withdrawn_at__isnull=True
+        )
+        if not live.update(withdrawn_at=now or timezone.now()):
+            raise ValidationError(_("Aquest adjunt ja s'ha retirat."))
+        audit.record(
+            WITHDRAWN, actor=by, target=document, reason=reason,
+            details={"activity": document.activity_id}, request=request,
+        )  # fmt: skip
+
+
+def can_open(file) -> bool:
+    """La condició del tipus de fitxer (`files.register_access_guard`): un de retirat, ningú."""
+    return not ResearchDocument.objects.filter(file=file, withdrawn_at__isnull=False).exists()
+
+
 def departments():
     return Department.objects.filter(active=True).order_by("name")
 
 
 def for_activity(activity):
-    """Els adjunts de la sortida (R18-15): el més recent primer; cap persona."""
+    """Els adjunts de la sortida (R18-15), sense els retirats: el més recent primer; cap persona."""
     return ResearchDocument.objects.filter(
-        activity=activity, file__deleted_at__isnull=True
+        activity=activity, file__deleted_at__isnull=True, withdrawn_at__isnull=True
     ).select_related("department")
 
 
