@@ -309,6 +309,7 @@ def test_enc_030_the_file_block_is_added_and_downloaded(
 
     from apps.core.models import Setting
     from apps.website import media, pages
+    from apps.website.tests.test_pdf_enc065 import plain_pdf
 
     president = make_admin("presidencia.prova", "president")
     web = pages.save_page(None, actor=president, slug="documents-inventats", title="Documents")[0]
@@ -321,7 +322,7 @@ def test_enc_030_the_file_block_is_added_and_downloaded(
     expect(kinds.locator('option[value="file"], option[value="newsletter"]')).to_have_count(0)
 
     Setting.objects.filter(key=media.PDF_SWITCH).update(initial_value=True)
-    media.upload(SimpleUploadedFile("horari.pdf", b"%PDF-1.7\n%inventat\n"), actor=president,
+    media.upload(SimpleUploadedFile("horari.pdf", plain_pdf()), actor=president,
                  alt_text="Horari de cursos (inventat)", shows_people=False,
                  author="Autora Inventada", licence_note="Cedida al club")  # fmt: skip
     page.goto(editor)

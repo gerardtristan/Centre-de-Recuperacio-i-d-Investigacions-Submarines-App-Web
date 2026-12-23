@@ -644,6 +644,7 @@ MAP = {
         "apps/website/render.py",
         "templates/website/blocs/image.html",
         "templates/website/blocs/gallery.html",
+        "apps/website/pdf_clean.py",
     ),
     "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
         "apps/website/blocks.py",
