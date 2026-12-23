@@ -34,6 +34,7 @@ def test_only_paid_charges_of_the_kinds_with_a_payment_inside_the_term():
     _paid(K.FEE)  # un altre tipus
     _paid(K.ENROLMENT, days_ago=400)  # fora del termini
     refunded, charge = _paid(K.ENROLMENT)
+    charge.refresh_from_db()  # una devolució parteix del càrrec ja pagat (ENC-092)
     charges.cancel(charge, "Devolució inventada", by=SYSTEM)
     assert charges.payers_since({K.ENROLMENT, K.LICENCE}, SINCE) == {enrolment.pk, licence.pk}
 
