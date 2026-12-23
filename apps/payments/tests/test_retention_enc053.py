@@ -4,17 +4,21 @@ l'interruptor encès. Només dades inventades."""
 
 import datetime
 import logging
+import time
 
 import pytest
 from django.core.management import call_command
+from django.db import transaction
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_PERSONAL
 from apps.core import privacy as core_privacy
-from apps.core.models import AuditEntry, Role
+from apps.core.models import AuditEntry, LegalText, Notice, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.members.tests.test_cards import make_member
 from apps.payments import expiry, mandates, retention, returns, tasks
 from apps.payments.models import MandateBankAccount, SepaMandate
 from apps.payments.tests import test_mandates
@@ -22,7 +26,7 @@ from apps.payments.tests.test_remittance_settlement import club, sent, treasurer
 from apps.payments.tests.test_remittances import collection_date, signer  # noqa: F401
 from apps.payments.tests.test_returns import collected  # noqa: F401 (fixture)
 from apps.treasury.tests.test_views import client_for
-from conftest import PASSWORD
+from conftest import PASSWORD, CommittedDataTestCase, run_together
 
 pytestmark = pytest.mark.django_db
 member, account, text, sign = (
@@ -147,6 +151,12 @@ def test_a_mandate_with_an_open_remittance_is_kept_and_counted(
         assert retention.destroy_expired(last_day(collection_date()) + DAY) == (0, 2)
     assert all(keeps_data(item.mandate) for item in sent.items.all())
     assert "2" in caplog.text and "Titular Prova" not in caplog.text
+    # A qui gestiona els mandats, a la safata: sense cap nom i una vegada per recompte.
+    retention.destroy_expired(last_day(collection_date()) + 2 * DAY)
+    notice = Notice.objects.get(account=treasurer, title="Dades antigues que cal mirar")
+    assert notice.text.startswith("2 mandats amb el termini de conservació vençut")
+    assert "Titular Prova" not in notice.text
+    assert notice.url == reverse("administration:payments_mandates")
 
 
 def test_a_mandate_without_a_known_end_is_kept_and_counted(sign, switched_on):
@@ -154,6 +164,18 @@ def test_a_mandate_without_a_known_end_is_kept_and_counted(sign, switched_on):
     SepaMandate.objects.update(status=S.EXPIRED)  # sense cap entrada al registre
     assert retention.destroy_expired(last_day(timezone.localdate()) + 900 * DAY) == (0, 1)
     assert keeps_data(mandate)
+
+
+def test_a_mandate_that_fails_does_not_stop_the_others(sign, member, admin, switched_on, caplog):
+    other = make_member("Pau", 1288, document="00000000T")
+    wrong, right = sign(), sign(who=other)
+    for who in (member, other):
+        mandates.revoke_mandate(who, by=admin)
+    # L'any 9999 més el termini no és cap data.
+    SepaMandate.objects.filter(pk=wrong.pk).update(last_collection_on=datetime.date(9999, 1, 1))
+    assert retention.destroy_expired(last_day(timezone.localdate()) + DAY) == (1, 0)
+    assert (keeps_data(wrong), keeps_data(right)) == (True, False)
+    assert f"mandat {wrong.pk}" in caplog.text and HOLDER not in caplog.text
 
 
 def test_the_screens_and_the_export_still_open(
@@ -201,3 +223,31 @@ def test_the_daily_task_calls_the_service(monkeypatch):
     monkeypatch.setattr(retention, "destroy_expired", lambda: called.append(True))
     tasks.destroy_expired_mandate_data(timestamp=0)
     assert called == [True]
+
+
+class TestTwoRunsAtOnce(CommittedDataTestCase):
+    @override_settings(EXPIRED_MANDATE_DATA_DESTROY_ENABLED=True)
+    def test_a_mandate_is_destroyed_and_recorded_only_once(self):
+        member = make_member()
+        account = Account.objects.create_personal(member.person, "anna@example.org", PASSWORD)
+        text = LegalText.objects.create(kind="sepa_mandate", version=1, content="Prova.")
+        mandates.create_mandate(
+            member, iban=test_mandates.IBAN, holder_name=HOLDER, holder_is_member=True,
+            legal_text=text, account=account, creditor_identifier="ES00ZZZ00000000",
+            evidence={"channel": "web", "text_version": 1},
+        )  # fmt: skip
+        mandates.revoke_mandate(member, by=account)
+        after = last_day(timezone.localdate()) + DAY
+
+        def first():
+            with transaction.atomic():
+                done = retention.destroy_expired(after)
+                time.sleep(1)  # el mandat queda bloquejat mentre arriba la segona
+                return done
+
+        def second():
+            time.sleep(0.3)
+            return retention.destroy_expired(after)
+
+        assert run_together([first, second]) == [(1, 0), (0, 0)]
+        assert AuditEntry.objects.filter(action=retention.DESTROYED).count() == 1

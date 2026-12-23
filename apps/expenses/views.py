@@ -312,14 +312,19 @@ def _section_form(kind, post, editing):
 
 
 def _post_catalogue(request, post, forms_, editing) -> bool:
-    """Una acció: activar o desactivar, crear o corregir. Torna si s'ha desat."""
+    """Una acció: activar o desactivar, crear o corregir. Torna si es recarrega la pantalla (amb
+    `False`, hi ha un error al formulari)."""
     who = {"by": request.user, "request": request}
     if "actiu" in post:
         model = SECTIONS.get(post.get("classe"), (None,))[0]
         if model is None:
             raise Http404
         obj = get_object_or_404(model, pk=post.get("id"))
-        catalogues.set_active(obj, post["actiu"] == "1", **who)
+        try:
+            catalogues.set_active(obj, post["actiu"] == "1", **who)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+            return True
         messages.success(request, _("Desat. Les despeses ja registrades no canvien."))
         return True
     for kind, (model, _prefix, new_key, save_key) in SECTIONS.items():

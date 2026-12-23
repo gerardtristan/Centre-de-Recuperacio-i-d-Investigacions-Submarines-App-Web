@@ -92,3 +92,13 @@ def test_the_daily_task_runs_it(monkeypatch):
     monkeypatch.setattr(retention, "destroy_expired", lambda: called.append(1))
     tasks.destroy_expired_identities(0)
     assert called == [1]
+
+
+def test_a_client_that_fails_does_not_stop_the_others(invoice, switched_on, caplog):
+    wrong, right = invoice("X0000000T", "Pau Prova"), invoice()
+    Invoice.objects.filter(pk=wrong.pk).update(issued_on=datetime.date(9999, 1, 1))
+    assert retention.destroy_expired(today=AFTER) == 1
+    assert customer(wrong) == ("Pau Prova", "X0000000T")
+    assert customer(right)[0].startswith("CLI-")
+    assert f"factura {wrong.pk}" in caplog.text
+    assert "Pau Prova" not in caplog.text and "X0000000T" not in caplog.text

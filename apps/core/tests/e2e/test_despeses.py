@@ -138,6 +138,14 @@ def test_the_treasurer_manages_suppliers_and_categories(
     supplier = Supplier.objects.get()
     assert (supplier.tax_id, supplier.active) == ("B00000000", False)
 
+    # Passat el termini legal, la fitxa d'una persona és una referència i ja no es corregeix.
+    ref = supplier.reference
+    Supplier.objects.filter(pk=supplier.pk).update(name=ref, tax_id=ref)
+    page.goto(f"{live_server.url}{reverse('administration:expense_catalogues')}")
+    expect(page.get_by_text("Dades destruïdes")).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile(rf"^Corregeix\W+{ref}"))).to_have_count(0)
+    review("proveidor-dades-destruides")
+
 
 def test_the_treasurer_pays_and_annuls_an_expense(page, live_server, transactional_db, review):
     """ENC-009 (a2), D-07 i D-08: des de «Despeses», el tresorer obre la fitxa, la paga (moviment a

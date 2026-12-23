@@ -7,25 +7,25 @@ una referència («PROV-0007») i el proveïdor queda inactiu. Els imports, les 
 les despeses no canvien. Els clients d'una factura feta a mà: `apps/invoicing/retention.py`.
 
 Que és una persona se sap pel format del document (`is_person`). Si no n'hi ha o no s'entén, no es
-toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha.
+toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha. S'espera si té una
+despesa per pagar o si un altre mòdul encara en necessita la identitat (`register_hold`: un ajut
+obert). Una persona amb més d'una fitxa té un sol termini.
 
 Apagat per defecte: no es pot desfer (`EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED`).
 """
 
 import datetime
+import logging
 import re
 
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
-from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from apps.core import audit, locked_data, notices
+from apps.core import audit, locked_data
 from apps.core.normalization import normalize_document
-from apps.core.permissions import accounts_with_perm, has_perm
 from apps.members.forms import parse_document
 
 from .catalogues import CATALOGUES
@@ -35,18 +35,28 @@ from .services import PAY
 DESTROYED = "expenses.supplier_identity_destroyed"
 ACTOR = audit.system("expenses.destroy_expired_identities")
 _ENTITY = re.compile(r"^[A-HJNP-SUVW]\d{7}[0-9A-J]$")  # CIF d'una entitat
+# NIF d'una persona sense DNI ni NIE: porta la lletra de control d'un DNI amb un zero al davant.
+_KLM = re.compile(r"^[KLM](?=\d{7}[A-Z]$)")
+
+logger = logging.getLogger(__name__)
 
 
 def is_person(tax_id: str) -> bool | None:
-    """Sí: un DNI o un NIE amb la lletra correcta. No: el CIF d'una entitat. `None`: no n'hi ha o no
-    s'entén, i no es toca."""
-    if parse_document(tax_id):
+    """Sí: un DNI, un NIE o un NIF K, L o M amb la lletra correcta. No: el CIF d'una entitat.
+    `None`: no n'hi ha o no s'entén, i no es toca."""
+    tax_id = normalize_document(tax_id)
+    if parse_document(_KLM.sub("0", tax_id)):
         return True
-    return False if _ENTITY.match(normalize_document(tax_id)) else None
+    return False if _ENTITY.match(tax_id) else None
 
 
-def reference(supplier) -> str:
-    return f"PROV-{supplier.pk:04d}"
+_HOLDS: list = []
+
+
+def register_hold(check) -> None:
+    """El crida un mòdul que encara pot necessitar la identitat d'un proveïdor. `check(expenses)`,
+    amb les seves despeses, torna si s'ha d'esperar."""
+    _HOLDS.append(check)
 
 
 def limit_after(last: datetime.date) -> datetime.date:
@@ -60,54 +70,56 @@ def audit_details(ref, limit) -> dict:
     return {"reference": ref, "retention_years": years, "last_record_year": limit.year - years}
 
 
-def notify_unrecognised(text: str, *, view: str = "", perm: str = "") -> None:
-    """Un avís a la safata de qui paga les despeses (MG2). El mateix text no es repeteix cada dia:
-    en surt un de nou quan canvia el nombre. Cap nom ni cap NIF."""
-    title = _("Dades antigues que cal mirar")
-    for account in accounts_with_perm(PAY, write=True):
-        if notices.for_account(account).filter(title=title, text=text).exists():
-            continue
-        url = reverse(view) if view and has_perm(account, perm) else ""
-        notices.create(account, title, text, url=url)
+def _same_person(supplier) -> list[int]:
+    """Les fitxes amb el mateix NIF, escrit com sigui. Sense NIF, només la seva."""
+    tax_id = normalize_document(supplier.tax_id)
+    if not tax_id:
+        return [supplier.pk]
+    every = Supplier.objects.values_list("pk", "tax_id")
+    return [pk for pk, other in every if normalize_document(other) == tax_id]
 
 
 def _limit(supplier):
-    """Últim dia que es conserven, o `None` si no té cap despesa o en té una per pagar."""
-    expenses = Expense.objects.filter(supplier=supplier)
+    """Últim dia que es conserven, o `None` si no té cap despesa o s'ha d'esperar."""
+    expenses = Expense.objects.filter(supplier__in=_same_person(supplier))
     if expenses.filter(status=Expense.Status.TO_PAY).exists():
         return None
     # `updated_at`: pagar-la o anul·lar-la anys després també compta.
     last = expenses.aggregate(invoiced=Max("invoice_date"), touched=Max("updated_at"))
-    if last["invoiced"] is None:
+    if last["invoiced"] is None or any(check(expenses) for check in _HOLDS):
         return None
     return limit_after(max(last["invoiced"], timezone.localdate(last["touched"])))
 
 
 def destroy_expired(today=None) -> int:
-    """Torna de quants proveïdors s'ha substituït la identitat. Idempotent."""
+    """Torna de quants proveïdors s'ha substituït la identitat. Un que falla no atura els altres.
+    Idempotent."""
     if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
         return 0
     today = today or timezone.localdate()
     destroyed = unrecognised = 0
     for pk in list(Supplier.objects.order_by("pk").values_list("pk", flat=True)):
-        with transaction.atomic():
-            # Bloquejat: una despesa nova d'aquest proveïdor s'espera.
-            supplier = Supplier.objects.select_for_update().get(pk=pk)
-            ref = reference(supplier)
-            person = is_person(supplier.tax_id)
-            if person is False or supplier.tax_id == ref:
-                continue
-            limit = _limit(supplier)
-            if limit is None or today <= limit:
-                continue
-            if person is None:
-                unrecognised += 1
-                continue
-            supplier.name = supplier.tax_id = ref
-            supplier.active = False
-            supplier.save(update_fields=["name", "tax_id", "active"])
-            audit.record(DESTROYED, actor=ACTOR, target=supplier, details=audit_details(ref, limit))
-        destroyed += 1
+        try:
+            with transaction.atomic():
+                # Bloquejat: una despesa nova d'aquest proveïdor s'espera.
+                supplier = Supplier.objects.select_for_update().get(pk=pk)
+                person, ref = is_person(supplier.tax_id), supplier.reference
+                if person is False or supplier.identity_destroyed:
+                    continue
+                limit = _limit(supplier)
+                if limit is None or today <= limit:
+                    continue
+                if person is None:
+                    unrecognised += 1
+                    continue
+                supplier.name = supplier.tax_id = ref
+                supplier.active = False
+                supplier.save(update_fields=["name", "tax_id", "active"])
+                details = audit_details(ref, limit)
+                audit.record(DESTROYED, actor=ACTOR, target=supplier, details=details)
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció de la identitat del proveïdor %s", pk)
     if unrecognised:
         text = ngettext(
             "%(count)s proveïdor amb el termini de conservació vençut no té cap NIF que es "
@@ -116,5 +128,6 @@ def destroy_expired(today=None) -> int:
             "reconegui. No s'hi ha tocat res: si són persones, escriu-ne el NIF.",
             unrecognised,
         ) % {"count": unrecognised}
-        notify_unrecognised(text, view="administration:expense_catalogues", perm=CATALOGUES)
+        view = "administration:expense_catalogues"
+        locked_data.notify_kept(PAY, text, view=view, perm=CATALOGUES)
     return destroyed
