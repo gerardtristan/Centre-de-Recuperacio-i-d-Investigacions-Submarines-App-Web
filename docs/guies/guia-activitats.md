@@ -153,6 +153,9 @@ Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia
 1. Obre «Titulacions…»: és a la fitxa del soci i a «Participants», al costat de cada soci inscrit.
 2. Omple el nivell o l'especialitat i prem «Carrega la titulació».
 3. Quan hagis vist el carnet, prem «Verifica».
+4. Si el soci n'ha declarat una que no és correcta, prem «Rebutja…», escriu-hi el motiu i confirma-ho. El soci el veu a «Les meves titulacions» i la pot tornar a declarar.
+
+Mentre no està verificada, el soci també la pot retirar. Si s'havia inscrit a una activitat amb aquella titulació, conserva la plaça i a «Participants» torna a sortir què li falta. Perquè els socis no en puguin declarar de noves, l'administrador ho apaga a «Configuració → Ajustos».
 
 **Homologacions** (Secretaria, Administrador i President): «Activitats → Homologacions».
 1. La secretaria la demana amb «Demana una homologació»; el soci també la pot demanar.

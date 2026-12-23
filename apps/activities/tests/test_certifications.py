@@ -140,7 +140,8 @@ def test_export_has_the_certifications_and_nobody_else(person, levels, nitrox):
 def test_erasure_clears_the_certificate_number_and_keeps_the_rest(person, levels, make_admin):  # noqa: F811
     admin = make_admin(Role.Code.ADMINISTRATOR)
     cert = held(person, level=levels["B2"], number="N-123")
-    assert privacy.describe(person) == ["Té 1 titulació: se n'esborrarà el número."]
+    line = "Té 1 titulació: se n'esborraran el número i el motiu si s'ha rebutjat."
+    assert privacy.describe(person) == [line]
     assert privacy.audit_targets(person) == {"activities.divercertification": [str(cert.pk)]}
     privacy.anonymise(person, by=admin)
     cert.refresh_from_db()

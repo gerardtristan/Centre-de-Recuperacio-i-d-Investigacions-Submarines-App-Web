@@ -68,10 +68,12 @@ class RejectForm(forms.Form):
 
 
 def eligible_certifications():
-    """Titulacions d'una agència que no és la de destinació i sense cap homologació oberta."""
+    """Titulacions d'una agència que no és la de destinació, no rebutjades i sense cap homologació
+    oberta."""
     target = catalogue.target_agency()
     open_filing = F.objects.filter(source_certification=OuterRef("pk"), status__in=F.OPEN)
-    rows = DiverCertification.objects.filter(agency__isnull=False).exclude(Exists(open_filing))
+    rows = DiverCertification.objects.filter(agency__isnull=False, rejected_at=None)
+    rows = rows.exclude(Exists(open_filing))
     if target is not None:
         rows = rows.exclude(agency=target)
     return rows.select_related("person", "agency", "level", "speciality").order_by(

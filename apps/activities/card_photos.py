@@ -114,6 +114,8 @@ def upload(certification, side: str, uploaded, *, by, request=None) -> Certifica
     _own_or_ac25(certification, by)
     if not business_settings.get(PHOTOS_KEY):
         raise ValidationError(_("Ara mateix no es poden pujar fotos de carnets."))
+    if certification.is_rejected:
+        raise ValidationError(_("Aquesta titulació s'ha rebutjat."))
     target = catalogue.target_agency()
     if target is None or certification.agency_id in (None, target.pk):
         raise ValidationError(_("Només es pot pujar la foto d'una titulació d'una altra agència."))

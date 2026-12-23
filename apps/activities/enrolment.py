@@ -139,13 +139,6 @@ def _check_actor(channel, actor, person) -> None:
         raise ValidationError(_("Canal d'inscripció desconegut."))
 
 
-def _warning_text(result) -> str:
-    return "\n".join(
-        f"{check.label}. {check.detail}" if check.detail else check.label
-        for check in result.warnings
-    )
-
-
 def concept(activity) -> str:
     text = _("Inscripció: %(title)s") % {"title": activity.title}
     return text[: Charge._meta.get_field("concept").max_length]
@@ -214,7 +207,7 @@ def enrol(
         channel=channel,
         price_kind=price_kind,
         price_cents=price_cents,
-        requirements_warning=_warning_text(result),
+        requirements_warning=result.warning_text,
         created_by=actor if channel == Enrolment.Channel.DESK else None,
         created_at=now,
     )
