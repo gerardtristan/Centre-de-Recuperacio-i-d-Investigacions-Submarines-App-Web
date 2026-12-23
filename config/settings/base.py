@@ -189,6 +189,17 @@ GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED = env.bool(
 EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
     "EXPIRED_INVOICE_PDFS_DESTROY_ENABLED", default=False
 )
+# ENC-052 (P-1075 A, decisió 130): substituir per una referència el nom i el NIF dels proveïdors i
+# dels clients que són persones, passat el termini legal. No es pot desfer: apagat fins que el
+# propietari ho digui.
+EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = env.bool(
+    "EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED", default=False
+)
+# ENC-053 (P-1077 A, decisió 130): destruir l'IBAN i el titular d'un mandat que ja no val quan venç
+# el termini. No es pot desfer: apagat fins que el propietari ho digui (D2; checklist H8).
+EXPIRED_MANDATE_DATA_DESTROY_ENABLED = env.bool(
+    "EXPIRED_MANDATE_DATA_DESTROY_ENABLED", default=False
+)
 # Cobrament automàtic de les quotes amb la targeta guardada (T-M05b-15). Apagat per defecte: es
 # pot guardar la targeta i triar-la, però la tasca diària no cobra res fins que s'encén, amb el
 # proveïdor real verificat (P-44, P-45).

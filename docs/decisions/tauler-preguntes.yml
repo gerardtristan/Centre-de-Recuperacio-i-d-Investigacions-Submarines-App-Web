@@ -1242,6 +1242,36 @@ opcions:
     perque: >-
       Un error de persona deixaria un menor com si tingués l'autorització. Amb motiu i registre es corregeix al moment i se sap qui ho ha fet.
     data: 2026-12-23
+  P-1210:
+    opcions:
+      A: "Se substitueixen també al registre, amb un canvi de la base de dades que ho permeti només per a aquestes referències."
+      B: "Es queden al registre d'activitat."
+      C: "El registre deixa d'apuntar el nom i el NIF dels proveïdors nous; els ja apuntats es queden."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Si el nom continua al registre, les dades no s'han esborrat de debò. La referència hi queda i se sap igualment què va passar.
+    data: 2026-12-23
+  P-1211:
+    opcions:
+      A: "Es destrueixen amb el mateix termini, com el PDF de la P-1074; l'import, la data i el número es queden."
+      B: "Es conserven sempre."
+      C: "Només es destrueix el PDF de les factures que emet el club."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      És el mateix criteri i el mateix termini que ja has aprovat per als PDF de les persones esborrades (P-1074).
+    data: 2026-12-23
+  P-1222:
+    opcions:
+      A: "En esborrar la persona, el motiu se substitueix per una referència als dos llocs, com els altres motius."
+      B: "La A i, a més, quan venç el termini del mandat, encara que la persona no s'hagi esborrat."
+      C: "Es deixa, i el formulari avisa de no escriure-hi dades personals."
+      D: "El motiu passa a ser una llista tancada."
+    recomanada: A
+    perque: >-
+      Qui demana l'esborrat no ha de quedar identificat en un text lliure. Convé la mateixa resposta que a la P-1138.
+    data: 2026-12-23
 
 noves:
   P-444:

@@ -27,7 +27,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-015](#enc-015) | PILOT | Millora | Comptador de «candidats a impagat» per a la cua de feina del tresorer | — | fet a la #935 (a la cua des de la #943) |
 | [ENC-016](#enc-016) | PILOT | Important | Un soci impagat no compta com a soci per al preu ni per als correus de soci (error) | — | fet a la #904 |
 | [ENC-017](#enc-017) | PILOT | Important | Corregir un pagament registrat a mà, anul·lant-lo amb motiu | — (P-333 = A; P-1087, per encendre-ho) | fet a la #953 (apagat) |
-| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — (P-383 = B) | en part: (a) #954 · (b) #955 · (c) #1035 i #1036 · (d) #956 |
+| [ENC-018](#enc-018) | PILOT | Important | Textos de tots els correus editables des de l'app | — (P-383 = B) | fet: (a) #954 · (b) #955 · (c) #1035 i #1036 · (d) #956 · (e) #1039 |
 | [ENC-019](#enc-019) | PILOT | Important | Protocol de menors i dades del representant | — | fet a la #938 (el que en surt, ENC-024 i ENC-025, també fet) |
 | [ENC-020](#enc-020) | PILOT | Millora | Guies de cada responsable amb els noms reals dels botons | — (falta que les llegeixi cada responsable) | fet a la #999 |
 | [ENC-021](#enc-021) | PILOT | Important | El material (03), els ajuts (09) i la facturació a l'exportació i l'esborrat RGPD | — | fet a la #936 |
@@ -61,8 +61,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-049](#enc-049) | PILOT | Millora | Dos textos: l'ajust general de requisits a la fitxa del catàleg i «Descarrega el CSV» | — | fet a la #1018 |
 | [ENC-050](#enc-050) | PILOT | Millora | Els últims camps en anglès del registre d'activitat i un codi intern a la remesa | — | fet a la #1020 |
 | [ENC-051](#enc-051) | PILOT | Important | Tancar una factura fallida que no s'emetrà | — | fet a la #1025 |
-| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | en curs |
-| [ENC-053](#enc-053) | PILOT | Millora | Passat el termini legal, destruir l'IBAN i el titular d'un mandat que ja no val | — | en curs |
+| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | fet a la #1040 |
+| [ENC-053](#enc-053) | PILOT | Millora | Passat el termini legal, destruir l'IBAN i el titular d'un mandat que ja no val | — | fet a la #1041 |
 | [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — | fet a la #1030 |
 | [ENC-055](#enc-055) | PILOT | Important | Participants amb AC8, AC17 fora de la matriu i la RN-M03-21 corregida | — | fet a la #1026 |
 | [ENC-056](#enc-056) | PILOT | Millora | Tornar a calcular el cost de material previst d'una activitat | — | fet a la #1031 |
@@ -70,6 +70,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-058](#enc-058) | PILOT | Important | El butlletí i el que ha triat cada persona | — | fet a la #1032 |
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | en curs |
+| [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -215,7 +216,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** que els textos de tots els correus es puguin canviar des de l'app, com ja es fa amb els de l'àrea de socis ([F-18](arees/f-dashboard-configuracio.md#f-18)): els de pagaments, activitats, llicències, material, ajuts i web ([MAN-32](mancances.md)). En PR petites, una per mòdul.
 - **On:** el servei de textos editables del 00 (T-M00-08) i Configuració → Ajustos → Textos dels correus i de l'ajuda; els correus de cada mòdul (05a i 05b, 02, 06, 03, 09 i 07).
 - **Criteris d'acceptació:** (1) cada correu té el seu text per defecte i la llista de variables, amb les obligatòries que no es poden treure; (2) vista prèvia amb dades inventades sense desar; (3) desar-lo buit torna al text per defecte; (4) permís «veure» i «veure i editar» per apartat, que assigna l'administrador, i registre del valor anterior; (5) el correu que surt fa servir el text desat.
-- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. **En part:** (a) activitats, a la #954; (b) llicències i material, a la #955; (d) web, a la #956. (c) pagaments, a la #1035 i #1036, amb totes les variables obligatòries (P-383 = B, [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md)). Queda (e): ajuts, despeses, marges i facturació. Els correus de compte i seguretat es queden al codi.
+- **Regla o pregunta:** regla «Valors i llistes de negoci» de `CLAUDE.md` (textos d'ajuda) i T-M00-08. **Fet:** (a) activitats, a la #954; (b) llicències i material, a la #955; (d) web, a la #956. (c) pagaments, a la #1035 i #1036, amb totes les variables obligatòries (P-383 = B, [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md)). (e) despeses, marges, ajuts i facturació, a la #1039. Els correus de compte i seguretat es queden al codi.
 
 <a id="enc-019"></a>
 ## ENC-019 · per a PILOT · important
@@ -552,3 +553,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** Proves e2e, `test_periodes` i `.claude/hooks/`.
 - **Criteris d'acceptació:** (1) cap prova saltada ni desactivada; (2) cada causa, reproduïda o dita tal com és; (3) el hook no comprova menys que abans.
 - **Regla o pregunta:** Petició del propietari del 23/12/2026 i decisió 129. Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md).
+
+<a id="enc-061"></a>
+## ENC-061 · per a PILOT · important
+
+- **Què cal fer:** Que la baixa d'un soci revoqui el seu mandat de domiciliació amb motiu «baixa». Avui continua actiu fins que caduca, i una quota pendent encara podria entrar en una remesa.
+- **On:** 01 i 05a; aprovació de la baixa i `apps/payments/mandates.py`.
+- **Criteris d'acceptació:** (1) el mandat queda revocat quan la baixa té efecte, a la mateixa operació; (2) una quota pendent no entra a cap remesa nova i es pot pagar d'una altra manera; (3) si té un rebut que ja pot ser al banc, la tresoreria rep l'avís; (4) qui torna a ser soci en pot signar un de nou.
+- **Regla o pregunta:** Regla L-M05a-05, ja aprovada; error trobat a l'ENC-053 (23/12/2026). PR `risc:alt` (pagaments).

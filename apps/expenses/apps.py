@@ -28,3 +28,10 @@ class ExpensesConfig(AppConfig):
                 notes=privacy.admin_notes,
             ),
         )
+
+        # ENC-018 (e): els textos dels correus que s'editen des d'«Ajustos» (T-M00-08).
+        from apps.core import texts
+
+        from . import email_texts
+
+        texts.register_emails(email_texts.EMAILS)

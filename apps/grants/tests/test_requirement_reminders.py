@@ -104,6 +104,6 @@ def test_ca_m09a_23_la_base_de_dades_rebutja_un_altre_avis_del_mateix_tipus(gran
 def test_els_dies_dels_requeriments_son_un_ajust(granted, treasurer, monkeypatch):  # noqa: F811
     record(granted, treasurer)
     days = {reminders.REQUIREMENT_DAYS: [5], reminders.DEADLINE_DAYS: [30, 14, 7]}
-    monkeypatch.setattr(reminders.business_settings, "get", lambda key, at=None: days[key])
+    monkeypatch.setattr(reminders.business_settings, "get", lambda key, at=None: days.get(key, ""))
     assert reminders.send_due(D - timedelta(days=7)) == 0
     assert reminders.send_due(D - timedelta(days=5)) == 1

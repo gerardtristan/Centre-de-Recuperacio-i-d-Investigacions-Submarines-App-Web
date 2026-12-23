@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import services
+from . import retention, services
 
 
 # Cada dia, de matinada: torna a demanar les factures fallides. Sense cap factura emesa, les dades
@@ -11,3 +11,11 @@ from . import services
 @app.task(name="invoicing.retry_failed", queue="maintenance")
 def retry_failed(timestamp: int) -> None:
     services.retry_failed()
+
+
+# Cada dia, de matinada: el nom i el NIF dels clients de factures fetes a mà que són persones,
+# passat el termini legal (ENC-052; P-1075 A). Amb l'interruptor apagat no fa res.
+@app.periodic(cron="55 3 * * *")
+@app.task(name="invoicing.destroy_expired_identities", queue="maintenance")
+def destroy_expired_identities(timestamp: int) -> None:
+    retention.destroy_expired()

@@ -149,7 +149,7 @@ def test_the_holder_reminder_goes_out_with_the_edited_text(holders, secretary, m
     (email,) = sent()
     assert email.subject == "Caduca el 31/12/2027"
     assert email.body_text.startswith("En 60 dies. Renova-la: http")
-    # L'avís intern a la secretaria té el text fix (P-383, opció A).
+    # L'avís intern a la secretaria té el text fix (P-383, decisió 130).
     assert (
         reminders.DIGEST_TEMPLATE not in texts.TEMPLATES
         and len(sent(reminders.DIGEST_TEMPLATE)) == 1

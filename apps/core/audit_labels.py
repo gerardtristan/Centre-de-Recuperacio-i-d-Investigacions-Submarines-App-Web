@@ -169,6 +169,7 @@ ACTION_LABELS = {
     "payments.live_charge_refused": _("Cobrament real aturat: encara no és permès"),
     "payments.mandate.blocked": _("Mandat bloquejat"),
     "payments.mandate.created": _("Mandat signat"),
+    "payments.mandate.data_destroyed": _("Compte i titular d'un mandat antic destruïts"),
     "payments.mandate.expired": _("Mandat caducat"),
     "payments.mandate.revoked": _("Mandat revocat"),
     "payments.mandate.revoked_in_remittance": _("Mandat revocat amb un rebut ja en una remesa"),
@@ -230,6 +231,9 @@ ACTION_LABELS = {
     "core.bank_statement.confirmed": _("Extracte del banc confirmat"),
     "core.bank_statement.preview": _("Extracte del banc: vista prèvia"),
     "core.bank_statement.undone": _("Extracte del banc desfet"),
+    "invoicing.customer_identity_destroyed": _(
+        "Nom i NIF del client d'una factura substituïts per una referència"
+    ),
     "invoicing.invoice_abandoned": _("Factura tancada sense emetre"),
     "invoicing.invoice_failed": _("Factura fallida"),
     "invoicing.invoice_issued": _("Factura emesa"),
@@ -385,6 +389,9 @@ ACTION_LABELS = {
     "expenses.other_income_recorded": _("Altre ingrés registrat"),
     "expenses.supplier_changed": _("Proveïdor canviat"),
     "expenses.supplier_created": _("Proveïdor creat"),
+    "expenses.supplier_identity_destroyed": _(
+        "Nom i NIF d'un proveïdor substituïts per una referència"
+    ),
     "expenses.volunteer_hours_recorded": _("Hores de voluntariat apuntades"),
     "margins.activity_closed": _("Activitat tancada amb el marge real"),
     "margins.low_margin_alert_sent": _("Avís de marge baix enviat"),

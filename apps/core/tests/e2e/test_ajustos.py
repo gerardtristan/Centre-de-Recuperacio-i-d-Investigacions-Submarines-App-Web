@@ -231,14 +231,21 @@ def _open_settings_with_text(page, live_server, key):
             "Avís abans de cobrar la quota domiciliada",
             "Referència del mandat: CRIS000000M01",
         ),
+        (
+            "texts-expenses.avis-ajut-despeses-fora",
+            "despeses, marges, ajuts i facturació",
+            "Ajuts: despeses fora del paquet de justificació",
+            "2 despeses n'han quedat fora",
+        ),
     ],
-    ids=["licences", "equipment", "website", "payments"],
+    ids=["licences", "equipment", "website", "payments", "expenses"],
 )
 def test_administrator_previews_the_emails_of_a_module(
     page, live_server, review, key, section, email, shown
 ):
     # ENC-018 (b) i (d): les àrees de llicències (`licences/0011`), material (`equipment/0014`),
-    # web pública (`website/0037`) i, de la (c), pagaments (`payments/0035`).
+    # web pública (`website/0037`) i, de la (c), pagaments (`payments/0035`)
+    # i, de la (e), el mòdul 09 (`expenses/0013`).
     _open_settings_with_text(page, live_server, key)
     page.get_by_role("link", name=f"Textos dels correus: {section}").click()
     review("textos-modul-apartat")

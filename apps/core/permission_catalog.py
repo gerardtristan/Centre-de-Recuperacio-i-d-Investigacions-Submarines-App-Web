@@ -1085,7 +1085,8 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # ENC-018 (`core/0117`): una àrea per mòdul amb algun correu editable. D'inici, només
-    # l'administrador (097, P-380). La de pagaments la crea `payments/0035` (P-383 B, decisió 130).
+    # l'administrador (097, P-380). La de pagaments la crea `payments/0035` i la del 09,
+    # una de sola per a tot el mòdul, `expenses/0013` (P-383 B, decisió 130).
     _perm(
         "settings.section.texts-activities",
         "AJ00-T2",
@@ -1118,6 +1119,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.section.texts-payments",
         "AJ00-T6",
         _("Textos dels correus: pagaments"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.section.texts-expenses",
+        "AJ00-T7",
+        _("Textos dels correus: despeses, marges, ajuts i facturació"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
         initial={R.ADMINISTRATOR: _ALL},
     ),
