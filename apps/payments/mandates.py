@@ -26,7 +26,7 @@ from apps.core.permissions import has_perm
 from apps.members import recipients
 from apps.members.models import Member, MemberRequest, MemberStatusChange
 
-from . import crypto, preferences, processing
+from . import cards, crypto, preferences, processing
 from .models import (
     DirectDebitItem,
     DirectDebitRemittance,
@@ -223,14 +223,13 @@ def _revoke_active(member: Member, reason: str, by: Account) -> SepaMandate | No
 
 @receiver(post_save, sender=MemberStatusChange, dispatch_uid="payments.member_left")
 def on_member_left(sender, instance: MemberStatusChange, created: bool, **kwargs) -> None:
-    """L-M05a-05: la baixa d'un soci revoca el mandat, quan té efecte i a la mateixa transacció. Tot
-    canvi d'estat del 01 passa per l'historial (`services._apply`), també la baixa programada i la
-    importació desfeta. El soci no en rep cap correu a part del de la baixa: «Has revocat el
-    mandat…» no seria veritat. Sense mandat actiu, no fa res."""
+    """L-M05a-05: la baixa d'un soci revoca el mandat i esborra la targeta guardada (P-1224), quan
+    té efecte i a la mateixa transacció. Tot canvi d'estat del 01 passa per l'historial
+    (`services._apply`), també la baixa programada i la importació desfeta. El soci no en rep cap
+    correu a part del de la baixa: «Has revocat el mandat…» no seria veritat. Sense mandat ni
+    targeta actius, no fa res."""
     member = instance.member
     if not created or instance.to_status != Member.Status.LEFT:
-        return
-    if member.person.anonymous_ref:  # l'esborrat RGPD el bloqueja (`privacy.anonymise`; L-M05a-06)
         return
     by = instance.actor_account
     if by is None:  # la tasca diària aplica una baixa programada: consta qui la va validar
@@ -242,7 +241,9 @@ def on_member_left(sender, instance: MemberStatusChange, created: bool, **kwargs
         )
         leave = leaves.order_by("-resolved_at").first()
         by = leave and leave.resolved_by
-    _revoke_active(member, MEMBER_LEFT, by)
+    if not member.person.anonymous_ref:  # l'esborrat RGPD el bloqueja (`privacy`; L-M05a-06)
+        _revoke_active(member, MEMBER_LEFT, by)
+    cards.on_member_left(member, by)
 
 
 def _warn_if_at_the_bank(mandate: SepaMandate, by) -> None:

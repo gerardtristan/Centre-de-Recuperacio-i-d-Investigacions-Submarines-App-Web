@@ -1397,6 +1397,13 @@ MAP = {
         "templates/payments/event_review.html",
         "templates/payments/payments.html",
     ),
+    # ENC-071 (P-302): els dies i el text de l'avís previ del cobrament amb la targeta guardada.
+    "test_avis_previ_targeta_enc071.py": (
+        "apps/payments/checkout.py",
+        "apps/payments/email_texts.py",
+        "apps/payments/migrations/0038_saved_card_prenotice.py",
+        "apps/core/migrations/0125_saved_card_notice_permission.py",
+    ),
     # ENC-070b (P-310, P-229): reenviar l'alternativa des de la fitxa, i la devolució al rebut.
     "test_alternativa_i_devolucio_enc070b.py": (
         "apps/payments/resend.py",

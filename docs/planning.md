@@ -1695,7 +1695,7 @@ Decisions del propietari (18/11/2026). El 00 no és de la fase congelada ([089](
 |---|---|
 | **Quins textos** | L'assumpte i el cos dels correus i dels avisos de la plataforma, i els textos d'ajuda de les pantalles. **No hi entren els textos legals** (mandat SEPA, polítiques, consentiments): tenen versió, els aprova la junta i van pel seu flux propi (T-M01-08 i la pantalla de publicació de versions, M12). |
 | **Qui els edita** | Cada àrea de textos (per exemple socis, pagaments i tresoreria, general) té els permisos «veure» i «veure i editar», que l'administrador assigna per rol des de l'app ([059](decisions/059-rols-i-permisos-editables.md)). Matriu inicial: l'administrador edita totes les àrees i la Secretaria, la de socis (P-380). |
-| **Variables** | Cada plantilla té una llista tancada de variables (per exemple `nom`, `numero_soci`, `import`, `data`, `enllac`), sense cap codi de plantilla lliure: el text mai no es tracta com una plantilla. **Mai** IBAN, dades bancàries ni dades de salut; només els correus que la llei o el banc exigeixen (l'avís previ de la domiciliació i els mandats) porten el compte emmascarat, i totes les seves dades són variables obligatòries. Els correus de compte i de seguretat no s'editen (P-383, decisió 130). |
+| **Variables** | Cada plantilla té una llista tancada de variables (per exemple `nom`, `numero_soci`, `import`, `data`, `enllac`), sense cap codi de plantilla lliure: el text mai no es tracta com una plantilla. **Mai** IBAN, dades bancàries ni dades de salut; només els correus que la llei o el banc exigeixen (l'avís previ de la domiciliació i els mandats) porten el compte emmascarat, i l'avís previ del cobrament amb la targeta guardada, els quatre darrers dígits (P-302 B, decisió 131), i totes les seves dades són variables obligatòries. Els correus de compte i de seguretat no s'editen (P-383, decisió 130). |
 | **Comprovació en desar** | El text es mostra amb dades inventades (vista prèvia). Es rebutja una variable desconeguda i la falta d'una variable obligatòria de la plantilla (per exemple, l'enllaç d'un correu de pagament). |
 | **Versions** | Cada canvi deixa una versió amb qui, quan i el valor anterior, i el registre d'activitat. Es pot tornar al text per defecte, que és al codi i traduïble. |
 
@@ -1704,7 +1704,7 @@ Decisions del propietari (18/11/2026). El 00 no és de la fase congelada ([089](
 - **CA-M00-08.2:** desar un text sense una variable obligatòria falla i diu quina falta.
 - **CA-M00-08.3:** la vista prèvia només fa servir dades inventades.
 - **CA-M00-08.4:** qui té «veure» d'una àrea en llegeix els textos i no els pot desar; qui no en té cap permís rep «accés denegat», comprovat al servidor.
-- **CA-M00-08.5:** cap plantilla no ofereix una variable amb l'IBAN, dades bancàries o dades de salut (el compte emmascarat de l'avís previ i dels mandats no ho és: decisió 130).
+- **CA-M00-08.5:** cap plantilla no ofereix una variable amb l'IBAN, dades bancàries o dades de salut (el compte emmascarat de l'avís previ i dels mandats no ho és: decisió 130; ni els quatre darrers dígits de la targeta: decisió 131).
 - **CA-M00-08.6:** tornar al text per defecte deixa una versió més, amb el valor anterior.
 
 <a id="M01-addenda-T-M01-40"></a>
@@ -2682,7 +2682,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | L-M05a-02 | Dos socis paguen des del mateix IBAN | Dos mandats, un per soci, amb referències diferents |
 | L-M05a-03 | IBAN d'un país de la zona SEPA fora d'Espanya | S'admet si el banc l'accepta [A verificar: banc]; si no, missatge clar |
 | L-M05a-04 | El soci revoca el mandat amb una remesa ja enviada | Avís al tresorer (RN-M05a-09) |
-| L-M05a-05 | El soci es dona de baixa (M01) | El mandat es revoca amb motiu «baixa»; l'IBAN, xifrat, i el nom del titular es conserven sis anys des que un mandat deixa de valer, com la resta de registres econòmics (VC-63), i després es destrueixen; la referència i les dates es queden (P-1077 A, [decisió 130](decisions/130-respostes-del-propietari-del-23-12-2026.md)) |
+| L-M05a-05 | El soci es dona de baixa (M01) | El mandat es revoca amb motiu «baixa» i la targeta guardada s'esborra sola a la plataforma (P-1224 A, decisió 131); l'IBAN, xifrat, i el nom del titular es conserven sis anys des que un mandat deixa de valer, com la resta de registres econòmics (VC-63), i després es destrueixen; la referència i les dates es queden (P-1077 A, [decisió 130](decisions/130-respostes-del-propietari-del-23-12-2026.md)) |
 | L-M05a-06 | Esborrat RGPD | Mandat i IBAN **bloquejats**, no anonimitzats, fins al final del termini de L-M05a-05 (044; 028; decisió 130) |
 | L-M05a-07 | Es perd la clau de xifratge | No es poden generar remeses; els socis han de tornar a signar. Per això la clau té còpia fora del servidor ([M05a-12](#M05a-12-seguretat)) |
 | L-M05a-08 | Soci sense compte personal activat rep la invitació | L'enllaç porta a activar el compte primer |
@@ -3137,7 +3137,7 @@ App `payments` (la mateixa del 05a).
 | RN-M05b-17 | Devolució total → càrrec «anul·lat» (RN-67) i rebut anul·lat; devolució parcial → el càrrec continua «pagat» i el rebut porta la devolució anotada. La comissió no es recupera; la suma de devolucions no supera l'import (RN-T11). El soci i el carnet no canvien sols si es torna del tot una quota, ni la inscripció o la llicència si s'anul·la un pagament registrat a mà: en rep l'avís qui les porta (decisió 131) | RN-67; 013; Q-22 |
 | RN-M05b-18 | Conseqüències d'un retorn al soci: avís al tresorer (`members.on_fee_returned`); l'impagat el marca el tresorer a mà (040). Mentre el càrrec no sigui «pagat», el carnet deixa de ser vàlid per RN-M01-18 [A validar: junta] | 040; M01 |
 | RN-M05b-19 | Rebut immediat en confirmar-se el pagament: número únic `R-AAAA-NNNNNN`, referència, concepte, import, departament, data i mètode. La referència d'una transferència és la del càrrec (RN-T20). Si en conciliar-la hi ha una targeta o un Bizum en curs, el rebut surt quan aquell intent acaba (decisió 131). És un rebut, no una factura (P-47) | Annex D |
-| RN-M05b-20 | Targeta guardada: cobrament sense intervenció del soci només si el proveïdor ho admet; si el proveïdor demana autenticació, el soci rep un enllaç i el càrrec continua pendent [A verificar] | `integracio-paylands.md` §6 |
+| RN-M05b-20 | Targeta guardada: cobrament sense intervenció del soci només si el proveïdor ho admet; si el proveïdor demana autenticació, el soci rep un enllaç i el càrrec continua pendent [A verificar]. Uns dies abans (`payments.saved_card_notice_days`, VC-76), un correu diu al soci l'import, el dia i els quatre darrers dígits de la targeta; **sense l'avís enviat d'aquell mateix cobrament, no es cobra** (P-302 B, decisió 131) | `integracio-paylands.md` §6 |
 | RN-M05b-21 | Cap pagament parcial ni saldo a favor; no es fa servir `PARTIAL_AUTHORIZATION` | QT-05 |
 | RN-M05b-22 | Un càrrec amb un intent en curs o enviat al banc no es pot anul·lar fins que l'intent acabi | Proposta |
 | RN-M05b-23 | Nivell 2: `PAYMENTS_LIVE_CHARGES_ALLOWED` = cert només amb l'autorització escrita de la junta i les portes 0 a 3 completes | 025; 042 |
@@ -7336,6 +7336,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-71 | 05b | `payments.card_unconfirmed_minutes`: minuts sense confirmació del banc abans que un pagament amb targeta passi a «a revisar» (només amb VC-70 encès) | — | Ajustos | 30 | 5 a 1440 | Tresorer o administrador | Sí | — | 117 (P-982) |
 | VC-72 | 02 | `activities.cancellation_text.<tipus>`: text de la política de cancel·lació de cada tipus d'activitat (curs, sortida), que surt a la fitxa (P-988, P1-5) | — | Ajustos (text, un per tipus) | Buit (la fitxa no en mostra cap) | Fins a 500 caràcters; no pot contradir les regles de devolució del pla | Qui té «Sí» a tot l'apartat d'activitats (cap rol d'inici, P-992); l'administrador ho pot donar a l'editor de la matriu | Sí | — | 117 (P-988) |
 | VC-73 | 02 | `activities.member_cancel_deadline_days`: dies abans de l'inici fins als quals un soci pot cancel·lar una inscripció ja pagada; es crea una proposta de devolució per al tresorer, mai una devolució automàtica (P-1106, RN-M02-67) | — | Ajustos | 0 (només sense pagament) | 0 a 90 | Qui té «Sí» a tot l'apartat d'activitats (AJ02-28) | Sí | — | 126 (P-1106) |
+| VC-76 | 05b | `payments.saved_card_notice_days`: dies abans de cobrar una quota amb la targeta guardada en què surt l'avís previ al soci (RN-M05b-20) | — | Ajustos | 5 [A validar: tresorer] | 1 a 30 | Tresorer o administrador | Sí | — | 131 (P-302) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7539,6 +7540,7 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | B8 | Passar al nivell 2 | — | — | — | — | — | — | Sí, amb l'autorització escrita de la junta | — | — | **Protegit** (025) |
 | AJ5b-13 | Editar l'interruptor del pagament amb targeta que el banc no confirma (VC-70) | — | — | — | — | Sí | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-982) |
 | AJ5b-14 | Editar els minuts abans de passar a revisar un pagament amb targeta (VC-71) | — | — | — | — | Sí | — | Sí | — | — | Nou (117, P-982) |
+| AJ5b-18 | Editar els dies abans de cobrar amb la targeta guardada en què s'avisa el soci (VC-76) | — | — | — | — | Sí | — | Sí | — | — | Nou (decisió 131, P-302) |
 
 ### 02 Activitats (cursos i sortides)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
