@@ -1254,7 +1254,7 @@ opcions:
     data: 2026-12-23
   P-1211:
     opcions:
-      A: "Es destrueixen amb el mateix termini, com el PDF de la P-1074; l'import, la data i el número es queden."
+      A: "Es destrueixen amb el mateix termini, com el PDF de la P-1074; l'import, la data i el número es queden. També els paquets de justificació i els comprovants del banc, i el nom surt del concepte de l'extracte i del pagador d'«Altres ingressos»."
       B: "Es conserven sempre."
       C: "Només es destrueix el PDF de les factures que emet el club."
       D: "Una altra opció."
@@ -1291,6 +1291,16 @@ opcions:
     recomanada: B
     perque: >-
       El marge previst queda igual d'antic que amb un canvi de material, i l'avís i el botó ja existeixen.
+    data: 2026-12-23
+  P-1232:
+    opcions:
+      A: "Des de l'última despesa, però mai mentre l'ajut és obert."
+      B: "Des que es tanca l'ajut, si és posterior a l'última despesa."
+      C: "Els anys que digui cada convocatòria, apuntats a la fitxa de l'ajut."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Qui dona l'ajut pot demanar les factures un cop tancat. Comptar des del tancament ho cobreix sense haver d'apuntar res més.
     data: 2026-12-23
 
 noves:
