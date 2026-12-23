@@ -87,6 +87,7 @@ TEMPLATE_PRIORITIES = {
     "avis-canvi-metodes-pagament": _Priority.CONFIRMATION,
     "avis-quota-tresorer": _Priority.CONFIRMATION,
     "pagament-confirmat": _Priority.CONFIRMATION,  # CA-M05b-03 (T-M05b-07; P-84)
+    "devolucio-feta": _Priority.CONFIRMATION,  # P-M05b-G, pas 4 (P-229 A)
     "mandat-signat": _Priority.CONFIRMATION,  # G3, CA-M05a-04 (T-M05a-09)
     "mandat-caducat": _Priority.CONFIRMATION,  # RN-M05a-08 (T-M05a-09)
     "mandat-revocat": _Priority.CONFIRMATION,  # P-M05a-C (T-M05a-10)

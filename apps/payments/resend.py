@@ -75,6 +75,13 @@ def resendable() -> list[Charge]:
     return charges
 
 
+def alternatives(charges) -> set[int]:
+    """P-310 A (decisió 131): dels càrrecs `charges`, els que tenen una alternativa ja enviada que
+    es pot tornar a enviar ara, per a «Quotes» de la fitxa del soci."""
+    found = _sendable(pk__in=charges)
+    return {pk for pk, (kind, _how) in found.items() if kind == ALTERNATIVE}
+
+
 @transaction.atomic
 def resend(charge, *, by, request=None) -> bool:
     """Torna a posar el correu a la cua. Fals: ja s'ha reenviat fa un moment i no surt cap altre
