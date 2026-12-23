@@ -225,14 +225,20 @@ def _open_settings_with_text(page, live_server, key):
             "Butlletí: el que envolta el contingut",
             "Reps aquest butlletí perquè t'hi vas subscriure al web del C.R.I.S.",
         ),
+        (
+            "texts-payments.avis-previ-remesa",
+            "pagaments",
+            "Avís abans de cobrar la quota domiciliada",
+            "Referència del mandat: CRIS000000M01",
+        ),
     ],
-    ids=["licences", "equipment", "website"],
+    ids=["licences", "equipment", "website", "payments"],
 )
 def test_administrator_previews_the_emails_of_a_module(
     page, live_server, review, key, section, email, shown
 ):
-    # ENC-018 (b) i (d): les àrees de llicències (`licences/0011`), material (`equipment/0014`) i
-    # web pública (`website/0037`).
+    # ENC-018 (b) i (d): les àrees de llicències (`licences/0011`), material (`equipment/0014`),
+    # web pública (`website/0037`) i, de la (c), pagaments (`payments/0035`).
     _open_settings_with_text(page, live_server, key)
     page.get_by_role("link", name=f"Textos dels correus: {section}").click()
     review("textos-modul-apartat")

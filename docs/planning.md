@@ -1695,7 +1695,7 @@ Decisions del propietari (18/11/2026). El 00 no és de la fase congelada ([089](
 |---|---|
 | **Quins textos** | L'assumpte i el cos dels correus i dels avisos de la plataforma, i els textos d'ajuda de les pantalles. **No hi entren els textos legals** (mandat SEPA, polítiques, consentiments): tenen versió, els aprova la junta i van pel seu flux propi (T-M01-08 i la pantalla de publicació de versions, M12). |
 | **Qui els edita** | Cada àrea de textos (per exemple socis, pagaments i tresoreria, general) té els permisos «veure» i «veure i editar», que l'administrador assigna per rol des de l'app ([059](decisions/059-rols-i-permisos-editables.md)). Matriu inicial: l'administrador edita totes les àrees i la Secretaria, la de socis (P-380). |
-| **Variables** | Cada plantilla té una llista tancada de variables (per exemple `nom`, `numero_soci`, `import`, `data`, `enllac`), sense cap codi de plantilla lliure: el text mai no es tracta com una plantilla. **Mai** IBAN, dades bancàries ni dades de salut. |
+| **Variables** | Cada plantilla té una llista tancada de variables (per exemple `nom`, `numero_soci`, `import`, `data`, `enllac`), sense cap codi de plantilla lliure: el text mai no es tracta com una plantilla. **Mai** IBAN, dades bancàries ni dades de salut; només els correus que la llei o el banc exigeixen (l'avís previ de la domiciliació i els mandats) porten el compte emmascarat, i totes les seves dades són variables obligatòries. Els correus de compte i de seguretat no s'editen (P-383, decisió 130). |
 | **Comprovació en desar** | El text es mostra amb dades inventades (vista prèvia). Es rebutja una variable desconeguda i la falta d'una variable obligatòria de la plantilla (per exemple, l'enllaç d'un correu de pagament). |
 | **Versions** | Cada canvi deixa una versió amb qui, quan i el valor anterior, i el registre d'activitat. Es pot tornar al text per defecte, que és al codi i traduïble. |
 
@@ -1704,7 +1704,7 @@ Decisions del propietari (18/11/2026). El 00 no és de la fase congelada ([089](
 - **CA-M00-08.2:** desar un text sense una variable obligatòria falla i diu quina falta.
 - **CA-M00-08.3:** la vista prèvia només fa servir dades inventades.
 - **CA-M00-08.4:** qui té «veure» d'una àrea en llegeix els textos i no els pot desar; qui no en té cap permís rep «accés denegat», comprovat al servidor.
-- **CA-M00-08.5:** cap plantilla no ofereix una variable amb l'IBAN, dades bancàries o dades de salut.
+- **CA-M00-08.5:** cap plantilla no ofereix una variable amb l'IBAN, dades bancàries o dades de salut (el compte emmascarat de l'avís previ i dels mandats no ho és: decisió 130).
 - **CA-M00-08.6:** tornar al text per defecte deixa una versió més, amb el valor anterior.
 
 <a id="M01-addenda-T-M01-40"></a>
