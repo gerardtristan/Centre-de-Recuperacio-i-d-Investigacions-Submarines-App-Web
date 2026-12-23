@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` e2dddc68 (22/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 35bdab29 (23/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -18,7 +18,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `auth.login_succeeded`, `auth.login_failed`, `auth.account_locked`, `auth.ip_blocked`.
 - **Estat:** funciona.
 - **Depèn de:** A-08 o A-13 (tenir compte).
-- **Alimenta:** A-40; totes les pantalles de l'àrea personal.
+- **Alimenta:** A-11; A-40; totes les pantalles de l'àrea personal.
 
 <a id="a-02"></a>
 ### A-02 · Entrar a l'administració (usuari, contrasenya i doble factor)
@@ -153,14 +153,14 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El soci o el no soci, a la seva àrea.
 - **On:** Més → El meu perfil → «Canvia el correu» (`/socis/perfil/correu/`); confirmació a l'enllaç del correu nou (`/compte/correu/<codi>/` → `/compte/correu/`).
-- **Entra i surt:** correu nou, contrasenya i (si en té) el codi → enllaç de 48 hores a l'adreça nova → correu d'entrada canviat (i el de contacte, si era el mateix). Treu l'enllaç amb Google.
+- **Entra i surt:** correu nou, contrasenya i (si en té) el codi → enllaç de 48 hores a l'adreça nova → correu d'entrada canviat (i el de contacte, si era el mateix). Treu l'enllaç amb Google. Des de la #992 (ENC-040 b), la subscripció al butlletí passa a l'adreça nova si és confirmada i el consentiment l'ha donat la mateixa persona; si l'adreça nova havia dit que no després d'aquell consentiment, la subscripció s'acaba (E-36).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `canvi-correu` a l'adreça nova; `avis-canvi-correu` a l'antiga.
-- **Registre d'activitat:** `auth.login_email_changed` (amb el valor anterior), `persons.updated`.
+- **Registre d'activitat:** `auth.login_email_changed` (amb el valor anterior), `persons.updated`, `website.newsletter_moved` (si la subscripció passa a l'adreça nova).
 - **Estat:** funciona.
 - **Depèn de:** A-01.
-- **Alimenta:** A-37 (adreça dels correus).
+- **Alimenta:** A-37 (adreça dels correus); E-36 (la subscripció segueix el correu).
 
 <a id="a-12"></a>
 ### A-12 · Seguretat i aparença del compte personal
@@ -311,7 +311,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Administrador (M6, totes les entrades, amb la IP; P20, només les de socis); Tresorer (AJ11, veure: només les dels ajuts, sense la IP; des de la #977). Qui té P20 i AJ11 veu totes dues parts.
 - **On:** Accés i RGPD → Registre d'activitat (`/gestio/registre/`); el Tresorer hi té la mateixa entrada (des de la #980) i també el botó «Registre d'activitat» de la pantalla «Ajuts» (D-24).
-- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Només lectura.
+- **Entra i surt:** filtres (dates, acció, objecte, qui) → llista paginada de qui, quan, què, valor anterior i motiu; els camps sensibles surten emmascarats si el lector no té el permís de camp (C1, C2). Els filtres només ofereixen el que el lector pot veure. Des de la #988 (ENC-038), els estats, els rols, els consentiments i els abasts surten amb el nom en català; encara surten amb el codi intern les accions que no tenen text, els noms dels camps i alguns valors, com els imports, en cèntims ([MAN-56](../mancances.md#millora)). Només lectura.
 - **Estats:** — (les entrades no es modifiquen mai).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -355,13 +355,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Administrador (M11, veure i editar).
 - **On:** Accés i RGPD → Sol·licituds RGPD (`/gestio/rgpd/`, fitxa `/gestio/rgpd/<id>/`).
-- **Entra i surt:** aprovar (casella, contrasenya i codi) → la persona s'anonimitza: comptes desactivats, sessions i enllaços de convidat tancats, soci a baixa i carnet revocat, correus i fitxers esborrats, registre amb la referència «A-NNNN»; la identitat dels registres econòmics es bloqueja xifrada (A-28). Rebutjar → amb motiu. No s'executa si la persona té càrrecs pendents o retornats, ni si deixaria sense administrador; ningú no resol la seva. Des de la #936 tampoc s'executa si la persona és la responsable d'una sol·licitud d'ajut oberta o té una factura demanada o fallida (D-51), i qui l'aprova veu abans què en queda.
+- **Entra i surt:** aprovar (casella, contrasenya i codi) → la persona s'anonimitza: comptes desactivats, sessions i enllaços de convidat tancats, soci a baixa i carnet revocat, correus i fitxers esborrats, registre amb la referència «A-NNNN»; la identitat dels registres econòmics es bloqueja xifrada (A-28). Rebutjar → amb motiu. No s'executa si la persona té càrrecs pendents o retornats, ni si deixaria sense administrador; ningú no resol la seva. Des de la #936 tampoc s'executa si la persona és la responsable d'una sol·licitud d'ajut oberta o té una factura demanada o fallida (D-51), i qui l'aprova veu abans què en queda (amb textos més clars sobre els ajuts des de la #988).
 - **Estats:** sol·licitud pendent → executada o rebutjada; persona activa → anonimitzada; soci → baixa.
 - **Ajustos i interruptors:** variable `GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED` (apagada, com ha respost el propietari: P-1044 = A, 22/12/2026): encesa, una sol·licitud d'ajut oberta ja no bloqueja l'esborrat.
 - **Avisos i correus:** `esborrat-fet` (abans d'anonimitzar) o `esborrat-rebutjat` (amb el motiu), a la persona; si té menys de 14 anys, al representant (des de la #938; sense adreça del representant, no s'envia).
 - **Registre d'activitat:** `persons.erasure_approved`, `persons.erasure_executed`, `persons.erasure_rejected`, `persons.erasure_own_request_rejected`, `accounts.disabled_by_erasure`, `locked_data.locked`.
 - **Estat:** funciona.
-- **Depèn de:** A-24 o A-27; B (càrrecs pendents bloquegen l'esborrat); D-51 (ajuts i factures que el bloquegen).
+- **Depèn de:** A-24 o A-27; B (càrrecs pendents bloquegen l'esborrat); D-51 (ajuts i factures que el bloquegen); A-22 (hi posa la referència).
 - **Alimenta:** A-28; F-29 (les sol·licituds pendents, a la cua de l'Administrador des de la #944); A-89 (esborra els avisos de la persona); B, C (02, C-60; 06, C-92; 03, C-93, des de la #936), D (D-51, des de la #936) i E (cada mòdul anonimitza la seva part).
 
 <a id="a-26"></a>
@@ -411,13 +411,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El sistema (tasca diària, 03:45).
 - **On:** —
-- **Entra i surt:** passats els anys de l'ajust des del 31/12 de l'any de l'últim càrrec o pagament, esborra la identitat bloquejada; els registres econòmics queden amb la referència. El PDF d'una factura, que porta el nom i el document, no es destrueix aquí ni enlloc ([MAN-55](../mancances.md#millora)); avui no n'hi ha cap, perquè la facturació és apagada.
-- **Estats:** dada bloquejada → destruïda.
-- **Ajustos i interruptors:** `core.locked_data_retention_years` (6).
+- **Entra i surt:** passats els anys de l'ajust des del 31/12 de l'any de l'últim càrrec, pagament o, des de la #993 (ENC-041), factura emesa, esborra la identitat bloquejada; els registres econòmics queden amb la referència. La mateixa tasca pot destruir també el PDF de les factures de la persona, que porta el nom i el document (la factura conserva el número, els imports i les dates), però aquesta part és **apagada**: mentre ho és, el PDF es queda desat i no l'obre ningú ([MAN-55](../mancances.md#millora)). Avui no n'hi ha cap, perquè la facturació és apagada.
+- **Estats:** dada bloquejada → destruïda; PDF desat → destruït (apagat).
+- **Ajustos i interruptors:** `core.locked_data_retention_years` (6); variable `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED` (apagada, espera la P-1074: destruir no es pot desfer).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `locked_data.destroyed`.
-- **Estat:** funciona.
-- **Depèn de:** A-28.
+- **Estat:** funciona (la destrucció dels PDF, apagada: P-1074).
+- **Depèn de:** A-28; D-51 (la data de l'última factura i els PDF).
 - **Alimenta:** —
 
 <a id="a-30"></a>
@@ -439,14 +439,14 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El soci o el no soci, a la seva àrea.
 - **On:** Més → El meu perfil → Consentiments (`/socis/perfil/consentiment/`).
-- **Entra i surt:** donar o retirar els consentiments opcionals (butlletí, imatges) amb el text vigent → fila nova de consentiment (mai es modifica la vella). En retirar el d'imatges, les fotos amb menors on surt la persona es retiren soles (#958, C-52). El consentiment d'imatges que ve de Cluber no compta per a aquestes fotos. Ningú de l'administració no el pot retirar per a qui no té compte ([MAN-52](../mancances.md#millora)).
+- **Entra i surt:** donar o retirar els consentiments opcionals (butlletí, imatges) amb el text vigent → fila nova de consentiment (mai es modifica la vella). En retirar el d'imatges, les fotos amb menors on surt la persona es retiren soles (#958, C-52). El consentiment d'imatges que ve de Cluber no compta per a aquestes fotos i, des de la #995 (ENC-043), també es pot retirar aquí: en retirar-ne un, es retiren tots dos. Retirar el del butlletí en dona de baixa al moment, també d'un enviament que ja és a la cua (des de la #991, ENC-040). Qui no té compte demana a la secretaria que li retiri el d'imatges (A-90).
 - **Estats:** consentiment donat ↔ retirat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `consents.granted`, `consents.withdrawn`.
 - **Estat:** funciona.
-- **Depèn de:** F (Textos legals publicats).
-- **Alimenta:** E (butlletí); C-52 (fotos amb menors: donar-lo i retirar-lo); F-21 (qui el té donat rep l'avís d'un text nou).
+- **Depèn de:** F (Textos legals publicats); A-90 (retirat per la secretaria).
+- **Alimenta:** E-34 i E-36 (butlletí: retirar-lo en dona de baixa); C-52 (fotos amb menors: donar-lo i retirar-lo); F-21 (qui el té donat rep l'avís d'un text nou).
 
 <a id="a-32"></a>
 ### A-32 · Acceptar les polítiques a la primera entrada (socis de Cluber)
@@ -533,7 +533,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** `avis-limit-correu` a les adreces d'alerta, una vegada al dia.
 - **Registre d'activitat:** `mail.daily_limit_alert`.
 - **Estat:** funciona.
-- **Depèn de:** F (Textos editables dels correus).
+- **Depèn de:** F (Textos editables dels correus); A-11 (l'adreça).
 - **Alimenta:** tots els avisos de totes les àrees.
 
 <a id="a-38"></a>
@@ -572,10 +572,10 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Entra i surt:** un avís (títol, text curt i «Ves-hi», que porta a la pantalla on es resol) → «Marca com a llegit» el treu dels pendents, però no l'esborra. Obrir la safata no marca res. La pantalla de destí torna a comprovar el permís. Un compte desactivat o anonimitzat no en rep, i un convidat sense compte tampoc.
 - **Estats:** avís sense llegir → llegit.
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** no envia cap correu: l'avís surt a més del correu, que no canvia. En creen vuit funcions. Quatre des de la #923 (ENC-004 b): la renovació de la quota (A-67), l'últim recordatori de la campanya de mandats (B-23), cada correu d'una activitat a l'alumne (inscripció, termini per pagar, plaça oferta, canvi de programa, missatge, reforç, resultat, certificat, recordatori i cancel·lació; l'avís només diu el títol de l'activitat i porta a «Les meves activitats») i el material per revisar (C-87). Tres més des de la #951 (ENC-026): l'homologació tramitada, feta o rebutjada, al titular (C-46); un text legal nou, a qui en té donat el consentiment (F-21, porta al perfil i no cal acceptar res); i un canvi d'un valor de diners, al Tresorer i a la Junta (F-15). I des de la #971 (ENC-030 d), una publicació o una retirada programada que no s'ha pogut fer, a qui la va programar (E-16).
+- **Avisos i correus:** no envia cap correu: l'avís surt a més del correu, que no canvia. En creen dotze funcions. Quatre des de la #923 (ENC-004 b): la renovació de la quota (A-67), l'últim recordatori de la campanya de mandats (B-23), cada correu d'una activitat a l'alumne (inscripció, termini per pagar, plaça oferta, canvi de programa, missatge, reforç, resultat, certificat, recordatori i cancel·lació; l'avís només diu el títol de l'activitat i porta a «Les meves activitats») i el material per revisar (C-87). Tres més des de la #951 (ENC-026): l'homologació tramitada, feta o rebutjada, al titular (C-46); un text legal nou, a qui en té donat el consentiment (F-21, porta al perfil i no cal acceptar res); i un canvi d'un valor de diners, al Tresorer i a la Junta (F-15). I des de la #971 (ENC-030 d), una publicació o una retirada programada que no s'ha pogut fer, a qui la va programar (E-16). Quatre més des de les #984 i #985 (ENC-035): el marge baix d'una activitat (D-12) i, dels ajuts, els terminis (D-43), les despeses que queden fora d'un paquet de justificació (D-36) i els canvis en un paquet ja enviat (D-44); arriben al compte d'administrador del responsable i als qui porten els diners o els ajuts, també si no tenen correu de notificació.
 - **Registre d'activitat:** — (cap esdeveniment propi).
 - **Estat:** funciona.
-- **Depèn de:** A-67; B-23; C-11; C-13; C-16; C-21; C-26; C-27; C-28; C-29; C-30; C-31; C-39; C-40; C-41; C-42; C-46; C-87; E-16; F-15; F-21; A-25 (en esborrar la persona, n'esborra els avisos).
+- **Depèn de:** A-67; B-23; C-11; C-13; C-16; C-21; C-26; C-27; C-28; C-29; C-30; C-31; C-39; C-40; C-41; C-42; C-46; C-87; D-12; D-36; D-43; D-44; E-16; F-15; F-21; A-25 (en esborrar la persona, n'esborra els avisos).
 - **Alimenta:** A-23 (els avisos surten a les dades de la persona); A-40; F-28; F-30; F-31 (nombre i punt del menú).
 
 ## Inici i perfil del soci
@@ -715,14 +715,14 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Secretaria i Administrador (P4, veure i editar); Tresorer (P4, veure dades mínimes: número, nom, tipus, estat, quota i historial).
 - **On:** Persones → Llistat de socis → fitxa (`/gestio/socis/<id>/`).
-- **Entra i surt:** dades, historial d'estats i tipus, quotes (amb P10), carnet, llicència, sol·licituds, titulacions; botons de les accions A-50 a A-57, A-62, A-72 a A-75, A-82, A-26 i A-27, i «Registra un pagament a mà» (B).
+- **Entra i surt:** dades, historial d'estats i tipus, quotes (amb P10), carnet, llicència, sol·licituds, titulacions; botons de les accions A-50 a A-55, A-62, A-72 a A-75, A-82, A-90, A-26 i A-27, i «Registra un pagament a mà» (B).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** A-47.
-- **Alimenta:** A-50 a A-57; A-62; A-72 a A-75; A-82; A-26; A-27; B (Pagament a mà); C (Titulacions d'una persona).
+- **Alimenta:** A-50 a A-55; A-62; A-72 a A-75; A-82; A-90; A-26; A-27; B (Pagament a mà); C (Titulacions d'una persona).
 
 <a id="a-50"></a>
 ### A-50 · Editar les dades del soci
@@ -763,7 +763,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** `invitacio-compte` o `alta-aprovada`.
 - **Registre d'activitat:** `accounts.invitation.created`.
 - **Estat:** funciona.
-- **Depèn de:** A-45.
+- **Depèn de:** A-45; A-49.
 - **Alimenta:** A-13.
 
 <a id="a-53"></a>
@@ -791,8 +791,22 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** —
 - **Registre d'activitat:** `persons.birth_date_checked`.
 - **Estat:** funciona.
-- **Depèn de:** A-41 o A-50.
+- **Depèn de:** A-41 o A-50; A-49.
 - **Alimenta:** A-66.
+
+<a id="a-90"></a>
+### A-90 · Retirar el consentiment d'imatges d'un soci des de la fitxa
+
+- **Qui:** Secretaria i Administrador (P5, veure i editar, amb P4 i C2). Ningú no el retira del seu propi soci: ho fa al seu perfil (A-31).
+- **On:** des de la #995 (ENC-043): fitxa del soci → «Consentiments» → «Retira el consentiment d'imatges…» (`/gestio/socis/<id>/imatges/retira/`). El botó només surt si n'hi ha algun de donat.
+- **Entra i surt:** motiu obligatori (500 caràcters com a màxim), perquè la persona ho ha demanat al club → fila nova de consentiment retirat, a la plataforma i també el que venia de Cluber. Serveix per a qui no té compte; d'un menor de 14 anys, consta que el retira el representant. Des d'aquí només es pot retirar, mai donar. Les fotos amb menors on consta la persona es retiren soles (C-52); la resta s'han de retirar a mà.
+- **Estats:** consentiment donat → retirat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `consents.withdrawn`, amb el motiu.
+- **Estat:** funciona.
+- **Depèn de:** A-49.
+- **Alimenta:** A-31 (el consentiment queda retirat); C-52 (fotos amb menors).
 
 <a id="a-55"></a>
 ### A-55 · Registre mínim de llicència a la fitxa
@@ -1035,7 +1049,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** —
 - **Registre d'activitat:** `members.fee_payment_reviewed`.
 - **Estat:** funciona.
-- **Depèn de:** A-77; A-69.
+- **Depèn de:** A-77; A-69; A-22 (hi consta el que ja s'ha revisat).
 - **Alimenta:** B (Devolucions, a mà); B-33.
 
 <a id="a-72"></a>
@@ -1077,7 +1091,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** —
 - **Registre d'activitat:** `members.fee.instalments_chosen`.
 - **Estat:** apagada (interruptor `members.instalments.enabled`, espera P-998).
-- **Depèn de:** A-45; A-66.
+- **Depèn de:** A-45; A-49; A-66.
 - **Alimenta:** A-75; A-77; B (pagar cada termini).
 
 <a id="a-75"></a>
@@ -1091,7 +1105,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** —
 - **Registre d'activitat:** `members.fee.instalment_edited`.
 - **Estat:** apagada (interruptor `members.instalments.enabled`, espera P-998).
-- **Depèn de:** A-74.
+- **Depèn de:** A-49; A-74.
 - **Alimenta:** A-68; B (imports per cobrar).
 
 <a id="a-76"></a>
@@ -1286,12 +1300,12 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Funcions sense pantalla:** els comptes d'emergència (A-20) i la rotació de carnets (A-85) només són ordres del servidor. La importació final de Cluber (A-88) té pantalla des de la #894, però continua apagada per la variable.
 - **Generar quotes a mà:** el permís P8 es diu «Generar quotes anuals», però no hi ha cap pantalla per fer-ho; la generació és només automàtica (A-66). P8 serveix per revisar pagaments d'exsocis (A-71), anul·lar suplements (A-63) i rebre els avisos de quota (A-77, A-78).
-- **Safata d'avisos:** des de la #921 (ENC-004) hi ha una safata a cada compte (A-89). Des de la #951 (ENC-026) també hi arriben les homologacions (C-46), els textos legals nous (F-21) i els canvis de valors de diners (F-15), aquests últims encara que el compte no tingui correu de notificació, i des de la #971 una publicació programada de la web que falla (E-16). Encara no hi arriben els avisos del tresorer (A-77, A-78) ni els de marge baix i terminis d'ajuts (D-12, D-43), que només són correu ([MAN-47](../mancances.md#millora)). Un convidat i un menor de 14 anys no tenen compte: només reben correus ([MAN-53](../mancances.md#millora)).
+- **Safata d'avisos:** des de la #921 (ENC-004) hi ha una safata a cada compte (A-89). Des de la #951 (ENC-026) també hi arriben les homologacions (C-46), els textos legals nous (F-21) i els canvis de valors de diners (F-15), aquests últims encara que el compte no tingui correu de notificació, des de la #971 una publicació programada de la web que falla (E-16) i, des de les #984 i #985 (ENC-035), el marge baix (D-12) i els avisos dels ajuts (D-36, D-43, D-44). Encara no hi arriben els avisos del tresorer sobre les quotes (A-77, A-78), que només són correu. Un convidat i un menor de 14 anys no tenen compte: només reben correus ([MAN-53](../mancances.md#millora)).
 - **Doble registre de llicències:** el de la fitxa (01) i les llicències (06) continuen sent dues dades (decisió 052), però des de les #968 i #969 (ENC-028, MAN-41) hi ha una sola llista per confirmar (C-70), una sola xifra a l'Inici (F-29) i un sol lloc on el soci diu la data (A-56). El que uneix les dades és el pas de l'administrador (C-76).
 - **Impagat a mà:** un retornat no fa res sol (A-78): el tresorer ha de marcar l'impagat a A-70. És la regla (decisió 040), però és una connexió que es fa a mà.
 - **«És soci» per als preus:** des de la #904 (decisió 125, MAN-31), el servei que fa servir C (preu de soci d'activitats i llicències, instructors) només compta el soci actiu: un impagat paga el preu de no soci. Els correus de fer-se soci d'E fan servir un servei nou que compta l'actiu i l'impagat (té fitxa de soci), perquè a un impagat no se li proposa fer-se soci. L'àrea del soci (inici, quotes, carnet, pagar) no canvia per a l'impagat.
 - **Pagaments d'exsocis:** A-71 només treu el pagament de la llista; tornar els diners és una devolució que el tresorer fa a mà, des de la #895 amb «Torna els diners» del llistat de pagaments (B-33).
-- **RGPD per mòduls:** cada app amb dades d'una persona es registra a l'exportació i a l'anonimització de la 00: el 02 (C-60), el 06 des de la #898 ([C-92](c-activitats-llicencies-material.md#c-92)) i, des de la #936 (ENC-021, MAN-43), el material ([C-93](c-activitats-llicencies-material.md#c-93)) i les despeses, els ajuts i les factures ([D-51](d-despeses-marge-ajuts.md#d-51)). Dos bloquejos nous de l'esborrat: una sol·licitud d'ajut oberta (P-1044 = A) i una factura demanada o fallida (P-1046 = A).
+- **RGPD per mòduls:** cada app amb dades d'una persona es registra a l'exportació i a l'anonimització de la 00: el 02 (C-60), el 06 des de la #898 ([C-92](c-activitats-llicencies-material.md#c-92)) i, des de la #936 (ENC-021, MAN-43), el material ([C-93](c-activitats-llicencies-material.md#c-93)) i les despeses, els ajuts i les factures ([D-51](d-despeses-marge-ajuts.md#d-51)). Dos bloquejos nous de l'esborrat: una sol·licitud d'ajut oberta (P-1044 = A) i una factura demanada o fallida (P-1046 = A). Passat el termini legal, dues coses encara no es destrueixen: el PDF de les factures (fet a la #993, apagat fins a la P-1074; [MAN-55](../mancances.md#millora)), i el titular i l'IBAN xifrat d'un mandat que ja no val i els noms i NIF que no són de cap persona de la plataforma (P-1077 i P-1075; [MAN-58](../mancances.md#millora)).
 - **Menors de 14 anys:** des de la #938 (ENC-019), l'enllaç de convidat (A-33, A-34) i la resposta de l'esborrat (A-25) van al representant, també per a qui ve de Cluber; sense adreça del representant, no s'envia res. Des de les #959 i #960 (P-1052 = B, ENC-025), un convidat de menys de 14 anys només l'inscriu el taulell, amb el representant i la seva autorització ([C-94](c-activitats-llicencies-material.md#c-94)): del menor no es desa ni correu ni telèfon, i tots els correus van al representant més recent.
 - **Revocar el carnet:** P21 només el té la Secretaria d'inici; l'Administrador no pot revocar un carnet ni lliurar carnets físics fins que no se li assigni.
 - **Carnet físic:** encara que s'encengui l'interruptor, el preu inicial és 0 € i amb 0 l'opció no surt: cal canviar també el preu.
