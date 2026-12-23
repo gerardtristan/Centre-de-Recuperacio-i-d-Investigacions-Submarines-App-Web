@@ -2,8 +2,9 @@
 
 - `checklist(period)`: la llista de control. Línies de l'extracte sense conciliar amb data dins el
   període, activitats acabades dins el període sense tancar (també les cancel·lades amb despeses
-  repartides, L-M09-04: fins que es tanquen, l'informe no les compta), despeses sense factura,
-  despeses pagades dins el període sense conciliar i factures fallides del període; i els
+  repartides, del període o d'un d'anterior, L-M09-04: fins que es tanquen, l'informe no les
+  compta), despeses sense factura, despeses pagades dins el període sense conciliar i factures
+  fallides del període; i els
   elements que el període anterior hi va portar com a excepció i encara no s'han resolt. Cada
   element té una clau estable i un text sense dades personals.
 - `close(period, by=…, exceptions={clau: motiu})`: MG11. Es tanca amb la llista buida o portant
@@ -87,8 +88,9 @@ def _own_items(period) -> list[dict]:
             "key": f"activity:{activity.pk}",
             "label": _("Activitat feta sense tancar: %(title)s.") % {"title": activity.title},
         })  # fmt: skip
+    # També les d'un període anterior: la factura del centre pot arribar amb ell ja tancat.
     cancelled = Activity.objects.filter(
-        status=Activity.Status.CANCELLED, ends_on__range=(start, end),
+        status=Activity.Status.CANCELLED, ends_on__lte=end,
         pk__in=ExpenseAllocation.objects.exclude(expense__status=Expense.Status.ANNULLED)
         .values("activity"),
     ).exclude(pk__in=MarginSnapshot.objects.values("activity"))  # fmt: skip

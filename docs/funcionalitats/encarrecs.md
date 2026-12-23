@@ -97,6 +97,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | en curs |
 | [ENC-088](#enc-088) | PILOT | Important | Els ingressos directes d'una activitat (reforços, patrocinis i lloguer cobrat) al seu marge, i un ajut mai a una activitat | — | en curs |
 | [ENC-089](#enc-089) | PILOT | Important | «Recalcula el marge» d'un període reobert, amb els moviments tardans, i les anul·lacions a l'ajust posterior | — | en curs |
+| [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -795,3 +796,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/period_closing.py`, `margins/closing.py`, `margins/services.py`, `margins/views.py` i `templates/margins/activity.html`).
 - **Criteris d'acceptació:** (1) CA-M09-26, amb una comissió tardana de veritat: no hi compta, surt a la llista i es queda al període obert amb la data de valor original; (2) recalcular demana MG7, una casella i un període reobert, i queda al registre; (3) el marge anterior es conserva; (4) l'anul·lació d'una comissió, d'un patrocini o d'una despesa surt com a ajust posterior; (5) d'una factura tardana de lloguer només compta la diferència amb l'estimació; (6) cap migració.
 - **Regla o pregunta:** RN-M09-04, 07, 16 i 24, RN-T29 i RN-T31 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-093"></a>
+## ENC-093 · per a PILOT · important
+
+- **Què cal fer:** si la factura de cancel·lació del centre arriba quan el període de la sortida ja és tancat, la llista de control del període següent demana tancar l'activitat. Fins ara no la demanava ningú i la pèrdua no sortia a cap informe.
+- **On:** 09 (`margins/period_closing.py`, la llista de control).
+- **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) cap migració.
+- **Regla o pregunta:** L-M09-04, RN-M09-15, RN-M09-26 i RN-M09-32 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
