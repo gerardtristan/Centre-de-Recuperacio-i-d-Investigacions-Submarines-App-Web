@@ -7,7 +7,7 @@ El hook de fi de torn fa servir aquest mapa per triar les proves e2e que passa:
   mínim, si el temps estimat hi cap.
 - **Fitxers compartits** (`SHARED`): plantilles base, estils, configuració, models, migracions,
   serveis comuns, permisos, sessions... Afecten moltes pantalles: el hook només passa el conjunt
-  mínim i la **verificació completa queda obligatòria** abans del commit.
+  mínim i ho diu; la verificació completa la fa el CI abans de la fusió (decisió 129).
 - **Fitxers desconeguts** (cap patró): igual que els compartits. Una prova unitària, una
   plantilla de correu o un fitxer nou que no és al mapa no el pot verificar el hook.
 
@@ -1334,7 +1334,7 @@ MAP = {
     ),
     # L'auditoria d'accessibilitat recorre 31 pantalles: qualsevol plantilla la necessita. Triga
     # més que el pressupost del hook, de manera que un canvi de plantilla sempre deixa la
-    # verificació completa obligatòria.
+    # verificació completa per al CI.
     "test_accessibilitat_028.py": ("templates/*.html",),
     # Auditoria d'accessibilitat (B8) de la tresoreria i del 05b, a dues amplades: com la 028,
     # triga més que el pressupost del hook.
@@ -1463,12 +1463,12 @@ def _matches(path: str, patterns) -> bool:
 
 
 def plan(changed, durations=None, budget=70.0):
-    """Què passa el hook. Torna (proves, verificació completa obligatòria, motius).
+    """Què passa el hook. Torna (proves, si la completa queda per al CI, motius).
 
     - Un fitxer e2e canviat es passa ell mateix.
-    - Compartit o desconegut: només el conjunt mínim i la completa obligatòria.
+    - Compartit o desconegut: només el conjunt mínim, i la completa queda per al CI.
     - Del mapa: les seves proves i el conjunt mínim, si el temps estimat no passa de `budget`;
-      si en passa, només el conjunt mínim i la completa obligatòria.
+      si en passa, només el conjunt mínim, i la completa queda per al CI.
     """
     durations = {**SECONDS, **(durations or {})}
     selected, reasons = {SMOKE}, []

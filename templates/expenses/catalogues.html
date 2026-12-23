@@ -30,12 +30,14 @@
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_place_status.html" with place=supplier %}</td>
           {% if can_edit %}
             <td class="cel-accions">
+              {% if supplier.identity_destroyed %}<span class="text-2">{% translate "Dades destruïdes" %}</span>{% else %}
               <form method="post" class="accions">
                 {% csrf_token %}<input type="hidden" name="classe" value="proveidor"><input type="hidden" name="id" value="{{ supplier.pk }}">
                 <a class="boto boto-petit" href="?edita=p{{ supplier.pk }}#proveidor-form">{% translate "Corregeix" %}<span class="visualment-amagat">: {{ supplier.name }}</span></a>
                 {% if supplier.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ supplier.name }}</span></button>
                 {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ supplier.name }}</span></button>{% endif %}
               </form>
+              {% endif %}
             </td>
           {% endif %}
         </tr>

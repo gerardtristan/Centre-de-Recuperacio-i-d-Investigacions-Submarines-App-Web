@@ -104,6 +104,18 @@ def test_switched_on_the_pdf_goes_and_the_invoice_stays(erased, run, switched_on
     assert AuditEntry.objects.filter(action=DELETED).count() == 1
 
 
+def test_a_file_that_fails_is_logged_and_the_task_goes_on(
+    erased, run, switched_on, monkeypatch, caplog
+):
+    def broken(*args, **kwargs):
+        raise OSError("Prova")
+
+    locked, invoice = erased
+    monkeypatch.setattr(files, "delete_now", broken)
+    run(locked_data.expires_on(locked) + datetime.timedelta(days=1))
+    assert is_stored(invoice) and f"fitxer bloquejat {invoice.pdf_file_id}" in caplog.text
+
+
 def test_switching_it_on_later_also_reaches_who_had_already_expired(erased, run, settings):
     locked, invoice = erased
     after = locked_data.expires_on(locked) + datetime.timedelta(days=1)

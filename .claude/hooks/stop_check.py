@@ -6,14 +6,14 @@ Primera de les tres capes de `tools/verificacio.py`: ràpida, amb un límit tota
   comprovat, no torna a passar res.
 - Si hi ha canvis, sempre passa `ruff check` i `ruff format --check`. Després tria les proves e2e
   amb el mapa (`e2e_map.py`): el conjunt mínim i les del mapa per als fitxers canviats. Un fitxer
-  compartit, un de desconegut o una selecció que no hi cap passen només el conjunt mínim i deixen
-  la **verificació completa obligatòria** abans del commit (`python tools/verifica.py`).
+  compartit, un de desconegut o una selecció que no hi cap passen només el conjunt mínim, i el hook
+  ho diu: la verificació completa la fa el CI abans de cada fusió (decisió 129), i en local
+  (`python tools/verifica.py`) és opcional.
 - **Error real:** bloqueja el final del torn una sola vegada perquè Claude ho arregli. Si ja havia
   bloquejat (`stop_hook_active`), deixa parar i mostra l'error: cap bucle, i l'error no s'amaga
   ni es dona per verificat.
 - **Temps esgotat:** mata només l'arbre de processos que ha obert (navegador i servidor de
-  proves), el resultat és **no conclusiu** (mai verd), no bloqueja, i la verificació completa
-  queda obligatòria.
+  proves), el resultat és **no conclusiu** (mai verd), no bloqueja, i el hook ho diu.
 - **Una altra verificació en marxa** (mateixa base de proves): no hi toca, passa només ruff i diu
   que el resultat no és conclusiu.
 - **Base de proves pròpia** (`<base>_verificacio`, T-M00-07d), sempre amb `--reuse-db`. Si no és a
@@ -153,7 +153,10 @@ def check(state: dict, changed: list[str], *, runner=None, root: Path = ROOT, fp
 def decide(stop_hook_active: bool, outcome: dict | None, pending_full: bool) -> dict | None:
     """Resposta per a Claude Code. `None`: no cal dir res."""
     reminder = (
-        f"Verificació completa pendent abans del commit: {FULL_COMMAND}." if pending_full else ""
+        "Hi ha canvis que el hook no ha comprovat amb totes les seves e2e: la verificació completa"
+        f" la fa el CI abans de la fusió (decisió 129). En local és opcional: {FULL_COMMAND}."
+        if pending_full
+        else ""
     )
     if outcome is None or outcome["status"] == "ok":
         return {"systemMessage": reminder} if reminder else None

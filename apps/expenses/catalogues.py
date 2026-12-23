@@ -28,6 +28,17 @@ def _clean(model, data: dict) -> dict:
     return data
 
 
+def _check_not_destroyed(obj) -> None:
+    """Tornar a escriure un nom a la fitxa el posaria a totes les despeses antigues (RN-M09-31)."""
+    if isinstance(obj, Supplier) and obj.identity_destroyed:
+        raise ValidationError(
+            _(
+                "Les dades d'aquest proveïdor es van destruir en vèncer el termini de conservació. "
+                "Si torna a treballar amb el club, crea'n un de nou."
+            )
+        )
+
+
 def _check_unique(model, name, pk=None) -> None:
     # La base de dades ja ho impedeix; així el missatge és clar.
     if model is ExpenseCategory and model.objects.exclude(pk=pk).filter(name=name).exists():
@@ -52,6 +63,7 @@ def update(obj, *, by, request=None, **data):
     model = type(obj)
     data = _clean(model, data)
     locked = model.objects.select_for_update().get(pk=obj.pk)
+    _check_not_destroyed(locked)
     _check_unique(model, data["name"], pk=locked.pk)
     changes = {name: (getattr(locked, name), value) for name, value in data.items()}
     for name, value in data.items():
@@ -66,6 +78,7 @@ def set_active(obj, active: bool, *, by, request=None) -> bool:
     """Desactivar no toca cap despesa feta: només deixa de sortir per a les noves."""
     _require(by, CATALOGUES)
     locked = type(obj).objects.select_for_update().get(pk=obj.pk)
+    _check_not_destroyed(locked)
     if locked.active == bool(active):
         return False
     locked.active = bool(active)

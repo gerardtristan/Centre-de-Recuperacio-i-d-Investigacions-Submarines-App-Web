@@ -341,6 +341,7 @@ def login_admin(page, base_url, username, capture=None):
     # Espera que el codi s'hagi acceptat: un `goto` just després pot avançar-se al POST i
     # trobar-se sense sessió, a l'entrada (inestable al CI de la #660).
     expect(page).not_to_have_url(re.compile(r"/entrar/codi/"))
+    page.wait_for_load_state()  # amb els estils i els guions, com després d'un `goto` (ENC-060)
 
 
 def login_visitor(page, base_url, email="visitant.prova@example.org"):
@@ -353,6 +354,9 @@ def login_visitor(page, base_url, email="visitant.prova@example.org"):
     page.get_by_label("Correu electrònic").fill(email)
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
+    # El formulari es veu abans que arribi HTMX: un canvi de la data de naixement fet llavors no
+    # torna a dibuixar res (ENC-060).
+    page.wait_for_load_state()
 
 
 def menu_entry(page, name):

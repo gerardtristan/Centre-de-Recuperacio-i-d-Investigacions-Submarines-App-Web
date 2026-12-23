@@ -5,18 +5,21 @@ es toca res. Només dades inventades."""
 from datetime import date, datetime
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.core import business_settings
 from apps.core.models import AuditEntry, Notice, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.expenses import retention, services, tasks
+from apps.expenses import catalogues, retention, services, tasks
 from apps.expenses.models import Expense, Supplier
 from apps.expenses.tests.test_expenses import data, treasurer  # noqa: F401 (fixture)
+from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
 DNI, NIE, CIF = "00000000T", "X0000000T", "B00000000"
+OTHER_NIE = "Y0000000Z"
 LAST_DAY = date(2032, 12, 31)  # d'una despesa del 2026
 AFTER = date(2033, 1, 1)
 S = Expense.Status
@@ -52,6 +55,8 @@ def names(supplier):
     [
         (DNI, True), ("00.000.000-t", True), (NIE, True),
         (CIF, False), ("G-00000000", False),
+        ("K0000000T", True), ("L-0000000-t", True), ("M0000000T", True),  # sense DNI ni NIE
+        ("M0000000A", None), ("K000000T", None),
         ("00000000A", None), ("", None), ("ESB00000000", None), ("PROV-0001", None),
     ],
 )  # fmt: skip
@@ -94,8 +99,8 @@ def test_only_expired_people_are_touched(supplier, switched_on):
     kept = {
         "una empresa": supplier(CIF, "Nàutica Inventada SL"),
         "una despesa més nova": supplier(NIE, "Pau Prova", year=2027),
-        "una despesa per pagar": supplier(NIE, "Laia Prova", status=S.TO_PAY),
-        "cap despesa": Supplier.objects.create(name="Marta Prova", tax_id=NIE),
+        "una despesa per pagar": supplier(OTHER_NIE, "Laia Prova", status=S.TO_PAY),
+        "cap despesa": Supplier.objects.create(name="Marta Prova", tax_id="M0000000T"),
     }
     before = {why: names(s) for why, s in kept.items()}
     assert retention.destroy_expired(today=AFTER) == 1
@@ -140,3 +145,41 @@ def test_the_daily_task_runs_it(supplier, switched_on, monkeypatch):
     monkeypatch.setattr(timezone, "localdate", lambda *args: real(*args) if args else AFTER)
     tasks.destroy_expired_identities(0)
     assert names(anna)[0].startswith("PROV-")
+
+
+def test_two_records_with_the_same_tax_id_wait_for_the_last_expense_of_both(supplier, switched_on):
+    old, recent = supplier(), supplier("00.000.000-t", "Anna Prova I.", year=2029)
+    assert retention.destroy_expired(today=AFTER) == 0
+    assert names(old) == ("Anna Prova Inventada", DNI)
+    assert retention.destroy_expired(today=date(2036, 1, 1)) == 2
+    assert names(old)[0] != names(recent)[0]
+
+
+def test_a_record_that_fails_does_not_stop_the_others(supplier, switched_on, caplog):
+    wrong, right = supplier(NIE, "Pau Prova"), supplier()
+    # El formulari l'accepta, i l'any 9999 més el termini no és cap data.
+    Expense.objects.filter(supplier=wrong).update(invoice_date=date(9999, 5, 10))
+    assert retention.destroy_expired(today=AFTER) == 1
+    assert names(wrong) == ("Pau Prova", NIE) and names(right)[0].startswith("PROV-")
+    assert f"proveïdor {wrong.pk}" in caplog.text
+    assert "Pau Prova" not in caplog.text and NIE not in caplog.text
+
+
+def test_a_destroyed_supplier_cannot_be_written_again(supplier, switched_on, treasurer):  # noqa: F811
+    anna = supplier()
+    retention.destroy_expired(today=AFTER)
+    before = names(anna)
+    with pytest.raises(ValidationError, match="crea'n un de nou"):
+        catalogues.update(anna, by=treasurer, name="Anna Prova", tax_id=DNI)
+    with pytest.raises(ValidationError, match="crea'n un de nou"):
+        catalogues.set_active(anna, True, by=treasurer)
+
+    browser, url = client_for(treasurer), reverse("administration:expense_catalogues")
+    page = browser.get(url).content.decode()
+    assert "Dades destruïdes" in page and f"?edita=p{anna.pk}" not in page
+    post = {"classe": "proveidor", "id": anna.pk, "actiu": "1"}  # una pestanya oberta d'abans
+    assert "crea&#x27;n un de nou" in browser.post(url, post, follow=True).content.decode()
+    assert names(anna) == before and not anna.active
+
+    new = catalogues.create(Supplier, by=treasurer, name="Anna Prova", tax_id=DNI)
+    assert new.active and f"?edita=p{new.pk}" in browser.get(url).content.decode()

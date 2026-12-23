@@ -221,6 +221,19 @@ class TestRetention085:
         assert locked_data.expires_on(locked).year == year + 10
         assert locked_data.destroy_expired(today=datetime.date(year + 7, 1, 1)) == 0
 
+    def test_a_record_that_fails_does_not_stop_the_others(self, blocked, make_admin, caplog):  # noqa: F811
+        wrong, _original = blocked
+        member = paid_member("Pau", 1288, document="00000000T")
+        privacy.anonymise_person(member.person, by=make_admin("administrator"))
+        right = LockedIdentity.objects.get(person=member.person)
+        # L'any 9999 més el termini no és cap data.
+        last = datetime.datetime(9999, 1, 2, tzinfo=datetime.UTC)
+        Charge.objects.filter(person=wrong.person).update(created_at=last)
+        after = locked_data.expires_on(right) + datetime.timedelta(days=1)
+        assert locked_data.destroy_expired(today=after) == 1
+        assert list(LockedIdentity.objects.all()) == [wrong]
+        assert f"dades bloquejades {wrong.pk}" in caplog.text
+
     def test_the_daily_task_is_registered(self):
         from apps.core import tasks
 
