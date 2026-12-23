@@ -12,7 +12,8 @@ de CA-M02-43).
   còpia queda buida i el responsable escriu el preu sense nota (RN-M02-40).
 - **Preu diferent de l'estàndard** (RN-M02-41, CA-M02-02 i 43): si un preu difereix de la còpia
   estàndard de l'activitat, sense motiu es rebutja; amb motiu, es desa i el registre guarda la
-  còpia i el preu. Es compara amb la còpia, mai amb el preu vigent avui (RN-M02-42).
+  còpia i el preu. Es compara amb la còpia, mai amb el preu vigent avui (RN-M02-42). S'avisa el
+  tresorer, un cop per desat, també en esborrany i en duplicar (`notify_price_override`).
 - **Lloc** (RN-M02-40): canviar-lo en esborrany torna a copiar el preu estàndard del lloc nou; en
   una activitat oberta o posterior no toca cap preu.
 - **Centre de cost**: opcional, actiu i del mateix departament (com el càrrec de la 00).
@@ -28,9 +29,8 @@ límit d'inscripció no passa del dia d'inici; el motiu es demana quan un canvi 
 de la còpia estàndard; el termini de pagament i el mode de requisits per defecte són ajustos (VC-21
 i VC-24), creats a `activities/0004`; la pantalla per editar-los és de la T-M02-28.
 
-**Fora d'aquesta peça:** l'avís al tresorer del preu diferent (plantilla del correu, T-M02-06), el
-cost de material previst (AC23 i C7, T-M02-40), duplicar (T-M02-07), els camps de l'addenda de la
-058 (T-M02-29 i T-M02-32) i les pantalles (T-M02-06).
+**Fora d'aquesta peça:** el cost de material previst (AC23 i C7, T-M02-40), duplicar (T-M02-07), els
+camps de l'addenda de la 058 (T-M02-29 i T-M02-32) i les pantalles (T-M02-06).
 """
 
 import datetime
@@ -235,6 +235,27 @@ def _require_note(data: dict) -> None:
         raise ValidationError(_("El preu és diferent de l'estàndard: cal escriure'n el motiu."))
 
 
+def notify_price_override(activity, *, by, previous=None) -> None:
+    """RN-M02-06, 41 i 44: si el preu difereix de l'estàndard, el mateix avís que els preus del
+    catàleg i dels llocs (RN-AJ-04). Es crida un cop per desat, dins la mateixa transacció, i en
+    editar només si el preu o l'estàndard canvien. `previous`: els preus d'abans, si n'hi havia."""
+    prices = {name: getattr(activity, name) for name in (*PRICE_FIELDS, *STANDARD_FIELDS)}
+    if not _differs(prices):
+        return
+    standard = {
+        price: prices[copy] for price, copy in zip(PRICE_FIELDS, STANDARD_FIELDS, strict=True)
+    }
+    business_settings.notify_money_change(
+        what=_("Preu de l'activitat «%(title)s» (soci / no soci; estàndard, %(standard)s)")
+        % {"title": activity.title, "standard": catalogue._show(standard)},
+        previous=catalogue._show(previous),
+        new=catalogue._show(prices),
+        changed_by=by,
+        note=activity.price_override_note,
+        effective_from=None,
+    )
+
+
 def _create(*, by, request, details: bool, **fields) -> Activity:
     activity = material_cost.copy_standard(Activity.objects.create(**fields))  # RN-M02-43
     audit.record(
@@ -250,6 +271,7 @@ def _create(*, by, request, details: bool, **fields) -> Activity:
         },
         request=request,
     )
+    notify_price_override(activity, by=by)
     return activity
 
 
@@ -460,6 +482,7 @@ def update_activity(
         _require_note(merged)
     moved = bool({"starts_on", "ends_on", "place"} & set(changes))
     cost_before = extensions.standard_material_cost(locked) if moved else None
+    prices_before = {name: getattr(locked, name) for name in PRICE_FIELDS}
     for name in changes:
         setattr(locked, name, fields[name])
         setattr(activity, name, fields[name])
@@ -475,6 +498,8 @@ def update_activity(
             reason=merged["price_override_note"] if price_changed else "",
             request=request,
         )
+    if price_changed:
+        notify_price_override(locked, by=by, previous=prices_before)
     if wanted != held:
         locked.required_specialities.set(wanted)
         changes["required_specialities"] = (held, wanted)

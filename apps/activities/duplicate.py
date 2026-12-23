@@ -29,7 +29,7 @@
 - Una fitxa, un tipus o un subtipus desactivat no es pot triar per a una activitat nova, i una
   còpia ho és: es rebutja i es diu què cal tornar a activar.
 - Els preus es copien de l'activitat, amb la seva còpia estàndard, no del catàleg ni del lloc
-  d'avui (RN-M02-21 i 44). L'avís al tresorer d'un preu diferent és de la T-M02-06.
+  d'avui (RN-M02-21 i 44). Si difereixen, s'avisa el tresorer un cop.
 - Les sessions de reforç (T-M02-18) encara no existeixen.
 """
 
@@ -42,7 +42,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import catalogue, extensions, material_cost, permissions, sessions
+from . import catalogue, extensions, material_cost, permissions, services, sessions
 from .models import Activity, ProgrammeBlock, Session
 
 ACTIVITY_DUPLICATED = "activities.activity.duplicated"
@@ -156,5 +156,6 @@ def duplicate(activity, new_start, *, by, request=None) -> Activity:
         },
         request=request,
     )
+    services.notify_price_override(copy, by=by)
     extensions.activity_duplicated.send(sender=Activity, original=original, copy=copy, by=by)
     return material_cost.copy_standard(copy)  # RN-M02-44: després del senyal, amb el seu material

@@ -97,6 +97,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-083](#enc-083) | PILOT | Important | Casos límit de les activitats: les places ocupades, l'avís quan canvia una activitat i l'enllaç al butlletí | — | fet a la #1082 |
 | [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
 | [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | en curs |
+| [ENC-087](#enc-087) | PILOT | Important | El tresorer rep l'avís quan una activitat té un preu diferent de l'estàndard | — (RN-M02-06, RN-M02-41, CA-M02-02) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -795,3 +796,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** `docs/checklist-produccio.md`; 09 (`grants/views.py`); 01 (`members/fees.py`, les pantalles de la baixa i de resoldre una quota); 05b (`payments/return_views.py`).
 - **Criteris d'acceptació:** (1) el punt no es pot marcar amb la confirmació per fer; (2) l'entrada diu qui i amb quin permís, i qui sí que hi pot entrar no en deixa cap; (3) la promesa del text és certa: la baixa ja esborra la targeta; (4) singular i plural; (5) una quota retornada continua sense poder-se eximir ni anul·lar fins que es decideix.
 - **Regla o pregunta:** [CA-M02-36 i RN-M02-34](../planning.md#M02-9-criteris), [CA-M09A-13](../planning.md#M09-ajuts-9-criteris), [L-M05a-05](../planning.md#M05a-9-criteris) i P-1224 A. Cap canvi de regla ni migració, i el motor de permisos no es toca. PR `risc:mitja`.
+
+<a id="enc-087"></a>
+## ENC-087 · per a PILOT · important
+
+- **Què cal fer:** el pla diu que, si una activitat es desa amb un preu diferent de l'estàndard, el tresorer en rep el correu i l'avís a l'app. No sortia cap avís: la nota era obligatòria i quedava al registre, però ningú no se n'assabentava.
+- **On:** 02; `apps/activities/services.py` i `duplicate.py`, amb el servei comú `apps/core/business_settings.py` (`notify_money_change`), que no canvia.
+- **Criteris d'acceptació:** en crear, en editar i en duplicar, un sol avís per desat, amb l'activitat, l'estàndard, el preu d'abans i el nou; cap si el preu no canvia, torna a l'estàndard o no hi ha estàndard; un esborrany també avisa; el reben els mateixos comptes que ja reben el canvi de preu d'un lloc (tresorer i junta).
+- **Regla o pregunta:** RN-M02-06, RN-M02-41, RN-M02-44, RN-AJ-04, CA-M02-02 i CA-M02-43. Cap regla no canvia. Sense migració. PR `risc:mitja`.
