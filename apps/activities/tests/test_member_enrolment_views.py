@@ -8,7 +8,8 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_PERSONAL
 from apps.activities.models import Enrolment
-from apps.core.models import AuditEntry, Person, Role
+from apps.core import consents
+from apps.core.models import AuditEntry, LegalText, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
 from .helpers import a_member, a_personal_account, an_open_outing, an_outing
@@ -71,10 +72,13 @@ def test_t_m07_36_the_box_to_say_no_is_recorded(login_as, manager):
 
     outing = an_open_outing(manager)
     account = a_member()
+    text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
+    consents.grant_accepted(account.person, text, channel="web")
     client = login_as(account, AREA_PERSONAL)
     assert "No vull rebre informació d'activitats del C.R.I.S." in page(client, outing)
     client.post(url(outing), {clients.FIELD: "on"})
     assert Enrolment.objects.exists() and clients.objected(account.login)
+    assert not consents.has_consent(account.person, "newsletter")  # P-1076 A (decisió 130)
 
 
 # --- T-M02-63: el no soci amb compte i la data de naixement (RN-M02-35; P-458, decisió 115) -------

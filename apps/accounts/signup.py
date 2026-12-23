@@ -88,7 +88,7 @@ def create_account(request, data: dict, texts: dict) -> bool:
             return False
         if data.get(clients.FIELD):
             # T-M07-36e (108, C.3; P-693): el «no» es desa sempre, també si l'adreça ja té compte
-            # (com a «Fer-se soci»): no revela res i no fa mal a ningú.
+            # (com a «Fer-se soci»): no revela res. Si rebia el butlletí, el deixa de rebre.
             clients.object_to(email)
         # Bloqueja l'adreça: dues altes alhora amb el mateix correu no en creen dues.
         allowed = limits.join_receipt_allowed(accepted, email)
@@ -112,7 +112,9 @@ def create_account(request, data: dict, texts: dict) -> bool:
             contact_email=email,
         )
         account = Account.objects.create_personal(person, email, data["password"])
-        wanted = ["privacy"] + (["newsletter"] if data.get("accept_newsletter") else [])
+        # P-1076 A (decisió 130): el «no» de la mateixa pantalla també val per al butlletí.
+        newsletter = data.get("accept_newsletter") and not data.get(clients.FIELD)
+        wanted = ["privacy"] + (["newsletter"] if newsletter else [])
         for kind in wanted:
             consents.grant_accepted(
                 person, texts[kind], channel=Consent.Channel.WEB, by=account, request=request

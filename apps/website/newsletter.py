@@ -24,7 +24,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Max, Q
+from django.db.models import Count, Max, Q
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
@@ -273,10 +273,7 @@ def member_subscription(account) -> NewsletterSubscription | None:
 
 @transaction.atomic
 def unsubscribe_member(account, *, request=None) -> None:
-    subscription = member_subscription(account)
-    if subscription is not None:
-        forget(subscription)
-    clients.object_to(account.login)  # T-M07-36 (després de `forget`)
+    clients.object_to(account.login)  # atura la subscripció i desa el «no» (T-M07-36, P-1076)
     consents.withdraw(account.person, TEXT_KIND, channel=Consent.Channel.WEB, by=account,
                       request=request)  # fmt: skip
     dismiss_member_notice(account)  # T-M07-34: qui es dona de baixa no torna a veure l'avís
@@ -486,24 +483,40 @@ def recipients_count(actor) -> int:
     return recipients().count()
 
 
+def preference_counts(actor) -> dict[str, int]:
+    """P-1073 A: cada alternativa d'ara i quantes subscripcions l'han triada (WP6: mai qui)."""
+    _require(actor)
+    rows = dict(recipients().values_list("preference").annotate(Count("pk")))
+    return {choice: rows.get(choice, 0) for choice in alternatives()}
+
+
 @transaction.atomic
-def send(newsletter: Newsletter, *, actor, request=None) -> int:
+def send(newsletter: Newsletter, *, actor, preferences=None, request=None) -> int:
     """Passa a enviat (una sola vegada), deixa un enviament per a cada subscripció confirmada i
-    posa els lots a la cua. Torna quants destinataris té."""
+    posa els lots a la cua. Torna quants destinataris té. `preferences` (P-1073 A, decisió 130):
+    les alternatives a qui arriba; sense dir-ne res, totes. Qui no n'ha triat cap, o en té una que
+    ja no és a l'ajust, el rep sempre."""
     _require(actor)
     newsletter = Newsletter.objects.select_for_update().get(pk=newsletter.pk)
     if newsletter.status != Newsletter.Status.DRAFT:
         raise ValidationError(_("Aquest butlletí ja s'ha enviat."))
     newsletter.status, newsletter.sent_by = Newsletter.Status.SENT, actor
     newsletter.sent_at = timezone.now()
-    newsletter.save(update_fields=["status", "sent_by", "sent_at"])
+    chosen = alternatives() if preferences is None else preferences
+    excluded = newsletter.excluded_preferences = [a for a in alternatives() if a not in chosen]
+    newsletter.save(update_fields=["status", "sent_by", "sent_at", "excluded_preferences"])
     deliveries = NewsletterDelivery.objects.bulk_create(
-        NewsletterDelivery(newsletter=newsletter, subscription=s) for s in recipients()
+        NewsletterDelivery(newsletter=newsletter, subscription=s)
+        for s in recipients().exclude(preference__in=excluded)
     )
+    if excluded and not deliveries:
+        raise ValidationError(_("Amb aquesta tria no l'ha de rebre ningú: no s'ha enviat."))
+    details = {"recipients": len(deliveries)}
+    if excluded:
+        details["excluded_preferences"] = excluded
     audit.record(
         ACTION_SENT, actor=actor, target=newsletter, field="status",
-        old=Newsletter.Status.DRAFT, new=newsletter.status,
-        details={"recipients": len(deliveries)}, request=request,
+        old=Newsletter.Status.DRAFT, new=newsletter.status, details=details, request=request,
     )  # fmt: skip
     from .tasks import send_newsletter_batch
 

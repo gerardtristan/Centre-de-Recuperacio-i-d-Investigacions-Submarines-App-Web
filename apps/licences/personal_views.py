@@ -118,7 +118,7 @@ def mine_view(request):
             starts_on = datetime.date(today.year + 1, 1, 1) if data["any_vinent"] else None
             licence = services.request(person, data["tipus"], starts_on, actor=request.user)
             if data.get(clients.FIELD):  # T-M07-36
-                clients.object_to_person(person)
+                clients.object_to_person(person, request=request)
             return redirect("payments:charge", licence.charge_id)
         if "declara" in request.POST and declare_form.is_valid():
             data = declare_form.cleaned_data

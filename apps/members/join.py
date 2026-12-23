@@ -179,6 +179,8 @@ def submit(
     només a la vista (T-M01-37): sense permís, «no trobat»."""
     if channel != MemberRequest.Channel.WEB and not has_perm(by, IN_PERSON_PERMISSION):
         raise Http404
+    if data.get(clients.FIELD):  # P-1076 A (decisió 130): el «no» també val per al butlletí
+        data = {**data, "accept_newsletter": False}
     # 079 (A-10): una data de naixement futura es rebutja també al servei, abans de res.
     check_birth_date(data["birth_date"], data.get("on"))
     fields = {
@@ -228,7 +230,7 @@ def submit(
         for email in {fields["contact_email"], receipt_address(data)}:
             clients.object_to(email)
         if for_self:
-            clients.object_to_person(person)
+            clients.object_to_person(person, request=request)
     # D'un en un per persona: dues sol·licituds alhora no en creen dues de pendents.
     Person.objects.select_for_update().filter(pk=person.pk).first()
     pending = MemberRequest.objects.filter(

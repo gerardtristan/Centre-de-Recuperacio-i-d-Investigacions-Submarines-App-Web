@@ -9,10 +9,12 @@ import pytest
 from django.test import Client
 
 from apps.accounts import google
+from apps.accounts.models import Account
 from apps.accounts.tests.test_google_108 import EMAIL as GOOGLE_EMAIL
 from apps.accounts.tests.test_google_108 import SIGNUP as GOOGLE_SIGNUP
 from apps.accounts.tests.test_google_108 import _google, fake  # noqa: F401 (fixture)
 from apps.accounts.tests.test_signup_108 import EMAIL, URL, _data, texts  # noqa: F401 (fixture)
+from apps.core import consents
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import clients
 
@@ -45,7 +47,7 @@ def test_ticked_the_no_is_saved(texts):  # noqa: F811
 def test_ticked_with_an_email_that_already_has_an_account_the_no_is_saved_too(texts):  # noqa: F811
     Client().post(URL, _data())
     assert Client().post(URL, _data(**{clients.FIELD: "on"})).status_code == 303
-    assert clients.objected(EMAIL)  # un «no» no fa mal a ningú: es desa sempre
+    assert clients.objected(EMAIL)  # es desa sempre, sense dir res
 
 
 def _google_signup(client, fake, **extra):  # noqa: F811
@@ -63,6 +65,14 @@ def test_google_signup_has_the_box_and_saves_the_no(fake, texts):  # noqa: F811
     assert "checked" not in _box(html)
     _google_signup(Client(), fake, **{clients.FIELD: "on"})
     assert clients.objected(GOOGLE_EMAIL)
+
+
+def test_google_signup_with_both_boxes_the_no_wins(fake, texts):  # noqa: F811
+    """P-1076 A (decisió 130): la casella també val per al butlletí."""
+    _google_signup(Client(), fake, accept_newsletter="on", **{clients.FIELD: "on"})
+    person = Account.objects.get(login=GOOGLE_EMAIL).person
+    assert consents.has_consent(person, "privacy")
+    assert not consents.has_consent(person, "newsletter")
 
 
 def test_google_signup_unticked_nothing_is_saved(fake, texts):  # noqa: F811

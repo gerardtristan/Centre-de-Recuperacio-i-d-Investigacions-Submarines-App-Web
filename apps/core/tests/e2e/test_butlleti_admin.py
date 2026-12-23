@@ -1,6 +1,6 @@
 """Butlletí a l'administració (WP6; T-M07-14c) al navegador: el President redacta un esborrany, en
-veu la vista prèvia i el nombre de destinataris, l'envia amb la confirmació i en veu els
-recomptes. Pantalles a 1280, 390 i 320 px. Dades inventades."""
+veu la vista prèvia i el nombre de destinataris, tria a quines preferències arriba, l'envia amb la
+confirmació i en veu els recomptes. Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -19,6 +19,9 @@ def test_the_president_writes_and_sends_a_newsletter(page, live_server, transact
     text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
     subscription, _ = newsletter.subscribe("subscriptora.inventada@example.org", legal_text=text)
     newsletter.confirm(subscription.token)
+    monthly, _ = newsletter.subscribe("resum.inventat@example.org", legal_text=text)
+    newsletter.confirm(monthly.token)
+    newsletter.set_preference(monthly.token, "Un resum al mes")
     president = make_admin("presidencia.prova", "president")
     login_admin(page, live_server.url, president.login)
     page.goto(f"{live_server.url}{reverse('administration:website_newsletters')}")
@@ -30,9 +33,15 @@ def test_the_president_writes_and_sends_a_newsletter(page, live_server, transact
     )
     page.get_by_role("button", name="Desa l'esborrany").click()
     expect(page.get_by_text("Esborrany desat.")).to_be_visible()
-    expect(page.get_by_text("Ara l'han de rebre 1 subscripció confirmada.")).to_be_visible()
+    expect(page.get_by_text("Ara hi ha 2 subscripcions confirmades.")).to_be_visible()
+    # P-1073 A (decisió 130): totes marcades; es desmarca «Un resum al mes».
+    choices = page.get_by_role("group", name="A qui arriba, segons la preferència que ha triat")
+    for box in choices.get_by_role("checkbox").all():
+        expect(box).to_be_checked()
+    choices.get_by_label("Un resum al mes (1)").uncheck()
     page.get_by_role("button", name="Envia el butlletí").click()
     expect(page.get_by_role("heading", name="Hi ha 1 error")).to_be_visible()  # Errata
+    expect(choices.get_by_label("Un resum al mes (1)")).not_to_be_checked()  # la tria no es perd
     review("butlleti-esborrany")
     page.get_by_label("Confirmo que l'envio ara").check()
     page.get_by_role("button", name="Envia el butlletí").click()
@@ -40,6 +49,7 @@ def test_the_president_writes_and_sends_a_newsletter(page, live_server, transact
     review("butlleti-llista")
     page.locator("main").get_by_role("link", name="Sortides de gener").click()
     expect(page.get_by_text("Destinataris")).to_be_visible()
+    expect(page.get_by_text("No s'ha enviat a qui havia triat: Un resum al mes.")).to_be_visible()
     expect(page.locator("main")).not_to_contain_text("@example.org")
     review("butlleti-recomptes")
 

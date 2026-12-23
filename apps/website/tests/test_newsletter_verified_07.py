@@ -14,7 +14,7 @@ from apps.core.models import AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.tests.test_join import form_data, publish_texts, visitor
 from apps.members.tests.test_join_041 import versions
-from apps.website import newsletter
+from apps.website import clients, newsletter
 from apps.website.models import NewsletterSubscription
 from conftest import PASSWORD
 
@@ -130,3 +130,42 @@ def test_join_for_me_does_not_store_the_newsletter_also_as_an_acceptance(texts, 
     client.post(reverse("members:join"), {**data, "accept_newsletter": "on"})
     assert not JoinAcceptance.objects.filter(legal_text__kind="newsletter").exists()
     assert JoinAcceptance.objects.filter(legal_text__kind="privacy").exists()
+
+
+# --- P-1076 A (decisió 130): la casella «No vull rebre informació d'activitats» també l'atura ----
+NO = {clients.FIELD: "on"}
+
+
+def test_both_boxes_at_once_the_no_wins_when_creating_the_account(texts, switched_on):
+    account = _signup(accept_newsletter="on", **NO)
+    _confirm(account)
+    assert not NewsletterSubscription.objects.exists()
+    assert not consents.has_consent(account.person, "newsletter")
+
+
+@pytest.mark.parametrize("for_whom", ["self", "other"])
+def test_both_boxes_at_once_the_no_wins_when_joining(texts, switched_on, for_whom):
+    from apps.members.models import JoinAcceptance
+
+    client = visitor()
+    account = Account.objects.order_by("-pk").first()
+    data = form_data(for_whom=for_whom, text_versions=versions(), accept_newsletter="on", **NO)
+    if for_whom == "self":
+        data |= {"first_name": "Visitant", "last_name": "Prova"}
+    assert client.post(reverse("members:join"), data).status_code == 303
+    assert JoinAcceptance.objects.exists() and not NewsletterSubscription.objects.exists()
+    assert not JoinAcceptance.objects.filter(legal_text__kind="newsletter").exists()
+    assert not consents.has_consent(account.person, "newsletter")
+
+
+def test_joining_with_the_no_stops_the_newsletter_of_the_account(texts, switched_on):
+    client = visitor()
+    account = Account.objects.order_by("-pk").first()
+    text = consents.current_text("newsletter")
+    consents.grant_accepted(account.person, text, channel="web")
+    newsletter.subscribe_verified(account, source="area")
+    data = form_data(for_whom="self", first_name="Visitant", last_name="Prova",
+                     text_versions=versions(), **NO)  # fmt: skip
+    assert client.post(reverse("members:join"), data).status_code == 303
+    assert not newsletter.recipients().exists()
+    assert not consents.has_consent(account.person, "newsletter")

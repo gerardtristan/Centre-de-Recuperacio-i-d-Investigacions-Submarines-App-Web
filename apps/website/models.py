@@ -627,6 +627,10 @@ class Newsletter(models.Model):
         related_name="+", verbose_name=_("enviat per"),
     )  # fmt: skip
     sent_at = models.DateTimeField(_("enviat el"), null=True, blank=True)
+    # P-1073 A (decisió 130): les alternatives que no es van marcar en enviar-lo.
+    excluded_preferences = models.JSONField(
+        _("preferències a qui no s'ha enviat"), default=list, blank=True
+    )
 
     class Meta:
         verbose_name = _("butlletí")
