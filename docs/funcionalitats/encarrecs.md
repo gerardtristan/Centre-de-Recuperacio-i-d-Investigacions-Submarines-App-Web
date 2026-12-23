@@ -90,6 +90,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | fet a la #1075 |
 | [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
 | [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
+| [ENC-081](#enc-081) | PILOT | Important | Anul·lar una remesa, amb motiu | — (L-M05b-04) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -732,3 +733,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 00 (`accounts/work_queue.py`), 09 (`expenses/services.py`), 02 (`views/message.py`) i 04 (`treasury/reconciliation.py`).
 - **Criteris d'acceptació:** cada error, primer amb la prova que el reprodueix; cap migració; el rebut que espera es continua veient a «Pagaments»; la conciliació d'una transferència amb una targeta o un Bizum en curs continua com a la P-137 (B).
 - **Regla o pregunta:** P-137 (B, decisió 131), P-224 i RN-T17. PR `risc:alt`: toca la conciliació.
+
+<a id="enc-081"></a>
+## ENC-081 · per a PILOT · important
+
+- **Què cal fer:** anul·lar una remesa creada per error, o rebutjada sencera pel banc, amb motiu. Els intents queden «fallit» i les quotes es poden tornar a pagar o entrar en una remesa nova. De passada, la data de valor en pagar una despesa, i la del contramoviment en anul·lar-la, no poden ser futures (s'acceptava l'any 9999).
+- **On:** 05b, «Anul·la la remesa…» a la fitxa de la remesa (`payments/remittances.py`, `payments/remittance_views.py`); 09, la fitxa d'una despesa (`expenses/views.py`).
+- **Criteris d'acceptació:** (1) tot o res, amb motiu i registre d'activitat; (2) es rebutja si la remesa ja és casada amb el banc, si algun rebut ja és cobrat o retornat, o si l'extracte té una línia oberta amb el seu import; (3) amb el fitxer descarregat, demana la casella «He comprovat al banc que no n'ha abonat cap part», que queda al registre; (4) anul·lar i casar alhora no surten bé totes dues; (5) només qui pot crear remeses; (6) la confirmació diu que no s'ha d'anul·lar si el banc n'ha abonat una part, que el fitxer que ja és al banc s'anul·la allà i que els socis rebran un avís nou amb la remesa nova.
+- **Regla o pregunta:** [L-M05b-04 i L-M05b-05](../planning.md#M05b-9-criteris), RN-M05b-04 i P-224. Cap canvi de regla. PR `risc:alt` (pagaments).

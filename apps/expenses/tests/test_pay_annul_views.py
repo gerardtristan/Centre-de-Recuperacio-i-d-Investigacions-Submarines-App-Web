@@ -2,7 +2,7 @@
 RN-M09-11; CA-M09-02, 03 i 22). Els serveis ja existien (T-M09-05): aquí, les pantalles, la
 repetició del formulari i el «no trobat». Només dades inventades."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from django.urls import reverse
@@ -81,6 +81,23 @@ def test_a_payment_in_a_closed_period_saves_nothing(as_role, expense, bank):
     assert "període tancat" in main_of(response.content.decode())
     assert Expense.objects.get(pk=expense.pk).status == "to_pay"
     assert not expense_movements().exists()
+
+
+def test_enc_081_neither_the_payment_nor_its_annulment_is_dated_in_the_future(
+    as_role, expense, bank
+):
+    """ENC-081: s'acceptava l'any 9999 i el moviment anava a un altre període."""
+    client = as_role(R.TREASURER)
+    tomorrow = (timezone.localdate() + timedelta(days=1)).isoformat()
+    for wrong in ("9999-12-31", tomorrow):
+        response = client.post(url("expense", expense), pay_form(bank, wrong))
+        assert "no pot ser futura" in main_of(response.content.decode())
+        assert not expense_movements().exists()
+
+    client.post(url("expense", expense), pay_form(bank, timezone.localdate().isoformat()))
+    response = client.post(url("expense", expense), annul_form(value_date=tomorrow))
+    assert "no pot ser futura" in main_of(response.content.decode())
+    assert Expense.objects.get(pk=expense.pk).status == "paid"
 
 
 def test_annulling_a_paid_expense_needs_a_reason_and_keeps_the_original_movement(
