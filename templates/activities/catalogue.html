@@ -180,7 +180,7 @@
     <tbody>
       {% for project in projects %}
         <tr>
-          <th scope="row" class="cel-nom"><a href="{% url 'administration:environmental_project' project.pk %}">{{ project.name }}</a></th>
+          <th scope="row" class="cel-nom">{% if project_links %}<a href="{% url 'administration:environmental_project' project.pk %}">{{ project.name }}</a>{% else %}{{ project.name }}{% endif %}</th>
           <td data-etiqueta="{% translate 'Objectiu' %}">{{ project.objective }}</td>
           <td data-etiqueta="{% translate 'Departament' %}">{{ project.department.name }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{{ project.get_status_display }}</td>

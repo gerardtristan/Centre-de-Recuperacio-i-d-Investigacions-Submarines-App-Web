@@ -140,6 +140,19 @@ def test_t_m02_05c_types_subtypes_and_projects_on_the_catalogue_page(client_of, 
     assert EnvironmentalProject.objects.get().objective == "Comptar nacres."
 
 
+def test_enc_048_a_project_is_a_link_only_with_ac14(client_of, make_admin, manager):  # noqa: F811
+    project = EnvironmentalProject.objects.create(
+        name="Projecte inventat", department=general(), objective="Comptar nacres."
+    )
+    link = reverse("administration:environmental_project", args=[project.pk])
+    treasurer = client_of(make_admin(R.TREASURER))  # AC6, però no AC14
+    page = main_of(treasurer.get(LIST).content.decode())
+    assert "Projecte inventat" in page and link not in page
+    client = client_of(manager)
+    assert link in main_of(client.get(LIST).content.decode())
+    assert client.get(link).status_code == 200
+
+
 def test_t_m02_05c_without_ac6_nothing_changes(client_of, make_admin):  # noqa: F811
     outing_type = OutingType.objects.first()
     client = client_of(make_admin(R.EQUIPMENT_MANAGER))

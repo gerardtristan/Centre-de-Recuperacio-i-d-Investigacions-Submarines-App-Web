@@ -48,8 +48,12 @@ def test_the_board_only_reads(login_as, make_admin, manager):  # noqa: F811
     board = login_as(make_admin(Role.Code.BOARD), AREA_ADMIN)
     page = text(board.get(results(outing)))
     assert "Desa els resultats" not in page
+    detail = reverse("administration:activity_detail", args=[outing.pk])
+    assert board.get(detail).status_code == 404  # ENC-048: sense AC7, sense enllaç
+    assert f'href="{detail}"' not in page
     assert board.post(results(outing), {"kilos": "1"}).status_code == 404
     assert not EnvironmentalResult.objects.exists()
+    assert f'href="{detail}"' in text(login_as(manager, AREA_ADMIN).get(results(outing)))
 
 
 def test_before_the_outing_is_done_nothing_is_recorded(login_as, manager):  # noqa: F811

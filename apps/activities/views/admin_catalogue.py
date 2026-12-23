@@ -41,7 +41,7 @@ from ..models import (
     RequirementsMode,
     TrainingCatalogueEntry,
 )
-from ..permissions import CATALOGUE, FIRST_LICENCE_VIEW, can
+from ..permissions import CATALOGUE, ENVIRONMENT, FIRST_LICENCE_VIEW, can
 from ..services import REQUIREMENTS_MODE_KEY
 from . import see_other
 
@@ -101,6 +101,7 @@ def catalogue_view(request):
         "types": OutingType.objects.select_related("default_department").order_by("name"),
         "subtypes": EnvironmentalSubtype.objects.order_by("name"),
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
+        "project_links": can(request.user, ENVIRONMENT, write=False),  # la fitxa demana AC14
         "agencies": CertificationAgency.objects.order_by("name"),
         "levels": CertificationLevel.objects.select_related("agency").order_by("rank"),
         "modes": RequirementsMode.choices,
