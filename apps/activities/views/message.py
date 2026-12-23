@@ -21,6 +21,7 @@ from . import see_other
 def message_view(request, pk):
     activity = get_object_or_404(Activity, pk=pk)
     permissions.require(request.user, permissions.MESSAGE, activity, request=request)
+    activity_link = permissions.can(request.user, permissions.MANAGE)  # la fitxa demana AC7
     error = None
     if request.method == "POST":
         try:
@@ -40,10 +41,12 @@ def message_view(request, pk):
                 )
                 % {"count": sent},
             )
-            return see_other("administration:activity_detail", activity.pk)
+            page = "activity_detail" if activity_link else "activity_message"
+            return see_other(f"administration:{page}", activity.pk)
     live = Enrolment.objects.filter(activity=activity, status__in=Enrolment.LIVE)
     context = {
         "activity": activity,
+        "activity_link": activity_link,
         "recipients": live.aggregate(n=Count("pk"))["n"],
         "error": error,
         "data": request.POST,

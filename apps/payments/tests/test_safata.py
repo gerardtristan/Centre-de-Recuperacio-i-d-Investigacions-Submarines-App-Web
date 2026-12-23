@@ -6,12 +6,17 @@ servidor continua denegant la pantalla sense permís. Des de la T-DX-334 (P-1121
 import pytest
 from django.urls import reverse
 
-from apps.core import audit
-from apps.core.models import Role
+from apps.core import audit, charges
+from apps.core.models import Payment, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.payments import processing
 from apps.payments.models import ProviderEvent
-from apps.payments.tests.test_payments_list import fee, person, to_review  # noqa: F401
+from apps.payments.tests.test_payments_list import (  # noqa: F401
+    fee,
+    in_progress,
+    person,
+    to_review,
+)
 from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
@@ -67,3 +72,19 @@ def test_without_any_permission_there_are_no_payment_counters(make_admin, pendin
     page = home(secretary)
     assert "a revisar" not in page and "sense intent" not in page  # la seva cua és una altra
     assert client_for(secretary).get(reverse("administration:payments_list")).status_code == 404
+
+
+@pytest.mark.parametrize("role", [R.TREASURER, R.ADMINISTRATOR])
+def test_enc_080_a_receipt_that_comes_out_alone_is_not_pending_work(make_admin, person, role):  # noqa: F811
+    """P-137 (B): el rebut de la transferència surt sol quan acaba la targeta en curs. No demana
+    res a ningú: es veu al llistat de pagaments, però no a «Per fer ara»."""
+    charge = fee(person)
+    in_progress(charge)
+    charges.record_payment(
+        charge, method=Payment.Method.TRANSFER, origin="reconciliation", by=audit.system("proves")
+    )
+    account = make_admin(role)
+    page = home(account)
+    assert "sense rebut" not in page and "Res pendent ara." in page
+    listed = client_for(account).get(reverse("administration:payments_list")).content.decode()
+    assert "1 transferència conciliada sense rebut" in listed

@@ -381,7 +381,15 @@ def confirm(line, *, by) -> Reconciliation:
         or state.proposed_settlement_id  # es confirma amb `settlements.confirm_line`
     ):
         raise ReconciliationRejected(_("Aquesta línia no té cap proposta per confirmar."))
-    return _reconcile(state, list(state.proposed_charges.order_by("pk")), by=by)
+    charges = list(state.proposed_charges.order_by("pk"))
+    # Una remesa es liquida sencera: amb un càrrec ja pagat, no es podria casar mai.
+    if PaymentAttempt.objects.filter(
+        charge__in=charges, status=PaymentAttempt.Status.SENT_TO_BANK
+    ).exists():
+        raise ReconciliationRejected(
+            _("Un dels càrrecs és en una remesa: casa'n abans l'abonament.")
+        )
+    return _reconcile(state, charges, by=by)
 
 
 def _flagged(charges):

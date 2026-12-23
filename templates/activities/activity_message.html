@@ -8,6 +8,7 @@
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{% blocktranslate count count=recipients %}Arribarà a {{ count }} persona (inscrita o a la llista d'espera).{% plural %}Arribarà a {{ count }} persones (inscrites o a la llista d'espera).{% endblocktranslate %}</p>
   </header>
+  {% include "activities/_missatges.html" %}
   {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
   <form class="formulari" method="post" novalidate>
     {% csrf_token %}
@@ -22,5 +23,5 @@
     </div>
     <div class="accions"><button class="boto boto-principal" type="submit"{% if not recipients %} aria-disabled="true" disabled{% endif %}>{% translate "Envia el missatge" %}</button></div>
   </form>
-  <p class="enllacos"><a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Torna a la fitxa de l'activitat" %}</a></p>
+  {% if activity_link %}<p class="enllacos"><a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Torna a la fitxa de l'activitat" %}</a></p>{% endif %}
 {% endblock %}

@@ -27,7 +27,7 @@ def test_a_fresh_install_can_save_an_expense(as_role):
     supplier = Supplier.objects.get()
     expense = {
         "supplier": supplier.pk,
-        "invoice_date": "2027-06-10",
+        "invoice_date": "2026-06-10",
         "category": ExpenseCategory.objects.get(name="Embarcació").pk,
         "description": "Sortida a les Medes",
         "amount": "250,50",
