@@ -24,7 +24,7 @@ from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
 from . import extensions
-from .models import Activity, Enrolment
+from .models import Activity, Enrolment, ReinforcementRequest
 
 S = Enrolment.Status
 CHARGE_ORIGIN = "activities"
@@ -39,6 +39,17 @@ def lock_charge(enrolment) -> Charge | None:
     if enrolment.charge_id:
         enrolment.charge = Charge.objects.select_for_update().get(pk=enrolment.charge_id)
     return enrolment.charge
+
+
+def lock_charges(enrolments) -> list[Charge]:
+    """Els càrrecs d'aquestes inscripcions i dels seus reforços (RN-M02-15; ENC-097), com
+    `lock_charge` i sempre en el mateix ordre: qui casa una transferència també en bloqueja uns
+    quants, i no s'han d'esperar l'un a l'altre."""
+    reinforcement = ReinforcementRequest.objects.filter(enrolment__in=enrolments)
+    ids = {row.charge_id for row in enrolments} | set(
+        reinforcement.values_list("charge_id", flat=True)
+    )
+    return list(Charge.objects.select_for_update().filter(pk__in=ids - {None}).order_by("pk"))
 
 
 @transaction.atomic
@@ -66,11 +77,9 @@ def on_charge_paid(event) -> Enrolment | None:
         return None
     if enrolment.status == S.CANCELLED and enrolment.void_pending_since is not None:
         # RN-M02-37: cancel·lada mentre es pagava; no es confirma, es proposa la devolució.
-        from .cancellation import propose_refund
+        from .cancellation import settle_charges
 
-        propose_refund(enrolment)
-        enrolment.void_pending_since = None
-        enrolment.save(update_fields=["void_pending_since", "updated_at"])
+        settle_charges(enrolment, by=ACTOR, since=enrolment.void_pending_since)
         return None
     if enrolment.status == S.PENDING_PAYMENT and activity.status == Activity.Status.CANCELLED:
         from .cancellation import cancel_by_club

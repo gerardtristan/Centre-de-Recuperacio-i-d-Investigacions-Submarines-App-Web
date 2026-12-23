@@ -103,6 +103,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | fet a la #1092 |
 | [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | fet a la #1091 |
 | [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | fet a la #1093 |
+| [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -841,6 +842,14 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05b (`payments/attempts.py`, `uncollectable`, la regla única; `remittances.py` i `checkout.py`), 04 (`treasury/reconciliation.py`) i 00 (`core/mail.py`, `withdraw`).
 - **Criteris d'acceptació:** (1 i 2) la previsualització diu el motiu, crear la remesa no l'agafa, i torna a entrar-hi quan es decideix que no estava pagada; la targeta guardada tampoc no avisa ni cobra; (3) mai pagada i en una remesa alhora, provat amb dues connexions; (4) la remesa s'anul·la i la transferència es confirma; (5) cap correu mentre un altre cobrament és en curs; (6) l'avís no surt, no s'esborra i queda amb el motiu; un que ja ha sortit no canvia.
 - **Regla o pregunta:** [P-392](../decisions/pendents.md), [RN-M05b-04, RN-M05b-10](../planning.md#M05b-7-regles), RN-M05b-31 i [L-M05b-04](../planning.md#M05b-9-criteris). Cap canvi de regla: el soci que paga des de la pantalla continua com diu la P-982. Migració `payments/0039` (una columna buida). PR `risc:alt` (pagaments i migració).
+
+<a id="enc-097"></a>
+## ENC-097 · per a PILOT · important
+
+- **Què cal fer:** en cancel·lar un curs o una inscripció, el càrrec d'un reforç confirmat es quedava com estava. Si era pendent, es podia pagar i el curs no es podia tancar mai. Si era pagat, el tresorer no en tenia cap proposta de devolució.
+- **On:** 02 (`activities/cancellation.py`, `settle_charges`; `charges.py`, `lock_charges`; `models.py`, `RefundProposal`; `privacy.py`) i 09 (`margins/services.py`, el marge previst).
+- **Criteris d'acceptació:** (1) si el club cancel·la el curs, el reforç pendent s'anul·la i ja no es pot pagar; (2) el pagat té la seva proposta, del 100 %, i el tresorer la fa o la descarta a part de la del curs; (3) un reforç que s'està pagant s'espera i es resol quan el pagament acaba; (4) si l'alumne es dona de baixa, igual, però el reforç que ja ha començat i no ha pagat es continua devent; (5) el motiu de la cancel·lació també s'esborra del registre d'aquest càrrec; (6) el marge previst només compta els reforços de qui continua inscrit.
+- **Regla o pregunta:** [RN-M02-12, 13, 15 i 37](../planning.md#M02-7-regles) i RN-M09-06. Cap regla no canvia. El pla no diu què passa amb un reforç ja començat quan és l'alumne qui es dona de baixa: [P-1253](../decisions/pendents.md). El lloguer de material pagat continua sense proposta (P-531 A, decisió 131). Migració `activities/0046` (dues restriccions). PR `risc:alt` (pagaments i migració).
 
 <a id="enc-093"></a>
 ## ENC-093 · per a PILOT · important

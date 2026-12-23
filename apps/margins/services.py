@@ -37,13 +37,14 @@ def _reinforcement_charges(activity):
 
 def _live_enrolments(activity) -> tuple[int, int]:
     """(Preus de les inscripcions vives en cèntims, nombre d'inscripcions vives), RN-M09-06: les
-    pendents de pagament i les confirmades (pagades o gratuïtes), i els reforços confirmats, que són
-    un càrrec «inscripció» més (RN-M02-15), pendents o pagats."""
-    live = Enrolment.objects.filter(
-        activity=activity, status__in=(Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
-    ).aggregate(cents=Sum("price_cents"), n=Count("id"))
+    pendents de pagament i les confirmades (pagades o gratuïtes), i els seus reforços confirmats,
+    que són un càrrec «inscripció» més (RN-M02-15), pendents o pagats."""
+    alive = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
+    live = Enrolment.objects.filter(activity=activity, status__in=alive).aggregate(
+        cents=Sum("price_cents"), n=Count("id")
+    )
     reinforcement = Charge.objects.filter(
-        pk__in=_reinforcement_charges(activity),
+        pk__in=_reinforcement_charges(activity).filter(enrolment__status__in=alive),
         status__in=(Charge.Status.PENDING, Charge.Status.PAID),
     ).aggregate(cents=Sum("amount_cents"))
     return (live["cents"] or 0) + (reinforcement["cents"] or 0), live["n"]

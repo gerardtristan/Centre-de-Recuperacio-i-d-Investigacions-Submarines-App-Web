@@ -111,9 +111,9 @@ Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l
 - Si no ha pagat i l'activitat no ha començat, es cancel·la al moment.
 - Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que algú la respon a **Sol·licituds de baixa** (menú «Activitats»). Escriu-hi un motiu, que el soci rebrà, i prem **«Accepta la baixa»** o **«No l'acceptis»**. No es pot desfer, i ningú no pot respondre la seva. Si l'acceptes, la inscripció es cancel·la. Si no, continua, i el soci en pot demanar una altra. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
 
-**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell.
+**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell. Les **classes de reforç** tenen el seu càrrec i, si s'havien pagat, la seva proposta. Si algú es dona de baixa quan ja ha fet alguna classe de reforç i no l'ha pagada, el càrrec continua pendent ([P-1253](../decisions/pendents.md)).
 
-**Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import.
+**Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import. Els reforços també, encara que ja se n'hagi fet alguna classe.
 
 ## 6. El dia de l'activitat (instructor)
 **On és:** «Activitats → Passar llista», també des del mòbil. Hi ha «Les d'avui i les properes» i, si te n'has deixat alguna, «Sessions passades sense llista».

@@ -7,6 +7,7 @@ from datetime import date
 
 import pytest
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from apps.activities import reinforcement
 from apps.activities.models import Activity, Enrolment
@@ -166,7 +167,7 @@ def test_the_department_report_counts_each_income_once(done, treasurer):
     sponsor(treasurer, None, 5000)
     assert reports.department_report(general, *OCTOBER).total_cents == 5000
     snapshot = closing.close_activity(done, by=treasurer)
-    closed_on = snapshot.closed_at.date()
+    closed_on = timezone.localdate(snapshot.closed_at)  # de 0 a 1 h, l'UTC encara és ahir
     report = reports.department_report(general, date(2026, 10, 1), closed_on)
     assert (report.margins_total_cents, report.other_income_cents) == (20000, 5000)
     assert report.total_cents == 25000
