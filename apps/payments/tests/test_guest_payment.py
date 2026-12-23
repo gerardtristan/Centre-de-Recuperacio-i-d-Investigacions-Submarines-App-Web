@@ -12,7 +12,7 @@ from apps.core.models import AuditEntry, Charge, Department, OutgoingEmail, Paym
 from apps.payments import checkout, receipts
 from apps.payments.models import PaymentAttempt as Attempt
 from apps.payments.models import Receipt
-from apps.payments.providers import fake
+from apps.payments.providers import base, fake
 from apps.payments.tests.test_checkout import SITE
 from apps.payments.tests.test_processing import notify, run_queue, transit  # noqa: F401
 
@@ -129,6 +129,24 @@ class TestGuestPays:
         html = guest.get(SCREEN).content.decode()
         assert "Esperant la transferència" in html and "ES00 0000" in html
         assert Attempt.objects.get().method == Attempt.Method.TRANSFER
+
+    def test_p_83_a_card_left_halfway_continues_in_the_same_order(self, guest):
+        first = pay(guest)
+        html = guest.get(SCREEN + "?tornada=ko").content.decode()
+        assert "Continua el pagament" in html and reverse("payments:guest_pay_card") in html
+        assert pay(guest)["Location"] == first["Location"]
+        assert Attempt.objects.count() == 1 and len(fake._orders) == 1
+
+    def test_p_137_the_receipt_that_waited_opens_with_the_link(self, guest, charge):
+        pay(guest)
+        charges.record_payment(charge, method="transfer", origin="reconciliation", by=SYSTEM)
+        assert guest.get(reverse("payments:guest_receipt"))["Location"] == SCREEN  # encara no
+        notify(Attempt.objects.get(), base.DENIED)
+        run_queue()
+        number = Receipt.objects.get().number
+        assert number in guest.get(reverse("payments:guest_receipt")).content.decode()
+        email = OutgoingEmail.objects.get(template=receipts.PAID_TEMPLATE)
+        assert reverse("payments:guest_receipt") in email.body_text
 
     def test_the_status_fragment_is_the_guest_one(self, guest):
         pay(guest)

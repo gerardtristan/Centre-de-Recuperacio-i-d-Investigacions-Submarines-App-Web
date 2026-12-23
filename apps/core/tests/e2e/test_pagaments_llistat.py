@@ -57,6 +57,27 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
     review("pagaments-filtrats")
 
 
+def test_a_transfer_receipt_waits_for_the_open_card(page, live_server, transactional_db, review):
+    """P-137 (B): la transferència ha arribat amb una targeta en curs; la pantalla diu que el rebut
+    surt sol, i quan la targeta acaba ja no hi és."""
+    person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
+    card = attempt(person, "Quota 2027 (prova)", S.IN_PROGRESS)
+    charges.record_payment(card.charge, method="transfer", origin="reconciliation", by=SYSTEM)
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
+    waiting = page.get_by_role("table", name="1 transferència conciliada sense rebut")
+    expect(waiting).to_contain_text("Quota 2027 (prova)")
+    expect(page.get_by_text("El rebut de la transferència surt sol quan acaba")).to_be_visible()
+    review("transferencia-espera-el-rebut")
+
+    attempts.transition(card, S.FAILED, by=SYSTEM)
+    page.reload()
+    expect(page.get_by_role("heading", name="Llistat de pagaments")).to_be_visible()
+    expect(waiting).to_have_count(0)
+
+
 def test_treasurer_closes_an_attempt_to_review(page, live_server, transactional_db, review):
     """T-M05b-16b i 16c; P0-6b: «Revisa», la pàgina amb l'esperat i el notificat, la nota
     obligatòria, i l'intent «fallit» passa a «Tancats» sense moure diners."""

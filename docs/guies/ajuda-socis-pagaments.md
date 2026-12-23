@@ -11,7 +11,7 @@
    - **Paga per transferència** (si està disponible): la pantalla et dona l'**IBAN del club**, l'**import** i la **referència**, cadascun amb un botó per copiar-lo, o **Copia-ho tot** per copiar-ho tot alhora. Fes la transferència des del teu banc amb la referència al concepte.
 
 **Què vol dir cada estat**
-- **Estem confirmant el pagament:** has tornat de la pàgina de pagament i esperem que el proveïdor ens ho confirmi. No paguis una altra vegada: la pàgina s'actualitza sola.
+- **Estem confirmant el pagament:** has tornat de la pàgina de pagament i esperem que el proveïdor ens ho confirmi. No paguis una altra vegada: la pàgina s'actualitza sola. Si n'has sortit sense acabar, prem **Continua el pagament**: tornes al mateix pagament i no es cobra dues vegades.
 - **Pagat:** el pagament s'ha confirmat. Rebràs un correu amb el número de rebut.
 - **No s'ha completat:** no s'ha cobrat res. Pots tornar-ho a provar.
 - **No s'ha confirmat a temps** (Bizum): no ens ha arribat la confirmació i la quota continua pendent. Si l'acabes de confirmar a l'app del banc, torna a carregar la pàgina abans de pagar de nou.

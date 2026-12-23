@@ -85,6 +85,14 @@ def emails():
     return OutgoingEmail.objects.filter(template=TEMPLATE)
 
 
+def test_under_review_the_same_order_is_not_offered_again(switch_on, member, charge):
+    """P-982 mana sobre la P-83: fins que el tresorer ho decideixi, ningú no hi torna."""
+    attempt = started(member, charge, 31)
+    assert "Continua el pagament" not in member.get(screen(charge)).content.decode()
+    assert pay(member, charge)["Location"] == screen(charge)
+    assert status_of(attempt) == S.IN_PROGRESS and Attempt.objects.count() == 1
+
+
 def test_the_setting_is_off_out_of_the_box():
     assert Setting.objects.get(key=checkout.CARD_REVIEW_ENABLED).initial_value is False
     assert Setting.objects.get(key=checkout.CARD_REVIEW_MINUTES).initial_value == 30

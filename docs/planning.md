@@ -2630,7 +2630,7 @@ No és un model (P-131, [095](decisions/095-respostes-del-propietari-a-les-pregu
 | `refund(payment, amount_cents, idempotency_key)` | — | `ProviderRefund` | Ús: 05b. Bizum [A verificar] |
 | `start_card_setup(person, urls)` | — | URL o `iframe` d'autenticació | Condicional (RN-M05a-10) |
 | `charge_saved_card(charge, saved_card, idempotency_key)` | — | `ProviderOrder` | Condicional; ús: 05b |
-| `capabilities()` | — | `{card, bizum, tokenization, refund_bizum, embedded_field}` | Les pantalles només ofereixen el que el proveïdor declara |
+| `capabilities()` | — | `{card, bizum, tokenization, refund_bizum, embedded_field, resume_order}` | Les pantalles només ofereixen el que el proveïdor declara. `resume_order`: amb la mateixa clau, `create_order` torna l'adreça d'una ordre oberta (decisió 131) [A verificar: P-45] |
 
 **Ofereix**
 | Servei | Sortida | Errors | Qui el fa servir |
@@ -3121,7 +3121,7 @@ App `payments` (la mateixa del 05a).
 | RN-M05b-01 | Mètodes per càrrec: quota → domiciliació, targeta, Bizum, transferència; inscripció i llicència → targeta, Bizum, transferència | 017; RN-69 |
 | RN-M05b-02 | L'import de l'ordre el fixa el servidor a partir del càrrec. El concepte enviat al proveïdor porta el tipus, el període i el número de soci o la referència, mai el nom; l'identificador de client és intern, mai el DNI ni el correu | RNF-T4; `integracio-paylands.md` §2 |
 | RN-M05b-03 | Transicions de l'intent: `created → in_progress → paid / failed / expired / abandoned / to_review`; `created → sent_to_bank → paid / failed`; `failed / expired / abandoned → paid` si una confirmació vàlida arriba tard i el càrrec encara és pendent, o `→ to_review` si el càrrec ja estava pagat (RN-M05b-08) o si un altre intent del mateix càrrec encara pot cobrar (en curs, enviat al banc o `to_review`; [P-392](decisions/pendents.md)); `to_review → paid / failed`, amb el motiu del tresorer; `created → cancelled`; `paid` no torna enrere (les correccions són devolucions o retorns) ([097](decisions/097-respostes-del-propietari-a-les-preguntes-obertes-del-18-11-2026.md), P-82) | Proposta |
-| RN-M05b-04 | Un càrrec té com a molt un intent en curs. Començar-ne un de nou marca l'anterior com a `abandoned` si el proveïdor permet cancel·lar-lo [A verificar]; si no, el nou es bloqueja fins que l'anterior acabi o caduqui | Proposta |
+| RN-M05b-04 | Un càrrec té com a molt un intent en curs. Començar-ne un de nou marca l'anterior com a `abandoned` si el proveïdor permet cancel·lar-lo [A verificar]; si no, el nou es bloqueja fins que l'anterior acabi o caduqui. Una targeta a mitges continua a la mateixa ordre del proveïdor, sense intent ni ordre nous, si el proveïdor ho permet [A verificar: P-45] (decisió 131) | Proposta |
 | RN-M05b-05 | Un càrrec només passa a «pagat» per una notificació verificada del proveïdor, una conciliació confirmada pel tresorer (transferència i remesa) o un registre manual amb motiu i M14 (P-12; 072, Q-037). Mai pel navegador | RN-71 de la 00 |
 | RN-M05b-06 | Notificacions: verificació, desament per identificador únic, resposta immediata, processament a la cua, comprovació d'import, moneda i càrrec, transicions vàlides, registre (arquitectura §4.2). Les crides sortints porten clau d'idempotència | ARQ §4.2; CLAUDE.md |
 | RN-M05b-07 | Bizum: a la pantalla, 15 minuts sense confirmació → «No s'ha confirmat a temps»; la caducitat real la fixa el proveïdor [A verificar: P-45 punt 13] | Annex D; proposta |
@@ -3136,7 +3136,7 @@ App `payments` (la mateixa del 05a).
 | RN-M05b-16 | Qui assumeix la comissió de retorn: el club, a «General / Quotes de socis» (013), mentre la junta no decideixi una altra cosa [A validar: junta] | 013; 017 punt 4 |
 | RN-M05b-17 | Devolució total → càrrec «anul·lat» (RN-67) i rebut anul·lat; devolució parcial → el càrrec continua «pagat» i el rebut porta la devolució anotada. La comissió no es recupera; la suma de devolucions no supera l'import (RN-T11) | RN-67; 013; Q-22 |
 | RN-M05b-18 | Conseqüències d'un retorn al soci: avís al tresorer (`members.on_fee_returned`); l'impagat el marca el tresorer a mà (040). Mentre el càrrec no sigui «pagat», el carnet deixa de ser vàlid per RN-M01-18 [A validar: junta] | 040; M01 |
-| RN-M05b-19 | Rebut immediat en confirmar-se el pagament: número únic `R-AAAA-NNNNNN`, referència, concepte, import, departament, data i mètode. És un rebut, no una factura (P-47) | Annex D |
+| RN-M05b-19 | Rebut immediat en confirmar-se el pagament: número únic `R-AAAA-NNNNNN`, referència, concepte, import, departament, data i mètode. La referència d'una transferència és la del càrrec (RN-T20). Si en conciliar-la hi ha una targeta o un Bizum en curs, el rebut surt quan aquell intent acaba (decisió 131). És un rebut, no una factura (P-47) | Annex D |
 | RN-M05b-20 | Targeta guardada: cobrament sense intervenció del soci només si el proveïdor ho admet; si el proveïdor demana autenticació, el soci rep un enllaç i el càrrec continua pendent [A verificar] | `integracio-paylands.md` §6 |
 | RN-M05b-21 | Cap pagament parcial ni saldo a favor; no es fa servir `PARTIAL_AUTHORIZATION` | QT-05 |
 | RN-M05b-22 | Un càrrec amb un intent en curs o enviat al banc no es pot anul·lar fins que l'intent acabi | Proposta |

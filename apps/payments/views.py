@@ -90,6 +90,13 @@ def _transfer(status):
     }
 
 
+def _resumable(status) -> bool:
+    """P-83 (B): una targeta a mitges es continua a la mateixa ordre, si el proveïdor ho permet."""
+    if status.state != checkout.IN_PROGRESS or status.attempt.method != PaymentAttempt.Method.CARD:
+        return False
+    return _offers("card") and _offers("resume_order")
+
+
 def _urls(charge, attempt, guest):
     """Les adreces de la pantalla: les del soci porten el càrrec o l'intent; les del convidat, cap
     identificador (l'enllaç de la sessió diu quin càrrec és)."""
@@ -116,6 +123,7 @@ def _status_context(charge, guest=False):
         "bizum": _offers("bizum"),
         "transfer_offered": bool(checkout.transfer_iban()),
         "transfer": _transfer(status),
+        "resumable": _resumable(status),
     }
 
 
@@ -132,8 +140,8 @@ def charge_view(request, charge_id):
 def _pay(request, charge, method, actor, back):
     """«Paga amb targeta» o «Paga amb Bizum» (P-M05b-A i B, passos 1 i 2): el navegador va a la
     pàgina del proveïdor. «Paga per transferència» (P-M05b-C): torna a la pantalla (`back`), que
-    mostra les dades per fer-la. Amb un intent en curs no se'n comença cap altre (RN-M05b-04;
-    P-83, opció per defecte): la pantalla explica que s'espera la confirmació."""
+    mostra les dades per fer-la. Amb un intent en curs no se'n comença cap altre (RN-M05b-04):
+    una targeta a mitges continua a la mateixa ordre (P-83) i la resta s'espera."""
     try:
         start = checkout.start_payment(charge, method, actor)
     except attempts.AttemptInProgress:
@@ -196,9 +204,12 @@ def receipt_view(request, attempt_id):
 
 
 def _render_receipt(request, receipt, back, guest=False):
-    charge = receipt.attempt.charge
+    attempt, charge = receipt.attempt, receipt.attempt.charge
+    # RN-M05b-19 i P-138: la d'una transferència és la del càrrec, que no canvia (RN-T20).
+    transfer = attempt.method == PaymentAttempt.Method.TRANSFER
     context = {
         "receipt": receipt,
+        "reference": treasury.transfer_reference(charge) if transfer else attempt.provider_order_id,
         "charge": charge,
         "amount": charges.euros(charge.amount_cents),
         "club_tax_id": settings.CLUB_TAX_ID,
