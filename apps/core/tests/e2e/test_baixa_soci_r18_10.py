@@ -11,8 +11,9 @@ from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities import enrolment, member_cancellation
-from apps.activities.models import Activity, Enrolment
+from apps.activities.models import Activity, Enrolment, RefundProposal
 from apps.activities.tests.helpers import a_member, an_open_outing
+from apps.activities.tests.test_cancellation import pay, provider  # noqa: F401 (provider: autouse)
 from apps.core.models import AuditEntry
 
 from .conftest import login_admin, make_admin
@@ -114,3 +115,27 @@ def test_the_club_answers_the_leave_requests_with_a_reason(
     review("meves-activitats-resposta")
     row.refresh_from_db()
     assert row.status != Enrolment.Status.CANCELLED
+
+
+def test_accepting_a_paid_leave_says_that_no_money_returns_by_itself(
+    page, live_server, transactional_db, review
+):
+    """Una baixa pagada: la pantalla ho diu abans d'acceptar-la i només en queda la proposta de
+    devolució per al tresorer."""
+    outing, account, row = _enrolled("Sortida inventada pagada")
+    pay(row, account)
+    Activity.objects.filter(pk=outing.pk).update(starts_on=timezone.localdate())
+    row = Enrolment.objects.get(pk=row.pk)
+    member_cancellation.request_leave(row, by=account, reason=REASON)
+    login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
+    page.goto(live_server.url + reverse("administration:leave_requests"))
+    expect(page.get_by_text("Pagada", exact=True)).to_be_visible()
+    expect(page.get_by_text("Cap diner no torna sol.")).to_be_visible()
+    expect(page.get_by_text("45,00")).to_have_count(0)  # la Secretaria no veu l'import
+    review("sollicituds-de-baixa-pagada")
+
+    page.get_by_label("Motiu de la resposta").fill("D'acord (inventat).")
+    page.get_by_role("button", name="Accepta la baixa").click()
+    expect(page.get_by_role("status")).to_contain_text("Baixa acceptada")
+    proposal = RefundProposal.objects.get(enrolment=row)
+    assert proposal.status == RefundProposal.Status.PROPOSED and proposal.refund_id is None

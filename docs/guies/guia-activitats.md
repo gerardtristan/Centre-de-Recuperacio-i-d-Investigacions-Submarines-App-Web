@@ -136,7 +136,7 @@ Les sessions de reforç són només d'aquell alumne: l'horari del grup no canvia
 ## 9. Medi ambient
 1. Quan la sortida ja s'ha fet, obre la fitxa de l'activitat i prem «Resultats ambientals».
 2. Apunta els quilos de residus, les espècies observades (una per línia) i les observacions. Prem «Desa els resultats». Es poden corregir.
-3. Per guardar-hi un fitxer, ves a «Adjunts privats», «Afegeix un adjunt» i «Desa l'adjunt».
+3. Per guardar-hi un PDF (un permís, un projecte), ves a «Adjunts privats», «Afegeix un adjunt» i «Desa l'adjunt». Es pot fer també abans de la sortida. Si t'has equivocat de document, prem «Retira…», escriu el motiu i «Retira l'adjunt»: ja no el podrà obrir ningú.
 
 **Per veure-ho tot junt:** «Activitats → Resultats ambientals», per projecte i any. A «Catàleg de cursos», el nom d'un projecte obre la seva pàgina amb el total. Els articles i les memòries van a «Activitats → Documents de recerca» («Desa el document»).
 

@@ -39,6 +39,8 @@ class ActivitiesConfig(AppConfig):
         from . import catalogue
 
         business_settings.register_check(catalogue.TARGET_AGENCY_KEY, catalogue.check_target_agency)
+        # VC-76 (P-1119 B): el servei de mapes d'«Obre al mapa», amb els dos marcadors.
+        business_settings.register_check(catalogue.MAP_SERVICE_KEY, catalogue.check_map_service)
         # P-988 (decisió 117): un text de cancel·lació per tipus; la fila diu el nom del tipus.
         business_settings.register_family(CANCELLATION_TEXT, _kind_name)
 
@@ -55,6 +57,10 @@ class ActivitiesConfig(AppConfig):
         from . import environment_photos
 
         files.register_access_guard(PrivateFile.Kind.ENVIRONMENT_PHOTO, environment_photos.enabled)
+        # ENC-078 (P-1133 C): un adjunt retirat no s'obre.
+        from . import research_documents
+
+        files.register_access_guard(PrivateFile.Kind.RESEARCH_DOCUMENT, research_documents.can_open)
         # ENC-024 (P-1050 B): retirar el consentiment d'imatges retira les fotos amb menors.
         from django.db.models.signals import post_save
 

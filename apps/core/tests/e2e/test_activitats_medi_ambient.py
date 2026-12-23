@@ -88,3 +88,36 @@ def test_a_research_document_is_uploaded_and_the_board_sees_it(
     page.get_by_role("link", name="Torna a «Resultats ambientals»").click()
     expect(page.get_by_role("link", name="Estudi inventat de la posidònia")).to_be_visible()
     review("resultats-ambientals-amb-document")
+
+
+def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason(
+    page, live_server, transactional_db, review, tmp_path
+):
+    """ENC-078 (P-1133 C; RN-M02-68): un permís es puja amb la sortida encara oberta; retirar-lo
+    demana un motiu i el treu de la llista."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = an_outing(
+        manager, title="Neteja inventada del port",
+        outing_type=OutingType.objects.get(name="Medi ambient"),
+        subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
+    )  # fmt: skip
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.OPEN)
+    pdf = tmp_path / "permis.pdf"
+    pdf.write_bytes(b"%PDF-1.7\n%permis inventat\n")
+
+    login_admin(page, live_server.url, manager.login)
+    page.goto(
+        f"{live_server.url}{reverse('administration:activity_environment', args=[outing.pk])}"
+    )
+    page.get_by_label("Títol").fill("Permís inventat de l'ajuntament")
+    page.get_by_label("Document (PDF)").set_input_files(pdf)
+    page.get_by_role("button", name="Desa l'adjunt").click()
+    expect(page.get_by_text("Adjunt desat.")).to_be_visible()
+
+    page.get_by_text("Retira…").click()
+    page.get_by_label("Motiu de la retirada").fill("És el permís de l'any passat (inventat).")
+    review("adjunt-retira")
+    page.get_by_role("button", name="Retira l'adjunt").click()
+    expect(page.get_by_text("Adjunt retirat.")).to_be_visible()
+    expect(page.get_by_text("Encara no hi ha cap adjunt.")).to_be_visible()
+    review("adjunt-retirat")

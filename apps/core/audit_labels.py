@@ -325,6 +325,7 @@ ACTION_LABELS = {
     "activities.reinforcement.proposed": _("Reforç proposat"),
     "activities.reinforcement.rejected": _("Reforç rebutjat"),
     "activities.research_document.uploaded": _("Document de recerca pujat"),
+    "activities.research_document.withdrawn": _("Adjunt d'una sortida retirat"),
     "activities.session.added": _("Sessió afegida"),
     "activities.session.cancelled": _("Sessió cancel·lada"),
     "activities.session.instructor_released": _(
