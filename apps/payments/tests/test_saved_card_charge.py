@@ -24,6 +24,7 @@ from apps.payments.models import (
     PaymentAttempt,
     SavedCardAttempt,
     SavedCardNotice,
+    SavedCardPreNotice,
 )
 from apps.payments.providers import base, fake
 from apps.payments.tests.test_fee_method import active_account
@@ -36,12 +37,39 @@ S = PaymentAttempt.Status
 M = PaymentAttempt.Method
 
 
+def announce(charge, card, *, status="sent", sent_at=None, **values):
+    """Un avís previ (P-302, opció B), ja enviat si no es diu una altra cosa."""
+    sent_at = sent_at or timezone.now() - timedelta(days=5000)
+    email = OutgoingEmail.objects.create(
+        template=checkout.PRENOTICE_TEMPLATE, language="ca", to_address="anna.prova@example.org",
+        subject="Prova", status=status, sent_at=sent_at if status == "sent" else None,
+    )  # fmt: skip
+    values = {
+        "amount_cents": Charge.objects.get(pk=charge.pk).amount_cents,
+        "charge_on": timezone.localdate(sent_at) + timedelta(days=1),
+        **values,
+    }
+    return SavedCardPreNotice.objects.create(charge=charge, card=card, email=email, **values)
+
+
 @pytest.fixture(autouse=True)
 def clean_orders(settings):
+    """El soci ja ha rebut l'avís previ de cada cobrament: què passa sense, a
+    `test_saved_card_prenotice_enc071`."""
     settings.PUBLIC_SITE_URL = "https://socis.example.org"
     settings.SAVED_CARD_AUTO_CHARGE_ENABLED = True
     fake.reset()
-    yield
+    real = checkout._prenotices
+
+    def announced(charge, card):
+        announce(charge, card)
+        return real(charge, card)
+
+    # Un `monkeypatch` a part: algunes proves desfan el seu a mig fer. I d'una funció que cap prova
+    # no substitueix: si no, segons l'ordre en què es desfan, aquesta es quedaria posada.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(checkout, "_prenotices", announced)
+        yield
     fake.reset()
 
 
@@ -684,5 +712,5 @@ class TestExistingNoticesWereSent(CommittedDataTestCase):
         try:
             MigrationExecutor(connection).migrate([("payments", "0017_cobrament_targeta_guardada")])
         finally:
-            self.migrate_back(leaves)  # sense perdre les dades de les migracions
+            MigrationExecutor(connection).migrate(leaves)
         assert SavedCardNotice.objects.get(pk=notice.pk).notified

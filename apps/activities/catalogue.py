@@ -658,6 +658,21 @@ def check_target_agency(value) -> None:
         raise ValidationError(_("Ha de ser el nom d'una agència activa."))
 
 
+MAP_SERVICE_KEY = "activities.map_service_url"  # VC-76 (P-1119 B)
+MAP_MARKERS = ("{latitud}", "{longitud}")
+
+
+def check_map_service(value) -> None:
+    """VC-76 (RN-M02-63): els dos marcadors i cap altre. Que sigui `https:` ho mira el tipus."""
+    rest = value
+    for marker in MAP_MARKERS:
+        rest = rest.replace(marker, "")
+    if any(marker not in value for marker in MAP_MARKERS) or "{" in rest or "}" in rest:
+        raise ValidationError(
+            _("L'adreça ha de portar els marcadors {latitud} i {longitud}, i cap altre.")
+        )
+
+
 LICENCE_CATEGORY_KEY = "activities.included_licence_expense_category"  # VC-60
 HOMOLOGATION_DEPARTMENT_KEY = "activities.homologation_department"  # VC-61
 

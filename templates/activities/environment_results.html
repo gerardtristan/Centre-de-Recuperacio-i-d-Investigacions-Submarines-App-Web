@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. R18-15 (P-1111, RN-M02-68): el formulari té tres blocs (residus, espècies observades i observacions) i hi ha adjunts privats (PDF) de la sortida: es veuen amb AC14, s'obren per la vista de fitxers privats i només es pugen amb edició quan la sortida ja s'ha fet. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». ENC-024 (P-1050 B, decisió 128): si hi surten menors, només AC14 amb edició veu i canvia quines persones hi surten i si tenen el consentiment d'imatges; la junta veu si en falta algun, sense noms; el servidor torna a comprovar AC14, la foto i la persona. #}
+{# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. R18-15 (P-1111, RN-M02-68): el formulari té tres blocs (residus, espècies observades i observacions) i hi ha adjunts privats (PDF) de la sortida: es veuen amb AC14, s'obren per la vista de fitxers privats i es pugen amb edició, també abans de la sortida (ENC-078, P-1133 C); AC14 amb edició en retira un amb motiu, sense esborrar el fitxer. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». ENC-024 (P-1050 B, decisió 128): si hi surten menors, només AC14 amb edició veu i canvia quines persones hi surten i si tenen el consentiment d'imatges; la junta veu si en falta algun, sense noms; el servidor torna a comprovar AC14, la foto i la persona. #}
 {% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script><script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Resultats ambientals" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -49,15 +49,29 @@
     <p class="text-2">{% translate "Documents (PDF) d'aquesta sortida. Són privats: només els veu qui té accés als resultats ambientals, s'obren amb registre i no es publiquen enlloc. Cap dada de salut." %}{% if photos is None %} {% translate "Les fotos de la sortida es pugen a part i només quan la junta ho activa (drets d'imatge)." %}{% endif %}</p>
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Adjunts de la sortida" %}</caption>
-      <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th>{% if can_withdraw %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
       <tbody>
         {% for document in attachments %}
           <tr>
             <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
             <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
+            {% if can_withdraw %}<td class="cel-accions" data-etiqueta="{% translate 'Accions' %}">
+              <div class="accions"><details class="altes-rebuig">
+                <summary class="boto boto-petit">{% translate "Retira…" %}<span class="visualment-amagat"> {{ document.title }}</span></summary>
+                <form class="formulari" method="post" action="{% url 'administration:activity_environment_attachment_withdraw' activity.pk document.pk %}">
+                  {% csrf_token %}
+                  <div class="camp">
+                    <label for="retira-{{ document.pk }}">{% translate "Motiu de la retirada" %}</label>
+                    <textarea id="retira-{{ document.pk }}" name="reason" rows="3" maxlength="300" required aria-describedby="retira-ajuda-{{ document.pk }}"></textarea>
+                    <p class="ajuda" id="retira-ajuda-{{ document.pk }}">{% translate "Ningú no el podrà tornar a obrir. El fitxer es conserva i el motiu queda al registre: no hi escriguis dades personals ni de salut." %}</p>
+                  </div>
+                  <div class="accions"><button class="boto" type="submit">{% translate "Retira l'adjunt" %}<span class="visualment-amagat">: {{ document.title }}</span></button></div>
+                </form>
+              </details></div>
+            </td>{% endif %}
           </tr>
         {% empty %}
-          <tr><td colspan="2">{% translate "Encara no hi ha cap adjunt." %}</td></tr>
+          <tr><td colspan="{% if can_withdraw %}3{% else %}2{% endif %}">{% translate "Encara no hi ha cap adjunt." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -74,8 +88,6 @@
         {% endfor %}
         <div class="accions"><button class="boto" type="submit">{% translate "Desa l'adjunt" %}</button></div>
       </form>
-    {% elif not_yet %}
-      <p class="text-2">{% translate "Els adjunts es pugen quan la sortida ja s'ha fet." %}</p>
     {% endif %}
   </section>
   {% if photos is not None %}

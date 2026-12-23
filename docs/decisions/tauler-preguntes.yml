@@ -228,6 +228,28 @@ opcions:
       Avui no s'ha perdut cap baixa: el correu porta a la pantalla. La C és la bona a la llarga,
       però cal saber què ha de veure aquest rol cada dia, i això ho diu qui fa la feina.
     data: 2026-12-23
+  P-1245:
+    opcions:
+      A: "Qui edita la web els corregeix des de l'app abans de publicar-la."
+      B: "Corregim només l'ortografia als textos de sortida; les dades les posa el club."
+      C: "Traiem les línies buides o amb un zero, i la resta la mira el club."
+      D: "Es queden com són a la web actual."
+    recomanada: A
+    perque: >-
+      Són dades dels cursos que només sap el club (quantes titulacions, quantes classes). Les
+      pàgines són editables i encara no són públiques, i així ningú no s'inventa cap xifra.
+    data: 2026-12-23
+  P-1246:
+    opcions:
+      A: "5 dies abans."
+      B: "3 dies abans."
+      C: "7 dies abans; una quota que va vèncer ahir ja no es cobraria sola."
+      D: "14 dies abans, com la domiciliació; caldria allargar la finestra de cobrament."
+    recomanada: A
+    perque: >-
+      Dona temps de canviar de targeta o de manera de pagar, i encara cap a la finestra de 7 dies
+      en què es cobra una quota vençuda. Es pot canviar des d'«Ajustos» quan es vulgui.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:

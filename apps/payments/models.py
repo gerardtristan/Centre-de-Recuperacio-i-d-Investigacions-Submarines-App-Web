@@ -727,6 +727,26 @@ class SavedCardNotice(models.Model):
         return str(self.charge_id)
 
 
+class SavedCardPreNotice(AppendOnlyModel):
+    """L'avís que diu al soci quin dia, quin import i amb quina targeta es cobrarà la quota (P-302,
+    opció B; RN-M05b-20). Sense l'avís enviat d'aquest mateix cobrament, no es cobra. Si canvia
+    l'import o la targeta, se n'envia un altre: cap fila no es modifica."""
+
+    charge = models.ForeignKey("core.Charge", on_delete=models.PROTECT, related_name="+")
+    card = models.ForeignKey(SavedCard, on_delete=models.PROTECT, related_name="+")
+    amount_cents = models.PositiveIntegerField(_("import (cèntims)"))
+    charge_on = models.DateField(_("dia del cobrament"))
+    email = models.OneToOneField("core.OutgoingEmail", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("avís previ de cobrament amb la targeta")
+        verbose_name_plural = _("avisos previs de cobrament amb la targeta")
+
+    def __str__(self):
+        return str(self.charge_id)
+
+
 class FeePaymentPreference(models.Model):
     """Com vol pagar la quota el soci (RN-M05a-01). Cap fila = «sense resposta».
 

@@ -153,6 +153,17 @@ class TestSigning:
         assert FeePaymentPreference.objects.get(member=member).mandate == second
         assert AuditEntry.objects.filter(action="payments.fee_preference.set").count() == 2
 
+    def test_p_197_choosing_and_signing_is_one_step(self, browser, text, member, account):
+        """Decisió 131: triar «domiciliació» porta a signar, i signar deixa la tria feta."""
+        choose = reverse("payments:fee_method")
+        assert browser.post(choose, {"method": "direct_debit"})["Location"] == URL
+        assert not FeePaymentPreference.objects.exists()
+        sign(browser)
+        assert FeePaymentPreference.objects.get(member=member).method == "direct_debit"
+        assert "Ara pagues la quota per <strong>domiciliació" in (
+            browser.get(choose).content.decode()
+        )
+
     def test_another_holder_is_declared(self, browser, text):
         sign(browser, holder_name="Pere Prova", other_holder="on")
         assert not SepaMandate.objects.get().holder_is_member

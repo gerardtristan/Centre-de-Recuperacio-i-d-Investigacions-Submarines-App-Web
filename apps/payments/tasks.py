@@ -68,6 +68,13 @@ def charge_saved_cards(timestamp: int) -> None:
     checkout.charge_due_saved_cards()
 
 
+# Cada dia al matí: l'avís previ de les quotes que es cobraran amb la targeta guardada (P-302).
+@app.periodic(cron="45 9 * * *")
+@app.task(name="payments.saved_card_prenotices", queue="maintenance")
+def saved_card_prenotices(timestamp: int) -> None:
+    checkout.send_saved_card_prenotices()
+
+
 # Cada dia al matí: les transferències que no han arribat (T-M05b-22c; RN-M05b-09).
 @app.periodic(cron="15 9 * * *")
 @app.task(name="payments.transfer_reminders", queue="maintenance")

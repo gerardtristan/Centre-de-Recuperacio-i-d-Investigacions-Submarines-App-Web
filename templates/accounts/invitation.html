@@ -18,13 +18,13 @@
   {% elif state == "done" %}
     <div>
       <div class="avis avis-ok" role="status">{% translate "Compte creat. Ja pots entrar a l'àrea de socis amb el teu correu i la contrasenya que has triat." %}</div>
-      <div class="accions"><a class="boto boto-principal" href="{% url 'accounts:login' %}">{% translate "Entrar" %}</a></div>
+      <div class="accions"><a class="boto boto-principal" href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Entrar" %}</a></div>
     </div>
   {% else %}
     <div>
       <div class="avis avis-error" role="alert">{% translate "Aquest enllaç no és vàlid o ha caducat." %}</div>
       <p>{% translate "Si l'has rebut del C.R.I.S. i ja no et funciona, demana a la secretaria que te'n torni a enviar un." %}</p>
-      <p class="enllacos"><a href="{% url 'accounts:login' %}">{% translate "Anar a l'entrada" %}</a></p>
+      <p class="enllacos"><a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Anar a l'entrada" %}</a></p>
     </div>
   {% endif %}
 {% endblock %}

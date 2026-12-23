@@ -10,7 +10,7 @@ codi.
 
 Els textos per defecte són els que ja hi havia, PROVISIONALS [A validar: junta i tresorer]. Els
 paràgrafs que canviaven segons el cas són textos diferents (`when`). Els ajustos buits els crea
-`payments/0035`, `payments/0036` i `payments/0037`.
+`payments/0035` a `payments/0038`.
 """
 
 from django.utils.translation import gettext as _
@@ -91,10 +91,27 @@ def _refund_receipt(context) -> str:
 _CONCEPT = Var(gettext_lazy("concepte"), "Quota de soci (exemple)", lambda c: c["concept"])
 _AMOUNT = Var(gettext_lazy("import"), "55,00 €", lambda c: c["amount"])
 _PAY = Var(gettext_lazy("enllaç per pagar"), f"{_SITE}/socis/pagaments/1/", lambda c: c["link"])
+
+
+def _choose_link(context) -> str:
+    """A qui encara no té compte, l'enllaç l'hi fa crear primer (P-198 B): cal dir-l'hi."""
+    if "activation_hours" not in context:
+        return context["link"]
+    return (
+        context["link"]
+        + "\n\n"
+        + _(
+            "Encara no tens compte a la plataforma: aquest enllaç te'l fa crear primer i, quan hi "
+            "entris, podràs triar. Només serveix una vegada i caduca d'aquí a %(hours)s hores."
+        )
+        % {"hours": context["activation_hours"]}
+    )
+
+
 _CHOOSE = Var(
     gettext_lazy("enllaç per triar com es paga la quota"),
     f"{_SITE}/socis/pagaments/metode/",
-    lambda c: c["link"],
+    _choose_link,
 )
 _REFERENCE = Var(gettext_lazy("referència del mandat"), "CRIS000000M01", lambda c: c["reference"])
 _CREDITOR = Var(
@@ -158,6 +175,28 @@ _EMAILS = {
             "referencia": _REFERENCE,
             "creditor": _CREDITOR,
             "compte": _ACCOUNT,
+        },
+    ),
+    "avis-previ-targeta": _email(
+        "avis-previ-targeta",
+        gettext_lazy("Avís abans de cobrar la quota amb la targeta guardada"),
+        gettext_lazy(
+            "El {data} cobrarem la quota amb la teva targeta\n\nHola,\n\n"
+            "El C.R.I.S. cobrarà la quota amb la targeta que tens guardada:\n\n"
+            "Concepte: {concepte}\nImport: {import}\nDia: {data}\n"
+            "Targeta: acabada en {targeta}\n\n"
+            "No cal que facis res. Si vols canviar de targeta o pagar la quota d'una altra "
+            "manera, fes-ho abans d'aquest dia:\n\n{enllac}\n\n"
+            "Si alguna dada no és correcta, respon aquest correu."
+        ),
+        {
+            "data": _COLLECTED_ON,
+            "concepte": _CONCEPT,
+            "import": _AMOUNT,
+            "targeta": Var(
+                gettext_lazy("quatre últimes xifres de la targeta"), "0000", lambda c: c["last4"]
+            ),
+            "enllac": _CHOOSE,
         },
     ),
     "mandat-signat": _email(

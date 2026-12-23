@@ -21,6 +21,7 @@
     <h2 id="recompte-titol">{% blocktranslate count total=status.active %}Com pagarà el soci actiu{% plural %}Com pagaran els {{ total }} socis actius{% endblocktranslate %}</h2>
     <dl class="dades-soci">
       <div><dt>{% translate "Domiciliació" %}</dt><dd>{{ status.direct_debit }}</dd></div>
+      <div><dt>{% translate "Domiciliació sense mandat actiu" %}</dt><dd>{{ status.direct_debit_without_active_mandate }}</dd></div>
       <div><dt>{% translate "Targeta guardada" %}</dt><dd>{{ status.saved_card }}</dd></div>
       <div><dt>{% translate "Pagar cada vegada" %}</dt><dd>{{ status.pay_each_time }}</dd></div>
       <div><dt>{% translate "Sense resposta" %}</dt><dd>{{ status.no_answer }}</dd></div>

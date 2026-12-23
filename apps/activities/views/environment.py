@@ -33,7 +33,7 @@ from apps.members import services as people
 
 from .. import environment, environment_photos, research_documents
 from ..forms import EnvironmentalResultForm
-from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
+from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject, ResearchDocument
 from ..permissions import ENVIRONMENT, MANAGE, can
 from . import see_other
 
@@ -104,7 +104,7 @@ class ReauthoriseForm(forms.Form):
     )
 
 
-class RetirePhotoForm(forms.Form):
+class RetireForm(forms.Form):
     reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
 
 
@@ -160,7 +160,8 @@ def results_view(request, pk):
         "attachments": research_documents.for_activity(activity),
         "activity_link": can(request.user, MANAGE, write=False),  # la fitxa demana AC7
     }
-    if environment.can_record(activity) and can(request.user, ENVIRONMENT):
+    context["can_withdraw"] = can(request.user, ENVIRONMENT)
+    if research_documents.can_attach(activity) and context["can_withdraw"]:
         context["attachment_form"] = AttachmentForm()
     if environment_photos.enabled():
         writer = can(request.user, ENVIRONMENT)
@@ -177,7 +178,7 @@ def results_view(request, pk):
             context["me"] = people.person_choice(request.user.person_id)
         if writer:  # un formulari per fila, amb identificadors propis (revisió T-M02-58)
             for photo in context["photos"]:
-                photo.retire_form = RetirePhotoForm(auto_id=f"retira-{photo.pk}-%s")
+                photo.retire_form = RetireForm(auto_id=f"retira-{photo.pk}-%s")
                 photo.reauthorise_form = ReauthoriseForm(auto_id=f"reautoritza-{photo.pk}-%s")
     return render(request, "activities/environment_results.html", context)
 
@@ -249,6 +250,27 @@ def attachment_upload_view(request, pk):
 
 
 @never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_POST
+def attachment_withdraw_view(request, pk, document_id):
+    """ENC-078 (P-1133 C): retira un adjunt de la sortida, amb motiu. El fitxer no s'esborra."""
+    activity = _environmental(pk)
+    document = get_object_or_404(ResearchDocument, pk=document_id, activity=activity)
+    form = RetireForm(request.POST)
+    try:
+        if not form.is_valid():
+            raise ValidationError(_("Cal el motiu de la retirada, de 300 caràcters com a màxim."))
+        research_documents.withdraw(
+            document, by=request.user, reason=form.cleaned_data["reason"], request=request
+        )
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, _("Adjunt retirat."))
+    return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
 @require_POST
 def author_search_view(request, pk):
     """T-M02-61 (P-880 B, decisió 112): el selector de l'autor, amb AC14 sobre la sortida. Sense
@@ -274,7 +296,7 @@ def photo_retire_view(request, pk, photo_id):
         raise Http404
     activity = _environmental(pk)
     photo = get_object_or_404(EnvironmentalPhoto, pk=photo_id, result__activity=activity)
-    form = RetirePhotoForm(request.POST)
+    form = RetireForm(request.POST)
     try:
         if not form.is_valid():
             raise ValidationError(_("Cal el motiu de la retirada."))

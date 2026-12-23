@@ -48,12 +48,17 @@ def test_the_treasurer_records_an_expense(page, live_server, transactional_db, r
     page.goto(f"{live_server.url}{reverse('administration:expense_new')}")
     page.get_by_label("Proveïdor").select_option(label="Nàutica Inventada SL")
     page.get_by_label("Número de factura").fill("F-2027-1")
-    page.get_by_label("Data de la factura").fill("2027-06-10")
+    page.get_by_label("Data de la factura").fill("2026-06-10")
     page.get_by_label("Categoria").select_option(label="Embarcació")
     page.get_by_label("Descripció").fill("Sortida a les Medes")
     page.get_by_label("Import (€)").fill("250,50")
     page.get_by_label("Departament").select_option(label="General")
     review("despesa-nova")
+    page.get_by_label("Data de la factura").fill("9999-12-31")  # ENC-080: l'any mal escrit
+    page.get_by_role("button", name="Registra la despesa").click()
+    expect(page.get_by_text("La data de la factura no pot ser futura.").first).to_be_visible()
+    review("despesa-nova-data-futura")
+    page.get_by_label("Data de la factura").fill("2026-06-10")
     page.get_by_role("button", name="Registra la despesa").click()
 
     expect(page.get_by_role("heading", name="Despeses sense factura")).to_be_visible()

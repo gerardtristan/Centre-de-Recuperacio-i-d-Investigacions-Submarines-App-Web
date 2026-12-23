@@ -537,6 +537,8 @@ def password_reset_view(request):
 @never_cache
 @require_GET
 def invitation_link_view(request, token):
+    # P-198 B: la invitació de la campanya de mandats porta on ha d'arribar en entrar.
+    request.session[invitations.NEXT_SESSION_KEY] = safe_next(request, request.GET.get("next"))
     return _stash_link(request, invitations.SESSION_KEY, token, "accounts:invitation")
 
 
@@ -552,13 +554,15 @@ def invitation_view(request):
     data = request.POST if request.method == "POST" else None
     result = invitations.accept(token, data, request=request)
     state = "done" if result.done else "ready" if result.form else "invalid"
+    next_url = request.session.get(invitations.NEXT_SESSION_KEY)
     if state != "ready":
         request.session.pop(invitations.SESSION_KEY, None)
+        request.session.pop(invitations.NEXT_SESSION_KEY, None)
     return _same_origin_referrer(
         render(
             request,
             "accounts/invitation.html",
-            {**ENTRY_CHROME, "state": state, "form": result.form},
+            {**ENTRY_CHROME, "state": state, "form": result.form, "next": next_url},
         )
     )
 

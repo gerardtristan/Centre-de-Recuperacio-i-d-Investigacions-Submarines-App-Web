@@ -13,14 +13,16 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.accounts.models import Account
-from apps.core import audit, business_settings, guest_links
-from apps.core.models import Charge, GuestLink, Person
+from apps.core import audit, business_settings, charges, guest_links, mail
+from apps.core.models import Charge, GuestLink, OutgoingEmail, Person
+from apps.members import recipients
 from apps.members.models import Member
 from apps.treasury import services as treasury
 
@@ -32,6 +34,7 @@ from .models import (
     SavedCard,
     SavedCardAttempt,
     SavedCardNotice,
+    SavedCardPreNotice,
 )
 from .providers import enabled_capabilities, get_provider, switch_key
 from .providers.base import OrderUrls, ProviderError
@@ -358,6 +361,10 @@ class AlreadyAttempted(attempts.ChargeNotPayable):
     """La quota ja té un intent amb la targeta guardada (els reintents són de la T-M05b-24)."""
 
 
+class NotAnnounced(attempts.ChargeNotPayable):
+    """El soci no ha rebut l'avís previ d'aquest cobrament, o encara no és el dia que diu."""
+
+
 SAVED_CARD_ACTOR = processing.SAVED_CARD_ACTOR
 AUTHENTICATION = processing.OUTCOMES["authentication"]
 NOT_PENDING = gettext_lazy("La quota ha deixat d'estar pendent abans de cobrar-la.")
@@ -372,6 +379,12 @@ ARREARS, OPEN_FAILED, PENDING_MEMBER = "arrears", "open_failed", "pending_member
 SAVED_CARD_OFF = "saved_card_off"  # P-403 (opció B): el club ha aturat la targeta guardada
 # P-302: dies des del venciment que una quota es cobra fora de sessió (7 [A validar: tresorer]).
 WINDOW = "payments.saved_card_charge_window_days"
+# P-302 (opció B): dies abans del cobrament que surt l'avís previ (5 [A validar: tresorer]).
+PRENOTICE_DAYS = "payments.saved_card_notice_days"
+PRENOTICE_TEMPLATE = "avis-previ-targeta"
+PRENOTICE_QUEUED = "payments.saved_card.prenotice"
+# Enviat abans del dia que diu: un correu que surt tard no avisa de res.
+_ANNOUNCED = Q(email__status=OutgoingEmail.Status.SENT, email__sent_at__date__lt=F("charge_on"))
 
 
 def _expired(card: SavedCard, today) -> bool:
@@ -409,6 +422,13 @@ def _unusable(card: SavedCard | None, charge: Charge, provider, today) -> str | 
     return None
 
 
+def _prenotices(charge: Charge, card: SavedCard):
+    """Els avisos previs d'aquest cobrament: el mateix càrrec, la mateixa targeta i l'import."""
+    return SavedCardPreNotice.objects.filter(
+        charge=charge, card=card, amount_cents=charge.amount_cents
+    )
+
+
 def _open_saved_card_attempt(charge: Charge, card: SavedCard | None, provider, today):
     """Primera transacció, amb el càrrec i la targeta bloquejats: les comprovacions i l'intent «en
     curs» amb l'ordre que tindrà al proveïdor, desat abans de cobrar (la notificació el troba)."""
@@ -427,6 +447,8 @@ def _open_saved_card_attempt(charge: Charge, card: SavedCard | None, provider, t
             raise CardNotUsable(TRANSFER_WAITING)  # si ja l'ha feta, pagaria dues vegades
         if _in_progress(stored):
             raise attempts.AttemptInProgress
+        if not _prenotices(stored, card).filter(_ANNOUNCED, charge_on__lte=today).exists():
+            raise NotAnnounced  # RN-M05b-20: sense avís enviat, no es cobra
         attempt = attempts.create_attempt(stored, SAVED_CARD)
         attempt = attempts.transition(attempt, S.IN_PROGRESS, by=by)
         attempt.provider_code = provider.code
@@ -551,6 +573,70 @@ def due_saved_card_charges(today):
     return [(c, cards[c.annual_fee.member_id]) for c in due]
 
 
+def send_saved_card_prenotices() -> int:
+    """La tasca diària de l'avís previ (P-302, opció B): les quotes que es cobraran d'aquí a
+    `PRENOTICE_DAYS` dies. Amb el cobrament automàtic apagat no avisa de res. Torna quants
+    avisos ha posat a la cua."""
+    if not settings.SAVED_CARD_AUTO_CHARGE_ENABLED or not charges_allowed():
+        return 0
+    today, provider = timezone.localdate(), functools.cache(get_provider)
+    earliest = today + timedelta(days=business_settings.get(PRENOTICE_DAYS))
+    queued = 0
+    for charge, card in due_saved_card_charges(earliest):
+        try:
+            queued += _prenotify(charge, card, provider(), today, earliest)
+        except Exception:
+            logger.exception("No s'ha pogut avisar del cobrament del càrrec %s", charge.pk)
+    return queued
+
+
+def _prenotify(charge: Charge, card: SavedCard | None, provider, today, earliest) -> bool:
+    """Un sol avís per cobrament, amb el càrrec bloquejat. No s'avisa del que aquell dia no es
+    podria cobrar: ho diran, si cal, els avisos de `charge_due_saved_cards`. Si el correu falla o
+    surt tard, l'endemà se n'envia un altre amb un dia nou, mentre hi càpiga a la finestra."""
+    with transaction.atomic():
+        charge = Charge.objects.select_for_update().get(pk=charge.pk)
+        due_on = charge.annual_fee.due_on
+        charge_on = max(due_on, earliest)
+        waiting = Q(email__status__in=["queued", "deferred"], charge_on__gt=today)
+        if (
+            charge.status != Charge.Status.PENDING
+            or charge_on > due_on + timedelta(days=business_settings.get(WINDOW))
+            or _unusable(card, charge, provider, charge_on)
+            or _in_progress(charge)
+            or _prenotices(charge, card).filter(_ANNOUNCED | waiting).exists()
+        ):
+            return False
+        to = recipients.email_for(charge.person)
+        if not to:
+            return False
+        context = {
+            "concept": charge.concept,
+            "amount": charges.euros(charge.amount_cents),
+            "collection_date": charge_on,
+            "last4": card.last4,
+            "link": settings.PUBLIC_SITE_URL + reverse("payments:fee_method"),
+        }
+        email = mail.queue_email(PRENOTICE_TEMPLATE, to=to, person=charge.person, context=context)
+        if email is None:
+            return False
+        SavedCardPreNotice.objects.create(
+            charge=charge,
+            card=card,
+            amount_cents=charge.amount_cents,
+            charge_on=charge_on,
+            email=email,
+        )
+        details = {"charge_on": charge_on.isoformat(), "card": card.pk}
+        audit.record(
+            PRENOTICE_QUEUED,
+            actor=audit.system(SAVED_CARD_ACTOR),
+            target=charge,
+            details=details,
+        )
+    return True
+
+
 def charge_due_saved_cards() -> int:
     """La tasca diària: cobra cada quota de `due_saved_card_charges` i torna quantes ordres ha
     obert. Un error en un càrrec no atura els altres."""
@@ -569,7 +655,7 @@ def charge_due_saved_cards() -> int:
             except CardNotUsable as error:
                 _not_charged(charge, card, error.case)
             except (attempts.ChargeNotPayable, attempts.AttemptInProgress):
-                pass  # ja té un intent, o ja no és pendent
+                pass  # ja té un intent, ja no és pendent o encara no s'ha avisat
         except Exception:
             logger.exception("No s'ha pogut cobrar el càrrec %s amb la targeta guardada", charge.pk)
     return started

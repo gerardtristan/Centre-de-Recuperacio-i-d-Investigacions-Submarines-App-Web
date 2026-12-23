@@ -6,6 +6,7 @@ import datetime
 import re
 
 import pytest
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -231,3 +232,65 @@ class TestCaM0190Accept:
         token = invitations.create(person)
         assert invitations.invalidate(person) == 1
         assert open_link(client, token).context["state"] == "invalid"
+
+
+class TestP198LinkForAnotherEmail:
+    """P-198 B (decisió 131): l'enllaç d'activació dins d'un altre correu del club."""
+
+    AFTER = "/socis/pagaments/metode/"
+
+    def path(self, person, **kwargs):
+        link = invitations.link_for(person, to=EMAIL, after=self.AFTER, **kwargs)
+        return link.removeprefix(settings.PUBLIC_SITE_URL)
+
+    def test_it_creates_the_account_and_then_lands_where_the_email_says(
+        self, client, person, admin_account
+    ):
+        old = invitations.create(person)
+        path = self.path(person, by=admin_account)
+        token = path.split("/")[3]
+        assert invitations.invitation_for_token(old) is None  # una de viva per persona
+        invitation = AccountInvitation.objects.get(invalidated_at__isnull=True)
+        assert invitation.created_by == admin_account
+        assert abs(invitation.expires_at - timezone.now() - invitations.VALIDITY) < (
+            datetime.timedelta(minutes=1)
+        )
+        assert token not in str(list(AuditEntry.objects.values()))
+
+        assert client.get(path)["Location"] == reverse(PAGE)
+        done = submit(client)
+        login = f"{reverse('accounts:login')}?next={self.AFTER}"
+        assert f'href="{login}"' in done.content.decode()
+        entered = client.post(login, {"login": EMAIL, "password": PASSWORD, "next": self.AFTER})
+        assert entered["Location"] == self.AFTER
+
+        again = type(client)()  # un sol ús: la pàgina de sempre, i per entrar també hi arriba
+        again.get(path)
+        page = again.get(reverse(PAGE)).content.decode()
+        assert INVALID in page and f'href="{login}"' in page
+
+    def test_who_cannot_use_it_gets_nothing_and_no_invitation_is_created(self, person, make_person):
+        def none(who, to):
+            return invitations.link_for(who, to=to, after=self.AFTER) == ""
+
+        assert none(person, "representant@example.org")  # Q-012: només al seu correu
+        child = make_person(
+            "Nil", "Soler", contact_email="nil@example.org", birth_date=years_ago(9)
+        )
+        assert none(child, "nil@example.org")
+        assert none(make_person("Ona", "Vidal"), "")
+        shared = make_person("Pol", "Vidal", contact_email="anna@example.org")
+        Account.objects.create_personal(
+            make_person("Altra", "Persona"), "anna@example.org", PASSWORD
+        )
+        assert none(shared, "anna@example.org")
+        account = Account.objects.create_personal(person, EMAIL, PASSWORD)
+        for status in Account.Status.values:  # un compte desactivat no es torna a obrir
+            Account.objects.filter(pk=account.pk).update(status=status)
+            assert none(person, EMAIL)
+        assert not AccountInvitation.objects.exists()
+
+    def test_the_destination_is_always_this_site(self, client, person):
+        token = invitations.create(person)
+        client.get(reverse(LINK, args=[token]) + "?next=https://dolent.example/")
+        assert "dolent" not in submit(client).content.decode()

@@ -29,7 +29,7 @@ L'opció recomanada porta «(recomanada)». Pots canviar d'opció quan vulguis.
 
 **Guardar la targeta:** si tries **Targeta guardada** i encara no en tens cap, vas a **Targeta per a la quota**. Prems **Guarda la targeta** (si fa estona que has entrat, et demana la contrasenya), escrius la targeta a la pàgina segura del proveïdor i t'autentiques amb el teu banc. En tornar, surt «Estem confirmant la targeta»: quan el proveïdor la confirma, hi veus els quatre darrers dígits i la caducitat, i la quota es pagarà amb aquesta targeta. El club no veu ni guarda mai el número ni el codi de seguretat. Si en guardes una de nova, substitueix l'anterior.
 
-**El cobrament amb la targeta guardada:** de moment, el club encara no cobra les quotes amb la targeta guardada: pots guardar-la i triar-la, i et direm quan comenci. Llavors, quan la quota venci, es cobrarà sola amb la targeta guardada i rebràs el rebut per correu. Si el banc de la targeta demana que confirmis el pagament, no es cobra res i reps el correu per pagar-la d'una altra manera. Si no es pot cobrar, reps un correu amb l'enllaç per pagar-la d'una altra manera (targeta, Bizum o transferència).
+**El cobrament amb la targeta guardada:** de moment, el club encara no cobra les quotes amb la targeta guardada: pots guardar-la i triar-la, i et direm quan comenci. Llavors, uns dies abans de cada cobrament rebràs un correu amb l'import, el dia i els quatre darrers dígits de la targeta, i aquell dia la quota es cobrarà sola i rebràs el rebut per correu. Si et dones de baixa del club, la targeta guardada s'esborra sola. Si el banc de la targeta demana que confirmis el pagament, no es cobra res i reps el correu per pagar-la d'una altra manera. Si no es pot cobrar, reps un correu amb l'enllaç per pagar-la d'una altra manera (targeta, Bizum o transferència).
 
 ## 3. El mandat de domiciliació
 **Ara mateix encara no es pot signar el mandat.** Falta que la junta aprovi el text del mandat i l'identificador de creditor del club. Mentrestant, pots pagar la quota amb targeta, Bizum o transferència.
@@ -46,7 +46,7 @@ Si tens un mandat actiu, a **Mandat de domiciliació** prem **Revoca el mandat�
 
 ## 6. El correu «Com vols pagar la quota del C.R.I.S.?»
 Afegit a la T-M05a-21 [A validar: tresorer]. Quan el club obri la campanya de mandats, els socis que encara no han triat com paguen la quota reben aquest correu. El text definitiu l'aprova la junta [A validar: junta].
-1. Obre l'enllaç del correu. Et porta a **Com pago la quota** (si cal, entra abans al teu compte).
+1. Obre l'enllaç del correu. Et porta a **Com pago la quota** (si cal, entra abans al teu compte). Si encara no tens compte, l'enllaç te'l fa crear primer: només serveix una vegada i caduca al cap de 48 hores.
 2. Tria una opció i prem **Continua**, com al [punt 2](#2-triar-com-pagues-la-quota-cada-any). Si tries la domiciliació, signa el mandat ([punt 3](#3-el-mandat-de-domiciliació)).
 3. Ja està. Si no tries res, rebràs algun recordatori. Si no tries mai, quan es generi la quota la podràs pagar amb targeta, Bizum o transferència.
 

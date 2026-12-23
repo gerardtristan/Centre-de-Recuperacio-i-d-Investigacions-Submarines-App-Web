@@ -5,9 +5,12 @@ import threading
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from unittest import mock
 
 import pytest
 from django.apps import apps
+from django.core.management.color import no_style
 from django.db import connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase
@@ -90,29 +93,31 @@ class CommittedDataTestCase(TransactionTestCase):
     de `procrastinate_periodic_defers`, que cap prova no crea. (2) Només s'esborren les files
     noves: una prova que modifiqui una fila de les migracions (per exemple, el comptador de
     números) l'ha de deixar com estava.
+
+    Desfer i refer migracions també torna a crear les files de les migracions, amb claus noves, i
+    la neteja se les enduria (ENC-079). Per això, la primera vegada que la prova en mou alguna, se
+    n'ha guardat abans una còpia, i la neteja comença per tornar-la a posar.
     """
 
     @classmethod
     def _fixture_setup(cls):
         # Es crida abans de cada prova (Django 5.2 el declara mètode de classe).
         cls._tables, cls._start = committed_snapshot()
-        cls._keep = {}
+        cls._copy = {}
+        migrate = MigrationExecutor.migrate
+
+        def copy_and_migrate(executor, *args, **kwargs):
+            cls._copy = cls._copy or copy_rows()
+            return migrate(executor, *args, **kwargs)
+
+        cls._patch = mock.patch.object(MigrationExecutor, "migrate", copy_and_migrate)
+        cls._patch.start()
 
     def _fixture_teardown(self):
-        delete_committed_rows(self._tables, self._start, self._keep)
-
-    def migrate_back(self, targets):
-        """Torna a aplicar les migracions `targets` després de desfer-les. Les files que tornen a
-        crear (rols, matriu de permisos, ajustos) tenen claus noves: la neteja no les esborra, i
-        sí les que la prova ha creat abans o després."""
-        before = _max_ids(self._tables)
-        MigrationExecutor(connection).migrate(targets)
-        after = _max_ids(self._tables)
-        self._keep = {
-            table: (before.get(table, 0), top)
-            for table, top in after.items()
-            if top > before.get(table, 0)
-        }
+        self._patch.stop()
+        if self._copy:
+            restore_rows(self._copy)
+        delete_committed_rows(self._tables, self._start)
 
 
 PRIVATE_FILES = "core_privatefile"
@@ -146,32 +151,72 @@ def committed_snapshot():
     return tables, start
 
 
-def delete_committed_rows(tables, start, keep=None):
-    """Esborra les files noves de cada taula dins d'una sola transacció (vegeu
-    `CommittedDataTestCase`), llevat de les de `keep`, {taula: (des de, fins a)}, que són les
-    que han tornat a crear les migracions (`migrate_back`)."""
+@contextmanager
+def _triggers_off(tables):
+    """Un cursor dins d'una transacció sense els disparadors de l'usuari a `tables`."""
     with transaction.atomic(), connection.cursor() as cursor:
         # Primer es desactiven tots: un ALTER TABLE no es pot fer amb comprovacions de
         # claus foranes pendents a la mateixa taula.
-        for table, _ in tables:
+        for table in tables:
             cursor.execute(f'ALTER TABLE "{table}" DISABLE TRIGGER USER')
         # Les restriccions diferibles que es comproven a l'instant (members/0001) esperen
         # al final: l'ordre dels DELETE no segueix el de les claus foranes.
         cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+        yield cursor
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        for table in tables:
+            cursor.execute(f'ALTER TABLE "{table}" ENABLE TRIGGER USER')
+
+
+def delete_committed_rows(tables, start):
+    """Esborra les files noves de cada taula dins d'una sola transacció (vegeu
+    `CommittedDataTestCase`)."""
+    with _triggers_off([table for table, _ in tables]) as cursor:
         for table, column in tables:
-            low, high = (keep or {}).get(table, (0, 0))
             cursor.execute(
-                f'DELETE FROM "{table}" WHERE "{column}" > %s '  # noqa: S608
-                f'AND NOT ("{column}" > %s AND "{column}" <= %s)',
-                [start[table], low, high],
+                f'DELETE FROM "{table}" WHERE "{column}" > %s',  # noqa: S608
+                [start[table]],
             )
         cursor.execute(
             "DELETE FROM core_privatefile WHERE NOT (id = ANY(%s))", [start[PRIVATE_FILES]]
         )
         cursor.execute("DELETE FROM django_session")
-        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-        for table, _ in tables:
-            cursor.execute(f'ALTER TABLE "{table}" ENABLE TRIGGER USER')
+
+
+def copy_rows():
+    """{(taula, columnes): files} de tota la base. Les columnes hi van pel nom: refer una migració
+    en pot canviar l'ordre. Les migracions del projecte no toquen les taules de la cua."""
+    rows = {}
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT table_name, string_agg(quote_ident(column_name), ', ' ORDER BY column_name) "
+            "FROM information_schema.columns JOIN information_schema.tables "
+            "USING (table_schema, table_name) WHERE table_schema = current_schema() "
+            "AND table_type = 'BASE TABLE' AND is_generated = 'NEVER' "
+            "AND table_name <> 'django_migrations' AND table_name NOT LIKE 'procrastinate%' "
+            "GROUP BY table_name"
+        )
+        for table, columns in cursor.fetchall():
+            with cursor.copy(f'COPY "{table}" ({columns}) TO STDOUT') as copy:
+                rows[table, columns] = b"".join(copy)
+    return rows
+
+
+def restore_rows(rows):
+    """Deixa cada taula amb les files de `copy_rows` i prou."""
+    with _triggers_off([table for table, _ in rows]) as cursor:
+        for table, _ in rows:
+            cursor.execute(f'DELETE FROM "{table}"')  # noqa: S608
+        for (table, columns), data in rows.items():
+            with cursor.copy(f'COPY "{table}" ({columns}) FROM STDIN') as copy:
+                copy.write(data)
+        # Refer una taula en torna a començar el comptador de claus: ha de seguir després d'elles.
+        tables = {table for table, _ in rows}
+        models = [
+            m for m in apps.get_models(include_auto_created=True) if m._meta.db_table in tables
+        ]
+        for sql in connection.ops.sequence_reset_sql(no_style(), models):
+            cursor.execute(sql)
 
 
 def run_together(functions):

@@ -80,14 +80,16 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-068](#enc-068) | PILOT | Important | Conciliació: referències amb qualsevol prefix, línies desfetes, motiu en casar a mà i liquidacions només amb la seva línia | — (P-100 = B, P-113 = C, P-337 = B, P-366 = B) | fet a la #1058 |
 | [ENC-069](#enc-069) | PILOT | Important | Una targeta deixada a mitges i les transferències | — (P-83 = B, P-137 = B, P-138 = C, P-139 = B) | fet a la #1062 |
 | [ENC-070](#enc-070) | PILOT | Important | Notificacions sense intent, devolucions i pagaments anul·lats: que algú se n'assabenti | — (P-378 = B, P-251 = C, P-1087 = A, P-310 = A, P-229 = A i RN-M05b-17) | fet a la #1067 i #1068 |
-| [ENC-071](#enc-071) | PILOT | Important | Targeta guardada: avís abans de cobrar i esborrat el dia de la baixa | — (P-302 = B, P-1224 = A) | en curs |
-| [ENC-072](#enc-072) | PILOT | Important | Mandats: triar i signar en un sol pas, invitació amb activació i estat del mandat al llistat | — (P-197 = B, P-198 = B, P-305 = B) | en curs |
+| [ENC-071](#enc-071) | PILOT | Important | Targeta guardada: avís abans de cobrar i esborrat el dia de la baixa | — (P-302 = B, P-1224 = A) | fet a la #1073 |
+| [ENC-072](#enc-072) | PILOT | Important | Mandats: triar i signar en un sol pas, invitació amb activació i estat del mandat al llistat | — (P-197 = B, P-198 = B, P-305 = B) | fet a la #1074 |
 | [ENC-073](#enc-073) | PILOT | Millora | Un avís quan un esdeveniment intern esgota els reintents | — (P-245 = B) | fet a la #1066 |
 | [ENC-074](#enc-074) | PILOT | Important | Cursos amb sessió, autoritzacions que es poden desfer i cost antic per dates o lloc | — (P-1116 = B, P-1221 = B, P-1231 = B) | fet a la #1059 |
 | [ENC-075](#enc-075) | PILOT | Important | Titulacions declarades: retirar, rebutjar i apagar | — (P-1117 = C) | fet a la #1063 |
 | [ENC-076](#enc-076) | PILOT | Important | Pantalla «Sol·licituds de baixa» d'una activitat | — (P-1136 = C, sense cap devolució automàtica) | fet a la #1069 i #1070 |
 | [ENC-077](#enc-077) | PILOT | Important | La fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració | — (P-1137 = C, P-1118 = B) | fet a la #1071 |
-| [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | en curs |
+| [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | fet a la #1075 |
+| [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | fet a la #1076 |
+| [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | fet a la #1077 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -714,3 +716,19 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** `apps/activities/`.
 - **Criteris d'acceptació:** (1) un PDF es pot pujar abans; (2) es retira amb motiu i queda al registre; (3) l'adreça del mapa es canvia des de l'app i només admet `https:`.
 - **Regla o pregunta:** P-1133 = C, P-1119 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.
+
+<a id="enc-079"></a>
+## ENC-079 · per a PILOT · millora
+
+- **Què cal fer:** que les proves que desfan i refan migracions deixin la base de proves tal com l'han trobada. Tres (agències, ubicació dels llocs i nivells) s'enduien els rols, els permisos i els ajustos, i la passada següent amb `--reuse-db` fallava en altres fitxers.
+- **On:** 00; `conftest.py` (`CommittedDataTestCase`) i les proves de migració de cada mòdul.
+- **Criteris d'acceptació:** (1) l'error, reproduït abans d'arreglar-lo; (2) un sol arreglo, a la peça comuna, que també val per a les proves de migració que vinguin; (3) cap prova saltada ni desactivada.
+- **Regla o pregunta:** cap pregunta. PR `risc:baix`: només proves.
+
+<a id="enc-080"></a>
+## ENC-080 · per a PILOT · important
+
+- **Què cal fer:** una passada de revisió dels lots Q i R. (1) «Per fer ara» del tresorer i de l'administrador no compta les transferències que esperen el rebut: surt sol. (2) Una factura no pot tenir una data futura (s'acceptava l'any 9999). (3) El missatge als inscrits no enllaça ni torna a una fitxa que qui l'envia no pot obrir. (4) Una transferència no paga un càrrec que ja és en una remesa: la remesa es liquida sencera i ja no es podia casar.
+- **On:** 00 (`accounts/work_queue.py`), 09 (`expenses/services.py`), 02 (`views/message.py`) i 04 (`treasury/reconciliation.py`).
+- **Criteris d'acceptació:** cada error, primer amb la prova que el reprodueix; cap migració; el rebut que espera es continua veient a «Pagaments»; la conciliació d'una transferència amb una targeta o un Bizum en curs continua com a la P-137 (B).
+- **Regla o pregunta:** P-137 (B, decisió 131), P-224 i RN-T17. PR `risc:alt`: toca la conciliació.

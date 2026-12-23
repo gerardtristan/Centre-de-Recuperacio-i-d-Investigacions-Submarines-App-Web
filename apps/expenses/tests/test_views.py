@@ -1,8 +1,11 @@
 """Pantalles de les despeses (T-M09-06, part sense fitxer, i T-M09-15; CA-M09-01; MG1 i MG2).
 Només dades inventades."""
 
+import datetime
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.core.models import Department, OutgoingEmail, Role
@@ -28,7 +31,7 @@ def data(**extra):
     return {
         "supplier": Supplier.objects.create(name="Nàutica Inventada SL").pk,
         "invoice_number": "F-2027-1",
-        "invoice_date": "2027-06-10",
+        "invoice_date": "2026-06-10",
         "category": ExpenseCategory.objects.get(name="Embarcació").pk,
         "description": "Sortida a les Medes",
         "amount": "250,50",
@@ -58,6 +61,26 @@ def test_invalid_data_shows_the_errors_and_saves_nothing(as_role):
     )
     assert response.status_code == 200 and not Expense.objects.exists()
     assert "Aquest camp és obligatori." in response.content.decode()
+
+
+def test_enc_080_an_invoice_is_never_dated_in_the_future(as_role):
+    """ENC-080: una data equivocada (l'any 9999) enviava la despesa a un altre període."""
+    client = as_role(R.TREASURER)
+    tomorrow = timezone.localdate() + datetime.timedelta(days=1)
+    for wrong in ("9999-12-31", tomorrow.isoformat()):
+        response = client.post(reverse("administration:expense_new"), data(invoice_date=wrong))
+        assert response.status_code == 200 and not Expense.objects.exists()
+        assert response.context["form"].errors["invoice_date"] == [
+            "La data de la factura no pot ser futura."
+        ]
+    today = timezone.localdate()
+    client.post(reverse("administration:expense_new"), data(invoice_date=today.isoformat()))
+    expense = Expense.objects.get()
+    url = reverse("administration:expense_edit", args=[expense.pk])
+    wrong = data(supplier=expense.supplier_id, invoice_date=tomorrow.isoformat())
+    assert "La data de la factura no pot ser futura." in client.post(url, wrong).content.decode()
+    expense.refresh_from_db()
+    assert expense.invoice_date == today
 
 
 @pytest.mark.parametrize("role", [R.SECRETARY, R.INSTRUCTOR])
