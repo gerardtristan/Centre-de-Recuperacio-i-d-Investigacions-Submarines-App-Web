@@ -238,7 +238,8 @@ class NewsletterForm(forms.Form):
 
 
 class SendForm(forms.Form):
-    # P-1073 A (decisió 130): les alternatives de `website.newsletter_alternatives`, amb quants.
+    # P-1073 A i P-1233 B: les alternatives de `website.newsletter_alternatives` i, marcades, les
+    # antigues que algú encara té, amb quants.
     preferences = forms.MultipleChoiceField(
         label=gettext_lazy("A qui arriba, segons la preferència que ha triat"),
         help_text=gettext_lazy("Entre parèntesis, quantes subscripcions l'han triada. Qui no n'ha "
@@ -253,7 +254,12 @@ class SendForm(forms.Form):
     def __init__(self, *args, counts: dict, **kwargs):
         super().__init__(*args, **kwargs)
         field = self.fields["preferences"]
-        field.choices = [(choice, f"{choice} ({total})") for choice, total in counts.items()]
+        current = newsletter.alternatives()
+        old = _("preferència antiga")
+        field.choices = [
+            (name, f"{name} ({total})" if name in current else f"{name} ({total}) · {old}")
+            for name, total in counts.items()
+        ]
         field.initial = list(counts)
         if not counts:
             del self.fields["preferences"]

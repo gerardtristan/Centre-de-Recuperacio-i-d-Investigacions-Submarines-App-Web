@@ -232,6 +232,23 @@ def send_unsubscribe_link(subscription: NewsletterSubscription) -> None:
     )
 
 
+STOPPED_TEMPLATE = "butlleti-aturat"
+
+
+def notify_stopped(subscription: NewsletterSubscription) -> None:
+    """P-1230 B (decisió 131): algú ha marcat «No vull rebre informació d'activitats» amb aquesta
+    adreça en un formulari públic, i podria no ser qui la fa servir. Només a qui s'hi havia
+    subscrit, i una sola vegada: després ja no hi ha subscripció. L'enllaç és el del formulari del
+    butlletí: no guarda cap adreça de qui ha dit que no, i obrir-lo no subscriu ningú."""
+    if (
+        subscription.status == Status.CONFIRMED
+        and subscription.basis == NewsletterSubscription.Basis.CONSENT
+        and business_settings.get(ENABLED)
+    ):
+        link = settings.PUBLIC_SITE_URL + reverse("website:newsletter")
+        mail.queue_email(STOPPED_TEMPLATE, to=subscription.email, context={"link": link})
+
+
 def forget(subscription: NewsletterSubscription, *, now=None) -> None:
     """La baixa, de la persona o de l'esborrat RGPD (T-M07-15): en queda només la traça (M07-12):
     l'estat, la versió del text, les dates i els esdeveniments; el correu se substitueix."""
@@ -484,26 +501,30 @@ def recipients_count(actor) -> int:
 
 
 def preference_counts(actor) -> dict[str, int]:
-    """P-1073 A: cada alternativa d'ara i quantes subscripcions l'han triada (WP6: mai qui)."""
+    """P-1073 A i P-1233 B: cada alternativa d'ara i, després, les antigues que algú encara té, amb
+    quantes subscripcions les han triades (WP6: mai qui)."""
     _require(actor)
     rows = dict(recipients().values_list("preference").annotate(Count("pk")))
-    return {choice: rows.get(choice, 0) for choice in alternatives()}
+    current = {choice: rows.get(choice, 0) for choice in alternatives()}
+    old = sorted(rows.keys() - current.keys() - {""})  # "": sense preferència, el rep sempre
+    return current | {choice: rows[choice] for choice in old}
 
 
 @transaction.atomic
 def send(newsletter: Newsletter, *, actor, preferences=None, request=None) -> int:
     """Passa a enviat (una sola vegada), deixa un enviament per a cada subscripció confirmada i
-    posa els lots a la cua. Torna quants destinataris té. `preferences` (P-1073 A, decisió 130):
-    les alternatives a qui arriba; sense dir-ne res, totes. Qui no n'ha triat cap, o en té una que
-    ja no és a l'ajust, el rep sempre."""
+    posa els lots a la cua. Torna quants destinataris té. `preferences` (P-1073 A i P-1233 B): les
+    preferències a qui arriba, també les antigues; sense dir-ne res, totes. Qui no n'ha triat cap
+    el rep sempre."""
     _require(actor)
     newsletter = Newsletter.objects.select_for_update().get(pk=newsletter.pk)
     if newsletter.status != Newsletter.Status.DRAFT:
         raise ValidationError(_("Aquest butlletí ja s'ha enviat."))
     newsletter.status, newsletter.sent_by = Newsletter.Status.SENT, actor
     newsletter.sent_at = timezone.now()
-    chosen = alternatives() if preferences is None else preferences
-    excluded = newsletter.excluded_preferences = [a for a in alternatives() if a not in chosen]
+    offered = list(preference_counts(actor))
+    chosen = offered if preferences is None else preferences
+    excluded = newsletter.excluded_preferences = [a for a in offered if a not in chosen]
     newsletter.save(update_fields=["status", "sent_by", "sent_at", "excluded_preferences"])
     deliveries = NewsletterDelivery.objects.bulk_create(
         NewsletterDelivery(newsletter=newsletter, subscription=s)

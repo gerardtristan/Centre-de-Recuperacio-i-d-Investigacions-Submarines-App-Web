@@ -1,5 +1,6 @@
-"""Butlletí (decisió 130; RN-M07-06): qui l'envia tria a quines preferències arriba (P-1073 A) i la
-casella «No vull rebre informació d'activitats» també l'atura (P-1076 A). Només dades inventades."""
+"""Butlletí (decisió 130; RN-M07-06): qui l'envia tria a quines preferències arriba (P-1073 A),
+també a les antigues que algú encara té (P-1233 B, decisió 131), i la casella «No vull rebre
+informació d'activitats» també l'atura (P-1076 A). Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -15,6 +16,7 @@ from apps.website.models import Newsletter, NewsletterDelivery, NewsletterSubscr
 pytestmark = pytest.mark.django_db
 S = NewsletterSubscription.Status
 TRIPS, MONTHLY = "Només les sortides i els cursos", "Un resum al mes"
+OLD = "Una alternativa esborrada"
 
 
 @pytest.fixture
@@ -37,7 +39,7 @@ def four(text):
     subscribed(text, "tot")
     subscribed(text, "sortides", TRIPS)
     subscribed(text, "resum", MONTHLY)
-    subscribed(text, "antiga", "Una alternativa esborrada")
+    subscribed(text, "antiga", OLD)
 
 
 @pytest.fixture
@@ -65,16 +67,23 @@ def url(item, name="edit"):
 def test_every_preference_is_ticked_with_its_count_and_never_an_address(four, president, draft):
     page = main_of(admin_client(president).get(url(draft)).content.decode())
     assert f"{TRIPS} (1)" in page and f"{MONTHLY} (1)" in page
-    assert page.count('name="preferences"') == 2 and page.count(" checked") == 2
-    assert "Una alternativa esborrada" not in page and "@example.org" not in page
+    assert page.count('name="preferences"') == 3 and page.count(" checked") == 3
+    assert f"{OLD} (1) · preferència antiga" in page and page.count("preferència antiga") == 1
+    assert page.index(MONTHLY) < page.index(OLD) and "@example.org" not in page
+
+
+def test_an_old_preference_nobody_has_any_more_is_not_shown(four, president, draft):
+    clients.object_to("antiga@example.org")
+    assert OLD not in admin_client(president).get(url(draft)).content.decode()
 
 
 @pytest.mark.parametrize(
     ("ticked", "expected"),
     [
-        ([TRIPS, MONTHLY], {"tot", "sortides", "resum", "antiga"}),
-        ([TRIPS], {"tot", "sortides", "antiga"}),
-        ([], {"tot", "antiga"}),  # qui no n'ha triat cap el rep sempre
+        ([TRIPS, MONTHLY, OLD], {"tot", "sortides", "resum", "antiga"}),
+        ([TRIPS, MONTHLY], {"tot", "sortides", "resum"}),
+        ([TRIPS, OLD], {"tot", "sortides", "antiga"}),
+        ([], {"tot"}),  # qui no n'ha triat cap el rep sempre
     ],
 )
 def test_it_only_reaches_the_ticked_preferences(four, president, draft, ticked, expected):
@@ -82,7 +91,7 @@ def test_it_only_reaches_the_ticked_preferences(four, president, draft, ticked, 
     client.post(url(draft, "send"), {"confirm": "on", "preferences": ticked})
     assert got_it() == expected
     draft.refresh_from_db()
-    left_out = [name for name in (TRIPS, MONTHLY) if name not in ticked]
+    left_out = [name for name in (TRIPS, MONTHLY, OLD) if name not in ticked]
     assert draft.status == Newsletter.Status.SENT and draft.excluded_preferences == left_out
     details = AuditEntry.objects.get(action=newsletter.ACTION_SENT).details
     assert details.get("excluded_preferences", []) == left_out
@@ -97,7 +106,7 @@ def test_a_missing_confirmation_keeps_the_ticks(four, president, draft):
 
 
 def test_an_unknown_preference_sends_nothing(four, president, draft):
-    data = {"confirm": "on", "preferences": ["Una alternativa esborrada"]}
+    data = {"confirm": "on", "preferences": ["Una que no ha tingut mai ningú"]}
     assert admin_client(president).post(url(draft, "send"), data).status_code == 200
     draft.refresh_from_db()
     assert draft.status == Newsletter.Status.DRAFT and not NewsletterDelivery.objects.exists()
@@ -113,12 +122,27 @@ def test_a_choice_that_reaches_nobody_is_not_sent(text, president, draft):
     assert draft.status == Newsletter.Status.DRAFT and draft.excluded_preferences == []
 
 
-def test_without_alternatives_there_is_nothing_to_tick(four, president, draft):
+def test_without_any_preference_there_is_nothing_to_tick(text, president, draft):
     Setting.objects.filter(key=newsletter.ALTERNATIVES).update(initial_value="")
+    subscribed(text, "tot")
     client = admin_client(president)
     assert 'name="preferences"' not in client.get(url(draft)).content.decode()
     client.post(url(draft, "send"), {"confirm": "on"})
-    assert len(got_it()) == 4
+    assert got_it() == {"tot"}
+
+
+def test_when_every_preference_is_removed_the_old_ones_can_still_be_left_out(
+    four, president, draft
+):
+    Setting.objects.filter(key=newsletter.ALTERNATIVES).update(initial_value="")
+    client = admin_client(president)
+    assert client.get(url(draft)).content.decode().count("preferència antiga") == 3
+    client.post(url(draft, "send"), {"confirm": "on", "preferences": [MONTHLY]})
+    assert got_it() == {"tot", "resum"}
+
+
+def test_a_send_that_does_not_say_reaches_everyone(four, president, draft):
+    assert newsletter.send(draft, actor=president) == 4
 
 
 # --- P-1076 A: la casella atura el butlletí -----------------------------------------------------

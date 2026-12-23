@@ -104,6 +104,7 @@ TEMPLATE_PRIORITIES = {
     "resposta-contacte": _Priority.CONFIRMATION,  # P-M07-D, al visitant (T-M07-13b)
     "confirmacio-butlleti": _Priority.CONFIRMATION,  # P-M07-E, CA-M07-06 (T-M07-13b)
     "enllac-baixa-butlleti": _Priority.CONFIRMATION,  # enllaç de baixa demanat (T-M07-33)
+    "butlleti-aturat": _Priority.CONFIRMATION,  # la casella en un formulari públic (P-1230 B)
     # T-M07-35 (108, C.4): per fer-se soci, no transaccionals: surten com el butlletí.
     "benvinguda-compte": _Priority.NEWSLETTER,
     "seguiment-fer-se-soci": _Priority.NEWSLETTER,
