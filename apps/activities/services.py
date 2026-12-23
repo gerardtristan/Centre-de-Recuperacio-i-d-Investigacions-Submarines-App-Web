@@ -398,9 +398,11 @@ def update_activity(
     activity, *, by, today=None, request=None, required_specialities=None, **fields
 ) -> list[str]:
     """Canvia dades d'una activitat que encara no s'ha fet ni cancel·lat. Torna els camps que han
-    canviat; el registre en guarda el valor anterior."""
+    canviat; el registre en guarda el valor anterior. Si canvien les dates, deixa a
+    `activity.date_notices` els avisos dels altres mòduls (`extensions.follow_dates`)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(fields, EDITABLE_FIELDS[activity.kind])
+    activity.date_notices = []
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
         raise ValidationError(
@@ -487,6 +489,8 @@ def update_activity(
             new=wanted,
             request=request,
         )
+    if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
+        activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
     if moved or "meeting_point" in changes:
         notifications.notify_activity_change(locked)  # RN-M02-18, L-M02-04
     return sorted(changes)

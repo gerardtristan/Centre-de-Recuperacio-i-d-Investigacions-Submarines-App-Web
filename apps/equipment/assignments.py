@@ -12,6 +12,11 @@ CA-M03-02, 03, 04 i 06; MT6).
   Sense centre, el que proposa el lloc (`places.proposed_centre_for`, RN-M03-24; CA-M03-23).
   Un **lloguer puntual** porta el cost que ha cobrat el centre, escrit a mà (MT6b; CA-M03-20).
 - **Propi** (`assign_own`): cost 0.
+- **En canviar les dates** de l'activitat o de la sessió (`follow_dates`, ENC-095), les peces del
+  club previstes passen als dies nous, dins la mateixa transacció. Si la peça ja és ocupada, el
+  canvi tira endavant i l'assignació es queda sense dies: surt marcada (`blocked`) i no es pot
+  lliurar fins que es torna a assignar. El material llogat, el propi, el que ja s'ha lliurat i el
+  càrrec al participant no canvien sols.
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
@@ -20,14 +25,18 @@ participant (RN-M03-11, T-M03-11) el crea `rental_charges.charge_for`, només am
 encès.
 """
 
+import datetime
+
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.backends.postgresql.psycopg_any import DateRange
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
-from apps.activities.models import Enrolment
+from apps.activities import enrolment as enrolments
+from apps.activities.models import Enrolment, Session
 from apps.core import audit
 
 from . import rental_charges
@@ -41,7 +50,10 @@ from .places import proposed_centre_for
 ASSIGN = "equipment.assignments.manage"  # MT6
 ADHOC = "equipment.rentals.adhoc"  # MT6b
 ASSIGNED = "equipment.assignment_created"
+DAYS_CHANGED = "equipment.assignment_days_changed"
 ORIGIN = EquipmentAssignment.Origin
+NO_DAYS = DateRange(empty=True)  # prevista, però la peça és en una altra activitat (ENC-095)
+ONE_DAY = datetime.timedelta(days=1)
 
 
 def days_of(activity, session=None) -> tuple:
@@ -54,7 +66,7 @@ def days_of(activity, session=None) -> tuple:
 
 def period_of(activity, session=None) -> DateRange:
     first, last = days_of(activity, session)
-    return DateRange(first, last, "[]")
+    return DateRange(first, last + ONE_DAY)  # com el torna la base de dades: es poden comparar
 
 
 def busy(period):
@@ -66,10 +78,13 @@ def busy(period):
 
 def blocked(row, today) -> str:
     """Per què la peça d'una assignació viva no es pot fer servir (RN-M03-03; CA-M03-12); buit, si
-    es pot. Acabada l'activitat, també buit: un lliurament que ja es va fer es pot apuntar tard.
+    es pot. Acabada l'activitat, també buit: un lliurament que ja es va fer es pot apuntar tard;
+    no, si aquells dies la peça era en una altra activitat (RN-M03-02; ENC-095).
     L'últim dia és el d'ara de l'activitat o de la sessió, encara que n'hagin canviat les dates."""
     if row.item is None or row.status not in EquipmentAssignment.LIVE:
         return ""
+    if row.period.isempty:
+        return str(_("la peça és en una altra activitat aquells dies"))
     last = days_of(row.activity, row.session)[1]
     return unusable(row.item, last) if last >= today else ""
 
@@ -98,9 +113,13 @@ def available_items(activity, equipment_type, *, size="", litres=None, session=N
 
 
 def _confirmed(enrolment, by, session, code=ASSIGN):
-    activity = enrolment.activity
-    require(by, code, session or activity)
+    require(by, code, session or enrolment.activity)
+    # Els dies són els d'ara: qui canvia les dates bloqueja les mateixes files i en aquest ordre.
+    if session is not None:
+        session.refresh_from_db(from_queryset=Session.objects.select_for_update())
+    activity = enrolments.lock(enrolment.activity)
     enrolment = Enrolment.objects.select_for_update().get(pk=enrolment.pk)
+    enrolment.activity = activity
     if enrolment.status != Enrolment.Status.CONFIRMED:
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))
     if session is not None and session.activity_id != activity.pk:
@@ -129,17 +148,68 @@ def _create(enrolment, *, by, session, details=None, **fields) -> EquipmentAssig
     return assignment
 
 
+def _club_cost(equipment_type, activity, session=None) -> int:
+    """RN-M03-08: els dies de l'assignació × el cost d'ús vigent el primer dia."""
+    first, last = days_of(activity, session)
+    return ((last - first).days + 1) * usage_cost_on(equipment_type, first)
+
+
+def _logged(period) -> str:
+    return "" if period.isempty else f"{period.lower}/{period.upper - ONE_DAY}"
+
+
+@transaction.atomic
+def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
+    """RN-M03-02 (ENC-095): les peces del club previstes d'una activitat, o d'una sessió, passen
+    als dies d'ara, amb el cost recalculat. Es registra al 02 (`register_date_follower`), que hi
+    crida amb l'activitat ja bloquejada. Torna l'avís de quantes cal tornar a assignar."""
+    period, today, stuck = period_of(activity, session), timezone.localdate(), 0
+    planned = EquipmentAssignment.objects.filter(
+        activity=activity, session=session, item__isnull=False,
+        status=EquipmentAssignment.Status.PLANNED,
+    )  # fmt: skip
+    # Primer les peces, per ordre, i després les assignacions: ningú més no les pot assignar.
+    for pk in sorted(set(planned.values_list("item", flat=True))):
+        lock_item(pk)
+    for row in planned.select_for_update(of=("self",)).select_related("item__type").order_by("pk"):
+        row.activity, row.session = activity, session
+        if row.period != period:
+            old = {"period": _logged(row.period), "cost_cents": row.cost_cents}
+            if busy(period).filter(item=row.item).exclude(pk=row.pk).exists():
+                row.period = NO_DAYS
+            else:
+                row.period = period
+                row.cost_cents = _club_cost(row.item.type, activity, session)
+            row.save(update_fields=["period", "cost_cents"])
+            new = {"period": _logged(row.period), "cost_cents": row.cost_cents}
+            audit.record_changes(
+                DAYS_CHANGED, actor=by, target=row, request=request,
+                changes={name: (old[name], new[name]) for name in old},
+            )  # fmt: skip
+        stuck += bool(blocked(row, today))
+    if not stuck:
+        return []
+    return [
+        ngettext(
+            "Cal tornar a assignar %(count)s peça del club: amb les dates noves no es pot lliurar.",
+            "Cal tornar a assignar %(count)s peces del club: amb les dates noves no es poden "
+            "lliurar.",
+            stuck,
+        )
+        % {"count": stuck}
+    ]
+
+
 @transaction.atomic
 def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssignment:
     enrolment = _confirmed(enrolment, by, session)
     item = lock_item(item.pk)
-    first, last = days_of(enrolment.activity, session)
-    if why := unusable(item, last):
+    if why := unusable(item, days_of(enrolment.activity, session)[1]):
         raise ValidationError(_("No es pot assignar: %(why)s.") % {"why": why})
-    cost = ((last - first).days + 1) * usage_cost_on(item.type, first)
     return _create(
         enrolment, by=by, session=session, equipment_type=item.type, origin=ORIGIN.CLUB, item=item,
-        cost_cents=cost, participant_price_cents=0, note=note,
+        cost_cents=_club_cost(item.type, enrolment.activity, session), participant_price_cents=0,
+        note=note,
     )  # fmt: skip
 
 

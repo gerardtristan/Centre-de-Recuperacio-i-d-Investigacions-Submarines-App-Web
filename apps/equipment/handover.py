@@ -3,9 +3,9 @@ RN-M03-12; HU-M03-11; MT6 i MT10).
 
 - Transicions (RN-M03-12): `planned → delivered → returned`; `planned → not_used / cancelled`;
   `delivered → not_used` (no s'ha fet servir). Cada canvi queda al registre amb l'estat anterior.
-- Una peça de baixa, en revisió o amb la revisió vençuda abans de l'últim dia no es lliura, i
-  l'assignació surt marcada on el responsable la veu (`assignments.blocked`; CA-M03-12,
-  RN-M03-03).
+- Una peça de baixa, en revisió, amb la revisió vençuda abans de l'últim dia o que aquells dies és
+  en una altra activitat (ENC-095) no es lliura, i l'assignació surt marcada on el responsable la
+  veu (`assignments.blocked`; CA-M03-12, RN-M03-02 i 03).
 - En retornar una peça del club, torna a estar disponible o passa a revisió (no es pot assignar).
 - `mark_not_used` és la quantitat real (MT10): una assignació que no s'ha fet servir no compta al
   cost (RN-M03-09) ni al registre de la persona.
@@ -43,7 +43,10 @@ USED = (S.DELIVERED, S.RETURNED)
 def _move(assignment, to, *, by, code, reason="", **fields) -> EquipmentAssignment:
     require(by, code, assignment.session or assignment.activity)
     with transaction.atomic():
+        # La peça abans que l'assignació, com qui assigna: si no, s'esperarien l'un a l'altre.
+        item = inventory.lock_item(assignment.item_id) if assignment.item_id else None
         row = EquipmentAssignment.objects.select_for_update().get(pk=assignment.pk)
+        row.item = item
         if to not in TRANSITIONS.get(row.status, ()):
             raise ValidationError(_("Aquest canvi d'estat de l'assignació no és permès."))
         old, row.status = row.status, to
@@ -60,10 +63,8 @@ def _move(assignment, to, *, by, code, reason="", **fields) -> EquipmentAssignme
 def deliver(assignment, *, by, now=None) -> EquipmentAssignment:
     now = now or timezone.now()
     row = _move(assignment, S.DELIVERED, by=by, code=ASSIGN, delivered_at=now)
-    if row.item_id:
-        row.item = inventory.lock_item(row.item_id)  # una baixa alhora s'espera
-        if why := blocked(row, timezone.localdate(now)):
-            raise ValidationError(_("No es pot lliurar: %(why)s.") % {"why": why})
+    if why := blocked(row, timezone.localdate(now)):
+        raise ValidationError(_("No es pot lliurar: %(why)s.") % {"why": why})
     return row
 
 
@@ -76,8 +77,7 @@ def give_back(assignment, *, by, to_review=False, note="", now=None) -> Equipmen
             returned_at=now or timezone.now(),
         )  # fmt: skip
         if row.item_id and to_review:
-            item = EquipmentItem.objects.select_for_update().get(pk=row.item_id)
-            inventory._set_status(item, EquipmentItem.Status.IN_REVIEW, by=by, reason=note)
+            inventory._set_status(row.item, EquipmentItem.Status.IN_REVIEW, by=by, reason=note)
     return row
 
 

@@ -98,6 +98,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-086](#enc-086) | PILOT | Important | Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura | — (CA-M03-12, RN-M03-03) | en curs |
 | [ENC-090](#enc-090) | PILOT | Millora | Detalls de criteris: el punt de la checklist per obrir inscripcions, l'intent rebutjat als ajuts al registre i tres textos que no deien la veritat | — (CA-M02-36, CA-M09A-13) | en curs |
 | [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | en curs |
+| [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -804,3 +805,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05b (`payments/attempts.py`, `uncollectable`, la regla única; `remittances.py` i `checkout.py`), 04 (`treasury/reconciliation.py`) i 00 (`core/mail.py`, `withdraw`).
 - **Criteris d'acceptació:** (1 i 2) la previsualització diu el motiu, crear la remesa no l'agafa, i torna a entrar-hi quan es decideix que no estava pagada; la targeta guardada tampoc no avisa ni cobra; (3) mai pagada i en una remesa alhora, provat amb dues connexions; (4) la remesa s'anul·la i la transferència es confirma; (5) cap correu mentre un altre cobrament és en curs; (6) l'avís no surt, no s'esborra i queda amb el motiu; un que ja ha sortit no canvia.
 - **Regla o pregunta:** [P-392](../decisions/pendents.md), [RN-M05b-04, RN-M05b-10](../planning.md#M05b-7-regles), RN-M05b-31 i [L-M05b-04](../planning.md#M05b-9-criteris). Cap canvi de regla: el soci que paga des de la pantalla continua com diu la P-982. Migració `payments/0039` (una columna buida). PR `risc:alt` (pagaments i migració).
+
+<a id="enc-095"></a>
+## ENC-095 · per a PILOT · important
+
+- **Què cal fer:** en canviar les dates d'una activitat o el dia d'una sessió, les peces del club ja assignades conservaven els dies vells: quedaven ocupades quan no calia i lliures quan es feien servir. Ara les previstes passen als dies nous, amb el cost d'ús recalculat. Si la peça ja és en una altra activitat, el canvi es fa igual, l'assignació surt marcada i no es pot lliurar fins que es torna a assignar. Qui canvia les dates veu quantes peces cal tornar a assignar. I si una peça es lliura mentre es cancel·la l'activitat, la cancel·lació ja no esborra el lliurament.
+- **On:** 03 (`equipment/assignments.py`, `follow_dates`; `closing.py`; `handover.py`) i 02 (`activities/extensions.py`, `register_date_follower`; `services.py`, `sessions.py`).
+- **Criteris d'acceptació:** (1) la peça queda lliure els dies vells i ocupada els nous; (2) una classe de reforç segueix la seva sessió, no l'activitat; (3) el que ja s'ha lliurat o tancat, el material llogat, el propi i el càrrec al participant no canvien; (4) amb la peça ocupada, cap error 500, provat amb dues peticions alhora; (5) el missatge no porta cap dada personal; (6) una peça lliurada just abans de cancel·lar l'activitat surt per retornar.
+- **Regla o pregunta:** [RN-M03-02, RN-M03-08, RN-M03-19 i RN-M03-20](../planning.md#M03-7-regles). Cap canvi de regla ni migració. PR `risc:mitja`.
