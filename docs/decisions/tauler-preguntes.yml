@@ -744,16 +744,6 @@ opcions:
       el club cobra presencialment d'alguna altra manera (TPV), que avui no consta.
     data: 2026-11-17
 
-  P-333:
-    opcions:
-      A: "Com la 045 per a les transferències, amb M14 i motiu: el càrrec torna a pendent, el pagament queda anul·lat, l'ingrés té el seu contramoviment i el rebut queda anul·lat, tot o res."
-      B: "Només com una devolució feta pel club: el càrrec passa a anul·lat i surt una sortida del mateix compte; el soci no torna a deure res."
-      C: No es corregeix a la plataforma; el Tresorer ho resol amb un altre moviment i una nota.
-    recomanada: A
-    perque: >-
-      Un error de registre no és una devolució: el soci continua devent la quota. La 045 ja resol el mateix cas
-      per a les transferències i es pot reutilitzar sense cap regla nova de diners.
-    data: 2026-11-17
   P-334:
     opcions:
       A: La quota no es toca; queda al registre i el pas s'aplica a la renovació següent.
@@ -877,17 +867,6 @@ opcions:
     perque: >-
       Fa servir el mateix patró que els intents (nota, registre, «Tancats») i deixa la llista oberta
       buida quan tot està revisat. C amaga casos sense que ningú els hagi mirat. Mentrestant val la A.
-    data: 2026-11-18
-
-  P-383:
-    opcions:
-      A: "Editables els correus sense enllaç d'entrada ni dades obligatòries (com s'ha construït); la resta, al codi."
-      B: "Com A i, a més, els de pagaments, amb les variables obligatòries (l'enllaç, l'import, la referència) que el text no pot treure."
-      C: "Tots, també els de compte i seguretat."
-    recomanada: A
-    perque: >-
-      Un text editat que treu l'enllaç o una dada que el banc exigeix deixa la persona sense poder pagar o
-      el club sense complir; B és possible però demana una regla nova per variable.
     data: 2026-11-18
 
   P-385:
@@ -1233,6 +1212,17 @@ opcions:
       llicència de la FIDO no cobreix clarament un botó d'entrada. Si la FIDO hi diu que sí, B és
       canviar un fitxer.
     data: 2026-12-06
+  P-1087:
+    opcions:
+      A: "La inscripció o la llicència no canvien soles, i qui les porta rep un avís: «El pagament s'ha anul·lat i el càrrec torna a estar pendent»."
+      B: "La inscripció torna a «pendent de pagament», amb el seu termini, i la llicència torna a l'estat d'abans de pagar. També s'avisa."
+      C: "Res més que ara: el càrrec torna a pendent i ningú rep cap avís."
+      D: "Una altra opció."
+    recomanada: A
+    perque: >-
+      Ningú no perd la plaça per un error de registre, i qui porta l'activitat o la llicència ho sap i pot decidir. És el mateix que ja es fa amb les quotes.
+    data: 2026-12-23
+
 noves:
   P-444:
     opcions:
@@ -1793,26 +1783,6 @@ noves:
     perque: >-
       El servei de mapes no és una regla de negoci però és un valor que pot canviar; fer-lo un ajust evita tocar codi. A la web pública no es posa fins que es decideixi quins llocs es mostren (RN-M07-09).
     data: 2026-12-18
-  P-1130:
-    opcions:
-      A: "Com ara: la demo surt sense fotos; qui vulgui les fotos encén l'interruptor des d'Ajustos."
-      B: "A la demo i al staging també s'encén l'interruptor d'imatges, només amb les fotos de `static/img/web/cris1954/` (decisió 107)."
-      C: "Cap foto a la demo fins que hi hagi imatges inventades."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      L'interruptor d'imatges és el que garanteix autor, permís d'ús i consentiment; encendre'l a la demo amaga com es veurà la web real sense aquell control. Es pot encendre a mà quan faci falta.
-    data: 2026-12-19
-  P-1131:
-    opcions:
-      A: "Es queden: avisen que la dada (adreça, telèfon) és pendent de validar."
-      B: "Es treuen del text que es veu i es deixen en un comentari o en aquest tauler."
-      C: "Es treuen i, abans de publicar a producció, la secretaria valida cada dada."
-      D: "Una altra opció."
-    recomanada: C
-    perque: >-
-      Una referència interna de la plataforma no ha de sortir a una pàgina pública; la validació de l'adreça i el telèfon es fa un cop abans de producció.
-    data: 2026-12-19
   P-1132:
     opcions:
       A: "Com ara: publicades a la demo i al staging amb el text actual."
@@ -1904,177 +1874,3 @@ noves:
       El recàrrec ja és una dada amb versions (VC-45) i no es pot cobrar res sense el preu de la federació; un ajust a part
       repetiria el mateix valor en dos llocs. C és bona quan arribin els imports, però no abans.
     data: 2026-12-20
-  P-1070:
-    opcions:
-      A: "Un avís a la safata de qui té donat aquell consentiment i té compte personal; cap correu (el que hi ha construït)."
-      B: "Com A, i un correu a qui no té compte (o al representant, si és un menor de 14 anys)."
-      C: "Un avís a la safata de tothom qui té compte personal, també de qui no va donar aquell consentiment."
-      D: "Cap avís: el text nou es veu al perfil i prou."
-    recomanada: A
-    perque: >-
-      L'avís arriba a qui el text afecta, no torna a demanar cap consentiment i no envia centenars de correus de cop.
-      Si la persona delegada de protecció vol que ho sàpiga tothom, B hi afegeix un correu, que cal redactar.
-    data: 2026-12-22
-  P-1071:
-    opcions:
-      A: "Només els comptes d'administració amb rol de tresorer o de junta, a la safata i, si en tenen, al correu (el que hi ha construït)."
-      B: "Com A, i cada persona de la junta té un compte d'administració amb el rol de junta, encara que només miri."
-      C: "Una llista d'adreces de correu a «Ajustos», que reben l'avís encara que no tinguin compte."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      B no demana cap canvi de codi i l'avís només el veu qui ja pot veure els ajustos. C enviaria valors de diners a
-      adreces que la plataforma no sap de qui són, i ja es va descartar (S-AJ-02).
-    data: 2026-12-22
-  P-1072:
-    opcions:
-      A: "Res: el cost previst queda com es va calcular en crear l'activitat, i qui el pot editar el corregeix a mà (el que hi ha construït)."
-      B: "Es torna a calcular sol cada vegada que canvia la llista, si ningú no l'ha canviat a mà. Queda al registre."
-      C: "Com A, i la fitxa de l'activitat avisa que el material ha canviat i porta un botó per tornar-lo a calcular."
-      D: "Una altra opció."
-    recomanada: C
-    perque: >-
-      El previst entra al marge: B el canviaria sense que ningú ho decidís. C ho deixa a qui ja el pot editar i evita
-      que quedi vell sense que ningú ho sàpiga.
-    data: 2026-12-22
-  P-1073:
-    opcions:
-      A: "Qui escriu el butlletí marca, abans d'enviar-lo, a quines preferències arriba. Qui no n'ha triat cap el rep sempre."
-      B: "La plataforma ho aplica sola: «només sortides» rep els butlletins d'activitats, i «un resum al mes», com a màxim un cada mes."
-      C: "Es treuen les alternatives de la pàgina de baixa fins que el club les necessiti: o reps el butlletí o te'n dones de baixa."
-      D: "Es deixa com ara: la preferència s'apunta i surt al fitxer de subscriptors, però tothom rep tots els butlletins."
-    recomanada: A
-    perque: >-
-      La llista d'alternatives és un text que el club pot canviar, i la plataforma no pot saber què vol dir cada una:
-      A respecta el que la persona ha triat amb qualsevol llista. Amb D, la pàgina promet una cosa que no es fa.
-    data: 2026-12-22
-  P-1074:
-    opcions:
-      A: "Es destrueix el PDF i es conserva la factura al registre: número, imports i dates, sense cap dada personal."
-      B: "El PDF es guarda per sempre, sense que ningú el pugui obrir (el que passa ara)."
-      C: "El PDF es guarda uns anys més que la resta, amb un termini propi, i després es destrueix."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      La llei demana guardar la factura 6 anys. Després, el club ja no té cap motiu per conservar el nom i el document
-      de qui ha demanat que l'esborrin. Destruir-lo no es pot desfer, i per això espera la teva resposta.
-    data: 2026-12-22
-  P-1075:
-    opcions:
-      A: "Sis anys després de l'última despesa o factura, el nom i el NIF de tot proveïdor o client que sigui una persona passen a ser una referència."
-      B: "Només els de qui ho ha demanat: es busquen pel NIF quan venç el termini. Caldria guardar, xifrada, la identitat de més persones que ara."
-      C: "Ho fa el tresorer a mà, si la persona ho demana."
-      D: "No es toquen mai (el que passa ara)."
-    recomanada: A
-    perque: >-
-      No cal guardar cap dada més ni endevinar si un proveïdor i un soci són la mateixa persona, i val igual per a
-      tothom, hagi demanat o no que l'esborrin. Amb D, el club es queda noms i NIF que la llei ja no li demana.
-    data: 2026-12-22
-  P-1076:
-    opcions:
-      A: "La casella també atura el butlletí, com si la persona se n'hagués donat de baixa."
-      B: "El butlletí continua, i la casella ho diu: «Si reps el butlletí, continuarà arribant fins que te'n donis de baixa»."
-      C: "En marcar-la, la pantalla pregunta si també es vol deixar de rebre el butlletí."
-      D: "Es deixa com ara: el butlletí continua arribant i la casella no en diu res."
-    recomanada: A
-    perque: >-
-      El butlletí parla sobretot d'activitats: qui marca la casella espera no rebre'l més. Si algú el vol tornar a rebre,
-      s'hi subscriu amb un clic des del seu compte; enviar-lo a qui ha dit que no és pitjor.
-    data: 2026-12-22
-  P-1077:
-    opcions:
-      A: "Sis anys des que el mandat deixa de valer, com la resta de registres econòmics. Després es destrueixen l'IBAN i el nom del titular; la referència i les dates es queden."
-      B: "L'IBAN, 14 mesos (els 13 per reclamar un rebut i un de marge); el nom del titular, sis anys."
-      C: "Tots dos, 14 mesos."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Segueix el termini que ja vas aprovar per als registres econòmics i no demana cap ajust nou. Amb B i C el club
-      guarda menys temps un compte bancari, però pot quedar-se sense la prova del mandat si algú reclama més tard. Cal
-      confirmar-ho amb el banc [A verificar].
-    data: 2026-12-22
-  P-1053:
-    opcions:
-      A: "Com ara: la plataforma no demana res. El responsable de l'activitat recull l'autorització en paper i la guarda fora de la plataforma."
-      B: "El menor s'inscriu com ara, i a «Participants» surt «Falta l'autorització» fins que el taulell o el responsable registra que la té (qui i quan, sense cap document). Sense ella, no es pot marcar com a assistent."
-      C: "Com els convidats de menys de 14 anys: només l'inscriu el taulell, amb les dades del representant i l'autorització."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      Compleix el protocol i deixa constància de l'autorització sense guardar cap document ni tancar el web als joves de 14 a 17 anys, que ja poden tenir compte. C és més segura, però dona més feina al taulell.
-    data: 2026-12-22
-  P-1080:
-    opcions:
-      A: "Com fins ara: la llista demana «Informes operatius» (AC20) i la junta hi veu els noms."
-      B: "La llista i el CSV demanen AC8. La junta deixa de veure els noms dels participants; continua veient l'ocupació i l'horari."
-      C: "La llista i el CSV demanen AC8, i la matriu dona AC8 de consulta a la junta: continua veient els noms, i l'administrador l'hi pot treure des de l'app."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      És el que ja diu la matriu aprovada (la junta no té AC8), i per seguir una activitat a la junta li calen els números, no els noms.
-      Si la junta els necessita, C és millor que A: el permís passa a fer el que diu.
-    data: 2026-12-22
-  P-1081:
-    opcions:
-      A: "Es queda a la matriu com ara, sense cap efecte."
-      B: "Treure'l de la matriu: les propostes continuen creant-se soles en cancel·lar."
-      C: "Construir una acció «Proposa una devolució» per a qui té AC17, per als casos que no surten sols (per exemple, una part de l'import)."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      Un permís que no fa res enganya qui edita la matriu. Si un dia cal proposar devolucions a mà (C), s'hi torna a posar amb la pantalla.
-    data: 2026-12-22
-  P-1082:
-    opcions:
-      A: "Deixar el codi i la regla com són ara, encara que no coincideixin."
-      B: "Deixar el codi i corregir RN-M03-21: el 03 ho sap pel desat de la inscripció o de l'activitat, dins de la mateixa operació."
-      C: "Canviar el codi perquè esperi els esdeveniments de la cua, com diu la regla. Entre la cancel·lació i l'avís, el material encara surt ocupat."
-      D: "Una altra opció."
-    recomanada: B
-    perque: >-
-      Amb el codi d'ara, el material queda lliure en el mateix moment i no es pot quedar a mitges. C hi afegeix una espera i no hi guanya res.
-    data: 2026-12-22
-
-  P-1083:
-    opcions:
-      A: "Només els de les despeses lligades a un ajut, com és ara."
-      B: "Els de totes les despeses del club, des d'una pantalla per a la junta."
-      C: "Cap: només els obre el tresorer."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      La junta els necessita per revisar la justificació d'un ajut. La resta de factures i comprovants poden portar dades bancàries i no calen per justificar cap ajut.
-    data: 2026-12-22
-
-  P-1084:
-    opcions:
-      A: "Sí, però confirmant-ho a posta: la pantalla avisa i queda al registre, com és ara."
-      B: "No: sense cap despesa, el paquet no es pot generar ni enviar."
-      C: "Es pot generar per mirar-lo, però no enviar."
-      D: "Una altra opció."
-    recomanada: A
-    perque: >-
-      Evita que passi per error i no tanca la porta a un ajut que es justifiqui fora de la plataforma. Si no és mai el cas del club, B és més segura.
-    data: 2026-12-22
-
-  P-1085:
-    opcions:
-      A: "No es demana a les inscripcions noves, i la fitxa del tipus diu qui encara l'espera, com és ara. El cost previst no canvia fins que es tregui de «Material típic»."
-      B: "No es demana, i tampoc no compta al cost previst."
-      C: "Es continua demanant fins que algú el tregui de «Material típic»."
-      D: "No es pot desactivar mentre surti en una activitat per fer."
-    recomanada: A
-    perque: >-
-      Ningú no demana un material que després no se li podrà assignar, i cap import no canvia sense que algú ho decideixi.
-    data: 2026-12-22
-
-  P-1086:
-    opcions:
-      A: "El tresorer la pot tancar com a «no s'emetrà», amb motiu. La factura es conserva, no es torna a demanar mai més i l'esborrat pot continuar."
-      B: "L'esborrat espera que la facturació es torni a encendre i la factura s'emeti, com és ara."
-      C: "Les factures que ja s'havien demanat es continuen demanant, encara que la facturació sigui apagada."
-      D: "La facturació no es pot apagar mentre hi hagi alguna factura fallida."
-    recomanada: A
-    perque: >-
-      És l'única que sempre té sortida: la B i la C depenen d'un servei que potser ja no es fa servir, i la D obliga a mantenir-lo encès. Abans, la gestoria ha de dir què cal fer amb un cobrament que es queda sense factura.
-    data: 2026-12-22
