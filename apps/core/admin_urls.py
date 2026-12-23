@@ -21,6 +21,7 @@ urlpatterns = [
     # ENC-004: la safata d'avisos del compte d'administrador, sense permís propi (només els seus).
     path("avisos/", notices.notices_view, name="notices"),
     path("avisos/<int:pk>/llegit/", notices.notice_read_view, name="notice_read"),
+    path("avisos/llegits/", notices.notices_read_all_view, name="notices_read_all"),
     path("registre/", audit.audit_log_view, name="audit_log"),
     # P-12b: un fitxer privat des de l'administració (el comprovant d'un pagament a mà, M14).
     # La mateixa vista: el compte i l'objecte els comprova `files.can_access`.
