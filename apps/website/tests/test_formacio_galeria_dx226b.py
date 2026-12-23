@@ -8,7 +8,15 @@ i a 390 px), tenia un text «no copiat» i crides a inscriure's a activitats pas
 import json
 import re
 
-from apps.website import initial_pages
+import pytest
+from django.utils import timezone
+
+from apps.activities.models import Activity
+from apps.activities.tests.helpers import a_course, an_entry, an_outing
+from apps.core.models import Role
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.website import initial_pages, pages
+from apps.website.models import Page
 
 
 def blocks(slug):
@@ -59,3 +67,27 @@ def test_the_courses_text_is_in_catalan_and_does_not_repeat_the_title():
 def test_the_training_page_links_to_the_open_activities():
     targets = [b["target"] for b in blocks("formacio") if b["kind"] == "button"]
     assert "/activitats/" in targets and "/contacte/" in targets
+
+
+def test_the_courses_text_has_requirements_and_no_price_written_by_hand():
+    """P-726 B (decisió 131): un preu escrit dues vegades acaba desquadrat."""
+    text = json.dumps(blocks("formacio"), ensure_ascii=False)
+    assert "Requisits:" in text and not re.search(r"€|\beuros?\b|\bpreus?\b", text, re.IGNORECASE)
+
+
+@pytest.mark.django_db
+def test_the_training_page_shows_the_next_courses_with_the_price_of_the_activity(
+    make_admin,  # noqa: F811
+    client,
+):
+    manager = make_admin(Role.Code.COURSES_MANAGER)
+    entry = an_entry(manager, name="Curs inventat B1", price_member_cents=43210)
+    a_course(manager, entry, title="Curs inventat B1")
+    an_outing(manager, title="Sortida inventada")
+    Activity.objects.update(status=Activity.Status.OPEN, published_at=timezone.now())
+    editor = make_admin(Role.Code.ADMINISTRATOR)
+    initial_pages.load(editor)
+    pages.publish_draft(Page.objects.get(slug="formacio"), editor)
+    html = client.get("/formacio/").content.decode()
+    assert "Curs inventat B1" in html and "432,10" in html
+    assert "Sortida inventada" not in html  # només cursos
