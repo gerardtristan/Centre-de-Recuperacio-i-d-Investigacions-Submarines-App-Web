@@ -84,6 +84,8 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 
 Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l i prem «Desa el representant». Mentre falta, no rep cap correu ni cap plaça de la llista d'espera.
 
+**La resta de menors** (de 14 a 17 anys, i els socis de menys de 14) s'inscriuen com tothom. A «Participants» i a «Passar llista» hi surt «Falta l'autorització». Quan el club tingui l'autorització del pare, la mare o el tutor legal, obre «Gestiona», marca la casella i prem «Registra l'autorització». Ho fa qui inscriu al taulell o el responsable de l'activitat. Mentre falta, no es pot marcar «Hi és» a la llista. No demanis cap dada de salut i no pugis cap document.
+
 **Què passa després d'inscriure's**
 - Si hi ha plaça i l'activitat es paga, queda **pendent de pagament** durant el termini de l'activitat (d'inici, 72 hores). Si no paga a temps, caduca i la plaça s'ofereix a la llista d'espera.
 - Si és gratuïta, queda **confirmada**.

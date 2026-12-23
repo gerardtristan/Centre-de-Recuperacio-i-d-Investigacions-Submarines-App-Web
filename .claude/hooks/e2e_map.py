@@ -468,7 +468,12 @@ MAP = {
         "apps/equipment/needs.py",
         "templates/equipment/typical*.html",
     ),
-    "test_passar_llista.py": (
+    "test_passar_llista.py": (  # i l'autorització dels menors (ENC-054, RN-M02-69)
+        "apps/activities/guardians.py",
+        "apps/activities/views/participant_manage.py",
+        "templates/activities/participant_manage.html",
+        "templates/activities/report_participants.html",
+        "apps/activities/attendance.py",
         "apps/activities/views/attendance.py",
         "apps/activities/admin_urls.py",
         "templates/activities/attendance_*",

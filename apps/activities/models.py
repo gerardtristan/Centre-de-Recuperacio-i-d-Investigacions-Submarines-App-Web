@@ -1219,7 +1219,8 @@ class Attendance(models.Model):
 class EnrolmentGuardian(models.Model):
     """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
     l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
-    document ni cap dada de salut. Els camps només són buits després de l'esborrat RGPD."""
+    document ni cap dada de salut. Els camps són buits després de l'esborrat RGPD i en la resta de
+    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69)."""
 
     enrolment = models.OneToOneField(
         Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")

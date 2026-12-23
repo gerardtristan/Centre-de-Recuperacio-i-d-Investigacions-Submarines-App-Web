@@ -82,7 +82,7 @@ def participants_table(activity, *, viewer, request=None):
     les inscripcions, en el mateix ordre (per a les accions de la fila)."""
     permissions.require(viewer, permissions.PARTICIPANTS, activity, write=False, request=request)
     rows = Enrolment.objects.filter(activity=activity).select_related(
-        "person__member", "requirements_accepted_by__person", "charge"
+        "person__member", "requirements_accepted_by__person", "charge", "activity", "guardian"
     )
     rows = rows.order_by("person__last_name", "person__first_name", "id")
     if scope_for(viewer, permissions.PARTICIPANTS) == SCOPE_OWN_SESSIONS:
