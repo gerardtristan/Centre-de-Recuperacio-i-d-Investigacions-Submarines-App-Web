@@ -233,7 +233,7 @@ Tutor dels menors 149 (Nil) i 154 (Lluc), que són germans: Carles Rovira Sants,
 ## 5. Quotes i remeses
 Quota de ple dret, 90 €; de simpatitzant, 35 €. La renovació és 12 mesos després del pagament confirmat. Les domiciliacions que cauen en cap de setmana es cobren el dilluns. Les quotes que vencen dins dels 30 dies següents a D les genera l'app sola i queden pendents.
 
-Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o el dia de l'alta) amb un IBAN inventat de la funció que ja hi ha a `apps/treasury/demo_data.py`. El 134 té, a més, un mandat revocat anterior.
+Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o el dia de l'alta) amb un IBAN inventat de la funció que ja hi ha a `apps/treasury/demo_data.py`. El 134 té, a més, un mandat revocat anterior. El dels socis de baixa queda revocat el dia de la baixa.
 
 | Núm. | Soci | Data | Concepte | Import | Mètode | Estat | Nota |
 |---|---|---|---|---|---|---|---|
