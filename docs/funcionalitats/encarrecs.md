@@ -88,6 +88,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-076](#enc-076) | PILOT | Important | Pantalla «Sol·licituds de baixa» d'una activitat | — (P-1136 = C, sense cap devolució automàtica) | fet a la #1069 i #1070 |
 | [ENC-077](#enc-077) | PILOT | Important | La fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració | — (P-1137 = C, P-1118 = B) | fet a la #1071 |
 | [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | en curs |
+| [ENC-080](#enc-080) | PILOT | Important | Revisió dels lots Q i R: errors petits de «Per fer ara», les despeses, el missatge als inscrits i les remeses | — (P-137 = B) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -714,3 +715,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** `apps/activities/`.
 - **Criteris d'acceptació:** (1) un PDF es pot pujar abans; (2) es retira amb motiu i queda al registre; (3) l'adreça del mapa es canvia des de l'app i només admet `https:`.
 - **Regla o pregunta:** P-1133 = C, P-1119 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.
+
+<a id="enc-080"></a>
+## ENC-080 · per a PILOT · important
+
+- **Què cal fer:** una passada de revisió dels lots Q i R. (1) «Per fer ara» del tresorer i de l'administrador no compta les transferències que esperen el rebut: surt sol. (2) Una factura no pot tenir una data futura (s'acceptava l'any 9999). (3) El missatge als inscrits no enllaça ni torna a una fitxa que qui l'envia no pot obrir. (4) Una transferència no paga un càrrec que ja és en una remesa: la remesa es liquida sencera i ja no es podia casar.
+- **On:** 00 (`accounts/work_queue.py`), 09 (`expenses/services.py`), 02 (`views/message.py`) i 04 (`treasury/reconciliation.py`).
+- **Criteris d'acceptació:** cada error, primer amb la prova que el reprodueix; cap migració; el rebut que espera es continua veient a «Pagaments»; la conciliació d'una transferència amb una targeta o un Bizum en curs continua com a la P-137 (B).
+- **Regla o pregunta:** P-137 (B, decisió 131), P-224 i RN-T17. PR `risc:alt`: toca la conciliació.

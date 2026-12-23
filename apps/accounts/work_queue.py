@@ -61,7 +61,6 @@ PROFILES = {
     R.TREASURER: (
         "review",
         "events",
-        "receipts",
         "returns",
         "candidates",
         "unpaid",
@@ -72,7 +71,7 @@ PROFILES = {
     ),
     # T-DX-346 (MAN-33): el RGPD té termini legal, per això va primer. Conserva les targetes del
     # menú: la seva cua encara no és sencera (no és a COMPLETE).
-    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "receipts", "activity_leaves"),
+    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "activity_leaves"),
     # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
     # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
     # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
@@ -105,7 +104,7 @@ def sources() -> dict[str, Source]:
     from apps.members import licences as record_licences
     from apps.members.member_requests import RESOLVABLE
     from apps.members.models import Member, MemberRequest
-    from apps.payments import payment_admin_views, remittances, return_views, reviews
+    from apps.payments import remittances, return_views, reviews
     from apps.payments.models import PaymentAttempt
     from apps.treasury import reconciliation
     from apps.website import contact
@@ -181,12 +180,6 @@ def sources() -> dict[str, Source]:
             ngettext_lazy("notificació sense intent", "notificacions sense intent", "n"),
             lambda account: reviews.open_events().count(),
             "#notificacions-sense-intent",
-        ),
-        "receipts": Source(
-            "administration:payments_list",
-            ngettext_lazy("transferència sense rebut", "transferències sense rebut", "n"),
-            lambda account: payment_admin_views.transfers_without_receipt().count(),
-            "#transferencies-sense-rebut",
         ),
         "returns": Source(
             "administration:payments_returns",

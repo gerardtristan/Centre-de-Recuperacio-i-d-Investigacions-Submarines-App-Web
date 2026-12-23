@@ -19,6 +19,7 @@ from apps.payments.tests.test_remittances import (  # noqa: F401 (fixtures)
     signer,  # noqa: F811
     text,  # noqa: F811
 )
+from apps.treasury import reconciliation
 from apps.treasury import services as treasury
 from apps.treasury.models import (
     Movement,
@@ -28,6 +29,7 @@ from apps.treasury.models import (
     TreasuryAccount,
 )
 from apps.treasury.settlements import SettlementRejected
+from apps.treasury.tests.test_reconciliation import lines, ref
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -126,6 +128,25 @@ def test_amb_comissio_el_net_es_casa_i_la_comissio_va_per_rebut(sent, treasurer)
     fees = Movement.objects.filter(kind="fee")
     assert sum(fee.amount_cents for fee in fees) == 260
     assert {fee.cost_centre.full_name for fee in fees} == {"General / Quotes de socis"}
+
+
+def test_enc_080_a_late_transfer_does_not_leave_the_remittance_unsettled(sent, treasurer):
+    """ENC-080: una transferència amb la referència d'un càrrec que ja és en una remesa. Si es
+    confirmava, el càrrec quedava pagat i la remesa, que es liquida sencera, no es podia casar mai
+    més. Ara espera; amb la remesa liquidada, la línia queda «a revisar»."""
+    charge = Charge.objects.get(amount_cents=3500)
+    (late,) = lines(treasurer, (3500, f"TRANSF {ref(charge)} QUOTA"))
+    reconciliation.refresh()
+    with pytest.raises(reconciliation.ReconciliationRejected, match="remesa"):
+        reconciliation.confirm(late, by=treasurer)
+
+    remittances.settle_remittance(sent, bank_line(12500, treasurer), by=treasurer)
+
+    sent.refresh_from_db()
+    assert sent.status == "settled" and Payment.objects.filter(charge=charge).count() == 1
+    reconciliation.refresh()
+    state = StatementLineState.objects.get(statement_line=late)
+    assert (state.status, state.review_reason) == ("pending", "charge_not_pending")
 
 
 def test_una_linia_que_no_quadra_no_canvia_res(sent, treasurer):

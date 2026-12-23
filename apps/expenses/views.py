@@ -82,6 +82,12 @@ class ExpenseForm(forms.Form):
         empty_label=gettext_lazy("Tria un departament"),
     )
 
+    def clean_invoice_date(self):
+        invoice_date = self.cleaned_data["invoice_date"]
+        if invoice_date > timezone.localdate():
+            raise ValidationError(_("La data de la factura no pot ser futura."))
+        return invoice_date
+
 
 def _cents(value):
     return None if value is None else int(value * 100)
