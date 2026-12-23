@@ -556,6 +556,16 @@ def member_detail_view(request, pk):
             else []
         ),
     }
+    from apps.payments import resend as payment_resend  # el 05b importa el 01
+
+    # P-310 A (decisió 131): «Reenvia l'alternativa» (B7); el servei ho torna a comprovar.
+    context["can_resend"] = vis.fees and has_perm(
+        request.user, payment_resend.RESEND, write=True, permissions=perms
+    )
+    if context["can_resend"]:
+        again = payment_resend.alternatives([row["fee"].charge_id for row in context["fee_rows"]])
+        for row in context["fee_rows"]:
+            row["resend"] = row["fee"].charge_id in again
     for row in context["fee_rows"]:  # M14 amb el càrrec (nivell d'objecte)
         row["can_pay"] = (
             context["can_record_payment"]

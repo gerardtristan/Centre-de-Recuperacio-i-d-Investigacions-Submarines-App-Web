@@ -147,6 +147,7 @@ PAYMENT = "termini-pagament"
 OFFER = "oferta-placa"
 CANCELLED = "cancellacio-inscripcio"
 LEAVE_REQUEST = "sollicitud-baixa-activitat"  # R18-10 (RN-M02-67)
+LEAVE_ANSWER = "resposta-baixa-activitat"  # ENC-076 (P-1136 C)
 CHANGE = "canvi-programa"
 MESSAGE = "missatge-activitat"
 MAX_SUBJECT = 120
@@ -162,6 +163,7 @@ NOTICE_TITLES = {
     PAYMENT: gettext_lazy("Termini per pagar: %(title)s"),
     OFFER: gettext_lazy("Tens una plaça oferta: %(title)s"),
     CANCELLED: gettext_lazy("Inscripció cancel·lada: %(title)s"),
+    LEAVE_ANSWER: gettext_lazy("Resposta a la teva baixa: %(title)s"),
     CHANGE: gettext_lazy("Canvi de programa: %(title)s"),
     MESSAGE: gettext_lazy("Missatge de l'organització: %(title)s"),
 }
@@ -219,16 +221,18 @@ def notify_cancelled(enrolment, *, by_club, reason="") -> bool:
     return _once(enrolment, ReminderSent.Kind.CANCELLED, CANCELLED, context)
 
 
-def notify_leave_request(enrolment, reason, *, paid) -> int:
-    """R18-10 (RN-M02-67): la sol·licitud de baixa d'un soci fora de termini, a qui pot cancel·lar
-    en nom del participant (AC5; surt de la matriu vigent, mai d'un rol escrit al codi)."""
+def notify_leave_request(enrolment, *, paid) -> int:
+    """R18-10 (RN-M02-67): la sol·licitud de baixa d'un soci fora de termini, a qui la pot respondre
+    (AC31, P-1136 C; surt de la matriu vigent, mai d'un rol escrit al codi). Sense el motiu, que és
+    text lliure del soci: és a la pantalla."""
     context = {
         "title": enrolment.activity.title, "starts_on": enrolment.activity.starts_on,
         "name": f"{enrolment.person.first_name} {enrolment.person.last_name}".strip(),
-        "reason": reason, "paid": paid,
+        "paid": paid,
+        "link": settings.PUBLIC_SITE_URL + reverse("administration:leave_requests"),
     }  # fmt: skip
     sent = 0
-    for account in accounts_with_perm(permissions.ENROL_IN_PERSON, write=True):
+    for account in accounts_with_perm(permissions.LEAVE_REQUESTS, write=True):
         if account.notification_email:
             mail.queue_email(
                 LEAVE_REQUEST, to=account.notification_email, person=account.person,
@@ -236,6 +240,31 @@ def notify_leave_request(enrolment, reason, *, paid) -> int:
             )  # fmt: skip
             sent += 1
     return sent
+
+
+def notify_payment_reverted(charge) -> int:
+    """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una inscripció i el càrrec torna a
+    ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5)."""
+    enrolment = Enrolment.objects.filter(charge=charge).select_related("activity").first()
+    if enrolment is None:
+        return 0
+    return notices.send_to_editors(
+        permissions.ENROL_IN_PERSON,
+        mail.PAYMENT_REVERTED,
+        {"what": "enrolment", "concept": charge.concept, "charge_id": charge.pk},
+        title=_("El pagament s'ha anul·lat i el càrrec torna a estar pendent"),
+        text=_("Inscripció a «%(title)s». No canvia sola: decideix si es manté.")
+        % {"title": enrolment.activity.title},
+        url=reverse("administration:activity_participants", args=[enrolment.activity_id]),
+    )
+
+
+def notify_leave_answer(leave) -> bool:
+    """ENC-076 (P-1136 C): la resposta del club a qui va demanar la baixa, amb el motiu."""
+    row = leave.enrolment
+    context = {"title": row.activity.title, "reason": leave.decision_reason,
+               "accepted": leave.status == leave.Status.ACCEPTED}  # fmt: skip
+    return _send(LEAVE_ANSWER, row.person, context)
 
 
 def _live_rows(activity, session=None):

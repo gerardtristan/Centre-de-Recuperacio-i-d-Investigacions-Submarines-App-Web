@@ -234,6 +234,34 @@ _EMAILS = {
         required=("activitat",),
         when=lambda c: not c["by_club"],
     ),
+    "resposta-baixa-acceptada": EmailText(
+        "resposta-baixa-activitat",
+        gettext_lazy("Sol·licitud de baixa acceptada"),
+        gettext_lazy(
+            "Baixa acceptada: {activitat}\n\nHola,\n\n"
+            "El club ha acceptat la teva baixa de «{activitat}»: la inscripció queda "
+            "cancel·lada.\nMotiu: {motiu}\n"
+            "Si ja l'havies pagada, el tresorer revisarà la devolució.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {"activitat": _TITLE, "motiu": _REASON},
+        required=("activitat", "motiu"),
+        when=lambda c: bool(c["accepted"]),
+    ),
+    "resposta-baixa-no-acceptada": EmailText(
+        "resposta-baixa-activitat",
+        gettext_lazy("Sol·licitud de baixa no acceptada"),
+        gettext_lazy(
+            "Baixa no acceptada: {activitat}\n\nHola,\n\n"
+            "El club no ha acceptat la teva baixa de «{activitat}»: la inscripció continua.\n"
+            "Motiu: {motiu}\n"
+            "Si vols parlar-ne, respon aquest correu.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {"activitat": _TITLE, "motiu": _REASON},
+        required=("activitat", "motiu"),
+        when=lambda c: not c["accepted"],
+    ),
     "canvi-programa": EmailText(
         "canvi-programa",
         gettext_lazy("Canvi de dia, hora o lloc d'una sessió"),

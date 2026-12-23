@@ -173,6 +173,61 @@ opcions:
       És el mateix que ja fa la targeta i no es pot cobrar dues vegades. No es pot fer fins que el
       proveïdor digui si una ordre de Bizum es pot reprendre.
     data: 2026-12-23
+  P-1240:
+    opcions:
+      A: "La junta dona les dues dades i després es treu l'avís «Text provisional»."
+      B: "La junta dona només la inscripció, i es treu la línia del representant."
+      C: "Es treuen les dues línies."
+      D: "Es queda «pendent de completar» també al text definitiu."
+    recomanada: A
+    perque: >-
+      La llei demana les dades d'inscripció del titular en un avís legal, i qui les té és la junta.
+      Mentrestant la pàgina diu que és provisional.
+    data: 2026-12-23
+  P-1241:
+    opcions:
+      A: "No rep cap avís, perquè no s'hi havia subscrit (com s'ha fet)."
+      B: "Rep el mateix avís que els subscriptors."
+      C: "Rep un avís propi, sense l'enllaç per subscriure-s'hi."
+      D: "Ningú no rep cap avís."
+    recomanada: A
+    perque: >-
+      L'avís serveix perquè qui va triar rebre'l sàpiga que algú l'ha aturat. Qui no ho va triar no
+      hi perd res que hagués demanat. La D contradiu la P-1230 B.
+    data: 2026-12-23
+  P-1242:
+    opcions:
+      A: "Sí, amb el mateix avís que quan s'anul·la un pagament a mà (safata i correu)."
+      B: "No: el càrrec torna a sortir pendent al llistat (com ara)."
+      C: "Només a la safata, sense correu."
+      D: "Només al tresorer."
+    recomanada: A
+    perque: >-
+      El cas és el mateix que el de la P-1087: el càrrec torna a estar pendent i algú ha de decidir
+      si la plaça o la llicència es manté. Avisar no canvia res sol.
+    data: 2026-12-23
+  P-1243:
+    opcions:
+      A: "La junta mira la targeta del NIF i diu quin és; el mateix número va a tot arreu."
+      B: "G61454070 a tot arreu (el de l'avís legal de la web actual)."
+      C: "V08591042 a tot arreu (el del carnet i els rebuts)."
+      D: "Tots dos són bons, i cada document porta el que té ara."
+    recomanada: A
+    perque: >-
+      És una dada legal i els dos números venen de respostes diferents. Només el document oficial ho
+      resol, i canviar-ho són tres línies.
+    data: 2026-12-23
+  P-1244:
+    opcions:
+      A: "Com ara: hi arriba pel correu i pel menú, fins que aquest rol tingui una cua pròpia."
+      B: "Una cua a l'Inici només amb aquesta xifra."
+      C: "Una cua sencera per al responsable de cursos (baixes, requisits per revisar, sessions sense llista)."
+      D: "Cap avís: que ho miri quan entri al menú."
+    recomanada: A
+    perque: >-
+      Avui no s'ha perdut cap baixa: el correu porta a la pantalla. La C és la bona a la llarga,
+      però cal saber què ha de veure aquest rol cada dia, i això ho diu qui fa la feina.
+    data: 2026-12-23
 noves:
   P-444:
     opcions:

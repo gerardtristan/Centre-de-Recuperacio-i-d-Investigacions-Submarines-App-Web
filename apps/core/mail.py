@@ -60,6 +60,7 @@ ALERT_TEMPLATE = "avis-limit-correu"
 # T-M07-33 (RFC 2369 i 8058): les úniques capçaleres que un mòdul pot afegir a un correu.
 ALLOWED_HEADERS = ("List-Unsubscribe", "List-Unsubscribe-Post")
 _Priority = OutgoingEmail.Priority
+PAYMENT_REVERTED = "avis-pagament-anullat"  # P-1087 (131): l'envien el 02 i el 06
 # RN-A8: la prioritat de cada plantilla de `templates/emails/`, en un sol lloc. És l'ordre en
 # què surten els correus ajornats (V-07). Una plantilla nova s'hi afegeix abans de fer-la
 # servir: una prova compara aquesta llista amb la carpeta.
@@ -86,6 +87,7 @@ TEMPLATE_PRIORITIES = {
     "avis-canvi-metodes-pagament": _Priority.CONFIRMATION,
     "avis-quota-tresorer": _Priority.CONFIRMATION,
     "pagament-confirmat": _Priority.CONFIRMATION,  # CA-M05b-03 (T-M05b-07; P-84)
+    "devolucio-feta": _Priority.CONFIRMATION,  # P-M05b-G, pas 4 (P-229 A)
     "mandat-signat": _Priority.CONFIRMATION,  # G3, CA-M05a-04 (T-M05a-09)
     "mandat-caducat": _Priority.CONFIRMATION,  # RN-M05a-08 (T-M05a-09)
     "mandat-revocat": _Priority.CONFIRMATION,  # P-M05a-C (T-M05a-10)
@@ -104,6 +106,7 @@ TEMPLATE_PRIORITIES = {
     "resposta-contacte": _Priority.CONFIRMATION,  # P-M07-D, al visitant (T-M07-13b)
     "confirmacio-butlleti": _Priority.CONFIRMATION,  # P-M07-E, CA-M07-06 (T-M07-13b)
     "enllac-baixa-butlleti": _Priority.CONFIRMATION,  # enllaç de baixa demanat (T-M07-33)
+    "butlleti-aturat": _Priority.CONFIRMATION,  # la casella en un formulari públic (P-1230 B)
     # T-M07-35 (108, C.4): per fer-se soci, no transaccionals: surten com el butlletí.
     "benvinguda-compte": _Priority.NEWSLETTER,
     "seguiment-fer-se-soci": _Priority.NEWSLETTER,
@@ -111,7 +114,8 @@ TEMPLATE_PRIORITIES = {
     "termini-pagament": _Priority.CONFIRMATION,  # RN-M02-08 i 19 (T-M02-21b)
     "oferta-placa": _Priority.CONFIRMATION,  # RN-M02-09 i 19 (T-M02-21b)
     "cancellacio-inscripcio": _Priority.CONFIRMATION,  # RN-M02-12, 13 i 19 (T-M02-21b)
-    "sollicitud-baixa-activitat": _Priority.CONFIRMATION,  # RN-M02-67, a qui inscriu a mà (R18-10)
+    "sollicitud-baixa-activitat": _Priority.CONFIRMATION,  # RN-M02-67, a qui la respon (R18-10)
+    "resposta-baixa-activitat": _Priority.CONFIRMATION,  # RN-M02-67 (ENC-076), al soci
     "canvi-programa": _Priority.CONFIRMATION,  # RN-M02-18, CA-M02-20 (T-M02-21b)
     "missatge-activitat": _Priority.CONFIRMATION,  # AC15, als inscrits (T-M02-21b)
     "resultat-curs": _Priority.CONFIRMATION,  # P-M02-F pas 5, a l'alumne (T-M02-21)
@@ -121,6 +125,7 @@ TEMPLATE_PRIORITIES = {
     "avis-llicencia-pagada": _Priority.CONFIRMATION,  # CA-M06-07, a la secretaria (T-M06-05)
     "avis-devolucio-llicencia": _Priority.CONFIRMATION,  # CA-M06-13, al tresorer (T-M06-12)
     "avis-llicencia-no-tramitada": _Priority.CONFIRMATION,  # CA-M06-23, a qui tramita (T-M06-19)
+    PAYMENT_REVERTED: _Priority.CONFIRMATION,
     "avis-liquidacio-rebutjada": _Priority.CONFIRMATION,  # P-227 (095; T-M05b-14)
     "avis-compte-emergencia": _Priority.CONFIRMATION,  # CA-10.2 (T-M00-03)
     "avis-canvi-rol": _Priority.CONFIRMATION,  # RN-RP-09 (T-RP-02)
@@ -131,6 +136,7 @@ TEMPLATE_PRIORITIES = {
     "esborrat-fet": _Priority.CONFIRMATION,  # RGPD (T-M01-22)
     "esborrat-rebutjat": _Priority.CONFIRMATION,
     ALERT_TEMPLATE: _Priority.CONFIRMATION,
+    "avis-tasca-interna-fallida": _Priority.CONFIRMATION,  # P-245 B, a l'administrador
     # Recordatoris.
     "recordatori-quota": _Priority.REMINDER,
     "avis-renovacio": _Priority.REMINDER,  # 073, CA-M01-70 (T-M01-43)

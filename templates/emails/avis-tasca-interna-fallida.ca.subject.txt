@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "Plataforma del C.R.I.S.: una tasca interna ha fallat" %}

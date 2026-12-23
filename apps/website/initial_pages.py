@@ -11,7 +11,9 @@ decisió 106; inventari a `docs/web/contingut-cris1954/`).
   l'ordre dels enllaços. Demana WP1 i WP9 (els serveis ho comproven) i deixa el registre.
   `photos`: {fitxer: clau de la biblioteca}; una foto que no hi és es deixa buida (l'esborrany
   ho admet i el revisor ho avisa).
-- Res no es publica: ho decideix qui edita la web (P-730: textos legals [A validar: gestoria]).
+- Res no es publica: ho decideix qui edita la web. «Avís legal» i «Política de galetes» porten a
+  dalt un avís «Text provisional» fins que la junta els aprovi (P-1132 C i P-730 B, decisió 131):
+  és un bloc com els altres, i es treu des de l'editor.
 """
 
 import json

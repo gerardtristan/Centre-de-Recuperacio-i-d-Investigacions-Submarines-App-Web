@@ -31,7 +31,7 @@ from apps.core import audit, charges, guest_links
 from apps.core.models import Charge
 from apps.treasury import services as treasury
 
-from . import attempts, checkout, webhooks
+from . import attempts, checkout, refunds, webhooks
 from .models import PaymentAttempt, Receipt
 from .providers import base, enabled_capabilities, fake, get_provider
 from .providers.base import ProviderError, ProviderNotConfigured
@@ -212,6 +212,7 @@ def _render_receipt(request, receipt, back, guest=False):
         "reference": treasury.transfer_reference(charge) if transfer else attempt.provider_order_id,
         "charge": charge,
         "amount": charges.euros(charge.amount_cents),
+        "refunds": [(on, charges.euros(cents)) for on, cents in refunds.done(charge)],
         "club_tax_id": settings.CLUB_TAX_ID,
         "back": back,
         "guest": guest,

@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# P-935 A (decisió 120, provisional; T-DX-266): una notificació del proveïdor «a revisar» sense intent. Seguretat i privacitat, al servidor: només amb l'interruptor encès (si no, «no trobat»); B6 amb edició; només una notificació oberta; motiu obligatori; POST amb CSRF. «Lliga-la a un càrrec» registra el pagament com un cobrament del proveïdor, amb l'ingrés al seu trànsit (P-1001), i demana M14 i el mètode, targeta o Bizum, sense cap opció triada d'entrada (P-1006 B; el servei rebutja qualsevol altre): sense M14, el formulari no surt («Això ho fa el tresorer») i el servidor el rebutja igualment; les guardes (càrrec pendent i no propi, import i moneda iguals, notificació «Pagat») són del servei. «Descarta-la» no mou diners. La notificació no té cap dada personal: ni IBAN ni targeta. #}
+{# P-378 B (decisió 131) i P-935 A (decisió 120, provisional; T-DX-266): una notificació del proveïdor «a revisar» sense intent. Seguretat i privacitat, al servidor: B6 amb edició; només una notificació oberta; nota obligatòria; POST amb CSRF. «Lliga-la a un càrrec» només surt amb l'interruptor encès (si no, el servidor respon «no trobat»), registra el pagament com un cobrament del proveïdor, amb l'ingrés al seu trànsit (P-1001), i demana M14 i el mètode, targeta o Bizum, sense cap opció triada d'entrada (P-1006 B; el servei rebutja qualsevol altre): sense M14, el formulari no surt («Això ho fa el tresorer») i el servidor el rebutja igualment; les guardes (càrrec pendent i no propi, import i moneda iguals, notificació «Pagat») són del servei. «Tanca-la» no mou diners. La notificació no té cap dada personal: ni IBAN ni targeta. #}
 {% block title %}{% translate "Revisa una notificació" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -33,16 +33,16 @@
         <button class="boto boto-principal" type="submit" name="accio" value="lliga">{% translate "Lliga-la a un càrrec" %}</button>
       </div>
     </form>
-    {% else %}
+    {% elif linking %}
     <p class="text-2">{% translate "Això ho fa el tresorer: lligar-la a un càrrec registra un pagament i demana el permís de registrar pagaments a mà." %}</p>
     {% endif %}
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_event_review' event.pk %}" novalidate>
       {% csrf_token %}
-      <h2>{% translate "Descarta-la" %}</h2>
-      <p>{% translate "Si no correspon a cap cobrament del club, descarta-la: surt de la llista i el motiu queda al registre. No es mou cap diner." %}</p>
+      <h2>{% translate "Tanca-la amb una nota" %}</h2>
+      <p>{% translate "Si no correspon a cap cobrament del club, o ja l'has resolta d'una altra manera (un pagament a mà al càrrec, una devolució al proveïdor), tanca-la: passa a «Tancats» amb la nota. No es mou cap diner." %}</p>
       {% include "accounts/_camp.html" with field=discard.reason %}
       <div class="accions">
-        <button class="boto" type="submit" name="accio" value="descarta">{% translate "Descarta-la" %}</button>
+        <button class="boto{% if not can_link %} boto-principal{% endif %}" type="submit" name="accio" value="descarta">{% translate "Tanca-la" %}</button>
         <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
       </div>
     </form>

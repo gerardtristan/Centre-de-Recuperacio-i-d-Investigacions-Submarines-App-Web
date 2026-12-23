@@ -59,6 +59,7 @@ from .models import (
     Enrolment,
     EnrolmentGuardian,
     EnvironmentalPhoto,
+    LeaveRequest,
     PracticeAssessment,
     RefundProposal,
     ReinforcementRequest,
@@ -152,6 +153,20 @@ def export(person) -> dict:
             .select_related("activity", "guardian")
             .order_by("created_at", "pk")
         ],  # fmt: skip
+        # ENC-076 (P-1136 C): les baixes que ha demanat i la resposta.
+        "sollicituds_de_baixa": [
+            {
+                "activitat": r.enrolment.activity.title,
+                "demanada_el": r.created_at,
+                "motiu": r.reason,
+                "estat": r.get_status_display(),
+                "resposta": r.decision_reason,
+                "resposta_el": r.decided_at,
+            }
+            for r in LeaveRequest.objects.filter(enrolment__person=person)
+            .select_related("enrolment__activity")
+            .order_by("created_at", "pk")
+        ],  # fmt: skip
         "assistencia": [
             {
                 "activitat": a.enrolment.activity.title,
@@ -216,6 +231,7 @@ def audit_targets(person) -> dict:
         "activities.reinforcementrequest": _pks(ReinforcementRequest, enrolment__person=person),
         "activities.courseoutcome": _pks(CourseOutcome, enrolment__person=person),
         "activities.certificationfiling": _pks(CertificationFiling, person=person),
+        "activities.leaverequest": _pks(LeaveRequest, enrolment__person=person),  # ENC-076
     }
     return {label: pks for label, pks in targets.items() if pks}
 
@@ -305,6 +321,8 @@ def anonymise(person, *, by, request=None) -> None:
         (ReinforcementRequest.objects.filter(enrolment__person=person), "decision_reason"),
         (CourseOutcome.objects.filter(enrolment__person=person), "reason"),
         (CertificationFiling.objects.filter(person=person), "reason"),
+        (LeaveRequest.objects.filter(enrolment__person=person), "reason"),
+        (LeaveRequest.objects.filter(enrolment__person=person), "decision_reason"),
         (EnvironmentalPhoto.objects.filter(own_photos), "retired_reason"),
     ):
         rows.exclude(**{field: ""}).update(**{field: neutral})

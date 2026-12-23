@@ -1143,6 +1143,55 @@ class Enrolment(models.Model):
         return self.status in self.OCCUPYING
 
 
+class LeaveRequest(models.Model):
+    """Sol·licitud de baixa d'una activitat (ENC-076; P-1136 C, decisió 131; RN-M02-67): la demana
+    el soci quan ja no pot cancel·lar sol i la resol qui té AC31 (`leave_requests.decide`). Els dos
+    motius són text lliure, sense dades de salut (RN-M02-17)."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pendent")
+        ACCEPTED = "accepted", _("Acceptada")
+        REFUSED = "refused", _("No acceptada")
+
+    enrolment = models.ForeignKey(
+        Enrolment, on_delete=models.PROTECT, related_name="leave_requests",
+        verbose_name=_("inscripció"),
+    )  # fmt: skip
+    reason = models.TextField(_("motiu"))
+    status = models.CharField(
+        _("estat"), max_length=8, choices=Status.choices, default=Status.PENDING
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("resolta per"),
+    )  # fmt: skip
+    decided_at = models.DateTimeField(_("resolta el"), null=True, blank=True)
+    decision_reason = models.TextField(_("motiu de la resposta"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("sol·licitud de baixa d'una activitat")
+        verbose_name_plural = _("sol·licituds de baixa d'activitats")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["enrolment"], condition=Q(status="pending"),
+                name="activities_leave_one_pending",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="pending", decided_by=None, decided_at=None, decision_reason="")
+                | (
+                    Q(status__in=["accepted", "refused"], decided_by__isnull=False,
+                      decided_at__isnull=False)
+                    & ~Q(decision_reason="")
+                ),
+                name="activities_leave_decided_with_reason",
+            ),
+        ]  # fmt: skip
+
+    def __str__(self):
+        return f"{self.enrolment} · {self.get_status_display()}"
+
+
 class RefundProposal(models.Model):
     """Proposta de devolució d'una inscripció cancel·lada després de pagar-la (M02-6; RN-M02-12 i
     RN-M02-13; CA-M02-14 i CA-M02-15; S-M02-23). Cap devolució automàtica: el tresorer (AC18) la

@@ -49,7 +49,15 @@ class WorkQueue:
 
 R = Role.Code
 PROFILES = {
-    R.SECRETARY: ("joins", "changes", "homologations", "licences", "record_licences", "contact"),
+    R.SECRETARY: (
+        "joins",
+        "changes",
+        "activity_leaves",
+        "homologations",
+        "licences",
+        "record_licences",
+        "contact",
+    ),
     R.TREASURER: (
         "review",
         "events",
@@ -60,14 +68,15 @@ PROFILES = {
         "unreconciled",
         "no_invoice",
         "to_send",
+        "activity_leaves",
     ),
     # T-DX-346 (MAN-33): el RGPD té termini legal, per això va primer. Conserva les targetes del
     # menú: la seva cua encara no és sencera (no és a COMPLETE).
-    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "receipts"),
+    R.ADMINISTRATOR: ("gdpr", "contact", "review", "events", "receipts", "activity_leaves"),
     # T-DX-335: el president té part de la cua (altes i canvis); li falten les despeses per
     # aprovar: no és a COMPLETE. La web no té cua encara: els missatges de contacte són de la
     # secretaria (WP5) i les pàgines en esborrany són un inventari, no una cosa per atendre.
-    R.PRESIDENT: ("joins", "changes"),
+    R.PRESIDENT: ("joins", "changes", "activity_leaves"),
 }
 # Les pantalles que cada perfil comença més sovint, a un clic de l'Inici (revisió de la #881): el
 # que l'Inici d'abans ja portava en un clic, que la cua (el que espera) no cobreix.
@@ -88,7 +97,7 @@ COMPLETE = frozenset({R.SECRETARY, R.TREASURER})
 def sources() -> dict[str, Source]:
     """Les fonts, amb els mòduls d'altres apps carregats quan es fan servir (cap import circular).
     Cada compte llegeix el mateix que la llista de destí: la prova ho comprova."""
-    from apps.activities import filings
+    from apps.activities import filings, leave_requests
     from apps.core.models import ErasureRequest
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
@@ -117,6 +126,11 @@ def sources() -> dict[str, Source]:
             lambda account: MemberRequest.objects.filter(
                 kind__in=RESOLVABLE, status=pending
             ).count(),
+        ),
+        "activity_leaves": Source(  # ENC-076 (P-1136 C)
+            "administration:leave_requests",
+            ngettext_lazy("baixa d'activitat demanada", "baixes d'activitat demanades", "n"),
+            leave_requests.pending_count,
         ),
         "homologations": Source(
             "administration:filings",

@@ -8,6 +8,7 @@
   fet deixa una fila única per (esdeveniment, subscriptor), a la mateixa transacció que la feina
   del subscriptor: si arriba dues vegades, el segon no fa res.
 - Cada emissió i cada lliurament (fet, fallit o repetit) queden al registre d'activitat.
+- Amb els reintents exhaurits, un correu a l'administrador (`alert_failed`; P-245 B, decisió 131).
 
 Només els esdeveniments aprovats: `charge.paid` (049), els de la llicència del 06 (052, 054;
 RN-M06-17) i les cancel·lacions del 02 (060, RN-M02-36). Un altre s'ha d'aprovar abans (049,
@@ -15,11 +16,15 @@ conseqüències).
 """
 
 from collections.abc import Callable
+from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
+from django.urls import reverse
+from django.utils import timezone
 
-from . import audit
-from .models import Event, EventDelivery
+from . import audit, business_settings, mail
+from .models import AuditEntry, Event, EventDelivery, Setting
 
 CHARGE_PAID = "charge.paid"
 # RN-M06-17: els emet el 06 (T-M06-15) i els llegeix la còpia del 01 (T-M01-31).
@@ -46,17 +51,20 @@ EMITTED = "events.emitted"
 DELIVERED = "events.delivered"
 REPEATED = "events.delivery_repeated"
 FAILED = "events.delivery_failed"
+ALERTED = "events.failure_alerted"
 
 ACTOR = audit.system("events")
-# Reintents espaiats durant unes hores; després, la feina queda fallida i al registre (P-245).
+# Reintents espaiats durant unes 24 hores; després, la feina queda fallida i s'avisa (P-245 B).
 MAX_ATTEMPTS = 8
+ALERT_DAYS = "core.event_alert_days"
+ALERT_TEMPLATE = "avis-tasca-interna-fallida"
 
 _subscribers: dict[str, dict[str, Callable[[Event], None]]] = {}
 
 
 class DeliveryFailed(Exception):
-    """Algun subscriptor ha fallat: la cua torna a provar l'esdeveniment sencer, i els que ja
-    s'havien lliurat no es tornen a executar."""
+    """Algun subscriptor ha fallat (`args` en porta els noms): la cua torna a provar
+    l'esdeveniment sencer, i els que ja s'havien lliurat no es tornen a executar."""
 
 
 def _check(name: str) -> None:
@@ -91,7 +99,33 @@ def deliver(event_id: int) -> None:
         if not _deliver_one(event_id, key, handler)
     ]
     if failed:
-        raise DeliveryFailed(", ".join(failed))
+        raise DeliveryFailed(*failed)
+
+
+def alert_failed(event_id: int, subscribers) -> None:
+    """P-245 B (decisió 131): la cua ja no ho tornarà a provar. Un sol correu a `EMAIL_ALERT_TO`
+    amb els subscriptors que han fallat, com a màxim un cada `ALERT_DAYS` dies per a cadascun: el
+    que ja s'ha avisat ho diu el registre d'activitat. Cap dada de l'esdeveniment ni de l'error.
+    El correu va per la seva cua: si no surt, no torna a passar per aquí."""
+    with transaction.atomic():
+        # El pany: si dos esdeveniments fallen alhora, un sol correu.
+        Setting.objects.select_for_update().get(key=ALERT_DAYS)
+        days = business_settings.get(ALERT_DAYS)
+        alerted = AuditEntry.objects.filter(
+            action=ALERTED, created_at__gt=timezone.now() - timedelta(days=days)
+        ).values_list("details__subscriber", flat=True)
+        pending = sorted(set(subscribers) - set(alerted))
+        if not pending:
+            return
+        event = Event.objects.get(pk=event_id)
+        recipients = settings.EMAIL_ALERT_TO
+        for key in pending:
+            details = {"subscriber": key, "recipients": len(recipients)}
+            audit.record(ALERTED, actor=ACTOR, target=event, details=details)
+        log = f"{reverse('administration:audit_log')}?action={FAILED}"
+        context = {"subscribers": pending, "days": days, "link": settings.PUBLIC_SITE_URL + log}
+        for address in recipients:
+            mail.queue_email(ALERT_TEMPLATE, to=address, context=context)
 
 
 def _deliver_one(event_id: int, key: str, handler) -> bool:
@@ -107,7 +141,14 @@ def _deliver_one(event_id: int, key: str, handler) -> bool:
             audit.record(DELIVERED, actor=ACTOR, target=event, details={"subscriber": key})
             return True
     except Exception as error:
-        # Només el tipus d'error: el missatge podria portar dades d'una persona.
-        details = {"subscriber": key, "error": type(error).__name__}
-        audit.record(FAILED, actor=ACTOR, target=Event.objects.get(pk=event_id), details=details)
+        # Només el tipus d'error: el missatge podria portar dades d'una persona. També al motiu,
+        # que és el que ensenya la pantalla del registre, on porta el correu d'`alert_failed`.
+        kind = type(error).__name__
+        audit.record(
+            FAILED,
+            actor=ACTOR,
+            target=Event.objects.get(pk=event_id),
+            details={"subscriber": key, "error": kind},
+            reason=f"{key}: {kind}",
+        )
         return False

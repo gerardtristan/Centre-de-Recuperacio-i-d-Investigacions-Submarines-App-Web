@@ -209,6 +209,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # P-245 B (decisió 131)
+        "settings.edit.core.event_alert_days",
+        "AJ00-2",
+        _("Dies sense repetir l'avís d'una mateixa tasca interna que falla"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",
@@ -1594,6 +1601,26 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AC30",
         _("Acceptar els requisits que falten a un participant, amb motiu"),
         initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
+    # P-1136 C (decisió 131; RN-M02-67): respondre les sol·licituds de baixa. Qui té AC5 i la
+    # secretaria, que no té AC5 perquè no fa inscripcions presencials (S-M02-16).
+    _perm(
+        "activities.leave_requests.decide",
+        "AC31",
+        _("Respondre les sol·licituds de baixa d'una activitat, amb motiu"),
+        initial=dict.fromkeys((*_ACTIVITY_MANAGERS, R.SECRETARY), _ALL),
+        touches_personal_data=True,
+        touches_money=True,
+    ),
+    # P-1137 C (decisió 131): la fitxa resumida d'un participant (nom, tipus de soci, titulacions i
+    # requisits), sense cap dada de contacte. Qui té «Socis: llista» ja l'obre sense aquest permís.
+    _perm(
+        "activities.participant_card.view",
+        "AC32",
+        _("Fitxa resumida d'un participant: tipus de soci, titulacions i requisits"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_OWN_SESSIONS),
+        initial={R.INSTRUCTOR: SCOPE_OWN_SESSIONS, R.COURSES_MANAGER: _ALL},
         touches_personal_data=True,
     ),
     _perm(

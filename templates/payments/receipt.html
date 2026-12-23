@@ -23,6 +23,8 @@
       <div><dt>{% translate "Departament" %}</dt><dd>{{ charge.department.name }}</dd></div>
       <div><dt>{% translate "Mètode" %}</dt><dd>{{ receipt.attempt.get_method_display }}</dd></div>
       {% if reference %}<div><dt>{% translate "Referència" %}</dt><dd class="codi">{{ reference }}</dd></div>{% endif %}
+      {# RN-M05b-17 (P-229 A, decisió 131): les devolucions fetes, anotades al rebut. #}
+      {% for on, back_amount in refunds %}<div><dt>{% blocktranslate with date=on|date:"d/m/Y" %}Devolució del {{ date }}{% endblocktranslate %}</dt><dd><span class="import">−{{ back_amount }}</span></dd></div>{% endfor %}
     </dl>
     {% if receipt.cancellation %}
     {# T-DX-11b: un rebut anul·lat (ReceiptCancellation, 045) no porta mai el segell de pagat: «Anul·lat», la data i la nota. #}

@@ -3,8 +3,9 @@
 Com la 045 per a una transferència: el càrrec torna a «pendent», el pagament queda anul·lat amb el
 motiu (`charges.revert_manual_payment`, M14), l'ingrés té el seu contramoviment
 (`treasury.reverse`) i l'intent i el rebut queden anul·lats (`transfers.on_cancellation_saved`),
-tot o res. Res no s'edita ni s'esborra. Si és una quota, el soci i el carnet no canvien sols
-(P-110, com la 045): rep l'avís qui edita les quotes.
+tot o res. Res no s'edita ni s'esborra. El soci i el carnet, la inscripció i la llicència no
+canvien sols (P-110, com la 045; P-1087 A, decisió 131): en rep l'avís qui edita les quotes, qui
+inscriu a mà o qui tramita les llicències.
 
 Darrere de l'interruptor `SWITCH`, apagat (D2: diners). Apagat, el servei i la ruta responen «no
 trobat» i l'acció no surt. No s'encén a producció sense la resposta del tresorer a la P-333."""
@@ -14,8 +15,10 @@ from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
 
+from apps.activities import notifications as activities
 from apps.core import business_settings, charges
 from apps.core.models import Charge, Payment
+from apps.licences import events as licences
 from apps.members import fees as member_fees
 from apps.treasury import services as treasury
 from apps.treasury.models import Movement
@@ -46,4 +49,7 @@ def revert(payment: Payment, *, reason: str, by) -> Charge:
     fee = getattr(charge, "annual_fee", None)
     if fee is not None:
         member_fees.notify_fee_editors(fee, NOTICE_MANUAL_REVERTED)
+    else:
+        activities.notify_payment_reverted(charge)
+        licences.notify_payment_reverted(charge)
     return charge

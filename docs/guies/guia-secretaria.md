@@ -7,7 +7,7 @@
 - Entres amb el teu **nom d'usuari** (no amb el correu), la contrasenya i el **codi de sis xifres** de l'aplicació d'autenticació del mòbil. Sense codi no s'hi entra.
 - Si perds el mòbil o oblides la contrasenya, **no hi ha cap enllaç de recuperació per correu**. Fes servir un dels codis de recuperació que vas guardar en donar d'alta el codi del mòbil, o demana a un altre administrador que et restableixi l'accés.
 - A l'esquerra (o darrere del botó «Menú», al mòbil) hi ha només les seccions que pots fer servir. A sota hi ha el teu usuari i «Surt».
-- A l'**Inici** hi ha **Per fer ara**: una xifra per cada cosa que et toca atendre (altes pendents, sol·licituds de canvi o baixa, homologacions pendents, llicències per confirmar, missatges de contacte nous). Cada xifra és un enllaç a la llista on s'atén; si una és a 0, no surt, i si totes ho són, l'Inici ho diu. Només hi surten xifres, mai noms.
+- A l'**Inici** hi ha **Per fer ara**: una xifra per cada cosa que et toca atendre (altes pendents, sol·licituds de canvi o baixa, baixes d'activitat demanades, homologacions pendents, llicències per confirmar, missatges de contacte nous). Cada xifra és un enllaç a la llista on s'atén; si una és a 0, no surt, i si totes ho són, l'Inici ho diu. Només hi surten xifres, mai noms.
 
 ## 2. Altes pendents
 Les sol·licituds de «Fer-se soci» de la web arriben a **Altes i sol·licituds**, pestanya **Altes** (menú «Persones»).
@@ -52,6 +52,8 @@ La tramitació a la federació, els venciments i la resta del mòdul de llicènc
 
 ## 7. Quotes
 A **Quotes i impagats** pots veure l'estat de la quota de tots els socis, però marcar un impagat o revisar un pagament és feina del tresorer.
+
+Si l'administrador et dona el permís de reenviar enllaços de pagament, a la fitxa del soci, a **Quotes**, hi tens **Reenvia l'alternativa**: torna a enviar al soci el correu per pagar d'una altra manera una quota que no s'ha pogut cobrar. Només surt si el soci ja l'havia rebut i la quota continua pendent.
 
 **Text del darrere del carnet** (menú «Ajustos», «Ajustos de socis», T-M01-32): el pots canviar (fins a 300 caràcters) i queda a l'historial. La resta de valors d'aquell apartat els veus però no els canvies. També hi veus els **tipus de soci** (T-M01-52): preu vigent, si són de ple dret, l'edat mínima, si són actius i quants socis tenen; no els pots crear ni canviar.
 

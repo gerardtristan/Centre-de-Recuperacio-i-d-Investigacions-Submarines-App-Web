@@ -223,7 +223,7 @@ def test_only_the_holder_with_a_personal_account_and_never_a_guest(manager, make
 # --- Demanar la baixa ---------------------------------------------------------------------------
 
 
-def test_a_request_is_logged_and_mailed_to_who_can_cancel_for_the_participant(manager, admin):
+def test_a_request_is_logged_and_mailed_to_who_can_answer_it(manager, admin):
     manager.notification_email = "responsable@example.org"
     manager.save()
     row, account = enrol(an_open_outing(manager), None)
@@ -235,10 +235,10 @@ def test_a_request_is_logged_and_mailed_to_who_can_cancel_for_the_participant(ma
 
     (entry,) = AuditEntry.objects.filter(action=member_cancellation.REQUESTED)
     assert entry.reason == REASON and entry.actor_account_id == account.pk
-    assert entry.target_id == str(row.pk) and entry.details["paid"] is True
+    assert entry.target_id == str(row.leave_requests.get().pk) and entry.details["paid"] is True
     (mail,) = OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST)
     assert mail.to_address == "responsable@example.org"
-    assert row.activity.title in mail.body_text and REASON in mail.body_text
+    assert row.activity.title in mail.body_text and REASON not in mail.body_text  # ENC-076
     assert "proposta de devolució" in mail.body_text
     assert Enrolment.objects.get(pk=row.pk).status == S.CONFIRMED  # res no canvia
     assert not RefundProposal.objects.exists() and money_snapshot() == before
@@ -260,19 +260,14 @@ def test_a_request_needs_a_reason_and_only_once_and_only_when_it_cannot_cancel(m
     assert AuditEntry.objects.filter(action=member_cancellation.REQUESTED).count() == 1
 
 
-def test_a_request_with_nobody_to_notify_is_refused_and_leaves_nothing(manager):
-    """Revisió del lot b: sense cap destinatari amb correu, el soci no ha de veure «enviada»."""
+def test_a_request_with_nobody_to_notify_still_waits_on_the_screen(manager):
+    """ENC-076: la sol·licitud queda a la pantalla del club encara que ningú no tingui correu."""
     row, account = enrol(an_open_outing(manager), None)
-    started = moment(2027, 6, 14, 9)
-    with pytest.raises(ValidationError, match="ningú a qui avisar"):
-        member_cancellation.request_leave(row, by=account, reason=REASON, now=started)
-    assert not AuditEntry.objects.filter(action=member_cancellation.REQUESTED).exists()
-    assert not OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST).exists()
-    manager.notification_email = "responsable@example.org"
-    manager.save()  # quan hi ha algú, el mateix soci ja la pot enviar
-    member_cancellation.request_leave(row, by=account, reason=REASON, now=started)
+    member_cancellation.request_leave(row, by=account, reason=REASON, now=moment(2027, 6, 14, 9))
     (entry,) = AuditEntry.objects.filter(action=member_cancellation.REQUESTED)
-    assert entry.details["notified"] == 1
+    assert entry.details["notified"] == 0
+    assert not OutgoingEmail.objects.filter(template=notifications.LEAVE_REQUEST).exists()
+    assert row.leave_requests.get().status == "pending"
 
 
 # --- Les pantalles ------------------------------------------------------------------------------
@@ -333,7 +328,7 @@ def test_out_of_term_the_screen_is_a_request_that_needs_a_reason(login_as, manag
     assert "Demana la baixa" in page(client, mine)
     text = page(client, cancel_url(row))
     assert "Envia la sol·licitud de baixa" in text and "No és una cancel·lació" in text
-    # ENC-045: la rep qui té AC5, i la secretaria no el té; el text no ha de dir cap rol.
+    # ENC-045: qui la respon surt de la matriu (AC31); el text no ha de dir cap rol.
     assert "Envia una sol·licitud al club" in text and "secretaria" not in text.lower()
     empty = client.post(cancel_url(row), {"motiu": ""})
     assert empty.status_code == 200

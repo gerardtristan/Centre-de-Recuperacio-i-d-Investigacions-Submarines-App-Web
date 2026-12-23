@@ -10,7 +10,9 @@ proveïdor torna la mateixa devolució (CA-M05b-22) i la 04 només l'apunta una 
 l'apunt, la crida al proveïdor i el «feta» van a la mateixa transacció.
 
 Devolució total → càrrec «anul·lat» i rebut anul·lat amb una nota; parcial → el càrrec
-continua «pagat» (RN-M05b-17). El correu al pagador i l'anotació al rebut: P-229.
+continua «pagat» (RN-M05b-17). Si és una quota tornada del tot, qui edita les quotes rep l'avís
+per decidir què passa amb el soci (P-251 C, decisió 131). El pagador en rep un
+correu, sense el motiu, i el rebut porta anotades les devolucions fetes (P-229 A).
 """
 
 from uuid import UUID
@@ -22,9 +24,11 @@ from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit, charges
+from apps.core import audit, charges, mail
 from apps.core.models import Charge, Payment, validate_cents
 from apps.core.permissions import has_perm
+from apps.members import fees as member_fees
+from apps.members import recipients
 from apps.treasury import services as treasury
 
 from .models import PaymentAttempt, Receipt, ReceiptCancellation, RefundRequest
@@ -33,6 +37,7 @@ from .providers import get_provider
 REFUND = "payments.refund"  # B5, «Fer devolucions» (M05b-4)
 REFUNDED = "payments.refunded"
 DISCARDED = "payments.refund_discarded"
+PAYER_TEMPLATE = "devolucio-feta"
 Channel, Status = RefundRequest.Channel, RefundRequest.Status
 
 
@@ -106,6 +111,9 @@ def _complete(request: RefundRequest, by) -> RefundRequest:
     if total:
         charges.cancel(payment.charge, request.reason, by=by)
         _cancel_receipt(payment.charge, request.reason)
+        fee = getattr(payment.charge, "annual_fee", None)
+        if fee is not None:  # P-251 C: el soci i el carnet no canvien sols (decisió 040)
+            member_fees.notify_fee_editors(fee, member_fees.NOTICE_REFUNDED)
     if request.channel == Channel.PROVIDER:
         done = get_provider().refund(payment, request.amount_cents, request.key)
         request.provider_refund_id = done.external_id
@@ -123,7 +131,32 @@ def _complete(request: RefundRequest, by) -> RefundRequest:
             "total": total,
         },
     )
+    _mail_payer(request, total)
     return request
+
+
+def _mail_payer(request: RefundRequest, total: bool) -> None:
+    """P-M05b-G, pas 4 (P-229 A): l'import tornat, el concepte i què passa amb el rebut. El motiu,
+    no: és text lliure del tresorer."""
+    charge = request.payment.charge
+    to = recipients.email_for(charge.person)
+    if not to:
+        return
+    receipt = _receipts(charge).last()
+    context = {
+        "concept": charge.concept,
+        "amount": charges.euros(request.amount_cents),
+        "provider": request.channel == Channel.PROVIDER,
+        "total": total,
+        "number": receipt.number if receipt else "",
+    }
+    mail.queue_email(PAYER_TEMPLATE, to=to, person=charge.person, context=context)
+
+
+def done(charge: Charge) -> list[tuple]:
+    """Les devolucions fetes d'un càrrec, (dia, cèntims), per anotar-les al rebut (RN-M05b-17)."""
+    rows = RefundRequest.objects.filter(payment__charge=charge, status=Status.DONE)
+    return list(rows.order_by("done_at").values_list("done_at", "amount_cents"))
 
 
 @transaction.atomic
@@ -170,9 +203,14 @@ def _channel(payment: Payment) -> str:
     return Channel.BANK
 
 
+def _receipts(charge: Charge):
+    """Els rebuts dels intents pagats del càrrec."""
+    paid = PaymentAttempt.objects.filter(charge=charge, status=PaymentAttempt.Status.PAID)
+    return Receipt.objects.filter(attempt__in=paid).order_by("pk")
+
+
 def _cancel_receipt(charge: Charge, reason: str) -> None:
     """RN-M05b-17: el rebut de l'intent pagat queda anul·lat amb una nota; no s'esborra."""
-    paid = PaymentAttempt.objects.filter(charge=charge, status=PaymentAttempt.Status.PAID)
-    receipt = Receipt.objects.filter(attempt__in=paid, cancellation__isnull=True).first()
+    receipt = _receipts(charge).filter(cancellation__isnull=True).first()
     if receipt is not None:
         ReceiptCancellation.objects.create(receipt=receipt, note=_("Devolució: %s") % reason)

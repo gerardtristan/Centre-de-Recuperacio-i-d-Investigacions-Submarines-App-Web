@@ -134,6 +134,22 @@ def test_an_anonymised_person_shows_only_its_reference_and_a_technical_one_is_le
         assert has(html, hidden) is False
 
 
+def test_p1118_who_has_an_administrator_account_is_not_listed(make_admin):
+    """Ni el compte actiu ni el desactivat, encara que la persona també tingui compte personal."""
+    current, former = make_admin(R.TREASURER), make_admin(R.SECRETARY)
+    names = {current: "Gestió Inventada", former: "Antiga Inventada"}
+    for account, name in names.items():
+        first, last = name.split()
+        Person.objects.filter(pk=account.person_id).update(first_name=first, last_name=last)
+    Account.objects.create_personal(former.person, "antiga@example.org")
+    Account.objects.filter(pk=former.pk).update(status=Account.Status.DISABLED)
+    person("Clara", "Convidada")
+    html = page(current)
+    assert has(html, "Clara Convidada") is True
+    for name in names.values():
+        assert has(html, name) is False
+
+
 def test_it_never_shows_what_the_permission_does_not_cover(make_admin):
     person(
         "Marta", "Prova", contact_email="marta.prova@example.org", phone="611111111",

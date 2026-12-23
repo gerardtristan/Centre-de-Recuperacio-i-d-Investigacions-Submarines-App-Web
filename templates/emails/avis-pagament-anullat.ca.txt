@@ -1,0 +1,10 @@
+{% load i18n %}{# P-1087 A (decisió 131; RN-M05b-17): avís a qui porta la inscripció o la llicència quan s'anul·la un pagament registrat a mà. TEXT PROVISIONAL [A validar: secretaria i tresorer]. Només el concepte i el número del càrrec: cap nom ni cap altra dada personal. #}{% autoescape off %}{% translate "Hola," %}
+
+{% translate "El pagament s'ha anul·lat i el càrrec torna a estar pendent." %}
+
+{% blocktranslate %}Càrrec {{ charge_id }}: {{ concept }}{% endblocktranslate %}
+
+{% if what == "licence" %}{% translate "La llicència no canvia sola: decideix si es manté o es cancel·la, des de «Llicències»." %}{% else %}{% translate "La inscripció no canvia sola: decideix si es manté o es cancel·la, des dels participants de l'activitat." %}{% endif %}
+
+{% translate "Aquest correu només és un avís de la plataforma del club." %}
+{% endautoescape %}

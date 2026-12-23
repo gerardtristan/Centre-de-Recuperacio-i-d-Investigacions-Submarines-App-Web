@@ -3,7 +3,7 @@ inscripcions desapareixen de la inscripció i del registre d'activitat; queden l
 referència. Només dades inventades."""
 
 import pytest
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.activities import cancellation, enrolment, requirement_acceptance
@@ -52,8 +52,10 @@ def cancelled(manager, name):
 def test_p1138_the_reasons_of_an_enrolment_leave_the_log_and_the_enrolment(manager, administrator):
     mine, other = cancelled(manager, "Laia"), cancelled(manager, "Altra")
     assert mine.charge.status == "cancelled"  # el mateix motiu, copiat al càrrec anul·lat
+    # Amb el tipus: el càrrec de l'altra persona pot tenir el mateix número que la inscripció.
     about_other = AuditEntry.objects.filter(reason=WHY).exclude(
-        target_id__in=[str(mine.pk), str(mine.charge_id)]
+        Q(target_type="activities.enrolment", target_id=str(mine.pk))
+        | Q(target_type="core.charge", target_id=str(mine.charge_id))
     )
     kept = set(about_other.values_list("pk", flat=True))
     before = list(AuditEntry.objects.order_by("pk").values("pk", "action", "target_id", "details"))

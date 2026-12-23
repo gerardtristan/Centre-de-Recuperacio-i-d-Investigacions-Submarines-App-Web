@@ -75,6 +75,7 @@ BASE_ROUTES = {
     # LC5 (T-M06-24b; T-DX-331): pestanya de «Llicències»; la vista demana LC5 amb edició.
     "administration:licences_unconfirmed": ((("licences.file", WRITE),),),
     "administration:activities": ((("activities.manage", READ),),),  # AC7 (T-M02-06)
+    "administration:leave_requests": ((("activities.leave_requests.decide", READ),),),  # AC31
     "administration:places": ((("activities.places.view", READ),),),  # AC21 (T-M02-39)
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
     "administration:filings": ((("activities.filings.manage", READ),),),  # AC26 (T-M02-44b)
@@ -326,6 +327,7 @@ ENTRIES = (
             "administration:environmental_project",  # T-M02-20b: s'obre des del catàleg
         ),
     ),  # T-M02-05b; text i lloc per revisar amb DISSENY
+    ("administration:leave_requests", _("Sol·licituds de baixa"), ()),  # ENC-076 (P-1136 C)
     (
         "administration:filings",
         _("Homologacions"),
@@ -706,6 +708,7 @@ GROUPS = (
         (
             "administration:activities",
             "administration:attendance_sessions",
+            "administration:leave_requests",  # ENC-076
             "administration:filings",
             "administration:certification_import",  # T-DX-310 (T-M02-31); T-DX-323: de Socis
             "administration:places",

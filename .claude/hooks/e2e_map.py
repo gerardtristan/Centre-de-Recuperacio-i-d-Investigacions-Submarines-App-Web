@@ -239,6 +239,9 @@ MAP = {
         "apps/activities/views/member_cancellation.py",
         "templates/activities/member_cancel.html",
         "templates/activities/my_activities.html",
+        "apps/activities/leave_requests.py",  # ENC-076 (P-1136, AC31)
+        "apps/activities/views/leave_requests.py",
+        "templates/activities/leave_requests.html",
     ),
     "test_llista_espera_enc005.py": (  # ENC-005 (RN-M02-09, RN-M02-12, AC5, AC16)
         "apps/activities/views/participant_manage.py",
@@ -1392,6 +1395,23 @@ MAP = {
         "apps/payments/reviews.py",
         "apps/payments/payment_admin_views.py",
         "templates/payments/event_review.html",
+    ),
+    # ENC-070a (P-378, P-1087): tancar una notificació amb una nota, i l'avís a qui porta la fila.
+    "test_a_revisar_i_avisos_enc070a.py": (
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "apps/payments/manual_corrections.py",
+        "apps/core/notices.py",
+        "templates/payments/event_review.html",
+        "templates/payments/payments.html",
+    ),
+    # ENC-070b (P-310, P-229): reenviar l'alternativa des de la fitxa, i la devolució al rebut.
+    "test_alternativa_i_devolucio_enc070b.py": (
+        "apps/payments/resend.py",
+        "apps/payments/resend_views.py",
+        "apps/payments/refunds.py",
+        "templates/members/member_detail.html",
+        "templates/payments/receipt.html",
     ),
     # P1-2b (T-DX-220): codis interns fora del dashboard, els pagaments, les remeses i el registre.
     "test_codis_fora_p12b.py": (

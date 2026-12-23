@@ -9,6 +9,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.website.models import MenuItem, Page, PageDraft, PageVersion
@@ -164,6 +165,54 @@ def test_the_initial_pages_of_cris1954_are_in_the_editor(
             "href", "/galeria-d-activitats/"
         )
         review("menu-public-activitats")
+    finally:
+        for pk, order in orders.items():
+            MenuItem.objects.filter(pk=pk).update(order=order)
+
+
+def test_the_legal_pages_say_they_are_provisional_until_the_editor_removes_the_notice(
+    page, live_server, transactional_db, review
+):
+    """ENC-067 (P-1132 C, P-730 B i P-726 B, decisió 131)."""
+    from apps.activities.models import Activity
+    from apps.activities.tests.helpers import a_course, an_entry
+    from apps.website import initial_pages, pages
+
+    president = make_admin("presidencia.prova", "president", "administrator")
+    manager = make_admin("cursos.prova", "courses_manager")
+    a_course(manager, an_entry(manager, name="Curs inventat B1"), title="Curs inventat B1")
+    Activity.objects.update(status="open", published_at=timezone.now())
+    orders = dict(MenuItem.objects.values_list("pk", "order"))
+    try:
+        initial_pages.load(president)
+        legal = Page.objects.get(slug="avis-legal")
+        for slug in ("avis-legal", "politica-de-galetes"):
+            pages.publish_draft(Page.objects.get(slug=slug), president)
+            page.goto(f"{live_server.url}/{slug}/")
+            expect(page.get_by_text("Text provisional", exact=True)).to_be_visible()
+            review(slug)
+        # «formacio» és d'una migració i la neteja de l'e2e no la torna enrere: el seu contingut es
+        # publica en una altra pàgina.
+        courses = PageDraft.objects.get(page__slug="formacio").blocks
+        web = pages.save_page(None, actor=president, slug=SLUG, title="Formació i cursos")[0]
+        pages.publish_page(web, courses, president)
+        page.goto(f"{live_server.url}/{SLUG}/")
+        expect(page.get_by_role("link", name="Curs inventat B1")).to_be_visible()
+        review("formacio")
+
+        login_admin(page, live_server.url, president.login)
+        editor = reverse("administration:website_page_editor", args=[legal.pk])
+        page.goto(f"{live_server.url}{editor}")
+        page.locator("[data-editor-blocs]").get_by_role(
+            "link", name="Avís destacat · Text provisional"
+        ).click()
+        page.wait_for_url(re.compile(r"\?bloc=\d+$"))
+        page.get_by_role("button", name=re.compile(r"^Treu")).click()
+        expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+        pages.publish_draft(legal, president)
+        page.goto(f"{live_server.url}/avis-legal/")
+        expect(page.get_by_role("heading", name="Ús del lloc web")).to_be_visible()
+        expect(page.get_by_text("Text provisional", exact=True)).to_have_count(0)
     finally:
         for pk, order in orders.items():
             MenuItem.objects.filter(pk=pk).update(order=order)

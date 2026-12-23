@@ -1,0 +1,1 @@
+{% load i18n %}{# P-1087 A (decisió 131): TEXT PROVISIONAL [A validar: secretaria i tresorer]. #}{% if what == "licence" %}{% translate "S'ha anul·lat el pagament d'una llicència" %}{% else %}{% translate "S'ha anul·lat el pagament d'una inscripció" %}{% endif %}

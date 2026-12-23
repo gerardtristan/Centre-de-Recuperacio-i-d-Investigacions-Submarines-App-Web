@@ -10,7 +10,7 @@ codi.
 
 Els textos per defecte són els que ja hi havia, PROVISIONALS [A validar: junta i tresorer]. Els
 paràgrafs que canviaven segons el cas són textos diferents (`when`). Els ajustos buits els crea
-`payments/0035` i `payments/0036`.
+`payments/0035`, `payments/0036` i `payments/0037`.
 """
 
 from django.utils.translation import gettext as _
@@ -68,6 +68,23 @@ def _member_notice(context) -> str:
         line = _("El soci ha rebut el correu per pagar-la d'una altra manera.")
     else:
         return ""
+    return f"{line}\n"
+
+
+def _refund_way(context) -> str:
+    if context["provider"]:
+        return _("Els diners tornen per on vas pagar i poden trigar uns dies.")
+    return _("El tresorer et fa arribar els diners des del compte del club.")
+
+
+def _refund_receipt(context) -> str:
+    """Res, si el pagament no té rebut."""
+    if not context["number"]:
+        return ""
+    if context["total"]:
+        line = _("El rebut %(number)s queda anul·lat.") % context
+    else:
+        line = _("La devolució queda anotada al rebut %(number)s.") % context
     return f"{line}\n"
 
 
@@ -264,6 +281,30 @@ _EMAILS = {
                 gettext_lazy("enllaç al rebut"),
                 f"{_SITE}/socis/pagaments/1/rebut/",
                 lambda c: c["link"],
+            ),
+        },
+    ),
+    "devolucio-feta": _email(
+        "devolucio-feta",
+        gettext_lazy("Devolució feta, al pagador"),
+        gettext_lazy(
+            "T'hem tornat {import}\n\nHola,\n\n"
+            "El club t'ha tornat {import} del pagament de «{concepte}».\n\n"
+            "{via}\n{rebut}\n"
+            "Si tens cap dubte, respon aquest correu."
+        ),
+        {
+            "import": _AMOUNT,
+            "concepte": _CONCEPT,
+            "via": Var(
+                gettext_lazy("com arriben els diners"),
+                "Els diners tornen per on vas pagar i poden trigar uns dies.",
+                _refund_way,
+            ),
+            "rebut": Var(
+                gettext_lazy("què passa amb el rebut (una línia, o res)"),
+                "La devolució queda anotada al rebut R-2027-000001.\n",
+                _refund_receipt,
             ),
         },
     ),
