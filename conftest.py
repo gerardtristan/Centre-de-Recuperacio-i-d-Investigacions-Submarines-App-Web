@@ -36,6 +36,8 @@ def in_part(nodeid, part):
 def pytest_collection_modifyitems(items):
     if part := os.environ.get("PROVES_PART"):
         items[:] = [item for item in items if in_part(item.nodeid, part)]
+    # L'any de dades, primer: xdist reparteix el final de la cua, i cada procés el carregaria.
+    items.sort(key=lambda item: "test_demo_year" not in item.nodeid)
 
 
 @pytest.fixture
