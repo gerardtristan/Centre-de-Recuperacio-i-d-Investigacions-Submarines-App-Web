@@ -1083,3 +1083,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-082](ENC-082.md) | Una quota que és en una remesa no s'anul·la mentre és al banc: la baixa tira endavant i la remesa es pot casar (L-M05b-07) | 23/12/2026 20:48 | 44049759 | 10 unitàries noves i 1 e2e | [A comprovar] |
 | [ENC-083](ENC-083.md) | Casos límit de les activitats: les places no baixen de les ocupades, avís als inscrits quan canvia l'activitat i enllaç al butlletí sense activitats | 23/12/2026 20:46 | 0c94df29 | 17 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-087](ENC-087.md) | El tresorer i la junta reben un avís quan una activitat es desa amb un preu diferent de l'estàndard | 23/12/2026 21:38 | a56bdeca | 8 unitàries noves i 1 e2e ampliada | [A comprovar] |
+| [ENC-092](ENC-092.md) | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat ja no queden vius ni sense devolució | 23/12/2026 22:34 | 4ff46d36 | 18 unitàries noves | [A comprovar] |
