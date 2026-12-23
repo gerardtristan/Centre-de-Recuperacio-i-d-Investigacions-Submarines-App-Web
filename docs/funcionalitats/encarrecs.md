@@ -41,7 +41,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-029](#enc-029) | PILOT i DISSENY | Millora | Cues de feina que falten a l'Inici d'administració | — | en part: DISSENY, #943 i #944 · PILOT, #970 |
 | [ENC-030](#enc-030) | PILOT | Millora | Web: subscriptors, adreça i títol d'una pàgina, blocs que no es pinten i avís si falla una publicació | — (P-42, P-682 i P-691, fora de l'encàrrec) | fet: (d) #971 · (b) #972 · (c) #973 · (a) #974 |
 | [ENC-031](#enc-031) | PILOT | Millora | Qui pot obrir les pantalles en construcció | — | fet a la #952 |
-| [ENC-032](#enc-032) | PILOT | Millora | Permisos sense funció i esdeveniments sense receptor (sense canviar la matriu) | — (la resta, a l'[ENC-055](#enc-055)) | en part: (a) #975 · (b) #976 · (c) #977 · (d) #978 · comentaris, #1002 |
+| [ENC-032](#enc-032) | PILOT | Millora | Permisos sense funció i esdeveniments sense receptor (sense canviar la matriu) | — (la resta, a l'[ENC-055](#enc-055)) | fet: (a) #975 · (b) #976 · (c) #977 · (d) #978 · comentaris, #1002 · la resta, #1026 |
 | [ENC-033](#enc-033) | PILOT | Millora | Tornar a demanar cada dia les factures fallides | — (la facturació continua apagada: P-02 i P-47) | fet a la #966 |
 | [ENC-034](#enc-034) | PILOT | Millora | Carregar l'inventari del club des d'un fitxer, i poder-ho desfer | — | fet: (a) #982 i #983 · (b) #989 |
 | [ENC-035](#enc-035) | PILOT | Millora | Avisos de marge baix i d'ajuts, a la safata | — | fet: (a) #984 · (b) #985 |
@@ -49,9 +49,9 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-037](#enc-037) | PILOT | Millora | Avís si la justificació d'un ajut no porta cap despesa | — (P-1084 = A) | fet a la #987 |
 | [ENC-038](#enc-038) | PILOT | Millora | Noms en català al registre d'activitat i textos petits | — | fet a la #988 |
 | [ENC-039](#enc-039) | PILOT | Millora | Pantalla dels tipus de material | — (P-1085 = A) | fet a la #990 |
-| [ENC-040](#enc-040) | PILOT | Millora | Butlletí: el consentiment retirat, el canvi de correu i la preferència | — (la resta, a l'[ENC-058](#enc-058)) | en part: (a) #991 · (b) #992 |
+| [ENC-040](#enc-040) | PILOT | Millora | Butlletí: el consentiment retirat, el canvi de correu i la preferència | — (la resta, a l'[ENC-058](#enc-058)) | fet: (a) #991 · (b) #992 · la resta, #1032 |
 | [ENC-041](#enc-041) | PILOT | Millora | Passat el termini legal, destruir el PDF de les factures d'una persona esborrada | — (P-1074 = A; encendre-ho espera el sí escrit del propietari) | fet a la #993 (apagat) |
-| [ENC-042](#enc-042) | PILOT | Millora | Quant de temps es guarden el titular i l'IBAN d'un mandat que ja no val | — (P-1077 = A: [ENC-053](#enc-053)) | en part a la #994 (només la pregunta) |
+| [ENC-042](#enc-042) | PILOT | Millora | Quant de temps es guarden el titular i l'IBAN d'un mandat que ja no val | — (P-1077 = A: [ENC-053](#enc-053)) | fet: la pregunta, #994 · la destrucció, #1041 (apagada) |
 | [ENC-043](#enc-043) | PILOT | Millora | Retirar el consentiment d'imatges des de la fitxa del soci | — | fet a la #995 |
 | [ENC-044](#enc-044) | PILOT | Millora | Registre d'activitat amb camps, llistes i imports llegibles, i tipus de material desactivats | — (P-1086 = A: [ENC-051](#enc-051)) | fet a la #1000 |
 | [ENC-045](#enc-045) | PILOT | Millora | Enllaços que faltaven, textos equivocats, agències de titulació i la llicència que algú ja té | — | fet a la #1001 |
