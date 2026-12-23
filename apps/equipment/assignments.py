@@ -13,10 +13,11 @@ CA-M03-02, 03, 04 i 06; MT6).
   Un **lloguer puntual** porta el cost que ha cobrat el centre, escrit a mà (MT6b; CA-M03-20).
 - **Propi** (`assign_own`): cost 0.
 - **En canviar les dates** de l'activitat o de la sessió (`follow_dates`, ENC-095), les peces del
-  club previstes passen als dies nous, dins la mateixa transacció. Si la peça ja és ocupada, el
-  canvi tira endavant i l'assignació es queda sense dies: surt marcada (`blocked`) i no es pot
-  lliurar fins que es torna a assignar. El material llogat, el propi, el que ja s'ha lliurat i el
-  càrrec al participant no canvien sols.
+  club previstes o lliurades passen als dies nous, dins la mateixa transacció. Si la peça ja és
+  ocupada, el canvi tira endavant: una de prevista es queda sense dies, surt marcada (`blocked`) i
+  no es pot lliurar fins que es torna a assignar; una de lliurada conserva els dies vells, i així
+  continua a «no retornat» (RN-M03-14). El material llogat, el propi i el càrrec al participant no
+  canvien sols.
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
@@ -52,6 +53,7 @@ ADHOC = "equipment.rentals.adhoc"  # MT6b
 ASSIGNED = "equipment.assignment_created"
 DAYS_CHANGED = "equipment.assignment_days_changed"
 ORIGIN = EquipmentAssignment.Origin
+DELIVERED = EquipmentAssignment.Status.DELIVERED
 NO_DAYS = DateRange(empty=True)  # prevista, però la peça és en una altra activitat (ENC-095)
 ONE_DAY = datetime.timedelta(days=1)
 
@@ -116,7 +118,8 @@ def _confirmed(enrolment, by, session, code=ASSIGN):
     require(by, code, session or enrolment.activity)
     # Els dies són els d'ara: qui canvia les dates bloqueja les mateixes files i en aquest ordre.
     if session is not None:
-        session.refresh_from_db(from_queryset=Session.objects.select_for_update())
+        # `no_key`: qui passa llista té la inscripció i, en desar, necessita la clau de la sessió.
+        session.refresh_from_db(from_queryset=Session.objects.select_for_update(no_key=True))
     activity = enrolments.lock(enrolment.activity)
     enrolment = Enrolment.objects.select_for_update().get(pk=enrolment.pk)
     enrolment.activity = activity
@@ -160,44 +163,57 @@ def _logged(period) -> str:
 
 @transaction.atomic
 def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
-    """RN-M03-02 (ENC-095): les peces del club previstes d'una activitat, o d'una sessió, passen
-    als dies d'ara, amb el cost recalculat. Es registra al 02 (`register_date_follower`), que hi
-    crida amb l'activitat ja bloquejada. Torna l'avís de quantes cal tornar a assignar."""
-    period, today, stuck = period_of(activity, session), timezone.localdate(), 0
-    planned = EquipmentAssignment.objects.filter(
-        activity=activity, session=session, item__isnull=False,
-        status=EquipmentAssignment.Status.PLANNED,
-    )  # fmt: skip
+    """RN-M03-02 (ENC-095): les peces del club previstes o lliurades d'una activitat, o d'una
+    sessió, passen als dies d'ara, amb el cost recalculat. Es registra al 02
+    (`register_date_follower`), que hi crida amb l'activitat ja bloquejada. Torna els avisos de
+    quantes cal tornar a assignar i quantes de lliurades no hi han cabut."""
+    period, today, stuck, kept = period_of(activity, session), timezone.localdate(), 0, 0
+    live = EquipmentAssignment.objects.filter(
+        activity=activity, session=session, item__isnull=False, status__in=EquipmentAssignment.LIVE
+    )
     # Primer les peces, per ordre, i després les assignacions: ningú més no les pot assignar.
-    for pk in sorted(set(planned.values_list("item", flat=True))):
+    for pk in sorted(set(live.values_list("item", flat=True))):
         lock_item(pk)
-    for row in planned.select_for_update(of=("self",)).select_related("item__type").order_by("pk"):
+    rows = live.select_for_update(of=("self",)).select_related("item__type").order_by("pk")
+    # La peça és per a qui ja la té; després, per a qui hi tenia dies; al final, per a qui l'espera.
+    for row in sorted(rows, key=lambda r: (r.status != DELIVERED, r.period.isempty)):
         row.activity, row.session = activity, session
         if row.period != period:
             old = {"period": _logged(row.period), "cost_cents": row.cost_cents}
-            if busy(period).filter(item=row.item).exclude(pk=row.pk).exists():
-                row.period = NO_DAYS
-            else:
+            if not busy(period).filter(item=row.item).exclude(pk=row.pk).exists():
                 row.period = period
                 row.cost_cents = _club_cost(row.item.type, activity, session)
+            elif row.status != DELIVERED:
+                row.period = NO_DAYS
             row.save(update_fields=["period", "cost_cents"])
             new = {"period": _logged(row.period), "cost_cents": row.cost_cents}
             audit.record_changes(
                 DAYS_CHANGED, actor=by, target=row, request=request,
                 changes={name: (old[name], new[name]) for name in old},
             )  # fmt: skip
-        stuck += bool(blocked(row, today))
-    if not stuck:
-        return []
-    return [
-        ngettext(
+        if row.status == DELIVERED:
+            kept += row.period != period
+        else:
+            stuck += bool(blocked(row, today))
+    notices = []
+    if stuck:
+        text = ngettext(
             "Cal tornar a assignar %(count)s peça del club: amb les dates noves no es pot lliurar.",
             "Cal tornar a assignar %(count)s peces del club: amb les dates noves no es poden "
             "lliurar.",
             stuck,
         )
-        % {"count": stuck}
-    ]
+        notices.append(text % {"count": stuck})
+    if kept:
+        text = ngettext(
+            "Hi ha %(count)s peça ja lliurada que els dies nous és en una altra activitat: "
+            "conserva els dies vells. Recull-la i assigna'n una altra.",
+            "Hi ha %(count)s peces ja lliurades que els dies nous són en una altra activitat: "
+            "conserven els dies vells. Recull-les i assigna'n unes altres.",
+            kept,
+        )
+        notices.append(text % {"count": kept})
+    return notices
 
 
 @transaction.atomic

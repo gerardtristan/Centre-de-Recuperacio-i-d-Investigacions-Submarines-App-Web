@@ -329,13 +329,17 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     late = there.starts_on + datetime.timedelta(days=30)
     Activity.objects.filter(pk=there.pk).update(starts_on=late, ends_on=late)
     there.refresh_from_db()
-    busy, free = (
+    busy, free, lent = (
         inventory.create_item(
             equipment_type=kind, by=manager, next_review_on=late + datetime.timedelta(days=200)
         )
-        for _ in "ab"
+        for _ in "abc"
     )
     assignments.assign_club(enrolled(there, "Primera"), busy, by=manager)
+    assignments.assign_club(enrolled(there, "Segona"), lent, by=manager)
+    handover.deliver(
+        assignments.assign_club(enrolled(activity, "Carla"), lent, by=manager), by=manager
+    )
     assignments.assign_club(enrolled(activity, "Alumna"), busy, by=manager)
     assignments.assign_club(enrolled(activity, "Benet"), free, by=manager)
     login_admin(page, live_server.url, manager.login)
@@ -346,6 +350,7 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     page.get_by_role("button", name="Desa").first.click()
     expect(page.get_by_text("Canvis desats.")).to_be_visible()
     expect(page.get_by_text("Cal tornar a assignar 1 peça del club")).to_be_visible()
+    expect(page.get_by_text("Hi ha 1 peça ja lliurada")).to_be_visible()
     review("material-canvi-de-dates-avis")
 
     page.goto(
