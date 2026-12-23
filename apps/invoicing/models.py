@@ -16,6 +16,8 @@ class Invoice(models.Model):
         REQUESTED = "requested", _("Demanada")
         ISSUED = "issued", _("Emesa")
         FAILED = "failed", _("Fallida")
+        # P-1086 A (decisió 130): estat final; una fallida que el tresorer tanca, amb motiu.
+        ABANDONED = "abandoned", _("No s'emetrà")
 
     series = models.CharField(_("sèrie"), max_length=1, choices=Series.choices)
     number = models.CharField(_("número"), max_length=40, blank=True)
@@ -84,7 +86,8 @@ class Invoice(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(series__in=["F", "R"]), name="invoice_series"),
             models.CheckConstraint(
-                condition=Q(status__in=["requested", "issued", "failed"]), name="invoice_status"
+                condition=Q(status__in=["requested", "issued", "failed", "abandoned"]),
+                name="invoice_status",
             ),
             models.CheckConstraint(
                 condition=Q(total_cents=F("base_cents") + F("tax_cents")), name="invoice_total"

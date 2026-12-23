@@ -75,14 +75,22 @@ def test_p_1046_non_member_with_an_invoice_not_yet_issued_is_not_erased_yet():
     assert core_privacy.blockers(invoice.customer_person) == []
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="P-1086: una factura fallida i la facturació apagada"
-)
-def test_p_1086_a_failed_invoice_does_not_block_the_erasure_with_invoicing_off(monkeypatch):
-    """Amb la facturació apagada ningú no la torna a demanar (RN-M09-19) i l'esborrat espera que
-    sigui emesa (P-1046 A). Si es respon A, aquí cal tancar-la abans de comprovar-ho."""
+def test_p_1086_a_failed_invoice_closed_by_the_treasurer_lets_the_erasure_go_on(
+    monkeypatch,
+    make_admin,  # noqa: F811
+):
+    """P-1086 A (decisió 130). Amb la facturació apagada ningú no la torna a demanar (RN-M09-19) i
+    l'esborrat espera (P-1046 A) fins que el tresorer la tanca com a «no s'emetrà»."""
     FakeInvoicingProvider.fail_next = 1
-    person = invoiced().customer_person
+    invoice = invoiced()
+    person = invoice.customer_person
     monkeypatch.setattr(services, "enabled_kinds", lambda on=None: set())
     services.retry_failed()
+    (line,) = core_privacy.blockers(person)
+    assert f"núm. intern {invoice.pk}" in line and "Factures fallides" in line
+
+    services.abandon(invoice, reason="Ja no facturem", by=make_admin(Role.Code.TREASURER))
     assert core_privacy.blockers(person) == []
+    core_privacy.anonymise_person(person, by=make_admin(Role.Code.ADMINISTRATOR))
+    kept = Invoice.objects.get(pk=invoice.pk)
+    assert (kept.status, kept.total_cents) == (Invoice.Status.ABANDONED, 6000)

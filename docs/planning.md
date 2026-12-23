@@ -5272,7 +5272,7 @@ Cap altra app escriu als models del 09. Tots els serveis que escriuen deixen reg
 | L-M09-04 | Una activitat cancel·lada amb despeses ja fetes | Es pot tancar econòmicament; el marge mostra la pèrdua |
 | L-M09-05 | Un ajut que cobreix dos departaments | Dos ingressos, un per departament, lligats a la mateixa sol·licitud |
 | L-M09-06 | El servei de facturació no respon | Factura `failed`, reintents a la cua, avís i element a la llista de control |
-| L-M09-07 | Esborrat RGPD d'un client amb factures | Les factures es bloquegen fins al final del termini legal (028; Q-14). El PDF es conserva i només l'obre qui té M13, amb motiu, des de «Dades bloquejades»; cada obertura queda al registre (P-1045, [128](decisions/128-respostes-del-propietari-del-22-12-2026.md)). Amb una factura demanada o fallida, l'esborrat espera que sigui emesa (P-1046, 128) |
+| L-M09-07 | Esborrat RGPD d'un client amb factures | Les factures es bloquegen fins al final del termini legal (028; Q-14). El PDF es conserva i només l'obre qui té M13, amb motiu, des de «Dades bloquejades»; cada obertura queda al registre (P-1045, [128](decisions/128-respostes-del-propietari-del-22-12-2026.md)). Amb una factura demanada o fallida, l'esborrat espera que sigui emesa (P-1046, 128) o que el tresorer (MG9) tanqui la fallida com a «no s'emetrà», amb motiu, també amb la facturació apagada: la factura es conserva i no es torna a demanar mai més (P-1086, decisió 130) |
 | L-M09-08 | Una devolució sense factura original (facturació activada després del cobrament) | No es fa rectificativa; surt a la llista amb el motiu |
 
 <a id="M09-10-tasques"></a>

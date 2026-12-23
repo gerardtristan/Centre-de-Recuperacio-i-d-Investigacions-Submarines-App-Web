@@ -1,4 +1,4 @@
-"""Rutes de la facturació a l'àrea d'administració (ENC-009 f; MG9): s'inclouen a
+"""Rutes de la facturació a l'àrea d'administració (ENC-009 f, ENC-051; MG9): s'inclouen a
 `apps.accounts.admin_urls`, dins de l'espai de noms `administration`. Cap ruta pública."""
 
 from django.urls import path
@@ -12,4 +12,5 @@ urlpatterns = [
         admin_views.rectifications_view,
         name="invoice_rectifications",
     ),
+    path("factures/fallides/", admin_views.failed_view, name="invoice_failed"),
 ]

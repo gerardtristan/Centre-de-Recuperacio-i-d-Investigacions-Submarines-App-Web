@@ -361,3 +361,38 @@ def test_a_failed_rectification_says_so(page, live_server, transactional_db, rev
     expect(page.get_by_text("Cap devolució pendent de rectificativa.")).to_be_visible()
     review("rectificativa-fallida")
     assert Invoice.objects.get(series="R").status == Invoice.Status.FAILED
+
+
+def test_the_treasurer_closes_a_failed_invoice_with_invoicing_off(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """ENC-051 (P-1086 A, decisió 130): des de «Tancament de períodes», amb la facturació apagada,
+    una factura fallida es tanca com a «no s'emetrà», amb motiu. Dades inventades."""
+    from apps.invoicing import services
+    from apps.invoicing.models import Invoice
+    from apps.invoicing.providers.fake import FakeInvoicingProvider
+    from apps.invoicing.tests.test_invoices import deliver_last, pay
+
+    FakeInvoicingProvider.reset()
+    with monkeypatch.context() as on:
+        on.setattr(services, "enabled_kinds", lambda on=None: {"enrolment"})
+        for _ in range(2):
+            pay()
+            FakeInvoicingProvider.fail_next = 1
+            deliver_last()
+    first, second = Invoice.objects.order_by("pk")
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:margin_periods')}")
+    page.get_by_role("main").get_by_role("link", name="Factures fallides").click()
+    expect(page.get_by_role("heading", name="Factures fallides")).to_be_visible()
+    row = page.get_by_role("row").filter(has=page.locator(f'input[value="{first.pk}"]'))
+    row.get_by_label("Motiu (sense noms)").fill("El club ja no factura")
+    review("factures-fallides")
+    row.get_by_role("button", name="Tanca-la: no s'emetrà").click()
+    expect(page.get_by_text(f"La factura núm. intern {first.pk} no s'emetrà.")).to_be_visible()
+    review("factures-fallides-tancada")
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert (first.status, second.status) == ("abandoned", "failed")

@@ -13,7 +13,8 @@ M09-12; L-M09-07; decisions 028 i 058, punt 7). Es registra a la base comuna des
   canvia mai (RN-M09-31). Les entrades del registre de les factures no
   porten dades personals i no se substitueixen, com les dels càrrecs.
 - **No s'esborra** mentre té una factura demanada o fallida (`blockers`; P-1046 A, decisió 128): si
-  s'emetés després, sortiria a nom de la referència.
+  s'emetés després, sortiria a nom de la referència. Una de tancada com a «no s'emetrà» ja no
+  l'atura (`services.abandon`; P-1086 A, decisió 130).
 """
 
 from django.db.models import Max
@@ -63,13 +64,15 @@ def describe(person) -> list[str]:
 
 
 def blockers(person) -> list[str]:
-    if not _invoices(person).exclude(status=Invoice.Status.ISSUED).exists():
-        return []
+    waiting = _invoices(person).filter(status__in=[Invoice.Status.REQUESTED, Invoice.Status.FAILED])
     return [
         _(
-            "Té una factura pendent d'emetre: l'esborrat no es pot aprovar fins que el servei de "
-            "facturació l'hagi emesa."
+            "Té una factura pendent d'emetre (núm. intern %(pk)s): l'esborrat no es pot aprovar "
+            "fins que el servei de facturació l'hagi emesa o el tresorer la tanqui, amb motiu, a "
+            "«Factures fallides»."
         )
+        % {"pk": pk}
+        for pk in waiting.order_by("pk").values_list("pk", flat=True)
     ]
 
 
