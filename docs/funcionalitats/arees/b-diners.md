@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e8a2f1 (23/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` c1617fe4 (24/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -49,13 +49,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El soci, o el no soci amb compte, a la seva àrea, només els seus càrrecs (un d'un altre és «no trobat» i queda al registre).
 - **On:** Les meves quotes, Les meves activitats, La meva llicència o Inici → «Paga ara» → pantalla de pagament (`/socis/pagaments/<càrrec>/`, `…/targeta/`, `…/bizum/`); l'estat s'actualitza sol (`/socis/pagaments/<intent>/estat/`). La pàgina de pagament és la del proveïdor de proves (`/pagaments/prova/<ordre>/`).
-- **Entra i surt:** entra el mètode; surt un intent de pagament i l'ordre al proveïdor, i el navegador va a la seva pàgina. La tornada del navegador no dona res per pagat: només la notificació (B-07) o la xarxa de seguretat (B-08). Un Bizum que no es confirma a temps diu «no s'ha confirmat a temps». Des de la #1062 (ENC-069, P-83 = B), una targeta deixada a mitges té el botó «Continua el pagament», que torna a la mateixa ordre: abans es pregunta al proveïdor com està. Només surt si el proveïdor ho sap fer (el de proves, sí; el real, P-45). Un Bizum a mitges encara s'ha d'esperar (P-1239, oberta).
+- **Entra i surt:** entra el mètode; surt un intent de pagament i l'ordre al proveïdor, i el navegador va a la seva pàgina. La tornada del navegador no dona res per pagat: només la notificació (B-07) o la xarxa de seguretat (B-08). Un Bizum que no es confirma a temps diu «no s'ha confirmat a temps». Des de la #1062 (ENC-069, P-83 = B), una targeta deixada a mitges té el botó «Continua el pagament», que torna a la mateixa ordre: abans es pregunta al proveïdor com està. Només surt si el proveïdor ho sap fer (el de proves, sí; el real, P-45). Un Bizum a mitges encara s'ha d'esperar (P-1239, oberta). Un càrrec amb un pagament «a revisar» encara es pot tornar a pagar des d'aquí (P-1249, oberta; s'ha de respondre abans de cobrar de debò).
 - **Estats:** intent creat → en curs → pagat, fallit, caducat, abandonat o a revisar; mentre n'hi ha un en curs no se'n comença cap altre (una targeta es continua; no se n'obre una de nova).
 - **Ajustos i interruptors:** `payments.provider.card_enabled` i `payments.provider.bizum_enabled` (encesos); `payments.bizum_ui_timeout_minutes` (15); `PAYMENTS_LIVE_CHARGES_ALLOWED` (B-11).
 - **Avisos i correus:** el de pagament confirmat surt a B-06.
 - **Registre d'activitat:** `payments.attempt_created`, `payments.attempt_status_changed`, `payments.order_created`.
 - **Estat:** fictícia (proveïdor de pagaments de proves).
-- **Depèn de:** B-01; B-11; A (Quotes); C (Inscripcions; Llicències); B-57 (l'alternativa reenviada); B-32.
+- **Depèn de:** B-01; B-11; A (Quotes); C (Inscripcions; Llicències); B-57 (l'alternativa reenviada); B-32; B-59 (la quota d'una remesa anul·lada).
 - **Alimenta:** B-07; B-08; B-09; B-06.
 
 <a id="b-04"></a>
@@ -69,7 +69,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Avisos i correus:** el recordatori surt a B-10.
 - **Registre d'activitat:** `payments.attempt_created`, `payments.attempt_status_changed`, `treasury.transfer_reference_created`.
 - **Estat:** funciona.
-- **Depèn de:** B-01; B-44; B-11.
+- **Depèn de:** B-01; B-44; B-11; B-59 (la quota d'una remesa anul·lada).
 - **Alimenta:** B-06; B-10; B-46; B-47.
 
 <a id="b-05"></a>
@@ -417,13 +417,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El sistema (tasques diàries `payments.saved_card_prenotices`, 09:45, i `payments.charge_saved_cards`, 05:00).
 - **On:** Sense pantalla.
-- **Entra i surt:** cada quota vençuda i pendent d'un soci actiu o impagat que ha triat la targeta guardada es cobra una sola vegada, sense el soci; «pagat» arriba amb la notificació. Des de la #1073 (ENC-071, P-302 = B), uns dies abans surt un avís previ amb l'import, el dia i els quatre darrers dígits de la targeta: sense aquest avís enviat no es cobra, i un canvi d'import o de targeta en demana un de nou. Si no es pot (targeta caducada, autenticació del banc, import canviat, arreus massa vells…), el soci rep l'alternativa i el tresorer un avís, i el càrrec pot quedar «a revisar».
+- **Entra i surt:** cada quota vençuda i pendent d'un soci actiu o impagat que ha triat la targeta guardada es cobra una sola vegada, sense el soci; «pagat» arriba amb la notificació. Des de la #1073 (ENC-071, P-302 = B), uns dies abans surt un avís previ amb l'import, el dia i els quatre darrers dígits de la targeta: sense aquest avís enviat no es cobra, i un canvi d'import o de targeta en demana un de nou. Des de la #1091 (ENC-091), tampoc avisa ni cobra una quota que ja té un altre pagament en curs o per revisar, o una transferència que l'extracte ja proposa. Si no es pot (targeta caducada, autenticació del banc, import canviat, arreus massa vells…), el soci rep l'alternativa i el tresorer un avís, i el càrrec pot quedar «a revisar».
 - **Estats:** intent targeta guardada en curs → pagat, abandonat o a revisar.
 - **Ajustos i interruptors:** `SAVED_CARD_AUTO_CHARGE_ENABLED` (apagat); `payments.provider.saved_card_enabled`; `payments.saved_card_charge_window_days` (7); `payments.saved_card_notice_days` (5, d'1 a 30; Tresorer i Administrador, AJ5b-18; P-1246); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
 - **Avisos i correus:** `avis-previ-targeta` al soci (text editable; apagat el cobrament, no surt); `alternativa-pagament` al soci; `quota-targeta-revisar` a qui té T1.
 - **Registre d'activitat:** `payments.saved_card.prenotice`, `payments.order_created`, `payments.saved_card.outcome`.
 - **Estat:** apagada (interruptor `SAVED_CARD_AUTO_CHARGE_ENABLED`, espera P-44 i P-45).
-- **Depèn de:** B-17; B-18; A (Generació de quotes); F-18 (text dels correus); B-11.
+- **Depèn de:** B-17; B-18; B-46 (les transferències proposades); A (Generació de quotes); F-18 (text dels correus); B-11.
 - **Alimenta:** B-07; B-12; B-57 (l'alternativa ja enviada es pot reenviar); B-08.
 
 ## Remeses i retornats
@@ -433,14 +433,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (B3, protegit; ningú més el pot tenir).
 - **On:** Cobraments → Remeses i retornats → pestanya «Remeses» (`/gestio/pagaments/remeses/`, `…/remeses/<id>/`, «Torna a enviar els avisos que falten»: `…/<id>/avisos/`).
-- **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat actiu, també el d'un soci de baixa des de la #1044; mandat bloquejat, intent en curs, intents esgotats…), i en confirmar-la es crea la remesa amb un rebut per quota. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya. En una remesa antiga amb les dades del mandat destruïdes (B-58), l'IBAN hi surt com «Ja no es conserva».
+- **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat actiu, també el d'un soci de baixa des de la #1044; mandat bloquejat, intent en curs, intents esgotats… i, des de la #1091, ENC-091, «Té un pagament per revisar» o «Té una transferència per confirmar»), i en confirmar-la es crea la remesa amb un rebut per quota. Si no hi ha cap quota per incloure, la pantalla diu quants socis tenen la domiciliació activa. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya. En una remesa antiga amb les dades del mandat destruïdes (B-58), l'IBAN hi surt com «Ja no es conserva».
 - **Estats:** remesa esborrany → avisada (tots avisats); intent → enviat al banc; rebut inclòs.
 - **Ajustos i interruptors:** `payments.prenotification_days` (14); `payments.max_direct_debit_attempts` (2); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
 - **Avisos i correus:** `avis-previ-remesa` a cada deutor; `campanya-mandats-darrer-recordatori`.
 - **Registre d'activitat:** `payments.remittance.created`, `payments.remittance.prenotified`.
 - **Estat:** fictícia (banc de proves).
-- **Depèn de:** A (Generació de quotes); B-17; B-19; B-25; F-18 (text dels correus); B-20 i B-22 (un mandat revocat no hi entra); B-58 (apagada); B-32.
-- **Alimenta:** B-28; B-23; B-15 (xifra «remeses per enviar»); B-58 (la data de l'últim rebut).
+- **Depèn de:** A (Generació de quotes); B-17; B-19; B-25; F-18 (text dels correus); B-20 i B-22 (un mandat revocat no hi entra); B-58 (apagada); B-32; B-46 (les transferències proposades); B-59 (les quotes d'una remesa anul·lada hi tornen a entrar); B-11.
+- **Alimenta:** B-28; B-59; B-23; B-15 (xifra «remeses per enviar»); B-58 (la data de l'últim rebut).
 
 <a id="b-28"></a>
 ### B-28 · Descarregar el fitxer de la remesa i marcar-la enviada
@@ -453,15 +453,15 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Avisos i correus:** —
 - **Registre d'activitat:** `payments.remittance.file_generated`, `payments.remittance.sent`.
 - **Estat:** fictícia (banc de proves; el format real espera P-233).
-- **Depèn de:** B-27.
-- **Alimenta:** B-29.
+- **Depèn de:** B-27; B-11.
+- **Alimenta:** B-29; B-59.
 
 <a id="b-29"></a>
 ### B-29 · Liquidar la remesa amb l'abonament del banc
 
 - **Qui:** Tresorer (B3 i T4, veure i editar).
 - **On:** Cobraments → Remeses i retornats → pestanya «Remeses» → remesa → «Casa l'abonament del banc» (`…/<id>/abonament/`).
-- **Entra i surt:** entra la comissió del banc (si n'hi ha) i la línia de l'extracte que és l'abonament (de les candidates); en dos passos. Surt: cada quota pagada per domiciliació, l'ingrés al trànsit «Remeses SEPA», el rebut al soci, el soci actiu, la data d'últim cobrament del mandat, i la liquidació a la tresoreria conciliada amb la línia (comissions i traspàs al banc).
+- **Entra i surt:** entra la comissió del banc (si n'hi ha) i la línia de l'extracte que és l'abonament (de les candidates); en dos passos. Surt: cada quota pagada per domiciliació, l'ingrés al trànsit «Remeses SEPA», el rebut al soci, el soci actiu, la data d'últim cobrament del mandat, i la liquidació a la tresoreria conciliada amb la línia (comissions i traspàs al banc). Si no es pot casar, la pantalla en diu el motiu (des de la #1081).
 - **Estats:** remesa enviada → liquidada; rebut inclòs → cobrat; càrrec pendent → pagat; línia de l'extracte → conciliada.
 - **Ajustos i interruptors:** `PAYMENTS_LIVE_CHARGES_ALLOWED`.
 - **Avisos i correus:** `pagament-confirmat` a cada soci.
@@ -470,26 +470,40 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Depèn de:** B-28; B-45; B-47 (una quota que és en una remesa enviada no es pot conciliar sola, des de la #1077); F-18 (text dels correus); B-11.
 - **Alimenta:** B-02; B-06; B-25; B-37; B-30; B-31; B-42.
 
+<a id="b-59"></a>
+### B-59 · Anul·lar una remesa, amb motiu
+
+- **Qui:** Tresorer (B3, veure i editar).
+- **On:** des de la #1080 (ENC-081): Cobraments → Remeses i retornats → pestanya «Remeses» → remesa → «Anul·la la remesa…» (`/gestio/pagaments/remeses/<id>/anulla/`).
+- **Entra i surt:** entra el motiu (obligatori) i, si ja se n'ha descarregat el fitxer, la casella que diu que s'ha mirat al banc que no n'ha abonat cap part. Tot o res: la remesa queda anul·lada i cada quota continua pendent, es pot tornar a pagar o entrar en una remesa nova, i no gasta cap dels intents de domiciliació. La quota posterior d'un soci que mentrestant és de baixa s'anul·la (A-61). No es pot si el banc ja l'ha abonada, si algun rebut ja és cobrat o retornat, o si l'extracte té una línia oberta amb el seu import, que potser és l'abonament (una transferència proposada amb la seva referència no hi compta, des de la #1091). No mou cap diner: el fitxer que ja és al banc s'ha d'anul·lar allà. No es pot desfer.
+- **Estats:** remesa esborrany, avisada o enviada → anul·lada; intent → fallit; rebut inclòs → exclòs; el càrrec continua pendent.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** cap. Els avisos previs que encara eren a la cua ja no surten (#1091); qui ja l'ha rebut no rep res més, i la pantalla diu quants són.
+- **Registre d'activitat:** `payments.remittance.cancelled` (amb el motiu, els rebuts i si s'ha mirat el banc).
+- **Estat:** fictícia (banc de proves, com B-27 a B-29).
+- **Depèn de:** B-27; B-28; B-45 (les línies de l'extracte).
+- **Alimenta:** B-27; B-03; B-04; A-61 (la quota posterior d'una baixa).
+
 <a id="b-30"></a>
 ### B-30 · Registrar un rebut retornat
 
 - **Qui:** Tresorer (B4, veure i editar).
 - **On:** Cobraments → Remeses i retornats → pestanya «Retornats» (`/gestio/pagaments/retornats/`; abans s'hi entrava des de les remeses).
-- **Entra i surt:** entra la referència del rebut, el codi de motiu del banc i la comissió. Tot o res: càrrec retornat, pagament anul·lat, sortida i comissió de retorn a la tresoreria, rebut anul·lat, avís a qui edita les quotes i, segons el codi, mandat bloquejat. Torna la proposta (reintent o alternativa); si no queda cap reintent, l'alternativa ja s'envia.
+- **Entra i surt:** entra la referència del rebut, el codi de motiu del banc i la comissió. Tot o res: càrrec retornat, pagament anul·lat, sortida i comissió de retorn a la tresoreria, rebut anul·lat, avís a qui edita les quotes i, segons el codi, mandat bloquejat. Torna la proposta (reintent o alternativa); si no queda cap reintent, l'alternativa ja s'envia. Des de la #1081 (ENC-082), si el soci ja és de baixa i la quota és posterior, la quota s'anul·la i no se li envia res.
 - **Estats:** càrrec pagat → retornat; rebut cobrat → retornat; mandat actiu → bloquejat (amb certs codis).
 - **Ajustos i interruptors:** `payments.return_codes_retry` («AM04»); `payments.return_codes_block_mandate` («AC04, MD01»); `payments.max_direct_debit_attempts` (2). Els codis són provisionals fins que ho confirmi el banc (P-291).
 - **Avisos i correus:** `alternativa-pagament` al soci, si no queda reintent; avís de quota retornada a qui edita les quotes (àrea A).
 - **Registre d'activitat:** `payments.return.registered`, `charges.status_changed`, `treasury.return_recorded`, `payments.mandate.blocked`.
 - **Estat:** funciona.
-- **Depèn de:** B-29; F-18 (text dels correus).
-- **Alimenta:** B-32; B-57 (l'alternativa ja enviada es pot reenviar); A (Quota retornada: avís; l'impagat és a mà); B-37; B-58 (un mandat bloquejat); B-21.
+- **Depèn de:** B-29; A-61 (una baixa); F-18 (text dels correus); B-31.
+- **Alimenta:** B-32; B-57 (l'alternativa ja enviada es pot reenviar); A (Quota retornada: avís; l'impagat és a mà); B-37; B-58 (un mandat bloquejat); B-21; B-42.
 
 <a id="b-31"></a>
 ### B-31 · Importar el fitxer de retornats del banc
 
 - **Qui:** Tresorer (B4, veure i editar).
 - **On:** Cobraments → Remeses i retornats → pestanya «Retornats» → «Importa el fitxer de retornats del banc» (`/gestio/pagaments/retornats/fitxer/`, `…/fitxer/confirma/`).
-- **Entra i surt:** entra el fitxer pain.002 (fins a 1 MB, en memòria, no es desa); surt la previsualització (nous, ja registrats, amb error, sense codi conegut) i, en confirmar, cada rebut rebutjat es registra com a B-30. Tot o res.
+- **Entra i surt:** entra el fitxer pain.002 (fins a 1 MB, en memòria, no es desa); surt la previsualització (nous, ja registrats, amb error, sense codi conegut) i, en confirmar, cada rebut rebutjat es registra com a B-30. Tot o res. Des de la #1090, el missatge també diu què passa amb la quota de qui ja és de baixa.
 - **Estats:** com B-30.
 - **Ajustos i interruptors:** com B-30.
 - **Avisos i correus:** com B-30.
@@ -503,13 +517,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (B4, veure i editar).
 - **On:** Cobraments → Remeses i retornats → pestanya «Retornats» → «Per decidir» (`/gestio/pagaments/retornats/<rebut>/decisio/`).
-- **Entra i surt:** el tresorer confirma o canvia la proposta, amb nota. Reintent: la quota torna a entrar a la remesa següent. Alternativa: el soci rep l'enllaç per pagar i, si el mandat s'ha bloquejat, el de signar-ne un de nou.
-- **Estats:** càrrec retornat → pendent.
+- **Entra i surt:** el tresorer confirma o canvia la proposta, amb nota. Reintent: la quota torna a entrar a la remesa següent. Alternativa: el soci rep l'enllaç per pagar i, si el mandat s'ha bloquejat, el de signar-ne un de nou. Des de la #1081, si el soci ja és de baixa i la quota és posterior, queda anul·lada i no surt cap enllaç.
+- **Estats:** càrrec retornat → pendent, o anul·lat (la quota posterior d'una baixa).
 - **Ajustos i interruptors:** `payments.max_direct_debit_attempts` (2).
 - **Avisos i correus:** `alternativa-pagament` al soci (amb alternativa).
 - **Registre d'activitat:** `payments.return.confirmed`, `charges.status_changed`.
 - **Estat:** funciona.
-- **Depèn de:** B-30; F-18 (text dels correus).
+- **Depèn de:** B-30; A-61 (una baixa); F-18 (text dels correus).
 - **Alimenta:** B-27; B-03; B-15; B-57 (l'alternativa ja enviada es pot reenviar).
 
 ## Devolucions
@@ -700,7 +714,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `core.bank_statement.preview`, `core.bank_statement.confirmed`, `core.bank_statement.undone`.
 - **Estat:** funciona.
 - **Depèn de:** —
-- **Alimenta:** B-46; B-29; B-48; B-49.
+- **Alimenta:** B-59 (una línia oberta amb l'import de la remesa n'atura l'anul·lació); B-46; B-29; B-48; B-49.
 
 <a id="b-46"></a>
 ### B-46 · Propostes de conciliació
@@ -714,14 +728,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `treasury.statement_line_state_changed`.
 - **Estat:** funciona.
 - **Depèn de:** B-45; B-44; B-34; B-50; B-04; B-51.
-- **Alimenta:** B-47; B-49; B-52; B-51.
+- **Alimenta:** B-26 i B-27 (no tornen a cobrar el que ja té una transferència proposada, des de la #1091); B-47; B-49; B-52; B-51.
 
 <a id="b-47"></a>
 ### B-47 · Confirmar una conciliació proposada
 
 - **Qui:** El Tresorer la confirma (T4, veure i editar); Tresorer i Administrador la veuen (T1).
 - **On:** Tresoreria → Conciliació → línia → «Confirma» (`/gestio/tresoreria/conciliacio/<línia>/confirma/`); amb una liquidació, «Revisa i confirma» (`…/<línia>/liquidacio/`).
-- **Entra i surt:** cada càrrec passa a pagat amb un pagament per transferència (data de valor de la línia), l'ingrés al banc, el rebut i, si és quota, el soci actiu i el carnet. Amb una liquidació: comissions i traspàs del net (des de la #1058 és, amb B-49, l'únic lloc on es confirma). Des de la #1077 (ENC-080), si un dels càrrecs és en una remesa enviada al banc no es deixa confirmar: abans cal casar l'abonament de la remesa (B-29).
+- **Entra i surt:** cada càrrec passa a pagat amb un pagament per transferència (data de valor de la línia), l'ingrés al banc, el rebut i, si és quota, el soci actiu i el carnet. Amb una liquidació: comissions i traspàs del net (des de la #1058 és, amb B-49, l'únic lloc on es confirma). Des de la #1077 (ENC-080), si un dels càrrecs és en una remesa enviada al banc no es deixa confirmar: abans cal casar l'abonament de la remesa (B-29) o, des de la #1080, anul·lar-la (B-59).
 - **Estats:** línia proposada → conciliada; càrrec pendent → pagat; intent de transferència → pagat; liquidació rebuda → conciliada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `pagament-confirmat` al pagador.
@@ -735,7 +749,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (T4, veure i editar).
 - **On:** Tresoreria → Conciliació → línia → «Casa a mà» (`/gestio/tresoreria/conciliacio/<línia>/casa/`).
-- **Entra i surt:** cerca de càrrecs pendents per referència o número de soci; es trien els que sumen exactament l'import de la línia i es confirma, amb un motiu obligatori des de la #1058 (P-337 = B), que queda al registre. Passa el mateix que a B-47.
+- **Entra i surt:** cerca de càrrecs pendents per referència o número de soci; es trien els que sumen exactament l'import de la línia i es confirma, amb un motiu obligatori des de la #1058 (P-337 = B), que queda al registre. Passa el mateix que a B-47, també el límit de les quotes que són en una remesa enviada al banc (des de la #1091).
 - **Estats:** línia pendent → conciliada; càrrec pendent → pagat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `pagament-confirmat` al pagador.
@@ -857,6 +871,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Interruptors i entorn de proves.** `MANDATE_SIGNING_ENABLED` és encès en local i al servidor de proves (`dev.py`, `staging.py`), de manera que a la demo la signatura i la campanya funcionen encara que a producció estiguin apagades. La transferència només s'ofereix si hi ha `CLUB_IBAN_TRANSFERENCIES`, que no té cap valor per defecte.
 - **Pantalla amb tots els pagaments propis** (P-1123 A, #882): l'inici d'un no soci amb compte té «Els meus pagaments» (A-40); el soci hi té els pagaments recents. No hi ha cap altra pantalla amb tots els pagaments d'una persona: només la de cada càrrec i el seu rebut.
 - **Mandats que ja no valen.** El titular i l'IBAN xifrat d'un mandat revocat, substituït o caducat ([B-20](#b-20), [B-25](#b-25)) es queden desats: la destrucció, sis anys després, és feta des de la #1041 ([B-58](#b-58), P-1077 = A) però apagada, i encendre-la demana el sí escrit del propietari i la confirmació del banc ([MAN-58](../mancances.md#millora)). El motiu que l'administració escriu en revocar un mandat el substitueix l'esborrat de la persona, des de la #1055 (P-1222 = A).
+- **Càrrecs dins una remesa.** Des de la #1081 (ENC-082), un càrrec que és en una remesa no es pot anul·lar des de cap pantalla: primer s'anul·la la remesa ([B-59](#b-59)) o es decideix el retorn ([B-32](#b-32)).
 - **Baixa i mètode de pagament.** Des de la #1044, la baixa revoca el mandat ([B-20](#b-20)). Des de la #1073, també esborra la targeta guardada (B-18; P-1224 = A); al proveïdor encara hi queda (P-299).
 - **Textos dels correus.** Des de les #1035 i #1036 (ENC-018 c, P-383 = B), els textos de pagaments es canvien a Ajustos (F-18; el de l'avís previ de la targeta i el de la devolució feta, des de les #1073 i #1068); totes les dades que porten són obligatòries i no es poden treure. Es queden al codi l'enllaç de convidat i l'avís que ha canviat un mètode de pagament (F-16).
 - **Formats de banc provisionals.** L'extracte (CSV i Norma 43), el pain.008 i el pain.002 segueixen l'estàndard; el format del banc real és pendent (P-45, P-89, P-103, P-233, P-237, P-291).

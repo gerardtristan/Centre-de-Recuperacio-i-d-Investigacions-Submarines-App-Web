@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 34e8a2f1 (23/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` c1617fe4 (24/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -507,14 +507,14 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 ### E-34 · Subscriure's al butlletí des de la web i confirmar-ho
 
 - **Qui:** Qualsevol persona (pública). Un soci amb sessió que obre `/butlleti/` va a la seva pàgina (E-36).
-- **On:** `/butlleti/`, el bloc «Subscripció al butlletí» i `/butlleti/confirmar/<testimoni>/`.
+- **On:** `/butlleti/`, el bloc «Subscripció al butlletí», l'enllaç de la llista d'activitats quan és buida (C-20, des de la #1082) i `/butlleti/confirmar/<testimoni>/`.
 - **Entra i surt:** s'entren el correu i l'acceptació del text vigent del butlletí. Tothom rep la mateixa resposta. Surt una subscripció pendent i un correu amb l'enllaç. Confirmar demana prémer un botó, no només obrir l'enllaç. En confirmar, si el correu és el d'entrada d'un compte personal actiu, també queda donat el consentiment de la 00.
 - **Estats:** subscripció pendent → confirmada; l'enllaç caduca passades les hores de l'ajust.
 - **Ajustos i interruptors:** `website.newsletter_enabled` (apagat d'inici; AJ07-4, Administrador): apagat, «no trobat». `website.newsletter_confirm_hours` (48).
 - **Avisos i correus:** plantilla `confirmacio-butlleti` al correu entrat (a la cua, amb el límit per destinatari).
 - **Registre d'activitat:** — (la traça és la del butlletí: esdeveniments «demanada» i «confirmada», amb la versió del text).
 - **Estat:** apagada (interruptor `website.newsletter_enabled`, espera la P-42, oberta: confirmar Brevo i l'origen i el consentiment de la llista actual; i el sí del propietari).
-- **Depèn de:** F (Textos legals), pel text del butlletí; A (límit per origen); A-31 (retirar el consentiment en dona de baixa); E-02; E-39.
+- **Depèn de:** F (Textos legals), pel text del butlletí; A (límit per origen); A-31 (retirar el consentiment en dona de baixa); E-02; E-39; C-20 (l'enllaç).
 - **Alimenta:** E-35; E-41 (a qui s'avisa que s'atura); E-40; E-43; E-45; E-47; A (Consentiments).
 
 <a id="e-35"></a>
