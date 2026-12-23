@@ -23,6 +23,7 @@ from apps.equipment.tests.test_assignments import keeper, kind  # noqa: F401 (fi
 from apps.equipment.tests.test_rentals import centre  # noqa: F401 (fixture)
 from apps.expenses import allocation, services
 from apps.expenses.models import Expense, ExpenseAllocation, ExpenseCategory, Supplier
+from apps.expenses.tests.test_allocation import expense
 from apps.expenses.tests.test_expenses import data, invoice
 from apps.margins import calc, closing, period_closing, planned, reports
 from apps.margins import services as margins
@@ -140,8 +141,11 @@ def test_the_treasurer_allocates_and_closes_from_the_screens(login_as, manager, 
     html = main_of(client.post(close, follow=True).content.decode())
     assert "Marge congelat" in html and "Pèrdua" in html
     assert "Desa el cost previst" not in html and close not in html
-    # Tancada, només s'ofereix a part, per a una factura tardana (ENC-096).
-    form = main_of(client.get(allocate).content.decode()).split("<form", 1)[1]
+    # Tancada: aquesta factura ja no es reparteix, i una de tardana la troba a part (ENC-096).
+    html = main_of(client.get(allocate).content.decode())
+    assert "no es torna a repartir" in html and "<form" not in html
+    late = reverse("administration:expense_allocate", args=[expense(treasurer, 1000).pk])
+    form = main_of(client.get(late).content.decode()).split("<form", 1)[1]
     assert form.index("activitat ja tancada") < form.index("Sortida amb vent")
     assert "cancel·lada, tancada)" in form and 'name="activitats"' not in form
 
