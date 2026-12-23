@@ -71,7 +71,23 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-059](#enc-059) | PILOT | Millora | «Marca-ho tot com a llegit» als avisos | — | fet a la #1028 |
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | fet a la #1049 |
 | [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 (el text del correu, #1046) |
-| [ENC-062](#enc-062) | DISSENY | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | per fer |
+| [ENC-062](#enc-062) | PILOT | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | en curs |
+| [ENC-063](#enc-063) | PILOT | Important | L'esborrat d'una persona neteja els motius lliures i s'espera si té una llicència en tràmit | — (P-1138 = B, P-1222 = A, P-1041 = A) | en curs |
+| [ENC-064](#enc-064) | PILOT | Millora | Les destruccions arriben al registre d'activitat i als documents, i els ajuts compten des que es tanquen | — (P-1210 = A, P-1211 = A, P-1232 = B) | en curs |
+| [ENC-065](#enc-065) | PILOT | Important | Els PDF de la web, sense metadades | — (P-691 = A, amb la dependència `pypdf`) | en curs |
+| [ENC-066](#enc-066) | PILOT | Millora | Butlletí: un avís a qui l'hi aturen, i les preferències antigues a la pantalla d'enviar | — (P-1230 = B, P-1233 = B) | en curs |
+| [ENC-067](#enc-067) | PILOT | Important | Textos provisionals de la web: avís legal, galetes, formació i la revista | — (P-1132 = C, P-730 = B, P-726 = B, P-727 = B) | en curs |
+| [ENC-068](#enc-068) | PILOT | Important | Conciliació: referències amb qualsevol prefix, línies desfetes, motiu en casar a mà i liquidacions només amb la seva línia | — (P-100 = B, P-113 = C, P-337 = B, P-366 = B) | en curs |
+| [ENC-069](#enc-069) | PILOT | Important | Una targeta deixada a mitges i les transferències | — (P-83 = B, P-137 = B, P-138 = C, P-139 = B) | en curs |
+| [ENC-070](#enc-070) | PILOT | Important | Notificacions sense intent, devolucions i pagaments anul·lats: que algú se n'assabenti | — (P-378 = B, P-251 = C, P-1087 = A, P-310 = A, P-229 = A i RN-M05b-17) | en curs |
+| [ENC-071](#enc-071) | PILOT | Important | Targeta guardada: avís abans de cobrar i esborrat el dia de la baixa | — (P-302 = B, P-1224 = A) | en curs |
+| [ENC-072](#enc-072) | PILOT | Important | Mandats: triar i signar en un sol pas, invitació amb activació i estat del mandat al llistat | — (P-197 = B, P-198 = B, P-305 = B) | en curs |
+| [ENC-073](#enc-073) | PILOT | Millora | Un avís quan un esdeveniment intern esgota els reintents | — (P-245 = B) | en curs |
+| [ENC-074](#enc-074) | PILOT | Important | Cursos amb sessió, autoritzacions que es poden desfer i cost antic per dates o lloc | — (P-1116 = B, P-1221 = B, P-1231 = B) | en curs |
+| [ENC-075](#enc-075) | PILOT | Important | Titulacions declarades: retirar, rebutjar i apagar | — (P-1117 = C) | en curs |
+| [ENC-076](#enc-076) | PILOT | Important | Pantalla «Sol·licituds de baixa» d'una activitat | — (P-1136 = C, sense cap devolució automàtica) | en curs |
+| [ENC-077](#enc-077) | PILOT | Important | La fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració | — (P-1137 = C, P-1118 = B) | en curs |
+| [ENC-078](#enc-078) | PILOT | Millora | Adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust | — (P-1133 = C, P-1119 = B) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -564,9 +580,137 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Regla o pregunta:** Regla L-M05a-05, ja aprovada; error trobat a l'ENC-053 (23/12/2026). PR `risc:alt` (pagaments). **Fet** a la #1044 ([B-20](arees/b-diners.md#b-20)); el text del correu, a la #1046 (P-1225). La targeta guardada d'un soci de baixa és la P-1224.
 
 <a id="enc-062"></a>
-## ENC-062 · per a DISSENY · millora
+## ENC-062 · per a PILOT · millora
 
 - **Què cal fer:** posar al dia el §6.36 «Safata d'avisos» del [sistema de disseny](../design-system.md). Encara diu que «Marca'ls tots com a llegits» és un seguiment i que no és d'aquesta peça, i des de la #1028 ([ENC-059](#enc-059)) la pantalla ja té el botó, amb el text «Marca-ho tot com a llegit».
 - **On:** `docs/design-system.md`, §6.36 («Seguiment per a l'ENC-004» i «No és d'aquesta peça»); [A-89](arees/a-base-socis.md#a-89).
 - **Criteris d'acceptació:** (1) el text descriu el botó: quan surt, quins avisos marca i on va a la pantalla; (2) no diu enlloc que falta; (3) si DISSENY en canvia l'aspecte, captures a 1280 i 390 px.
 - **Regla o pregunta:** cap pregunta. PR `risc:baix` si només és el document.
+
+<a id="enc-063"></a>
+## ENC-063 · per a PILOT · important
+
+- **Què cal fer:** l'esborrat d'una persona neteja els motius lliures i s'espera si té una llicència en tràmit.
+- **On:** `apps/activities/privacy.py`, `apps/payments/` i `apps/licences/`.
+- **Criteris d'acceptació:** (1) cap motiu lliure de la persona no queda al registre ni a la seva fila; queden l'acció i la referència; (2) amb una llicència pagada o tramitada que la federació no ha emès, l'esborrat s'espera i ho diu; (3) s'allibera quan s'emet o es cancel·la.
+- **Regla o pregunta:** P-1138 = B, P-1222 = A, P-1041 = A. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (RGPD).
+
+<a id="enc-064"></a>
+## ENC-064 · per a PILOT · millora
+
+- **Què cal fer:** les destruccions arriben al registre d'activitat i als documents, i els ajuts compten des que es tanquen.
+- **On:** `apps/expenses/retention.py`, `apps/invoicing/retention.py`, `apps/grants/` i el registre de la 00.
+- **Criteris d'acceptació:** (1) apagat, no canvia res; (2) el registre només es pot modificar per a aquestes referències; (3) un document amb algú que encara no ha vençut no es toca; (4) l'import, la data i el número es queden.
+- **Regla o pregunta:** P-1210 = A, P-1211 = A, P-1232 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (destrueix dades). No s'encén a producció sense el sí escrit del propietari.
+
+<a id="enc-065"></a>
+## ENC-065 · per a PILOT · important
+
+- **Què cal fer:** els PDF de la web, sense metadades.
+- **On:** `apps/website/media.py`.
+- **Criteris d'acceptació:** (1) el PDF desat no porta autor, programa ni XMP; (2) un PDF xifrat o malmès es rebutja amb un missatge clar; (3) l'interruptor continua apagat.
+- **Regla o pregunta:** P-691 = A, amb la dependència `pypdf`. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (dependència nova).
+
+<a id="enc-066"></a>
+## ENC-066 · per a PILOT · millora
+
+- **Què cal fer:** butlletí: un avís a qui l'hi aturen, i les preferències antigues a la pantalla d'enviar.
+- **On:** `apps/website/newsletter.py` i els formularis públics.
+- **Criteris d'acceptació:** (1) un sol correu, amb un enllaç per tornar-s'hi a subscriure, que no fa res només obrint-lo; (2) el formulari no revela si l'adreça hi era; (3) qui envia veu les preferències antigues; (4) el butlletí continua apagat.
+- **Regla o pregunta:** P-1230 = B, P-1233 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (RGPD).
+
+<a id="enc-067"></a>
+## ENC-067 · per a PILOT · important
+
+- **Què cal fer:** textos provisionals de la web: avís legal, galetes, formació i la revista.
+- **On:** `apps/website/`, pàgines inicials.
+- **Criteris d'acceptació:** (1) les dues pàgines legals ensenyen «Text provisional» fins que qui edita la web el treu; (2) les galetes que hi surten són les que la plataforma posa; (3) cap preu escrit a mà a «Formació»; (4) la revista, sense coberta.
+- **Regla o pregunta:** P-1132 = C, P-730 = B, P-726 = B, P-727 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.
+
+<a id="enc-068"></a>
+## ENC-068 · per a PILOT · important
+
+- **Què cal fer:** conciliació: referències amb qualsevol prefix, línies desfetes, motiu en casar a mà i liquidacions només amb la seva línia.
+- **On:** `apps/treasury/`.
+- **Criteris d'acceptació:** (1) una referència antiga es continua proposant si canvia el prefix; (2) una línia desfeta va «a revisar» sense proposta; (3) sense motiu, no es casa a mà; (4) cap liquidació no es confirma sense línia del banc.
+- **Regla o pregunta:** P-100 = B, P-113 = C, P-337 = B, P-366 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (diners).
+
+<a id="enc-069"></a>
+## ENC-069 · per a PILOT · important
+
+- **Què cal fer:** una targeta deixada a mitges i les transferències.
+- **On:** `apps/payments/`.
+- **Criteris d'acceptació:** (1) «Paga ara» torna a la mateixa ordre i no hi pot haver dos cobraments; (2) la transferència conciliada té el seu rebut quan l'altre intent acaba; (3) els textos diuen qui confirma; (4) als 30 dies (ajust), «pendent» i un sol recordatori.
+- **Regla o pregunta:** P-83 = B, P-137 = B, P-138 = C, P-139 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (pagaments).
+
+<a id="enc-070"></a>
+## ENC-070 · per a PILOT · important
+
+- **Què cal fer:** notificacions sense intent, devolucions i pagaments anul·lats: que algú se n'assabenti.
+- **On:** `apps/payments/`, i avisos a activitats i llicències.
+- **Criteris d'acceptació:** (1) una notificació es tanca amb una nota; (2) en tornar una quota sencera, la tresoreria rep un avís i el soci no canvia; (3) en anul·lar un pagament a mà, qui porta la inscripció o la llicència rep un avís; (4) el botó per reenviar l'alternativa, a la fitxa del soci, només amb B7; (5) el pagador rep un correu de la devolució i, si és parcial, el rebut ho diu.
+- **Regla o pregunta:** P-378 = B, P-251 = C, P-1087 = A, P-310 = A, P-229 = A i RN-M05b-17. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (pagaments).
+
+<a id="enc-071"></a>
+## ENC-071 · per a PILOT · important
+
+- **Què cal fer:** targeta guardada: avís abans de cobrar i esborrat el dia de la baixa.
+- **On:** `apps/payments/checkout.py` i `saved_cards`.
+- **Criteris d'acceptació:** (1) sense avís enviat, no es cobra; (2) el correu diu l'import, el dia i els quatre darrers dígits; (3) la baixa esborra la targeta a la mateixa operació; (4) el cobrament automàtic continua apagat.
+- **Regla o pregunta:** P-302 = B, P-1224 = A. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (pagaments).
+
+<a id="enc-072"></a>
+## ENC-072 · per a PILOT · important
+
+- **Què cal fer:** mandats: triar i signar en un sol pas, invitació amb activació i estat del mandat al llistat.
+- **On:** `apps/payments/`, amb un servei a `apps/accounts/`.
+- **Criteris d'acceptació:** (1) signar des de «Com pago la quota» desa «domiciliació»; (2) l'enllaç d'activació és d'un sol ús i caduca; (3) el llistat diu si el mandat ha caducat, és bloquejat o revocat, i el recompte ho separa.
+- **Regla o pregunta:** P-197 = B, P-198 = B, P-305 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (mandats).
+
+<a id="enc-073"></a>
+## ENC-073 · per a PILOT · millora
+
+- **Què cal fer:** un avís quan un esdeveniment intern esgota els reintents.
+- **On:** `apps/core/events.py`.
+- **Criteris d'acceptació:** (1) un sol correu a l'administrador, sense cap dada personal; (2) un error que es repeteix no omple la bústia.
+- **Regla o pregunta:** P-245 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.
+
+<a id="enc-074"></a>
+## ENC-074 · per a PILOT · important
+
+- **Què cal fer:** cursos amb sessió, autoritzacions que es poden desfer i cost antic per dates o lloc.
+- **On:** `apps/activities/`.
+- **Criteris d'acceptació:** (1) un curs sense cap sessió amb instructor no es publica i el missatge ho diu; (2) una autorització es desfà amb motiu si la persona no consta com a assistent; (3) canviar les dates o el lloc fa sortir l'avís del cost.
+- **Regla o pregunta:** P-1116 = B, P-1221 = B, P-1231 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (menors).
+
+<a id="enc-075"></a>
+## ENC-075 · per a PILOT · important
+
+- **Què cal fer:** titulacions declarades: retirar, rebutjar i apagar.
+- **On:** `apps/activities/`.
+- **Criteris d'acceptació:** (1) el soci en retira una que no s'ha verificat; (2) la secretaria en rebutja una amb motiu; (3) amb l'ajust apagat no se'n declaren de noves.
+- **Regla o pregunta:** P-1117 = C. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (dades personals).
+
+<a id="enc-076"></a>
+## ENC-076 · per a PILOT · important
+
+- **Què cal fer:** pantalla «Sol·licituds de baixa» d'una activitat.
+- **On:** `apps/activities/`, menú d'activitats i matriu de permisos.
+- **Criteris d'acceptació:** (1) cada sol·licitud té estat, qui l'ha tractada i motiu; (2) un permís nou, també per a la secretaria, que no li deixa fer inscripcions presencials; (3) el soci sap la resposta; (4) cap diner no es torna sol.
+- **Regla o pregunta:** P-1136 = C, sense cap devolució automàtica. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (permisos).
+
+<a id="enc-077"></a>
+## ENC-077 · per a PILOT · important
+
+- **Què cal fer:** la fitxa resumida d'un participant, per a qui porta l'activitat, i el llistat de persones sense administració.
+- **On:** `apps/activities/`, `apps/members/` i matriu de permisos.
+- **Criteris d'acceptació:** (1) el responsable de cursos i l'instructor de l'activitat veuen titulacions i requisits, sense cap dada de contacte; (2) un altre instructor, no; (3) la junta continua sense veure cap nom.
+- **Regla o pregunta:** P-1137 = C, P-1118 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:alt` (permisos).
+
+<a id="enc-078"></a>
+## ENC-078 · per a PILOT · millora
+
+- **Què cal fer:** adjunts de medi ambient abans de la sortida, i el servei de mapes com a ajust.
+- **On:** `apps/activities/`.
+- **Criteris d'acceptació:** (1) un PDF es pot pujar abans; (2) es retira amb motiu i queda al registre; (3) l'adreça del mapa es canvia des de l'app i només admet `https:`.
+- **Regla o pregunta:** P-1133 = C, P-1119 = B. Decisió [131](../decisions/131-respostes-del-propietari-del-23-12-2026-tarda.md). PR `risc:mitja`.

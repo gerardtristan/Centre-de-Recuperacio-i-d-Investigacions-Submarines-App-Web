@@ -33,7 +33,7 @@ Dissenyar i construir, per mòduls prioritzats i validats amb la junta, una plat
   planning.md                  font única de l'especificació i el pla de cada mòdul (047)
   decisions/                   una decisió per fitxer (NNN-nom.md) i pendents.md
   esborranys/                  esborranys a validar, no vigents (terminis de conservació, textos legals)
-  funcionalitats-processos/    funcionalitats i processos per mòdul (.pdf i .docx)
+  funcionalitats-processos/    funcionalitats i processos per mòdul (.pdf i .docx); document històric, la versió vigent és docs/planning.md
   context/                     fonts originals (instruccions; entrevistes fora de Git)
   diari-de-construccio/        una entrada per tasca acabada, índex i captures
   guies/                       guies d'ús per a la secretaria, el tresorer i els socis (esborranys, T-M01-29, T-M04-19, T-M05b-20)
