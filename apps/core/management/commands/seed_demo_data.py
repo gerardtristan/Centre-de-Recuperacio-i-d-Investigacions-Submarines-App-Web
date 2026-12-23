@@ -38,26 +38,41 @@ from django.db import connection, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts import demo_year as accounts_year
 from apps.accounts.models import Account, TotpDevice
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.activities import demo_data as activities_demo
 from apps.activities import demo_rich as activities_rich
 from apps.activities import demo_rich_activities as activities_rich_activities
+from apps.activities import demo_year as activities_year
+from apps.activities import demo_year_outings as outings_year
 from apps.activities import guests
-from apps.core import audit, charges, consents
+from apps.core import audit, charges, consents, demo_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
 from apps.equipment import demo_data as equipment_demo
+from apps.equipment import demo_year as equipment_year
+from apps.expenses import demo_year as expenses_year
+from apps.grants import demo_year as grants_year
+from apps.licences import demo_year as licences_year
+from apps.licences import demo_year_life as licences_life
 from apps.licences import services as licences
 from apps.licences import types as licence_types
 from apps.licences.models import LicenceType, ValidityRule
+from apps.margins import demo_year as margins_year
 from apps.members import demo_data
 from apps.members import demo_rich as members_rich
+from apps.members import demo_year as members_year
+from apps.members import demo_year_life as members_life
 from apps.members.join import OPTIONAL_TEXT_CONTENT
 from apps.payments import demo_data as payments_demo
+from apps.payments import demo_year as payments_year
 from apps.treasury import demo_data as treasury_demo
+from apps.treasury import demo_year as treasury_year
+from apps.treasury import demo_year_bank as bank_year
 from apps.website import demo_data as website_demo
+from apps.website import demo_year as website_year
 
 ORIGIN = "seed_demo_data"
 ADMIN_LOGIN = "admin-demo"
@@ -72,6 +87,15 @@ ROLE_ACCOUNTS = [
     ("instructor-demo", "Instructor", Role.Code.INSTRUCTOR),
     ("cursos-demo", "Cursos", Role.Code.COURSES_MANAGER),
 ]
+# Conjunt «any» (docs/guies/dades-demo-any.md): el `plan` de cada app, que hi posa els seus fets.
+YEAR_PLANS: list = [
+    accounts_year.plan, treasury_year.plan, licences_year.plan, members_year.plan,
+    members_life.plan, licences_life.plan, payments_year.plan,
+    equipment_year.plan, activities_year.plan, outings_year.plan,
+    margins_year.plan, expenses_year.plan, grants_year.plan,
+    bank_year.plan,
+    website_year.plan,
+]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
 STAGING_SETTINGS = "config.settings.staging"
@@ -133,6 +157,11 @@ def totp_secret() -> str:
     return settings.STAGING_TOTP_SECRET if is_staging() else DEMO_TOTP_SECRET
 
 
+def demo_password() -> str:
+    """La contrasenya del conjunt «any»: la de `DEMO_PASSWORD` (en local i a proves) o la única."""
+    return settings.DEMO_PASSWORD or PASSWORD
+
+
 def check_can_run() -> None:
     staging = is_staging()
     if not staging and (settings.SETTINGS_MODULE not in ALLOWED_SETTINGS or not settings.DEBUG):
@@ -169,6 +198,12 @@ class Command(BaseCommand):
     help = "Crea dades inventades (persones, socis i comptes de prova) per a captures i revisió."
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            "--conjunt",
+            choices=["proves", "any"],
+            default="proves",
+            help="«proves», el de sempre; «any», un any de vida del club",
+        )
         parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="llavor fixa")
         parser.add_argument(
             "--cluber-file", type=Path, default=CLUBER_FILE, help="on es desa el fitxer de Cluber"
@@ -179,8 +214,14 @@ class Command(BaseCommand):
             help="sense els socis importats ni el lot confirmat, per provar la previsualització",
         )
 
-    def handle(self, *args, seed, cluber_file, without_cluber_batch, **options):
+    def handle(self, *args, conjunt, seed, cluber_file, without_cluber_batch, **options):
         check_can_run()
+        if conjunt == "any":
+            year = demo_year.Year(password=demo_password(), totp_secret=totp_secret())
+            for plan in YEAR_PLANS:
+                plan(year)
+            self.stdout.write(f"Conjunt «any»: {year.run()} fets, fins al {year.today:%d/%m/%Y}.")
+            return
         with transaction.atomic():
             counts, review = self._create(seed, with_cluber_batch=not without_cluber_batch)
         cluber_file.write_bytes(demo_data.cluber_file())

@@ -34,7 +34,7 @@ from apps.members import services as people
 from .. import environment, environment_photos, research_documents
 from ..forms import EnvironmentalResultForm
 from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject
-from ..permissions import ENVIRONMENT, can
+from ..permissions import ENVIRONMENT, MANAGE, can
 from . import see_other
 
 logger = logging.getLogger(__name__)
@@ -158,6 +158,7 @@ def results_view(request, pk):
         "form": form if editable or request.method == "POST" else None,
         "not_yet": not environment.can_record(activity),
         "attachments": research_documents.for_activity(activity),
+        "activity_link": can(request.user, MANAGE, write=False),  # la fitxa demana AC7
     }
     if environment.can_record(activity) and can(request.user, ENVIRONMENT):
         context["attachment_form"] = AttachmentForm()

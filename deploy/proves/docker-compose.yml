@@ -18,6 +18,9 @@ x-app: &app
   env_file:
     - local/secrets.env
     - local/adreca.env
+    # DEMO_PASSWORD, la contrasenya curta dels comptes inventats (la demana arrenca.ps1).
+    - path: local/demo.env
+      required: false
     # Opcional: el client de Google per a «Continua amb Google» (GOOGLE_OIDC_CLIENT_ID i
     # GOOGLE_OIDC_CLIENT_SECRET). El crea el propietari a mà (guia, «Entrada amb Google»).
     - path: local/google.env
@@ -60,7 +63,8 @@ services:
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salut/')"]
       interval: 10s
-      start_period: 120s
+      # La primera vegada migra i carrega un any de dades: uns minuts en un portàtil de 4 GB.
+      start_period: 900s
       retries: 30
 
   worker:

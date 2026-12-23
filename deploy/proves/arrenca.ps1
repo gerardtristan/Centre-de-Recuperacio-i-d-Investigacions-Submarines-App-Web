@@ -82,11 +82,25 @@ if (-not (Test-Path (Join-Path $Local 'secrets.env'))) {
     Desa 'secrets.env' $linies
 }
 $Secrets = Llegeix 'secrets.env'
+# La càrrega d'un any hi desa factures xifrades: sense la clau, l'aplicació no arrencaria.
+if (-not $Secrets['FILE_ENCRYPTION_KEYS']) {
+    Atura 'Aquest portàtil no té la clau FILE_ENCRYPTION_KEYS a local\secrets.env. Com s''hi posa: guia, apartat «Si alguna cosa no va».'
+}
 if (-not (Test-Path (Join-Path $Local 'acces.caddy'))) {
     $resum = & docker run --rm $CaddyImage caddy hash-password --plaintext $Secrets['ACCES_CONTRASENYA']
     if ($LASTEXITCODE -ne 0 -or -not $resum) { Atura 'No s''ha pogut preparar la contrasenya del davant.' }
     Desa 'acces.caddy' @('basic_auth {', "`tproves $($resum.Trim())", '}')
 }
+# La contrasenya dels comptes inventats: curta, triada per qui l'arrenca i només en aquest portàtil.
+if (-not (Test-Path (Join-Path $Local 'demo.env'))) {
+    Pas 'Contrasenya curta per entrar als comptes de prova (la mateixa per a tothom)'
+    do {
+        $curta = Read-Host 'Escriu-la (4 lletres o xifres com a mínim) o prem Retorn per deixar la de sempre'
+    } until ($curta -match '^([A-Za-z0-9._-]{4,})?$')
+    Desa 'demo.env' @("DEMO_PASSWORD=$curta")
+}
+$Contrasenya = (Llegeix 'demo.env')['DEMO_PASSWORD']
+if (-not $Contrasenya) { $Contrasenya = 'contrasenya-de-proves-1954' }
 if (-not (Test-Path (Join-Path $Local 'adreca.env'))) { Desa 'adreca.env' @('PUBLIC_SITE_URL=http://localhost:8080') }
 
 # 5. Túnel i adreça pública
@@ -145,10 +159,10 @@ Desa 'adreca.env' $Adreces
 Pas 'Arrencant el servidor de proves'
 Compose @Perfil up -d
 
-Pas 'Esperant que l''aplicació respongui (la primera vegada carrega les dades inventades)'
+Pas 'Esperant que l''aplicació respongui (la primera vegada carrega un any de dades inventades: uns minuts, i fins a un quart en un portàtil lent)'
 $credencial = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("proves:$($Secrets['ACCES_CONTRASENYA'])"))
 $llesta = $false
-for ($i = 0; $i -lt 100 -and -not $llesta; $i++) {
+for ($i = 0; $i -lt 300 -and -not $llesta; $i++) {
     try {
         $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri 'http://localhost:8080/salut/' -ErrorAction Stop `
             -Headers @{ Authorization = "Basic $credencial" }
@@ -167,12 +181,14 @@ Write-Host ' Des d''aquest portàtil:  http://localhost:8080'
 Write-Host " Contrasenya del davant: usuari proves / $($Secrets['ACCES_CONTRASENYA'])"
 Write-Host ''
 Write-Host " Administració:  $Adreca/gestio/"
-Write-Host '   comptes: admin-demo, secretaria-demo, tresorer-demo, president-demo, instructor-demo'
-Write-Host '   contrasenya: contrasenya-de-proves-1954'
+Write-Host '   comptes: admin-demo, secretaria-demo, tresorer-demo, president-demo, junta-demo, cursos-demo,'
+Write-Host '            material-demo, instructor-demo, instructor2-demo, instructor3-demo, historia-demo, comunicacio-demo'
+Write-Host "   contrasenya (la mateixa per a tothom): $Contrasenya"
 Write-Host "   doble factor (el mateix per a tots): $($Secrets['STAGING_TOTP_SECRET'])"
 Write-Host '   afegeix-lo a Google Authenticator o Aegis com a «clau de configuració».'
-Write-Host " Àrea personal dels socis: $Adreca/entrar/  (p. ex. ple.dret.pagat@example.org, mateixa contrasenya)"
+Write-Host " Àrea personal dels socis: $Adreca/entrar/  (p. ex. oriol.planas@example.org, mateixa contrasenya)"
 Write-Host " Bústia de proves (tots els correus hi arriben): $Adreca/bustia/"
+Write-Host ' Si aquests comptes no hi entren, la base encara té les dades d''abans: .\arrenca.cmd -Reinicia'
 Write-Host ''
 # Entrada amb Google (opcional): només es diu si el client hi és; els valors no s'escriuen mai.
 $Google = 'no'

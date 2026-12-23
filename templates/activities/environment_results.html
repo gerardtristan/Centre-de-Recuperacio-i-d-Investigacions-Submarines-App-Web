@@ -169,6 +169,6 @@
   {% endif %}
   <p class="enllacos">
     {% if activity.project_id %}<a href="{% url 'administration:environmental_project' activity.project_id %}">{% blocktranslate with name=activity.project.name %}Projecte «{{ name }}»{% endblocktranslate %}</a>{% endif %}
-    <a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Torna a la fitxa de l'activitat" %}</a>
+    {% if activity_link %}<a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Torna a la fitxa de l'activitat" %}</a>{% endif %}
   </p>
 {% endblock %}

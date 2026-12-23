@@ -8,7 +8,8 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.urls import reverse
 
-from apps.core.management.commands.seed_demo_data import PASSWORD, ROLE_ACCOUNTS, is_staging
+from apps.core import demo_year
+from apps.core.management.commands.seed_demo_data import demo_password, is_staging
 
 # example.org és un domini reservat (RFC 2606); la bústia de proves ho captura tot igualment.
 TO = "proves@example.org"
@@ -19,12 +20,12 @@ def envia() -> None:
         raise RuntimeError("Només a l'entorn de proves.")
     secret = settings.STAGING_TOTP_SECRET
     site = settings.PUBLIC_SITE_URL
-    accounts = "\n".join(f"  {login}  ({name})" for login, name, _role in ROLE_ACCOUNTS)
+    accounts = "\n".join(f"  {row['Usuari']}  ({row['Rol']})" for row in demo_year.table("2.1"))
     uri = pyotp.TOTP(secret).provisioning_uri(name="proves", issuer_name="C.R.I.S. proves")
     body = f"""Entorn de proves del C.R.I.S. Només dades inventades.
 
 Administració: {site}{reverse("administration:login")}
-Comptes (contrasenya: {PASSWORD}):
+Comptes (contrasenya, la mateixa per a tothom: {demo_password()}):
 {accounts}
 
 Codi de doble factor, el mateix per a tots els comptes. Afegeix aquest secret a l'app
@@ -34,6 +35,7 @@ o obre aquest enllaç des del mòbil:
   {uri}
 
 Àrea personal dels socis inventats: {site}{reverse("accounts:login")}
+  p. ex. oriol.planas@example.org, amb la mateixa contrasenya
 Els correus de la plataforma arriben a aquesta mateixa bústia: cap no surt a fora.
 """
     send_mail("Entorn de proves: com s'hi entra", body, None, [TO])

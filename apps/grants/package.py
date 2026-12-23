@@ -201,8 +201,9 @@ class PackageAlreadySent(GrantError):
 
 def _notify(application, kind, **context) -> None:
     """Avís al responsable i al tresorer (RN-M09A-11 i 18): només la sol·licitud, la convocatòria i
-    els números; cap document ni dada personal. `kind`: excluded, annulled o illegible. Per correu
-    i a la safata: allà, un avís igual que encara no s'ha llegit no es repeteix."""
+    els números i l'import; cap document ni dada personal. `kind`: excluded, annulled o
+    illegible. Per correu i a la safata: allà, un avís igual que encara no s'ha llegit no es
+    repeteix."""
     context = {"kind": kind, "application_id": application.pk, "call": application.call.name,
                "body": application.call.body, **context}  # fmt: skip
     for address, person in reminders.addresses(application.responsible).items():

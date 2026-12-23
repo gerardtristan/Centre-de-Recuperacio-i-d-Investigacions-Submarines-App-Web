@@ -206,6 +206,9 @@ MANDATE_REAUTH_MINUTES = env.int("MANDATE_REAUTH_MINUTES", default=15)
 DEMO_DATA_ALLOWED = False
 DEMO_DATA_DB_HOSTS: list[str] = []
 STAGING_TOTP_SECRET = ""
+# Contrasenya curta de tots els comptes de `seed_demo_data --conjunt any`: només la llegeixen dev i
+# staging. Mai al repositori; buida, la contrasenya de proves única.
+DEMO_PASSWORD = ""
 
 # Proxies de confiança davant de Django: decideix d'on es llegeix l'IP d'origen
 # per al límit d'intents (V-01). 0 = connexió directa.

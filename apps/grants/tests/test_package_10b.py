@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 
 from apps.core import mail
+from apps.core.charges import euros
 from apps.core.models import OutgoingEmail
 from apps.expenses import documents
 from apps.expenses import services as expenses
@@ -58,7 +59,9 @@ def test_ca_m09a_16_annulling_an_included_expense_warns_and_changes_nothing(just
     expenses.annul(second, reason="Duplicada", by=treasurer)
     package.refresh_from_db()
     assert [i["expense"] for i in package.items] == [first.pk, second.pk]
-    assert notices("annulled").get().to_address == "tresoreria@example.org"
+    notice = notices("annulled").get()
+    assert notice.to_address == "tresoreria@example.org"
+    assert f"despesa {second.pk}, de {euros(second.amount_cents)}," in notice.body_text
     with pytest.raises(j.AlreadyJustified):
         p.build_package(application, treasurer)
     with pytest.raises(j.AlreadyJustified):
@@ -130,7 +133,7 @@ def test_only_a_granted_application_is_justified(granted, treasurer):  # noqa: F
     ("kind", "extra", "text"),
     [
         ("excluded", {"count": 2}, "2 despeses"),
-        ("annulled", {"version": 1, "expense_id": 9}, "despesa 9"),
+        ("annulled", {"version": 1, "expense_id": 9, "amount": "2,50 €"}, "despesa 9, de 2,50 €,"),
         ("illegible", {"version": 2, "expense_id": 9, "document": "Factura"}, "«Factura»"),
     ],
 )

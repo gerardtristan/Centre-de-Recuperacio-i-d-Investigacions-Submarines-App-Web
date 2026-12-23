@@ -1,6 +1,7 @@
-"""Primera estrella al navegador (T-M02-45b i T-M02-49; RN-M02-52 i 58; RN-M06-28): un alumne apte
-d'un curs amb nivell oficial surt a «Titulacions i llicències per tramitar» amb «Cal llicència», i
-la secretaria en demana la primera llicència. Captures a 1280, 1024, 390 i 320 px, en clar i en
+"""Primera estrella al navegador (T-M02-45b i T-M02-49; RN-M02-52 i 58; RN-M06-28): el responsable
+de cursos i sortides tria el nivell oficial a la fitxa del catàleg (ENC-047); un alumne apte
+d'aquell curs surt a «Titulacions i llicències per tramitar» amb «Cal llicència», i la secretaria
+en demana la primera llicència. Captures a 1280, 1024, 390 i 320 px, en clar i en
 fosc (amb E2E_CAPTURES_ALL=1). Només dades inventades."""
 
 import datetime
@@ -11,7 +12,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.activities import catalogue, states
-from apps.activities.models import Session, TrainingCatalogueEntry
+from apps.activities.models import Session
 from apps.activities.tests.helpers import a_place, an_entry, an_open_course, moment
 from apps.activities.tests.test_certificates import confirmed
 from apps.activities.tests.test_first_star import pass_and_issue
@@ -26,9 +27,18 @@ def test_first_star_until_the_licence_is_requested(page, live_server, transactio
     manager = make_admin("cursos.prova", "courses_manager")
     teacher = make_admin("instructor.prova", "instructor")
     level = catalogue.create_level(by=manager, name="Nivell inventat B1", rank=10)
-    star = catalogue.create_level(by=manager, name="Una estrella (inventat)", rank=20)
+    star = catalogue.create_level(
+        by=manager, name="Una estrella (inventat)", rank=20, agency=catalogue.target_agency()
+    )
     entry = an_entry(manager, level=level)
-    TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=star)
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:catalogue_entry', args=[entry.pk])}")
+    page.get_by_label("Nivell oficial que es tramita").select_option(label=star.name)
+    page.get_by_role("button", name="Desa les dades").click()
+    expect(page.get_by_text("Canvis desats.")).to_be_visible()
+    expect(page.get_by_label("Nivell oficial que es tramita")).to_have_value(str(star.pk))
+    review("cataleg-fitxa-nivell-oficial")
+    page.context.clear_cookies()
     activity = an_open_course(manager, entry, title="Curs inventat d'una estrella")
     # Directament, com les altres e2e del 02: l'instructor inventat no és soci (RN-M02-26).
     _session = Session.objects.create(
@@ -53,7 +63,9 @@ def test_first_star_until_the_licence_is_requested(page, live_server, transactio
     )  # fmt: skip
     login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
 
-    page.goto(f"{live_server.url}{reverse('administration:course_filings')}")
+    page.goto(f"{live_server.url}{reverse('administration:filings')}")
+    review("homologacions-enllac")
+    page.get_by_role("link", name="Titulacions i llicències per tramitar").click()  # ENC-045
     expect(
         page.get_by_role("heading", name="Titulacions i llicències per tramitar")
     ).to_be_visible()

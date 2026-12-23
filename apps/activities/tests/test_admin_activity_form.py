@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import catalogue, states
 from apps.activities.forms import automatic_title
-from apps.activities.models import Activity, TrainingCatalogueEntry
+from apps.activities.models import Activity
 from apps.core.models import Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
@@ -198,7 +198,9 @@ def test_millores_c3_a_course_takes_the_level_of_its_catalogue_entry(client_of, 
     response = client.post(ADD_COURSE, course)  # ni nivell ni lloc: segueix demanant el títol
     assert response.status_code == 200 and not Activity.objects.exists()
     assert "Escriu un títol, o tria un nivell o un lloc" in response.content.decode()
-    star = catalogue.create_level(by=manager, name="Una estrella (inventat)", rank=32)
-    TrainingCatalogueEntry.objects.filter(pk=entry.pk).update(official_level=star)
+    star = catalogue.create_level(
+        by=manager, name="Una estrella (inventat)", rank=32, agency=catalogue.target_agency()
+    )
+    catalogue.update_entry(entry, by=manager, official_level=star)
     assert client.post(ADD_COURSE, course).status_code == 303
     assert Activity.objects.get().title == "Una estrella (inventat)"

@@ -333,6 +333,8 @@ def test_out_of_term_the_screen_is_a_request_that_needs_a_reason(login_as, manag
     assert "Demana la baixa" in page(client, mine)
     text = page(client, cancel_url(row))
     assert "Envia la sol·licitud de baixa" in text and "No és una cancel·lació" in text
+    # ENC-045: la rep qui té AC5, i la secretaria no el té; el text no ha de dir cap rol.
+    assert "Envia una sol·licitud al club" in text and "secretaria" not in text.lower()
     empty = client.post(cancel_url(row), {"motiu": ""})
     assert empty.status_code == 200
     assert "Cal explicar el motiu" in html.unescape(empty.content.decode())
@@ -342,6 +344,7 @@ def test_out_of_term_the_screen_is_a_request_that_needs_a_reason(login_as, manag
     assert row.status == S.CONFIRMED  # no és una cancel·lació
     assert AuditEntry.objects.filter(action=member_cancellation.REQUESTED).count() == 1
     after = page(client, mine)
+    assert "Sol·licitud enviada: el club te'n respondrà." in after
     assert "Sol·licitud enviada" in after and "Sol·licitud de baixa enviada" in after
     assert cancel_url(row) not in after  # ja no es pot tornar a demanar
     again = client.post(cancel_url(row), {"motiu": REASON})

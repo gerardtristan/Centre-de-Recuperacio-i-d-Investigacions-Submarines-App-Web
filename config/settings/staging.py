@@ -61,6 +61,7 @@ SHOW_VERSION_STAMP = env.bool("SHOW_VERSION_STAMP", default=True)  # T-DX-316
 DEMO_DATA_ALLOWED = True
 DEMO_DATA_DB_HOSTS = ["db"]
 STAGING_TOTP_SECRET = env("STAGING_TOTP_SECRET", default="")
+DEMO_PASSWORD = env("DEMO_PASSWORD", default="")
 
 LOGGING = {
     **LOGGING,  # noqa: F405

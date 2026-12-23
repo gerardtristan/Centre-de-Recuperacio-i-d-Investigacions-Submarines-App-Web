@@ -8,12 +8,13 @@ d'una activitat (RN-M09-08)."""
 import csv
 import io
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.activities.models import Activity
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome
 
 from .models import MarginSnapshot
@@ -28,6 +29,8 @@ class DepartmentReport:
     expenses_without_activity_cents: int
     grants_cents: int
     other_income_cents: int
+    # Agrupat per activitat: el nom de la fila → l'activitat, per enllaçar-ne el marge (ENC-045).
+    activities: Mapping[str, Activity] = field(default_factory=dict)
 
     @property
     def margins_total_cents(self) -> int:
@@ -60,9 +63,11 @@ def first_closed_at(snapshot):
     return snapshot.closed_at
 
 
-def _frozen_margins(department, starts_on, ends_on, group_by="activity") -> dict[str, int]:
+def _frozen_margins(
+    department, starts_on, ends_on, group_by="activity"
+) -> tuple[dict[str, int], dict[str, Activity]]:
     """Marges congelats vigents (T-M09-12) de les activitats del departament tancades dins el
-    període, per activitat, subtipus o projecte (P-M09-E)."""
+    període, per activitat, subtipus o projecte (P-M09-E). Per activitat, també quina és."""
     if group_by not in GROUPS:
         raise ValueError(f"agrupació desconeguda: {group_by}")
     snapshots = (
@@ -71,11 +76,14 @@ def _frozen_margins(department, starts_on, ends_on, group_by="activity") -> dict
         .order_by("activity__starts_on", "pk")
     )
     margins: dict[str, int] = {}
+    activities: dict[str, Activity] = {}
     for snapshot in snapshots:
         if starts_on <= timezone.localdate(first_closed_at(snapshot)) <= ends_on:
             key = _label(snapshot.activity, group_by)
             margins[key] = margins.get(key, 0) + snapshot.margin_cents
-    return margins
+            if group_by == "activity":
+                activities[key] = snapshot.activity
+    return margins, activities
 
 
 def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
@@ -96,15 +104,17 @@ def department_report(department, starts_on, ends_on, group_by="activity") -> De
         department=department, movement__value_date__range=(starts_on, ends_on)
     )
     grants = incomes.filter(kind=OtherIncome.Kind.GRANT)
+    margins, activities = _frozen_margins(department, starts_on, ends_on, group_by)
     return DepartmentReport(
         department=department.name,
-        activity_margins_cents=_frozen_margins(department, starts_on, ends_on, group_by),
+        activity_margins_cents=margins,
         expenses_without_activity_cents=spent - allocated,
         grants_cents=grants.aggregate(t=Sum("amount_cents"))["t"] or 0,
         other_income_cents=incomes.exclude(kind=OtherIncome.Kind.GRANT).aggregate(
             t=Sum("amount_cents")
         )["t"]
         or 0,
+        activities=activities,
     )
 
 

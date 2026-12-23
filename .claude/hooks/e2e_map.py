@@ -678,9 +678,19 @@ MAP = {
         "apps/margins/period_closing.py",
         "templates/margins/periods.html",
     ),
+    "test_enllacos_enc045.py": (  # ENC-045: «Titulacions…» i el marge de cada activitat
+        "apps/activities/views/reports.py",
+        "templates/activities/report_participants.html",
+        "apps/margins/report_views.py",
+        "apps/margins/reports.py",
+        "templates/margins/report.html",
+    ),
     "test_primera_estrella.py": (
+        "apps/activities/catalogue.py",
+        "apps/activities/forms.py",
         "apps/activities/views/admin_filings.py",
         "apps/activities/filings.py",
+        "templates/activities/filings.html",
         "templates/activities/course_filings.html",
     ),
     "test_web_contacte.py": (
@@ -789,6 +799,7 @@ MAP = {
     "test_llicencies.py": (
         "apps/licences/views.py",
         "apps/licences/personal_views.py",
+        "apps/licences/declare_views.py",
         "apps/licences/listing.py",
         "apps/licences/filing.py",
         "templates/licences/*",

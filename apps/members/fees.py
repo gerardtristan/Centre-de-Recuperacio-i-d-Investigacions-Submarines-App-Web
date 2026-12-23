@@ -214,9 +214,7 @@ def exempt_fee(fee, *, by, reason, request=None) -> FeeExemption:
                 _("Només es pot eximir una quota pendent. Una de pagada seria una devolució.")
             )
         if charges.active_payments(locked.charge):
-            raise ValidationError(
-                _("Aquesta quota té pagaments a mitges: no es pot eximir (terminis, P-61).")
-            )
+            raise ValidationError(_("Aquesta quota té pagaments a mitges: no es pot eximir."))
         if member.status == Member.Status.LEFT:
             raise ValidationError(
                 _("Aquesta persona és baixa: la quota es pot anul·lar, però no eximir.")

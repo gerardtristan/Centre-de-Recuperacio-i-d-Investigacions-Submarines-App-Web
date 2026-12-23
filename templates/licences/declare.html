@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-045 (T-M06-08; RN-M06-14; LC3): registrar la llicència que una altra persona ja té. Sense wireframe propi: el selector de persones (§6.32) i el formulari de «Ja en tinc una». Seguretat i privacitat, al servidor: sense LC3, «no trobat»; la cerca només torna el nom i el número de soci, des de 3 lletres, amb límit i registre, i només es pot triar una persona que ha sortit a la cerca. No es mostra si ja té cap llicència ni cap altra dada seva. El registre d'activitat guarda qui ho ha fet, sense el número federatiu. #}
+{% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endblock %}
+{% block title %}{% translate "Registra la llicència que algú ja té" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Llicències" %}</p>
+    <h1>{% translate "Registra la llicència que algú ja té" %}</h1>
+    <p class="text-2">{% translate "Per a una persona que ja té la llicència federativa d'una altra banda. Queda vigent, sense cap càrrec i sense tramitar-la." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% url 'administration:licences_declare_person_search' as person_search %}
+    {% include "_selector_persones.html" with id="persona-llicencia" nom="persona" etiqueta=_("Persona") url=person_search triada=chosen %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Registra la llicència" %}</button></div>
+  </form>
+  {% if can_list %}<p class="enllacos"><a href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a></p>{% endif %}
+{% endblock %}

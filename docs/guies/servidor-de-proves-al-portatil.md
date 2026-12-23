@@ -30,9 +30,9 @@ Cloudflare és una empresa dels EUA. S'accepta com a excepció només per a prov
    ```powershell
    git clone https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-INvestigacions-Submarines-App-Web.git C:\cris
    ```
-6. **Arrenca'l.** Obre la carpeta `C:\cris\deploy\proves` i fes doble clic a **`arrenca.cmd`**. La primera vegada triga entre 5 i 20 minuts, segons el portàtil. Genera els secrets del portàtil (es desen a `deploy\proves\local\` i mai no van al repositori), carrega les dades inventades i, al final, mostra:
+6. **Arrenca'l.** Obre la carpeta `C:\cris\deploy\proves` i fes doble clic a **`arrenca.cmd`**. La primera vegada triga entre 5 i 20 minuts, segons el portàtil. Genera els secrets del portàtil (es desen a `deploy\proves\local\` i mai no van al repositori), et demana una **contrasenya curta** per als comptes de prova (la mateixa per a tothom; es desa a `deploy\proves\local\demo.env` i mai no va al repositori), carrega [un any de dades inventades](dades-demo-any.md) i, al final, mostra:
    - l'**adreça per compartir** i la **contrasenya del davant**;
-   - els **comptes de l'administració** (`admin-demo`, `secretaria-demo`, `tresorer-demo`, `president-demo` i `instructor-demo`), amb la contrasenya `contrasenya-de-proves-1954`;
+   - els **comptes de l'administració** (un per a cada rol, dotze en total), amb la contrasenya curta que has triat. Si vas prémer Retorn, és `contrasenya-de-proves-1954`;
    - el **secret del doble factor**, que és el mateix per a tots els comptes. Afegeix-lo a Google Authenticator, Aegis o una app semblant com a «clau de configuració».
 7. **Deixa'l encès.** A *Configuració → Sistema → Energia*, posa «Quan estigui connectat, posa en repòs després de» a **Mai**. Si el tens amb la tapa tancada: *Tauler de control → Opcions d'energia → Tria què fa el tancament de la tapa → No fer res* (amb el portàtil endollat).
 
@@ -42,7 +42,7 @@ La finestra mostra també com entrar a la **bústia de proves** (`/bustia/`). Hi
 
 - L'adreça (`https://….trycloudflare.com`), l'usuari `proves` i la contrasenya del davant.
 - Per entrar com un rol de l'administració: el compte, la contrasenya de proves i el secret del doble factor.
-- Per entrar com a soci: l'àrea personal (`/entrar/`) amb la mateixa contrasenya de proves i un d'aquests socis inventats: `ple.dret.pagat@example.org` (al corrent, carnet vàlid), `canvi.pendent@example.org` (canvi de tipus pendent), `suplement.pendent@example.org` (suplement per pagar) o `baixa.pendent@example.org` (baixa pendent).
+- Per entrar com a soci: l'àrea personal (`/entrar/`) amb la mateixa contrasenya de proves i un d'aquests socis inventats: `oriol.planas@example.org` (molt actiu), `mar.vendrell@example.org` (nova del 2026), `toni.garriga@example.org` (impagat) o `lourdes.mestre@example.org` (simpatitzant). Els altres són a [dades-demo-any.md](dades-demo-any.md), apartat 2.2.
 
 Amb el túnel ràpid, l'adreça canvia cada vegada que s'arrenca el servidor: torna-la a passar.
 
@@ -55,7 +55,7 @@ Quan s'hagin fusionat millores a `master`, fes doble clic a **`actualitza.cmd`**
 3. aplica els canvis de la base de dades (les migracions) en arrencar;
 4. torna a arrencar el servidor. Si el túnel ja estava obert, l'adreça no canvia.
 
-Les dades inventades i el que hi hagi canviat la junta **es conserven**. Les dades inventades de les funcions noves només apareixen si comences de zero: obre PowerShell a `C:\cris\deploy\proves` i escriu `.\arrenca.cmd -Reinicia` (et demana que escriguis `SI`).
+Les dades inventades i el que hi hagi canviat la junta **es conserven**. Les dades inventades de les funcions noves només apareixen si comences de zero: obre PowerShell a `C:\cris\deploy\proves` i escriu `.\arrenca.cmd -Reinicia` (et demana que escriguis `SI`). El mateix si vols canviar la contrasenya curta: esborra abans `deploy\proves\local\demo.env` i te la tornarà a demanar.
 
 ## Aturar-lo
 
@@ -155,7 +155,7 @@ Amb Google encès i el client configurat, el botó «Continua amb Google» surt 
 | «No he rebut l'adreça del túnel» | Comprova la connexió i torna a arrencar. Mentrestant, funciona a `http://localhost:8080` |
 | «L'aplicació no respon» | A PowerShell, dins la carpeta: `docker compose logs web`. Envia'n les últimes línies |
 | El navegador demana usuari i contrasenya | És la contrasenya del davant: usuari `proves` i la contrasenya que mostra `arrenca.cmd` (també és a `local\secrets.env`, línia `ACCES_CONTRASENYA`) |
-| En desar una factura, un comprovant o una foto de titulació surt un error de «FILE_ENCRYPTION_KEYS» | El portàtil va generar els secrets abans que existís aquesta clau. Genera'n una a PowerShell, dins la carpeta: `docker compose run --rm web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, afegeix a `local\secrets.env` la línia `FILE_ENCRYPTION_KEYS=` amb el valor i torna a arrencar. No la canviïs després: els fitxers ja desats només es llegeixen amb aquesta clau |
+| `arrenca.cmd` diu que falta la clau «FILE_ENCRYPTION_KEYS», o surt en desar una factura, un comprovant o una foto de titulació | El portàtil va generar els secrets abans que existís aquesta clau. Genera'n una a PowerShell, dins la carpeta: `docker compose run --rm web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, afegeix a `local\secrets.env` la línia `FILE_ENCRYPTION_KEYS=` amb el valor i torna a arrencar. No la canviïs després: els fitxers ja desats només es llegeixen amb aquesta clau |
 | «Hi ha fitxers del repositori modificats» en actualitzar | A PowerShell, a `C:\cris`: `git checkout -- .` i torna a actualitzar |
 | Google diu «Error 400: redirect_uri_mismatch» | L'adreça de retorn no està donada d'alta al client de Google: copia-la tal qual de la finestra d'`arrenca.cmd`, amb la barra final. Amb el túnel ràpid, canvia a cada arrencada |
 | Google diu «Accés bloquejat» o que l'app no està verificada | Afegeix aquell correu als usuaris de prova del client de Google (pas 1.2 de l'[entrada amb Google](#entrada-amb-google-al-servidor-de-proves)) |

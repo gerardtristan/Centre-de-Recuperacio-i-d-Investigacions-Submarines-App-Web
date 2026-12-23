@@ -75,6 +75,10 @@ def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactio
     page.get_by_role("button", name="Posa-la en revisió").click()
     expect(page.get_by_text("Estat canviat.")).to_be_visible()
     review("material-peca")
+    page.get_by_label("Cost de compra (€)").fill("99")
+    page.get_by_role("button", name="Desa les dades").click()
+    history = page.get_by_role("table", name="Els canvis de la peça")
+    expect(history.get_by_role("cell", name="120,50 €")).to_be_visible()  # ENC-045: no en cèntims
     page.get_by_label("Motiu de la baixa").fill("Cremallera trencada (inventat).")
     page.get_by_role("button", name="Dona de baixa").click()
     expect(page.get_by_text("Peça donada de baixa.")).to_be_visible()

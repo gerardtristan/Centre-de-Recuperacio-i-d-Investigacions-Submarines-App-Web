@@ -153,4 +153,4 @@ def test_the_fee_editors_notice_says_what_happened():
     subject = render_to_string("emails/avis-quota-tresorer.ca.subject.txt", context)
     assert "Pagament a mà anul·lat: soci número 1954" in subject
     body = render_to_string("emails/avis-quota-tresorer.ca.txt", context)
-    assert "pagament registrat a mà" in body and "P-110" in body
+    assert "pagament registrat a mà" in body and "P-110" not in body  # cap codi intern
