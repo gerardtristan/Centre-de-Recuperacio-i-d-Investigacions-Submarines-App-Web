@@ -21,6 +21,7 @@
         <div><dt>{% translate "Fallits" %}</dt><dd class="xifra-viva">{{ counts.failed }}</dd></div>
         <div><dt>{% translate "Baixes després de l'enviament" %}</dt><dd class="xifra-viva">{{ counts.unsubscribed_after }}</dd></div>
       </dl>
+      {% if item.excluded_preferences %}<p class="text-2">{% blocktranslate with choices=item.excluded_preferences|join:", " %}No s'ha enviat a qui havia triat: {{ choices }}.{% endblocktranslate %}</p>{% endif %}
       {{ item.body|linebreaks }}
     </section>
   {% else %}
@@ -42,11 +43,19 @@
       </section>
       <section class="targeta" aria-labelledby="titol-envia">
         <h2 id="titol-envia">{% translate "Enviar" %}</h2>
-        <p>{% blocktranslate count total=recipients %}Ara l'han de rebre {{ total }} subscripció confirmada.{% plural %}Ara l'han de rebre {{ total }} subscripcions confirmades.{% endblocktranslate %}</p>
+        <p>{% blocktranslate count total=recipients %}Ara hi ha {{ total }} subscripció confirmada.{% plural %}Ara hi ha {{ total }} subscripcions confirmades.{% endblocktranslate %}</p>
         <form class="formulari" method="post" action="{% url 'administration:website_newsletter_send' item.pk %}" novalidate>
           {% csrf_token %}
           {% with form=send_form %}{% include "_errata.html" %}{% endwith %}
-          {% for field in send_form %}{% include "accounts/_camp.html" %}{% endfor %}
+          {% if send_form.preferences %}
+            <fieldset>
+              <legend>{{ send_form.preferences.label }}</legend>
+              {% for checkbox in send_form.preferences %}<label class="casella" for="{{ checkbox.id_for_label }}">{{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span></label>{% endfor %}
+              <div class="ajuda">{{ send_form.preferences.help_text }}</div>
+              {{ send_form.preferences.errors }}
+            </fieldset>
+          {% endif %}
+          {% include "accounts/_camp.html" with field=send_form.confirm %}
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Envia el butlletí" %}</button></div>
         </form>
       </section>

@@ -71,7 +71,7 @@ def test_the_instructor_sees_only_confirmed_students_with_the_c3_fields(course):
     assert (row.present, row.licence, row.certifications) == (None, "no", ())
     assert roll.unpaid == ()  # l'instructor no veu qui no ha pagat
     assert set(row.__dataclass_fields__) == {
-        "enrolment_id", "name", "certifications", "licence", "present",
+        "enrolment_id", "name", "certifications", "licence", "present", "unauthorised",
     }  # fmt: skip
 
 

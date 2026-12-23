@@ -370,6 +370,17 @@ class GuardianForm(forms.Form):
     )
 
 
+class AuthorisationForm(forms.Form):
+    """ENC-054 (P-1053 B; RN-M02-69): el club té l'autorització del representant d'un menor."""
+
+    authorised = forms.BooleanField(
+        label=_(
+            "El club té l'autorització del pare, la mare o el tutor legal per a aquesta activitat"
+        ),
+        help_text=_("Queda registrat qui ho apunta i quan. No es pot desfer."),
+    )
+
+
 class GuestEnrolmentForm(GuardianForm):
     """Inscripció presencial d'un convidat (T-M02-14; RN-M02-35; CA-M02-10 i 11): dades mínimes i
     la data de naixement, sempre (T-M02-63; P-458). Si té menys de 14 anys (ENC-025), en lloc del

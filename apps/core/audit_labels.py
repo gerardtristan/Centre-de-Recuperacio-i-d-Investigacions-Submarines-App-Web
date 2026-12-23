@@ -295,6 +295,7 @@ ACTION_LABELS = {
     "activities.filing.licence_cost_not_planned": _("Cost d'una llicència inclosa sense preveure"),
     "activities.filing.requested": _("Tramitació a la federació demanada"),
     "activities.filing.status_changed": _("Estat d'una tramitació a la federació canviat"),
+    "activities.guardian.authorised": _("Autorització del representant d'un menor registrada"),
     "activities.guardian.changed": _("Representant d'un convidat menor canviat"),
     "activities.guardian.recorded": _("Representant d'un convidat menor apuntat"),
     "activities.incident.added": _("Incidència apuntada"),

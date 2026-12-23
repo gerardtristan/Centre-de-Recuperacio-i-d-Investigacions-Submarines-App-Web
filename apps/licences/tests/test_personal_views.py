@@ -8,7 +8,8 @@ from django.urls import reverse
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_PERSONAL
-from apps.core.models import Charge
+from apps.core import consents
+from apps.core.models import Charge, LegalText
 from apps.licences import personal_views, prices, services
 from apps.licences.models import Licence
 from apps.members.models import LicenceRecord, Member
@@ -157,5 +158,8 @@ def test_t_m07_36_a_member_can_say_no_when_requesting(client_of, member, priced)
     from apps.website import clients
 
     account, client = client_of()
+    text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
+    consents.grant_accepted(account.person, text, channel="web")
     client.post(URL, {"d-tipus": priced.pk, "d-" + clients.FIELD: "on", "demana": "1"})
     assert clients.objected(account.login)
+    assert not consents.has_consent(account.person, "newsletter")  # P-1076 A (decisió 130)

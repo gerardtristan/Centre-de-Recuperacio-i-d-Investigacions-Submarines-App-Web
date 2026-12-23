@@ -238,10 +238,25 @@ class NewsletterForm(forms.Form):
 
 
 class SendForm(forms.Form):
+    # P-1073 A (decisió 130): les alternatives de `website.newsletter_alternatives`, amb quants.
+    preferences = forms.MultipleChoiceField(
+        label=gettext_lazy("A qui arriba, segons la preferència que ha triat"),
+        help_text=gettext_lazy("Entre parèntesis, quantes subscripcions l'han triada. Qui no n'ha "
+                               "triat cap el rep sempre."),
+        required=False, widget=forms.CheckboxSelectMultiple,
+    )  # fmt: skip
     confirm = forms.BooleanField(
         label=gettext_lazy("Confirmo que l'envio ara: un butlletí enviat no es pot desfer."),
         error_messages={"required": gettext_lazy("Cal confirmar l'enviament.")},
     )
+
+    def __init__(self, *args, counts: dict, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["preferences"]
+        field.choices = [(choice, f"{choice} ({total})") for choice, total in counts.items()]
+        field.initial = list(counts)
+        if not counts:
+            del self.fields["preferences"]
 
 
 def _newsletter_access(request, *, write=False):
@@ -285,7 +300,9 @@ def _newsletter_page(request, item, form, send_form=None):
         context["counts"] = newsletter.counts(item, actor=request.user)
     elif item is not None:
         context["recipients"] = newsletter.recipients_count(request.user)
-        context["send_form"] = send_form or SendForm()
+        context["send_form"] = send_form or SendForm(
+            counts=newsletter.preference_counts(request.user)
+        )
     return render(request, "website/admin/newsletter_form.html", context)
 
 
@@ -317,12 +334,15 @@ def newsletter_edit_view(request, pk=None):
 def newsletter_send_view(request, pk):
     _newsletter_access(request, write=True)
     item = get_object_or_404(Newsletter, pk=pk)
-    form = SendForm(request.POST)
+    form = SendForm(request.POST, counts=newsletter.preference_counts(request.user))
     if not form.is_valid():
         initial = {"subject": item.subject, "body": item.body}
         return _newsletter_page(request, item, NewsletterForm(initial=initial), form)
     try:
-        total = newsletter.send(item, actor=request.user, request=request)
+        total = newsletter.send(
+            item, actor=request.user, preferences=form.cleaned_data.get("preferences"),
+            request=request,
+        )  # fmt: skip
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
         return redirect("administration:website_newsletter_edit", item.pk)

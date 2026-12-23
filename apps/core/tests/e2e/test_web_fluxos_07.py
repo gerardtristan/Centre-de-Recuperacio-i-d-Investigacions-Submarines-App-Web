@@ -89,7 +89,7 @@ def test_subscribe_confirm_send_and_unsubscribe(page, live_server, texts, review
     page.get_by_label("Assumpte").fill("Sortides de gener")
     page.get_by_label("Text", exact=True).fill("Primera sortida a les Medes (text inventat).")
     page.get_by_role("button", name="Desa l'esborrany").click()
-    expect(page.get_by_text("Ara l'han de rebre 1 subscripció confirmada.")).to_be_visible()
+    expect(page.get_by_text("Ara hi ha 1 subscripció confirmada.")).to_be_visible()
     page.get_by_label("Confirmo que l'envio ara").check()
     page.get_by_role("button", name="Envia el butlletí").click()
     expect(page.get_by_text("Butlletí a la cua per a 1 destinataris.")).to_be_visible()

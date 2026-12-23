@@ -14,6 +14,7 @@ from . import (
     catalogue,
     certificates,
     filings,
+    guardians,
     reinforcement,
     services,
     sessions,
@@ -245,6 +246,8 @@ def enrol(year, code, number, method=""):
         channel=Enrolment.Channel.ACCOUNT if account else Enrolment.Channel.DESK,
         actor=account or year.get("admin", "cursos-demo"),
     )
+    if guardians.unauthorised(row):  # RN-M02-69: un menor, amb l'autorització ja apuntada
+        guardians.authorise(row, by=year.get("admin", "cursos-demo"))
     year.put("enrolment", f"{code}/{number}", row)
     if method:
         pay(year, row.charge, method)

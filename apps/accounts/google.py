@@ -207,7 +207,9 @@ def _create(request, identity, data, texts, email):
     account = Account.objects.create_personal(person, email)
     account.status = Account.Status.ACTIVE
     account.save(update_fields=["status", "updated_at"])
-    wanted = ["privacy"] + (["newsletter"] if data.get("accept_newsletter") else [])
+    # P-1076 A (decisió 130): el «no» de la mateixa pantalla també val per al butlletí.
+    newsletter = data.get("accept_newsletter") and not data.get(clients.FIELD)
+    wanted = ["privacy"] + (["newsletter"] if newsletter else [])
     for kind in wanted:
         consents.grant_accepted(
             person, texts[kind], channel=Consent.Channel.WEB, by=account, request=request

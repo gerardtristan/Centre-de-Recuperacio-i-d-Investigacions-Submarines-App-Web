@@ -13,6 +13,8 @@ CA-M02-17; AC9; C3).
   tornar a enviar la mateixa marca no crea res ni escriu al registre (CA-M02-17: el mòbil la
   reenvia sola quan torna la cobertura). Corregir-la sí que queda al registre, amb el valor
   anterior.
+- **Menors sense autorització** (ENC-054; P-1053 B; RN-M02-69): surten amb «Falta l'autorització»
+  i no es poden marcar com a presents fins que es registra (`guardians.authorise`); absents, sí.
 - **Incidències** (`add_incident`): només operatives. Només s'hi afegeixen. **Mai dades de salut**
   (RN-M02-17): ho diu el text d'ajuda (`INCIDENT_HELP`); un accident segueix el protocol del club
   fora de la plataforma.
@@ -43,7 +45,7 @@ from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
 from apps.core.permissions import scope_for
 from apps.licences import services as licences
 
-from . import certifications, permissions
+from . import certifications, guardians, permissions
 from .models import Activity, Attendance, Enrolment, Incident
 
 S = Enrolment.Status
@@ -52,6 +54,10 @@ MARKED = "activities.attendance.marked"
 INCIDENT_ADDED = "activities.incident.added"
 ROLL_STATUSES = (A.OPEN, A.REGISTRATION_CLOSED, A.IN_PROGRESS, A.DONE)
 MAX_INCIDENT = Incident._meta.get_field("description").max_length
+UNAUTHORISED = gettext_lazy(
+    "Falta l'autorització: encara no es pot marcar com a assistent. La registra el taulell o el "
+    "responsable de l'activitat, a «Participants»."
+)
 INCIDENT_HELP = gettext_lazy(
     "Només dades operatives. Sense dades de salut: un accident segueix el protocol del club."
 )
@@ -64,6 +70,7 @@ class RollRow:
     certifications: tuple[str, ...]
     licence: str | None  # `licences.ParticipantStatus`; None = sense LC10
     present: bool | None  # None = encara no s'ha marcat
+    unauthorised: bool = False  # RN-M02-69
 
 
 @dataclass(frozen=True)
@@ -78,6 +85,10 @@ class Roll:
     @property
     def present(self) -> int:
         return sum(1 for row in self.rows if row.present)
+
+    @property
+    def unauthorised(self) -> bool:
+        return any(row.unauthorised for row in self.rows)
 
     @property
     def unmarked(self) -> int:
@@ -146,7 +157,7 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
     statuses = (S.CONFIRMED,) if limited else (S.CONFIRMED, S.PENDING_PAYMENT)
     enrolled = (
         Enrolment.objects.filter(activity=activity, status__in=statuses)
-        .select_related("person")
+        .select_related("person", "activity", "guardian")
         .order_by("person__last_name", "person__first_name", "id")
     )
     # LC10 (RN-M06-22): qui mira decideix què se'n veu; sense el permís, cap columna.
@@ -162,6 +173,7 @@ def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
             certifications=tuple(str(c) for c in certifications.of(person)),
             licence=seen and seen[person.pk],
             present=marks.get(row.pk),
+            unauthorised=guardians.unauthorised(row),
         )
         (rows if row.status == S.CONFIRMED else unpaid).append(item)
     return Roll(
@@ -192,6 +204,8 @@ def mark(enrolment, session=None, *, present, by, today=None, request=None) -> A
         current = Attendance.objects.filter(enrolment=row, session=session).first()
         if current is not None and current.present == present:
             return current
+        if present and guardians.unauthorised(row):  # RN-M02-69
+            raise ValidationError(UNAUTHORISED)
         old = current.present if current is not None else None
         current = current or Attendance(enrolment=row, session=session)
         current.present = present

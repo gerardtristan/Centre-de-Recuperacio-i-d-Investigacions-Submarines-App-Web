@@ -1222,6 +1222,26 @@ opcions:
     perque: >-
       Ningú no perd la plaça per un error de registre, i qui porta l'activitat o la llicència ho sap i pot decidir. És el mateix que ja es fa amb les quotes.
     data: 2026-12-23
+  P-1220:
+    opcions:
+      A: "Totes les activitats: cursos, sortides i xerrades."
+      B: "Només les subaquàtiques, amb una casella a cada fitxa del catàleg i a cada tipus de sortida."
+      C: "Ho decideix el responsable a cada activitat."
+      D: "Només els cursos i les immersions."
+    recomanada: A
+    perque: >-
+      Demanar-la sempre no deixa cap menor sense autorització i no cal mantenir cap llista. Si per a les xerrades fa nosa, la B s'hi afegeix sense perdre res.
+    data: 2026-12-23
+  P-1221:
+    opcions:
+      A: "No es pot desfer: qui la registra marca una casella que ho avisa."
+      B: "Sí, amb motiu i registre, mentre la persona no consti com a assistent."
+      C: "Només l'administrador, amb motiu."
+      D: "Sí, sense motiu."
+    recomanada: B
+    perque: >-
+      Un error de persona deixaria un menor com si tingués l'autorització. Amb motiu i registre es corregeix al moment i se sap qui ho ha fet.
+    data: 2026-12-23
 
 noves:
   P-444:

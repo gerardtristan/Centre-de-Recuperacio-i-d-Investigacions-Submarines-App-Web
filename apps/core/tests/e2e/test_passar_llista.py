@@ -20,6 +20,7 @@ from apps.activities.models import (
 )
 from apps.activities.tests.helpers import a_course, a_licence
 from apps.activities.tests.test_attendance import a_session, enrolled, opened
+from apps.core.models import Person
 
 from .conftest import login_admin, make_admin
 
@@ -168,6 +169,57 @@ def test_the_counter_follows_the_marks(page, live_server, transactional_db, page
     page.context.set_offline(False)
     page.evaluate("window.dispatchEvent(new Event('online'))")
     expect(counter).to_have_text("1 presents de 2 · 0 sense marcar")
+
+
+def test_a_minor_without_the_authorisation_cannot_be_marked_present(
+    page, live_server, transactional_db, review, page_checks
+):
+    """ENC-054 (P-1053 B; RN-M02-69): «Falta l'autorització» a la llista del dia i a «Participants»,
+    fins que el responsable la registra. El servidor diu per què no es pot marcar."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    teacher = make_admin("instructor.prova", "instructor")
+    activity = opened(a_course(manager, responsible=manager.person))
+    today = timezone.localdate()
+    Activity.objects.filter(pk=activity.pk).update(starts_on=today, ends_on=today)
+    session = a_session(manager, activity, today, teacher.person)
+    enrolled(activity, "Adulta")
+    minor = enrolled(activity, "Jove")
+    Person.objects.filter(pk=minor.person_id).update(
+        birth_date=today.replace(today.year - 16, 1, 1)
+    )
+    roll = reverse("administration:attendance_roll_session", args=[activity.pk, session.pk])
+    login_admin(page, live_server.url, teacher.login)
+    page.goto(f"{live_server.url}{roll}")
+    row = page.get_by_role("row", name="Jove Prova")
+    expect(row).to_contain_text("Falta l'autorització")
+    expect(row.get_by_role("button", name="Hi és", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="Obre «Participants»")).to_have_count(0)
+    review("passar-llista-menor")
+    # Una pàgina oberta d'abans (o una marca feta sense connexió): el servidor la refusa i ho diu.
+    page_checks.expect(400, roll)
+    row.get_by_role("button", name="No hi és").evaluate("b => { b.value = '1'; }")
+    row.get_by_role("button", name="No hi és").click()
+    expect(row).to_contain_text("No s'ha desat")
+    expect(row).to_contain_text("encara no es pot marcar com a assistent")
+    assert not Attendance.objects.exists()
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{roll}")
+    page.get_by_role("link", name="Obre «Participants»").click()
+    row = page.get_by_role("row", name="Jove Prova")
+    expect(row).to_contain_text("Falta l'autorització")
+    review("participants-menor")
+    row.get_by_role("link", name="Gestiona").click()
+    review("gestiona-autoritzacio")
+    page.get_by_label("El club té l'autorització").check()
+    page.get_by_role("button", name="Registra l'autorització").click()
+    expect(page.get_by_text("Autorització registrada.")).to_be_visible()
+    expect(page.get_by_text("Falta l'autorització")).to_have_count(0)
+    page.goto(f"{live_server.url}{roll}")
+    row = page.get_by_role("row", name="Jove Prova")
+    row.get_by_role("button", name="Hi és", exact=True).click()
+    expect(row.locator("[data-estat]").get_by_text("Hi és")).to_be_visible()
 
 
 def test_past_sessions_without_a_roll_and_courses_with_a_proposal(

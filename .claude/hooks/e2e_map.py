@@ -192,6 +192,7 @@ MAP = {
         "templates/members/personal_erase.html",
     ),
     "test_activitats_cost_material.py": (
+        "apps/activities/material_cost.py",
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
     ),
@@ -468,7 +469,12 @@ MAP = {
         "apps/equipment/needs.py",
         "templates/equipment/typical*.html",
     ),
-    "test_passar_llista.py": (
+    "test_passar_llista.py": (  # i l'autorització dels menors (ENC-054, RN-M02-69)
+        "apps/activities/guardians.py",
+        "apps/activities/views/participant_manage.py",
+        "templates/activities/participant_manage.html",
+        "templates/activities/report_participants.html",
+        "apps/activities/attendance.py",
         "apps/activities/views/attendance.py",
         "apps/activities/admin_urls.py",
         "templates/activities/attendance_*",

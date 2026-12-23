@@ -472,6 +472,10 @@ class Activity(models.Model):
         _("cost de material estàndard (cèntims)"), null=True, blank=True
     )
     material_cost_note = models.TextField(_("motiu del cost de material diferent"), blank=True)
+    # RN-M02-43 (P-1072 C): el 03 ho apunta amb `material_cost.mark_outdated`
+    material_cost_outdated = models.BooleanField(
+        _("el material ha canviat des que es va calcular el cost"), default=False
+    )
     open_to_non_members = models.BooleanField(_("oberta a no socis"), default=False)
     required_level = models.CharField(_("titulació mínima"), max_length=60, blank=True)
     # Requisits de l'addenda de la 058 (RN-M02-27 i 28): `required_level` queda com a text
@@ -1219,7 +1223,8 @@ class Attendance(models.Model):
 class EnrolmentGuardian(models.Model):
     """Representant d'un convidat menor de 14 anys en una inscripció, i la seva autorització per a
     l'activitat (ENC-025; P-1052 B, decisió 128; RN-M02-35). El mínim: nom, correu i telèfon; cap
-    document ni cap dada de salut. Els camps només són buits després de l'esborrat RGPD."""
+    document ni cap dada de salut. Els camps són buits després de l'esborrat RGPD i en la resta de
+    menors: d'ells només es desa que el club la té, qui ho registra i quan (RN-M02-69)."""
 
     enrolment = models.OneToOneField(
         Enrolment, on_delete=models.PROTECT, related_name="guardian", verbose_name=_("inscripció")

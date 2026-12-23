@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities import states
+from apps.activities import material_cost, states
 from apps.activities.models import Activity
 from apps.core import audit
 
@@ -89,7 +89,8 @@ def _quantity(value) -> int:
 @transaction.atomic
 def set_template_line(equipment_type, quantity, *, by, catalogue_entry=None, outing_type=None):
     """MT5: la quantitat d'un tipus a la plantilla d'una fitxa o d'un tipus de sortida; amb 0, la
-    línia es treu. Cada canvi va al registre amb el valor anterior."""
+    línia es treu. Cada canvi va al registre amb el valor anterior. Les activitats sense llista
+    pròpia segueixen la plantilla: el 02 avisa que el seu material ha canviat (P-1072 C)."""
     require(by, TYPICAL)
     if (catalogue_entry is None) == (outing_type is None):
         raise ValidationError(_("La plantilla és d'una fitxa o d'un tipus de sortida."))
@@ -117,6 +118,10 @@ def set_template_line(equipment_type, quantity, *, by, catalogue_entry=None, out
         old=old,
         new=quantity,
     )
+    if quantity != old:
+        own = ActivityTypicalEquipment.objects.values("activity")
+        followers = Activity.objects.filter(**owner).exclude(pk__in=own)
+        material_cost.mark_outdated(followers.values("pk"))
     return line
 
 
@@ -125,11 +130,13 @@ def set_activity_lines(activity, quantities, *, by) -> None:
     """MT5 sobre l'activitat: les quantitats `{tipus: quantitat}` de la seva llista; amb 0, el tipus
     es treu, i un tipus que no hi surt es queda igual. Si encara no té llista pròpia, primer es
     copia la plantilla. Cada canvi va al registre amb el valor anterior. No toca les necessitats de
-    qui ja està inscrit, el cost de material previst ni cap càrrec (P-1072)."""
+    qui ja està inscrit, el cost de material previst ni cap càrrec: si la llista ha canviat, el 02
+    n'avisa a la fitxa (`material_cost.mark_outdated`; P-1072 C)."""
     require(by, TYPICAL, activity)
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
         raise ValidationError(NOT_EDITABLE)
+    before = lines_for(locked)
     own = ActivityTypicalEquipment.objects.filter(activity=locked)
     template = [(t.equipment_type, t.quantity_per_participant) for t in template_lines(locked)]
     for equipment_type, quantity in [*([] if own.exists() else template), *quantities.items()]:
@@ -138,6 +145,8 @@ def set_activity_lines(activity, quantities, *, by) -> None:
         raise ValidationError(
             _("Deixa almenys un tipus: sense cap, l'activitat tornaria a seguir la plantilla.")
         )
+    if lines_for(locked) != before:
+        material_cost.mark_outdated([locked.pk])
 
 
 def _set_activity_line(activity, equipment_type, quantity, by) -> None:
