@@ -316,6 +316,28 @@ opcions:
       És l'única data que no canvia mai l'informe d'un període que ja era tancat, també quan la
       factura es paga dins un període i es reparteix en un altre.
     data: 2026-12-23
+  P-1254:
+    opcions:
+      A: "Moure'n només els dies i dir, en desar, quants lloguers cal revisar amb el centre."
+      B: "Com la A i, a més, recalcular el cost i el preu si encara no hi ha cap càrrec."
+      C: "Només l'avís en desar."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      El preu i el càrrec ja els pot haver vist el participant i no han de canviar sols. Però qui
+      canvia la data ha de saber que el centre encara té la reserva dels dies vells.
+    data: 2026-12-24
+  P-1255:
+    opcions:
+      A: "Alliberar les peces previstes, com quan es cancel·la l'activitat."
+      B: "Deixar-les assignades i marcar-les perquè algú ho decideixi."
+      C: "Avisar en cancel·lar la sessió, sense tocar res."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      És el que ja passa quan es cancel·la una inscripció o una activitat sencera, i una peça que
+      ningú no farà servir queda lliure per a una altra.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
