@@ -72,6 +72,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-060](#enc-060) | PILOT | Millora | Proves que fallen a vegades | — | fet a la #1049 |
 | [ENC-061](#enc-061) | PILOT | Important | La baixa d'un soci revoca el seu mandat | — | fet a la #1044 (el text del correu, #1046) |
 | [ENC-062](#enc-062) | DISSENY | Millora | El §6.36 del sistema de disseny, al dia amb «Marca-ho tot com a llegit» | — | per fer |
+| [ENC-079](#enc-079) | PILOT | Millora | Les proves de migració deixen la base de proves sense les dades sembrades | — | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -570,3 +571,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** `docs/design-system.md`, §6.36 («Seguiment per a l'ENC-004» i «No és d'aquesta peça»); [A-89](arees/a-base-socis.md#a-89).
 - **Criteris d'acceptació:** (1) el text descriu el botó: quan surt, quins avisos marca i on va a la pantalla; (2) no diu enlloc que falta; (3) si DISSENY en canvia l'aspecte, captures a 1280 i 390 px.
 - **Regla o pregunta:** cap pregunta. PR `risc:baix` si només és el document.
+
+<a id="enc-079"></a>
+## ENC-079 · per a PILOT · millora
+
+- **Què cal fer:** que les proves que desfan i refan migracions deixin la base de proves tal com l'han trobada. Tres (agències, ubicació dels llocs i nivells) s'enduien els rols, els permisos i els ajustos, i la passada següent amb `--reuse-db` fallava en altres fitxers.
+- **On:** 00; `conftest.py` (`CommittedDataTestCase`) i les proves de migració de cada mòdul.
+- **Criteris d'acceptació:** (1) l'error, reproduït abans d'arreglar-lo; (2) un sol arreglo, a la peça comuna, que també val per a les proves de migració que vinguin; (3) cap prova saltada ni desactivada.
+- **Regla o pregunta:** cap pregunta. PR `risc:baix`: només proves.

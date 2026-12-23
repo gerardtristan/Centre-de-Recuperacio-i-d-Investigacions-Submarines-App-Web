@@ -82,5 +82,5 @@ class TestTheMigrationCanBeUndone(CommittedDataTestCase):
             MigrationExecutor(connection).migrate(self.BEFORE)
             assert not seeded().exists()
         finally:
-            self.migrate_back(leaves)
+            MigrationExecutor(connection).migrate(leaves)
         assert set(seeded().values_list("name", "category", "validity_rule", "active")) == SIX

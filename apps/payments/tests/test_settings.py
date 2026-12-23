@@ -180,7 +180,7 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
         try:
             MigrationExecutor(connection).migrate([("payments", "0003_receipt")])
         finally:
-            self.migrate_back(leaves)  # sense perdre les dades de les migracions
+            MigrationExecutor(connection).migrate(leaves)
         after = dict(Setting.objects.filter(module="payments").values_list("key", "pk"))
         # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982, +1 decisió 121,
         # +1 P-935 (T-DX-266), +1 ENC-017 (P-333)
