@@ -412,6 +412,7 @@ ACTION_LABELS = {
     "margins.period_reopened": _("Període reobert"),
     "margins.planned_cost_removed": _("Cost previst tret"),
     "margins.planned_cost_set": _("Cost previst desat"),
+    "grants.access_denied": _("Accés als ajuts denegat"),
     "grants.application_copied": _("Sol·licitud d'ajut copiada"),
     "grants.application_created": _("Sol·licitud d'ajut creada"),
     "grants.application_transitioned": _("Estat d'una sol·licitud d'ajut canviat"),
