@@ -210,9 +210,11 @@ def restore_rows(rows):
         for (table, columns), data in rows.items():
             with cursor.copy(f'COPY "{table}" ({columns}) FROM STDIN') as copy:
                 copy.write(data)
-        # Refer una taula en torna a començar el comptador de claus: ha de seguir després d'aquestes.
+        # Refer una taula en torna a començar el comptador de claus: ha de seguir després d'elles.
         tables = {table for table, _ in rows}
-        models = [m for m in apps.get_models(include_auto_created=True) if m._meta.db_table in tables]
+        models = [
+            m for m in apps.get_models(include_auto_created=True) if m._meta.db_table in tables
+        ]
         for sql in connection.ops.sequence_reset_sql(no_style(), models):
             cursor.execute(sql)
 
