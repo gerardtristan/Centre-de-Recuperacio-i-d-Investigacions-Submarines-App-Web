@@ -89,6 +89,7 @@ class TestEveryChargingPathRefuses:
         assert refusals("remittance_file").count() == 1
 
     def test_the_adapter_itself_refuses_orders_and_saved_cards(self, level_1, charge):  # noqa: F811
+        fake.reset()  # la memòria del proveïdor fals és de tot el procés
         provider = get_provider()
         level_1()
         urls = base.OrderUrls(
