@@ -11,8 +11,8 @@ dues coses, segons `route`:
   i queda al registre d'activitat. **Si hi havia pagament**, només es crea una **proposta de
   devolució** per al tresorer (RN-M02-13): cap devolució automàtica, cap diner es mou.
 - **Demanar la baixa** (`request_leave`), fora de termini o un cop començada l'activitat: una
-  sol·licitud amb motiu, que queda al registre d'activitat i s'envia per correu a qui pot cancel·lar
-  en nom del participant (AC5). Res de diners.
+  sol·licitud amb motiu (`LeaveRequest`), que surt a «Sol·licituds de baixa» i s'avisa per correu a
+  qui la pot respondre (AC31; `leave_requests.py`). Res de diners.
 
 El motiu és text lliure: l'ajuda del camp diu que no hi vagi cap dada de salut.
 """
@@ -27,10 +27,10 @@ from django.utils.translation import gettext as _
 
 from apps.accounts.models import Account
 from apps.core import audit, business_settings
-from apps.core.models import AuditEntry, Charge
+from apps.core.models import Charge
 
 from . import cancellation, notifications
-from .models import Enrolment
+from .models import Enrolment, LeaveRequest
 
 DEADLINE_KEY = "activities.member_cancel_deadline_days"  # VC-73
 REQUESTED = "activities.enrolment.leave_requested"
@@ -52,13 +52,6 @@ def _holder(enrolment, by) -> None:
 def paid(enrolment) -> bool:
     charge = enrolment.charge
     return charge is not None and charge.status == Charge.Status.PAID
-
-
-def requested(enrolment) -> bool:
-    """Ja ha enviat la sol·licitud de baixa (una sola per inscripció)."""
-    return AuditEntry.objects.filter(
-        action=REQUESTED, target_type="activities.enrolment", target_id=str(enrolment.pk)
-    ).exists()
 
 
 def route(enrolment, now=None) -> str | None:
@@ -97,7 +90,8 @@ def cancel(enrolment, *, by, reason="", now=None, request=None):
 
 
 def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
-    """El soci demana la baixa fora de termini (RN-M02-67): registre i avís per correu."""
+    """El soci demana la baixa fora de termini (RN-M02-67). Una de pendent alhora; si el club no
+    l'accepta, en pot tornar a demanar una."""
     _holder(enrolment, by)
     reason = (reason or "").strip()
     if not reason:
@@ -117,18 +111,13 @@ def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
             raise ValidationError(_("Aquesta inscripció ja no està activa."))
         if kind == CANCEL:
             raise ValidationError(_("Encara pots cancel·lar la inscripció directament."))
-        if requested(row):
+        if row.leave_requests.filter(status=LeaveRequest.Status.PENDING).exists():
             raise ValidationError(_("Ja has enviat una sol·licitud de baixa d'aquesta inscripció."))
-        notified = notifications.notify_leave_request(row, reason, paid=paid(row))
-        if not notified:
-            # Sense cap destinatari amb correu, el soci no ha de veure «enviada»: es desfà tot.
-            raise ValidationError(
-                _("Ara mateix no hi ha ningú a qui avisar.")
-                + " "
-                + _("Torna-ho a provar més tard o escriu al club.")
-            )
+        leave = LeaveRequest.objects.create(enrolment=row, reason=reason)
+        # L'objecte és la sol·licitud: l'esborrat RGPD hi troba el motiu (`privacy.audit_targets`).
         audit.record(
-            REQUESTED, actor=by, target=row, reason=reason,
-            details={"activity": row.activity_id, "paid": paid(row), "notified": notified},
+            REQUESTED, actor=by, target=leave, reason=reason,
+            details={"activity": row.activity_id, "enrolment": row.pk, "paid": paid(row),
+                     "notified": notifications.notify_leave_request(row, reason, paid=paid(row))},
             request=request,
         )  # fmt: skip

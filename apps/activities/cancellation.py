@@ -158,11 +158,19 @@ def cancel_enrolment(enrolment, *, by, reason, now=None, request=None) -> Refund
 def cancel_as_participant(
     enrolment, *, by, reason, check, now=None, request=None
 ) -> RefundProposal | None:
-    """Cancel·la com a participant: `check(activity, row, now)` diu si ara es pot (ValidationError
-    si no) i la resta és igual per a qui cancel·la: càrrec, proposta de devolució, llista d'espera
-    i avís. Les regles de cada via són a `cancel_enrolment` (RN-M02-12) i a
+    """Cancel·la com a participant. Les regles de cada via són a `cancel_enrolment` (RN-M02-12) i a
     `member_cancellation.cancel` (RN-M02-67)."""
     _check_canceller(enrolment, by)
+    return cancel_live(enrolment, by=by, reason=reason, check=check, now=now, request=request)
+
+
+def cancel_live(
+    enrolment, *, by, reason, check, now=None, request=None, tell=True
+) -> RefundProposal | None:
+    """La cancel·lació d'una inscripció viva, **sense comprovar cap permís**: ho ha fet qui la
+    crida. `check(activity, row, now)` diu si ara es pot (ValidationError si no) i la resta és igual
+    per a qui cancel·la: càrrec, proposta de devolució, llista d'espera i avís (`tell`; l'acceptació
+    d'una baixa ja envia la seva resposta, `leave_requests.decide`)."""
     reason, now = _reason(reason), now or timezone.now()
     with transaction.atomic():
         activity = enrolments.lock(enrolment.activity)
@@ -173,7 +181,8 @@ def cancel_as_participant(
         check(activity, row, now)
         _emit_enrolment(row, by="participant")
         proposal = _cancel_row(row, by=by, reason=reason, now=now, request=request)
-        notifications.notify_cancelled(row, by_club=False)  # T-M02-21b
+        if tell:
+            notifications.notify_cancelled(row, by_club=False)  # T-M02-21b
         deadlines.renumber(activity)
         deadlines.offer_free_places(activity, now=now)
     return proposal

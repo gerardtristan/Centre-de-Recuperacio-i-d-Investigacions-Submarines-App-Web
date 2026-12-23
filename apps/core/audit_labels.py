@@ -319,6 +319,7 @@ ACTION_LABELS = {
     "activities.place.price_changed": _("Preu estàndard d'un lloc canviat"),
     "activities.place.updated": _("Lloc canviat"),
     "activities.programme.changed": _("Programa d'una activitat canviat"),
+    "activities.leave_request.decided": _("Sol·licitud de baixa d'una activitat resolta"),
     "activities.refund_decided": _("Devolució d'una inscripció decidida"),
     "activities.reinforcement.confirmed": _("Reforç confirmat"),
     "activities.reinforcement.proposed": _("Reforç proposat"),

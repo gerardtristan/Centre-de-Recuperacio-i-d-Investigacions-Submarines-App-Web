@@ -96,8 +96,7 @@ def my_activities_view(request):
                 "progress": _has_practices(row),
                 # R18-10 (RN-M02-67): cancel·lar o demanar la baixa; un convidat, cap de les dues.
                 "leave": leave,
-                "leave_requested": leave == member_cancellation.REQUEST
-                and member_cancellation.requested(row),
+                "request": row.leave_requests.order_by("pk").last(),  # ENC-076: l'última
                 "sections": sections,
             }
         )
