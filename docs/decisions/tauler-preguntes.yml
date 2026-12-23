@@ -1272,6 +1272,16 @@ opcions:
     perque: >-
       Qui demana l'esborrat no ha de quedar identificat en un text lliure. Convé la mateixa resposta que a la P-1138.
     data: 2026-12-23
+  P-1230:
+    opcions:
+      A: "Com ara: el butlletí s'atura al moment, sense cap avís."
+      B: "El butlletí s'atura al moment i s'envia un correu a l'adreça que ho diu, amb l'enllaç per tornar-s'hi a subscriure."
+      C: "No s'atura fins que la persona ho confirma amb l'enllaç que rep per correu, com a la baixa de la web."
+      D: "Una altra opció."
+    recomanada: B
+    perque: >-
+      Qui diu que no deixa de rebre'l de seguida, com vas respondre a la P-1076. I si ho ha fet una altra persona, el soci se n'assabenta i ho pot desfer.
+    data: 2026-12-23
 
 noves:
   P-444:
