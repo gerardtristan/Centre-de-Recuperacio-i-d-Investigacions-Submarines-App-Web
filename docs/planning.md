@@ -3598,7 +3598,6 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 | AC14 | Resultats ambientals i fitxa de projecte | — | — | — | — | — | Sí | — | — | Consulta [A validar] | — | Consulta | Sí | — |
 | AC15 | Missatge als inscrits (correu i avís) | — | — | — | Les seves [A validar] | — | Sí | — | — | [A validar] | — | — | Sí | — |
 | AC16 | Gestionar la llista d'espera a mà (ordre, oferir) | — | — | — | — | — | Sí | — | — | — | — | — | Sí | — |
-| AC17 | Proposar una devolució per cancel·lació | — | — | — | — | — | Sí | — | — | — | — | — | Sí | — |
 | AC18 | Fer la devolució | — | — | — | — | — | — | — | Sí (B5 del 05b) | — | — | — | [A validar] | — |
 | AC19 | Veure els imports cobrats d'una activitat | — | — | — | — | — | Consulta [A validar: Q-01] | — | Sí | — | — | [A validar] | Sí | — |
 | AC20 | Informes operatius | — | — | — | Les seves | — | Sí | Consulta | Consulta | — | — | Consulta | Sí | — |
@@ -3611,7 +3610,7 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 - **Responsable de material:** participants i necessitats de material (03), sense pagaments.
 - **Tresorer:** estat de pagament de les inscripcions, sense avaluacions ni incidències.
 - **Participant:** només les seves inscripcions; mai la llista d'altres inscrits (tampoc noms a la web pública).
-- **Un sol tresorer:** cap acció del 02 necessita doble aprovació (P-48). El responsable proposa la devolució i el tresorer la fa.
+- **Un sol tresorer:** cap acció del 02 necessita doble aprovació (P-48). La proposta de devolució es crea sola en cancel·lar (RN-M02-12 i 13) i el tresorer la fa: cap permís la crea a mà (AC17 retirat; P-1081 B, decisió 130).
 - **Conflicte d'interès:** un instructor no pot registrar-se apte a ell mateix si és alumne d'una activitat; es rebutja i es registra.
 
 <a id="M02-5-processos"></a>
@@ -3848,7 +3847,7 @@ Es queda al codi: la numeració del certificat (VC-26).
 | RN-M02-64 | **Nivells i requisits de la fitxa** (P-1103, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md)). Els **nivells** de la fitxa del catàleg són una llista editable (dada), no text lliure (Bussejador 1 estrella, Instructor 1 estrella…). Els **requisits** es trien d'una llista acumulable: edat mínima, titulació prèvia i llicència vigent (RN-M02-27, 29 i 33); el text lliure que ja hi ha queda com a nota. «Més de N immersions» **no hi és** fins que existeixi la bitàcola (M12): seria una dada que ningú no pot verificar |
 | RN-M02-65 | **Acceptar els requisits que falten** (P-1104, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md); permís **AC30**). Qui té AC30 veu a la fila del participant un botó «Accepta els requisits», **amb motiu obligatori** (mai dades de salut) i una fila al registre d'activitat (qui, quan, motiu, què faltava). Només afecta aquella inscripció: no canvia cap dada de la persona. La llista de participants mostra «requisits acceptats per…». Per defecte, el responsable de cursos i sortides i l'administrador; l'administrador ho canvia a l'editor de permisos |
 | RN-M02-66 | **Titulacions declarades pel soci** (P-1105, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md)). El soci pot declarar una titulació (agència, nivell, any; **sense foto**: depèn de VC-56, apagat). Queda `declared`, «pendent de verificar»; en mode `block` no compta fins que la secretaria la verifica (RN-M02-30, AC29). La secretaria pot crear una homologació a mà per a una sola persona (AC29: carregar a mà i verificar). Provisional [A validar: secretaria] |
-| RN-M02-67 | **El soci es dona de baixa d'una activitat** (P-1106, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md); AC4). El soci pot cancel·lar la seva inscripció **si no té cap pagament fet**, o **fins a `activities.member_cancel_deadline_days` dies abans de l'inici** (VC-73; 0 = només sense pagament). Si hi havia pagament, es crea una **proposta de devolució per al tresorer** (RN-M02-13, AC17): **cap devolució automàtica**. Fora d'això, el soci envia una **sol·licitud** a la secretaria. En cancel·lar, la plaça s'allibera i entra la llista d'espera (RN-M02-07); queda al registre d'activitat. Provisional [A validar: tresorer] |
+| RN-M02-67 | **El soci es dona de baixa d'una activitat** (P-1106, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md); AC4). El soci pot cancel·lar la seva inscripció **si no té cap pagament fet**, o **fins a `activities.member_cancel_deadline_days` dies abans de l'inici** (VC-73; 0 = només sense pagament). Si hi havia pagament, es crea una **proposta de devolució per al tresorer** (RN-M02-13): **cap devolució automàtica**. Fora d'això, el soci envia una **sol·licitud** a la secretaria. En cancel·lar, la plaça s'allibera i entra la llista d'espera (RN-M02-07); queda al registre d'activitat. Provisional [A validar: tresorer] |
 | RN-M02-68 | **Sortida de medi ambient: blocs i adjunts** (P-1111, [126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md)). El formulari té tres blocs clars (residus, espècies observades, observacions) i **adjunts privats** (documents o fotos de la sortida; la publicació continua sent del 07, RN-M02-23). La pàgina agregada (RN-M02-60) és una taula amb filtre per projecte i any. Cap dada de salut. Provisional [A validar: responsable de medi ambient] |
 | RN-M02-24 | Previsió marítima: només un **enllaç** a la pàgina pública del servei (ajust `activities.marine_forecast_url`; inicial, Meteocat), sense incrustar-ne cap giny ni carregar-ne cap script (046) | F §5; 046 |
 | RN-M02-25 | L'horari descarregable (fitxer de calendari) només conté les sessions o la sortida de qui el descarrega, sense dades d'altres persones | Proposta |
@@ -4133,7 +4132,7 @@ Aprovada el 29/10/2026. **No canvia cap regla aprovada** del M02: hi afegeix els
 Aprovada el 30/10/2026. **No canvia cap regla** del M02. La taula de [M02-4](#M02-4-rols) passa a ser la **configuració inicial** dels permisos del mòdul, que l'administrador pot canviar des de l'app ([peça comuna](#rols-i-permisos-059)). Els canvis respecte de la taula, cel·la per cel·la, són a la [matriu inicial](#rols-i-permisos-059-matriu). Les cel·les [A validar] prenen el supòsit per defecte del mòdul; si no n'hi ha, «—»; si l'acció es quedaria sense ningú, l'administrador.
 
 **Què canvia**
-- El **tresorer** i el **President** gestionen activitats completes: AC5 a AC8, AC15 a AC17 i AC20. No passen llista ni avaluen; el President sí que passa llista (AC9).
+- El **tresorer** i el **President** gestionen activitats completes: AC5 a AC8, AC15, AC16 i AC20. No passen llista ni avaluen; el President sí que passa llista (AC9).
 - El tresorer i el President mantenen el catàleg i els preus (AC6). El President confirma reforços (AC11) i emet certificats (AC13).
 - **Avaluar, proposar reforç i posar apte** (AC10 i AC12) només ho fa qui fa classe a la sessió (RN-RP-04).
 - El responsable de material conserva la consulta de participants (AC8) per assignar material.
@@ -4817,19 +4816,19 @@ Aprovada el 30/10/2026. **No canvia cap regla** del M03. La taula de [M03-4](#M0
 <a id="M03-addenda-060"></a>
 ## M03 — Addenda de la [060](decisions/060-ajustos-de-l-auditoria-del-pla.md): cancel·lacions per esdeveniments i lloguers ja enviats
 
-Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'apliquen igual, però des d'un subscriptor dels esdeveniments de la 049 ([RN-M02-36](#M02-addenda-060)).
+Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'apliquen igual.
 
 | ID | Regla |
 |---|---|
-| RN-M03-21 | El 03 se subscriu a `enrolment.cancelled` i `activity.cancelled` en lloc dels senyals. El subscriptor és idempotent: un esdeveniment repetit no torna a anul·lar cap assignació ni cap càrrec de lloguer, i no crea cap proposta de devolució nova |
+| RN-M03-21 | El 03 sap que s'ha cancel·lat una inscripció o una activitat **pel desat de la inscripció o de l'activitat, dins de la mateixa operació** (decisió 130, P-1082 B), no pels esdeveniments de la cua: el material queda lliure en el mateix moment i, si una cosa falla, no es desa cap de les dues. Tornar a desar no torna a anul·lar cap assignació ni cap càrrec de lloguer, i no crea cap proposta de devolució nova |
 | RN-M03-22 | Si l'activitat es cancel·la amb una `RentalList` ja enviada (`sent_at` informat), la llista surt a «avisar el centre» (L-M03-05). El que el centre cobri per la cancel·lació **no es cobra als participants**: és una despesa de l'activitat al 09 ([RN-M09-32](#M09-addenda-060)). El 03 no crea cap càrrec ni cap despesa |
 
-- **CA-M03-21** Donat `activity.cancelled` lliurat dues vegades, quan el rep el 03, llavors les assignacions queden `cancelled` una sola vegada i hi ha com a molt una proposta de devolució per càrrec de lloguer pagat.
+- **CA-M03-21** Donada una activitat cancel·lada amb material previst, quan es torna a desar, llavors les assignacions queden `cancelled` una sola vegada i hi ha com a molt una proposta de devolució per càrrec de lloguer pagat.
 - **CA-M03-22** Donat una activitat amb una llista de lloguer enviada, quan es cancel·la, llavors la llista surt a «avisar el centre» i cap participant rep cap càrrec nou.
 
 | ID | Tasca | Mida | Fitxers | Depèn de | Fet quan |
 |---|---|---|---|---|---|
-| T-M03-24 | Subscriptor de `enrolment.cancelled` i `activity.cancelled` en lloc dels senyals; llistes enviades a «avisar el centre» | S | `apps/equipment/assignments.py`, `rentals.py` | T-M03-16, T-M02-35 | CA-M03-21, 22 |
+| T-M03-24 | Alliberar el material en desar la cancel·lació d'una inscripció o d'una activitat (RN-M03-21); llistes enviades a «avisar el centre» | S | `apps/equipment/assignments.py`, `rentals.py` | T-M03-16, T-M02-35 | CA-M03-21, 22 |
 
 <a id="M03-addenda-llocs"></a>
 ## M03 — Addenda del 13/11/2026: centre habitual del lloc, cost de material estàndard i centres i tarifes en qualsevol moment
@@ -7544,7 +7543,7 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | AC5 | Inscriure presencialment una altra persona | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres.; Secr. — (S-M02-16) |
 | AC6 | Catàleg de cursos i especialitats, tipus, subtipus, projectes i preus | — | — | Sí | — | Sí | — | Sí | Sí | — | Tres. Cons. → Sí; + Pres.; Junta [A validar] passa a — |
 | AC7 | Crear, editar, publicar, cancel·lar i duplicar activitats | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres. |
-| AC8 | Llista de participants amb requisits | Les seves | — | Sí | Cons. | Sí | — | Sí | Sí | — | Tres. Cons. → Sí; + Pres.; RM la conserva per assignar (D-06) |
+| AC8 | Llista de participants amb requisits | Les seves | — | Sí | Cons. | Sí | — | Sí | Sí | — | Tres. Cons. → Sí; + Pres.; RM la conserva per assignar (D-06). La demanen la llista, el CSV i la fitxa resumida: la junta no hi veu cap nom (P-1080 B, decisió 130) |
 | AC9 | Passar llista i registrar incidències | Les seves | — | Sí | — | — | — | Sí | Sí | — | + Pres. |
 | AC10a | Avaluar pràctiques | Les seves | — | — | — | — | — | — | — | — | Només «les seves sessions» (RN-RP-04) |
 | AC10b | Proposar reforç | Les seves | — | — | — | — | — | — | — | — | Només «les seves sessions»; RCS [A validar] passa a — |
@@ -7554,10 +7553,9 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | AC14 | Resultats ambientals i fitxa de projecte | — | — | Sí | — | — | — | Sí | Sí | Cons. | + Pres.; Resp. comunicació [A validar] passa a — |
 | AC15 | Missatge als inscrits | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres.; les [A validar] passen a — |
 | AC16 | Gestionar la llista d'espera a mà | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres. |
-| AC17 | Proposar una devolució per cancel·lació | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres. |
 | AC18 | Fer la devolució (B5) | — | — | — | — | Sí | — | — | — | — | — |
 | AC19 | Veure els imports cobrats d'una activitat | — | — | Cons. (totes, S-M02-18) | — | Sí | — | Sí | — | — | Junta [A validar] passa a — |
-| AC20 | Informes operatius | Les seves | — | Sí | Cons. | Sí | — | Sí | Sí | Cons. | Tres. Cons. → Sí; + Pres. |
+| AC20 | Informes operatius: l'ocupació i l'horari, sense noms | Les seves | — | Sí | Cons. | Sí | — | Sí | Sí | Cons. | Tres. Cons. → Sí; + Pres. |
 | C3 | Camps de l'alumne per a l'instructor: nom, titulació, llicència sí o no, assistència i avaluacions; sense document, adreça, correu, telèfon ni pagaments | Les seves | | | | | | | | | S-M02-17; abast base (**Protegit**) |
 | AC24 | Fotos de titulacions: veure ([104](decisions/104-fotos-de-titulacions-homologacio-a-fecdas-i-primera-estrella.md)) | — | Sí | — | — | — | — | — | — | Sí | Nou (104); el titular veu les seves (acció pròpia) |
 | AC25 | Fotos de titulacions i homologacions: veure i editar (pujar, esborrar, demanar en nom d'un altre) | — | Sí | — | — | — | — | — | — | — | Nou (104); demana AC24 (RN-RP-03) |

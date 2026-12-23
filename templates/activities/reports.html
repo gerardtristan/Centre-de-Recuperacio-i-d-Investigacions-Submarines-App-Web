@@ -1,13 +1,13 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-24b (AC20): ocupació de les activitats publicades. Només recomptes: cap dada de cap persona. L'instructor només hi veu les activitats on fa classe (servei). Des d'aquí s'obren els participants i l'horari de cada activitat. #}
+{# T-M02-24b (AC20): ocupació de les activitats publicades. Només recomptes: cap dada de cap persona. L'instructor només hi veu les activitats on fa classe (servei). Des d'aquí s'obren l'horari de cada activitat i, només amb AC8 (P-1080 B: la junta no), els participants. #}
 {% block title %}{% translate "Informes d'activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
     <h1>{% translate "Informes d'activitats" %}</h1>
-    <p class="text-2">{% translate "Ocupació de les activitats publicades. Cada activitat té la llista de participants i l'horari per imprimir." %}</p>
+    <p class="text-2">{% if names %}{% translate "Ocupació de les activitats publicades. Cada activitat té la llista de participants i l'horari per imprimir." %}{% else %}{% translate "Ocupació de les activitats publicades. Cada activitat té l'horari per imprimir." %}{% endif %}</p>
   </header>
   <div class="accions no-imprimeix">
     <button class="boto" type="button" data-imprimeix hidden>{% translate "Imprimeix" %}</button>
@@ -26,7 +26,7 @@
       <th scope="col" class="no-imprimeix"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
     </tr></thead>
     <tbody>
-      {% for row in rows %}{% with activity=row.activity %}
+      {% for row, participants_link in rows %}{% with activity=row.activity %}
         <tr>
           <th scope="row" class="cel-nom">{{ activity.title }}</th>
           <td data-etiqueta="{% translate "Inici" %}"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></td>
@@ -36,7 +36,7 @@
           <td data-etiqueta="{% translate "En llista d'espera" %}" class="cel-import">{{ row.waiting }}</td>
           <td data-etiqueta="{% translate "Ocupació" %}" class="cel-import">{{ row.percent }} %</td>
           <td class="cel-accions no-imprimeix">
-            <a class="boto boto-petit" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>
+            {% if participants_link %}<a class="boto boto-petit" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
             <a class="boto boto-petit" href="{% url 'administration:activity_schedule' activity.pk %}">{% translate "Horari" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>
           </td>
         </tr>

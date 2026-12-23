@@ -69,3 +69,8 @@ def test_l_m03_05_a_cancelled_activity_frees_planned_but_not_delivered(manager, 
     delivered.refresh_from_db()
     assert (planned.status, delivered.status) == (A.CANCELLED, A.DELIVERED)
     assert Enrolment.objects.filter(activity=activity).exists()
+    # CA-M03-21 (P-1082 B, decisió 130): tornar a desar no torna a alliberar res.
+    released = AuditEntry.objects.filter(action=closing.RELEASED)
+    assert released.count() == 1
+    activity.save()
+    assert released.count() == 1

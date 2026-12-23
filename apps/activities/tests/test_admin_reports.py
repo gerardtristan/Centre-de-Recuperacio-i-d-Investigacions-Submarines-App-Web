@@ -1,4 +1,4 @@
-"""Pàgines d'impressió i descàrregues dels informes operatius (T-M02-24b; AC20, AC19 i C3). El
+"""Pàgines d'impressió i descàrregues dels informes operatius (T-M02-24b; AC8, AC20, AC19 i C3). El
 contingut de cada informe té les seves proves a `test_reports.py`. Només dades inventades."""
 
 import html
@@ -75,6 +75,41 @@ def test_outside_the_scope_or_without_ac20_not_found(login_as, make_admin, world
     assert not AuditEntry.objects.filter(action=reports.PARTICIPANTS_EXPORTED).exists()
     secretary = login_as(make_admin(Role.Code.SECRETARY), AREA_ADMIN)
     assert secretary.get(REPORTS).status_code == 404
+
+
+def test_p1080_the_board_sees_the_occupancy_and_the_schedule_but_no_name(
+    login_as,
+    world,  # noqa: F811
+    make_admin,  # noqa: F811
+):
+    """P-1080 B (decisió 130): sense AC8, la llista, el CSV i la fitxa resumida són «no trobat» i
+    cap enllaç hi porta. Des de l'app, l'administrador pot donar o treure AC8 a qualsevol rol."""
+    participants, schedule = urls(world.course)
+    card = reverse(
+        "administration:activity_participant_card", args=[world.course.pk, world.paid.pk]
+    )
+    board = login_as(make_admin(Role.Code.BOARD), AREA_ADMIN)
+    body = page(board, REPORTS)
+    assert world.course.title in body and schedule in body and participants not in body
+    assert "llista de participants" not in body
+    for text in (
+        body,
+        page(board, schedule),
+        board.get(REPORTS, {"format": "csv"}).content.decode(),
+    ):
+        assert "Alumna" not in text and "Espera Prova" not in text
+    assert participants not in page(board, reverse("administration:dashboard"))
+    for response in (board.get(participants), board.post(participants), board.get(card)):
+        assert response.status_code == 404
+    assert not AuditEntry.objects.filter(action=reports.PARTICIPANTS_EXPORTED).exists()
+    # Sense AC20, qui té AC8 continua obrint la llista, i cap enllaç el porta als informes.
+    RolePermission.objects.filter(
+        role__code=Role.Code.COURSES_MANAGER, permission_code="activities.reports.view"
+    ).delete()
+    manager = login_as(world.manager, AREA_ADMIN)
+    detail = page(manager, reverse("administration:activity_detail", args=[world.course.pk]))
+    assert participants in detail and schedule not in detail
+    assert REPORTS not in page(manager, participants)
 
 
 def test_the_activity_detail_links_the_reports(login_as, world):  # noqa: F811

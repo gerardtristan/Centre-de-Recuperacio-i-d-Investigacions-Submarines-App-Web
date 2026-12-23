@@ -9,7 +9,7 @@ dues coses, segons `route`:
   la inscripció passa a `cancelled`, la plaça s'allibera i la llista d'espera avança (RN-M02-07;
   amb les inscripcions tancades no s'ofereix cap plaça, decisió 103), s'anul·la el càrrec pendent
   i queda al registre d'activitat. **Si hi havia pagament**, només es crea una **proposta de
-  devolució** per al tresorer (RN-M02-13, AC17): cap devolució automàtica, cap diner es mou.
+  devolució** per al tresorer (RN-M02-13): cap devolució automàtica, cap diner es mou.
 - **Demanar la baixa** (`request_leave`), fora de termini o un cop començada l'activitat: una
   sol·licitud amb motiu, que queda al registre d'activitat i s'envia per correu a qui pot cancel·lar
   en nom del participant (AC5). Res de diners.

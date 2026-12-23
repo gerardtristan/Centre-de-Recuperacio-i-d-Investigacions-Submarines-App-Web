@@ -1439,15 +1439,8 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_personal_data=True,
     ),
     _perm(
-        "activities.refund.propose",
-        "AC17",
-        _("Proposar una devolució per cancel·lació"),
-        initial=dict.fromkeys(_ACTIVITY_MANAGERS, _ALL),
-        touches_money=True,
-    ),
-    _perm(
         "activities.refund.execute",
-        "AC18",
+        "AC18",  # l'AC17 (proposar-la a mà) es va retirar: la proposta es crea sola (P-1081 B, 130)
         # És la part del 02 de B5 (05b): fer o rebutjar una proposta de devolució. La devolució
         # mateixa la fa el 05b, que hi demanarà B5 quan existeixi (T-M05b-25).
         _("Fer la devolució d'una proposta, o rebutjar-la"),

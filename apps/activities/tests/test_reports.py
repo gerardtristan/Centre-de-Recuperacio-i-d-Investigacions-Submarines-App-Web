@@ -1,5 +1,5 @@
-"""Informes operatius (T-M02-24; AC20, AC19 i C3). Proves de permisos i de contingut. Només dades
-inventades."""
+"""Informes operatius (T-M02-24; AC8, AC20, AC19 i C3). Proves de permisos i de contingut. Només
+dades inventades."""
 
 import codecs
 import datetime
@@ -57,8 +57,8 @@ def test_the_instructor_sees_only_confirmed_names_certifications_and_licence(wor
 
 
 def test_other_roles_see_status_and_waiting_list_and_the_price_only_with_ac19(world, make_admin):  # noqa: F811
-    board = make_admin(Role.Code.BOARD)  # AC20 de consulta, sense AC19
-    headers, rows = reports.participants_report(world.course, viewer=board)
+    equipment = make_admin(Role.Code.EQUIPMENT_MANAGER)  # AC8 de consulta, sense AC19
+    headers, rows = reports.participants_report(world.course, viewer=equipment)
     assert "Preu (cèntims)" not in headers
     assert [r[:3] for r in rows] == [
         ["Alumna Prova", "Confirmada", ""],
@@ -81,8 +81,8 @@ def test_rn_m06_22_the_licence_column_follows_lc10(world, make_admin):  # noqa: 
     assert column(world.teacher, "Llicència vigent") == ["No"]
     president = make_admin(Role.Code.PRESIDENT)
     assert column(president) == ["En tràmit", "No"]
-    assert column(world.manager) is None  # té AC20, però l'activitat no és seva
-    for role in (Role.Code.BOARD, Role.Code.TREASURER, Role.Code.EQUIPMENT_MANAGER):
+    assert column(world.manager) is None  # té AC8, però l'activitat no és seva
+    for role in (Role.Code.TREASURER, Role.Code.EQUIPMENT_MANAGER):
         assert column(make_admin(role)) is None
     Activity.objects.filter(pk=world.course.pk).update(responsible=world.manager.person)
     world.course.refresh_from_db()
@@ -108,10 +108,14 @@ def test_no_contact_data_in_any_csv(world):
         assert private not in content
 
 
-def test_ac20_and_the_scope_are_checked(world, make_admin):  # noqa: F811
-    for viewer in (world.stranger, make_admin("secretary")):
-        with pytest.raises(Http404):
-            reports.participants_report(world.course, viewer=viewer)
+def test_ac8_ac20_and_the_scope_are_checked(world, make_admin):  # noqa: F811
+    board = make_admin(Role.Code.BOARD)  # P-1080 B (130): AC20 i no AC8
+    for viewer in (world.stranger, make_admin("secretary"), board):
+        for service in (reports.participants_report, reports.participants_csv):
+            with pytest.raises(Http404):
+                service(world.course, viewer=viewer)
+    assert reports.schedule(world.course, viewer=board)["sessions"]
+    assert [r.activity for r in reports.occupancy(viewer=board)] == [world.course]
     with pytest.raises(Http404):
         reports.schedule(world.course, viewer=world.stranger)
     with pytest.raises(Http404):

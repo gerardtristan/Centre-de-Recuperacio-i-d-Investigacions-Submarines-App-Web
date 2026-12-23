@@ -9,8 +9,8 @@ L-M03-05; CA-M03-09 i 14).
 - Quan una inscripció deixa d'estar viva (cancel·lada o caducada) o l'activitat es cancel·la, les
   assignacions previstes passen a «cancel·lades» i les peces queden lliures (CA-M03-14). Les ja
   lliurades no es toquen: s'han de retornar. El 03 escolta el `post_save` dels models del 02
-  (com el material típic), sense que el 02 l'importi; quan existeixin els esdeveniments
-  `enrolment.cancelled` i `activity.cancelled` de la 049 (T-M02-35), s'hi pot subscriure.
+  (com el material típic), dins de la mateixa operació i sense que el 02 l'importi (RN-M03-21;
+  P-1082 B, decisió 130): no se subscriu als esdeveniments de la cua.
 """
 
 from django.db.models import Exists, OuterRef
