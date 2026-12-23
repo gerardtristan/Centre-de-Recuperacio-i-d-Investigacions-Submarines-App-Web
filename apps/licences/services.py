@@ -496,7 +496,8 @@ def cancel(licence: Licence, reason: str, *, actor) -> Licence:
     licence.status = Licence.Status.CANCELLED
     licence.cancellation_reason, licence.cancelled_by = reason, actor
     licence.save(update_fields=["status", "cancellation_reason", "cancelled_by", "updated_at"])
-    charge = licence.charge
+    # Bloquejat: si el pagament acaba d'entrar, en queda la proposta de devolució (ENC-092).
+    charge = Charge.objects.select_for_update().filter(pk=licence.charge_id).first()
     if charge is not None and charge.status == Charge.Status.PENDING:
         charges.cancel(charge, reason, by=actor)
     elif charge is not None and charge.status == Charge.Status.PAID:
