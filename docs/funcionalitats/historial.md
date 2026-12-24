@@ -11,9 +11,13 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Un patrocini o un donatiu es pot lligar a una activitat, i llavors compta al seu marge. Un ajut, mai (#1088, [ENC-088](../diari-de-construccio/ENC-088.md)).
 - Una factura o un patrocini que arriba quan el marge de l'activitat ja és tancat s'hi pot lligar igualment. Cal marcar una casella: el marge tancat no canvia i l'import surt a part, com a ajust posterior (#1097, [ENC-096](../diari-de-construccio/ENC-096.md)).
 - L'informe per departament té una línia nova, «Ajustos posteriors», amb el que entra per a una activitat que ja era tancada: una devolució, una comissió, una factura tardana o una anul·lació. I repartir una factura vella ja no canvia l'informe del mes que es va pagar (#1095, [ENC-094](../diari-de-construccio/ENC-094.md)).
+- El tresorer pot anul·lar, amb un motiu, un càrrec que ja no s'ha de pagar perquè allò que pagava s'ha cancel·lat. Surten a «Devolucions», a part (#1115, [ENC-103](../diari-de-construccio/ENC-103.md)).
+- Si un alumne no paga una classe de reforç, el tresorer en pot anul·lar el càrrec des del marge de l'activitat, amb un motiu. Abans, aquell càrrec no deixava tancar el curs (#1116, [ENC-104](../diari-de-construccio/ENC-104.md)).
+- Un projecte de medi ambient es pot donar per acabat, i tornar-lo a obrir, des del catàleg de cursos. Acabat, ja no surt a les sortides noves; les que ja el tenien no canvien (#1109, [ENC-108](../diari-de-construccio/ENC-108.md)).
 
 **Millores de la interfície**
 - Quan es demana o es valida una baixa, la pantalla diu que també s'esborra la targeta guardada. I si una quota l'ha retornada el banc, el missatge diu on s'ha de decidir què se'n fa (#1090, [ENC-090](../diari-de-construccio/ENC-090.md)).
+- El NIF del club és el mateix al carnet, als rebuts i als textos legals. Abans n'hi havia dos de diferents (#1106, [ENC-100](../diari-de-construccio/ENC-100.md)).
 
 **Canvis de com funciona**
 - El tresorer i la junta reben un correu i un avís a la safata quan una activitat té un preu diferent de l'estàndard, també si és un esborrany (#1087, [ENC-087](../diari-de-construccio/ENC-087.md)).
@@ -27,6 +31,17 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - En cancel·lar un curs o una inscripció, les classes de reforç també es cancel·len: el que no s'ha pagat s'anul·la, i del que s'ha pagat el tresorer rep una proposta de devolució a part. Si l'alumne es dona de baixa quan ja n'ha fet alguna i no l'ha pagada, la continua devent. La pantalla de baixa diu tot el que ha pagat, curs i reforços, i la devolució que es proposa descompta el que ja s'ha tornat (#1098, [ENC-097](../diari-de-construccio/ENC-097.md)).
 - En cancel·lar una llicència pagada, la devolució que es proposa també descompta el que ja s'ha tornat. Si mentrestant se n'ha tornat una altra part, només es torna la resta; i si ja s'ha tornat tot o aquell pagament s'havia desfet, la pantalla de devolucions diu que es descarti la proposta. I si una devolució no s'ha pogut fer i es descarta, es pot tornar a fer des de la proposta. Tot això val també per a les activitats (#1102, [ENC-099](../diari-de-construccio/ENC-099.md)).
 - Un ingrés, també el d'un ajut, ja no es pot apuntar amb una data futura (#1101, [ENC-098](../diari-de-construccio/ENC-098.md)).
+- Mentre el tresorer revisa un pagament, aquell import no es pot tornar a pagar de cap manera: la pantalla diu «No tornis a pagar: ho revisem» (#1114, [ENC-102](../diari-de-construccio/ENC-102.md)). Si al final no s'havia cobrat, qui paga rep un avís que ja hi pot tornar, i el termini d'una inscripció torna a comptar sencer (#1119, [ENC-112](../diari-de-construccio/ENC-112.md)). Ni aquest avís ni el recordatori d'una transferència no surten mentre un altre cobrament del mateix import és en curs o es revisa (#1121).
+- Una inscripció, una classe de reforç o una llicència ja cancel·lada no la pot pagar ningú, encara que se'n desfaci el pagament. I si el tresorer desfà la conciliació d'una transferència, qui porta les inscripcions o les llicències en rep un avís (#1115, [ENC-103](../diari-de-construccio/ENC-103.md)).
+- Un alumne amb dos reforços que es dona de baixa només continua devent el que ja ha començat; l'altre s'anul·la. I qui té la mateixa peça de material per a dues activitats la recull un sol cop (#1118, [ENC-110](../diari-de-construccio/ENC-110.md)).
+- Si canvien les dates d'una activitat, el material llogat també passa als dies nous, i la pantalla diu quants lloguers s'han de revisar amb el centre. Cancel·lar una sessió deixa lliure el material que tenia previst. I una peça ja lliurada surt «En ús» fins que es retorna (#1110, [ENC-105](../diari-de-construccio/ENC-105.md)).
+- Un ajut que dona diners a dos departaments pot justificar les despeses de tots dos (#1108, [ENC-107](../diari-de-construccio/ENC-107.md)).
+- En tancar un període, la llista de control ensenya també les activitats fetes de mesos anteriors que encara no s'han tancat (#1107, [ENC-109](../diari-de-construccio/ENC-109.md)).
+- El termini legal per conservar la identitat d'una persona esborrada compta ara des de l'últim moviment de diners que hi té a veure, també una anul·lació o una devolució. Abans, alguna s'hauria pogut esborrar massa aviat (#1113, [ENC-101b](../diari-de-construccio/ENC-101b.md)).
+
+**Coses que s'han apagat o encès**
+- Passat el termini legal, l'app també podrà treure els noms que queden a l'extracte del banc i a «Altres ingressos» (#1112, [ENC-101](../diari-de-construccio/ENC-101.md)), i els motius escrits a mà a les quotes, els pagaments i les factures d'una persona esborrada (#1113, [ENC-101b](../diari-de-construccio/ENC-101b.md)). Tot això no es pot desfer i arriba apagat: a producció només s'encén amb el sí escrit del propietari.
+- Si es cancel·la un lloguer de material ja pagat, en sortirà una proposta de devolució per al tresorer (#1117, [ENC-106](../diari-de-construccio/ENC-106.md)). El cobrament del lloguer continua apagat.
 
 ## 23/12/2026
 
@@ -386,6 +401,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120).
 
-**Revisat fins a la PR #1102, commit `8fdb99ca`** (24/12/2026).
+**Revisat fins a la PR #1121, commit `266bc7ca`** (24/12/2026).

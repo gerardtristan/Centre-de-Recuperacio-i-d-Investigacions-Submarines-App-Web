@@ -61,7 +61,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-049](#enc-049) | PILOT | Millora | Dos textos: l'ajust general de requisits a la fitxa del catàleg i «Descarrega el CSV» | — | fet a la #1018 |
 | [ENC-050](#enc-050) | PILOT | Millora | Els últims camps en anglès del registre d'activitat i un codi intern a la remesa | — | fet a la #1020 |
 | [ENC-051](#enc-051) | PILOT | Important | Tancar una factura fallida que no s'emetrà | — | fet a la #1025 |
-| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | fet a la #1040 (apagat; errors, #1050). Per encendre-ho: P-1235 i el sí escrit del propietari (la resta, a l'[ENC-064](#enc-064)) |
+| [ENC-052](#enc-052) | PILOT | Millora | Passat el termini legal, el nom i el NIF de proveïdors i clients que són persones, per una referència | — | fet a la #1040 (apagat; errors, #1050). Per encendre-ho: P-1263, P-1264 i el sí escrit del propietari (la resta, a l'[ENC-064](#enc-064) i l'[ENC-101](#enc-101)) |
 | [ENC-053](#enc-053) | PILOT | Millora | Passat el termini legal, destruir l'IBAN i el titular d'un mandat que ja no val | — | fet a la #1041 (apagat; errors, #1050). Per encendre-ho: la confirmació del banc i el sí escrit del propietari |
 | [ENC-054](#enc-054) | PILOT | Important | L'autorització del representant per a cada activitat | — (P-1220 = A; P-1221 = B, a l'[ENC-074](#enc-074)) | fet a la #1030 (un detall, #1045) |
 | [ENC-055](#enc-055) | PILOT | Important | Participants amb AC8, AC17 fora de la matriu i la RN-M03-21 corregida | — | fet a la #1026 |
@@ -121,7 +121,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | fet a la #1107 |
 | [ENC-110](#enc-110) | PILOT | Important | Amb dues peticions de reforç, l'alumne només deu la que ja ha començat | — (P-1253 = A) | fet a la #1118 |
 | [ENC-111](#enc-111) | PILOT | Millora | Errors petits de la revisió del lot W | — (P-1257 = A, P-1247 = A i P-1248 = A) | fet a la #1118 |
-| [ENC-112](#enc-112) | PILOT | Important | Errors de la revisió del lot X: tancar un pagament «a revisar» | — (P-1249 = A) | fet a la #1119 |
+| [ENC-112](#enc-112) | PILOT | Important | Errors de la revisió del lot X: tancar un pagament «a revisar» | — (P-1249 = A) | fet a la #1119 i #1121 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -539,7 +539,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **Què cal fer:** Sis anys després de l'última despesa o factura, el nom i el NIF d'un proveïdor o client que sigui una persona passen a ser una referència.
 - **On:** 09; `apps/expenses` i `apps/invoicing`, tasca periòdica.
 - **Criteris d'acceptació:** (1) interruptor apagat; (2) cap import, data ni número no canvia; (3) si no se sap que és una persona, no es toca; (4) repetir-ho no fa res més.
-- **Regla o pregunta:** P-1075 = A i RN-M09-31. No s'encén a producció sense el sí escrit del propietari. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1040 ([D-53](arees/d-despeses-marge-ajuts.md#d-53)), apagat, amb errors corregits a la #1050. Encendre-la a producció demana el sí escrit del propietari (H8 de la [checklist](../checklist-produccio.md)) i la resposta a la P-1235; la P-1210 (el registre d'activitat), la P-1211 (els documents) i la P-1232 (la despesa d'un ajut) són fetes a l'[ENC-064](#enc-064).
+- **Regla o pregunta:** P-1075 = A i RN-M09-31. No s'encén a producció sense el sí escrit del propietari. PR `risc:alt` (RGPD). Decisió [130](../decisions/130-respostes-del-propietari-del-23-12-2026.md). **Fet** a la #1040 ([D-53](arees/d-despeses-marge-ajuts.md#d-53)), apagat, amb errors corregits a la #1050. Encendre-la a producció demana el sí escrit del propietari (H8 de la [checklist](../checklist-produccio.md)) i les respostes a la P-1263 i la P-1264; la P-1210 (el registre d'activitat), la P-1211 (els documents) i la P-1232 (la despesa d'un ajut) són fetes a l'[ENC-064](#enc-064), i la P-1235 (el concepte de l'extracte i el pagador), a l'[ENC-101](#enc-101).
 
 <a id="enc-053"></a>
 ## ENC-053 · per a PILOT · millora
