@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import a_project, an_outing, cleaning, general, outing_type
 from apps.activities.tests.test_attendance import opened
+from apps.core.demo_year import simulated_clock
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.expenses import allocation, income
@@ -67,9 +68,9 @@ def test_the_environment_department_example(treasurer, manager):
     )  # fmt: skip
     expenses.pay(spent, account=bank, value_date=datetime.date(2026, 10, 6), by=treasurer)
     # 6000 repartits a una activitat (ja dins el seu marge): no tornen a sortir sense activitat.
-    allocation.allocate(
-        spent, None, "manual", by=treasurer, amounts={opened(an_outing(manager)): 6000}
-    )
+    other = opened(an_outing(manager))
+    with simulated_clock(timezone.make_aware(datetime.datetime(2026, 10, 7, 12))):
+        allocation.allocate(spent, None, "manual", by=treasurer, amounts={other: 6000})
     income.record_other_income(
         kind="grant", payer="Organisme Inventat", amount_cents=300000, account=bank,
         value_date=datetime.date(2026, 10, 20), department=general(),

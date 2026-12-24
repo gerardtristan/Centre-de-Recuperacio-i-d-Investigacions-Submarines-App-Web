@@ -150,8 +150,9 @@ CATALOG = _catalog(
        "margins.department_report", "cents", "money"),
     _i("department_expenses", ("economic",), _("Despeses per departament"),
        _("Despeses pagades sense activitat de cada departament dins del període, menys les "
-         "que s'hi han anul·lat, com a l'informe per departament (les repartides a activitats "
-         "són dins del marge); la suma dels departaments és el total."),
+         "que s'hi han anul·lat o repartit més tard a una activitat, com a l'informe per "
+         "departament (les repartides a activitats són dins del marge); la suma dels "
+         "departaments és el total."),
        "margins.department_report", "cents", "money"),
     _i("grants_granted", ("economic",), _("Ajuts concedits per departament"),
        _("Import concedit de les sol·licituds d'ajut resoltes dins del període (sense les "

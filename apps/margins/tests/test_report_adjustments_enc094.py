@@ -186,7 +186,8 @@ def test_rn_t29_a_cost_annulled_before_the_recompute_is_subtracted_on_its_day(  
 def test_rn_m09_16_a_corrected_allocation_counts_once_even_without_the_recompute(  # noqa: F811
     done, manager, treasurer, reopened  # noqa: F811
 ):  # fmt: skip
-    """La factura passa a una altra activitat: surt del període de la primera, on era l'error."""
+    """La factura passa a una altra activitat: surt del període de la primera, on era l'error, i
+    entra a la segona el dia que s'hi reparteix. El novembre, on es va pagar, no en perd el cost."""
     right = opened(an_outing(manager, title="Una altra sortida"), Activity.Status.DONE)
     with on(11, 14):
         spent = spend(treasurer, 2500, datetime.date(2026, 11, 14), done)
@@ -196,12 +197,51 @@ def test_rn_m09_16_a_corrected_allocation_counts_once_even_without_the_recompute
         closing.close_activity(right, by=treasurer)
     lines = report(NOV)
     assert (lines.margins_total_cents, lines.later_adjustments_cents) == (-2500, 2500)
-    assert (report(DEC).total_cents, total()) == (-2500, real(done) + real(right))
+    assert (report(DEC).total_cents, total()) == (0, real(done) + real(right))
     with on(12, 7):
         assert period_closing.recompute_margin(done, by=treasurer).margin_cents == 0
         close(november, treasurer)
-    assert (report(NOV).total_cents, report(NOV).later_adjustments_cents) == (0, 0)
+    assert (report(NOV).total_cents, report(NOV).later_adjustments_cents) == (-2500, 0)
     assert total() == real(done) + real(right) == -2500
+
+
+def test_a_corrected_amount_without_the_recompute_stays_in_its_period(  # noqa: F811
+    done, treasurer, reopened  # noqa: F811
+):  # fmt: skip
+    """El repartiment era de 50 € i havia de ser de 30: la correcció és del novembre."""
+    with on(11, 14):
+        spent = spend(treasurer, 5000, datetime.date(2026, 11, 14), done)
+    november = reopened()
+    with on(12, 6):
+        allocation.allocate(spent, None, "manual", by=treasurer, amounts={done: 3000})
+        close(november, treasurer)
+    lines = report(NOV)
+    assert (lines.later_adjustments_cents, lines.expenses_without_activity_cents) == (2000, 2000)
+    assert (lines.total_cents, report(DEC).total_cents) == (-5000, 0)
+
+
+def test_rn_t29_a_closed_report_does_not_change_with_a_late_allocation(  # noqa: F811
+    done, treasurer, reopened  # noqa: F811
+):  # fmt: skip
+    """La factura es paga al novembre i es reparteix al desembre: el novembre es queda igual."""
+    with on(11, 14):
+        spent = spend(treasurer, 5000, datetime.date(2026, 11, 14))
+
+    def meanwhile():
+        allocation.allocate(spent, [done], "equal", by=treasurer)
+        assert report(NOV).total_cents == -5000
+        december = report(DEC)
+        assert december.expenses_without_activity_cents == december.later_adjustments_cents == -5000
+
+    reopened(meanwhile)
+    # Amb el marge recalculat, la part ja és al novembre: es resta allà, i no al desembre.
+    with on(12, 6):
+        assert period_closing.recompute_margin(done, by=treasurer).margin_cents == -5000
+    lines = report(NOV)
+    assert (lines.margins_total_cents, lines.expenses_without_activity_cents) == (-5000, 0)
+    with on(12, 7):  # l'anul·lació torna la despesa sencera al desembre, repartida o no
+        services.annul(spent, reason="Repetida (inventat).", by=treasurer)
+    assert (report(NOV).total_cents, report(DEC).total_cents) == (-5000, 5000)
 
 
 def test_what_enters_after_the_closing_but_in_the_same_period(done, treasurer):  # noqa: F811
@@ -215,9 +255,10 @@ def test_what_enters_after_the_closing_but_in_the_same_period(done, treasurer): 
     with on(12, 4):
         treasury.record_fee(payment, 30, by=SYSTEM)  # data de valor del 13/11, encara obert
         allocation.allocate(cost, [done], "equal", by=treasurer)
-    assert (report(NOV).total_cents, report(NOV).later_adjustments_cents) == (0, 0)
-    december = report(DEC)
+    assert (report(NOV).total_cents, report(NOV).later_adjustments_cents) == (-900, 0)
+    december = report(DEC)  # la factura, de «sense activitat» a la seva activitat
     assert (december.margins_total_cents, december.later_adjustments_cents) == (6000, -930)
+    assert december.expenses_without_activity_cents == -900
     assert total() == real(done) == 5070
 
 

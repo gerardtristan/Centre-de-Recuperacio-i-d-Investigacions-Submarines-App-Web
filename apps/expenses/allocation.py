@@ -9,7 +9,8 @@ MG3). Cap altra app escriu aquests models.
   abans).
 - La suma no passa mai de l'import (`AllocationExceedsAmount`); el que no es reparteix queda al
   departament de la despesa, sense activitat.
-- Tornar a repartir substitueix el repartiment anterior; el registre guarda l'anterior i el nou.
+- Tornar a repartir substitueix el repartiment anterior; una activitat que ja hi era conserva la
+  data del seu, i el registre guarda l'anterior i el nou.
   Si alguna part ja és d'una activitat tancada (marge congelat), no es torna a repartir, excepte
   mentre el seu període és reobert: l'error es corregeix i el marge es recalcula (RN-M09-16).
 - Una activitat cancel·lada també en rep (RN-M09-32): la factura de cancel·lació del centre.
@@ -98,12 +99,19 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
             _("Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir.")
         )
     old = {str(a.activity_id): a.amount_cents for a in current}
-    current.delete()
+    current.exclude(activity__in=list(parts)).delete()
+    # Una part que es corregeix conserva `created_at`: la correcció compta al període on es va
+    # repartir (RN-M09-16), i qui l'ha feta és al registre.
     rows = ExpenseAllocation.objects.bulk_create(
-        ExpenseAllocation(
-            expense=expense, activity=activity, amount_cents=cents, method=method, created_by=by
-        )
-        for activity, cents in parts.items()
+        [
+            ExpenseAllocation(
+                expense=expense, activity=activity, amount_cents=cents, method=method, created_by=by
+            )
+            for activity, cents in parts.items()
+        ],
+        update_conflicts=True,
+        unique_fields=["expense", "activity"],
+        update_fields=["amount_cents", "method"],
     )
     audit.record(
         ALLOCATED,

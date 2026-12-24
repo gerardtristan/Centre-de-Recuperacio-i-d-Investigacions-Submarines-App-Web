@@ -12,7 +12,8 @@ import io
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from django.db.models import Q, Sum
+from django.db.models import Case, Max, Min, OuterRef, Q, Subquery, Sum, When
+from django.db.models.functions import Greatest, Least, TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -98,23 +99,42 @@ def _frozen_margins(
     return margins, activities
 
 
-def _received(incomes, starts_on, ends_on) -> int:
-    """Els ingressos entrats dins el període menys els anul·lats dins el període: cada
-    contramoviment compta amb la seva data i un període tancat no canvia (RN-T25 i RN-T29)."""
-    period = (starts_on, ends_on)
-    totals = incomes.aggregate(
-        entered=Sum("amount_cents", filter=Q(movement__value_date__range=period)),
-        annulled=Sum("amount_cents", filter=Q(movement__reversal__value_date__range=period)),
+def _net(rows, entered_on, annulled_on, period) -> int:
+    """El que ha entrat dins el període menys el que s'hi ha anul·lat: cada contramoviment compta
+    amb la seva data i un període tancat no canvia (RN-T25 i RN-T29)."""
+    totals = rows.aggregate(
+        plus=Sum("amount_cents", filter=Q(**{f"{entered_on}__range": period})),
+        minus=Sum("amount_cents", filter=Q(**{f"{annulled_on}__range": period})),
     )
-    return (totals["entered"] or 0) - (totals["annulled"] or 0)
+    return (totals["plus"] or 0) - (totals["minus"] or 0)
 
 
-def _without_activity(expenses) -> int:
-    """La part que no és de cap activitat: la repartida (T-M09-07) ja és dins el marge de cada
-    una, o als ajustos posteriors si ja era tancada."""
-    allocated = ExpenseAllocation.objects.filter(expense__in=expenses)
-    spent, parts = (rows.aggregate(t=Sum("amount_cents"))["t"] for rows in (expenses, allocated))
-    return (spent or 0) - (parts or 0)
+def _allocated(expenses):
+    """Les parts repartides (T-M09-07), que ja són dins el marge de cada activitat o als ajustos
+    posteriors. `entered`, el dia que deixen de ser «sense activitat»: el del repartiment, si és
+    posterior al pagament. Una part que ja és dins un marge recalculat hi compta des del tancament
+    de l'activitat (RN-M09-24).
+
+    shortcut: corregir un repartiment fet en un període ja tancat canvia aquell informe, perquè
+    només se'n desa l'import d'ara (l'activitat encara era oberta, o és d'un període posterior
+    reobert). Si mai passa, cal un historial de repartiments."""
+    included = (
+        MarginSnapshot.objects.filter(activity=OuterRef("activity"))
+        .order_by()
+        .values("activity")
+        .annotate(first=Min("closed_at"), last=Max("closed_at"))
+        .filter(last__gte=OuterRef("created_at"))
+        .values("first")
+    )
+    annulled_on = "expense__annulment__reversal_movement__value_date"
+    # A PostgreSQL, `Least` no fa cas d'un nul.
+    allocated_on = TruncDate(Least("created_at", Subquery(included)))
+    return ExpenseAllocation.objects.filter(expense__in=expenses).alias(
+        entered=Greatest("expense__paid_movement__value_date", allocated_on),
+        annulled=Case(
+            When(**{f"{annulled_on}__isnull": False}, then=Greatest("entered", annulled_on))
+        ),
+    )
 
 
 def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
@@ -122,20 +142,23 @@ def department_report(department, starts_on, ends_on, group_by="activity") -> De
     pagades compten per la data de valor del pagament i les anul·lades es resten el dia del
     contramoviment, com els ingressos: un període tancat no canvia (RN-M09-11 i RN-T29)."""
     period = (starts_on, ends_on)
-    expenses = Expense.objects.filter(department=department)
-    paid = expenses.filter(paid_movement__value_date__range=period)
-    annulled = expenses.filter(annulment__reversal_movement__value_date__range=period)
+    paid = Expense.objects.filter(department=department, paid_movement__isnull=False)
+    spent = _net(
+        paid, "paid_movement__value_date", "annulment__reversal_movement__value_date", period
+    )
     # Els que porten l'activitat ja són dins el seu marge (RN-M09-03): aquí, només la resta.
     incomes = OtherIncome.objects.filter(department=department, activity__isnull=True)
+    received = ("movement__value_date", "movement__reversal__value_date", period)
     is_grant = Q(kind=OtherIncome.Kind.GRANT)
     current = _current_margins(department)
     margins, activities = _frozen_margins(current, starts_on, ends_on, group_by)
     return DepartmentReport(
         department=department.name,
         activity_margins_cents=margins,
-        expenses_without_activity_cents=_without_activity(paid) - _without_activity(annulled),
-        grants_cents=_received(incomes.filter(is_grant), starts_on, ends_on),
-        other_income_cents=_received(incomes.exclude(is_grant), starts_on, ends_on),
+        expenses_without_activity_cents=spent
+        - _net(_allocated(paid), "entered", "annulled", period),
+        grants_cents=_net(incomes.filter(is_grant), *received),
+        other_income_cents=_net(incomes.exclude(is_grant), *received),
         activities=activities,
         later_adjustments_cents=later_adjustments(current, starts_on, ends_on),
     )
