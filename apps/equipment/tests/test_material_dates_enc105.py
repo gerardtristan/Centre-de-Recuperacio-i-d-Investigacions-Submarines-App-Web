@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import sessions
+from apps.activities.models import Enrolment
 from apps.activities.tests.helpers import a_course, an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core.models import AuditEntry, Role
@@ -207,12 +208,50 @@ def test_it_is_not_given_out_early_if_another_activity_has_it_before(manager, ke
     item = jacket(keeper)
     first = assignments.assign_club(enrolled(outing(manager)), item, by=keeper)
     later = assignments.assign_club(enrolled(outing(manager, JULY), "B"), item, by=keeper)
-    with pytest.raises(ValidationError, match="abans, la peça és d'una altra activitat"):
+    with pytest.raises(ValidationError, match="abans, la peça és d'algú altre"):
         handover.deliver(later, by=keeper)
     later.refresh_from_db()
     assert later.status == A.PLANNED and later.delivered_at is None
     handover.give_back(handover.deliver(first, by=keeper), by=keeper)
     assert handover.deliver(later, by=keeper).status == A.DELIVERED
+
+
+def test_the_same_person_takes_it_once_for_two_classes(manager, keeper):  # noqa: F811
+    course = a_course(manager, starts_on=JUNE, ends_on=JUNE + 9 * DAY)
+    one, between, two = (a_session(manager, course, JUNE + n * DAY) for n in (2, 3, 4))
+    who, other, item = enrolled(course), enrolled(course, "Altra"), jacket(keeper)
+    first, second = (
+        assignments.assign_club(who, item, by=keeper, session=session) for session in (one, two)
+    )
+    handover.deliver(first, by=keeper)
+
+    waiting = assignments.assign_club(other, item, by=keeper, session=between)
+    with pytest.raises(ValidationError, match="abans, la peça és d'algú altre"):
+        handover.deliver(second, by=keeper)
+    handover.cancel(waiting, by=keeper, reason="Ja en té una (inventat).")
+
+    assert handover.deliver(second, by=keeper).status == A.DELIVERED
+    with pytest.raises(ValidationError, match=LENT):  # cap altra persona, entremig
+        assignments.assign_club(other, item, by=keeper, session=between)
+
+
+def test_the_same_person_takes_it_once_for_two_outings(login_as, manager, keeper):  # noqa: F811
+    one, two, item = outing(manager), outing(manager, JUNE + 5 * DAY), jacket(keeper)
+    first, second = enrolled(one), enrolled(two, "Provisional")
+    Enrolment.objects.filter(pk=second.pk).update(person=first.person)
+    second.refresh_from_db()
+    rows = [assignments.assign_club(who, item, by=keeper) for who in (first, second)]
+    client = login_as(keeper, AREA_ADMIN)
+    for row in rows:
+        url = reverse("administration:equipment_activity_assignments", args=[row.activity_id])
+        client.post(url, {"lliura": row.pk})
+        row.refresh_from_db()
+        assert row.status == A.DELIVERED
+
+    redate(one, manager, JULY)  # la seva altra sortida no l'atura
+    assert days(rows[0]) == (JULY, JULY + DAY) and one.date_notices == []
+    redate(two, manager, JULY)  # els mateixos dies, no: la restricció de la base de dades
+    assert days(rows[1]) == (JUNE + 5 * DAY, JUNE + 6 * DAY) and len(two.date_notices) == 1
 
 
 def test_what_happened_before_giving_it_out_can_still_be_written_down(manager, keeper):  # noqa: F811

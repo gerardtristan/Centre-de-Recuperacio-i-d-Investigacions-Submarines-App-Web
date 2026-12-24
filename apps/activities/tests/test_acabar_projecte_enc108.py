@@ -140,3 +140,10 @@ def test_a_copy_of_an_outing_leaves_the_finished_project_out(login_as, manager, 
     assert "la còpia no en té cap" in page.content.decode()
     outing.refresh_from_db()
     assert outing.project == project
+
+
+@pytest.mark.parametrize("pk", ["abc", ""])
+@pytest.mark.parametrize("action", ["acabat", "mode", "actiu"])
+def test_a_wrong_id_is_not_found(login_as, manager, action, pk):  # noqa: F811
+    client = login_as(manager, AREA_ADMIN)
+    assert client.post(LIST, {action: "1", "id": pk}).status_code == 404

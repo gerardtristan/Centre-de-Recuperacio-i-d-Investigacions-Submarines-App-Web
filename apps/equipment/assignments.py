@@ -89,12 +89,16 @@ def busy(period):
 
 
 def taken(row, period) -> bool:
-    """Si la peça de `row` és d'algú altre a `period` o, si `row` ja és lliurada, entre el
-    lliurament i el final de `period`."""
+    """Si la peça de `row` ja és ocupada a `period` o, si `row` ja és lliurada, és d'algú altre
+    entre el lliurament i el final de `period`: qui la té la pot recollir un sol cop per a dues
+    activitats seves (ENC-111)."""
+    counts, days = Q(), period
     if row.status == DELIVERED:
         given = timezone.localdate(row.delivered_at)
-        period = DateRange(min(given, period.lower), period.upper)
-    return busy(period).filter(item=row.item).exclude(pk=row.pk).exists()
+        days = DateRange(min(given, period.lower), period.upper)
+        # Els dies que es toquen compten sempre: la base de dades no els deixa, ni de qui la té.
+        counts = Q(period__overlap=period) | ~Q(enrolment__person=row.enrolment.person_id)
+    return busy(days).filter(counts, item=row.item).exclude(pk=row.pk).exists()
 
 
 def blocked(row, today) -> str:

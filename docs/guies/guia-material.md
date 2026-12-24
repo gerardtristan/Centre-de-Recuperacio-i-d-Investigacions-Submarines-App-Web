@@ -84,7 +84,7 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 
 ## 6. El dia de l'activitat i després
 **On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.
-1. **Lliurar:** prem «Lliura» a cada peça. Si és abans d'hora i mentrestant la peça és d'una altra activitat, la plataforma no ho deixa fer.
+1. **Lliurar:** prem «Lliura» a cada peça. Si és abans d'hora i mentrestant la peça és d'algú altre, la plataforma no ho deixa fer. Qui la necessita per a dues activitats o dues classes la pot recollir un sol cop: prem «Lliura» a totes dues.
 2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
 3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
 
