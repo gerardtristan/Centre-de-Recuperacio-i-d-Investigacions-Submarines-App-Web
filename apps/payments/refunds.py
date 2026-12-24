@@ -15,7 +15,7 @@ per decidir què passa amb el soci (P-251 C, decisió 131). El pagador en rep un
 correu, sense el motiu, i el rebut porta anotades les devolucions fetes (P-229 A).
 """
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -195,8 +195,20 @@ def _refunded(payment: Payment, *, done_only=False) -> int:
 
 
 def refundable(charge: Charge) -> int:
-    """Cèntims que queden per tornar dels pagaments vigents d'un càrrec (RN-T11)."""
-    return sum(p.amount_cents - _refunded(p) for p in charges.active_payments(charge))
+    """Cèntims dels pagaments vigents d'un càrrec que encara no s'han tornat: l'import d'una
+    proposta. Una devolució pendent no compta com a tornada, perquè encara es pot descartar
+    (P-250); fer-les totes dues no pot passar mai del cobrat (RN-T11)."""
+    payments = charges.active_payments(charge)
+    return sum(p.amount_cents - _refunded(p, done_only=True) for p in payments)
+
+
+def proposal_key(proposal) -> UUID:
+    """La clau d'una proposta del 02 o del 06; una de nova si la devolució es va descartar
+    (P-250), perquè es pugui tornar a fer."""
+    if RefundRequest.objects.filter(key=proposal.refund_key, status=Status.DISCARDED).exists():
+        proposal.refund_key = uuid4()
+        proposal.save(update_fields=["refund_key"])
+    return proposal.refund_key
 
 
 def _channel(payment: Payment) -> str:

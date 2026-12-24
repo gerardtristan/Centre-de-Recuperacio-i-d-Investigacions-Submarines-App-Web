@@ -468,11 +468,10 @@ def notify_refund(licence: Licence, amount_cents: int) -> None:
 
 
 def propose_refund(licence: Licence, charge: Charge, reason: str) -> None:
-    """La proposta del que queda per tornar, i l'avís. Si ja s'ha tornat tot, cap (ENC-099)."""
-    left = refunds.refundable(charge)
-    if left:
-        LicenceRefundProposal.objects.create(licence=licence, amount_cents=left, reason=reason)
-        notify_refund(licence, left)
+    """La proposta del que encara no s'ha tornat, i l'avís (ENC-099)."""
+    amount = refunds.refundable(charge)
+    LicenceRefundProposal.objects.create(licence=licence, amount_cents=amount, reason=reason)
+    notify_refund(licence, amount)
 
 
 class CannotCancel(LicenceRequestError):
@@ -540,7 +539,11 @@ def decide_refund(proposal: LicenceRefundProposal, *, approve: bool, note: str, 
         if len(payments) != 1:  # p. ex., se n'ha desfet la conciliació després de cancel·lar
             raise NothingToRefund
         refunds.refund(
-            payments[0], proposal.amount_cents, reason=note, key=proposal.refund_key, by=actor
+            payments[0],
+            proposal.amount_cents,
+            reason=note,
+            key=refunds.proposal_key(proposal),
+            by=actor,
         )
     with transaction.atomic():
         locked = LicenceRefundProposal.objects.select_for_update().get(pk=proposal.pk)

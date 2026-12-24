@@ -30,6 +30,8 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.margins.services import activity_margin
 from apps.payments import attempts, checkout, refunds
 from apps.payments.models import PaymentAttempt, RefundRequest
+from apps.payments.providers.base import ProviderError
+from apps.payments.providers.fake import FakeProvider
 from apps.payments.tests.test_processing import notify, run_queue
 from apps.payments.tests.test_refund_screens import LIST, decision_url
 from apps.treasury.tests.test_views import client_for
@@ -279,17 +281,17 @@ def test_rn_m02_67_a_free_course_with_a_paid_reinforcement_is_paid(
 
 
 @pytest.mark.parametrize(
-    ("back", "discarded", "left"), [(1000, False, 2000), (1000, True, 3000), (3000, False, None)]
+    ("back", "discarded"), [(1000, False), (1000, True), (3000, False), (3000, True)]
 )
-def test_rn_t11_the_proposal_is_what_is_left_to_give_back(
+def test_a_refund_not_made_yet_hides_nothing(
     course,  # noqa: F811
     extra,
     make_admin,  # noqa: F811
     back,
     discarded,
-    left,
 ):
-    """Una devolució pendent compta; una de descartada, no; sense res per tornar, cap proposta."""
+    """Una devolució pendent o descartada no ha tornat res: la proposta és de tot el pagat (P-250),
+    i continua oberta si es descarta després de cancel·lar."""
     pay(extra)
     treasurer = make_admin(Role.Code.TREASURER)
     request = RefundRequest.objects.create(
@@ -299,7 +301,34 @@ def test_rn_t11_the_proposal_is_what_is_left_to_give_back(
     if discarded:
         refunds.discard(request, reason="Prova.", by=treasurer)
     cancel_course(course)
-    assert proposed().get(extra.pk) == left
+    if not discarded:
+        refunds.discard(request, reason="Prova.", by=treasurer)
+    assert proposed().get(extra.pk) == 3000
+
+
+def test_a_proposal_whose_refund_was_discarded_can_still_be_done(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    monkeypatch,
+):
+    """El proveïdor cau, el tresorer descarta la devolució (P-250) i torna a fer la proposta."""
+    treasurer = make_admin(Role.Code.TREASURER)
+    pay(extra)
+    cancel_course(course)
+    proposal = RefundProposal.objects.get(charge=extra)
+
+    def down(*args):
+        raise ProviderError("caigut (inventat)")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(FakeProvider, "refund", down)
+        with pytest.raises(ProviderError):
+            cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)
+    refunds.discard(RefundRequest.objects.get(), reason="No feta.", by=treasurer)
+    cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)
+    assert fresh(extra)[0].status == C.CANCELLED
+    assert sorted(RefundRequest.objects.values_list("status", flat=True)) == ["discarded", "done"]
 
 
 def test_after_a_partial_refund_the_proposal_gives_back_the_rest(

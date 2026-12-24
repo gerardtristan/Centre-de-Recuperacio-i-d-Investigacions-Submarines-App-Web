@@ -92,8 +92,7 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     )
     for charge in lock_charges([row]):
         if charge.status == Charge.Status.PAID:
-            if proposal := propose_refund(row, charge):
-                proposals.append(proposal)
+            proposals.append(propose_refund(row, charge))
         elif charge.status != Charge.Status.PENDING:
             continue
         elif deadlines.paying(charge):  # abans que `owed`: si el pagament entra, cal la proposta
@@ -115,17 +114,14 @@ def _emit_enrolment(row, *, by: str) -> None:
     )
 
 
-def propose_refund(row, charge) -> RefundProposal | None:
+def propose_refund(row, charge) -> RefundProposal:
     """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
-    menys el que ja s'ha tornat; si no en queda res, cap. Una sola per càrrec."""
-    left = refunds.refundable(charge)
-    if not left:
-        return None
+    menys el que ja s'ha tornat. Una sola per càrrec."""
     proposal, _created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
-            "amount_cents": left,
+            "amount_cents": refunds.refundable(charge),
             "reason": row.cancelled_reason,
         },
     )
@@ -255,7 +251,11 @@ def decide_refund(proposal, *, approve: bool, note: str, by) -> RefundProposal:
                 )
             )
         request = refunds.refund(
-            payments[0], proposal.amount_cents, reason=note, key=proposal.refund_key, by=by
+            payments[0],
+            proposal.amount_cents,
+            reason=note,
+            key=refunds.proposal_key(proposal),
+            by=by,
         )
     with transaction.atomic():
         locked = RefundProposal.objects.select_for_update().get(pk=proposal.pk)
