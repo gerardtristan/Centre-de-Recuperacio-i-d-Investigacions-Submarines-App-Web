@@ -113,7 +113,8 @@ def on_charge_paid(event) -> Enrolment | None:
         settle_charges(enrolment, by=ACTOR, since=enrolment.void_pending_since)
         return None
     if paid.pk != enrolment.charge_id:  # el d'un reforç: no confirma ni cancel·la res
-        if unpayable([paid.pk]):
+        # P-1258: si ja en tenia una proposta, `propose_refund` mira si s'ha de tornar a obrir.
+        if unpayable([paid.pk]) or RefundProposal.objects.filter(charge=paid).exists():
             from .cancellation import propose_refund
 
             propose_refund(enrolment, paid)
