@@ -144,6 +144,8 @@ def _pay(request, charge, method, actor, back):
     una targeta a mitges continua a la mateixa ordre (P-83) i la resta s'espera."""
     try:
         start = checkout.start_payment(charge, method, actor)
+    except attempts.PaymentUnderReview:
+        return back  # la pantalla ja diu «No tornis a pagar»: cap «Torna-ho a provar» al costat
     except attempts.AttemptInProgress:
         messages.error(
             request,

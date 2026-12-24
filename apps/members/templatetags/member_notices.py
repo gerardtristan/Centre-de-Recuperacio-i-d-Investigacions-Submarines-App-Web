@@ -140,7 +140,7 @@ def _todo(person, member, method, today) -> dict:
     for charge in charges:
         fee = fees.get(charge.pk)
         returned = charge.status == Charge.Status.RETURNED
-        # T-DX-261 (P0-5, P-982): una targeta sense confirmar no es torna a pagar des de l'inici.
+        # T-DX-261 i P-1249: un pagament «a revisar» no es torna a pagar des de l'inici.
         card_review = not returned and payment_status(charge).state == CARD_REVIEW
         rows.append(
             {
