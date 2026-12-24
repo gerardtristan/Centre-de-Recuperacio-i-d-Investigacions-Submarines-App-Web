@@ -1100,3 +1100,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-099](ENC-099.md) | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | 24/12/2026 01:24 | b39b9058, 20570127 i d84d2a99 | 4 unitàries noves aquí, 4 a les activitats i 1 d'ampliada | [A comprovar] |
 | [ENC-102](ENC-102.md) | Mentre un pagament és «a revisar», ningú no torna a pagar el càrrec, amb cap mètode | 24/12/2026 09:35 | 5ad3b35d | 15 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-103](ENC-103.md) | Un càrrec que torna a «pendent» quan allò que pagava ja és cancel·lat no el paga ningú: el tresorer el casa o l'anul·la | 24/12/2026 10:38 | 4d9d4a7d | 31 unitàries i 1 e2e noves | [A comprovar] |
+| [ENC-104](ENC-104.md) | El tresorer pot anul·lar, amb un motiu, el reforç que l'alumne no paga, i el curs es pot tancar | 24/12/2026 10:55 | b1bf2ae0 | 10 unitàries i 1 e2e noves | [A comprovar] |
