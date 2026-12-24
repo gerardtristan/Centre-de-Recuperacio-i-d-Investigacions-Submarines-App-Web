@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 24/12/2026 01:44 | 337d3036, 062cb9db, 63c984e5 i e1f0d1cd | document | [A comprovar] |
+| 24/12/2026 01:44 | 337d3036, 062cb9db, 63c984e5, e1f0d1cd, f074a927 i cdf36e7b | document | [A comprovar] |
 
 **En tres línies:** passada d'«actualitza» del subagent «catàleg» del PILOT, amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat les PR #1079 a #1102, que són els lots T, U i V. El catàleg passa de 382 a 383 funcions.
 
@@ -16,10 +16,10 @@
 ## Problemes trobats
 - Llegint el codi van sortir dos forats: un ingrés es podia apuntar amb data futura, i una acció d'un ajut sense permís no quedava al registre. Tots dos són tancats a l'[ENC-098](ENC-098.md).
 - La fitxa d'una activitat cancel·lada no ensenya «Què falta per tancar»; només ho fa la pantalla del marge (C-17).
-- El lot V es va llegir abans de fusionar-se. El commit de `master` queda pendent a les capçaleres, a «Base» i a «Revisat fins a».
+- El lot V es va llegir abans de fusionar-se, i el text es va refer dues vegades amb els darrers arreglos. El codi fusionat (`8fdb99ca`) és el mateix que s'havia llegit.
 
 ## Com se sap que funciona
-- Cap número repetit; el recompte surt de les línies «Estat» de cada fitxer d'àrea; els títols i les marques de l'índex coincideixen amb les fitxes; els canvis no afegeixen cap connexió d'un sol costat; els enllaços existeixen, excepte els dels diaris ENC-094 a ENC-099, que arriben amb el lot V; gitleaks no troba res. Llegit del codi: no s'ha obert cap pantalla.
+- Cap número repetit; el recompte surt de les línies «Estat» de cada fitxer d'àrea; els títols i les marques de l'índex coincideixen amb les fitxes; els canvis no afegeixen cap connexió d'un sol costat; els enllaços existeixen; gitleaks no troba res. Llegit del codi: no s'ha obert cap pantalla.
 
 ## Evidències
 - Document: `docs/funcionalitats/ · 24/12/2026`
