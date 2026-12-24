@@ -371,6 +371,17 @@ opcions:
       Una peça que ja té algú no es pot deixar a ningú altre. Així l'estoc diu la veritat i ningú
       no compta amb material que no és al club.
     data: 2026-12-24
+  P-1258:
+    opcions:
+      A: "El soci ja no el pot pagar. El tresorer el pot casar amb la transferència bona, i llavors surt una proposta de devolució nova, o anul·lar-lo amb un motiu."
+      B: "S'anul·la sol en desfer la conciliació, com si no s'hagués pagat mai."
+      C: "Es queda pendent i pagable, i s'avisa el tresorer."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      Ningú no paga una plaça que ja no té, i si la transferència era d'aquella persona els diners
+      no es queden sense càrrec. Anul·lar-lo sol impediria casar la transferència bona.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
