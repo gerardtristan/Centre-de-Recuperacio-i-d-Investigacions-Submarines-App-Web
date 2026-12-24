@@ -107,8 +107,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | fet a la #1097 |
 | [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | fet a la #1096 |
 | [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
-| [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | en curs |
-| [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | en curs |
+| [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | fet a la #1101 |
+| [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | fet a la #1102 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
