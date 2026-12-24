@@ -35,6 +35,8 @@ En construir les respostes de la 132 van sortir vuit preguntes noves, i en queda
 1. **Quan surt el missatge de la MAN-64:** mentre el pagament es revisa. En tancar-lo, qui paga rep l'avís promès: «Ja pots tornar a pagar», si el càrrec encara s'ha de pagar.
 2. **Un sol correu (P-1267):** una inscripció i una targeta guardada ja tenien el seu, i el conserven. El correu nou és per a la resta: quotes, llicències i reforços.
 3. **El material per sessions (MAN-67)** no es construeix: abans s'ha de saber si el club ho fa. És la P-1268, per al responsable de material. El botó per treure una assignació sí que es fa.
+4. **Un import diferent que arriba tard (MAN-64):** si la targeta havia sortit denegada i després el proveïdor diu que ha cobrat un altre import, el pagament també passa «a revisar». Abans, qui paga podia tornar a pagar. Ho va trobar la revisió independent del lot, i és un error greu de diners (RN-M05b-03).
+5. **«L'extracte no en porta cap línia» (P-1266):** tampoc no es dona per abandonada si hi ha una línia dubtosa sense decidir (la referència amb un altre import, o el mateix import sense cap proposta). Una que el tresorer ja ha exclòs o conciliat amb una altra cosa ja és decidida i no compta.
 
 ## Límits
 
