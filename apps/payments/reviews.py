@@ -117,15 +117,12 @@ def close(attempt: PaymentAttempt, *, outcome: str, note: str, by) -> ReviewClos
 def _tell_payer(attempt, charge, enrolment) -> None:
     """RN-M05b-04 (decisió 132): la pantalla li deia «ho revisem i t'avisem». La safata i, si ja hi
     ha un correu que serveixi, també: el del termini de la inscripció, el de la targeta guardada o,
-    a qui no té compte, un enllaç de convidat nou. Res si encara no toca pagar: un altre intent «a
-    revisar», el càrrec ja pagat o allò que pagava, cancel·lat; ni si s'ha cobrat un altre import,
-    que el tresorer apunta o torna."""
+    a qui no té compte, un enllaç de convidat nou. Res si encara no toca pagar: un altre intent en
+    curs o «a revisar», el càrrec ja pagat o allò que pagava, cancel·lat; ni si s'ha
+    cobrat un altre import, que el tresorer apunta o torna."""
     from apps.activities.notifications import notify_payment
 
-    state = checkout.payment_status(charge).state
-    if state in (checkout.PAID, checkout.CLOSED, checkout.CARD_REVIEW):
-        return
-    if attempt.review_code == ReviewCode.AMOUNT:
+    if attempt.review_code == ReviewCode.AMOUNT or not checkout.can_ask_to_pay(charge):
         return
     if not has_active_personal_account(charge.person):
         with suppress(ValidationError):  # sense correu de contacte: la decisió val igualment

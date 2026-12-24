@@ -121,6 +121,15 @@ def payment_status(charge: Charge) -> PaymentStatus:
     return PaymentStatus(PENDING, last)
 
 
+def can_ask_to_pay(charge: Charge) -> bool:
+    """Si ara es pot demanar a qui paga que ho faci (un avís o un correu): el càrrec es deu i cap
+    altre cobrament no és en curs ni «a revisar». Una transferència només anunciada no compta."""
+    status = payment_status(charge)
+    if status.state in (IN_PROGRESS, TIMED_OUT):
+        return status.attempt.method == TRANSFER
+    return status.state in (PENDING, FAILED)
+
+
 def _timed_out(attempt: PaymentAttempt) -> bool:
     """RN-M05b-07: un Bizum que fa més minuts dels que espera la pantalla (VC-17) que espera la
     confirmació. Valen els minuts desats a l'intent en obrir-lo (RN-M05b-24)."""
