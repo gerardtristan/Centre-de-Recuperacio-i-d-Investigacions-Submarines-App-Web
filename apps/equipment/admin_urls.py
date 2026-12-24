@@ -47,6 +47,11 @@ urlpatterns = [
         name="equipment_activity_assignments",
     ),
     path(
+        "material/assignacions/<int:activity_id>/treu/<int:pk>/",
+        views_assignments.assignment_cancel_view,
+        name="equipment_assignment_cancel",
+    ),  # ENC-116 (MAN-67)
+    path(
         "material/assignacions/<int:activity_id>/lloguer/",
         views_rentals.rental_list_view,
         name="equipment_rental_list",

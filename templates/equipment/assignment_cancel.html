@@ -1,0 +1,33 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-116 (MAN-67; RN-M03-12 i 20): «Treu-la», cancel·lar amb motiu una assignació encara no lliurada. Seguretat, al servidor: MT7 i MT6 per a l'activitat o la sessió (sense, «no trobat»), POST amb CSRF, motiu obligatori que queda al registre d'activitat, i el servei torna a comprovar el permís i l'estat. D'un lloguer, la pantalla diu què passa amb el càrrec (només si en té: el cobrament continua apagat) i que ningú no avisa el centre. Cap cost ni preu; de la persona, només el nom. #}
+{% block title %}{% translate "Treu el material assignat" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material dels participants" %}</p>
+    <h1>{% translate "Treu el material assignat" %}</h1>
+  </header>
+  <dl class="dades-soci">
+    <div><dt>{% translate "Activitat" %}</dt><dd>{{ activity.title }}</dd></div>
+    <div><dt>{% translate "Participant" %}</dt><dd>{{ row.enrolment.person }}</dd></div>
+    <div><dt>{% translate "Material" %}</dt><dd>{{ row.equipment_type.name }} · {{ row.get_origin_display }}{% if row.item %} · <span class="codi">{{ row.item.code }}</span>{% elif row.centre %} · {{ row.centre.name }}{% endif %}</dd></div>
+  </dl>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% if row.centre %}
+      {% if sent %}
+        <div class="avis avis-avis" role="note"><strong>{% translate "Avisa el centre" %}</strong>{% blocktranslate with centre=row.centre.name %}{{ centre }} ja té la llista de lloguer amb aquest material. L'aplicació no l'avisa: digues-li que ja no cal.{% endblocktranslate %}</div>
+      {% else %}
+        <div class="avis" role="note"><strong>{% translate "No cal avisar el centre" %}</strong>{% translate "Cap llista de lloguer enviada no porta aquest material. Si n'havies generat una, torna-la a generar abans d'enviar-la." %}</div>
+      {% endif %}
+    {% endif %}
+    {% if row.charge_id %}
+      <div class="avis avis-avis" role="note"><strong>{% translate "Què passa amb el càrrec del lloguer" %}</strong>{% translate "Si encara no s'ha pagat, s'anul·la. Si ja s'ha pagat, el tresorer rep una proposta de devolució i decideix: no es torna res sol." %}</div>
+    {% endif %}
+    <p>{% translate "No es pot desfer. Si cal, després pots tornar a assignar el material." %}</p>
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Treu-la" %}</button></div>
+  </form>
+  <p class="enllacos"><a href="{% url 'administration:equipment_activity_assignments' activity.pk %}">{% translate "Torna al material de l'activitat" %}</a></p>
+{% endblock %}

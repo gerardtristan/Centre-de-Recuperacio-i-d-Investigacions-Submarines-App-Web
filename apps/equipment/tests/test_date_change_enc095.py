@@ -166,11 +166,11 @@ def test_the_delivered_piece_goes_before_one_that_was_waiting_for_it(
     assert days(mine) == (JUNE, JUNE + DAY) and days(waiting) is None
 
 
-def test_what_is_closed_or_the_own_material_is_not_touched(
+def test_what_is_closed_is_not_touched(
     manager,  # noqa: F811
     keeper,  # noqa: F811
 ):
-    activity = outing(manager)  # el llogat, a `test_material_dates_enc105.py`
+    activity = outing(manager)  # el llogat, a l'ENC-105; el propi, a l'ENC-116
 
     def club(name):
         return assignments.assign_club(enrolled(activity, name), jacket(keeper), by=keeper)
@@ -179,7 +179,6 @@ def test_what_is_closed_or_the_own_material_is_not_touched(
         handover.give_back(handover.deliver(club("Retornada"), by=keeper), by=keeper),
         handover.mark_not_used(club("No feta servir"), by=keeper),
         handover.cancel(club("Cancel·lada"), by=keeper, reason="Motiu inventat."),
-        assignments.assign_own(enrolled(activity, "Pròpia"), kind("Aletes"), by=keeper),
     ]
     fields = ("pk", "period", "cost_cents", "participant_price_cents", "charge", "status")
     before = list(EquipmentAssignment.objects.order_by("pk").values(*fields))

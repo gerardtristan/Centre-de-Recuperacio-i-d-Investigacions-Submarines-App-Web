@@ -1114,3 +1114,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-104](ENC-104.md) | El tresorer pot anul·lar, amb un motiu, el reforç que l'alumne no paga, i el curs es pot tancar | 24/12/2026 10:55 | b1bf2ae0 | 10 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-112](ENC-112.md) | Un pagament «a revisar» es pot tancar sempre, i qui paga sap com ha acabat i té el termini sencer per tornar a pagar | 24/12/2026 11:36 | 6f2c3b16 | 24 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-114](ENC-114.md) | Una sortida conserva el tipus que ja tenia encara que es desactivi, i no es proposa tornar un reforç que l'alumne devia | 24/12/2026 16:55 | acf63c2b | 17 unitàries i 1 e2e noves | [A comprovar] |
+| [ENC-116](ENC-116.md) | El responsable de material treu una assignació equivocada amb un motiu, i el material propi segueix les dates de l'activitat | 24/12/2026 17:12 | a8e343e9 | 15 unitàries i 1 e2e noves | [A comprovar] |
