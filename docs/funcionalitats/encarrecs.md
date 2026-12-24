@@ -107,6 +107,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | fet a la #1097 |
 | [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | fet a la #1096 |
 | [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
+| [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -885,3 +886,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 02 (`activities/cancellation.py`, `settle_charges`; `charges.py`, `lock_charges`; `models.py`, `RefundProposal`; `privacy.py`) i 09 (`margins/services.py`, el marge previst).
 - **Criteris d'acceptació:** (1) si el club cancel·la el curs, el reforç pendent s'anul·la i ja no es pot pagar; (2) el pagat té la seva proposta, del 100 %, i el tresorer la fa o la descarta a part de la del curs; (3) un reforç que s'està pagant s'espera i es resol quan el pagament acaba; (4) si l'alumne es dona de baixa, igual, però el reforç que ja ha començat i no ha pagat es continua devent; (5) el motiu de la cancel·lació també s'esborra del registre d'aquest càrrec; (6) el marge previst només compta els reforços de qui continua inscrit.
 - **Regla o pregunta:** [RN-M02-12, 13, 15 i 37](../planning.md#M02-7-regles) i RN-M09-06. Cap regla no canvia. El pla no diu què passa amb un reforç ja començat quan és l'alumne qui es dona de baixa: [P-1253](../decisions/pendents.md). El lloguer de material pagat continua sense proposta (P-531 A, decisió 131). Migració `activities/0046` (dues restriccions). PR `risc:alt` (pagaments i migració).
+
+<a id="enc-098"></a>
+## ENC-098 · per a PILOT · millora
+
+- **Què cal fer:** dos forats que ha trobat la passada del catàleg. (a) «Altres ingressos» i l'ingrés d'un ajut acceptaven una data futura, que un traspàs, un arqueig i el pagament d'una despesa ja rebutgen. (b) Els intents sense permís als ajuts només quedaven al registre en obrir una pantalla, i no en enviar una acció de la fitxa.
+- **On:** 09 (`expenses/income_views.py`, `grants/forms.py`, `grants/views.py`).
+- **Criteris d'acceptació:** (1) una data de demà es rebutja amb un missatge i no es desa res; (2) preparar, afegir un document, resoldre o registrar un ingrés sense permís respon «no trobat», no canvia res i queda al registre amb el permís que falta i la sol·licitud; (3) qui té permís no hi deixa cap línia.
+- **Regla o pregunta:** P-224 i [CA-M09A-13](../planning.md#M09-ajuts-9-criteris). Cap regla no canvia ni cap migració. PR `risc:mitja`.
