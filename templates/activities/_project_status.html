@@ -1,0 +1,1 @@
+{% if project.status == "active" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ project.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ project.get_status_display }}</span>{% endif %}

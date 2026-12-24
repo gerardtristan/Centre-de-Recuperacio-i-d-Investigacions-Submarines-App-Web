@@ -10,6 +10,7 @@
   una sessió conserva el seu (no pot quedar sense lloc, P-455). Publicar demana llocs actius
   (`states.publish`). El cost de material previst no es copia: es torna a calcular amb el material
   que el 03 ha deixat a la còpia.
+- **Projecte (M02-6, decisió 132):** si ja és acabat, la còpia, que és una sortida nova, no en té.
 - **Desplaça** totes les dates i hores per la diferència entre la data d'inici nova i l'antiga.
   L'hora del rellotge es conserva encara que pel mig hi hagi un canvi d'hora.
 - **No copia:** l'estat (la còpia és `draft`), les dates de publicació i de final, el motiu de
@@ -97,6 +98,10 @@ def _active(place):
     return place if place is not None and place.active else None
 
 
+def _open_project(project):
+    return project if project is None or project.status == project.Status.ACTIVE else None
+
+
 @transaction.atomic
 def duplicate(activity, new_start, *, by, request=None) -> Activity:
     """Crea una còpia en esborrany que comença el dia `new_start` (RN-M02-21)."""
@@ -109,7 +114,8 @@ def duplicate(activity, new_start, *, by, request=None) -> Activity:
     _check_still_available(original)
     days = (new_start - original.starts_on).days
     copy = Activity.objects.create(
-        **{name: getattr(original, name) for name in COPIED_FIELDS},
+        **{name: getattr(original, name) for name in COPIED_FIELDS}
+        | {"project": _open_project(original.project)},
         starts_on=new_start,
         ends_on=original.ends_on + datetime.timedelta(days=days),
         registration_closes_at=shift(original.registration_closes_at, days),

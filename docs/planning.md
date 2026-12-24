@@ -3723,7 +3723,7 @@ App Django `activities` (nova). Noms de codi en anglès. Imports en cèntims (`P
 ### OutingType, EnvironmentalSubtype, EnvironmentalProject
 - `OutingType`: `name` (únic), `is_environmental` (bool), `default_department` (FK), `active`. Dades inicials: «Immersió», «Medi ambient» (`is_environmental`), «Sèniors» i «Jornada oberta» [A validar: junta, si són tipus propis].
 - `EnvironmentalSubtype`: `name` (únic), `active`. Dades inicials: «Neteja» (F §5); la resta, la llista del responsable del projecte [A validar: responsable del projecte, S-M02-13].
-- `EnvironmentalProject`: `name` (únic), `objective` (`TextField`), `status` (`active`, `finished`), `department` (FK). No s'esborra si té sortides.
+- `EnvironmentalProject`: `name` (únic), `objective` (`TextField`), `status` (`active`, `finished`), `department` (FK). No s'esborra si té sortides. Qui té AC6 el dona per acabat i el torna a obrir des del catàleg, amb registre: acabat, no es tria per a cap sortida nova, tampoc una còpia, ni en editar-ne una que no el tenia; la que ja el té el conserva i cap resultat no canvia (decisió 132).
 
 ### Activity (activitat)
 | Camp | Tipus | Restriccions |

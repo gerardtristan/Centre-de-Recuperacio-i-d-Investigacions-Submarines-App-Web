@@ -384,6 +384,7 @@ def create_outing(
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(data, _COMMON_FIELDS)
     catalogue.check_outing_classification(outing_type, subtype, project)
+    catalogue.check_new_project(project)
     place = data.get("place")
     _check_place(place, required=True)
     standard = _standard(catalogue.standard_price_on(place, today or timezone.localdate()))
@@ -447,6 +448,8 @@ def update_activity(
         )
     if "min_level" in fields and fields["min_level"] != locked.min_level:
         _check_new_level(fields["min_level"])
+    if "project" in fields and fields["project"] != locked.project:
+        catalogue.check_new_project(fields["project"])
     held = sorted(locked.required_specialities.values_list("pk", flat=True))
     wanted = held
     if required_specialities is not None:
