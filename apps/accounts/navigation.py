@@ -965,6 +965,10 @@ def _build(request) -> AdminNav | None:
     account = request.user
     permissions = request_permissions(request)
     current = getattr(request.resolver_match, "view_name", None)
+    if current == "administration:payments_refund_decision":
+        # MAN-74: el reforç sense pagar s'anul·la des del marge de l'activitat, no des de la llista
+        if request.resolver_match.kwargs["kind"] == "reforc":
+            current = "administration:activity_margin"
     unread = notices.unread_count(
         account
     )  # una sola consulta: aquest `_build` es fa un cop per petició

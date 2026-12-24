@@ -33,7 +33,7 @@ from apps.margins.tests.test_period_closing import NOV, period
 from apps.margins.tests.test_recompute_enc089 import SYSTEM, paid_without_fee
 from apps.treasury.services import record_fee
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -157,6 +157,8 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
     review("reforc-sense-pagar")
     page.get_by_role("link", name=f"Anul·la'l… · càrrec {charge.pk}").click()
     expect(page.get_by_role("heading", name="Revisa un càrrec")).to_be_visible()
+    entry = menu_entry(page, "Cursos i sortides")  # ENC-114 (MAN-74): com el marge, d'on s'hi ve
+    expect(entry).to_have_attribute("aria-current", "page")
     page.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
     expect(page.get_by_role("alert")).to_contain_text("Per anul·lar un càrrec cal un motiu.")
     review("reforc-anulla")

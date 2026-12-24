@@ -183,6 +183,7 @@ MAP = {
     ),
     "test_activitats_crear.py": (
         "apps/activities/views/*",
+        "apps/activities/services.py",  # ENC-114: un tipus desactivat
         "apps/activities/forms.py",
         "templates/activities/activity_form.html",
     ),

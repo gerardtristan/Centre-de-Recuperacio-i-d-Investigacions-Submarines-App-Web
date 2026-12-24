@@ -1113,3 +1113,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-103](ENC-103.md) | Un càrrec que torna a «pendent» quan allò que pagava ja és cancel·lat no el paga ningú: el tresorer el casa o l'anul·la | 24/12/2026 10:38 | 4d9d4a7d | 31 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-104](ENC-104.md) | El tresorer pot anul·lar, amb un motiu, el reforç que l'alumne no paga, i el curs es pot tancar | 24/12/2026 10:55 | b1bf2ae0 | 10 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-112](ENC-112.md) | Un pagament «a revisar» es pot tancar sempre, i qui paga sap com ha acabat i té el termini sencer per tornar a pagar | 24/12/2026 11:36 | 6f2c3b16 | 24 unitàries i 1 e2e noves | [A comprovar] |
+| [ENC-114](ENC-114.md) | Una sortida conserva el tipus que ja tenia encara que es desactivi, i no es proposa tornar un reforç que l'alumne devia | 24/12/2026 16:55 | acf63c2b | 17 unitàries i 1 e2e noves | [A comprovar] |
