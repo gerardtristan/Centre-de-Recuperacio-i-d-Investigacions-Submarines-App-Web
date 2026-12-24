@@ -18,7 +18,7 @@ Totes les respostes són del **responsable del projecte**. On la pregunta era d'
 | J-3 | No hi ha llicenciats fora de Cluber | P-62, punt 3, resolt |
 | J-4 | A: 30 dies | Un soci és candidat a impagat 30 dies després del venciment sense pagar, o amb un rebut retornat; el tresorer ho confirma amb motiu. **Per implementar a la T-M01-18** |
 | J-5 | A | Amb un rebut retornat, el carnet continua vàlid fins que el tresorer marca l'impagat. Regla per al 05b (Q-146 resolta) |
-| J-6 | El NIF és V08591042 | Surt al darrere del carnet |
+| J-6 | El NIF és V08591042 | Surt al darrere del carnet. **Substituïda per la [132](132-respostes-del-propietari-del-24-12-2026.md)** |
 | J-7 | Tot això ha de ser editable sempre | El permís dels enllaços de convidat (M5) comença a l'administrador i es canvia des de l'editor de permisos (T-RP-03). Principi general: cap assignació de permisos queda fixada al codi |
 | J-8 | L'administrador custodia els comptes d'emergència | Vegeu «Advertiments» |
 | J-9 | Només hi ha pagament a terminis per a la quota de soci de ple dret, en tres mesos | Tres terminis mensuals, i cap altre pagament a terminis a la plataforma. **Falta l'import total** (vegeu «Queda obert») |

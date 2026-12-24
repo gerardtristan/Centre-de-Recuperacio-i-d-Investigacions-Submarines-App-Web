@@ -174,6 +174,7 @@
   </form>
 
   <h2 id="projectes">{% translate "Projectes de medi ambient" %}</h2>
+  <p class="text-2">{% translate "Un projecte acabat ja no es pot triar en crear o editar una sortida. Les sortides que ja el tenen i els seus resultats no canvien." %}</p>
   <table class="taula">
     <caption class="visualment-amagat">{% translate "Projectes de medi ambient" %}</caption>
     <thead><tr><th scope="col">{% translate "Projecte" %}</th><th scope="col">{% translate "Objectiu" %}</th><th scope="col">{% translate "Departament" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
@@ -183,7 +184,14 @@
           <th scope="row" class="cel-nom">{% if project_links %}<a href="{% url 'administration:environmental_project' project.pk %}">{{ project.name }}</a>{% else %}{{ project.name }}{% endif %}</th>
           <td data-etiqueta="{% translate 'Objectiu' %}">{{ project.objective }}</td>
           <td data-etiqueta="{% translate 'Departament' %}">{{ project.department.name }}</td>
-          <td data-etiqueta="{% translate 'Estat' %}">{{ project.get_status_display }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">
+            <form method="post" class="accions">
+              {% csrf_token %}<input type="hidden" name="id" value="{{ project.pk }}">
+              {% include "activities/_project_status.html" %}
+              {% if project.status == "active" %}<button class="boto boto-petit" type="submit" name="acabat" value="1">{% translate "Dona'l per acabat" %}<span class="visualment-amagat">: {{ project.name }}</span></button>
+              {% else %}<button class="boto boto-petit" type="submit" name="acabat" value="0">{% translate "Torna'l a obrir" %}<span class="visualment-amagat">: {{ project.name }}</span></button>{% endif %}
+            </form>
+          </td>
         </tr>
       {% empty %}
         <tr><td colspan="4">{% translate "Encara no hi ha cap projecte." %}</td></tr>

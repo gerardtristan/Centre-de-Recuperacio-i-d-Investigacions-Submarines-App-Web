@@ -234,6 +234,10 @@ def _duplicate(request, activity):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, DUPLICATED)
+        if activity.project_id and not copy.project_id:
+            messages.warning(
+                request, _("El projecte d'aquesta sortida ja és acabat: la còpia no en té cap.")
+            )
         return see_other("administration:activity_edit", copy.pk)
     return _to_detail(activity)
 

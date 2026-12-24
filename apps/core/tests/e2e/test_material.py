@@ -322,7 +322,8 @@ def test_enc_086_a_retired_piece_is_marked_and_not_delivered(
 def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     page, live_server, transactional_db, review
 ):
-    """RN-M03-02: la peça que els dies nous és en una altra activitat surt marcada."""
+    """RN-M03-02: la peça que els dies nous és en una altra activitat surt marcada. ENC-105: també
+    diu quants lloguers cal revisar, i a l'inventari la peça lliurada és «En ús»."""
     manager = make_admin("cursos.prova", "courses_manager")
     kind = EquipmentType.objects.get(name="Regulador")
     there, activity = an_outing(manager), an_outing(manager)
@@ -342,6 +343,12 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     )
     assignments.assign_club(enrolled(activity, "Alumna"), busy, by=manager)
     assignments.assign_club(enrolled(activity, "Benet"), free, by=manager)
+    centre = DiveCentre.objects.create(name="Centre inventat de la costa")
+    CentreRate.objects.create(
+        centre=centre, label="Regulador", equipment_type=kind, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=manager,
+    )  # fmt: skip
+    assignments.assign_rented(enrolled(activity, "Dora"), kind, centre, by=manager)
     login_admin(page, live_server.url, manager.login)
 
     page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[activity.pk])}")
@@ -351,6 +358,7 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     expect(page.get_by_text("Canvis desats.")).to_be_visible()
     expect(page.get_by_text("Cal tornar a assignar 1 peça del club")).to_be_visible()
     expect(page.get_by_text("Hi ha 1 peça ja lliurada")).to_be_visible()
+    expect(page.get_by_text("Cal revisar 1 lloguer amb el centre")).to_be_visible()
     review("material-canvi-de-dates-avis")
 
     page.goto(
@@ -364,3 +372,8 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
         page.get_by_role("row", name="Benet").get_by_role("button", name="Lliura")
     ).to_be_visible()
     review("material-canvi-de-dates-marca")
+
+    page.goto(live_server.url + reverse("administration:equipment_inventory"))
+    expect(page.get_by_role("row", name=lent.code)).to_contain_text("En ús")
+    expect(page.get_by_role("row", name=free.code)).to_contain_text("Disponible")
+    review("material-inventari-en-us")

@@ -285,7 +285,10 @@ class ExpenseLinkForm(LinkRequirementForm):
         label=_("Despesa"),
         queryset=Expense.objects.none(),
         empty_label=_("Tria una despesa"),
-        help_text=_("Del departament de l'ajut, dins el període subvencionable i no anul·lada."),
+        help_text=_(
+            "Del departament de la sol·licitud o d'un que ja tingui un ingrés de l'ajut, dins el "
+            "període subvencionable i no anul·lada."
+        ),
     )
     amount_cents = EuroField(
         label=_("Import imputat"),

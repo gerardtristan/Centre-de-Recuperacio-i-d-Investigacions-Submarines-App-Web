@@ -108,71 +108,6 @@ opcions:
       activar-la una sola vegada a mà és segur i manté la garantia a la base de dades (RN-M03-02),
       que C perdria si mai hi ha un altre camí d'escriptura.
     data: 2026-11-21
-  P-1234:
-    opcions:
-      A: "Es queden bloquejats amb el registre econòmic (com s'ha fet)."
-      B: "Se substitueixen per la referència el mateix dia de l'esborrat."
-      C: "Se substitueixen quan venç el termini legal, alhora que es destrueix la identitat bloquejada."
-      D: "Una altra opció: la dius tu."
-    recomanada: C
-    perque: >-
-      Mentre dura el termini legal, el motiu pot caldre per explicar un import; després ja no hi ha
-      cap raó per conservar un text que pot dir coses de la persona.
-    data: 2026-12-23
-  P-1235:
-    opcions:
-      A: "Passats els sis anys, es buida el concepte de totes les línies i el pagador passa a una referència. Queden la data, l'import, el saldo i una empremta per detectar línies repetides."
-      B: "Només a les línies casades amb un pagament a un tercer ja destruït; el pagador es queda."
-      C: "Es queden com ara, i l'interruptor de les destruccions no s'encén."
-      D: "Una altra opció: la dius tu."
-    recomanada: A
-    perque: >-
-      En un text lliure no se sap quin tros és un nom: triar línies en deixaria. Passat el termini, la
-      data, l'import i el saldo són prou per entendre el moviment.
-    data: 2026-12-23
-  P-1236:
-    opcions:
-      A: "Conserva la plaça; la llista torna a dir què li falta i el responsable ho ha de tornar a acceptar (com s'ha fet)."
-      B: "Conserva la plaça i també l'acceptació que ja tenia."
-      C: "La inscripció es cancel·la sola."
-      D: "Com l'A, i el responsable de l'activitat en rep un avís."
-    recomanada: A
-    perque: >-
-      L'acceptació es va fer amb una altra informació, i cancel·lar una plaça ja pagada tocaria
-      diners. Amb la D el responsable se n'assabenta sense obrir la llista: és el pas següent si cal.
-    data: 2026-12-23
-  P-1237:
-    opcions:
-      A: "Queda «rebuda» i els diners consten al compte de trànsit (com s'ha fet)."
-      B: "Una línia del banc es pot casar amb diverses liquidacions, si la suma és exacta."
-      C: "El tresorer la confirma amb un motiu i la diferència s'apunta com a comissió."
-      D: "S'espera a saber com paga el proveïdor (P-45) i llavors es tria."
-    recomanada: D
-    perque: >-
-      Encara no hi ha proveïdor contractat ni cap pagament real. Si paga diverses liquidacions
-      juntes, la B és la que quadra sense inventar cap comissió.
-    data: 2026-12-23
-  P-1238:
-    opcions:
-      A: "No: no paga cap càrrec ni mou diners (com s'ha fet)."
-      B: "Sí, obligatori."
-      C: "Opcional."
-      D: "Només si la línia ve d'una conciliació desfeta."
-    recomanada: A
-    perque: >-
-      Els moviments ja són al banc i porten el seu concepte; el registre ja diu qui els ha casat.
-    data: 2026-12-23
-  P-1239:
-    opcions:
-      A: "No: s'espera el temps de l'ajust (com s'ha fet)."
-      B: "Sí, a la mateixa ordre, si el proveïdor ho permet."
-      C: "S'escurça l'espera, que ja és un ajust."
-      D: "Es decideix quan hi hagi proveïdor (P-45)."
-    recomanada: B
-    perque: >-
-      És el mateix que ja fa la targeta i no es pot cobrar dues vegades. No es pot fer fins que el
-      proveïdor digui si una ordre de Bizum es pot reprendre.
-    data: 2026-12-23
   P-1240:
     opcions:
       A: "La junta dona les dues dades i després es treu l'avís «Text provisional»."
@@ -184,203 +119,39 @@ opcions:
       La llei demana les dades d'inscripció del titular en un avís legal, i qui les té és la junta.
       Mentrestant la pàgina diu que és provisional.
     data: 2026-12-23
-  P-1241:
+
+  P-1259:
     opcions:
-      A: "No rep cap avís, perquè no s'hi havia subscrit (com s'ha fet)."
-      B: "Rep el mateix avís que els subscriptors."
-      C: "Rep un avís propi, sense l'enllaç per subscriure-s'hi."
-      D: "Ningú no rep cap avís."
+      A: "La junta busca si el club té la declaració d'utilitat pública (o és en un altre règim que ho permeti) i, amb el document, es construeix."
+      B: "El club no la té i la demana: es construeix quan la tingui."
+      C: "El club no pot emetre certificats deduïbles: es treu la tasca del pla."
+      D: "Es deixa com està, sense certificats, fins que algun donant en demani un."
     recomanada: A
     perque: >-
-      L'avís serveix perquè qui va triar rebre'l sàpiga que algú l'ha aturat. Qui no ho va triar no
-      hi perd res que hagués demanat. La D contradiu la P-1230 B.
-    data: 2026-12-23
-  P-1242:
-    opcions:
-      A: "Sí, amb el mateix avís que quan s'anul·la un pagament a mà (safata i correu)."
-      B: "No: el càrrec torna a sortir pendent al llistat (com ara)."
-      C: "Només a la safata, sense correu."
-      D: "Només al tresorer."
-    recomanada: A
-    perque: >-
-      El cas és el mateix que el de la P-1087: el càrrec torna a estar pendent i algú ha de decidir
-      si la plaça o la llicència es manté. Avisar no canvia res sol.
-    data: 2026-12-23
-  P-1243:
-    opcions:
-      A: "La junta mira la targeta del NIF i diu quin és; el mateix número va a tot arreu."
-      B: "G61454070 a tot arreu (el de l'avís legal de la web actual)."
-      C: "V08591042 a tot arreu (el del carnet i els rebuts)."
-      D: "Tots dos són bons, i cada document porta el que té ara."
-    recomanada: A
-    perque: >-
-      És una dada legal i els dos números venen de respostes diferents. Només el document oficial ho
-      resol, i canviar-ho són tres línies.
-    data: 2026-12-23
-  P-1244:
-    opcions:
-      A: "Com ara: hi arriba pel correu i pel menú, fins que aquest rol tingui una cua pròpia."
-      B: "Una cua a l'Inici només amb aquesta xifra."
-      C: "Una cua sencera per al responsable de cursos (baixes, requisits per revisar, sessions sense llista)."
-      D: "Cap avís: que ho miri quan entri al menú."
-    recomanada: A
-    perque: >-
-      Avui no s'ha perdut cap baixa: el correu porta a la pantalla. La C és la bona a la llarga,
-      però cal saber què ha de veure aquest rol cada dia, i això ho diu qui fa la feina.
-    data: 2026-12-23
-  P-1245:
-    opcions:
-      A: "Qui edita la web els corregeix des de l'app abans de publicar-la."
-      B: "Corregim només l'ortografia als textos de sortida; les dades les posa el club."
-      C: "Traiem les línies buides o amb un zero, i la resta la mira el club."
-      D: "Es queden com són a la web actual."
-    recomanada: A
-    perque: >-
-      Són dades dels cursos que només sap el club (quantes titulacions, quantes classes). Les
-      pàgines són editables i encara no són públiques, i així ningú no s'inventa cap xifra.
-    data: 2026-12-23
-  P-1246:
-    opcions:
-      A: "5 dies abans."
-      B: "3 dies abans."
-      C: "7 dies abans; una quota que va vèncer ahir ja no es cobraria sola."
-      D: "14 dies abans, com la domiciliació; caldria allargar la finestra de cobrament."
-    recomanada: A
-    perque: >-
-      Dona temps de canviar de targeta o de manera de pagar, i encara cap a la finestra de 7 dies
-      en què es cobra una quota vençuda. Es pot canviar des d'«Ajustos» quan es vulgui.
-    data: 2026-12-23
-  P-1247:
-    opcions:
-      A: "Sí: les de qualsevol departament que ja tingui un ingrés d'aquell ajut."
-      B: "No, com ara: només les del departament de la sol·licitud."
-      C: "Una sol·licitud per a cada departament."
-      D: "Sí, les de qualsevol departament, amb un motiu escrit."
-    recomanada: A
-    perque: >-
-      Si l'organisme dona diners per a dos departaments, també vol veure les despeses de tots dos.
-      Lligar-ho a l'ingrés evita justificar despeses que no tenen res a veure amb l'ajut.
-    data: 2026-12-23
-  P-1248:
-    opcions:
-      A: "«Dona'l per acabat» i «Torna'l a obrir» al catàleg, amb registre: deixa de sortir a les sortides noves i no canvia res del que ja hi ha."
-      B: "Com l'A, amb motiu obligatori i només si no li queda cap sortida pendent."
-      C: "S'acaba sol després d'uns mesos sense sortides, amb un ajust."
-      D: "No s'acaben mai, com ara."
-    recomanada: A
-    perque: >-
-      La llista per triar es manté curta, es pot desfer en qualsevol moment i els resultats ja
-      apuntats no canvien.
-    data: 2026-12-23
-  P-1249:
-    opcions:
-      A: "No, mentre hi hagi un pagament per revisar, de targeta o Bizum: «No tornis a pagar: ho revisem»."
-      B: "Esperar el tresorer i encendre el que ja hi ha, només per a la targeta."
-      C: "Sí, però amb un avís abans de pagar."
-      D: "Sí, com ara."
-    recomanada: A
-    perque: >-
-      És l'única opció que evita que un soci pagui dues vegades. Qui ho resol és el tresorer, que
-      ja té la llista de pagaments per revisar.
-    data: 2026-12-23
-  P-1250:
-    opcions:
-      A: "Només les del període, i les cancel·lades amb despeses pendents de períodes anteriors, com ara."
-      B: "També les fetes de períodes anteriors que encara no s'han tancat."
-      C: "Les de la B i, a més, les acabades que ningú no ha marcat com a fetes."
-      D: "Cap més: un avís a part, fora de la llista de control."
-    recomanada: B
-    perque: >-
-      Una activitat oblidada no arriba mai a l'informe. Amb la B surt al període següent, igual que
-      ja passa amb les cancel·lades, i no atura el tancament d'un període per una marca que falta.
-    data: 2026-12-23
-  P-1251:
-    opcions:
-      A: "Sí: si ja és repartida a l'activitat, entra al marge recalculat."
-      B: "No, si es va pagar després del període."
-      C: "No, si la data de la factura és posterior al període."
-      D: "Ho tria el tresorer cada vegada."
-    recomanada: A
-    perque: >-
-      Qui reobre un període ho fa per corregir-lo, i la factura és un cost real de l'activitat. Cap
-      import no es compta dues vegades: el que entra al marge deixa de sortir com a ajust posterior.
-    data: 2026-12-23
-  P-1252:
-    opcions:
-      A: "El dia que es reparteix a l'activitat."
-      B: "El dia que es paga."
-      C: "La data de la factura."
-      D: "El dia que es reparteix, i a l'informe del període obert es veu el traspàs des del departament."
-    recomanada: A
-    perque: >-
-      És l'única data que no canvia mai l'informe d'un període que ja era tancat, també quan la
-      factura es paga dins un període i es reparteix en un altre.
-    data: 2026-12-23
-  P-1254:
-    opcions:
-      A: "Moure'n només els dies i dir, en desar, quants lloguers cal revisar amb el centre."
-      B: "Com la A i, a més, recalcular el cost i el preu si encara no hi ha cap càrrec."
-      C: "Només l'avís en desar."
-      D: "Res, com ara."
-    recomanada: A
-    perque: >-
-      El preu i el càrrec ja els pot haver vist el participant i no han de canviar sols. Però qui
-      canvia la data ha de saber que el centre encara té la reserva dels dies vells.
+      És una dada que surt d'un document del club, i un certificat emès sense dret a fer-ho perjudica
+      el donant a la declaració de la renda.
     data: 2026-12-24
-  P-1255:
+  P-1260:
     opcions:
-      A: "Alliberar les peces previstes, com quan es cancel·la l'activitat."
-      B: "Deixar-les assignades i marcar-les perquè algú ho decideixi."
-      C: "Avisar en cancel·lar la sessió, sense tocar res."
-      D: "Res, com ara."
+      A: "La còpia surt sense projecte, amb un avís (com s'ha fet)."
+      B: "No es pot duplicar fins que es torni a obrir el projecte."
+      C: "La còpia conserva el projecte acabat."
+      D: "Es pregunta en duplicar."
     recomanada: A
     perque: >-
-      És el que ja passa quan es cancel·la una inscripció o una activitat sencera, i una peça que
-      ningú no farà servir queda lliure per a una altra.
+      Una còpia és una sortida nova. L'avís diu que ha quedat sense projecte, i qui la fa en pot
+      triar un d'obert.
     data: 2026-12-24
-  P-1253:
+
+  P-1261:
     opcions:
-      A: "Com la inscripció: el pendent s'anul·la i el pagat es proposa per tornar. Si ja ha fet alguna classe de reforç i no l'ha pagada, la continua devent."
-      B: "Sempre com la inscripció, encara que hagi fet classes."
-      C: "El reforç no es torna mai: el pagat queda pagat i el pendent es continua devent."
-      D: "Només es torna o s'anul·la la part de les classes que no ha fet."
+      A: "No es deixa: la peça s'ha de recollir de l'altra activitat abans (com s'ha fet)."
+      B: "Es deixa, i l'altra assignació surt marcada en vermell."
+      C: "Es deixa, amb un avís."
+      D: "No es controla."
     recomanada: A
     perque: >-
-      Tracta el reforç igual que el curs i no perdona una classe que ja s'ha fet. El tresorer
-      continua decidint cada devolució.
-    data: 2026-12-24
-  P-1256:
-    opcions:
-      A: "El tresorer el pot anul·lar amb un motiu, des de la pantalla del marge de l'activitat."
-      B: "S'anul·la sol si no es paga en el termini de les inscripcions, i la classe no es confirma."
-      C: "El curs es pot tancar igualment i el deute queda apuntat a la persona."
-      D: "Res, com ara: cal esperar que pagui o portar-lo com a excepció cada període."
-    recomanada: A
-    perque: >-
-      Deixa que una persona ho decideixi i ho deixa escrit, i no perdona cap deute sol. Si l'alumne
-      acaba pagant més tard, és millor cobrar-ho que anul·lar-ho automàticament.
-    data: 2026-12-24
-  P-1257:
-    opcions:
-      A: "Compta «en ús» fins que es retorna, i no s'ofereix a ningú abans que s'acabin els seus dies."
-      B: "Només es corregeix el número de l'estoc; encara es pot reservar per als dies d'entremig."
-      C: "En desar les dates noves, un avís demana recollir les peces ja lliurades."
-      D: "Res, com ara: compta com a disponible fins al primer dia nou."
-    recomanada: A
-    perque: >-
-      Una peça que ja té algú no es pot deixar a ningú altre. Així l'estoc diu la veritat i ningú
-      no compta amb material que no és al club.
-    data: 2026-12-24
-  P-1258:
-    opcions:
-      A: "El soci ja no el pot pagar. El tresorer el pot casar amb la transferència bona, i llavors surt una proposta de devolució nova, o anul·lar-lo amb un motiu."
-      B: "S'anul·la sol en desfer la conciliació, com si no s'hagués pagat mai."
-      C: "Es queda pendent i pagable, i s'avisa el tresorer."
-      D: "Res, com ara."
-    recomanada: A
-    perque: >-
-      Ningú no paga una plaça que ja no té, i si la transferència era d'aquella persona els diners
-      no es queden sense càrrec. Anul·lar-lo sol impediria casar la transferència bona.
+      Si no, el primer dia de l'altra activitat la peça no hi és i algú es queda sense material.
     data: 2026-12-24
 noves:
   P-444:
@@ -393,19 +164,6 @@ noves:
       Només la FECDAS sap què vol rebre; A és el mínim prudent mentrestant i no envia cap dada que potser no calgui
       (RN-M06-11). Canviar el format és tocar una funció, sense dades desades.
     data: 2026-11-21
-  P-531:
-    opcions:
-      A: "Cap acció automàtica: el càrrec pagat queda pagat i el tresorer decideix la devolució amb el 05b."
-      B: "Proposta de devolució automàtica al tresorer, com una inscripció cancel·lada."
-      C: "No es torna mai si l'assignació ja era confirmada (el centre ja ho ha cobrat al club)."
-      D: "Es torna només si es cancel·la abans de la llista de lloguer enviada."
-    recomanada: B
-    perque: >-
-      És el mateix camí que la inscripció (el tresorer aprova cada devolució) i el participant no paga un lloguer que
-      no ha fet servir; mentre no hi hagi resposta, A és el més conservador i l'interruptor continua apagat.
-      Resposta provisional del propietari (06/12/2026, decisió 110): A, cap devolució automàtica.
-      Confirma: el tresorer.
-    data: 2026-11-23
   P-721:
     opcions:
       A: "Es manté: enllaços externs a OneDrive."

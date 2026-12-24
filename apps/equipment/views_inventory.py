@@ -139,7 +139,8 @@ def inventory_view(request):
                 return _done("administration:equipment_item", item.pk)
     # Les de baixa, al final.
     items = sorted(
-        EquipmentItem.objects.select_related("type"), key=lambda i: (i.status == S.RETIRED, i.code)
+        inventory.with_use(EquipmentItem.objects.select_related("type")),
+        key=lambda i: (i.status == S.RETIRED, i.code),
     )
     return render(
         request,
@@ -210,7 +211,8 @@ def _post_item(request, item, form, retire_form):
 @require_http_methods(["GET", "POST"])
 def item_view(request, item_id):
     can_edit = _see(request)
-    item = get_object_or_404(EquipmentItem.objects.select_related("type"), pk=item_id)
+    items = inventory.with_use(EquipmentItem.objects.select_related("type"))
+    item = get_object_or_404(items, pk=item_id)
     post = request.POST if request.method == "POST" else None
     if post is not None and not can_edit:
         raise Http404

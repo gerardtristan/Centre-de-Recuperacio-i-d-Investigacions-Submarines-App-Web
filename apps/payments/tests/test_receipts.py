@@ -5,9 +5,11 @@ P-85 i P-86). Proveïdor fals, sense xarxa. Només dades inventades.
 
 Fan el camí sencer de `test_processing`: l'intent, la notificació signada a l'endpoint i la cua."""
 
+import re
 import time
 
 import pytest
+from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
@@ -166,6 +168,24 @@ class TestReceiptPage:
             "Desa com a PDF",
         ):
             assert text in html, text
+
+    def test_132_the_card_the_receipt_and_the_legal_texts_have_the_same_tax_id(
+        self, attempt, account, transit
+    ):
+        notify(attempt)
+        run_queue()
+        client = personal(account)
+        apps = settings.BASE_DIR / "apps"
+        texts = {
+            "carnet": client.get(reverse("members:card")).content.decode(),
+            "rebut": receipt_page(account, attempt).content.decode(),
+            "privacitat": (apps / "core/legal_texts/privacy.txt").read_text(encoding="utf-8"),
+            "avís legal": (apps / "website/initial_pages.json").read_text(encoding="utf-8"),
+        }
+        found = {
+            name: set(re.findall(r"NIF\W{1,5}(\w{9})\b", text)) for name, text in texts.items()
+        }
+        assert found == dict.fromkeys(texts, {"G61454070"})
 
     def test_the_payment_screen_links_to_the_receipt_once_paid(self, attempt, account, transit):
         client = personal(account)

@@ -4,8 +4,9 @@ CA-M03-02, 03, 04 i 06; MT6).
 - **Del club** (`assign_club`): una peça disponible de la talla. No es pot assignar una peça en
   revisió o de baixa (CA-M03-03), ni una amb la revisió vençuda abans de l'últim dia (CA-M03-04).
   Dues assignacions vives de la mateixa peça amb dies que es toquin les rebutja la base de dades
-  (restricció d'exclusió, RN-M03-02; CA-M03-02). Cost per al club: dies × cost d'ús vigent el
-  primer dia (RN-M03-08).
+  (restricció d'exclusió, RN-M03-02; CA-M03-02). Una peça ja lliurada és fora fins al final dels
+  seus dies, també abans que comencin (`busy` i `taken`; decisió 132). Cost per al club: dies ×
+  cost d'ús vigent el primer dia (RN-M03-08).
 - **Llogat** (`assign_rented`): la tarifa vigent el primer dia al centre (actiu) per a aquell tipus;
   es copien el preu de cost i el preu per al participant (de soci o de no soci, segons el preu de la
   inscripció; sense preu de no soci, el de soci [A validar: junta, S-M03-01]; RN-M03-06).
@@ -16,8 +17,9 @@ CA-M03-02, 03, 04 i 06; MT6).
   club previstes o lliurades passen als dies nous, dins la mateixa transacció. Si la peça ja és
   ocupada, el canvi tira endavant: una de prevista es queda sense dies, surt marcada (`blocked`) i
   no es pot lliurar fins que es torna a assignar; una de lliurada conserva els dies vells, i així
-  continua a «no retornat» (RN-M03-14). El material llogat, el propi i el càrrec al participant no
-  canvien sols.
+  continua a «no retornat» (RN-M03-14). El llogat en segueix només els dies: el cost, el preu i el
+  càrrec no canvien sols, i qui desa veu quants lloguers ha de revisar amb el centre (RN-M03-06,
+  decisió 132). El propi no canvia.
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
@@ -72,10 +74,27 @@ def period_of(activity, session=None) -> DateRange:
 
 
 def busy(period):
-    """Assignacions vives de peces del club amb dies que es toquen amb `period`."""
-    return EquipmentAssignment.objects.filter(
-        item__isnull=False, status__in=EquipmentAssignment.LIVE, period__overlap=period
+    """Assignacions vives de peces del club que no són lliures a `period`: els dies es toquen o la
+    peça ja és lliurada i els seus dies encara no s'han acabat (RN-M03-02; decisió 132)."""
+    out = Q(
+        status=DELIVERED,
+        delivered_at__date__lt=period.upper,
+        period__endswith__gt=period.lower,
     )
+    return EquipmentAssignment.objects.filter(
+        out | Q(period__overlap=period),
+        item__isnull=False,
+        status__in=EquipmentAssignment.LIVE,
+    )
+
+
+def taken(row, period) -> bool:
+    """Si la peça de `row` és d'algú altre a `period` o, si `row` ja és lliurada, entre el
+    lliurament i el final de `period`."""
+    if row.status == DELIVERED:
+        given = timezone.localdate(row.delivered_at)
+        period = DateRange(min(given, period.lower), period.upper)
+    return busy(period).filter(item=row.item).exclude(pk=row.pk).exists()
 
 
 def blocked(row, today) -> str:
@@ -127,6 +146,8 @@ def _confirmed(enrolment, by, session, code=ASSIGN):
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))
     if session is not None and session.activity_id != activity.pk:
         raise ValidationError(_("Aquesta sessió no és de l'activitat."))
+    if session is not None and session.cancelled:
+        raise ValidationError(_("Aquesta sessió està cancel·lada."))
     return enrolment
 
 
@@ -163,16 +184,17 @@ def _logged(period) -> str:
 
 @transaction.atomic
 def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
-    """RN-M03-02 (ENC-095): les peces del club previstes o lliurades d'una activitat, o d'una
-    sessió, passen als dies d'ara, amb el cost recalculat. Es registra al 02
-    (`register_date_follower`), que hi crida amb l'activitat ja bloquejada. Torna els avisos de
-    quantes cal tornar a assignar i quantes de lliurades no hi han cabut."""
-    period, today, stuck, kept = period_of(activity, session), timezone.localdate(), 0, 0
+    """RN-M03-02 i 06 (ENC-095 i 105): les peces del club previstes o lliurades d'una activitat, o
+    d'una sessió, passen als dies d'ara, amb el cost recalculat; els lloguers, només els dies. Es
+    registra al 02 (`register_date_follower`), que hi crida amb l'activitat ja bloquejada. Torna
+    els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han cabut i quants
+    lloguers cal revisar."""
+    period, today, stuck, kept, rented = period_of(activity, session), timezone.localdate(), 0, 0, 0
     live = EquipmentAssignment.objects.filter(
-        activity=activity, session=session, item__isnull=False, status__in=EquipmentAssignment.LIVE
-    )
+        activity=activity, session=session, status__in=EquipmentAssignment.LIVE
+    ).exclude(origin=ORIGIN.OWN)
     # Primer les peces, per ordre, i després les assignacions: ningú més no les pot assignar.
-    for pk in sorted(set(live.values_list("item", flat=True))):
+    for pk in sorted(set(live.filter(item__isnull=False).values_list("item", flat=True))):
         lock_item(pk)
     rows = live.select_for_update(of=("self",)).select_related("item__type").order_by("pk")
     # La peça és per a qui ja la té; després, per a qui hi tenia dies; al final, per a qui l'espera.
@@ -180,7 +202,10 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
         row.activity, row.session = activity, session
         if row.period != period:
             old = {"period": _logged(row.period), "cost_cents": row.cost_cents}
-            if not busy(period).filter(item=row.item).exclude(pk=row.pk).exists():
+            if row.item is None:  # llogat: el cost, el preu i el càrrec es queden com són
+                row.period = period
+                rented += 1
+            elif not taken(row, period):
                 row.period = period
                 row.cost_cents = _club_cost(row.item.type, activity, session)
             elif row.status != DELIVERED:
@@ -206,13 +231,22 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
         notices.append(text % {"count": stuck})
     if kept:
         text = ngettext(
-            "Hi ha %(count)s peça ja lliurada que els dies nous és en una altra activitat: "
-            "conserva els dies vells. Recull-la i assigna'n una altra.",
-            "Hi ha %(count)s peces ja lliurades que els dies nous són en una altra activitat: "
-            "conserven els dies vells. Recull-les i assigna'n unes altres.",
+            "Hi ha %(count)s peça ja lliurada que els dies nous, o abans, és en una altra "
+            "activitat: conserva els dies vells. Recull-la i assigna'n una altra.",
+            "Hi ha %(count)s peces ja lliurades que els dies nous, o abans, són en una altra "
+            "activitat: conserven els dies vells. Recull-les i assigna'n unes altres.",
             kept,
         )
         notices.append(text % {"count": kept})
+    if rented:
+        text = ngettext(
+            "Cal revisar %(count)s lloguer amb el centre: té els dies nous, però el cost i el preu "
+            "no han canviat.",
+            "Cal revisar %(count)s lloguers amb el centre: tenen els dies nous, però el cost i el "
+            "preu no han canviat.",
+            rented,
+        )
+        notices.append(text % {"count": rented})
     return notices
 
 
@@ -222,6 +256,11 @@ def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssig
     item = lock_item(item.pk)
     if why := unusable(item, days_of(enrolment.activity, session)[1]):
         raise ValidationError(_("No es pot assignar: %(why)s.") % {"why": why})
+    period = period_of(enrolment.activity, session)
+    if busy(period).filter(item=item).exclude(period__overlap=period).exists():
+        raise ValidationError(
+            _("Aquesta peça ja és lliurada: no és lliure fins que s'acabin els seus dies.")
+        )
     return _create(
         enrolment, by=by, session=session, equipment_type=item.type, origin=ORIGIN.CLUB, item=item,
         cost_cents=_club_cost(item.type, enrolment.activity, session), participant_price_cents=0,
