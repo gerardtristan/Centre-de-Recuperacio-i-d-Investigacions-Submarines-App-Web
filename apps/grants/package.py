@@ -14,7 +14,9 @@ reben l'avís.
 
 `submit_package_version` (T-M09A-10b; RN-M09A-18 i 21; CA-M09A-16 i 20): la versió 1 passa la
 sol·licitud a «justificada» i en queda el paquet congelat (`submitted_package`); les següents,
-només amb un requeriment obert, que en queda respost. Si s'anul·la una despesa d'una versió
+només amb un requeriment obert, que en queda respost. En enviar-lo es torna a mirar cada despesa
+que porta: si alguna ja no hi pot anar, no s'envia i se n'ha de generar un de nou (decisió 133).
+Una despesa nova que el paquet no porta no l'atura. Si s'anul·la una despesa d'una versió
 enviada o se'n marca il·legible un document, el responsable i el tresorer en reben l'avís i cap
 paquet no canvia (CA-M09A-16 i 24).
 
@@ -226,6 +228,33 @@ def _notify(application, kind, **context) -> None:
         notices.create(account, title, text, url=url)
 
 
+class PackageOutdated(GrantError):
+    """Una despesa del paquet ja no hi pot anar: se n'ha de generar un de nou (ENC-117)."""
+
+
+def _check_current(application, package) -> None:
+    masked, allowed = _masked(application), departments(application)
+    links = {link.expense_id: link for link in _links(application)}
+    changes = []
+    for item in package.items:
+        link = links.get(item["expense"])
+        if link is None:
+            reason = _("ja no és lligada a l'ajut")
+        elif link.amount_cents != item["amount_cents"]:
+            reason = _("l'import imputat ha canviat")
+        else:
+            reason = _exclusion(link.expense, masked, allowed)
+        if reason:
+            changes.append(
+                _("Despesa núm. %(ref)s (%(reason)s).") % {"ref": item["expense"], "reason": reason}
+            )
+    if changes:
+        raise PackageOutdated(
+            _("Aquest paquet ja no és vàlid. Genera'n un de nou. Què ha canviat: %(changes)s")
+            % {"changes": " ".join(changes)}
+        )
+
+
 @transaction.atomic
 def submit_package_version(
     application, package, *, sent_on, by, requirement=None, confirmed_empty=False
@@ -247,6 +276,7 @@ def submit_package_version(
         raise RequirementNotOpen(_("Una versió nova demana un requeriment obert."))
     else:
         raise GrantError(_("Només es justifica un ajut concedit."))
+    _check_current(application, package)
     reason = _empty_reason(package.totals["included"], confirmed_empty)
     submission = PackageSubmission.objects.create(
         application=application, package=package, version=version, requirement=requirement,
