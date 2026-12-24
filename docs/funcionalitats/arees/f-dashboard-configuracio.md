@@ -39,7 +39,7 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 - **Qui:** els rols de F-01 (DB1; el permís diu «amb les xifres econòmiques»: també la Secretaria, el Responsable de material, el Departament d'Història i la Junta les veuen).
 - **On:** Dashboard → «Econòmic» (`/gestio/dashboard/economic/`).
-- **Entra i surt:** 7 indicadors, en euros amb dos decimals (un import negatiu diu «(en negatiu)»): marge de les activitats tancades del període, ingressos per departament (ajuts cobrats i altres ingressos sense activitat), despeses per departament (pagades sense activitat), ajuts concedits per departament, nombre i import de despeses sense factura, saldos de cada compte el darrer dia (un compte inactiu a zero no surt). Els imports no amaguen res.
+- **Entra i surt:** 7 indicadors, en euros amb dos decimals (un import negatiu diu «(en negatiu)»): marge de les activitats tancades del període (el congelat: els ajustos posteriors només surten a l'informe, D-23, i l'ajuda ho diu des de la #1095), ingressos per departament (ajuts cobrats i altres ingressos sense activitat), despeses per departament (pagades sense activitat, menys les que s'hi han anul·lat, des de la #1095), ajuts concedits per departament, nombre i import de despeses sense factura, saldos de cada compte el darrer dia (un compte inactiu a zero no surt). Els imports no amaguen res.
 - **Estats:** només activitats amb el tancament econòmic fet (marge congelat); sol·licituds d'ajut resoltes sense les denegades.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —

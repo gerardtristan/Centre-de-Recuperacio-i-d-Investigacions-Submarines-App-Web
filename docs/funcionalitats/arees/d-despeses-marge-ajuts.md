@@ -116,7 +116,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `expenses.expense_annulled` (amb el motiu).
 - **Estat:** funciona.
 - **Depèn de:** D-07; D-50; B (Anul·lar un moviment); D-20.
-- **Alimenta:** B (Moviments); D-44; D-10 (una despesa anul·lada deixa de comptar al marge; si s'anul·la quan el període de l'activitat ja ha acabat, es queda al marge recalculat i surt com a ajust posterior, des de la #1093).
+- **Alimenta:** B (Moviments); D-23 (es resta el dia de l'anul·lació, des de la #1095); D-44; D-10 (una despesa anul·lada deixa de comptar al marge; si s'anul·la quan el període de l'activitat ja ha acabat, es queda al marge recalculat i surt com a ajust posterior, des de la #1093).
 
 <a id="d-09"></a>
 ### D-09 · Categories de despesa i proveïdors
@@ -153,14 +153,14 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer, Administrador i President (MG6, veure i editar); Junta (MG6, veure); Responsable de cursos i sortides (MG6, només les seves activitats).
 - **On:** Activitats → Cursos i sortides → fitxa → «Marge de l'activitat» (`/gestio/marges/<id>/`). Des de la #1001 (ENC-045), també des de l'Informe per departament agrupat per activitat (D-23): és el camí de la Junta, que no pot obrir la fitxa.
-- **Entra i surt:** surt, mentre l'activitat no és tancada, el marge **previst** (ingressos de les inscripcions vives, costos previstos o reals per categoria, lloguer del centre o la seva estimació, cost de material) i, si ja és finalitzada, el **real** que es congelaria (ingressos de la tresoreria menys devolucions i retornats, comissions, repartiments, cost d'ús del material, participants). Des de la #1088 (ENC-088), tots dos compten també els reforços (al previst, els confirmats; al real, els pagats), les comissions que el banc ja ha cobrat i els altres ingressos de l'activitat (un patrocini, D-21; el lloguer cobrat al participant, apagat, C-85). Des de la #1083 (ENC-084), una activitat cancel·lada ensenya el real. Tancada: el marge congelat, la data i els «ajustos posteriors», que des de la #1089 (ENC-089) inclouen el que s'ha anul·lat després de tancar. Amb el període reobert, també la llista «Moviments tardans», els que han entrat després de la fi del període i no compten al marge recalculat. Percentatge amb un decimal i marge per participant.
+- **Entra i surt:** surt, mentre l'activitat no és tancada, el marge **previst** (ingressos de les inscripcions vives, costos previstos o reals per categoria, lloguer del centre o la seva estimació, cost de material) i, si ja és finalitzada, el **real** que es congelaria (ingressos de la tresoreria menys devolucions i retornats, comissions, repartiments, cost d'ús del material, participants). Des de la #1088 (ENC-088), tots dos compten també els reforços (al previst, els confirmats de qui continua inscrit, #1098; al real, els pagats), les comissions que el banc ja ha cobrat i els altres ingressos de l'activitat (un patrocini, D-21; el lloguer cobrat al participant, apagat, C-85). Des de la #1083 (ENC-084), una activitat cancel·lada ensenya el real. Tancada: el marge congelat, la data i els «ajustos posteriors», que des de la #1089 (ENC-089) inclouen el que s'ha anul·lat després de tancar. Amb el període reobert, també la llista «Moviments tardans», els que han entrat després de la fi del període i no compten al marge recalculat. Des de la #1095 (ENC-094), els ajustos posteriors surten també a l'informe per departament (D-23). Percentatge amb un decimal i marge per participant.
 - **Estats:** — (només lectura)
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** C (Inscripcions: preus i estats de les inscripcions vives); C (Passar llista: participants); C (Cost d'ús del material i estimació de lloguer); B (Moviments: ingressos, devolucions, retornats i comissions dels cobraments de les inscripcions); D-11; D-13; D-15 (el marge recalculat); D-16; D-08; D-21 (els ingressos de l'activitat); C-39 (els reforços); D-23 (l'enllaç).
-- **Alimenta:** D-12; D-14.
+- **Alimenta:** D-12; D-14; D-23 (els ajustos posteriors).
 
 <a id="d-11"></a>
 ### D-11 · Costos previstos d'una activitat
@@ -216,7 +216,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** `margins.activity_closed`, i el de les activitats en marcar-la tancada.
 - **Estat:** funciona.
 - **Depèn de:** D-10; D-03; C-13; C (Cancel·lacions i propostes de devolució; Material pendent; finalitzar l'activitat); D-16 (una despesa repartida sense factura el bloqueja).
-- **Alimenta:** D-15; D-16 (ja no es pot tornar a repartir); D-18; D-23; F (Dashboard: «Marge de les activitats realitzades»).
+- **Alimenta:** D-15; D-16 (el que arriba després s'hi reparteix com a ajust posterior, amb confirmació); D-18; D-23; F (Dashboard: «Marge de les activitats realitzades»).
 
 <a id="d-15"></a>
 ### D-15 · Recalcular el marge d'una activitat d'un període reobert
@@ -237,7 +237,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer i Administrador (MG3, veure i editar).
 - **On:** des de la #925 (ENC-009 c): Despeses i ajuts → Despeses → fitxa → «Reparteix entre activitats» (`/gestio/despeses/<id>/reparteix/`). El President veu la fitxa i el repartiment, però no el pot fer.
-- **Entra i surt:** primer, les activitats (obertes, amb les inscripcions tancades, en curs o fetes i, des de la #1083, ENC-084, les cancel·lades sense tancar, marcades «cancel·lada»; mai esborranys ni tancades econòmicament, tret que el seu període sigui reobert, des de la #1093, ENC-093) i el criteri: per participants (assistents o, sense llista, confirmades), a parts iguals o a mà. Després, els imports proposats, que es poden corregir (llavors queda «a mà»). Els cèntims sobrants van a les activitats amb més participants. La suma no pot passar de l'import; el que no es reparteix queda al departament. Tornar a repartir substitueix l'anterior, excepte si alguna part ja és d'una activitat tancada i el seu període no és reobert. Una despesa anul·lada no es reparteix.
+- **Entra i surt:** primer, les activitats (obertes, amb les inscripcions tancades, en curs o fetes i, des de la #1083, ENC-084, les cancel·lades sense tancar, marcades «cancel·lada»; mai esborranys ni tancades econòmicament, tret que el seu període sigui reobert, des de la #1093, ENC-093). Des de la #1097 (ENC-096), una factura que arriba tard també es pot repartir a una activitat ja tancada: surten a part, plegades, i cal marcar una casella, perquè el marge tancat no canvia i l'import surt com a ajust posterior. Un repartiment així ja no es pot canviar: s'anul·la la despesa i es registra de nou. També es tria el criteri: per participants (assistents o, sense llista, confirmades), a parts iguals o a mà. Després, els imports proposats, que es poden corregir (llavors queda «a mà»). Els cèntims sobrants van a les activitats amb més participants. La suma no pot passar de l'import; el que no es reparteix queda al departament. Tornar a repartir substitueix l'anterior, excepte si alguna part ja és d'una activitat tancada i el seu període no és reobert. Una despesa anul·lada no es reparteix.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -311,7 +311,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer i Administrador (MG4, veure i editar).
 - **On:** des de la #920 (ENC-009 b): Despeses i ajuts → Altres ingressos (`/gestio/despeses/ingressos/`; amb MG4 de consulta, només la llista). L'ingrés d'un ajut lligat a una sol·licitud es registra a la sol·licitud (D-34) i aquí no s'ofereix.
-- **Entra i surt:** tipus (patrocini, donatiu o un altre), pagador, import, compte, data de valor, departament i, si cal, centre de cost. Si qui paga és una persona, el pagador és «Anònim» (cap nom de persona). Surt un moviment «altres ingressos» a la tresoreria (sense el pagador al concepte) i la fila de l'ingrés a la llista. Des de la #1088 (ENC-088), «Activitat, si és per a una» el lliga a una activitat: compta al seu marge i la llista en diu el nom. Un ajut, mai. Una activitat ja tancada econòmicament no surt a la llista, tret que el seu període sigui reobert (#1093). Per corregir-ne un, s'anul·la el moviment (B-39) i es torna a registrar. Amb la data en un període tancat no es desa res. Des de la #975, dos clics al botó només registren un ingrés.
+- **Entra i surt:** tipus (patrocini, donatiu o un altre), pagador, import, compte, data de valor, departament i, si cal, centre de cost. Si qui paga és una persona, el pagador és «Anònim» (cap nom de persona). Surt un moviment «altres ingressos» a la tresoreria (sense el pagador al concepte) i la fila de l'ingrés a la llista. Des de la #1088 (ENC-088), «Activitat, si és per a una» el lliga a una activitat: compta al seu marge i la llista en diu el nom. Un ajut, mai. Una activitat ja tancada econòmicament no surt a la llista, tret que el seu període sigui reobert (#1093); des de la #1097 (ENC-096), es tria a part, amb una casella, i l'import surt com a ajust posterior. Per corregir-ne un, s'anul·la el moviment (B-39) i es torna a registrar. Amb la data en un període tancat no es desa res. Des de la #975, dos clics al botó només registren un ingrés.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -339,13 +339,13 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer i Administrador (MG8, veure i editar); Junta (MG8, veure).
 - **On:** des de la #929 (ENC-009 d): Despeses i ajuts → Informe per departament (`/gestio/marges/informe/`), amb la descàrrega en CSV. Les xifres surten també al dashboard (F), amb el seu permís.
-- **Entra i surt:** departament, dates i agrupació (activitat, subtipus o projecte). Surt la suma dels marges congelats de les activitats tancades dins el període, les despeses pagades sense activitat, els ajuts i els altres ingressos, i el total; des de la #1088, un ingrés lligat a una activitat ja és al seu marge i no s'hi repeteix, i un d'anul·lat resta el dia que s'anul·la; el CSV en cèntims, protegit contra fórmules. Agrupat per activitat, des de la #1001 cada nom porta al marge d'aquella activitat (D-10), només a qui té MG6. Un moviment que arriba després de tancar una activitat no hi surt: només és a la fitxa del marge (D-10).
+- **Entra i surt:** departament, dates i agrupació (activitat, subtipus o projecte). Surt la suma dels marges congelats de les activitats tancades dins el període, les despeses pagades sense activitat, els ajuts i els altres ingressos, i el total; des de la #1088, un ingrés lligat a una activitat ja és al seu marge i no s'hi repeteix, i un d'anul·lat resta el dia que s'anul·la; el CSV en cèntims, protegit contra fórmules. Agrupat per activitat, des de la #1001 cada nom porta al marge d'aquella activitat (D-10), només a qui té MG6. Des de la #1095 (ENC-094), la línia «Ajustos posteriors», a la pantalla i al CSV, compta al total el que entra dins el període per a una activitat que ja era tancada: devolucions, retorns, comissions, cobraments i ingressos, per la data de valor; una factura tardana, el dia que es reparteix (P-1252, oberta), i una anul·lació, el dia que es fa. Una despesa anul·lada es queda al període on es va pagar i es resta el dia que s'anul·la.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** D-07; D-14; D-15; D-16; D-21; D-34.
+- **Depèn de:** D-07; D-08 (les anul·lacions); D-10 (els ajustos posteriors); D-14; D-15; D-16; D-21; D-34.
 - **Alimenta:** D-10 (l'enllaç); F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament).
 
 ## Ajuts: convocatòries
@@ -769,7 +769,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Justificació d'un ajut:** des de la #901 es lliguen despeses a l'ajut des de la fitxa de la sol·licitud (D-35), i el paquet (D-36) ja no surt buit. Des de la #987, generar o enviar un paquet sense cap despesa demana confirmar-ho i queda al registre (P-1084 = A). La Junta té AJ7 només en consulta i a totes les sol·licituds: veu les despeses lligades però no en lliga cap, tampoc a les sol·licituds de què és responsable (la matriu no li dona l'abast «les que en sigui responsable» a AJ7, només a AJ4, AJ5 i AJ13).
 - **Sense pantalla:** només esborrar un cost previst (D-11). Recalcular el marge d'un període reobert (D-15) en té des de la #1089 (ENC-089). Des de les #920, #925, #929, #932 i #934 (ENC-009) en tenen els altres ingressos (D-21), el repartiment (D-16), l'informe per departament (D-23), les hores de voluntariat (D-22, que cap informe no llegeix) i, apagades, la factura manual (D-46) i la rectificativa (D-47).
 - **Factures fallides:** des de la #966 (ENC-033) es tornen a demanar cada dia, amb la facturació encesa (D-48). Mentre una continua fallida, surt a la llista de control (D-18) i no deixa esborrar la persona (D-51); des de la #1025 el tresorer la pot tancar com a «no s'emetrà», amb un motiu, també amb la facturació apagada (D-52, P-1086 = A). Abans de connectar un servei real (P-293), cal que cada petició porti una clau, perquè un segon intent no faci una altra factura ([MAN-15](../mancances.md#important)).
-- **Marge i tancament (ENC-084, ENC-088, ENC-089 i ENC-093):** una activitat cancel·lada també es tanca, amb la pèrdua (D-14), i la llista de control la demana si té diners propis (D-18). El que arriba després de tancar no canvia el marge congelat: surt com a ajust posterior a la fitxa (D-10), però encara a cap informe (D-23).
+- **Marge i tancament (ENC-084, ENC-088, ENC-089 i ENC-093):** una activitat cancel·lada també es tanca, amb la pèrdua (D-14), i la llista de control la demana si té diners propis (D-18). El que arriba després de tancar no canvia el marge congelat: surt com a ajust posterior a la fitxa (D-10) i, des de la #1095, a l'informe per departament (D-23). Des de la #1097, una factura o un ingrés tardà es pot lligar a l'activitat tancada (D-16, D-21).
 - **Ajuts, intents sense permís:** des de la #1090 queden al registre quan algú prova d'obrir una pantalla dels ajuts. Un intent rebutjat més endins, en una acció de la fitxa d'una sol·licitud, continua responent «no trobat» i no hi queda.
 - **Permisos que no fan res:** MG1 «les seves activitats» del Responsable de cursos i sortides no dona accés a res fins que hi hagi el repartiment. Des de la #977 (ENC-032) sí que en fan AJ11 (el Tresorer veu el registre dels ajuts, A-22) i el C5 de la Junta (els documents de les despeses lligades a un ajut, D-35).
 - **Cost de material d'una activitat:** no canvia sol si després canvia el material típic; des de la #1031, la fitxa de l'activitat n'avisa i el deixa recalcular ([C-15](c-activitats-llicencies-material.md#c-15), P-1072 = C). El marge agafa el que hi ha desat.

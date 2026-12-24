@@ -9,6 +9,8 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 **Funcions noves**
 - «Recalcula el marge»: quan es torna a obrir un període per corregir un error, el tresorer i l'administrador poden recalcular el marge d'una activitat des de la seva fitxa. El marge d'abans es conserva, i el que va entrar tard es veu a part (#1089, [ENC-089](../diari-de-construccio/ENC-089.md)).
 - Un patrocini o un donatiu es pot lligar a una activitat, i llavors compta al seu marge. Un ajut, mai (#1088, [ENC-088](../diari-de-construccio/ENC-088.md)).
+- Una factura o un patrocini que arriba quan el marge de l'activitat ja és tancat s'hi pot lligar igualment. Cal marcar una casella: el marge tancat no canvia i l'import surt a part, com a ajust posterior (#1097, [ENC-096](../diari-de-construccio/ENC-096.md)).
+- L'informe per departament té una línia nova, «Ajustos posteriors», amb el que entra per a una activitat que ja era tancada: una devolució, una comissió, una factura tardana o una anul·lació (#1095, [ENC-094](../diari-de-construccio/ENC-094.md)).
 
 **Millores de la interfície**
 - Quan es demana o es valida una baixa, la pantalla diu que també s'esborra la targeta guardada. I si una quota l'ha retornada el banc, el missatge diu on s'ha de decidir què se'n fa (#1090, [ENC-090](../diari-de-construccio/ENC-090.md)).
@@ -21,6 +23,8 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Si algú s'inscriu o paga mentre s'està cancel·lant una activitat, la inscripció també queda cancel·lada i el tresorer rep la proposta per tornar-li els diners (#1092, [ENC-092](../diari-de-construccio/ENC-092.md)).
 - En tancar un període, la llista de control demana tancar també les activitats cancel·lades que tenen algun diner, encara que siguin d'un mes anterior. I mentre un període és reobert, una despesa repartida a l'activitat equivocada es pot corregir (#1093, [ENC-093](../diari-de-construccio/ENC-093.md)).
 - Si algú sense permís prova d'obrir una pantalla dels ajuts, queda apuntat al registre d'activitat (#1090, [ENC-090](../diari-de-construccio/ENC-090.md)).
+- Si canvien les dates d'una activitat, el material del club que hi era assignat passa als dies nous. Si una peça ja és en una altra activitat, surt marcada i s'ha de tornar a assignar; qui canvia les dates ho veu en desar (#1096, [ENC-095](../diari-de-construccio/ENC-095.md)).
+- En cancel·lar un curs o una inscripció, les classes de reforç també es cancel·len: el que no s'ha pagat s'anul·la, i del que s'ha pagat el tresorer rep una proposta de devolució a part. Si l'alumne es dona de baixa quan ja n'ha fet alguna i no l'ha pagada, la continua devent (#1098, [ENC-097](../diari-de-construccio/ENC-097.md)).
 
 ## 23/12/2026
 
@@ -380,6 +384,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099).
 
 **Revisat fins a la PR #1094, commit `c1617fe4`** (24/12/2026).
