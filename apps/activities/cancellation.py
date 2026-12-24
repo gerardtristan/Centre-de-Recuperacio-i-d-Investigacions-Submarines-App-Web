@@ -88,16 +88,17 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     owed = owed_reinforcement(row, since)
     later = row.void_pending_since is not None  # ja era cancel·lada: s'espera un pagament
     for charge in lock_charges([row]):
+        # Amb proposta, se n'ha desfet el pagament: ho decideix el tresorer (RN-T19, P-1258).
+        proposed = RefundProposal.objects.filter(charge=charge).exists()
         if charge.status == Charge.Status.PAID:
-            if later and charge.pk in owed and not _was_paying(charge, since):
+            if later and charge.pk in owed and not proposed and not _was_paying(charge, since):
                 continue  # MAN-69: ha pagat el que encara devia
             proposals.append(propose_refund(row, charge))
         elif charge.status != Charge.Status.PENDING:
             continue
         elif deadlines.paying(charge):  # abans que `owed`: si el pagament entra, cal la proposta
             waiting = True
-        elif charge.pk not in owed and not RefundProposal.objects.filter(charge=charge).exists():
-            # amb proposta, se n'ha desfet el pagament: ho decideix el tresorer (RN-T19)
+        elif charge.pk not in owed and not proposed:
             charges.cancel(charge, reason or row.cancelled_reason, by=by)
     pending = since if waiting else None
     if row.void_pending_since != pending:
