@@ -3,9 +3,11 @@ es buida amb el concepte, a la línia i al registre d'activitat, amb el mateix t
 interruptor. El registre continua sent immutable per a tota la resta. Només dades inventades."""
 
 from datetime import date, datetime
+from importlib import import_module
 
 import pytest
 from django.db import DatabaseError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.db.models import QuerySet
 from django.urls import reverse
 from django.utils import timezone
@@ -20,6 +22,7 @@ from apps.treasury import reconciliation, retention
 from apps.treasury.models import StatementLineState
 from apps.treasury.tests.test_reconciliation import treasurer  # noqa: F401 (fixture)
 from apps.treasury.tests.test_retention_enc101 import AFTER, LAST_DAY, NAME, S, concepts, confirmed
+from conftest import CommittedDataTestCase
 
 pytestmark = pytest.mark.django_db
 GONE = audit.DESTROYED_REASON
@@ -167,3 +170,28 @@ def test_the_log_is_still_immutable_for_everything_else(excluded):
                     cursor.execute(sql)
     label = StatementLineState._meta.label_lower
     assert audit.destroy_exclusion_reasons(reconciliation.EXCLUDED, {label: [once.pk]}) == 1
+
+
+def functions():
+    """El codi del disparador del registre i si hi ha la funció de l'excepció nova."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT prosrc FROM pg_proc WHERE proname = 'core_auditentry_immutable'")
+        source = cursor.fetchone()[0]
+        cursor.execute("SELECT 1 FROM pg_proc WHERE proname = 'core_is_destroyed_exclusion'")
+        return source, cursor.fetchone() is not None
+
+
+class TestMigrationIsReversible(CommittedDataTestCase):
+    def test_undoing_0129_leaves_the_trigger_of_0119(self):
+        block = import_module(
+            "apps.core.migrations.0129_destroyed_exclusion_reasons"
+        ).EXCLUSION_BLOCK
+        now, exists = functions()
+        assert exists and now.count(block) == 1
+        leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
+        try:
+            MigrationExecutor(connection).migrate([("core", "0128_expired_concepts_and_reasons")])
+            assert functions() == (now.replace(block, ""), False)
+        finally:
+            MigrationExecutor(connection).migrate(leaves)
+        assert functions() == (now, True)
