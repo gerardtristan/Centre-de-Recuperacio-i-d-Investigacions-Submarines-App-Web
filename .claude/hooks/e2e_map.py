@@ -515,6 +515,7 @@ MAP = {
         "apps/margins/admin_urls.py",
         "templates/margins/*",
         "apps/margins/closing.py",  # ENC-084: tancar una cancel·lada
+        "templates/payments/refund_decision.html",  # ENC-104: anul·lar un reforç
         "apps/expenses/allocation_views.py",
     ),
     "test_convocatories_ajuts.py": (

@@ -17,14 +17,15 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.activities import cancellation
+from apps.activities import cancellation, reinforcement
 from apps.activities.forms import EuroField
-from apps.activities.models import RefundProposal
+from apps.activities.models import Activity, RefundProposal
 from apps.core.charges import euros
 from apps.core.models import Charge, Payment, validate_cents
 from apps.core.permissions import has_perm, permission_required
@@ -51,8 +52,14 @@ KINDS = {  # tipus de la ruta → (model, estat obert, etiqueta, el càrrec)
     "carrec": (  # P-1258: no torna diners; es casa amb la transferència bona o s'anul·la
         Charge, Charge.Status.PENDING, _("Càrrec que ja no s'ha de pagar"), lambda charge: charge,
     ),
+    "reforc": (  # P-1256: no surt a la llista; s'hi arriba des del marge de l'activitat
+        Charge, Charge.Status.PENDING, _("Càrrec de reforç sense pagar"), lambda charge: charge,
+    ),
 }  # fmt: skip
-VOID_WHY = _("El pagament s'ha desfet i allò que pagava ja és cancel·lat.")
+VOID_WHY = {
+    "carrec": _("El pagament s'ha desfet i allò que pagava ja és cancel·lat."),
+    "reforc": _("L'alumne no l'ha pagat."),
+}
 REASON_HELP = _(
     "Queda al registre d'activitat. No hi posis dades personals: el càrrec ja identifica el cas."
 )
@@ -62,6 +69,8 @@ def waiting(kind):
     """Les files de «Devolucions» d'un tipus: les que encara esperen una decisió."""
     if kind == "carrec":
         return refunds.charges_to_void()
+    if kind == "reforc":
+        return reinforcement.unpaid_charges()
     model, status, _label, _charge = KINDS[kind]
     return model.objects.filter(status=status)
 
@@ -71,7 +80,7 @@ def waiting_count(account) -> int:
     edició, 0, com la llista."""
     if not has_perm(account, refunds.REFUND, write=True):
         return 0
-    return sum(waiting(kind).count() for kind in KINDS)
+    return sum(waiting(kind).count() for kind in KINDS if kind != "reforc")
 
 
 def _failed(error) -> str:
@@ -158,7 +167,8 @@ def _row(kind, obj, names):
         "charge": charge,
         "amount": euros(obj.amount_cents),
         "payer": charge.person if names else None,
-        "reason": VOID_WHY if kind == "carrec" else obj.reason,
+        "void": kind in VOID_WHY,
+        "reason": VOID_WHY[kind] if kind in VOID_WHY else obj.reason,
     }
 
 
@@ -216,7 +226,7 @@ class DecisionForm(forms.Form):
 
 def _decide(kind, obj, *, refund: bool, reason: str, by):
     """Crida el servei del mòdul de cada tipus; tots tornen a comprovar permisos i regles."""
-    if kind == "carrec":
+    if kind in VOID_WHY:
         return refunds.void_charge(obj, reason=reason, by=by)
     if kind == "inscripcio":
         return cancellation.decide_refund(obj, approve=refund, note=reason, by=by)
@@ -232,11 +242,15 @@ def _decide(kind, obj, *, refund: bool, reason: str, by):
 @require_http_methods(["GET", "POST"])
 def refund_decision_view(request, kind, pk):
     """«Fes la devolució» o «Descarta» d'una proposta o d'una devolució pendent, o «Anul·la» d'un
-    càrrec que ja no s'ha de pagar (P-1258)."""
+    càrrec que ja no s'ha de pagar (P-1258) o d'un reforç sense pagar (P-1256)."""
     if kind not in KINDS:
         raise Http404
     obj = get_object_or_404(waiting(kind), pk=pk)
-    actions = ("anulla",) if kind == "carrec" else ("fes", "descarta")
+    actions = ("anulla",) if kind in VOID_WHY else ("fes", "descarta")
+    back = reverse("administration:payments_refunds")
+    if kind == "reforc":  # RN-M02-15: s'hi ve des del marge, i s'hi torna
+        activity = Activity.objects.get(enrolments__reinforcement_requests__charge=obj)
+        back = reverse("administration:activity_margin", args=[activity.pk])
     form = DecisionForm(request.POST or None)
     action = request.POST.get("accio")
     if action in REASON_LABELS:  # abans de validar: el resum d'errors diu el motiu enviat
@@ -256,7 +270,7 @@ def refund_decision_view(request, kind, pk):
             elif action == "anulla":
                 done = gettext("Càrrec anul·lat. No s'ha tornat cap diner.")
             messages.success(request, done)
-            return redirect("administration:payments_refunds")
+            return redirect(back)
     row = _row(kind, obj, has_perm(request.user, NAMES))
-    context = {"row": row, "form": form, "labels": REASON_LABELS}
+    context = {"row": row, "form": form, "labels": REASON_LABELS, "back": back}
     return render(request, "payments/refund_decision.html", context)

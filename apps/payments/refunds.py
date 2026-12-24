@@ -175,9 +175,10 @@ def charges_to_void():
 
 
 def void_charge(charge: Charge, *, reason: str, by) -> Charge:
-    """P-1258 (A; decisió 132): el tresorer (B5) anul·la, amb motiu i registre, un càrrec pendent
-    que ningú no ha de pagar. Mai un de pagat o en una remesa, ni si un pagament en curs,
-    «a revisar» o una transferència per confirmar potser ja l'ha cobrat."""
+    """P-1258 i P-1256 (A; decisió 132): el tresorer (B5) anul·la, amb motiu i registre, un càrrec
+    pendent que ningú no ha de pagar o el d'un reforç que l'alumne no paga (quins, ho diu
+    `refund_views.waiting`). Mai un de pagat o en una remesa, ni si un pagament en curs, «a revisar»
+    o una transferència per confirmar potser ja l'ha cobrat."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
     reconciliation.refresh()  # abans de bloquejar el càrrec, com `attempts.uncollectable`

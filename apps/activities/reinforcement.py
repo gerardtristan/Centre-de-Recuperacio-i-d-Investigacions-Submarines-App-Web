@@ -267,11 +267,13 @@ def to_decide_count(account) -> int:
     return courses_to_decide(account).count()
 
 
-def unpaid_charges(activity):
-    """Càrrecs de reforç de l'activitat que encara no s'han pagat (RN-M02-22), sense els que ja no
-    es paguen (P-1258)."""
+def unpaid_charges(activity=None):
+    """Càrrecs de reforç de l'activitat (o de totes) que encara no s'han pagat (RN-M02-22), sense
+    els que ja no es paguen (P-1258). El tresorer els pot anul·lar (P-1256)."""
     requests = ReinforcementRequest.objects.filter(
-        enrolment__activity=activity, status=R.CONFIRMED, charge__status=Charge.Status.PENDING
+        status=R.CONFIRMED, charge__status=Charge.Status.PENDING
     )
+    if activity is not None:
+        requests = requests.filter(enrolment__activity=activity)
     ids = set(requests.values_list("charge_id", flat=True))
     return Charge.objects.filter(pk__in=ids - unpayable(ids)).order_by("pk")
