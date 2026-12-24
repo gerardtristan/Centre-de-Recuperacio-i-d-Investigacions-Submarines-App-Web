@@ -1420,6 +1420,11 @@ MAP = {
         "templates/payments/event_review.html",
         "templates/payments/payments.html",
     ),
+    "test_revisio_tancada_enc112.py": (
+        "apps/payments/reviews.py",
+        "templates/core/home.html",
+        "templates/payments/review_close.html",
+    ),
     # ENC-071 (P-302): els dies i el text de l'avís previ del cobrament amb la targeta guardada.
     "test_avis_previ_targeta_enc071.py": (
         "apps/payments/checkout.py",
