@@ -103,6 +103,8 @@ def _complete(request: RefundRequest, by) -> RefundRequest:
     )
     if request.status == Status.DONE:
         return request
+    if request.status == Status.DISCARDED:  # l'han descartada mentre es tornava a provar (P-250)
+        raise RefundRejected(_("Aquesta devolució està descartada: fes-ne una de nova."))
     payment = request.payment
     treasury.record_refund(
         payment, request.amount_cents, reason=request.reason, by=by, refund_id=request.key
@@ -202,13 +204,29 @@ def refundable(charge: Charge) -> int:
     return sum(p.amount_cents - _refunded(p, done_only=True) for p in payments)
 
 
-def proposal_key(proposal) -> UUID:
-    """La clau d'una proposta del 02 o del 06; una de nova si la devolució es va descartar
-    (P-250), perquè es pugui tornar a fer."""
-    if RefundRequest.objects.filter(key=proposal.refund_key, status=Status.DISCARDED).exists():
+def refund_proposal(proposal, charge: Charge, *, reason: str, by) -> RefundRequest:
+    """Fa la devolució d'una proposta del 02 o del 06 amb la seva clau. Si ja es va començar, la
+    continua; si es va descartar (P-250), en fa una de nova. Si després de la proposta se n'ha
+    tornat una part, només torna la resta, i la proposta en guarda l'import."""
+    if not has_perm(by, REFUND, write=True):
+        raise Http404
+    request = RefundRequest.objects.filter(key=proposal.refund_key).first()
+    if request is not None and request.status != Status.DISCARDED:
+        return refund(request.payment, request.amount_cents, reason=reason, key=request.key, by=by)
+    charge.refresh_from_db(fields=["status"])
+    payments = charges.active_payments(charge)
+    if charge.status != Charge.Status.PAID or len(payments) != 1:
+        raise RefundRejected(
+            _(
+                "El pagament d'aquest càrrec ja s'ha tornat o s'ha desfet: no hi ha res per "
+                "tornar. Descarta la proposta."
+            )
+        )
+    if request is not None:
         proposal.refund_key = uuid4()
-        proposal.save(update_fields=["refund_key"])
-    return proposal.refund_key
+    proposal.amount_cents = min(proposal.amount_cents, refundable(charge))
+    proposal.save(update_fields=["refund_key", "amount_cents"])
+    return refund(payments[0], proposal.amount_cents, reason=reason, key=proposal.refund_key, by=by)
 
 
 def _channel(payment: Payment) -> str:

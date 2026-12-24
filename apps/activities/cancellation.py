@@ -242,21 +242,7 @@ def decide_refund(proposal, *, approve: bool, note: str, by) -> RefundProposal:
         raise ValidationError(_("Aquesta proposta de devolució ja està decidida."))
     request = None
     if approve:
-        payments = charges.active_payments(proposal.charge)
-        if len(payments) != 1:  # p. ex., se n'ha desfet la conciliació després de cancel·lar (045)
-            raise ValidationError(
-                _(
-                    "El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: "
-                    "descarta la proposta."
-                )
-            )
-        request = refunds.refund(
-            payments[0],
-            proposal.amount_cents,
-            reason=note,
-            key=refunds.proposal_key(proposal),
-            by=by,
-        )
+        request = refunds.refund_proposal(proposal, proposal.charge, reason=note, by=by)
     with transaction.atomic():
         locked = RefundProposal.objects.select_for_update().get(pk=proposal.pk)
         if locked.status != RefundProposal.Status.PROPOSED:
