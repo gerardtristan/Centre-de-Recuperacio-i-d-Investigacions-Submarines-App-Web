@@ -10,7 +10,7 @@ class EquipmentConfig(AppConfig):
         from django.db.models.signals import post_save, pre_save
 
         from apps.activities import extensions
-        from apps.core import events
+        from apps.core import charges, events
 
         from . import (
             assignments,
@@ -26,6 +26,7 @@ class EquipmentConfig(AppConfig):
 
         # P-531 B (RN-M03-20): un lloguer que es paga quan ja és cancel·lat.
         events.subscribe(events.CHARGE_PAID, rental_charges.on_charge_paid)
+        charges.register_unpayable_check(rental_charges.unpayable)  # P-1258
 
         # RN-M02-43 i RN-M03-25: el 02 copia aquest cost a l'activitat que es crea.
         extensions.register_material_cost_calculator(costs.standard_material_cost)

@@ -53,14 +53,18 @@ def lock_charges(enrolments) -> list[Charge]:
     return list(Charge.objects.select_for_update().filter(pk__in=ids - {None}).order_by("pk"))
 
 
-def owes_reinforcement(enrolment, since) -> bool:
-    """P-1253 (A; decisió 132): el reforç que el participant ja havia començat quan es va cancel·lar
-    la inscripció (`since`) es continua devent, si l'activitat no és cancel·lada.
-    shortcut: les sessions no diuen de quina proposta són; amb dues, compten juntes."""
-    return (
-        enrolment.activity.status != Activity.Status.CANCELLED
-        and enrolment.reinforcement_sessions.filter(cancelled=False, starts_at__lte=since).exists()
-    )
+def owed_reinforcement(enrolment, since) -> set[int]:
+    """P-1253 (A; decisió 132): els càrrecs dels reforços que el participant ja havia començat quan
+    es va cancel·lar la inscripció (`since`), que es continuen devent, proposta per proposta. Cap,
+    si l'activitat és cancel·lada. Una classe d'abans, que no diu de quina proposta és (ENC-110),
+    compta per a totes."""
+    if enrolment.activity.status == Activity.Status.CANCELLED:
+        return set()
+    given = enrolment.reinforcement_sessions.filter(cancelled=False, starts_at__lte=since)
+    started = enrolment.reinforcement_requests.filter(charge__isnull=False)
+    if not given.filter(reinforcement_request=None).exists():
+        started = started.filter(sessions__in=given)
+    return set(started.values_list("charge_id", flat=True))
 
 
 def unpayable(charge_ids) -> set[int]:
@@ -75,7 +79,7 @@ def unpayable(charge_ids) -> set[int]:
     proposed = dict(proposals.values_list("charge_id", "created_at")) if extra else {}
     for charge_id, enrolment in extra.items():
         since = enrolment.void_pending_since or proposed.get(charge_id)
-        if since is not None and not owes_reinforcement(enrolment, since):
+        if since is not None and charge_id not in owed_reinforcement(enrolment, since):
             found.add(charge_id)
     return found
 

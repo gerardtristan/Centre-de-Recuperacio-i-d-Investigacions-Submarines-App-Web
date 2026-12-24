@@ -1,7 +1,9 @@
 """ENC-106 (P-531 B, decisió 132; RN-M03-20): en cancel·lar un lloguer ja pagat, en surt una
-proposta de devolució per al tresorer, una sola per càrrec. Cap diner no torna sense ell. Amb
-l'interruptor del lloguer encès només a la prova. Només dades inventades."""
+proposta de devolució per al tresorer, una sola per càrrec. Cap diner no torna sense ell. I el
+càrrec que queda pendent no el pot pagar ningú (P-1258 A; RN-T19). Amb l'interruptor del lloguer
+encès només a la prova. Només dades inventades."""
 
+import html
 import threading
 import time
 from unittest import mock
@@ -17,16 +19,19 @@ from apps.activities.tests.helpers import a_personal_account, an_open_course, an
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.activities.tests.test_cancellation import enrol, provider  # noqa: F401 (autouse)
 from apps.activities.tests.test_cancellation import pay as pay_enrolment
+from apps.activities.tests.test_carrec_desfet_enc103 import WHY, match
 from apps.activities.tests.test_reforc_cancellat_enc097 import account_of, pay
 from apps.core import charges, events
 from apps.core.models import Charge, Event, Payment, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import assignments, handover, rental_charges
+from apps.equipment import assignments, handover, rental_charges, tasks
 from apps.equipment.models import CentreRate, DiveCentre, EquipmentAssignment
-from apps.payments import checkout, refunds
+from apps.payments import attempts, checkout, refunds, reviews
 from apps.payments.models import PaymentAttempt, RefundRequest
 from apps.payments.tests.test_processing import notify, run_queue
 from apps.payments.tests.test_refund_screens import LIST, decision_url
+from apps.payments.tests.test_under_review_enc102 import METHODS, review
+from apps.treasury import reconciliation
 from apps.treasury.tests.test_views import client_for
 from conftest import CommittedDataTestCase, run_together
 
@@ -88,6 +93,25 @@ def state(row):
 
 def proposals():
     return list(RefundProposal.objects.values_list("charge", "amount_cents", "status"))
+
+
+def redeliver(charge):
+    for event in Event.objects.filter(name=events.CHARGE_PAID, payload__charge=charge.pk):
+        rental_charges.on_charge_paid(event)
+
+
+def queue():
+    """La tasca de cada 10 minuts."""
+    assert ("equipment.retry_rental_voids", "") in tasks.app.periodic_registry.periodic_tasks
+    tasks.retry_rental_voids.func(timestamp=0)
+
+
+def nobody_pays(charge):
+    for method in METHODS:
+        with pytest.raises(attempts.ChargeNotPayable) as error:
+            checkout.start_payment(charge, method, account_of(charge))
+        assert type(error.value) is attempts.ChargeNotPayable
+    return True
 
 
 @pytest.mark.parametrize("cancel", WAYS)
@@ -164,21 +188,101 @@ def test_what_was_not_released_leaves_no_proposal(paid, manager, keeper, treasur
 
 
 @pytest.mark.parametrize(
-    ("result", "status", "expected"), [("paid", C.PAID, 1), ("expired", C.PENDING, 0)]
+    ("result", "status", "expected"), [("paid", C.PAID, 1), ("expired", C.CANCELLED, 0)]
 )
 def test_a_rental_being_paid_when_it_is_cancelled(
     rent, manager, keeper, result, status, expected  # noqa: F811
 ):  # fmt: skip
     checkout.start_payment(rent.charge, PaymentAttempt.Method.BIZUM, account_of(rent.charge))
     by_hand(rent, manager, keeper)
+    queue()  # encara es paga: s'espera
     assert state(rent) == (A.CANCELLED, C.PENDING) and proposals() == []
 
     notify(PaymentAttempt.objects.get(charge=rent.charge), status=result, event_id="ev-lloguer")
     run_queue()
     for event in Event.objects.filter(name=events.CHARGE_PAID, payload__charge=rent.charge_id):
         events.deliver(event.pk)
+    queue()
     assert state(rent) == (A.CANCELLED, status)
     assert proposals() == [(rent.charge_id, 3000, P.PROPOSED)] * expected
+
+
+# --- El càrrec que queda pendent (P-1258 A) -------------------------------------------------------
+
+
+@pytest.fixture(params=[by_hand, enrolment_cancelled])
+def not_charged(request, rent, manager, keeper, treasurer):  # noqa: F811
+    """Cancel·lat amb el pagament «a revisar», i el tresorer comprova que no es va cobrar."""
+    attempt = review(rent.charge)
+    request.param(rent, manager, keeper)
+    queue()  # encara no se sap: s'espera
+    assert not refunds.charges_to_void().exists()
+    reviews.close(attempt, outcome="failed", note="No consta cobrat.", by=treasurer)
+    assert state(rent) == (A.CANCELLED, C.PENDING)
+    return rent
+
+
+def test_a_rental_that_was_not_charged_is_not_paid_and_is_voided(not_charged):
+    assert nobody_pays(not_charged.charge) and proposals() == []
+    queue()
+    assert state(not_charged) == (A.CANCELLED, C.CANCELLED) and proposals() == []
+
+
+def test_the_treasurer_does_not_have_to_wait_for_it(not_charged, treasurer):
+    client, url = client_for(treasurer), decision_url("carrec", not_charged.charge)
+    page = main_of(html.unescape(client.get(LIST).content.decode()))
+    assert "1 càrrec que ja no s'ha de pagar" in page and "Lloguer de material: Jaquet" in page
+    assert client.post(url, {"accio": "anulla", "reason": "No ha arribat."}).status_code == 302
+    assert state(not_charged) == (A.CANCELLED, C.CANCELLED)
+
+
+@pytest.fixture
+def undone(rent, manager, keeper, treasurer):  # noqa: F811
+    """Pagat amb una transferència mal casada, cancel·lat, i la conciliació desfeta després."""
+    done = match(rent.charge, treasurer)
+    by_hand(rent, manager, keeper)
+    reconciliation.undo(done, reason=WHY, by=treasurer)
+    return rent
+
+
+def test_once_undone_only_the_treasurer_decides(undone, treasurer):
+    queue()
+    redeliver(undone.charge)  # l'avís del pagament desfet, repetit o tard
+    assert state(undone) == (A.CANCELLED, C.PENDING) and nobody_pays(undone.charge)
+    assert list(refunds.charges_to_void()) == [undone.charge]
+    refunds.void_charge(undone.charge, reason="No ha arribat.", by=treasurer)
+    assert state(undone) == (A.CANCELLED, C.CANCELLED)
+
+
+@pytest.mark.parametrize("discarded", [True, False])
+def test_the_right_transfer_leaves_one_proposal(undone, treasurer, discarded):
+    if discarded:
+        cancellation.decide_refund(
+            RefundProposal.objects.get(), approve=False, note="Desfet.", by=treasurer
+        )
+    match(undone.charge, treasurer)
+    redeliver(undone.charge)
+    assert state(undone) == (A.CANCELLED, C.PAID)
+    assert proposals() == [(undone.charge_id, 3000, P.PROPOSED)]
+    cancellation.decide_refund(
+        RefundProposal.objects.get(), approve=True, note="Cancel·lat.", by=treasurer
+    )
+    redeliver(undone.charge)
+    assert RefundRequest.objects.filter(payment__charge=undone.charge, status="done").count() == 1
+    assert state(undone) == (A.CANCELLED, C.CANCELLED)
+
+
+def test_a_charge_that_also_pays_a_rental_in_use_is_still_owed(rent, keeper):  # noqa: F811
+    """Avui cada lloguer té el seu càrrec; si mai en comparteixen un, mana el que es fa servir."""
+    in_use = EquipmentAssignment.objects.get(pk=rent.pk)
+    in_use.pk = None
+    in_use.save(force_insert=True)
+    handover.cancel(rent, by=keeper, reason=WIND)
+    queue()
+    assert state(rent) == (A.CANCELLED, C.PENDING) and not charges.unpayable([rent.charge_id])
+    pay(rent.charge)
+    redeliver(rent.charge)
+    assert proposals() == []
 
 
 def test_paying_a_rental_in_use_proposes_nothing(paid):
