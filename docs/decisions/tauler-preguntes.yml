@@ -360,6 +360,17 @@ opcions:
       Deixa que una persona ho decideixi i ho deixa escrit, i no perdona cap deute sol. Si l'alumne
       acaba pagant més tard, és millor cobrar-ho que anul·lar-ho automàticament.
     data: 2026-12-24
+  P-1257:
+    opcions:
+      A: "Compta «en ús» fins que es retorna, i no s'ofereix a ningú abans que s'acabin els seus dies."
+      B: "Només es corregeix el número de l'estoc; encara es pot reservar per als dies d'entremig."
+      C: "En desar les dates noves, un avís demana recollir les peces ja lliurades."
+      D: "Res, com ara: compta com a disponible fins al primer dia nou."
+    recomanada: A
+    perque: >-
+      Una peça que ja té algú no es pot deixar a ningú altre. Així l'estoc diu la veritat i ningú
+      no compta amb material que no és al club.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
