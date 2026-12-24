@@ -181,6 +181,28 @@ def test_nor_does_the_email_of_the_saved_card(own, treasurer):
     assert mail.template == "torna-a-pagar" and "un import diferent" in mail.body_text
 
 
+@pytest.mark.parametrize("who", ["member", "guest"])
+def test_nor_does_the_payment_screen(who, request, treasurer):
+    is_member = who == "member"
+    payable = request.getfixturevalue("own" if is_member else "link")
+    payable = payable if is_member else payable.charge
+    close(other_amount(payable), treasurer)
+    client = request.getfixturevalue(who)  # el convidat, amb l'enllaç nou que ha rebut
+    args = ("payments:charge", None, [payable.pk]) if is_member else ("payments:guest_charge",)
+    page = main(client, reverse(*args))
+    assert "un import diferent del que tocava" in page and "Paga amb targeta" in page
+    assert "no s'ha cobrat" not in page
+
+
+def test_the_treasurer_reads_what_follows_only_while_it_is_due(own, treasurer):
+    attempt, client = other_amount(own), client_for(treasurer)
+    follows = "el càrrec continua pendent per l'import sencer"
+    assert follows in closing(client, attempt)[0]
+    charges.record_payment(own, method="card", origin="provider", by=SYSTEM)
+    page, _url = closing(client, attempt)
+    assert "torna o apunta aquests diners" in page and follows not in page
+
+
 # --- P-1266 (A): un pagament a mà amb una transferència anunciada ---------------------------------
 
 

@@ -146,8 +146,13 @@ def payments_view(request):
             can_manual
             and can_record_manual_payment(request.user, charge, permissions=perms)
             and (with_fees or getattr(charge, "annual_fee", None) is None)
-            # Un intent que potser ja cobra el càrrec ho bloquejaria la guarda de la ruta.
-            and (attempt is None or attempt.status not in MAY_BE_CHARGED)
+            # Un intent que potser ja cobra el càrrec ho bloquejaria la guarda de la ruta; una
+            # transferència només anunciada, no (P-1266; `attempts.waiting_transfers`).
+            and (
+                attempt is None
+                or attempt.status not in MAY_BE_CHARGED
+                or (attempt.status, attempt.method) == (S.IN_PROGRESS, "transfer")
+            )
         )
 
     for row in charge_reviews:

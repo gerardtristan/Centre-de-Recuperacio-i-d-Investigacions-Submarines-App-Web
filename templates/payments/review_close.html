@@ -49,7 +49,7 @@
       <div class="avis avis-avis" role="status"><strong><span aria-hidden="true">◷</span> {% translate "Abans de marcar-lo com a fallit, torna o apunta aquests diners" %}</strong>{% translate "S'ha cobrat un import diferent del que tocava, i no es pot marcar com a pagat." %}
         <p>{% translate "Per tornar-los: fes la devolució des del tauler del proveïdor de pagaments." %}</p>
         <p>{% translate "Si el club se'ls queda: apunta'ls a «Altres ingressos», amb el tipus «Un altre»." %}{% if can_add_income %} <a href="{% url 'administration:other_income' %}">{% translate "Ves a «Altres ingressos»" %}</a>{% endif %}</p>
-        <p>{% translate "Escriu a la nota què n'has fet. En marcar-lo com a fallit, el càrrec continua pendent per l'import sencer i qui paga rep l'avís que ja pot tornar a pagar." %}</p></div>
+        <p>{% translate "Escriu a la nota què n'has fet." %}{% if attempt.charge.status == "pending" %} {% translate "En marcar-lo com a fallit, el càrrec continua pendent per l'import sencer i qui paga rep l'avís que ja pot tornar a pagar." %}{% endif %}</p></div>
       {% else %}
       <p>{% translate "Comprova l'ordre al proveïdor i marca què ha passat. «Marca com a pagat» registra el pagament del càrrec, el rebut i l'ingrés; «Marca com a fallit» no mou cap diner. Si el proveïdor l'ha cobrat però el càrrec ja estava pagat, marca'l com a fallit i fes-ne la devolució." %}</p>
       {% endif %}

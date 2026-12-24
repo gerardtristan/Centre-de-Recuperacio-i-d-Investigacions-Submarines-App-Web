@@ -83,6 +83,11 @@ def test_another_amount_and_an_announced_transfer(page, live_server, builder, te
     expect(main).to_contain_text("paga el suplement")
     review("5-inici-ja-es-pot-pagar")
 
+    page.goto(pay)
+    expect(main).to_contain_text("va arribar amb un import diferent del que tocava")
+    expect(main).not_to_contain_text("no s'ha cobrat")
+    review("8-pagament-ja-es-pot-pagar")
+
     # El soci anuncia una transferència i acaba pagant en efectiu.
     waiting = attempts.create_attempt(charge, "transfer")
     attempts.transition(waiting, PaymentAttempt.Status.IN_PROGRESS, by=audit.system("proves"))

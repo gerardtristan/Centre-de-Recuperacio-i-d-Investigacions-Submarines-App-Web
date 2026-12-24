@@ -23,6 +23,8 @@
   {% elif state == "in_progress" %}
     <div class="avis avis-avis"><strong><span aria-hidden="true">◷</span> {% translate "Estem confirmant el pagament" %}</strong>{% translate "Esperem que el proveïdor de pagaments ens ho confirmi. Aquesta pàgina s'actualitza sola." %} {% if resumable %}{% translate "Si has sortit de la pàgina de pagament sense acabar, pots continuar: és el mateix pagament i no es cobra dues vegades." %}{% else %}{% translate "Mentrestant no en pots començar cap altre: si has sortit de la pàgina de pagament sense acabar, podràs tornar-ho a provar quan el proveïdor ens digui que no s'ha completat." %}{% endif %}</div>
     {% if resumable %}<form method="post" action="{{ urls.pay_card }}" class="accions">{% csrf_token %}<button id="continua-pagament" class="boto" type="submit">{% translate "Continua el pagament" %}</button></form>{% endif %}
+  {% elif state == "failed" and status.attempt.review_code == "amount" %}{# MAN-64: s'havia cobrat un altre import i el tresorer ja ho ha tancat #}
+    <div class="avis avis-avis"><strong><span aria-hidden="true">◷</span> {% translate "Ja pots tornar a pagar" %}</strong>{% translate "El pagament va arribar amb un import diferent del que tocava. El tresorer ja l'ha revisat: pots pagar l'import correcte." %}</div>
   {% elif state == "failed" %}
     <div class="avis avis-error"><strong><span aria-hidden="true">✕</span> {% translate "No s'ha completat" %}</strong>{% translate "L'últim intent de pagament no s'ha completat i no s'ha cobrat res. Pots tornar-ho a provar." %}</div>
   {% elif state == "pending" %}
