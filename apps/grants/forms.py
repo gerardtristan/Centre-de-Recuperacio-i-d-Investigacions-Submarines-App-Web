@@ -8,6 +8,7 @@ from apps.activities.forms import EuroField, date_field
 from apps.core.charges import euros
 from apps.core.models import Department, Person
 from apps.expenses.models import Expense
+from apps.expenses.views import not_future
 from apps.treasury.models import CostCentre
 from apps.treasury.services import manual_payment_accounts
 
@@ -228,7 +229,7 @@ class IncomeForm(forms.Form):
     account = forms.ModelChoiceField(
         label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
     )
-    value_date = date_field(_("Data de valor"))
+    value_date = date_field(_("Data de valor"), validators=[not_future])
     department = forms.ModelChoiceField(  # L-M09-05
         label=_("Departament"),
         queryset=Department.objects.filter(active=True).order_by("name"),

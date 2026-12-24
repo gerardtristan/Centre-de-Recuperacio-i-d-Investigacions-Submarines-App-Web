@@ -360,9 +360,14 @@ def application_new_view(request, pk):
 
 
 def _post_application(request, application):
-    """Les accions de la fitxa. Els serveis comproven el permís (AJ4 sobre la sol·licitud) i
-    responen «no trobat» sense."""
+    """Les accions de la fitxa. Sense el permís sobre la sol·licitud, «no trobat», i l'intent queda
+    al registre (CA-M09A-13; ENC-098); els serveis el tornen a comprovar."""
     action = request.POST.get("action")
+    if action in ("ready", "add_document"):
+        _require(request, services.PREPARE, application, write=True)
+    elif action in ("prepare", "close", "submit"):
+        code = services.PERMISSION_FROM.get(application.status, services.PREPARE)
+        _require(request, code, application, write=True)
     if action == "ready":
         document = get_object_or_404(
             ApplicationDocument, pk=request.POST.get("document") or None, application=application
@@ -433,7 +438,7 @@ def _post_after_submission(request, application, action):
     if action not in AFTER_SUBMISSION:
         raise Http404
     by = request.user
-    services.require(by, AFTER_SUBMISSION[action], application)
+    _require(request, AFTER_SUBMISSION[action], application, write=True)
     data = request.POST
     if action == "finish":
         services.transition(application, S.CLOSED, by=by, **_cleaned(ReasonForm(data)))

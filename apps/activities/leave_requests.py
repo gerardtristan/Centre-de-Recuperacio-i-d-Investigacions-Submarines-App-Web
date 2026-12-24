@@ -43,7 +43,8 @@ def _rows(rows):
 def pending(*, by):
     """Les que s'han de respondre, la més antiga primer."""
     permissions.require(by, permissions.LEAVE_REQUESTS, write=False)
-    return _rows(_open()).order_by("created_at", "pk")
+    rows = _rows(_open()).prefetch_related("enrolment__reinforcement_requests__charge")
+    return rows.order_by("created_at", "pk")
 
 
 def closed(*, by):

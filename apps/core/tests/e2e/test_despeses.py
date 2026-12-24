@@ -264,23 +264,88 @@ def test_the_treasurer_allocates_an_expense(page, live_server, transactional_db,
     ]
 
 
+def test_a_late_invoice_goes_to_a_closed_activity(page, live_server, transactional_db, review):
+    """ENC-096 (L-M09-02): una factura i un patrocini que arriben tard, a una sortida ja tancada,
+    amb l'avís i la casella; el marge congelat no canvia. Dades inventades."""
+    from apps.expenses import services
+    from apps.expenses.models import ExpenseAllocation, OtherIncome
+    from apps.expenses.tests.test_allocation import outing
+    from apps.expenses.tests.test_expenses import data
+    from apps.margins import closing
+
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing(manager, 2, present=2)
+    closed = outing(manager, 3, present=3)
+    closing.close_activity(closed, by=treasurer)
+    supplier = Supplier.objects.create(name="Nàutica Inventada SL")
+    expense = services.record_expense(by=treasurer, **data(supplier, amount_cents=30000))
+    login_admin(page, live_server.url, treasurer.login)
+    label = f"{closed.title} ({closed.starts_on:%d/%m/%Y}, tancada)"
+    warning = page.get_by_text("El marge tancat no canvia: l'import sortirà com a ajust posterior.")
+
+    page.goto(f"{live_server.url}{reverse('administration:expense_allocate', args=[expense.pk])}")
+    page.get_by_text("La factura és d'una activitat ja tancada").click()
+    page.get_by_label(label).check()
+    page.get_by_label("A parts iguals").check()
+    review("factura-tardana-activitat")
+    page.get_by_role("button", name="Proposa els imports").click()
+    expect(warning).to_be_visible()
+    review("factura-tardana-imports")
+    page.get_by_role("button", name="Desa el repartiment").click()
+    expect(page.get_by_role("alert")).to_contain_text("Marca la casella per confirmar")
+    review("factura-tardana-sense-casella")
+    assert not ExpenseAllocation.objects.exists()
+    page.get_by_label("Ho he comprovat").check()
+    page.get_by_role("button", name="Desa el repartiment").click()
+    expect(page.get_by_text("Repartiment desat.")).to_be_visible()
+
+    page.goto(f"{live_server.url}{reverse('administration:other_income')}")
+    page.get_by_label("Tipus").select_option(label="Patrocini")
+    page.get_by_label("Qui el paga").fill("Empresa Inventada")
+    page.get_by_label("Import (€)").fill("50,00")
+    page.get_by_label("Compte on entra").select_option(label="Banc principal")
+    page.get_by_label("Departament").select_option(label="General")
+    page.get_by_text("L'ingrés és d'una activitat ja tancada").click()
+    page.get_by_label("Activitat ja tancada", exact=True).select_option(label=label)
+    expect(warning).to_be_visible()
+    page.get_by_label("Ho he comprovat").check()
+    review("ingres-tarda")
+    page.get_by_role("button", name="Registra l'ingrés").click()
+    expect(page.get_by_text("Ingrés registrat")).to_be_visible()
+    assert OtherIncome.objects.get().activity == closed
+
+    page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[closed.pk])}")
+    adjustments = page.locator("dl > div", has_text="Ajustos posteriors")
+    expect(adjustments).to_contain_text("-250,00")
+    review("marge-amb-ajust")
+
+
 def test_the_treasurer_reads_the_department_report(page, live_server, transactional_db, review):
-    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Dades
-    inventades."""
+    """ENC-009 (d), D-23: l'informe per departament amb un patrocini i el botó del CSV. Amb un
+    ajust posterior d'una sortida tancada al setembre (ENC-094). Dades inventades."""
+    from apps.activities.models import Activity
+    from apps.activities.tests.helpers import an_outing
     from apps.core.models import Department
     from apps.expenses import income
+    from apps.margins.tests.test_reports_frozen import frozen
     from apps.treasury.models import TreasuryAccount
 
     treasurer = make_admin("tresorer.prova", "treasurer")
-    income.record_other_income(
-        kind="sponsorship",
-        payer="Empresa Inventada",
-        amount_cents=5000,
-        account=TreasuryAccount.objects.get(name="Banc principal"),
-        value_date=datetime.date(2026, 10, 21),
-        department=Department.objects.get(name="General"),
-        by=treasurer,
-    )
+    outing = an_outing(make_admin("cursos.prova", "courses_manager"), title="Sortida inventada")
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.CLOSED)
+    frozen(outing, 12000, treasurer, day=datetime.date(2026, 9, 20))
+    for amount, activity in ((5000, None), (3000, outing)):
+        income.record_other_income(
+            kind="sponsorship",
+            payer="Empresa Inventada",
+            amount_cents=amount,
+            account=TreasuryAccount.objects.get(name="Banc principal"),
+            value_date=datetime.date(2026, 10, 21),
+            department=Department.objects.get(name="General"),
+            by=treasurer,
+            activity=activity,
+        )
     login_admin(page, live_server.url, treasurer.login)
 
     page.goto(f"{live_server.url}{reverse('administration:margin_report')}")
@@ -288,7 +353,9 @@ def test_the_treasurer_reads_the_department_report(page, live_server, transactio
     page.get_by_label("Des del").fill("2026-10-01")
     page.get_by_label("Fins al").fill("2026-10-31")
     page.get_by_role("button", name="Mostra l'informe").click()
-    expect(page.get_by_role("table", name="General: marges i totals")).to_contain_text("50,00")
+    table = page.get_by_role("table", name="General: marges i totals")
+    expect(table.get_by_role("row", name="Ajustos posteriors")).to_contain_text("30,00")
+    expect(table.get_by_role("row", name="Total del departament")).to_contain_text("80,00")
     review("informe-departament")
     with page.expect_download() as download:
         page.get_by_role("link", name="Descarrega el CSV").click()

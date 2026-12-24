@@ -321,6 +321,7 @@ def _edit_schedule(request, activity):
     i les regles)."""
     who, post = {"by": request.user, "request": request}, request.POST
     session_form = block_form = None
+    notices = ()
     try:
         if "sessio_nova" in post:
             session_form = SessionForm(post)
@@ -337,6 +338,7 @@ def _edit_schedule(request, activity):
             with transaction.atomic():  # o tot o res: els requisits dels instructors poden fallar
                 sessions.update_session(session, **data, **who)
                 sessions.set_instructors(session, people, **who)
+            notices = session.date_notices
         elif "cancel_sessio" in post:
             session = get_object_or_404(activity.sessions, pk=post.get("cancel_sessio"))
             sessions.cancel_session(session, reason=post.get("motiu", ""), **who)
@@ -360,6 +362,8 @@ def _edit_schedule(request, activity):
         form.add_error(None, error)
         return _detail(request, activity, session_form=session_form, block_form=block_form)
     messages.success(request, SCHEDULE_DONE)
+    for notice in notices:  # ENC-095
+        messages.warning(request, notice)
     return _to_detail(activity)
 
 
@@ -550,6 +554,8 @@ def activity_edit_view(request, pk):
             form.add_error(None, error)
         else:
             messages.success(request, SAVED if changed else UNCHANGED)
+            for notice in activity.date_notices:  # ENC-095
+                messages.warning(request, notice)
             return _to_detail(activity)
     context = {"form": form, "title": _("Edita l'activitat"), "activity": activity}
     return render(request, "activities/activity_form.html", context)

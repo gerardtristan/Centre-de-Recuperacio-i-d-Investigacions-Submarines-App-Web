@@ -3,20 +3,24 @@ CA-M09-20). Només lectura: qui els mostra comprova MG8.
 
 Un departament mostra per separat la suma dels marges de les seves activitats tancades i les
 despeses sense activitat (S-M09-06); els ajuts surten en una línia pròpia i mai dins el marge
-d'una activitat (RN-M09-08)."""
+d'una activitat (RN-M09-08). El que entra dins el període per a una activitat ja tancada surt a
+«Ajustos posteriors» (`adjustments`; RN-M09-07, CA-M09-11 i 25)."""
 
 import csv
+import datetime
 import io
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from django.db.models import Q, Sum
+from django.db.models import Case, Max, Min, OuterRef, Q, Subquery, Sum, When
+from django.db.models.functions import Greatest, Least, TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.activities.models import Activity
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome
 
+from .adjustments import later_adjustments
 from .models import MarginSnapshot
 
 GROUPS = ("activity", "subtype", "project")
@@ -31,6 +35,8 @@ class DepartmentReport:
     other_income_cents: int
     # Agrupat per activitat: el nom de la fila → l'activitat, per enllaçar-ne el marge (ENC-045).
     activities: Mapping[str, Activity] = field(default_factory=dict)
+    # Amb signe: el que ha entrat per a les activitats ja tancades (CA-M09-11 i 25).
+    later_adjustments_cents: int = 0
 
     @property
     def margins_total_cents(self) -> int:
@@ -40,6 +46,7 @@ class DepartmentReport:
     def total_cents(self) -> int:
         return (
             self.margins_total_cents
+            + self.later_adjustments_cents
             - self.expenses_without_activity_cents
             + self.grants_cents
             + self.other_income_cents
@@ -63,22 +70,28 @@ def first_closed_at(snapshot):
     return snapshot.closed_at
 
 
-def _frozen_margins(
-    department, starts_on, ends_on, group_by="activity"
-) -> tuple[dict[str, int], dict[str, Activity]]:
-    """Marges congelats vigents (T-M09-12) de les activitats del departament tancades dins el
-    període, per activitat, subtipus o projecte (P-M09-E). Per activitat, també quina és."""
-    if group_by not in GROUPS:
-        raise ValueError(f"agrupació desconeguda: {group_by}")
+def _current_margins(department) -> list[tuple[MarginSnapshot, datetime.datetime]]:
+    """Els marges congelats vigents (T-M09-12) del departament, amb quan es va tancar l'activitat
+    per primera vegada."""
     snapshots = (
         MarginSnapshot.objects.filter(activity__department=department, superseded_by__isnull=True)
         .select_related("activity__subtype", "activity__project")
         .order_by("activity__starts_on", "pk")
     )
+    return [(snapshot, first_closed_at(snapshot)) for snapshot in snapshots]
+
+
+def _frozen_margins(
+    current, starts_on, ends_on, group_by="activity"
+) -> tuple[dict[str, int], dict[str, Activity]]:
+    """Els de les activitats tancades dins el període, per activitat, subtipus o projecte
+    (P-M09-E). Per activitat, també quina és."""
+    if group_by not in GROUPS:
+        raise ValueError(f"agrupació desconeguda: {group_by}")
     margins: dict[str, int] = {}
     activities: dict[str, Activity] = {}
-    for snapshot in snapshots:
-        if starts_on <= timezone.localdate(first_closed_at(snapshot)) <= ends_on:
+    for snapshot, closed_at in current:
+        if starts_on <= timezone.localdate(closed_at) <= ends_on:
             key = _label(snapshot.activity, group_by)
             margins[key] = margins.get(key, 0) + snapshot.margin_cents
             if group_by == "activity":
@@ -86,42 +99,68 @@ def _frozen_margins(
     return margins, activities
 
 
-def _received(incomes, starts_on, ends_on) -> int:
-    """Els ingressos entrats dins el període menys els anul·lats dins el període: cada
-    contramoviment compta amb la seva data i un període tancat no canvia (RN-T25 i RN-T29)."""
-    period = (starts_on, ends_on)
-    totals = incomes.aggregate(
-        entered=Sum("amount_cents", filter=Q(movement__value_date__range=period)),
-        annulled=Sum("amount_cents", filter=Q(movement__reversal__value_date__range=period)),
+def _net(rows, entered_on, annulled_on, period) -> int:
+    """El que ha entrat dins el període menys el que s'hi ha anul·lat: cada contramoviment compta
+    amb la seva data i un període tancat no canvia (RN-T25 i RN-T29)."""
+    totals = rows.aggregate(
+        plus=Sum("amount_cents", filter=Q(**{f"{entered_on}__range": period})),
+        minus=Sum("amount_cents", filter=Q(**{f"{annulled_on}__range": period})),
     )
-    return (totals["entered"] or 0) - (totals["annulled"] or 0)
+    return (totals["plus"] or 0) - (totals["minus"] or 0)
+
+
+def _allocated(expenses):
+    """Les parts repartides (T-M09-07), que ja són dins el marge de cada activitat o als ajustos
+    posteriors. `entered`, el dia que deixen de ser «sense activitat»: el del repartiment, si és
+    posterior al pagament. Una part que ja és dins un marge recalculat hi compta des del tancament
+    de l'activitat (RN-M09-24).
+
+    shortcut: corregir un repartiment fet en un període ja tancat canvia aquell informe, perquè
+    només se'n desa l'import d'ara (l'activitat encara era oberta, o és d'un període posterior
+    reobert). Si mai passa, cal un historial de repartiments."""
+    included = (
+        MarginSnapshot.objects.filter(activity=OuterRef("activity"))
+        .order_by()
+        .values("activity")
+        .annotate(first=Min("closed_at"), last=Max("closed_at"))
+        .filter(last__gte=OuterRef("created_at"))
+        .values("first")
+    )
+    annulled_on = "expense__annulment__reversal_movement__value_date"
+    # A PostgreSQL, `Least` no fa cas d'un nul.
+    allocated_on = TruncDate(Least("created_at", Subquery(included)))
+    return ExpenseAllocation.objects.filter(expense__in=expenses).alias(
+        entered=Greatest("expense__paid_movement__value_date", allocated_on),
+        annulled=Case(
+            When(**{f"{annulled_on}__isnull": False}, then=Greatest("entered", annulled_on))
+        ),
+    )
 
 
 def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
     """`margins.department_report` (M09-8) per a un període (dates incloses). Les despeses
-    pagades compten per la data de valor del pagament; la part repartida a activitats (T-M09-07)
-    ja és dins el marge de cada activitat i no torna a sortir com a despesa sense activitat."""
-    expenses = Expense.objects.filter(
-        department=department,
-        status=Expense.Status.PAID,
-        paid_movement__value_date__range=(starts_on, ends_on),
-    )
-    spent = expenses.aggregate(t=Sum("amount_cents"))["t"] or 0
-    allocated = (
-        ExpenseAllocation.objects.filter(expense__in=expenses).aggregate(t=Sum("amount_cents"))["t"]
-        or 0
+    pagades compten per la data de valor del pagament i les anul·lades es resten el dia del
+    contramoviment, com els ingressos: un període tancat no canvia (RN-M09-11 i RN-T29)."""
+    period = (starts_on, ends_on)
+    paid = Expense.objects.filter(department=department, paid_movement__isnull=False)
+    spent = _net(
+        paid, "paid_movement__value_date", "annulment__reversal_movement__value_date", period
     )
     # Els que porten l'activitat ja són dins el seu marge (RN-M09-03): aquí, només la resta.
     incomes = OtherIncome.objects.filter(department=department, activity__isnull=True)
+    received = ("movement__value_date", "movement__reversal__value_date", period)
     is_grant = Q(kind=OtherIncome.Kind.GRANT)
-    margins, activities = _frozen_margins(department, starts_on, ends_on, group_by)
+    current = _current_margins(department)
+    margins, activities = _frozen_margins(current, starts_on, ends_on, group_by)
     return DepartmentReport(
         department=department.name,
         activity_margins_cents=margins,
-        expenses_without_activity_cents=spent - allocated,
-        grants_cents=_received(incomes.filter(is_grant), starts_on, ends_on),
-        other_income_cents=_received(incomes.exclude(is_grant), starts_on, ends_on),
+        expenses_without_activity_cents=spent
+        - _net(_allocated(paid), "entered", "annulled", period),
+        grants_cents=_net(incomes.filter(is_grant), *received),
+        other_income_cents=_net(incomes.exclude(is_grant), *received),
         activities=activities,
+        later_adjustments_cents=later_adjustments(current, starts_on, ends_on),
     )
 
 
@@ -140,6 +179,7 @@ def to_csv(report: DepartmentReport) -> str:
         writer.writerow([_safe(report.department), _safe(label), cents])
     rows = [
         (_("Suma dels marges"), report.margins_total_cents),
+        (_("Ajustos posteriors"), report.later_adjustments_cents),
         (_("Despeses sense activitat"), -report.expenses_without_activity_cents),
         (_("Ajuts"), report.grants_cents),
         (_("Altres ingressos sense activitat"), report.other_income_cents),

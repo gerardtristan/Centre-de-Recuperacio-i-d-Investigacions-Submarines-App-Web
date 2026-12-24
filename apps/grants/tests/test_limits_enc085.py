@@ -41,7 +41,7 @@ def test_l_m09_05_un_ajut_per_a_dos_departaments_son_dos_ingressos(granted, trea
         "action": "income",
         "amount_cents": "1200",
         "account": TreasuryAccount.objects.get(name="Banc principal").pk,
-        "value_date": "2027-07-01",
+        "value_date": "2026-12-01",
     }
     for department in ("", diving.pk):  # sense triar-ne cap, el de la sol·licitud
         response = client.post(

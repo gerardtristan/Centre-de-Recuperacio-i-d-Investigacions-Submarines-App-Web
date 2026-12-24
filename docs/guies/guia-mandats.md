@@ -52,7 +52,7 @@ Al menú, **Cobraments › Mandats i campanya**, pestanya **Mètodes i mandats**
 
 ## 6. Què encara no es pot fer
 - Signar mandats i obrir la campanya: apagat fins que la junta aprovi els textos [pendent: T-M05a-01].
-- Esborrar la targeta guardada [pendent: P-132] i cobrar-hi la quota [pendent: T-M05b-15].
+- Cobrar la quota amb la targeta guardada: és fet, però apagat fins que hi hagi el proveïdor real ([guia de cobraments](guia-cobraments.md)). Esborrar-la sí que es pot: ho fa el soci a **Targeta per a la quota**, amb **Esborra la targeta…**.
 - Connectar el proveïdor de pagaments real en mode de proves [pendent: T-M05a-05].
 - Monitoratge, alertes i marxa enrere del flux de mandats, necessaris per al nivell 1 [pendent: T-M05a-19].
 - La importació final de Cluber [pendent: T-M05a-20]. Els mandats de Cluber no s'importen ([RN-M05a-16](../planning.md#M05a-7-regles)).

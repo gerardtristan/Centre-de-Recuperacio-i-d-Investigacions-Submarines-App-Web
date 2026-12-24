@@ -49,9 +49,14 @@ def _holder(enrolment, by) -> None:
         raise Http404
 
 
+def paid_cents(enrolment) -> int:
+    """El que ha pagat per la inscripció i pels seus reforços (RN-M02-15 i 67; ENC-097)."""
+    all_charges = [enrolment.charge, *(r.charge for r in enrolment.reinforcement_requests.all())]
+    return sum(c.amount_cents for c in all_charges if c and c.status == Charge.Status.PAID)
+
+
 def paid(enrolment) -> bool:
-    charge = enrolment.charge
-    return charge is not None and charge.status == Charge.Status.PAID
+    return paid_cents(enrolment) > 0
 
 
 def route(enrolment, now=None) -> str | None:

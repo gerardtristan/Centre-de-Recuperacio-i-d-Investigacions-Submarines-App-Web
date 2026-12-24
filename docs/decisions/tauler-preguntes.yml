@@ -283,6 +283,105 @@ opcions:
       És l'única opció que evita que un soci pagui dues vegades. Qui ho resol és el tresorer, que
       ja té la llista de pagaments per revisar.
     data: 2026-12-23
+  P-1250:
+    opcions:
+      A: "Només les del període, i les cancel·lades amb despeses pendents de períodes anteriors, com ara."
+      B: "També les fetes de períodes anteriors que encara no s'han tancat."
+      C: "Les de la B i, a més, les acabades que ningú no ha marcat com a fetes."
+      D: "Cap més: un avís a part, fora de la llista de control."
+    recomanada: B
+    perque: >-
+      Una activitat oblidada no arriba mai a l'informe. Amb la B surt al període següent, igual que
+      ja passa amb les cancel·lades, i no atura el tancament d'un període per una marca que falta.
+    data: 2026-12-23
+  P-1251:
+    opcions:
+      A: "Sí: si ja és repartida a l'activitat, entra al marge recalculat."
+      B: "No, si es va pagar després del període."
+      C: "No, si la data de la factura és posterior al període."
+      D: "Ho tria el tresorer cada vegada."
+    recomanada: A
+    perque: >-
+      Qui reobre un període ho fa per corregir-lo, i la factura és un cost real de l'activitat. Cap
+      import no es compta dues vegades: el que entra al marge deixa de sortir com a ajust posterior.
+    data: 2026-12-23
+  P-1252:
+    opcions:
+      A: "El dia que es reparteix a l'activitat."
+      B: "El dia que es paga."
+      C: "La data de la factura."
+      D: "El dia que es reparteix, i a l'informe del període obert es veu el traspàs des del departament."
+    recomanada: A
+    perque: >-
+      És l'única data que no canvia mai l'informe d'un període que ja era tancat, també quan la
+      factura es paga dins un període i es reparteix en un altre.
+    data: 2026-12-23
+  P-1254:
+    opcions:
+      A: "Moure'n només els dies i dir, en desar, quants lloguers cal revisar amb el centre."
+      B: "Com la A i, a més, recalcular el cost i el preu si encara no hi ha cap càrrec."
+      C: "Només l'avís en desar."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      El preu i el càrrec ja els pot haver vist el participant i no han de canviar sols. Però qui
+      canvia la data ha de saber que el centre encara té la reserva dels dies vells.
+    data: 2026-12-24
+  P-1255:
+    opcions:
+      A: "Alliberar les peces previstes, com quan es cancel·la l'activitat."
+      B: "Deixar-les assignades i marcar-les perquè algú ho decideixi."
+      C: "Avisar en cancel·lar la sessió, sense tocar res."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      És el que ja passa quan es cancel·la una inscripció o una activitat sencera, i una peça que
+      ningú no farà servir queda lliure per a una altra.
+    data: 2026-12-24
+  P-1253:
+    opcions:
+      A: "Com la inscripció: el pendent s'anul·la i el pagat es proposa per tornar. Si ja ha fet alguna classe de reforç i no l'ha pagada, la continua devent."
+      B: "Sempre com la inscripció, encara que hagi fet classes."
+      C: "El reforç no es torna mai: el pagat queda pagat i el pendent es continua devent."
+      D: "Només es torna o s'anul·la la part de les classes que no ha fet."
+    recomanada: A
+    perque: >-
+      Tracta el reforç igual que el curs i no perdona una classe que ja s'ha fet. El tresorer
+      continua decidint cada devolució.
+    data: 2026-12-24
+  P-1256:
+    opcions:
+      A: "El tresorer el pot anul·lar amb un motiu, des de la pantalla del marge de l'activitat."
+      B: "S'anul·la sol si no es paga en el termini de les inscripcions, i la classe no es confirma."
+      C: "El curs es pot tancar igualment i el deute queda apuntat a la persona."
+      D: "Res, com ara: cal esperar que pagui o portar-lo com a excepció cada període."
+    recomanada: A
+    perque: >-
+      Deixa que una persona ho decideixi i ho deixa escrit, i no perdona cap deute sol. Si l'alumne
+      acaba pagant més tard, és millor cobrar-ho que anul·lar-ho automàticament.
+    data: 2026-12-24
+  P-1257:
+    opcions:
+      A: "Compta «en ús» fins que es retorna, i no s'ofereix a ningú abans que s'acabin els seus dies."
+      B: "Només es corregeix el número de l'estoc; encara es pot reservar per als dies d'entremig."
+      C: "En desar les dates noves, un avís demana recollir les peces ja lliurades."
+      D: "Res, com ara: compta com a disponible fins al primer dia nou."
+    recomanada: A
+    perque: >-
+      Una peça que ja té algú no es pot deixar a ningú altre. Així l'estoc diu la veritat i ningú
+      no compta amb material que no és al club.
+    data: 2026-12-24
+  P-1258:
+    opcions:
+      A: "El soci ja no el pot pagar. El tresorer el pot casar amb la transferència bona, i llavors surt una proposta de devolució nova, o anul·lar-lo amb un motiu."
+      B: "S'anul·la sol en desfer la conciliació, com si no s'hagués pagat mai."
+      C: "Es queda pendent i pagable, i s'avisa el tresorer."
+      D: "Res, com ara."
+    recomanada: A
+    perque: >-
+      Ningú no paga una plaça que ja no té, i si la transferència era d'aquella persona els diners
+      no es queden sense càrrec. Anul·lar-lo sol impediria casar la transferència bona.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:

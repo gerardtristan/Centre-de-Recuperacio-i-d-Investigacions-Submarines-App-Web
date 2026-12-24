@@ -467,6 +467,13 @@ def notify_refund(licence: Licence, amount_cents: int) -> None:
     )  # fmt: skip
 
 
+def propose_refund(licence: Licence, charge: Charge, reason: str) -> None:
+    """La proposta del que encara no s'ha tornat, i l'avís (ENC-099)."""
+    amount = refunds.refundable(charge)
+    LicenceRefundProposal.objects.create(licence=licence, amount_cents=amount, reason=reason)
+    notify_refund(licence, amount)
+
+
 class CannotCancel(LicenceRequestError):
     message = _("Aquesta llicència no es pot cancel·lar: una de vigent es deixa caducar.")
 
@@ -501,10 +508,7 @@ def cancel(licence: Licence, reason: str, *, actor) -> Licence:
     if charge is not None and charge.status == Charge.Status.PENDING:
         charges.cancel(charge, reason, by=actor)
     elif charge is not None and charge.status == Charge.Status.PAID:
-        LicenceRefundProposal.objects.create(
-            licence=licence, amount_cents=charge.amount_cents, reason=reason
-        )
-        notify_refund(licence, charge.amount_cents)
+        propose_refund(licence, charge, reason)
     licence_events.emit(licence, events.LICENCE_CANCELLED)
     audit.record(
         ACTION_CANCELLED, actor=actor, target=licence, field="status", old=previous,
@@ -525,10 +529,7 @@ def decide_refund(proposal: LicenceRefundProposal, *, approve: bool, note: str, 
     if proposal.status != LicenceRefundProposal.Status.PROPOSED:
         raise AlreadyDecided
     if approve:
-        (payment,) = charges.active_payments(proposal.licence.charge)
-        refunds.refund(
-            payment, proposal.amount_cents, reason=note, key=proposal.refund_key, by=actor
-        )
+        refunds.refund_proposal(proposal, proposal.licence.charge, reason=note, by=actor)
     with transaction.atomic():
         locked = LicenceRefundProposal.objects.select_for_update().get(pk=proposal.pk)
         if locked.status != LicenceRefundProposal.Status.PROPOSED:

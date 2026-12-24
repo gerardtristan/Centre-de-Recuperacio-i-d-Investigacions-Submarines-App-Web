@@ -50,14 +50,14 @@ def cancel_view(request, pk):
             return see_other(PAGE)
         except ValidationError as exc:
             error = " ".join(exc.messages)
-    paid = member_cancellation.paid(row)
+    paid = member_cancellation.paid_cents(row)
     context = {
         "enrolment": row,
         "activity": row.activity,
         "route": route,
         "to_cancel": member_cancellation.CANCEL,
         "paid": paid,
-        "amount": euros(row.charge.amount_cents) if paid else "",
+        "amount": euros(paid) if paid else "",
         "error": error,
         "reason_help": REASON_HELP,
         "max_reason": member_cancellation.MAX_REASON,
