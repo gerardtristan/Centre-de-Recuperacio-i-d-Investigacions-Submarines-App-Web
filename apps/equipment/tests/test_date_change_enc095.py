@@ -14,10 +14,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
-from apps.activities import services, sessions
+from apps.activities import attendance, services, sessions
 from apps.activities.models import Activity, Session
 from apps.activities.tests.helpers import a_course
-from apps.activities.tests.test_attendance import a_session, enrolled
+from apps.activities.tests.test_attendance import a_session, enrolled, opened
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, handover, inventory
@@ -118,7 +118,56 @@ def test_rn_m03_19_a_reinforcement_class_follows_its_session(manager, keeper):  
     assert days(mine) == (JUNE + 3 * DAY, JUNE + 3 * DAY)
 
 
-def test_what_is_delivered_closed_or_not_of_the_club_is_not_touched(
+def test_a_delivered_piece_follows_the_activity_too(manager, keeper):  # noqa: F811
+    """Es lliura divendres i, amb mala mar, la sortida passa a una altra setmana: la peça és fora i
+    no es pot prometre a ningú més aquells dies."""
+    UsageRate.objects.create(equipment_type=kind("Jaquet"), cost_per_day_cents=200, valid_from=JUNE)
+    activity, item = outing(manager), jacket(keeper)
+    row = assignments.assign_club(enrolled(activity), item, by=keeper)
+    handover.deliver(row, by=keeper)
+    redate(activity, manager, JULY, days=3)
+    assert days(row) == (JULY, JULY + 2 * DAY)
+    assert (row.status, row.cost_cents, activity.date_notices) == ("delivered", 600, [])
+    other = outing(manager, JULY)
+    assert not offered(other, item)
+    with pytest.raises(ValidationError, match="ja és assignada aquells dies"):
+        assignments.assign_club(enrolled(other, "Altra"), item, by=keeper)
+
+
+def test_a_delivered_piece_busy_on_the_new_days_keeps_the_old_ones(
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+):
+    """No es queda sense dies: ha de continuar sortint a «no retornat» (RN-M03-14)."""
+    activity, item = outing(manager), jacket(keeper)
+    row = assignments.assign_club(enrolled(activity), item, by=keeper)
+    assignments.assign_club(enrolled(outing(manager, JULY), "Altra"), item, by=keeper)
+    handover.deliver(row, by=keeper)
+    redate(activity, manager, JULY)
+    assert days(row) == (JUNE, JUNE + DAY)
+    assert activity.date_notices == [
+        "Hi ha 1 peça ja lliurada que els dies nous és en una altra activitat: conserva els dies "
+        "vells. Recull-la i assigna'n una altra."
+    ]
+    assert list(handover.unreturned(JUNE + 30 * DAY)) == [row]
+
+
+def test_the_delivered_piece_goes_before_one_that_was_waiting_for_it(
+    manager,  # noqa: F811
+    keeper,  # noqa: F811
+):
+    activity, there, item = outing(manager), outing(manager, JULY), jacket(keeper)
+    first = assignments.assign_club(enrolled(there, "Altra"), item, by=keeper)
+    waiting = assignments.assign_club(enrolled(activity, "Ana"), item, by=keeper)
+    redate(activity, manager, JULY)
+    handover.mark_not_used(first, by=keeper)
+    mine = assignments.assign_club(enrolled(activity, "Biel"), item, by=keeper)
+    handover.deliver(mine, by=keeper)
+    redate(activity, manager, JUNE)
+    assert days(mine) == (JUNE, JUNE + DAY) and days(waiting) is None
+
+
+def test_what_is_closed_or_not_of_the_club_is_not_touched(
     manager,  # noqa: F811
     keeper,  # noqa: F811
 ):
@@ -129,7 +178,6 @@ def test_what_is_delivered_closed_or_not_of_the_club_is_not_touched(
         return assignments.assign_club(enrolled(activity, name), jacket(keeper), by=keeper)
 
     rows = [
-        handover.deliver(club("Lliurada"), by=keeper),
         handover.give_back(handover.deliver(club("Retornada"), by=keeper), by=keeper),
         handover.mark_not_used(club("No feta servir"), by=keeper),
         handover.cancel(club("Cancel·lada"), by=keeper, reason="Motiu inventat."),
@@ -284,6 +332,29 @@ class TestSimultaneous(CommittedDataTestCase):
 
         _, row = run_together([move, assign])
         assert days(row) == (JULY, JULY + DAY)
+
+    def test_the_roll_call_and_an_assignment_of_the_same_class_do_not_wait_for_each_other(self):
+        """Passar llista té la inscripció i, en desar, necessita la sessió per la clau forana."""
+        course = opened(a_course(self.manager))
+        session, row = a_session(self.manager, course, timezone.localdate()), enrolled(course)
+        marking, record = threading.Event(), attendance.audit.record
+
+        def slow_record(action, **kwargs):
+            if action == attendance.MARKED:
+                marking.set()
+                time.sleep(1)
+            return record(action, **kwargs)
+
+        def assign():
+            marking.wait(20)
+            return assignments.assign_own(row, kind("Aletes"), by=self.keeper, session=session)
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(attendance.audit, "record", slow_record)
+            mark, assigned = run_together([
+                lambda: attendance.mark(row, session, present=True, by=self.manager), assign,
+            ])  # fmt: skip
+        assert mark.present and assigned.session == session
 
     def test_a_delivery_and_another_assignment_do_not_wait_for_each_other(self):
         """La peça es bloqueja sempre abans que l'assignació: si no, PostgreSQL en tallava una."""

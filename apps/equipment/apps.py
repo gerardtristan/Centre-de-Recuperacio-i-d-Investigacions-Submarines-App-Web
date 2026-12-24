@@ -55,7 +55,7 @@ class EquipmentConfig(AppConfig):
         extensions.register_detail_section(detail.SECTION)
         # RN-M03-13: «material pendent» impedeix tancar l'activitat.
         extensions.register_closing_check(closing.pending_reasons)
-        # RN-M03-02 (ENC-095): les peces previstes segueixen les dates de l'activitat o la sessió.
+        # RN-M03-02 (ENC-095): les peces assignades segueixen les dates de l'activitat o la sessió.
         extensions.register_date_follower(assignments.follow_dates)
         # RN-M03-20 i L-M03-05: una inscripció que ja no és viva o una activitat cancel·lada
         # alliberen les peces previstes.

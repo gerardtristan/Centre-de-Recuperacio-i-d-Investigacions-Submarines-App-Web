@@ -10,7 +10,7 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 - `register_closing_check(check)`: motius que impedeixen tancar una activitat (el 03 hi posarà
   «material pendent»). Els motius propis del 02 i `closing_blockers` són de la T-M02-22.
 - `register_date_follower(follow)`: qui ha de seguir un canvi de dates d'una activitat o d'horari
-  d'una sessió (el 03, les peces del club previstes; ENC-095). Es crida dins la mateixa
+  d'una sessió (el 03, les peces del club assignades; ENC-095). Es crida dins la mateixa
   transacció, amb l'activitat bloquejada, i torna els avisos per a qui ha fet el canvi.
 - `register_detail_section(section)`: un bloc a «Les meves activitats» i a la fitxa d'administració
   (el 03 hi posarà el material assignat). Les pantalles són de la T-M02-06 i la T-M02-22.

@@ -69,7 +69,7 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
    - **Propi:** queda apuntat que el porta.
 3. Prem «Assigna».
 
-**Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club que encara no s'han lliurat passen soles als dies nous, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies, el canvi de dates es fa igual i la peça surt marcada en vermell: cal assignar-ne una altra. El material llogat i el seu preu no canvien sols: revisa'l i, si cal, avisa el centre.
+**Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club assignades passen soles als dies nous, també les ja lliurades, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies, el canvi de dates es fa igual i, en desar, surt un avís. Si encara no s'havia lliurat, queda marcada en vermell: cal assignar-ne una altra. Si ja s'havia lliurat, conserva els dies vells i continua sortint a «Material no retornat a temps»: recull-la i assigna'n una altra. El material llogat i el seu preu no canvien sols: revisa'l i, si cal, avisa el centre.
 
 **Un lloguer d'última hora:** escriu a «Cost del centre» el que ha cobrat el centre. Si ho deixes en blanc, val el cost de la tarifa.
 
