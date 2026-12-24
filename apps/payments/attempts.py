@@ -53,6 +53,10 @@ class AttemptInProgress(Exception):
     """RN-M05b-04: el càrrec ja té un intent en curs; el nou espera que acabi o caduqui."""
 
 
+class PaymentUnderReview(AttemptInProgress):
+    """P-1249 (A; decisió 132): el càrrec té un pagament «a revisar», que potser ja s'ha cobrat."""
+
+
 class AttemptAlreadyPaid(Exception):
     """RN-M05b-04: el càrrec ja té un intent pagat."""
 
@@ -97,8 +101,8 @@ def uncollectable(charge_ids) -> dict:
     pagat: amb un intent que encara els pot cobrar o «a revisar» (P-392, RN-M05b-31), o amb una
     transferència que l'extracte proposa i ningú no ha confirmat. La regla única de la remesa, la
     targeta guardada i el seu avís previ. Llegeix les propostes desades: qui la crida les posa al
-    dia abans de bloquejar cap càrrec (`reconciliation.refresh`). El que el soci pot pagar des de
-    la pantalla és a part (`checkout`, P-982)."""
+    dia abans de bloquejar cap càrrec (`reconciliation.refresh`). Des de la pantalla, un «a
+    revisar» també atura el soci (`checkout`, P-1249)."""
     from apps.treasury import reconciliation  # la 04 importa el 05b
 
     found = PaymentAttempt.objects.filter(charge__in=charge_ids, status__in=MAY_BE_CHARGED)

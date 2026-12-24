@@ -18,7 +18,7 @@ from apps.core.models import AuditEntry, Charge, OutgoingEmail, Payment, Person,
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.members.tests.test_cards import add_fee, make_member, pay
-from apps.payments import attempts, checkout, guards, processing, returns
+from apps.payments import attempts, checkout, guards, processing, returns, reviews
 from apps.payments.models import (
     FeePaymentPreference,
     PaymentAttempt,
@@ -247,7 +247,10 @@ def test_a_call_that_never_reached_the_provider_is_closed_by_the_safety_net(
     assert attempt.status == S.TO_REVIEW
     assert review_emails().exists()
     assert not OutgoingEmail.objects.filter(template="alternativa-pagament").exists()
-    checkout.start_payment(fee.charge, "card", account)  # el soci ja pot pagar
+    with pytest.raises(attempts.PaymentUnderReview):  # P-1249: potser s'ha cobrat
+        checkout.start_payment(fee.charge, "card", account)
+    reviews.close(attempt, outcome="failed", note="No consta al proveïdor.", by=treasurer)
+    checkout.start_payment(fee.charge, "card", account)  # ara el soci ja pot pagar
 
 
 def review_emails():

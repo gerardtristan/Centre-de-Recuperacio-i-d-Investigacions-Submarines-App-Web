@@ -22,7 +22,7 @@
   </section>
   {% include "website/_avis_butlleti.html" %}
   {% with todo=compte.todo %}{% if todo.any %}
-    {# T-DX-222 (auditoria P0-2, F2 i F11): un sol bloc amb tot el que queda per fer, calculat al servidor (`member_home`): els càrrecs pendents o retornats (la mateixa regla que «Esborra el compte») i les sol·licituds obertes. Un «Paga ara» per càrrec, el primer com a principal (`primary`); la quota domiciliada, el retornat (el decideix la tresoreria, 05b RN-M05b-14) i la targeta sense confirmar (T-DX-261, P-982) no en porten. «Paga ara» porta a la pantalla de pagament del 05b, que torna a comprovar que el càrrec és teu. #}
+    {# T-DX-222 (auditoria P0-2, F2 i F11): un sol bloc amb tot el que queda per fer, calculat al servidor (`member_home`): els càrrecs pendents o retornats (la mateixa regla que «Esborra el compte») i les sol·licituds obertes. Un «Paga ara» per càrrec, el primer com a principal (`primary`); la quota domiciliada, el retornat (el decideix la tresoreria, 05b RN-M05b-14) i el pagament «a revisar» (T-DX-261, P-1249) no en porten. «Paga ara» porta a la pantalla de pagament del 05b, que torna a comprovar que el càrrec és teu. #}
     <div class="avis avis-avis franja-estat" role="status">
       <strong><span aria-hidden="true">◷</span> {% translate "Què has de fer ara" %}</strong>
       <ul class="franja-estat-llista">
