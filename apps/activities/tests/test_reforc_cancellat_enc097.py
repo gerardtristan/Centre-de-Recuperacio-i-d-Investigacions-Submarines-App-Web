@@ -205,12 +205,28 @@ def test_rn_m02_37_a_started_reinforcement_being_paid_waits_too(
     assert fresh(extra)[0].status == status and proposed().get(extra.pk) == amount
 
 
-@pytest.mark.xfail(strict=True, reason="P-1253: les sessions no diuen de quina proposta són")
-def test_a_second_reinforcement_not_started_is_voided(course, extra, make_admin):  # noqa: F811
-    data = [{**classes(course, 6)[5], "place": course.place}]  # el 25/06, després de DURING
+@pytest.mark.parametrize(
+    ("known", "since", "status"),
+    [
+        (True, DURING, C.CANCELLED),  # l'altra proposta no ha començat
+        (True, moment(2027, 6, 26, 12), C.PENDING),  # totes dues han començat
+        (False, DURING, C.PENDING),  # una classe d'abans que no diu de quina és: totes dues
+    ],
+)
+def test_p_1253_each_reinforcement_is_owed_only_if_it_has_started(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    known,
+    since,
+    status,
+):
+    if not known:
+        course.student.reinforcement_sessions.update(reinforcement_request=None)
+    data = classes(course, 6)[5:]  # el 25/06, després de DURING
     other = reinforcement.confirm(propose(course, 1), by=course.manager, sessions_data=data).charge
-    leave(course, DURING, make_admin)
-    assert fresh(other)[0].status == C.CANCELLED
+    leave(course, since, make_admin)
+    assert [charge.status for charge in fresh(extra, other)] == [C.PENDING, status]
 
 
 def test_leaving_with_the_reinforcement_paid_asks_the_treasurer(

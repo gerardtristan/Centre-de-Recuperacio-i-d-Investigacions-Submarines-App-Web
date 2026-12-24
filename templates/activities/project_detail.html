@@ -10,7 +10,7 @@
     <p>{{ project.objective }}</p>
   </header>
   <dl class="dades-soci">
-    <div><dt>{% translate "Estat" %}</dt><dd>{% if project.status == "active" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ project.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ project.get_status_display }}</span>{% endif %}</dd></div>
+    <div><dt>{% translate "Estat" %}</dt><dd>{% include "activities/_project_status.html" %}</dd></div>
     <div><dt>{% translate "Departament" %}</dt><dd>{{ project.department.name }}</dd></div>
     <div><dt>{% translate "Residus recollits" %}</dt><dd>{{ summary.total_kilos }}</dd></div>
     <div><dt>{% translate "Sortides amb resultats" %}</dt><dd>{{ summary.with_results }} / {{ summary.outings|length }}</dd></div>

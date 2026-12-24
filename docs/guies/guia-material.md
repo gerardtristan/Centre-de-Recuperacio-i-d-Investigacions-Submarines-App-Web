@@ -37,7 +37,7 @@ L'administrador pot canviar aquests permisos.
 
 **La fitxa d'una peça** s'obre amb «Fitxa». Hi pots fer «Desa les dades», «Posa-la en revisió», «Torna-la a disponible» i «Dona de baixa», amb el motiu. A sota hi ha l'«Historial».
 
-**Estats:** «Disponible», «En revisió» i «Donada de baixa». Una peça donada de baixa no torna.
+**Estats:** «Disponible», «En ús» (algú la té i encara no l'ha tornat), «En revisió» i «Donada de baixa». Una peça donada de baixa no torna.
 
 ## 3. Centres i tarifes
 **On és:** «Material → Tarifes i plantilles», pestanya «Centres i tarifes».
@@ -64,12 +64,12 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
 **Assignar.** Només a inscripcions confirmades.
 1. Ves a «Material → Material dels participants» i obre l'activitat. La columna «Va dir» ensenya què necessita cadascú.
 2. A «Assigna material», tria el participant i, a «D'on surt»:
-   - **Del club:** tria la peça. Només hi surten les disponibles aquells dies i amb la revisió vigent. Una peça no pot estar a dues activitats alhora.
+   - **Del club:** tria la peça. Només hi surten les disponibles aquells dies i amb la revisió vigent. Una peça no pot estar a dues activitats alhora, i una que ja has lliurat no és lliure fins que s'acaben els seus dies, encara que la lliuris abans d'hora.
    - **Llogat:** tria el tipus de material i el centre. Si el deixes buit, és el centre habitual. El centre ha de tenir una tarifa vigent d'aquell material.
    - **Propi:** queda apuntat que el porta.
 3. Prem «Assigna».
 
-**Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club assignades passen soles als dies nous, també les ja lliurades, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies, el canvi de dates es fa igual i, en desar, surt un avís. Si encara no s'havia lliurat, queda marcada en vermell: cal assignar-ne una altra. Si ja s'havia lliurat, conserva els dies vells i continua sortint a «Material no retornat a temps»: recull-la i assigna'n una altra. El material llogat i el seu preu no canvien sols: revisa'l i, si cal, avisa el centre.
+**Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club assignades passen soles als dies nous, també les ja lliurades, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies (o abans, si ja l'havies lliurat), el canvi de dates es fa igual i, en desar, surt un avís. Si encara no s'havia lliurat, queda marcada en vermell: cal assignar-ne una altra. Si ja s'havia lliurat, conserva els dies vells i continua sortint a «Material no retornat a temps»: recull-la i assigna'n una altra. El material llogat també passa als dies nous, però el cost i el preu no canvien: l'avís diu quants lloguers has de revisar amb el centre.
 
 **Un lloguer d'última hora:** escriu a «Cost del centre» el que ha cobrat el centre. Si ho deixes en blanc, val el cost de la tarifa.
 
@@ -84,7 +84,7 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 
 ## 6. El dia de l'activitat i després
 **On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.
-1. **Lliurar:** prem «Lliura» a cada peça.
+1. **Lliurar:** prem «Lliura» a cada peça. Si és abans d'hora i mentrestant la peça és d'algú altre, la plataforma no ho deixa fer. Qui la necessita per a dues activitats o dues classes la pot recollir un sol cop: prem «Lliura» a totes dues.
 2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
 3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
 
@@ -96,7 +96,7 @@ A dalt de «Material dels participants», «Material no retornat a temps» ensen
 
 **Material pendent.** Si hi ha peces per recollir, necessitats sense assignar o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat.
 
-**Cancel·lacions.** Si una inscripció o l'activitat es cancel·la, el que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir.
+**Cancel·lacions.** Si es cancel·la una inscripció, l'activitat o una sessió, el seu material que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir.
 
 ## 7. Revisions
 **On és:** «Material → Revisions». A «Peces que vencen» hi ha les que tenen la revisió dins dels dies de l'ajust (d'inici, 30 [A validar: junta]) i les vençudes.

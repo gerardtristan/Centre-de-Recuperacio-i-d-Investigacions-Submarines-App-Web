@@ -310,6 +310,7 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
         "templates/activities/project_detail.html",
+        "templates/activities/_project_status.html",  # ENC-108
         "apps/activities/research_documents.py",  # P-545
         "templates/activities/research_document_form.html",
     ),
@@ -389,6 +390,7 @@ MAP = {
         "apps/activities/views/admin_catalogue.py",
         "apps/activities/forms.py",
         "templates/activities/catalogue*.html",
+        "templates/activities/_project_status.html",  # ENC-108
     ),
     "test_activitats_llocs.py": (
         "apps/activities/views/admin_places.py",

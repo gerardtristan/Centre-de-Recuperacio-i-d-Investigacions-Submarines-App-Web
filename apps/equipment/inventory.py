@@ -6,6 +6,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
+from django.db.models import Exists, OuterRef
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
@@ -25,6 +26,14 @@ TRANSITIONS = {S.AVAILABLE: {S.IN_REVIEW, S.RETIRED}, S.IN_REVIEW: {S.AVAILABLE,
 # El format dels codis és codi (VC-30): MAT-0001, MAT-0002…
 CODE = re.compile(r"^MAT-(\d+)$", re.IGNORECASE)
 MAX_DIGITS = 6  # d'un codi MAT escrit a mà: un de més llarg deixaria la numeració sense lloc
+
+
+def with_use(items):
+    """Cada peça amb `in_use`: lliurada i encara no retornada (RN-M03-02 i 16; decisió 132)."""
+    out = EquipmentAssignment.objects.filter(
+        item=OuterRef("pk"), status=EquipmentAssignment.Status.DELIVERED
+    )
+    return items.annotate(in_use=Exists(out))
 
 
 def lock_codes() -> None:

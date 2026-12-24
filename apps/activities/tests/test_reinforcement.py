@@ -62,7 +62,7 @@ def test_ca_m02_18_two_sessions_only_for_the_student_and_a_charge(course):
     done = reinforcement.confirm(proposal, by=course.manager, sessions_data=classes(course, 2))
     assert (done.status, done.price_cents) == (RS.CONFIRMED, 3000)
     own = Session.objects.filter(reinforcement_for=course.student)
-    assert own.count() == 2
+    assert own.count() == done.sessions.count() == 2  # P-1253: diuen de quina proposta són
     group = Session.objects.filter(activity=course.activity, reinforcement_for__isnull=True)
     assert list(group) == [course.group]  # l'horari del grup no canvia
     charge = done.charge

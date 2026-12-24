@@ -38,7 +38,7 @@ L'administrador pot canviar aquests permisos.
 4. Si el curs dona un nivell que s'ha de tramitar a la federació, com la primera estrella, tria'l a «Nivell oficial que es tramita». Quan s'emeti el certificat d'un alumne apte, la secretaria el veurà a «Titulacions i llicències per tramitar». Val també per als cursos ja creats d'aquesta fitxa. Si no surt cap nivell, crea'l abans a «Nivells de titulació», amb l'agència de la federació. Si el preu del curs ja inclou la primera llicència, marca-ho a «Preus nous».
 5. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
 
-A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions.
+A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions. Un projecte que ja no continua es tanca amb «Dona'l per acabat»: deixa de sortir en crear o editar sortides, i les que ja el tenen i els seus resultats no canvien. Si dupliques una d'aquestes sortides, la còpia surt sense projecte. Es desfà amb «Torna'l a obrir».
 
 **Un lloc**
 1. Prem «Lloc nou», escriu-ne el nom i, si vols, les notes, la ubicació i el centre habitual. Prem «Crea el lloc».
@@ -112,7 +112,7 @@ Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l
 - Si no ha pagat i l'activitat no ha començat, es cancel·la al moment.
 - Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que algú la respon a **Sol·licituds de baixa** (menú «Activitats»). Escriu-hi un motiu, que el soci rebrà, i prem **«Accepta la baixa»** o **«No l'acceptis»**. No es pot desfer, i ningú no pot respondre la seva. Si l'acceptes, la inscripció es cancel·la. Si no, continua, i el soci en pot demanar una altra. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
 
-**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell. Les **classes de reforç** tenen el seu càrrec i, si s'havien pagat, la seva proposta. Si algú es dona de baixa quan ja ha fet alguna classe de reforç i no l'ha pagada, el càrrec continua pendent ([P-1253](../decisions/pendents.md)).
+**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell. Les **classes de reforç** tenen el seu càrrec i, si s'havien pagat, la seva proposta. Si algú es dona de baixa quan ja ha fet alguna classe d'un reforç i no l'ha pagat, aquell càrrec continua pendent. El d'un altre reforç que encara no ha començat s'anul·la.
 
 **Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import. Els reforços també, encara que ja se n'hagi fet alguna classe.
 

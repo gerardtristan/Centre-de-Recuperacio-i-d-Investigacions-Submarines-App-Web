@@ -12,8 +12,8 @@ CA-M02-14 i CA-M02-15; S-M02-23).
   proveïdor no es recupera (RN-T11): ho porta la 04.
 - **Les classes de reforç** (RN-M02-15; ENC-097) tenen càrrec propi i segueixen la inscripció: el
   pendent s'anul·la i del pagat es proposa la devolució, una proposta per càrrec. Si és el
-  participant qui es dona de baixa i ja ha fet alguna classe de reforç, el reforç pendent de pagar
-  no s'anul·la sol ([P-1253](docs/decisions/pendents.md)).
+  participant qui es dona de baixa, el reforç pendent de pagar que ja ha començat es continua
+  devent (P-1253 A, decisió 132).
 - **El tresorer decideix** (`decide_refund`, AC18): fa la devolució amb el 05b (`payments.refund`,
   que també demana B5 i és idempotent per la clau de la proposta) o la rebutja amb motiu. Cap
   devolució no es fa sense el tresorer (CA-M02-14).
@@ -50,7 +50,7 @@ from apps.payments import refunds
 
 from . import deadlines, notifications, permissions, states
 from . import enrolment as enrolments
-from .charges import lock_charges, owes_reinforcement
+from .charges import lock_charges, owed_reinforcement
 from .models import Enrolment, RefundProposal
 
 S = Enrolment.Status
@@ -84,7 +84,7 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     pagat es proposa la devolució (RN-M02-12 i 13) i el que s'està pagant s'espera, amb
     `void_pending_since` (RN-M02-37). `since`: quan es va cancel·lar."""
     proposals, waiting = [], False
-    owed = owes_reinforcement(row, since)
+    owed = owed_reinforcement(row, since)
     for charge in lock_charges([row]):
         if charge.status == Charge.Status.PAID:
             proposals.append(propose_refund(row, charge))
@@ -92,7 +92,8 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
             continue
         elif deadlines.paying(charge):  # abans que `owed`: si el pagament entra, cal la proposta
             waiting = True
-        elif not owed or charge.pk == row.charge_id:
+        elif charge.pk not in owed and not RefundProposal.objects.filter(charge=charge).exists():
+            # amb proposta, se n'ha desfet el pagament: ho decideix el tresorer (RN-T19)
             charges.cancel(charge, reason or row.cancelled_reason, by=by)
     pending = since if waiting else None
     if row.void_pending_since != pending:
@@ -109,16 +110,17 @@ def _emit_enrolment(row, *, by: str) -> None:
     )
 
 
-def propose_refund(row, charge) -> RefundProposal:
+def propose_refund(row, charge, reason="") -> RefundProposal:
     """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
     menys el que ja s'ha tornat. Una sola per càrrec: si ja n'hi ha, només es torna a obrir la
-    descartada d'un pagament anterior (P-1258)."""
+    descartada d'un pagament anterior (P-1258). El 03 hi passa el lloguer pagat d'una assignació
+    cancel·lada (P-531 B), amb el seu motiu."""
     proposal, created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
             "amount_cents": refunds.refundable(charge),
-            "reason": row.cancelled_reason or row.get_status_display(),
+            "reason": reason or row.cancelled_reason or row.get_status_display(),
         },
     )
     if not created and refunds.propose_again(proposal, charge):

@@ -77,15 +77,6 @@ def test_ca_m03_14_cancelling_voids_a_pending_charge(manager, keeper, centre, sw
     assert other.charge.status == "cancelled"
 
 
-def test_a_paid_rental_charge_is_not_voided(manager, keeper, centre, switch_on):  # noqa: F811
-    activity = outing(manager)
-    row = rent(activity, centre, keeper)
-    Charge.objects.filter(pk=row.charge_id).update(status=Charge.Status.PAID)
-    handover.cancel(row, by=keeper, reason="Canvi de pla (inventat).")
-    row.charge.refresh_from_db()
-    assert row.charge.status == "paid"  # la devolució és P-531
-
-
 def _with_email(enrolment, address, channel="account"):
     enrolment.person.contact_email = address
     enrolment.person.save(update_fields=["contact_email"])

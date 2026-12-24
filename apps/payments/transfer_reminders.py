@@ -21,6 +21,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core import audit, business_settings, charges, mail
+from apps.core.models import Charge
 from apps.members import recipients
 from apps.treasury import services as treasury
 
@@ -70,7 +71,10 @@ def _close(attempt_id: int, limit) -> int:
 
 
 def _send(charge) -> bool:
-    """La referència de la transferència i l'enllaç per pagar; cap IBAN."""
+    """La referència de la transferència i l'enllaç per pagar; cap IBAN. Cap correu si el càrrec ja
+    no s'ha de pagar."""
+    if charge.status != Charge.Status.PENDING or charges.unpayable([charge.pk]):
+        return False
     to = recipients.email_for(charge.person)
     if not to:
         return False

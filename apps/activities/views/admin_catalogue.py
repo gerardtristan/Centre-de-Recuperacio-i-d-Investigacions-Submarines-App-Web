@@ -75,8 +75,9 @@ def _attempt(request, form, action, success) -> bool:
 def catalogue_view(request):
     """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient, els
     projectes (T-M02-05c), les agències (ENC-045; VC-55) i la llista de nivells (RN-M02-64):
-    crear-ne, activar o desactivar tipus, subtipus, agències i nivells i canviar el mode de
-    requisits d'un tipus (RN-M02-29; les sortides ja creades no canvien)."""
+    crear-ne, activar o desactivar tipus, subtipus, agències i nivells, acabar o tornar a obrir un
+    projecte (decisió 132) i canviar el mode de requisits d'un tipus (RN-M02-29; les sortides ja
+    creades no canvien)."""
     post = request.POST if request.method == "POST" else None
     general_mode = _general_mode(request)
     forms_ = {
@@ -132,12 +133,17 @@ def _post_classification(request, post, forms_) -> bool:
     """Una acció sobre els tipus, els subtipus, els projectes, les agències o els nivells.
     Torna si s'ha desat."""
     who = {"by": request.user, "request": request}
+
+    def chosen(model):
+        pk = post.get("id", "")
+        return get_object_or_404(model, pk=int(pk) if pk.isdecimal() else 0)
+
     if "actiu" in post:
         models = {
             "tipus": OutingType, "nivell": CertificationLevel, "agencia": CertificationAgency,
         }  # fmt: skip
         model = models.get(post.get("classe"), EnvironmentalSubtype)
-        obj = get_object_or_404(model, pk=post.get("id"))
+        obj = chosen(model)
         try:
             catalogue.set_active(obj, post["actiu"] == "1", **who)
         except ValidationError as error:
@@ -148,8 +154,19 @@ def _post_classification(request, post, forms_) -> bool:
                 done = _("Desat. Les titulacions que ja la tenen no canvien.")
             messages.success(request, done)
         return True
+    if "acabat" in post:
+        project = chosen(EnvironmentalProject)
+        finished = post["acabat"] == "1"
+        catalogue.set_project_finished(project, finished, **who)
+        messages.success(
+            request,
+            _("Projecte acabat. Ja no es pot triar; les sortides que el tenen no canvien.")
+            if finished
+            else _("Projecte obert. Ja es pot tornar a triar."),
+        )
+        return True
     if "mode" in post:
-        outing_type = get_object_or_404(OutingType, pk=post.get("id"))
+        outing_type = chosen(OutingType)
         try:
             catalogue.set_outing_type_mode(outing_type, post["mode"], **who)
         except ValidationError as error:

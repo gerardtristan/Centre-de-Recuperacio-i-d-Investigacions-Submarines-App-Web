@@ -1,7 +1,8 @@
 """Catàleg de cursos al navegador (T-M02-05b): el responsable de cursos i sortides hi arriba des de
 «Cursos i sortides», crea una fitxa i hi posa uns preus nous que entren en vigor demà, amb motiu.
 Després, a la mateixa pàgina, crea i desactiva un tipus de sortida i crea un subtipus (T-M02-05c)
-i una agència (ENC-045). Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
+i una agència (ENC-045), i acaba i torna a obrir un projecte (ENC-108). Pantalles a 1280, 390 i
+320 px (clar i fosc). Només dades inventades."""
 
 import datetime
 import re
@@ -65,3 +66,17 @@ def test_manager_creates_an_entry_and_its_prices(page, live_server, transactiona
     expect(page.get_by_role("alert")).to_contain_text("És l'agència de destinació")
     page.evaluate("window.scrollTo(0, 0)")  # la capçalera de les taules és enganxosa
     review("cataleg-tipus")
+
+    # ENC-108 (P-1248 A): «Dona'l per acabat» i «Torna'l a obrir»
+    for name in ("Projecte inventat A", "Projecte inventat B"):
+        page.locator("#id_projecte-name").fill(name)
+        page.locator("#id_projecte-objective").fill("Comptar nacres (inventat).")
+        page.locator("#id_projecte-department").select_option(index=1)
+        page.get_by_role("button", name="Crea el projecte").click()
+    row = page.get_by_role("row", name=re.compile("Projecte inventat A"))
+    row.get_by_role("button", name=re.compile("^Dona'l per acabat")).click()
+    expect(page.get_by_text("Projecte acabat. Ja no es pot triar")).to_be_visible()
+    page.evaluate("window.scrollTo(0, 0)")
+    review("cataleg-projectes")
+    row.get_by_role("button", name=re.compile("^Torna'l a obrir")).click()
+    expect(page.get_by_text("Projecte obert. Ja es pot tornar a triar.")).to_be_visible()

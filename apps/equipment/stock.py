@@ -2,9 +2,9 @@
 
 Per tipus i talla (o litres), el recompte de peces disponibles, assignades, en ús i en revisió. Les
 de baixa no hi compten. Cada peça surt en un sol estat, per aquest ordre: en revisió (estat de la
-peça), en ús (assignació lliurada i no retornada que ja ha començat), assignada (assignació prevista
-que inclou la data) i, si no, disponible. Així, disponibles + assignades + en ús + en revisió =
-peces que no són de baixa (CA-M03-15).
+peça), en ús (assignació lliurada i no retornada, també abans del seu primer dia; decisió 132),
+assignada (assignació prevista que inclou la data) i, si no, disponible. Així, disponibles +
+assignades + en ús + en revisió = peces que no són de baixa (CA-M03-15).
 """
 
 from dataclasses import dataclass
@@ -13,6 +13,7 @@ from django.http import Http404
 
 from apps.core.permissions import has_perm
 
+from .inventory import with_use
 from .models import EquipmentAssignment, EquipmentItem
 
 VIEW = "equipment.stock.view"  # MT4
@@ -57,20 +58,15 @@ def _lines(on, equipment_type=None) -> list[StockLine]:
     items = EquipmentItem.objects.exclude(status=ITEM.RETIRED).select_related("type")
     if equipment_type is not None:
         items = items.filter(type=equipment_type)
-    live = EquipmentAssignment.objects.filter(item__in=items)
-    in_use = set(
-        live.filter(status=A.DELIVERED, period__startswith__lte=on).values_list("item", flat=True)
-    )
-    assigned = set(
-        live.filter(status=A.PLANNED, period__contains=on).values_list("item", flat=True)
-    )
+    planned = EquipmentAssignment.objects.filter(status=A.PLANNED, period__contains=on)
+    assigned = set(planned.filter(item__in=items).values_list("item", flat=True))
     lines: dict[tuple, StockLine] = {}
-    for item in items.order_by("type__name", "size", "litres", "code"):
+    for item in with_use(items).order_by("type__name", "size", "litres", "code"):
         key = (item.type.name, _measure(item))
         line = lines.setdefault(key, StockLine(*key))
         if item.status == ITEM.IN_REVIEW:
             line.in_review += 1
-        elif item.pk in in_use:
+        elif item.in_use:
             line.in_use += 1
         elif item.pk in assigned:
             line.assigned += 1

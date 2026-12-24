@@ -260,8 +260,8 @@ EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=30)
 # (SPF i DKIM): condició de producció.
 # El nom que es mostra es canvia amb la mateixa variable: "Nom <adreça>".
 EMAIL_FROM_TRANSACCIONAL = env("EMAIL_FROM_TRANSACCIONAL", default="C.R.I.S. <cris@cris1954.cat>")
-# NIF del club (decisió 085, J-6): surt al darrere del carnet. És una dada pública de l'entitat.
-CLUB_TAX_ID = env("CLUB_TAX_ID", default="V08591042")
+# NIF del club (decisió 132): surt al carnet i als rebuts, i ha de ser el dels textos legals.
+CLUB_TAX_ID = env("CLUB_TAX_ID", default="G61454070")
 EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", default="cris@cris1954.cat")
 DEFAULT_FROM_EMAIL = EMAIL_FROM_TRANSACCIONAL
 SERVER_EMAIL = EMAIL_FROM_TRANSACCIONAL

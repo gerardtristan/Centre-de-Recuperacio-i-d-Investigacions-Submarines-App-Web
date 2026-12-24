@@ -45,6 +45,7 @@ TYPE_CREATED = "activities.catalogue.type_created"
 MODE_CHANGED = "activities.catalogue.default_mode_changed"
 LEVEL_CREATED = "activities.catalogue.level_created"
 ACTIVE_CHANGED = "activities.catalogue.active_changed"
+PROJECT_STATUS_CHANGED = "activities.catalogue.project_status_changed"
 PLACE_CREATED = "activities.place.created"
 PLACE_UPDATED = "activities.place.updated"
 PLACE_PRICE_CHANGED = "activities.place.price_changed"
@@ -484,10 +485,42 @@ def create_project(*, by, name, objective, department, request=None) -> Environm
     )
 
 
+@transaction.atomic
+def set_project_finished(project, finished: bool, *, by, request=None) -> bool:
+    """Dona per acabat un projecte o el torna a obrir (decisió 132): acabat, no es tria per a cap
+    sortida més (`check_new_project`); les que ja el tenen no canvien. Torna si ha canviat."""
+    permissions.require(by, permissions.CATALOGUE)
+    status = (
+        EnvironmentalProject.Status.FINISHED if finished else EnvironmentalProject.Status.ACTIVE
+    )
+    locked = EnvironmentalProject.objects.select_for_update().get(pk=project.pk)
+    if locked.status == status:
+        return False
+    old, locked.status = locked.status, status
+    locked.save(update_fields=["status"])
+    project.status = status
+    audit.record(
+        PROJECT_STATUS_CHANGED,
+        actor=by,
+        target=locked,
+        field="status",
+        old=old,
+        new=status,
+        request=request,
+    )
+    return True
+
+
+def check_new_project(project) -> None:
+    """Un projecte acabat no es tria per a una sortida que no el tenia (M02-6, decisió 132)."""
+    if project is not None and project.status == EnvironmentalProject.Status.FINISHED:
+        raise ValidationError(_("Aquest projecte ja és acabat."))
+
+
 def check_outing_classification(outing_type, subtype=None, project=None) -> None:
     """CA-M02-03: una sortida de medi ambient ha de tenir subtipus; una altra, ni subtipus ni
-    projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3); un projecte acabat no
-    es comprova (cap regla no ho diu). La cridarà el desat d'una activitat (T-M02-06)."""
+    projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3); el projecte acabat,
+    a `check_new_project`, perquè una sortida conserva el que ja té."""
     if outing_type is None:
         raise ValidationError(_("Cal triar el tipus de sortida."))
     if not outing_type.active:

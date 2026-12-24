@@ -164,6 +164,36 @@ def test_a_done_activity_of_the_period_is_on_the_checklist(make_admin, treasurer
     assert "Activitat feta sense tancar" in period_closing.checklist(june)[0]["label"]
 
 
+def test_p_1250_a_done_activity_of_an_earlier_period_is_still_asked_for(make_admin, treasurer):  # noqa: F811, E501
+    """Es marca com a feta quan el juny ja és tancat: el juliol i l'agost la demanen, un sol cop i
+    sense impedir mai tancar (RN-M09-15 i 26)."""
+    june, july, august = (
+        period((datetime.date(2027, month, 1), datetime.date(2027, month, last)))
+        for month, last in ((6, 30), (7, 31), (8, 31))
+    )
+    activity = opened(an_outing(make_admin(R.COURSES_MANAGER)), Activity.Status.IN_PROGRESS)
+    # Acabada però sense marcar com a feta: no surt enlloc (l'opció C, que no és la triada).
+    assert period_closing.checklist(june) == []
+    period_closing.close(june, by=treasurer)
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.DONE)
+
+    key = f"activity:{activity.pk}"
+    assert keys(period_closing.checklist(july)) == [key]
+    with pytest.raises(period_closing.PeriodNotReady):
+        period_closing.close(july, by=treasurer)
+    period_closing.close(july, by=treasurer, exceptions={key: "Falta una factura (inventat)."})
+    assert keys(period_closing.checklist(august)) == [key]  # portada i pròpia, una sola vegada
+    activity.refresh_from_db()
+    closing.close_activity(activity, by=treasurer)
+    assert period_closing.checklist(august) == []
+
+
+def test_p_1250_a_done_activity_of_a_later_period_waits_for_its_own(make_admin, treasurer):  # noqa: F811, E501
+    may = period((datetime.date(2027, 5, 1), datetime.date(2027, 5, 31)))
+    opened(an_outing(make_admin(R.COURSES_MANAGER)), Activity.Status.DONE)  # del juny
+    assert period_closing.checklist(may) == []
+
+
 def test_a_reopened_period_lets_the_margin_be_recomputed_and_replaced(make_admin, treasurer, admin):  # noqa: F811, E501
     june = period((datetime.date(2027, 6, 1), datetime.date(2027, 6, 30)))
     activity = opened(an_outing(make_admin(R.COURSES_MANAGER)), Activity.Status.DONE)
