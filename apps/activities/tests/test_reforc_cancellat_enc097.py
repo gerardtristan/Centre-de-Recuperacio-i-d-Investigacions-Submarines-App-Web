@@ -2,24 +2,39 @@
 (RN-M02-12, 13, 15 i 37; P-M02-D passos 3 i 4). Abans es quedaven pendents i es podien pagar, o
 pagats sense cap proposta de devolució. Només dades inventades."""
 
+import html
+from uuid import uuid4
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
 
 from apps.accounts.models import Account
-from apps.activities import cancellation, closing, leave_requests, reinforcement
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
+from apps.activities import (
+    cancellation,
+    closing,
+    deadlines,
+    enrolment,
+    leave_requests,
+    member_cancellation,
+    notifications,
+    reinforcement,
+)
 from apps.activities.models import Enrolment, LeaveRequest, RefundProposal
+from apps.core import business_settings, charges
 from apps.core import privacy as core_privacy
-from apps.core.models import AuditEntry, Charge, Role
+from apps.core.models import AuditEntry, Charge, OutgoingEmail, Payment, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.margins.services import activity_margin
-from apps.payments import attempts, checkout
+from apps.payments import attempts, checkout, refunds
 from apps.payments.models import PaymentAttempt, RefundRequest
 from apps.payments.tests.test_processing import notify, run_queue
-from apps.payments.tests.test_refund_screens import LIST
+from apps.payments.tests.test_refund_screens import LIST, decision_url
 from apps.treasury.tests.test_views import client_for
 
-from .helpers import BEFORE_DEADLINE, moment
+from .helpers import BEFORE_DEADLINE, a_member, an_open_outing, moment
 from .test_cancellation import fresh, provider  # noqa: F401 (provider: autouse)
 from .test_reinforcement import classes, confirmed, course, propose  # noqa: F401 (fixture)
 
@@ -168,6 +183,34 @@ def test_leaving_after_a_class_does_not_forgive_the_reinforcement(
     assert course.student.charge_id in proposed() and extra.pk not in proposed()
 
 
+@pytest.mark.parametrize(
+    ("result", "status", "amount"), [("paid", C.PAID, 3000), ("expired", C.PENDING, None)]
+)
+def test_rn_m02_37_a_started_reinforcement_being_paid_waits_too(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    result,
+    status,
+    amount,
+):
+    """Si el pagament entra, en queda la proposta; si no, es continua devent (P-1253)."""
+    checkout.start_payment(extra, PaymentAttempt.Method.BIZUM, account_of(extra))
+    leave(course, DURING, make_admin)
+    notify(PaymentAttempt.objects.get(charge=extra), status=result, event_id="ev-reforc")
+    run_queue()
+    assert cancellation.retry_pending_voids() == 1
+    assert fresh(extra)[0].status == status and proposed().get(extra.pk) == amount
+
+
+@pytest.mark.xfail(strict=True, reason="P-1253: les sessions no diuen de quina proposta són")
+def test_a_second_reinforcement_not_started_is_voided(course, extra, make_admin):  # noqa: F811
+    data = [{**classes(course, 6)[5], "place": course.place}]  # el 25/06, després de DURING
+    other = reinforcement.confirm(propose(course, 1), by=course.manager, sessions_data=data).charge
+    leave(course, DURING, make_admin)
+    assert fresh(other)[0].status == C.CANCELLED
+
+
 def test_leaving_with_the_reinforcement_paid_asks_the_treasurer(
     course,  # noqa: F811
     extra,
@@ -177,6 +220,157 @@ def test_leaving_with_the_reinforcement_paid_asks_the_treasurer(
     leave(course, DURING, make_admin)
     assert proposed()[extra.pk] == 3000 and fresh(extra)[0].status == C.PAID
     assert set(RefundProposal.objects.values_list("status", flat=True)) == {P.PROPOSED}
+
+
+def cancel_page(login_as, row):
+    client = login_as(Account.objects.get(person=row.person, kind="personal"), AREA_PERSONAL)
+    url = reverse("activities:enrolment_cancel", args=[row.pk])
+    return html.unescape(client.get(url).content.decode())
+
+
+def test_rn_m02_67_the_member_reads_everything_already_paid(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    login_as,
+):
+    business_settings.change(
+        member_cancellation.DEADLINE_KEY, 7, make_admin(Role.Code.ADMINISTRATOR), "Prova."
+    )
+    main = course.student.charge.amount_cents
+    assert f"Ja has pagat {charges.euros(main)}" in cancel_page(login_as, course.student)
+    pay(extra)
+    assert f"Ja has pagat {charges.euros(main + 3000)}" in cancel_page(login_as, course.student)
+
+
+def test_rn_m02_67_a_free_course_with_a_paid_reinforcement_is_paid(
+    course,  # noqa: F811
+    make_admin,  # noqa: F811
+    login_as,
+):
+    """Sense termini (VC-73 a 0), demana la baixa, i qui la respon veu que hi ha un pagament."""
+    row = course.student
+    Enrolment.objects.filter(pk=row.pk).update(charge=None, price_cents=0)
+    done = reinforcement.confirm(
+        propose(course), by=course.manager, sessions_data=classes(course, 2)
+    )
+    (row,) = fresh(row)
+    assert member_cancellation.route(row, BEFORE_DEADLINE) == member_cancellation.CANCEL
+    pay(done.charge)
+    (row,) = fresh(row)
+    assert "Ja l'has pagada" in cancel_page(login_as, row)
+
+    secretary = make_admin(Role.Code.SECRETARY)
+    secretary.notification_email = "secretaria@example.org"
+    secretary.save()
+    member_cancellation.request_leave(
+        row, by=account_of(done.charge), reason="Motiu inventat.", now=BEFORE_DEADLINE
+    )
+    mail = OutgoingEmail.objects.get(
+        template=notifications.LEAVE_REQUEST, to_address=secretary.notification_email
+    )
+    assert "La inscripció és pagada" in mail.body_text
+    client = login_as(secretary, AREA_ADMIN)
+    text = main_of(client.get(reverse("administration:leave_requests")).content.decode())
+    assert "Pagada" in text and "Cap pagament fet" not in text
+
+
+# --- El tresorer ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("back", "discarded", "left"), [(1000, False, 2000), (1000, True, 3000), (3000, False, None)]
+)
+def test_rn_t11_the_proposal_is_what_is_left_to_give_back(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    back,
+    discarded,
+    left,
+):
+    """Una devolució pendent compta; una de descartada, no; sense res per tornar, cap proposta."""
+    pay(extra)
+    treasurer = make_admin(Role.Code.TREASURER)
+    request = RefundRequest.objects.create(
+        key=uuid4(), payment=charges.active_payments(extra)[0], amount_cents=back,
+        reason="Prova.", channel=RefundRequest.Channel.PROVIDER, requested_by=treasurer,
+    )  # fmt: skip
+    if discarded:
+        refunds.discard(request, reason="Prova.", by=treasurer)
+    cancel_course(course)
+    assert proposed().get(extra.pk) == left
+
+
+def test_after_a_partial_refund_the_proposal_gives_back_the_rest(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+):
+    pay(extra)
+    treasurer = make_admin(Role.Code.TREASURER)
+    (payment,) = charges.active_payments(extra)
+    refunds.refund(payment, 1000, reason="Mitja classe.", key=uuid4(), by=treasurer)
+    cancel_course(course)
+    proposal = RefundProposal.objects.get(charge=extra)
+    cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)
+    amounts = RefundRequest.objects.filter(payment=payment).values_list("amount_cents", flat=True)
+    assert sorted(amounts) == [1000, 2000] and fresh(extra)[0].status == C.CANCELLED
+
+
+def test_045_a_payment_undone_after_cancelling_is_explained(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+):
+    treasurer = make_admin(Role.Code.TREASURER)
+    charges.record_payment(
+        extra, method=Payment.Method.TRANSFER, origin="reconciliation", by=treasurer
+    )
+    cancel_course(course)
+    charges.revert_paid_transfer(fresh(extra)[0], "Casada per error.", by=treasurer)
+    proposal = RefundProposal.objects.get(charge=extra)
+    client, url = client_for(treasurer), decision_url("inscripcio", proposal)
+
+    response = client.post(url, {"accio": "fes", "reason": "Vent."})
+    assert response.status_code == 200
+    assert "no hi ha res per tornar" in main_of(html.unescape(response.content.decode()))
+    assert not RefundRequest.objects.filter(payment__charge=extra).exists()
+
+    client.post(url, {"accio": "descarta", "reason": "Pagament desfet."})
+    proposal.refresh_from_db()
+    assert proposal.status == P.REJECTED
+
+
+@pytest.mark.parametrize("which", ["inscripció", "reforç"])
+def test_p_1087_a_reverted_payment_tells_who_enrols(course, extra, make_admin, which):  # noqa: F811
+    manager = make_admin(Role.Code.COURSES_MANAGER)
+    manager.notification_email = "cursos@example.org"
+    manager.save()
+    charge = extra if which == "reforç" else course.student.charge
+    assert notifications.notify_payment_reverted(charge) > 0
+    mail = OutgoingEmail.objects.get(to_address=manager.notification_email)
+    assert f"Càrrec {charge.pk}: {charge.concept}" in mail.body_text
+
+
+# --- La caducitat de les places ---------------------------------------------------------------
+
+
+def test_expiring_locks_all_the_charges_at_once_and_in_order(make_admin):  # noqa: F811
+    """Com en cancel·lar: qui casa una transferència de diversos càrrecs no s'hi creua."""
+    outing = an_open_outing(make_admin(Role.Code.COURSES_MANAGER))
+    rows = [
+        enrolment.enrol(outing, who.person, channel="account", actor=who, now=BEFORE_DEADLINE)
+        for who in (a_member("Una"), a_member("Dues"))
+    ]
+    with CaptureQueriesContext(connection) as queries:
+        done = deadlines.run_deadlines(now=moment(2027, 6, 10, 19))
+    assert done["expired_unpaid"] == 2
+    assert {charge.status for charge in fresh(*(row.charge for row in rows))} == {C.CANCELLED}
+    locks = [q["sql"] for q in queries if "FOR UPDATE" in q["sql"]]
+    first = next(sql for sql in locks if 'FROM "core_charge"' in sql)
+    assert 'ORDER BY "core_charge"."id"' in first
+    assert all(str(row.charge_id) in first for row in rows)
 
 
 def test_rn_m09_06_the_forecast_only_counts_the_reinforcement_of_who_is_in(course, extra):  # noqa: F811

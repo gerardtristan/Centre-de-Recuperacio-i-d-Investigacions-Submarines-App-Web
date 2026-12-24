@@ -92,12 +92,13 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     )
     for charge in lock_charges([row]):
         if charge.status == Charge.Status.PAID:
-            proposals.append(propose_refund(row, charge))
-        elif charge.status != Charge.Status.PENDING or (owed and charge.pk != row.charge_id):
+            if proposal := propose_refund(row, charge):
+                proposals.append(proposal)
+        elif charge.status != Charge.Status.PENDING:
             continue
-        elif deadlines.paying(charge):
+        elif deadlines.paying(charge):  # abans que `owed`: si el pagament entra, cal la proposta
             waiting = True
-        else:
+        elif not owed or charge.pk == row.charge_id:
             charges.cancel(charge, reason or row.cancelled_reason, by=by)
     pending = since if waiting else None
     if row.void_pending_since != pending:
@@ -114,14 +115,17 @@ def _emit_enrolment(row, *, by: str) -> None:
     )
 
 
-def propose_refund(row, charge) -> RefundProposal:
-    """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05).
-    Una sola per càrrec."""
+def propose_refund(row, charge) -> RefundProposal | None:
+    """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
+    menys el que ja s'ha tornat; si no en queda res, cap. Una sola per càrrec."""
+    left = refunds.refundable(charge)
+    if not left:
+        return None
     proposal, _created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
-            "amount_cents": charge.amount_cents,
+            "amount_cents": left,
             "reason": row.cancelled_reason,
         },
     )
@@ -242,9 +246,16 @@ def decide_refund(proposal, *, approve: bool, note: str, by) -> RefundProposal:
         raise ValidationError(_("Aquesta proposta de devolució ja està decidida."))
     request = None
     if approve:
-        (payment,) = charges.active_payments(proposal.charge)
+        payments = charges.active_payments(proposal.charge)
+        if len(payments) != 1:  # p. ex., se n'ha desfet la conciliació després de cancel·lar (045)
+            raise ValidationError(
+                _(
+                    "El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: "
+                    "descarta la proposta."
+                )
+            )
         request = refunds.refund(
-            payment, proposal.amount_cents, reason=note, key=proposal.refund_key, by=by
+            payments[0], proposal.amount_cents, reason=note, key=proposal.refund_key, by=by
         )
     with transaction.atomic():
         locked = RefundProposal.objects.select_for_update().get(pk=proposal.pk)
