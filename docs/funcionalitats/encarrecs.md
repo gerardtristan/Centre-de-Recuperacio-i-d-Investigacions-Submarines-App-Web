@@ -109,16 +109,16 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
 | [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | fet a la #1101 |
 | [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | fet a la #1102 |
-| [ENC-100](#enc-100) | PILOT | Bloqueja deixar Cluber | Un sol NIF del club a tot arreu: G61454070 | — (P-1243 = B, P-940) | en curs |
+| [ENC-100](#enc-100) | PILOT | Bloqueja deixar Cluber | Un sol NIF del club a tot arreu: G61454070 | — (P-1243 = B, P-940) | fet a la #1106 |
 | [ENC-101](#enc-101) | PILOT | Important | Passat el termini legal, els motius dels registres econòmics, el concepte de l'extracte i el pagador perden el nom (apagat) | — (P-1234 = C, P-1235 = A) | en curs |
 | [ENC-102](#enc-102) | PILOT | Important | Un càrrec amb un pagament per revisar no es pot tornar a pagar | — (P-1249 = A) | en curs |
 | [ENC-103](#enc-103) | PILOT | Important | Un càrrec que torna a «pendent» quan la inscripció o la llicència ja és cancel·lada, i l'avís en desfer una transferència | — (P-1258 = A, P-1242 = A) | en curs |
 | [ENC-104](#enc-104) | PILOT | Important | El tresorer anul·la un reforç que no es paga | — (P-1256 = A) | en curs |
-| [ENC-105](#enc-105) | PILOT | Millora | El material segueix les dates i les sessions, i una peça lliurada compta «en ús» | — (P-1254 = A, P-1255 = A, P-1257 = A) | en curs |
+| [ENC-105](#enc-105) | PILOT | Millora | El material segueix les dates i les sessions, i una peça lliurada compta «en ús» | — (P-1254 = A, P-1255 = A, P-1257 = A) | fet a la #1110 |
 | [ENC-106](#enc-106) | PILOT | Important | Proposta de devolució d'un lloguer pagat quan es cancel·la (apagat) | — (P-531 = B) | en curs |
-| [ENC-107](#enc-107) | PILOT | Millora | La justificació d'un ajut admet despeses dels departaments que n'han rebut diners | — (P-1247 = A) | en curs |
-| [ENC-108](#enc-108) | PILOT | Millora | Acabar i tornar a obrir un projecte de medi ambient | — (P-1248 = A) | en curs |
-| [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | en curs |
+| [ENC-107](#enc-107) | PILOT | Millora | La justificació d'un ajut admet despeses dels departaments que n'han rebut diners | — (P-1247 = A) | fet a la #1108 |
+| [ENC-108](#enc-108) | PILOT | Millora | Acabar i tornar a obrir un projecte de medi ambient | — (P-1248 = A) | fet a la #1109 |
+| [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | fet a la #1107 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
