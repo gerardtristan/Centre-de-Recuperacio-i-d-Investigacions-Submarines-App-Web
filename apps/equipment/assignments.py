@@ -19,7 +19,7 @@ CA-M03-02, 03, 04 i 06; MT6).
   no es pot lliurar fins que es torna a assignar; una de lliurada conserva els dies vells, i així
   continua a «no retornat» (RN-M03-14). El llogat en segueix només els dies: el cost, el preu i el
   càrrec no canvien sols, i qui desa veu quants lloguers ha de revisar amb el centre (RN-M03-06,
-  decisió 132). El propi no canvia.
+  decisió 132). El propi, també només els dies (MAN-72, decisió 133).
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
@@ -188,15 +188,15 @@ def _logged(period) -> str:
 
 @transaction.atomic
 def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
-    """RN-M03-02 i 06 (ENC-095 i 105): les peces del club previstes o lliurades d'una activitat, o
-    d'una sessió, passen als dies d'ara, amb el cost recalculat; els lloguers, només els dies. Es
-    registra al 02 (`register_date_follower`), que hi crida amb l'activitat ja bloquejada. Torna
-    els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han cabut i quants
-    lloguers cal revisar."""
+    """RN-M03-02 i 06 (ENC-095, 105 i 116): les peces del club previstes o lliurades d'una
+    activitat, o d'una sessió, passen als dies d'ara, amb el cost recalculat; el llogat i el propi,
+    només els dies. Es registra al 02 (`register_date_follower`), que hi crida amb l'activitat ja
+    bloquejada. Torna els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han
+    cabut i quants lloguers cal revisar."""
     period, today, stuck, kept, rented = period_of(activity, session), timezone.localdate(), 0, 0, 0
     live = EquipmentAssignment.objects.filter(
         activity=activity, session=session, status__in=EquipmentAssignment.LIVE
-    ).exclude(origin=ORIGIN.OWN)
+    )
     # Primer les peces, per ordre, i després les assignacions: ningú més no les pot assignar.
     for pk in sorted(set(live.filter(item__isnull=False).values_list("item", flat=True))):
         lock_item(pk)
@@ -206,9 +206,9 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
         row.activity, row.session = activity, session
         if row.period != period:
             old = {"period": _logged(row.period), "cost_cents": row.cost_cents}
-            if row.item is None:  # llogat: el cost, el preu i el càrrec es queden com són
+            if row.item is None:  # llogat o propi: el cost, el preu i el càrrec es queden com són
                 row.period = period
-                rented += 1
+                rented += row.origin == ORIGIN.RENTED
             elif not taken(row, period):
                 row.period = period
                 row.cost_cents = _club_cost(row.item.type, activity, session)

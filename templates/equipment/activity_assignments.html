@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n payments_money %}
-{# ENC-006 (b): material dels participants confirmats d'una activitat, i de qui ha cancel·lat i encara el té (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar i retornar: MT6; «No s'ha fet servir»: MT10. Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Lloguer puntual: MT6b (qui el registra escriu el cost del centre). Del llogat es veu el preu per al participant només amb C4; mai el cost ni el marge, que són de MT12. El càrrec del lloguer continua apagat (P-531). Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura (CA-M03-12): el servei ho rebutja igual. Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
+{# ENC-006 (b): material dels participants confirmats d'una activitat, i de qui ha cancel·lat i encara el té (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar, retornar i treure el que encara no s'ha lliurat: MT6; «No s'ha fet servir»: MT10. Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Lloguer puntual: MT6b (qui el registra escriu el cost del centre). Del llogat es veu el preu per al participant només amb C4; mai el cost ni el marge, que són de MT12. El càrrec del lloguer continua apagat (P-531). Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura (CA-M03-12): el servei ho rebutja igual. Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
 {% block title %}{% translate "Material" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -42,6 +42,7 @@
                     {% if can_assign and row.status == status.PLANNED and not row.blocked %}<button class="boto boto-petit" type="submit" name="lliura" value="{{ row.pk }}">{% translate "Lliura" %}</button>{% endif %}
                     {% if can_assign and row.status == status.DELIVERED %}<button class="boto boto-petit" type="submit" name="retorna" value="{{ row.pk }}">{% translate "Retorna" %}</button>{% endif %}
                     {% if can_mark %}<button class="boto boto-petit" type="submit" name="no_fet_servir" value="{{ row.pk }}">{% translate "No s'ha fet servir" %}</button>{% endif %}
+                    {% if can_assign and row.status == status.PLANNED %}<a class="boto boto-petit" href="{% url 'administration:equipment_assignment_cancel' activity.pk row.pk %}">{% translate "Treu-la" %}<span class="visualment-amagat">: {{ row.equipment_type.name }}, {{ person.enrolment.person }}</span></a>{% endif %}{# ENC-116 #}
                   </form>
                   {% if can_assign and row.item and row.status == status.DELIVERED %}
                     <form method="post" class="accions">

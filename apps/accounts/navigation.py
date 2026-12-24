@@ -394,6 +394,7 @@ ENTRIES = (
         _("Material dels participants"),
         (
             "administration:equipment_activity_assignments",
+            "administration:equipment_assignment_cancel",  # ENC-116: «Treu-la», des de la fila
             "administration:equipment_rental_list",  # ENC-006 (d): s'obre des de l'activitat
         ),
     ),  # ENC-006 (b); text i lloc provisionals per a DISSENY

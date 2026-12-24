@@ -1,6 +1,6 @@
 """Pantalles del 03 al navegador (T-M03-19 i T-M03-22): el responsable de material mira els
-informes i el tresorer canvia el cost d'ús d'un tipus. Pantalles a 1280, 390 i 320 px. Només dades
-inventades."""
+informes i el tresorer canvia el cost d'ús d'un tipus. I treu una assignació equivocada, amb motiu
+(ENC-116). Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import datetime
 
@@ -14,7 +14,7 @@ from apps.activities import cancellation
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.equipment import assignments, handover, inventory, reviews
+from apps.equipment import assignments, handover, inventory, rentals, reviews
 from apps.equipment.models import (
     CentreRate,
     DiveCentre,
@@ -23,7 +23,7 @@ from apps.equipment.models import (
     UsageRate,
 )
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -377,3 +377,47 @@ def test_enc_095_moving_the_dates_says_which_pieces_to_assign_again(
     expect(page.get_by_role("row", name=lent.code)).to_contain_text("En ús")
     expect(page.get_by_role("row", name=free.code)).to_contain_text("Disponible")
     review("material-inventari-en-us")
+
+
+def test_enc_116_the_keeper_takes_out_a_wrong_assignment(
+    page, live_server, transactional_db, review
+):
+    """MAN-67: «Treu-la», amb motiu, i la peça torna a ser lliure. D'un lloguer, la pantalla diu que
+    cal avisar el centre, que ja té la llista."""
+    keeper = make_admin("material.prova", "equipment_manager")
+    activity = an_outing(make_admin("cursos.prova", "courses_manager"))
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    item = inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    assignments.assign_club(enrolled(activity, "Alumna"), item, by=keeper)
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=jacket, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=keeper,
+    )  # fmt: skip
+    assignments.assign_rented(enrolled(activity, "Benet"), jacket, centre, by=keeper)
+    rentals.mark_sent(rentals.generate(activity, centre, by=keeper).rental_list, by=keeper)
+    login_admin(page, live_server.url, keeper.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    review("material-treu-boto")
+    page.get_by_role("row", name="Alumna").get_by_role("link", name="Treu-la").click()
+    expect(page.get_by_role("heading", name="Treu el material assignat")).to_be_visible()
+    entry = menu_entry(page, "Material dels participants")
+    expect(entry).to_have_attribute("aria-current", "page")
+    page.get_by_role("button", name="Treu-la").click()  # sense motiu
+    expect(page.get_by_role("alert")).to_contain_text("Cal el motiu per treure-la.")
+    review("material-treu-sense-motiu")
+    page.get_by_label("Motiu").fill("Era per a una altra persona (inventat).")
+    page.get_by_role("button", name="Treu-la").click()
+    expect(page.get_by_text("Assignació treta.")).to_be_visible()
+    expect(page.get_by_role("row", name="Alumna")).to_contain_text("Sense material assignat")
+    expect(page.get_by_label("Peça del club")).to_contain_text(item.code)  # torna a ser lliure
+    review("material-treta")
+
+    page.get_by_role("row", name="Benet").get_by_role("link", name="Treu-la").click()
+    expect(page.get_by_text("Centre inventat ja té la llista de lloguer")).to_be_visible()
+    review("material-treu-lloguer")
+    page.get_by_label("Motiu").fill("Porta el seu (inventat).")
+    page.get_by_role("button", name="Treu-la").click()
+    expect(page.get_by_role("row", name="Benet")).to_contain_text("Sense material assignat")
