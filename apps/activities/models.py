@@ -638,6 +638,15 @@ class Session(models.Model):
         related_name="reinforcement_sessions",
         verbose_name=_("reforç de"),
     )
+    # De quina proposta de reforç és (P-1253): buit, a les del grup i a les de reforç d'abans.
+    reinforcement_request = models.ForeignKey(
+        "activities.ReinforcementRequest",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sessions",
+        verbose_name=_("proposta de reforç"),
+    )
     cancelled = models.BooleanField(_("cancel·lada"), default=False)
     cancellation_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
 
