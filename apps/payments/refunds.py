@@ -194,6 +194,11 @@ def _refunded(payment: Payment, *, done_only=False) -> int:
     return rows.aggregate(total=Sum("amount_cents"))["total"] or 0
 
 
+def refundable(charge: Charge) -> int:
+    """Cèntims que queden per tornar dels pagaments vigents d'un càrrec (RN-T11)."""
+    return sum(p.amount_cents - _refunded(p) for p in charges.active_payments(charge))
+
+
 def _channel(payment: Payment) -> str:
     method = Payment.Method
     if payment.method == method.CARD:

@@ -77,6 +77,7 @@ def my_activities_view(request):
     enrolments = (
         Enrolment.objects.filter(person=person)
         .select_related("activity__place", "charge")
+        .prefetch_related("reinforcement_requests__charge")
         .order_by("-activity__starts_on", "-pk")
     )
     for row in enrolments:
