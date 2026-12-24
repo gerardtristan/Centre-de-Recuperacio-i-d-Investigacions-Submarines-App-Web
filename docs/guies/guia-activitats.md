@@ -71,6 +71,7 @@ El **material típic** de cada curs o tipus de sortida és a la [guia de materia
 **Si canvies una activitat ja publicada:**
 - **Les places** no poden baixar per sota de les ocupades (confirmades, pendents de pagament i ofertes). La pantalla diu quantes n'hi ha: primer cal cancel·lar inscripcions.
 - **Les dates, el lloc, el punt de trobada, una sessió o el programa del dia:** en desar, els inscrits que tenen plaça reben un correu amb el canvi. Cada bloc del programa que afegeixes o treus és un desat i, per tant, un correu: deixa el programa fet abans de publicar.
+- **El material del club ja assignat** segueix les dates noves. Si en desar surt «Cal tornar a assignar…» o «Hi ha … ja lliurada…», alguna peça no es pot fer servir aquells dies: mira-ho a «Material → Material dels participants» o avisa el responsable de material.
 
 **Instructors:** per fer classe cal ser soci actiu i tenir la llicència tècnica vigent el dia de la sessió. D'inici, qui no ho compleix no es pot assignar [A validar: junta]. Si deixa de complir-ho més endavant, la sessió surt marcada.
 
@@ -111,9 +112,9 @@ Si a «Participants» surt «Falta el representant», obre «Gestiona», omple'l
 - Si no ha pagat i l'activitat no ha començat, es cancel·la al moment.
 - Si ja ha pagat, envia una **sol·licitud de baixa** amb el motiu. No és una cancel·lació: t'arriba un correu i la inscripció continua fins que algú la respon a **Sol·licituds de baixa** (menú «Activitats»). Escriu-hi un motiu, que el soci rebrà, i prem **«Accepta la baixa»** o **«No l'acceptis»**. No es pot desfer, i ningú no pot respondre la seva. Si l'acceptes, la inscripció es cancel·la. Si no, continua, i el soci en pot demanar una altra. L'administrador pot fer que també es cancel·li sola fins a uns dies abans de l'inici (d'inici, no).
 
-**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell.
+**Els diners:** si no s'havia pagat, el càrrec s'anul·la. Si s'havia pagat, surt una **proposta de devolució** per al tresorer. Cap devolució es fa sense ell. Les **classes de reforç** tenen el seu càrrec i, si s'havien pagat, la seva proposta. Si algú es dona de baixa quan ja ha fet alguna classe de reforç i no l'ha pagada, el càrrec continua pendent ([P-1253](../decisions/pendents.md)).
 
-**Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import.
+**Si el club cancel·la l'activitat**, es cancel·len totes les inscripcions, i les pagades tenen proposta de devolució de tot l'import. Els reforços també, encara que ja se n'hagi fet alguna classe.
 
 ## 6. El dia de l'activitat (instructor)
 **On és:** «Activitats → Passar llista», també des del mòbil. Hi ha «Les d'avui i les properes» i, si te n'has deixat alguna, «Sessions passades sense llista».

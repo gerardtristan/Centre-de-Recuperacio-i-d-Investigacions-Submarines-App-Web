@@ -4,10 +4,12 @@ l'ingrés (AJ6). Sense el permís (o, la Junta, si no és seva), «no trobat».
 Només dades inventades."""
 
 import re
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.core.charges import euros
@@ -213,7 +215,7 @@ def test_el_tresorer_registra_l_ingres_d_un_ajut_concedit(
         "action": "income",
         "amount_cents": "1200",
         "account": bank.pk,
-        "value_date": "2027-07-01",
+        "value_date": "2026-12-01",
         "key": uuid4(),
     }
     client = login_as(treasurer, AREA_ADMIN)
@@ -223,6 +225,9 @@ def test_el_tresorer_registra_l_ingres_d_un_ajut_concedit(
     granted = grant(submitted, treasurer)
     response = client.post(page(granted), {**data, "amount_cents": ""}, follow=True)
     assert "Import rebut:" in html_of(response)
+    tomorrow = (timezone.localdate() + timedelta(days=1)).isoformat()
+    response = client.post(page(granted), {**data, "value_date": tomorrow}, follow=True)
+    assert "no pot ser futura" in html_of(response) and not OtherIncome.objects.exists()  # ENC-098
     client.post(page(granted), data)
     row = OtherIncome.objects.get()
     assert (row.amount_cents, row.grant_application, row.document_file) == (
@@ -250,7 +255,7 @@ def test_un_doble_clic_no_registra_dos_ingressos(login_as, submitted, treasurer)
         "action": "income",
         "amount_cents": "1200",
         "account": TreasuryAccount.objects.get(name="Banc principal").pk,
-        "value_date": "2027-07-01",
+        "value_date": "2026-12-01",
         "key": key,
     }
     client.post(page(granted), data)

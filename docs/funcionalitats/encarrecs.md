@@ -103,6 +103,12 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-092](#enc-092) | PILOT | Important | Una inscripció o un pagament que arriben mentre es cancel·la l'activitat | — (RN-M02-07, RN-M02-13, RN-M02-37) | fet a la #1092 |
 | [ENC-091](#enc-091) | PILOT | Important | Cap cobrament automàtic no torna a cobrar una quota que potser ja s'ha pagat, i una remesa anul·lada no deixa avisos per enviar | — (P-392, RN-M05b-04, 10 i 31, L-M05b-04) | fet a la #1091 |
 | [ENC-093](#enc-093) | PILOT | Important | Una sortida cancel·lada amb la factura arribada quan el seu període ja és tancat, a la llista de control del següent | — | fet a la #1093 |
+| [ENC-094](#enc-094) | PILOT | Important | «Ajustos posteriors» a l'informe per departament: el que entra per a una activitat ja tancada | — | fet a la #1095 |
+| [ENC-096](#enc-096) | PILOT | Important | Lligar una factura o un ingrés tardà a una activitat ja tancada, amb confirmació | — | fet a la #1097 |
+| [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | fet a la #1096 |
+| [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
+| [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | fet a la #1101 |
+| [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | fet a la #1102 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -849,3 +855,51 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/period_closing.py`, `margins/periods.py`, `margins/services.py`, `expenses/allocation.py` i `expenses/allocation_views.py`).
 - **Criteris d'acceptació:** (1) surt a la llista fins que l'activitat es tanca o la despesa s'anul·la; (2) surt un sol cop, encara que també vingui portada del període anterior; (3) una activitat antiga no impedeix mai tancar: es pot portar amb un motiu nou cada vegada; (4) una sortida d'un període posterior espera el seu; (5) mentre el període és reobert, les seves activitats tornen a sortir a «Reparteix entre activitats» i a «Altres ingressos», i un repartiment mal fet es pot refer; (6) una despesa anul·lada després de la fi del període continua al marge recalculat, com un ingrés; (7) cap migració.
 - **Regla o pregunta:** L-M09-04, RN-M09-07, RN-M09-15, RN-M09-16, RN-M09-26, RN-M09-32 i RN-T29 ([M09](../planning.md#M09-7-regles)). Les activitats «fetes» d'un període ja tancat no canvien: RN-M09-15 diu «acabades dins el període». PR `risc:alt`: toca el tancament de períodes.
+
+<a id="enc-094"></a>
+## ENC-094 · per a PILOT · important
+
+- **Què cal fer:** l'informe per departament té una línia «Ajustos posteriors», a la pantalla i al CSV, amb el que ha entrat dins el període per a activitats que ja eren tancades: devolucions, comissions, altres ingressos directes, repartiments d'una factura tardana i anul·lacions. Fins ara aquests diners només es veien a la pantalla de cada activitat.
+- **On:** 09 (`margins/adjustments.py`, `margins/reports.py`, `margins/report_views.py` i `templates/margins/report.html`).
+- **Criteris d'acceptació:** (1) cada import surt al període on entra i una sola vegada: ni al marge congelat o recalculat, ni a «Despeses sense activitat», ni a «Altres ingressos»; (2) la suma dels informes de tots els períodes és el marge real d'ara, també amb un període reobert i un marge recalculat; (3) l'informe d'un període tancat no canvia quan s'anul·la una despesa pagada (RN-T29); (4) el «Marge de les activitats» del tauler continua sent el congelat, i el text ho diu; (5) cap migració.
+- **Regla o pregunta:** CA-M09-11, CA-M09-22, CA-M09-25, RN-M09-04, 07, 16 i 24 i L-M09-02 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-096"></a>
+## ENC-096 · per a PILOT · important
+
+- **Què cal fer:** «Reparteix entre activitats» i «Altres ingressos» deixen triar una activitat ja tancada econòmicament. El servei ja ho permetia, però cap pantalla no hi arribava, i una factura o un patrocini que arribava tard només podia anar al departament.
+- **On:** 09 (`expenses/allocation_views.py`, `expenses/income_views.py`, `templates/expenses/allocate.html` i `templates/expenses/other_income.html`).
+- **Criteris d'acceptació:** (1) les tancades surten a part, plegades i amb «tancada» a l'etiqueta; (2) abans de desar, un avís diu que el marge tancat no canvia i cal marcar una casella; sense la casella, el servidor ho rebutja i no desa res; (3) l'import surt a «Ajustos posteriors» de la fitxa del marge i de l'informe, i el marge congelat no canvia; (4) un ajut continua sense poder anar a cap activitat, i un ingrés amb data d'un període tancat es rebutja com fins ara; (5) sense MG3 o MG4 amb edició, «no trobat»; (6) cap migració ni cap ruta nova.
+- **Regla o pregunta:** L-M09-02, RN-M09-07, RN-M09-08, RN-M09-16 i CA-M09-11 ([M09](../planning.md#M09-7-regles)). Cap regla no canvia. PR `risc:alt`: toca els marges.
+
+<a id="enc-095"></a>
+## ENC-095 · per a PILOT · important
+
+- **Què cal fer:** en canviar les dates d'una activitat o el dia d'una sessió, les peces del club ja assignades conservaven els dies vells: quedaven ocupades quan no calia i lliures quan es feien servir. Ara les previstes i les ja lliurades passen als dies nous, amb el cost d'ús recalculat. Si la peça ja és en una altra activitat, el canvi es fa igual: una de prevista surt marcada i no es pot lliurar fins que es torna a assignar, i una de lliurada conserva els dies vells i continua a «no retornat». Qui canvia les dates veu quantes peces cal tornar a assignar. I si una peça es lliura mentre es cancel·la l'activitat, la cancel·lació ja no esborra el lliurament.
+- **On:** 03 (`equipment/assignments.py`, `follow_dates`; `closing.py`; `handover.py`) i 02 (`activities/extensions.py`, `register_date_follower`; `services.py`, `sessions.py`).
+- **Criteris d'acceptació:** (1) la peça queda lliure els dies vells i ocupada els nous; (2) una classe de reforç segueix la seva sessió, no l'activitat; (3) el que ja s'ha retornat o tancat, el material llogat, el propi i el càrrec al participant no canvien; una peça ja lliurada no es pot prometre a ningú més els dies nous; (4) amb la peça ocupada, cap error 500, provat amb dues peticions alhora, també mentre es passa llista; (5) el missatge no porta cap dada personal; (6) una peça lliurada just abans de cancel·lar l'activitat surt per retornar.
+- **Regla o pregunta:** [RN-M03-02, RN-M03-08, RN-M03-14, RN-M03-19 i RN-M03-20](../planning.md#M03-7-regles). Cap canvi de regla ni migració. PR `risc:mitja`.
+
+<a id="enc-097"></a>
+## ENC-097 · per a PILOT · important
+
+- **Què cal fer:** en cancel·lar un curs o una inscripció, el càrrec d'un reforç confirmat es quedava com estava. Si era pendent, es podia pagar i el curs no es podia tancar mai. Si era pagat, el tresorer no en tenia cap proposta de devolució.
+- **On:** 02 (`activities/cancellation.py`, `settle_charges`; `charges.py`, `lock_charges`; `models.py`, `RefundProposal`; `privacy.py`; `member_cancellation.py`, `paid_cents`; `deadlines.py`; `notifications.py`), 05b (`payments/refunds.py`, `refundable`) i 09 (`margins/services.py`, el marge previst).
+- **Criteris d'acceptació:** (1) si el club cancel·la el curs, el reforç pendent s'anul·la i ja no es pot pagar; (2) el pagat té la seva proposta, del 100 %, i el tresorer la fa o la descarta a part de la del curs; (3) un reforç que s'està pagant s'espera i es resol quan el pagament acaba; (4) si l'alumne es dona de baixa, igual, però el reforç que ja ha començat i no ha pagat es continua devent; (5) el motiu de la cancel·lació també s'esborra del registre d'aquest càrrec; (6) el marge previst només compta els reforços de qui continua inscrit; (7) la proposta és el que queda per tornar, sense el que ja s'ha tornat; (8) si el pagament s'ha desfet, el tresorer llegeix per què no es pot tornar; (9) la pantalla de baixa diu tot el que l'alumne ha pagat, i un curs gratuït amb un reforç pagat compta com a pagat; (10) si s'anul·la a mà el pagament d'un reforç, ho sap qui porta les inscripcions; (11) fer caducar places sense pagar i casar transferències alhora no es bloquegen.
+- **Regla o pregunta:** [RN-M02-12, 13, 15, 37 i 67](../planning.md#M02-7-regles), RN-T11 i RN-M09-06. Cap regla no canvia. El pla no diu què passa amb un reforç ja començat quan és l'alumne qui es dona de baixa: [P-1253](../decisions/pendents.md). El lloguer de material pagat continua sense proposta (P-531 A, decisió 131). Migració `activities/0046` (dues restriccions). PR `risc:alt` (pagaments i migració).
+
+<a id="enc-098"></a>
+## ENC-098 · per a PILOT · millora
+
+- **Què cal fer:** dos forats que ha trobat la passada del catàleg. (a) «Altres ingressos» i l'ingrés d'un ajut acceptaven una data futura, que un traspàs, un arqueig i el pagament d'una despesa ja rebutgen. (b) Els intents sense permís als ajuts només quedaven al registre en obrir una pantalla, i no en enviar una acció de la fitxa.
+- **On:** 09 (`expenses/income_views.py`, `grants/forms.py`, `grants/views.py`).
+- **Criteris d'acceptació:** (1) una data de demà es rebutja amb un missatge i no es desa res; (2) preparar, afegir un document, resoldre o registrar un ingrés sense permís respon «no trobat», no canvia res i queda al registre amb el permís que falta i la sol·licitud; (3) qui té permís no hi deixa cap línia.
+- **Regla o pregunta:** P-224 i [CA-M09A-13](../planning.md#M09-ajuts-9-criteris). Cap regla no canvia ni cap migració. PR `risc:mitja`.
+
+<a id="enc-099"></a>
+## ENC-099 · per a PILOT · important
+
+- **Què cal fer:** dos errors que l'ENC-097 ha arreglat a les activitats i que les llicències també tenien. (a) La proposta de devolució era de tot l'import, encara que ja se n'hagués tornat una part: el tresorer no la podia fer mai, perquè passava del cobrat. (b) Si la conciliació del pagament es desfeia després de cancel·lar, «Fes la devolució» donava un error del servidor. I dos més, comuns al 02 i al 06, que ha trobat la revisió del lot: (c) una devolució que es quedava pendent i després es descartava deixava els diners sense proposta; (d) una proposta amb la devolució descartada ja no es podia tornar a fer.
+- **On:** 06 (`licences/services.py`, `licences/day.py`) i 02 (`activities/cancellation.py`), amb el càlcul del 05b (`payments/refunds.py`).
+- **Criteris d'acceptació:** (1) d'una llicència de 90 € amb 20 € ja tornats, la proposta és de 70 € i es pot fer; (2) una devolució pendent o descartada no redueix la proposta; (3) si el pagament s'ha desfet, la pantalla ho explica i la proposta es pot descartar; (4) després de descartar la devolució d'una proposta, la proposta es pot tornar a fer, i mai no es torna més del cobrat; (5) si algú descarta una devolució mentre una altra persona la torna a provar, el proveïdor no la rep.
+- **Regla o pregunta:** [CA-M06-13](../planning.md#M06-9-criteris) i RN-T11. Cap regla no canvia ni cap migració. PR `risc:alt` (diners).

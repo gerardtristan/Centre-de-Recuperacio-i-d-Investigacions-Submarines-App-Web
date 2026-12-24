@@ -2,12 +2,13 @@
 donatiu o un altre ingrés amb el seu moviment a la tresoreria (MG4; P-M09-C). Un ajut no s'hi
 registra: va per la seva sol·licitud (D-34). Sense MG4, «no trobat». Només dades inventades."""
 
-from datetime import date
+from datetime import date, timedelta
 from unittest import mock
 from uuid import uuid4
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN
@@ -95,6 +96,14 @@ def test_a_closed_period_saves_nothing_and_says_why(as_role):
     assert response.status_code == 200
     assert not OtherIncome.objects.exists() and not Movement.objects.exists()
     assert "tancat" in main_of(response.content.decode())
+
+
+def test_a_future_date_is_refused(as_role):
+    """ENC-098 (P-224): com un traspàs, un arqueig o el pagament d'una despesa."""
+    tomorrow = timezone.localdate() + timedelta(days=1)
+    response = as_role(R.TREASURER).post(URL, form(value_date=tomorrow.isoformat()))
+    assert response.status_code == 200 and "no pot ser futura" in response.content.decode()
+    assert not OtherIncome.objects.exists() and not Movement.objects.exists()
 
 
 def test_a_zero_amount_is_refused(as_role):
@@ -199,12 +208,12 @@ def test_a_sponsorship_can_go_to_an_activity(as_role, make_admin):  # noqa: F811
     assert label in table
 
 
-@pytest.mark.parametrize("status", [Activity.Status.DRAFT, Activity.Status.CLOSED])
-def test_a_draft_or_a_closed_one_is_not_offered(as_role, make_admin, status):  # noqa: F811
+def test_a_draft_is_not_offered(as_role, make_admin):  # noqa: F811
+    """Una de tancada, a part i amb confirmació: `test_closed_activity_enc096`."""
     activity = _outing(make_admin)
     client = as_role(R.TREASURER)
     client.post(URL, form(activity=activity.pk, kind="grant"))  # un ajut, mai (CA-M09-09)
-    Activity.objects.filter(pk=activity.pk).update(status=status)
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.DRAFT)
     assert "Sortida inventada" not in main_of(client.get(URL).content.decode())
     assert client.post(URL, form(activity=activity.pk)).status_code == 200
     assert not OtherIncome.objects.exists() and not Movement.objects.exists()

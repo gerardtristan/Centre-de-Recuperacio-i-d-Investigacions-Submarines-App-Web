@@ -28,6 +28,11 @@ from apps.treasury.models import Movement
 from . import calc
 from .planned import planned_costs
 
+# Els càrrecs d'una activitat, amb el camí fins a ella. RN-M09-02: amb origen `activities`, la
+# inscripció i el reforç; RN-M09-03: el lloguer de material.
+ENROLMENT_CHARGES = ((Enrolment, "activity"), (ReinforcementRequest, "enrolment__activity"))
+CHARGES = (*ENROLMENT_CHARGES, (EquipmentAssignment, "activity"))
+
 
 def _reinforcement_charges(activity):
     return ReinforcementRequest.objects.filter(
@@ -37,13 +42,14 @@ def _reinforcement_charges(activity):
 
 def _live_enrolments(activity) -> tuple[int, int]:
     """(Preus de les inscripcions vives en cèntims, nombre d'inscripcions vives), RN-M09-06: les
-    pendents de pagament i les confirmades (pagades o gratuïtes), i els reforços confirmats, que són
-    un càrrec «inscripció» més (RN-M02-15), pendents o pagats."""
-    live = Enrolment.objects.filter(
-        activity=activity, status__in=(Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
-    ).aggregate(cents=Sum("price_cents"), n=Count("id"))
+    pendents de pagament i les confirmades (pagades o gratuïtes), i els seus reforços confirmats,
+    que són un càrrec «inscripció» més (RN-M02-15), pendents o pagats."""
+    alive = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
+    live = Enrolment.objects.filter(activity=activity, status__in=alive).aggregate(
+        cents=Sum("price_cents"), n=Count("id")
+    )
     reinforcement = Charge.objects.filter(
-        pk__in=_reinforcement_charges(activity),
+        pk__in=_reinforcement_charges(activity).filter(enrolment__status__in=alive),
         status__in=(Charge.Status.PENDING, Charge.Status.PAID),
     ).aggregate(cents=Sum("amount_cents"))
     return (live["cents"] or 0) + (reinforcement["cents"] or 0), live["n"]
@@ -79,27 +85,25 @@ def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margi
     )
 
 
-def _of_enrolments(activity) -> Q:
-    """RN-M09-02: els cobraments dels càrrecs amb origen `activities`: la inscripció i el reforç."""
-    enrolments = Enrolment.objects.filter(activity=activity, charge__isnull=False).values("charge")
-    return Q(payment__charge__in=enrolments) | Q(
-        payment__charge__in=_reinforcement_charges(activity)
-    )
+def _of_charges(activity, sources) -> Q:
+    """Els moviments dels cobraments d'aquests càrrecs de l'activitat."""
+    query = Q()
+    for model, path in sources:
+        rows = model.objects.filter(**{path: activity}, charge__isnull=False)
+        query |= Q(payment__charge__in=rows.values("charge"))
+    return query
 
 
 def activity_movements(activity, *, until=None):
     """Els moviments vigents de la 04 lligats a l'activitat, cadascun una vegada: cobraments de les
     inscripcions i dels reforços (RN-M09-02) i altres ingressos directes (RN-M09-03). Amb `until`,
     els entrats i vigents aquell dia: una anul·lació posterior és del seu període (RN-T29)."""
-    rentals = EquipmentAssignment.objects.filter(activity=activity, charge__isnull=False)
     others = OtherIncome.objects.filter(activity=activity)
     in_force = Q(reversal__isnull=True)
     if until is not None:
         in_force = Q(value_date__lte=until) & (in_force | Q(reversal__value_date__gt=until))
     return Movement.objects.filter(
-        _of_enrolments(activity)
-        | Q(payment__charge__in=rentals.values("charge"))
-        | Q(pk__in=others.values("movement")),
+        _of_charges(activity, CHARGES) | Q(pk__in=others.values("movement")),
         in_force,
     ).exclude(kind=Movement.Kind.REVERSAL)
 
@@ -118,7 +122,7 @@ def signed_income(movements) -> tuple[int, int]:
 def _incomes(activity, movements) -> tuple[int, int, int]:
     """(Inscripcions, altres ingressos directes, comissions) d'aquests moviments, en cèntims."""
     total, commissions = signed_income(movements)
-    enrolments, _ = signed_income(movements.filter(_of_enrolments(activity)))
+    enrolments, _ = signed_income(movements.filter(_of_charges(activity, ENROLMENT_CHARGES)))
     return max(enrolments, 0), max(total - enrolments, 0), commissions
 
 

@@ -9,6 +9,9 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
   hi posarà el material que es porta i el que cal). El formulari és de la T-M02-11.
 - `register_closing_check(check)`: motius que impedeixen tancar una activitat (el 03 hi posarà
   «material pendent»). Els motius propis del 02 i `closing_blockers` són de la T-M02-22.
+- `register_date_follower(follow)`: qui ha de seguir un canvi de dates d'una activitat o d'horari
+  d'una sessió (el 03, les peces del club assignades; ENC-095). Es crida dins la mateixa
+  transacció, amb l'activitat bloquejada, i torna els avisos per a qui ha fet el canvi.
 - `register_detail_section(section)`: un bloc a «Les meves activitats» i a la fitxa d'administració
   (el 03 hi posarà el material assignat). Les pantalles són de la T-M02-06 i la T-M02-22.
 - `register_place_section(section)`: camps d'un altre mòdul al formulari del lloc (el 03 hi posarà
@@ -105,6 +108,7 @@ _enrolment_sections: dict[str, EnrolmentSection] = {}
 _detail_sections: dict[str, DetailSection] = {}
 _place_sections: dict[str, PlaceSection] = {}
 _closing_checks: list[Callable[..., list[str]]] = []
+_date_followers: list[Callable[..., list[str]]] = []
 _material_cost: list[Callable[..., int]] = []
 _base_price: list[Callable[..., object]] = []
 
@@ -166,6 +170,23 @@ def closing_reasons(activity) -> list[str]:
     for check in _closing_checks:
         reasons.extend(str(reason) for reason in check(activity))
     return reasons
+
+
+def register_date_follower(follow: Callable[..., list[str]]) -> None:
+    """`follow(activity, by=…, session=…, request=…)` torna avisos, sense cap dada personal."""
+    if not callable(follow):
+        raise ImproperlyConfigured("Qui segueix les dates ha de ser una funció.")
+    if follow not in _date_followers:
+        _date_followers.append(follow)
+
+
+def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
+    """Els altres mòduls segueixen les dates noves de l'activitat o, amb `session`, de la sessió."""
+    return [
+        str(notice)
+        for follow in _date_followers
+        for notice in follow(activity, by=by, session=session, request=request)
+    ]
 
 
 def register_place_section(section: PlaceSection) -> None:

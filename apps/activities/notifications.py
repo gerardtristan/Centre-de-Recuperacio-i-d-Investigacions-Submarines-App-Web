@@ -18,6 +18,7 @@ import datetime
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -243,9 +244,10 @@ def notify_leave_request(enrolment, *, paid) -> int:
 
 
 def notify_payment_reverted(charge) -> int:
-    """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una inscripció i el càrrec torna a
-    ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5)."""
-    enrolment = Enrolment.objects.filter(charge=charge).select_related("activity").first()
+    """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una inscripció, o d'un reforç seu, i
+    el càrrec torna a ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5)."""
+    own = Q(charge=charge) | Q(reinforcement_requests__charge=charge)
+    enrolment = Enrolment.objects.filter(own).select_related("activity").first()
     if enrolment is None:
         return 0
     return notices.send_to_editors(

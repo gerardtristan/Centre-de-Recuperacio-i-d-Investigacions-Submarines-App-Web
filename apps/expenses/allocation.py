@@ -9,7 +9,8 @@ MG3). Cap altra app escriu aquests models.
   abans).
 - La suma no passa mai de l'import (`AllocationExceedsAmount`); el que no es reparteix queda al
   departament de la despesa, sense activitat.
-- Tornar a repartir substitueix el repartiment anterior; el registre guarda l'anterior i el nou.
+- Tornar a repartir substitueix el repartiment anterior; una activitat que ja hi era conserva la
+  data del seu, i el registre guarda l'anterior i el nou.
   Si alguna part ja és d'una activitat tancada (marge congelat), no es torna a repartir, excepte
   mentre el seu període és reobert: l'error es corregeix i el marge es recalcula (RN-M09-16).
 - Una activitat cancel·lada també en rep (RN-M09-32): la factura de cancel·lació del centre.
@@ -68,6 +69,18 @@ def propose(expense, activities, method) -> dict:
     return dict(zip(activities, split(expense.amount_cents, weights, order), strict=True))
 
 
+def is_final(expense) -> bool:
+    """RN-M09-07: el que ja és dins un marge congelat no es toca, si el període no s'ha reobert. Una
+    cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04)."""
+    frozen = MarginSnapshot.objects.values("activity")
+    return (
+        ExpenseAllocation.objects.filter(expense=expense)
+        .filter(Q(activity__status="closed") | Q(activity__in=frozen))
+        .exclude(activity__in=reopened_activities())
+        .exists()
+    )
+
+
 @transaction.atomic
 def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAllocation]:
     """`expenses.allocate` (M09-8). Per participants o a parts iguals, els imports de `propose`;
@@ -89,21 +102,24 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
     if sum(parts.values()) > expense.amount_cents:
         raise AllocationExceedsAmount(_("La suma dels repartiments passa de l'import."))
     current = ExpenseAllocation.objects.filter(expense=expense)
-    # RN-M09-07: el que ja és dins un marge congelat no es toca; només s'hi pot afegir.
-    # Una cancel·lada no passa a «tancada»: ho diu el marge congelat (L-M09-04).
-    frozen = MarginSnapshot.objects.values("activity")
-    closed = current.filter(Q(activity__status="closed") | Q(activity__in=frozen))
-    if closed.exclude(activity__in=reopened_activities()).exists():
+    if is_final(expense):
         raise ExpenseRejected(
             _("Aquesta despesa ja és al marge d'una activitat tancada: no es torna a repartir.")
         )
     old = {str(a.activity_id): a.amount_cents for a in current}
-    current.delete()
+    current.exclude(activity__in=list(parts)).delete()
+    # Una part que es corregeix conserva `created_at`: la correcció compta al període on es va
+    # repartir (RN-M09-16), i qui l'ha feta és al registre.
     rows = ExpenseAllocation.objects.bulk_create(
-        ExpenseAllocation(
-            expense=expense, activity=activity, amount_cents=cents, method=method, created_by=by
-        )
-        for activity, cents in parts.items()
+        [
+            ExpenseAllocation(
+                expense=expense, activity=activity, amount_cents=cents, method=method, created_by=by
+            )
+            for activity, cents in parts.items()
+        ],
+        update_conflicts=True,
+        unique_fields=["expense", "activity"],
+        update_fields=["amount_cents", "method"],
     )
     audit.record(
         ALLOCATED,

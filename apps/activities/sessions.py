@@ -37,7 +37,7 @@ from apps.licences import services as licences
 from apps.licences.models import LicenceType
 from apps.members import services as members
 
-from . import notifications, permissions, states
+from . import extensions, notifications, permissions, states
 from .models import Activity, Place, ProgrammeBlock, Session
 
 SESSION_ADDED = "activities.session.added"
@@ -216,8 +216,10 @@ def _live(session) -> Session:
 
 @transaction.atomic
 def update_session(session, *, by, request=None, **fields) -> list[str]:
-    """Canvia la classe, l'horari, el lloc o si és una pràctica. Torna els camps canviats."""
+    """Canvia la classe, l'horari, el lloc o si és una pràctica. Torna els camps canviats i, si
+    canvia l'horari, deixa a `session.date_notices` els avisos (`extensions.follow_dates`)."""
     permissions.require(by, permissions.MANAGE)
+    session.date_notices = []
     unknown = set(fields) - set(SESSION_FIELDS)
     if unknown:
         raise ValidationError(
@@ -245,6 +247,10 @@ def update_session(session, *, by, request=None, **fields) -> list[str]:
         setattr(session, name, fields[name])
     locked.save(update_fields=changed)
     audit.record_changes(SESSION_UPDATED, actor=by, target=locked, changes=changes, request=request)
+    if "starts_at" in changed:  # RN-M03-02 i 19 (ENC-095)
+        session.date_notices = extensions.follow_dates(
+            locked.activity, by=by, session=locked, request=request
+        )
     if {"starts_at", "ends_at", "place"} & set(changed):
         notifications.notify_change(locked)  # CA-M02-20 (T-M02-21b)
     return sorted(changes)

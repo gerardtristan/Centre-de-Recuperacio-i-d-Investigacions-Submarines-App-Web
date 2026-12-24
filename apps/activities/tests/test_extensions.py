@@ -6,13 +6,14 @@ mai. Qui envia `activity_done` (els estats) arriba amb la T-M02-03b. Només dade
 """
 
 import ast
+import datetime
 from pathlib import Path
 
 import pytest
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 
-from apps.activities import catalogue, extensions
+from apps.activities import catalogue, extensions, services
 from apps.activities.models import Activity
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
@@ -27,6 +28,7 @@ def clean_registries(monkeypatch):
     monkeypatch.setattr(extensions, "_enrolment_sections", {})
     monkeypatch.setattr(extensions, "_detail_sections", {})
     monkeypatch.setattr(extensions, "_closing_checks", [])
+    monkeypatch.setattr(extensions, "_date_followers", [])
 
 
 @pytest.fixture
@@ -164,6 +166,25 @@ def test_a_closing_check_that_fails_is_never_silenced(manager):
     extensions.register_closing_check(broken)
     with pytest.raises(RuntimeError):
         extensions.closing_reasons(an_outing(manager))
+
+
+def test_a_module_follows_the_dates_of_an_activity(manager):
+    seen = []
+
+    def follow(activity, *, by, session, request):
+        seen.append((activity.starts_on, by, session))
+        return ["Avís inventat"]
+
+    extensions.register_date_follower(follow)
+    extensions.register_date_follower(follow)  # dues vegades, compta una
+    outing = an_outing(manager)
+    services.update_activity(outing, by=manager, title="Un altre títol")
+    assert (seen, outing.date_notices) == ([], [])
+    day = outing.ends_on + datetime.timedelta(days=1)
+    services.update_activity(outing, by=manager, ends_on=day, starts_on=day)
+    assert (seen, outing.date_notices) == ([(day, manager, None)], ["Avís inventat"])
+    with pytest.raises(ImproperlyConfigured):
+        extensions.register_date_follower("no és una funció")
 
 
 # --- Blocs de pantalla ----------------------------------------------------------------------------
