@@ -24,7 +24,7 @@ FINISHED = (S.CLOSED, S.DENIED)  # ja no es justifica res
 
 
 class ExpenseOutOfScope(GrantError):
-    """La despesa no és del departament, és fora del període subvencionable o és anul·lada."""
+    """La despesa no és d'un departament de l'ajut, és fora del període o és anul·lada."""
 
 
 class OverImputed(GrantError):
@@ -48,12 +48,19 @@ def _check_status(application, requirement):
     return requirement
 
 
+def departments(application) -> set[int]:
+    """Els que hi poden justificar despeses: el de la sol·licitud i els que tenen un ingrés
+    d'aquest ajut no anul·lat (RN-M09A-10; L-M09-05; P-1247 A, decisió 132)."""
+    received = application.incomes.filter(movement__reversal__isnull=True)
+    return {application.department_id, *received.values_list("department_id", flat=True)}
+
+
 def eligible_expenses(application):
-    """Les despeses que la fitxa ofereix per lligar (ENC-009 a3): del departament de l'ajut, dins
+    """Les despeses que la fitxa ofereix per lligar (ENC-009 a3): d'un departament de l'ajut, dins
     el període subvencionable, no anul·lades i encara no lligades a aquesta sol·licitud. Només per
     llegir: `link_expense` ho torna a comprovar tot, també la suma imputada."""
     call = application.call
-    found = Expense.objects.filter(department_id=application.department_id).exclude(
+    found = Expense.objects.filter(department__in=departments(application)).exclude(
         status=Expense.Status.ANNULLED
     )
     if call.eligible_expenses_from:
@@ -101,12 +108,15 @@ def link_expense(application, expense, amount_cents, *, by, requirement=None) ->
     call = application.call
     if (
         expense.status == Expense.Status.ANNULLED
-        or expense.department_id != application.department_id
+        or expense.department_id not in departments(application)
         or (call.eligible_expenses_from and expense.invoice_date < call.eligible_expenses_from)
         or (call.eligible_expenses_to and expense.invoice_date > call.eligible_expenses_to)
     ):
         raise ExpenseOutOfScope(
-            _("Només despeses del departament de l'ajut, dins el període i no anul·lades.")
+            _(
+                "Només despeses del departament de la sol·licitud o d'un que ja tingui un ingrés "
+                "de l'ajut, dins el període i no anul·lades."
+            )
         )
     if isinstance(amount_cents, bool) or not isinstance(amount_cents, int) or amount_cents <= 0:
         raise GrantError(_("L'import imputat ha de ser un enter de cèntims més gran que zero."))

@@ -109,6 +109,16 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
 | [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | fet a la #1101 |
 | [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | fet a la #1102 |
+| [ENC-100](#enc-100) | PILOT | Bloqueja deixar Cluber | Un sol NIF del club a tot arreu: G61454070 | — (P-1243 = B, P-940) | fet a la #1106 |
+| [ENC-101](#enc-101) | PILOT | Important | Passat el termini legal, els motius dels registres econòmics, el concepte de l'extracte i el pagador perden el nom (apagat) | — (P-1234 = C, P-1235 = A) | en curs |
+| [ENC-102](#enc-102) | PILOT | Important | Un càrrec amb un pagament per revisar no es pot tornar a pagar | — (P-1249 = A) | en curs |
+| [ENC-103](#enc-103) | PILOT | Important | Un càrrec que torna a «pendent» quan la inscripció o la llicència ja és cancel·lada, i l'avís en desfer una transferència | — (P-1258 = A, P-1242 = A) | en curs |
+| [ENC-104](#enc-104) | PILOT | Important | El tresorer anul·la un reforç que no es paga | — (P-1256 = A) | en curs |
+| [ENC-105](#enc-105) | PILOT | Millora | El material segueix les dates i les sessions, i una peça lliurada compta «en ús» | — (P-1254 = A, P-1255 = A, P-1257 = A) | fet a la #1110 |
+| [ENC-106](#enc-106) | PILOT | Important | Proposta de devolució d'un lloguer pagat quan es cancel·la (apagat) | — (P-531 = B) | en curs |
+| [ENC-107](#enc-107) | PILOT | Millora | La justificació d'un ajut admet despeses dels departaments que n'han rebut diners | — (P-1247 = A) | fet a la #1108 |
+| [ENC-108](#enc-108) | PILOT | Millora | Acabar i tornar a obrir un projecte de medi ambient | — (P-1248 = A) | fet a la #1109 |
+| [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | fet a la #1107 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -903,3 +913,83 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 06 (`licences/services.py`, `licences/day.py`) i 02 (`activities/cancellation.py`), amb el càlcul del 05b (`payments/refunds.py`).
 - **Criteris d'acceptació:** (1) d'una llicència de 90 € amb 20 € ja tornats, la proposta és de 70 € i es pot fer; (2) una devolució pendent o descartada no redueix la proposta; (3) si el pagament s'ha desfet, la pantalla ho explica i la proposta es pot descartar; (4) després de descartar la devolució d'una proposta, la proposta es pot tornar a fer, i mai no es torna més del cobrat; (5) si algú descarta una devolució mentre una altra persona la torna a provar, el proveïdor no la rep.
 - **Regla o pregunta:** [CA-M06-13](../planning.md#M06-9-criteris) i RN-T11. Cap regla no canvia ni cap migració. PR `risc:alt` (diners).
+
+<a id="enc-100"></a>
+## ENC-100 · per a PILOT · bloqueja deixar Cluber
+
+- **Què cal fer:** el carnet i els rebuts portaven un NIF, i la política de privacitat i l'avís legal, un altre. El bo és G61454070.
+- **On:** 00 (`CLUB_TAX_ID`), 01 (carnet), 05b (rebuts) i 07 (avís legal).
+- **Criteris d'acceptació:** (1) el carnet, el rebut, la política de privacitat i l'avís legal porten el mateix NIF, i una prova ho comprova; (2) el número antic no surt enlloc del codi ni de les dades de demostració. Les factures les fa el proveïdor de facturació: la plataforma no hi escriu el NIF del club.
+- **Regla o pregunta:** P-1243 = B, P-940 ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-101"></a>
+## ENC-101 · per a PILOT · important
+
+- **Què cal fer:** (a) quan es destrueix la identitat bloquejada, els motius escrits a mà dels registres econòmics de la persona passen a la referència; (b) passats els sis anys, es buida el concepte de les línies de l'extracte i el pagador d'«Altres ingressos» passa a una referència.
+- **On:** 00, 04, 05b i 09.
+- **Criteris d'acceptació:** (1) abans del termini, res no canvia; (2) els imports, les dates i el saldo es queden; (3) una línia buidada que es torna a importar es reconeix com a repetida; (4) l'empremta no deixa endevinar el text; (5) amb l'interruptor apagat no es destrueix res.
+- **Regla o pregunta:** P-1234 = C, P-1235 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-102"></a>
+## ENC-102 · per a PILOT · important
+
+- **Què cal fer:** amb una targeta o un Bizum «a revisar», el soci encara podia tornar a pagar, i potser ja se li havia cobrat.
+- **On:** 05b (`payments/checkout.py`) i 01 (inici del soci).
+- **Criteris d'acceptació:** (1) cap mètode no deixa pagar mentre hi hagi un pagament per revisar, i la pantalla ho diu; (2) val també per al convidat; (3) quan el tresorer el resol com a no cobrat, es pot tornar a pagar; (4) l'escombrada de VC-70 continua apagada.
+- **Regla o pregunta:** P-1249 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-103"></a>
+## ENC-103 · per a PILOT · important
+
+- **Què cal fer:** si es desfeia la conciliació després de cancel·lar, el càrrec es podia tornar a pagar i no en sortia cap proposta nova. I ningú de les inscripcions ni de les llicències no se n'assabentava.
+- **On:** 02, 04, 05b i 06.
+- **Criteris d'acceptació:** (1) el soci, el convidat i els cobraments automàtics ja no el poden pagar; (2) si el tresorer el casa amb la transferència bona, surt una proposta de devolució nova, i mai no es torna més del cobrat; (3) el tresorer el pot anul·lar amb un motiu; (4) en desfer una transferència, qui porta les inscripcions o les llicències rep l'avís i el correu.
+- **Regla o pregunta:** P-1258 = A, P-1242 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-104"></a>
+## ENC-104 · per a PILOT · important
+
+- **Què cal fer:** un reforç confirmat i sense pagar no es podia anul·lar des de cap pantalla, i el curs no es podia tancar.
+- **On:** 02 i 09 (pantalla del marge de l'activitat).
+- **Criteris d'acceptació:** (1) amb motiu obligatori i registre, només amb el permís del tresorer; (2) no si ja és pagat, si és en una remesa o si té un pagament en curs o per revisar; (3) després, el curs es pot tancar.
+- **Regla o pregunta:** P-1256 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-105"></a>
+## ENC-105 · per a PILOT · millora
+
+- **Què cal fer:** (a) el lloguer es quedava amb els dies vells; (b) una sessió cancel·lada deixava les peces ocupades; (c) una peça ja lliurada sortia com a disponible fins al primer dia.
+- **On:** 03 (`equipment/assignments.py`) i 02 (sessions).
+- **Criteris d'acceptació:** (1) els lloguers en segueixen només els dies, mai el cost, el preu ni el càrrec, i en desar es diu quants cal revisar amb el centre; (2) en cancel·lar una sessió, les peces previstes queden lliures i les lliurades no es toquen; (3) una peça lliurada no s'ofereix a ningú abans que s'acabin els seus dies.
+- **Regla o pregunta:** P-1254 = A, P-1255 = A, P-1257 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-106"></a>
+## ENC-106 · per a PILOT · important
+
+- **Què cal fer:** un lloguer pagat es quedava pagat quan es cancel·lava la inscripció, l'activitat o l'assignació, sense cap proposta per al tresorer. La resposta substitueix la A de la 110.
+- **On:** 03 (`equipment/rental_charges.py`), amb les propostes del 02 i les devolucions del 05b.
+- **Criteris d'acceptació:** (1) surt una sola proposta, del que queda per tornar; (2) cap diner no torna sense que el tresorer l'aprovi; (3) `equipment.rental_charges_enabled` continua apagat.
+- **Regla o pregunta:** P-531 = B ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-107"></a>
+## ENC-107 · per a PILOT · millora
+
+- **Què cal fer:** l'ingrés d'un ajut es pot repartir entre dos departaments, però a la justificació només s'hi podien lligar les despeses d'un.
+- **On:** 09 (`apps/grants/`).
+- **Criteris d'acceptació:** (1) s'hi poden lligar les despeses de qualsevol departament amb un ingrés d'aquell ajut; (2) les d'un altre departament es rebutgen al servidor.
+- **Regla o pregunta:** P-1247 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-108"></a>
+## ENC-108 · per a PILOT · millora
+
+- **Què cal fer:** un projecte acabat sortia per sempre a la llista per triar.
+- **On:** 02 (catàleg de projectes).
+- **Criteris d'acceptació:** (1) «Dona'l per acabat» i «Torna'l a obrir», amb AC6 i registre; (2) un d'acabat no surt a les sortides noves; (3) les sortides que ja el tenen el conserven, també en editar-les.
+- **Regla o pregunta:** P-1248 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-109"></a>
+## ENC-109 · per a PILOT · millora
+
+- **Què cal fer:** una activitat feta d'un període ja tancat i sense tancar no sortia a cap llista, i no arribava mai a l'informe.
+- **On:** 09 (`margins/period_closing.py`).
+- **Criteris d'acceptació:** (1) surt a la llista de control del període següent; (2) l'excepció documentada permet tancar el període igualment; (3) una d'acabada que ningú ha marcat com a feta no hi surt.
+- **Regla o pregunta:** P-1250 = B ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).

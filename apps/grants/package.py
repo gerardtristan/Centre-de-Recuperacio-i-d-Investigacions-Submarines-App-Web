@@ -7,8 +7,10 @@ diu que no les accepta (`accepts_masked_proofs = no`): llavors, els originals (0
 que el tresorer ha marcat que no porta dades bancàries de cap persona física (el compte del club o
 d'una empresa) hi va en original (RN-M09-23 precisada per la 108, P-550; T-M09-33). Una despesa
 sense la còpia emmascarada que cal també queda exclosa: cap IBAN d'una persona no surt sense que la
-convocatòria ho demani (P-593). El ZIP es desa xifrat (GRANT_PACKAGE) i cada document llegit queda
-al registre (`files.opened`); si n'hi ha d'excloses, el responsable i el tresorer en reben l'avís.
+convocatòria ho demani (P-593). I la d'un altre departament, si l'ingrés que l'hi deixava entrar
+s'ha anul·lat (RN-M09A-10; decisió 132). El ZIP es desa xifrat (GRANT_PACKAGE) i cada document
+llegit queda al registre (`files.opened`); si n'hi ha d'excloses, el responsable i el tresorer en
+reben l'avís.
 
 `submit_package_version` (T-M09A-10b; RN-M09A-18 i 21; CA-M09A-16 i 20): la versió 1 passa la
 sol·licitud a «justificada» i en queda el paquet congelat (`submitted_package`); les següents,
@@ -38,7 +40,7 @@ from apps.expenses import documents
 from apps.expenses.models import Expense
 
 from . import reminders
-from .justification import JUSTIFY, _check_status
+from .justification import JUSTIFY, _check_status, departments
 from .models import GrantApplication, GrantCall, JustificationPackage, PackageSubmission
 from .requirements import RequirementNotOpen, answer_requirement, is_open
 from .services import GrantError, S, _move, require
@@ -80,9 +82,11 @@ def _cell(value) -> str:
     return f"'{text}" if text.startswith(_FORMULA) else text
 
 
-def _exclusion(expense, masked) -> str | None:
+def _exclusion(expense, masked, allowed) -> str | None:
     if expense.status == Expense.Status.ANNULLED:
         return _("Anul·lada")
+    if expense.department_id not in allowed:
+        return _("El seu departament no té cap ingrés d'aquest ajut")
     for document in (Document.INVOICE, Document.PAYMENT_PROOF):
         label = Document(document).label
         if getattr(expense, f"{document}_file_id") is None:
@@ -123,8 +127,8 @@ def _masked(application) -> bool:
 
 def would_be_empty(application) -> bool:
     """Si el paquet que es generaria ara no portaria cap despesa."""
-    masked = _masked(application)
-    return all(_exclusion(link.expense, masked) for link in _links(application))
+    masked, allowed = _masked(application), departments(application)
+    return all(_exclusion(link.expense, masked, allowed) for link in _links(application))
 
 
 @transaction.atomic
@@ -137,13 +141,13 @@ def build_package(
         GrantApplication.objects.select_for_update().select_related("call").get(pk=application.pk)
     )
     _check_status(application, requirement)
-    masked = _masked(application)
+    masked, allowed = _masked(application), departments(application)
     items, excluded, rows = [], [], []
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for link in _links(application):
             expense = link.expense
-            reason = _exclusion(expense, masked)
+            reason = _exclusion(expense, masked, allowed)
             if reason:
                 excluded.append({"expense": expense.pk, "amount_cents": link.amount_cents,
                                  "reason": reason})  # fmt: skip
