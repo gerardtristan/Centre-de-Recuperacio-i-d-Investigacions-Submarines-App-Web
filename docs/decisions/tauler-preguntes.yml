@@ -199,6 +199,28 @@ opcions:
     perque: >-
       Demostra que l'accés a unes dades bloquejades tenia una raó, que és el que demana la llei.
     data: 2026-12-24
+  P-1266:
+    opcions:
+      A: "Es pot, si l'extracte no porta cap línia d'aquella transferència, i la transferència anunciada queda abandonada."
+      B: "No es pot (com ara): cal esperar que caduqui."
+      C: "Un botó a part per abandonar la transferència, amb un motiu, i després registrar el pagament."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      És el que ja passa quan el soci canvia a targeta. Si la transferència arriba igualment, queda
+      per revisar i es torna.
+    data: 2026-12-24
+
+  P-1267:
+    opcions:
+      A: "Un correu nou i editable, «Ja pots tornar a pagar», per a tots els casos."
+      B: "Només l'avís a la safata (com s'ha fet)."
+      C: "El correu només per a les quotes."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Se li havia dit «t'avisem». Qui no entra sovint a la plataforma no veu la safata.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
