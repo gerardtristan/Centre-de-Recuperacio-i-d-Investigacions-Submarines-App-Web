@@ -29,7 +29,7 @@ from apps.treasury.services import REVERSE
 from . import income
 from .allocation_views import CLOSED_ACTIVITIES, CONFIRM, OPEN_ACTIVITIES, _label
 from .models import OtherIncome
-from .views import _cents, _euros
+from .views import _cents, _euros, not_future
 
 Kind = OtherIncome.Kind
 
@@ -58,6 +58,7 @@ class OtherIncomeForm(forms.Form):
     value_date = forms.DateField(
         label=gettext_lazy("Data de valor"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        validators=[not_future],
     )
     department = forms.ModelChoiceField(
         label=gettext_lazy("Departament"),
