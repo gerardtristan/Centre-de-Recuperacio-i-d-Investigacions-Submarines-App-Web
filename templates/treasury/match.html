@@ -11,7 +11,7 @@
   {% endfor %}
   <dl class="dades-soci">
     <div><dt>{% translate "Data de valor" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time></dd></div>
-    <div><dt>{% translate "Concepte" %}</dt><dd>{{ line.concept }}</dd></div>
+    <div><dt>{% translate "Concepte" %}</dt><dd>{{ line.concept|default:"—" }}</dd></div>
     <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
   </dl>
 

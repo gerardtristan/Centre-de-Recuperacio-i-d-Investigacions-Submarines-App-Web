@@ -46,7 +46,7 @@
         {% for row in rows %}
           <tr>
             <th scope="row" class="cel-nom"><time datetime="{{ row.line.value_date|date:'Y-m-d' }}">{{ row.line.value_date|date:"d/m/Y" }}</time></th>
-            <td data-etiqueta="{% translate 'Concepte' %}" class="col-concepte">{{ row.line.concept }}</td>
+            <td data-etiqueta="{% translate 'Concepte' %}" class="col-concepte">{{ row.line.concept|default:"—" }}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
             <td data-etiqueta="{% translate 'Estat' %}">
               {% if row.state.status == "reconciled" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ row.state.get_status_display }}</span>

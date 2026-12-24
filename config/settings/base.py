@@ -191,8 +191,9 @@ EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
 )
 # ENC-052 i ENC-064 (P-1075 A, decisió 130; P-1210 A i P-1211 A, decisió 131): substituir per una
 # referència el nom i el NIF dels proveïdors i dels clients que són persones, també al registre
-# d'activitat, i destruir els documents que els porten, passat el termini legal. No es pot desfer:
-# apagat fins que el propietari ho digui.
+# d'activitat, i destruir els documents que els porten, passat el termini legal. ENC-101 (P-1235 A,
+# decisió 132): també el concepte de les línies de l'extracte del banc i el pagador d'«Altres
+# ingressos». No es pot desfer: apagat fins que el propietari ho digui.
 EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = env.bool(
     "EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED", default=False
 )

@@ -1355,6 +1355,11 @@ class ImportLine(UndeletableModel):
     amount_cents = models.BigIntegerField(_("import en cèntims"), null=True, blank=True)
     concept = models.CharField(_("concepte"), max_length=255, blank=True)
     balance_cents = models.BigIntegerField(_("saldo en cèntims"), null=True, blank=True)
+    # El concepte pot portar el nom d'un tercer: passat el termini legal es buida i en queda aquesta
+    # empremta amb clau, per no tornar a importar la línia (`bank_statement.destroy_concepts`).
+    concept_fingerprint = models.CharField(
+        _("empremta del concepte"), max_length=64, blank=True, default="", editable=False
+    )
 
     class Meta:
         verbose_name = _("línia d'importació")
@@ -1384,6 +1389,11 @@ class ImportLine(UndeletableModel):
                     amount_cents__isnull=False,
                 ),
                 name="importline_statement_values_only_new",
+            ),
+            # L'empremta només hi és en lloc del concepte, i mai al seu costat.
+            models.CheckConstraint(
+                condition=Q(concept_fingerprint="") | Q(result="new", concept=""),
+                name="importline_fingerprint_replaces_concept",
             ),
             # Només codis de la llista; un element NULL no hi és mai contingut (<@).
             models.CheckConstraint(

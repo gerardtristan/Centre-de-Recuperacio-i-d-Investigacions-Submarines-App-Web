@@ -64,6 +64,7 @@ class Action:
     BANK_STATEMENT_PREVIEW = "core.bank_statement.preview"  # T-M00-01 (RN-98)
     BANK_STATEMENT_CONFIRMED = "core.bank_statement.confirmed"
     BANK_STATEMENT_UNDONE = "core.bank_statement.undone"
+    BANK_STATEMENT_CONCEPTS_DESTROYED = "core.bank_statement.concepts_destroyed"  # P-1235
     JOIN_REQUEST_CREATED = "members.join_request.created"
     JOIN_REQUEST_LIMITED = "members.join_request.limited"
     MEMBERS_EXPORTED = "members.list.exported"
