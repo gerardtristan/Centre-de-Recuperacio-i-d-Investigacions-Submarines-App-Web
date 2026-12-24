@@ -237,8 +237,7 @@ class TestService:
         ("method", "status"),
         [
             ("card", "in_progress"),
-            ("bizum", "in_progress"),
-            ("transfer", "in_progress"),
+            ("bizum", "in_progress"),  # una transferència anunciada, no: P-1266 (133), ENC-118
             ("direct_debit", "sent_to_bank"),
             ("card", "to_review"),  # potser cobrat: el proveïdor no ha donat una resposta clara
             ("bizum", "to_review"),

@@ -182,8 +182,11 @@ def settle(attempt: PaymentAttempt, state: base.OrderState, *, source=None) -> s
             return R.PROCESSED  # encara no s'ha decidit, o ja és pagat (CA-M05b-04)
         if (state.amount_cents, state.currency) != (attempt.amount_cents, charge.currency):
             # CA-M05b-05. També si ja era «a revisar» per un altre motiu: «Pagat» no s'hi pot triar.
+            # Decisió 133: un cobrament tardà atura qui paga, si el tresorer no l'havia ja decidit.
             reason = _keep(attempt, str(AMOUNT_MISMATCH))
-            return _review(attempt, source, reason, code=C.AMOUNT, update=True)
+            reopen = state.status == base.PAID and attempt.status in LATE
+            reopen = reopen and attempt.review_code != C.AMOUNT
+            return _review(attempt, source, reason, reopen=reopen, code=C.AMOUNT, update=True)
         if state.status not in (base.PAID, *_CLOSED_BY):
             return _review(attempt, source, _("El proveïdor torna un estat desconegut."))
         if state.status != base.PAID:

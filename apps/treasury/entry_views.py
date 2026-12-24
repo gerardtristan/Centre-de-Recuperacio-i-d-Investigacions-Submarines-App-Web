@@ -36,10 +36,11 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.core import charges
 from apps.core.charges import euros
 from apps.core.models import Charge
-from apps.core.permissions import permission_required, require_perm
+from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.members.roster import FEES
+from apps.payments import attempts
 
-from . import services
+from . import reconciliation, services
 from .balances import balance
 from .models import Movement, ProviderSettlement, TreasuryAccount
 
@@ -343,6 +344,9 @@ def manual_payment_view(request, charge_id):
         "amount": euros(charge.amount_cents),
         "open": charge.status == Charge.Status.PENDING,
         "own": charge.person_id == request.user.person_id,
+        # P-1266: el servei torna a mirar l'extracte abans de deixar-la abandonada.
+        "waiting_transfer": attempts.waiting_transfers(charge).exists(),
+        "can_reconcile": has_perm(request.user, reconciliation.VIEW),
         "back": back,
         "max_mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024),
     }

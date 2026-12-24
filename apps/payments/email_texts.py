@@ -10,7 +10,7 @@ codi.
 
 Els textos per defecte són els que ja hi havia, PROVISIONALS [A validar: junta i tresorer]. Els
 paràgrafs que canviaven segons el cas són textos diferents (`when`). Els ajustos buits els crea
-`payments/0035` a `payments/0038`.
+`payments/0035` a `payments/0042`.
 """
 
 from django.utils.translation import gettext as _
@@ -429,6 +429,35 @@ _EMAILS = {
         ),
         _RETURNED,
         when=lambda c: _alternative(c) == "unusable",
+    ),
+    # RN-M05b-04 (P-1267 A i MAN-64, decisió 133): el tresorer ha tancat la revisió i el càrrec
+    # encara s'ha de pagar.
+    "torna-a-pagar": _email(
+        "torna-a-pagar",
+        gettext_lazy("Ja pots tornar a pagar: no s'ha cobrat"),
+        gettext_lazy(
+            "Ja pots tornar a pagar: {concepte}\n\nHola,\n\n"
+            "Hem revisat el pagament de «{concepte}» i no s'ha cobrat.\n\n"
+            "Pots pagar {import} amb targeta, Bizum o transferència des d'aquest "
+            "enllaç:\n{enllac}\n\n"
+            "Si tens cap dubte, respon aquest correu."
+        ),
+        _RETURNED,
+        when=lambda c: not c["other_amount"],
+    ),
+    "torna-a-pagar-altre-import": _email(
+        "torna-a-pagar",
+        gettext_lazy("Ja pots tornar a pagar: s'havia cobrat un import diferent"),
+        gettext_lazy(
+            "Ja pots tornar a pagar: {concepte}\n\nHola,\n\n"
+            "El pagament de «{concepte}» va arribar amb un import diferent del que tocava. El "
+            "tresorer ja l'ha revisat.\n\n"
+            "Pots pagar l'import correcte, {import}, amb targeta, Bizum o transferència des "
+            "d'aquest enllaç:\n{enllac}\n\n"
+            "Si no saps què se n'ha fet, dels diners que ja havies pagat, respon aquest correu."
+        ),
+        _RETURNED,
+        when=lambda c: c["other_amount"],
     ),
     # --- Avisos a la tresoreria: només referències internes, cap dada personal ---
     "avis-pagament-revisar": _email(

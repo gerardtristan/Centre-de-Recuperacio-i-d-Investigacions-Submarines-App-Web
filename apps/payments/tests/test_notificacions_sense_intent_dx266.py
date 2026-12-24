@@ -29,10 +29,12 @@ from apps.payments.tests.test_payments_list import (  # noqa: F401 (fixture)
     R,
     fee,
     html,
+    in_progress,
     person,
 )
 from apps.treasury.balances import balances
 from apps.treasury.models import Movement, TreasuryAccount
+from apps.treasury.tests.test_reconciliation import lines, ref
 from apps.treasury.tests.test_settlements import confirm
 from apps.treasury.tests.test_views import client_for
 
@@ -201,6 +203,29 @@ def test_the_treasurer_links_it_as_a_provider_payment_into_the_transit(
     with pytest.raises(reviews.NotClosable):
         reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
     assert Payment.objects.count() == 1
+
+
+@pytest.mark.parametrize("in_statement", [False, True])
+def test_an_announced_transfer_is_left_unless_the_statement_brings_it(
+    make_admin,  # noqa: F811
+    switch_on,
+    event,
+    charge,
+    in_statement,
+):
+    """ENC-118 (P-1266 A, decisió 133): la mateixa guarda que el pagament a mà."""
+    treasurer = make_admin(R.TREASURER)
+    waiting = in_progress(charge, "transfer")
+    if in_statement:
+        lines(treasurer, (charge.amount_cents, f"TRANSF {ref(charge)}"))
+        with pytest.raises(reviews.PaidRefused, match="El banc ja porta una transferència"):
+            reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
+    else:
+        reviews.link_event(event, charge, reason=REASON, method="card", by=treasurer)
+    waiting.refresh_from_db()
+    assert waiting.status == ("in_progress" if in_statement else "abandoned")
+    assert Payment.objects.count() == (0 if in_statement else 1)
+    assert reviews.open_events().exists() is in_statement
 
 
 def test_a_linked_payment_is_settled_from_the_transit_to_the_bank(
