@@ -121,6 +121,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | fet a la #1107 |
 | [ENC-110](#enc-110) | PILOT | Important | Amb dues peticions de reforç, l'alumne només deu la que ja ha començat | — (P-1253 = A) | en curs |
 | [ENC-111](#enc-111) | PILOT | Millora | Errors petits de la revisió del lot W | — (P-1257 = A, P-1247 = A i P-1248 = A) | en curs |
+| [ENC-112](#enc-112) | PILOT | Important | Errors de la revisió del lot X: tancar un pagament «a revisar» | — (P-1249 = A) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -1011,3 +1012,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 03 (`handover.py`, `assignments.py`), 02 (`admin_catalogue.py`) i el pla (CA-M09A-09 i RN-M02-21).
 - **Criteris d'acceptació:** (1) la mateixa persona recull la peça un sol cop, i entremig no s'assigna a ningú més; (2) un identificador que no és un número és «no trobat».
 - **Regla o pregunta:** P-1257 = A, P-1247 = A i P-1248 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-112"></a>
+## ENC-112 · per a PILOT · important
+
+- **Què cal fer:** tancar una revisió com a «Pagat» fallava si la persona havia triat després una transferència; tancar-la com a «Fallit» no avisava qui paga ni li tornava el termini; i la pàgina d'inici demanava pagar un suplement que ja era a revisar.
+- **On:** 05a i 05b (`reviews.py`, `attempts.py`, `checkout.py`), 02 (`deadlines.py`, `notifications.py`), la pàgina d'inici i el pla (RN-M02-08 i RN-M02-37).
+- **Criteris d'acceptació:** (1) tancar com a «Pagat» descarta la transferència que esperava i registra un sol pagament; (2) tancar com a «Fallit» avisa qui paga i li torna el termini sencer; (3) un suplement a revisar no es demana de pagar.
+- **Regla o pregunta:** P-1249 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
