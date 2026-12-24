@@ -92,7 +92,8 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
             continue
         elif deadlines.paying(charge):  # abans que `owed`: si el pagament entra, cal la proposta
             waiting = True
-        elif charge.pk not in owed:
+        elif charge.pk not in owed and not RefundProposal.objects.filter(charge=charge).exists():
+            # amb proposta, se n'ha desfet el pagament: ho decideix el tresorer (RN-T19)
             charges.cancel(charge, reason or row.cancelled_reason, by=by)
     pending = since if waiting else None
     if row.void_pending_since != pending:

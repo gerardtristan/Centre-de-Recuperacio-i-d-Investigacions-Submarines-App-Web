@@ -331,7 +331,8 @@ def on_charge_paid(event) -> None:
         .first()
     )
     if licence is not None and licence.status in NO_LONGER_DUE:
-        propose_refund(licence, licence.charge, licence.cancellation_reason)
+        reason = licence.cancellation_reason or licence.get_status_display()
+        propose_refund(licence, licence.charge, reason)
         return
     if licence is None or licence.status != Licence.Status.REQUESTED:
         return
