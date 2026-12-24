@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 266bc7ca (24/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` df42397f (24/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
