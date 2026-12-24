@@ -19,7 +19,12 @@ $$;
 """
 EXCEPTION = """
     IF TG_OP = 'UPDATE' THEN
-        IF core_only_expired_reason(to_jsonb(OLD), to_jsonb(NEW), 'note') THEN
+        IF core_only_expired_reason(to_jsonb(OLD), to_jsonb(NEW), 'note', ARRAY(
+            SELECT c.person_id FROM payments_receipt AS r
+            JOIN payments_paymentattempt AS a ON a.id = r.attempt_id
+            JOIN core_charge AS c ON c.id = a.charge_id
+            WHERE r.id = OLD.receipt_id
+        )) THEN
             RETURN NEW;
         END IF;
     END IF;

@@ -125,6 +125,18 @@ def economic_reasons(person) -> list[tuple]:
     ]
 
 
+def records(person_id) -> list[tuple]:
+    """Els que allarguen el termini legal: un intent, el tancament d'un «a revisar», un rebut
+    anul·lat o una devolució poden ser d'anys després del cobrament."""
+    attempts = PaymentAttempt.objects.filter(charge__person=person_id)
+    closed, cancelled = "review_closures__closed_at", "receipt__cancellation__cancelled_at"
+    refunds = RefundRequest.objects.filter(payment__charge__person=person_id)
+    return [
+        (attempts, "updated_at", closed, cancelled),
+        (refunds, "created_at", "done_at", "discarded_at"),
+    ]
+
+
 def describe(person) -> list[str]:
     if _mandates(person).exclude(status=SepaMandate.Status.BLOCKED).exists():
         return [_("Els mandats de domiciliació es bloquegen: no es fan servir ni s'esborren.")]

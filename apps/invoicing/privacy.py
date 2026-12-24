@@ -18,7 +18,6 @@ M09-12; L-M09-07; decisions 028 i 058, punt 7). Es registra a la base comuna des
   l'atura (`services.abandon`; P-1086 A, decisió 130).
 """
 
-from django.db.models import Max
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
@@ -83,11 +82,10 @@ def pdf_can_open(file) -> bool:
     return file.owner_id is None or file.owner.status == Person.Status.ACTIVE
 
 
-def last_issued_on(person_id):
-    """L'última factura emesa a la persona: allarga el termini legal de la identitat bloquejada i
+def records(person_id) -> list[tuple]:
+    """L'última factura emesa a la persona allarga el termini legal de la identitat bloquejada i
     del PDF (ENC-041). Una rectificativa pot ser d'anys després de l'últim pagament."""
-    invoices = Invoice.objects.filter(customer_person=person_id)
-    return invoices.aggregate(last=Max("issued_on"))["last"]
+    return [(Invoice.objects.filter(customer_person=person_id), "issued_on")]
 
 
 def audit_targets(person) -> dict:

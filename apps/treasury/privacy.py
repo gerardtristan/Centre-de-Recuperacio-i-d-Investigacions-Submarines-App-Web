@@ -40,6 +40,19 @@ def _reconciliations(people):
     )
 
 
+def records(person_id) -> list[tuple]:
+    """Els que allarguen el termini legal: un moviment, el seu contramoviment, una conciliació o la
+    seva desfeta poden ser d'anys després del cobrament."""
+    movements = Movement.objects.filter(payment__charge__person=person_id)
+    by_charge = Reconciliation.objects.filter(matched_charges__person=person_id)
+    by_movement = Reconciliation.objects.filter(matched_movements__in=movements)
+    return [
+        (movements, "recorded_at", "reversal__recorded_at"),
+        (by_charge, "confirmed_at", "undo__undone_at"),
+        (by_movement, "confirmed_at", "undo__undone_at"),
+    ]
+
+
 def economic_reasons(person) -> list[tuple]:
     """Els motius dels moviments dels seus pagaments (devolucions i contramoviments) i de les seves
     conciliacions (P-1234 C). Si hi surt algú altre amb el termini per vèncer, s'espera."""
