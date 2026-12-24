@@ -108,6 +108,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-095](#enc-095) | PILOT | Important | Canviar les dates d'una activitat mou també els dies reservats del seu material, i cancel·lar-la no trepitja un lliurament | — (RN-M03-02, 08 i 20) | fet a la #1096 |
 | [ENC-097](#enc-097) | PILOT | Important | En cancel·lar un curs o una inscripció, els càrrecs de les classes de reforç també s'anul·len o es proposen per tornar | — (RN-M02-12, 13, 15 i 37; P-1253) | fet a la #1098 |
 | [ENC-098](#enc-098) | PILOT | Millora | Cap ingrés amb data futura, i cada acció d'un ajut sense permís queda al registre | — (P-224, CA-M09A-13) | en curs |
+| [ENC-099](#enc-099) | PILOT | Important | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | — (CA-M06-13) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -894,3 +895,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`expenses/income_views.py`, `grants/forms.py`, `grants/views.py`).
 - **Criteris d'acceptació:** (1) una data de demà es rebutja amb un missatge i no es desa res; (2) preparar, afegir un document, resoldre o registrar un ingrés sense permís respon «no trobat», no canvia res i queda al registre amb el permís que falta i la sol·licitud; (3) qui té permís no hi deixa cap línia.
 - **Regla o pregunta:** P-224 i [CA-M09A-13](../planning.md#M09-ajuts-9-criteris). Cap regla no canvia ni cap migració. PR `risc:mitja`.
+
+<a id="enc-099"></a>
+## ENC-099 · per a PILOT · important
+
+- **Què cal fer:** dos errors que l'ENC-097 ha arreglat a les activitats i que les llicències també tenien. (a) La proposta de devolució era de tot l'import, encara que ja se n'hagués tornat una part: el tresorer no la podia fer mai, perquè passava del cobrat. (b) Si la conciliació del pagament es desfeia després de cancel·lar, «Fes la devolució» donava un error del servidor.
+- **On:** 06 (`licences/services.py`, `licences/day.py`), amb el càlcul del 05b (`payments/refunds.py`).
+- **Criteris d'acceptació:** (1) d'una llicència de 90 € amb 20 € ja tornats, la proposta és de 70 € i es pot fer; (2) si ja s'ha demanat tornar tot l'import, no hi ha cap proposta nova; (3) si el pagament s'ha desfet, la pantalla ho explica i la proposta es pot descartar.
+- **Regla o pregunta:** [CA-M06-13](../planning.md#M06-9-criteris) i RN-T11. Cap regla no canvia ni cap migració. PR `risc:alt` (diners).

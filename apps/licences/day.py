@@ -18,8 +18,8 @@ from apps.core import audit
 from apps.core.models import Charge
 
 from . import events as licence_events
-from .models import Licence, LicenceRefundProposal, ValidityRule
-from .services import notify_refund
+from .models import Licence, ValidityRule
+from .services import propose_refund
 
 ACTION_LAPSED = "licences.lapsed"
 SYSTEM = audit.system("licences.lapse_overdue")
@@ -44,10 +44,7 @@ def lapse_overdue(today: datetime.date | None = None) -> int:
             licence.save(update_fields=["status", "updated_at"])
             charge = licence.charge
             if charge is not None and charge.status == Charge.Status.PAID:
-                LicenceRefundProposal.objects.create(
-                    licence=licence, amount_cents=charge.amount_cents, reason=REASON
-                )
-                notify_refund(licence, charge.amount_cents)
+                propose_refund(licence, charge, REASON)
             # CA-M06-23: també a qui tramita (LC5).
             licence_events.notify(
                 "licences.file", "avis-llicencia-no-tramitada",
