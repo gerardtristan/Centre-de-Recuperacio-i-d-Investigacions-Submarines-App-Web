@@ -11,7 +11,14 @@ from django.db import DatabaseError, connection, transaction
 from django.db.models import QuerySet
 
 from apps.core import audit, charges, locked_data, privacy, tasks
-from apps.core.models import AuditEntry, Charge, LockedIdentity, Payment, PaymentCancellation
+from apps.core.models import (
+    AuditEntry,
+    Charge,
+    LockedIdentity,
+    Payment,
+    PaymentCancellation,
+    Person,
+)
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.invoicing.models import Invoice
 from apps.members import fees
@@ -176,6 +183,8 @@ def test_a_reconciliation_with_someone_else_waits(economic_life, switched_on, tr
     privacy.destroy_expired_reasons(after)
     left = {name for name, count in written().items() if count}
     assert left == {"treasury.ReconciliationUndo", "registre"}
+    with pytest.raises(DatabaseError), transaction.atomic(), audit.identity_substitution():
+        QuerySet(ReconciliationUndo).filter(pk=undo.pk).update(reason=person.anonymous_ref)
     # Quan a l'altra persona també li venç, se'n van.
     erase(other.charge.person, treasurer)
     locked_data.destroy_expired(today=after)
@@ -231,6 +240,25 @@ def test_the_database_only_accepts_the_reference_after_the_term(
         refused(lambda: cursor.execute(f"TRUNCATE {table} CASCADE"))
         with audit.identity_substitution():
             assert rows.update(**{field: ref}) == 1
+
+
+@pytest.mark.parametrize("model", [PaymentCancellation, Movement, ReconciliationUndo,
+                                   ReceiptCancellation])  # fmt: skip
+def test_the_database_only_accepts_the_reference_of_who_is_in_the_row(
+    economic_life, treasurer, model  # noqa: F811
+):  # fmt: skip
+    """Ni la d'algú altre amb el termini vençut, ni la de qui s'ha esborrat sense cap càrrec: com
+    que no té mai identitat bloquejada, valdria des del primer dia."""
+    field = "note" if model is ReceiptCancellation else "reason"
+    gone = economic_life()
+    economic_life()  # l'última fila de cada taula és d'aquesta persona, que no s'esborra
+    nothing = Person.objects.create(first_name="Sense", last_name="Càrrecs", origin="web")
+    after = term_end(erase(gone, treasurer)) + timedelta(days=1)
+    locked_data.destroy_expired(today=after)
+    row = QuerySet(model).filter(pk=model.objects.filter(**{field: WHY}).latest("pk").pk)
+    for person in (gone, erase(nothing, treasurer)):
+        with pytest.raises(DatabaseError), transaction.atomic(), audit.identity_substitution():
+            row.update(**{field: person.anonymous_ref})
 
 
 def test_the_daily_task_runs_it_after_the_identity(monkeypatch):

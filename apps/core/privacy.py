@@ -28,13 +28,13 @@ i un motiu (T-M00-04).
 
 **Termini de conservació (CA-19.5, RN-90; decisions 085, G-1, i 115; Q-14, P-412).** Les dades
 bloquejades es destrueixen quan han passat els anys de l'ajust `core.locked_data_retention_years`
-(6) des del 31/12 de l'any de l'últim registre econòmic de la persona (càrrec creat, pagament fet
-o factura emesa), no des de l'esborrat. Ho fa cada dia la tasca `core.destroy_expired_locked_data`
-(`locked_data.destroy_expired`), amb una entrada al registre amb la referència. L'ajust no baixa
-del mínim legal (6 anys, Codi de comerç, art. 30): un canvi des de l'app no pot destruir dades
-abans d'hora. Els motius escrits a mà d'aquells registres, també al registre d'activitat, es queden
-fins llavors i, amb la identitat ja destruïda, passen a ser la referència (P-1234 C, decisió 132):
-`destroy_expired_reasons`, apagat per defecte.
+(6) des del 31/12 de l'any de l'últim registre econòmic de la persona, sigui del mòdul que sigui
+(`locked_data.register_records`), no des de l'esborrat. Ho fa cada dia la tasca
+`core.destroy_expired_locked_data` (`locked_data.destroy_expired`), amb una entrada al registre amb
+la referència. L'ajust no baixa del mínim legal (6 anys, Codi de comerç, art. 30): un canvi des de
+l'app no pot destruir dades abans d'hora. Els motius escrits a mà d'aquells registres, també al
+registre d'activitat, es queden fins llavors i, amb la identitat ja destruïda, passen a ser la
+referència (P-1234 C, decisió 132): `destroy_expired_reasons`, apagat per defecte.
 
 **Amb deutes (CA-19.7; 085, G-2).** Si la persona té càrrecs pendents o retornats, `erasure.approve`
 no executa l'esborrat (`erasure.blockers`); el deute es pot anul·lar abans amb motiu.

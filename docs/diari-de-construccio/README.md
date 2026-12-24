@@ -1108,3 +1108,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-111](ENC-111.md) | Revisió del lot W: recollir una peça un sol cop per a dues activitats, i «no trobat» amb un identificador erroni al catàleg (RN-M03-02) | 24/12/2026 10:12 | 153f66f7 | 8 unitàries noves | [A comprovar] |
 | [ENC-106](ENC-106.md) | Un lloguer pagat que es cancel·la deixa una proposta de devolució al tresorer; el cobrament del lloguer continua apagat (P-531 B, RN-M03-20) | 24/12/2026 10:25 | b332714a | 18 unitàries noves | [A comprovar] |
 | [ENC-102](ENC-102.md) | Mentre un pagament és «a revisar», ningú no torna a pagar el càrrec, amb cap mètode | 24/12/2026 09:35 | 5ad3b35d | 15 unitàries i 1 e2e noves | [A comprovar] |
+| [ENC-101b](ENC-101b.md) | Els motius escrits a mà dels cobraments d'una persona esborrada desapareixen quan venç el termini legal (apagat) | 24/12/2026 10:27 | c08a6d6f | 28 unitàries noves | [A comprovar] |

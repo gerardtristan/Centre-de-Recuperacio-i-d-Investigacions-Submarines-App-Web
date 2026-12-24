@@ -2028,7 +2028,7 @@ App Django `treasury` (nova). Noms de codi en anglès. Cap camp d'IBAN complet n
 ### Reconciliation i StatementLineState (conciliació)
 - `Reconciliation` (només INSERT): `statement_line` (FK línia d'importació de la 00), `matched_charges`, `matched_movements` (M2M), `settlement` null, `confirmed_by`, `confirmed_at`. Restricció de servei: suma dels objectes = import de la línia.
 - `ReconciliationUndo` (només INSERT): `reconciliation` (OneToOne), `reason`, `undone_by`, `undone_at`. Una conciliació és activa si no té desfeta.
-- `StatementLineState` (de la 04, mutable amb registre): `statement_line` (OneToOne), `status` (`pending`, `proposed`, `reconciled`, `excluded`), `to_review` (bool) i `review_reason`, `exclusion_reason`, `active_reconciliation` (FK null). La línia de la 00 no es toca mai (RN-T14).
+- `StatementLineState` (de la 04, mutable amb registre): `statement_line` (OneToOne), `status` (`pending`, `proposed`, `reconciled`, `excluded`), `to_review` (bool) i `review_reason`, `exclusion_reason`, `active_reconciliation` (FK null). La línia de la 00 no es toca mai (RN-T14), amb una sola excepció: passat el termini legal, se'n buida el concepte i hi queda l'empremta (RN-M09-31; decisió 132).
 
 ### CashCount (arqueig)
 `account` (caixa), `counted_on`, `counted_cents`, `computed_cents`, `difference_cents` (pot ser negatiu: `BigIntegerField`), `recorded_by`, `adjustment` (FK Movement null). Només INSERT.

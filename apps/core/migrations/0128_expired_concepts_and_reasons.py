@@ -7,8 +7,11 @@ dues no canvia cap fila: ho fan les tasques diàries, darrere d'un interruptor a
    compleix TOT això:
    - la transacció ha posat `cris.rgpd_anonymise` a `on` (`audit.identity_substitution`);
    - no canvia cap altra columna;
-   - el motiu nou és exactament la referència d'una persona anonimitzada que ja no té la identitat
-     bloquejada: el termini ha vençut i `locked_data.destroy_expired` ja l'ha destruïda.
+   - el motiu nou és exactament la referència d'una persona de la fila (`people`: qui paga, o tothom
+     que surt a la conciliació);
+   - totes les persones de la fila són anonimitzades i ja no tenen la identitat bloquejada: tenen
+     algun càrrec, o sigui que se'ls va bloquejar, i `locked_data.destroy_expired` ja l'ha destruïda
+     perquè el termini ha vençut.
    Aquí la fa servir l'anul·lació d'un pagament; la tresoreria i els pagaments, a les seves
    migracions. DELETE i TRUNCATE continuen rebutjats sempre.
 
@@ -19,15 +22,18 @@ empremta.
 from django.db import migrations, models
 
 EXPIRED_REASON_SQL = """
-CREATE FUNCTION core_only_expired_reason(old_row jsonb, new_row jsonb, reason_field text)
-RETURNS boolean LANGUAGE sql STABLE AS $$
+CREATE FUNCTION core_only_expired_reason(
+    old_row jsonb, new_row jsonb, reason_field text, people bigint[]
+) RETURNS boolean LANGUAGE sql STABLE AS $$
     SELECT coalesce(current_setting('cris.rgpd_anonymise', true), '') = 'on'
         AND new_row - reason_field = old_row - reason_field
         AND EXISTS (
             SELECT 1 FROM core_person AS p
-            WHERE p.status = 'anonymised'
-              AND p.anonymous_ref = new_row ->> reason_field
-              AND NOT EXISTS (SELECT 1 FROM core_lockedidentity AS l WHERE l.person_id = p.id)
+            WHERE p.id = ANY(people) AND p.anonymous_ref = new_row ->> reason_field
+        )
+        AND NOT EXISTS (
+            SELECT 1 FROM core_person AS p LEFT JOIN core_lockedidentity AS l ON l.person_id = p.id
+            WHERE p.id = ANY(people) AND (p.status <> 'anonymised' OR l.id IS NOT NULL)
         );
 $$;
 """
@@ -46,7 +52,10 @@ $$;
 """
 EXCEPTION = """
     IF TG_OP = 'UPDATE' THEN
-        IF core_only_expired_reason(to_jsonb(OLD), to_jsonb(NEW), 'reason') THEN
+        IF core_only_expired_reason(to_jsonb(OLD), to_jsonb(NEW), 'reason', ARRAY(
+            SELECT c.person_id FROM core_payment AS p JOIN core_charge AS c ON c.id = p.charge_id
+            WHERE p.id = OLD.payment_id
+        )) THEN
             RETURN NEW;
         END IF;
     END IF;
@@ -82,6 +91,6 @@ class Migration(migrations.Migration):
         migrations.RunSQL(
             EXPIRED_REASON_SQL + IMMUTABLE_SQL.replace("    -- excepció\n", EXCEPTION),
             IMMUTABLE_SQL.replace("    -- excepció\n", "")
-            + "DROP FUNCTION core_only_expired_reason(jsonb, jsonb, text);",
+            + "DROP FUNCTION core_only_expired_reason(jsonb, jsonb, text, bigint[]);",
         ),
     ]
