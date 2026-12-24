@@ -1,6 +1,6 @@
 # Connexions: com s'encadenen les funcions
 
-Part del [catàleg de funcionalitats](cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026) i posat al dia a 518a996f (20/12/2026), a 39a3ef11 (21/12/2026), a af690baa, a a9f4f8b9 i a e2dddc68 (22/12/2026) i a 35bdab29, a e5e90ba6, a 0394e6ee i a 34e8a2f1 (23/12/2026) i a c1617fe4 (24/12/2026). Cada funció té un número (A-01, B-17…) i és descrita al seu [fitxer d'àrea](cataleg.md#index-per-perfil); aquí només hi ha com passa la feina d'una a l'altra.
+Part del [catàleg de funcionalitats](cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026) i posat al dia a 518a996f (20/12/2026), a 39a3ef11 (21/12/2026), a af690baa, a a9f4f8b9 i a e2dddc68 (22/12/2026) i a 35bdab29, a e5e90ba6, a 0394e6ee i a 34e8a2f1 (23/12/2026) i a c1617fe4 i a [A comprovar] (24/12/2026). Cada funció té un número (A-01, B-17…) i és descrita al seu [fitxer d'àrea](cataleg.md#index-per-perfil); aquí només hi ha com passa la feina d'una a l'altra.
 
 **Llegenda dels diagrames.** Una fletxa contínua és automàtica. Una de punts (`-.->`) és una connexió que **falta** o que es fa **a mà** quan hauria de ser automàtica: la etiqueta ho diu. Una caixa amb el text «apagada», «fictícia» o «sense pantalla» és una funció que avui no es pot fer servir tal com és (vegeu la [llegenda del catàleg](cataleg.md#llegenda)).
 
@@ -296,7 +296,7 @@ Les connexions **dins** una àrea són a cada funció («Depèn de» i «Aliment
 | [C-48](arees/c-activitats-llicencies-material.md#c-48) Primera llicència inclosa | C-02 | [D-13](arees/d-despeses-marge-ajuts.md#d-13) | automàtic (apagat, P-530) |
 | [C-17](arees/c-activitats-llicencies-material.md#c-17) / [C-91](arees/c-activitats-llicencies-material.md#c-91) Bloquejos de tancament | C-32, C-83 | [D-14](arees/d-despeses-marge-ajuts.md#d-14) | automàtic |
 | [C-09](arees/c-activitats-llicencies-material.md#c-09) / [C-10](arees/c-activitats-llicencies-material.md#c-10) / [C-14](arees/c-activitats-llicencies-material.md#c-14) Preu diferent de l'estàndard | C-01, C-05 | [F-15](arees/f-dashboard-configuracio.md#f-15) | automàtic (des de la #1087) |
-| [C-10](arees/c-activitats-llicencies-material.md#c-10) / [C-11](arees/c-activitats-llicencies-material.md#c-11) Canviar les dates | C-09 | C-82 (els dies i el cost del material previst) | automàtic (des de la #1096) |
+| [C-10](arees/c-activitats-llicencies-material.md#c-10) / [C-11](arees/c-activitats-llicencies-material.md#c-11) Canviar les dates | C-09 | C-82 (els dies i el cost del material del club, previst o lliurat) | automàtic (des de la #1096) |
 | [C-13](arees/c-activitats-llicencies-material.md#c-13) Cancel·lar una activitat | C-09 | C-32; [D-14](arees/d-despeses-marge-ajuts.md#d-14) (es tanca amb la pèrdua) | automàtic; el tancament, a mà (des de la #1083) |
 | [C-39](arees/c-activitats-llicencies-material.md#c-39) Reforç confirmat | C-38 | [B-01](arees/b-diners.md#b-01); [D-10](arees/d-despeses-marge-ajuts.md#d-10) | automàtic (al marge, des de la #1088) |
 | [C-35](arees/c-activitats-llicencies-material.md#c-35) Passar llista | C-26 | [D-10](arees/d-despeses-marge-ajuts.md#d-10), [D-16](arees/d-despeses-marge-ajuts.md#d-16) | automàtic a D-10; a D-16, en repartir (#925) |

@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` c1617fe4 (24/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` [A comprovar] (24/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 
@@ -139,7 +139,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos i sortides → fitxa → «Edita» (`/gestio/activitats/<id>/edita/`)
-- **Entra i surt:** els mateixos camps que en crear-la; un preu diferent de l'estàndard demana motiu. Només mentre és editable (abans de feta). Des de la #1045, canviar el tipus d'una sortida que segueix la plantilla de material fa sortir l'avís del cost previst (C-15); des de la #1059 (ENC-074, P-1231 = B), també canviar-ne les dates o el lloc, si el cost canvia. Des de la #1082 (ENC-083), les places no poden baixar de les ocupades (confirmades, pendents de pagament i ofertes): la pantalla diu quantes n'hi ha i que abans s'han de cancel·lar inscripcions. Des de la #1096 (ENC-095), en canviar les dates, les peces del club previstes passen als dies nous (C-82) i, si n'hi ha que no hi caben, la pantalla ho diu en desar: «Cal tornar a assignar N peces del club…».
+- **Entra i surt:** els mateixos camps que en crear-la; un preu diferent de l'estàndard demana motiu. Només mentre és editable (abans de feta). Des de la #1045, canviar el tipus d'una sortida que segueix la plantilla de material fa sortir l'avís del cost previst (C-15); des de la #1059 (ENC-074, P-1231 = B), també canviar-ne les dates o el lloc, si el cost canvia. Des de la #1082 (ENC-083), les places no poden baixar de les ocupades (confirmades, pendents de pagament i ofertes): la pantalla diu quantes n'hi ha i que abans s'han de cancel·lar inscripcions. Des de la #1096 (ENC-095), en canviar les dates, les peces del club assignades, previstes o ja lliurades, passen als dies nous (C-82) i, si n'hi ha que no hi caben, la pantalla ho diu en desar, amb un avís per a les previstes («Cal tornar a assignar N peces del club…») i un altre per a les lliurades («Hi ha N peces ja lliurades…»).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `canvi-programa`, i l'avís a la safata, a cada inscrit amb plaça, si canvien les dates, el lloc o el punt de trobada (des de la #1082; un per desat). `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si canvia el preu o l'estàndard i el preu queda diferent de l'estàndard (des de la #1087; F-15).
@@ -181,7 +181,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos i sortides → fitxa → «Cancel·la» amb motiu (`/gestio/activitats/<id>/`)
-- **Entra i surt:** motiu (també meteorologia); totes les inscripcions vives queden cancel·lades, els càrrecs pendents s'anul·len i els pagats tenen una proposta de devolució del 100 %. Des de la #1092 (ENC-092), també queda cancel·lada la inscripció de qui s'hi apuntava en aquell mateix moment, i un pagament que arriba mentre es cancel·la deixa la proposta de devolució. Des de la #1098 (ENC-097), les classes de reforç també: el càrrec pendent s'anul·la i el pagat té la seva proposta, a part de la del curs.
+- **Entra i surt:** motiu (també meteorologia); totes les inscripcions vives queden cancel·lades, els càrrecs pendents s'anul·len i els pagats tenen una proposta de devolució del 100 %. Des de la #1092 (ENC-092), també queda cancel·lada la inscripció de qui s'hi apuntava en aquell mateix moment, i un pagament que arriba mentre es cancel·la deixa la proposta de devolució. Des de la #1098 (ENC-097), les classes de reforç també: el càrrec pendent s'anul·la i el pagat té la seva proposta, a part de la del curs. Si el tresorer ja n'havia tornat una part, la proposta és del que queda (C-32).
 - **Estats:** activitat (qualsevol abans de feta) → cancel·lada; inscripcions vives → cancel·lades.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `cancellacio-inscripcio` a cada inscrit, amb el motiu.
@@ -449,7 +449,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El titular de la inscripció amb compte personal, a la seva àrea (no un convidat).
 - **On:** Les meves activitats → «Cancel·la» (`/socis/activitats/inscripcions/<id>/cancella/`)
-- **Entra i surt:** motiu (sense dades de salut). Sense cap pagament i abans de començar, o fins als dies de l'ajust abans de l'inici: cancel·la (s'anul·la el càrrec pendent; si havia pagat, proposta de devolució). Des de la #1098 (ENC-097), el reforç segueix la mateixa regla, amb una proposta a part; si l'alumne ja n'ha fet alguna classe i no l'ha pagat, el continua devent (P-1253, oberta). Fora de termini o començada: sol·licitud de baixa, que des de la #1069 (ENC-076, P-1136 = C) queda desada i pendent de resposta (C-98); només n'hi pot haver una de pendent per inscripció, i si no l'accepten en pot tornar a demanar una.
+- **Entra i surt:** motiu (sense dades de salut). Sense cap pagament i abans de començar, o fins als dies de l'ajust abans de l'inici: cancel·la (s'anul·la el càrrec pendent; si havia pagat, proposta de devolució). Des de la #1098 (ENC-097), el reforç segueix la mateixa regla, amb una proposta a part; si l'alumne ja n'ha fet alguna classe i no l'ha pagat, el continua devent (P-1253, oberta; límit: amb dos reforços i només un de començat, els deu tots dos). La pantalla diu tot el que ha pagat, curs i reforços, i un curs gratuït amb un reforç pagat compta com a pagat. Fora de termini o començada: sol·licitud de baixa, que des de la #1069 (ENC-076, P-1136 = C) queda desada i pendent de resposta (C-98); només n'hi pot haver una de pendent per inscripció, i si no l'accepten en pot tornar a demanar una.
 - **Estats:** confirmada, pendent o en llista d'espera → cancel·lada; o cap canvi a la inscripció i sol·licitud de baixa → pendent.
 - **Ajustos i interruptors:** `activities.member_cancel_deadline_days` (0: només sense pagament).
 - **Avisos i correus:** `cancellacio-inscripcio` al soci; `sollicitud-baixa-activitat` a qui les pot respondre (AC31, també la secretaria), amb l'enllaç a la pantalla i sense el motiu.
@@ -463,7 +463,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC5, veure i editar).
 - **On:** des de la #918 (ENC-005): Informes d'activitats → Participants → fila → «Gestiona» → «Cancel·la» (`/gestio/activitats/<id>/participants/<inscripció>/gestiona/`). Des de la #1070, les baixes que demana el soci es responen a C-98; si algú cancel·la la inscripció des d'aquí, la sol·licitud queda tancada sola.
-- **Entra i surt:** motiu; abans de la data límit d'inscripció (després, l'acció no surt). Com C-30: anul·la el càrrec pendent o crea la proposta de devolució, també del reforç (#1098).
+- **Entra i surt:** motiu; abans de la data límit d'inscripció (després, l'acció no surt). Com C-30: anul·la el càrrec pendent o crea la proposta de devolució, també del reforç, i només del que queda per tornar (#1098).
 - **Estats:** inscripció viva → cancel·lada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `cancellacio-inscripcio`.
@@ -477,7 +477,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats i Secretaria (AC31, veure i editar). La Secretaria continua sense AC5: només respon aquestes sol·licituds. Ningú no respon la seva.
 - **On:** des de la #1070 (ENC-076, P-1136 = C): Activitats → Sol·licituds de baixa (`/gestio/activitats/baixes/`); i Inici → «Per fer ara» → «baixes d'activitat demanades» (F-29), per a Secretaria, Tresorer, Administrador i President (el Responsable de cursos i sortides encara no la té a l'Inici: P-1244, oberta).
-- **Entra i surt:** les pendents, la més antiga primer, amb el motiu del soci; «Accepta» o «No accepta», sempre amb motiu (500 caràcters). Acceptar cancel·la la inscripció: anul·la el càrrec pendent, avança la llista d'espera i, si era pagada, crea la proposta de devolució que decideix el tresorer (C-32), i fa el mateix amb el reforç (#1098); cap diner no torna sol. Si l'activitat ja és tancada no es pot acceptar, només no acceptar. No acceptar no canvia res. A sota, les tancades (respostes, o que ja no cal respondre perquè la inscripció s'ha cancel·lat per un altre camí).
+- **Entra i surt:** les pendents, la més antiga primer, amb el motiu del soci; «Accepta» o «No accepta», sempre amb motiu (500 caràcters). Acceptar cancel·la la inscripció: anul·la el càrrec pendent, avança la llista d'espera i, si era pagada, crea la proposta de devolució que decideix el tresorer (C-32), i fa el mateix amb el reforç (#1098); la marca de pagada també compta els reforços. Cap diner no torna sol. Si l'activitat ja és tancada no es pot acceptar, només no acceptar. No acceptar no canvia res. A sota, les tancades (respostes, o que ja no cal respondre perquè la inscripció s'ha cancel·lat per un altre camí).
 - **Estats:** sol·licitud pendent → acceptada o no acceptada; inscripció viva → cancel·lada (si s'accepta).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `resposta-baixa-activitat` al soci, amb el motiu (dos textos editables: acceptada i no acceptada), i avís a la safata.
@@ -491,7 +491,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (en cancel·lar una inscripció pagada, C-13, C-26, C-30, C-31, C-98); el Tresorer (AC18 i B5, veure i editar) la fa o la descarta amb motiu. No la proposa ningú a mà: el permís AC17 va sortir de la matriu a la #1026 (P-1081 = B).
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part, «Descarta-la» (B-33).
-- **Entra i surt:** l'import pagat; la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta).
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat o s'està tornant (des de la #1098; si no en queda res, no hi ha proposta); la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta). Si mentrestant el pagament s'ha desfet, la pantalla diu «El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: descarta la proposta.»
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -505,7 +505,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema (tasca cada 10 minuts, `activities.retry_pending_voids`).
 - **On:** —
-- **Entra i surt:** una inscripció cancel·lada mentre es pagava: quan l'intent acaba sense pagar, s'anul·la el càrrec; si acaba pagat, C-26 en crea la proposta de devolució. Des de la #1098, també amb un reforç que s'estava pagant.
+- **Entra i surt:** una inscripció cancel·lada mentre es pagava: quan l'intent acaba sense pagar, s'anul·la el càrrec; si acaba pagat, C-26 en crea la proposta de devolució. Des de la #1098, també amb un reforç que s'estava pagant, encara que l'alumne ja n'hagués fet alguna classe.
 - **Estats:** càrrec pendent → anul·lat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -963,7 +963,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Qui la demana per C-61 o C-64; el sistema (tasca diària de matinada, `licences.lapse_overdue`).
 - **On:** com C-61 i C-64, amb el dia triat.
-- **Entra i surt:** una per persona i dia; si en acabar el dia no és vigent, passa a «no tramitada a temps» i, si es va pagar, proposta de devolució.
+- **Entra i surt:** una per persona i dia; si en acabar el dia no és vigent, passa a «no tramitada a temps» i, si es va pagar, proposta de devolució del que queda per tornar (C-73).
 - **Estats:** pagada o tramitada → no tramitada a temps.
 - **Ajustos i interruptors:** `licences.day_enabled` (apagat; un tipus d'un dia no es pot crear ni activar). Des de la #911 la instal·lació ja porta els dos tipus d'un dia (Aficionat i Tècnic), desactivats: per encendre-la, qui té el permís encén l'ajust i després activa els dos tipus a C-71.
 - **Avisos i correus:** `avis-llicencia-no-tramitada` a qui tramita (LC5); `avis-devolucio-llicencia` a qui fa devolucions (LC7).
@@ -1061,10 +1061,10 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Secretaria, Administrador i President (LC6, veure i editar).
 - **On:** des de la #912 (ENC-007): Persones → Llicències → Llistat → «Cancel·la…» a la fila d'una sol·licitada, pagada o tramitada (`/gestio/llicencies/<id>/cancella/`), amb el resum i «Sí, cancel·la la llicència».
-- **Entra i surt:** motiu (obligatori); una sol·licitada, pagada o tramitada (una de vigent es deixa caducar: la pantalla no ho deixa fer). Càrrec pendent: s'anul·la; pagat: proposta de devolució, també si el pagament acaba d'entrar (#1092).
+- **Entra i surt:** motiu (obligatori); una sol·licitada, pagada o tramitada (una de vigent es deixa caducar: la pantalla no ho deixa fer). Càrrec pendent: s'anul·la; pagat: proposta de devolució, també si el pagament acaba d'entrar (#1092); des de la #1102 (ENC-099), només del que queda per tornar (C-73).
 - **Estats:** sol·licitada, pagada o tramitada → cancel·lada.
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** `avis-devolucio-llicencia` a qui fa devolucions (LC7), si hi ha proposta.
+- **Avisos i correus:** `avis-devolucio-llicencia` a qui fa devolucions (LC7), si hi ha proposta, amb l'import que queda per tornar.
 - **Registre d'activitat:** `licences.cancelled` (amb l'estat anterior i el motiu); esdeveniment `licence.cancelled`.
 - **Estat:** funciona.
 - **Depèn de:** C-67; B (Anul·lar un càrrec).
@@ -1075,7 +1075,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (C-72, C-65); el Tresorer (LC7 i B5, veure i editar) la fa o la descarta amb motiu.
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part amb el seu motiu (#897), «Descarta-la» (B-33); a més, arriba el correu.
-- **Entra i surt:** motiu; fer-la crida la devolució del 05b (idempotent per la clau).
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat o s'està tornant (des de la #1102, ENC-099; si no en queda res, no hi ha proposta); motiu; fer-la crida la devolució del 05b (idempotent per la clau). Si mentrestant el pagament s'ha desfet, la pantalla diu el mateix que a C-32 i només es pot descartar.
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -1245,7 +1245,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Instructor (MT6, només les seves sessions); Resp. cursos, Resp. material, Tresorer, Administrador i President (MT6, veure i editar). Veure la pantalla demana MT7 (els mateixos, amb el mateix abast). Lloguer puntual: MT6b (els mateixos, amb el mateix abast).
 - **On:** des de la #913 (ENC-006 b): Material → Material dels participants (`/gestio/material/assignacions/`, les activitats; `/gestio/material/assignacions/<id>/`, els participants confirmats d'una). El participant en veu el resultat a «Les meves activitats» (C-34).
-- **Entra i surt:** a una inscripció confirmada: peça del club (disponible i sense revisió vençuda; cost dies × cost d'ús), llogada a un centre (amb una tarifa vigent, que es pot entrar des de la #928, C-07; preu de soci o de no soci) o pròpia (cost 0). **Lloguer puntual** (des de la #976, ENC-032 b): si el centre ha cobrat un altre import, s'escriu a «Cost del centre»; el preu per al participant continua sent el de la tarifa, i sense tarifa no es pot assignar [A validar: responsable de material; el pla preveu «sense preu per a l'alumne»]. Des de la #1086 (ENC-086), una peça ja assignada que després queda de baixa, en revisió o amb la revisió vençuda abans de l'últim dia surt marcada amb el motiu, i la llista d'activitats diu quines tenen «Material que no es pot lliurar». Des de la #1096 (ENC-095), si canvien les dates de l'activitat o de la sessió, les peces del club previstes passen als dies nous, amb el cost recalculat; si una peça ja és en una altra activitat, surt marcada, no ocupa cap dia i s'ha de tornar a assignar. El material lliurat, el llogat (P-1254, oberta), el propi i el càrrec al participant no canvien sols.
+- **Entra i surt:** a una inscripció confirmada: peça del club (disponible i sense revisió vençuda; cost dies × cost d'ús), llogada a un centre (amb una tarifa vigent, que es pot entrar des de la #928, C-07; preu de soci o de no soci) o pròpia (cost 0). **Lloguer puntual** (des de la #976, ENC-032 b): si el centre ha cobrat un altre import, s'escriu a «Cost del centre»; el preu per al participant continua sent el de la tarifa, i sense tarifa no es pot assignar [A validar: responsable de material; el pla preveu «sense preu per a l'alumne»]. Des de la #1086 (ENC-086), una peça ja assignada que després queda de baixa, en revisió o amb la revisió vençuda abans de l'últim dia surt marcada amb el motiu, i la llista d'activitats diu quines tenen «Material que no es pot lliurar». Des de la #1096 (ENC-095), si canvien les dates de l'activitat o de la sessió, les peces del club previstes i les ja lliurades passen als dies nous, amb el cost recalculat. Si la peça ja és en una altra activitat, una de prevista surt marcada, no ocupa cap dia i s'ha de tornar a assignar; una de lliurada conserva els dies vells, continua a «no retornat» (C-88) i s'ha de recollir i canviar per una altra. Mentre no arriben els dies nous, una peça lliurada surt com a disponible i es pot assignar a una altra activitat (P-1257, oberta). El material retornat, el llogat (P-1254, oberta), el propi i el càrrec al participant no canvien sols.
 - **Estats:** assignació nova «prevista».
 - **Ajustos i interruptors:** `equipment.rental_charges_enabled` (vegeu C-85).
 - **Avisos i correus:** —
@@ -1329,7 +1329,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** com C-82 (MT7): Instructor (només les seves sessions); Resp. cursos, Resp. material, Tresorer, Administrador i President.
 - **On:** des de la #970 (ENC-029): Material → Material dels participants → «Material no retornat a temps» (`/gestio/material/assignacions/?estat=no-retornat`).
-- **Entra i surt:** les activitats que tenen peces lliurades i no retornades passats els dies de l'ajust des de l'últim dia → s'hi entra i es retornen (C-83). El recompte d'activitats ja és fet, però encara no surt a l'Inici (MAN-21). Ningú no rep cap avís: cap tasca ni cap correu.
+- **Entra i surt:** les activitats que tenen peces lliurades i no retornades passats els dies de l'ajust des de l'últim dia → s'hi entra i es retornen (C-83). Si canvien les dates, compten els dies nous, tret que la peça hi fos ocupada i conservi els vells (C-82, #1096). El recompte d'activitats ja és fet, però encara no surt a l'Inici (MAN-21). Ningú no rep cap avís: cap tasca ni cap correu.
 - **Estats:** —
 - **Ajustos i interruptors:** `equipment.unreturned_after_days` (7).
 - **Avisos i correus:** — (cap avís no surt sol).

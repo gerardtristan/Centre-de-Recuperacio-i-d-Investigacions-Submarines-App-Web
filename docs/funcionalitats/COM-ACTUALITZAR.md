@@ -273,7 +273,7 @@ No cal `pytest`: no toques cap codi. No el llancis mai a l'arbre principal.
   2. Si `master` ha avançat, fes `git merge origin/master`, fes push i espera el CI de nou.
   3. Amb tot verd, fusiona: `gh pr merge <PR> --merge --match-head-commit <sha del cap>`. **Mai `--delete-branch`.**
   4. Si el CI falla per una prova que no té res a veure amb la documentació, torna-la a llançar una vegada (`gh run rerun <id> --failed`). Si torna a fallar, no fusionis i digues-ho al PILOT.
-  5. **Prova e2e «fer-se soci»** (`apps/core/tests/e2e/test_flux_fer_se_soci.py`). Ja va fallar una vegada sense cap canvi de codi, a la PR #883 (20/12/2026, `Locator.check: Timeout`). Si torna a fallar al CI de la PR del catàleg, posa a «Avisos» del retorn: «e2e fer-se soci ha tornat a fallar» amb l'enllaç a l'execució. No l'arreglis tu, perquè és codi. **El PILOT** la reprodueix i l'arregla, amb tres intents com a màxim. Si no se'n surt, l'apunta a `pendents.md` (instrucció del propietari del 20/12/2026).
+  5. **Proves del navegador (e2e).** La de «fer-se soci» (`apps/core/tests/e2e/test_flux_fer_se_soci.py`) va fallar sense cap canvi de codi a la PR #883 (20/12/2026). Les #1022 i #1049 (23/12/2026, [ENC-060](../diari-de-construccio/ENC-060.md)) van arreglar les proves que tocaven la pàgina abans que arribessin els guions o els estils. Si aquesta o una altra torna a fallar al CI de la PR del catàleg, posa-ho a «Avisos» amb l'enllaç a l'execució. No l'arreglis tu, perquè és codi. **El PILOT** la reprodueix i l'arregla, amb tres intents com a màxim. Si no se'n surt, l'apunta a `pendents.md`.
 - Quan la PR és fusionada, esborra el worktree: `git worktree remove <carpeta>`.
 
 ## 11. Què tornes al PILOT
