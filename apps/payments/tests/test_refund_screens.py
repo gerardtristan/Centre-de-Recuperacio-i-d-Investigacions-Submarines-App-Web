@@ -244,8 +244,7 @@ def test_an_unknown_kind_is_not_found(treasurer, card):
 
 
 def rows_listed(client):
-    context = client.get(LIST).context
-    return len(context["proposals"]) + len(context["requests"])
+    return sum(len(rows) for _caption, rows in client.get(LIST).context["tables"])
 
 
 def test_the_waiting_count_is_the_rows_of_the_list(

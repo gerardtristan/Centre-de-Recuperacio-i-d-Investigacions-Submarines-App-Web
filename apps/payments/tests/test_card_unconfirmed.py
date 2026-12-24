@@ -1,6 +1,7 @@
 """P0-5 de l'auditoria del disseny (F3; P-982, opció A, decisió 117): el pagament amb targeta que
 no es confirma. Darrere de l'interruptor `payments.card_unconfirmed_review_enabled`, apagat a tot
-arreu: aquí l'encén un fixture. Proveïdor fals, sense xarxa. Només dades inventades.
+arreu: aquí l'encén un fixture. Proveïdor fals, sense xarxa. Només dades inventades. Un pagament que
+ja és «a revisar» atura el soci amb l'interruptor encès o apagat: `test_under_review_enc102`.
 
 Encès: passats els minuts de l'ajust sense confirmació, l'intent passa a «a revisar» amb el motiu i
 l'avís al tresorer, i la pantalla diu al soci que no torni a pagar, sense cap botó. Apagat: com

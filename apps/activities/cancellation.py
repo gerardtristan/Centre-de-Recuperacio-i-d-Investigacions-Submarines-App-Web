@@ -50,8 +50,8 @@ from apps.payments import refunds
 
 from . import deadlines, notifications, permissions, states
 from . import enrolment as enrolments
-from .charges import lock_charges
-from .models import Activity, Enrolment, RefundProposal
+from .charges import lock_charges, owed_reinforcement
+from .models import Enrolment, RefundProposal
 
 S = Enrolment.Status
 REFUND_DECIDED = "activities.refund_decided"
@@ -84,15 +84,7 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     pagat es proposa la devolució (RN-M02-12 i 13) i el que s'està pagant s'espera, amb
     `void_pending_since` (RN-M02-37). `since`: quan es va cancel·lar."""
     proposals, waiting = [], False
-    # P-1253: el reforç que el participant ja ha començat es continua devent, proposta per proposta.
-    # Una classe d'abans, que no diu de quina és, compta per a totes.
-    given = row.reinforcement_sessions.filter(cancelled=False, starts_at__lte=since)
-    started = row.reinforcement_requests.all()
-    if not given.filter(reinforcement_request=None).exists():
-        started = started.filter(sessions__in=given)
-    owed = set()
-    if row.activity.status != Activity.Status.CANCELLED:
-        owed.update(started.values_list("charge_id", flat=True))
+    owed = owed_reinforcement(row, since)
     for charge in lock_charges([row]):
         if charge.status == Charge.Status.PAID:
             proposals.append(propose_refund(row, charge))
@@ -119,16 +111,19 @@ def _emit_enrolment(row, *, by: str) -> None:
 
 def propose_refund(row, charge, reason="") -> RefundProposal:
     """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
-    menys el que ja s'ha tornat. Una sola per càrrec. El 03 hi passa el lloguer pagat d'una
-    assignació cancel·lada (P-531 B), amb el seu motiu."""
-    proposal, _created = RefundProposal.objects.get_or_create(
+    menys el que ja s'ha tornat. Una sola per càrrec: si ja n'hi ha, només es torna a obrir la
+    descartada d'un pagament anterior (P-1258). El 03 hi passa el lloguer pagat d'una assignació
+    cancel·lada (P-531 B), amb el seu motiu."""
+    proposal, created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
             "amount_cents": refunds.refundable(charge),
-            "reason": reason or row.cancelled_reason,
+            "reason": reason or row.cancelled_reason or row.get_status_display(),
         },
     )
+    if not created and refunds.propose_again(proposal, charge):
+        proposal.refresh_from_db()
     return proposal
 
 

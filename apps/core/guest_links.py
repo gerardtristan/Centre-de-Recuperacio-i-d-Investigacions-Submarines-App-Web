@@ -49,7 +49,7 @@ from apps.accounts import limits
 from apps.accounts.models import Account
 from apps.accounts.security import client_ip
 
-from . import audit, mail
+from . import audit, charges, mail
 from .models import AuditEntry, Charge, GuestLink, Person
 from .normalization import normalize_email
 from .permissions import has_perm
@@ -99,6 +99,10 @@ def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
     person = charge.person
     if charge.status != Charge.Status.PENDING:
         raise ValidationError(_("Només es pot enviar un enllaç d'un càrrec pendent."))
+    if charges.unpayable([charge.pk]):  # P-1258
+        raise ValidationError(
+            _("Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat.")
+        )
     to = mail.recipient_for(person)
     if person.status != Person.Status.ACTIVE or not to:
         raise ValidationError(_("La persona no té cap correu de contacte on enviar l'enllaç."))
@@ -184,8 +188,10 @@ def resolve(token: str) -> GuestLink | None:
 
 
 def can_pay(link: GuestLink) -> bool:
-    """El càrrec de l'enllaç encara es pot pagar: només si és pendent (CA-02.4, L8)."""
-    return link.charge.status == Charge.Status.PENDING
+    """El càrrec de l'enllaç encara es pot pagar: només si és pendent (CA-02.4, L8) i el que paga
+    no s'ha cancel·lat (P-1258)."""
+    pending = link.charge.status == Charge.Status.PENDING
+    return pending and not charges.unpayable([link.charge_id])
 
 
 def actor(link: GuestLink) -> audit.Actor:
@@ -257,6 +263,7 @@ def request_new(request, email: str) -> None:
             ).select_related("charge", "person")
             if (to := mail.recipient_for(link.person))
             and email in (link.person.contact_email, normalize_email(to))
+            and can_pay(link)
         ]
         if not email or not current:
             return

@@ -28,7 +28,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import email_links, reauth, tokens
 from apps.accounts.security import WRONG_CODE, WRONG_PASSWORD
 from apps.core import audit, consents, erasure, persons, privacy
-from apps.core.charges import active_payments
+from apps.core.charges import active_payments, unpayable
 from apps.core.models import Charge, Consent
 from apps.website import newsletter
 
@@ -312,8 +312,10 @@ def declare_expiry_view(request, record_id):
 
 def unpaid_charges(person):
     """Què compta com a «pendent de pagar» a «Esborra el compte» i a l'inici (T-DX-222): tots
-    els càrrecs de la persona pendents o retornats. No resol la P-71 (quota «al corrent»)."""
-    return person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
+    els càrrecs de la persona pendents o retornats, sense els que ja no s'han de pagar (P-1258).
+    No resol la P-71 (quota «al corrent»)."""
+    own = person.charges.filter(status__in=[Charge.Status.PENDING, Charge.Status.RETURNED])
+    return own.exclude(pk__in=unpayable(own.values("pk")))
 
 
 def _fee_row(fee):

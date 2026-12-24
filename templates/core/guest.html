@@ -24,6 +24,8 @@
     {% elif charge.status == "paid" %}
       <div class="avis avis-ok" role="status">{% translate "Aquest pagament ja està fet. No cal que facis res més." %}</div>
       <p class="enllacos"><a href="{% url 'payments:guest_receipt' %}">{% translate "Veure el rebut" %}</a></p>
+    {% elif charge.status == "pending" %}{# P-1258 #}
+      <div class="avis avis-sistema" role="status">{% translate "Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat." %}</div>
     {% endif %}
     <p class="text-2">{% blocktranslate with date=expires_at|date:"d/m/Y" %}Aquest enllaç funciona fins al {{ date }}.{% endblocktranslate %}</p>
   {% else %}

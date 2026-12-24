@@ -14,7 +14,7 @@ from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit, guest_links
+from apps.core import audit, charges, guest_links
 from apps.core.models import AuditEntry, Charge, GuestLink, Person
 from apps.core.permissions import has_perm
 
@@ -61,6 +61,8 @@ def _sendable(**only) -> dict[int, tuple[str, dict]]:
     )
     for pk in links.values_list("charge", flat=True):
         found[pk] = (GUEST_LINK, {})
+    for pk in charges.unpayable(found):  # P-1258
+        del found[pk]
     return found
 
 
@@ -69,16 +71,16 @@ def resendable() -> list[Charge]:
     # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
     found = _sendable()
     rows = Charge.objects.filter(pk__in=found).select_related("person")
-    charges = list(rows.order_by("-created_at", "-pk"))
-    for charge in charges:
+    rows = list(rows.order_by("-created_at", "-pk"))
+    for charge in rows:
         charge.resend_kind = found[charge.pk][0]
-    return charges
+    return rows
 
 
-def alternatives(charges) -> set[int]:
-    """P-310 A (decisió 131): dels càrrecs `charges`, els que tenen una alternativa ja enviada que
+def alternatives(own) -> set[int]:
+    """P-310 A (decisió 131): dels càrrecs `own`, els que tenen una alternativa ja enviada que
     es pot tornar a enviar ara, per a «Quotes» de la fitxa del soci."""
-    found = _sendable(pk__in=charges)
+    found = _sendable(pk__in=own)
     return {pk for pk, (kind, _how) in found.items() if kind == ALTERNATIVE}
 
 

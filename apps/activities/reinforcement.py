@@ -39,7 +39,7 @@ from apps.core.models import Charge
 
 from . import assessment, notifications, permissions, sessions
 from . import enrolment as enrolments
-from .charges import CHARGE_ORIGIN
+from .charges import CHARGE_ORIGIN, unpayable
 from .models import Activity, Enrolment, ReinforcementRequest, Session
 
 S = Enrolment.Status
@@ -272,10 +272,10 @@ def to_decide_count(account) -> int:
 
 
 def unpaid_charges(activity):
-    """Càrrecs de reforç de l'activitat que encara no s'han pagat (RN-M02-22)."""
-    return Charge.objects.filter(
-        pk__in=ReinforcementRequest.objects.filter(
-            enrolment__activity=activity, status=R.CONFIRMED, charge__isnull=False
-        ).values("charge_id"),
-        status=Charge.Status.PENDING,
+    """Càrrecs de reforç de l'activitat que encara no s'han pagat (RN-M02-22), sense els que ja no
+    es paguen (P-1258)."""
+    requests = ReinforcementRequest.objects.filter(
+        enrolment__activity=activity, status=R.CONFIRMED, charge__status=Charge.Status.PENDING
     )
+    ids = set(requests.values_list("charge_id", flat=True))
+    return Charge.objects.filter(pk__in=ids - unpayable(ids)).order_by("pk")

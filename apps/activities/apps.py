@@ -9,6 +9,7 @@ class ActivitiesConfig(AppConfig):
 
     def ready(self):
         # RGPD (M02-8): el nucli crida els mòduls registrats; no importa mai el 02.
+        from apps.core import charges as core_charges
         from apps.core import events
         from apps.core import privacy as core_privacy
 
@@ -16,6 +17,8 @@ class ActivitiesConfig(AppConfig):
 
         # 049 (T-M02-10): una inscripció es confirma quan el seu càrrec es paga.
         events.subscribe(events.CHARGE_PAID, charges.on_charge_paid)
+        # P-1258: el càrrec d'una inscripció cancel·lada, o del seu reforç, ja no es paga.
+        core_charges.register_unpayable_check(charges.unpayable)
 
         # Abast per objecte (T-M02-04a): «les seves sessions» i «les seves activitats».
         from apps.core.permission_catalog import SCOPE_OWN_ACTIVITIES, SCOPE_OWN_SESSIONS

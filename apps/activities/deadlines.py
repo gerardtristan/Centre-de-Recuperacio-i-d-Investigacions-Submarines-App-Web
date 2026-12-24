@@ -155,7 +155,7 @@ def decline_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
 
 def paying(charge) -> bool:
     """RN-M02-08: un intent del 05b en curs allarga el termini; una transferència anunciada no.
-    Una targeta «a revisar» per falta de confirmació (P-982) potser s'ha cobrat: també."""
+    Un pagament «a revisar» (P-1249) potser s'ha cobrat: també."""
     status = checkout.payment_status(charge)
     if status.state not in (checkout.IN_PROGRESS, checkout.TIMED_OUT, checkout.CARD_REVIEW):
         return False
