@@ -4,6 +4,7 @@ pagar: ho revisem». Val sempre: aquí l'interruptor de la P-982 (VC-70) és apa
 Proveïdor fals, sense xarxa. Només dades inventades."""
 
 import datetime
+from html import unescape
 
 import pytest
 from django.urls import reverse
@@ -70,7 +71,7 @@ def test_nobody_pays_it_again_with_any_method(member, own, reviewed, method):
     response = member.post(reverse(f"payments:pay_{method}", args=[own.pk]), follow=True)
 
     assert response.redirect_chain == [(screen, 302)]
-    html = response.content.decode()
+    html = unescape(response.content.decode())
     assert DONT_PAY in html and "Paga " not in html and RETRY not in html
     assert Attempt.objects.count() == 1
 
@@ -79,17 +80,18 @@ def test_nobody_pays_it_again_with_any_method(member, own, reviewed, method):
 def test_the_home_page_says_it_without_pay_now(member, own, reviewed):
     assert "Paga ara" in member.get(reverse("core:home")).content.decode()
     review(own, reviewed)
-    html = member.get(reverse("core:home")).content.decode()
+    html = unescape(member.get(reverse("core:home")).content.decode())
     assert DONT_PAY in html and "Paga ara" not in html
 
 
 @pytest.mark.parametrize("method", METHODS)
 def test_a_guest_neither(guest, link, method):  # noqa: F811
     review(link.charge, "bizum")
-    html = guest.post(reverse(f"payments:guest_pay_{method}"), follow=True).content.decode()
+    page = guest.post(reverse(f"payments:guest_pay_{method}"), follow=True)
+    html = unescape(page.content.decode())
     assert DONT_PAY in html and "Paga " not in html
     assert Attempt.objects.count() == 1
-    assert DONT_PAY in guest.get(SCREEN).content.decode()
+    assert DONT_PAY in unescape(guest.get(SCREEN).content.decode())
 
 
 def test_a_later_attempt_does_not_hide_it(member, own):
@@ -107,7 +109,7 @@ def test_a_later_attempt_does_not_hide_it(member, own):
     assert first.status == S.TO_REVIEW
 
     assert checkout.payment_status(own) == checkout.PaymentStatus(checkout.CARD_REVIEW, first)
-    html = member.post(pay, follow=True).content.decode()
+    html = unescape(member.post(pay, follow=True).content.decode())
     assert DONT_PAY in html and "Continua el pagament" not in html
 
 

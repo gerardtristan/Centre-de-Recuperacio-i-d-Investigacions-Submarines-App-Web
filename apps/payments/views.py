@@ -126,6 +126,7 @@ def _status_context(charge, guest=False):
         "transfer_offered": bool(checkout.transfer_iban()),
         "transfer": _transfer(status),
         "resumable": _resumable(status),
+        "review_text": checkout.REVIEW_TEXT,
     }
 
 

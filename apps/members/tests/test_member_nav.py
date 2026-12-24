@@ -1,5 +1,5 @@
 """Navegació de l'àrea del soci (T-DX-59): les etiquetes `preview_url` (l'entrada «Activitats» només
-si la pantalla existeix i qui mira la pot veure) i `has_pending_fee` («Paga ara» només amb una quota
+si la pantalla existeix i qui mira la pot veure) i `pending_fee` («Paga ara» només amb una quota
 pròpia pendent, en una consulta)."""
 
 import re
@@ -23,7 +23,7 @@ def preview_url(name, user):
 
 
 def pending(user):
-    return Template("{% load member_nav %}{% has_pending_fee %}").render(Context({"user": user}))
+    return Template("{% load member_nav %}{% pending_fee %}").render(Context({"user": user}))
 
 
 def test_preview_url_needs_the_route_and_the_setting(settings, personal_account):
@@ -34,7 +34,7 @@ def test_preview_url_needs_the_route_and_the_setting(settings, personal_account)
     assert preview_url("previews:index", personal_account) == "[]"
 
 
-def test_has_pending_fee_reads_only_the_session_member_in_one_query(
+def test_pending_fee_reads_only_the_session_member_in_one_query(
     django_assert_num_queries, admin_account
 ):
     member = make_member()
@@ -42,12 +42,12 @@ def test_has_pending_fee_reads_only_the_session_member_in_one_query(
     account = account_for(member)
     add_fee(other)  # la quota pendent d'un altre soci no compta
     with django_assert_num_queries(1):
-        assert pending(account) == "False"
+        assert pending(account) == ""
     fee = add_fee(member)
-    assert pending(account) == "True"
+    assert pending(account) == "pay"
     pay(fee)
-    assert pending(account) == "False"
-    assert pending(admin_account) == "False"  # el compte d'administrador no és la porta del soci
+    assert pending(account) == ""
+    assert pending(admin_account) == ""  # el compte d'administrador no és la porta del soci
 
 
 def test_the_bar_shows_activities_also_in_production(login_as, settings):

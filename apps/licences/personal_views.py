@@ -17,6 +17,7 @@ from apps.core import business_settings
 from apps.core.charges import euros
 from apps.members import licences as record_licences
 from apps.members.services import is_member, licence_record
+from apps.payments import checkout
 from apps.website import clients
 
 from . import prices, services
@@ -129,11 +130,19 @@ def mine_view(request):
     except services.LicenceRequestError as error:
         (request_form if "demana" in request.POST else declare_form).add_error(None, str(error))
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
-    licences = [
-        {"licence": licence, "status": licence.display_status(today, to_renew_days)}
-        for licence in Licence.objects.filter(person=person)
+    found = list(
+        Licence.objects.filter(person=person)
         .select_related("licence_type")
         .order_by("-expires_on", "-pk")
+    )
+    reviews = checkout.under_review([row.charge_id for row in found if row.charge_id])  # MAN-65
+    licences = [
+        {
+            "licence": licence,
+            "status": licence.display_status(today, to_renew_days),
+            "review": reviews.get(licence.charge_id),
+        }
+        for licence in found
     ]
     undated = [
         (record, record_licences.declare_form(record))

@@ -24,6 +24,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.payments import checkout
+
 from .. import (
     assessment,
     attendance,
@@ -74,12 +76,13 @@ def _agenda(person):
 def my_activities_view(request):
     person = _person(request)
     rows = []
-    enrolments = (
+    enrolments = list(
         Enrolment.objects.filter(person=person)
         .select_related("activity__place", "charge")
         .prefetch_related("reinforcement_requests__charge")
         .order_by("-activity__starts_on", "-pk")
     )
+    reviews = checkout.under_review([row.charge_id for row in enrolments if row.charge_id])
     for row in enrolments:
         sections = [
             render_to_string(section.template_name, {**data, "activity": row.activity}, request)
@@ -93,6 +96,7 @@ def my_activities_view(request):
             {
                 "enrolment": row,
                 "live": row.status in Enrolment.LIVE,
+                "review": reviews.get(row.charge_id),  # MAN-65: «No tornis a pagar»
                 "certificate": certificates.certificate(row),
                 "progress": _has_practices(row),
                 # R18-10 (RN-M02-67): cancel·lar o demanar la baixa; un convidat, cap de les dues.

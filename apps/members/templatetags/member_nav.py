@@ -25,14 +25,22 @@ def preview_url(context, name):
 
 
 @register.simple_tag(takes_context=True)
-def has_pending_fee(context):
-    """Si el soci de la sessió té alguna quota pendent de pagar (una consulta, només les seves)."""
+def pending_fee(context):
+    """Si el soci de la sessió té alguna quota pendent, només les seves: "pay", per pagar, o
+    "review", si totes tenen un pagament «a revisar» (MAN-65). Si no, ""."""
+    from apps.payments.checkout import under_review  # el 05b importa el 01
+
     user = context.get("user")
     if not getattr(user, "is_authenticated", False) or getattr(user, "kind", None) != "personal":
-        return False  # el compte d'administrador no és la porta del soci (decisions 015 i 018)
-    return AnnualFee.objects.filter(
-        member__person_id=user.person_id, charge__status=Charge.Status.PENDING
-    ).exists()
+        return ""  # el compte d'administrador no és la porta del soci (decisions 015 i 018)
+    pending = set(
+        AnnualFee.objects.filter(
+            member__person_id=user.person_id, charge__status=Charge.Status.PENDING
+        ).values_list("charge", flat=True)
+    )
+    if not pending:
+        return ""
+    return "pay" if pending - set(under_review(pending)) else "review"
 
 
 @register.simple_tag
