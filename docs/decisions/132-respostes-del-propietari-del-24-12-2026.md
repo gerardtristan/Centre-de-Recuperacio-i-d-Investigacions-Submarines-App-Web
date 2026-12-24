@@ -33,7 +33,7 @@ En acabar els lots del 23/12/2026 quedaven preguntes noves, trobades mentre es c
 | P-1250 | **B** | A la llista de control d'un període també surten les activitats fetes de períodes anteriors que encara no s'han tancat | ENC-109 | tresorer |
 | P-1251 | **A** | Una factura ja repartida a l'activitat entra al marge que es recalcula en un període reobert | Ja construït (ENC-089) | tresorer |
 | P-1252 | **A** | A «Ajustos posteriors» hi surt amb el dia que es reparteix a l'activitat | Ja construït (ENC-094) | tresorer |
-| P-1253 | **A** | El reforç va com la inscripció: el pendent s'anul·la i el pagat es proposa per tornar; si ja ha fet alguna classe i no l'ha pagada, la continua devent | Ja construït (ENC-097) | junta |
+| P-1253 | **A** | El reforç va com la inscripció: el pendent s'anul·la i el pagat es proposa per tornar; si ja ha fet alguna classe i no l'ha pagada, la continua devent | ENC-097 (ja construït) i ENC-110 | junta |
 | P-1254 | **A** | En canviar les dates, els lloguers en segueixen només els dies, i en desar es diu quants cal revisar amb el centre | ENC-105 | responsable de material |
 | P-1255 | **A** | Cancel·lar una sessió allibera les peces previstes, com quan es cancel·la l'activitat | ENC-105 | responsable de material |
 | P-1256 | **A** | El tresorer pot anul·lar amb un motiu un reforç que no es paga, des de la pantalla del marge de l'activitat | ENC-104 | tresorer |
@@ -69,7 +69,7 @@ En acabar els lots del 23/12/2026 quedaven preguntes noves, trobades mentre es c
 ## Conseqüències
 
 - [`pendents.md`](pendents.md): les respostes passen a «Resolts». El [tauler](tauler-preguntes.yml) només conserva les obertes.
-- Els encàrrecs [ENC-100 a ENC-109](../funcionalitats/encarrecs.md#enc-100) porten el codi.
+- Els encàrrecs [ENC-100 a ENC-112](../funcionalitats/encarrecs.md#enc-100) porten el codi.
 
 ## Font
 
