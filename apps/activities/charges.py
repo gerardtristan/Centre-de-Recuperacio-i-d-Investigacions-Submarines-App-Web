@@ -8,8 +8,8 @@
   arriba dues vegades, una inscripció ja confirmada no canvia ni torna a avisar.
 - **No es fia de l'esdeveniment:** torna a llegir el càrrec i només confirma si és «pagat».
 - Una inscripció que ja no espera el pagament (caducada o cancel·lada, L-M02-01) **no es
-  confirma**: en queda una sola entrada al registre perquè es revisi. Si es va cancel·lar mentre es
-  pagava, en queda la proposta de devolució (T-M02-36, RN-M02-37).
+  confirma**: en queda una sola entrada al registre perquè es revisi, i la proposta de devolució
+  (T-M02-36, RN-M02-37; P-1258). També la del reforç, si ja no es devia.
 - Una inscripció encara viva d'una activitat **cancel·lada** tampoc no es confirma: es cancel·la
   amb el motiu del club i en queda la proposta de devolució (RN-M02-13; ENC-092).
 
@@ -18,13 +18,14 @@ l'ingrés a l'activitat (04).
 """
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
 from . import extensions
-from .models import Activity, Enrolment, ReinforcementRequest
+from .models import Activity, Enrolment, RefundProposal, ReinforcementRequest
 
 S = Enrolment.Status
 CHARGE_ORIGIN = "activities"
@@ -52,6 +53,37 @@ def lock_charges(enrolments) -> list[Charge]:
     return list(Charge.objects.select_for_update().filter(pk__in=ids - {None}).order_by("pk"))
 
 
+def owed_reinforcement(enrolment, since) -> set[int]:
+    """P-1253 (A; decisió 132): els càrrecs dels reforços que el participant ja havia començat quan
+    es va cancel·lar la inscripció (`since`), que es continuen devent, proposta per proposta. Cap,
+    si l'activitat és cancel·lada. Una classe d'abans, que no diu de quina proposta és (ENC-110),
+    compta per a totes."""
+    if enrolment.activity.status == Activity.Status.CANCELLED:
+        return set()
+    given = enrolment.reinforcement_sessions.filter(cancelled=False, starts_at__lte=since)
+    started = enrolment.reinforcement_requests.filter(charge__isnull=False)
+    if not given.filter(reinforcement_request=None).exists():
+        started = started.filter(sessions__in=given)
+    return set(started.values_list("charge_id", flat=True))
+
+
+def unpayable(charge_ids) -> set[int]:
+    """P-1258 (A): els càrrecs d'una inscripció acabada i els dels seus reforços que ja no es deuen
+    (`charges.register_unpayable_check`). Un reforç sense proposta ni anul·lació en espera és el que
+    es va deixar pendent perquè es continua devent (`cancellation.settle_charges`)."""
+    ended = Enrolment.objects.filter(status__in=Enrolment.ENDED)
+    found = set(ended.filter(charge__in=charge_ids).values_list("charge_id", flat=True))
+    extra = ReinforcementRequest.objects.filter(charge__in=charge_ids, enrolment__in=ended)
+    extra = {row.charge_id: row.enrolment for row in extra.select_related("enrolment__activity")}
+    proposals = RefundProposal.objects.filter(charge__in=extra)
+    proposed = dict(proposals.values_list("charge_id", "created_at")) if extra else {}
+    for charge_id, enrolment in extra.items():
+        since = enrolment.void_pending_since or proposed.get(charge_id)
+        if since is not None and charge_id not in owed_reinforcement(enrolment, since):
+            found.add(charge_id)
+    return found
+
+
 @transaction.atomic
 def on_charge_paid(event) -> Enrolment | None:
     """Passa a `confirmed` la inscripció del càrrec pagat. Torna la inscripció confirmada, o `None`
@@ -59,19 +91,18 @@ def on_charge_paid(event) -> Enrolment | None:
     payload = event.payload
     if payload.get("origin") != CHARGE_ORIGIN:
         return None
+    paid = Charge.objects.filter(pk=payload.get("charge"), origin=CHARGE_ORIGIN).first()
+    if paid is None:
+        return None
     # Primer l'activitat i després la inscripció, com qui cancel·la (ENC-092).
-    activity = (
-        Activity.objects.select_for_update(of=("self",))
-        .filter(enrolments__charge=payload.get("charge"))
-        .first()
-    )
-    enrolment = (
-        Enrolment.objects.select_for_update(of=("self",))
-        .select_related("charge")
-        .filter(charge_id=payload.get("charge"), charge__origin=CHARGE_ORIGIN)
-        .first()
-    )
-    if enrolment is None or enrolment.charge.status != Charge.Status.PAID:
+    row = Enrolment.objects.filter(Q(charge=paid) | Q(reinforcement_requests__charge=paid)).first()
+    if row is None:
+        return None
+    activity = Activity.objects.select_for_update(of=("self",)).get(pk=row.activity_id)
+    enrolment = Enrolment.objects.select_for_update(of=("self",)).select_related("charge")
+    enrolment = enrolment.get(pk=row.pk)
+    paid.refresh_from_db()
+    if paid.status != Charge.Status.PAID:
         return None
     if enrolment.status == S.CONFIRMED:
         return None
@@ -80,6 +111,12 @@ def on_charge_paid(event) -> Enrolment | None:
         from .cancellation import settle_charges
 
         settle_charges(enrolment, by=ACTOR, since=enrolment.void_pending_since)
+        return None
+    if paid.pk != enrolment.charge_id:  # el d'un reforç: no confirma ni cancel·la res
+        if unpayable([paid.pk]):
+            from .cancellation import propose_refund
+
+            propose_refund(enrolment, paid)
         return None
     if enrolment.status == S.PENDING_PAYMENT and activity.status == Activity.Status.CANCELLED:
         from .cancellation import cancel_by_club
@@ -97,6 +134,10 @@ def on_charge_paid(event) -> Enrolment | None:
                 target=enrolment,
                 details={"status": enrolment.status, "charge": enrolment.charge_id},
             )
+        if enrolment.status in Enrolment.ENDED:  # P-1258: el tresorer l'ha casat amb la bona
+            from .cancellation import propose_refund
+
+            propose_refund(enrolment, paid)
         return None
     enrolment.status, enrolment.payment_due_at = S.CONFIRMED, None
     enrolment.save(update_fields=["status", "payment_due_at", "updated_at"])

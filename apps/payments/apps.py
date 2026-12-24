@@ -12,10 +12,12 @@ class PaymentsConfig(AppConfig):
         checks.refuse_fake_integrations()
 
         # Esborrat RGPD i exportació (L-M05a-06): el nucli crida els mòduls registrats.
+        from apps.core import locked_data
         from apps.core import privacy as core_privacy
 
         from . import privacy
 
+        locked_data.register_records(privacy.records)
         core_privacy.register(
             "pagaments",
             core_privacy.Module(
@@ -23,6 +25,7 @@ class PaymentsConfig(AppConfig):
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
                 audit_reasons=privacy.audit_reasons,
+                economic_reasons=privacy.economic_reasons,
                 describe=privacy.describe,
             ),
         )

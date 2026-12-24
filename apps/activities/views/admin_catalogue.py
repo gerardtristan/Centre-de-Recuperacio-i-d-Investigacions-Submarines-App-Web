@@ -133,12 +133,17 @@ def _post_classification(request, post, forms_) -> bool:
     """Una acció sobre els tipus, els subtipus, els projectes, les agències o els nivells.
     Torna si s'ha desat."""
     who = {"by": request.user, "request": request}
+
+    def chosen(model):
+        pk = post.get("id", "")
+        return get_object_or_404(model, pk=int(pk) if pk.isdecimal() else 0)
+
     if "actiu" in post:
         models = {
             "tipus": OutingType, "nivell": CertificationLevel, "agencia": CertificationAgency,
         }  # fmt: skip
         model = models.get(post.get("classe"), EnvironmentalSubtype)
-        obj = get_object_or_404(model, pk=post.get("id"))
+        obj = chosen(model)
         try:
             catalogue.set_active(obj, post["actiu"] == "1", **who)
         except ValidationError as error:
@@ -150,7 +155,7 @@ def _post_classification(request, post, forms_) -> bool:
             messages.success(request, done)
         return True
     if "acabat" in post:
-        project = get_object_or_404(EnvironmentalProject, pk=post.get("id"))
+        project = chosen(EnvironmentalProject)
         finished = post["acabat"] == "1"
         catalogue.set_project_finished(project, finished, **who)
         messages.success(
@@ -161,7 +166,7 @@ def _post_classification(request, post, forms_) -> bool:
         )
         return True
     if "mode" in post:
-        outing_type = get_object_or_404(OutingType, pk=post.get("id"))
+        outing_type = chosen(OutingType)
         try:
             catalogue.set_outing_type_mode(outing_type, post["mode"], **who)
         except ValidationError as error:

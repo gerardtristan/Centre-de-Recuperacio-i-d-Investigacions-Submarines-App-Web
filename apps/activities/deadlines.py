@@ -4,9 +4,9 @@ RN-M02-09; CA-M02-09 i CA-M02-27; L-M02-01). Portat de la branca aparcada.
 - **Termini de pagament** (RN-M02-08). Una inscripció pendent de pagament que no s'ha pagat quan
   arriba `payment_due_at` (les hores de l'activitat, que copia l'ajust
   `activities.default_payment_window_hours`) passa a `expired`, el seu càrrec s'anul·la amb motiu
-  i la plaça s'ofereix. Un pagament en curs al 05b (targeta o Bizum) allarga el termini fins que
-  acaba; una transferència anunciada no. Si el càrrec ja és pagat, no caduca: la confirma el
-  subscriptor de `charge.paid` (T-M02-10).
+  i la plaça s'ofereix. Un pagament en curs o «a revisar» al 05b (targeta o Bizum) allarga el
+  termini fins que acaba; una transferència anunciada no. Si el càrrec ja és pagat, no caduca: la
+  confirma el subscriptor de `charge.paid` (T-M02-10).
 - **Oferta de plaça** (RN-M02-09). Quan hi ha una plaça lliure, el primer de la llista passa a
   `offered`, amb un termini per acceptar-la: les hores de l'ajust `activities.offer_accept_hours`
   (VC-22) o la data límit d'inscripció, si arriba abans. Una plaça oferta ocupa plaça. Si
@@ -153,9 +153,22 @@ def decline_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
 # --- La cua --------------------------------------------------------------------------------------
 
 
+def restart_payment_window(charge_id) -> Enrolment | None:
+    """RN-M05b-04 (decisió 132): el tresorer ha decidit que el pagament que es revisava no s'ha
+    cobrat (`reviews.close`), i el termini torna a comptar sencer. Torna la inscripció, o `None`.
+    Dins la transacció de qui la crida, i abans que bloquegi el càrrec, com `run_deadlines`."""
+    rows = Enrolment.objects.select_for_update(of=("self",)).select_related("activity", "person")
+    row = rows.filter(charge=charge_id, status=S.PENDING_PAYMENT).first()
+    if row is not None:
+        window = datetime.timedelta(hours=row.activity.payment_window_hours)
+        row.payment_due_at = timezone.now() + window
+        row.save(update_fields=["payment_due_at", "updated_at"])
+    return row
+
+
 def paying(charge) -> bool:
     """RN-M02-08: un intent del 05b en curs allarga el termini; una transferència anunciada no.
-    Una targeta «a revisar» per falta de confirmació (P-982) potser s'ha cobrat: també."""
+    Un pagament «a revisar» (P-1249) potser s'ha cobrat: també."""
     status = checkout.payment_status(charge)
     if status.state not in (checkout.IN_PROGRESS, checkout.TIMED_OUT, checkout.CARD_REVIEW):
         return False

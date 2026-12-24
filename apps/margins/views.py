@@ -27,10 +27,13 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.activities.closing import CLOSABLE
 from apps.activities.models import Activity
+from apps.activities.reinforcement import unpaid_charges
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.expenses.models import ExpenseCategory
 from apps.invoicing.services import ISSUE
+from apps.payments.payment_admin_views import NAMES
+from apps.payments.refunds import REFUND
 
 from . import calc, closing, period_closing, planned, services
 from .models import Period
@@ -128,6 +131,14 @@ def activity_view(request, activity_id):
         form=PlannedCostForm() if can_plan else None,
         can_close=can_close,
         blockers=closing.blockers(activity) if can_close else [],
+        names=has_perm(request.user, NAMES, permissions=perms),
+        # P-1256 (RN-M02-15): el tresorer anul·la el reforç que l'alumne no paga (B5).
+        unpaid=[
+            {"charge": charge, "amount": euros(charge.amount_cents)}
+            for charge in unpaid_charges(activity).select_related("person")
+        ]
+        if has_perm(request.user, REFUND, write=True, permissions=perms)
+        else [],
     )
     return render(request, "margins/activity.html", context)
 

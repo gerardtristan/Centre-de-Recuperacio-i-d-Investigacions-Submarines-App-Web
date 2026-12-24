@@ -18,7 +18,17 @@ from apps.core import audit
 from apps.core.models import AuditEntry, Charge
 
 from . import mandates, processing
-from .models import FeePaymentPreference, ProviderEventDecision, ReviewClosure, SepaMandate
+from .models import (
+    DirectDebitItem,
+    FeePaymentPreference,
+    PaymentAttempt,
+    ProviderEventDecision,
+    Receipt,
+    ReceiptCancellation,
+    RefundRequest,
+    ReviewClosure,
+    SepaMandate,
+)
 
 REASON = "esborrat de dades personals (L-M05a-06)"
 # Els motius que posa la plataforma: no són text lliure.
@@ -94,6 +104,37 @@ def audit_reasons(person) -> dict:
     """Els mandats revocats amb un motiu escrit a mà, que `anonymise` ja ha substituït."""
     revoked = _mandates(person).filter(revoked_reason=person.anonymous_ref)
     return {SepaMandate._meta.label_lower: list(revoked.values_list("pk", flat=True))}
+
+
+def economic_reasons(person) -> list[tuple]:
+    """Els motius dels seus pagaments que se substitueixen passat el termini legal (P-1234 C). De
+    les notes d'«a revisar», les de després de l'esborrat: la resta ja no hi és (`audit_targets`).
+    """
+    attempts = PaymentAttempt.objects.filter(charge__person=person)
+    receipts = Receipt.objects.filter(attempt__in=attempts)
+    refunds = RefundRequest.objects.filter(payment__charge__person=person)
+    return [
+        (attempts, ""),
+        (receipts, ""),
+        (ReceiptCancellation.objects.filter(receipt__in=receipts), "note"),
+        (DirectDebitItem.objects.filter(attempt__in=attempts), ""),
+        (refunds, "reason"),
+        (refunds, "discard_reason"),
+        (ReviewClosure.objects.filter(attempt__in=attempts), ""),
+        (ProviderEventDecision.objects.filter(payment__charge__person=person), ""),
+    ]
+
+
+def records(person_id) -> list[tuple]:
+    """Els que allarguen el termini legal: un intent, el tancament d'un «a revisar», un rebut
+    anul·lat o una devolució poden ser d'anys després del cobrament."""
+    attempts = PaymentAttempt.objects.filter(charge__person=person_id)
+    closed, cancelled = "review_closures__closed_at", "receipt__cancellation__cancelled_at"
+    refunds = RefundRequest.objects.filter(payment__charge__person=person_id)
+    return [
+        (attempts, "updated_at", closed, cancelled),
+        (refunds, "created_at", "done_at", "discarded_at"),
+    ]
 
 
 def describe(person) -> list[str]:

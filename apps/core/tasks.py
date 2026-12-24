@@ -5,7 +5,7 @@ from django.conf import settings
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
 
-from . import events, files, locked_data, mail
+from . import events, files, locked_data, mail, privacy
 
 
 # Reintents espaiats: 4, 16, 64, 256… segons. Qui decideix quan s'atura és `mail.deliver`, amb
@@ -30,12 +30,14 @@ def release_deferred_emails(timestamp: int) -> None:
 
 # Cada dia, de matinada: destrueix les dades bloquejades amb el termini de conservació vençut
 # (CA-19.5, RN-90; decisió 085, G-1) i, amb l'interruptor encès, els PDF de les seves factures
-# (P-1074). Els registres econòmics no es toquen.
+# (P-1074) i els motius dels seus registres econòmics (P-1234). Res més d'aquests registres no es
+# toca.
 @app.periodic(cron="45 3 * * *")
 @app.task(name="core.destroy_expired_locked_data", queue="maintenance")
 def destroy_expired_locked_data(timestamp: int) -> None:
     locked_data.destroy_expired()
     locked_data.destroy_expired_files()
+    privacy.destroy_expired_reasons()
 
 
 # Cada dia, de matinada: esborra les exportacions RGPD caducades (V-08) i els fitxers de les

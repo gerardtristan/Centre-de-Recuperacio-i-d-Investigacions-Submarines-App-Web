@@ -1,28 +1,39 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-002 (b): fer o descartar una proposta de devolució (02 o 06) o una devolució pendent. Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); només una proposta o una devolució obertes; POST amb CSRF; el servei de cada mòdul torna a comprovar el permís (AC18, LC7 o B5), el motiu i l'estat, i la clau de la proposta fa que tornar-ho a enviar no faci una segona devolució. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
-{% block title %}{% translate "Revisa una devolució" %} · C.R.I.S.{% endblock %}
+{# ENC-002 (b): fer o descartar una proposta de devolució (02 o 06) o una devolució pendent, o anul·lar un càrrec que ja no s'ha de pagar (P-1258) o el d'un reforç sense pagar (P-1256). Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); només una proposta o una devolució obertes; POST amb CSRF; el servei de cada mòdul torna a comprovar el permís (AC18, LC7 o B5), el motiu i l'estat, i la clau de la proposta fa que tornar-ho a enviar no faci una segona devolució. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{% block title %}{% if row.void %}{% translate "Revisa un càrrec" %}{% else %}{% translate "Revisa una devolució" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Devolucions" %}</p>
-    <h1>{% translate "Revisa una devolució" %}</h1>
+    <p class="etiqueta-seccio">{% if row.kind == "reforc" %}{% translate "Marges" %}{% else %}{% translate "Devolucions" %}{% endif %}</p>
+    <h1>{% if row.void %}{% translate "Revisa un càrrec" %}{% else %}{% translate "Revisa una devolució" %}{% endif %}</h1>
   </header>
   {% with charge=row.charge %}
   <div class="amb-columna-lateral lateral-formulari">
     {% include "_errata.html" %}
     <div class="columna-principal">
-    <section class="targeta" aria-label="{% translate 'La devolució' %}">
+    <section class="targeta" aria-label="{% if row.void %}{% translate 'El càrrec' %}{% else %}{% translate 'La devolució' %}{% endif %}">
       <dl class="dades-soci">
         <div><dt>{% translate "Què" %}</dt><dd>{{ row.label }}</dd></div>
         <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
         {% if row.payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ row.payer }}</dd></div>{% endif %}
         <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ row.amount }}</span></dd></div>
-        <div><dt>{% translate "Motiu" %}</dt><dd>{{ row.obj.reason }}</dd></div>
+        <div><dt>{% translate "Motiu" %}</dt><dd>{{ row.reason }}</dd></div>
       </dl>
     </section>
     {% url 'administration:payments_refund_decision' row.kind row.obj.pk as decision_url %}
     {# Les dues etiquetes del motiu vénen de la vista (`labels`), la mateixa font que el resum d'errors (ENC-002b). Dos formularis, perquè «Descarta» no es desfà (T-DX-340): el seu propi motiu i el seu `boto-perill`, sota el de «Fes la devolució». El motiu del formulari enviat porta `id_reason` (la errata hi enllaça) i els errors només surten allà. #}
-    {% with discarding=request.POST.accio|default:"" %}
+    {% if row.void %}
+    <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate>
+      {% csrf_token %}
+      <h2>{% translate "Anul·la el càrrec" %}</h2>
+      {% if row.kind == "reforc" %}<p>{% translate "L'alumne ja no el podrà pagar i deixarà d'impedir el tancament econòmic. Les classes de reforç no canvien: si no s'han de fer, les ha de treure qui porta l'activitat. No es pot desfer." %}</p>
+      {% else %}<p>{% translate "Si els diners d'aquest càrrec són al banc, no l'anul·lis: casa'l amb la transferència bona a «Conciliació» i aquí en sortirà una proposta de devolució. Si no han arribat, anul·la'l. No es pot desfer." %}</p>{% endif %}
+      {% include "payments/_motiu_devolucio.html" with ident="id_reason" label=labels.anulla field=form.reason help=form.reason.help_text %}
+      <div class="accions">
+        <button class="boto boto-perill" type="submit" name="accio" value="anulla">{% translate "Anul·la el càrrec" %}</button>
+      </div>
+    </form>
+    {% else %}{% with discarding=request.POST.accio|default:"" %}
     <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate>
       {% csrf_token %}
       <h2>{% translate "Fes la devolució" %}</h2>
@@ -45,8 +56,8 @@
         <button class="boto boto-perill" type="submit" name="accio" value="descarta">{% translate "Descarta" %}</button>
       </div>
     </form>
-    {% endwith %}
-    <p class="enllacos"><a href="{% url 'administration:payments_refunds' %}">{% translate "Torna a les devolucions" %}</a></p>
+    {% endwith %}{% endif %}
+    <p class="enllacos"><a href="{{ back }}">{% if row.kind == "reforc" %}{% translate "Torna al marge de l'activitat" %}{% else %}{% translate "Torna a les devolucions" %}{% endif %}</a></p>
     </div>
   </div>
   {% endwith %}

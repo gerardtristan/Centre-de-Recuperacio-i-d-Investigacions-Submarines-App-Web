@@ -20,15 +20,19 @@ registre. La vista de fitxers de sempre (MG9, sense motiu) no l'obre.
 
 **Termini (CA-19.5, RN-90; decisions 085, G-1, i 115).** Les dades bloquejades es destrueixen quan
 han passat els anys de l'ajust `core.locked_data_retention_years` (6, de 6 a 10; AJ00-1, només
-l'Administrador) des del 31/12 de l'any de l'últim registre econòmic de la persona (càrrec creat,
-pagament fet o factura emesa). Els registres econòmics no s'esborren mai: queden lligats a la
-referència, sense cap dada personal (058, punt 7). Ho fa cada dia la tasca
+l'Administrador) des del 31/12 de l'any de l'últim registre econòmic de la persona, sigui del mòdul
+que sigui: també una anul·lació, una devolució o un contramoviment d'un cobrament antic (vegeu
+`register_records`). Els registres econòmics no s'esborren mai: queden lligats a la referència,
+sense cap dada personal (058, punt 7). Ho fa cada dia la tasca
 `core.destroy_expired_locked_data`, amb una entrada al registre.
 
 **El PDF d'una factura (ENC-041; P-1074)** porta el nom i el document i no es pot anonimitzar. Quan
 venç el mateix termini, `destroy_expired_files` el destrueix i la factura es queda amb el número,
 els imports i les dates. Només amb `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED` encès: apagat, el PDF
 continua desat i ja no l'obre ningú.
+
+**Els motius escrits a mà dels registres econòmics (ENC-101; P-1234 C)** es queden mentre dura el
+termini i després passen a ser la referència: `privacy.destroy_expired_reasons`.
 
 Base del termini (decisió 115, definitiva; el club no té gestoria): 6 anys de conservació de la
 documentació comptable (Codi de comerç, article 30), que cobreix els 4 anys de prescripció
@@ -167,38 +171,61 @@ def retention_years() -> int:
     return business_settings.get(RETENTION_YEARS)
 
 
-_RECORD_DATES: list = []
-
-
-def register_record_date(last_date) -> None:
-    """El crida un mòdul amb registres econòmics d'una persona fora de la 00 (les factures).
-    `last_date(person_id)` torna la data de l'últim, o None."""
-    _RECORD_DATES.append(last_date)
-
-
-def _last_record(person_id) -> datetime.date | None:
-    moments = [
-        Charge.objects.filter(person=person_id).aggregate(last=Max("created_at"))["last"],
-        Payment.objects.filter(charge__person=person_id).aggregate(last=Max("paid_at"))["last"],
+def _own_records(person_id) -> list[tuple]:
+    return [
+        # `updated_at`: un càrrec només canvia quan es paga, s'anul·la, es retorna o en canvia
+        # l'import.
+        (Charge.objects.filter(person=person_id), "created_at", "updated_at"),
+        (Payment.objects.filter(charge__person=person_id), "paid_at", "cancellation__cancelled_at"),
     ]
-    dates = [timezone.localtime(m).date() for m in moments if m is not None]
-    dates += [day for last_date in _RECORD_DATES if (day := last_date(person_id)) is not None]
-    return max(dates, default=None)
+
+
+_RECORDS: list = [_own_records]
+
+
+def register_records(records) -> None:
+    """El crida un mòdul amb registres econòmics d'una persona fora de la 00. `records(person_id)`
+    torna una llista de `(files, *camps de data)`: l'últim de tots compta per al termini."""
+    _RECORDS.append(records)
+
+
+def _record_dates(person_id):
+    """La data de l'últim registre de cada taula, una consulta cada vegada que se'n demana una."""
+    for records in _RECORDS:
+        for rows, *fields in records(person_id):
+            for last in rows.aggregate(*map(Max, fields)).values():
+                if isinstance(last, datetime.datetime):
+                    last = timezone.localtime(last).date()
+                if last is not None:
+                    yield last
 
 
 def last_record_date(locked: LockedIdentity) -> datetime.date:
-    """Data de l'últim registre econòmic de la persona: l'últim càrrec creat, l'últim pagament fet
-    o l'última factura emesa. Si no n'hi ha cap (no hauria de passar), la del bloqueig."""
-    return _last_record(locked.person_id) or timezone.localtime(locked.locked_at).date()
+    """Data de l'últim registre econòmic de la persona. Si no n'hi ha cap (no hauria de passar), la
+    del bloqueig."""
+    dates = _record_dates(locked.person_id)
+    return max(dates, default=timezone.localtime(locked.locked_at).date())
 
 
-def _limit(last_record: datetime.date) -> datetime.date:
-    return datetime.date(last_record.year + retention_years(), 12, 31)
+def _limit(last_record: datetime.date, years: int) -> datetime.date:
+    return datetime.date(last_record.year + years, 12, 31)
+
+
+def _in_term(person_id, today) -> bool:
+    """Si algun registre encara és dins el termini. Para al primer: les tasques de cada dia miren
+    totes les persones esborrades, i gairebé sempre n'hi ha prou amb els càrrecs."""
+    years = retention_years()
+    return any(today <= _limit(day, years) for day in _record_dates(person_id))
+
+
+def is_expired(person_id, today) -> bool:
+    """Si a la persona ja no li queda termini; sense cap registre econòmic, no n'hi ha."""
+    return not _in_term(person_id, today) and any(_record_dates(person_id))
 
 
 def expires_on(locked: LockedIdentity) -> datetime.date:
     """Últim dia que es conserven: el 31/12 de l'any de l'últim registre més el termini."""
-    return _limit(last_record_date(locked))
+    return _limit(last_record_date(locked), retention_years())
 
 
 def notify_kept(to: str, text: str, *, view: str = "", perm: str = "") -> None:
@@ -221,7 +248,7 @@ def destroy_expired(today=None) -> int:
     destroyed = 0
     for candidate in LockedIdentity.objects.select_related("person").order_by("pk"):
         try:
-            if today <= expires_on(candidate):
+            if _in_term(candidate.person_id, today):
                 continue
             with transaction.atomic():
                 locked = LockedIdentity.objects.select_for_update().filter(pk=candidate.pk).first()
@@ -263,8 +290,7 @@ def destroy_expired_files(today=None) -> int:
     destroyed = 0
     for file in expired.order_by("pk"):
         try:
-            last = _last_record(file.owner_id)
-            if last is None or today <= _limit(last):
+            if not is_expired(file.owner_id, today):
                 continue
             with transaction.atomic():
                 files.destroy(file, actor=audit.system(DESTROY_ORIGIN))

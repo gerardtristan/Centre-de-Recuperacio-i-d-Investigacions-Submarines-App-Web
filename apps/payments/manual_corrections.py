@@ -15,10 +15,8 @@ from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from apps.activities import notifications as activities
 from apps.core import business_settings, charges
 from apps.core.models import Charge, Payment
-from apps.licences import events as licences
 from apps.members import fees as member_fees
 from apps.treasury import services as treasury
 from apps.treasury.models import Movement
@@ -47,9 +45,6 @@ def revert(payment: Payment, *, reason: str, by) -> Charge:
     income = Movement.objects.get(payment=payment, kind=Movement.Kind.INCOME)
     treasury.reverse(income, reason=reason, by=by, origin=treasury.MANUAL_PAYMENT_CORRECTION)
     fee = getattr(charge, "annual_fee", None)
-    if fee is not None:
+    if fee is not None:  # de la inscripció i de la llicència, `transfers.on_cancellation_saved`
         member_fees.notify_fee_editors(fee, NOTICE_MANUAL_REVERTED)
-    else:
-        activities.notify_payment_reverted(charge)
-        licences.notify_payment_reverted(charge)
     return charge

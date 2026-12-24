@@ -39,7 +39,7 @@ from apps.core.models import Charge
 
 from . import assessment, notifications, permissions, sessions
 from . import enrolment as enrolments
-from .charges import CHARGE_ORIGIN
+from .charges import CHARGE_ORIGIN, unpayable
 from .models import Activity, Enrolment, ReinforcementRequest, Session
 
 S = Enrolment.Status
@@ -161,7 +161,11 @@ def confirm(proposal, *, by, sessions_data, request=None) -> ReinforcementReques
         people = sessions._instructors(raw.get("instructors") or ())
         sessions._check_requirements(people, data["starts_at"])
         session = Session.objects.create(
-            activity=activity, reinforcement_for=row, place=place, **data
+            activity=activity,
+            reinforcement_for=row,
+            reinforcement_request=locked,
+            place=place,
+            **data,
         )
         session.instructors.set(people)
         audit.record(
@@ -267,11 +271,13 @@ def to_decide_count(account) -> int:
     return courses_to_decide(account).count()
 
 
-def unpaid_charges(activity):
-    """Càrrecs de reforç de l'activitat que encara no s'han pagat (RN-M02-22)."""
-    return Charge.objects.filter(
-        pk__in=ReinforcementRequest.objects.filter(
-            enrolment__activity=activity, status=R.CONFIRMED, charge__isnull=False
-        ).values("charge_id"),
-        status=Charge.Status.PENDING,
+def unpaid_charges(activity=None):
+    """Càrrecs de reforç de l'activitat (o de totes) que encara no s'han pagat (RN-M02-22), sense
+    els que ja no es paguen (P-1258). El tresorer els pot anul·lar (P-1256)."""
+    requests = ReinforcementRequest.objects.filter(
+        status=R.CONFIRMED, charge__status=Charge.Status.PENDING
     )
+    if activity is not None:
+        requests = requests.filter(enrolment__activity=activity)
+    ids = set(requests.values_list("charge_id", flat=True))
+    return Charge.objects.filter(pk__in=ids - unpayable(ids)).order_by("pk")

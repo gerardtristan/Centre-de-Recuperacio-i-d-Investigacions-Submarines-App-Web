@@ -320,7 +320,8 @@ def on_charge_paid(event) -> None:
     """Subscriptor de `charge.paid` (049, RN-M06-09): una llicència `requested` del càrrec passa
     a `paid`. Si ja ho és (o ja no és sol·licitada), no fa res: la cua ja no repeteix un lliurament
     fet (`EventDelivery`), i aquesta comprovació ho cobreix també si l'esdeveniment es repeteix.
-    Si el càrrec ja no és pagat quan arriba (un pagament a mà anul·lat, ENC-017), tampoc."""
+    Si el càrrec ja no és pagat quan arriba (un pagament a mà anul·lat, ENC-017), tampoc. Si es
+    paga el d'una llicència ja cancel·lada (P-1258), en surt la proposta de devolució."""
     payload = event.payload
     if payload.get("origin") != "licences":
         return
@@ -329,6 +330,10 @@ def on_charge_paid(event) -> None:
         .filter(charge_id=payload.get("charge"), charge__status=Charge.Status.PAID)
         .first()
     )
+    if licence is not None and licence.status in NO_LONGER_DUE:
+        reason = licence.cancellation_reason or licence.get_status_display()
+        propose_refund(licence, licence.charge, reason)
+        return
     if licence is None or licence.status != Licence.Status.REQUESTED:
         return
     licence.status = Licence.Status.PAID
@@ -457,6 +462,14 @@ REFUND_PERMISSION = "licences.refund"  # LC7
 ACTION_CANCELLED = "licences.cancelled"
 ACTION_REFUND_DECIDED = "licences.refund_decided"
 CANCELLABLE = (Licence.Status.REQUESTED, Licence.Status.PAID, Licence.Status.FILED)
+NO_LONGER_DUE = (Licence.Status.CANCELLED, Licence.Status.LAPSED)
+
+
+def unpayable(charge_ids) -> set[int]:
+    """P-1258 (A): els càrrecs d'una llicència cancel·lada o no tramitada a temps, que només tornen
+    a ser pendents si se'n desfà el pagament (`charges.register_unpayable_check`)."""
+    rows = Licence.objects.filter(charge__in=charge_ids, status__in=NO_LONGER_DUE)
+    return set(rows.values_list("charge_id", flat=True))
 
 
 def notify_refund(licence: Licence, amount_cents: int) -> None:
@@ -468,10 +481,14 @@ def notify_refund(licence: Licence, amount_cents: int) -> None:
 
 
 def propose_refund(licence: Licence, charge: Charge, reason: str) -> None:
-    """La proposta del que encara no s'ha tornat, i l'avís (ENC-099)."""
+    """La proposta del que encara no s'ha tornat, i l'avís (ENC-099). Una sola: si ja n'hi ha, només
+    es torna a obrir la descartada d'un pagament anterior (P-1258)."""
     amount = refunds.refundable(charge)
-    LicenceRefundProposal.objects.create(licence=licence, amount_cents=amount, reason=reason)
-    notify_refund(licence, amount)
+    proposal, created = LicenceRefundProposal.objects.get_or_create(
+        licence=licence, defaults={"amount_cents": amount, "reason": reason}
+    )
+    if created or refunds.propose_again(proposal, charge):
+        notify_refund(licence, amount)
 
 
 class CannotCancel(LicenceRequestError):

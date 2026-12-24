@@ -11,7 +11,12 @@ un soci). Apagat, un lloguer no crea cap càrrec i res d'aquí no fa res.
   `avis-carrec-lloguer` amb l'enllaç a la pantalla de pagament; sense (un convidat web o del
   taulell), l'enllaç de convidat del càrrec (00).
 - `void_for(assignment, reason)`: en cancel·lar l'assignació, s'anul·la el càrrec si és pendent i
-  no hi ha cap pagament en curs. Un càrrec ja pagat no es toca: la devolució és P-531.
+  no hi ha cap pagament en curs. D'un de pagat, en surt una proposta de devolució del que queda per
+  tornar, a la llista del tresorer (P-531 B, decisió 132; RN-M03-20): una sola per càrrec, i cap
+  diner no torna sense ell. Si el pagament en curs acaba entrant, també (`on_charge_paid`); si no
+  entra, l'anul·la la cua (`retry_voids`).
+- `unpayable(ids)`: el d'un lloguer cancel·lat que encara és pendent no el pot pagar ningú, i el
+  tresorer el veu a «Devolucions» (P-1258 A, decisió 132; RN-T19).
 - `unpaid(activity)`: els càrrecs de lloguer pendents, motiu per no tancar l'activitat (CA-M03-19).
 """
 
@@ -21,6 +26,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.accounts.invitations import has_active_personal_account
+from apps.activities.cancellation import propose_refund
 from apps.activities.deadlines import paying
 from apps.core import audit, business_settings, charges, guest_links, mail
 from apps.core.models import Charge
@@ -89,15 +95,59 @@ def notify(assignment, charge) -> bool:
     return mail.queue_email(NOTICE_TEMPLATE, to=to, person=person, context=context) is not None
 
 
+def unpayable(charge_ids) -> set[int]:
+    """Els càrrecs d'una assignació cancel·lada (`charges.register_unpayable_check`), si no en
+    paguen també una de viva."""
+    cancelled = EquipmentAssignment.Status.CANCELLED
+    rows = EquipmentAssignment.objects.filter(charge__in=charge_ids)
+    alive = rows.exclude(status=cancelled).values("charge")
+    rows = rows.filter(status=cancelled).exclude(charge__in=alive)
+    return set(rows.values_list("charge_id", flat=True))
+
+
+@transaction.atomic
 def void_for(assignment, reason, *, by) -> bool:
-    charge = assignment.charge
-    if charge is None:
+    """El càrrec d'una assignació ja cancel·lada. Diu si l'ha anul·lat."""
+    if not unpayable([assignment.charge_id]):  # no en té, o en paga una altra de viva
         return False
-    charge.refresh_from_db()
+    # Bloquejat: si el pagament acaba d'entrar, cal la proposta i no l'anul·lació (ENC-092).
+    charge = Charge.objects.select_for_update().get(pk=assignment.charge_id)
+    assignment.charge = charge
+    if charge.status == Charge.Status.PAID:
+        propose_refund(assignment.enrolment, charge, reason)
     if charge.status != Charge.Status.PENDING or paying(charge):
         return False
     charges.cancel(charge, reason, by=by)
     return True
+
+
+@transaction.atomic
+def on_charge_paid(event) -> None:
+    """Un pagament que entra quan el lloguer ja és cancel·lat no es queda sense proposta: el que era
+    en curs, o la transferència bona que hi casa el tresorer (P-1258 A)."""
+    row = (
+        EquipmentAssignment.objects.select_for_update(of=("self",))
+        .filter(charge=event.payload.get("charge"), status=EquipmentAssignment.Status.CANCELLED)
+        .first()
+    )
+    if row is None or not unpayable([row.charge_id]):
+        return
+    charge = Charge.objects.select_for_update().get(pk=row.charge_id)
+    if charge.status == Charge.Status.PAID:  # si se n'ha desfet la conciliació, no es toca
+        propose_refund(row.enrolment, charge, _("Pagat quan el material ja s'havia cancel·lat."))
+
+
+def retry_voids() -> int:
+    """Com `cancellation.retry_pending_voids`: anul·la el càrrec d'un lloguer cancel·lat mentre es
+    pagava, quan l'intent ja ha acabat sense pagar. Si ja s'havia pagat i se n'ha desfet el
+    pagament, mai: ho decideix el tresorer (P-1258 A). Torna quants n'anul·la."""
+    rows = EquipmentAssignment.objects.filter(
+        status=EquipmentAssignment.Status.CANCELLED,
+        charge__status=Charge.Status.PENDING,
+        charge__payments=None,
+    )
+    reason = _("El material es va cancel·lar mentre es pagava, i el pagament no ha entrat.")
+    return sum(void_for(row, reason, by=NOTICE_ACTOR) for row in rows)
 
 
 def unpaid(activity):

@@ -63,8 +63,9 @@ logger = logging.getLogger(__name__)
 # tanqui, i una confirmació que arribi tard es processa com qualsevol altra.
 PENDING, IN_PROGRESS, PAID, FAILED, CLOSED = "pending", "in_progress", "paid", "failed", "closed"
 TIMED_OUT = "timed_out"
-# P-982 (opció A, decisió 117; P0-5, F3): una targeta sense confirmació del banc passats els minuts
-# de l'ajust. «No tornis a pagar»: cap botó ni intent nou fins que el tresorer el decideixi.
+# P-1249 (A; decisió 132): «No tornis a pagar: ho revisem». Un intent «a revisar», de qualsevol
+# mètode, potser ja s'ha cobrat: cap botó ni intent nou fins que el tresorer el decideixi. També una
+# targeta sense confirmació del banc passats els minuts de l'ajust, amb la P-982 encesa.
 CARD_REVIEW = "card_review"
 CARD = PaymentAttempt.Method.CARD
 CARD_REVIEW_ENABLED = "payments.card_unconfirmed_review_enabled"  # D2: apagat
@@ -99,18 +100,22 @@ def payment_status(charge: Charge) -> PaymentStatus:
     """`payments.payment_status`: el que diu la base de dades, mai el navegador (RN-M05b-05).
     Un intent abandonat torna el càrrec a «pendent»; un de fallit o caducat, a «fallit»."""
     stored = Charge.objects.get(pk=charge.pk)
-    last = stored.attempts.order_by("-created_at", "-pk").first()
+    tries = list(stored.attempts.order_by("-created_at", "-pk"))
+    last = tries[0] if tries else None
     if stored.status == Charge.Status.PAID:
         return PaymentStatus(PAID, last)
     if stored.status != Charge.Status.PENDING:
         return PaymentStatus(CLOSED, last)
     status = last.status if last else None
-    if _card_under_review(last):
-        return PaymentStatus(CARD_REVIEW, last)
-    if status == S.IN_PROGRESS and _timed_out(last):
+    if review := _under_review(tries):
+        return PaymentStatus(CARD_REVIEW, review)
+    closed = bool(charges.unpayable([stored.pk]))  # P-1258: només s'espera el que ja és en curs
+    if status == S.IN_PROGRESS and _timed_out(last) and not closed:
         return PaymentStatus(TIMED_OUT, last)
-    if status in (S.IN_PROGRESS, S.SENT_TO_BANK):
+    if status in (S.IN_PROGRESS, S.SENT_TO_BANK) and not (closed and last.method == TRANSFER):
         return PaymentStatus(IN_PROGRESS, last)
+    if closed:
+        return PaymentStatus(CLOSED, last)
     if status in (S.FAILED, S.EXPIRED):
         return PaymentStatus(FAILED, last)
     return PaymentStatus(PENDING, last)
@@ -124,15 +129,19 @@ def _timed_out(attempt: PaymentAttempt) -> bool:
     return attempt.created_at <= timezone.now() - timedelta(minutes=attempt.ui_timeout_minutes)
 
 
-def _card_under_review(attempt: PaymentAttempt | None) -> bool:
-    """P-982, amb l'interruptor encès: l'últim intent és una targeta «a revisar», o «en curs» des
-    de fa més minuts dels de l'ajust (l'escombrada encara no hi ha passat). Apagat, mai."""
-    waiting = attempt is not None and attempt.method == CARD
-    if not waiting or attempt.status not in (S.IN_PROGRESS, S.TO_REVIEW):
+def _under_review(tries) -> PaymentAttempt | None:
+    """P-1249 (A): dels intents d'un càrrec, el que està «a revisar», encara que després n'hi hagi
+    un altre; val sempre. O, amb la P-982 encesa, la targeta «en curs» des de fa més minuts dels de
+    l'ajust (l'escombrada encara no hi ha passat)."""
+    tries = list(tries)
+    review = next((attempt for attempt in tries if attempt.status == S.TO_REVIEW), None)
+    return review or next((attempt for attempt in tries if _card_unconfirmed(attempt)), None)
+
+
+def _card_unconfirmed(attempt: PaymentAttempt) -> bool:
+    if attempt.method != CARD or attempt.status != S.IN_PROGRESS:
         return False
-    if not business_settings.get(CARD_REVIEW_ENABLED):
-        return False
-    return attempt.status == S.TO_REVIEW or attempt.created_at <= _card_limit()
+    return business_settings.get(CARD_REVIEW_ENABLED) and attempt.created_at <= _card_limit()
 
 
 def _card_limit():
@@ -172,16 +181,6 @@ def transfer_iban() -> str:
     """L'IBAN del club per pagar per transferència (RN-T03; VC-09, `CLUB_IBAN_TRANSFERENCIES`),
     sense espais. Buit: la transferència no s'ofereix ni es pot començar (falla tancada)."""
     return "".join(settings.CLUB_IBAN_TRANSFERENCIES.split()).upper()
-
-
-def _abandon_waiting_transfer(charge: Charge, actor) -> None:
-    """P-136 (opció per defecte): una transferència que s'espera no té cap ordre al proveïdor, i
-    la plataforma la pot deixar sola: triar targeta o Bizum la marca «abandonada» (RN-M05b-04).
-    Si la transferència arriba igualment, la conciliació la veu d'un càrrec ja pagat i la deixa
-    a revisar per tornar-la (LT6)."""
-    waiting = PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS, method=TRANSFER)
-    for attempt in waiting:
-        attempts.transition(attempt, S.ABANDONED, by=actor, reason="Pagat amb un altre mètode")
 
 
 def _start_transfer(charge: Charge, actor, payer: dict) -> PaymentStart:
@@ -243,7 +242,7 @@ def _ask_about_open_order(charge: Charge, method: str) -> None:
         .exclude(provider_order_id="")
         .first()
     )
-    if attempt is None or _card_under_review(attempt):
+    if attempt is None or _under_review(charge.attempts.all()):
         return
     if not _timed_out(attempt) and not attempt.method == method == CARD:
         return
@@ -266,8 +265,7 @@ def _open_card(charge, provider, capabilities) -> PaymentAttempt | None:
 
 
 def _in_progress(charge) -> bool:
-    """La pantalla del soci: un intent «a revisar» només l'atura amb la P-982 encesa. El que es
-    cobra sense ell segueix `attempts.uncollectable`."""
+    """Un intent que encara es pot cobrar; els «a revisar» els atura abans `_under_review`."""
     return PaymentAttempt.objects.filter(charge=charge, status__in=attempts.IN_FLIGHT).exists()
 
 
@@ -292,8 +290,9 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
     Una targeta a mitges es reprèn: torna el mateix intent i la mateixa ordre (P-83).
 
     Errors: `MethodNotAllowed`, `NotOwnCharge` i `ChargeNotPayable`, `AttemptInProgress`
-    (RN-M05b-04: el nou s'espera), `LiveChargesNotAllowed` i els altres `ProviderError`. Amb
-    qualsevol error no en queda res: ni intent ni ordre que algú pugui pagar."""
+    (RN-M05b-04: el nou s'espera; `PaymentUnderReview`, si és «a revisar»),
+    `LiveChargesNotAllowed` i els altres `ProviderError`. Amb qualsevol error no en queda res: ni
+    intent ni ordre que algú pugui pagar."""
     # Nivell 1: tampoc cap transferència, que també és un cobrament real (RN-M05a-11). Abans de
     # la transacció, perquè la negativa quedi al registre (CA-M05a-09).
     ensure_charges_allowed("start_payment")
@@ -308,15 +307,17 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
         if not _owns(actor, stored):
             raise NotOwnCharge
         by, payer = _payer(actor)
-        if _card_under_review(stored.attempts.order_by("-created_at", "-pk").first()):
-            raise attempts.AttemptInProgress  # P-982: «no tornis a pagar»
+        if _under_review(stored.attempts.all()):
+            raise attempts.PaymentUnderReview  # «No tornis a pagar: ho revisem»
+        if charges.unpayable([stored.pk]):  # P-1258: allò que pagava s'ha cancel·lat
+            raise attempts.ChargeNotPayable
         if method == TRANSFER:
             return _start_transfer(stored, by, payer)
         provider = get_provider()
         capabilities = enabled_capabilities()  # P-131: també el que el club té actiu
         if not getattr(capabilities, method, False):
             raise attempts.MethodNotAllowed(method)
-        _abandon_waiting_transfer(stored, by)
+        attempts.abandon_waiting_transfer(stored, by)
         resumed = _open_card(stored, provider, capabilities) if method == CARD else None
         if resumed is None:
             if _in_progress(stored):

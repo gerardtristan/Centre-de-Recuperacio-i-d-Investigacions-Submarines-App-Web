@@ -16,6 +16,9 @@ línia no està conciliada. Els tres queden al registre d'activitat (RN-98), sen
   com a quadern 43 de l'AEB (`_parse_norma43`) i en surten les mateixes línies normalitzades. Un
   sol compte, en euros; el número de compte de la capçalera no es llegeix mai.
 - **Fitxer original** (RN-101): no es desa; només la seva empremta.
+- **Passat el termini legal** (P-1235 A, decisió 132), `destroy_concepts` buida el concepte, que pot
+  portar el nom d'algú, i en deixa una empremta amb clau: `classify` hi reconeix la línia i un
+  extracte antic no la torna a crear.
 - Entre la previsualització i la confirmació, les línies normalitzades viatgen signades al
   formulari (`signing`), lligades al compte i amb caducitat: el servidor no les desa abans de
   confirmar i no se'n pot canviar res.
@@ -25,6 +28,7 @@ import csv
 import datetime
 import hashlib
 import io
+import json
 import re
 from decimal import Decimal, InvalidOperation
 
@@ -33,6 +37,7 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.db import connection, transaction
 from django.dispatch import Signal
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext_lazy as _
 
 from .. import audit
@@ -265,20 +270,52 @@ def _key(line: dict) -> tuple:
     return (line["date"], line["amount"], line["concept"], line["balance"])
 
 
+def _fingerprints(key: tuple) -> list[str]:
+    """L'empremta de la línia sencera amb la clau d'ara (la primera) i amb les anteriors
+    (`SECRET_KEY_FALLBACKS`). Sense la clau no s'hi pot provar cap nom, i el mateix concepte en dues
+    línies no dona la mateixa. Si la clau es canvia sense deixar-hi l'anterior, les línies ja
+    buidades no es reconeixen."""
+    text = json.dumps(key)
+    return [
+        salted_hmac(f"{_SALT}.concept", text, secret=secret, algorithm="sha256").hexdigest()
+        for secret in (settings.SECRET_KEY, *settings.SECRET_KEY_FALLBACKS)
+    ]
+
+
+def destroy_concepts(batch: ImportBatch, lines, *, actor, details: dict) -> int:
+    """Buida el concepte d'aquestes línies del lot i hi deixa l'empremta; en torna el nombre. No es
+    pot desfer: qui crida comprova l'interruptor, el termini i que estiguin tancades."""
+    lines = list(lines.filter(batch=batch).exclude(concept="").select_for_update())
+    for line in lines:
+        key = (line.value_date.isoformat(), line.amount_cents, line.concept, line.balance_cents)
+        line.concept, line.concept_fingerprint = "", _fingerprints(key)[0]
+    if lines:
+        ImportLine.objects.bulk_update(lines, ["concept", "concept_fingerprint"])
+        audit.record(
+            audit.Action.BANK_STATEMENT_CONCEPTS_DESTROYED,
+            actor=actor,
+            target=batch,
+            details={**details, "lines": len(lines)},
+        )
+    return len(lines)
+
+
 def classify(lines: list[dict]) -> list[dict]:
     """Resultat de cada línia: amb error, duplicada (V-06: mateixa data, import, concepte i
     saldo que una línia d'un extracte confirmat o d'abans al mateix fitxer) o nova."""
     dates = {line["date"] for line in lines if not line["codes"]}
     known = {
-        (value_date.isoformat(), amount, concept, balance)
-        for value_date, amount, concept, balance in statement_lines()
+        fingerprint or (value_date.isoformat(), amount, concept, balance)
+        for value_date, amount, concept, balance, fingerprint in statement_lines()
         .filter(value_date__in=dates)
-        .values_list("value_date", "amount_cents", "concept", "balance_cents")
+        .values_list(
+            "value_date", "amount_cents", "concept", "balance_cents", "concept_fingerprint"
+        )
     }
     for line in lines:
         if line["codes"]:
             line["result"] = ERROR
-        elif _key(line) in known:
+        elif not known.isdisjoint([_key(line), *_fingerprints(_key(line))]):
             line["result"] = DUPLICATE
         else:
             line["result"] = NEW

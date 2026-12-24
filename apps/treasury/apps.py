@@ -18,15 +18,18 @@ class TreasuryConfig(AppConfig):
         )
 
         # Esborrat RGPD (T-M04-14c): el nucli crida els mòduls registrats.
+        from apps.core import locked_data
         from apps.core import privacy as core_privacy
 
         from . import privacy
 
+        locked_data.register_records(privacy.records)
         core_privacy.register(
             "tresoreria",
             core_privacy.Module(
                 export=privacy.export,
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
+                economic_reasons=privacy.economic_reasons,
             ),
         )
