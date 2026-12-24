@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 266bc7ca (24/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` df42397f (24/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -49,7 +49,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El soci, o el no soci amb compte, a la seva àrea, només els seus càrrecs (un d'un altre és «no trobat» i queda al registre).
 - **On:** Les meves quotes, Les meves activitats, La meva llicència o Inici → «Paga ara» → pantalla de pagament (`/socis/pagaments/<càrrec>/`, `…/targeta/`, `…/bizum/`); l'estat s'actualitza sol (`/socis/pagaments/<intent>/estat/`). La pàgina de pagament és la del proveïdor de proves (`/pagaments/prova/<ordre>/`).
-- **Entra i surt:** entra el mètode; surt un intent de pagament i l'ordre al proveïdor, i el navegador va a la seva pàgina. La tornada del navegador no dona res per pagat: només la notificació (B-07) o la xarxa de seguretat (B-08). Un Bizum que no es confirma a temps diu «no s'ha confirmat a temps». Des de la #1062 (ENC-069, P-83 = B), una targeta deixada a mitges té el botó «Continua el pagament», que torna a la mateixa ordre: abans es pregunta al proveïdor com està. Només surt si el proveïdor ho sap fer (el de proves, sí; el real, P-45). Un Bizum a mitges s'ha d'esperar; es podrà continuar només si el proveïdor de veritat ho permet (P-1239 = B, espera P-45). Des de la #1114 (ENC-102, P-1249 = A), amb un pagament «a revisar» no es pot tornar a pagar el càrrec amb cap mètode, ni un Bizum: la pantalla diu «No tornis a pagar: ho revisem», sense cap botó, i el servidor ho comprova; no depèn de cap interruptor. Les llistes d'on s'hi arriba encara ensenyen «Paga ara» ([MAN-65](../mancances.md#important)). Des de la #1115 (ENC-103, P-1258 = A), tampoc no es pot pagar el càrrec d'una inscripció, un reforç, una llicència o un lloguer cancel·lats: «Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat.»
+- **Entra i surt:** entra el mètode; surt un intent de pagament i l'ordre al proveïdor, i el navegador va a la seva pàgina. La tornada del navegador no dona res per pagat: només la notificació (B-07) o la xarxa de seguretat (B-08). Un Bizum que no es confirma a temps diu «no s'ha confirmat a temps». Des de la #1062 (ENC-069, P-83 = B), una targeta deixada a mitges té el botó «Continua el pagament», que torna a la mateixa ordre: abans es pregunta al proveïdor com està. Només surt si el proveïdor ho sap fer (el de proves, sí; el real, P-45). Un Bizum a mitges s'ha d'esperar; es podrà continuar només si el proveïdor de veritat ho permet (P-1239 = B, espera P-45). Des de la #1114 (ENC-102, P-1249 = A), amb un pagament «a revisar» no es pot tornar a pagar el càrrec amb cap mètode, ni un Bizum: la pantalla diu «No tornis a pagar: ho revisem», sense cap botó, i el servidor ho comprova; no depèn de cap interruptor. Des de la #1127 (ENC-115), les pantalles d'on s'hi arriba tampoc no ensenyen «Paga ara», i el text val per a qualsevol motiu: «Tenim un pagament per comprovar. No tornis a pagar: ho revisem i t'avisem.» Si s'ha cobrat un import diferent, des de la #1128 diu «Hem rebut un import diferent del que tocava. El tresorer ho està revisant. No tornis a pagar: t'avisarem.» Des de la #1115 (ENC-103, P-1258 = A), tampoc no es pot pagar el càrrec d'una inscripció, un reforç, una llicència o un lloguer cancel·lats: «Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat.»
 - **Estats:** intent creat → en curs → pagat, fallit, caducat, abandonat o a revisar; mentre n'hi ha un en curs no se'n comença cap altre (una targeta es continua; no se n'obre una de nova).
 - **Ajustos i interruptors:** `payments.provider.card_enabled` i `payments.provider.bizum_enabled` (encesos); `payments.bizum_ui_timeout_minutes` (15); `PAYMENTS_LIVE_CHARGES_ALLOWED` (B-11).
 - **Avisos i correus:** el de pagament confirmat surt a B-06.
@@ -63,14 +63,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El soci o el no soci amb compte, a la seva àrea (i el convidat, a B-05).
 - **On:** Pantalla de pagament → «Paga per transferència» (`/socis/pagaments/<càrrec>/transferencia/`).
-- **Entra i surt:** surt l'IBAN del club, l'import i la referència única del càrrec (B-44), amb botons per copiar-los; l'intent queda «en curs» esperant l'extracte. «Pagat» només arriba en conciliar l'extracte (B-47, B-48). Triar després targeta o Bizum abandona la transferència; donar per «Pagat» un pagament «a revisar» del mateix càrrec (B-13), també, des de la #1119. Com a B-03, no surt si el càrrec té un pagament «a revisar» o ja no s'ha de pagar. Des de la #1062, el segon pas de la pantalla diu «Arriba al banc del club» (P-138 = C). Si la transferència arriba mentre hi ha una targeta o un Bizum en curs, el càrrec queda pagat i el rebut surt sol quan aquell intent acaba (B-06).
+- **Entra i surt:** surt l'IBAN del club, l'import i la referència única del càrrec (B-44), amb botons per copiar-los; l'intent queda «en curs» esperant l'extracte. «Pagat» només arriba en conciliar l'extracte (B-47, B-48). Triar després targeta o Bizum abandona la transferència; donar per «Pagat» un pagament «a revisar» del mateix càrrec (B-13), també, des de la #1119, i registrar-ne el pagament a mà (B-16), des de la #1128. Com a B-03, no surt si el càrrec té un pagament «a revisar» o ja no s'ha de pagar. Des de la #1062, el segon pas de la pantalla diu «Arriba al banc del club» (P-138 = C). Si la transferència arriba mentre hi ha una targeta o un Bizum en curs, el càrrec queda pagat i el rebut surt sol quan aquell intent acaba (B-06).
 - **Estats:** intent en curs → pagat (conciliació) o caducat (B-10) o abandonat.
 - **Ajustos i interruptors:** `CLUB_IBAN_TRANSFERENCIES` (variable de l'entorn; buida, la transferència no s'ofereix); `TRANSFER_REFERENCE_PREFIX` («CRIS»).
 - **Avisos i correus:** el recordatori surt a B-10.
 - **Registre d'activitat:** `payments.attempt_created`, `payments.attempt_status_changed`, `treasury.transfer_reference_created`.
 - **Estat:** funciona.
 - **Depèn de:** B-01; B-44; B-11; B-59 (la quota d'una remesa anul·lada); B-13.
-- **Alimenta:** B-06; B-10; B-46; B-47.
+- **Alimenta:** B-06; B-10; B-46; B-47; B-16 (una transferència només anunciada queda abandonada).
 
 <a id="b-05"></a>
 ### B-05 · Pagar com a convidat (sense compte)
@@ -105,8 +105,8 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** El sistema (ruta pública declarada, autenticada per la firma del proveïdor; la cua la processa).
 - **On:** Sense pantalla (`/pagaments/notificacions/<proveïdor>`; tasca `payments.process_notification`).
-- **Entra i surt:** entra la notificació firmada; es verifica, es desa i es posa a la cua. En processar-la: intent pagat, pagament, càrrec pagat, ingrés a la tresoreria (B-42), rebut (B-06) i, si és quota, el soci (B-02), tot o res. Si l'import no quadra, és duplicada, el càrrec està anul·lat o retornat, o hi ha un altre intent en curs: «a revisar» i avís al tresorer. També tanca les targetes guardades (B-18).
-- **Estats:** notificació rebuda → processada, repetida, rebutjada per firma, a revisar o error; intent en curs → pagat, fallit, caducat o a revisar.
+- **Entra i surt:** entra la notificació firmada; es verifica, es desa i es posa a la cua. En processar-la: intent pagat, pagament, càrrec pagat, ingrés a la tresoreria (B-42), rebut (B-06) i, si és quota, el soci (B-02), tot o res. Si l'import no quadra, és duplicada, el càrrec està anul·lat o retornat, o hi ha un altre intent en curs: «a revisar» i avís al tresorer. Des de la #1128 (ENC-118), també un cobrament que arriba tard i d'un altre import, quan l'intent ja era fallit, caducat o abandonat, tret que el tresorer ja l'hagués decidit. Una denegació que portés un altre import es llegiria igual; no se sap si el proveïdor de veritat n'envia mai cap ([MAN-79](../mancances.md#millora), P-45). També tanca les targetes guardades (B-18).
+- **Estats:** notificació rebuda → processada, repetida, rebutjada per firma, a revisar o error; intent en curs → pagat, fallit, caducat o a revisar; fallit, caducat o abandonat → a revisar (un cobrament tardà d'un altre import).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** plantilla `avis-pagament-revisar` a qui té T1 (Tresorer i Administrador).
 - **Registre d'activitat:** `payments.notification_to_review`, `payments.notification_error`, `payments.attempt_status_changed`.
@@ -177,7 +177,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (B6, veure i editar). El nom del pagador, només a qui té P4 (llistat de socis).
 - **On:** Cobraments → Pagaments (`/gestio/pagaments/`).
-- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut (des de la #1062 el rebut surt sol quan acaba l'altre intent; des de la #1077 no tenen comptador a l'Inici) i càrrecs a revisar sense intent (targeta guardada). Una notificació sense intent hi té «Revisa», que des de la #1067 la deixa tancar amb una nota (B-14); passa a «Tancats». Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà»; i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895) i, si es va registrar a mà, «Anul·la el pagament a mà» (B-56, només amb M14 i amb l'interruptor encès; des de la #953). Qui té B7 hi troba «Reenvia un enllaç de pagament» (B-57, des de la #978).
+- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut (des de la #1062 el rebut surt sol quan acaba l'altre intent; des de la #1077 no tenen comptador a l'Inici) i càrrecs a revisar sense intent (targeta guardada). Una notificació sense intent hi té «Revisa», que des de la #1067 la deixa tancar amb una nota (B-14); passa a «Tancats». Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà» (des de la #1128, també amb una transferència només anunciada); i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895) i, si es va registrar a mà, «Anul·la el pagament a mà» (B-56, només amb M14 i amb l'interruptor encès; des de la #953). Qui té B7 hi troba «Reenvia un enllaç de pagament» (B-57, des de la #978).
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -191,27 +191,27 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (B6, veure i editar); donar-lo per «Pagat» demana també M14 (només el Tresorer d'inici).
 - **On:** Cobraments → Pagaments → «Revisa» (`/gestio/pagaments/revisar/<intent>/tanca/`) o «Revisada» (`/gestio/pagaments/revisar/carrec/<entrada>/tanca/`).
-- **Entra i surt:** entra el resultat (Pagat, Fallit o Sense decisió) i una nota obligatòria. «Pagat» registra el pagament com una notificació (pagament, ingrés, rebut i soci), només si el càrrec és pendent, no és seu, no hi ha cap altre intent i l'import quadra. Un càrrec a revisar sense intent es tanca amb una nota. Des de la #1119 (ENC-112), «Pagat» deixa abandonada la transferència que el pagador havia anunciat; si l'extracte ja la porta, abans s'ha de decidir a «Conciliació». «Fallit» torna a deixar pagar el càrrec i ho diu a qui paga; si és una inscripció, el termini de pagament torna a comptar sencer. Des de la #1121, no s'avisa ningú si el càrrec té un altre cobrament en curs (un Bizum, una remesa) o «a revisar», si ja no s'ha de pagar o si s'havia cobrat un import diferent ([MAN-64](../mancances.md#important)).
+- **Entra i surt:** entra el resultat (Pagat, Fallit o Sense decisió) i una nota obligatòria. «Pagat» registra el pagament com una notificació (pagament, ingrés, rebut i soci), només si el càrrec és pendent, no és seu, no hi ha cap altre intent i l'import quadra. Un càrrec a revisar sense intent es tanca amb una nota. Des de la #1119 (ENC-112), «Pagat» deixa abandonada la transferència que el pagador havia anunciat; si l'extracte ja la porta, abans s'ha de decidir a «Conciliació». «Fallit» torna a deixar pagar el càrrec i ho diu a qui paga; si és una inscripció, el termini de pagament torna a comptar sencer. Des de la #1121, no s'avisa ningú si el càrrec té un altre cobrament en curs (un Bizum, una remesa) o «a revisar» o si ja no s'ha de pagar. Des de la #1128 (ENC-118), si s'ha cobrat un import diferent, «Pagat» no s'ofereix: la pantalla diu al tresorer que, abans de «Fallit», torni els diners des del panell del proveïdor o els apunti a «Altres ingressos» (tipus «Un altre»), i en tancar-ho s'avisa qui paga. Mentre es revisa, cap pantalla de qui paga no ensenya «Paga ara» (#1127).
 - **Estats:** intent a revisar → pagat o fallit; càrrec pendent → pagat (amb «Pagat»).
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** `pagament-confirmat` al pagador, si es dona per pagat. Si es tanca com a «Fallit», avís «Ja pots tornar a pagar» a la safata i, a més, `termini-pagament` si és una inscripció, `alternativa-pagament` si era la targeta guardada, o un `enllac-convidat` nou a qui no té compte. Una quota, una llicència o un reforç només tenen l'avís de la safata (P-1267, oberta).
+- **Avisos i correus:** `pagament-confirmat` al pagador, si es dona per pagat. Si es tanca com a «Fallit», avís «Ja pots tornar a pagar» a la safata i, a més, `termini-pagament` si és una inscripció, `alternativa-pagament` si era la targeta guardada, o un `enllac-convidat` nou a qui no té compte. Des de la #1128 (P-1267 = A), una quota, una llicència o un reforç tenen el correu nou `torna-a-pagar`, amb dos textos editables (no s'ha cobrat, o s'havia cobrat un altre import); una targeta guardada també el fa servir, si l'import era un altre.
 - **Registre d'activitat:** `payments.review_closed`, `payments.charge_review_closed`.
 - **Estat:** funciona.
 - **Depèn de:** B-12; F-18 (text dels correus); B-09; B-46 (la transferència que l'extracte ja porta).
-- **Alimenta:** B-01; B-02; B-06; B-42; B-10; B-03, B-04 i B-05 (es pot tornar a pagar o no); A-33 (un enllaç de convidat nou); A-89 (l'avís a la safata); C-27 (el termini de pagament).
+- **Alimenta:** B-01; B-02; B-06; B-42; B-10; B-03, B-04 i B-05 (es pot tornar a pagar o no); A-33 (un enllaç de convidat nou); A-89 (l'avís a la safata); C-27 (el termini de pagament); A-34, A-59, A-76, C-21, C-34, C-61 i F-31 (el text «No tornis a pagar» en lloc del botó).
 
 <a id="b-14"></a>
 ### B-14 · Tancar una notificació del proveïdor sense intent (lligar-la a un càrrec, apagat)
 
 - **Qui:** Tresorer i Administrador (B6, veure i editar) la tanquen; lligar-la demana també M14 (només el Tresorer d'inici).
 - **On:** Cobraments → Pagaments → «Revisa», a la notificació (`/gestio/pagaments/revisar/notificacio/<id>/`).
-- **Entra i surt:** des de la #1067 (ENC-070, P-378 = B), «Tanca-la» amb una nota obligatòria: no mou diners i la notificació passa a «Tancats». Amb l'interruptor encès, també es pot lligar a un càrrec pendent del mateix import (el tresorer tria si era targeta o Bizum): s'obre l'intent i es paga com una notificació, amb l'ingrés al compte de trànsit del proveïdor. Una decisió per notificació.
+- **Entra i surt:** des de la #1067 (ENC-070, P-378 = B), «Tanca-la» amb una nota obligatòria: no mou diners i la notificació passa a «Tancats». Amb l'interruptor encès, també es pot lligar a un càrrec pendent del mateix import (el tresorer tria si era targeta o Bizum): s'obre l'intent i es paga com una notificació, amb l'ingrés al compte de trànsit del proveïdor. Una decisió per notificació. Des de la #1128, si l'extracte ja porta la transferència d'aquell càrrec, abans s'ha de decidir a «Conciliació».
 - **Estats:** notificació a revisar → tancada o lligada; càrrec pendent → pagat.
 - **Ajustos i interruptors:** `payments.unmatched_notification_actions_enabled` (apagat): només per lligar-la.
 - **Avisos i correus:** `pagament-confirmat` al pagador, si es lliga.
 - **Registre d'activitat:** `payments.unmatched_event_linked`, `payments.unmatched_event_discarded`.
 - **Estat:** funciona (tancar-la, des de la #1067). Lligar-la a un càrrec continua apagat (interruptor `payments.unmatched_notification_actions_enabled`, espera P-935 i P-1001).
-- **Depèn de:** B-07; B-12; F-18 (text dels correus).
+- **Depèn de:** B-07; B-12; F-18 (text dels correus); B-46 (la transferència que l'extracte ja porta).
 - **Alimenta:** B-01; B-02; B-35.
 
 <a id="b-15"></a>
@@ -233,14 +233,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (M14, veure i editar); si és una quota, també P10.
 - **On:** Persones → Llistat de socis → fitxa → quota → «Registra un pagament a mà…», o Cobraments → Quotes i impagats, o Cobraments → Pagaments. Des de la #967 (ENC-027), també a la fila d'una inscripció (Participants, C-57) i d'una llicència (Llistat, C-67), si el càrrec és pendent i no és seu (`/gestio/tresoreria/carrecs/<càrrec>/pagament-a-ma/`).
-- **Entra i surt:** entra el compte on entra (caixa o banc actiu), el motiu, la data (mai futura) i un comprovant opcional (privat); es confirma en dos passos. Surt el pagament «manual», l'ingrés a la tresoreria, el rebut i, si és quota, el soci actiu i el carnet. Ningú no registra el pagament d'un càrrec seu ni amb un altre intent en curs o «a revisar». Una transferència que el soci ha anunciat i no arriba també l'atura, fins que caduca (30 dies; P-1266, oberta).
+- **Entra i surt:** entra el compte on entra (caixa o banc actiu), el motiu, la data (mai futura) i un comprovant opcional (privat; passat el termini legal es destrueix, D-53, apagada); es confirma en dos passos. Surt el pagament «manual», l'ingrés a la tresoreria, el rebut i, si és quota, el soci actiu i el carnet. Ningú no registra el pagament d'un càrrec seu ni amb un altre intent en curs o «a revisar». Des de la #1128 (ENC-118, P-1266 = A), una transferència que el soci només ha anunciat ja no l'atura: queda abandonada. Però si l'extracte en porta la línia, o una de dubtosa (la referència amb un altre import, una conciliació desfeta o el mateix import sense cap proposta), primer s'ha de decidir a «Conciliació». Si ningú no l'havia anunciat o l'anunci ja ha caducat, no es mira l'extracte ([MAN-76](../mancances.md#important)); i una transferència que paga dos càrrecs amb la referència d'un de sol no es veu per a l'altre ([MAN-78](../mancances.md#millora)).
 - **Estats:** càrrec pendent → pagat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `pagament-confirmat` al pagador.
 - **Registre d'activitat:** `charges.status_changed`, `treasury.income_recorded`.
 - **Estat:** funciona.
-- **Depèn de:** B-01; B-55 (comptes); A (Fitxa del soci; Quotes); B-12; C-57 i C-67 (l'enllaç a la fila, des de la #967); F-18 (text dels correus).
-- **Alimenta:** B-02; B-06; B-37; B-56 (corregir-lo); B-42.
+- **Depèn de:** B-01; B-55 (comptes); A (Fitxa del soci; Quotes); B-12; C-57 i C-67 (l'enllaç a la fila, des de la #967); F-18 (text dels correus); B-04 (la transferència anunciada); B-46 (la que l'extracte ja porta).
+- **Alimenta:** B-02; B-06; B-37; B-56 (corregir-lo); B-42; D-53 (el comprovant, passat el termini).
 
 <a id="b-56"></a>
 ### B-56 · Anul·lar amb motiu un pagament registrat a mà
@@ -261,7 +261,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (B7, veure i editar). La Secretaria comença sense (P-244). El nom del pagador, només amb P4. Des de la #978 (ENC-032 d).
 - **On:** Cobraments → Pagaments → «Reenvia un enllaç de pagament» (`/gestio/pagaments/reenviar/`). Des de la #1068 (ENC-070, P-310 = A), també a la fitxa del soci (A-49) → «Quotes» → «Reenvia l'alternativa», a la fila d'una quota pendent que ja la va rebre (cal veure les quotes i B7 amb edició); després torna a la fitxa.
-- **Entra i surt:** la llista dels càrrecs pendents que ja tenien un enllaç de convidat viu o una alternativa de pagament enviada (rebut retornat, o targeta guardada que no ha pogut cobrar) → «Reenvia» torna a enviar el mateix correu a l'adreça de sempre (la del representant, si té menys de 14 anys), que no s'ensenya ni es pot canviar. L'enllaç de convidat d'abans deixa de funcionar; un de revocat no es torna a obrir des d'aquí (A-33). Des de la #1115, un càrrec que ja no s'ha de pagar no hi surt. L'alternativa no surt mentre hi ha un pagament que potser ja la cobra. Dos clics en menys d'un minut envien un sol correu.
+- **Entra i surt:** la llista dels càrrecs pendents que ja tenien un enllaç de convidat viu o una alternativa de pagament enviada (rebut retornat, o targeta guardada que no ha pogut cobrar) → «Reenvia» torna a enviar el mateix correu a l'adreça de sempre (la del representant, si té menys de 14 anys), que no s'ensenya ni es pot canviar. L'enllaç de convidat d'abans deixa de funcionar; un de revocat no es torna a obrir des d'aquí (A-33). Des de la #1115, un càrrec que ja no s'ha de pagar no hi surt. L'alternativa no surt mentre hi ha un pagament que potser ja la cobra. Dos clics en menys d'un minut envien un sol correu. L'enllaç de convidat, en canvi, encara es pot reenviar amb un pagament «a revisar»; la pàgina ja diu que no es pagui ([MAN-80](../mancances.md#millora)).
 - **Estats:** enllaç de convidat viu → substituït pel nou.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `enllac-convidat` o `alternativa-pagament`, al pagador.
@@ -546,7 +546,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 ### B-60 · Anul·lar un càrrec que ja no s'ha de pagar o un reforç sense pagar
 
 - **Qui:** Tresorer (B5, veure i editar). El nom del pagador, només amb P4. Ningú no anul·la un càrrec seu.
-- **On:** des de la #1115 (ENC-103), Cobraments → Devolucions → taula dels càrrecs que ja no s'han de pagar → «Revisa» (`/gestio/pagaments/devolucions/carrec/<càrrec>/`). Des de la #1116 (ENC-104), Activitats → Cursos o Sortides → fitxa → Marge → «Reforços sense pagar» → «Anul·la'l…» (`/gestio/pagaments/devolucions/reforc/<càrrec>/`), que després torna al marge; aquesta pàgina marca «Devolucions» al menú ([MAN-74](../mancances.md#millora)).
+- **On:** des de la #1115 (ENC-103), Cobraments → Devolucions → taula dels càrrecs que ja no s'han de pagar → «Revisa» (`/gestio/pagaments/devolucions/carrec/<càrrec>/`). Des de la #1116 (ENC-104), Activitats → Cursos o Sortides → fitxa → Marge → «Reforços sense pagar» → «Anul·la'l…» (`/gestio/pagaments/devolucions/reforc/<càrrec>/`), que després torna al marge; des de la #1125, aquesta pàgina marca «Cursos i sortides» al menú.
 - **Entra i surt:** entra el motiu, obligatori; el càrrec pendent queda anul·lat i no es mou cap diner. A «Devolucions» hi ha els que han tornat a pendent quan la inscripció, el reforç, la llicència o el lloguer ja era cancel·lat (P-1258 = A); en lloc d'anul·lar-lo, el tresorer hi pot casar la transferència bona (B-48) i en surt una proposta de devolució (B-33). Al marge, el d'un reforç confirmat que l'alumne no paga (P-1256 = A): després, el curs es pot tancar, i la inscripció i les classes no canvien. No es pot si hi ha un pagament en curs, «a revisar», una transferència per confirmar o el càrrec és en una remesa.
 - **Estats:** càrrec pendent → anul·lat.
 - **Ajustos i interruptors:** —
@@ -607,13 +607,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (T1, veure i editar).
 - **On:** Tresoreria → Moviments (`/gestio/tresoreria/moviments/`).
-- **Entra i surt:** filtres (dates, compte, departament, centre de cost); surt la llista de moviments (ingressos, comissions, devolucions, retorns, traspassos, ajustos, contramoviments, despeses i altres ingressos), sense noms; un anul·lat hi continua, marcat.
+- **Entra i surt:** filtres (dates, compte, departament, centre de cost); surt la llista de moviments (ingressos, comissions, devolucions, retorns, traspassos, ajustos, contramoviments, despeses i altres ingressos), sense noms; un anul·lat hi continua, marcat. Qui pot registrar pagaments a mà hi obre el comprovant; si s'ha destruït passat el termini (D-53, apagada), hi diu «Document destruït» (#1130).
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** B-42; B-40; B-41; B-39; B-56 (contramoviment); D (Despeses; Altres ingressos); B-33; B-16; B-29; B-30; B-47; B-49.
+- **Depèn de:** B-42; B-40; B-41; B-39; B-56 (contramoviment); D (Despeses; Altres ingressos); B-33; B-16; B-29; B-30; B-47; B-49; D-53 (el document destruït; apagada).
 - **Alimenta:** B-36; B-38; B-49; D (Marge real; Informes per departament; Factures).
 
 <a id="b-38"></a>
@@ -742,7 +742,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `treasury.statement_line_state_changed`.
 - **Estat:** funciona.
 - **Depèn de:** B-45; B-44; B-34; B-50; B-04; B-51.
-- **Alimenta:** B-26 i B-27 (no tornen a cobrar el que ja té una transferència proposada, des de la #1091); B-13 i B-60 (una transferència per confirmar s'ha de decidir abans); B-47; B-49; B-52; B-51.
+- **Alimenta:** B-14 i B-16 (el que l'extracte ja porta s'ha de decidir abans, des de la #1128); B-26 i B-27 (no tornen a cobrar el que ja té una transferència proposada, des de la #1091); B-13 i B-60 (una transferència per confirmar s'ha de decidir abans); B-47; B-49; B-52; B-51.
 
 <a id="b-47"></a>
 ### B-47 · Confirmar una conciliació proposada
@@ -805,14 +805,14 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (T8, veure i editar).
 - **On:** Tresoreria → Conciliació → A revisar → «Exclou» (`/gestio/tresoreria/revisar/<línia>/excloure/`); desfer: `/gestio/tresoreria/conciliacio/<línia>/desfer-exclusio/`.
-- **Entra i surt:** entra el motiu obligatori; la línia surt de la conciliació i de «a revisar» sense crear cap moviment ni tocar cap càrrec. Desfer-ho la torna a pendent. El motiu es queda desat, també passat el termini legal (P-1263, oberta).
+- **Entra i surt:** entra el motiu obligatori; la línia surt de la conciliació i de «a revisar» sense crear cap moviment ni tocar cap càrrec. Desfer-ho la torna a pendent. Passat el termini legal, el motiu es buida amb el concepte (D-53, apagada; #1130, P-1263 = A); el que s'escriu en desfer l'exclusió, no ([MAN-83](../mancances.md#millora)).
 - **Estats:** línia pendent o proposada → exclosa → pendent.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `treasury.statement_line_excluded`, `treasury.statement_line_exclusion_undone`.
 - **Estat:** funciona.
 - **Depèn de:** B-46; B-52.
-- **Alimenta:** B-52; B-46; D-53 (el concepte, passat el termini).
+- **Alimenta:** B-52; B-46; D-53 (el concepte i el motiu, passat el termini).
 
 <a id="b-52"></a>
 ### B-52 · Llista «a revisar» de la tresoreria
