@@ -50,8 +50,8 @@ from apps.payments import refunds
 
 from . import deadlines, notifications, permissions, states
 from . import enrolment as enrolments
-from .charges import lock_charges
-from .models import Activity, Enrolment, RefundProposal
+from .charges import lock_charges, owes_reinforcement
+from .models import Enrolment, RefundProposal
 
 S = Enrolment.Status
 REFUND_DECIDED = "activities.refund_decided"
@@ -84,12 +84,7 @@ def settle_charges(row, *, by, since, reason="") -> list[RefundProposal]:
     pagat es proposa la devolució (RN-M02-12 i 13) i el que s'està pagant s'espera, amb
     `void_pending_since` (RN-M02-37). `since`: quan es va cancel·lar."""
     proposals, waiting = [], False
-    # P-1253 (opció per defecte): el reforç que el participant ja ha començat es continua devent.
-    # shortcut: les sessions no diuen de quina proposta són; amb dues, compten juntes.
-    owed = (
-        row.activity.status != Activity.Status.CANCELLED
-        and row.reinforcement_sessions.filter(cancelled=False, starts_at__lte=since).exists()
-    )
+    owed = owes_reinforcement(row, since)
     for charge in lock_charges([row]):
         if charge.status == Charge.Status.PAID:
             proposals.append(propose_refund(row, charge))
@@ -116,15 +111,18 @@ def _emit_enrolment(row, *, by: str) -> None:
 
 def propose_refund(row, charge) -> RefundProposal:
     """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
-    menys el que ja s'ha tornat. Una sola per càrrec."""
-    proposal, _created = RefundProposal.objects.get_or_create(
+    menys el que ja s'ha tornat. Una sola per càrrec: si ja n'hi ha, només es torna a obrir la
+    descartada d'un pagament anterior (P-1258)."""
+    proposal, created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
             "amount_cents": refunds.refundable(charge),
-            "reason": row.cancelled_reason,
+            "reason": row.cancelled_reason or row.get_status_display(),
         },
     )
+    if not created and refunds.propose_again(proposal, charge):
+        proposal.refresh_from_db()
     return proposal
 
 

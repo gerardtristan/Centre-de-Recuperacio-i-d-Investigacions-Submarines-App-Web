@@ -21,10 +21,9 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from apps.core.models import Charge
-
 from . import extensions, permissions, states
-from .models import Activity, Enrolment, RefundProposal, ReinforcementRequest
+from .models import Activity, Enrolment, RefundProposal
+from .reinforcement import unpaid_charges
 
 S = Enrolment.Status
 CLOSABLE = (Activity.Status.DONE, Activity.Status.CANCELLED)
@@ -82,11 +81,7 @@ def closing_blockers(activity) -> list[str]:
             )
             % {"count": refunds}
         )
-    reinforcement = ReinforcementRequest.objects.filter(
-        enrolment__activity=activity,
-        status=ReinforcementRequest.Status.CONFIRMED,
-        charge__status=Charge.Status.PENDING,
-    ).count()
+    reinforcement = unpaid_charges(activity).count()
     if reinforcement:
         reasons.append(
             ngettext(

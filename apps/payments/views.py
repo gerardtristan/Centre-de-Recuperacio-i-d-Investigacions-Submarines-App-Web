@@ -94,6 +94,8 @@ def _resumable(status) -> bool:
     """P-83 (B): una targeta a mitges es continua a la mateixa ordre, si el proveïdor ho permet."""
     if status.state != checkout.IN_PROGRESS or status.attempt.method != PaymentAttempt.Method.CARD:
         return False
+    if charges.unpayable([status.attempt.charge_id]):  # P-1258
+        return False
     return _offers("card") and _offers("resume_order")
 
 

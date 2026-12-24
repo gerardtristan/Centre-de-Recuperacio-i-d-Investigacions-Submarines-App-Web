@@ -29,14 +29,17 @@ from apps.core.models import Charge, Payment, validate_cents
 from apps.core.permissions import has_perm
 from apps.members import fees as member_fees
 from apps.members import recipients
+from apps.treasury import reconciliation
 from apps.treasury import services as treasury
 
+from .attempts import MAY_BE_CHARGED
 from .models import PaymentAttempt, Receipt, ReceiptCancellation, RefundRequest
 from .providers import get_provider
 
 REFUND = "payments.refund"  # B5, «Fer devolucions» (M05b-4)
 REFUNDED = "payments.refunded"
 DISCARDED = "payments.refund_discarded"
+PROPOSED_AGAIN = "payments.refund_proposed_again"
 PAYER_TEMPLATE = "devolucio-feta"
 Channel, Status = RefundRequest.Channel, RefundRequest.Status
 
@@ -155,6 +158,45 @@ def _mail_payer(request: RefundRequest, total: bool) -> None:
     mail.queue_email(PAYER_TEMPLATE, to=to, person=charge.person, context=context)
 
 
+def _collecting(charge_ids):
+    """Els intents que potser ja han cobrat algun d'aquests càrrecs. Una transferència anunciada que
+    no ha arribat no hi compta, com a la RN-M02-37."""
+    rows = PaymentAttempt.objects.filter(charge__in=charge_ids, status__in=MAY_BE_CHARGED)
+    method, status = PaymentAttempt.Method.TRANSFER, PaymentAttempt.Status.IN_PROGRESS
+    return rows.exclude(method=method, status=status)
+
+
+def charges_to_void():
+    """P-1258 (A): els càrrecs pendents que ja no s'han de pagar (`charges.unpayable`) i que esperen
+    el tresorer: o hi casa la transferència bona, o els anul·la (`void_charge`)."""
+    pending = Charge.objects.filter(status=Charge.Status.PENDING)
+    found = pending.filter(pk__in=charges.unpayable(pending.values("pk")))
+    return found.exclude(pk__in=_collecting(found).values("charge"))
+
+
+def void_charge(charge: Charge, *, reason: str, by) -> Charge:
+    """P-1258 (A; decisió 132): el tresorer (B5) anul·la, amb motiu i registre, un càrrec pendent
+    que ningú no ha de pagar. Mai un de pagat o en una remesa, ni si un pagament en curs,
+    «a revisar» o una transferència per confirmar potser ja l'ha cobrat."""
+    if not has_perm(by, REFUND, write=True):
+        raise Http404
+    reconciliation.refresh()  # abans de bloquejar el càrrec, com `attempts.uncollectable`
+    with transaction.atomic():
+        locked = Charge.objects.select_for_update().get(pk=charge.pk)
+        if locked.person_id == by.person_id:
+            raise RefundRejected(_("Ningú no pot anul·lar un càrrec seu."))
+        if locked.status != Charge.Status.PENDING:
+            raise RefundRejected(_("Aquest càrrec ja no està pendent de pagament."))
+        if _collecting([locked.pk]).exists() or reconciliation.proposed_charges([locked.pk]):
+            raise RefundRejected(
+                _(
+                    "Aquest càrrec té un pagament en curs, per revisar o per confirmar: resol-lo "
+                    "abans d'anul·lar-lo."
+                )
+            )
+        return charges.cancel(locked, (reason or "").strip(), by=by)
+
+
 def done(charge: Charge) -> list[tuple]:
     """Les devolucions fetes d'un càrrec, (dia, cèntims), per anotar-les al rebut (RN-M05b-17)."""
     rows = RefundRequest.objects.filter(payment__charge=charge, status=Status.DONE)
@@ -227,6 +269,32 @@ def refund_proposal(proposal, charge: Charge, *, reason: str, by) -> RefundReque
     proposal.amount_cents = min(proposal.amount_cents, refundable(charge))
     proposal.save(update_fields=["refund_key", "amount_cents"])
     return refund(payments[0], proposal.amount_cents, reason=reason, key=proposal.refund_key, by=by)
+
+
+def propose_again(proposal, charge: Charge) -> bool:
+    """P-1258 (A; decisió 132): una proposta del 02 o del 06 que es va descartar perquè el pagament
+    s'havia desfet torna a «proposada», amb clau i import nous, quan després entra el pagament bo.
+    La decisió anterior queda al registre. Fals si no toca: la proposta és oberta o feta, o cap
+    pagament vigent no és posterior a la decisió. Dins la transacció de qui la crida."""
+    proposal = type(proposal).objects.select_for_update().get(pk=proposal.pk)
+    if proposal.status != proposal.Status.REJECTED or charge.status != Charge.Status.PAID:
+        return False
+    payments = charges.active_payments(charge)
+    amount = refundable(charge)
+    if not amount or all(p.created_at <= proposal.decided_at for p in payments):
+        return False
+    proposal.status, proposal.refund_key = proposal.Status.PROPOSED, uuid4()
+    proposal.amount_cents, proposal.decided_by, proposal.decided_at = amount, None, None
+    proposal.save(
+        update_fields=["status", "refund_key", "amount_cents", "decided_by", "decided_at"]
+    )
+    audit.record(
+        PROPOSED_AGAIN,
+        actor=audit.system("payments"),
+        target=charge,
+        details={"amount_cents": amount},
+    )
+    return True
 
 
 def _channel(payment: Payment) -> str:
