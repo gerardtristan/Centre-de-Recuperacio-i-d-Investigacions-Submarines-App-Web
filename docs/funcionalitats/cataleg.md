@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Base** | `master` a `fac3f4f7` (24/12/2026, després de la PR #1120, que porta les #1112 a #1119) |
+| **Base** | `master` a `266bc7ca` (24/12/2026, després de la PR #1121) |
 | **Fonts** | El codi: vistes, serveis, rutes, menús (`apps/accounts/navigation.py`, `apps/members/navigation.py`), configuració inicial de la matriu de permisos (`apps/core/permission_catalog.py`), ajustos creats a les migracions, variables de `config/settings/` i adaptador de pagaments (`apps/payments/providers/`) |
 | **Qui el manté** | Sessió CATÀLEG. Només documentació: no canvia cap regla del [pla](../planning.md) ni cap permís |
 | **Altres fitxers** | [Connexions](connexions.md) · [Historial](historial.md) · [Mancances](mancances.md) · [Encàrrecs](encarrecs.md) · [Com s'actualitza](COM-ACTUALITZAR.md) |
