@@ -1100,3 +1100,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-099](ENC-099.md) | La devolució d'una llicència cancel·lada proposa el que queda per tornar, i un pagament desfet s'explica | 24/12/2026 01:24 | b39b9058, 20570127 i d84d2a99 | 4 unitàries noves aquí, 4 a les activitats i 1 d'ampliada | [A comprovar] |
 | [ENC-109](ENC-109.md) | Una activitat feta i oblidada d'un període anterior torna a sortir a la llista de control | 24/12/2026 08:48 | 93854807 | 2 unitàries noves | [A comprovar] |
 | [ENC-107](ENC-107.md) | Un ajut repartit entre dos departaments justifica les despeses de tots dos | 24/12/2026 09:01 | b6a6351c | 5 unitàries noves i 1 e2e ampliada | [A comprovar] |
+| [ENC-101](ENC-101.md) | Passats sis anys, el nom d'un tercer surt de l'extracte del banc i d'«Altres ingressos» (apagat) | 24/12/2026 09:41 | 04ff5de1 | 15 unitàries noves | [A comprovar] |
