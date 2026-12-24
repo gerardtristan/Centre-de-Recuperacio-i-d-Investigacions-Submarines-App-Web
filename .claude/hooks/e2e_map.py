@@ -1441,6 +1441,19 @@ MAP = {
         "templates/members/personal_fees.html",
         "templates/payments/_status.html",
     ),
+    # ENC-118 (MAN-64, P-1266, P-1267): un altre import cobrat, i un pagament a mà amb una
+    # transferència anunciada.
+    "test_revisions_enc118.py": (
+        "apps/payments/attempts.py",
+        "apps/payments/checkout.py",
+        "apps/payments/email_texts.py",
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "apps/treasury/entry_views.py",
+        "templates/payments/_status.html",
+        "templates/payments/review_close.html",
+        "templates/treasury/manual_payment.html",
+    ),
     # ENC-071 (P-302): els dies i el text de l'avís previ del cobrament amb la targeta guardada.
     "test_avis_previ_targeta_enc071.py": (
         "apps/payments/checkout.py",

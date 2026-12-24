@@ -335,6 +335,7 @@ UNCHECKED = {
     reconciliation.settlement_choices: "consulta (la vista i `confirm_line` demanen T4)",
     reconciliation.unreconciled_count: "consulta: només el nombre; sense T1, 0 (ENC-014)",
     reconciliation.proposed_charges: "consulta interna (`attempts.uncollectable`)",
+    reconciliation.may_have_arrived: "consulta interna (`attempts.clear_manual_payment`)",
     remittances.earliest_collection_date: "consulta",
     remittances.preview: "consulta (la vista demana B3)",
     remittances.to_send_count: "consulta: només el nombre; sense B3, 0 (ENC-014)",

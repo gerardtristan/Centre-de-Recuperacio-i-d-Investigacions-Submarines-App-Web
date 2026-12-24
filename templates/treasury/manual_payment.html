@@ -22,6 +22,9 @@
     <div class="avis avis-avis" role="status">{% translate "No hi ha cap caixa ni compte bancari actiu on entri el pagament. Cal que n'hi hagi un a «Tresoreria: comptes i saldos»." %}</div>
   {% else %}
     <p class="text-2">{% translate "Per a un pagament en efectiu o presencial que ja s'ha cobrat. Es registra l'import sencer: el càrrec queda pagat, l'ingrés entra al compte que triïs i el pagador rep el rebut." %}</p>
+    {% if waiting_transfer %}{# P-1266 A (decisió 133): l'extracte, el comprova el servei #}
+    <div class="avis avis-avis" role="status"><strong>{% translate "Qui paga ha anunciat una transferència" %}</strong>{% translate "Mira abans a «Conciliació» si ja ha arribat. Si l'extracte no en porta cap línia, quan registris aquest pagament la transferència quedarà abandonada." %}{% if can_reconcile %} <a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Ves a «Conciliació»" %}</a>{% endif %}</div>
+    {% endif %}
     <form class="formulari" method="post" enctype="multipart/form-data" action="{% url 'administration:treasury_manual_payment' charge.pk %}" novalidate>
       {% csrf_token %}
       {% for error in errors %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endfor %}

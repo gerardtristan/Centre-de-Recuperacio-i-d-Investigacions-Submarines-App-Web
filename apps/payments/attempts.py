@@ -34,8 +34,12 @@ UNDER_REVIEW = gettext_lazy("Té un pagament per revisar")
 TRANSFER_PROPOSED = gettext_lazy("Té una transferència per confirmar")
 NO_LONGER_DUE = gettext_lazy("Ja no s'ha de pagar: allò que pagava s'ha cancel·lat")
 MANUAL_IN_FLIGHT = gettext_lazy(
-    "Aquest càrrec té un pagament en curs o per revisar (targeta, Bizum, transferència o "
-    "domiciliació): no es pot registrar a mà fins que es resolgui, per no cobrar-lo dues vegades."
+    "Aquest càrrec té un pagament en curs o per revisar (targeta, Bizum o domiciliació): no es "
+    "pot registrar a mà fins que es resolgui, per no cobrar-lo dues vegades."
+)
+TRANSFER_IN_STATEMENT = gettext_lazy(
+    "El banc ja porta una transferència d'aquest càrrec, o una que ho podria ser. Decideix-la "
+    "abans a «Conciliació»: si la confirmes, aquest pagament sobra i s'ha de tornar."
 )
 MANUAL_ALREADY_PAID = gettext_lazy(
     "Aquest càrrec ja té un pagament confirmat: no se'n pot registrar un altre a mà."
@@ -132,21 +136,40 @@ def waiting_transfers(charge: Charge):
 def abandon_waiting_transfer(charge: Charge, by) -> None:
     """P-136 (opció per defecte): una transferència que s'espera no té cap ordre al proveïdor, i
     la plataforma la pot deixar sola: triar targeta o Bizum la marca «abandonada» (RN-M05b-04), i
-    donar per pagat un intent «a revisar», també. Si la transferència arriba igualment, la
+    `clear_manual_payment`, també. Si la transferència arriba igualment, la
     conciliació la veu d'un càrrec ja pagat i la deixa a revisar per tornar-la (LT6)."""
     for attempt in waiting_transfers(charge):
         transition(attempt, _S.ABANDONED, by=by, reason="Pagat amb un altre mètode")
 
 
 @transaction.atomic
-def ensure_manual_payment_allowed(charge: Charge, *, deciding=None) -> None:
-    """Guarda del pagament a mà (P-12), que la 00 crida abans de crear-lo
-    (`charges.register_manual_payment_guard`): cap intent que potser ja hagi cobrat el càrrec
-    ni cap intent pagat. `deciding`: l'intent «a revisar» que el tresorer dona per pagat
-    (`reviews.close`), que no compta contra si mateix."""
+def clear_manual_payment(charge: Charge, *, by, deciding=None) -> None:
+    """Guarda del pagament a mà (P-12), que la 00 crida abans de crear-lo, amb el càrrec bloquejat
+    (`charges.register_manual_payment_guard`). Una transferència només anunciada queda abandonada si
+    l'extracte no en porta cap línia, ni cap que ho pugui ser (P-1266 A, decisió 133); la resta
+    d'intents, com `ensure_manual_payment_allowed`. Qui la crida posa l'extracte al dia abans de
+    bloquejar el càrrec (`reconciliation.refresh`)."""
+    from apps.treasury import reconciliation  # la 04 importa el 05b
+
+    waiting = waiting_transfers(charge)
+    ensure_manual_payment_allowed(charge, deciding=deciding, ignoring=waiting)
+    if waiting.exists():
+        if reconciliation.may_have_arrived(charge):
+            raise ValidationError(TRANSFER_IN_STATEMENT)
+        abandon_waiting_transfer(charge, by)
+
+
+@transaction.atomic
+def ensure_manual_payment_allowed(charge: Charge, *, deciding=None, ignoring=None) -> None:
+    """Cap intent que potser ja hagi cobrat el càrrec ni cap intent pagat. `deciding`: l'intent «a
+    revisar» que el tresorer dona per pagat (`reviews.close`), que no compta contra si mateix;
+    `ignoring`: els intents que decideix qui la crida. No canvia res: també la fan servir els
+    terminis de la quota (01)."""
     states = PaymentAttempt.objects.filter(charge=charge)
     if deciding is not None:
         states = states.exclude(pk=deciding.pk)
+    if ignoring is not None:
+        states = states.exclude(pk__in=ignoring)
     states = states.values_list("status", flat=True)
     if any(status in MAY_BE_CHARGED for status in states):
         raise ValidationError(MANUAL_IN_FLIGHT)

@@ -45,10 +45,18 @@
     </section>
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_review_close' attempt.pk %}" novalidate>
       {% csrf_token %}
+      {% if other_amount %}
+      <div class="avis avis-avis" role="status"><strong><span aria-hidden="true">◷</span> {% translate "Abans de marcar-lo com a fallit, torna o apunta aquests diners" %}</strong>{% translate "S'ha cobrat un import diferent del que tocava, i no es pot marcar com a pagat." %}
+        <p>{% translate "Per tornar-los: fes la devolució des del tauler del proveïdor de pagaments." %}</p>
+        <p>{% translate "Si el club se'ls queda: apunta'ls a «Altres ingressos», amb el tipus «Un altre»." %}{% if can_add_income %} <a href="{% url 'administration:other_income' %}">{% translate "Ves a «Altres ingressos»" %}</a>{% endif %}</p>
+        <p>{% translate "Escriu a la nota què n'has fet. En marcar-lo com a fallit, el càrrec continua pendent per l'import sencer i qui paga rep l'avís que ja pot tornar a pagar." %}</p></div>
+      {% else %}
       <p>{% translate "Comprova l'ordre al proveïdor i marca què ha passat. «Marca com a pagat» registra el pagament del càrrec, el rebut i l'ingrés; «Marca com a fallit» no mou cap diner. Si el proveïdor l'ha cobrat però el càrrec ja estava pagat, marca'l com a fallit i fes-ne la devolució." %}</p>
+      {% endif %}
       {% include "accounts/_camp.html" with field=form.note %}
       <div class="deposito-accions" id="{{ form.outcome.id_for_label }}" tabindex="-1">
-        {% if can_pay %}<button class="boto boto-principal" type="submit" name="outcome" value="paid">{% translate "Marca com a pagat" %}</button>
+        {% if other_amount %}{# el servei tampoc no el deixa donar per pagat #}
+        {% elif can_pay %}<button class="boto boto-principal" type="submit" name="outcome" value="paid">{% translate "Marca com a pagat" %}</button>
         {% else %}<p class="text-2">{% translate "Això ho fa el tresorer: marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà." %}</p>{% endif %}
         <button class="boto" type="submit" name="outcome" value="failed">{% translate "Marca com a fallit" %}</button>
         <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>

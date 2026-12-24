@@ -280,9 +280,10 @@ _MANUAL_PAYMENT_GUARDS = []
 
 def register_manual_payment_guard(guard):
     """Els mòduls hi registren una comprovació del càrrec (bloquejat) abans d'un pagament que
-    registra una persona; `guard(charge, **context)` llança un `ValidationError` per rebutjar-lo.
-    El 05b hi posa els intents en curs o pagats (`payments.attempts.ensure_manual_payment_allowed`;
-    `context`: `deciding`, l'intent «a revisar» que el tresorer dona per pagat)."""
+    registra una persona; `guard(charge, by=by, **context)` llança un `ValidationError` per
+    rebutjar-lo. El 05b hi posa els intents en curs o pagats
+    (`payments.attempts.clear_manual_payment`; `context`: `deciding`, l'intent «a revisar» que el
+    tresorer dona per pagat)."""
     if guard not in _MANUAL_PAYMENT_GUARDS:
         _MANUAL_PAYMENT_GUARDS.append(guard)
     return guard
@@ -297,7 +298,7 @@ def check_manual_payment(locked: Charge, by, **context) -> None:
     if locked.status != S.PENDING:
         raise ValidationError(_("Només es registra a mà el pagament d'un càrrec pendent."))
     for guard in _MANUAL_PAYMENT_GUARDS:
-        guard(locked, **context)
+        guard(locked, by=by, **context)
 
 
 def can_record_manual_payment(account, charge: Charge, *, permissions=None) -> bool:

@@ -30,11 +30,18 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.core.charges import MANUAL_PAYMENT, can_record_manual_payment, euros
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
+from apps.expenses.income import OTHER_INCOME
 from apps.members.roster import FEES
 
 from . import manual_corrections, providers, refunds, resend, reviews
 from .attempts import MAY_BE_CHARGED
-from .models import PaymentAttempt, ProviderEvent, ProviderEventDecision, ReviewClosure
+from .models import (
+    PaymentAttempt,
+    ProviderEvent,
+    ProviderEventDecision,
+    ReviewClosure,
+    ReviewCode,
+)
 
 VIEW = "payments.view"  # B6
 NAMES = "members.list"  # P4: qui pot veure el nom del pagador (P-247)
@@ -294,6 +301,10 @@ def review_close_view(request, attempt_id):
             return redirect("administration:payments_list")
     context = {"row": _row(attempt, has_perm(request.user, NAMES)), "form": form}
     context["can_pay"] = can_pay
+    # MAN-64: abans de «Fallit», tornar o apuntar els diners. Els de l'intent no són cap `Payment`:
+    # es tornen al proveïdor o s'apunten com un altre ingrés (MG4).
+    context["other_amount"] = attempt.review_code == ReviewCode.AMOUNT
+    context["can_add_income"] = has_perm(request.user, OTHER_INCOME, write=True)
     # P0-6b: el que ha notificat el proveïdor per a l'ordre, al costat del que s'esperava.
     notified = _notified(attempt)
     context["notified"] = notified

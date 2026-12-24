@@ -411,6 +411,29 @@ def proposed_charges(charge_ids) -> set[int]:
     )
 
 
+def may_have_arrived(charge) -> bool:
+    """P-1266 (A; decisió 133): si l'extracte porta una transferència d'aquest càrrec, o una que
+    podria ser-ho, que el tresorer encara no ha decidit. Compta una línia d'entrada oberta amb la
+    seva referència (proposada, d'un import diferent, repetida...), amb una conciliació seva desfeta
+    o, en cas de dubte, amb el mateix import i sense cap proposta. Una de conciliada o d'exclosa ja
+    és decidida. Qui la crida fa abans `refresh`, sense cap càrrec bloquejat."""
+    states = StatementLineState.objects
+    closed = states.exclude(status__in=OPEN)
+    proposed = states.filter(status=StatementLineState.Status.PROPOSED)
+    undone = Reconciliation.objects.filter(matched_charges=charge, undo__isnull=False)
+    lines = statement_lines().filter(amount_cents__gt=0)
+    lines = lines.exclude(pk__in=closed.values("statement_line"))
+    if lines.filter(pk__in=undone.values("statement_line")).exists():
+        return True
+    doubtful = lines.exclude(pk__in=proposed.values("statement_line"))
+    if doubtful.filter(amount_cents=charge.amount_cents).exists():
+        return True
+    own = set(TransferReference.objects.filter(charge=charge).values_list("reference", flat=True))
+    known = prefixes()
+    concepts = lines.values_list("concept", flat=True)
+    return any(own.intersection(references_in(concept, known)) for concept in concepts)
+
+
 def _flagged(charges):
     """Els càrrecs amb dues marques: `collecting`, un cobrament en curs que el pagaria per una
     altra banda (targeta o Bizum en curs o «a revisar», que potser ja s'ha cobrat, o una

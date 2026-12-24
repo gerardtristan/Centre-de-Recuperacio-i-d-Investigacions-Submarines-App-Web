@@ -47,6 +47,7 @@ from apps.core.charges import PAID_ORIGINS
 from apps.core.models import AuditEntry, Charge, Payment, validate_cents
 from apps.core.permissions import has_perm
 from apps.members import services as members
+from apps.payments import attempts
 
 from .balances import balance
 from .models import (
@@ -474,8 +475,18 @@ def manual_payment_accounts():
     return TreasuryAccount.objects.filter(active=True, kind__in=kinds).order_by("kind", "name")
 
 
+def record_manual_payment(charge: Charge, **details) -> Movement:
+    """P-12, amb l'extracte al dia si el pagador havia anunciat una transferència (P-1266 A): abans
+    de bloquejar el càrrec, com `attempts.uncollectable`. Els arguments, a sota."""
+    from . import reconciliation  # importa aquest mòdul
+
+    if attempts.waiting_transfers(charge).exists():
+        reconciliation.refresh()
+    return _record_manual_payment(charge, **details)
+
+
 @transaction.atomic
-def record_manual_payment(
+def _record_manual_payment(
     charge: Charge, *, account: TreasuryAccount, reason: str, by, paid_on=None, proof=None
 ) -> Movement:
     """P-12: tot o res, el càrrec pagat amb el pagament «manual» i el motiu
