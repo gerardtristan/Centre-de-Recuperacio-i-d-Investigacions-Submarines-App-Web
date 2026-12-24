@@ -14,6 +14,7 @@ from apps.grants import services
 from apps.grants.models import GrantApplication, GrantCall
 from apps.grants.tests.test_resolution import resolution
 from apps.grants.tests.test_transitions import SUBMISSION, prepared
+from apps.treasury import services as treasury
 
 from .conftest import login_admin, make_admin
 
@@ -75,4 +76,11 @@ def test_the_treasurer_records_a_requirement_and_the_grant_income(
     page.get_by_label("Departament", exact=True).select_option(label="Fons marí")
     page.get_by_role("button", name="Registra l'ingrés").click()
     expect(page.get_by_text("800,00 € · Fons marí")).to_be_visible()
+    # ENC-117 (MAN-71): un ingrés anul·lat es veu com a anul·lat.
+    first = granted.incomes.order_by("pk").first()
+    treasury.reverse(first.movement, reason="Import equivocat (inventat).", by=treasurer)
+    page.reload()
+    rows = page.get_by_role("listitem")
+    expect(rows.filter(has_text="1200,00 €")).to_contain_text("Anul·lat")
+    expect(rows.filter(has_text="Anul·lat")).to_have_count(1)
     review("fitxa-sollicitud-ingres")

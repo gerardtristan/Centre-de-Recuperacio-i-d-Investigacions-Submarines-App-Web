@@ -52,7 +52,19 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     expect(page.get_by_text(f"Despesa núm. {without.pk}: Sense factura")).to_be_visible()
     expect(page.get_by_text("de 800,00 € concedits (62,5 %)")).to_be_visible()  # L-M09A-03
     review("justificacio-paquet")
-    page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat").click()
+    # ENC-117 (MAN-68): una despesa del paquet ha canviat: no s'envia.
+    link = application.expense_links.get(expense=complete)
+    justification.unlink_expense(link, by=treasurer)
+    justification.link_expense(application, complete, 40000, by=treasurer)
+    send = page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat")
+    send.click()
+    expect(page.get_by_role("alert")).to_contain_text(
+        f"Despesa núm. {complete.pk} (l'import imputat ha canviat)."
+    )
+    review("justificacio-ha-canviat")
+    page.get_by_role("button", name="Genera el paquet").click()
+    expect(page.get_by_text("de 800,00 € concedits (50,0 %)")).to_be_visible()
+    send.first.click()  # el paquet nou és el primer
     expect(page.get_by_text("Versió 1 enviada.")).to_be_visible()
     review("justificacio-enviada")
     application.refresh_from_db()

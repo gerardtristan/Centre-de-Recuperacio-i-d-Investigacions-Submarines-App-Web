@@ -200,7 +200,7 @@
     <section class="targeta" aria-labelledby="titol-ingressos">
       <h2 id="titol-ingressos">{% translate "Ingressos de l'ajut" %}</h2>
       {% if incomes %}
-        <ul>{% for row in incomes %}<li>{{ row.item.movement.value_date|date:"d/m/Y" }}: <span class="import">{{ row.amount }}</span> · {{ row.item.department }}</li>{% endfor %}</ul>
+        <ul>{% for row in incomes %}<li>{{ row.item.movement.value_date|date:"d/m/Y" }}: <span class="import">{{ row.amount }}</span> · {{ row.item.department }}{% if row.item.movement.is_reversed %} <span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Anul·lat" %}</span>{% endif %}</li>{% endfor %}</ul>
       {% else %}
         <p class="text-2">{% translate "Encara no n'ha arribat cap." %}</p>
       {% endif %}
