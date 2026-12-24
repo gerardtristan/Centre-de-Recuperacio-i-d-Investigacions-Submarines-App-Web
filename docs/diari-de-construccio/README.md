@@ -1101,3 +1101,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-109](ENC-109.md) | Una activitat feta i oblidada d'un període anterior torna a sortir a la llista de control | 24/12/2026 08:48 | 93854807 | 2 unitàries noves | [A comprovar] |
 | [ENC-107](ENC-107.md) | Un ajut repartit entre dos departaments justifica les despeses de tots dos | 24/12/2026 09:01 | b6a6351c | 5 unitàries noves i 1 e2e ampliada | [A comprovar] |
 | [ENC-101](ENC-101.md) | Passats sis anys, el nom d'un tercer surt de l'extracte del banc i d'«Altres ingressos» (apagat) | 24/12/2026 09:41 | 04ff5de1 | 15 unitàries noves | [A comprovar] |
+| [ENC-101b](ENC-101b.md) | Els motius escrits a mà dels cobraments d'una persona esborrada desapareixen quan venç el termini legal (apagat) | 24/12/2026 10:27 | c08a6d6f | 11 unitàries noves | [A comprovar] |
