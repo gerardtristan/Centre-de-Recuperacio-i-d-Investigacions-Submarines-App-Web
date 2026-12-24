@@ -2,6 +2,7 @@
 previst, veu el marge previst i tanca una activitat feta, amb el marge congelat. I la factura de
 cancel·lació d'un centre, repartida a una sortida cancel·lada, que es tanca amb pèrdua (ENC-084).
 I el marge d'un període reobert, que es recalcula sense la comissió tardana del banc (ENC-089).
+I el càrrec d'un reforç que l'alumne no paga, que el tresorer anul·la per poder tancar (ENC-104).
 Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 import datetime
@@ -11,8 +12,18 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.activities.models import Activity
-from apps.activities.tests.helpers import START, an_outing
+from apps.activities import reinforcement, sessions
+from apps.activities.models import Activity, Session
+from apps.activities.tests.conftest import instructors_in_warn_mode  # noqa: F401 (fixture)
+from apps.activities.tests.helpers import (
+    START,
+    a_place,
+    an_entry,
+    an_open_course,
+    an_outing,
+    moment,
+)
+from apps.activities.tests.test_reinforcement import confirmed
 from apps.expenses.models import Expense, ExpenseCategory, Supplier
 from apps.expenses.services import record_expense
 from apps.expenses.tests.test_expenses import data, invoice
@@ -121,3 +132,38 @@ def test_the_margin_of_a_reopened_period_is_recomputed(page, live_server, transa
     expect(page.get_by_text("Recalculat el")).to_be_visible()
     review("marge-recalculat")
     assert MarginSnapshot.objects.filter(activity=activity).count() == 2
+
+
+def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
+    page, live_server, transactional_db, review
+):
+    """P-1256 (A; RN-M02-15): amb un motiu, des del marge; després, el curs es tanca."""
+    manager = make_admin("cursos.reforc", "courses_manager")
+    teacher = make_admin("instructor.reforc", "instructor")
+    treasurer = make_admin("tresorer.reforc", "treasurer")
+    activity = an_open_course(manager, an_entry(manager, reinforcement_price_cents=3000))
+    pool = {"kind": Session.Kind.POOL, "place": a_place(manager), "instructors": [teacher.person]}
+    sessions.add_session(activity, by=manager, is_practice=True, starts_at=moment(2027, 6, 14, 9),
+                         ends_at=moment(2027, 6, 14, 11), **pool)  # fmt: skip
+    asked = reinforcement.propose(confirmed(activity), by=teacher, classes=1,
+                                  reason="Més pràctica (inventat).")  # fmt: skip
+    extra = [{"starts_at": moment(2027, 6, 20, 18), "ends_at": moment(2027, 6, 20, 20), **pool}]
+    charge = reinforcement.confirm(asked, by=manager, sessions_data=extra).charge
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.DONE)
+
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[activity.pk])}")
+    expect(page.get_by_text("Hi ha 1 càrrec de reforç sense pagar.")).to_be_visible()
+    review("reforc-sense-pagar")
+    page.get_by_role("link", name=f"Anul·la'l… · càrrec {charge.pk}").click()
+    expect(page.get_by_role("heading", name="Revisa un càrrec")).to_be_visible()
+    page.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
+    expect(page.get_by_role("alert")).to_contain_text("Per anul·lar un càrrec cal un motiu.")
+    review("reforc-anulla")
+    page.get_by_label("Motiu per anul·lar-lo").fill("L'alumne no hi va anar (inventat)")
+    page.get_by_role("button", name="Anul·la el càrrec").click()
+    expect(page.get_by_role("status")).to_contain_text("Càrrec anul·lat.")
+    expect(page.get_by_role("heading", name="Reforços sense pagar")).to_have_count(0)
+    page.get_by_role("button", name="Tanca l'activitat").click()
+    expect(page.get_by_role("heading", name="Marge congelat")).to_be_visible()
+    review("reforc-curs-tancat")

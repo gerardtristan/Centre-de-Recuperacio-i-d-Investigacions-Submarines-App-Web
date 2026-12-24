@@ -94,10 +94,16 @@ def issue_waiting_receipt(ended: PaymentAttempt) -> None:
 
 def on_cancellation_saved(sender, instance: PaymentCancellation, created: bool, **kwargs) -> None:
     """Una transferència (045) o un pagament a mà (P-12) anul·lats: l'intent pagat passa a
-    «cancel·lat» i el rebut queda anul·lat amb una nota."""
+    «cancel·lat», el rebut queda anul·lat amb una nota i, si és d'una inscripció o d'una llicència,
+    en rep l'avís qui les porta (P-1087 A i P-1242 A; de les quotes, l'envia qui ho desfà)."""
+    from apps.activities.notifications import notify_payment_reverted as tell_enrolments
+    from apps.licences.events import notify_payment_reverted as tell_licences
+
     payment = instance.payment
     if not created or payment.method not in RECEIPT_ON_SAVE:
         return
+    tell_enrolments(payment.charge)
+    tell_licences(payment.charge)
     paid = PaymentAttempt.objects.filter(
         charge=payment.charge, method=payment.method, status=S.PAID
     )

@@ -32,6 +32,7 @@ MAY_BE_CHARGED = (*IN_FLIGHT, _S.TO_REVIEW)
 IN_PROGRESS = gettext_lazy("Té un pagament en curs o en una altra remesa")
 UNDER_REVIEW = gettext_lazy("Té un pagament per revisar")
 TRANSFER_PROPOSED = gettext_lazy("Té una transferència per confirmar")
+NO_LONGER_DUE = gettext_lazy("Ja no s'ha de pagar: allò que pagava s'ha cancel·lat")
 MANUAL_IN_FLIGHT = gettext_lazy(
     "Aquest càrrec té un pagament en curs o per revisar (targeta, Bizum, transferència o "
     "domiciliació): no es pot registrar a mà fins que es resolgui, per no cobrar-lo dues vegades."
@@ -102,12 +103,13 @@ def uncollectable(charge_ids) -> dict:
     transferència que l'extracte proposa i ningú no ha confirmat. La regla única de la remesa, la
     targeta guardada i el seu avís previ. Llegeix les propostes desades: qui la crida les posa al
     dia abans de bloquejar cap càrrec (`reconciliation.refresh`). Des de la pantalla, un «a
-    revisar» també atura el soci (`checkout`, P-1249)."""
+    revisar» també atura el soci (`checkout`, P-1249). Ni els que ja no s'han de pagar (P-1258)."""
     from apps.treasury import reconciliation  # la 04 importa el 05b
 
     found = PaymentAttempt.objects.filter(charge__in=charge_ids, status__in=MAY_BE_CHARGED)
     states = list(found.values_list("charge_id", "status"))
     return {
+        **dict.fromkeys(charges.unpayable(charge_ids), NO_LONGER_DUE),
         **{charge: IN_PROGRESS for charge, status in states if status in IN_FLIGHT},
         **{charge: UNDER_REVIEW for charge, status in states if status == _S.TO_REVIEW},
         **dict.fromkeys(reconciliation.proposed_charges(charge_ids), TRANSFER_PROPOSED),

@@ -349,6 +349,24 @@ def record_manual_payment(charge: Charge, *, reason: str, by, paid_on=None, proo
     return payment
 
 
+_UNPAYABLE_CHECKS = []
+
+
+def register_unpayable_check(check):
+    """P-1258 (A; decisió 132): **l'únic lloc** on un mòdul declara que un càrrec encara «pendent»
+    ja no s'ha de pagar, perquè el que pagava s'ha cancel·lat. `check(charge_ids)` rep els
+    identificadors (una llista o una consulta) i torna els que ja no es paguen."""
+    if check not in _UNPAYABLE_CHECKS:
+        _UNPAYABLE_CHECKS.append(check)
+    return check
+
+
+def unpayable(charge_ids) -> set[int]:
+    """Dels càrrecs `charge_ids`, els que ja no pot pagar ningú: ni el soci, ni el convidat, ni cap
+    cobrament automàtic. El tresorer encara hi pot casar una transferència o anul·lar-los."""
+    return {pk for check in _UNPAYABLE_CHECKS for pk in check(charge_ids)}
+
+
 class CancelNotAllowed(ValidationError):
     """El càrrec no es pot anul·lar ara: una guarda registrada no ho deixa (RN-M05b-22) o s'acaba
     de pagar (ENC-092)."""

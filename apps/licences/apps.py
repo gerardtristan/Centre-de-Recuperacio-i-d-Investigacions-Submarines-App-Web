@@ -6,11 +6,12 @@ class LicencesConfig(AppConfig):
     verbose_name = "Llicències"
 
     def ready(self):
-        from apps.core import events
+        from apps.core import charges, events
 
         from . import services
 
         events.subscribe(events.CHARGE_PAID, services.on_charge_paid)
+        charges.register_unpayable_check(services.unpayable)  # P-1258
 
         # RN-M06-17 (054): la font de lectura per a la comprovació diària del 01.
         from apps.members.licence_copy import register_licence_source

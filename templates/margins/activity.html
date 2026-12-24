@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static gastos %}
-{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07) i, si el període s'ha reobert, els moviments tardans i «Recalcula el marge» (ENC-089; RN-M09-24). Cap dada personal: només imports i categories. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
+{# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07) i, si el període s'ha reobert, els moviments tardans i «Recalcula el marge» (ENC-089; RN-M09-24). Cap dada personal, només imports i categories, tret del reforç sense pagar (P-1256): només surt amb B5, i el nom de l'alumne, amb P4. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
 {% block title %}{% translate "Marge de l'activitat" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/gastos.css' %}">{% endblock %}
 {% block content %}
@@ -82,6 +82,21 @@
       </form>
     {% endif %}
   </section>
+
+  {% if unpaid %}
+    <section class="targeta" aria-labelledby="titol-reforcos">
+      <h2 id="titol-reforcos">{% translate "Reforços sense pagar" %}</h2>
+      <table class="taula">
+        <caption>{% translate "Si un alumne no paga el seu reforç, en pots anul·lar el càrrec amb un motiu." %}</caption>
+        <thead><tr><th scope="col">{% translate "Càrrec" %}</th>{% if names %}<th scope="col">{% translate "Alumne" %}</th>{% endif %}<th scope="col" class="cel-import">{% translate "Import" %}</th><th scope="col">{% translate "Acció" %}</th></tr></thead>
+        <tbody>
+          {% for row in unpaid %}
+            <tr><th scope="row" class="cel-nom">{{ row.charge.concept }}</th>{% if names %}<td data-etiqueta="{% translate 'Alumne' %}" class="cel-valor">{{ row.charge.person }}</td>{% endif %}<td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td><td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_refund_decision' 'reforc' row.charge.pk %}">{% translate "Anul·la'l…" %}<span class="visualment-amagat"> · {% blocktranslate with number=row.charge.pk %}càrrec {{ number }}{% endblocktranslate %}</span></a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
 
   {% if can_close %}
     <section class="targeta" aria-labelledby="titol-tancar">

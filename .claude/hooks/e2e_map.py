@@ -517,6 +517,7 @@ MAP = {
         "apps/margins/admin_urls.py",
         "templates/margins/*",
         "apps/margins/closing.py",  # ENC-084: tancar una cancel·lada
+        "templates/payments/refund_decision.html",  # ENC-104: anul·lar un reforç
         "apps/expenses/allocation_views.py",
     ),
     "test_convocatories_ajuts.py": (
@@ -843,6 +844,13 @@ MAP = {
         "apps/payments/resend_views.py",
         "templates/payments/resend.html",
         "templates/payments/payments.html",
+    ),
+    "test_carrec_desfet_enc103.py": (
+        "apps/activities/charges.py",
+        "apps/payments/checkout.py",
+        "apps/payments/refund_views.py",
+        "templates/payments/refund*.html",
+        "templates/payments/_status.html",
     ),
     "test_devolucions_descarta_dx340.py": (
         "apps/payments/refund_views.py",

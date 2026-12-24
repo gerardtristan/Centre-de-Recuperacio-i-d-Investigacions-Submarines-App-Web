@@ -183,6 +183,7 @@ ACTION_LABELS = {
     "payments.order_created": _("Pagament començat al proveïdor"),
     "payments.receipt_cancelled": _("Rebut anul·lat"),
     "payments.refund_discarded": _("Devolució descartada"),
+    "payments.refund_proposed_again": _("Devolució proposada un altre cop"),
     "payments.refunded": _("Devolució feta"),
     "payments.remittance.cancelled": _("Remesa anul·lada"),
     "payments.remittance.created": _("Remesa creada"),

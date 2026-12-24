@@ -109,10 +109,13 @@ def payment_status(charge: Charge) -> PaymentStatus:
     status = last.status if last else None
     if review := _under_review(tries):
         return PaymentStatus(CARD_REVIEW, review)
-    if status == S.IN_PROGRESS and _timed_out(last):
+    closed = bool(charges.unpayable([stored.pk]))  # P-1258: només s'espera el que ja és en curs
+    if status == S.IN_PROGRESS and _timed_out(last) and not closed:
         return PaymentStatus(TIMED_OUT, last)
-    if status in (S.IN_PROGRESS, S.SENT_TO_BANK):
+    if status in (S.IN_PROGRESS, S.SENT_TO_BANK) and not (closed and last.method == TRANSFER):
         return PaymentStatus(IN_PROGRESS, last)
+    if closed:
+        return PaymentStatus(CLOSED, last)
     if status in (S.FAILED, S.EXPIRED):
         return PaymentStatus(FAILED, last)
     return PaymentStatus(PENDING, last)
@@ -316,6 +319,8 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
         by, payer = _payer(actor)
         if _under_review(stored.attempts.all()):
             raise attempts.PaymentUnderReview  # «No tornis a pagar: ho revisem»
+        if charges.unpayable([stored.pk]):  # P-1258: allò que pagava s'ha cancel·lat
+            raise attempts.ChargeNotPayable
         if method == TRANSFER:
             return _start_transfer(stored, by, payer)
         provider = get_provider()
