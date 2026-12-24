@@ -10,7 +10,7 @@
   {% block cos %}
   {% if choices %}
     <dl class="dades-soci">
-      <div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept }} · <span class="import">{{ amount }}</span></dd></div>
+      <div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept|default:"—" }} · <span class="import">{{ amount }}</span></dd></div>
     </dl>
     <form class="formulari" method="get" action="{% url 'administration:treasury_confirm_settlement_line' line.pk %}"{% if panell %} hx-get="{% url 'administration:treasury_confirm_settlement_line' line.pk %}" hx-target="#panell-linia-cos"{% endif %}>
       <h2 id="tria-liquidacio">{% translate "Més d'una liquidació té aquest import. Quina és?" %}</h2>
@@ -26,7 +26,7 @@
     </form>
   {% else %}
   <dl class="dades-soci">
-    <div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept }} · <span class="import">{{ amount }}</span></dd></div>
+    <div><dt>{% translate "Línia del banc" %}</dt><dd><time datetime="{{ line.value_date|date:'Y-m-d' }}">{{ line.value_date|date:"d/m/Y" }}</time> · {{ line.concept|default:"—" }} · <span class="import">{{ amount }}</span></dd></div>
     <div><dt>{% translate "Abonament" %}</dt><dd>{{ settlement.settled_on|date:"d/m/Y" }} {{ settlement.provider_name }} · <span class="codi">{{ settlement.external_id }}</span></dd></div>
     <div><dt>{% translate "Cobraments" %}</dt><dd>{{ items }}</dd></div>
     <div><dt>{% translate "Brut" %}</dt><dd><span class="import">{{ gross }}</span></dd></div>

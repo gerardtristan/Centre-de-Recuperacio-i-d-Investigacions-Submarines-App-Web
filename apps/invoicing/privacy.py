@@ -11,7 +11,8 @@ M09-12; L-M09-07; decisions 028 i 058, punt 7). Es registra a la base comuna des
   (`locked_data.open_file`; P-1045 B, decisió 128). Passat el termini legal,
   `locked_data.destroy_expired_files` el destrueix, si l'interruptor és encès (P-1074); la fila no
   canvia mai (RN-M09-31). Les entrades del registre de les factures no
-  porten dades personals i no se substitueixen, com les dels càrrecs.
+  porten dades personals i no se substitueixen, com les dels càrrecs; només el motiu, passat el
+  termini legal (`economic_reasons`; P-1234 C, decisió 132).
 - **No s'esborra** mentre té una factura demanada o fallida (`blockers`; P-1046 A, decisió 128): si
   s'emetés després, sortiria a nom de la referència. Una de tancada com a «no s'emetrà» ja no
   l'atura (`services.abandon`; P-1086 A, decisió 130).
@@ -95,3 +96,8 @@ def audit_targets(person) -> dict:
 
 def anonymise(person, *, by, request=None) -> None:
     """Res a fer a la fila: vegeu el docstring del mòdul (`invoicing.block`)."""
+
+
+def economic_reasons(person) -> list[tuple]:
+    """Els motius de tancar o de rectificar una factura només són al registre d'activitat."""
+    return [(_invoices(person), "")]

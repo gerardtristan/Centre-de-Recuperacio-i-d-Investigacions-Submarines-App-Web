@@ -29,6 +29,7 @@ class InvoicingConfig(AppConfig):
                 export=privacy.export_personal_data,
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
+                economic_reasons=privacy.economic_reasons,
                 describe=privacy.describe,
                 blockers=privacy.blockers,
             ),

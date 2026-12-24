@@ -30,6 +30,9 @@ venç el mateix termini, `destroy_expired_files` el destrueix i la factura es qu
 els imports i les dates. Només amb `EXPIRED_INVOICE_PDFS_DESTROY_ENABLED` encès: apagat, el PDF
 continua desat i ja no l'obre ningú.
 
+**Els motius escrits a mà dels registres econòmics (ENC-101; P-1234 C)** es queden mentre dura el
+termini i després passen a ser la referència: `privacy.destroy_expired_reasons`.
+
 Base del termini (decisió 115, definitiva; el club no té gestoria): 6 anys de conservació de la
 documentació comptable (Codi de comerç, article 30), que cobreix els 4 anys de prescripció
 tributària (Llei general tributària, article 66), i el bloqueig «només pel termini de prescripció»
@@ -196,6 +199,12 @@ def _limit(last_record: datetime.date) -> datetime.date:
     return datetime.date(last_record.year + retention_years(), 12, 31)
 
 
+def is_expired(person_id, today) -> bool:
+    """Si a la persona ja no li queda termini; sense cap registre econòmic, no n'hi ha."""
+    last = _last_record(person_id)
+    return last is not None and today > _limit(last)
+
+
 def expires_on(locked: LockedIdentity) -> datetime.date:
     """Últim dia que es conserven: el 31/12 de l'any de l'últim registre més el termini."""
     return _limit(last_record_date(locked))
@@ -263,8 +272,7 @@ def destroy_expired_files(today=None) -> int:
     destroyed = 0
     for file in expired.order_by("pk"):
         try:
-            last = _last_record(file.owner_id)
-            if last is None or today <= _limit(last):
+            if not is_expired(file.owner_id, today):
                 continue
             with transaction.atomic():
                 files.destroy(file, actor=audit.system(DESTROY_ORIGIN))

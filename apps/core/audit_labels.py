@@ -64,6 +64,9 @@ ACTION_LABELS = {
     "persons.updated": _("Dades de la persona canviades"),
     "gdpr.export_notes_reviewed": _("Notes de la còpia de dades revisades"),
     "locked_data.destroyed": _("Dades bloquejades destruïdes"),
+    "locked_data.reasons_destroyed": _(
+        "Motius dels registres econòmics substituïts per la referència"
+    ),
     "locked_data.locked": _("Dades d'una persona bloquejades"),
     "locked_data.viewed": _("Dades bloquejades consultades"),
     "legal_texts.published": _("Text legal publicat"),
@@ -231,6 +234,9 @@ ACTION_LABELS = {
     "treasury.transfer_recorded": _("Traspàs entre comptes registrat"),
     "treasury.transfer_reference_created": _("Referència de transferència creada"),
     "treasury.transit_account_created": _("Compte de trànsit creat"),
+    "core.bank_statement.concepts_destroyed": _(
+        "Conceptes d'un extracte del banc buidats passat el termini legal"
+    ),
     "core.bank_statement.confirmed": _("Extracte del banc confirmat"),
     "core.bank_statement.preview": _("Extracte del banc: vista prèvia"),
     "core.bank_statement.undone": _("Extracte del banc desfet"),
@@ -402,6 +408,7 @@ ACTION_LABELS = {
     "expenses.masked_copy_attached": _("Còpia emmascarada d'un document adjuntada"),
     "expenses.masking_not_needed": _("Document que no cal emmascarar"),
     "expenses.other_income_recorded": _("Altre ingrés registrat"),
+    "expenses.payer_destroyed": _("Pagador d'un altre ingrés substituït per una referència"),
     "expenses.supplier_changed": _("Proveïdor canviat"),
     "expenses.supplier_created": _("Proveïdor creat"),
     "expenses.supplier_identity_destroyed": _(

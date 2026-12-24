@@ -1,13 +1,14 @@
 """El nom i el NIF d'un proveïdor que és una persona, i els seus documents, passat el termini legal
 (ENC-052; P-1075 A, decisió 130; ENC-064; P-1210, P-1211 i P-1232, decisió 131; RN-M09-31,
-CA-M09-38, T-M09-29).
+CA-M09-38, T-M09-29). També el pagador d'«Altres ingressos» (ENC-101; P-1235 A, decisió 132).
 
 El termini és el dels altres registres econòmics (`core.locked_data_retention_years`, 6 anys) i
 compta com allà: des del 31/12 de l'any de l'última despesa. Després, el nom i el NIF passen a ser
 una referència («PROV-0007»), també al registre d'activitat, i el proveïdor queda inactiu. Els
 documents de les seves despeses es destrueixen (`destroy_documents`). Els imports, les dates i els
 números no canvien. Els clients d'una factura feta a mà: `apps/invoicing/retention.py`; els
-paquets de justificació: `apps/grants/retention.py`.
+paquets de justificació: `apps/grants/retention.py`; el concepte de l'extracte del banc:
+`apps/treasury/retention.py`.
 
 Que és una persona se sap pel format del document (`is_person`). Si no n'hi ha o no s'entén, no es
 toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha. S'espera si té una
@@ -35,10 +36,11 @@ from apps.members.forms import parse_document
 
 from . import documents
 from .catalogues import CATALOGUES
-from .models import Expense, Supplier
+from .models import Expense, OtherIncome, Supplier
 from .services import PAY
 
 DESTROYED = "expenses.supplier_identity_destroyed"
+PAYER_DESTROYED = "expenses.payer_destroyed"
 ACTOR = audit.system("expenses.destroy_expired_identities")
 _ENTITY = re.compile(r"^[A-HJNP-SUVW]\d{7}[0-9A-J]$")  # CIF d'una entitat
 # NIF d'una persona sense DNI ni NIE: porta la lletra de control d'un DNI amb un zero al davant.
@@ -144,6 +146,40 @@ def destroy_expired(today=None) -> int:
         ) % {"count": unrecognised}
         view = "administration:expense_catalogues"
         locked_data.notify_kept(PAY, text, view=view, perm=CATALOGUES)
+    return destroyed
+
+
+# --- El pagador d'«Altres ingressos» (P-1235 A, decisió 132) ---------------------------------
+
+
+def destroy_payers(today=None) -> int:
+    """El pagador passa a ser una referència («PAG-0007»); torna quants. Tots, també el d'una
+    entitat: és un text lliure i no se sap si és una persona. El termini compta des de l'últim dels
+    seus moviments: l'ingrés i, si es va anul·lar, el contramoviment. Un que falla no atura els
+    altres. Idempotent."""
+    if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    for income in OtherIncome.objects.select_related("movement__reversal").order_by("pk"):
+        if income.payer == income.reference:
+            continue
+        movement = income.movement
+        dates = [movement.value_date, timezone.localdate(movement.recorded_at)]
+        if movement.is_reversed:
+            dates.append(timezone.localdate(movement.reversal.recorded_at))
+        limit = limit_after(max(dates))
+        if today <= limit:
+            continue
+        try:
+            with transaction.atomic():
+                income.payer = income.reference
+                income.save(update_fields=["payer"])
+                details = audit_details(income.reference, limit)
+                audit.record(PAYER_DESTROYED, actor=ACTOR, target=income, details=details)
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció del pagador de l'ingrés %s", income.pk)
     return destroyed
 
 

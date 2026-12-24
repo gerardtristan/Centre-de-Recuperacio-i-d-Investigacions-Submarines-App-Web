@@ -1102,3 +1102,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-107](ENC-107.md) | Un ajut repartit entre dos departaments justifica les despeses de tots dos | 24/12/2026 09:01 | b6a6351c | 5 unitàries noves i 1 e2e ampliada | [A comprovar] |
 | [ENC-108](ENC-108.md) | «Dona'l per acabat» i «Torna'l a obrir» als projectes de medi ambient del catàleg (P-1248 A, M02-6) | 24/12/2026 08:58 | 05a7fc3e | 7 unitàries noves i 1 e2e ampliada | [A comprovar] |
 | [ENC-105](ENC-105.md) | El lloguer segueix els dies, cancel·lar una sessió allibera el seu material i una peça lliurada és «En ús» fins que torna (P-1254 A, P-1255 A i P-1257 A; RN-M03-02, 06 i 20) | 24/12/2026 09:26 | f82773d1 | 14 unitàries noves i 1 e2e ampliada | [A comprovar] |
+| [ENC-101](ENC-101.md) | Passats sis anys, el nom d'un tercer surt de l'extracte del banc i d'«Altres ingressos» (apagat) | 24/12/2026 09:41 | 04ff5de1 | 15 unitàries noves | [A comprovar] |
+| [ENC-101b](ENC-101b.md) | Els motius escrits a mà dels cobraments d'una persona esborrada desapareixen quan venç el termini legal (apagat) | 24/12/2026 10:27 | c08a6d6f | 11 unitàries noves | [A comprovar] |

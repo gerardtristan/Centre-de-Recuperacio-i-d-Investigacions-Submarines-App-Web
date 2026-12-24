@@ -276,6 +276,7 @@ class OtherIncome(models.Model):
 
     kind = models.CharField(_("tipus"), max_length=11, choices=Kind.choices)
     # Organisme o empresa. Donatius de persones: només anònims fins a la gestoria (S-M09-03).
+    # Passat el termini legal, la referència (`retention.destroy_payers`).
     payer = models.CharField(_("pagador"), max_length=140)
     amount_cents = models.PositiveBigIntegerField(_("import (cèntims)"))
     department = models.ForeignKey(
@@ -358,6 +359,11 @@ class OtherIncome(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()} ({self.amount_cents} c)"
+
+    @property
+    def reference(self) -> str:
+        """El que queda del pagador passat el termini legal (`retention.destroy_payers`)."""
+        return f"PAG-{self.pk:04d}"
 
 
 class VolunteerHours(models.Model):
