@@ -122,6 +122,12 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-110](#enc-110) | PILOT | Important | Amb dues peticions de reforç, l'alumne només deu la que ja ha començat | — (P-1253 = A) | fet a la #1118 |
 | [ENC-111](#enc-111) | PILOT | Millora | Errors petits de la revisió del lot W | — (P-1257 = A, P-1247 = A i P-1248 = A) | fet a la #1118 |
 | [ENC-112](#enc-112) | PILOT | Important | Errors de la revisió del lot X: tancar un pagament «a revisar» | — (P-1249 = A) | fet a la #1119 i #1121 |
+| [ENC-113](#enc-113) | PILOT | Important | Passat el termini legal, el motiu d'excloure una línia de l'extracte, el comprovant d'un pagament a mà i el document d'un «Altre ingrés» (apagat) | — (P-1263 = A, P-1264 = A) | en curs |
+| [ENC-114](#enc-114) | PILOT | Important | Editar una sortida amb el tipus desactivat, una proposta de devolució que no tocava i el menú en anul·lar un reforç | — (MAN-66, MAN-69 i MAN-74) | en curs |
+| [ENC-115](#enc-115) | PILOT | Important | «Paga ara» no surt en un càrrec que té un pagament per revisar | — (MAN-65) | en curs |
+| [ENC-116](#enc-116) | PILOT | Important | Treure una assignació de material, i el material propi lliurat segueix les dates | — (MAN-67 i MAN-72) | en curs |
+| [ENC-117](#enc-117) | PILOT | Important | Un paquet de justificació es torna a comprovar en enviar-lo, i un ingrés d'ajut anul·lat es veu anul·lat | — (MAN-68 i MAN-71) | en curs |
+| [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -1020,3 +1026,51 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 05a i 05b (`reviews.py`, `attempts.py`, `checkout.py`), 02 (`deadlines.py`, `notifications.py`), la pàgina d'inici i el pla (RN-M02-08 i RN-M02-37).
 - **Criteris d'acceptació:** (1) tancar com a «Pagat» descarta la transferència que esperava i registra un sol pagament; (2) tancar com a «Fallit» avisa qui paga i li torna el termini sencer; (3) un suplement a revisar no es demana de pagar.
 - **Regla o pregunta:** P-1249 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-113"></a>
+## ENC-113 · per a PILOT · important
+
+- **Què cal fer:** les destruccions ja buidaven el concepte de l'extracte i els documents amb el nom d'un tercer, però deixaven aquests tres, que també poden portar un nom.
+- **On:** 04 (`treasury/retention.py`), 05b i 09 (`expenses/retention.py`).
+- **Criteris d'acceptació:** (1) amb l'interruptor apagat no es toca res; (2) amb l'interruptor encès, passat el termini, el motiu es buida a la línia i al registre d'activitat, i els dos documents es destrueixen; (3) l'import, la data i el número es queden; (4) abans del termini no es toca res.
+- **Regla o pregunta:** P-1263 = A, P-1264 = A ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-114"></a>
+## ENC-114 · per a PILOT · important
+
+- **Què cal fer:** (a) una sortida amb un tipus o subtipus desactivat no es podia desar; (b) qui es donava de baixa devent un reforç, amb un altre «a revisar», i després el pagava, rebia una proposta de devolució; (c) la pàgina per anul·lar un reforç marcava «Devolucions» al menú.
+- **On:** 02 (`activities/services.py`, `cancellation.py`) i el menú (`accounts/navigation.py`).
+- **Criteris d'acceptació:** (1) la sortida conserva el tipus que ja tenia, i no se'n pot triar cap altre de desactivat; (2) no es proposa tornar un reforç que l'alumne devia, i sí els altres; (3) el menú marca «Cursos i sortides» quan s'hi arriba des del marge.
+- **Regla o pregunta:** MAN-66, MAN-69 i MAN-74 ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-115"></a>
+## ENC-115 · per a PILOT · important
+
+- **Què cal fer:** el botó sortia a vuit llocs i portava a una pantalla que diu que no es torni a pagar. I el text deia sempre que faltava la confirmació del banc, encara que el motiu fos un altre.
+- **On:** 01, 02, 05b i 06 (les plantilles amb el botó i `payments/_status.html`).
+- **Criteris d'acceptació:** (1) el botó no surt en cap dels vuit llocs mentre es revisa, i hi surt «No tornis a pagar»; (2) torna a sortir quan la revisió es tanca com a no cobrada; (3) el text val per a qualsevol motiu.
+- **Regla o pregunta:** MAN-65 ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-116"></a>
+## ENC-116 · per a PILOT · important
+
+- **Què cal fer:** (a) cap pantalla deixava treure una assignació equivocada; (b) el material propi ja lliurat conservava els dies vells quan l'activitat canviava de dates.
+- **On:** 03 (`handover.py`, `assignments.py` i «Material dels participants»).
+- **Criteris d'acceptació:** (1) «Treu-la» demana un motiu i deixa registre, amb els permisos de sempre; (2) no es pot treure una peça ja lliurada; (3) canvien només els dies. Assignar per sessions espera la P-1268.
+- **Regla o pregunta:** MAN-67 i MAN-72 ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-117"></a>
+## ENC-117 · per a PILOT · important
+
+- **Què cal fer:** (a) un paquet ja generat es podia enviar amb una despesa que després se n'havia exclòs; (b) un ingrés d'ajut anul·lat es veia igual que un de viu.
+- **On:** 09 (`apps/grants/`).
+- **Criteris d'acceptació:** (1) si les despeses han canviat, no es pot enviar i es demana que es generi de nou; (2) un paquet que no ha canviat s'envia com sempre; (3) l'ingrés anul·lat porta l'etiqueta i no suma.
+- **Regla o pregunta:** MAN-68 i MAN-71 ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-118"></a>
+## ENC-118 · per a PILOT · important
+
+- **Què cal fer:** (a) si s'havia cobrat un import diferent, ningú no avisava qui paga i el càrrec es podia tornar a pagar; (b) un pagament en efectiu no es podia registrar fins que la transferència anunciada caducava; (c) una quota, una llicència o un reforç no rebien cap correu quan la revisió deia que no s'havia cobrat.
+- **On:** 05b (`reviews.py`, `attempts.py`, `checkout.py`, `email_texts.py`).
+- **Criteris d'acceptació:** (1) la pantalla diu al tresorer que apunti o torni els diners abans de tancar com a «Fallit», i qui paga llegeix el missatge de la decisió 133; (2) el pagament a mà deixa abandonada la transferència anunciada, i es rebutja si l'extracte en porta cap línia; (3) el correu és nou i editable, i ningú no en rep dos.
+- **Regla o pregunta:** MAN-64, P-1266 = A, P-1267 = A ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
