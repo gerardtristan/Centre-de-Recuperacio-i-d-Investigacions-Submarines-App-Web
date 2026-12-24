@@ -9,20 +9,23 @@ import pytest
 from django.utils import timezone
 
 from apps.activities import cancellation, reinforcement
+from apps.activities.charges import on_charge_paid
 from apps.activities.models import Enrolment, RefundProposal
-from apps.core.models import Charge
+from apps.core import events
+from apps.core.models import Charge, Event
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.payments import reviews
 from apps.payments.tests.test_processing import run_queue
 from apps.payments.tests.test_under_review_enc102 import review
+from apps.treasury import reconciliation
 
 from .test_cancellation import fresh, provider  # noqa: F401 (provider: autouse)
-from .test_carrec_desfet_enc103 import match, treasurer  # noqa: F401 (fixture)
+from .test_carrec_desfet_enc103 import WHY, match, treasurer  # noqa: F401 (fixture)
 from .test_reforc_cancellat_enc097 import extra, leave, pay, proposed  # noqa: F401 (fixture)
 from .test_reinforcement import classes, course, propose  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
-C = Charge.Status
+C, P = Charge.Status, RefundProposal.Status
 
 
 @pytest.fixture
@@ -90,7 +93,7 @@ def test_paid_before_leaving_is_proposed_once(course, started, other, make_admin
     proposal = RefundProposal.objects.get(charge=started)
     cancellation.decide_refund(proposal, approve=False, note="Ho deixa al club.", by=treasurer)
     close(other, "failed", treasurer)
-    assert fresh(proposal)[0].status == RefundProposal.Status.REJECTED
+    assert fresh(proposal)[0].status == P.REJECTED
 
 
 def test_being_paid_when_leaving_is_proposed(course, started, other, make_admin, treasurer):
@@ -122,3 +125,30 @@ def test_if_the_club_cancels_the_course_later_what_was_paid_is_proposed(
     cancellation.cancel_activity(course.activity, by=course.manager, reason="Vent (inventat).")
     match(started, treasurer)
     assert proposed()[started.pk] == 3000
+
+
+@pytest.mark.parametrize("waiting", [True, False], ids=["amb-un-altre-a-revisar", "sol"])
+def test_paid_before_leaving_and_matched_again_is_proposed_again(
+    course, started, make_admin, treasurer, request, waiting
+):
+    """P-1258 (A): era pagat amb la línia equivocada. El tresorer desfà la conciliació, descarta la
+    proposta i hi casa la bona: la proposta torna a sortir. Si la descarta amb la bona, ja no."""
+    other = request.getfixturevalue("other") if waiting else None
+    wrong = match(started, treasurer)
+    leave(course, timezone.now(), make_admin)
+    proposal = RefundProposal.objects.get(charge=started)
+    reconciliation.undo(wrong, reason=WHY, by=treasurer)
+    cancellation.decide_refund(proposal, approve=False, note="Desfet.", by=treasurer)
+    cancellation.retry_pending_voids()
+    assert (fresh(started)[0].status, fresh(proposal)[0].status) == (C.PENDING, P.REJECTED)
+
+    match(started, treasurer)
+    (proposal,) = fresh(proposal)
+    assert (proposal.status, proposal.amount_cents) == (P.PROPOSED, 3000)
+
+    cancellation.decide_refund(proposal, approve=False, note="Ho deixa al club.", by=treasurer)
+    for event in Event.objects.filter(name=events.CHARGE_PAID, payload__charge=started.pk):
+        on_charge_paid(event)
+    if other:
+        close(other, "failed", treasurer)
+    assert fresh(proposal)[0].status == P.REJECTED
