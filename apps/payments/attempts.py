@@ -123,6 +123,21 @@ def others_may_collect(attempt: PaymentAttempt) -> bool:
     return others.exclude(pk=attempt.pk).exists()
 
 
+def waiting_transfers(charge: Charge):
+    """Les transferències anunciades que l'extracte encara no ha portat."""
+    method = PaymentAttempt.Method.TRANSFER
+    return PaymentAttempt.objects.filter(charge=charge, status=_S.IN_PROGRESS, method=method)
+
+
+def abandon_waiting_transfer(charge: Charge, by) -> None:
+    """P-136 (opció per defecte): una transferència que s'espera no té cap ordre al proveïdor, i
+    la plataforma la pot deixar sola: triar targeta o Bizum la marca «abandonada» (RN-M05b-04), i
+    donar per pagat un intent «a revisar», també. Si la transferència arriba igualment, la
+    conciliació la veu d'un càrrec ja pagat i la deixa a revisar per tornar-la (LT6)."""
+    for attempt in waiting_transfers(charge):
+        transition(attempt, _S.ABANDONED, by=by, reason="Pagat amb un altre mètode")
+
+
 @transaction.atomic
 def ensure_manual_payment_allowed(charge: Charge, *, deciding=None) -> None:
     """Guarda del pagament a mà (P-12), que la 00 crida abans de crear-lo

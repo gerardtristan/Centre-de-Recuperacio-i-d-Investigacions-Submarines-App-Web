@@ -183,16 +183,6 @@ def transfer_iban() -> str:
     return "".join(settings.CLUB_IBAN_TRANSFERENCIES.split()).upper()
 
 
-def _abandon_waiting_transfer(charge: Charge, actor) -> None:
-    """P-136 (opció per defecte): una transferència que s'espera no té cap ordre al proveïdor, i
-    la plataforma la pot deixar sola: triar targeta o Bizum la marca «abandonada» (RN-M05b-04).
-    Si la transferència arriba igualment, la conciliació la veu d'un càrrec ja pagat i la deixa
-    a revisar per tornar-la (LT6)."""
-    waiting = PaymentAttempt.objects.filter(charge=charge, status=S.IN_PROGRESS, method=TRANSFER)
-    for attempt in waiting:
-        attempts.transition(attempt, S.ABANDONED, by=actor, reason="Pagat amb un altre mètode")
-
-
 def _start_transfer(charge: Charge, actor, payer: dict) -> PaymentStart:
     """P-M05b-C, passos 1 i 2: l'intent queda «en curs» esperant l'extracte; no hi ha
     notificació. La referència és la del càrrec, que no canvia (RN-T20)."""
@@ -327,7 +317,7 @@ def start_payment(charge: Charge, method: str, actor) -> PaymentStart:
         capabilities = enabled_capabilities()  # P-131: també el que el club té actiu
         if not getattr(capabilities, method, False):
             raise attempts.MethodNotAllowed(method)
-        _abandon_waiting_transfer(stored, by)
+        attempts.abandon_waiting_transfer(stored, by)
         resumed = _open_card(stored, provider, capabilities) if method == CARD else None
         if resumed is None:
             if _in_progress(stored):

@@ -197,9 +197,10 @@ def on_confirmed(sender, enrolment, **kwargs) -> None:
     _once(enrolment, ReminderSent.Kind.CONFIRMED, CONFIRMED, context)
 
 
-def notify_payment(enrolment) -> bool:
+def notify_payment(enrolment, *, again=False) -> bool:
     """La plaça reservada i el termini per pagar-la. Sense compte personal actiu (un convidat, web o
-    del taulell), la pantalla de pagament demana sessió: ja rep l'enllaç segur de convidat."""
+    del taulell), la pantalla de pagament demana sessió: ja rep l'enllaç segur de convidat. `again`:
+    el termini torna a comptar després d'una revisió; l'avís de la safata el posa el 05b."""
     if not enrolment.charge_id or not has_active_personal_account(enrolment.person):
         return False
     link = settings.PUBLIC_SITE_URL + reverse("payments:charge", args=[enrolment.charge_id])
@@ -207,6 +208,11 @@ def notify_payment(enrolment) -> bool:
         "title": enrolment.activity.title, "amount": charges.euros(enrolment.price_cents),
         "due_at": timezone.localtime(enrolment.payment_due_at), "link": link,
     }  # fmt: skip
+    if again:
+        to = recipients.email_for(enrolment.person)
+        return bool(to) and mail.queue_email(
+            PAYMENT, to=to, person=enrolment.person, context=context
+        ) is not None  # fmt: skip
     return _once(enrolment, ReminderSent.Kind.PAYMENT, PAYMENT, context)
 
 
