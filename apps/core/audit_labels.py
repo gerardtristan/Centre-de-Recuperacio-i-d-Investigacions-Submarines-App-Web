@@ -266,6 +266,9 @@ ACTION_LABELS = {
     "activities.catalogue.entry_updated": _("Fitxa del catàleg canviada"),
     "activities.catalogue.level_created": _("Nivell de titulació creat"),
     "activities.catalogue.price_changed": _("Preu del catàleg canviat"),
+    "activities.catalogue.project_status_changed": _(
+        "Projecte de medi ambient acabat o tornat a obrir"
+    ),
     "activities.catalogue.type_created": _("Tipus del catàleg creat"),
     "activities.certificate.issued": _("Certificat de curs emès"),
     "activities.certification.anonymised": _("Titulació anonimitzada"),

@@ -75,8 +75,9 @@ def _attempt(request, form, action, success) -> bool:
 def catalogue_view(request):
     """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient, els
     projectes (T-M02-05c), les agències (ENC-045; VC-55) i la llista de nivells (RN-M02-64):
-    crear-ne, activar o desactivar tipus, subtipus, agències i nivells i canviar el mode de
-    requisits d'un tipus (RN-M02-29; les sortides ja creades no canvien)."""
+    crear-ne, activar o desactivar tipus, subtipus, agències i nivells, acabar o tornar a obrir un
+    projecte (decisió 132) i canviar el mode de requisits d'un tipus (RN-M02-29; les sortides ja
+    creades no canvien)."""
     post = request.POST if request.method == "POST" else None
     general_mode = _general_mode(request)
     forms_ = {
@@ -147,6 +148,17 @@ def _post_classification(request, post, forms_) -> bool:
             if model is CertificationAgency:
                 done = _("Desat. Les titulacions que ja la tenen no canvien.")
             messages.success(request, done)
+        return True
+    if "acabat" in post:
+        project = get_object_or_404(EnvironmentalProject, pk=post.get("id"))
+        finished = post["acabat"] == "1"
+        catalogue.set_project_finished(project, finished, **who)
+        messages.success(
+            request,
+            _("Projecte acabat. Ja no es pot triar; les sortides que el tenen no canvien.")
+            if finished
+            else _("Projecte obert. Ja es pot tornar a triar."),
+        )
         return True
     if "mode" in post:
         outing_type = get_object_or_404(OutingType, pk=post.get("id"))

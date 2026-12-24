@@ -57,8 +57,8 @@ class EquipmentConfig(AppConfig):
         extensions.register_closing_check(closing.pending_reasons)
         # RN-M03-02 (ENC-095): les peces assignades segueixen les dates de l'activitat o la sessió.
         extensions.register_date_follower(assignments.follow_dates)
-        # RN-M03-20 i L-M03-05: una inscripció que ja no és viva o una activitat cancel·lada
-        # alliberen les peces previstes.
+        # RN-M03-20 i L-M03-05: una inscripció que ja no és viva o una activitat o una sessió
+        # cancel·lades alliberen les peces previstes.
         post_save.connect(
             closing.on_enrolment_saved,
             sender="activities.Enrolment",
@@ -68,6 +68,11 @@ class EquipmentConfig(AppConfig):
             closing.on_activity_saved,
             sender="activities.Activity",
             dispatch_uid="equipment.closing.activity",
+        )
+        post_save.connect(
+            closing.on_session_saved,
+            sender="activities.Session",
+            dispatch_uid="equipment.closing.session",
         )
 
         # ENC-021: l'exportació i l'esborrat RGPD del material (L-M03-07).

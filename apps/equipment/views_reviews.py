@@ -19,7 +19,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.charges import euros
 from apps.core.permissions import require_perm
 
-from . import reviews
+from . import inventory, reviews
 from .access import REVIEWS, allowed
 from .models import EquipmentItem, EquipmentReview
 
@@ -151,6 +151,7 @@ def review_view(request, review_id):
     review.refresh_from_db()
     context = {
         "review": review,
+        "item": inventory.with_use(EquipmentItem.objects).get(pk=review.item_id),
         "cost": None if review.cost_cents is None else euros(review.cost_cents),
         "send_form": send_form,
         "close_form": close_form,

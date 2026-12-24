@@ -1101,3 +1101,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-100](ENC-100.md) | Un sol NIF del club a tot arreu | 24/12/2026 08:44 | fcd4bb75 | 1 unitària nova i 1 de canviada | [A comprovar] |
 | [ENC-109](ENC-109.md) | Una activitat feta i oblidada d'un període anterior torna a sortir a la llista de control | 24/12/2026 08:48 | 93854807 | 2 unitàries noves | [A comprovar] |
 | [ENC-107](ENC-107.md) | Un ajut repartit entre dos departaments justifica les despeses de tots dos | 24/12/2026 09:01 | b6a6351c | 5 unitàries noves i 1 e2e ampliada | [A comprovar] |
+| [ENC-108](ENC-108.md) | «Dona'l per acabat» i «Torna'l a obrir» als projectes de medi ambient del catàleg (P-1248 A, M02-6) | 24/12/2026 08:58 | 05a7fc3e | 7 unitàries noves i 1 e2e ampliada | [A comprovar] |
+| [ENC-105](ENC-105.md) | El lloguer segueix els dies, cancel·lar una sessió allibera el seu material i una peça lliurada és «En ús» fins que torna (P-1254 A, P-1255 A i P-1257 A; RN-M03-02, 06 i 20) | 24/12/2026 09:26 | f82773d1 | 14 unitàries noves i 1 e2e ampliada | [A comprovar] |

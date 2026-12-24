@@ -28,4 +28,4 @@ def test_the_status_is_a_badge(login_as, manager, project, status, badge):  # no
     EnvironmentalProject.objects.filter(pk=project.pk).update(status=status)
     client = login_as(manager, AREA_ADMIN)
     page = text(client.get(reverse("administration:environmental_project", args=[project.pk])))
-    assert f"<dd>{badge}</dd>" in page
+    assert f"<dd>{badge}" in page

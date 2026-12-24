@@ -10,7 +10,7 @@
   </header>
   {% include "activities/_missatges.html" %}
   <dl class="dades-soci">
-    <div><dt>{% translate "Peça" %}</dt><dd>{{ review.item.type.name }} · {% include "equipment/_item_status.html" with item=review.item %}</dd></div>
+    <div><dt>{% translate "Peça" %}</dt><dd>{{ review.item.type.name }} · {% include "equipment/_item_status.html" %}</dd></div>
     <div><dt>{% translate "Prevista el" %}</dt><dd>{{ review.due_on|date:"d/m/Y" }}</dd></div>
     <div><dt>{% translate "Enviada el" %}</dt><dd>{{ review.sent_on|date:"d/m/Y"|default:"—" }}</dd></div>
     <div><dt>{% translate "Qui la fa" %}</dt><dd>{{ review.provider|default:"—" }}</dd></div>

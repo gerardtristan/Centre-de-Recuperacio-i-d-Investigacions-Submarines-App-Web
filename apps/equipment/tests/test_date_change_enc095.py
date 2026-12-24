@@ -21,7 +21,7 @@ from apps.activities.tests.test_attendance import a_session, enrolled, opened
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, handover, inventory
-from apps.equipment.models import DiveCentre, EquipmentAssignment, UsageRate
+from apps.equipment.models import EquipmentAssignment, UsageRate
 from conftest import CommittedDataTestCase, run_together
 
 from .test_assignment_views import LIST, page
@@ -32,7 +32,6 @@ from .test_assignments import (  # noqa: F401 (fixtures)
     kind,
     manager,
     outing,
-    rented_jacket,
 )
 from .test_blocked_piece_enc086 import _committed_admin
 from .test_reviews import tank
@@ -146,8 +145,8 @@ def test_a_delivered_piece_busy_on_the_new_days_keeps_the_old_ones(
     redate(activity, manager, JULY)
     assert days(row) == (JUNE, JUNE + DAY)
     assert activity.date_notices == [
-        "Hi ha 1 peça ja lliurada que els dies nous és en una altra activitat: conserva els dies "
-        "vells. Recull-la i assigna'n una altra."
+        "Hi ha 1 peça ja lliurada que els dies nous, o abans, és en una altra activitat: conserva "
+        "els dies vells. Recull-la i assigna'n una altra."
     ]
     assert list(handover.unreturned(JUNE + 30 * DAY)) == [row]
 
@@ -167,12 +166,11 @@ def test_the_delivered_piece_goes_before_one_that_was_waiting_for_it(
     assert days(mine) == (JUNE, JUNE + DAY) and days(waiting) is None
 
 
-def test_what_is_closed_or_not_of_the_club_is_not_touched(
+def test_what_is_closed_or_the_own_material_is_not_touched(
     manager,  # noqa: F811
     keeper,  # noqa: F811
 ):
-    activity, centre = outing(manager), DiveCentre.objects.create(name="Centre inventat")
-    rented_jacket(centre, keeper)
+    activity = outing(manager)  # el llogat, a `test_material_dates_enc105.py`
 
     def club(name):
         return assignments.assign_club(enrolled(activity, name), jacket(keeper), by=keeper)
@@ -181,7 +179,6 @@ def test_what_is_closed_or_not_of_the_club_is_not_touched(
         handover.give_back(handover.deliver(club("Retornada"), by=keeper), by=keeper),
         handover.mark_not_used(club("No feta servir"), by=keeper),
         handover.cancel(club("Cancel·lada"), by=keeper, reason="Motiu inventat."),
-        assignments.assign_rented(enrolled(activity, "Llogada"), kind("Jaquet"), centre, by=keeper),
         assignments.assign_own(enrolled(activity, "Pròpia"), kind("Aletes"), by=keeper),
     ]
     fields = ("pk", "period", "cost_cents", "participant_price_cents", "charge", "status")

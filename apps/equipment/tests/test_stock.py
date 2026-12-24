@@ -38,7 +38,8 @@ def test_ca_m03_15_every_piece_in_exactly_one_state(manager, keeper):  # noqa: F
     before = {
         line.measure: line for line in stock.stock(JUNE - datetime.timedelta(days=1), viewer=keeper)
     }
-    assert (before["M"].available, before["M"].assigned) == (4, 0)  # encara no ha començat
+    # Encara no ha començat, però la lliurada ja la té algú (decisió 132).
+    assert (before["M"].available, before["M"].assigned, before["M"].in_use) == (3, 0, 1)
 
 
 def test_tanks_by_litres_and_filter_by_type(keeper):  # noqa: F811
