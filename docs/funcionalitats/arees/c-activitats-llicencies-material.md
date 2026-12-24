@@ -463,7 +463,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC5, veure i editar).
 - **On:** des de la #918 (ENC-005): Informes d'activitats → Participants → fila → «Gestiona» → «Cancel·la» (`/gestio/activitats/<id>/participants/<inscripció>/gestiona/`). Des de la #1070, les baixes que demana el soci es responen a C-98; si algú cancel·la la inscripció des d'aquí, la sol·licitud queda tancada sola.
-- **Entra i surt:** motiu; abans de la data límit d'inscripció (després, l'acció no surt). Com C-30: anul·la el càrrec pendent o crea la proposta de devolució, també del reforç, i només del que queda per tornar (#1098).
+- **Entra i surt:** motiu; abans de la data límit d'inscripció (després, l'acció no surt). Com C-30: anul·la el càrrec pendent o crea la proposta de devolució, també del reforç, descomptant el que ja s'ha tornat (#1098).
 - **Estats:** inscripció viva → cancel·lada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `cancellacio-inscripcio`.
@@ -491,7 +491,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (en cancel·lar una inscripció pagada, C-13, C-26, C-30, C-31, C-98); el Tresorer (AC18 i B5, veure i editar) la fa o la descarta amb motiu. No la proposa ningú a mà: el permís AC17 va sortir de la matriu a la #1026 (P-1081 = B).
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part, «Descarta-la» (B-33).
-- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat o s'està tornant (des de la #1098; si no en queda res, no hi ha proposta); la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta). Si mentrestant el pagament s'ha desfet, la pantalla diu «El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: descarta la proposta.»
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1098; una devolució pendent no compta com a tornada, perquè es pot descartar); la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta continua oberta i, des de la #1102 (ENC-099), es pot tornar a fer. Si mentrestant el pagament s'ha desfet, la pantalla diu «El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: descarta la proposta.»
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -963,7 +963,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Qui la demana per C-61 o C-64; el sistema (tasca diària de matinada, `licences.lapse_overdue`).
 - **On:** com C-61 i C-64, amb el dia triat.
-- **Entra i surt:** una per persona i dia; si en acabar el dia no és vigent, passa a «no tramitada a temps» i, si es va pagar, proposta de devolució del que queda per tornar (C-73).
+- **Entra i surt:** una per persona i dia; si en acabar el dia no és vigent, passa a «no tramitada a temps» i, si es va pagar, proposta de devolució, descomptant el que ja s'ha tornat (C-73).
 - **Estats:** pagada o tramitada → no tramitada a temps.
 - **Ajustos i interruptors:** `licences.day_enabled` (apagat; un tipus d'un dia no es pot crear ni activar). Des de la #911 la instal·lació ja porta els dos tipus d'un dia (Aficionat i Tècnic), desactivats: per encendre-la, qui té el permís encén l'ajust i després activa els dos tipus a C-71.
 - **Avisos i correus:** `avis-llicencia-no-tramitada` a qui tramita (LC5); `avis-devolucio-llicencia` a qui fa devolucions (LC7).
@@ -1061,10 +1061,10 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Secretaria, Administrador i President (LC6, veure i editar).
 - **On:** des de la #912 (ENC-007): Persones → Llicències → Llistat → «Cancel·la…» a la fila d'una sol·licitada, pagada o tramitada (`/gestio/llicencies/<id>/cancella/`), amb el resum i «Sí, cancel·la la llicència».
-- **Entra i surt:** motiu (obligatori); una sol·licitada, pagada o tramitada (una de vigent es deixa caducar: la pantalla no ho deixa fer). Càrrec pendent: s'anul·la; pagat: proposta de devolució, també si el pagament acaba d'entrar (#1092); des de la #1102 (ENC-099), només del que queda per tornar (C-73).
+- **Entra i surt:** motiu (obligatori); una sol·licitada, pagada o tramitada (una de vigent es deixa caducar: la pantalla no ho deixa fer). Càrrec pendent: s'anul·la; pagat: proposta de devolució, també si el pagament acaba d'entrar (#1092); des de la #1102 (ENC-099), descomptant el que ja s'ha tornat (C-73).
 - **Estats:** sol·licitada, pagada o tramitada → cancel·lada.
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** `avis-devolucio-llicencia` a qui fa devolucions (LC7), si hi ha proposta, amb l'import que queda per tornar.
+- **Avisos i correus:** `avis-devolucio-llicencia` a qui fa devolucions (LC7), si hi ha proposta, amb el seu import.
 - **Registre d'activitat:** `licences.cancelled` (amb l'estat anterior i el motiu); esdeveniment `licence.cancelled`.
 - **Estat:** funciona.
 - **Depèn de:** C-67; B (Anul·lar un càrrec).
@@ -1075,7 +1075,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (C-72, C-65); el Tresorer (LC7 i B5, veure i editar) la fa o la descarta amb motiu.
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part amb el seu motiu (#897), «Descarta-la» (B-33); a més, arriba el correu.
-- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat o s'està tornant (des de la #1102, ENC-099; si no en queda res, no hi ha proposta); motiu; fer-la crida la devolució del 05b (idempotent per la clau). Si mentrestant el pagament s'ha desfet, la pantalla diu el mateix que a C-32 i només es pot descartar.
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1102, ENC-099; una devolució pendent no compta com a tornada, com a C-32); motiu; fer-la crida la devolució del 05b (idempotent per la clau; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta es pot tornar a fer (#1102). Si mentrestant el pagament s'ha desfet, la pantalla diu el mateix que a C-32 i només es pot descartar.
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
