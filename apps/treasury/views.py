@@ -164,7 +164,7 @@ def movements_view(request):
     form = MovementFilterForm(request.GET or None)
     movements, _data = _filtered(form)
     movements = movements.with_reversal().select_related(
-        "account", "department", "cost_centre", "payment"
+        "account", "department", "cost_centre", "payment__proof"
     )
     page = Paginator(movements.order_by("-value_date", "-recorded_at", "-id"), PER_PAGE).get_page(
         request.GET.get("pagina")
@@ -177,7 +177,7 @@ def movements_view(request):
             "movement": m,
             "amount": _signed(m),
             "reversible": can_reverse and m.kind in entry_views.REVERSIBLE,
-            "proof": can_proof and m.payment and m.payment.proof_id,
+            "proof": can_proof and m.payment and m.payment.proof,
         }
         for m in page
     ]

@@ -16,6 +16,9 @@ de qui gestiona els mandats.
 No es pot desfer. Només amb `EXPIRED_MANDATE_DATA_DESTROY_ENABLED` encès; no s'encén a producció
 sense el sí escrit del propietari (decisió 130) ni abans de confirmar el termini amb el banc
 [A verificar] (checklist H8).
+
+També el comprovant d'un pagament registrat a mà (`destroy_proofs`; ENC-113, P-1264 A, decisió 133),
+amb l'interruptor dels altres documents, `EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED`.
 """
 
 import datetime
@@ -27,13 +30,14 @@ from django.db.models import Max, Min, Q
 from django.utils import timezone
 from django.utils.translation import ngettext
 
-from apps.core import audit, locked_data
-from apps.core.models import AuditEntry
+from apps.core import audit, files, locked_data
+from apps.core.models import AuditEntry, Payment
 
 from .models import DirectDebitItem, DirectDebitRemittance, MandateBankAccount, SepaMandate
 
 DESTROYED = "payments.mandate.data_destroyed"
 ORIGIN = "payments.destroy_expired_mandate_data"
+PROOFS_ORIGIN = "payments.destroy_expired_proofs"
 # Tots els camins que treuen un mandat d'«actiu»; cap no l'hi torna.
 ENDED = ("payments.mandate.revoked", "payments.mandate.expired", "payments.mandate.blocked")
 VIEW, MANAGE = "payments.mandates.view", "payments.mandates.revoke"  # A4 i A6
@@ -108,3 +112,25 @@ def destroy_expired(today: datetime.date | None = None) -> tuple[int, int]:
         logger.warning(text)
         locked_data.notify_kept(MANAGE, text, view="administration:payments_mandates", perm=VIEW)
     return destroyed, kept
+
+
+def destroy_proofs(today=None) -> int:
+    """Destrueix els comprovants dels pagaments a mà; torna quants. El termini és el dels altres
+    documents: des de l'últim registre econòmic de la persona que paga. El pagament es queda amb
+    l'import, la data, el motiu i la fila del fitxer. Un que falla no atura els altres i es torna a
+    provar l'endemà. Idempotent."""
+    if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    kept = Payment.objects.filter(proof__isnull=False, proof__deleted_at__isnull=True)
+    for payment in kept.select_related("proof", "charge").order_by("pk"):
+        try:
+            if not locked_data.is_expired(payment.charge.person_id, today):
+                continue
+            with transaction.atomic():
+                files.destroy(payment.proof, actor=audit.system(PROOFS_ORIGIN))
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció del comprovant del pagament %s", payment.pk)
+    return destroyed

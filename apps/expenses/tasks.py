@@ -13,4 +13,5 @@ from . import retention
 def destroy_expired_identities(timestamp: int) -> None:
     retention.destroy_expired()
     retention.destroy_payers()
+    retention.destroy_income_documents()
     retention.destroy_documents()

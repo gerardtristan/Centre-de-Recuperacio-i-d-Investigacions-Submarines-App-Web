@@ -548,6 +548,7 @@ MAP = {
         "apps/grants/package.py",
         "apps/grants/retention.py",
         "apps/expenses/retention.py",
+        "apps/payments/retention.py",
         "templates/expenses/documents.html",
         "templates/grants/*",
     ),
