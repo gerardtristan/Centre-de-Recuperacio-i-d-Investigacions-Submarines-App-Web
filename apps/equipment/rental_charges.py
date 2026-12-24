@@ -11,7 +11,9 @@ un soci). Apagat, un lloguer no crea cap càrrec i res d'aquí no fa res.
   `avis-carrec-lloguer` amb l'enllaç a la pantalla de pagament; sense (un convidat web o del
   taulell), l'enllaç de convidat del càrrec (00).
 - `void_for(assignment, reason)`: en cancel·lar l'assignació, s'anul·la el càrrec si és pendent i
-  no hi ha cap pagament en curs. Un càrrec ja pagat no es toca: la devolució és P-531.
+  no hi ha cap pagament en curs. D'un de pagat, en surt una proposta de devolució del que queda per
+  tornar, a la llista del tresorer (P-531 B, decisió 132; RN-M03-20): una sola per càrrec, i cap
+  diner no torna sense ell. Si el pagament en curs acaba entrant, també (`on_charge_paid`).
 - `unpaid(activity)`: els càrrecs de lloguer pendents, motiu per no tancar l'activitat (CA-M03-19).
 """
 
@@ -21,6 +23,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.accounts.invitations import has_active_personal_account
+from apps.activities.cancellation import propose_refund
 from apps.activities.deadlines import paying
 from apps.core import audit, business_settings, charges, guest_links, mail
 from apps.core.models import Charge
@@ -89,15 +92,32 @@ def notify(assignment, charge) -> bool:
     return mail.queue_email(NOTICE_TEMPLATE, to=to, person=person, context=context) is not None
 
 
+@transaction.atomic
 def void_for(assignment, reason, *, by) -> bool:
-    charge = assignment.charge
-    if charge is None:
+    """El càrrec d'una assignació ja cancel·lada. Diu si l'ha anul·lat."""
+    if assignment.charge_id is None:
         return False
-    charge.refresh_from_db()
+    # Bloquejat: si el pagament acaba d'entrar, cal la proposta i no l'anul·lació (ENC-092).
+    charge = Charge.objects.select_for_update().get(pk=assignment.charge_id)
+    assignment.charge = charge
+    if charge.status == Charge.Status.PAID:
+        propose_refund(assignment.enrolment, charge, reason)
     if charge.status != Charge.Status.PENDING or paying(charge):
         return False
     charges.cancel(charge, reason, by=by)
     return True
+
+
+@transaction.atomic
+def on_charge_paid(event) -> None:
+    """Un lloguer que es pagava mentre es cancel·lava: el pagament no es queda sense proposta."""
+    row = (
+        EquipmentAssignment.objects.select_for_update(of=("self",))
+        .filter(charge=event.payload.get("charge"), status=EquipmentAssignment.Status.CANCELLED)
+        .first()
+    )
+    if row is not None:
+        void_for(row, _("Pagat quan el material ja s'havia cancel·lat."), by=NOTICE_ACTOR)
 
 
 def unpaid(activity):

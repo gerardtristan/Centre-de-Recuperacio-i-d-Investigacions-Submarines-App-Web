@@ -161,7 +161,11 @@ def confirm(proposal, *, by, sessions_data, request=None) -> ReinforcementReques
         people = sessions._instructors(raw.get("instructors") or ())
         sessions._check_requirements(people, data["starts_at"])
         session = Session.objects.create(
-            activity=activity, reinforcement_for=row, place=place, **data
+            activity=activity,
+            reinforcement_for=row,
+            reinforcement_request=locked,
+            place=place,
+            **data,
         )
         session.instructors.set(people)
         audit.record(

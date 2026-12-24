@@ -638,6 +638,15 @@ class Session(models.Model):
         related_name="reinforcement_sessions",
         verbose_name=_("reforç de"),
     )
+    # De quina proposta de reforç és (P-1253): buit, a les del grup i a les de reforç d'abans.
+    reinforcement_request = models.ForeignKey(
+        "activities.ReinforcementRequest",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sessions",
+        verbose_name=_("proposta de reforç"),
+    )
     cancelled = models.BooleanField(_("cancel·lada"), default=False)
     cancellation_reason = models.TextField(_("motiu de la cancel·lació"), blank=True)
 
@@ -1208,7 +1217,8 @@ class RefundProposal(models.Model):
     """Proposta de devolució d'una inscripció cancel·lada després de pagar-la (M02-6; RN-M02-12 i
     RN-M02-13; CA-M02-14 i CA-M02-15; S-M02-23). Cap devolució automàtica: el tresorer (AC18) la
     fa amb el 05b (`payments.refund`, idempotent per `refund_key`) o la rebutja amb motiu. Una per
-    càrrec pagat: el de la inscripció i el de cada reforç (ENC-097)."""
+    càrrec pagat: el de la inscripció, el de cada reforç (ENC-097) i el de cada lloguer de material
+    cancel·lat (P-531 B)."""
 
     class Status(models.TextChoices):
         PROPOSED = "proposed", _("Proposada")
