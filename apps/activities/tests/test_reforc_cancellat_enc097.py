@@ -306,29 +306,106 @@ def test_a_refund_not_made_yet_hides_nothing(
     assert proposed().get(extra.pk) == 3000
 
 
+@pytest.fixture
+def fails(monkeypatch):
+    """Fa la devolució amb el proveïdor caigut: queda pendent. Torna la petició."""
+
+    def down(*args):
+        raise ProviderError("caigut (inventat)")
+
+    def attempt(action):
+        with monkeypatch.context() as patch:
+            patch.setattr(FakeProvider, "refund", down)
+            with pytest.raises(ProviderError):
+                action()
+        return RefundRequest.objects.get(status="pending")
+
+    return attempt
+
+
+def approve(proposal, by):
+    return cancellation.decide_refund(proposal, approve=True, note="Vent.", by=by)
+
+
 def test_a_proposal_whose_refund_was_discarded_can_still_be_done(
     course,  # noqa: F811
     extra,
     make_admin,  # noqa: F811
-    monkeypatch,
+    fails,
 ):
     """El proveïdor cau, el tresorer descarta la devolució (P-250) i torna a fer la proposta."""
     treasurer = make_admin(Role.Code.TREASURER)
     pay(extra)
     cancel_course(course)
     proposal = RefundProposal.objects.get(charge=extra)
-
-    def down(*args):
-        raise ProviderError("caigut (inventat)")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(FakeProvider, "refund", down)
-        with pytest.raises(ProviderError):
-            cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)
-    refunds.discard(RefundRequest.objects.get(), reason="No feta.", by=treasurer)
-    cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)
+    refunds.discard(fails(lambda: approve(proposal, treasurer)), reason="No feta.", by=treasurer)
+    approve(proposal, treasurer)
     assert fresh(extra)[0].status == C.CANCELLED
     assert sorted(RefundRequest.objects.values_list("status", flat=True)) == ["discarded", "done"]
+
+
+def test_a_refund_discarded_while_it_is_retried_is_not_sent(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    fails,
+    monkeypatch,
+):
+    """Una persona la torna a provar i una altra la descarta just abans del pany: el proveïdor no
+    la rep, i la proposta es pot tornar a fer una sola vegada (RN-T11)."""
+    treasurer = make_admin(Role.Code.TREASURER)
+    pay(extra)
+    cancel_course(course)
+    proposal = RefundProposal.objects.get(charge=extra)
+    stuck = fails(lambda: approve(proposal, treasurer))
+    sent, complete, send = [], refunds._complete, FakeProvider.refund
+
+    def discarded_meanwhile(request, by):
+        refunds.discard(stuck, reason="No feta.", by=treasurer)
+        return complete(request, by)
+
+    def counted(self, payment, amount, key):
+        sent.append(amount)
+        return send(self, payment, amount, key)
+
+    monkeypatch.setattr(FakeProvider, "refund", counted)
+    with monkeypatch.context() as patch:
+        patch.setattr(refunds, "_complete", discarded_meanwhile)
+        with pytest.raises(refunds.RefundRejected, match="descartada"):
+            approve(proposal, treasurer)
+    assert sent == []
+    approve(proposal, treasurer)
+    assert sent == [3000]
+
+
+@pytest.mark.parametrize("amount", [1000, 3000])
+def test_a_pending_refund_done_after_cancelling_leaves_only_the_rest(
+    course,  # noqa: F811
+    extra,
+    make_admin,  # noqa: F811
+    fails,
+    amount,
+):
+    treasurer = make_admin(Role.Code.TREASURER)
+    pay(extra)
+    (payment,) = charges.active_payments(extra)
+
+    def by_hand():
+        refunds.refund(payment, amount, reason="Demanada.", key=key, by=treasurer)
+
+    key = uuid4()
+    fails(by_hand)
+    cancel_course(course)
+    by_hand()  # el proveïdor torna i la pendent es fa
+    proposal = RefundProposal.objects.get(charge=extra)
+    if amount == 3000:
+        with pytest.raises(refunds.RefundRejected, match="Descarta la proposta"):
+            approve(proposal, treasurer)
+    else:
+        approve(proposal, treasurer)
+        assert proposal.amount_cents == 2000  # el que diu la pantalla en acabar
+    amounts = RefundRequest.objects.filter(status="done").values_list("amount_cents", flat=True)
+    assert sum(amounts) == 3000
 
 
 def test_after_a_partial_refund_the_proposal_gives_back_the_rest(

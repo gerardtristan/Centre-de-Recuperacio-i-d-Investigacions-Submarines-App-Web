@@ -42,7 +42,8 @@ def lapse_overdue(today: datetime.date | None = None) -> int:
             previous = licence.status
             licence.status = Licence.Status.LAPSED
             licence.save(update_fields=["status", "updated_at"])
-            charge = licence.charge
+            # Bloquejat, com en cancel·lar: una devolució alhora el podria deixar sense res.
+            charge = Charge.objects.select_for_update().filter(pk=licence.charge_id).first()
             if charge is not None and charge.status == Charge.Status.PAID:
                 propose_refund(licence, charge, REASON)
             # CA-M06-23: també a qui tramita (LC5).

@@ -486,12 +486,6 @@ class AlreadyDecided(LicenceRequestError):
     message = _("Aquesta proposta de devolució ja està decidida.")
 
 
-class NothingToRefund(LicenceRequestError):
-    message = _(
-        "El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: descarta la proposta."
-    )
-
-
 @transaction.atomic
 def cancel(licence: Licence, reason: str, *, actor) -> Licence:
     """RN-M06-09 (P-M06-G): sol·licitada, pagada o tramitada → cancel·lada amb motiu. Si el
@@ -535,16 +529,7 @@ def decide_refund(proposal: LicenceRefundProposal, *, approve: bool, note: str, 
     if proposal.status != LicenceRefundProposal.Status.PROPOSED:
         raise AlreadyDecided
     if approve:
-        payments = charges.active_payments(proposal.licence.charge)
-        if len(payments) != 1:  # p. ex., se n'ha desfet la conciliació després de cancel·lar
-            raise NothingToRefund
-        refunds.refund(
-            payments[0],
-            proposal.amount_cents,
-            reason=note,
-            key=refunds.proposal_key(proposal),
-            by=actor,
-        )
+        refunds.refund_proposal(proposal, proposal.licence.charge, reason=note, by=actor)
     with transaction.atomic():
         locked = LicenceRefundProposal.objects.select_for_update().get(pk=proposal.pk)
         if locked.status != LicenceRefundProposal.Status.PROPOSED:
