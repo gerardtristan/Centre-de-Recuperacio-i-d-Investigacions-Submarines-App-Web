@@ -122,12 +122,12 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-110](#enc-110) | PILOT | Important | Amb dues peticions de reforç, l'alumne només deu la que ja ha començat | — (P-1253 = A) | fet a la #1118 |
 | [ENC-111](#enc-111) | PILOT | Millora | Errors petits de la revisió del lot W | — (P-1257 = A, P-1247 = A i P-1248 = A) | fet a la #1118 |
 | [ENC-112](#enc-112) | PILOT | Important | Errors de la revisió del lot X: tancar un pagament «a revisar» | — (P-1249 = A) | fet a la #1119 i #1121 |
-| [ENC-113](#enc-113) | PILOT | Important | Passat el termini legal, el motiu d'excloure una línia de l'extracte, el comprovant d'un pagament a mà i el document d'un «Altre ingrés» (apagat) | — (P-1263 = A, P-1264 = A) | en curs |
-| [ENC-114](#enc-114) | PILOT | Important | Editar una sortida amb el tipus desactivat, una proposta de devolució que no tocava i el menú en anul·lar un reforç | — (MAN-66, MAN-69 i MAN-74) | en curs |
-| [ENC-115](#enc-115) | PILOT | Important | «Paga ara» no surt en un càrrec que té un pagament per revisar | — (MAN-65) | en curs |
-| [ENC-116](#enc-116) | PILOT | Important | Treure una assignació de material, i el material propi lliurat segueix les dates | — (MAN-67 i MAN-72) | en curs |
-| [ENC-117](#enc-117) | PILOT | Important | Un paquet de justificació es torna a comprovar en enviar-lo, i un ingrés d'ajut anul·lat es veu anul·lat | — (MAN-68 i MAN-71) | en curs |
-| [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | en curs |
+| [ENC-113](#enc-113) | PILOT | Important | Passat el termini legal, el motiu d'excloure una línia de l'extracte, el comprovant d'un pagament a mà i el document d'un «Altre ingrés» (apagat) | — (P-1263 = A, P-1264 = A) | fet a la #1130 |
+| [ENC-114](#enc-114) | PILOT | Important | Editar una sortida amb el tipus desactivat, una proposta de devolució que no tocava i el menú en anul·lar un reforç | — (MAN-66, MAN-69 i MAN-74) | fet a la #1125 |
+| [ENC-115](#enc-115) | PILOT | Important | «Paga ara» no surt en un càrrec que té un pagament per revisar | — (MAN-65) | fet a la #1127 |
+| [ENC-116](#enc-116) | PILOT | Important | Treure una assignació de material, i el material propi lliurat segueix les dates | — (MAN-67 i MAN-72) | fet a la #1126 |
+| [ENC-117](#enc-117) | PILOT | Important | Un paquet de justificació es torna a comprovar en enviar-lo, i un ingrés d'ajut anul·lat es veu anul·lat | — (MAN-68 i MAN-71) | fet a la #1129 |
+| [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | fet a la #1128 |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
