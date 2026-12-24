@@ -1,5 +1,6 @@
 """Despeses lligades a un ajut al navegador (ENC-009 a3; D-35; AJ7): el tresorer, des de la fitxa
-d'una sol·licitud concedida, lliga una despesa amb l'import imputat i en dona de baixa una altra.
+d'una sol·licitud concedida, lliga una despesa d'un segon departament que ja té un ingrés de l'ajut
+(ENC-107), amb l'import imputat, i en dona de baixa una altra.
 Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 from datetime import date
@@ -14,6 +15,7 @@ from apps.grants.models import GrantApplication, GrantCall
 from apps.grants.tests.test_justification import expense
 from apps.grants.tests.test_package_10a import linked
 from apps.grants.tests.test_resolution import resolution
+from apps.grants.tests.test_second_department_enc107 import receive
 from apps.grants.tests.test_transitions import SUBMISSION, prepared
 
 from .conftest import login_admin, make_admin
@@ -46,7 +48,9 @@ def test_the_treasurer_links_expenses_to_a_granted_application(
 ):
     treasurer = make_admin("tresorer.prova", "treasurer")
     application = _granted(treasurer)
-    boat = expense(treasurer, amount=50000, number="F-1")
+    diving = Department.objects.create(name="Fons marí")
+    receive(application, treasurer, diving)
+    boat = expense(treasurer, amount=50000, number="F-1", department=diving)
     earlier = expense(treasurer, amount=6500, number="F-2", description="Lloguer de botelles")
     justification.link_expense(application, earlier, 6500, by=treasurer)
     login_admin(page, live_server.url, "tresorer.prova")

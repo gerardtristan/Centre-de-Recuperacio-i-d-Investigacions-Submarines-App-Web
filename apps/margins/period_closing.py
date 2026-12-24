@@ -1,9 +1,9 @@
 """Tancar i reobrir períodes (T-M09-16; P-M09-G; RN-M09-15, 16, 24 i 26; CA-M09-13, 14, 15 i 29).
 
 - `checklist(period)`: la llista de control. Línies de l'extracte sense conciliar amb data dins el
-  període, activitats acabades dins el període sense tancar (també les cancel·lades amb despeses
-  o amb moviments a la 04, del període o d'un d'anterior, L-M09-04: fins que es tanquen, l'informe
-  no les compta), despeses sense factura, despeses pagades dins el període sense conciliar i
+  període, activitats fetes sense tancar i cancel·lades amb despeses o amb moviments a la 04, del
+  període o d'un d'anterior (P-1250 B, decisió 132; L-M09-04: fins que es tanquen, l'informe no
+  les compta), despeses sense factura, despeses pagades dins el període sense conciliar i
   factures fallides del període; i els elements que el període anterior hi va portar com a
   excepció i encara no s'han resolt. Cada element té una clau estable i un text sense dades
   personals.
@@ -83,7 +83,8 @@ def _own_items(period) -> list[dict]:
             "label": _("Línia de l'extracte del %(day)s sense conciliar (%(amount)s).")
             % {"day": f"{line.value_date:%d/%m/%Y}", "amount": euros(line.amount_cents)},
         })  # fmt: skip
-    done = Activity.objects.filter(status=Activity.Status.DONE, ends_on__range=(start, end))
+    # També les d'un període anterior: es poden marcar com a fetes amb ell ja tancat.
+    done = Activity.objects.filter(status=Activity.Status.DONE, ends_on__lte=end)
     for activity in done.order_by("ends_on", "pk"):
         items.append({
             "key": f"activity:{activity.pk}",
