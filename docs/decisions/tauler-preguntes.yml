@@ -131,7 +131,28 @@ opcions:
       És una dada que surt d'un document del club, i un certificat emès sense dret a fer-ho perjudica
       el donant a la declaració de la renda.
     data: 2026-12-24
+  P-1260:
+    opcions:
+      A: "La còpia surt sense projecte, amb un avís (com s'ha fet)."
+      B: "No es pot duplicar fins que es torni a obrir el projecte."
+      C: "La còpia conserva el projecte acabat."
+      D: "Es pregunta en duplicar."
+    recomanada: A
+    perque: >-
+      Una còpia és una sortida nova. L'avís diu que ha quedat sense projecte, i qui la fa en pot
+      triar un d'obert.
+    data: 2026-12-24
 
+  P-1261:
+    opcions:
+      A: "No es deixa: la peça s'ha de recollir de l'altra activitat abans (com s'ha fet)."
+      B: "Es deixa, i l'altra assignació surt marcada en vermell."
+      C: "Es deixa, amb un avís."
+      D: "No es controla."
+    recomanada: A
+    perque: >-
+      Si no, el primer dia de l'altra activitat la peça no hi és i algú es queda sense material.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:
