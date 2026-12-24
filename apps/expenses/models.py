@@ -298,7 +298,8 @@ class OtherIncome(models.Model):
         related_name="+",
         verbose_name=_("activitat"),
     )
-    # Resolució o contracte; obligatori en un ajut.
+    # Resolució o contracte; obligatori en un ajut. Passat el termini legal es destrueix i la fila
+    # del fitxer es queda (`retention.destroy_income_documents`).
     document_file = models.ForeignKey(
         "core.PrivateFile",
         on_delete=models.PROTECT,

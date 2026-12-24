@@ -53,6 +53,14 @@ def destroy_expired_mandate_data(timestamp: int) -> None:
     retention.destroy_expired()
 
 
+# Cada dia, de matinada: els comprovants dels pagaments a mà amb el termini legal vençut (P-1264 A).
+# Amb l'interruptor apagat no fa res.
+@app.periodic(cron="20 4 * * *")
+@app.task(name="payments.destroy_expired_proofs", queue="maintenance")
+def destroy_expired_proofs(timestamp: int) -> None:
+    retention.destroy_proofs()
+
+
 # Cada dia, de matinada: les liquidacions del proveïdor cap a la 04 (T-M05b-14; P-226).
 @app.periodic(cron="50 4 * * *")
 @app.task(name="payments.import_settlements", queue="maintenance")

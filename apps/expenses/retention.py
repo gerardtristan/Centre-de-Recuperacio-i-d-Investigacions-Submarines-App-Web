@@ -1,6 +1,7 @@
 """El nom i el NIF d'un proveïdor que és una persona, i els seus documents, passat el termini legal
 (ENC-052; P-1075 A, decisió 130; ENC-064; P-1210, P-1211 i P-1232, decisió 131; RN-M09-31,
-CA-M09-38, T-M09-29). També el pagador d'«Altres ingressos» (ENC-101; P-1235 A, decisió 132).
+CA-M09-38, T-M09-29). També el pagador d'«Altres ingressos» (ENC-101; P-1235 A, decisió 132) i el
+seu document (ENC-113; P-1264 A, decisió 133).
 
 El termini és el dels altres registres econòmics (`core.locked_data_retention_years`, 6 anys) i
 compta com allà: des del 31/12 de l'any de l'última despesa. Després, el nom i el NIF passen a ser
@@ -8,7 +9,7 @@ una referència («PROV-0007»), també al registre d'activitat, i el proveïdor
 documents de les seves despeses es destrueixen (`destroy_documents`). Els imports, les dates i els
 números no canvien. Els clients d'una factura feta a mà: `apps/invoicing/retention.py`; els
 paquets de justificació: `apps/grants/retention.py`; el concepte de l'extracte del banc:
-`apps/treasury/retention.py`.
+`apps/treasury/retention.py`; el comprovant d'un pagament a mà: `apps/payments/retention.py`.
 
 Que és una persona se sap pel format del document (`is_person`). Si no n'hi ha o no s'entén, no es
 toca res i un avís a la safata de qui paga les despeses diu quants n'hi ha. S'espera si té una
@@ -68,6 +69,14 @@ def register_hold(check) -> None:
     _HOLDS.append(check)
 
 
+_INCOME_HOLDS: list = []
+
+
+def register_income_hold(check) -> None:
+    """Com `register_hold`, per al document d'uns «Altres ingressos»: `check(incomes)`."""
+    _INCOME_HOLDS.append(check)
+
+
 def limit_after(last: datetime.date) -> datetime.date:
     """Últim dia que es conserven, com a `locked_data`: el 31/12 de l'any de l'últim registre més el
     termini, que es llegeix a cada crida."""
@@ -88,6 +97,18 @@ def _same_person(supplier) -> list[int]:
     return [pk for pk, other in every if normalize_document(other) == tax_id]
 
 
+def _held_limit(dates, checks, rows):
+    """El termini des de l'última data, també la que digui un altre mòdul; `None` si s'espera."""
+    dates = list(dates)
+    for check in checks:
+        wait, since = check(rows)
+        if wait:
+            return None
+        if since is not None:
+            dates.append(timezone.localdate(since))
+    return limit_after(max(dates))
+
+
 def _limit(expenses):
     """Últim dia que es conserven, o `None` si no n'hi ha cap o s'ha d'esperar."""
     if expenses.filter(status=Expense.Status.TO_PAY).exists():
@@ -97,13 +118,7 @@ def _limit(expenses):
     if last["invoiced"] is None:
         return None
     dates = [last["invoiced"], timezone.localdate(last["touched"])]
-    for check in _HOLDS:
-        wait, since = check(expenses)
-        if wait:
-            return None
-        if since is not None:
-            dates.append(timezone.localdate(since))
-    return limit_after(max(dates))
+    return _held_limit(dates, _HOLDS, expenses)
 
 
 def destroy_expired(today=None) -> int:
@@ -149,7 +164,16 @@ def destroy_expired(today=None) -> int:
     return destroyed
 
 
-# --- El pagador d'«Altres ingressos» (P-1235 A, decisió 132) ---------------------------------
+# --- El pagador (P-1235 A, decisió 132) i el document (P-1264 A, decisió 133) d'«Altres ingressos»
+
+
+def _income_dates(income) -> list[datetime.date]:
+    """Els dies de què compta el termini: l'ingrés i, si es va anul·lar, el contramoviment."""
+    movement = income.movement
+    dates = [movement.value_date, timezone.localdate(movement.recorded_at)]
+    if movement.is_reversed:
+        dates.append(timezone.localdate(movement.reversal.recorded_at))
+    return dates
 
 
 def destroy_payers(today=None) -> int:
@@ -164,11 +188,7 @@ def destroy_payers(today=None) -> int:
     for income in OtherIncome.objects.select_related("movement__reversal").order_by("pk"):
         if income.payer == income.reference:
             continue
-        movement = income.movement
-        dates = [movement.value_date, timezone.localdate(movement.recorded_at)]
-        if movement.is_reversed:
-            dates.append(timezone.localdate(movement.reversal.recorded_at))
-        limit = limit_after(max(dates))
+        limit = limit_after(max(_income_dates(income)))
         if today <= limit:
             continue
         try:
@@ -180,6 +200,36 @@ def destroy_payers(today=None) -> int:
             destroyed += 1
         except Exception:
             logger.exception("Destrucció del pagador de l'ingrés %s", income.pk)
+    return destroyed
+
+
+def destroy_income_documents(today=None) -> int:
+    """Destrueix el document (la resolució o el contracte); torna quants. El termini és el del
+    pagador. El d'un ajut s'espera fins que la sol·licitud es tanca, com les seves despeses
+    (P-1232 B), i el de més d'un ingrés, fins que venç l'últim. La fila de l'ingrés no canvia. Un
+    que falla no atura els altres i es torna a provar l'endemà. Idempotent."""
+    if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    for file in PrivateFile.objects.filter(
+        pk__in=OtherIncome.objects.values("document_file"), deleted_at__isnull=True
+    ).order_by("pk"):
+        try:
+            incomes = OtherIncome.objects.filter(document_file=file)
+            dates = [
+                day
+                for income in incomes.select_related("movement__reversal")
+                for day in _income_dates(income)
+            ]
+            limit = _held_limit(dates, _INCOME_HOLDS, incomes)
+            if limit is None or today <= limit:
+                continue
+            with transaction.atomic():
+                files.destroy(file, actor=ACTOR)
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció del document d'un altre ingrés %s", file.pk)
     return destroyed
 
 

@@ -43,6 +43,7 @@ class GrantsConfig(AppConfig):
         from apps.expenses import retention
 
         retention.register_hold(justification.supplier_term)
+        retention.register_income_hold(justification.income_term)
 
         # ENC-021: l'exportació i l'esborrat RGPD dels ajuts (P-1044 A, decisió 128).
         from apps.core import privacy as core_privacy

@@ -230,6 +230,7 @@ ACTION_LABELS = {
     "treasury.settlement_recorded": _("Liquidació registrada"),
     "treasury.settlement_review_closed": _("Liquidació a revisar tancada"),
     "treasury.statement_line_excluded": _("Línia de l'extracte exclosa"),
+    "treasury.exclusion_reasons_destroyed": _("Motius de línies de l'extracte excloses, destruïts"),
     "treasury.statement_line_exclusion_undone": _("Línia de l'extracte que torna a pendent"),
     "treasury.statement_line_state_changed": _("Estat d'una línia de l'extracte canviat"),
     "treasury.transfer_recorded": _("Traspàs entre comptes registrat"),

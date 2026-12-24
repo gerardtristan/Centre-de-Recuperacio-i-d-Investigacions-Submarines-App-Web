@@ -193,7 +193,9 @@ EXPIRED_INVOICE_PDFS_DESTROY_ENABLED = env.bool(
 # referència el nom i el NIF dels proveïdors i dels clients que són persones, també al registre
 # d'activitat, i destruir els documents que els porten, passat el termini legal. ENC-101 (P-1235 A,
 # decisió 132): també el concepte de les línies de l'extracte del banc i el pagador d'«Altres
-# ingressos». No es pot desfer: apagat fins que el propietari ho digui.
+# ingressos». ENC-113 (P-1263 A i P-1264 A, decisió 133): també el motiu escrit en excloure una
+# línia de l'extracte, el comprovant d'un pagament a mà i el document d'un «Altre ingrés». No es pot
+# desfer: apagat fins que el propietari ho digui.
 EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = env.bool(
     "EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED", default=False
 )
