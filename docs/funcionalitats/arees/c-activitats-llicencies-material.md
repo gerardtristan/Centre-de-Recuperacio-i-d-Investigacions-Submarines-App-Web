@@ -491,7 +491,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (en cancel·lar una inscripció pagada, C-13, C-26, C-30, C-31, C-98); el Tresorer (AC18 i B5, veure i editar) la fa o la descarta amb motiu. No la proposa ningú a mà: el permís AC17 va sortir de la matriu a la #1026 (P-1081 = B).
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part, «Descarta-la» (B-33).
-- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1098; una devolució pendent no compta com a tornada, perquè es pot descartar); la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta continua oberta i, des de la #1102 (ENC-099), es pot tornar a fer. Si mentrestant el pagament s'ha desfet, la pantalla diu «El pagament d'aquest càrrec s'ha desfet i no hi ha res per tornar: descarta la proposta.»
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1098; una devolució pendent no compta com a tornada, perquè es pot descartar); la decisió amb motiu. Des de la #1098 (ENC-097) n'hi ha una per càrrec: el curs i cada reforç es decideixen per separat. Fer-la crida la devolució del 05b (idempotent per la clau de la proposta; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta continua oberta i, des de la #1102 (ENC-099), es pot tornar a fer. Si després de la proposta se n'ha tornat una part, en fer-la només es torna la resta, i la proposta en guarda l'import (#1102). Si ja s'ha tornat tot o el pagament s'ha desfet, la pantalla diu «El pagament d'aquest càrrec ja s'ha tornat o s'ha desfet: no hi ha res per tornar. Descarta la proposta.»
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -1075,7 +1075,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema crea la proposta (C-72, C-65); el Tresorer (LC7 i B5, veure i editar) la fa o la descarta amb motiu.
 - **On:** des de la #895: Cobraments → Devolucions → «Revisa» (`/gestio/pagaments/devolucions/<tipus>/<id>/`), amb «Fes la devolució» o, en un formulari a part amb el seu motiu (#897), «Descarta-la» (B-33); a més, arriba el correu.
-- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1102, ENC-099; una devolució pendent no compta com a tornada, com a C-32); motiu; fer-la crida la devolució del 05b (idempotent per la clau; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta es pot tornar a fer (#1102). Si mentrestant el pagament s'ha desfet, la pantalla diu el mateix que a C-32 i només es pot descartar.
+- **Entra i surt:** l'import pagat, menys el que ja s'ha tornat (des de la #1102, ENC-099; una devolució pendent no compta com a tornada, com a C-32); motiu; fer-la crida la devolució del 05b (idempotent per la clau; mai més del cobrat). Si aquella devolució es descarta (B-33), la proposta es pot tornar a fer (#1102). Si mentrestant se n'ha tornat una part, només es torna la resta; si ja s'ha tornat tot o el pagament s'ha desfet, la pantalla diu el mateix que a C-32 i només es pot descartar.
 - **Estats:** proposada → feta o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
