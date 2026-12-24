@@ -345,6 +345,7 @@ UNCHECKED = {
     reviews.open_charge_reviews: "consulta (la vista demana B6)",
     reviews.event_actions_enabled: "consulta (interruptor de la P-935)",
     refunds.done: "consulta (el rebut del mateix pagador i el correu de la devolució)",
+    refunds.refundable: "consulta (les propostes de devolució del 02 i del 06)",
     resend.resendable: "consulta (la vista demana B7)",
     resend.alternatives: "consulta (la fitxa del soci demana B7)",
     manual_corrections.enabled: "consulta (interruptor de la P-333)",
