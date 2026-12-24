@@ -4602,11 +4602,11 @@ Tipus de material, centres i tarifes (VC-27) ja són dades del mòdul, i les tar
 | ID | Regla | Font |
 |---|---|---|
 | RN-M03-01 | Tres orígens del material: **propi** (cost 0 per al club), **del club** (cost d'ús) i **llogat** a un centre (preu de cost de la tarifa) | F §6 |
-| RN-M03-02 | Una peça del club no es pot assignar a dues activitats amb dies que es toquin. Ho garanteix la restricció d'exclusió de la base de dades, no només la pantalla | F §6 i 9.6 |
+| RN-M03-02 | Una peça del club no es pot assignar a dues activitats amb dies que es toquin. Ho garanteix la restricció d'exclusió de la base de dades, no només la pantalla. Una peça lliurada compta «en ús» fins que es retorna, també abans del seu primer dia, i no es pot assignar a cap activitat amb dies anteriors al final dels seus (decisió 132) | F §6 i 9.6 |
 | RN-M03-03 | No es pot assignar una peça `in_review` o `retired`, ni una que tingui la revisió vençuda abans de l'últim dia de l'activitat | F 9.7; proposta |
 | RN-M03-04 | Estats de la peça: `available ⇄ in_review`; `available → retired`; `in_review → retired`. «Assignada», «en ús» i «retornada» surten de les assignacions ([M03-5](#M03-5-processos)) | F §6 |
 | RN-M03-05 | Ampolla: capacitat en litres com a número lliure positiu amb un decimal com a màxim (10, 12, 15 o el que sigui). La resta de tipus, talla en text curt o res | F §6; resposta del 20/10/2026 |
-| RN-M03-06 | Tarifes per centre amb versions: un canvi crea una versió nova amb data d'inici. En assignar un lloguer, es copien el preu de cost i el preu per al participant de la versió vigent el primer dia de l'activitat | F §6 |
+| RN-M03-06 | Tarifes per centre amb versions: un canvi crea una versió nova amb data d'inici. En assignar un lloguer, es copien el preu de cost i el preu per al participant de la versió vigent el primer dia de l'activitat. Si canvien les dates, el lloguer en segueix només els dies: el cost, el preu i el càrrec no canvien, i qui desa veu quants lloguers cal revisar amb el centre (decisió 132) | F §6 |
 | RN-M03-07 | Marge d'un lloguer = preu per al participant − preu de cost. Si és negatiu, es pot desar però surt marcat al tresorer | F §6; resposta del 20/10/2026 |
 | RN-M03-08 | Cost d'ús d'una peça del club = dies de l'assignació × `cost_per_day_cents` del seu tipus vigent (`UsageRate`, que canvia el tresorer a la pantalla d'ajustos amb data d'entrada en vigor). Sense tarifa, 0. La fórmula (amortització o tarifa fixa per tipus) la fixa la junta [A validar: junta i tresorer, S-M03-02] | F §6 |
 | RN-M03-09 | Cost de material d'un participant = suma del `cost_cents` de les seves assignacions fetes servir (`returned` o `delivered`); `not_used` i `cancelled` no compten | F §6 |
@@ -4620,7 +4620,7 @@ Tipus de material, centres i tarifes (VC-27) ja són dades del mòdul, i les tar
 | RN-M03-17 | Material típic: en crear una activitat, es copia la plantilla del curs, de l'especialitat o del tipus de sortida; en duplicar-la, es copia el de l'original (026, RN-M02-21) | F §6; 026 |
 | RN-M03-18 | Llista de lloguer: agrupada per tipus i talla, amb una referència per participant (número d'inscripció i inicials), no el nom complet ni el contacte [A validar: junta, S-M03-04]. Es genera a demanda, no es desa, i queda al registre amb l'empremta | Proposta; RGPD |
 | RN-M03-19 | Una classe de reforç és un ús nou de material: té les seves assignacions, amb el període de la sessió (resposta del 22/10/2026) | Resposta del 22/10/2026 |
-| RN-M03-20 | Si s'esborra una inscripció (cancel·lació), les seves assignacions `planned` passen a `cancelled` i les peces queden lliures; si hi havia un càrrec de lloguer pendent, s'anul·la; si estava pagat, es proposa la devolució amb la mateixa regla del 02 | RN-M02-12, 13 |
+| RN-M03-20 | Si s'esborra una inscripció (cancel·lació), les seves assignacions `planned` passen a `cancelled` i les peces queden lliures; si hi havia un càrrec de lloguer pendent, s'anul·la; si estava pagat, es proposa la devolució amb la mateixa regla del 02. Cancel·lar una sessió fa el mateix amb el material de la sessió (decisió 132) | RN-M02-12, 13 |
 
 **Exemples numèrics (imports inventats)**
 - **Solapament (RN-M03-02):** l'ampolla `MAT-0007` està assignada a una sortida del 14 al 15 de juny. Assignar-la a un curs el 15 de juny → rebutjat per la base de dades; el 16 de juny → acceptat.

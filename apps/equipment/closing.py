@@ -7,11 +7,11 @@ L-M03-05; CA-M03-09 i 14).
   llistes de lloguer no enviades, i els càrrecs de lloguer sense pagar (CA-M03-19; només amb
   l'interruptor de RN-M03-11 encès n'hi pot haver). En una activitat cancel·lada no hi ha cap
   llista per enviar: només compten les ja enviades, per avisar el centre (L-M03-05).
-- Quan una inscripció deixa d'estar viva (cancel·lada o caducada) o l'activitat es cancel·la, les
-  assignacions previstes passen a «cancel·lades» i les peces queden lliures (CA-M03-14). Les ja
-  lliurades no es toquen: s'han de retornar. El 03 escolta el `post_save` dels models del 02
-  (com el material típic), dins de la mateixa operació i sense que el 02 l'importi (RN-M03-21;
-  P-1082 B, decisió 130): no se subscriu als esdeveniments de la cua.
+- Quan una inscripció deixa d'estar viva (cancel·lada o caducada) o es cancel·la l'activitat o una
+  sessió (les seves peces; decisió 132), les assignacions previstes passen a «cancel·lades» i les
+  peces queden lliures (CA-M03-14). Les ja lliurades no es toquen: s'han de retornar. El 03 escolta
+  el `post_save` dels models del 02 (com el material típic), dins de la mateixa operació i sense que
+  el 02 l'importi (RN-M03-21; P-1082 B, decisió 130): no se subscriu als esdeveniments de la cua.
 """
 
 from django.db import transaction
@@ -112,4 +112,11 @@ def on_activity_saved(sender, instance, created, raw=False, **kwargs) -> None:
     if not raw and instance.status == Activity.Status.CANCELLED:
         _release(
             EquipmentAssignment.objects.filter(activity=instance), _("L'activitat s'ha cancel·lat.")
+        )
+
+
+def on_session_saved(sender, instance, created, raw=False, **kwargs) -> None:
+    if not raw and instance.cancelled:
+        _release(
+            EquipmentAssignment.objects.filter(session=instance), _("La sessió s'ha cancel·lat.")
         )

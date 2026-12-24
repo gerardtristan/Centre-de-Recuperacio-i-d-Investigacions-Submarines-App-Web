@@ -5,7 +5,8 @@ RN-M03-12; HU-M03-11; MT6 i MT10).
   `delivered → not_used` (no s'ha fet servir). Cada canvi queda al registre amb l'estat anterior.
 - Una peça de baixa, en revisió, amb la revisió vençuda abans de l'últim dia o que aquells dies és
   en una altra activitat (ENC-095) no es lliura, i l'assignació surt marcada on el responsable la
-  veu (`assignments.blocked`; CA-M03-12, RN-M03-02 i 03).
+  veu (`assignments.blocked`; CA-M03-12, RN-M03-02 i 03). Tampoc abans d'hora, si d'aquí al final
+  dels seus dies la peça és d'una altra activitat (`assignments.taken`; decisió 132).
 - En retornar una peça del club, torna a estar disponible o passa a revisió (no es pot assignar).
 - `mark_not_used` és la quantitat real (MT10): una assignació que no s'ha fet servir no compta al
   cost (RN-M03-09) ni al registre de la persona.
@@ -25,7 +26,7 @@ from apps.core.permissions import has_perm
 
 from . import inventory, rental_charges
 from .access import require
-from .assignments import blocked
+from .assignments import blocked, taken
 from .detail import PARTICIPANTS
 from .models import EquipmentAssignment, EquipmentItem
 
@@ -65,6 +66,10 @@ def deliver(assignment, *, by, now=None) -> EquipmentAssignment:
     row = _move(assignment, S.DELIVERED, by=by, code=ASSIGN, delivered_at=now)
     if why := blocked(row, timezone.localdate(now)):
         raise ValidationError(_("No es pot lliurar: %(why)s.") % {"why": why})
+    if row.item and taken(row, row.period):
+        raise ValidationError(
+            _("No es pot lliurar encara: abans, la peça és d'una altra activitat.")
+        )
     return row
 
 
