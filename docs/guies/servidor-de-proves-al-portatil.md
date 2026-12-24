@@ -55,7 +55,7 @@ Quan s'hagin fusionat millores a `master`, fes doble clic a **`actualitza.cmd`**
 3. aplica els canvis de la base de dades (les migracions) en arrencar;
 4. torna a arrencar el servidor. Si el túnel ja estava obert, l'adreça no canvia.
 
-Les dades inventades i el que hi hagi canviat la junta **es conserven**. Les dades inventades de les funcions noves només apareixen si comences de zero: obre PowerShell a `C:\cris\deploy\proves` i escriu `.\arrenca.cmd -Reinicia` (et demana que escriguis `SI`). El mateix si vols canviar la contrasenya curta: esborra abans `deploy\proves\local\demo.env` i te la tornarà a demanar.
+Les dades inventades i el que hi hagi canviat la junta **es conserven**. Les dades inventades de les funcions noves només apareixen si comences de zero: obre PowerShell a `C:\cris\deploy\proves` i escriu `.\arrenca.cmd -Reinicia` (et demana que escriguis `SI`). Per canviar la contrasenya curta, esborra `deploy\proves\local\demo.env` i torna a arrencar: te la demana de nou i, en arrencar, la posa també als comptes inventats que ja hi havia (els d'administració «…-demo» i els personals de example.org), sense esborrar res.
 
 ## Aturar-lo
 

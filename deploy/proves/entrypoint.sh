@@ -13,6 +13,8 @@ case "${1:-web}" in
       python manage.py shell -c "import deploy.proves.credencials as c; c.envia()"
     else
       echo "La base ja té dades: no es carreguen dades inventades."
+      # La contrasenya curta (local/demo.env) també val per als comptes inventats d'abans.
+      python manage.py posa_contrasenya_demo
     fi
     exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-2}" \
       --threads "${GUNICORN_THREADS:-1}" \
