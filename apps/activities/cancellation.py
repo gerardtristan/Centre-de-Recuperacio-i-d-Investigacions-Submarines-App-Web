@@ -117,15 +117,16 @@ def _emit_enrolment(row, *, by: str) -> None:
     )
 
 
-def propose_refund(row, charge) -> RefundProposal:
+def propose_refund(row, charge, reason="") -> RefundProposal:
     """La proposta de l'import pagat (RN-M02-12 i RN-M02-13: ara totes dues són el pagat, S-M02-05),
-    menys el que ja s'ha tornat. Una sola per càrrec."""
+    menys el que ja s'ha tornat. Una sola per càrrec. El 03 hi passa el lloguer pagat d'una
+    assignació cancel·lada (P-531 B), amb el seu motiu."""
     proposal, _created = RefundProposal.objects.get_or_create(
         charge=charge,
         defaults={
             "enrolment": row,
             "amount_cents": refunds.refundable(charge),
-            "reason": row.cancelled_reason,
+            "reason": reason or row.cancelled_reason,
         },
     )
     return proposal

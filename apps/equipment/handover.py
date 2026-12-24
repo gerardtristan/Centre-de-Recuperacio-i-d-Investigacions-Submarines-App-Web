@@ -89,6 +89,7 @@ def mark_not_used(assignment, *, by) -> EquipmentAssignment:
     return _move(assignment, S.NOT_USED, by=by, code=ACTUAL)
 
 
+@transaction.atomic
 def cancel(assignment, *, by, reason) -> EquipmentAssignment:
     reason = (reason or "").strip()
     if not reason:

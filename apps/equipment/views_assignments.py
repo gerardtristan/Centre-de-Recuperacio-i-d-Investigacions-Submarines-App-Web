@@ -3,7 +3,7 @@ material (del club, llogat o propi), lliurar-lo, retornar-lo i marcar-lo com a n
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
 - Assignar, lliurar i retornar: MT6; no fet servir: MT10. Els serveis els tornen a comprovar per
-  objecte. El càrrec del lloguer al participant continua darrere del seu interruptor (P-531).
+  objecte. El càrrec del lloguer al participant continua darrere del seu interruptor (RN-M03-11).
 - Lloguer puntual (MT6b; CA-M03-20; ENC-032): qui el registra escriu el cost del centre; sense
   MT6, el formulari només ofereix això. Del material llogat es veu el preu per a l'alumne, només
   amb C4; mai el cost ni el marge, que són de MT12.
