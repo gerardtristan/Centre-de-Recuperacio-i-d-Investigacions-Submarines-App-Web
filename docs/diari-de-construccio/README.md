@@ -1113,3 +1113,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-104](ENC-104.md) | El tresorer pot anul·lar, amb un motiu, el reforç que l'alumne no paga, i el curs es pot tancar | 24/12/2026 10:55 | b1bf2ae0 | 10 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-112](ENC-112.md) | Un pagament «a revisar» es pot tancar sempre, i qui paga sap com ha acabat i té el termini sencer per tornar a pagar | 24/12/2026 11:36 | 6f2c3b16 | 24 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-115](ENC-115.md) | «Paga ara» no surt a cap pantalla mentre el pagament es revisa, i el text val per a qualsevol motiu | 24/12/2026 17:04 | bd9265db | 17 unitàries i 2 e2e noves | [A comprovar] |
+| [ENC-118](ENC-118.md) | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | 24/12/2026 17:07 | a95304c0 | 34 unitàries i 1 e2e noves | [A comprovar] |
