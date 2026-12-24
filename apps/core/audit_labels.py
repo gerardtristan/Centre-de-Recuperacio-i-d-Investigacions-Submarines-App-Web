@@ -64,6 +64,9 @@ ACTION_LABELS = {
     "persons.updated": _("Dades de la persona canviades"),
     "gdpr.export_notes_reviewed": _("Notes de la còpia de dades revisades"),
     "locked_data.destroyed": _("Dades bloquejades destruïdes"),
+    "locked_data.reasons_destroyed": _(
+        "Motius dels registres econòmics substituïts per la referència"
+    ),
     "locked_data.locked": _("Dades d'una persona bloquejades"),
     "locked_data.viewed": _("Dades bloquejades consultades"),
     "legal_texts.published": _("Text legal publicat"),

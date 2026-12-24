@@ -375,6 +375,11 @@ def audit_targets(person) -> dict[str, list[int]]:
     return targets
 
 
+def economic_reasons(person) -> list[tuple]:
+    """Els motius d'eximir, anul·lar o canviar una quota són al càrrec (00) i al registre."""
+    return [(AnnualFee.objects.filter(member__person=person), "")]
+
+
 # --- Al cap del termini després de la baixa (T-DX-267; P-941 A, decisió 120) ---------------
 
 LEFT_PROFILE_ORIGIN = "members.anonymise_left_profiles"

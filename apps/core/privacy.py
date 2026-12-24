@@ -32,7 +32,9 @@ bloquejades es destrueixen quan han passat els anys de l'ajust `core.locked_data
 o factura emesa), no des de l'esborrat. Ho fa cada dia la tasca `core.destroy_expired_locked_data`
 (`locked_data.destroy_expired`), amb una entrada al registre amb la referència. L'ajust no baixa
 del mínim legal (6 anys, Codi de comerç, art. 30): un canvi des de l'app no pot destruir dades
-abans d'hora.
+abans d'hora. Els motius escrits a mà d'aquells registres, també al registre d'activitat, es queden
+fins llavors i, amb la identitat ja destruïda, passen a ser la referència (P-1234 C, decisió 132):
+`destroy_expired_reasons`, apagat per defecte.
 
 **Amb deutes (CA-19.7; 085, G-2).** Si la persona té càrrecs pendents o retornats, `erasure.approve`
 no executa l'esborrat (`erasure.blockers`); el deute es pot anul·lar abans amb motiu.
@@ -43,6 +45,7 @@ darrere de l'interruptor `GDPR_ADMIN_NOTES_EXPORT_ENABLED` (apagat; P-416).
 """
 
 import json
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -50,6 +53,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
+from django.db.models import QuerySet
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -65,6 +69,10 @@ from .models import (
     PrivateFile,
 )
 from .persons import ANONYMISED_NOT_EDITABLE, anonymous_ref_for
+
+REASONS_DESTROYED = "locked_data.reasons_destroyed"
+
+logger = logging.getLogger(__name__)
 
 EXPORT_DOWNLOAD_NAME = "les-meves-dades-cris.json"
 
@@ -84,8 +92,11 @@ class Module:
     torna {tipus: identificadors} dels seus objectes **no econòmics** (els valors de les seves
     entrades del registre se substitueixen); `audit_reasons(persona)`, els dels registres que es
     conserven bloquejats (càrrecs, mandats): només se'n substitueix el motiu, que és text lliure
-    (P-1138 i P-1222, decisió 131); `describe(persona)` torna frases sense dades
-    personals per al resum de qui aprova; `blockers(persona)`, per què no es pot executar;
+    (P-1138 i P-1222, decisió 131); `economic_reasons(persona)`, els registres econòmics amb un
+    motiu que se substitueix quan venç el termini legal, com a parelles (consulta, camp) o, si el
+    motiu només és al registre d'activitat, (consulta, "") (P-1234 C); `describe(persona)` torna
+    frases sense dades personals per al resum de qui aprova; `blockers(persona)`, per què no es pot
+    executar;
     `notes(persona)`, els textos lliures que l'administració ha escrit sobre la persona (amb
     `note`), per a l'exportació amb les notes revisades (085, A-1). Amb `addresses`, `anonymise`
     rep també `known_addresses` (el correu de contacte i els dels comptes) i `contact_email` (només
@@ -96,6 +107,7 @@ class Module:
     anonymise: Callable
     audit_targets: Callable
     audit_reasons: Callable = _no_targets
+    economic_reasons: Callable = _nothing
     describe: Callable = _nothing
     blockers: Callable = _nothing
     notes: Callable = _nothing
@@ -466,3 +478,59 @@ def anonymise_person(person, *, by, request=None) -> Person:
         if blocked is not None:
             locked_data.record_locked(locked, by=by, request=request)
     return locked
+
+
+# --- Passat el termini legal: els motius dels registres econòmics (P-1234 C, decisió 132) -----
+
+
+def _economic_reasons(person) -> list[tuple]:
+    charges = Charge.objects.filter(person=person)
+    payments = Payment.objects.filter(charge__person=person)
+    cancellations = PaymentCancellation.objects.filter(payment__charge__person=person)
+    own = [(charges, "cancel_reason"), (payments, "reason"), (cancellations, "reason")]
+    return own + [pair for module in _MODULES.values() for pair in module.economic_reasons(person)]
+
+
+def _destroy_reasons(person) -> int:
+    ref, targets, destroyed = person.anonymous_ref, {}, 0
+    with audit.identity_substitution():
+        for rows, field in _economic_reasons(person):
+            pks = list(rows.values_list("pk", flat=True))
+            targets.setdefault(rows.model._meta.label_lower, []).extend(pks)
+            if field:
+                # Sense el gestor del model, que en alguns rebutja `update`. En una taula on només
+                # s'hi afegeixen files, el disparador només deixa escriure-hi la referència.
+                reasons = QuerySet(rows.model).filter(pk__in=pks)
+                reasons = reasons.exclude(**{f"{field}__in": ("", ref)})
+                destroyed += reasons.update(**{field: ref})
+    return destroyed + audit.substitute_reasons(person, targets)
+
+
+def destroy_expired_reasons(today=None) -> int:
+    """De les persones esborrades amb la identitat ja destruïda i el termini vençut, els motius dels
+    registres econòmics passen a ser la referència, també al registre d'activitat; torna de quantes.
+    Tots, també els que escriu el sistema: no es distingeixen i ja no cal explicar cap import. Res
+    més no canvia. Una que falla no atura les altres. No es pot desfer: apagat per defecte.
+    Idempotent."""
+    if not settings.EXPIRED_ECONOMIC_REASONS_DESTROY_ENABLED:
+        return 0
+    today = today or timezone.localdate()
+    destroyed = 0
+    people = Person.objects.filter(status=Person.Status.ANONYMISED, locked_identity__isnull=True)
+    for person in people.order_by("pk"):
+        try:
+            if not locked_data.is_expired(person.pk, today):
+                continue
+            with transaction.atomic():
+                if not (count := _destroy_reasons(person)):
+                    continue
+                audit.record(
+                    REASONS_DESTROYED,
+                    actor=audit.system(locked_data.DESTROY_ORIGIN),
+                    target=person,
+                    details={"reference": person.anonymous_ref, "reasons": count},
+                )
+            destroyed += 1
+        except Exception:
+            logger.exception("Destrucció dels motius de la persona %s", person.pk)
+    return destroyed

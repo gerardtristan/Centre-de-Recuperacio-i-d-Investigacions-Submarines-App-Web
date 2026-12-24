@@ -14,7 +14,8 @@ Cap secret als valors (RN-52): els noms de camp i de detall que en semblen es re
 Les úniques modificacions permeses, que limita la base de dades: en un esborrat RGPD,
 `substitute_identity` substitueix el que identifica la persona per la seva referència (RN-89,
 decisió 028); i passat el termini legal, `substitute_third_party` fa el mateix amb el nom i el NIF
-d'un proveïdor (P-1210 A, decisió 131).
+d'un proveïdor (P-1210 A, decisió 131) i `substitute_reasons`, amb el motiu dels registres econòmics
+d'una persona esborrada (P-1234 C, decisió 132).
 """
 
 from collections.abc import Mapping
@@ -247,6 +248,14 @@ def last_entry_id() -> int:
     return AuditEntry.objects.aggregate(last=Max("id"))["last"] or 0
 
 
+def _on(objects: Mapping[str, Any]) -> Q:
+    """Les entrades sobre aquests objectes: {tipus: identificadors}."""
+    match = Q(pk__in=[])
+    for label, ids in objects.items():
+        match |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
+    return match
+
+
 def substitute_identity(
     person, targets: Mapping[str, Any], *, up_to: int, reasons: Mapping[str, Any] | None = None
 ) -> int:
@@ -261,7 +270,8 @@ def substitute_identity(
       anterior, el valor nou i el motiu (text lliure) passen a ser la referència, i
       l'adreça IP es buida si l'actor era anònim (un intent d'entrada al seu compte).
     - Les entrades de càrrecs, pagaments i quotes no són a `targets`: queden bloquejades amb el
-      registre econòmic (028, punt 2) i no porten cap dada personal pròpia, tret del motiu.
+      registre econòmic (028, punt 2) i no porten cap dada personal pròpia, tret del motiu, que
+      se substitueix en vèncer el termini legal (`substitute_reasons`).
     - Sobre els objectes de `reasons` (mateixa forma: registres que es conserven bloquejats), només
       el motiu passa a ser la referència; els valors, l'estat o l'import, es queden (131).
 
@@ -270,14 +280,7 @@ def substitute_identity(
     if person.status != Person.Status.ANONYMISED or not person.anonymous_ref:
         raise ValueError("La persona encara no està anonimitzada.")
     ref = person.anonymous_ref
-
-    def on(objects):
-        match = Q(pk__in=[])
-        for label, ids in objects.items():
-            match |= Q(target_type=label, target_id__in=[str(pk) for pk in ids])
-        return match
-
-    own = on(targets)
+    own = _on(targets)
     # Sense el gestor del model, que rebutja `update`: l'excepció la decideix el disparador.
     entries = QuerySet(AuditEntry).filter(id__lte=up_to)
     touched = set()
@@ -291,8 +294,18 @@ def substitute_identity(
         apply(entries.filter(acted, ip_address__isnull=False), ip_address=None)
         apply(entries.filter(own, old_value__isnull=False), old_value=ref)
         apply(entries.filter(own, new_value__isnull=False), new_value=ref)
-        apply(entries.filter(own | on(reasons or {})).exclude(reason=""), reason=ref)
+        apply(entries.filter(own | _on(reasons or {})).exclude(reason=""), reason=ref)
     return len(touched)
+
+
+def substitute_reasons(person, objects: Mapping[str, Any]) -> int:
+    """Passat el termini legal, el motiu de les entrades sobre aquests registres econòmics de la
+    persona esborrada passa a ser la seva referència (P-1234 C). Res més no canvia. Torna quantes
+    entrades ha tocat."""
+    ref = person.anonymous_ref
+    with identity_substitution():
+        entries = QuerySet(AuditEntry).filter(_on(objects)).exclude(reason__in=("", ref))
+        return entries.update(reason=ref)
 
 
 def substitute_third_party(target, ref: str, fields=("name", "tax_id")) -> int:

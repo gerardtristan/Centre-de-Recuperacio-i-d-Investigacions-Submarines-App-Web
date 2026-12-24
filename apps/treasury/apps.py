@@ -28,5 +28,6 @@ class TreasuryConfig(AppConfig):
                 export=privacy.export,
                 anonymise=privacy.anonymise,
                 audit_targets=privacy.audit_targets,
+                economic_reasons=privacy.economic_reasons,
             ),
         )
