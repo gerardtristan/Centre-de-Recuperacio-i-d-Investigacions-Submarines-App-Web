@@ -7,6 +7,7 @@ fals, sense xarxa. Només dades inventades.
 """
 
 from datetime import timedelta
+from html import unescape
 
 import pytest
 from django.urls import reverse
@@ -21,7 +22,7 @@ from apps.payments.providers import fake
 from apps.payments.tests.test_checkout import SITE
 
 pytestmark = pytest.mark.django_db
-DONT_PAY = "Encara no hem rebut la confirmació del banc. No tornis a pagar: ho revisem i t'avisem."
+DONT_PAY = "Tenim un pagament per comprovar. No tornis a pagar: ho revisem i t'avisem."
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +41,7 @@ def home_with_card_waiting(login_as, *, minutes):
     attempt = PaymentAttempt.objects.get(charge=fee.charge)
     attempt.created_at -= timedelta(minutes=minutes)
     attempt.save(update_fields=["created_at"])
-    html = client.get(reverse("core:home")).content.decode()
+    html = unescape(client.get(reverse("core:home")).content.decode())
     return todo(html), reverse("payments:charge", args=[fee.charge_id])
 
 

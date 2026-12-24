@@ -63,13 +63,13 @@ def test_a_returned_fee_has_no_pay_now_in_the_menu(marta):  # noqa: F811
     pendent; la retornada l'explica «Les meves quotes»."""
     member, account = marta
     fee = returned(member)
-    tag = Template("{% load member_nav %}{% has_pending_fee %}")
-    assert tag.render(Context({"user": account})) == "False"
+    tag = Template("{% load member_nav %}{% pending_fee %}")
+    assert tag.render(Context({"user": account})) == ""
     home = personal_client(account).get(reverse("core:home")).content.decode()
     nav = re.search(r'<nav class="ramillete".*?</nav>', home, re.S).group(0)
     assert "Paga ara" not in nav
     Charge.objects.filter(pk=fee.charge_id).update(status=Charge.Status.PENDING)
-    assert tag.render(Context({"user": account})) == "True"
+    assert tag.render(Context({"user": account})) == "pay"
 
 
 def test_fees_list_offers_pay_now_for_pending_and_explains_returned(marta):  # noqa: F811

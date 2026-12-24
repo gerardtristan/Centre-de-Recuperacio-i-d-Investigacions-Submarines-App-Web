@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n payments_nav %}
 {# T-M00-02: pàgina del convidat (spec 00, HU-02; decisió 021). Seguretat i privacitat: ruta pública declarada; el testimoni no és a l'adreça d'aquesta pàgina ni a la sessió (la sessió només guarda l'identificador intern de l'enllaç) i l'enllaç es torna a comprovar al servidor a cada petició; només es mostra el càrrec de l'enllaç (concepte, import i estat), cap dada personal i cap dada d'una altra persona (CA-02.2); el mateix text per a un enllaç desconegut, caducat, revocat o substituït, sense cap dada (CA-02.3); un càrrec pagat només mostra l'estat (CA-02.4); la pantalla no diu el límit d'intents ni el temps d'espera (CA-02.7). «Paga ara» porta a la pantalla de pagament del 05b (T-M05b-08), que torna a comprovar l'enllaç al servidor; un càrrec pagat només ofereix el rebut. #}
 {% block title %}{% translate "El teu pagament" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Pagaments" %}{% endblock %}
@@ -19,7 +19,10 @@
         <div><dt>{% translate "Estat" %}</dt><dd>{% if charge.status == "paid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Pagat" %}</span>{% elif charge.status == "pending" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent" %}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Retornat" %}</span>{% endif %}</dd></div>
       </dl>
     </section>
-    {% if can_pay %}
+    {% under_review charge as review %}
+    {% if review %}
+      <div class="avis avis-avis" role="status"><strong><span aria-hidden="true">◷</span> {{ review }}</strong></div>
+    {% elif can_pay %}
       <div class="accions"><a class="boto boto-principal" href="{% url 'payments:guest_charge' %}">{% translate "Paga ara" %}</a></div>
     {% elif charge.status == "paid" %}
       <div class="avis avis-ok" role="status">{% translate "Aquest pagament ja està fet. No cal que facis res més." %}</div>

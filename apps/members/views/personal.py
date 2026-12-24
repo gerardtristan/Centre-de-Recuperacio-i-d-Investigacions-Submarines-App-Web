@@ -30,6 +30,7 @@ from apps.accounts.security import WRONG_CODE, WRONG_PASSWORD
 from apps.core import audit, consents, erasure, persons, privacy
 from apps.core.charges import active_payments, unpayable
 from apps.core.models import Charge, Consent
+from apps.payments import checkout
 from apps.website import newsletter
 
 from .. import birth_date, instalments, join, licences, roster
@@ -341,16 +342,17 @@ def fees_view(request):
     """Les meves quotes (CA-M01-12, L-M01-09). El rebut és del 05b (RN-M05b-19)."""
     member = _own_member_or_404(request)
     loaded = roster.with_fee_data(Member.objects.filter(pk=member.pk)).get()
-    fees = (
+    fees = list(
         AnnualFee.objects.filter(member=member)
         .select_related("charge")
         .prefetch_related("charge__payments__cancellation")
         .order_by("-period", "-id")
     )
+    reviews = checkout.under_review([fee.charge_id for fee in fees])  # MAN-65
     context = {
         "member": member,
         "fee": roster.fee_state(loaded),
-        "rows": [_fee_row(fee) for fee in fees],
+        "rows": [{**_fee_row(fee), "review": reviews.get(fee.charge_id)} for fee in fees],
     }
     # T-DX-224a (F10): el que es fa amb una retornada ho decideix la tresoreria (T-M05b-12).
     context["returned"] = any(
