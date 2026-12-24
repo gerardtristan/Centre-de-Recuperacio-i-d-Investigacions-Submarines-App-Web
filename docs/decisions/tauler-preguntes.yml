@@ -153,6 +153,52 @@ opcions:
     perque: >-
       Si no, el primer dia de l'altra activitat la peça no hi és i algú es queda sense material.
     data: 2026-12-24
+  P-1262:
+    opcions:
+      A: "Cap proposta: el tresorer pot tornar els diners des del pagament, si cal (com s'ha fet)."
+      B: "Proposta només si és el club qui cancel·la l'activitat."
+      C: "Proposta si el material no s'ha fet servir, cancel·li qui cancel·li."
+      D: "Proposta sempre."
+    recomanada: A
+    perque: >-
+      El centre ja ha cobrat un material lliurat al club. El tresorer pot mirar cada cas, i la
+      funció encara és apagada.
+    data: 2026-12-24
+
+  P-1263:
+    opcions:
+      A: "Es buida amb el concepte, amb el mateix termini i el mateix interruptor."
+      B: "Només es buida el del registre d'activitat."
+      C: "Es queda (com ara)."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Si el concepte es buida perquè pot portar un nom, el motiu escrit al costat en pot portar un
+      de més clar encara.
+    data: 2026-12-24
+
+  P-1264:
+    opcions:
+      A: "Es destrueixen tots dos, amb el mateix termini que els altres documents."
+      B: "Només el comprovant del pagament a mà."
+      C: "Es queden (com ara)."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Són documents amb el nom de qui paga, com els que la P-1211 A ja destrueix. L'import, la data
+      i el número es queden.
+    data: 2026-12-24
+
+  P-1265:
+    opcions:
+      A: "Es queda, com a prova de qui ho va consultar i per què (com s'ha fet)."
+      B: "Passa a la referència, com la resta de motius."
+      C: "Es queda, i la pantalla demana no escriure-hi noms."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Demostra que l'accés a unes dades bloquejades tenia una raó, que és el que demana la llei.
+    data: 2026-12-24
 noves:
   P-444:
     opcions:

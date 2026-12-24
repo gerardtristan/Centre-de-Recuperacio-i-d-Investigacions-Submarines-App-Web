@@ -119,6 +119,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-107](#enc-107) | PILOT | Millora | La justificació d'un ajut admet despeses dels departaments que n'han rebut diners | — (P-1247 = A) | fet a la #1108 |
 | [ENC-108](#enc-108) | PILOT | Millora | Acabar i tornar a obrir un projecte de medi ambient | — (P-1248 = A) | fet a la #1109 |
 | [ENC-109](#enc-109) | PILOT | Millora | Les activitats fetes de períodes anteriors sense tancar, a la llista de control | — (P-1250 = B) | fet a la #1107 |
+| [ENC-110](#enc-110) | PILOT | Important | Amb dues peticions de reforç, l'alumne només deu la que ja ha començat | — (P-1253 = A) | en curs |
+| [ENC-111](#enc-111) | PILOT | Millora | Errors petits de la revisió del lot W | — (P-1257 = A, P-1247 = A i P-1248 = A) | en curs |
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber
@@ -993,3 +995,19 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 - **On:** 09 (`margins/period_closing.py`).
 - **Criteris d'acceptació:** (1) surt a la llista de control del període següent; (2) l'excepció documentada permet tancar el període igualment; (3) una d'acabada que ningú ha marcat com a feta no hi surt.
 - **Regla o pregunta:** P-1250 = B ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-110"></a>
+## ENC-110 · per a PILOT · important
+
+- **Què cal fer:** les classes de reforç no deien de quina petició eren. Qui en tenia dues i només n'havia començat una es quedava devent els dos càrrecs en donar-se de baixa.
+- **On:** 02 (`reinforcement.py`, `cancellation.py`). Migració `activities/0047`, una columna buida.
+- **Criteris d'acceptació:** (1) la petició que no ha començat s'anul·la i la que ha començat es continua devent; (2) el que és pagat es proposa per tornar, com fins ara; (3) una classe d'abans, sense petició, compta per a totes.
+- **Regla o pregunta:** P-1253 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
+
+<a id="enc-111"></a>
+## ENC-111 · per a PILOT · millora
+
+- **Què cal fer:** una persona no podia recollir un sol cop la mateixa peça per a dues activitats seves, un identificador que no és un número donava un error al catàleg de cursos, i dues línies del pla deien el d'abans.
+- **On:** 03 (`handover.py`, `assignments.py`), 02 (`admin_catalogue.py`) i el pla (CA-M09A-09 i RN-M02-21).
+- **Criteris d'acceptació:** (1) la mateixa persona recull la peça un sol cop, i entremig no s'assigna a ningú més; (2) un identificador que no és un número és «no trobat».
+- **Regla o pregunta:** P-1257 = A, P-1247 = A i P-1248 = A ([decisió 132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)).
