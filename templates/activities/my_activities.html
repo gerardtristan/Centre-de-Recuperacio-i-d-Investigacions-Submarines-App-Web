@@ -44,8 +44,9 @@
           <form method="post" action="{% url 'activities:enrolment_offer' enrolment.pk %}">{% csrf_token %}<input type="hidden" name="accio" value="rebutja"><button class="boto" type="submit">{% translate "No la vull" %}<span class="visualment-amagat">: {{ activity.title }}</span></button></form>
         </div>
       {% endif %}
+      {% if row.review %}<div class="avis avis-avis"><strong><span aria-hidden="true">◷</span> {{ row.review }}</strong></div>{% endif %}
       <div class="accions">
-        {% if enrolment.status == "pending_payment" and enrolment.charge_id %}<a class="boto boto-principal" href="{% url 'payments:charge' enrolment.charge_id %}">{% translate "Paga-la" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
+        {% if enrolment.status == "pending_payment" and enrolment.charge_id and not row.review %}<a class="boto boto-principal" href="{% url 'payments:charge' enrolment.charge_id %}">{% translate "Paga-la" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.progress %}<a class="boto" href="{% url 'activities:enrolment_progress' enrolment.pk %}">{% translate "El meu progrés" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.certificate %}<a class="boto" href="{% url 'activities:enrolment_certificate' enrolment.pk %}">{% translate "Mira el certificat" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}
         {% if row.leave == "request" and row.request.status == "pending" %}<span class="estat estat-neutre">{% translate "Sol·licitud de baixa enviada" %}</span>{% elif row.leave %}<a class="boto" href="{% url 'activities:enrolment_cancel' enrolment.pk %}">{% if row.leave == "cancel" %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}

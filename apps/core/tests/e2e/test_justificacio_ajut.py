@@ -8,14 +8,18 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from playwright.sync_api import expect
 
-from apps.core.models import Department
+from apps.core.models import Charge, Department, Person
 from apps.expenses import documents
 from apps.expenses import retention as expenses_retention
 from apps.expenses.models import Expense, Supplier
-from apps.grants import justification, package, retention
+from apps.grants import income, justification, package, retention
 from apps.grants.models import GrantApplication, GrantCall
 from apps.grants.tests.test_justification import expense
 from apps.grants.tests.test_package_10a import linked
+from apps.grants.tests.test_resolution import resolution
+from apps.payments import retention as payments_retention
+from apps.treasury import services as treasury
+from apps.treasury.models import TreasuryAccount
 
 from .conftest import login_admin, make_admin
 
@@ -52,7 +56,19 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     expect(page.get_by_text(f"Despesa núm. {without.pk}: Sense factura")).to_be_visible()
     expect(page.get_by_text("de 800,00 € concedits (62,5 %)")).to_be_visible()  # L-M09A-03
     review("justificacio-paquet")
-    page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat").click()
+    # ENC-117 (MAN-68): una despesa del paquet ha canviat: no s'envia.
+    link = application.expense_links.get(expense=complete)
+    justification.unlink_expense(link, by=treasurer)
+    justification.link_expense(application, complete, 40000, by=treasurer)
+    send = page.get_by_role("button", name="Envia'l i marca l'ajut com a justificat")
+    send.click()
+    expect(page.get_by_role("alert")).to_contain_text(
+        f"Despesa núm. {complete.pk} (l'import imputat ha canviat)."
+    )
+    review("justificacio-ha-canviat")
+    page.get_by_role("button", name="Genera el paquet").click()
+    expect(page.get_by_text("de 800,00 € concedits (50,0 %)")).to_be_visible()
+    send.first.click()  # el paquet nou és el primer
     expect(page.get_by_text("Versió 1 enviada.")).to_be_visible()
     review("justificacio-enviada")
     application.refresh_from_db()
@@ -100,7 +116,8 @@ def test_a_destroyed_document_says_so_instead_of_failing(
     page, live_server, transactional_db, review, settings
 ):
     """P-1211 A (decisió 131): passat el termini legal, la despesa i la justificació conserven
-    l'import, la data i el número, i on hi havia el document hi diu «Document destruït»."""
+    l'import, la data i el número, i on hi havia el document hi diu «Document destruït». També la
+    resolució d'un ajut amb ingressos i el comprovant d'un pagament a mà (P-1264 A, 133)."""
     settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED = True
     treasurer = make_admin("tresorer.prova", "treasurer")
     call = GrantCall.objects.create(body="Diputació Inventada", name="Medi marí",
@@ -108,8 +125,19 @@ def test_a_destroyed_document_says_so_instead_of_failing(
     application = GrantApplication.objects.create(
         call=call, responsible=treasurer.person, department=Department.objects.get(name="General"),
         created_by=treasurer, status="granted", submitted_on=datetime.date(2027, 2, 1),
-        submission_ref="RE-1", amount_requested_cents=100000,
+        submission_ref="RE-1", amount_requested_cents=100000, amount_granted_cents=80000,
+        resolved_on=datetime.date(2026, 6, 1), resolution_file=resolution(treasurer.person),
     )  # fmt: skip
+    account = TreasuryAccount.objects.get(name="Banc principal")
+    income.record_grant_income(application, amount_cents=80000, account=account,
+                               value_date=datetime.date(2026, 12, 1), by=treasurer)  # fmt: skip
+    charge = Charge.objects.create(
+        person=Person.objects.create(first_name="Pau", last_name="Prova", origin="in_person"),
+        kind=Charge.Kind.CARD, concept="Carnet inventat", amount_cents=1500,
+        department=application.department,
+    )  # fmt: skip
+    treasury.record_manual_payment(charge, account=account, reason="En efectiu", by=treasurer,
+                                   proof=pdf("rebut"))  # fmt: skip
     anna = Supplier.objects.create(name="Anna Prova Inventada", tax_id="00000000T")
     item = linked(application, treasurer, 50000, "F-1", supplier=anna)
     package.build_package(application, treasurer)
@@ -119,6 +147,8 @@ def test_a_destroyed_document_says_so_instead_of_failing(
     assert expenses_retention.destroy_expired(today=later) == 1
     assert expenses_retention.destroy_documents(today=later) == 4
     assert retention.destroy_expired_packages(today=later) == 1
+    assert expenses_retention.destroy_income_documents(today=later) == 1
+    assert payments_retention.destroy_proofs(today=later) == 1
     login_admin(page, live_server.url, treasurer.login)
 
     page.goto(live_server.url + reverse("administration:expense_documents", args=[item.pk]))
@@ -135,5 +165,11 @@ def test_a_destroyed_document_says_so_instead_of_failing(
     review("document-destruit-justificacio")
 
     page.goto(live_server.url + reverse("administration:grant_application", args=[application.pk]))
-    expect(page.get_by_text("Document destruït")).to_be_visible()
+    expect(page.get_by_text("Document destruït")).to_have_count(2)  # la resolució i la despesa
+    expect(page.get_by_role("link", name="Descarrega la resolució")).to_have_count(0)
     review("document-destruit-ajut")
+
+    page.goto(live_server.url + reverse("administration:treasury_movements"))
+    expect(page.get_by_text("Document destruït")).to_be_visible()
+    expect(page.get_by_role("link", name="Comprovant")).to_have_count(0)
+    review("document-destruit-moviments")

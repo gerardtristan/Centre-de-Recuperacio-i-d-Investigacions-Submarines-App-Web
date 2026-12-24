@@ -7,8 +7,9 @@ El tresorer en tria el resultat amb una nota obligatòria:
   no és seu, cap altre intent que el pugui cobrar, i que l'import quadri (CA-M05b-05); si no, es
   rebutja (mai dos pagaments ni un import que no s'ha cobrat). Una transferència només anunciada
   queda abandonada; si l'extracte ja la porta, abans es decideix a la conciliació (ENC-112).
-- **Fallit** («a revisar → fallit»): no s'ha cobrat. No es mou cap diner. El pagador rep l'avís que
-  el pot tornar a pagar, i el termini de la inscripció torna a comptar sencer (RN-M05b-04).
+- **Fallit** («a revisar → fallit»): no s'ha cobrat, o s'ha cobrat un altre import, que el tresorer
+  ja ha tornat o apuntat (MAN-64). No es mou cap diner. El pagador rep l'avís que el pot tornar a
+  pagar, i el termini de la inscripció torna a comptar sencer (RN-M05b-04).
 
 Queda una fila nova (`ReviewClosure`: qui, quan i el resultat) i l'entrada al registre d'activitat
 amb la nota, sobre el tancament (`privacy.audit_targets`: l'esborrat RGPD del pagador la
@@ -30,6 +31,7 @@ T-DX-266b). Una decisió per notificació (`ProviderEventDecision`)."""
 
 from contextlib import suppress
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
@@ -37,10 +39,11 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.accounts.invitations import has_active_personal_account
-from apps.core import audit, business_settings, charges, guest_links, notices
+from apps.core import audit, business_settings, charges, guest_links, mail, notices
 from apps.core.charges import MANUAL_PAYMENT
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm
+from apps.members import recipients
 from apps.treasury import reconciliation
 
 from . import attempts, checkout, processing, returns
@@ -54,6 +57,7 @@ CHARGE, ENTRY = Charge._meta.label_lower, AuditEntry._meta.label_lower
 EVENT_ACTIONS = "payments.unmatched_notification_actions_enabled"  # P-935 (D2): apagat
 EVENT_LINKED = "payments.unmatched_event_linked"
 EVENT_DISCARDED = "payments.unmatched_event_discarded"
+PAY_AGAIN = "torna-a-pagar"  # P-1267 (A)
 MAX_NOTE = 500
 PAYER_LINK = audit.system("payments-review")  # l'enllaç nou del convidat (M5 no és del tresorer)
 # P-1006 B: els mètodes que passen pel proveïdor i entren al seu trànsit (RN-T08).
@@ -115,15 +119,23 @@ def close(attempt: PaymentAttempt, *, outcome: str, note: str, by) -> ReviewClos
 
 
 def _tell_payer(attempt, charge, enrolment) -> None:
-    """RN-M05b-04 (decisió 132): la pantalla li deia «ho revisem i t'avisem». La safata i, si ja hi
-    ha un correu que serveixi, també: el del termini de la inscripció, el de la targeta guardada o,
-    a qui no té compte, un enllaç de convidat nou. Res si encara no toca pagar: un altre intent en
-    curs o «a revisar», el càrrec ja pagat o allò que pagava, cancel·lat; ni si s'ha
-    cobrat un altre import, que el tresorer apunta o torna."""
+    """RN-M05b-04 (decisions 132 i 133): la pantalla li deia que l'avisaríem. La safata i un sol
+    correu: el del termini de la inscripció, el de la targeta guardada o, per a la resta, el de la
+    P-1267; a qui no té compte, un enllaç de convidat nou. Res si encara no toca pagar: un altre
+    intent en curs o «a revisar», el càrrec ja pagat o allò que pagava, cancel·lat. Amb un altre
+    import cobrat (MAN-64), cap text no diu que no s'ha cobrat."""
     from apps.activities.notifications import notify_payment
 
-    if attempt.review_code == ReviewCode.AMOUNT or not checkout.can_ask_to_pay(charge):
+    if not checkout.can_ask_to_pay(charge):
         return
+    other_amount = attempt.review_code == ReviewCode.AMOUNT
+    if other_amount:
+        text = _(
+            "El pagament de «%(concept)s» va arribar amb un import diferent del que tocava. El "
+            "tresorer ja l'ha revisat: pots pagar l'import correcte."
+        )
+    else:
+        text = _("Hem revisat el pagament de «%(concept)s»: no s'ha cobrat.")
     if not has_active_personal_account(charge.person):
         with suppress(ValidationError):  # sense correu de contacte: la decisió val igualment
             guest_links.create(charge.person, charge, by=PAYER_LINK)
@@ -131,14 +143,21 @@ def _tell_payer(attempt, charge, enrolment) -> None:
     notices.create_for_person(
         charge.person,
         _("Ja pots tornar a pagar"),
-        _("Hem revisat el pagament de «%(concept)s»: no s'ha cobrat.")
-        % {"concept": charge.concept},
+        text % {"concept": charge.concept},
         url=reverse("payments:charge", args=[charge.pk]),
     )
     if enrolment is not None:
         notify_payment(enrolment, again=True)
-    elif attempt.method == PaymentAttempt.Method.SAVED_CARD:
+    elif attempt.method == PaymentAttempt.Method.SAVED_CARD and not other_amount:
         returns.send_alternative(charge, new_mandate=False, saved_card=True)
+    elif to := recipients.email_for(charge.person):
+        context = {
+            "concept": charge.concept,
+            "amount": charges.euros(charge.amount_cents),
+            "link": settings.PUBLIC_SITE_URL + reverse("payments:charge", args=[charge.pk]),
+            "other_amount": other_amount,
+        }
+        mail.queue_email(PAY_AGAIN, to=to, person=charge.person, context=context)
 
 
 def _note(note) -> str:
@@ -184,8 +203,8 @@ def can_record_paid(account, charge) -> bool:
 
 def _check_paid(attempt, charge, by) -> None:
     """M14 i les guardes del pagament a mà (P-12; `charges.check_manual_payment`, la mateixa
-    llista), i l'import: mai dos pagaments ni un import que no s'ha cobrat. Una transferència només
-    anunciada no ho impedeix: queda abandonada, tret que l'extracte ja la porti."""
+    llista, també per a la transferència anunciada), i l'import: mai dos pagaments ni un import que
+    no s'ha cobrat."""
     if not can_record_paid(by, charge):
         raise Http404
     if charge.status != Charge.Status.PENDING:
@@ -198,19 +217,10 @@ def _check_paid(attempt, charge, by) -> None:
     if attempt.review_code == ReviewCode.AMOUNT:
         raise PaidRefused(
             _(
-                "L'import cobrat no és el del càrrec: no es pot donar per pagat. Tria «Fallit» "
-                "i registra el que s'hagi cobrat amb un pagament a mà o una devolució."
+                "L'import cobrat no és el del càrrec: no es pot donar per pagat. Torna o apunta "
+                "abans aquells diners i, després, tria «Fallit»."
             )
         )
-    if attempts.waiting_transfers(charge).exists():
-        if reconciliation.proposed_charges([charge.pk]):
-            raise PaidRefused(
-                _(
-                    "El banc ja porta una transferència d'aquest càrrec. Decideix-la abans a "
-                    "«Conciliació»: si la confirmes, aquest cobrament sobra i s'ha de tornar."
-                )
-            )
-        attempts.abandon_waiting_transfer(charge, by)
     try:
         charges.check_manual_payment(charge, by, deciding=attempt)
     except ValidationError as error:
@@ -251,6 +261,7 @@ def link_event(event, charge, *, reason: str, method: str, by) -> ProviderEventD
     reason = _note(reason)
     if method not in LINK_METHODS:
         raise ValueError(_("Tria si s'ha cobrat amb targeta o amb Bizum."))
+    reconciliation.refresh()  # abans de bloquejar el càrrec, com `close`
     with transaction.atomic():
         locked = _lock_open(event, by)
         if not can_record_paid(by, charge):

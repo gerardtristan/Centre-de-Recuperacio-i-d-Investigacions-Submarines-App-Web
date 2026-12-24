@@ -8,6 +8,7 @@ l'avís al tresorer, i la pantalla diu al soci que no torni a pagar, sense cap b
 fins ara (l'intent «en curs» s'espera)."""
 
 from datetime import timedelta
+from html import unescape
 
 import pytest
 from django.urls import reverse
@@ -26,7 +27,7 @@ from apps.payments.tests.test_processing import notify, run_queue
 
 pytestmark = pytest.mark.django_db
 S = Attempt.Status
-DONT_PAY = "Encara no hem rebut la confirmació del banc. No tornis a pagar: ho revisem i t'avisem"
+DONT_PAY = "Tenim un pagament per comprovar. No tornis a pagar: ho revisem i t'avisem"
 TEMPLATE = processing.REVIEW_TEMPLATE
 
 
@@ -108,7 +109,7 @@ class TestSwitchOff:
         assert checkout.review_unconfirmed_cards() == 0
         assert status_of(attempt) == S.IN_PROGRESS and not emails().exists()
         assert checkout.payment_status(charge).state == checkout.IN_PROGRESS
-        html = member.get(screen(charge)).content.decode()
+        html = unescape(member.get(screen(charge)).content.decode())
         assert CONFIRMING in html and DONT_PAY not in html
 
 
@@ -154,7 +155,7 @@ class TestSwitchOn:
 
         assert checkout.review_unconfirmed_cards() == 0
         assert status_of(attempt) == S.IN_PROGRESS and not emails().exists()
-        html = member.get(screen(charge)).content.decode()
+        html = unescape(member.get(screen(charge)).content.decode())
         assert CONFIRMING in html and DONT_PAY not in html
 
     def test_the_minutes_are_a_setting(self, member, charge):
@@ -175,7 +176,7 @@ class TestSwitchOn:
         started(member, charge, 31)
         checkout.review_unconfirmed_cards()
 
-        html = member.get(screen(charge)).content.decode()
+        html = unescape(member.get(screen(charge)).content.decode())
         assert DONT_PAY in html
         assert "Paga amb" not in html and CONFIRMING not in html
         assert "hx-trigger" not in html  # ja no es torna a demanar
@@ -184,7 +185,7 @@ class TestSwitchOn:
         attempt = started(member, charge, 31)
 
         assert checkout.payment_status(charge).state == checkout.CARD_REVIEW
-        html = member.get(screen(charge)).content.decode()
+        html = unescape(member.get(screen(charge)).content.decode())
         assert DONT_PAY in html and PAY not in html
         assert status_of(attempt) == S.IN_PROGRESS  # la pantalla no canvia res
 
@@ -227,7 +228,7 @@ class TestSwitchOn:
         charge.refresh_from_db()
         assert charge.status == Charge.Status.PENDING
         assert emails().count() == 2  # l'avís del termini i el de la confirmació
-        assert DONT_PAY in member.get(screen(charge)).content.decode()
+        assert DONT_PAY in unescape(member.get(screen(charge)).content.decode())
 
     def test_a_late_denial_changes_nothing(self, member, charge):
         attempt = started(member, charge, 31)

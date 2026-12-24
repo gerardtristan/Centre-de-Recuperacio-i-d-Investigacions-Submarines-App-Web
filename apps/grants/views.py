@@ -602,7 +602,9 @@ def _after_submission_context(user, application, perms):
         ],
         "incomes": [
             {"item": item, "amount": euros(item.amount_cents)}
-            for item in application.incomes.select_related("movement", "department").order_by("pk")
+            for item in application.incomes.select_related(
+                "movement__reversal", "department"
+            ).order_by("pk")
         ],
         "can_finish": status in (S.DENIED, S.JUSTIFIED) and can(services.CLOSE),
         "can_undo": application.transitions.exists() and can(services.UNDO),

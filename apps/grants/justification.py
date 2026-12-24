@@ -71,14 +71,23 @@ def eligible_expenses(application):
     return found.exclude(pk__in=linked).select_related("supplier").order_by("-invoice_date", "-pk")
 
 
+def _term(applications) -> tuple:
+    if applications.exclude(status__in=FINISHED).exists():
+        return True, None
+    return False, applications.aggregate(last=Max("transitions__at"))["last"]
+
+
 def supplier_term(expenses) -> tuple:
     """Mentre alguna despesa és d'una sol·licitud oberta, s'espera: el paquet es pot tornar a
     generar i ha de dir el proveïdor. Després, el termini compta des que es va tancar o denegar
     l'última: qui dona l'ajut encara en pot demanar les factures (RN-M09-31; P-1232 B, 131)."""
     links = GrantExpenseLink.objects.filter(expense__in=expenses, removed_at__isnull=True)
-    if links.exclude(application__status__in=FINISHED).exists():
-        return True, None
-    return False, links.aggregate(last=Max("application__transitions__at"))["last"]
+    return _term(GrantApplication.objects.filter(pk__in=links.values("application")))
+
+
+def income_term(incomes) -> tuple:
+    """El mateix per al document d'un ingrés d'ajut, que és la resolució (P-1264 A, 133)."""
+    return _term(GrantApplication.objects.filter(incomes__in=incomes))
 
 
 def sees_document(account, file) -> bool:

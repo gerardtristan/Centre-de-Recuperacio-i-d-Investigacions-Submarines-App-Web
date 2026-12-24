@@ -320,6 +320,86 @@ class TestToReview:
         assert attempt.review_reason.startswith("Pagament duplicat")
         assert list(Payment.objects.all()) == [transfer]  # mai un segon pagament
 
+    @pytest.mark.parametrize("closed", [S.FAILED, S.EXPIRED, S.ABANDONED])
+    def test_133_a_late_wrong_amount_goes_to_review_and_nobody_pays_twice(
+        self, attempt, fee, account, transit, monkeypatch, closed
+    ):
+        mails = []
+        monkeypatch.setattr(processing, "_mail_review", lambda a, s, reason: mails.append(reason))
+        attempts.transition(attempt, closed, by=audit.system("proves"))
+        notify(attempt, base.PAID, amount_cents=5000, event_id="e-1")
+        notify(attempt, base.PAID, amount_cents=5000, event_id="e-2")  # repetida: res més
+        assert run_queue() == [R.TO_REVIEW, R.TO_REVIEW]
+        assert state(attempt, fee) == (S.TO_REVIEW, Charge.Status.PENDING)
+        assert attempt.review_code == ReviewCode.AMOUNT and len(mails) == 1
+        assert AuditEntry.objects.filter(action=CHANGED, new_value="to_review").count() == 1
+        with pytest.raises(attempts.PaymentUnderReview):
+            checkout.start_payment(fee.charge, "bizum", account)
+        assert not Payment.objects.exists() and not incomes().exists()
+
+    @pytest.mark.parametrize("charge_status", ["paid", "cancelled"])
+    def test_133_also_if_the_charge_is_no_longer_due(
+        self,
+        attempt,
+        fee,
+        transit,
+        make_admin,  # noqa: F811
+        charge_status,
+    ):
+        attempts.transition(attempt, S.FAILED, by=audit.system("proves"))
+        if charge_status == "paid":
+            charges.record_payment(
+                fee.charge, method="card", origin="provider", by=audit.system("proves")
+            )
+        else:
+            charges.cancel(fee.charge, "Anul·lat (prova)", by=audit.system("proves"))
+        payments = Payment.objects.count()
+        notify(attempt, base.PAID, amount_cents=5000)
+        assert run_queue() == [R.TO_REVIEW]
+        assert state(attempt, fee) == (S.TO_REVIEW, charge_status)
+        assert attempt.review_code == ReviewCode.AMOUNT
+        reviews.close(attempt, outcome="failed", note="Tornats (prova)", by=make_admin("treasurer"))
+        assert state(attempt, fee) == (S.FAILED, charge_status)
+        assert Payment.objects.count() == payments
+
+    def test_133_another_open_attempt_still_pays_the_charge_only_once(
+        self, attempt, fee, account, transit
+    ):
+        attempts.transition(attempt, S.FAILED, by=audit.system("proves"))
+        other = checkout.start_payment(fee.charge, "bizum", account)
+        other = Attempt.objects.get(pk=other.attempt_id)
+        notify(attempt, base.PAID, amount_cents=5000, event_id="e-1")
+        assert run_queue() == [R.TO_REVIEW]
+        assert checkout.payment_status(fee.charge).attempt == attempt
+        notify(other, base.PAID, event_id="e-2")
+        run_queue()
+        assert state(other, fee) == (S.PAID, Charge.Status.PAID)
+        assert state(attempt, fee)[0] == S.TO_REVIEW and Payment.objects.count() == 1
+
+    def test_133_what_the_treasurer_has_decided_does_not_stop_the_payer_again(
+        self,
+        attempt,
+        fee,
+        account,
+        transit,
+        make_admin,  # noqa: F811
+    ):
+        attempts.transition(attempt, S.FAILED, by=audit.system("proves"))
+        notify(attempt, base.PAID, amount_cents=5000, event_id="e-1")
+        run_queue()
+        attempt.refresh_from_db()
+        reviews.close(attempt, outcome="failed", note="Tornats (prova)", by=make_admin("treasurer"))
+        notify(attempt, base.PAID, amount_cents=5000, event_id="e-2")
+        assert run_queue()[-1] == R.TO_REVIEW  # el tresorer la veu a «Pagaments»
+        assert state(attempt, fee) == (S.FAILED, Charge.Status.PENDING)
+        checkout.start_payment(fee.charge, "card", account)
+
+    def test_133_a_late_refusal_with_another_amount_does_not_reopen_it(self, attempt, fee, transit):
+        attempts.transition(attempt, S.FAILED, by=audit.system("proves"))
+        notify(attempt, base.DENIED, amount_cents=5000)
+        run_queue()
+        assert state(attempt, fee) == (S.FAILED, Charge.Status.PENDING)
+
     def test_a_late_confirmation_of_a_cancelled_charge_says_so(self, attempt, fee, transit):
         notify(attempt, base.DENIED, event_id="e-1")
         run_queue()

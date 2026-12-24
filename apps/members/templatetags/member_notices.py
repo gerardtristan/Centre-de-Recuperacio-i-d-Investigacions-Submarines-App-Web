@@ -119,7 +119,7 @@ def _todo(person, member, method, today) -> dict:
     (P-1123), només els càrrecs de la persona."""
     from apps.core.charges import euros
     from apps.core.models import Charge
-    from apps.payments.checkout import CARD_REVIEW, payment_status
+    from apps.payments.checkout import under_review
 
     from .. import member_requests
     from ..models import AnnualFee, MemberRequest
@@ -136,12 +136,11 @@ def _todo(person, member, method, today) -> dict:
         if member
         else ()
     )
+    reviews = under_review([charge.pk for charge in charges])
     rows = []
     for charge in charges:
         fee = fees.get(charge.pk)
         returned = charge.status == Charge.Status.RETURNED
-        # T-DX-261 i P-1249: un pagament «a revisar» no es torna a pagar des de l'inici.
-        card_review = not returned and payment_status(charge).state == CARD_REVIEW
         rows.append(
             {
                 "charge": charge,
@@ -149,7 +148,8 @@ def _todo(person, member, method, today) -> dict:
                 "due_on": fee.due_on if fee else None,
                 "overdue": fee is not None and fee.due_on < today,
                 "returned": returned,
-                "card_review": card_review,
+                # T-DX-261 i P-1249: un pagament «a revisar» no es torna a pagar des de l'inici.
+                "card_review": reviews.get(charge.pk),
                 "supplement": fee is not None and fee.pk in supplements,
                 "by_debit": not returned
                 and method == "direct_debit"

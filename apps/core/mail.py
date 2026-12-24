@@ -95,6 +95,7 @@ TEMPLATE_PRIORITIES = {
     "avis-previ-remesa": _Priority.CONFIRMATION,  # RN-M05b-11, CA-M05b-14 (T-M05b-09)
     "avis-previ-targeta": _Priority.CONFIRMATION,  # RN-M05b-20 (P-302 B)
     "alternativa-pagament": _Priority.CONFIRMATION,  # P-M05b-F, CA-M05b-19 i 20 (T-M05b-12)
+    "torna-a-pagar": _Priority.CONFIRMATION,  # RN-M05b-04 (P-1267 A)
     "avis-pagament-revisar": _Priority.CONFIRMATION,  # CA-M05b-05 (T-M05b-07; P-84)
     "quota-targeta-revisar": _Priority.CONFIRMATION,  # T-M05b-15b, al tresorer
     "avis-despesa-sense-factura": _Priority.CONFIRMATION,  # CA-M09-01, al tresorer (T-M09-04b)

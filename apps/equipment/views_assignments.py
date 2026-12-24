@@ -1,9 +1,11 @@
 """Material dels participants d'una activitat (ENC-006 b; T-M03-08, 09 i 12; P-M03-D): assignar
-material (del club, llogat o propi), lliurar-lo, retornar-lo i marcar-lo com a no fet servir.
+material (del club, llogat o propi), lliurar-lo, retornar-lo, marcar-lo com a no fet servir i
+treure'n una assignació encara no lliurada, amb motiu (ENC-116).
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
-- Assignar, lliurar i retornar: MT6; no fet servir: MT10. Els serveis els tornen a comprovar per
-  objecte. El càrrec del lloguer al participant continua darrere del seu interruptor (RN-M03-11).
+- Assignar, lliurar, retornar i treure: MT6; no fet servir: MT10. Els serveis els tornen a comprovar
+  per objecte. El càrrec del lloguer al participant continua darrere del seu interruptor
+  (RN-M03-11).
 - Lloguer puntual (MT6b; CA-M03-20; ENC-032): qui el registra escriu el cost del centre; sense
   MT6, el formulari només ofereix això. Del material llogat es veu el preu per a l'alumne, només
   amb C4; mai el cost ni el marge, que són de MT12.
@@ -28,6 +30,7 @@ from apps.activities.models import Activity, Enrolment
 from apps.core.permissions import has_perm, request_permissions
 
 from . import assignments, handover, rentals
+from .access import require
 from .detail import PARTICIPANTS
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
 from .needs import needs_of
@@ -282,3 +285,46 @@ def activity_assignments_view(request, activity_id):
         "status": A,
     }
     return render(request, "equipment/activity_assignments.html", context)
+
+
+class CancelForm(forms.Form):
+    motiu = forms.CharField(
+        label=gettext_lazy("Motiu"), widget=forms.Textarea(attrs={"rows": 3}),
+        help_text=gettext_lazy("Queda al registre d'activitat. No hi posis dades de salut."),
+        error_messages={"required": gettext_lazy("Cal el motiu per treure-la.")},
+    )  # fmt: skip
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def assignment_cancel_view(request, activity_id, pk):
+    """«Treu-la» (ENC-116; MAN-67): cancel·la amb motiu una assignació encara no lliurada."""
+    activity = _activity_for(request, activity_id)
+    row = get_object_or_404(
+        EquipmentAssignment.objects.select_related(
+            "session", "enrolment__person", "equipment_type", "item", "centre"
+        ),
+        pk=pk, activity=activity,
+    )  # fmt: skip
+    require(request.user, assignments.ASSIGN, row.session or activity)  # MT6, com el servei
+    back = redirect("administration:equipment_activity_assignments", activity.pk)
+    back.status_code = 303
+    if row.status != A.PLANNED:
+        text = _("Ja no es pot treure: l'assignació és «%(status)s».")
+        messages.error(request, text % {"status": row.get_status_display()})
+        return back
+    form = CancelForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        try:
+            handover.cancel(row, by=request.user, reason=form.cleaned_data["motiu"])
+        except ValidationError as error:  # l'han lliurada mentrestant
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Assignació treta."))
+            return back
+    sent = RentalList.objects.filter(  # les llistes enviades que ja porten aquest material
+        activity=activity, centre=row.centre_id, sent_at__isnull=False,
+        generated_at__gte=row.created_at,
+    )  # fmt: skip
+    context = {"activity": activity, "row": row, "form": form, "sent": sent.exists()}
+    return render(request, "equipment/assignment_cancel.html", context)

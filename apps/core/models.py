@@ -780,7 +780,8 @@ class Payment(UndeletableModel):
     )
     reason = models.TextField(_("motiu"), blank=True)
     # P-12b (072, Q-038): el comprovant opcional d'un pagament a mà. Document econòmic: no
-    # s'esborra en un esborrat RGPD (no és a `files.ERASABLE_KINDS`).
+    # s'esborra en un esborrat RGPD (no és a `files.ERASABLE_KINDS`). Passat el termini legal, es
+    # destrueix i la fila del fitxer es queda (`payments.retention.destroy_proofs`).
     proof = models.ForeignKey(
         "PrivateFile",
         on_delete=models.PROTECT,

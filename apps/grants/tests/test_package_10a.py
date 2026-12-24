@@ -63,10 +63,10 @@ def test_ca_m09a_08_the_package_has_the_complete_expenses_and_excludes_the_rest(
     assert [i["expense"] for i in package.items] == [first.pk, second.pk]
     assert (package.file.kind, package.masked) == (PrivateFile.Kind.GRANT_PACKAGE, True)
     content = unzip(package, treasurer)
-    assert sorted(content) == [
+    assert set(content) == {
         f"despesa-{first.pk}/comprovant.pdf", f"despesa-{first.pk}/factura.pdf",
         f"despesa-{second.pk}/comprovant.pdf", f"despesa-{second.pk}/factura.pdf", "llistat.csv",
-    ]  # fmt: skip
+    }  # fmt: skip
     assert b"74000" in content["llistat.csv"]
     assert AuditEntry.objects.get(action=p.PACKAGE_BUILT).details["included_cents"] == 74000
 

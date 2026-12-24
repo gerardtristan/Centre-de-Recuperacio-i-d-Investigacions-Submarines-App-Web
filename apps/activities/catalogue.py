@@ -517,18 +517,18 @@ def check_new_project(project) -> None:
         raise ValidationError(_("Aquest projecte ja és acabat."))
 
 
-def check_outing_classification(outing_type, subtype=None, project=None) -> None:
+def check_outing_classification(outing_type, subtype=None, project=None, *, keep=()) -> None:
     """CA-M02-03: una sortida de medi ambient ha de tenir subtipus; una altra, ni subtipus ni
-    projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3); el projecte acabat,
-    a `check_new_project`, perquè una sortida conserva el que ja té."""
+    projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3), però una sortida
+    conserva els que ja té: `keep` (MAN-66). El projecte acabat, igual, a `check_new_project`."""
     if outing_type is None:
         raise ValidationError(_("Cal triar el tipus de sortida."))
-    if not outing_type.active:
+    if not outing_type.active and outing_type not in keep:
         raise ValidationError(_("Aquest tipus de sortida està desactivat."))
     if outing_type.is_environmental:
         if subtype is None:
             raise ValidationError(_("Una sortida de medi ambient ha de tenir subtipus."))
-        if not subtype.active:
+        if not subtype.active and subtype not in keep:
             raise ValidationError(_("Aquest subtipus està desactivat."))
         return
     if subtype is not None or project is not None:

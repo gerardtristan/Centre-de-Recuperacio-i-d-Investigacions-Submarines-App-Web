@@ -183,6 +183,7 @@ MAP = {
     ),
     "test_activitats_crear.py": (
         "apps/activities/views/*",
+        "apps/activities/services.py",  # ENC-114: un tipus desactivat
         "apps/activities/forms.py",
         "templates/activities/activity_form.html",
     ),
@@ -547,6 +548,7 @@ MAP = {
         "apps/grants/package.py",
         "apps/grants/retention.py",
         "apps/expenses/retention.py",
+        "apps/payments/retention.py",
         "templates/expenses/documents.html",
         "templates/grants/*",
     ),
@@ -1424,6 +1426,35 @@ MAP = {
         "apps/payments/reviews.py",
         "templates/core/home.html",
         "templates/payments/review_close.html",
+    ),
+    # ENC-115 (MAN-65): cap pantalla no ofereix pagar un càrrec amb un pagament «a revisar».
+    "test_paga_ara_a_revisar_enc115.py": (
+        "apps/payments/checkout.py",
+        "apps/members/views/personal.py",
+        "apps/activities/views/my_activities.py",
+        "apps/licences/personal_views.py",
+        "templates/activities/member_enrol.html",
+        "templates/activities/my_activities.html",
+        "templates/core/guest.html",
+        "templates/licences/mine.html",
+        "templates/members/_ramillete.html",
+        "templates/members/personal_change_type.html",
+        "templates/members/personal_fee_detail.html",
+        "templates/members/personal_fees.html",
+        "templates/payments/_status.html",
+    ),
+    # ENC-118 (MAN-64, P-1266, P-1267): un altre import cobrat, i un pagament a mà amb una
+    # transferència anunciada.
+    "test_revisions_enc118.py": (
+        "apps/payments/attempts.py",
+        "apps/payments/checkout.py",
+        "apps/payments/email_texts.py",
+        "apps/payments/reviews.py",
+        "apps/payments/payment_admin_views.py",
+        "apps/treasury/entry_views.py",
+        "templates/payments/_status.html",
+        "templates/payments/review_close.html",
+        "templates/treasury/manual_payment.html",
     ),
     # ENC-071 (P-302): els dies i el text de l'avís previ del cobrament amb la targeta guardada.
     "test_avis_previ_targeta_enc071.py": (

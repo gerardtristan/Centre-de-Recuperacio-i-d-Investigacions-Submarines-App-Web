@@ -169,13 +169,15 @@ def test_the_saved_card_uses_its_own_email(own, treasurer):
     assert Notice.objects.get().title == AGAIN
 
 
-def test_with_another_amount_charged_nobody_is_told_to_pay_again(own, treasurer):
-    """Han entrat uns altres diners: el tresorer els apunta o els torna, com li diu la pantalla."""
+def test_with_another_amount_charged_the_member_is_told_too(own, treasurer):
+    """MAN-64 (decisió 133): el tresorer ja els ha tornat o apuntat, com li diu la pantalla. El
+    text: `test_revisions_enc118`."""
     attempt = review(own)
     attempt.review_code = ReviewCode.AMOUNT
     attempt.save(update_fields=["review_code"])
     close(attempt, treasurer)
-    assert not Notice.objects.exists()
+    [notice] = Notice.objects.all()
+    assert notice.title == AGAIN and "no s'ha cobrat" not in notice.text
 
 
 def test_of_a_cancelled_enrolment_nobody_is_told_to_pay(manager, treasurer):

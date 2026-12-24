@@ -394,6 +394,7 @@ ENTRIES = (
         _("Material dels participants"),
         (
             "administration:equipment_activity_assignments",
+            "administration:equipment_assignment_cancel",  # ENC-116: «Treu-la», des de la fila
             "administration:equipment_rental_list",  # ENC-006 (d): s'obre des de l'activitat
         ),
     ),  # ENC-006 (b); text i lloc provisionals per a DISSENY
@@ -965,6 +966,10 @@ def _build(request) -> AdminNav | None:
     account = request.user
     permissions = request_permissions(request)
     current = getattr(request.resolver_match, "view_name", None)
+    if current == "administration:payments_refund_decision":
+        # MAN-74: el reforç sense pagar s'anul·la des del marge de l'activitat, no des de la llista
+        if request.resolver_match.kwargs["kind"] == "reforc":
+            current = "administration:activity_margin"
     unread = notices.unread_count(
         account
     )  # una sola consulta: aquest `_build` es fa un cop per petició

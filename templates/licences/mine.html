@@ -32,8 +32,8 @@
                   </form>
                 {% endif %}
               {% elif row.status == "expired" or row.status == "cancelled" or row.status == "lapsed" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% if row.status == "expired" %}{% translate "Caducada" %}{% elif row.status == "cancelled" %}{% translate "Cancel·lada" %}{% else %}{% translate "No tramitada a temps" %}{% endif %}</span>
-              {% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% if row.status == "requested" %}{% translate "Sol·licitada: falta pagar-la" %}{% elif row.status == "paid" %}{% translate "Pagada: la secretaria la tramitarà" %}{% elif row.status == "filed" %}{% translate "Tramitada: falta la confirmació de la federació" %}{% else %}{% translate "Vigent més endavant" %}{% endif %}</span>
-                {% if row.status == "requested" and licence.charge_id %} <a href="{% url 'payments:charge' licence.charge_id %}">{% translate "Paga-la" %}</a>{% endif %}
+              {% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% if row.review %}{% translate "Sol·licitada" %}{% elif row.status == "requested" %}{% translate "Sol·licitada: falta pagar-la" %}{% elif row.status == "paid" %}{% translate "Pagada: la secretaria la tramitarà" %}{% elif row.status == "filed" %}{% translate "Tramitada: falta la confirmació de la federació" %}{% else %}{% translate "Vigent més endavant" %}{% endif %}</span>
+                {% if row.review %}<br><span class="text-2">{{ row.review }}</span>{% elif row.status == "requested" and licence.charge_id %} <a href="{% url 'payments:charge' licence.charge_id %}">{% translate "Paga-la" %}</a>{% endif %}
               {% endif %}
             </td>
             <td data-etiqueta="{% translate 'Caduca' %}">{% if licence.expiry_confirmed %}<time datetime="{{ licence.expires_on|date:'Y-m-d' }}">{{ licence.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Per confirmar" %}{% endif %}</td>

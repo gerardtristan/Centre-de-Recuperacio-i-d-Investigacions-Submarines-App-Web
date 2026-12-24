@@ -14,7 +14,10 @@ reben l'avís.
 
 `submit_package_version` (T-M09A-10b; RN-M09A-18 i 21; CA-M09A-16 i 20): la versió 1 passa la
 sol·licitud a «justificada» i en queda el paquet congelat (`submitted_package`); les següents,
-només amb un requeriment obert, que en queda respost. Si s'anul·la una despesa d'una versió
+només amb un requeriment obert, que en queda respost. En enviar-lo es torna a mirar cada despesa
+que porta: si alguna ja no hi pot anar, o hi aniria amb un altre document o unes altres dades, no
+s'envia i se n'ha de generar un de nou (decisió 133).
+Una despesa nova que el paquet no porta no l'atura. Si s'anul·la una despesa d'una versió
 enviada o se'n marca il·legible un document, el responsable i el tresorer en reben l'avís i cap
 paquet no canvia (CA-M09A-16 i 24).
 
@@ -29,6 +32,7 @@ import zipfile
 from django.db import transaction
 from django.db.models import Max
 from django.urls import reverse
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -131,6 +135,32 @@ def would_be_empty(application) -> bool:
     return all(_exclusion(link.expense, masked, allowed) for link in _links(application))
 
 
+def _files(expense, masked) -> dict:
+    """El fitxer de cada document que va al paquet: el que es pot compartir o, si la convocatòria
+    no accepta còpies tapades, l'original."""
+    return {
+        document: documents.shareable_file(expense, document)
+        if masked
+        else getattr(expense, f"{document}_file")
+        for document in _NAMES
+    }
+
+
+def _row(link) -> list:
+    """La línia de la despesa al llistat."""
+    expense = link.expense
+    return [expense.pk, str(expense.supplier), expense.invoice_number,
+            expense.invoice_date.isoformat(), link.amount_cents]  # fmt: skip
+
+
+def _content(link, masked) -> dict:
+    """Què porta el paquet d'una despesa, per saber en enviar-lo si ha canviat. Del llistat, només
+    una empremta amb clau: el paquet no s'esborra i el nom del proveïdor sí (RN-M09-31)."""
+    row = salted_hmac("apps.grants.package.listing", str(_row(link)), algorithm="sha256")
+    chosen = {document: str(file.pk) for document, file in _files(link.expense, masked).items()}
+    return {"files": chosen, "listing": row.hexdigest()}
+
+
 @transaction.atomic
 def build_package(
     application, actor, requirement=None, *, confirmed_empty=False
@@ -153,20 +183,14 @@ def build_package(
                                  "reason": reason})  # fmt: skip
                 continue
             hashes = {}
-            for document, name in _NAMES.items():
-                file = (
-                    documents.shareable_file(expense, document)
-                    if masked
-                    else getattr(expense, f"{document}_file")
-                )
+            for document, file in _files(expense, masked).items():
                 content = files.open_decrypted(actor, file)
                 hashes[document] = hashlib.sha256(content).hexdigest()
                 extension = file.download_name.rsplit(".", 1)[-1]
-                archive.writestr(f"despesa-{expense.pk}/{name}.{extension}", content)
+                archive.writestr(f"despesa-{expense.pk}/{_NAMES[document]}.{extension}", content)
             items.append({"expense": expense.pk, "amount_cents": link.amount_cents,
-                          "sha256": hashes})  # fmt: skip
-            rows.append([expense.pk, expense.supplier, expense.invoice_number,
-                         expense.invoice_date.isoformat(), link.amount_cents])  # fmt: skip
+                          "sha256": hashes, **_content(link, masked)})  # fmt: skip
+            rows.append(_row(link))
         totals = {
             "included_cents": sum(i["amount_cents"] for i in items),
             "excluded_cents": sum(e["amount_cents"] for e in excluded),
@@ -226,6 +250,43 @@ def _notify(application, kind, **context) -> None:
         notices.create(account, title, text, url=url)
 
 
+class PackageOutdated(GrantError):
+    """Una despesa del paquet ha canviat: se n'ha de generar un de nou (ENC-117)."""
+
+
+def _check_current(application, package) -> None:
+    # El pany, per ordre: una anul·lació o un document nou alhora esperen que s'hagi enviat.
+    expenses = Expense.objects.filter(pk__in=[item["expense"] for item in package.items])
+    list(expenses.select_for_update().order_by("pk"))
+    masked, allowed = _masked(application), departments(application)
+    links = {link.expense_id: link for link in _links(application)}
+    changes = []
+    for item in package.items:
+        link = links.get(item["expense"])
+        if link is None:
+            reason = _("ja no és lligada a l'ajut")
+        elif link.amount_cents != item["amount_cents"]:
+            reason = _("l'import imputat ha canviat")
+        else:
+            reason = _exclusion(link.expense, masked, allowed)
+            if not reason:
+                now = _content(link, masked)
+                # Un paquet d'abans d'aquesta comprovació no ho porta: també se'n genera un de nou.
+                if item.get("files") != now["files"]:
+                    reason = _("un document ha canviat")
+                elif item.get("listing") != now["listing"]:
+                    reason = _("les dades de la factura han canviat")
+        if reason:
+            changes.append(
+                _("Despesa núm. %(ref)s (%(reason)s).") % {"ref": item["expense"], "reason": reason}
+            )
+    if changes:
+        raise PackageOutdated(
+            _("Aquest paquet ja no és vàlid. Genera'n un de nou. Què ha canviat: %(changes)s")
+            % {"changes": " ".join(changes)}
+        )
+
+
 @transaction.atomic
 def submit_package_version(
     application, package, *, sent_on, by, requirement=None, confirmed_empty=False
@@ -247,6 +308,7 @@ def submit_package_version(
         raise RequirementNotOpen(_("Una versió nova demana un requeriment obert."))
     else:
         raise GrantError(_("Només es justifica un ajut concedit."))
+    _check_current(application, package)
     reason = _empty_reason(package.totals["included"], confirmed_empty)
     submission = PackageSubmission.objects.create(
         application=application, package=package, version=version, requirement=requirement,

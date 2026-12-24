@@ -475,8 +475,9 @@ def update_activity(
         _check_cost_centre(merged["cost_centre"], merged["department"])
     if locked.kind == Activity.Kind.OUTING and {"outing_type", "subtype", "project"} & set(fields):
         catalogue.check_outing_classification(
-            merged["outing_type"], merged["subtype"], merged["project"]
-        )
+            merged["outing_type"], merged["subtype"], merged["project"],
+            keep=(locked.outing_type, locked.subtype),
+        )  # fmt: skip
     changes = {
         name: (_logged(name, getattr(locked, name)), _logged(name, value))
         for name, value in fields.items()

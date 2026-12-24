@@ -8,6 +8,7 @@ la conciliació de la 04 (`transfers`)."""
 
 import functools
 import logging
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -32,6 +33,7 @@ from .guards import charges_allowed, ensure_charges_allowed
 from .models import (
     FeePaymentPreference,
     PaymentAttempt,
+    ReviewCode,
     SavedCard,
     SavedCardAttempt,
     SavedCardNotice,
@@ -70,6 +72,15 @@ CARD_REVIEW = "card_review"
 CARD = PaymentAttempt.Method.CARD
 CARD_REVIEW_ENABLED = "payments.card_unconfirmed_review_enabled"  # D2: apagat
 CARD_REVIEW_MINUTES = "payments.card_unconfirmed_minutes"
+# Val per a qualsevol motiu de la revisió; el diuen totes les pantalles de qui paga (MAN-65). Amb
+# un import cobrat que no és el del càrrec, el text del propietari (MAN-64, decisió 133).
+REVIEW_TEXT = gettext_lazy(
+    "Tenim un pagament per comprovar. No tornis a pagar: ho revisem i t'avisem."
+)
+OTHER_AMOUNT_TEXT = gettext_lazy(
+    "Hem rebut un import diferent del que tocava. El tresorer ho està revisant. No tornis a "
+    "pagar: t'avisarem."
+)
 
 
 class NotOwnCharge(attempts.ChargeNotPayable):
@@ -128,6 +139,25 @@ def can_ask_to_pay(charge: Charge) -> bool:
     if status.state in (IN_PROGRESS, TIMED_OUT):
         return status.attempt.method == TRANSFER
     return status.state in (PENDING, FAILED)
+
+
+def under_review(charge_ids) -> dict:
+    """{càrrec: el text per a qui paga} dels càrrecs pendents amb un pagament «a revisar»: cap
+    pantalla no n'ofereix pagar-los (P-1249, MAN-65). La regla de `payment_status`, amb una sola
+    consulta per a tota una llista."""
+    tries = defaultdict(list)
+    for attempt in PaymentAttempt.objects.filter(
+        charge__in=charge_ids,
+        charge__status=Charge.Status.PENDING,
+        status__in=(S.TO_REVIEW, S.IN_PROGRESS),
+    ).order_by("-created_at", "-pk"):
+        tries[attempt.charge_id].append(attempt)
+    reviews = {pk: _under_review(own) for pk, own in tries.items()}
+    return {pk: review_text(attempt) for pk, attempt in reviews.items() if attempt}
+
+
+def review_text(attempt: PaymentAttempt) -> str:
+    return OTHER_AMOUNT_TEXT if attempt.review_code == ReviewCode.AMOUNT else REVIEW_TEXT
 
 
 def _timed_out(attempt: PaymentAttempt) -> bool:

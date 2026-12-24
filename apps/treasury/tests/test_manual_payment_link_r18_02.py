@@ -111,6 +111,24 @@ class TestPaymentsList:
         attempts.transition(attempts.create_attempt(charge, "card"), S.IN_PROGRESS, by=SYSTEM)
         assert has(page(make_admin(R.TREASURER)), LABEL) is False
 
+    @pytest.mark.parametrize(
+        ("method", "status", "shown"),
+        [
+            ("transfer", S.IN_PROGRESS, True),  # P-1266 A (decisió 133)
+            ("bizum", S.IN_PROGRESS, False),
+            ("card", S.TO_REVIEW, False),
+        ],
+    )
+    def test_an_announced_transfer_has_the_link_and_the_rest_do_not(
+        self, make_admin, stranger, method, status, shown
+    ):
+        charge = plain_charge(stranger)
+        attempt = attempts.create_attempt(charge, method)
+        attempts.transition(attempt, S.IN_PROGRESS, by=SYSTEM)
+        if status == S.TO_REVIEW:
+            attempts.transition(attempt, status, by=SYSTEM, reason="Sense resposta (prova)")
+        assert has(page(make_admin(R.TREASURER)), manual_url(charge)) is shown
+
     def test_nobody_gets_the_link_for_their_own_charge(self, make_admin):
         treasurer = make_admin(R.TREASURER)
         charge = plain_charge(treasurer.person)

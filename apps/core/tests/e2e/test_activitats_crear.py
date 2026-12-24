@@ -3,7 +3,10 @@ responsable de cursos i sortides hi arriba pel menú, crea una sortida amb un ll
 preu estàndard, prova un preu diferent sense motiu i el desa amb motiu, i edita la fitxa. No pot
 baixar les places per sota de les ocupades (L-M02-03, ENC-083). El tresorer troba l'avís del preu
 diferent a la seva safata (RN-M02-41, ENC-087).
+I desa una sortida publicada que té un tipus i un subtipus desactivats (ENC-114, MAN-66).
 Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
+
+import re
 
 import pytest
 from django.urls import reverse
@@ -12,6 +15,7 @@ from playwright.sync_api import expect
 
 from apps.activities import catalogue
 from apps.activities.models import Activity
+from apps.activities.tests.helpers import an_outing, general
 from apps.activities.tests.test_attendance import enrolled
 
 from .conftest import login_admin, make_admin, menu_entry
@@ -81,3 +85,46 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     page.locator("summary").filter(has_text="Ha canviat un valor de diners").click()
     expect(page.get_by_text(notice)).to_be_visible()
     review("activitats-avis-preu-tresorer")
+
+
+def test_an_outing_with_a_deactivated_type_is_still_edited(
+    page, live_server, transactional_db, review
+):
+    """ENC-114 (MAN-66): el tipus i el subtipus es desactiven al catàleg, i la sortida publicada els
+    conserva en canviar-ne el títol, les dates i les places."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    # Tipus propis: les files de les migracions s'han de deixar com estaven (`transactional_db`).
+    kind = catalogue.create_outing_type(
+        by=manager, name="Neteges inventades", default_department=general(), is_environmental=True
+    )
+    subtype = catalogue.create_subtype(by=manager, name="Neteja de platja inventada")
+    outing = an_outing(manager, title="Neteja inventada", outing_type=kind, subtype=subtype)
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.OPEN)
+
+    login_admin(page, live_server.url, manager.login)
+    menu_entry(page, "Catàleg de cursos").click()
+    for name in (kind.name, subtype.name):
+        page.get_by_role("button", name=re.compile(rf"^Desactiva\s*: {name}$")).click()
+        expect(page.get_by_role("button", name=re.compile(rf"^Activa\s*: {name}$"))).to_be_visible()
+
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
+    page.get_by_role("link", name="Edita", exact=True).click()
+    picked = page.get_by_label("Tipus de sortida")
+    expect(picked.locator("option:checked")).to_have_text(kind.name)
+    expect(page.get_by_label("Subtipus").locator("option:checked")).to_have_text(subtype.name)
+    page.get_by_label("Títol").fill("Neteja inventada (canviada)")
+    page.get_by_label("Data d'inici").fill("2027-06-15")
+    page.get_by_label("Data de final").fill("2027-06-16")
+    page.get_by_label("Places").fill("9")
+    review("activitats-tipus-desactivat")
+    page.get_by_role("button", name="Desa l'activitat").click()
+    expect(page.get_by_text("Canvis desats.")).to_be_visible()
+    review("activitats-tipus-desactivat-desada")
+    outing.refresh_from_db()
+    assert (outing.title, outing.max_places) == ("Neteja inventada (canviada)", 9)
+    assert (outing.outing_type, outing.subtype) == (kind, subtype)
+
+    # En una sortida nova, no es poden triar.
+    page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    expect(page.get_by_label("Tipus de sortida")).not_to_contain_text(kind.name)
+    expect(page.get_by_label("Subtipus")).not_to_contain_text(subtype.name)
