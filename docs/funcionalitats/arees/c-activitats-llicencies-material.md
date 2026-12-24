@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` [A comprovar] (24/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 8fdb99ca (24/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 

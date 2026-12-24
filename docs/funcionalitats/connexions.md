@@ -1,6 +1,6 @@
 # Connexions: com s'encadenen les funcions
 
-Part del [catàleg de funcionalitats](cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026) i posat al dia a 518a996f (20/12/2026), a 39a3ef11 (21/12/2026), a af690baa, a a9f4f8b9 i a e2dddc68 (22/12/2026) i a 35bdab29, a e5e90ba6, a 0394e6ee i a 34e8a2f1 (23/12/2026) i a c1617fe4 i a [A comprovar] (24/12/2026). Cada funció té un número (A-01, B-17…) i és descrita al seu [fitxer d'àrea](cataleg.md#index-per-perfil); aquí només hi ha com passa la feina d'una a l'altra.
+Part del [catàleg de funcionalitats](cataleg.md). Llegit del codi de `master` 34e94f4b (19/12/2026) i posat al dia a 518a996f (20/12/2026), a 39a3ef11 (21/12/2026), a af690baa, a a9f4f8b9 i a e2dddc68 (22/12/2026) i a 35bdab29, a e5e90ba6, a 0394e6ee i a 34e8a2f1 (23/12/2026) i a c1617fe4 i a 8fdb99ca (24/12/2026). Cada funció té un número (A-01, B-17…) i és descrita al seu [fitxer d'àrea](cataleg.md#index-per-perfil); aquí només hi ha com passa la feina d'una a l'altra.
 
 **Llegenda dels diagrames.** Una fletxa contínua és automàtica. Una de punts (`-.->`) és una connexió que **falta** o que es fa **a mà** quan hauria de ser automàtica: la etiqueta ho diu. Una caixa amb el text «apagada», «fictícia» o «sense pantalla» és una funció que avui no es pot fer servir tal com és (vegeu la [llegenda del catàleg](cataleg.md#llegenda)).
 

@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` [A comprovar] (24/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 8fdb99ca (24/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
