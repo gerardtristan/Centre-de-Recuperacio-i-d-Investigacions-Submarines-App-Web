@@ -544,7 +544,8 @@ class GrantReminder(AppendOnlyModel):
 class JustificationPackage(AppendOnlyModel):
     """Paquet de justificació generat (M09-ajuts-6, RN-M09A-11; T-M09A-10a). Només INSERT: el ZIP
     xifrat (GRANT_PACKAGE, 051), si porta les còpies emmascarades, el `sha256` del ZIP, els
-    totals, les despeses excloses amb el motiu i les incloses amb el `sha256` de cada document.
+    totals, les despeses excloses amb el motiu i les incloses amb el fitxer i el `sha256` de cada
+    document i una empremta de la línia del llistat, per saber en enviar-lo si han canviat.
     Enviar-lo (versions, `PackageSubmission`) és de la T-M09A-10b."""
 
     application = models.ForeignKey(
