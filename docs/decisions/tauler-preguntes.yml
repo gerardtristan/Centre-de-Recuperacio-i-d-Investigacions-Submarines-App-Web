@@ -156,39 +156,17 @@ opcions:
       sense cobrir la revisió i el desgast.
     data: 2026-12-26
 
-  P-1270:
-    opcions:
-      A: "Cap de nova fins que un ajut la demani; llavors s'afegeix."
-      B: "La superfície netejada, en metres quadrats."
-      C: "La superfície netejada i les hores de voluntariat."
-      D: "Unes altres: les dius tu."
-    recomanada: A
-    perque: >-
-      Cada camp nou és feina per a qui omple els resultats. Si les bases d'un ajut el demanen, l'opció bona
-      és la que digui el document.
-    data: 2026-12-26
-
-  P-1271:
-    opcions:
-      A: "Solapas, Tramite i Teletipo: les pestanyes, els passos i la cerca, que es fan servir cada dia."
-      B: "Averia, Camilla i Comanda: crear una activitat i inscriure-hi una persona."
-      C: "Parrilla, Recoveco i Marcador: l'inici, les fitxes i les pestanyes fixades."
-      D: "Uns altres tres: els dius tu."
-    recomanada: A
-    perque: >-
-      Són a les pantalles que l'administració obre més sovint, i és on es notarà abans.
-    data: 2026-12-26
-
   P-1272:
     opcions:
-      A: "Es demana per escrit a la FECDAS i, mentrestant, el tipus queda desactivat."
-      B: "No s'activa mai: si cal, la persona l'envia directament a la federació."
-      C: "S'activa per a tothom."
+      A: "Es demana per escrit a la FECDAS la llista de tràmits, i la secretaria marca només aquells tipus de llicència."
+      B: "Es marquen tots els tipus de llicència."
+      C: "Cap: si cal, la persona l'envia directament a la federació."
     recomanada: A
     perque: >-
-      Només es pot guardar si és necessari per al tràmit, i s'ha d'esborrar quan es tanca. C no compliria la
-      minimització de dades (RGPD, art. 5.1.c).
+      La còpia només es pot guardar si és necessària per al tràmit (RGPD, art. 5.1.c). Amb la llista per
+      escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
+
 noves:
   P-444:
     opcions:

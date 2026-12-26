@@ -1,7 +1,7 @@
 # Lot E. Activitats, cursos i medi ambient
 
 **Què s'hi guanya:** els cursos tenen el seu espai; una conferència o una fira ja no s'ha de fer passar per una sortida, i una sortida de medi ambient és una activitat com les altres.
-**Peticions:** E1 a E6 · **Respostes:** 7 = A · **Depèn de:** l'ENC-119 i l'ENC-121 (llistats); l'ENC-144, de l'ENC-140 (comptes).
+**Peticions:** E1 a E6 i les dades configurables (26/12/2026) · **Respostes:** 7 = A · **Depèn de:** l'ENC-119 i l'ENC-121 (llistats); l'ENC-144, de l'ENC-140 (comptes).
 
 <a id="enc-142"></a>
 ## ENC-142 · Tipus d'activitat amb característiques · PILOT · L, en dues PR · `risc:alt` (migració)
@@ -70,4 +70,15 @@
 - **Què cal fer:** l'apartat «Medi ambient» amb tres pestanyes. **Resultats** (E5): cercador, dates, subtipus i projecte, amb les xifres del filtre triat i una vista per projecte i per subtipus. **Projectes:** cada un amb les seves activitats, resultats i documents. **Documents** (E6): tots els de recerca, amb cercador i dates; el formulari de pujada, aquí i a la fitxa del projecte, amb el departament ja triat i una frase que digui què és i qui ho veu.
 - **On:** `views/environment.py`, `research_documents.py`, `environment_overview.html` i `project_detail.html`.
 - **Criteris d'acceptació:** (1) les xifres són la suma de les files filtrades; (2) els totals per projecte i per subtipus sumen el mateix; (3) «Documents de recerca» deixa de ser una entrada solta del menú; (4) l'exportació de la vista filtrada porta les mateixes files.
-- **Pregunta oberta:** si els ajuts demanen altres mesures, com la superfície netejada ([P-1270](../../decisions/pendents.md)). Per defecte, cap camp nou.
+
+<a id="enc-164"></a>
+## ENC-164 · Dades pròpies als resultats i a les activitats · PILOT i DISSENY · M · `risc:alt` (migració) · després de l'ENC-142 i l'ENC-146
+
+- **Què cal fer:** que el club pugui afegir la informació que li calgui sense programar res: «Superfície netejada (m²)», «Hores de voluntariat», «Transparència de l'aigua», «Empresa de la barca»…
+- **Dades (02):** `CustomField` (nom, ajuda, tipus, unitat, obligatori, ordre, actiu, on surt i per a quins tipus d'activitat o subtipus) i `CustomFieldValue` (activitat, camp, valor). **Tipus:** nombre amb unitat, import en euros (ENC-163), text curt, text llarg, sí o no, data, i una opció o més d'una llista. **On surt:** als resultats o a la fitxa de l'activitat.
+- **On:** «Catàleg d'activitats › Dades pròpies» (AC6, amb registre). Surten a la pestanya «Impacte ambiental» (AC14) o a la fitxa (AC7), a l'exportació i, els nombres, sumats a la taula de resultats de l'ENC-147.
+- **El que ja hi ha es queda igual:** residus, espècies i observacions no es toquen, perquè en depenen el dashboard i els informes.
+- **Dades d'inici:** cap. El club hi afegeix les que demani cada ajut.
+- **Límits:** en crear un camp, la pantalla recorda que no s'hi poden posar dades de salut ni de persones concretes. Aquests camps són interns i no surten mai a la web.
+- **Regla del pla (RN-M02-71, nova):** aquests punts.
+- **Criteris d'acceptació:** (1) un camp nou surt a l'activitat sense desplegar res; (2) canviar-ne el nom no perd cap valor; (3) un camp amb valors es desactiva, no s'esborra, i els valors antics es continuen veient; (4) el tipus d'un camp amb valors no es pot canviar; (5) una suma mai no barreja unitats; (6) un camp obligatori només bloqueja el desament dels resultats, no la publicació de l'activitat; (7) duplicar una activitat copia els camps de la fitxa i no els resultats.

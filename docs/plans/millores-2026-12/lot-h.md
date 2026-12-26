@@ -45,10 +45,11 @@
 ![Proposta: la barra de pestanyes](../../../design/wireframes/millores-2026-12/h1.png)
 
 - **Què cal fer:** Solapas passa a valer per a qualsevol pantalla. Totes de la mateixa mida; un nom que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre una vegada i torna. El menú canvia la pestanya on ets; una fitxa n'obre una de nova o salta a la que ja hi ha; «+» obre l'inici.
-- **Què es desa:** a `sessionStorage`, només l'adreça i l'ordre. El títol («Soci 0042 · Nom») el posa el servidor cada cop, amb el permís del moment. Canvia la P-96 B: el nom es veu, però no es desa enlloc.
+- **Què es desa:** a `sessionStorage`, només l'adreça, l'ordre, el punt de la pàgina i quines seccions són obertes. El títol («Soci 0042 · Nom») el posa el servidor cada cop, amb el permís del moment. Canvia la P-96 B: el nom es veu, però no es desa enlloc.
+- **No perdre on eres:** en tornar a una pestanya, es recupera el punt de la pàgina, les seccions obertes, els filtres i la pàgina del llistat. És el que demana el propietari per a Solapas.
 - **Com:** cada pestanya torna a carregar la pàgina. No es guarden pàgines vives.
 - **On:** `static/js/solapas.js`, §6.11 del sistema de disseny i la plantilla base de l'administració. Un punt nou torna els títols d'una llista d'adreces (`POST`).
-- **Criteris d'acceptació:** (1) cap nom ni correu a `sessionStorage` ni a `localStorage`; (2) en tancar la sessió no en queda cap; (3) perdre un permís fa desaparèixer la pestanya; (4) marxar amb canvis sense desar avisa; (5) el text que corre s'atura en treure el cursor i no es mou amb el moviment reduït (WCAG 2.2.2); (6) al mòbil, un botó amb el nombre n'obre la llista; (7) fletxes, Inici, Fi i Supr, segons el patró del W3C; (8) sense JavaScript, l'administració funciona com ara.
+- **Criteris d'acceptació:** (1) cap nom ni correu a `sessionStorage` ni a `localStorage`; (2) en tancar la sessió no en queda cap; (3) perdre un permís fa desaparèixer la pestanya; (4) marxar amb canvis sense desar avisa; (5) el text que corre s'atura en treure el cursor i no es mou amb el moviment reduït (WCAG 2.2.2); (6) al mòbil, un botó amb el nombre n'obre la llista; (7) fletxes, Inici, Fi i Supr, segons el patró del W3C; (8) sense JavaScript, l'administració funciona com ara; (9) anar a una altra pestanya i tornar deixa la pantalla al mateix punt, amb els mateixos filtres.
 
 <a id="enc-156"></a>
 ## ENC-156 · Fixar, tancar-les totes, córrer i tirar enrere · PILOT i DISSENY · M · `risc:mitja` (migració petita) · després de l'ENC-155

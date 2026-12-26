@@ -1,7 +1,7 @@
 # Lot A. Llistats, fitxes i enllaços
 
 **Què s'hi guanya:** qualsevol llista es busca, es filtra per dates i s'ordena igual; les fitxes llargues es pleguen, i tot nom porta a la seva fitxa.
-**Peticions:** A1 a A9 · **Respostes:** cap de pendent · **Depèn de:** res. És el primer lot, perquè el B, el C, el G i l'H el fan servir.
+**Peticions:** A1 a A9 i els imports en euros (26/12/2026) · **Respostes:** cap de pendent · **Depèn de:** res. És el primer lot, perquè el B, el C, el G i l'H el fan servir.
 
 ![Proposta: el llistat de socis amb el patró comú](../../../design/wireframes/millores-2026-12/a1.png)
 
@@ -84,3 +84,19 @@
 - **On:** tipus de material, centres, llocs, tipus d'activitat, subtipus i projectes de medi ambient, tipus de llicència, nivells i departaments. Cada un amb el servei i el permís que ja té el seu catàleg.
 - **Fora d'abast:** tarifes i preus. Són diners: porten data d'entrada en vigor i avís al tresorer (RN-AJ-04).
 - **Criteris d'acceptació:** (1) l'opció només surt amb el permís d'editar aquell catàleg; (2) un nom repetit s'avisa i ofereix triar el que ja hi és; (3) queda al registre d'activitat; (4) en tancar el diàleg, el focus torna al desplegable; (5) sense JavaScript, hi ha un enllaç al catàleg.
+
+<a id="enc-163"></a>
+## ENC-163 · Els imports es veuen i s'escriuen com a euros · DISSENY i PILOT · M, en dues PR · `risc:alt` (diners)
+
+![Proposta: el camp d'import, avui i com quedaria](../../../design/wireframes/millores-2026-12/a_euro.png)
+
+- **Què passa avui:** cada pantalla té el seu camp. S'hi escriu «45» i es queda «45»; que són euros ho diu un text a part. A més, la majoria rebutgen «45 €», i cap no accepta «1.234,50». Als llistats, un import de més de mil surt sense el punt («1234,56 €»).
+- **Què cal fer:** un sol camp d'import i una sola manera d'ensenyar-los, a tota la plataforma.
+  1. **El camp:** el símbol «€» sempre a la vista, dins del camp i a la dreta; els números alineats a la dreta i del mateix ample. En sortir del camp, «45» passa a «45,00» i «1234,5», a «1.234,50». Al mòbil surt el teclat de números.
+  2. **Què accepta:** «45», «45,5», «45.50», «1.234,50» i «45 €», també enganxat. Un sol punt amb tres xifres al darrere («1.234») són milers, i la persona ho veu escrit abans de desar.
+  3. **Com es veu:** «1.234,50 €» a tot arreu, amb el punt dels milers, dos decimals i el símbol sempre a la mateixa línia. A les taules, alineat a la dreta. Els negatius, amb el signe davant. Un preu de zero que vol dir gratuït, «Gratuït».
+- **On:** `apps/core/money.py`, nou, amb `EuroField` (avui a `activities/forms.py`) i `euros()` (avui a `core/charges.py`, amb una altra versió a `members/fees.py`); `templates/core/_camp_import.html` i `static/js/import.js`. El fan servir tots els formularis amb imports (avui, en una vintena de fitxers), i també els «Ajustos» de tipus diners. Marxen els «En euros.» i els «(€)» de les etiquetes.
+- **El que no canvia:** es desa en cèntims (enter) i qui valida és el servidor. El navegador només dona format.
+- **Moneda:** euro, en un sol lloc del codi. No hi ha cap altra moneda al pla.
+- **PR:** (a) el camp, el format i les pantalles de preus (activitats, tarifes, llicències, quotes i ajustos); (b) tresoreria, despeses, ajuts, remeses i la resta.
+- **Criteris d'acceptació:** (1) les cinc maneres d'escriure donen els mateixos cèntims que diu la taula de proves; (2) tres decimals o un text es rebutgen, i el que s'havia escrit es queda al camp; (3) mai no es fa servir un número amb coma flotant; (4) sense JavaScript, el camp funciona i ensenya el «€»; (5) el format no mou el cursor mentre s'escriu; (6) un lector de pantalla diu «import en euros»; (7) una prova recorre els formularis i falla si algun import no fa servir aquest camp; (8) les exportacions CSV i els fitxers del banc no canvien.

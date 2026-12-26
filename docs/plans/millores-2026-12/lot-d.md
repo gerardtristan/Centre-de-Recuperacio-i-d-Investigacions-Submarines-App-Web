@@ -17,14 +17,19 @@
 ![Proposta: els documents d'una llicència](../../../design/wireframes/millores-2026-12/d2.png)
 
 - **Què cal fer:** a la llicència i a la fitxa del soci, una secció «Documents» on es puja i s'obre la foto de la targeta de la llicència, el carnet d'una altra agència o el justificant de la federació. El soci també els puja i els veu des de «La meva llicència».
-- **Dades (06):** `LicenceDocumentType` (nom, actiu, `is_identity`; inicials: «Foto de la llicència», «Carnet d'una altra agència», «Justificant de la federació» i «Document d'identitat», aquest **desactivat**) i `LicenceAttachment` (llicència, tipus, fitxer privat, qui, quan, retirat amb motiu). `PrivateFile.Kind.LICENCE_DOCUMENT`, a `ENCRYPTED_KINDS` i a `ERASABLE_KINDS`, amb la seva carpeta.
+- **Dades (06):** `LicenceDocumentType` (nom, actiu, `is_identity`; inicials: «Foto de la llicència», «Carnet d'una altra agència», «Justificant de la federació» i «Document d'identitat») i `LicenceAttachment` (llicència, tipus, fitxer privat, qui, quan, retirat amb motiu). `PrivateFile.Kind.LICENCE_DOCUMENT`, a `ENCRYPTED_KINDS` i a `ERASABLE_KINDS`, amb la seva carpeta.
 - **Fitxers:** JPG, PNG, WebP, HEIC i PDF, comprovats pel contingut (`validate_upload`), fins a `UPLOAD_MAX_BYTES`. De les fotos se'n treuen les metadades (com `card_photos.strip_*`).
 - **Permís nou LC12** (`licences.documents`, «Documents de les llicències»; «Cons.» o «Sí»): secretaria i administrador, «Sí». El soci, sobre les seves, sense permís de la matriu.
 - **Conservació:** `licences.document_retention_months` (12 mesos després que caduqui la llicència; d'1 a 72). El fitxer s'esborra i la fila queda sense fitxer, amb el patró de les fotos de titulacions (VC-57).
-- **El DNI:** el tipus existeix però no surt enlloc. Per activar-lo cal la resposta a la [P-1272](../../decisions/pendents.md): que la federació n'exigeixi la còpia per a un tràmit. Encès, demana per a quin tràmit és i s'esborra quan es tanca. El motiu: l'AEPD considera excessiu demanar-ne còpia si n'hi ha prou de comprovar-lo, i la plataforma ja ho fa a la vista (RN-M01-99).
+- **La còpia del DNI:** el propietari confirma que cal en bastants casos, sobretot a les llicències. Es demana només quan el tràmit la necessita:
+  - Cada tipus de llicència porta la casella **«Demana còpia del DNI»**, que es marca al catàleg (LC8). Les homologacions, amb l'ajust `activities.filing_identity_copy`. D'inici, cap de marcada: les marca el club segons el que demani la federació ([P-1272](../../decisions/pendents.md)).
+  - Si és marcada, la llicència diu «Falta la còpia del DNI» i el soci la pot pujar des de «La meva llicència», amb una frase que diu per a què és i quan s'esborra.
+  - L'obre qui té LC12 **i** C2 (el permís del número de document). S'ensenya amb una marca d'aigua, «Només per a la tramitació de la llicència», també en baixar-la.
+  - S'esborra sola quan la llicència queda vigent o la homologació, resolta, i com a molt als `licences.identity_copy_days` (30; de 1 a 90).
+  - **Per què així:** l'AEPD considera excessiu demanar una còpia si n'hi ha prou de comprovar el document. Per això va lligada a un tràmit que la demana, i a l'alta de soci continua comprovant-se a la vista (RN-M01-99).
 - **Regla del pla:** RN-M06-29 nova amb aquests punts.
 - **PR:** (a) models, serveis, permís i conservació; (b) pantalles de l'administració i del soci.
-- **Criteris d'acceptació:** (1) un `.jpg` que per dins és una altra cosa es rebutja; (2) només l'obren qui té LC12 i el titular, i cada obertura queda al registre; (3) la foto desada no porta ubicació; (4) el tipus «Document d'identitat» no es pot triar encara que s'enviï el seu codi; (5) passat el termini, el fitxer no hi és i la llicència sí; (6) en un esborrat RGPD s'esborren tots; (7) surten a l'exportació RGPD de la persona; (8) cap text de la pantalla no parla de dades de salut.
+- **Criteris d'acceptació:** (1) un `.jpg` que per dins és una altra cosa es rebutja; (2) només l'obren qui té LC12 i el titular, i cada obertura queda al registre; (3) la foto desada no porta ubicació; (4) sense la casella marcada, el DNI no es demana ni es pot pujar, encara que s'enviï el seu codi; amb la casella, desapareix sol en acabar el tràmit i queda la fila que diu qui i quan; (5) passat el termini, el fitxer no hi és i la llicència sí; (6) en un esborrat RGPD s'esborren tots; (7) surten a l'exportació RGPD de la persona; (8) cap text de la pantalla no parla de dades de salut.
 
 <a id="enc-135"></a>
 ## ENC-135 · Una homologació, pas a pas · DISSENY i PILOT · S · `risc:baix`

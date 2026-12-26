@@ -1120,4 +1120,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-114](ENC-114.md) | Una sortida conserva el tipus que ja tenia encara que es desactivi, i no es proposa tornar un reforç que l'alumne devia | 24/12/2026 17:46 | acf63c2b i 20b32cd9 | 19 unitàries i 1 e2e noves | [A comprovar] |
 | [ENC-115](ENC-115.md) | «Paga ara» no surt a cap pantalla mentre el pagament es revisa, i el text val per a qualsevol motiu | 24/12/2026 17:04 | bd9265db | 17 unitàries i 2 e2e noves | [A comprovar] |
 | [ENC-118](ENC-118.md) | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | 24/12/2026 17:53 | a95304c0 i b3f90cd1 | 50 unitàries i 1 e2e noves | [A comprovar] |
-| [Decisió 134](decisio-134.md) | Les millores de la plataforma, especificades per lots (ENC-119 a ENC-162) | 26/12/2026 21:32 | 90bb3f6b | Només documentació | [A comprovar] |
+| [Decisió 134](decisio-134.md) | Les millores de la plataforma, especificades per lots (ENC-119 a ENC-168) | 26/12/2026 21:32 | 90bb3f6b | Només documentació | [A comprovar] |

@@ -1,10 +1,10 @@
 # 134. Millores de la plataforma: s'accepten els deu lots de la revisió del propietari
 
 - **Data:** 26/12/2026
-- **Estat:** Acceptada (missatges escrits del propietari del 26/12/2026). Cap interruptor no s'encén a producció per aquesta decisió.
+- **Estat:** Acceptada (missatges escrits del propietari del 26/12/2026; el de les 21.37 completa els punts 14 i 15 i n'afegeix quatre). Cap interruptor no s'encén a producció per aquesta decisió.
 - **Substitueix:** la [021](021-persones-no-socies-com-a-convidades.md) i, en el que diu la taula «Què canvia», les respostes P-96, P-112, P-487, P-633, P-644, P-682, P-847, P-1072, P-1108, P-1133 i P-1231.
 - **Completa:** la [044](044-domiciliacio-sepa-iban-i-mandat-xifrats.md), la [051](051-abast-de-la-044-i-documents-de-justificacio.md), la [052](052-llicencia-font-unica-al-06.md) i la [106](106-editor-visual-de-la-web-publica.md), que no canvien.
-- **Especificacions:** [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md) (ENC-119 a ENC-162).
+- **Especificacions:** [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md) (ENC-119 a ENC-168).
 
 ## Context
 
@@ -30,7 +30,7 @@ S'accepten els deu lots, i cada pregunta es tanca amb la resposta següent.
 | 12 | Les pestanyes poden portar el nom del soci? | Sí: el posa el servidor i no es desa al navegador | ENC-155 |
 | 13 | Què hi ha a la pàgina d'inici? | Logotip, cercador, dreceres i, a sota, «Per fer ara» | ENC-154 |
 | 14 | Quant del disseny dels recursos de Moxen? | Estructura i gest | ENC-157 |
-| 15 | Quins, primer? | Sense resposta: Solapas, Tramite i Teletipo ([P-1271](pendents.md)) | ENC-157 |
+| 15 | Quins, primer? | Els que triem: Solapas, Tramite i Teletipo. I cada recurs, on diu la seva llista | ENC-157 i ENC-165 a 168 |
 | 16 | Quin camí per a l'editor de pàgines? | El motor propi amb una experiència nova, i ProseMirror per al text | ENC-158 a 162 |
 | 17 | Columnes i mides a l'editor? | D'una llista tancada | ENC-162 |
 | 18 | L'administrador també té els tres permisos protegits, amb dades bancàries? | No: el fitxer de remeses és del tresorer, i els documents de despeses i ajuts, del tresorer i la junta | ENC-130 |
@@ -38,6 +38,10 @@ S'accepten els deu lots, i cada pregunta es tanca amb la resposta següent.
 **També diu el propietari:**
 - Les fotos de la targeta d'una llicència, i com a molt la del DNI, no són dades de salut.
 - A les sortides de medi ambient s'hi han de poder adjuntar tants tipus de fitxer com es pugui, no només PDF.
+- **Els imports s'han de veure i escriure com a euros**, amb el símbol i els decimals posats sols (ENC-163).
+- **Ha de poder afegir més dades** als resultats ambientals, de tot tipus i configurables des de l'app (ENC-164).
+- **La còpia del DNI caldrà en bastants casos**, sobretot a les llicències (ENC-134). Quins, els marca el club al catàleg (P-1272).
+- Al material de busseig, la llanterna i el ganivet són opcionals; tot, configurable (ENC-148). Els tipus d'activitat inicials són bons, perquè se'n poden afegir.
 
 ## Què canvia del que hi havia
 
@@ -61,7 +65,7 @@ Cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.
 ## Límits
 
 1. Cap interruptor no s'encén a producció, ni es toquen diners o dades reals.
-2. La foto del DNI es construeix **desactivada**. S'activa només si la federació n'exigeix la còpia ([P-1272](pendents.md)): l'AEPD considera excessiu demanar-ne una si n'hi ha prou de comprovar-lo.
+2. La còpia del DNI va sempre lligada a un tràmit que la demana, i s'esborra quan s'acaba. Cap tipus de llicència no neix marcat ([P-1272](pendents.md)): l'AEPD considera excessiu demanar-ne una si n'hi ha prou de comprovar-lo. A l'alta de soci es continua comprovant a la vista.
 3. Els documents d'una llicència es guarden fins a 12 mesos després que caduqui. És un ajust.
 4. Els preus del material del club els aprova la junta ([P-1269](pendents.md)).
 5. Un recompte exacte d'una sola persona la pot identificar: el permís del dashboard només es dona a qui li calgui.
@@ -70,8 +74,8 @@ Cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.
 
 ## Conseqüències
 
-- [`encarrecs.md`](../funcionalitats/encarrecs.md) porta els 44 encàrrecs, i el [README de les especificacions](../plans/millores-2026-12/README.md), l'ordre.
-- Preguntes noves: P-1269 a P-1272, al [tauler](tauler-preguntes.yml). Cap no atura la feina.
+- [`encarrecs.md`](../funcionalitats/encarrecs.md) porta els 50 encàrrecs, i el [README de les especificacions](../plans/millores-2026-12/README.md), l'ordre.
+- Preguntes noves: la P-1269 i la P-1272, obertes, i la P-1270 i la P-1271, ja contestades. Són al [tauler](tauler-preguntes.yml) les obertes. Cap no atura la feina.
 - Una correcció a la recerca: deia que l'historial de baixes no ensenyava les tancades, i sí que ho fa (ENC-145).
 
 ## Font
@@ -93,3 +97,17 @@ Sobre els punts 4, 5, 1 i 11, i els fitxers de medi ambient:
 Després de llegir la segona versió:
 
 > AFIRMO TOT LO QUE HI HA EN ELS DOCMENTS. GENERA LOTS I ESPESIFICACIONS PER A DUU A TEMRE LES MILLORES.
+
+A les preguntes que quedaven (26/12/2026, 21.37; passades a minúscules, i s'hi ometen la llista de recursos, que és al [lot I](../plans/millores-2026-12/lot-i.md), i les de principis de disseny, que ja són al sistema de disseny):
+
+> [Material opcional] bueno aixo ha de ser configurable, pero si, per exemple la llanterna o ganivet. en el cas de busseig
+
+> [Tipus d'activitat] com que es poden afegir sempre, si falten ja s'afegiràn.
+
+> [Recursos de Moxen] els que tu consideris
+
+> [Mesures ambientals] no se, tot i així hauria de poder afegir-se mes atributs o informació, posible, que sigui configurable de tot tipus
+
+> [Còpia del DNI] si, pt caldre en bastants casos, sobre tot en llicencies.
+
+> per cert, lo de la divisa, es a dir, quan poses preus i tal, queda fatal ja que son numeros o texts i noes posa automaticament el euro o els decimals. s'ha de millorar la sensacio de moneda. (en aquest cas euro)

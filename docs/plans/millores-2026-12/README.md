@@ -1,18 +1,18 @@
 # Millores de la plataforma: especificacions per lots
 
-El propietari va revisar la plataforma pantalla per pantalla i en va demanar 40 millores. La recerca les va agrupar en deu lots, i el 26/12/2026 les va acceptar totes amb les recomanacions ([decisió 134](../../decisions/134-millores-de-la-plataforma-lots-a-a-j.md)). Aquí hi ha el que cal per programar-les: **44 encàrrecs**, de l'ENC-119 a l'ENC-162.
+El propietari va revisar la plataforma pantalla per pantalla i en va demanar 40 millores. La recerca les va agrupar en deu lots, i el 26/12/2026 les va acceptar totes amb les recomanacions ([decisió 134](../../decisions/134-millores-de-la-plataforma-lots-a-a-j.md)). Aquí hi ha el que cal per programar-les: **50 encàrrecs**, de l'ENC-119 a l'ENC-168. Els sis últims surten de les seves respostes del mateix dia al vespre.
 
 | Lot | Què s'hi guanya | Encàrrecs |
 |---|---|---|
-| [A. Llistats, fitxes i enllaços](lot-a.md) | Buscar, filtrar i ordenar igual a tot arreu | 119 a 126 |
+| [A. Llistats, fitxes i enllaços](lot-a.md) | Buscar, filtrar i ordenar igual a tot arreu | 119 a 126 i 163 |
 | [B. Avisos i dashboard](lot-b.md) | Xifres exactes que porten al seu llistat | 127 a 129 |
 | [G. Cobraments i tresoreria](lot-g.md) | Un intent de pagament que s'entén; l'administrador, tots els permisos | 130 a 132 |
 | [D. Llicències i homologacions](lot-d.md) | Tipus d'una llista, documents i passos clars | 133 a 135 |
 | [C. Persones: socis i usuaris](lot-c.md) | Qui no és soci té fitxa i compte | 136 a 141 |
-| [E. Activitats, cursos i medi ambient](lot-e.md) | Cada cosa al seu lloc; fitxers i comentaris | 142 a 147 |
+| [E. Activitats, cursos i medi ambient](lot-e.md) | Cada cosa al seu lloc; fitxers, comentaris i dades pròpies | 142 a 147 i 164 |
 | [F. Material i tarifes](lot-f.md) | El cost surt del material, no d'una previsió | 148 a 152 |
 | [H. Navegació i cerca global](lot-h.md) | Ctrl+K, inici i pestanyes | 153 a 156 |
-| [I. Recursos de Moxen](lot-i.md) | Que es notin | 157 |
+| [I. Recursos de Moxen](lot-i.md) | Que es notin, i les pantalles que els falten | 157 i 165 a 168 |
 | [J. Editor de pàgines](lot-j.md) | Escriure sobre la pàgina | 158 a 162 |
 
 ## Regles per a tots els encàrrecs
@@ -31,12 +31,13 @@ Fins a tres carrils alhora. Dins d'una onada, l'ordre és lliure si no es compar
 
 | Onada | Encàrrecs | Per què aquí |
 |---|---|---|
-| 1 | 119, 130, 127, 128, 136, 133, 135, 125 | Es noten de seguida i no depenen de cap altre |
+| 1 | 119, 163, 130, 127, 128, 136, 133, 135, 125 | Es noten de seguida i no depenen de cap altre |
 | 2 | 120, 121, 122, 123, 124, 126, 129, 131, 132, 145 | El patró de llistats i els enllaços |
 | 3 | 137, 138, 139, 141, 140, 134 | Persones i documents. El 141 toca CLAUDE.md i espera el sí del propietari |
-| 4 | 142, 143, 144, 146, 147 | Tipus d'activitat i medi ambient |
+| 4 | 142, 143, 144, 146, 147, 164, 165 | Tipus d'activitat, medi ambient i calendari |
 | 5 | 148, 149, 150, 151, 152 | Material, damunt dels tipus d'activitat |
 | 6 | 153, 154, 155, 156 | Quan el menú i les pantalles ja són els definitius |
+| 7 | 166, 167, 168 | Pantalles noves que no bloquegen res; es poden avançar si un carril queda lliure |
 | En paral·lel | 158 a 162 | Només toquen la web |
 | Amb cada lot | 157 | La base, abans del primer recurs |
 
@@ -47,6 +48,4 @@ Cap no atura la feina: cada una té un valor per defecte ([pendents](../../decis
 | Pregunta | Qui | Mentrestant |
 |---|---|---|
 | P-1269. Els preus del material del club | Junta | Construït i apagat (ENC-151) |
-| P-1270. Altres mesures ambientals que demanen els ajuts | Responsable de medi ambient | Les d'ara (ENC-147) |
-| P-1271. Els tres primers recursos de Moxen | Propietari | Solapas, Tramite i Teletipo (ENC-157) |
-| P-1272. Si la federació exigeix còpia del DNI | FECDAS | El tipus existeix, desactivat (ENC-134) |
+| P-1272. En quins tràmits demana la federació la còpia del DNI | FECDAS, a través de la secretaria | Construït, i cap tipus de llicència marcat (ENC-134) |

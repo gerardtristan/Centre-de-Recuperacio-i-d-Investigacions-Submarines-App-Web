@@ -11,7 +11,7 @@
 - **Què cal fer:** «Llistes de material», amb nom i línies (tipus de material, obligatori o opcional, quantitat). Una llista pot partir d'una altra: «MINKA» parteix de «Busseig» i hi afegeix «Càmera», obligatòria.
 - **Dades (03):** `EquipmentList` (nom únic, `based_on` nul·lable, activa) i `EquipmentListLine` (llista, tipus, `is_required`, quantitat), que substitueixen `TypicalEquipmentTemplate`. `ActivityTypicalEquipment` guanya `is_required`. Cada tipus d'activitat i cada fitxa del catàleg tenen una llista per defecte; a una activitat se'n poden afegir més.
 - **Migració:** cada plantilla d'ara passa a ser una llista amb totes les línies obligatòries, lligada a la mateixa fitxa o al mateix tipus.
-- **Llistes inicials (dades):** «Busseig», amb el material del club, tot editable. Quins elements són opcionals els marca el responsable de material; mentrestant, tots obligatoris.
+- **Llistes inicials (dades):** «Busseig», amb el material del club: la llanterna i el ganivet, **opcionals**, i la resta, obligatòria. Tot es canvia des de l'app, element a element.
 - **Qui s'inscriu:** a cada obligatori, «el porto» o «el necessito» (amb talla o litres). Als opcionals, una casella «el vull».
 - **Regla del pla (RN-M03-17), text nou:** «**Llistes de material.** Cada tipus d'activitat i cada fitxa del catàleg té una llista per defecte, amb línies obligatòries i opcionals; una llista pot partir d'una altra i en rep els canvis. En crear una activitat se'n copien les línies, i un canvi posterior a la llista no toca les activitats creades. En duplicar, es copia el de l'original (decisió 134).»
 - **PR:** (a) models, migració, serveis i pantalla de llistes; (b) la inscripció i la fitxa de l'activitat.

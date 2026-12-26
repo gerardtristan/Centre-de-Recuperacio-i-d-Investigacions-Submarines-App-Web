@@ -8,8 +8,8 @@
 
 ## Què s'ha fet
 - La [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md), amb les 18 respostes i el que substitueixen.
-- Deu fitxers d'especificació, un per lot, amb 44 encàrrecs (ENC-119 a ENC-162) i l'ordre: [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
-- Quatre preguntes noves al tauler (P-1269 a P-1272). Cap no atura la feina.
+- Deu fitxers d'especificació, un per lot, amb 50 encàrrecs (ENC-119 a ENC-168) i l'ordre: [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
+- Dues preguntes noves al tauler (P-1269 i P-1272). Cap no atura la feina. La P-1270 i la P-1271 les va contestar el propietari el mateix vespre, i d'aquí surten els ENC-163 a 168.
 
 ## Decisions i perquè
 - **El compte passa a ser la norma.** La 021 el deixava com a opcional. L'enllaç per pagar sense entrar es queda, per a qui només ha de pagar.
@@ -19,13 +19,14 @@
 ## Problemes trobats
 - La recerca deia que l'historial de baixes no ensenyava les tancades. Sí que ho fa: l'encàrrec s'ha reduït al que falta (ENC-145).
 - La recerca comptava 13 accions sense l'administrador, llegides de la taula del pla. El catàleg del codi en té 18, i 10 apartats d'ajustos (ENC-130).
+- Els imports: la majoria de camps rebutgen «45 €», cap no accepta «1.234,50», i a partir de mil no surt el punt. S'ha comprovat executant els camps (ENC-163).
 - La pestanya d'una alta pendent desa el nom de la persona al navegador, contra la P-96. S'arregla a l'ENC-136.
 
 ## Com se sap que funciona
 Cada encàrrec porta criteris d'acceptació que seran proves. D'aquesta PR s'han comprovat els enllaços, les àncores i el format del tauler.
 
 ## Seguretat i privacitat
-- Cap interruptor encès. La foto del DNI neix desactivada i els càrrecs de material, apagats.
+- Cap interruptor encès. Cap tipus de llicència demana la còpia del DNI d'inici, i els càrrecs de material són apagats.
 - Les imatges són propostes amb dades inventades.
 
 ## Termes nous
