@@ -1,0 +1,61 @@
+# Lot C. Persones: socis i usuaris
+
+**Què s'hi guanya:** qui no és soci deixa de ser una fila de només lectura: té fitxa, compte i historial, com un soci.
+**Peticions:** C1 a C4 · **Respostes:** 2 = A, 3 = A i 4 = A (com a excepció) · **Depèn de:** l'ENC-119, l'ENC-120 i l'ENC-122. L'ENC-136 no depèn de res.
+
+## Regles del lot
+
+1. **Tothom qui interactua amb el C.R.I.S. té compte** i les seves dades documentades. És la norma; l'enllaç de pagament sense entrar és l'excepció.
+2. **«Usuari» i «usuaris»** a tota la interfície, mai «no soci». Als preus, «Preu de soci» i «Preu general». Al codi els noms no canvien.
+3. **Dos casos sense compte propi:** un menor de 14 anys (Q-012, RN-M01-87) i qui no té correu. Pel primer, totes les comunicacions van al representant, com ara.
+
+<a id="enc-136"></a>
+## ENC-136 · Aprovar o rebutjar des de la fitxa de l'alta · PILOT · S · `risc:alt` (dades de socis)
+
+![Proposta: la fitxa d'una alta amb les accions](../../../design/wireframes/millores-2026-12/c1.png)
+
+- **Què cal fer:** a la capçalera de `socis/altes/<id>/`, «Aprova» i «Rebutja» (amb el motiu obligatori), i l'avís de possible duplicat a dalt, abans dels botons. Mateixes rutes, servei, permís (P3) i control de conflicte d'interès que la llista.
+- **On:** `templates/members/join_request_detail.html` i la seva vista. També: la pestanya de l'alta deixa de dir el nom (avui el desa al navegador, contra la P-96) i diu «Alta» i el número.
+- **Criteris d'acceptació:** (1) el resultat és el mateix que des de la llista; (2) sense P3 no hi ha botons i la ruta respon «no trobat»; (3) ningú no aprova la seva; (4) una alta ja resolta no ensenya botons, i diu qui i quan; (5) `sessionStorage` no conté cap nom.
+
+<a id="enc-137"></a>
+## ENC-137 · «Usuaris» i «Preu general» a tots els textos · DISSENY · S · `risc:baix`
+
+- **Què cal fer:** canviar «no soci», «no socis» i «persones sense fitxa de soci» a plantilles, formularis, textos d'ajuda i correus de sèrie (avui, 11 plantilles i els textos d'`apps/`).
+- **Criteris d'acceptació:** (1) una prova recorre plantilles i textos traduïbles i no troba «no soci»; (2) un correu que algú ja havia editat no es toca; (3) els filtres i les exportacions conserven els codis; (4) les condicions legals publicades no canvien: són versions acceptades.
+
+<a id="enc-138"></a>
+## ENC-138 · Llistat i fitxa d'usuari · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals i permisos)
+
+![Proposta: el llistat d'usuaris](../../../design/wireframes/millores-2026-12/c2a.png)
+![Proposta: la fitxa d'un usuari](../../../design/wireframes/millores-2026-12/c2b.png)
+
+- **Què cal fer:** (a) «Usuaris» al grup Persones, amb el patró del lot A: nom, correu, data d'alta (`Person.created_at`), pagaments pendents i el filtre «Sense compte»; (b) la fitxa: resum, dades, compte, activitats i cursos, pagaments i càrrecs, llicències d'un dia, titulacions, consentiments i butlletí, en seccions plegables. «Edita les dades» (M2) i «Fes-lo soci», que obre l'alta presencial ja omplerta amb el flux de sempre.
+- **On:** `apps/members/views/admin_non_members.py`, `templates/members/non_members.html` i una plantilla de fitxa que reutilitza les peces de la del soci. Cap model nou. L'adreça antiga porta a la nova.
+- **Permisos:** P24 passa a dir «Usuaris: llistat i fitxa» i la **secretaria** el té (avui, tresorer i administrador). **P25 nou** (`members.users.contact`, «Telèfon i adreça dels usuaris»): secretaria i administrador, tot; responsable de cursos, «les seves activitats», i només hi arriba des dels participants. Document, C2; data de naixement, C1.
+- **Regla del pla (RN-M01-109), text nou:** «**Usuaris.** Les persones que no són sòcies (alumnes, assistents, llicències d'un dia, comptes sense fitxa) tenen llistat i fitxa amb P24. El telèfon i l'adreça demanen P25; el document, C2, i la data de naixement, C1. S'editen amb M2, i «Fes-lo soci» fa servir el flux d'alta. No hi surt qui té un compte d'administrador (P-1118). Les dades segueixen el bloqueig i l'anonimització de la P-941 (decisió 134).»
+- **Criteris d'acceptació:** (1) sense P25, l'HTML no porta ni telèfon ni adreça; (2) el responsable de cursos no pot obrir la fitxa de qui no és a cap activitat seva; (3) «Fes-lo soci» no crea cap persona nova ni en perd l'historial; (4) qui ja és soci porta a la fitxa de soci; (5) una persona anonimitzada surt amb «A-NNNN» i sense accions; (6) editar deixa el valor anterior al registre.
+
+<a id="enc-139"></a>
+## ENC-139 · El butlletí, pestanya d'«Usuaris» · PILOT · S · `risc:mitja`
+
+- **Què cal fer:** una pestanya «Butlletí» amb correu, estat i data. És la llista de subscriptors que ja hi ha (`website_subscribers`, WP7), en un altre lloc. Si el correu és el d'una persona, la fila enllaça a la seva fitxa.
+- **Criteris d'acceptació:** (1) la pestanya només surt amb WP7, i «Usuaris» només amb P24; (2) una subscripció no crea cap persona ni s'hi ajunta (P-492; RGPD art. 5.1.b); (3) sense permís per a la fitxa, no es diu que hi ha coincidència; (4) només s'hi veu el correu, l'estat i la data.
+
+<a id="enc-140"></a>
+## ENC-140 · El compte és la norma · PILOT · L, en dues PR · `risc:alt` (autenticació i dades personals)
+
+- **Què cal fer:**
+  - (a) En crear un usuari (inscripció presencial, llicència d'un dia o «Crea un usuari»), rep sola la invitació per activar el compte (`invitations.send`, un sol ús i caducitat). La fitxa diu «Encara no té compte», quan es va enviar l'última i deixa tornar-la a enviar.
+  - (b) «Enllaços de convidat» passa a dir-se **«Pagaments de persones sense compte»** i va a Cobraments. L'enllaç de pagament (7 dies) continua, com a acció secundària, amb M5; després de pagar, la pàgina convida a crear el compte.
+- **On:** `apps/accounts/invitations.py`, `apps/activities/guests.py`, `apps/licences/guests.py`, `apps/core/guest_links.py` i `views/guest.py`; `navigation.py`.
+- **Configurable:** `accounts.invite_new_users` (encès) i el text del correu, editable com la resta.
+- **Regla del pla:** substitueix la 021. Les frases de M02 que diuen «Inscriure'm sense compte» (M02-5, pas 2) passen a dir que inscriure's demana compte (108, C.1) i que a l'usuari inscrit al taulell se li envia la invitació.
+- **Criteris d'acceptació:** (1) crear un usuari amb correu envia una sola invitació, encara que s'apunti a dues activitats el mateix dia; (2) un menor de 14 anys o qui no té correu no en rep cap, i la fitxa diu per què; (3) si el correu ja és d'un compte, no se'n crea cap altre i no es revela a qui ho demana; (4) en activar el compte, hi troba les inscripcions i els pagaments pendents; (5) l'enllaç de pagament no obre res més que aquell càrrec; (6) «Sense compte» compta el mateix al llistat i a la pantalla de pagaments, per a qui té un càrrec pendent.
+
+<a id="enc-141"></a>
+## ENC-141 · CLAUDE.md, la frase dels comptes · PILOT · S · `risc:alt` (CLAUDE.md) · **espera el «fusiona la #N» del propietari**
+
+- **Què cal fer:** una PR que només toca una frase de «Regles que sempre s'han de complir». Avui: «Un no soci (…) també és una persona: no té compte per defecte, s'inscriu i paga com a convidat amb un enllaç segur, i el compte és opcional (decisió 021).»
+- **Text nou:** «Un usuari que no és soci (alumne, assistent, llicència d'un dia) també és una persona, amb les seves dades i un compte: en crear-lo rep la invitació per activar-lo. L'enllaç segur per pagar sense entrar es manté com a excepció, per a qui només ha de pagar. Un menor de 14 anys no té compte propi (decisió 134, que substitueix la 021).»
+- **Quan:** just abans de l'ENC-140.

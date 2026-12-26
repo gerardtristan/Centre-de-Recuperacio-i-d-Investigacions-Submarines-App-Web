@@ -1,0 +1,73 @@
+# Lot E. Activitats, cursos i medi ambient
+
+**Què s'hi guanya:** els cursos tenen el seu espai; una conferència o una fira ja no s'ha de fer passar per una sortida, i una sortida de medi ambient és una activitat com les altres.
+**Peticions:** E1 a E6 · **Respostes:** 7 = A · **Depèn de:** l'ENC-119 i l'ENC-121 (llistats); l'ENC-144, de l'ENC-140 (comptes).
+
+<a id="enc-142"></a>
+## ENC-142 · Tipus d'activitat amb característiques · PILOT · L, en dues PR · `risc:alt` (migració)
+
+- **Què cal fer:** `Activity.Kind` passa a tenir **curs** i **activitat** (codi, perquè en depenen les regles). `OutingType` es generalitza a **tipus d'activitat**, una llista editable amb característiques que decideixen què demana la pantalla.
+
+| Característica | Si és «sí» | Tipus inicials que la tenen |
+|---|---|---|
+| És busseig | Demana lloc del catàleg, centre, nivell i material | Sortida de busseig, Sortida de medi ambient |
+| Té inscripció | Places, participants i llista | Totes menys Reunió i Fira |
+| Té preu | Preu de soci i general, i cobrament | Sortida de busseig, Sortida de medi ambient |
+| És de medi ambient | Subtipus, projecte i pestanya «Impacte ambiental» | Sortida de medi ambient |
+| Surt a la web | Es pot publicar (07) | Totes menys Reunió i Assemblea |
+
+- **Tipus inicials:** Sortida de busseig, Sortida de medi ambient, Conferència, Reunió, Assemblea i Fira. La conferència és una activitat simple; ponents i contingut històric són del mòdul 11.
+- **On:** `apps/activities/models.py` i els 17 fitxers que miren `Kind` (`services`, `forms`, `public`, `stats`, `certificates`, `duplicate`…), marge, web pública i dashboard. La restricció `activity_outing_has_place` passa a valer només per als tipus de busseig; els altres porten un lloc de text lliure.
+- **Migració:** cada sortida passa a «activitat» amb el tipus que ja tenia; `outing_type` conserva les files i l'identificador. Reversible. A producció no hi ha dades.
+- **PR:** (a) model, migració i serveis, amb la pantalla igual; (b) formulari d'alta que ensenya només els camps del tipus triat (Averia, lot I).
+- **Regla del pla:** M02-6 (entitats) i RN-M02-70 nova amb la taula.
+- **Criteris d'acceptació:** (1) el marge, les inscripcions, els informes i la web donen el mateix abans i després de la migració; (2) una reunió no demana lloc de busseig, nivell ni material; (3) canviar una característica d'un tipus no canvia les activitats que ja el fan servir si tenen inscrits o càrrecs: s'avisa i es rebutja; (4) crear i editar tipus demana el permís del catàleg (AC6) i queda al registre; (5) duplicar conserva el tipus.
+
+<a id="enc-143"></a>
+## ENC-143 · Menú: Cursos i Activitats · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-142
+
+![Proposta: el menú separat i el llistat d'activitats](../../../design/wireframes/millores-2026-12/e1.png)
+
+- **Què cal fer:** grup **Cursos** (Cursos, Catàleg de cursos, Passar llista, Reforços, Homologacions, Importació de titulacions) i grup **Activitats** (Activitats, Medi ambient, Llocs, Sol·licituds de baixa, Informes). Cada llistat amb la columna «Tipus» i el seu filtre.
+- **On:** `apps/accounts/navigation.py` i els llistats. Les adreces antigues continuen funcionant.
+- **Criteris d'acceptació:** (1) cap permís no canvia: qui veia una pantalla la continua veient; (2) cada pantalla filla marca l'entrada bona; (3) els enllaços desats i els dels correus continuen valent; (4) un curs no surt a «Activitats» ni al revés, i la cerca global els troba tots.
+
+<a id="enc-144"></a>
+## ENC-144 · Inscripció presencial completa · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals)
+
+![Proposta: la inscripció presencial per passos](../../../design/wireframes/millores-2026-12/e2.png)
+
+- **Què cal fer:** una sola pantalla per passos, en lloc de les dues d'ara: **persona** (cerca o «Crea un usuari»), **material** (el que porta i el que necessita, amb talla), **opcions** i **resum**. Fa tot el que faria el participant, menys pagar.
+- **On:** `apps/activities/views/admin_activities.py`; `equipment.needs` ja accepta les respostes; `guests.enrol_guest` i `enrol_existing` no canvien de regles (preu, representant, places, requisits).
+- **Consentiments:** l'administració no els accepta per ningú. Es registra «signat en paper» amb la data, o s'envien a la persona amb la invitació. La declaració de salut, si cal, només com a lliurada sí o no.
+- **PR:** (a) el pas de material al formulari d'ara (es pot fer de seguida); (b) els passos i la persona nova, després de l'ENC-140.
+- **Criteris d'acceptació:** (1) el resultat és el mateix que si s'hi apunta la persona: necessitats, preu i càrrec pendent; (2) tornar enrere no perd res; (3) no es desa res fins a «Confirma la inscripció»; (4) un menor demana el representant; (5) amb l'activitat plena, ofereix la llista d'espera; (6) amb AC5 «les seves activitats», només en aquestes.
+
+<a id="enc-145"></a>
+## ENC-145 · Historial de baixes · PILOT · S · `risc:baix`
+
+- **Correcció:** la pantalla ja ensenya les tancades, sota les pendents, amb qui, quan i el motiu (ENC-076). El document de recerca deia que no hi eren, i no és cert.
+- **Què cal fer:** separar-les en dues pestanyes, «Per respondre» i «Historial», amb cercador, dates (ENC-121 b) i la persona enllaçada (ENC-122).
+- **Criteris d'acceptació:** (1) la pestanya «Per respondre» porta el nombre; (2) l'historial filtra per acceptada i no acceptada; (3) cada compte veu les mateixes que ara (AC31).
+
+<a id="enc-146"></a>
+## ENC-146 · «Impacte ambiental», pestanya de l'activitat, amb comentaris i fitxers · PILOT i DISSENY · L, en dues PR · `risc:alt` (migració i fitxers)
+
+![Proposta: la pestanya Impacte ambiental](../../../design/wireframes/millores-2026-12/e4.png)
+
+- **Què cal fer:** (a) els resultats, les fotos i els adjunts passen a una pestanya de la fitxa de l'activitat. Abans de la data, diu a partir de quin dia s'hi podran posar els resultats i ja deixa comentar i adjuntar. (b) Un fil de comentaris amb un o més fitxers.
+- **Dades (02):** `ActivityComment` (activitat, text, autor, data, retirat amb motiu) i `ActivityCommentFile` (comentari, fitxer privat). `PrivateFile.Kind.ACTIVITY_FILE`, xifrat. Els documents que ja hi ha (`ResearchDocument` amb `activity`) es queden i surten al mateix fil.
+- **Fitxers admesos:** JPG, PNG, WebP, HEIC, PDF, Word (`.docx`), PowerPoint (`.pptx`), Excel (`.xlsx`), LibreOffice (`.odt`, `.odp`, `.ods`), text i CSV. La llista activa és l'ajust `activities.comment_file_types`, entre els formats que el codi sap comprovar. Fins a 10 fitxers per comentari i `UPLOAD_MAX_BYTES` cadascun. El vídeo, amb un enllaç.
+- **Seguretat:** a `apps/core/files.py`, `validate_upload` obre el paquet d'un document (és un ZIP), en comprova el tipus declarat, rebutja les macros (`vbaProject.bin`, `.docm`, `.pptm`, `.xlsm`), els objectes executables i els paquets que en desfer-se passen d'un límit. Es descarreguen sempre (`Content-Disposition: attachment`), mai s'obren a la pàgina. De les imatges se'n treu la ubicació.
+- **Fotos amb persones:** les del fil són internes i mai no surten a la web. Per publicar-ne una cal pujar-la a les fotos de la sortida, amb el consentiment i l'interruptor de sempre (AJ02-26).
+- **Permís:** AC14: «Cons.» llegeix, «Sí» comenta i adjunta. Qui gestiona l'activitat (AC7) també hi pot comentar.
+- **Regla del pla (RN-M02-68):** els adjunts passen de «documents (PDF)» a la llista de dalt, i s'hi afegeixen els comentaris. Substitueix la P-1133 C.
+- **Criteris d'acceptació:** (1) un `.docx` amb macros, un `.exe` amb nom `.docx` i un ZIP qualsevol es rebutgen, amb un missatge que diu per què; (2) un comentari sense text però amb fitxer demana què és; (3) retirar un comentari en demana el motiu, i el fitxer deixa d'obrir-se; (4) cada descàrrega queda al registre; (5) l'enllaç antic de resultats porta a la pestanya; (6) la consulta de la junta (RN-M02-60) no ensenya els comentaris; (7) en un esborrat RGPD, l'autor passa a la referència.
+
+<a id="enc-147"></a>
+## ENC-147 · Medi ambient: resultats, projectes i documents · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-146
+
+- **Què cal fer:** l'apartat «Medi ambient» amb tres pestanyes. **Resultats** (E5): cercador, dates, subtipus i projecte, amb les xifres del filtre triat i una vista per projecte i per subtipus. **Projectes:** cada un amb les seves activitats, resultats i documents. **Documents** (E6): tots els de recerca, amb cercador i dates; el formulari de pujada, aquí i a la fitxa del projecte, amb el departament ja triat i una frase que digui què és i qui ho veu.
+- **On:** `views/environment.py`, `research_documents.py`, `environment_overview.html` i `project_detail.html`.
+- **Criteris d'acceptació:** (1) les xifres són la suma de les files filtrades; (2) els totals per projecte i per subtipus sumen el mateix; (3) «Documents de recerca» deixa de ser una entrada solta del menú; (4) l'exportació de la vista filtrada porta les mateixes files.
+- **Pregunta oberta:** si els ajuts demanen altres mesures, com la superfície netejada ([P-1270](../../decisions/pendents.md)). Per defecte, cap camp nou.
