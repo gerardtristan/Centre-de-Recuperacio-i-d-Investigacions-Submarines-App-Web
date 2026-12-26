@@ -1,7 +1,7 @@
 # 021 — Persones no sòcies com a convidades
 
 - **Data:** 27/10/2026
-- **Estat:** Acceptada (resol P-23)
+- **Estat:** Acceptada (resol P-23). **Substituïda per la [134](134-millores-de-la-plataforma-lots-a-a-j.md) el 26/12/2026:** el compte és la norma i l'enllaç de pagament, l'excepció
 
 ## Context
 La [018](018-perfil-comptes-i-rols.md) estableix un perfil únic per persona i descriu comptes de soci i d'administrador. Alumnes, assistents i persones amb llicència d'un dia participen amb dades mínimes (funcionalitats §2 i §8.1), però no estava decidit si havien de tenir compte.

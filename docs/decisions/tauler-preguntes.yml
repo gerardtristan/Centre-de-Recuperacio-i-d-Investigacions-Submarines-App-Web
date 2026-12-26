@@ -143,6 +143,30 @@ opcions:
       És el més senzill i ningú no ha demanat el contrari. Si el club ho fa sessió a sessió, cal una
       pantalla nova.
     data: 2026-12-24
+
+  P-1269:
+    opcions:
+      A: "La junta aprova un preu per tipus de material, de soci i general, una mica per sota del del centre."
+      B: "El mateix preu que el centre de cada sortida."
+      C: "Només es cobra a qui no és soci; el soci el té inclòs."
+      D: "El material del club continua sent gratuït per a tothom."
+    recomanada: A
+    perque: >-
+      És el que va proposar el propietari i es canvia des de l'app. B el fa dependre del centre, i D deixa
+      sense cobrir la revisió i el desgast.
+    data: 2026-12-26
+
+  P-1272:
+    opcions:
+      A: "Es demana per escrit a la FECDAS la llista de tràmits, i la secretaria marca només aquells tipus de llicència."
+      B: "Es marquen tots els tipus de llicència."
+      C: "Cap: si cal, la persona l'envia directament a la federació."
+    recomanada: A
+    perque: >-
+      La còpia només es pot guardar si és necessària per al tràmit (RGPD, art. 5.1.c). Amb la llista per
+      escrit, el club ho pot justificar si algú ho pregunta.
+    data: 2026-12-26
+
 noves:
   P-444:
     opcions:

@@ -329,3 +329,7 @@ Fet el 24/11/2026 amb `master` a `ef4c05b4`, per encàrrec del propietari del ma
 | Monograma | Funcional (avatar del soci) | — | — |
 | Seguir | En construcció (`social`, comprovant) | Part social (12), després | — |
 | Desfile | En construcció (`portada_publica`, «Activitats per a tu») | Web pública (07), amb el carril del 07 | encàrrec del 07 |
+
+## 10. Els dotze recursos nous (26/12/2026)
+
+Retorno, Lapso, Taller, Hábil, Genio, Hojaldre, Archivo, Cartelera, Retén, Alambique, Montaje i Reflujo. Què és cada un, per a què el vol el propietari i quin encàrrec el fa és al [lot I de les millores](millores-2026-12/lot-i.md#els-recursos-nous-26122026). Valen les mateixes regles (§3 i §5). Els zips són a la carpeta del propietari i a la compartida del projecte; de cada un se'n fa una adaptació, mai una còpia idèntica.
