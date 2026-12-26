@@ -34,6 +34,7 @@
 ![Proposta: afegir un bloc o una secció](../../../design/wireframes/millores-2026-12/j2.jpg)
 
 - **Què cal fer:** «+» entre dos blocs, o «/» en una línia buida, obre un tauler amb cercador i els blocs per grups: Text, Fotos, Columnes, Botons i Coses del club. A sota, seccions ja fetes amb miniatura: «Foto amb text», «Tres targetes» i «Crida per fer-se soci». Són els patrons d'ara, editables.
+- **Secció «Projectes»:** els projectes del club (Minka, mostreig d'aigua…) amb les seves fotos. A l'ordinador, la foto segueix el cursor sobre la llista (Vistazo); al mòbil i amb el teclat, un carril de targetes (Desfile). Només fotos publicables.
 - **Criteris d'acceptació:** (1) el bloc surt on s'ha clicat, no al final; (2) el cercador accepta sinònims («imatge», «foto»); (3) només s'ofereixen els blocs que la pàgina admet; (4) una secció inserida és independent del patró.
 
 <a id="enc-161"></a>
