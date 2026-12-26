@@ -174,12 +174,22 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-162](../plans/millores-2026-12/lot-j.md#enc-162) | PILOT i DISSENY | Millora | J-5. Arrossegar a la pàgina i columnes | l'ENC-160 | — |
 | [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | — |
 | [ENC-164](../plans/millores-2026-12/lot-e.md#enc-164) | PILOT i DISSENY | Millora | Dades pròpies als resultats i a les activitats | l'ENC-142 i l'ENC-146 | — |
-| [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 | — |
+| [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | — |
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |
 | [ENC-167](../plans/millores-2026-12/lot-i.md#enc-167) | PILOT i DISSENY | Millora | Guardar una activitat | — | — |
 | [ENC-168](../plans/millores-2026-12/lot-i.md#enc-168) | DISSENY i PILOT | Millora | Signatures de correu | — | — |
+| [ENC-169](../plans/millores-2026-12/lot-a.md#enc-169) | DISSENY i PILOT | Millora | Finestres emergents i reconfirmacions | — | — |
+| [ENC-170](../plans/millores-2026-12/lot-e.md#enc-170) | PILOT i DISSENY | Millora | Triar dates amb el calendari del club | — | — |
+| [ENC-171](../plans/millores-2026-12/lot-i.md#enc-171) | PILOT i DISSENY | Millora | Disponibilitat d'instructors i quadrant | l'ENC-165 | — |
+| [ENC-172](../plans/millores-2026-12/lot-i.md#enc-172) | DISSENY i PILOT | Millora | «Com va»: el recorregut, a l'àrea del soci | l'ENC-135 | — |
+| [ENC-173](../plans/millores-2026-12/lot-b.md#enc-173) | PILOT i DISSENY | Millora | Quant triga cada tràmit | l'ENC-129 | — |
+| [ENC-174](../plans/millores-2026-12/lot-h.md#enc-174) | DISSENY i PILOT | Millora | La barra del mòbil recorda on eres | — | — |
+| [ENC-175](../plans/millores-2026-12/lot-h.md#enc-175) | DISSENY i PILOT | Millora | Dues pantalles de costat | l'ENC-156 | — |
+| [ENC-176](../plans/millores-2026-12/lot-j.md#enc-176) | PILOT i DISSENY | Millora | El mapa de la web | l'ENC-158 | — |
+| [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
+| [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 
-Els encàrrecs ENC-119 a ENC-168 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
+Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
 <a id="enc-001"></a>
 ## ENC-001 · per a PILOT · bloqueja deixar Cluber

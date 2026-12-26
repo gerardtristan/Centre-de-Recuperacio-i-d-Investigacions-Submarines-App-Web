@@ -1,10 +1,10 @@
 # 134. Millores de la plataforma: s'accepten els deu lots de la revisió del propietari
 
 - **Data:** 26/12/2026
-- **Estat:** Acceptada (missatges escrits del propietari del 26/12/2026; el de les 21.37 completa els punts 14 i 15 i n'afegeix quatre). Cap interruptor no s'encén a producció per aquesta decisió.
+- **Estat:** Acceptada (missatges escrits del propietari del 26/12/2026; el de les 21.37 completa els punts 14 i 15 i n'afegeix quatre, i el document de les 22.39 canvia el punt 3 i hi suma dotze recursos de disseny). Cap interruptor no s'encén a producció per aquesta decisió.
 - **Substitueix:** la [021](021-persones-no-socies-com-a-convidades.md) i, en el que diu la taula «Què canvia», les respostes P-96, P-112, P-487, P-633, P-644, P-682, P-847, P-1072, P-1108, P-1133 i P-1231.
 - **Completa:** la [044](044-domiciliacio-sepa-iban-i-mandat-xifrats.md), la [051](051-abast-de-la-044-i-documents-de-justificacio.md), la [052](052-llicencia-font-unica-al-06.md) i la [106](106-editor-visual-de-la-web-publica.md), que no canvien.
-- **Especificacions:** [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md) (ENC-119 a ENC-168).
+- **Especificacions:** [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md) (ENC-119 a ENC-178).
 
 ## Context
 
@@ -30,8 +30,8 @@ S'accepten els deu lots, i cada pregunta es tanca amb la resposta següent.
 | 12 | Les pestanyes poden portar el nom del soci? | Sí: el posa el servidor i no es desa al navegador | ENC-155 |
 | 13 | Què hi ha a la pàgina d'inici? | Logotip, cercador, dreceres i, a sota, «Per fer ara» | ENC-154 |
 | 14 | Quant del disseny dels recursos de Moxen? | Estructura i gest | ENC-157 |
-| 15 | Quins, primer? | Els que triem: Solapas, Tramite i Teletipo. I cada recurs, on diu la seva llista | ENC-157 i ENC-165 a 168 |
-| 16 | Quin camí per a l'editor de pàgines? | El que faci una edició com la de WordPress: fàcil, intuïtiva, professional i sense errors. És el motor propi amb una experiència nova, i ProseMirror per al text | ENC-158 a 162 |
+| 15 | Quins, primer? | Els que triem: Solapas, Tramite i Teletipo. I cada recurs, on diu la seva llista, també els dotze nous | ENC-157 i ENC-165 a 178 |
+| 16 | Quin camí per a l'editor de pàgines? | El que faci una edició com la de WordPress: fàcil, intuïtiva, professional i sense errors. És el motor propi amb una experiència nova, i ProseMirror per al text | ENC-158 a 162 i 176 a 178 |
 | 17 | Columnes i mides a l'editor? | D'una llista tancada | ENC-162 |
 | 18 | L'administrador també té els tres permisos protegits, amb dades bancàries? | No: el fitxer de remeses és del tresorer, i els documents de despeses i ajuts, del tresorer i la junta | ENC-130 |
 
@@ -61,6 +61,7 @@ Cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.
 | P-633: només JPEG i PNG a l'editor | També WebP i HEIC, convertides | ENC-161 |
 | P-682: no es poden afegir columnes | D'1 a 3 | ENC-162 |
 | D20 del sistema de disseny: res no es mou | S'admet un gest curt, una vegada | ENC-157 |
+| Cap pantalla de l'administració es pot posar dins d'un marc (`X_FRAME_OPTIONS`) | Només dins de la mateixa administració, i mai les d'entrar ni les de permisos | ENC-175 |
 
 ## Límits
 
@@ -70,12 +71,14 @@ Cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.
 4. Els preus del material del club els aprova la junta ([P-1269](pendents.md)).
 5. Un recompte exacte d'una sola persona la pot identificar: el permís del dashboard només es dona a qui li calgui.
 6. La frase de `CLAUDE.md` sobre la 021 es canvia en una PR a part, que espera el sí escrit del propietari (ENC-141).
-7. Els avisos legals no els ha revisat cap jurista; el club no té gestoria ([115](115-respostes-del-propietari-del-14-12-2026.md)).
+7. Els zips dels recursos nous no es pugen al repositori, que és públic: la llicència de Moxen deixa adaptar-los, però no redistribuir-ne el codi. Què es fa amb els 38 que ja hi són, la [P-1273](pendents.md).
+8. La disponibilitat d'un instructor no demana mai el motiu, perquè podria ser una dada de salut (ENC-171).
+9. Els avisos legals no els ha revisat cap jurista; el club no té gestoria ([115](115-respostes-del-propietari-del-14-12-2026.md)).
 
 ## Conseqüències
 
-- [`encarrecs.md`](../funcionalitats/encarrecs.md) porta els 50 encàrrecs, i el [README de les especificacions](../plans/millores-2026-12/README.md), l'ordre.
-- Preguntes noves: la P-1269 i la P-1272, obertes, i la P-1270 i la P-1271, ja contestades. Són al [tauler](tauler-preguntes.yml) les obertes. Cap no atura la feina.
+- [`encarrecs.md`](../funcionalitats/encarrecs.md) porta els 60 encàrrecs, i el [README de les especificacions](../plans/millores-2026-12/README.md), l'ordre.
+- Preguntes noves: la P-1269, la P-1272 i la P-1273, obertes, i la P-1270 i la P-1271, ja contestades. Són al [tauler](tauler-preguntes.yml) les obertes. Cap no atura la feina.
 - Una correcció a la recerca: deia que l'historial de baixes no ensenyava les tancades, i sí que ho fa (ENC-145).
 
 ## Font
@@ -111,3 +114,15 @@ A les preguntes que quedaven (26/12/2026, 21.37; passades a minúscules, i s'hi 
 > [Còpia del DNI] si, pt caldre en bastants casos, sobre tot en llicencies.
 
 > per cert, lo de la divisa, es a dir, quan poses preus i tal, queda fatal ja que son numeros o texts i noes posa automaticament el euro o els decimals. s'ha de millorar la sensacio de moneda. (en aquest cas euro)
+
+Al document de decisions que va omplir el mateix dia (22.39). Les altres respostes són la lletra recomanada:
+
+> [1, xifres del dashboard] tothom qui tingui el permis, configurable i editable per administrador
+
+> [3, butlletí] B = pantalla a part, com ara
+
+> [9, material del club] Si, per tal de que el cris tingui beneficis si, pot ser que tinguin guanys (tot i així es configurable)
+
+> [16, editor] Tot lo que impliqui una edició bona idèntica a wordpress i empreses/plataformes similars, que sigui, fàcil, intuïtiu, editable i professional, sense errors.
+
+Els usos que demana per a cada recurs nou són al [lot I](../plans/millores-2026-12/lot-i.md).

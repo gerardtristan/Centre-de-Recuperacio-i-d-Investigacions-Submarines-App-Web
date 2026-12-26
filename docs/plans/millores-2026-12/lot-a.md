@@ -100,3 +100,15 @@
 - **Moneda:** euro, en un sol lloc del codi. No hi ha cap altra moneda al pla.
 - **PR:** (a) el camp, el format i les pantalles de preus (activitats, tarifes, llicències, quotes i ajustos); (b) tresoreria, despeses, ajuts, remeses i la resta.
 - **Criteris d'acceptació:** (1) les cinc maneres d'escriure donen els mateixos cèntims que diu la taula de proves; (2) tres decimals o un text es rebutgen, i el que s'havia escrit es queda al camp; (3) mai no es fa servir un número amb coma flotant; (4) sense JavaScript, el camp funciona i ensenya el «€»; (5) el format no mou el cursor mentre s'escriu; (6) un lector de pantalla diu «import en euros»; (7) una prova recorre els formularis i falla si algun import no fa servir aquest camp; (8) les exportacions CSV i els fitxers del banc no canvien.
+
+<a id="enc-169"></a>
+## ENC-169 · Finestres emergents i reconfirmacions (Hojaldre) · DISSENY i PILOT · M · `risc:mitja`
+
+![Proposta: la reconfirmació en desapuntar-se](../../../design/wireframes/millores-2026-12/a_dialeg.png)
+
+- **Què passa avui:** només hi ha una finestra, la fitxa d'un participant. Cada reconfirmació és una pàgina, una casella o res.
+- **Què cal fer:** una sola peça (`templates/core/_dialeg.html`, amb l'element `<dialog>`) per a avisos, formularis curts i reconfirmacions. Si se n'obre una a sobre d'una altra, la de sota s'enfonsa una mica; Esc tanca només la de dalt, i el focus torna al botó que l'havia obert. Com a màxim, dues capes.
+- **Una reconfirmació sempre diu:** què passarà, què costa o què es torna, si es pot desfer, i dos botons amb el verb («Desapunta'm» i «M'hi quedo»), mai «D'acord» i «Cancel·la».
+- **On va primer:** desapuntar-se d'una activitat, demanar la baixa de soci, cancel·lar una activitat amb inscrits, anul·lar un càrrec, treure un avís o un document, retirar un permís i sortir amb canvis sense desar.
+- **El que no canvia:** les regles, els motius obligatoris i el doble factor. L'import a tornar el calcula el servidor amb les regles de cancel·lació que ja hi ha, i es torna a comprovar en confirmar.
+- **Criteris d'acceptació:** (1) amb Tab no se surt de la finestra, i el fons no es mou; (2) si l'import ha canviat entre obrir i confirmar, s'avisa i no es fa res; (3) sense JavaScript, el mateix botó porta a una pàgina de confirmació; (4) l'acció destructiva mai no és la que té el focus en obrir; (5) dos clics seguits fan una sola acció; (6) al mòbil surt de baix i els botons no queden tapats pel teclat.

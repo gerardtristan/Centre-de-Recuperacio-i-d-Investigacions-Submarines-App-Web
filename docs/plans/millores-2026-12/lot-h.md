@@ -2,7 +2,7 @@
 
 **Què s'hi guanya:** l'administració es fa servir com un navegador: `Ctrl+K` a tot arreu, una pàgina d'inici amb cercador i dreceres, i pestanyes que es queden.
 **Peticions:** H1 a H4 · **Respostes:** 12 = A i 13 = A · **Depèn de:** l'ENC-120 (`unaccent`). Les pantalles noves dels lots C, E i F ja han de ser al menú.
-**Ordre dins del lot:** ENC-153, 154, 155 i 156. Cada un serveix sense el següent.
+**Ordre dins del lot:** ENC-153, 154, 155 i 156. Cada un serveix sense el següent. L'ENC-174 i l'ENC-175 surten dels recursos nous.
 
 <a id="enc-153"></a>
 ## ENC-153 · Cerca global amb Ctrl+K · PILOT i DISSENY · L, en tres PR · `risc:alt` (dades personals i migració)
@@ -33,7 +33,7 @@
 
 ![Proposta: la pàgina d'inici](../../../design/wireframes/millores-2026-12/h3.png)
 
-- **Què cal fer:** el logotip, el cercador de l'ENC-153 amb el cursor a dins, **les teves dreceres** i, a sota, «Per fer ara» (P-1121). Marxen les targetes que repeteixen el menú.
+- **Què cal fer:** el logotip, el cercador de l'ENC-153 amb el cursor a dins, **les teves dreceres**, amb les icones animades d'Archivo (la carpeta s'obre, la descàrrega cau a la safata), i, a sota, «Per fer ara» (P-1121). Marxen les targetes que repeteixen el menú.
 - **Dades:** `accounts.Shortcut` (compte, nom, adreça interna, icona d'una llista, ordre). Fins a 24 per compte (`accounts.max_shortcuts`).
 - **Crear-les:** enganxant un enllaç, o amb «Fes-ne una drecera» a qualsevol pantalla. Com que els filtres són a l'adreça (lot A), «Socis impagats» pot ser una drecera.
 - **On:** `templates/accounts/admin_home.html` i `apps/accounts/work_queue.py`, que no canvia.
@@ -57,3 +57,23 @@
 - **Què cal fer:** fixar una pestanya (queda a l'esquerra i a qualsevol ordinador), «Tanca-les totes» (menys les fixades), una barra per córrer quan no hi caben, enrere i endavant de cada pestanya, i «Torna a obrir l'última».
 - **Dades:** `accounts.PinnedTab` (compte, adreça interna, ordre), amb la mateixa validació que les dreceres.
 - **Criteris d'acceptació:** (1) les fixades hi són en tornar a entrar i no les veu cap altre compte; (2) «Tanca-les totes» avisa si n'hi ha amb canvis sense desar; (3) les fletxes del navegador continuen funcionant; (4) no es fa servir cap drecera de Chrome (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`).
+
+<a id="enc-174"></a>
+## ENC-174 · La barra del mòbil recorda on eres (Retorno) · DISSENY i PILOT · M · `risc:mitja`
+
+- **Què cal fer:** a l'àrea del soci, cada botó de la barra de baix guarda el seu camí. Si estaves mirant una sortida, vas a «Carnet» i tornes a «Activitats», trobes la mateixa sortida, al mateix punt. Tocar el botó on ja ets torna al principi de l'apartat. A dalt, una fletxa amb el nom de la pantalla anterior.
+- **On:** `templates/members/_ramillete.html` i `static/js/ramillete.js`. Ramillete es queda: Retorno n'és el comportament. Val també per a l'administració al mòbil, amb la llista de pestanyes de l'ENC-155.
+- **Què es desa:** a `sessionStorage`, l'adreça i el punt de la pàgina de cada apartat. Mai el que s'ha escrit: si hi ha un formulari a mitges, s'avisa abans de marxar.
+- **El gest d'enrere** és el del telèfon. No en fem un de propi, perquè xocaria amb el de l'iPhone i el de l'Android.
+- **Criteris d'acceptació:** (1) el botó enrere del telèfon i la fletxa van al mateix lloc; (2) si la pantalla desada ja no es pot obrir, s'obre el principi de l'apartat; (3) en tancar la sessió no en queda res; (4) un enllaç d'un correu obre la seva pantalla, i la fletxa porta al principi de l'apartat; (5) després de pagar, tornar enrere no torna a obrir el pagament.
+
+<a id="enc-175"></a>
+## ENC-175 · Dues pantalles de costat (Genio) · DISSENY i PILOT · L · `risc:alt` (capçalera de seguretat) · després de l'ENC-156
+
+![Proposta: dues pestanyes de costat](../../../design/wireframes/millores-2026-12/h_costat.png)
+
+- **Què cal fer:** arrossegar una pestanya a la meitat dreta, o «Posa-la al costat», parteix la pantalla en dues: per exemple, la llista de pagaments i la fitxa del soci. Una guia ensenya on quedarà, la ratlla del mig es mou, i en tancar-ne una l'altra torna a ocupar-ho tot. En minimitzar-la, s'encongeix fins a la seva pestanya: és el gest de Genio.
+- **Per què no finestres soltes:** amb finestres flotants, com en un ordinador, s'ha d'anar col·locant cada una i al portàtil no hi caben. Dues de costat fan el que es demana, tenir-ne més d'una a la vista, i les altres són a un clic a la barra.
+- **Com:** la segona pantalla és un marc de la mateixa administració. Avui `X_FRAME_OPTIONS` és `DENY`: passa a `SAMEORIGIN` només a les pantalles de l'administració que s'hi poden obrir. Entrar, el doble factor, els permisos i la seguretat del compte es queden en `DENY`.
+- **Límits:** només a partir de 1.280 px d'amplada, i dues com a màxim.
+- **Criteris d'acceptació:** (1) cap web de fora no pot posar cap pantalla nostra dins d'un marc, i les excloses, tampoc nosaltres; (2) cada meitat demana els seus permisos; (3) si caduca la sessió en una, les dues porten a entrar; (4) amb la finestra estreta, la segona torna a ser una pestanya i no perd el que s'hi ha escrit sense avisar; (5) la ratlla es mou amb les fletxes, i `F6` passa d'una meitat a l'altra.

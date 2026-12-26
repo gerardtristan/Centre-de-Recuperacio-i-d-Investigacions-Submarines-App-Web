@@ -43,3 +43,21 @@
 | Missatges de contacte pendents | La safata, sense respondre |
 
 - **Criteris d'acceptació:** (1) una prova per indicador: el nombre de files del destí és la xifra del bloc; (2) sense el permís del destí, la xifra surt sense enllaç (RN-M08-05); (3) si l'indicador és d'un dia passat i el llistat només sap l'estat d'avui, l'enllaç no surt i el bloc diu «Xifra del dd/mm/aaaa», perquè no portaria a la mateixa xifra; (4) l'enllaç no porta cap dada personal.
+
+<a id="enc-173"></a>
+## ENC-173 · Quant triga cada tràmit (Lapso) · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-129
+
+- **Què cal fer:** un bloc del dashboard que diu on s'encallen les coses. Per a cada tràmit, el temps habitual (la mediana), el dels més lents (el 10 % que més triga) i quina etapa ho frena. En clicar-ne una, com es reparteixen i l'enllaç als que encara estan oberts.
+
+| Tràmit | Etapes, amb dates que ja es desen |
+|---|---|
+| Alta de soci | Sol·licitud, aprovació, pagament confirmat |
+| Llicència | Demanada, tramitada, tancada |
+| Homologació | Demanada, enviada a la federació, resolta |
+| Cobrament | Càrrec creat, pagat |
+| Baixa d'una activitat | Demanada, resolta |
+
+- **On:** `apps/dashboard/indicators.py`, amb un servei de lectura a cada mòdul. Cap dada nova.
+- **Configurable:** `dashboard.duration_min_cases` (5): amb menys casos, diu «Encara n'hi ha pocs» i no fa cap mitjana.
+- **Permís:** DB1. El bloc no porta cap nom; el detall demana el permís del seu mòdul (RN-M08-05).
+- **Criteris d'acceptació:** (1) la mediana i els lents surten bé amb una taula de casos coneguda; (2) un tràmit obert no compta com a acabat, i surt a part; (3) els dies es compten en l'hora del club; (4) el gràfic té la taula equivalent; (5) una etapa saltada no dona temps negatius.
