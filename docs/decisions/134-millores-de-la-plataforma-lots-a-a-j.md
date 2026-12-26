@@ -16,22 +16,22 @@ S'accepten els deu lots, i cada pregunta es tanca amb la resposta següent.
 
 | N. | Pregunta | Resposta | Encàrrec |
 |---|---|---|---|
-| 1 | Qui veu les xifres exactes del dashboard? | Qui té el permís de veure'l, totes. Qui no el té, no el veu | ENC-128 |
+| 1 | Qui veu les xifres exactes del dashboard? | Qui té el permís de veure'l, totes. Qui no el té, no el veu. El permís l'edita l'administrador | ENC-128 |
 | 2 | Qui veu el telèfon i l'adreça d'un usuari? | Secretaria i administrador; el responsable de cursos, només els de qui s'ha inscrit a les seves activitats | ENC-138 |
-| 3 | On va el butlletí? | Una pestanya dins d'«Usuaris», sense convertir els correus en persones | ENC-139 |
+| 3 | On va el butlletí? | Es queda en una pantalla a part, com ara. Canvia la recomanació, que era una pestanya d'«Usuaris» | ENC-139 |
 | 4 | Què se'n fa, dels enllaços de convidat? | **La norma és que tothom qui interactua amb el C.R.I.S. té compte i les dades documentades.** L'enllaç per pagar es queda com a excepció | ENC-140 i ENC-141 |
 | 5 | Qui puja i qui veu els documents d'una llicència? | Els pugen l'administració i el soci; els veuen secretaria, administrador i el soci | ENC-134 |
 | 6 | Els passos d'una homologació? | Tres, amb noms clars i una línia de passos | ENC-135 |
 | 7 | Els tipus d'activitat? | Una llista ampliable amb característiques; conferències simples ja ara | ENC-142 |
 | 8 | Es retira el cost de material previst? | Sí: el marge previst es calcula sol | ENC-149 |
-| 9 | El participant paga el material del club? | Es construeix apagat i la junta en decideix els preus | ENC-151 |
+| 9 | El participant paga el material del club? | Sí, perquè el club hi pugui guanyar, i tot configurable. Es construeix apagat fins que la junta n'aprovi els preus | ENC-151 |
 | 10 | I si el preu del material puja després d'inscriure's? | Se l'avisa i ho ha d'acceptar; si baixa, no cal | ENC-151 |
 | 11 | Qui concilia? | També l'administrador: per defecte, ho pot fer tot | ENC-130 |
 | 12 | Les pestanyes poden portar el nom del soci? | Sí: el posa el servidor i no es desa al navegador | ENC-155 |
 | 13 | Què hi ha a la pàgina d'inici? | Logotip, cercador, dreceres i, a sota, «Per fer ara» | ENC-154 |
 | 14 | Quant del disseny dels recursos de Moxen? | Estructura i gest | ENC-157 |
 | 15 | Quins, primer? | Els que triem: Solapas, Tramite i Teletipo. I cada recurs, on diu la seva llista | ENC-157 i ENC-165 a 168 |
-| 16 | Quin camí per a l'editor de pàgines? | El motor propi amb una experiència nova, i ProseMirror per al text | ENC-158 a 162 |
+| 16 | Quin camí per a l'editor de pàgines? | El que faci una edició com la de WordPress: fàcil, intuïtiva, professional i sense errors. És el motor propi amb una experiència nova, i ProseMirror per al text | ENC-158 a 162 |
 | 17 | Columnes i mides a l'editor? | D'una llista tancada | ENC-162 |
 | 18 | L'administrador també té els tres permisos protegits, amb dades bancàries? | No: el fitxer de remeses és del tresorer, i els documents de despeses i ajuts, del tresorer i la junta | ENC-130 |
 

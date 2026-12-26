@@ -148,7 +148,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-136](../plans/millores-2026-12/lot-c.md#enc-136) | PILOT | Millora | Aprovar o rebutjar des de la fitxa de l'alta | — | — |
 | [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | — |
 | [ENC-138](../plans/millores-2026-12/lot-c.md#enc-138) | PILOT i DISSENY | Millora | Llistat i fitxa d'usuari | l'ENC-120 | — |
-| [ENC-139](../plans/millores-2026-12/lot-c.md#enc-139) | PILOT | Millora | El butlletí, pestanya d'«Usuaris» | l'ENC-138 | — |
+| [ENC-139](../plans/millores-2026-12/lot-c.md#enc-139) | PILOT | Millora | El butlletí, a la seva pantalla | l'ENC-121 | — |
 | [ENC-140](../plans/millores-2026-12/lot-c.md#enc-140) | PILOT | Millora | El compte és la norma | l'ENC-138 i l'ENC-141 | — |
 | [ENC-141](../plans/millores-2026-12/lot-c.md#enc-141) | PILOT | Millora | CLAUDE.md, la frase dels comptes | el «fusiona la #N» del propietari | — |
 | [ENC-142](../plans/millores-2026-12/lot-e.md#enc-142) | PILOT | Millora | Tipus d'activitat amb característiques | — | — |

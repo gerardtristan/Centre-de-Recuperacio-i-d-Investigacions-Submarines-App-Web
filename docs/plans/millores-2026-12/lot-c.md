@@ -1,7 +1,7 @@
 # Lot C. Persones: socis i usuaris
 
 **Què s'hi guanya:** qui no és soci deixa de ser una fila de només lectura: té fitxa, compte i historial, com un soci.
-**Peticions:** C1 a C4 · **Respostes:** 2 = A, 3 = A i 4 = A (com a excepció) · **Depèn de:** l'ENC-119, l'ENC-120 i l'ENC-122. L'ENC-136 no depèn de res.
+**Peticions:** C1 a C4 · **Respostes:** 2 = A, 3 = B i 4 = A (com a excepció) · **Depèn de:** l'ENC-119, l'ENC-120 i l'ENC-122. L'ENC-136 no depèn de res.
 
 ## Regles del lot
 
@@ -37,10 +37,11 @@
 - **Criteris d'acceptació:** (1) sense P25, l'HTML no porta ni telèfon ni adreça; (2) el responsable de cursos no pot obrir la fitxa de qui no és a cap activitat seva; (3) «Fes-lo soci» no crea cap persona nova ni en perd l'historial; (4) qui ja és soci porta a la fitxa de soci; (5) una persona anonimitzada surt amb «A-NNNN» i sense accions; (6) editar deixa el valor anterior al registre.
 
 <a id="enc-139"></a>
-## ENC-139 · El butlletí, pestanya d'«Usuaris» · PILOT · S · `risc:mitja`
+## ENC-139 · El butlletí, a la seva pantalla · PILOT · S · `risc:mitja` · després de l'ENC-121
 
-- **Què cal fer:** una pestanya «Butlletí» amb correu, estat i data. És la llista de subscriptors que ja hi ha (`website_subscribers`, WP7), en un altre lloc. Si el correu és el d'una persona, la fila enllaça a la seva fitxa.
-- **Criteris d'acceptació:** (1) la pestanya només surt amb WP7, i «Usuaris» només amb P24; (2) una subscripció no crea cap persona ni s'hi ajunta (P-492; RGPD art. 5.1.b); (3) sense permís per a la fitxa, no es diu que hi ha coincidència; (4) només s'hi veu el correu, l'estat i la data.
+- **Què cal fer:** «Subscriptors» es queda com a pantalla a part, al grup de la web (resposta 3 = B, 26/12/2026). S'hi posa el patró del lot A: cercador per correu, estat, dates i ordre. Si el correu és el d'una persona, la fila enllaça a la seva fitxa; i la fitxa de l'usuari diu si rep el butlletí.
+- **On:** `website_subscribers` i `apps/website/newsletter.py`. Cap model nou.
+- **Criteris d'acceptació:** (1) la pantalla continua demanant WP7; (2) una subscripció no crea cap persona ni s'hi ajunta (P-492; RGPD art. 5.1.b); (3) sense permís per a la fitxa, no es diu que hi ha coincidència; (4) només s'hi veu el correu, l'estat i la data; (5) l'exportació CSV porta les files filtrades, i queda al registre.
 
 <a id="enc-140"></a>
 ## ENC-140 · El compte és la norma · PILOT · L, en dues PR · `risc:alt` (autenticació i dades personals)

@@ -42,7 +42,7 @@
 <a id="enc-151"></a>
 ## ENC-151 · Costos i preus en bloc, i preu del material del club · PILOT i DISSENY · L, en dues PR · `risc:alt` (diners), **apagat**
 
-- **Què cal fer:** (a) a cada tipus de material, a més del cost d'ús, un **preu d'ús per al participant**, de soci i general, amb versions, data d'entrada en vigor i avís al tresorer (RN-AJ-04). (b) A la pestanya «Material», una fila per tipus i origen («Jaquet · Centre X · 6 participants · cost · preu») on es canvien tots alhora, i cada participant un a un. Tot canvi respecte del predeterminat demana motiu.
+- **Què cal fer:** (a) a cada tipus de material, a més del cost d'ús, un **preu d'ús per al participant**, de soci i general, amb versions, data d'entrada en vigor i avís al tresorer (RN-AJ-04). (b) A la pestanya «Material», una fila per tipus i origen («Jaquet · Centre X · 6 participants · cost · preu») on es canvien tots alhora, i cada participant un a un. Tot canvi respecte del predeterminat demana motiu. Al costat del preu es veu què hi guanya el club, i si el preu és més baix que el cost, s'avisa abans de desar.
 - **Interruptor:** els càrrecs al participant continuen darrere de `equipment.rental_charges_enabled`, apagat. No s'encén sense els preus aprovats per la junta ([P-1269](../../decisions/pendents.md)).
 - **Si el preu puja després d'inscriure's:** s'avisa el participant, veu el preu d'abans i el nou, i ho accepta o tria no llogar-lo. Fins que no accepta, val el d'abans. Si baixa, s'aplica sol.
 - **Marge (RN-M03-10):** el cost canviat en bloc substitueix l'estimat, no s'hi suma. Amb la factura del centre registrada, l'estimat deixa de comptar.
