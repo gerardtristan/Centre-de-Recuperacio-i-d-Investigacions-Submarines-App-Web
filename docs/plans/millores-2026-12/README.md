@@ -48,5 +48,4 @@ Cap no atura la feina: cada una té un valor per defecte ([pendents](../../decis
 | Pregunta | Qui | Mentrestant |
 |---|---|---|
 | P-1269. Els preus del material del club | Junta | Construït i apagat (ENC-151) |
-| P-1273. Què se'n fa, dels 38 zips de Moxen del repositori | Propietari | Els nous no s'hi pugen (lot I) |
 | P-1272. En quins tràmits demana la federació la còpia del DNI | FECDAS, a través de la secretaria | Construït, i cap tipus de llicència marcat (ENC-134) |

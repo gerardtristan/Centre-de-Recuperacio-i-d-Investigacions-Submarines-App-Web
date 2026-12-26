@@ -166,16 +166,6 @@ opcions:
       La còpia només es pot guardar si és necessària per al tràmit (RGPD, art. 5.1.c). Amb la llista per
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
-  P-1273:
-    opcions:
-      A: "Es treuen del repositori i es guarden a la carpeta privada del projecte. El codi adaptat es queda."
-      B: "Es demana permís per escrit a Moxen per tenir-los en un repositori públic."
-      C: "Es queden com ara."
-    recomanada: A
-    perque: >-
-      La llicència deixa adaptar-los, però no redistribuir-ne el codi font. Treure'ls no trenca res: la plataforma
-      no els carrega. Continuaran a l'historial de Git; esborrar-los també d'allà és una altra feina, i B ho resol.
-    data: 2026-12-26
 
 noves:
   P-444:

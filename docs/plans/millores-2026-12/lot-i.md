@@ -88,7 +88,7 @@ El propietari n'ha triat quinze: tres ja hi eren (Oleaje, Probador i Fototeca) i
 | **Montaje** | Editor de pàgines amb blocs, escriptura directa i un panell d'estil | Editar la web sense tocar codi | És el model de tot el lot J | ENC-158 a 162 i 177 |
 | **Reflujo** | Un marc que s'estira i les peces es recol·loquen | L'animació en canviar la mida de la pantalla | La vista prèvia per amplades de l'editor. A la web, les peces es recol·loquen sense animació, perquè en girar el mòbil ja n'hi ha prou | ENC-177 |
 
-**On són.** Els zips nous no es pugen al repositori: és públic, i la llicència de Moxen permet fer-los servir i adaptar-los, però no redistribuir-ne el codi font com a recurs. Són a la carpeta del propietari i a la carpeta compartida del projecte (`recursos-moxen/`). Què es fa amb els 38 que ja hi ha és la [P-1273](../../decisions/pendents.md).
+**On són.** Els 38 primers es queden a `design/extern/` (P-1273). Els zips nous són a la carpeta del propietari i a la compartida del projecte (`recursos-moxen/`): per treballar no cal pujar-los. **Sempre se'n fa una adaptació, mai una còpia idèntica** (propietari, 26/12/2026).
 
 **Per a tots:** cap no porta dependències. Tots carreguen una tipografia de fora, que se substitueix per la nostra; les fotos de prova no es fan servir, i les dates, els festius, els torns i els imports els calcula el servidor.
 

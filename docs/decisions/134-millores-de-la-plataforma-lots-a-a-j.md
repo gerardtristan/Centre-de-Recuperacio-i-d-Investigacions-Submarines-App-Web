@@ -71,14 +71,14 @@ Cada regla té una sola edició al seu lloc de [`docs/planning.md`](../planning.
 4. Els preus del material del club els aprova la junta ([P-1269](pendents.md)).
 5. Un recompte exacte d'una sola persona la pot identificar: el permís del dashboard només es dona a qui li calgui.
 6. La frase de `CLAUDE.md` sobre la 021 es canvia en una PR a part, que espera el sí escrit del propietari (ENC-141).
-7. Els zips dels recursos nous no es pugen al repositori, que és públic: la llicència de Moxen deixa adaptar-los, però no redistribuir-ne el codi. Què es fa amb els 38 que ja hi són, la [P-1273](pendents.md).
+7. Dels recursos de Moxen se'n fa sempre una adaptació, mai una còpia idèntica. Els 38 zips que ja són al repositori s'hi queden ([P-1273](pendents.md)).
 8. La disponibilitat d'un instructor no demana mai el motiu, perquè podria ser una dada de salut (ENC-171).
 9. Els avisos legals no els ha revisat cap jurista; el club no té gestoria ([115](115-respostes-del-propietari-del-14-12-2026.md)).
 
 ## Conseqüències
 
 - [`encarrecs.md`](../funcionalitats/encarrecs.md) porta els 60 encàrrecs, i el [README de les especificacions](../plans/millores-2026-12/README.md), l'ordre.
-- Preguntes noves: la P-1269, la P-1272 i la P-1273, obertes, i la P-1270 i la P-1271, ja contestades. Són al [tauler](tauler-preguntes.yml) les obertes. Cap no atura la feina.
+- Preguntes noves: la P-1269 i la P-1272, obertes, i la P-1270, la P-1271 i la P-1273, ja contestades. Són al [tauler](tauler-preguntes.yml) les obertes. Cap no atura la feina.
 - Una correcció a la recerca: deia que l'historial de baixes no ensenyava les tancades, i sí que ho fa (ENC-145).
 
 ## Font
@@ -124,5 +124,9 @@ Al document de decisions que va omplir el mateix dia (22.39). Les altres respost
 > [9, material del club] Si, per tal de que el cris tingui beneficis si, pot ser que tinguin guanys (tot i així es configurable)
 
 > [16, editor] Tot lo que impliqui una edició bona idèntica a wordpress i empreses/plataformes similars, que sigui, fàcil, intuïtiu, editable i professional, sense errors.
+
+Sobre els zips de Moxen al repositori (22.52):
+
+> està parlat i no hi ha risc deincomplir la llicencia ja que està adaptat a lo que es fa a la plataforma sense cap problema, en cap cas mai esuna copia identica, sempre es una adaptacio del recurs.
 
 Els usos que demana per a cada recurs nou són al [lot I](../plans/millores-2026-12/lot-i.md).
