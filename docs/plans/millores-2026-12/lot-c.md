@@ -17,6 +17,7 @@
 - **Què cal fer:** a la capçalera de `socis/altes/<id>/`, «Aprova» i «Rebutja» (amb el motiu obligatori), i l'avís de possible duplicat a dalt, abans dels botons. Mateixes rutes, servei, permís (P3) i control de conflicte d'interès que la llista.
 - **On:** `templates/members/join_request_detail.html` i la seva vista. També: la pestanya de l'alta deixa de dir el nom (avui el desa al navegador, contra la P-96) i diu «Alta» i el número.
 - **Criteris d'acceptació:** (1) el resultat és el mateix que des de la llista; (2) sense P3 no hi ha botons i la ruta respon «no trobat»; (3) ningú no aprova la seva; (4) una alta ja resolta no ensenya botons, i diu qui i quan; (5) `sessionStorage` no conté cap nom.
+- **Precisions en construir-lo:** fins ara la fitxa d'una alta resolta responia «no trobat»; pel criteri 4 passa a obrir-se amb l'estat, qui i quan, i sense les dades de la persona ([P-1290](../../decisions/pendents.md)). En resoldre des de la fitxa es torna a la fitxa. Els botons i l'avís són els de la llista («Aprova l'alta» i «Rebutja…», que obre el motiu); l'enllaç a l'altra persona i «Compara'ls» de la imatge no existeixen i no s'hi fan.
 
 <a id="enc-137"></a>
 ## ENC-137 · «Usuaris» i «Preu general» a tots els textos · DISSENY · S · `risc:baix`

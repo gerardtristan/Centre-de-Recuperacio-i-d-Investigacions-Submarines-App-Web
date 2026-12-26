@@ -649,14 +649,14 @@ def members_export_view(request):
 REQUESTS_VIEW = "members.requests.view"
 
 
-def _pending_joins():
-    return (
-        MemberRequest.objects.filter(
-            kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.PENDING
-        )
-        .select_related("person", "requested_type", "person__member", "person__member__type")
-        .order_by("created_at", "id")
+def _joins():
+    return MemberRequest.objects.filter(kind=MemberRequest.Kind.JOIN).select_related(
+        "person", "requested_type", "person__member", "person__member__type"
     )
+
+
+def _pending_joins():
+    return _joins().filter(status=MemberRequest.Status.PENDING).order_by("created_at", "id")
 
 
 def _join_row(join_request, user, perms, *, birth_date, identity, today):
@@ -728,13 +728,22 @@ def join_requests_view(request):
 @permission_required(REQUESTS_VIEW)
 @require_GET
 def join_request_detail_view(request, pk):
-    """Fitxa d'una alta pendent: tot el que s'ha escrit i acceptat, perquè qui l'ha de resoldre la
-    pugui mirar sense haver-la d'aprovar primer (volta 3 de MILLORES). Mateixos permisos que la
-    llista: P3a per veure-la, C1 per la data de naixement i C2 per document i adreça."""
+    """Fitxa d'una alta: tot el que s'ha escrit i acceptat, i aprovar-la o rebutjar-la (ENC-136,
+    decisió 134) amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per
+    veure-la, C1 per la data de naixement i C2 per document i adreça. Una alta ja resolta només diu
+    l'estat, qui l'ha resolta i quan: les dades de la persona ja no hi arriben (P-1290)."""
     perms, context = _join_flags(request)
     join_request = get_object_or_404(
-        _pending_joins().prefetch_related("acceptances__legal_text"), pk=pk
+        _joins().select_related("resolved_by__person").prefetch_related("acceptances__legal_text"),
+        pk=pk,
     )
+    context["jr"] = join_request
+    if join_request.status != MemberRequest.Status.PENDING:
+        approved = join_request.status == MemberRequest.Status.APPROVED
+        context["member"] = getattr(join_request.person, "member", None) if approved else None
+        # La fitxa del soci demana P4: sense, el número sense enllaç (el President, 074).
+        context["can_open_member"] = has_perm(request.user, roster.LIST, permissions=perms)
+        return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
         request.user,
@@ -758,8 +767,12 @@ def join_request_detail_view(request, pk):
     return render(request, "members/join_request_detail.html", context)
 
 
-def _back_to_requests():
-    response = redirect("administration:join_requests")
+def _back_to_requests(request, pk):
+    # ENC-136: els formularis de la fitxa porten `torna=fitxa` i s'hi torna; els de la llista, no.
+    if request.POST.get("torna") == "fitxa":
+        response = redirect("administration:join_request_detail", pk)
+    else:
+        response = redirect("administration:join_requests")
     response.status_code = 303
     return response
 
@@ -778,7 +791,7 @@ def _resolve(request, pk, action):
         messages.error(request, failed % {"person": join_request.person, "error": text})
     else:
         messages.success(request, message)
-    return _back_to_requests()
+    return _back_to_requests(request, pk)
 
 
 @never_cache

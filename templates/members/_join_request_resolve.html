@@ -1,0 +1,63 @@
+{% load i18n %}
+{# ENC-136 (decisió 134): els avisos de possible duplicat i, a sota, aprovar o rebutjar una alta pendent. És el mateix bloc que té escrit la llista d'altes (join_requests.html); de moment només l'inclou la fitxa. Variables: row, jr, can_resolve i, opcional, torna («fitxa»: en resoldre es torna a la fitxa i no a la llista). Amagar els botons no és cap control: les rutes demanen P3 i el servei torna a comprovar el permís i el conflicte d'interès. #}
+{% if row.matches %}
+  <div class="avis avis-avis" role="note">
+    <strong>{% translate "Possible duplicat" %}</strong>
+    {% if "document" in row.matches %}{% translate "El document coincideix amb el d'una persona que ja és a la plataforma: la sol·licitud va a aquella persona, però la pot haver enviat qualsevol. Comprova la identitat abans d'aprovar." %}{% endif %}
+    {% if "email" in row.matches %}{% translate "El correu coincideix amb el d'una altra persona de la plataforma." %}{% endif %}
+    {% if "name_phone" in row.matches %}{% translate "El nom i el telèfon coincideixen amb els d'una altra persona de la plataforma." %}{% endif %}
+    {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
+  </div>
+{% endif %}
+{% if row.similar %}
+  <div class="avis avis-avis" role="note">
+    <strong>{% translate "Possible duplicat d'un menor sense document" %}</strong>
+    {% translate "Ja hi ha persones a la plataforma amb el mateix nom, cognoms i data de naixement:" %}
+    {% for other in row.similar %}{% if other %}{% blocktranslate with number=other.member_number|default:"—" status=other.get_status_display %}soci número {{ number }} ({{ status }}){% endblocktranslate %}{% else %}{% translate "persona sense soci" %}{% endif %}{% if forloop.last %}.{% else %}; {% endif %}{% endfor %}
+    {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
+  </div>
+{% endif %}
+{% if row.birth_conflict %}
+  <div class="avis avis-avis" role="note"><strong>{% translate "Data de naixement diferent" %}</strong>{% translate "La data de naixement de la sol·licitud no és la que ja té la persona. En aprovar, la de la persona no canvia: si cal, corregeix-la després des de la fitxa." %}</div>
+{% endif %}
+
+{% if row.own %}
+  <div class="avis avis-sistema" role="note"><strong>{% translate "És la teva sol·licitud" %}</strong>{% translate "No la pots resoldre tu. Ho ha de fer una altra persona amb permís." %}</div>
+{% elif can_resolve %}
+  <div class="deposito-accions">
+  {% if row.blocker %}
+    <div class="avis avis-avis" role="note"><strong>{% translate "No es pot aprovar" %}</strong>{{ row.blocker }}</div>
+  {% else %}
+    <form class="formulari" method="post" action="{% url 'administration:join_approve' jr.pk %}">
+      {% csrf_token %}
+      {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
+      {% if row.identity_check %}
+        <label class="casella"><input type="checkbox" name="identitat_comprovada" value="1" required> <span>{% translate "He comprovat la identitat de la persona" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
+      {% endif %}
+      {% if row.guardian_check %}
+        <label class="casella"><input type="checkbox" name="representant_comprovat" value="1" required> <span>{% translate "He comprovat el document del pare, la mare o el tutor legal" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
+      {% endif %}
+      {% if row.similar %}
+        <label class="casella"><input type="checkbox" name="duplicats_revisats" value="1" required> <span>{% translate "He revisat les persones amb el mateix nom, cognoms i data de naixement" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
+      {% endif %}
+      {% if row.new_contact %}
+        <label class="casella"><input type="checkbox" name="actualitza_contacte" value="1"> <span>{% translate "Actualitza el correu i el telèfon de la persona amb els de la sol·licitud" %}</span></label>
+      {% endif %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Aprova l'alta" %}</button></div>
+    </form>
+  {% endif %}
+  <details class="altes-rebuig">
+    <summary class="boto boto-text">{% translate "Rebutja…" %}</summary>
+    <form class="formulari" method="post" action="{% url 'administration:join_reject' jr.pk %}">
+      {% csrf_token %}
+      {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
+      <div class="camp">
+        <label for="motiu-{{ jr.pk }}">{% translate "Motiu del rebuig" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
+        <textarea id="motiu-{{ jr.pk }}" name="motiu" rows="3" required></textarea>
+        <p class="ajuda">{% translate "Queda a la sol·licitud i al registre d'activitat. La persona rep un correu sense el motiu." %}</p>
+      </div>
+      <div class="accions"><button class="boto" type="submit">{% translate "Rebutja la sol·licitud" %}</button></div>
+    </form>
+  </details>
+  </div>
+{% endif %}

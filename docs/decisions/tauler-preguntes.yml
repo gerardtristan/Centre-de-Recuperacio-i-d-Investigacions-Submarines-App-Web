@@ -167,6 +167,17 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1290:
+    opcions:
+      A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i el número de soci; les dades de la persona ja no hi surten."
+      B: "El mateix que quan era pendent (dades de la persona, textos acceptats i historial), sense els botons."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Un cop resolta, ningú no necessita el document ni l'adreça per decidir res; qui té permís els
+      troba a la fitxa del soci. Només canvia què es pinta: no toca cap dada.
+    data: 2026-12-26
+
 noves:
   P-444:
     opcions:
