@@ -22,7 +22,7 @@
         parseDOM: [1, 2, 3, 4, 5, 6].map(function (n) {
           return { tag: "h" + n, attrs: { level: n < 3 ? 2 : 3 } };
         }),
-        toDOM: function (node) { return ["h" + node.attrs.level, 0]; },
+        toDOM: function (node) { return [node.attrs.level === 3 ? "h3" : "h2", 0]; },
       },
       bullet_list: {
         attrs: { tight: { default: true } }, content: "list_item+", group: "block",
@@ -32,7 +32,7 @@
       ordered_list: {
         attrs: { order: { default: 1 }, tight: { default: true } }, content: "list_item+", group: "block",
         parseDOM: [{ tag: "ol", getAttrs: function (dom) { return { order: dom.start, tight: tight(dom) }; } }],
-        toDOM: function (node) { return ["ol", { start: node.attrs.order }, 0]; },
+        toDOM: function (node) { return ["ol", { start: Math.trunc(node.attrs.order) || 1 }, 0]; },
       },
       list_item: {
         content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }],
@@ -183,6 +183,8 @@
   // shortcut: les de més d'un nivell queden en un de sol; si cal, llegir `level<n>` de `mso-list`.
   function pasted(html) {
     var page = new DOMParser().parseFromString(html, "text/html");
+    // Els atributs que hi posa ProseMirror en copiar no passen per l'esquema, i poden venir de fora.
+    page.querySelectorAll("[data-pm-slice]").forEach(function (part) { part.removeAttribute("data-pm-slice"); });
     page.querySelectorAll('b[style*="font-weight:normal"]').forEach(function (b) { b.replaceWith.apply(b, b.childNodes); });
     [["strong", /font-weight:\s*(bold|[7-9]00)/i], ["em", /font-style:\s*italic/i]].forEach(function (rule) {
       page.querySelectorAll("[style]").forEach(function (element) {
@@ -246,13 +248,12 @@
   }
 
   // On s'ha clicat: triar el bloc demana el formulari al servidor i, quan arriba, el cursor hi va.
-  // Entremig es desa el bloc d'abans, que es torna a obrir: per això se'n guarda el número.
+  // Entremig el d'abans es desa i es pot tornar a pintar: per això es mira el número del bloc.
   var clicked = null;
-  function number(element) { return element.closest("[data-bloc]").getAttribute("data-bloc"); }
   document.addEventListener("click", function (event) {
     var place = event.target.closest("[data-camp]");
     clicked = place && {
-      block: number(place), name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY,
+      block: place.closest("[data-bloc]"), name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY,
     };
   }, true);
 
@@ -270,7 +271,7 @@
       if (view) views.push(view);
     });
     node.toggleAttribute("data-escriu", views.length > 0);
-    var mine = clicked && clicked.block === number(node);
+    var mine = clicked && clicked.block.getAttribute("data-bloc") === node.getAttribute("data-bloc");
     var view = mine && document.hasFocus() && views.find(function (one) { return one.dom.getAttribute("data-camp") === clicked.name; });
     var at = view && view.posAtCoords(clicked);
     if (at) view.dispatch(view.state.tr.setSelection(PM.TextSelection.near(view.state.doc.resolve(at.pos))));

@@ -24,20 +24,25 @@ window.escriuWeb = function (preview, dirty) {
     was.copy.toggleAttribute("data-triat", was.node.hasAttribute("data-triat"));
     was.node.replaceWith(was.copy);
   }
-  // Si s'escriu al formulari, el que es veu a la pàgina ja és vell: no s'hi pot escriure fins que
-  // el servidor la torna a pintar (en desar-se sol o en clicar-hi).
-  document.addEventListener("input", function (event) {
-    if (writing || !live || !event.target.closest("[data-desat-auto]")) return;
+  // Fins que es torna a obrir, no s'hi pot escriure.
+  function stop() {
+    if (!live) return;
     live.old = true;
     live.text.stop();
+  }
+  // Si s'escriu al formulari, el que es veu a la pàgina ja és vell, fins que el servidor la torna a
+  // pintar (en desar-se sol o en clicar-hi).
+  document.addEventListener("input", function (event) {
+    if (!writing && event.target.closest("[data-desat-auto]")) stop();
   });
 
   return {
+    stop: stop,
     // Després de cada canvi de la vista prèvia: el bloc triat, obert; el d'abans, tancat.
     open: function () {
       var page = preview.contentDocument;
       var node = page && page.querySelector("[data-triat]");
-      if (live && live.node === node && !live.old) return;
+      if (live && live.node === node && (!live.old || dirty())) return;
       close();
       node = page && page.querySelector("[data-triat]");
       if (!node || dirty() || !preview.contentWindow.escriuText) return;

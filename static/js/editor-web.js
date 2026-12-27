@@ -126,8 +126,7 @@
     if (dirty || pending || waiting) { event.preventDefault(); event.returnValue = ""; }
   });
 
-  // Obre els textos del bloc triat a la vista prèvia. Amb una acció en curs, no: el panell es
-  // tornarà a pintar i el que s'hi escrigués es perdria.
+  // Obre els textos del bloc triat a la vista prèvia. Amb una acció en curs, no (vegeu `act`).
   function write() { if (inline) inline.open(); }
 
   // A la vista prèvia, el bloc triat porta `data-triat`.
@@ -269,6 +268,7 @@
   function act(job, own) {
     if (busy) return;
     busy = true;
+    if (inline && !own) inline.stop(); // el panell es tornarà a pintar: el que s'hi escrigués es perdria
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
     unsent.hidden = true;
     (pending || Promise.resolve(true))
