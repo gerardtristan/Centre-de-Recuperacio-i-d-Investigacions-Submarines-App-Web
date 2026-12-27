@@ -235,7 +235,7 @@ def test_the_treasurer_sees_the_unpaid_the_bank_lines_and_the_remittances(make_a
     )
     assert found["remesa per enviar"] == (1, reverse("administration:payments_remittances"))
     # la xifra és el que la llista de destí ensenya
-    listed = admin_client(treasurer).get(unpaid).context["page"].paginator.count
+    listed = admin_client(treasurer).get(unpaid).context["listing"].page.paginator.count
     assert listed == found["socis impagats"][0]
 
 

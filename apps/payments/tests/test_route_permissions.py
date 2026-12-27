@@ -78,7 +78,7 @@ ADMIN_ROUTES = {
     # P10, a més, si el càrrec és una quota (test_manual_payment).
     "administration:treasury_manual_payment": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:treasury_confirm_settlement_line": {"GET": {w(T4)}, "POST": {w(T4)}},
-    "administration:payments_list": {"GET": {r(B6)}},
+    "administration:payments_list": {"GET": {r(B6)}, "POST": {r(B6)}},  # POST: la cerca (ENC-120)
     "administration:payments_detail": {"GET": {r(B6)}},  # ENC-131: la fitxa d'un pagament
     "administration:payments_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # T-M05b-16b
     "administration:payments_charge_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # P-406

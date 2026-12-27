@@ -151,16 +151,18 @@ class TestScreens:
         client = admin_client(make_admin("administrator"))
         pages = [
             reverse("administration:members_list"),
-            reverse("administration:members_list") + "?q=" + original["cognoms"].split()[0],
-            reverse("administration:members_list") + "?q=12345678Z",
             reverse("administration:fees"),
             reverse("administration:guest_links"),
             reverse("administration:audit_log"),
             reverse("administration:gdpr_requests"),
         ]
-        for url in pages:
+        searches = [(url, None) for url in pages]
+        # El text buscat només val per POST (ENC-120).
+        searches += [(pages[0], text) for text in (original["cognoms"].split()[0], "12345678Z")]
+        for url, search in searches:
+            response = client.post(url, {"q": search}) if search else client.get(url)
             # El camp de cerca torna a mostrar el que s'ha escrit: no compta com a resultat.
-            text = re.sub(r'value="[^"]*"', "", client.get(url).content.decode())
+            text = re.sub(r'value="[^"]*"', "", response.content.decode())
             for value in (original["cognoms"], "12345678Z"):
                 assert value not in text, url
 

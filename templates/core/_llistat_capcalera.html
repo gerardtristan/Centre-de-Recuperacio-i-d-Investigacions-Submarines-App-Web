@@ -1,0 +1,2 @@
+{% load icones %}{# ENC-120: un botó del formulari de la barra, no un enllaç: així el text buscat s'hi torna a enviar per POST i no surt a cap adreça. #}
+<th scope="col"{% if classes %} class="{{ classes }}"{% endif %}{% if current %} aria-sort="{{ current }}"{% endif %}><button class="boto boto-text ordena" type="submit" form="llistat-form" name="ordre" value="{{ value }}" id="ordre-{{ key }}">{{ label }}{% if current == "ascending" %}{% icona "chevron-up" %}{% elif current %}{% icona "chevron-down" %}{% else %}{% icona "arrow-up-down" %}{% endif %}</button></th>

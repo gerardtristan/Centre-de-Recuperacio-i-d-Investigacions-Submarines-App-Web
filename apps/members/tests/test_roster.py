@@ -257,9 +257,9 @@ def test_export_only_by_post(make_admin, full_member):  # noqa: F811
     assert not AuditEntry.objects.filter(action=EXPORTED).exists()
 
 
-def test_list_and_detail_only_by_get(make_admin, full_member):  # noqa: F811
+def test_list_and_detail_are_read_only(make_admin, full_member):  # noqa: F811
     client = admin_client(make_admin("secretary"))
-    assert client.post(reverse(LIST)).status_code == 405
+    assert client.put(reverse(LIST)).status_code == 405  # el POST només porta la cerca (ENC-120)
     assert client.post(reverse(DETAIL, args=[full_member.pk])).status_code == 405
 
 
@@ -431,11 +431,11 @@ def test_request_birth_date_never_shown_nor_exported(make_admin, full_member, ro
 def test_document_search_only_with_c2(make_admin, full_member):  # noqa: F811
     make_member(500, "Biel", "Rap")
     search = {"q": DOCUMENT.lower()}
-    secretary = admin_client(make_admin("secretary")).get(reverse(LIST), search)
+    secretary = admin_client(make_admin("secretary")).post(reverse(LIST), search)
     assert "Marta Puig" in secretary.content.decode()
-    treasurer = admin_client(make_admin("treasurer")).get(reverse(LIST), search)
+    treasurer = admin_client(make_admin("treasurer")).post(reverse(LIST), search)
     assert "Marta Puig" not in treasurer.content.decode()
-    assert "Cerca per nom o número" in treasurer.content.decode()
+    assert "Nom o número" in treasurer.content.decode()
 
 
 # --- Llistat: filtres i missatge sense socis (HU-M01-05, L-M01-08) ------------------------
@@ -447,7 +447,8 @@ def test_filters_by_type_status_name_and_number(make_admin, full_member):  # noq
     client = admin_client(make_admin("secretary"))
 
     def names(**params):
-        text = client.get(reverse(LIST), params).content.decode()
+        send = client.post if "q" in params else client.get  # el text, només per POST (ENC-120)
+        text = send(reverse(LIST), params).content.decode()
         return {n for n in ("Marta Puig", "Pau Llobarro", "Laia Dorada") if n in text}
 
     assert names() == {"Marta Puig", "Pau Llobarro", "Laia Dorada"}
@@ -473,7 +474,7 @@ def test_empty_club_message_with_links_by_permission(make_admin):  # noqa: F811
 
 
 def test_no_results_message(make_admin, full_member):  # noqa: F811
-    page = admin_client(make_admin("secretary")).get(reverse(LIST), {"q": "ningú"})
+    page = admin_client(make_admin("secretary")).post(reverse(LIST), {"q": "ningú"})
     assert "Cap soci coincideix" in page.content.decode()
 
 
@@ -667,6 +668,8 @@ def test_export_audit_keeps_only_filters_rows_and_format(make_admin, full_member
             "type": "full",
             "status": "active",
             "search": True,
+            "joined_from": "",
+            "joined_to": "",
             "without_birth_date": False,
             "exempt_unchecked_birth_date": False,  # 081, punt 16
         },

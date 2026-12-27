@@ -1,0 +1,8 @@
+{% load i18n %}{# ENC-120: les pàgines d'un llistat (`listing`). Botons del formulari de la barra: conserven els filtres, l'ordre i el text. #}
+{% with page=listing.page %}{% if page.paginator.num_pages > 1 %}
+  <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
+    {% if page.has_previous %}<button class="boto boto-petit" type="submit" form="llistat-form" name="pagina" value="{{ page.previous_page_number }}" id="llistat-anterior">{% translate "Anterior" %}</button>{% endif %}
+    <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<button class="boto boto-petit" type="submit" form="llistat-form" name="pagina" value="{{ page.next_page_number }}" id="llistat-seguent">{% translate "Següent" %}</button>{% endif %}
+  </nav>
+{% endif %}{% endwith %}
