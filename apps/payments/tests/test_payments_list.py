@@ -77,7 +77,7 @@ def test_an_attempt_to_review_with_its_reason_and_payer(make_admin, to_review): 
     page = html(client_for(make_admin(R.TREASURER)))
     assert "1 intent de pagament a revisar" in page
     assert "L&#x27;import de la notificació no quadra (prova)" in page
-    assert "Núria Coll" in page and "90,00 €" in page
+    assert "Núria Coll" in page and "90,00\xa0€" in page
     assert "No hi ha cap pagament a revisar." not in page
 
 
@@ -95,7 +95,7 @@ def test_a_notification_that_matches_no_attempt(make_admin):  # noqa: F811
     )
     page = html(client_for(make_admin(R.TREASURER)))
     assert "1 notificació del proveïdor" in page
-    assert "ORD-PROVA-1" in page and "35,00 €" in page
+    assert "ORD-PROVA-1" in page and "35,00\xa0€" in page
 
 
 def test_p137_a_reconciled_transfer_without_receipt(make_admin, person):  # noqa: F811
@@ -124,5 +124,5 @@ def test_p247_without_p4_no_payer_name(make_admin, to_review):  # noqa: F811
         role__code=R.ADMINISTRATOR, permission_code="members.list"
     ).delete()
     page = html(client_for(make_admin(R.ADMINISTRATOR)))
-    assert "90,00 €" in page
+    assert "90,00\xa0€" in page
     assert "Núria" not in page and "Coll" not in page and "Pagador" not in page

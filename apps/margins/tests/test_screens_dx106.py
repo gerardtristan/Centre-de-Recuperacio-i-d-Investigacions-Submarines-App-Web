@@ -22,7 +22,7 @@ def test_the_ring_shares_add_up_and_groups_the_rest():
     names = [row["name"] for row in ring["rows"]]
     assert names == ["A", "B", "C", "D", "Altres"]  # 5 colors; la resta, junta
     assert [row["share"] for row in ring["rows"]] == [50, 30, 10, 5, 5]
-    assert ring["total"] == "100,00 €" and ring["rows"][0]["offset"] == "-0.00"
+    assert ring["total"] == "100,00\xa0€" and ring["rows"][0]["offset"] == "-0.00"
     assert anell_gastos([("A", 0)], "Costos")["rows"] == []  # sense costos, cap anell
 
 

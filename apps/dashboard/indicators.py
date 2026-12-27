@@ -29,8 +29,8 @@ PANELS = {
     "communication": _("Comunicació"),
 }
 UNITS = {"count": _("Recompte"), "percent": _("Percentatge"), "cents": _("Import")}
-# RN-M08-02: només els recomptes de persones amaguen els grups petits. «Altres» són places,
-# material o dates: no diuen res de cap persona.
+# «Altres» són places, material o dates: no diuen res de cap persona. Cap tipus no amaga ni
+# arrodoneix res: les xifres són exactes (RN-M08-02, decisió 134).
 KINDS = {"people": _("Persones"), "money": _("Diners"), "other": _("Altres")}
 
 

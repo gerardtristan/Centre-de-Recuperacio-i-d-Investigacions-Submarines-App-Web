@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n fitxes %}
 {# T-M06-24 (RN-M06-24 i 26; CA-M06-32; LC5): llicències del pas únic «pendents de confirmar». Les d'any natural sense data es confirmen en bloc al 31/12 de l'any triat; qualsevol, i les que el titular ha declarat, una a una amb «Confirma…». El servidor torna a comprovar el permís, que siguin pendents, la regla i les dates; tot o res, i cada una queda al registre d'activitat. Segueix la confirmació en bloc del 01 (T-M01-36). ENC-028 (052): és la llista única; mentre en quedin, a sota hi surten els registres de la fitxa que encara no han passat a llicències, només amb P19 i P4. #}
 {% block title %}{% translate "Llicències per confirmar" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -31,7 +31,7 @@
             {% for licence in licences %}
               <tr>
                 <td>{% if licence.expires_on is None and licence.validity_rule == "calendar_year" %}<label class="casella"><input type="checkbox" name="llicencies" value="{{ licence.pk }}"{% if licence.pk|stringformat:"s" in selected %} checked{% endif %}><span class="visualment-amagat">{% blocktranslate with person=licence.person type=licence.licence_type %}{{ type }} de {{ person }}{% endblocktranslate %}</span></label>{% endif %}</td>
-                <th scope="row" class="cel-nom">{{ licence.person }}</th>
+                <th scope="row" class="cel-nom">{% persona licence.person %}</th>
                 <td data-etiqueta="{% translate 'Tipus' %}">{{ licence.licence_type }}</td>
                 <td data-etiqueta="{% translate 'Inici' %}"><time datetime="{{ licence.starts_on|date:'Y-m-d' }}">{{ licence.starts_on|date:"d/m/Y" }}</time></td>
                 <td data-etiqueta="{% translate 'Declarada pel titular' %}">{% if licence.expires_on %}<time datetime="{{ licence.expires_on|date:'Y-m-d' }}">{{ licence.expires_on|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
@@ -61,7 +61,7 @@
         <tbody>
           {% for record in declared_records %}
             <tr>
-              <th scope="row" class="cel-nom">{{ record.member.person }}{% if record.member.member_number %}<br><span class="codi">{% blocktranslate with number=record.member.member_number %}Soci {{ number }}{% endblocktranslate %}</span>{% endif %}</th>
+              <th scope="row" class="cel-nom">{% persona record.member.person %}{% if record.member.member_number %}<br><span class="codi">{% blocktranslate with number=record.member.member_number %}Soci {{ number }}{% endblocktranslate %}</span>{% endif %}</th>
               <td data-etiqueta="{% translate 'Tipus' %}">{{ record.licence_type }}</td>
               <td data-etiqueta="{% translate "Data d'alta" %}"><time datetime="{{ record.issued_on|date:'Y-m-d' }}">{{ record.issued_on|date:"d/m/Y" }}</time></td>
               <td data-etiqueta="{% translate 'Declarada pel soci' %}"><time datetime="{{ record.expires_on|date:'Y-m-d' }}">{{ record.expires_on|date:"d/m/Y" }}</time></td>

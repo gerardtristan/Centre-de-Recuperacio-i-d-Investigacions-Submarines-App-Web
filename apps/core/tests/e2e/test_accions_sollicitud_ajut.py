@@ -81,6 +81,6 @@ def test_the_treasurer_records_a_requirement_and_the_grant_income(
     treasury.reverse(first.movement, reason="Import equivocat (inventat).", by=treasurer)
     page.reload()
     rows = page.get_by_role("listitem")
-    expect(rows.filter(has_text="1200,00 €")).to_contain_text("Anul·lat")
+    expect(rows.filter(has_text="1.200,00 €")).to_contain_text("Anul·lat")
     expect(rows.filter(has_text="Anul·lat")).to_have_count(1)
     review("fitxa-sollicitud-ingres")

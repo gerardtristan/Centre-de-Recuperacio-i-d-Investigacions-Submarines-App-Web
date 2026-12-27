@@ -15,6 +15,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from apps.core import business_settings, charges
+from apps.core.models import Person
 from apps.core.permissions import effective_permissions, has_perm
 
 from .models import Licence, ValidityRule
@@ -28,6 +29,7 @@ TO_RENEW_DAYS = "licences.to_renew_days"  # VC-41
 class LicenceRow:
     licence_id: int
     person_id: int
+    person: Person  # ENC-122: per a l'enllaç a la fitxa (`{% persona %}`), amb el soci carregat
     person_name: str
     licence_type: str
     status: str  # estat que es veu (`Licence.Display`)
@@ -78,7 +80,7 @@ def licence_list(
         licences = licences.filter(licence_type__category=category)
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
     rows = []
-    for licence in licences:
+    for licence in licences.select_related("person__member"):
         shown = licence.display_status(today, to_renew_days)
         if status is not None and shown != status:
             continue
@@ -86,6 +88,7 @@ def licence_list(
             LicenceRow(
                 licence_id=licence.pk,
                 person_id=licence.person_id,
+                person=licence.person,
                 person_name=f"{licence.person.last_name}, {licence.person.first_name}".strip(", "),
                 licence_type=licence.licence_type.name,
                 status=shown,

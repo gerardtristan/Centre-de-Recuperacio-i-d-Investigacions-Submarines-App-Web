@@ -223,7 +223,7 @@ class TestCa022GuestPage:
         response = open_link(client, token)
         assert response.status_code == 200
         text = response.content.decode()
-        assert "Curs Open Water" in text and "120,00 €" in text and "Pendent" in text
+        assert "Curs Open Water" in text and "120,00\xa0€" in text and "Pendent" in text
         # Cap dada d'una altra persona.
         for value in ("Medes", "45,50", "Biel", "Ferrer", "biel@example.org"):
             assert value not in text

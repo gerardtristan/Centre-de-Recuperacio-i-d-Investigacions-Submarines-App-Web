@@ -1,6 +1,5 @@
 """«Inscripcions per setmana» per mes quan el període té més setmanes que el llindar (T-M08-11b;
-`dashboard.weekly_max_weeks`, 14 d'inici; P-833). Els grups petits (RN-M08-02) es compten sobre
-els mesos, no sobre les setmanes. Només dades inventades."""
+`dashboard.weekly_max_weeks`, 14 d'inici; P-833). Només dades inventades."""
 
 import datetime
 
@@ -77,23 +76,22 @@ def test_above_the_threshold_it_goes_by_month_with_the_right_sums(enrol):
     breakdown = weekly(YEAR)
     assert breakdown.label == "monthly"
     assert list(breakdown.cells) == [datetime.date(2027, month, 1) for month in range(1, 13)]
-    counts = {key: cell.value for key, cell in breakdown.cells.items()}
+    counts = breakdown.cells
     assert counts[datetime.date(2027, 1, 1)] == 5
     assert counts[datetime.date(2027, 3, 1)] == 4
     assert counts[datetime.date(2027, 4, 1)] == 6
-    assert sum(counts.values()) == breakdown.total.value == 15
+    assert sum(counts.values()) == breakdown.total == 15
 
 
-def test_small_groups_are_suppressed_on_the_months_not_on_the_weeks(enrol):
-    # Dues setmanes de febrer amb 2 cadascuna (per sota de 3), però el mes en té 4: es veu.
+def test_enc128_small_months_and_weeks_are_exact(enrol):
+    # Dues setmanes de febrer amb 2 cadascuna: el mes en té 4 i cada setmana diu 2 (ENC-128).
     enrol(*[datetime.date(2027, 2, 2)] * 2, *[datetime.date(2027, 2, 16)] * 2)
     enrol(*[datetime.date(2027, 5, 5)] * 9)
     cells = weekly(YEAR).cells
-    assert cells[datetime.date(2027, 2, 1)].label(3) == "4"
-    assert cells[datetime.date(2027, 5, 1)].label(3) == "9"
-    assert cells[datetime.date(2027, 6, 1)].label(3) == "menys de 3"  # 0: un mes buit
-    # Per setmanes, en un mes, les de 2 sí que s'amagarien.
-    assert weekly(MONTH).cells[datetime.date(2027, 2, 1)].label(3) == "menys de 3"
+    assert cells[datetime.date(2027, 2, 1)] == 4
+    assert cells[datetime.date(2027, 5, 1)] == 9
+    assert cells[datetime.date(2027, 6, 1)] == 0  # un mes buit
+    assert weekly(MONTH).cells[datetime.date(2027, 2, 1)] == 2
 
 
 def test_the_threshold_changes_from_the_setting(enrol, make_admin):  # noqa: F811

@@ -415,7 +415,7 @@ def test_the_screen_and_the_csv_have_the_line(login_as, late_refund, treasurer):
 
 def test_the_dashboard_margin_is_still_the_frozen_one(late_refund):
     """El dashboard llegeix el mateix informe: «Marge de les activitats» no canvia de significat."""
-    values = [panels.panel("economic", *days)["activity_margin"].value.value for days in (NOV, DEC)]
+    values = [panels.panel("economic", *days)["activity_margin"].value for days in (NOV, DEC)]
     assert values == [6000, 0]
 
 

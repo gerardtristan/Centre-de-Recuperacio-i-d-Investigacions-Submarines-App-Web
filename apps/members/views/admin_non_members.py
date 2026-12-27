@@ -30,6 +30,7 @@ def non_members_view(request):
         Person.objects.filter(member__isnull=True)
         .exclude(origin=Person.Origin.TECHNICAL)
         .exclude(accounts__kind=Account.Kind.ADMIN)
+        .select_related("member")  # ENC-122: l'etiqueta `persona` no fa cap consulta per fila
         .prefetch_related("activity_enrolments__activity", "charges")
         .order_by("last_name", "first_name", "pk")
     )

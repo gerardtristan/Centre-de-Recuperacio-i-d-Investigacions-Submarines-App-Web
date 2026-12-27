@@ -38,13 +38,16 @@ def cancel_view(request, pk):
     error = None
     if request.method == "POST":
         reason = request.POST.get("motiu", "")
+        seen = request.POST.get("pagat")
         try:
             if route == member_cancellation.CANCEL:
-                member_cancellation.cancel(row, by=request.user, reason=reason, request=request)
+                member_cancellation.cancel(
+                    row, by=request.user, reason=reason, seen=seen, request=request
+                )
                 messages.success(request, _("Inscripció cancel·lada."))
             else:
                 member_cancellation.request_leave(
-                    row, by=request.user, reason=reason, request=request
+                    row, by=request.user, reason=reason, seen=seen, request=request
                 )
                 messages.success(request, _("Sol·licitud enviada: el club te'n respondrà."))
             return see_other(PAGE)

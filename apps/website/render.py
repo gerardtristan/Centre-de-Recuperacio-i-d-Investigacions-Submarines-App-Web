@@ -37,8 +37,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from apps.activities import public as activities
-from apps.core import business_settings
-from apps.core.charges import euros
+from apps.core import business_settings, money
 
 from . import blocks as catalog
 from . import featured, library, media, news, video
@@ -163,7 +162,7 @@ def _activity(a) -> dict:
     photo = _photo(a.photo) if a.photo and business_settings.get(IMAGES) else None
     return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
             "start": a.starts_on, "kind_label": a.kind_label, "places_left": a.free_places,
-            "price": euros(a.price_cents) if a.price_cents is not None else None,
+            "price": money.price(a.price_cents) if a.price_cents is not None else None,
             "photo": photo}  # fmt: skip
 
 

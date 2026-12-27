@@ -312,7 +312,7 @@ def test_a_paid_enrolment_says_the_refund_is_only_a_proposal(login_as, manager, 
     set_days(admin, 90)
     client = login_as(account, AREA_PERSONAL)
     text = page(client, cancel_url(row))
-    assert "Ja has pagat 45,00 €" in text and "La devolució no és automàtica" in text
+    assert "Ja has pagat 45,00\xa0€" in text and "La devolució no és automàtica" in text
     client.post(cancel_url(row), {"motiu": REASON})
     (proposal,) = RefundProposal.objects.all()
     assert proposal.status == RefundProposal.Status.PROPOSED
@@ -353,3 +353,35 @@ def test_another_member_gets_not_found(login_as, manager):
     assert client.post(cancel_url(row), {"motiu": REASON}).status_code == 404
     (row,) = fresh(row)
     assert row.status == S.PENDING_PAYMENT
+
+
+def test_nothing_happens_if_the_paid_amount_changed_while_reading(login_as, manager):
+    """ENC-169 (criteri 2): es confirma amb el que s'ha ensenyat; si ha canviat, s'avisa."""
+    row, account = enrol(an_open_outing(manager, price_member_cents=4500), None)
+    client = login_as(account, AREA_PERSONAL)
+    assert 'name="pagat" value="0"' in page(client, cancel_url(row))
+    pay(row, account)  # entra un pagament amb la finestra oberta
+    data = {"motiu": "No hi puc anar (inventat)", "pagat": "0"}
+    response = client.post(cancel_url(row), data)
+    assert "ha canviat mentre ho miraves" in html.unescape(response.content.decode())
+    assert fresh(row)[0].status != Enrolment.Status.CANCELLED and not row.leave_requests.exists()
+    for odd in ("", "abc", "45,00"):  # el que no és l'import exacte, avís i cap error
+        odd_response = client.post(cancel_url(row), {**data, "pagat": odd})
+        assert "ha canviat mentre ho miraves" in html.unescape(odd_response.content.decode())
+    assert client.post(cancel_url(row), {**data, "pagat": "4500"}).status_code == 303
+    # Pagada i amb l'ajust a 0 dies: el que surt és una sol·licitud, no una cancel·lació.
+    assert row.leave_requests.count() == 1 and fresh(row)[0].status == S.CONFIRMED
+
+
+def test_the_service_compares_the_seen_amount_with_the_locked_charges(admin, manager):
+    """ENC-169 (criteri 2): el servei no es refia del que duu carregat qui el crida."""
+    row, account = enrol(an_open_outing(manager, price_member_cents=4500), None)
+    set_days(admin, 7)
+    stale = Enrolment.objects.select_related("charge", "activity").get(pk=row.pk)
+    pay(row, account)
+    assert member_cancellation.paid_cents(stale) == 0  # carregada abans del pagament
+    with pytest.raises(ValidationError, match="ha canviat mentre ho miraves"):
+        member_cancellation.cancel(stale, by=account, seen="0", now=NOW)
+    assert fresh(row)[0].status == S.CONFIRMED and not RefundProposal.objects.exists()
+    member_cancellation.cancel(stale, by=account, seen="4500", now=NOW)
+    assert fresh(row)[0].status == S.CANCELLED and RefundProposal.objects.count() == 1
