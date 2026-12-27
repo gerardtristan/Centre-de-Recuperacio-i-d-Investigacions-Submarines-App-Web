@@ -146,7 +146,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-134](../plans/millores-2026-12/lot-d.md#enc-134) | PILOT i DISSENY | Millora | Documents d'una llicència | — (marcar el DNI, la P-1272) | — |
 | [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | — |
 | [ENC-136](../plans/millores-2026-12/lot-c.md#enc-136) | PILOT | Millora | Aprovar o rebutjar des de la fitxa de l'alta | — | fet a la #1135 |
-| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | — |
+| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | part a la #PR |
 | [ENC-138](../plans/millores-2026-12/lot-c.md#enc-138) | PILOT i DISSENY | Millora | Llistat i fitxa d'usuari | l'ENC-120 | — |
 | [ENC-139](../plans/millores-2026-12/lot-c.md#enc-139) | PILOT | Millora | El butlletí, a la seva pantalla | l'ENC-121 | — |
 | [ENC-140](../plans/millores-2026-12/lot-c.md#enc-140) | PILOT | Millora | El compte és la norma | l'ENC-138 i l'ENC-141 | — |

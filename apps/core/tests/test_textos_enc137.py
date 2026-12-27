@@ -12,6 +12,14 @@ OLD = re.compile(r"\bno[ -]socis?\b|sense fitxa de soci", re.IGNORECASE)
 COMMENTS = re.compile(r"\{#.*?#\}|\{% comment %\}.*?\{% endcomment %\}", re.DOTALL)
 GETTEXT = {"_", "gettext", "gettext_lazy", "ngettext", "ngettext_lazy", "pgettext", "pgettext_lazy"}
 ROOT = Path(settings.BASE_DIR)
+# Models i catàleg de permisos: onada 3 (porten migració); llavors es buida.
+PENDING = {
+    "apps/activities/models.py",
+    "apps/core/models.py",
+    "apps/core/permission_catalog.py",
+    "apps/equipment/models.py",
+    "apps/licences/models.py",
+}
 
 
 def test_no_template_says_the_old_words():
@@ -28,6 +36,8 @@ def test_no_translatable_string_says_the_old_words():
     found = []
     for path in (ROOT / "apps").rglob("*.py"):
         if {"tests", "migrations"} & set(path.parts) or path.name.startswith("demo"):
+            continue
+        if path.relative_to(ROOT).as_posix() in PENDING:
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not isinstance(node, ast.Call):
