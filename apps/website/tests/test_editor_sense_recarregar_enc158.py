@@ -6,13 +6,14 @@ inventades."""
 import re
 
 import pytest
+from django.test import Client
 from django.urls import reverse
 
 from apps.core.icones import NAMES
 from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
-from apps.website import editor, pages, review
+from apps.website import editor, editor_live, pages, review
 from apps.website.editor_forms import KINDS, NAME_MAX, BlockForm, icon, summary
 from apps.website.models import PageDraft
 from apps.website.tests.test_blocks_106 import VALID, block
@@ -568,6 +569,29 @@ def test_the_history_is_emptied_with_the_notice_when_the_screen_catches_up(page,
     pages.save_draft(page, theirs, president)
     html = client.get(url(page)).content.decode()  # en tornar a obrir la pàgina, també
     assert EMPTIED in html and buttons(html) == [False, False]
+
+
+def test_a_slow_preview_does_not_bring_the_old_history_back(page, president, monkeypatch):
+    """La vista prèvia es demana abans d'una acció i acaba després: no torna a desar la sessió
+    d'abans, i una persona sola conserva el seu «Desfés», sense cap avís."""
+    client, other = admin_client(president), Client()
+    act(client, page, action="up", index="1")
+    other.cookies = client.cookies.copy()
+    render = editor_live.renderer.render_blocks
+
+    def slow(*args, **kwargs):
+        monkeypatch.setattr(editor_live.renderer, "render_blocks", render)
+        act(other, page, action="up", index="2")
+        return render(*args, **kwargs)
+
+    monkeypatch.setattr(editor_live.renderer, "render_blocks", slow)
+    assert (
+        client.get(reverse("administration:website_page_preview", args=[page.pk])).status_code
+        == 200
+    )
+    for _ in range(2):
+        response = act(client, page, action="undo")
+        assert response.status_code == 200 and EMPTIED not in response.content.decode()
 
 
 @pytest.mark.parametrize("auto", [True, False])
