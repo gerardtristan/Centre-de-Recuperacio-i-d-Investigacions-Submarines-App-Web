@@ -90,6 +90,7 @@ MAP = {
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",
         "templates/members/join_requests.html",
+        "templates/members/_join_*.html",
         "templates/accounts/invitation.html",
     ),
     # ENC-136: aprovar o rebutjar una alta des de la seva fitxa; la pestanya, sense el nom
