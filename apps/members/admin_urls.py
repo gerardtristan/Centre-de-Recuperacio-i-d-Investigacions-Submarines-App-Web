@@ -7,6 +7,7 @@ from .views import (
     admin,
     admin_licences,
     admin_member_edit,
+    admin_member_sections,
     admin_non_members,
     admin_requests,
     admin_types,
@@ -37,6 +38,12 @@ urlpatterns = [
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),
     path("socis/<int:pk>/", admin.member_detail_view, name="member_detail"),
+    # ENC-123: les files d'una secció de la fitxa, per a «Carrega'n més».
+    path(
+        "socis/<int:pk>/seccio/<slug:key>/",
+        admin_member_sections.member_section_view,
+        name="member_section",
+    ),
     # Decisió 119 (punt 6): comandes de carnet físic per lliurar (P21).
     path(
         "socis/carnets-fisics/",

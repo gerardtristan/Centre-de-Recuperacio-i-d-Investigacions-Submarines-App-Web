@@ -50,6 +50,7 @@ from apps.core import audit, files
 from apps.core.charges import euros
 from apps.core.permission_catalog import SCOPE_OWN_APPLICATIONS
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.quick_add import DEPARTMENT, offer
 from apps.core.views.audit import GRANT_ENTRIES
 from apps.expenses.documents import OPEN_DOCUMENTS
 
@@ -348,6 +349,7 @@ def application_new_view(request, pk):
     if scope == SCOPE_OWN_APPLICATIONS:
         people = people.filter(pk=request.user.person_id)
     form = ApplicationForm(request.POST or None, people=people)
+    offer(request, form, department=DEPARTMENT)
     if request.method == "POST" and form.is_valid():
         try:
             application = services.create_application(call, **form.cleaned_data, by=request.user)
@@ -541,6 +543,7 @@ def application_view(request, pk):
         "today": timezone.localdate(),
         **_after_submission_context(user, application, perms),
     }
+    offer(request, context["income_form"], department=DEPARTMENT)
     return render(request, "grants/application.html", context)
 
 

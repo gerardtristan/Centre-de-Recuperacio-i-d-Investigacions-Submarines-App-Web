@@ -20,14 +20,26 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core import audit, money
 from apps.core.permissions import permission_required
+from apps.core.quick_add import Catalogue
 
 from .. import catalogue
-from ..forms import PlaceForm, PlacePriceForm
+from ..forms import PlaceForm, PlaceNameForm, PlacePriceForm
 from ..models import Place
 from ..permissions import PLACES_MANAGE, PLACES_VIEW, can
 from . import see_other
 
 EDIT_DENIED = "activities.place.edit_denied"  # CA-M02-46
+
+# ENC-126: un lloc nou des d'un desplegable, només amb el nom; el preu i la resta, a la fitxa.
+PLACE = Catalogue(
+    title=_("Lloc nou"),
+    model=Place,
+    permission=PLACES_MANAGE,
+    form=PlaceNameForm,
+    create=lambda data, request: catalogue.create_place(by=request.user, request=request, **data),
+    add_url="administration:place_quick_add",
+    list_url="administration:places",
+)
 
 
 def _can_edit(request) -> bool:
@@ -94,6 +106,13 @@ def place_add_view(request):
             messages.success(request, _("Lloc creat. Ara hi pots posar el preu estàndard."))
             return see_other("administration:place_detail", place.pk)
     return render(request, "activities/place_add.html", {"form": form})
+
+
+@never_cache
+@permission_required(PLACES_VIEW)
+def place_quick_add_view(request):
+    _require_edit(request)
+    return PLACE.view(request)
 
 
 def _save_place(request, place, form) -> bool:

@@ -35,9 +35,9 @@ def test_member_page_shows_the_days_left_of_each_licence(
     licence(member, "Assegurança antiga", -3)
     licence(member, "Declarada pel soci", 100, declared=True)
     login_admin(page, live_server.url, secretary.login)
-    page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/socis/{member.pk}/")
+    page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/socis/{member.pk}/?obre=llicencia")
 
-    rows = page.locator("#llicencia-titol + table tbody tr")
+    rows = page.locator("#llicencia tbody tr")
     expect(rows.filter(has_text="Anual FECDAS").locator(".vigencia-dies")).to_have_text(
         "Queden 40 dies"
     )

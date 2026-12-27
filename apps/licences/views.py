@@ -19,6 +19,7 @@ from apps.core.charges import MANUAL_PAYMENT, euros
 from apps.core.listing import Listing, ListingForm
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.quick_add import Catalogue
 from apps.members.services import membership_fees
 
 from . import filing, imports, listing, prices, reminders, services, types
@@ -198,6 +199,20 @@ class TypeForm(forms.Form):
         label=gettext_lazy("Categoria"), choices=LicenceType.Category.choices
     )
     durada = forms.ChoiceField(label=gettext_lazy("Durada"), choices=ValidityRule.choices)
+
+
+TYPE = Catalogue(  # ENC-126: un tipus nou des d'un desplegable, sense preu
+    title=gettext_lazy("Tipus de llicència nou"),
+    model=LicenceType,
+    permission=types.PERMISSION,
+    form=TypeForm,
+    create=lambda data, request: types.create_type(
+        name=data["nom"], category=data["categoria"], validity_rule=data["durada"],
+        actor=request.user,
+    ),
+    add_url="administration:licence_type_quick_add",
+    list_url=PRICES_URL,
+)  # fmt: skip
 
 
 class PriceForm(forms.Form):

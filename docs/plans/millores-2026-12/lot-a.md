@@ -57,10 +57,12 @@
 
 ![Proposta: la fitxa del soci amb les seccions plegades](../../../design/wireframes/millores-2026-12/a4.png)
 
-- **Què cal fer:** quotes, llicències, historial d'estats i de tipus, consentiments, activitats i pagaments surten plegats amb una línia de resum («Quota 2027 · Pagada · 3 més»). En obrir-la, les 5 més recents; «Carrega'n 5 més» n'afegeix 5.
-- **On:** `templates/members/member_detail.html` i un fragment per secció.
-- **Configurable:** `members.detail_rows` (5; d'1 a 50), a «Ajustos > Socis».
+- **Què cal fer:** les seccions que ja té la fitxa (quotes, llicència, historial d'estats i tipus, correccions de la data d'alta i consentiments) surten plegades amb una línia de resum («Quota 2027 · Pagada · 3 més»). En obrir-la, les 5 més recents; «Carrega'n 5 més» n'afegeix 5. **Activitats i pagaments no hi són:** la fitxa no els ha ensenyat mai, i posar-los-hi és mostrar dades noves amb el permís d'un altre mòdul ([P-1275](../../decisions/pendents.md)).
+- **On:** `apps/members/views/admin_member_sections.py` (nou), `templates/members/member_detail.html` i un fragment per secció.
+- **Permís de cada secció:** quotes, P10; llicència, P19; historial, P4 (també amb «dades mínimes»); correccions de la data d'alta, P4 sencer; consentiments, C2.
+- **Configurable:** `members.detail_rows` (5; d'1 a 50; [VC-80](../../planning.md#valors-configurables), AJ01-21), a «Ajustos > Socis».
 - **Criteris d'acceptació:** (1) la línia plegada diu l'estat vigent sense obrir-la; (2) sense JavaScript, la secció s'obre i «Carrega'n més» és un enllaç; (3) cada fragment torna a comprovar el permís de la secció; (4) si no queda res per carregar, el botó no hi és; (5) amb 40 quotes, la fitxa no fa més consultes que amb 2.
+- **Com s'ha fet (27/12/2026):** la línia plegada també diu les quotes antigues sense pagar («6 més (1 sense pagar)») i les llicències per confirmar («2 més (1 per confirmar)»), perquè no quedin amagades. El «des del» de l'historial no surt en un soci importat de Cluber: seria la seva data d'alta, que «dades mínimes» no veu. `?obre=<secció>` deixa una secció oberta: és on es torna després d'un formulari o d'un error, i on porta «Carrega'n més» sense JavaScript.
 
 <a id="enc-124"></a>
 ## ENC-124 · «Altes pendents» a tota l'amplada · DISSENY · S · `risc:baix`
@@ -85,6 +87,12 @@
 
 - **Què cal fer:** una peça comuna: al final del desplegable, «Afegeix-ne un de nou» obre un diàleg amb els camps mínims, desa l'element i el deixa triat, sense perdre el que ja s'havia escrit.
 - **On:** tipus de material, centres, llocs, tipus d'activitat, subtipus i projectes de medi ambient, tipus de llicència, nivells i departaments. Cada un amb el servei i el permís que ja té el seu catàleg.
+- **Comprovat al codi (27/12/2026):** els nou catàlegs tenen servei i permís propis, i tots caben en un diàleg curt.
+  - «Tipus d'activitat» vol dir, avui, tipus de sortida: el tipus d'activitat com a dada arriba amb l'ENC-142.
+  - El tipus de llicència es crea sense preu. L'únic desplegable on fa falta és el de «Registra la llicència que algú ja té»; als preus, el formulari de crear-ne un ja és a la mateixa pantalla.
+  - Hi entra tot formulari que tria un element del catàleg per desar-lo. No hi entren els filtres, els formularis de l'àrea del soci ni els desplegables que només ofereixen una part del catàleg (el nivell oficial i el de destinació d'una homologació, que són els d'una agència; el departament d'un document de recerca). El tipus de la primera llicència d'un alumne, tampoc: sense preu no es pot demanar.
+  - El centre habitual d'un lloc ja en pot crear un al mateix formulari (R18-05): es queda com és.
+  - Els centres ja no deixaven crear dos noms idèntics, però sí variants amb altres majúscules, accents o espais. Des d'un desplegable, ara tampoc, com a tots els altres; la pantalla de «Centres» encara les deixa crear. Si ja hi ha dues variants, s'ofereix l'activa.
 - **Fora d'abast:** tarifes i preus. Són diners: porten data d'entrada en vigor i avís al tresorer (RN-AJ-04).
 - **Criteris d'acceptació:** (1) l'opció només surt amb el permís d'editar aquell catàleg; (2) un nom repetit s'avisa i ofereix triar el que ja hi és; (3) queda al registre d'activitat; (4) en tancar el diàleg, el focus torna al desplegable; (5) sense JavaScript, hi ha un enllaç al catàleg.
 

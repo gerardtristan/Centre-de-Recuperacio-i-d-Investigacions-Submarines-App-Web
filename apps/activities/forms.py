@@ -465,6 +465,12 @@ class PlaceForm(forms.Form):
             section.save(place, {name: self.cleaned_data[key] for key, name in names.items()}, by)
 
 
+class PlaceNameForm(forms.Form):
+    """Un lloc nou des d'un desplegable (ENC-126): el nom; la resta, a la seva fitxa."""
+
+    name = forms.CharField(label=_("Nom"), max_length=120)
+
+
 class PlacePriceForm(forms.Form):
     """Un preu estàndard nou del lloc, vigent des d'avui o més endavant, amb motiu (RN-M02-39)."""
 
@@ -568,6 +574,13 @@ class OutingTypeForm(forms.ModelForm):
         self.fields["default_department"].queryset = Department.objects.filter(active=True)
         if general_choice:
             self.fields["default_requirements_mode"].choices = _modes(general_choice)
+
+
+class QuickOutingTypeForm(OutingTypeForm):
+    """Un tipus nou des d'un desplegable (ENC-126): el mode de requisits, el de l'ajust general."""
+
+    class Meta(OutingTypeForm.Meta):
+        fields = ("name", "default_department", "is_environmental")
 
 
 class SubtypeForm(forms.ModelForm):

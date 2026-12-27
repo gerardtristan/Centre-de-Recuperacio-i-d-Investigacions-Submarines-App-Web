@@ -38,10 +38,18 @@ urlpatterns = [
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
     path("activitats/llocs/", places.places_view, name="places"),
     path("activitats/llocs/nou/", places.place_add_view, name="place_add"),
+    path("activitats/llocs/afegeix/", places.place_quick_add_view, name="place_quick_add"),
     path("activitats/llocs/<int:pk>/", places.place_detail_view, name="place_detail"),
     path("activitats/cataleg/", entries.catalogue_view, name="catalogue"),
     path("activitats/cataleg/nova/", entries.entry_add_view, name="catalogue_entry_add"),
     path("activitats/cataleg/<int:pk>/", entries.entry_detail_view, name="catalogue_entry"),
+    # ENC-126: «Afegeix-ne un de nou» als desplegables (AC6)
+    path(
+        "activitats/cataleg/afegeix/tipus/", entries.OUTING_TYPE.view, name="outing_type_quick_add"
+    ),
+    path("activitats/cataleg/afegeix/subtipus/", entries.SUBTYPE.view, name="subtype_quick_add"),
+    path("activitats/cataleg/afegeix/projecte/", entries.PROJECT.view, name="project_quick_add"),
+    path("activitats/cataleg/afegeix/nivell/", entries.LEVEL.view, name="level_quick_add"),
     # ENC-076 (P-1136 C; AC31): les baixes que els socis demanen fora de termini.
     # Dues pestanyes amb el mateix nom de ruta, com «Altes pendents» (`apps/members/admin_urls.py`).
     path(
