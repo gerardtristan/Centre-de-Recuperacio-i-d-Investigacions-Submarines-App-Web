@@ -844,6 +844,11 @@ MAP = {
         "apps/licences/listing.py",
         "apps/licences/filing.py",
         "templates/licences/*",
+        # ENC-133: «Afegeix una llicència» de la fitxa del soci obre el formulari del 06.
+        "apps/members/views/admin_licences.py",
+        "apps/members/licences.py",
+        "apps/members/templatetags/member_licences.py",
+        "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
         "apps/payments/refund_views.py",

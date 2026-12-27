@@ -1,8 +1,13 @@
-"""Afegir i corregir el registre mínim de llicència des de la fitxa (T-M01-23; RN-M01-29, P19).
+"""Corregir el registre mínim de llicència des de la fitxa (T-M01-23; RN-M01-29, P19).
 
 El permís (P19 sencer i P4) es comprova abans que el mètode i, de nou, al servei
 (`apps/members/licences.py`), que també comprova el conflicte d'interès: amagar un enllaç no és
 cap control. Sense permís, o si el registre no és d'aquest soci, sempre «no trobat».
+
+ENC-133 (decisió 134; 052): un registre ja no s'afegeix aquí, amb el tipus escrit a mà. La
+llicència s'afegeix amb el formulari del 06 («Ja en té una», LC3), i l'adreça antiga hi porta.
+Corregir i confirmar es queda per als registres antics que encara no han passat al 06
+(RN-M01-77).
 """
 
 from django.contrib import messages
@@ -74,16 +79,14 @@ def _data(form):
 
 
 @never_cache
-@permission_required(licences.MANAGE, write=True)
+@permission_required(licences.DECLARE, write=True)
 @require_http_methods(["GET", "POST"])
 def licence_add_view(request, pk):
-    member = _member(request, pk)
-    form = licences.LicenceRecordForm(request.POST if request.method == "POST" else None)
-
-    def save(form):
-        return licences.add_record(member, by=request.user, request=request, **_data(form))
-
-    return _handle(request, member, form, _("Afegeix una llicència"), save)
+    """L'adreça antiga d'«Afegeix una llicència» porta al formulari del 06 amb el soci de la
+    fitxa (ENC-133). No mira res del soci: allà es torna a comprovar tot."""
+    if not licences.can_add(request.user, request_permissions(request)):
+        raise Http404  # també P4
+    return redirect(f"{reverse('administration:licences_declare')}?soci={pk}")
 
 
 @never_cache

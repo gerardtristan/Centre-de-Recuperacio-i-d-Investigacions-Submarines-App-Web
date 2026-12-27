@@ -99,6 +99,8 @@ Si una persona ja té la llicència d'una altra banda, la registra ella mateixa 
 2. Escriu almenys 3 lletres del nom, o el número de soci, i tria la persona de la llista.
 3. Omple el tipus, el número i la data de caducitat, i prem «Registra la llicència».
 
+**Des de la fitxa d'un soci:** «Afegeix una llicència» obre el mateix formulari amb el soci ja posat, sense haver-lo de buscar. En desar tornes a la fitxa, i la llicència ja hi surt.
+
 La llicència surt vigent al llistat i, si no dius res més, comença avui. Si la persona ja en té una del mateix tipus sense data, no se'n registra cap altra: posa la data a la que ja hi ha, a «Per confirmar».
 
 ## 8. La pàgina pública per a no socis
