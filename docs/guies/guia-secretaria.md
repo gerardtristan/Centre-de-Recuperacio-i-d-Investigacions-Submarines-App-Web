@@ -36,7 +36,7 @@ Des de la fitxa pots:
 - **Envia la invitació del compte** a una persona que encara no en té, o tornar-la a enviar.
 - **Revoca el carnet** amb un motiu. Si el soci és actiu i té la quota vigent, en pot demanar un de nou des de la seva àrea.
 - **Crea una baixa** (vegeu el punt 5).
-- Registrar la **llicència** (tipus, data d'alta i de caducitat).
+- **Afegeix una llicència** que el soci ja té: s'obre el formulari de les llicències amb el soci ja posat. Tria el tipus de la llista i posa-hi el número i la data de caducitat. Els registres antics de la fitxa es poden corregir amb «Corregeix» mentre no passin a llicències.
 
 Tot el que canvies queda al **registre d'activitat**, amb qui ho ha fet i quan.
 
