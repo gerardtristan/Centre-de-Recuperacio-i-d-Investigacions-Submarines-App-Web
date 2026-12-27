@@ -523,3 +523,70 @@ def test_a_refused_autosave_says_how_to_go_on(page, president):
     gone = client.post(url(page, "autosave"), data)
     assert gone.status_code == 409 and "Aquest bloc ja no hi és" in gone.json()["error"]
     assert "clica «Desa el bloc» per continuar" in gone.json()["error"]
+
+
+# Dues persones: «Desfés» i «Refés» mai no desfan la feina d'una altra (P-1302 = B, decisió 135).
+EMPTIED = "historial de «Desfés» i «Refés»"  # l'avís
+
+
+def buttons(html) -> list:
+    """Si «Desfés» i «Refés» es poden prémer."""
+    return [
+        not re.search(rf'id="editor-{name}"[^>]* disabled', html) for name in ("desfes", "refes")
+    ]
+
+
+@pytest.mark.parametrize("action", ["undo", "redo"])
+def test_undo_never_takes_away_what_another_person_saved(page, president, action):
+    client = admin_client(president)
+    act(client, page, action="up", index="1")
+    act(client, page, action="up", index="2")
+    act(client, page, action="undo")  # ara hi ha una cosa per desfer i una per refer
+    theirs = [H3, *draft(page)]
+    pages.save_draft(page, theirs, president)  # una altra persona, fora d'aquesta sessió
+    # La petició arriba igualment, i amb la revisió bona: no es desfà res, i es diu una sola vegada.
+    response = act(client, page, action=action)
+    html = response.content.decode()
+    assert draft(page) == theirs
+    assert EMPTIED in html and page.title in html and buttons(html) == [False, False]
+    again = act(client, page, action=action).content.decode()
+    assert draft(page) == theirs and EMPTIED not in again
+
+
+def test_the_history_is_emptied_with_the_notice_when_the_screen_catches_up(page, president):
+    client = admin_client(president)
+    act(client, page, action="up", index="1")
+    old = pages.draft_state(page)[1]
+    theirs = [H3, *draft(page)]
+    pages.save_draft(page, theirs, president)
+    # «Desfés» des de la pantalla d'abans: el conflicte de sempre, i ja amb els botons apagats.
+    response = act(client, page, action="undo", revision=str(old))
+    html = response.content.decode()
+    assert response.status_code == 409 and EMPTIED in html and buttons(html) == [False, False]
+    # A partir d'aquí l'historial torna a començar.
+    assert buttons(act(client, page, action="up", index="1").content.decode()) == [True, False]
+    pages.save_draft(page, theirs, president)
+    html = client.get(url(page)).content.decode()  # en tornar a obrir la pàgina, també
+    assert EMPTIED in html and buttons(html) == [False, False]
+
+
+@pytest.mark.parametrize("auto", [True, False])
+def test_after_a_save_over_another_persons_only_that_save_is_undone(page, president, auto):
+    """«Desa el bloc» i el desat automàtic passen si l'altra persona ha tocat un altre bloc."""
+    client = admin_client(president)
+    act(client, page, action="down", index="0")  # Dos, Un, Tres
+    seen = pages.draft_state(page)[1]
+    theirs = [*draft(page)[:2], block("heading", text="D'una altra persona")]
+    pages.save_draft(page, theirs, president)
+    data = {"index": "0", "text": "Meu", "level": "2", "revision": str(seen)}
+    if auto:
+        data["base"] = editor.fingerprint(H2)
+        assert client.post(url(page, "autosave"), data).status_code == 200
+    else:
+        html = act(client, page, action="update", **data).content.decode()
+        assert EMPTIED in html and buttons(html) == [True, False]
+    assert draft(page)[0]["text"] == "Meu"
+    act(client, page, action="undo")
+    assert draft(page) == theirs  # el meu desat, desfet; el de l'altra persona, no
+    act(client, page, action="undo")
+    assert draft(page) == theirs

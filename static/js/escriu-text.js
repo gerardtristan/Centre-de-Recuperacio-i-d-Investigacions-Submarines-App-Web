@@ -9,7 +9,9 @@
   var LINK = /^(https:|mailto:|tel:|\/(?!\/))/i; // com `blocks._allowed_link`; decideix el servidor
 
   // El format permès (RN-M07-10): tot el que s'enganxa i no hi és es queda en text.
-  function tight(dom) { return !dom.querySelector(":scope > li > p"); }
+  // Una llista copiada d'aquí porta un `<p>` a cada element, també si és sense espais: ho diu ella.
+  function tight(dom) { return dom.hasAttribute("data-junta") || !dom.querySelector(":scope > li > p"); }
+  function joined(node) { return node.attrs.tight ? { "data-junta": "" } : {}; }
   var schema = new PM.Schema({
     nodes: {
       doc: { content: "block+" },
@@ -27,12 +29,12 @@
       bullet_list: {
         attrs: { tight: { default: true } }, content: "list_item+", group: "block",
         parseDOM: [{ tag: "ul", getAttrs: function (dom) { return { tight: tight(dom) }; } }],
-        toDOM: function () { return ["ul", 0]; },
+        toDOM: function (node) { return ["ul", joined(node), 0]; },
       },
       ordered_list: {
         attrs: { order: { default: 1 }, tight: { default: true } }, content: "list_item+", group: "block",
         parseDOM: [{ tag: "ol", getAttrs: function (dom) { return { order: dom.start, tight: tight(dom) }; } }],
-        toDOM: function (node) { return ["ol", { start: Math.trunc(node.attrs.order) || 1 }, 0]; },
+        toDOM: function (node) { return ["ol", Object.assign({ start: Math.trunc(node.attrs.order) || 1 }, joined(node)), 0]; },
       },
       list_item: {
         content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }],
@@ -355,12 +357,14 @@
     if (at) view.dispatch(view.state.tr.setSelection(PM.TextSelection.near(view.state.doc.resolve(at.pos))));
     if (view) view.focus();
     if (mine) clicked = null;
+    function editable(on) {
+      views.forEach(function (one) { one.setProps({ editable: function () { return on; } }); });
+      node.toggleAttribute("data-escriu", on && views.length > 0);
+    }
     return {
       composing: function () { return views.some(function (one) { return one.composing; }); },
-      stop: function () {
-        views.forEach(function (one) { one.setProps({ editable: function () { return false; } }); });
-        node.removeAttribute("data-escriu");
-      },
+      stop: function () { editable(false); },
+      resume: function () { editable(true); },
     };
   };
 })();

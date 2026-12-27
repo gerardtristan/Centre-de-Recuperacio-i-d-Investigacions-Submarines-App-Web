@@ -132,7 +132,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "last": len(blocks) - 1,
         "form": form,
         "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
-        "history": editor.can(request, page),
+        "history": editor.can(request, page, revision),
         "base": sent.get("base") or (editor.fingerprint(target) if target else ""),
         "screen": sent.get("screen") or secrets.token_urlsafe(8),  # vegeu `SAVED`
         "others": editor.touch(page, request.user),
