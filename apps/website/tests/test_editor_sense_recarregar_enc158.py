@@ -496,6 +496,21 @@ def test_a_form_refused_for_a_field_keeps_the_base_it_was_sent_with(page, presid
     assert fixed.status_code == 409 and draft(page) == theirs
 
 
+def test_a_form_refused_for_a_field_brings_what_another_person_changed(page, president):
+    client = admin_client(president)
+    data = {"revision": str(pages.draft_state(page)[1]), "action": "update", "index": "0",
+            "base": editor.fingerprint(H1), "screen": screen(client, page), "level": "2",
+            "text": "Meu", "anchor": "Amb Majúscules"}  # fmt: skip
+    refused = client.post(url(page, "editor_action"), data, headers=SCRIPT)
+    assert refused.status_code == 400 and "data-previa" not in refused.content.decode()
+    # Una altra persona canvia un altre bloc. El 400 porta la revisió nova: també la vista prèvia,
+    # o «Publica» passaria amb un text que aquesta pantalla no ha ensenyat mai.
+    pages.save_draft(page, [H1, H2, block("heading", text="D'una altra persona")], president)
+    refused = client.post(url(page, "editor_action"), data, headers=SCRIPT)
+    assert refused.status_code == 400
+    assert "D&#x27;una altra persona" in preview(refused.content.decode())
+
+
 def test_a_refused_autosave_says_how_to_go_on(page, president):
     client = admin_client(president)
     data = {"revision": str(pages.draft_state(page)[1]), "index": "2",
