@@ -15,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, require_perm
 
 from . import inventory
@@ -50,10 +51,9 @@ class ItemForm(forms.Form):
         localize=True, help_text=gettext_lazy("Només per a les ampolles."),
     )  # fmt: skip
     data_compra = forms.DateField(label=gettext_lazy("Data de compra"), required=False, widget=DATE)
-    cost = forms.DecimalField(
-        label=gettext_lazy("Cost de compra (€)"), required=False, min_value=Decimal("0"),
-        max_digits=9, decimal_places=2, localize=True,
-    )  # fmt: skip
+    cost = EuroDecimalField(
+        label=gettext_lazy("Cost de compra"), required=False, min_cents=0, max_cents=999_999_999
+    )
     propera_revisio = forms.DateField(
         label=gettext_lazy("Propera revisió"), required=False, widget=DATE,
         help_text=gettext_lazy("Obligatòria per als tipus que porten revisió."),

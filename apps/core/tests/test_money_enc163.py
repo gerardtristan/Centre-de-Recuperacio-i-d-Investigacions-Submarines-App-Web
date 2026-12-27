@@ -26,6 +26,10 @@ NBSP = "\u00a0"
         ("1.234", 123400),  # un sol punt amb tres xifres darrere: milers
         ("1234,5", 123450),
         ("1.234.567,89", 123456789),
+        ("1 234,50", 123450),
+        (f"1{NBSP}234{NBSP}567", 123456700),
+        ("1\u202f234,5 €", 123450),
+        ("€ 45", 4500),
         (f"45,00{NBSP}€", 4500),
         ("0", 0),
     ],
@@ -35,7 +39,25 @@ def test_the_ways_of_writing_an_amount(text, cents):
 
 
 @pytest.mark.parametrize(
-    "text", ["45,505", "12.34.5", "1,234.50", "abc", "-5", ",5", "45,", "0.125", "1e3", "€"]
+    "text",
+    [
+        "45,505",
+        "12.34.5",
+        "1,234.50",
+        "abc",
+        "-5",
+        ",5",
+        "45,",
+        "0.125",
+        "1e3",
+        "€",
+        "45 50",
+        "45€50",
+        "1.23 4",
+        "1 234.50",
+        "1.234 567",
+        "12 34",
+    ],
 )
 def test_what_is_not_an_amount(text):
     with pytest.raises(ValueError):
@@ -82,17 +104,6 @@ def test_the_input_shows_the_euro_sign_and_says_it_to_screen_readers():
 
 # Camps decimals que no són diners (nom de la variable o de la funció que el crea)
 NOT_MONEY = {"kilos", "litres", "hours", "_coordinate_field"}
-# ponytail: la PR (b) de l'ENC-163 els passa a EuroField i buida aquesta llista
-PENDING = {
-    "apps/equipment/views.py",
-    "apps/equipment/views_inventory.py",
-    "apps/equipment/views_reviews.py",
-    "apps/expenses/views.py",
-    "apps/margins/views.py",
-    "apps/payments/remittance_views.py",
-    "apps/payments/return_views.py",
-    "apps/treasury/entry_views.py",
-}
 
 
 def _decimal_fields(tree):
@@ -123,8 +134,7 @@ def test_no_form_reads_money_with_a_plain_decimal_field():
         for name, line in _decimal_fields(tree):
             if name.split("[")[0] not in NOT_MONEY and "litres" not in name:
                 found.add((relative, name, line))
-    assert {f for f in found if f[0] not in PENDING} == set()
-    assert PENDING == {f[0] for f in found}, "treu de PENDING el que ja fa servir el camp d'import"
+    assert found == set()
 
 
 @pytest.mark.parametrize(("text", "cents"), [("-50", -5000), ("−0,50 €", -50), ("45", 4500)])

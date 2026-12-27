@@ -47,7 +47,7 @@ class OtherIncomeForm(forms.Form):
             "L'organisme o l'empresa. Si el donatiu és d'una persona, escriu «Anònim»."
         ),
     )
-    amount = _euros(gettext_lazy("Import (€)"))
+    amount = _euros(gettext_lazy("Import"))
     account = forms.ModelChoiceField(
         TreasuryAccount.objects.filter(
             active=True, kind__in=(TreasuryAccount.Kind.BANK, TreasuryAccount.Kind.CASH)

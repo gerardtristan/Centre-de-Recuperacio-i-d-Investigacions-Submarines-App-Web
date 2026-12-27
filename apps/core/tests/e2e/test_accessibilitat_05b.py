@@ -118,7 +118,7 @@ def test_admin_returns(page, live_server, transactional_db, settings, tmp_path):
     screen(page, "retornats-buit", results)
     page.get_by_label("Referència del rebut").fill(item.end_to_end_id)
     page.get_by_label("Codi de motiu").fill("AM04")
-    page.get_by_label("Comissió de retorn (€)").fill("3,00")
+    page.get_by_label("Comissió de retorn").fill("3,00")
     page.get_by_role("button", name="Registra el retorn").click()
     expect(page.get_by_role("button", name="Reintent (intent 2)")).to_be_visible()
     screen(page, "retornats-per-decidir", results)
