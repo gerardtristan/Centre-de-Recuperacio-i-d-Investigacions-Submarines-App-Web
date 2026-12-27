@@ -1,6 +1,6 @@
 {% load i18n vigencia %}
 {# Vigencia (T-DX-13 i T-DX-14): els dies que queden d'una llicència amb caducitat confirmada, a l'àrea del soci i a la fitxa de l'administració; una declarada pendent de confirmar no compta. #}
-{# T-M01-23: registre mínim de llicència (RN-M01-29, P19). Amagar els enllaços no és cap control: el servidor torna a comprovar P19 sencer, P4 i el conflicte d'interès (S-M01-22). Res s'esborra (RN-M01-36). Caducitat buida: «caducitat desconeguda» (RN-M01-50, T-M01-34). Declarada pel soci: es mostra amb la marca i no és vigent fins que es confirma (RN-M01-77). #}
+{# T-M01-23: registre mínim de llicència (RN-M01-29, P19). Amagar els enllaços no és cap control: el servidor torna a comprovar P19 sencer, P4 i el conflicte d'interès (S-M01-22). ENC-133 (decisió 134; 052): «Afegeix una llicència» obre el formulari del 06 amb el soci d'aquesta fitxa (LC3 i P4, que el servidor torna a comprovar); aquí només es corregeixen o es confirmen els registres antics que encara no són al 06. Res s'esborra (RN-M01-36). Caducitat buida: «caducitat desconeguda» (RN-M01-50, T-M01-34). Declarada pel soci: es mostra amb la marca i no és vigent fins que es confirma (RN-M01-77). #}
 {% if visible %}
   <section aria-labelledby="llicencia-titol">
     <h2 id="llicencia-titol">{% translate "Llicència" %}</h2>
@@ -23,11 +23,11 @@
     {% else %}
       <p>{% translate "No hi ha cap llicència registrada." %}</p>
     {% endif %}
-    {% if can_manage %}
+    {% if can_manage or can_add %}
       {% if own %}
         <p class="text-2">{% translate "És el teu soci: no pots canviar-ne la llicència des de l'administració." %}</p>
-      {% else %}
-        <p class="accions"><a class="boto boto-petit" href="{% url 'administration:licence_add' member.pk %}">{% translate "Afegeix una llicència" %}</a></p>
+      {% elif can_add %}
+        <p class="accions"><a class="boto boto-petit" href="{% url 'administration:licences_declare' %}?soci={{ member.pk }}">{% translate "Afegeix una llicència" %}</a></p>
       {% endif %}
     {% endif %}
   </section>

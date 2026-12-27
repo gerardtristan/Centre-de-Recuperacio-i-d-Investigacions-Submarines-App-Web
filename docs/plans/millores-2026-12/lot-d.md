@@ -7,8 +7,11 @@
 ## ENC-133 · Afegir una llicència amb el tipus d'una llista · PILOT · S · `risc:alt` (mòdul 01, congelat)
 
 - **Què cal fer:** a la fitxa del soci, «Afegeix una llicència» obre el formulari del 06 («Ja en té una», `licences_declare`, ENC-045) amb la persona ja posada. El formulari de text lliure es retira. Es compleix així la decisió 052: el 06 és l'únic amo de les llicències.
-- **On:** `apps/licences/declare_views.py` (acceptar la persona des de la fitxa) i `apps/members/views/admin_licences.py` (retirar `licence_add` i `licence_edit`). Els `LicenceRecord` antics es veuen com a històric i passen al 06 per la pantalla de l'ENC-012.
-- **Permís:** LC3 (`declare`), en lloc de P19 amb edició. Tots dos els té la secretaria.
+- **On:** `apps/licences/declare_views.py` (acceptar la persona des de la fitxa, amb `?soci=`) i `apps/members/views/admin_licences.py` (`licence_add` ja només porta al formulari nou). Els `LicenceRecord` antics es veuen com a històric i passen al 06 per la pantalla de l'ENC-012.
+- **`licence_edit` es queda** (correcció del 27/12/2026, en fer l'encàrrec): és on la secretaria confirma la caducitat que ha declarat un soci (RN-M01-77 i RN-M06-26) i on posa la data a un registre antic que no és d'any natural. Només serveix per als registres que encara no són al 06; quan hi passen, ja es corregeixen allà. Si s'ha de retirar: [P-1291](../../decisions/pendents.md).
+- **Permís:** LC3 (`licences.declare_existing`) i veure la fitxa (P4), en lloc de P19 amb edició. Tots els té la secretaria. El propi soci no es pot afegir cap llicència des de l'administració, com abans (S-M01-22).
+- **El que canvia amb el formulari del 06** (RN-M06-14): demana el número de la llicència i no n'accepta cap de caducada; el formulari antic no demanava número i acceptava qualsevol data ([P-1292](../../decisions/pendents.md)).
+- **Com surt a la fitxa:** la fitxa ensenya la còpia del 01, que arriba amb `licence.issued` per la cua. En desar des de la fitxa, l'esdeveniment es lliura al moment, perquè en tornar-hi la llicència ja hi sigui.
 - **Criteris d'acceptació:** (1) el tipus es tria del catàleg actiu, amb «Afegeix-ne un de nou» per a qui té LC8; (2) en desar es torna a la fitxa i la llicència hi surt; (3) l'enllaç antic porta al formulari nou; (4) un registre antic no es perd ni es canvia; (5) arribar des de la fitxa no gasta la cerca de persones ni deixa triar-ne una altra.
 
 <a id="enc-134"></a>
