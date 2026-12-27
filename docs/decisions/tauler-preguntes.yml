@@ -167,16 +167,16 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
-  P-1275:
+  P-1276:
     opcions:
-      A: "No: la fitxa es queda amb les seccions d'ara. Les activitats i els pagaments es busquen als seus llistats."
-      B: "Sí, totes dues, plegades com les altres i només de lectura: les activitats, amb el permís d'obrir la fitxa d'una activitat (AC7); els pagaments, amb el de veure els pagaments (B6)."
-      C: "Només les activitats."
+      A: "No: surten les mateixes que a la llista de participants, i la secció ho diu."
+      B: "Sí, amb el seu estat i sense el motiu, per a qui ja veu la secció «Activitats»."
+      C: "Només les cancel·lades; les caducades, no."
       D: "Una altra opció: la dius tu."
     recomanada: B
     perque: >-
-      És el que ensenyava la proposta que es va acceptar, i qui atén un soci ho veu tot en un lloc.
-      Cada secció només sortiria a qui ja pot veure aquelles dades al seu llistat.
+      Si un soci pregunta què ha passat amb una inscripció, avui la fitxa no ho diu. El motiu
+      continuaria sense sortir, perquè és text lliure.
     data: 2026-12-27
 
   P-1294:

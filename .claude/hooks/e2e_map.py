@@ -122,6 +122,12 @@ MAP = {
         "templates/members/_licence_records.html",
         "templates/members/_join_date_history.html",
     ),
+    "test_fitxa_activitats_pagaments_enc123.py": (
+        "templates/members/_member_activities.html",
+        "templates/members/_member_payments.html",
+        "templates/members/_enrolment_status.html",
+        "templates/members/_licence_records.html",
+    ),
     "test_fitxa_carrega_mes_enc123.py": (
         "apps/members/views/admin_member_sections.py",
         "templates/members/_section_more.html",
@@ -1631,6 +1637,7 @@ SECONDS = {
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
     "test_fitxa_seccions_enc123.py": 20,
+    "test_fitxa_activitats_pagaments_enc123.py": 40,
     "test_fitxa_carrega_mes_enc123.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
