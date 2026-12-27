@@ -17,10 +17,12 @@ from django.views.decorators.http import require_http_methods
 from apps.core.charges import euros
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, require_perm
+from apps.core.quick_add import offer
 
 from . import inventory
 from .access import INVENTORY, LOAD, TYPES, allowed
 from .models import EquipmentItem, EquipmentType
+from .views_kinds import TYPE
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 S = EquipmentItem.Status
@@ -123,6 +125,7 @@ def _done(name, *args):
 def inventory_view(request):
     can_edit = _see(request)
     form = NewItemForm(request.POST if request.method == "POST" else None)
+    offer(request, form, tipus=TYPE)
     if request.method == "POST":
         if not can_edit:
             raise Http404

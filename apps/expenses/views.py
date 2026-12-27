@@ -34,6 +34,7 @@ from apps.core.models import Department
 from apps.core.money import EuroDecimalField
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, require_perm, scope_for
+from apps.core.quick_add import DEPARTMENT, offer
 from apps.treasury.models import TreasuryAccount
 
 from . import allocation, catalogues, documents, services
@@ -120,6 +121,7 @@ def new_view(request):
     annulled = Expense.objects.filter(status=Expense.Status.ANNULLED)
     original = annulled.filter(pk=copy).first() if copy.isdigit() else None
     form = ExpenseForm(request.POST or None, initial=_initial(original) if original else None)
+    offer(request, form, department=DEPARTMENT)
     if request.method == "POST" and form.is_valid():
         try:
             expense = services.record_expense(by=request.user, **_expense_data(form))
@@ -540,6 +542,7 @@ def edit_view(request, pk):
         )  # fmt: skip
         return _see(expense)
     form = ExpenseForm(request.POST or None, initial=_initial(expense))
+    offer(request, form, department=DEPARTMENT)
     if request.method == "POST" and form.is_valid():
         data = _expense_data(form)
         changes = {name: value for name, value in data.items() if getattr(expense, name) != value}
