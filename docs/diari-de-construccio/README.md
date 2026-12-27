@@ -1124,4 +1124,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-119](ENC-119.md) | Les peces comunes del llistat i de la fitxa, i cap botó amb «…» | 27/12/2026 01:31 | aef1bbbf | 318 unitàries i 125 e2e | [A comprovar] |
 | [ENC-136](ENC-136.md) | Aprovar o rebutjar una alta des de la seva fitxa, i la pestanya ja no desa el nom al navegador | 27/12/2026 00:16 | 5c2df3b1 | 21 unitàries i 2 e2e noves | [A comprovar] |
 | [ENC-133](ENC-133.md) | «Afegeix una llicència» de la fitxa obre el formulari de les llicències, amb el tipus d'una llista | 27/12/2026 02:20 | 62f42073 | 24 unitàries i 2 e2e noves | [A comprovar] |
-| [ENC-158](ENC-158.md) | A l'editor de pàgines, triar i moure un bloc ja no recarrega la pàgina (primera part: criteris 1 a 3) | 27/12/2026 02:24 | 8fbd44e2 | 20 unitàries i 1 e2e noves | [A comprovar] |
+| [ENC-158](ENC-158.md) | A l'editor de pàgines, triar i moure un bloc ja no recarrega la pàgina; noms curts, «Contingut» i «Aspecte», copiar i enganxar, connexió perduda i avisos del revisor que porten al bloc | 27/12/2026 07:10 | c8196658 | 26 unitàries i 2 e2e noves | [A comprovar] |
