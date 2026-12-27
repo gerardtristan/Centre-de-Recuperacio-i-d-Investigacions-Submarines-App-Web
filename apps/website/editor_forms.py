@@ -1,6 +1,9 @@
 """Formulari del bloc triat a l'editor (T-M07-06a), fet de l'esquema del catàleg. Només comprova
 els tipus: qui decideix si el bloc és vàlid és `blocks.validate`, en desar (RN-M07-15)."""
 
+import re
+import unicodedata
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
@@ -76,6 +79,12 @@ PHOTO_HELP = _(
     "veuen persones). A la web, cada foto porta el crèdit «Foto: autor»; si l'autor no se sap, "
     "és «%(unknown)s» i el crèdit, «Foto: %(unknown)s»."
 )
+NAME_MAX = 40  # ENC-158: llargada del nom curt d'un bloc (format de la llista)
+# La icona de cada grup de `GROUPS`, amb el joc d'ara (§6.20); la de cada tipus la posarà DISSENY.
+ICONS = ("scroll", "star", "layout-dashboard", "chevron-right", "calendar-days")
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")  # «[text](adreça)» → «text»
+_MARKS = str.maketrans("", "", "*_`#>[]~")
+_DROPPED = {"So", "Sk", "Cs", "Cf", "Co", "Cn", "Mn", "Me"}  # emojis i els seus modificadors
 RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra.")
 ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
 
@@ -85,10 +94,24 @@ def groups() -> list:
     return [(label, [k for k in kinds if render.addable(k)]) for label, kinds in GROUPS]
 
 
-def summary(block: dict) -> str:
-    """El nom del bloc a la llista: el tipus i el primer text que porti."""
-    text = next((block[k] for k in ("title", "text", "label", "question") if block.get(k)), "")
-    return f"{KINDS[block['kind']]} · {text[:60]}" if text else str(KINDS[block["kind"]])
+def summary(block: dict, text: str = "") -> str:
+    """El nom curt del bloc a la llista (ENC-158): el tipus i el primer text que porti (o `text`),
+    sense Markdown ni emojis i de `NAME_MAX` caràcters com a màxim."""
+    text = text or next(
+        (block[k] for k in ("title", "text", "label", "question") if block.get(k)), ""
+    )
+    text = unicodedata.normalize("NFC", _LINK.sub(r"\1", text)).translate(_MARKS)
+    text = " ".join("".join(c for c in text if unicodedata.category(c) not in _DROPPED).split())
+    name = f"{KINDS[block['kind']]} · {text}" if text else str(KINDS[block["kind"]])
+    return name if len(name) <= NAME_MAX else name[: NAME_MAX - 1].rstrip() + "…"
+
+
+def icon(kind: str) -> str:
+    """La icona del bloc a la llista (ENC-158): la del seu grup."""
+    if kind == "shared":
+        return "repeat"
+    found = (ICONS[i] for i, (_label, kinds) in enumerate(GROUPS) if kind in kinds)
+    return next(found, "layout-dashboard")  # la secció
 
 
 def _photo_tabs():
@@ -186,6 +209,14 @@ class BlockForm(forms.Form):
                 field.label = f"{LABELS[path[0]]} {path[1] + 1}: {field.label}"
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
             self.fields[form_name] = field
+
+    def tabs(self) -> list:
+        """Les dues pestanyes del panell (ENC-158): «Aspecte» porta les variants de llista tancada
+        (regla 2 del lot J) i «Contingut», la resta."""
+        look = {name for name, path, spec in _fields(self.kind)
+                if spec.type == "choice" and path[-1] != "source"}  # fmt: skip
+        return [(_("Contingut"), [f for f in self if f.name not in look]),
+                (_("Aspecte"), [f for f in self if f.name in look])]  # fmt: skip
 
     def to_block(self, old: dict) -> dict:
         """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes."""

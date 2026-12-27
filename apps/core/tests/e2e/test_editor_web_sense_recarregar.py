@@ -119,3 +119,85 @@ def test_choosing_and_moving_a_block_does_not_reload_the_page(
     expect(items.first).to_contain_text("Apartat 2")
     assert texts("sense-recarregar")[:2] == ["Apartat 2", "Escrit just abans de moure"]
     assert page.evaluate(STATE)[:2] == [1, 1]  # en tot el flux, cap càrrega
+
+
+def test_names_panel_copy_and_paste_the_reviewer_and_a_lost_connection(
+    page, live_server, transactional_db, review, page_checks
+):
+    """Criteris 4 a 7: noms curts amb icona, «Contingut» i «Aspecte», l'avís del revisor que porta
+    al bloc, Ctrl+C i Ctrl+V (també en una altra pàgina) i la connexió perduda."""
+    from apps.core.models import Setting
+
+    Setting.objects.filter(key="website.autosave_seconds").update(initial_value=3)
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="copia-inventada", title="Inventada")[0]
+    other = pages.save_page(None, actor=president, slug="desti-inventat", title="Destí")[0]
+    long = "Sortides **al mar** 🤿 cada diumenge de l'any, també a l'hivern"
+    blocks = [{"kind": "heading", "text": "Massa avall", "level": 3},
+              {"kind": "quote", "text": long},
+              {"kind": "heading", "text": "Apartat", "level": 2}]  # fmt: skip
+    pages.save_draft(web, blocks, president)
+    pages.save_draft(other, [{"kind": "heading", "text": "Destí", "level": 2}], president)
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    page.wait_for_load_state()
+    items = page.locator("[data-editor-blocs] li")
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    bar = page.get_by_role("form", name="Accions del bloc triat")
+
+    # Criteri 4: a la llista, icona i nom curt, sense Markdown ni emojis.
+    expect(items.nth(1).locator("svg")).to_have_count(1)
+    name = items.nth(1).locator("[data-nom]").inner_text()
+    assert name.startswith("Cita · Sortides al mar cada diumenge") and len(name) <= 40
+    assert "🤿" not in name and "*" not in name
+
+    # Criteri 7: l'avís del revisor porta al seu bloc, sense carregar res.
+    page.evaluate(MARK)
+    page.get_by_role("link", name="Hi ha un títol de nivell 3").click()
+    expect(text).to_have_value("Massa avall")
+    expect(page.locator("[data-editor-blocs] [aria-current] a")).to_be_focused()
+    assert page.evaluate(STATE)[:2] == [1, 1]
+
+    # El panell: «Contingut» i «Aspecte», amb el ratolí i amb les fletxes.
+    page.locator("[data-editor-blocs] a", has_text="Cita").click()
+    expect(text).to_have_value(long)
+    expect(page.get_by_role("tab", name="Contingut")).to_have_attribute("aria-selected", "true")
+    page.get_by_role("tab", name="Aspecte").click()
+    expect(page.get_by_label("Fons")).to_be_visible()
+    expect(text).to_be_hidden()
+    review("editor-panell-aspecte")
+    page.get_by_role("tab", name="Aspecte").press("ArrowLeft")
+    expect(page.get_by_role("tab", name="Contingut")).to_be_focused()
+    expect(text).to_be_visible()
+
+    # Criteri 5: Ctrl+C copia el bloc triat i Ctrl+V l'enganxa; també en una altra pàgina.
+    page.locator("h1").click()  # fora de cap camp: la drecera és de l'editor
+    page.keyboard.press("Control+c")
+    expect(page.get_by_text("Bloc copiat.")).to_be_visible()
+    page.keyboard.press("Control+v")
+    expect(items).to_have_count(4)
+    expect(items.nth(2)).to_have_attribute("aria-current", "true")
+    assert texts("copia-inventada")[1:3] == [long, long]
+    review("editor-copia-enganxa")
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[other.pk])}")
+    page.wait_for_load_state()
+    page.get_by_role("button", name="Enganxa el bloc copiat").click()
+    expect(items).to_have_count(2)
+    assert texts("desti-inventat") == ["Destí", long]
+
+    # Criteri 6: sense connexió, l'editor ho diu, guarda el que s'ha fet i ho torna a enviar.
+    page.locator("[data-editor-blocs] a", has_text="Destí").click()
+    expect(text).to_have_value("Destí")
+    page_checks.ignore("ERR_INTERNET_DISCONNECTED")  # la prova talla la connexió a propòsit
+    page.context.set_offline(True)
+    text.fill("Escrit sense connexió")
+    bar.get_by_role("button", name="Avall").click()
+    lost = page.get_by_text("S'ha perdut la connexió.")
+    expect(lost).to_be_visible()
+    review("editor-sense-connexio")
+    assert texts("desti-inventat") == ["Destí", long]  # res no ha arribat al servidor
+    page.context.set_offline(False)
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(items.nth(1)).to_contain_text("Títol · Escrit sense connexió")
+    expect(lost).to_be_hidden()
+    assert texts("desti-inventat") == [long, "Escrit sense connexió"]

@@ -19,15 +19,20 @@
       },
     });
   }
-  document.addEventListener("keydown", function (event) {
-    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
-    if (event.target.closest("input, textarea, select")) return; // dins d'un camp, el del navegador
-    var button = document.getElementById(event.shiftKey ? "editor-refes" : "editor-desfes");
-    if (button && !button.disabled) {
+  // Dreceres, també amb el focus a la vista prèvia: Ctrl+Z i Ctrl+Maj+Z, desfer i refer; Ctrl+C
+  // i Ctrl+V, copiar el bloc triat i enganxar el copiat.
+  function keys(event) {
+    var key = (event.ctrlKey || event.metaKey) && event.key.toLowerCase();
+    var id = { z: event.shiftKey ? "editor-refes" : "editor-desfes", c: "editor-copia", v: "editor-enganxa" }[key];
+    if (!id || event.target.closest("input, textarea, select")) return; // dins d'un camp, el del navegador
+    if (key !== "z" && String((event.view || window).getSelection())) return; // amb text triat, el text
+    var button = document.getElementById(id);
+    if (button && !button.disabled && !button.closest("[hidden]")) {
       event.preventDefault();
       button.click();
     }
-  });
+  }
+  document.addEventListener("keydown", keys);
 
   // Desat automàtic cada `website.autosave_seconds` (RN-M07-16) i, si no hi ha res a desar, avís
   // de qui més té la pàgina oberta (CA-M07-32). Tot ho decideix el servidor; una sola petició
@@ -39,6 +44,9 @@
   var preview = document.querySelector("[data-vista-previa]");
   var dirty = false;
   var pending = null; // el desat automàtic en curs
+  var lost = document.querySelector("[data-avis-connexio]");
+  var OFFLINE = {}; // la petició no ha arribat al servidor
+  var waiting = null; // l'acció que s'enviarà quan torni la connexió
   var busy = false; // una tria o una acció en curs: la següent espera el resultat
   var later = null; // un formulari dels altres, enviat amb una acció en curs
   document.addEventListener("input", function (event) {
@@ -46,6 +54,7 @@
   });
   function apply(result, saving) {
     var json = result[1];
+    lost.hidden = true;
     notice.hidden = !json.others.length;
     notice.querySelector("[data-avis-noms]").textContent = json.others.join(", ");
     if (!saving) return true;
@@ -77,22 +86,32 @@
     pending = fetch(page.getAttribute("data-desa"), {
       method: "POST", body: data, credentials: "same-origin",
     })
+      .catch(function () { throw OFFLINE; })
       .then(function (response) {
         if ((response.headers.get("Content-Type") || "").indexOf("json") < 0) throw new Error();
         return response.json().then(function (json) { return [response.ok, json]; });
       })
       .then(function (result) { return apply(result, saving); })
-      .catch(function () {
+      .catch(function (error) {
         dirty = dirty || saving; // es tornarà a provar
-        if (status) status.textContent = status.getAttribute("data-error");
+        if (error === OFFLINE) lost.hidden = false;
+        else if (status) status.textContent = status.getAttribute("data-error");
+        if (error === OFFLINE && saving) return OFFLINE; // l'acció que ho esperava, també
         return !saving; // sense res per desar, una acció no s'atura per això
       })
       .then(function (ok) { pending = null; return ok; });
     return pending;
   }
-  if (page) window.setInterval(function () { if (!busy) tick(); }, Number(page.getAttribute("data-interval")));
+  // Cada interval i quan torna la connexió: l'acció que esperava o, si no n'hi ha, el desat.
+  function retry() {
+    var go = waiting;
+    waiting = null;
+    if (go) go(); else if (!busy) tick();
+  }
+  if (page) window.setInterval(retry, Number(page.getAttribute("data-interval")));
+  window.addEventListener("online", retry);
   window.addEventListener("beforeunload", function (event) {
-    if (dirty || pending) { event.preventDefault(); event.returnValue = ""; }
+    if (dirty || pending || waiting) { event.preventDefault(); event.returnValue = ""; }
   });
 
   // A la vista prèvia, el bloc triat porta `data-triat`.
@@ -104,7 +123,11 @@
       node.toggleAttribute("data-triat", node.getAttribute("data-bloc") === index);
     });
   }
-  if (preview) preview.addEventListener("load", mark);
+  function wire() { // a cada càrrega de la vista prèvia: la marca i les dreceres
+    mark();
+    if (preview && preview.contentDocument) preview.contentDocument.addEventListener("keydown", keys);
+  }
+  if (preview) preview.addEventListener("load", wire);
 
   // Vista prèvia sense tornar-la a carregar: els blocs que ja hi eren (`data-de`) només canvien de
   // lloc i de número; els nous o canviats venen pintats del servidor.
@@ -137,6 +160,9 @@
     var answer = new DOMParser().parseFromString(html, "text/html").querySelector("[data-editor-resposta]");
     if (!answer) { location.reload(); return; } // la sessió ha caducat o la pàgina ja no hi és
     var active = document.activeElement.closest("[data-tros] a, [data-tros] button");
+    // La pestanya oberta del panell es conserva si el bloc triat és el mateix.
+    var open = document.querySelector("[data-pestanyes] [aria-selected=true]");
+    var kept = open && new URLSearchParams(location.search).get("bloc") === answer.getAttribute("data-triat") && open.id;
     var again = active && '[data-tros="' + active.closest("[data-tros]").getAttribute("data-tros") + '"] ' +
       (active.value ? '[value="' + active.value + '"]' : '[href="' + active.getAttribute("href") + '"]');
     answer.querySelectorAll("[data-tros]").forEach(function (piece) {
@@ -161,7 +187,8 @@
     var theme = document.querySelector("[data-tema]");
     params.set("tema", theme.getAttribute("data-tema"));
     theme.href = "?" + params;
-    document.querySelectorAll("[data-selector-fotos]").forEach(photoTabs);
+    document.querySelectorAll("[data-selector-fotos], [data-pestanyes]").forEach(tabs);
+    if (kept && document.getElementById(kept)) document.getElementById(kept).click();
     var target = active && (document.querySelector(again) ||
       document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a"));
     if (target) target.focus({ preventScroll: true });
@@ -169,33 +196,50 @@
   function ask(url, options) {
     options.credentials = "same-origin";
     options.headers = { "X-Editor": "1" };
-    return fetch(url, options).then(function (response) { return response.text(); }).then(show);
+    return fetch(url, options).then(function (response) { return response.text(); })
+      .catch(function () { throw OFFLINE; }).then(show);
   }
 
   // Una tria o una acció: una sola alhora i, abans, es desa el que s'estava escrivint, perquè el
   // panell es tornarà a pintar. Si el desat falla, no es fa (l'error ja es veu al formulari).
   // `own`: és «Desa el bloc», que ja ho envia tot; si no arriba, el desat automàtic hi tornarà.
+  // Sense connexió, l'acció no es perd: es queda esperant (i no se'n fa cap més) fins que torna.
   function act(job, own) {
-    var failed = document.querySelector("[data-avis-connexio]");
     if (busy) return;
     busy = true;
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
     (pending || Promise.resolve(true))
       .then(function (ok) { return dirty && !own ? tick() : ok; })
-      .then(function (ok) { if (own) dirty = false; return (own || ok) && job(); })
-      .then(function () { failed.hidden = true; }, function () { failed.hidden = false; dirty = dirty || own; })
+      .then(function (ok) {
+        if (ok === OFFLINE) throw OFFLINE;
+        if (own) dirty = false;
+        return (own || ok) && job();
+      })
+      .then(function () { lost.hidden = true; }, function (error) {
+        if (error !== OFFLINE) { location.reload(); return; } // inesperat: el que digui el servidor
+        lost.hidden = false;
+        dirty = dirty || own;
+        waiting = function () { busy = false; act(job, own); };
+      })
       .then(function () {
         var go = later;
+        if (waiting) return;
         busy = false;
         later = null;
         if (go) go();
       });
   }
-  function select(index) {
+  // `reach`: des d'un avís del revisor, el bloc queda a la vista, a la llista i a la vista prèvia.
+  function select(index, reach) {
     act(function () {
       var params = new URLSearchParams(location.search);
       params.set("bloc", index);
-      return ask(location.pathname + "?" + params, {});
+      return ask(location.pathname + "?" + params, {}).then(function () {
+        var link = document.querySelector("[data-editor-blocs] [aria-current] a");
+        var node = preview && preview.contentDocument && preview.contentDocument.querySelector("[data-triat]");
+        if (reach && link) link.focus();
+        if (reach && node) node.scrollIntoView({ block: "center" });
+      });
     });
   }
   document.addEventListener("submit", function (event) {
@@ -232,10 +276,11 @@
     }, sent.matches("[data-desat-auto]"));
   });
   document.addEventListener("click", function (event) {
-    var item = event.target.closest("[data-editor-blocs] a") && event.target.closest("[data-index]");
-    if (!item || event.ctrlKey || event.metaKey) return; // amb Ctrl, en una altra pestanya
+    var link = event.target.closest("[data-editor-blocs] a, a[data-porta-a]");
+    var to = link && link.getAttribute("data-porta-a"); // un avís del revisor
+    if (!link || event.ctrlKey || event.metaKey) return; // amb Ctrl, en una altra pestanya
     event.preventDefault();
-    select(item.getAttribute("data-index"));
+    select(to || link.closest("[data-index]").getAttribute("data-index"), to);
   });
   // Clic a un bloc de la vista prèvia (previa-web.js): el tria, després de desar el que hi hagi
   // pendent.
@@ -244,12 +289,15 @@
     select(event.data.bloc);
   });
 
-  // Selector de fotos (T-M07-30): les dues pestanyes amb el patró ARIA (fletxes, Inici i Fi).
-  // S'obre la pestanya on hi ha la foto triada. Sense JS, es veuen les dues llistes.
-  function photoTabs(root) {
-    var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+  // Pestanyes amb el patró ARIA (fletxes, Inici i Fi): les del panell («Contingut» i «Aspecte»)
+  // i les del selector de fotos (T-M07-30), que s'obre on hi ha la foto triada. Sense JS, es veu
+  // tot.
+  function tabs(root) {
+    var all = Array.prototype.filter.call(root.querySelectorAll("[role=tab]"), function (tab) {
+      return tab.closest("[data-selector-fotos], [data-pestanyes]") === root; // no les de dins
+    });
     function choose(tab, focus) {
-      tabs.forEach(function (other) {
+      all.forEach(function (other) {
         var active = other === tab;
         other.setAttribute("aria-selected", String(active));
         other.tabIndex = active ? 0 : -1;
@@ -257,19 +305,20 @@
       });
       if (focus) tab.focus();
     }
-    tabs.forEach(function (tab, i) {
+    all.forEach(function (tab, i) {
       tab.addEventListener("click", function () { choose(tab); });
       tab.addEventListener("keydown", function (event) {
-        var j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        var j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[event.key];
         if (j === undefined) return;
         event.preventDefault();
-        choose(tabs[(j + tabs.length) % tabs.length], true);
+        choose(all[(j + all.length) % all.length], true);
       });
     });
     var checked = root.querySelector("[role=tabpanel] input:checked");
     var panel = checked && checked.closest("[role=tabpanel]");
-    choose(panel ? document.getElementById(panel.getAttribute("aria-labelledby")) : tabs[0]);
+    var first = panel && document.getElementById(panel.getAttribute("aria-labelledby"));
+    choose(all.indexOf(first) < 0 ? all[0] : first);
   }
-  document.querySelectorAll("[data-selector-fotos]").forEach(photoTabs);
-  mark();
+  document.querySelectorAll("[data-selector-fotos], [data-pestanyes]").forEach(tabs);
+  wire();
 })();

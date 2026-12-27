@@ -1,18 +1,21 @@
 """ENC-158 (decisió 134, lot J): triar i moure un bloc sense recarregar. A una petició
 d'`editor-web.js` (capçalera «X-Editor»), el servidor torna només els trossos de l'editor i els
-blocs de la vista prèvia que han canviat. Criteris 1 a 3. Només dades inventades."""
+blocs de la vista prèvia que han canviat. Criteris 1 a 7 (el 6, al navegador). Només dades
+inventades."""
 
 import re
 
 import pytest
 from django.urls import reverse
 
-from apps.core.models import Role
+from apps.core.icones import NAMES
+from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
-from apps.website import editor, pages
+from apps.website import editor, pages, review
+from apps.website.editor_forms import KINDS, NAME_MAX, BlockForm, icon, summary
 from apps.website.models import PageDraft
-from apps.website.tests.test_blocks_106 import block
+from apps.website.tests.test_blocks_106 import VALID, block
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -205,3 +208,108 @@ def test_the_reviewer_comes_back_with_each_action(page, president):
     assert "nivell 3 abans" not in client.get(url(page)).content.decode()
     html = act(client, page, action="update", index="0", text="Un", level="3").content.decode()
     assert 'data-tros="publicar"' in html and "nivell 3 abans" in html
+
+
+def test_criterion_4_names_are_short_without_markdown_or_emojis():
+    text = "**Sortides** 🤿 [al mar](https://exemple.cat) 1️⃣ " + "i molt més text " * 5
+    name = summary({"kind": "heading", "text": text})
+    assert name.startswith("Títol · Sortides al mar 1 i molt més")
+    assert len(name) == NAME_MAX == 40 and name.endswith("…")
+    assert not set("*_`#[]🤿\ufe0f\u20e3") & set(name) and "exemple.cat" not in name
+    shared = summary({"kind": "shared"}, "Peu 👣 de **totes** les pàgines de la web del club")
+    assert shared == "Bloc compartit · Peu de totes les pàgin…"
+    assert summary({"kind": "divider"}) == "Separador"
+    for kind in VALID:
+        long = {k: f"{v} 🐟 `llarg` " * 9 if isinstance(v, str) else v
+                for k, v in block(kind).items() if k != "kind"}  # fmt: skip
+        name = summary({"kind": kind, **long})
+        assert len(name) <= NAME_MAX and name.startswith(str(KINDS[kind])) and "🐟" not in name
+    assert {icon(kind) for kind in KINDS} <= set(NAMES)  # totes són al joc d'icones
+
+
+def test_the_list_shows_icon_and_short_name(page, president):
+    pages.save_draft(page, [block("heading", text="Un títol 🌊 " + "llarg " * 12), H2], president)
+    html = admin_client(president).get(url(page) + "?bloc=0", headers=SCRIPT).content.decode()
+    row = html.split('<li data-index="0"')[1].split("</li>")[0]
+    assert "icones.svg#scroll" in row and "🌊" not in row
+    assert len(re.search(r"<strong data-nom>(.*?)</strong>", row).group(1)) == NAME_MAX
+
+
+def test_the_panel_splits_each_form_in_content_and_look():
+    content, look = BlockForm("quote", block=block("quote")).tabs()
+    assert (str(content[0]), [f.name for f in content[1]]) == ("Contingut", ["text", "attribution"])
+    assert (str(look[0]), [f.name for f in look[1]]) == ("Aspecte", ["background"])
+    for kind in VALID:
+        form = BlockForm(kind, block=block(kind))
+        content, look = (fields for _label, fields in form.tabs())
+        assert sorted(f.name for f in content + look) == sorted(form.fields)  # cap camp es perd
+        assert "source" not in [f.name for f in look]  # d'on surt el vídeo és contingut
+
+
+def test_criterion_5_a_block_is_copied_and_pasted_also_in_another_page(page, president):
+    client = admin_client(president)
+    other = pages.save_page(None, actor=president, slug="una-altra", title="Una altra")[0]
+    pages.save_draft(other, [H3], president)
+    pages.save_draft(page, [H1, {**H2, "anchor": "dos"}, H3], president)
+    before = pages.draft_state(page)
+    assert 'value="paste"' not in client.get(url(page), headers=SCRIPT).content.decode()
+    html = act(client, page, action="copy", index="1").content.decode()
+    assert "Bloc copiat" in html and 'value="paste"' in html and 'data-triat="1"' in html
+    assert pages.draft_state(page) == before  # copiar no desa res
+    # En una altra pàgina: després del bloc triat, sense l'àncora, i es pot desfer.
+    html = act(client, other, action="paste", index="0").content.decode()
+    assert draft(other) == [H3, H2] and 'data-triat="1"' in html
+    assert re.findall(r'data-num="(\d)"(?: data-de="(\d)")?', preview(html)) == [
+        ("0", "0"), ("1", "")
+    ]  # fmt: skip
+    act(client, other, action="undo")
+    assert draft(other) == [H3]
+    # I a la mateixa, tantes vegades com calgui.
+    act(client, page, action="paste", index="2")
+    assert draft(page)[3] == H2
+
+
+def test_criterion_5_the_server_validates_again_what_is_pasted(page, president):
+    client = admin_client(president)
+    form = block("contact_form")
+    pages.save_draft(page, [H1, form], president)
+    act(client, page, action="copy", index="1")
+    # La pàgina no admet el bloc: el formulari de contacte és apagat a «Ajustos».
+    Setting.objects.filter(key="website.contact_enabled").update(initial_value=False)
+    response = act(client, page, action="paste", index="0")
+    assert "no es pot fer" in response.content.decode() and draft(page) == [H1, form]
+    # Un bloc que no és del catàleg tancat (la sessió no és de fiar) no es desa mai.
+    session = client.session
+    session["website.editor.clipboard"] = {"kind": "heading", "text": "Un", "color": "#f00"}
+    session.save()
+    response = act(client, page, action="paste", index="0")
+    assert response.status_code == 400 and draft(page) == [H1, form]
+    # Sense res copiat, tampoc.
+    session = client.session
+    del session["website.editor.clipboard"]
+    session.save()
+    assert "no es pot fer" in act(client, page, action="paste", index="0").content.decode()
+    assert draft(page) == [H1, form]
+    assert "no es pot fer" in act(client, page, action="copy", index="7").content.decode()
+
+
+def test_criterion_7_each_reviewer_warning_leads_to_its_block(page, president):
+    low = block("heading", text="Massa avall", level=3)
+    link = block("button", label="Vés-hi", target="/no-hi-es/", style="primary")
+    again = block("button", label="Un altre", target="/", style="primary")
+    section = {"kind": "section", "columns": [[]]}
+    blocks = [H1 | {"hidden": True}, low, link, section, again]
+    pages.save_draft(page, blocks, president)
+    found = dict(review.located(page, blocks))
+    assert found["Hi ha un títol de nivell 3 abans de cap títol de nivell 2."] == 1
+    assert found["L'enllaç «/no-hi-es/» no porta a cap pàgina publicada."] == 2
+    assert found["Hi ha una secció buida."] == 3
+    assert found["Hi ha més d'un botó principal a la pàgina; deixa'n només un."] == 4
+    assert review.review(page, blocks) == list(found)  # els mateixos avisos i el mateix ordre
+    html = admin_client(president).get(url(page)).content.decode()
+    for index in (1, 2, 3, 4):
+        assert f'<a href="?bloc={index}#titol-bloc" data-porta-a="{index}">' in html
+    # Un avís de tota la pàgina no porta a cap bloc.
+    page.share_title = "t" * (pages.SHARE_TITLE_MAX + 1)
+    page.save()
+    assert review.located(page, [H1])[-1][1] is None

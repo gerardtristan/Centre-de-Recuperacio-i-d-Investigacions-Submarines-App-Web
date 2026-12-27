@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.core import business_settings
 
 from . import blocks as catalog
-from . import editor_forms, pages
+from . import editor_forms, pages, render
 from .models import Page, PageDraft, PageEditing
 
 HISTORY_MAX = 50  # límit tècnic: la sessió no creix sense límit
@@ -31,6 +31,12 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
         if not any(kind in kinds for _label, kinds in editor_forms.groups()):
             raise ValueError(kind)
         blocks.insert(index + 1 if blocks else 0, {"kind": kind})
+        return blocks
+    if action == "paste":  # ENC-158: el bloc copiat, si la pàgina l'admet; desar el valida
+        inside = list(catalog.walk([block])) if isinstance(block, dict) else [{}]
+        if not all(b.get("kind") in catalog.CATALOG and render.addable(b["kind"]) for b in inside):
+            raise ValueError(block)
+        blocks.insert(index + 1 if blocks else 0, catalog.without_anchors([block])[0])
         return blocks
     if action == "reorder":
         if sorted(order) != list(range(len(blocks))):

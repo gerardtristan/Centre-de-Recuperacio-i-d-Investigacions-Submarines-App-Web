@@ -19,7 +19,7 @@ from apps.core.permissions import has_perm, require_perm
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
 from . import render as renderer
-from .editor_forms import KINDS, BlockForm, groups, summary
+from .editor_forms import KINDS, BlockForm, groups, icon, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
@@ -68,6 +68,9 @@ def pages_view(request):
     return render(request, "website/admin/pages.html", context)
 
 
+CLIPBOARD = "website.editor.clipboard"  # el bloc copiat (ENC-158), a la sessió
+
+
 def preview_parts(page, previous: list, blocks: list) -> list:
     """El que canvia a la vista prèvia (ENC-158): de cada bloc, el número que tenia o, si és nou o
     ha canviat, pintat. Amb `previous` buit, tots pintats."""
@@ -107,15 +110,10 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "page": page,
         "details": details,
         "items": [
-            (
-                i,
-                b,
-                f"{KINDS['shared']} · {names.get(b.get('shared'), '')}"
-                if b["kind"] == "shared"
-                else summary(b),
-            )
+            (i, b, summary(b, names.get(b.get("shared"), "")), icon(b["kind"]))
             for i, b in enumerate(blocks)
         ],
+        "clipboard": bool(request.session.get(CLIPBOARD)),
         "selected": selected,
         "chosen": chosen,
         "selected_kind": label,
@@ -133,7 +131,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "theme": "fosc" if request.GET.get("tema") == "fosc" else "clar",
         "versions": page.versions.order_by("-number")[:10],
         "share_warnings": pages.share_warnings(page),
-        "review": review.review(page, blocks),
+        "review": review.located(page, blocks),
         "revision": revision,
         # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
         "can_publish": can_publish,
@@ -201,7 +199,7 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
 
 def _target(action: str, index: int) -> int | None:
     """Quin bloc queda triat després de l'acció."""
-    if action in ("add", "down", "duplicate"):
+    if action in ("add", "down", "duplicate", "paste"):
         return index + 1 if index >= 0 else 0
     return {"up": index - 1, "hide": index, "update": index}.get(action)
 
@@ -221,6 +219,13 @@ def editor_action_view(request, pk):
             return _done(request, page, previous)
         index = int(request.POST.get("index", "-1"))
         order = [int(i) for i in request.POST.get("order", "").split(",") if i != ""]
+        if action == "copy":  # no desa res: el bloc queda a la sessió, per a qualsevol pàgina
+            if not 0 <= index < len(previous):
+                raise IndexError(index)
+            request.session[CLIPBOARD] = previous[index]
+            copied = _("Bloc copiat. El pots enganxar aquí o en una altra pàgina.")
+            messages.success(request, copied)
+            return _done(request, page, previous, index)
         if action == "update":
             form, status, revision = save_block(request, page, previous, index)
             if status == 400:
@@ -234,7 +239,7 @@ def editor_action_view(request, pk):
 
             def compute(current):
                 return editor.apply(current, action, index, kind=request.POST.get("kind", ""),
-                                    order=order)  # fmt: skip
+                                    order=order, block=request.session.get(CLIPBOARD))  # fmt: skip
 
             editor.change(request, page, compute, revision=revision_of(request))
     except (ValueError, IndexError):

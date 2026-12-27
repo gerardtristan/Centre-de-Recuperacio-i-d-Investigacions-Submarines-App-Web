@@ -47,39 +47,78 @@ def _broken(path: str) -> bool:
     )
 
 
-def review(page, blocks) -> list[str]:
+def located(page, blocks) -> list[tuple[str, int | None]]:
+    """Cada avís amb el número del bloc de la llista on és (ENC-158: l'avís hi porta), o `None`
+    si és de tota la pàgina."""
     blocks = catalog.upgrade_all(blocks)
-    visible = list(catalog.walk(blocks, public_only=True))
+    # Cada bloc que es veurà, també els de dins d'una secció, amb el número del de la llista.
+    inside = [(b, i) for i, top in enumerate(blocks) for b in catalog.walk([top], public_only=True)]
+    visible = [b for b, _index in inside]
+    photos_of = [set(media.block_media_keys([top], public_only=True)) for top in blocks]
+
+    def first(wanted) -> int | None:
+        return next((i for b, i in inside if wanted(b)), None)
+
+    def with_photo(found: set) -> int | None:
+        return next((i for i, mine in enumerate(photos_of) if mine & found), None)
+
     warnings = []
     try:
         catalog.validate(blocks, publishing=True)
     except ValidationError as error:
-        warnings += [_("%(problem)s Així no es podrà publicar.") % {"problem": m}
+        bad = next((i for i, b in enumerate(blocks) if not _publishable(b)), None)
+        warnings += [(_("%(problem)s Així no es podrà publicar.") % {"problem": m}, bad)
                      for m in error.messages]  # fmt: skip
-    for name in sorted({str(KINDS[b["kind"]]) for b in visible if render.switched_off(b)}):
-        warnings.append(
+    off = {}
+    for block, index in inside:
+        if render.switched_off(block):
+            off.setdefault(str(KINDS[block["kind"]]), index)
+    for name in sorted(off):
+        warnings.append((
             _("El bloc «%(name)s» no surt a la web: el seu interruptor és apagat a «Ajustos».")
-            % {"name": name}
-        )
-    keys = set(media.block_media_keys(blocks, public_only=True))
-    photos = {catalog.activity_photo(k) for k in keys} - {None}  # T-M07-30
-    keys = {k for k in keys if not catalog.activity_photo(k)}
+            % {"name": name},
+            off[name],
+        ))  # fmt: skip
+    keys = set().union(*photos_of)
+    gone = {k for k in keys if catalog.activity_photo(k)
+            and activities.publishable_photo(catalog.activity_photo(k)) is None}  # fmt: skip
+    keys = {k for k in keys if not catalog.activity_photo(k)}  # T-M07-30
     assets = MediaAsset.objects.filter(key__in=[uuid.UUID(k) for k in keys])
-    if len(assets) < len(keys) or any(not a.alt_text.strip() for a in assets):
-        warnings.append(_("Alguna foto no té text alternatiu o ja no és a la biblioteca."))
-    if any(activities.publishable_photo(pk) is None for pk in photos):
-        warnings.append(_("Alguna foto d'activitat ja no es pot publicar."))
+    good = {a.key for a in assets if a.alt_text.strip()}
+    without = {k for k in keys if uuid.UUID(k) not in good}
+    if without:
+        warning = _("Alguna foto no té text alternatiu o ja no és a la biblioteca.")
+        warnings.append((warning, with_photo(without)))
+    if gone:
+        warnings.append((_("Alguna foto d'activitat ja no es pot publicar."), with_photo(gone)))
     levels = [b.get("level") for b in visible if b["kind"] == "heading"]
     if levels and levels[0] == 3:
-        warnings.append(_("Hi ha un títol de nivell 3 abans de cap títol de nivell 2."))
+        warnings.append((_("Hi ha un títol de nivell 3 abans de cap títol de nivell 2."),
+                         first(lambda b: b["kind"] == "heading")))  # fmt: skip
     for path in sorted({p for p in _internal_links(visible) if _broken(p)}):
-        warnings.append(_("L'enllaç «%(path)s» no porta a cap pàgina publicada.") % {"path": path})
-    for block in visible:
+        warnings.append((
+            _("L'enllaç «%(path)s» no porta a cap pàgina publicada.") % {"path": path},
+            first(lambda b, path=path: path in _internal_links([b])),
+        ))  # fmt: skip
+    for block, index in inside:
         if block["kind"] == "section" and not any(
             not b.get("hidden") for column in block.get("columns") or [] for b in column
         ):
-            warnings.append(_("Hi ha una secció buida."))
-    primary = [b for b in visible if b["kind"] in PRIMARY or b.get("style") == "primary"]
+            warnings.append((_("Hi ha una secció buida."), index))
+    primary = [i for b, i in inside if b["kind"] in PRIMARY or b.get("style") == "primary"]
     if len(primary) > 1:
-        warnings.append(_("Hi ha més d'un botó principal a la pàgina; deixa'n només un."))
-    return warnings + pages.share_warnings(page)
+        warning = _("Hi ha més d'un botó principal a la pàgina; deixa'n només un.")
+        warnings.append((warning, primary[1]))
+    return warnings + [(warning, None) for warning in pages.share_warnings(page)]
+
+
+def _publishable(block) -> bool:
+    try:
+        catalog.validate([block], publishing=True)
+    except ValidationError:
+        return False
+    return True
+
+
+def review(page, blocks) -> list[str]:
+    return [warning for warning, _index in located(page, blocks)]
