@@ -170,6 +170,7 @@
   function show(html, ok, own, invalid) {
     var answer = new DOMParser().parseFromString(html, "text/html").querySelector("[data-editor-resposta]");
     if (!answer) throw new Error(); // la sessió ha caducat, un error del servidor o la pàgina no hi és
+    hold(false); // abans de mirar on és el focus i de tornar-lo a posar
     var active = document.activeElement.closest("[data-tros] :is(a, button, input, textarea, select)");
     var caret = active && active.selectionStart;
     // La pestanya oberta del panell es conserva si el bloc triat és el mateix.
@@ -249,9 +250,22 @@
     unsent.hidden = !later;
     later = null;
   }
+  // Mentre dura, el panell no agafa res del que s'hi escrigui: es tornarà a pintar i es perdria. Si
+  // s'hi estava escrivint (l'acció esperava la connexió), el cursor torna on era. «Desa el bloc» no
+  // ho necessita: `show` conserva el que s'escriu mentre és en camí.
+  var held = null;
+  function hold(on) {
+    var panel = document.querySelector('[data-tros="panell"]');
+    if (on) held = panel.contains(document.activeElement) ? document.activeElement : null;
+    panel.inert = on;
+    if (on) return;
+    if (held && document.activeElement === document.body) held.focus({ preventScroll: true });
+    held = null;
+  }
   function act(job, own) {
     if (busy) return;
     busy = true;
+    if (!own) hold(true);
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
     unsent.hidden = true;
     (pending || Promise.resolve(true))
@@ -281,6 +295,7 @@
       })
       .then(function () {
         var go = later;
+        hold(false);
         if (waiting) return;
         busy = false;
         later = null;

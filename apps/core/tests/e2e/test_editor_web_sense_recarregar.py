@@ -213,6 +213,15 @@ def slow(page, ms):
     session.send("Network.emulateNetworkConditions", conditions)
 
 
+def hold(page, *paths):
+    """Reté la petició següent a un d'aquests camins, fins que la prova la deixa passar."""
+    held = []
+    page.route(
+        lambda url: any(path in url for path in paths), lambda route: held.append(route), times=1
+    )
+    return held
+
+
 def headings(*names):
     return [{"kind": "heading", "text": name, "level": 2} for name in names]
 
@@ -285,6 +294,63 @@ def test_what_another_person_changed_is_shown_before_acting_on_it(
     expect(changed).to_be_visible()
     expect(text).to_have_value("D'una altra persona")
     assert texts("dues-persones") == ["D'una altra persona", "Dos"]
+
+
+def test_the_block_form_waits_while_an_action_is_on_its_way(
+    page, live_server, transactional_db, page_checks
+):
+    """Mentre es mou, es copia, es duplica o es tria un altre bloc, el formulari no agafa cap
+    lletra: el panell es torna a pintar i el que s'hi hagués escrit es perdria sense cap avís."""
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="durant-accio", title="Inventada")[0]
+    pages.save_draft(web, headings("Un", "Dos"), president)
+    login_admin(page, live_server.url, president.login)
+    path = reverse("administration:website_page_editor", args=[web.pk])
+    action = reverse("administration:website_page_editor_action", args=[web.pk])
+    page.goto(f"{live_server.url}{path}")
+    page.wait_for_load_state()
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    bar = page.get_by_role("form", name="Accions del bloc triat")
+    blocks = page.locator("[data-editor-blocs] a")
+    lost = page.locator("[data-avis-connexio]")
+    blocks.filter(has_text="Un").click()
+    expect(text).to_have_value("Un")
+
+    for name in ("Avall", "Copia", "Duplica", "un altre bloc"):
+        before, on_its_way = text.input_value(), hold(page, action, f"{path}?")
+        with page.expect_request(lambda r: action in r.url or f"{path}?" in r.url):
+            if name == "un altre bloc":
+                blocks.filter(has_text="Dos").first.click()
+            else:
+                bar.get_by_role("button", name=name, exact=True).click()
+        text.evaluate("field => field.focus()")
+        page.keyboard.type(" PERDUT")
+        assert text.input_value() == before, name
+        on_its_way[0].continue_()
+        # En acabar, s'hi torna a escriure i es desa.
+        expect(page.locator('[data-tros="panell"]')).not_to_have_js_property("inert", True)
+        if name == "un altre bloc":
+            expect(text).to_have_value("Dos")
+        text.press("End")
+        text.press_sequentially("!")
+        page.get_by_role("button", name="Desa el bloc").click()
+        expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    assert sorted(texts("durant-accio")) == ["Dos!", "Un!!", "Un!!!"]
+
+    # Sense connexió sí que s'hi pot escriure: es desa abans de fer l'acció que esperava, i el
+    # cursor no es mou del camp.
+    page_checks.ignore("net::ERR_INTERNET_DISCONNECTED")
+    page.context.set_offline(True)
+    bar.get_by_role("button", name="Avall", exact=True).click()
+    expect(lost).to_be_visible()
+    text.press("End")
+    text.press_sequentially(" espera")
+    page.context.set_offline(False)
+    expect(lost).to_be_hidden()
+    expect(blocks.nth(1)).to_contain_text("Dos! espera")
+    expect(text).to_be_focused()
+    page.keyboard.type(" més")
+    expect(text).to_have_value("Dos! espera més")
 
 
 def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
