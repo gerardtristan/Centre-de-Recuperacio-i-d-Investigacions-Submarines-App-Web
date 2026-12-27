@@ -7341,6 +7341,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-77 | 05b | `payments.saved_card_notice_days`: dies abans de cobrar una quota amb la targeta guardada en què surt l'avís previ al soci (RN-M05b-20) | — | Ajustos | 5 [A validar: tresorer] | 1 a 30 | Tresorer o administrador | Sí | — | 131 (P-302) |
 | VC-78 | 00 | `core.notices_keep_read_days`: dies que es guarden els avisos llegits a la safata; la tasca diària esborra els llegits de fa més dies, mai un de sense llegir | — | Ajustos (secció AJ00; AJ00-3) | 0 (no se n'esborra cap sol) | 0 a 365 | Administrador | Sí | — | 134 (ENC-127) |
 | VC-79 | 02 | `activities.filing_waiting_days`: dies del filtre «A la federació des de fa més de N dies» de les homologacions pendents; N dies justos encara no hi entren | — | Ajustos | 30 | 1 a 365 | Qui té «Sí» a tot l'apartat d'activitats (AJ02-31) | Sí | — | 134 (ENC-135) |
+| VC-80 | 01 | `members.detail_rows`: files que ensenya cada secció plegada de la fitxa del soci en obrir-la, i les que hi afegeix «Carrega'n més» | — | Ajustos | 5 | 1 a 50 | Administrador (AJ01-21) | Sí | — | 134 (ENC-123) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7511,6 +7512,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | P24 | Veure el llistat de persones sense fitxa de soci (només lectura; RN-M01-109) | — | — | — | — | Sí | — | Sí | — | — | Nou ([126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), P-1108); editable |
 | C1 | Camp: data de naixement | — | Sí | — | — | — | — | Sí | — | — | **Protegit** (058); la resta veu «major», «menor» o «edat desconeguda» |
 | C2 | Camps: document d'identitat, adreça i consentiments d'altres | — | Sí | — | — | — | — | Sí | — | — | El tresorer aprova sense veure'ls (D-04) |
+| AJ01-21 | Editar `members.detail_rows`: files de cada secció de la fitxa del soci (VC-80) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-123); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 
 ### 04 Tresoreria
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |

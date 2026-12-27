@@ -52,6 +52,7 @@ STANDALONE = {
     "administration:notice_remove",  # ENC-127, només POST, des de la safata
     "administration:notices_remove_all",  # ENC-127, només POST, des de la safata
     "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
+    "administration:member_section",  # ENC-123, fragment de la fitxa del soci
     "administration:member_images_withdraw",  # ENC-043, només POST, des de la fitxa
 }
 

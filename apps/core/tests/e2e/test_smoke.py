@@ -71,6 +71,7 @@ def test_members_list_and_detail(page, live_server, secretary, member, capture):
     # Nom accessible «Fitxa : <soci>» (el text amagat de la cel·la és un bloc a part).
     page.get_by_role("link", name=name).click()
     expect(page.get_by_role("heading", level=1, name=name)).to_be_visible()
+    page.locator("#consentiments > summary").click()
     # El nom del text, no el codi intern (error trobat per aquesta suite, test_roster.py).
     expect(page.get_by_role("rowheader", name="Política de privacitat")).to_be_visible()
     capture("fitxa")

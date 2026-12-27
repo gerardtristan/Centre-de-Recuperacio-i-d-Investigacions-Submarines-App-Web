@@ -390,7 +390,7 @@ class TestScreens:
         response = client.post(url, form_data(treasurer))
 
         assert response.status_code == 303
-        assert response["Location"] == reverse(DETAIL, args=[member.pk])
+        assert response["Location"] == reverse(DETAIL, args=[member.pk]) + "?obre=quotes"
         member.refresh_from_db()
         assert member.status == S.ACTIVE
         page = client.get(response["Location"]).content.decode()

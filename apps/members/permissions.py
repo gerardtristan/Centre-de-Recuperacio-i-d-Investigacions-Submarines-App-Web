@@ -80,6 +80,8 @@ ROUTES = {
     "administration:join_reject": _both((P3, WRITE)),
     "administration:members_list": _both((P4, READ)),
     "administration:member_detail": _both((P4, READ)),
+    # ENC-123: el permís de cada secció (P10, P19, C2…) el torna a comprovar la vista.
+    "administration:member_section": _both((P4, READ)),
     "administration:members_export": _both((P11, READ), (P4, READ)),
     "administration:member_edit": _both((P5, WRITE), (P4, READ)),
     # P6 demana P4 sencer: «dades mínimes» no veu la data d'alta.
