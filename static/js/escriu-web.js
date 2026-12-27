@@ -26,18 +26,20 @@ window.escriuWeb = function (preview, dirty) {
   var GAP = 8; // px, com --e-2
   bar.style.margin = "0"; // el navegador la centraria
   bar.style.padding = "var(--e-2)";
+  bar.style.right = GAP + "px";
   function place() {
     if (!tools) return;
     var frame = preview.getBoundingClientRect();
     var view = preview.parentElement.getBoundingClientRect();
     var scale = frame.width / preview.offsetWidth; // Probador l'encongeix
     var box = tools.box();
+    bar.style.left = GAP + "px"; // l'amplada es mesura amb tot el lloc que hi ha
     var top = frame.top + box.text.top * scale - bar.offsetHeight - GAP;
     if (top < 0 || box.text.top < 0) top = frame.top + box.caret.top * scale - bar.offsetHeight - GAP;
     if (top < 0) top = frame.top + box.caret.bottom * scale + GAP;
-    var left = Math.min(frame.left + box.text.left * scale, window.innerWidth - bar.offsetWidth - GAP);
-    bar.style.top = Math.max(0, Math.min(top, view.bottom, window.innerHeight - bar.offsetHeight)) + "px";
-    bar.style.left = Math.max(GAP, left) + "px";
+    var free = document.documentElement.clientWidth - Math.ceil(bar.getBoundingClientRect().width) - GAP;
+    bar.style.top = Math.min(top, view.bottom) + "px"; // si el text surt de la pantalla, la barra també
+    bar.style.left = Math.max(GAP, Math.min(frame.left + box.text.left * scale, free)) + "px";
   }
   function show(next) {
     tools = next || null;

@@ -345,6 +345,13 @@ def test_the_floating_bar_with_the_mouse_and_the_keyboard(page, editing, review)
     bar.get_by_role("button", name="Cursiva").click()
     expect(body).to_have_value("***Vine*** al mar amb nosaltres")
     review("barra-de-format")
+    page.set_viewport_size({"width": 390, "height": 844})
+    text.scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    box, words = bar.bounding_box(), text.bounding_box()
+    assert box["y"] + box["height"] <= words["y"]  # damunt del text, sense tapar-lo
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 390 and box["height"] < 80  # una fila
+    page.set_viewport_size({"width": 1280, "height": 720})
 
     # Un enllaç, amb el teclat: Ctrl+K, l'adreça i Retorn. Una de no permesa s'explica i no es posa.
     select(5, 6)

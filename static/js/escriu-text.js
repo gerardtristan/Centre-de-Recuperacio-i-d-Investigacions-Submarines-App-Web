@@ -243,7 +243,7 @@
       handleDOMEvents: {
         focus: function () { panel.bar(props.nodeViews && tools(view)); },
         blur: function () { panel.left(); },
-        click: function (_view, event) { // dins d'un «summary», l'espai també és un clic
+        click: function (_view, event) { // clicar-hi és per escriure, no per plegar-lo
           if (element.localName === "summary") event.preventDefault();
         },
       },
@@ -269,7 +269,11 @@
     function flat(value) { return value.replace(/\s+/g, " "); }
     var keys = { "Mod-z": PM.undo, "Shift-Mod-z": PM.redo, "Mod-y": PM.redo };
     return mount(element, field, first, keys, function (doc) { return flat(doc.textContent); }, panel, {
-      handleKeyDown: function (_view, event) { return event.key === "Enter"; },
+      handleKeyDown: function (view, event) {
+        if (event.key !== " " || element.localName !== "summary") return event.key === "Enter";
+        view.dispatch(view.state.tr.insertText(" ")); // el navegador no l'escriu: hi plega el desplegable
+        return true;
+      },
       handlePaste: function (view, event) {
         view.dispatch(view.state.tr.insertText(flat(event.clipboardData.getData("text/plain"))));
         return true;
