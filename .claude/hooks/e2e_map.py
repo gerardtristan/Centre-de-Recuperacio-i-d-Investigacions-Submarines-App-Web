@@ -122,6 +122,17 @@ MAP = {
         "static/js/llistat.js",
         "static/js/menu-exporta.js",
     ),
+    # ENC-121 (a): el mateix servei, als llistats de tresoreria i de pagaments
+    "test_llistats_enc121.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
+        "apps/treasury/views.py",
+        "templates/core/_llistat_*.html",
+        "templates/treasury/movements.html",
+        "templates/treasury/reconciliation.html",
+        "static/js/llistat.js",
+        "static/js/conciliacio.js",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",

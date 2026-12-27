@@ -45,7 +45,7 @@ class TestCounterFilters:
         html = main_of(client.get(PAGE, {"estat": "pending"}).content.decode())
         assert "INGRES DESCONEGUT" in html and "M INVENTADA" not in html
         assert 'href="?estat=pending" aria-current="true"' in html
-        assert "Mostra totes les línies" in html
+        assert "Treu els filtres" in html
         assert "<b>1</b> <span>proposada</span>" in html  # el comptador no es filtra
 
         html = main_of(client.get(PAGE, {"estat": "proposed"}).content.decode())
@@ -58,7 +58,7 @@ class TestCounterFilters:
 
     def test_an_empty_filter_says_so(self, treasurer, two_states):
         html = main_of(client_for(treasurer).get(PAGE, {"estat": "excluded"}).content.decode())
-        assert "Cap línia en aquest estat." in html
+        assert "Cap línia amb aquests filtres." in html
 
 
 class TestPermissionLine:

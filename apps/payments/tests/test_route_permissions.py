@@ -60,9 +60,9 @@ def w(code):  # escriptura: un abast «Cons.» no hi val
 # Ruta d'administració → mètode → permisos que comprova la vista (tots calen).
 ADMIN_ROUTES = {
     "administration:treasury_accounts": {"GET": {r(T1)}},
-    "administration:treasury_movements": {"GET": {r(T1)}},
+    "administration:treasury_movements": {"GET": {r(T1)}, "POST": {r(T1)}},  # POST: ENC-121
     "administration:treasury_export": {"POST": {r(T9)}},
-    "administration:treasury_reconciliation": {"GET": {r(T1)}},
+    "administration:treasury_reconciliation": {"GET": {r(T1)}, "POST": {r(T1)}},  # ENC-121
     "administration:treasury_confirm_line": {"POST": {w(T4)}},
     "administration:treasury_match_line": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:treasury_match_movements": {"GET": {w(T4)}, "POST": {w(T4)}},

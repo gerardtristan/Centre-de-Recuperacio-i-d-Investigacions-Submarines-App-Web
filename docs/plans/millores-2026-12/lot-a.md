@@ -43,6 +43,7 @@
 | c | Inventari, revisions, registre d'activitat, missatges de contacte i subscriptors | codi, tipus, acció, assumpte, correu | alta, revisió o data | més recent primer |
 
 - **Criteris d'acceptació:** (1) cada llistat té una prova de cerca, una de dates i una d'ordre; (2) els filtres que ja hi havia continuen; (3) l'IBAN no és mai un camp de cerca; (4) al registre d'activitat, cada compte només troba el que ja podia veure (M6, P20 o AJ11).
+- **Com s'ha fet, a (27/12/2026), moviments i conciliació:** la data és la de valor i es busca pel concepte, l'import i les referències. L'identificador que un pagament té al proveïdor només s'hi busca amb el permís d'exportar (T9), que és qui el veu. Els moviments no ensenyen cap nom i tampoc no en troben. A la conciliació, el nom de qui deu el càrrec proposat es busca amb P4. El concepte del banc es desa amb els IBAN ja tapats: cap cerca no en troba cap. El panell i les tecles de la conciliació (§6.22 del sistema de disseny) són els mateixos; per això la seva barra recarrega la pàgina.
 
 <a id="enc-122"></a>
 ## ENC-122 · Tot nom porta a la seva fitxa · PILOT · S · `risc:mitja`
