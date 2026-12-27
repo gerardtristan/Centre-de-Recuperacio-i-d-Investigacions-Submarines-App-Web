@@ -32,6 +32,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% include "members/_section_more.html" %}
   {# T-M01-49c: P23 (P-413); la pantalla diu quins terminis es poden editar. Un sol enllaç per pla, fora de les files (T-F1-01, V25). #}
   {% if s.can_edit_instalments %}{% for fee in s.instalment_plans %}<p><a href="{% url 'administration:member_fee_instalments' member.pk fee.pk %}">{% translate "Edita els terminis" %}<span class="visualment-amagat"> {% blocktranslate with period=fee.period %}de la quota {{ period }}{% endblocktranslate %}</span></a></p>{% endfor %}{% endif %}
 {% else %}

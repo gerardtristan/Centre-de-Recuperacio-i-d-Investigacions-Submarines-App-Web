@@ -122,6 +122,11 @@ MAP = {
         "templates/members/_licence_records.html",
         "templates/members/_join_date_history.html",
     ),
+    "test_fitxa_carrega_mes_enc123.py": (
+        "apps/members/views/admin_member_sections.py",
+        "templates/members/_section_more.html",
+        "static/js/fitxa-seccions.js",
+    ),
     # ENC-120: el servei comú de llistats (socis i pagaments)
     "test_llistats_enc120.py": (
         "apps/core/listing.py",
@@ -1625,7 +1630,8 @@ SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
-    "test_fitxa_seccions_enc123.py": 40,
+    "test_fitxa_seccions_enc123.py": 20,
+    "test_fitxa_carrega_mes_enc123.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,

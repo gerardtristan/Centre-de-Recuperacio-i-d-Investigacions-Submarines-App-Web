@@ -1,0 +1,11 @@
+{% load i18n %}{# ENC-123 (§6.37 c): quantes files es veuen i «Carrega'n més» d'una secció (`s`) de la fitxa del soci. Sense JavaScript, l'enllaç obre la fitxa amb la secció oberta i més files. L'identificador passa al recompte quan no en queden, perquè el focus del teclat no es perdi. #}
+{% if s.paged %}
+  <div class="seccio-mes">
+    <span{% if not s.more %} id="{{ s.key }}-mes" tabindex="-1"{% endif %}>{% blocktranslate with shown=s.rows|length total=s.total %}{{ shown }} de {{ total }}{% endblocktranslate %}</span>
+    {% if s.more %}<a class="boto boto-petit" id="{{ s.key }}-mes" href="{% url 'administration:member_detail' member.pk %}?obre={{ s.key }}&amp;files={{ s.next }}#{{ s.key }}" hx-get="{% url 'administration:member_section' member.pk s.key %}?files={{ s.next }}" hx-target="#{{ s.key }}-files" hx-indicator="#{{ s.key }}-carrega" data-seccio-mes="{{ s.key }}">{% blocktranslate with more=s.more %}Carrega'n {{ more }} més{% endblocktranslate %}<span class="visualment-amagat">: {{ s.title }}</span></a>{% endif %}
+  </div>
+  {% if s.more %}
+  <div class="seccio-carrega esquelet-bloc" id="{{ s.key }}-carrega"><span class="esquelet"></span><span class="esquelet esquelet-curt"></span><span class="visualment-amagat">{% translate "Carregant…" %}</span></div>
+  <div class="avis avis-error" id="{{ s.key }}-error" role="alert" hidden>{% translate "No n'hem pogut carregar més. Torna-ho a provar." %}</div>
+  {% endif %}
+{% endif %}

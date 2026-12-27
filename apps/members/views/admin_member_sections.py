@@ -1,21 +1,29 @@
 """Les seccions plegades de la fitxa del soci (ENC-123, decisió 134): quotes, llicència, historial
 d'estats i tipus, correccions de la data d'alta i consentiments.
 
-Cada secció comprova aquí el seu permís: sense permís no hi ha ni secció ni línia de resum. La
+Cada secció comprova aquí el seu permís, tant si la demana la fitxa com si és el fragment de
+«Carrega'n més»: sense permís no hi ha ni secció, ni línia de resum, ni fragment («no trobat»). La
 línia plegada només diu coses que ja són a les files de la secció."""
 
-from django.shortcuts import get_object_or_404
+from django.http import Http404
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
-from apps.core import charges
+from apps.core import business_settings, charges
 from apps.core.consents import IMAGE_KINDS
 from apps.core.models import Charge, Consent, Person
-from apps.core.permissions import has_perm
+from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.members import fees, instalments, licences, member_edit, roster
+from apps.members import settings as values
 from apps.members.forms import LEGAL_LABELS
 from apps.members.models import AnnualFee, Member, MemberStatusChange
 from apps.members.templatetags.vigencia import vigencia
+
+# shortcut: cada secció llegeix totes les seves files en una consulta i en pinta unes quantes; si
+# mai un soci en té milers, que `rows` sigui una consulta i es talli a la base de dades.
 
 
 def load_member(pk, vis) -> Member:
@@ -25,7 +33,7 @@ def load_member(pk, vis) -> Member:
     return get_object_or_404(members, pk=pk)
 
 
-def _fees(request, member, vis, perms):
+def _fees(request, member, vis, perms, shown):
     """P10. T-M01-40: amb P22, eximir-ne o anul·lar-ne una de pendent; amb M14 (P-12), registrar-ne
     el pagament a mà; amb P23, els terminis; amb B7, reenviar l'alternativa. Els serveis tornen a
     comprovar el permís, el motiu i el conflicte d'interès."""
@@ -50,14 +58,15 @@ def _fees(request, member, vis, perms):
             -f.pk,
         ),
     )
-    again = payment_resend.alternatives([f.charge_id for f in found]) if can_resend else ()
+    visible = found[:shown]
+    again = payment_resend.alternatives([f.charge_id for f in visible]) if can_resend else ()
     # Només la quota que venç el dia que es va aprovar l'alta pot ser la d'una alta presencial
     # (`is_in_person_join_fee`): la resta no cal consultar-la, i les consultes no creixen.
     joined = {
         timezone.localdate(j.resolved_at) for j in member.person.approved_joins if j.resolved_at
     }
     rows = []
-    for fee in found:
+    for fee in visible:
         is_open = fee.charge.status == Charge.Status.PENDING
         annual = fee.kind == AnnualFee.Kind.ANNUAL
         rows.append(
@@ -100,7 +109,7 @@ def _fees(request, member, vis, perms):
     }
 
 
-def _licences(request, member, vis, perms):
+def _licences(request, member, vis, perms, shown):
     """P19 (T-M01-23). ENC-133: s'afegeix amb el formulari del 06 (LC3), que ho torna a comprovar.
     El resum diu la de caducitat confirmada més tardana (com `licence_record`, RN-M01-50)."""
     user = request.user
@@ -114,7 +123,7 @@ def _licences(request, member, vis, perms):
     )
     first = current or next((r for r in found if r.cancelled_on is None), None)
     return {
-        "rows": found,
+        "rows": found[:shown],
         "total": len(found),
         "first": first or (found[0] if found else None),
         "expiry": vigencia(current.expires_on, "llicencia") if current else None,
@@ -124,7 +133,7 @@ def _licences(request, member, vis, perms):
     }
 
 
-def _history(request, member, vis, perms):
+def _history(request, member, vis, perms, shown):
     """P4, també amb «dades mínimes». «Des del» només surt d'un canvi fet a la plataforma: el d'un
     soci importat és la data d'alta, que «dades mínimes» no veu."""
     found = list(
@@ -135,23 +144,23 @@ def _history(request, member, vis, perms):
     change = next((c for c in found if c.from_status != c.to_status), None)
     platform = change is not None and change.origin == MemberStatusChange.Origin.PLATFORM
     return {
-        "rows": found,
+        "rows": found[:shown],
         "total": len(found),
         "since": change.effective_on if platform and change.to_status == member.status else None,
     }
 
 
-def _join_date(request, member, vis, perms):
+def _join_date(request, member, vis, perms, shown):
     """P4 sencer: «dades mínimes» no veu la data d'alta. Sense cap correcció, no hi ha secció."""
     if not vis.full:
         return None
     found = list(
         member.join_date_changes.select_related("actor_account").order_by("-created_at", "-id")
     )
-    return {"rows": found, "total": len(found)} if found else None
+    return {"rows": found[:shown], "total": len(found)} if found else None
 
 
-def _consents(request, member, vis, perms):
+def _consents(request, member, vis, perms, shown):
     """C2: l'últim estat de cada consentiment, com a l'àrea del soci."""
     if not vis.identity:
         return None
@@ -161,7 +170,7 @@ def _consents(request, member, vis, perms):
     granted = {k for k, c in latest.items() if c.action == Consent.Action.GRANTED}
     found = [(LEGAL_LABELS.get(kind, kind), latest[kind]) for kind in sorted(latest)]
     return {
-        "rows": found,
+        "rows": found[:shown],
         "total": len(found),
         "granted": len(granted),
         "withdrawn": len(found) - len(granted),
@@ -188,21 +197,55 @@ SECTIONS = {
 }
 
 
+def _section(key, request, member, vis, perms, step, shown) -> dict | None:
+    title, template, find = SECTIONS[key]
+    section = find(request, member, vis, perms, shown)
+    if section is None:
+        return None
+    left = section["total"] - len(section["rows"])
+    return section | {
+        "key": key,
+        "title": title,
+        "template": template,
+        "others": section["total"] - 1,
+        "paged": section["total"] > step,
+        "more": min(step, left),
+        "next": len(section["rows"]) + step,
+    }
+
+
+def _shown(request, step) -> int:
+    """Quantes files es demanen a l'adreça; un valor que no val torna a les d'entrada."""
+    asked = request.GET.get("files", "")
+    return max(int(asked), step) if asked.isdecimal() and len(asked) < 6 else step
+
+
 def sections_for(request, member, vis, perms) -> list[dict]:
     """Les seccions que el compte pot veure. `?obre=<clau>` en deixa una d'oberta (en tornar d'un
-    formulari o d'un error)."""
-    sections = []
-    for key, (title, template, find) in SECTIONS.items():
-        section = find(request, member, vis, perms)
-        if section is not None:
-            sections.append(
-                section
-                | {
-                    "key": key,
-                    "title": title,
-                    "template": template,
-                    "others": section["total"] - 1,
-                    "open": request.GET.get("obre") == key,
-                }
-            )
-    return sections
+    formulari o d'un error, i a «Carrega'n més» sense JavaScript, amb `&files=`)."""
+    step = business_settings.get(values.DETAIL_ROWS)
+    opened = request.GET.get("obre")
+    found = (
+        _section(
+            key, request, member, vis, perms, step, _shown(request, step) if key == opened else step
+        )
+        for key in SECTIONS
+    )
+    return [section | {"open": section["key"] == opened} for section in found if section]
+
+
+@never_cache
+@permission_required(roster.LIST)
+@require_GET
+def member_section_view(request, pk, key):
+    """Les files d'una secció (HTMX). Una secció sense permís, o que no existeix, «no trobat»."""
+    if key not in SECTIONS:
+        raise Http404
+    perms = request_permissions(request)
+    vis = roster.visibility_for(request.user, perms)
+    member = load_member(pk, vis)
+    step = business_settings.get(values.DETAIL_ROWS)
+    section = _section(key, request, member, vis, perms, step, _shown(request, step))
+    if section is None:
+        raise Http404
+    return render(request, section["template"], {"member": member, "s": section})

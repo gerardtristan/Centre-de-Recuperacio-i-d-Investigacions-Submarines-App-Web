@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n icones %}
+{% load i18n icones static %}
 {# T-M01-15: fitxa del soci (P4). T-DX-67 (§5.3): a l'escriptori, el resum, les dades personals i el carnet a l'esquerra (5/12) i les quotes, la llicència, l'historial i els consentiments a la dreta (7/12); a la tauleta, el resum i les dades al costat i la resta a tota l'amplada; al mòbil, una columna en aquest ordre. Editar (P5) i corregir la data d'alta (P6) són pantalles a part (T-M01-15b; inclusions _member_edit_links i _join_date_history). Data de naixement només amb C1; la resta veu la franja d'edat (RN-M01-48; T-M01-33). Les dades que un compte no pot veure no arriben a la plantilla (roster.Visibility). #}
 {% block title %}{{ person }} · {% translate "Fitxa del soci" %} · C.R.I.S.{% endblock %}
 {% block solapa %}<meta name="cris-solapa" content="{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% blocktranslate with pk=member.pk %}Soci sense número · fitxa {{ pk }}{% endblocktranslate %}{% endif %}">{% endblock %}
@@ -87,11 +87,11 @@
     </section>
 
     <div class="disposicio-pagina fitxa-taules">
-      {# ENC-123 (§6.37 c): les seccions que el compte pot veure (`admin_member_sections`, que en comprova el permís), plegades amb el resum a la vista. `?obre=` en deixa una d'oberta. #}
+      {# ENC-123 (§6.37 c): les seccions que el compte pot veure (`admin_member_sections`, que en comprova el permís), plegades amb el resum a la vista. `?obre=` en deixa una d'oberta. El que té un camp per escriure va fora de les files, perquè «Carrega'n més» no l'esborri. #}
       {% for s in sections %}
         <details class="targeta seccio-plegable" id="{{ s.key }}"{% if s.open %} open{% endif %}>
           <summary><h2 class="seccio-titol" id="{{ s.key }}-titol">{{ s.title }}</h2><span class="seccio-resum">{% include "members/_section_summary.html" %}</span>{% icona "chevron-right" %}</summary>
-          <div class="seccio-cos">{% include s.template %}</div>
+          <div class="seccio-cos" id="{{ s.key }}-files">{% include s.template %}</div>
           {# ENC-043 (MAN-52): P5 amb C2; el servidor torna a comprovar el permís, el motiu i el conflicte d'interès. #}
           {% if s.can_withdraw_images %}
           <div class="seccio-cos">
@@ -120,5 +120,6 @@
     <a href="{% url 'administration:members_list' %}">{% translate "Tornar al llistat de socis" %}</a>
     <a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a>
   </p>
+  <script src="{% static 'js/fitxa-seccions.js' %}" defer></script>
 {% endblock %}
 
