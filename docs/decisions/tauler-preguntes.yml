@@ -167,6 +167,30 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1294:
+    opcions:
+      A: "Com és ara: la fitxa del pagament diu el número del rebut i si és anul·lat; el document només l'obre qui paga."
+      B: "Un botó «Veure el rebut» a la fitxa, per a qui pot veure els pagaments (B6): el mateix document que té qui paga, només de lectura."
+      C: "Com la B i, a més, «Torna a enviar el rebut» al correu de contacte de qui va pagar."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      Quan algú diu «jo ja he pagat», ajuda veure el mateix document que té. El rebut no porta el
+      nom de qui paga, i les dades que ensenya ja són a la fitxa.
+    data: 2026-12-27
+
+  P-1295:
+    opcions:
+      A: "Com és ara: el concepte surt sencer, «Carnet físic» amb el número de soci, també a qui no pot veure els socis."
+      B: "Sense el permís de veure els socis (P4), el concepte diu només «Carnet físic», al llistat i a la fitxa."
+      C: "El concepte dels càrrecs nous no porta mai el número: qui el necessita el troba a la comanda del carnet."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      El número de soci identifica la persona, i sense P4 no s'hi ha de poder arribar. La B no toca cap
+      càrrec desat i qui pot veure els socis no hi perd res. Ara no es veu cap número: el carnet físic és apagat.
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:
