@@ -86,10 +86,18 @@ MAP = {
         "templates/members/member_list.html",
         "templates/accounts/login*.html",
     ),
+    # ENC-157: la comparació de recursos
+    "test_comparacio_enc157.py": (
+        "templates/previews/recursos_comparacio.html",
+        "static/css/solapas.css",
+        "static/css/tramite.css",
+        "static/css/teletipo.css",
+    ),
     "test_altes_079.py": (
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",
         "templates/members/join_requests.html",
+        "templates/members/_join_*.html",
         "templates/accounts/invitation.html",
     ),
     # ENC-136: aprovar o rebutjar una alta des de la seva fitxa; la pestanya, sense el nom
@@ -456,6 +464,7 @@ MAP = {
         "apps/activities/duplicate.py",
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
+        "templates/activities/activity_list.html",  # ENC-125: «Duplica» a cada fila
     ),
     "test_pastilla_dx318.py": (
         "static/css/comptes.css",
