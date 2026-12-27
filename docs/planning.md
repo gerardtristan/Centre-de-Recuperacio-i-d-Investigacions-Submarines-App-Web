@@ -6808,7 +6808,7 @@ Són cinc tasques (la 06 es parteix en dues). La T-M07-02 (feta) no canvia: vege
 
 La T-M07-31 es manté M i amb la regla de la 107, encara que la taula de tasques de l'estudi digui S i «sense persones reconeixibles»: la resposta del propietari a E8, al mateix estudi, substitueix aquella proposta inicial.
 
-**Dependències noves** (cadascuna en una PR `risc:alt` pròpia): Pillow (versió fixada), markdown-it-py, SortableJS a `static/vendor/` (sense CDN, decisió 046) i pypdf (versió fixada; P-691 A, decisió 131).
+**Dependències noves** (cadascuna en una PR `risc:alt` pròpia): Pillow (versió fixada), markdown-it-py, SortableJS a `static/vendor/` (sense CDN, decisió 046), pypdf (versió fixada; P-691 A, decisió 131) i ProseMirror a `static/vendor/` (versió fixada, només a la vista prèvia de l'editor; decisió 134).
 
 **Dubtes** ([pendents](decisions/pendents.md) i [tauler](decisions/tauler-preguntes.yml)): **P-574** el text de l'avís de YouTube (junta); **P-575** qui revisa abans de publicar (P-43); **P-610** formats i mida màxima d'un vídeo propi.
 

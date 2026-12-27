@@ -24,7 +24,8 @@
   function keys(event) {
     var key = (event.ctrlKey || event.metaKey) && event.key.toLowerCase();
     var id = { z: event.shiftKey ? "editor-refes" : "editor-desfes", c: "editor-copia", v: "editor-enganxa" }[key];
-    if (!id || event.target.closest("input, textarea, select")) return; // dins d'un camp, el del navegador
+    // Dins d'un camp o d'un text de la pàgina (ENC-159), les seves.
+    if (!id || event.target.closest("input, textarea, select") || event.target.isContentEditable) return;
     // Amb Maj o amb text triat, les del navegador.
     if (key !== "z" && (event.shiftKey || String((event.view || window).getSelection()))) return;
     var button = document.getElementById(id);
@@ -50,6 +51,8 @@
   var waiting = null; // l'acció que s'enviarà quan torni la connexió
   var busy = false; // una tria o una acció en curs: la següent espera el resultat
   var later = null; // un formulari dels altres, enviat amb una acció en curs
+  // Escriure sobre la pàgina (escriu-web.js, ENC-159); si no s'ha carregat, queda el formulari.
+  var inline = preview && window.escriuWeb && window.escriuWeb(preview, function () { return dirty; });
   var unsent = document.querySelector("[data-avis-no-enviat]");
   var refused = false; // el servidor no ha volgut l'últim desat automàtic: no es repeteix tot sol
   // Límit tècnic: una petició penjada 30 s compta com a connexió perduda, i es torna a provar.
@@ -81,7 +84,7 @@
     document.querySelectorAll("[data-nom-triat], [data-editor-blocs] [aria-current] [data-nom]").forEach(function (name) {
       name.textContent = json.name;
     });
-    patch(new DOMParser().parseFromString(json.previa, "text/html"));
+    patch(new DOMParser().parseFromString(json.previa, "text/html"), true);
     return true;
   }
   // `poll`: només qui més té la pàgina oberta, sense desar.
@@ -112,6 +115,7 @@
   }
   // Cada interval i quan torna la connexió: l'acció que esperava o, si no n'hi ha, el desat.
   function retry() {
+    if (inline && inline.composing(retry)) return;
     var go = waiting;
     waiting = null;
     if (go) go(); else if (!busy) tick(refused);
@@ -122,6 +126,9 @@
     if (dirty || pending || waiting) { event.preventDefault(); event.returnValue = ""; }
   });
 
+  // Obre els textos del bloc triat a la vista prèvia. Amb una acció en curs, no (vegeu `act`).
+  function write() { if (inline) inline.open(); }
+
   // A la vista prèvia, el bloc triat porta `data-triat`.
   function mark() {
     var current = document.querySelector("[data-editor-blocs] [aria-current]");
@@ -130,6 +137,7 @@
     preview.contentDocument.querySelectorAll("[data-bloc]").forEach(function (node) {
       node.toggleAttribute("data-triat", node.getAttribute("data-bloc") === index);
     });
+    if (!busy) write();
   }
   function wire() { // a cada càrrega de la vista prèvia: la marca i les dreceres
     mark();
@@ -138,8 +146,9 @@
   if (preview) preview.addEventListener("load", wire);
 
   // Vista prèvia sense tornar-la a carregar: els blocs que ja hi eren (`data-de`) només canvien de
-  // lloc i de número; els nous o canviats venen pintats del servidor.
-  function patch(answer) {
+  // lloc i de número; els nous o canviats venen pintats del servidor. `same`: ve de desar el bloc
+  // triat; si s'hi està escrivint, no es toca.
+  function patch(answer, same) {
     var parts = answer.querySelector("template[data-previa]");
     var root = preview && preview.contentDocument && preview.contentDocument.querySelector("[data-blocs]");
     if (parts && root) {
@@ -152,13 +161,20 @@
       });
       Array.prototype.forEach.call(parts.content.children, function (part) {
         var node = part.hasAttribute("data-de") ? old[part.getAttribute("data-de")] : part.firstElementChild;
+        var was = same && old[part.getAttribute("data-num")];
+        if (was && was !== node && inline && inline.keeps(was, node)) node = was;
         if (!node) return; // amagat o apagat: no es pinta
         node.setAttribute("data-bloc", part.getAttribute("data-num"));
-        root.appendChild(node);
         kept.push(node);
       });
       Object.keys(old).forEach(function (key) {
         if (kept.indexOf(old[key]) < 0) old[key].remove();
+      });
+      // El que ja és al seu lloc no es mou: perdria el cursor.
+      var place = root.querySelector(":scope > [data-bloc]");
+      kept.forEach(function (node) {
+        if (node === place) place = node.nextElementSibling;
+        else root.insertBefore(node, place);
       });
     }
     mark();
@@ -216,7 +232,7 @@
     document.querySelectorAll("[data-index-triat]").forEach(function (field) {
       field.value = answer.getAttribute("data-index");
     });
-    patch(answer);
+    patch(answer, own && ok);
     // L'adreça diu el bloc triat: si es torna a carregar la pàgina, s'obre el mateix.
     var chosen = answer.getAttribute("data-triat");
     var params = new URLSearchParams(location.search);
@@ -275,6 +291,7 @@
     if (busy) return;
     busy = true;
     if (!own) hold(true);
+    if (inline && !own) inline.stop(); // el panell es tornarà a pintar: el que s'hi escrigués es perdria
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
     unsent.hidden = true;
     (pending || Promise.resolve(true))
@@ -309,6 +326,7 @@
         if (waiting) return;
         busy = false;
         later = null;
+        write();
         if (go) go();
       });
   }

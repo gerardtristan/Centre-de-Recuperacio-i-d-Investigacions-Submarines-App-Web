@@ -119,17 +119,23 @@ def _files(blocks) -> dict:
     return {str(a.key): _image(a) for a in found if a.publishable}
 
 
-def _fields(schema: dict, data: dict, images: dict) -> dict:
-    """Markdown convertit i fotos resoltes, amb el mateix nom de camp."""
+def _fields(schema: dict, data: dict, images: dict, prefix: str | None = None) -> dict:
+    """Markdown convertit i fotos resoltes, amb el mateix nom de camp. `prefix` (només a la vista
+    prèvia, ENC-159): `camp.<nom>` és l'atribut que diu quin camp del formulari s'escriu allà."""
     out = dict(data)
+    if prefix is not None:
+        out["camp"] = {n: format_html(' data-camp="{}{}"', prefix, n) for n in schema}
     for name, field in schema.items():
         value = data.get(name)
         if field.type == "md":
-            out[name] = catalog.render_markdown(value)
+            out[name] = catalog.render_markdown(value, source=prefix is not None)
         elif field.type == "media" or name in ("video", "file"):  # com una foto: `url`
             out[name] = images.get(value)
         elif field.type == "items" and isinstance(field.item, dict):
-            out[name] = [_fields(field.item, item, images) for item in value or []]
+            out[name] = [
+                _fields(field.item, item, images, None if prefix is None else f"{name}_{i}_")
+                for i, item in enumerate(value or [])
+            ]
         elif field.type == "items" and field.item.type == "media":  # galeria
             out[name] = [images[k] for k in value or [] if k in images]
             # Un cop cada autor, sense mirar majúscules ni espais, la primera forma, en un sol
@@ -216,13 +222,13 @@ def _shown(block: dict, images: dict) -> bool:
     return True
 
 
-def _render(blocks, page, images) -> str:
+def _render(blocks, page, images, prefix: str | None = None) -> str:
     parts = []
     for block in blocks:
         kind = block["kind"]
         if not _shown(block, images):
             continue
-        context = _fields(catalog.CATALOG[kind], block, images) | _data(block)
+        context = _fields(catalog.CATALOG[kind], block, images, prefix) | _data(block)
         if kind == "section":
             context["columns"] = [_render(c, page, images) for c in block.get("columns") or []]
         template = select_template(
@@ -262,7 +268,7 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     }
     parts = []
     for index, block in enumerate(blocks):
-        html = _render([block], page, images)
+        html = _render([block], page, images, prefix="")
         if html:
             parts.append(format_html('<div data-bloc="{}">{}</div>', index, html))
     return mark_safe("".join(parts))  # noqa: S308 (cada part ja és segura)

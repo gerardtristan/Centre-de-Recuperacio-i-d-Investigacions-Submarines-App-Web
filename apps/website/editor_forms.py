@@ -79,6 +79,13 @@ PHOTO_HELP = _(
     "veuen persones). A la web, cada foto porta el crèdit «Foto: autor»; si l'autor no se sap, "
     "és «%(unknown)s» i el crèdit, «Foto: %(unknown)s»."
 )
+# La variant que pinta la plantilla si el bloc encara no n'ha triat cap, quan no és la primera de la
+# llista: el formulari ensenya la que es veu (ENC-159; abans, desar sense tocar res la canviava).
+DEFAULTS = {
+    ("join_cta", "background"): "marine", ("featured_trip", "background"): "soft",
+    ("section", "width"): "wide", ("spacer", "size"): "medium",
+    ("gallery", "columns"): 3, ("project_cards", "columns"): 3,
+}  # fmt: skip
 NAME_MAX = 40  # ENC-158: llargada del nom curt d'un bloc (format de la llista)
 # La icona de cada grup de `GROUPS`, amb el joc d'ara (§6.20); la de cada tipus la posarà DISSENY.
 ICONS = ("scroll", "star", "layout-dashboard", "chevron-right", "calendar-days")
@@ -143,6 +150,27 @@ def _photo_field(cls, label, tabs, **kwargs):
                 help_text=PHOTO_HELP % {"unknown": media.unknown_author()}, **kwargs)  # fmt: skip
     field.photo_tabs = tabs  # la plantilla `website/admin/_selector_fotos.html` el pinta
     return field
+
+
+def _offer_current(field, shown) -> None:
+    """El que el bloc ja té i el selector no ofereix, perquè ara no es pot publicar (una foto, un
+    PDF) o ja no hi és (un tema), també hi surt, triat: si no es toca es conserva, i es pot treure.
+    Mai a «Fotos d'activitats» (CA-M07-31)."""
+    known = {str(value) for value, _label in field.choices}
+    now = shown if isinstance(shown, list) else [shown]
+    gone = [k for k in dict.fromkeys(now) if k not in catalog.EMPTY and str(k) not in known]
+    if not gone:
+        return
+    found = MediaAsset.objects.filter(
+        status=MediaAsset.Status.ACTIVE, key__in={render._key(k) for k in gone} - {None}
+    )
+    names = {str(a.key): a.alt_text for a in found}
+    extra = [(k, _("%(name)s (ara no es pot publicar)") % {"name": names.get(k) or field.label})
+             for k in gone]  # fmt: skip
+    field.choices = [*field.choices, *extra]
+    if hasattr(field, "photo_tabs"):
+        library, *others = field.photo_tabs
+        field.photo_tabs = [{**library, "photos": [*library["photos"], *extra]}, *others]
 
 
 def _not_reserved(value):
@@ -214,6 +242,10 @@ class BlockForm(forms.Form):
             if len(path) == 3:
                 field.label = f"{LABELS[path[0]]} {path[1] + 1}: {field.label}"
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
+            if spec.type == "choice" and not spec.required and field.initial is None:
+                field.initial = DEFAULTS.get((kind, path[0]), spec.choices[0])
+            if hasattr(field, "choices"):
+                _offer_current(field, field.initial)
             self.fields[form_name] = field
 
     def tabs(self) -> list:
@@ -225,14 +257,23 @@ class BlockForm(forms.Form):
                 (_("Aspecte"), [f for f in self if f.name in look])]  # fmt: skip
 
     def to_block(self, old: dict) -> dict:
-        """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes."""
+        """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes i, tal com era, tot
+        camp que ningú no ha tocat (ENC-159, criteri 1): el navegador envia els salts de línia com a
+        CRLF i la variant que ensenya, i les fotos en l'ordre del selector."""
         new = {k: old[k] for k in ("kind", "hidden", "columns") if k in old}
         new["kind"] = self.kind
         for form_name, path, _spec in _fields(self.kind):
             value = self.cleaned_data.get(form_name)
             parent = catalog.CATALOG[self.kind].get(path[0])
-            if _is_list_of(parent, "text"):
+            if isinstance(value, str):
+                value = value.replace("\r\n", "\n")
+            if self._untouched(form_name, value):
+                value = _get(old, path, None)
+            elif _is_list_of(parent, "text"):
                 value = [line.strip() for line in (value or "").splitlines() if line.strip()]
+            elif isinstance(value, list):  # una galeria: les d'abans, en el seu ordre, i les noves
+                before = _get(old, path, None) or []
+                value = [k for k in before if k in value] + [k for k in value if k not in before]
             if value in catalog.EMPTY:
                 continue
             if len(path) == 1:
@@ -245,6 +286,13 @@ class BlockForm(forms.Form):
                     items.append({})
                 items[path[1]][path[2]] = value
         return {k: [i for i in v if i != {}] if isinstance(v, list) else v for k, v in new.items()}
+
+    def _untouched(self, name: str, value) -> bool:
+        """`value` és el que el formulari ensenyava (`initial`), amb els ulls del navegador."""
+        shown = self.fields[name].initial
+        if isinstance(shown, str) and isinstance(value, str):
+            return value.strip() == shown.replace("\r\n", "\n").strip()
+        return value == shown
 
 
 def _is_photo(spec) -> bool:

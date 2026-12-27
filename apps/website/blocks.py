@@ -364,6 +364,16 @@ _md.validateLink = _allowed_link
 _md.core.ruler.push("clamp_headings", _clamp_headings)
 
 
-def render_markdown(text: str) -> str:
-    """HTML segur: markdown-it n'escapa tot el text i només en fa les etiquetes permeses."""
-    return mark_safe(_md.render(text or ""))  # noqa: S308
+def render_markdown(text: str, *, source: bool = False) -> str:
+    """HTML segur: markdown-it n'escapa tot el text i només en fa les etiquetes permeses. `source`
+    (la vista prèvia de l'editor, ENC-159): cada paràgraf, títol o llista porta a `data-md` el seu
+    Markdown, perquè en escriure sobre la pàgina el que no es toca es torni a desar igual."""
+    if not source:
+        return mark_safe(_md.render(text or ""))  # noqa: S308
+    lines = re.findall(r"[^\n]*\n|[^\n]+", re.sub(r"\r\n?", "\n", text or ""))
+    tokens = _md.parse("".join(lines))
+    tops = [token for token in tokens if token.level == 0 and token.map]
+    starts = [0, *(token.map[0] for token in tops[1:]), len(lines)]
+    for token, start, end in zip(tops, starts, starts[1:], strict=False):
+        token.attrSet("data-md", "".join(lines[start:end]))
+    return mark_safe(_md.renderer.render(tokens, _md.options, {}))  # noqa: S308
