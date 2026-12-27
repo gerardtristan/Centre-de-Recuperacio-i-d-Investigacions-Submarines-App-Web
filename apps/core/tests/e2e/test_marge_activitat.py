@@ -49,7 +49,7 @@ def test_the_treasurer_plans_and_closes(page, live_server, transactional_db, rev
     expect(page.get_by_role("heading", name="Sortida inventada a les Medes")).to_be_visible()
     expect(page.get_by_role("heading", name="Marge previst")).to_be_visible()
     page.get_by_label("Categoria").select_option(label="Embarcació")
-    page.get_by_label("Import previst (€)").fill("250,00")
+    page.get_by_label("Import previst").fill("250,00")
     page.get_by_role("button", name="Desa el cost previst").click()
     expect(page.get_by_text("Cost previst desat.")).to_be_visible()
     expect(

@@ -1128,6 +1128,8 @@ MAP = {
         "static/js/dialeg.js",
         "templates/core/_dialeg.html",
         "templates/previews/peces_llistat.html",
+        "templates/core/account_roles.html",
+        "static/css/ramillete.css",
     ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",

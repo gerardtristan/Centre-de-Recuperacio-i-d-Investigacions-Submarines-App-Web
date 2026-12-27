@@ -17,7 +17,6 @@
 """
 
 from datetime import date
-from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
@@ -29,6 +28,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.treasury import reconciliation
 
@@ -150,13 +150,11 @@ class CancelForm(forms.Form):
 
 
 class SettleForm(forms.Form):
-    fee = forms.DecimalField(
-        label=gettext_lazy("Comissió del banc (€)"),
+    fee = EuroDecimalField(
+        label=gettext_lazy("Comissió del banc"),
         required=False,
-        min_value=Decimal("0"),
-        max_digits=9,
-        decimal_places=2,
-        localize=True,  # «2,60»: la coma del català, també en tornar-la a enviar
+        min_cents=0,
+        max_cents=999_999_999,
         help_text=gettext_lazy(
             "La que el banc descompta de l'abonament; 0 si no en descompta cap."
         ),

@@ -1,4 +1,4 @@
-"""R18-12 (P-1108; RN-M01-109; decisió 126): «Persones sense fitxa de soci» a «Socis», només
+"""R18-12 (P-1108; RN-M01-109; decisió 126): «Usuaris» a «Persones», només
 lectura, sota P24. El tresorer hi arriba pel menú i hi veu nom, correu, activitats i pagaments d'un
 convidat; un soci no hi surt; la secretaria no hi té entrada. Pantalles a 1280, 390 i 320 px.
 Només dades inventades."""
@@ -18,7 +18,7 @@ from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 SYSTEM = audit.system("proves-e2e")
-ENTRY = "Persones sense fitxa de soci"
+ENTRY = "Usuaris"
 
 
 def _data():

@@ -73,7 +73,7 @@ EXPORTED = "activities.filing.exported"
 HOLDER_NOTICES = {  # ENC-026: títol i text de l'avís al titular d'una homologació
     F.Status.FILED: (
         gettext_lazy("La teva homologació és a la federació"),
-        gettext_lazy("El club l'ha tramitada: %(level)s. Rebràs un altre avís quan es tanqui."),
+        gettext_lazy("El club l'ha enviada: %(level)s. Rebràs un altre avís quan es tanqui."),
     ),
     F.Status.DONE: (
         gettext_lazy("La teva homologació ja està feta"),
@@ -262,7 +262,7 @@ def _change(locked, new, *, by, reason="", details=None, request=None) -> None:
 def mark_filed(filing, *, by, now=None, request=None) -> CertificationFiling:
     locked = _locked(filing, by)
     if locked.status != F.Status.REQUESTED:
-        raise ValidationError(_("Només es pot marcar tramitada una tramitació demanada."))
+        raise ValidationError(_("Només es pot marcar com a enviada una tramitació demanada."))
     _change(locked, F.Status.FILED, by=by, request=request)
     locked.filed_by, locked.filed_at = by, now or timezone.now()
     locked.save()

@@ -75,7 +75,7 @@ _FIELD_LABELS = {
     "number": _("Número"),
     "permission": _("Permís"),
     "price_member_cents": _("Preu de soci"),
-    "price_non_member_cents": _("Preu de no soci"),
+    "price_non_member_cents": _("Preu general"),
     "price_version": _("Versió del preu"),
     "programme_blocks": _("Blocs del programa"),
     "publish": _("Publicació programada"),
