@@ -12,6 +12,7 @@
 
 ## Decisions i perquè
 - **El que es desa no canvia** (cèntims) i els CSV i els fitxers del banc tampoc.
+- **Un error trobat a la revisió:** «45 50» i «45€50» es desaven com a 4.550,00 €, perquè es treien tots els espais. Ara només es treuen els de les puntes; al mig, un espai només separa milers. Corregit al servidor i al navegador, amb la prova que fallava abans.
 - **La llista de pendents de la prova s'ha buidat:** a partir d'ara, un camp d'import nou amb `DecimalField` la fa fallar.
 
 ## Com se sap que funciona
