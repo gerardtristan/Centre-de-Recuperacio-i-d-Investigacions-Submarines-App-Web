@@ -50,7 +50,7 @@
               {% else %}
                 {# Mateixa peça desplegable que el rebuig d'una alta (T-M01-14). #}
                 <details class="altes-rebuig">
-                  <summary class="boto boto-petit">{% if member.status == "active" %}{% translate "Marca impagat…" %}{% else %}{% translate "Desmarca impagat…" %}{% endif %}<span class="visualment-amagat">: {{ member.person }}</span></summary>
+                  <summary class="boto boto-petit">{% if member.status == "active" %}{% translate "Marca impagat" %}{% else %}{% translate "Desmarca impagat" %}{% endif %}<span class="visualment-amagat">: {{ member.person }}</span></summary>
                   <form class="formulari" method="post" action="{% if member.status == 'active' %}{% url 'administration:fee_mark_unpaid' member.pk %}{% else %}{% url 'administration:fee_unmark_unpaid' member.pk %}{% endif %}">
                     {% csrf_token %}
                     <div class="camp">
@@ -111,7 +111,7 @@
                     <span class="text-2">{% translate "És el teu soci: no el pots revisar tu." %}</span>
                   {% else %}
                     <details class="altes-rebuig">
-                      <summary class="boto boto-petit">{% translate "Marca com a revisat…" %}<span class="visualment-amagat">: {{ row.member.person }}</span></summary>
+                      <summary class="boto boto-petit">{% translate "Marca com a revisat" %}<span class="visualment-amagat">: {{ row.member.person }}</span></summary>
                       <form class="formulari" method="post" action="{% url 'administration:fee_payment_reviewed' row.fee.pk %}">
                         {% csrf_token %}
                         <div class="camp">

@@ -75,7 +75,7 @@ def test_member_signs_the_mandate(page, live_server, transactional_db, settings,
 
 
 def test_member_revokes_the_mandate(page, live_server, transactional_db, settings, review):
-    """T-M05a-10 (P-M05a-C): «Revoca el mandat…», confirmació amb la contrasenya i el mandat
+    """T-M05a-10 (P-M05a-C): «Revoca el mandat», confirmació amb la contrasenya i el mandat
     revocat; la preferència passa a «pagar cada vegada»."""
     settings.MANDATE_SIGNING_ENABLED = True
     settings.SEPA_CREDITOR_IDENTIFIER = "ES00ZZZ00000000"
@@ -99,7 +99,7 @@ def test_member_revokes_the_mandate(page, live_server, transactional_db, setting
     expect(page.get_by_role("link", name="Canvia l'IBAN")).to_be_visible()
     review("mandat-actiu")
 
-    page.get_by_role("link", name="Revoca el mandat…").click()
+    page.get_by_role("link", name="Revoca el mandat").click()
     expect(page.get_by_role("heading", name="Revoques el mandat?")).to_be_visible()
     expect(page.get_by_text("ES … 0001")).to_be_visible()
     review("mandat-revoca")
@@ -109,5 +109,5 @@ def test_member_revokes_the_mandate(page, live_server, transactional_db, setting
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Sí, revoca'l").click()
     expect(page.get_by_role("status")).to_contain_text("CRIS000427M01 revocat")
-    expect(page.get_by_role("link", name="Revoca el mandat…")).to_have_count(0)
+    expect(page.get_by_role("link", name="Revoca el mandat")).to_have_count(0)
     review("mandat-revocat")

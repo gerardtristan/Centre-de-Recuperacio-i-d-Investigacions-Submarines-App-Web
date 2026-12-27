@@ -155,7 +155,7 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
     page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[activity.pk])}")
     expect(page.get_by_text("Hi ha 1 càrrec de reforç sense pagar.")).to_be_visible()
     review("reforc-sense-pagar")
-    page.get_by_role("link", name=f"Anul·la'l… · càrrec {charge.pk}").click()
+    page.get_by_role("link", name=f"Anul·la'l · càrrec {charge.pk}").click()
     expect(page.get_by_role("heading", name="Revisa un càrrec")).to_be_visible()
     entry = menu_entry(page, "Cursos i sortides")  # ENC-114 (MAN-74): com el marge, d'on s'hi ve
     expect(entry).to_have_attribute("aria-current", "page")

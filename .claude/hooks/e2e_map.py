@@ -92,6 +92,12 @@ MAP = {
         "templates/members/join_requests.html",
         "templates/accounts/invitation.html",
     ),
+    # ENC-136: aprovar o rebutjar una alta des de la seva fitxa; la pestanya, sense el nom
+    "test_alta_fitxa_enc136.py": (
+        "apps/members/views/admin.py",
+        "templates/members/join_request_detail.html",
+        "templates/members/_join_request_resolve.html",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -1100,6 +1106,11 @@ MAP = {
         "templates/website/newsletter_link.html",
     ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
+    "test_peces_llistat.py": (
+        "apps/previews/screens/peces_llistat.py",
+        "templates/previews/peces_llistat.html",
+        "templates/core/_mode_consulta.html",
+    ),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),
     "test_vigencia.py": (
@@ -1539,6 +1550,7 @@ MAP = {
 
 SECONDS = {
     SMOKE: 35,
+    "test_peces_llistat.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,
     "test_accessibilitat_tresoreria.py": 100,

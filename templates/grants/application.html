@@ -238,7 +238,7 @@
                   {% if not row.item.removed_at %}
                     {% if application.status == "justified" %}
                       <details class="altes-rebuig">
-                        <summary class="boto boto-petit">{% translate "Dona-la de baixa…" %}<span class="visualment-amagat"> {{ row.item.expense.description }}</span></summary>
+                        <summary class="boto boto-petit">{% translate "Dona-la de baixa" %}<span class="visualment-amagat"> {{ row.item.expense.description }}</span></summary>
                         <form class="formulari" method="post" novalidate>
                           {% csrf_token %}<input type="hidden" name="action" value="unlink"><input type="hidden" name="enllac" value="{{ row.item.pk }}">
                           {% include "accounts/_camp.html" with field=row.unlink_form.requirement %}

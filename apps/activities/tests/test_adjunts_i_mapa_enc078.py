@@ -94,7 +94,7 @@ def test_only_ac14_with_edit_withdraws_and_only_from_its_outing(manager, make_ad
         with pytest.raises(Http404):
             research_documents.withdraw(document, by=account, reason=REASON)
     board = text(admin_client(make_admin(R.BOARD)).get(results_url(outing)))
-    assert "Permís inventat" in board and "Retira…" not in board
+    assert "Permís inventat" in board and "Retira el document" not in board
     crossed = reverse(
         "administration:activity_environment_attachment_withdraw", args=[other.pk, document.pk]
     )

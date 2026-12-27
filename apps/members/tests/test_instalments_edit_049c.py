@@ -190,7 +190,7 @@ class TestScreen:
             < page.index("termini 2 de 3")
             < page.index("termini 3 de 3")
         )
-        assert page.count("Edita els terminis…") == 1
+        assert page.count("Edita els terminis") == 1
 
     def test_the_secretary_edits_from_the_member_page(self, plan, clerk):
         member, (first, second, third) = plan

@@ -84,7 +84,7 @@ def test_secretary_revokes_a_card_with_reason(
     login_admin(page, live_server.url, secretary.login)
     page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/")
     expect(page.get_by_role("heading", name="Carnet", exact=True)).to_be_visible()
-    page.get_by_text("Revoca el carnet…").click()
+    page.locator("summary", has_text="Revoca el carnet").click()
     review("fitxa-revoca-carnet")
     page.get_by_label("Motiu de la revocació").focus()
     page.keyboard.type("Carnet perdut (prova inventada)")

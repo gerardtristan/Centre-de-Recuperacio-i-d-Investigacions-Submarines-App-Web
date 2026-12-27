@@ -91,7 +91,7 @@
         <thead><tr><th scope="col">{% translate "Càrrec" %}</th>{% if names %}<th scope="col">{% translate "Alumne" %}</th>{% endif %}<th scope="col" class="cel-import">{% translate "Import" %}</th><th scope="col">{% translate "Acció" %}</th></tr></thead>
         <tbody>
           {% for row in unpaid %}
-            <tr><th scope="row" class="cel-nom">{{ row.charge.concept }}</th>{% if names %}<td data-etiqueta="{% translate 'Alumne' %}" class="cel-valor">{{ row.charge.person }}</td>{% endif %}<td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td><td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_refund_decision' 'reforc' row.charge.pk %}">{% translate "Anul·la'l…" %}<span class="visualment-amagat"> · {% blocktranslate with number=row.charge.pk %}càrrec {{ number }}{% endblocktranslate %}</span></a></td></tr>
+            <tr><th scope="row" class="cel-nom">{{ row.charge.concept }}</th>{% if names %}<td data-etiqueta="{% translate 'Alumne' %}" class="cel-valor">{{ row.charge.person }}</td>{% endif %}<td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td><td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_refund_decision' 'reforc' row.charge.pk %}">{% translate "Anul·la'l" %}<span class="visualment-amagat"> · {% blocktranslate with number=row.charge.pk %}càrrec {{ number }}{% endblocktranslate %}</span></a></td></tr>
           {% endfor %}
         </tbody>
       </table>

@@ -31,7 +31,7 @@
         <div class="avis avis-sistema">
           <p><strong>{% blocktranslate with reference=mandate.reference %}Vols revocar el mandat <span class="codi">{{ reference }}</span>?{% endblocktranslate %}</strong></p>
           <p>{% translate "Si no fas res, el mandat continua actiu però no entra a cap remesa: no es fa servir per cobrar la quota." %}</p>
-          <a class="boto" href="{% url 'payments:mandate_revoke' %}">{% translate "Revoca el mandat…" %}</a>
+          <a class="boto" href="{% url 'payments:mandate_revoke' %}">{% translate "Revoca el mandat" %}</a>
         </div>
       {% endif %}
     {% endif %}

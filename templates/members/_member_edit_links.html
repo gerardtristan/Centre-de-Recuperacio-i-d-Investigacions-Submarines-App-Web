@@ -16,12 +16,12 @@
             {% if can_create_leave %}<a class="boto boto-petit boto-text" href="{% url 'administration:member_leave_create' member.pk %}">{% translate "Crea una baixa" %}</a>{% endif %}
           {% endif %}
           {# T-M02-52b (AC29; P-572): mai el propi; el 02 ho torna a comprovar. #}
-          {% if can_certifications %}<a class="boto boto-petit boto-text" href="{% url 'administration:person_certifications' member.person_id %}">{% translate "Titulacions…" %}</a>{% endif %}
-          {% if can_reset_totp %}<a class="boto boto-petit boto-text" href="{% url 'administration:member_totp_reset' member.pk %}">{% translate "Restableix el doble factor del compte…" %}</a>{% endif %}
+          {% if can_certifications %}<a class="boto boto-petit boto-text" href="{% url 'administration:person_certifications' member.person_id %}">{% translate "Titulacions" %}</a>{% endif %}
+          {% if can_reset_totp %}<a class="boto boto-petit boto-text" href="{% url 'administration:member_totp_reset' member.pk %}">{% translate "Restableix el doble factor del compte" %}</a>{% endif %}
           {# T-M01-22c (085, A-1): M11, mai el propi, amb l'interruptor encès. #}
-          {% if can_export_notes %}<a class="boto boto-petit boto-text" href="{% url 'administration:gdpr_notes_export' member.person_id %}">{% translate "Exportació RGPD amb notes…" %}</a>{% endif %}
+          {% if can_export_notes %}<a class="boto boto-petit boto-text" href="{% url 'administration:gdpr_notes_export' member.person_id %}">{% translate "Exportació RGPD amb notes" %}</a>{% endif %}
           {# T-M01-22c (085, A-2): M11b i un menor de 14 anys; el servidor ho torna a comprovar. #}
-          {% if can_register_erasure %}<a class="boto boto-petit boto-text" href="{% url 'administration:gdpr_in_person' member.person_id %}">{% translate "Registra un esborrat demanat en persona…" %}</a>{% endif %}
+          {% if can_register_erasure %}<a class="boto boto-petit boto-text" href="{% url 'administration:gdpr_in_person' member.person_id %}">{% translate "Registra un esborrat demanat en persona" %}</a>{% endif %}
         </div>
       </details>
       <script src="{% static 'js/menu-exporta.js' %}" defer></script>

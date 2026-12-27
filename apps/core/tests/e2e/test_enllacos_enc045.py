@@ -1,7 +1,9 @@
-"""ENC-045: dos camins que faltaven. El responsable de cursos i sortides obre «Titulacions…» des de
+"""ENC-045: dos camins que faltaven. El responsable de cursos i sortides obre «Titulacions» des de
 «Participants» (AC29; només d'un soci, P-572) i la junta obre el marge d'una activitat des de
 l'«Informe per departament» (MG6 en consulta). Pantalles a 1280, 390 i 320 px. Només dades
 inventades."""
+
+import re
 
 import pytest
 from django.urls import reverse
@@ -32,9 +34,10 @@ def test_the_courses_manager_opens_the_certifications_of_a_participant(
 
     page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
     expect(page.get_by_text("Convidada Prova")).to_be_visible()
-    expect(page.get_by_role("link", name="Titulacions…")).to_have_count(1)
+    links = page.get_by_role("link", name=re.compile(r"^Titulacions · "))
+    expect(links).to_have_count(1)
     review("participants-titulacions")
-    page.get_by_role("link", name="Titulacions… · Alumna Prova").click()
+    page.get_by_role("link", name="Titulacions · Alumna Prova").click()
     expect(page.get_by_role("heading", name="Titulacions de Alumna Prova")).to_be_visible()
 
 

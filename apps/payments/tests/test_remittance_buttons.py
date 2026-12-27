@@ -76,7 +76,7 @@ def test_casar_l_abonament_en_dos_passos(client, notified, treasurer):
     detail, _sent, settle = urls(notified)
 
     html = main_of(client.get(detail, {"fee": "2,60"}).content.decode())
-    assert "Casa aquesta línia…" in html and "122,40 €" in html
+    assert "Casa aquesta línia" in html and "122,40 €" in html
 
     html = main_of(client.post(settle, {"line": line.pk, "fee": "2,60"}).content.decode())
     assert "Sí, casa l'abonament" in html

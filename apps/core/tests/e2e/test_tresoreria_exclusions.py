@@ -31,7 +31,7 @@ def test_treasurer_excludes_a_proposed_line_and_undoes_it(
     row = page.get_by_role("row", name="02/11/2026")
     expect(row).to_contain_text("Proposada")
 
-    row.get_by_text("Exclou…").click()
+    row.locator("summary", has_text="Exclou la línia").click()
     row.get_by_label("Motiu de l'exclusió").fill("Ingrés repetit pel banc (prova)")
     review("conciliacio-excloure-proposada")
     row.get_by_role("button", name="Exclou la línia").click()
@@ -40,7 +40,7 @@ def test_treasurer_excludes_a_proposed_line_and_undoes_it(
     expect(row.get_by_role("button", name="Confirma")).to_have_count(0)
     review("conciliacio-exclosa")
 
-    row.get_by_text("Desfés l'exclusió…").click()
+    row.locator("summary", has_text="Desfés l'exclusió").click()
     row.get_by_label("Motiu per desfer l'exclusió").fill("Era l'ingrés bo (prova)")
     review("conciliacio-desfer-exclusio")
     row.get_by_role("button", name="Desfés l'exclusió").click()

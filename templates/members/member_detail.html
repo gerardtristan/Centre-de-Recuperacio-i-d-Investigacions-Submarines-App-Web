@@ -49,7 +49,7 @@
         {# Decisió 081, punt 16 (RN-M01-99): la comprovació és posterior i no condiciona l'exempció. No es desa cap còpia del document. #}
         {% if can_check_birth_date %}
             <details class="altes-rebuig">
-              <summary class="boto boto-petit">{% translate "Marca la data com a comprovada…" %}</summary>
+              <summary class="boto boto-petit">{% translate "Marca la data com a comprovada" %}</summary>
               <form class="formulari" method="post" action="{% url 'administration:member_birth_date_check' member.pk %}">
                 {% csrf_token %}
                 <label class="casella"><input type="checkbox" name="confirmo" value="1" required> <span>{% translate "He comprovat la data de naixement amb el document d'identitat (el d'un menor, mostrat pel seu representant legal). No se n'ha desat cap còpia." %}</span></label>
@@ -69,7 +69,7 @@
         <p>{% blocktranslate with date=card.issued_at|date:"d/m/Y" version=card.version %}Emès el {{ date }} (versió {{ version }}).{% endblocktranslate %}</p>
         {% if can_revoke_card and member.person_id != user.person_id %}
           <details class="altes-rebuig">
-            <summary class="boto boto-petit">{% translate "Revoca el carnet…" %}</summary>
+            <summary class="boto boto-petit">{% translate "Revoca el carnet" %}</summary>
             <form class="formulari" method="post" action="{% url 'administration:member_card_revoke' member.pk %}">
               {% csrf_token %}
               <div class="camp">
@@ -108,12 +108,12 @@
                           <form class="accions" method="post" action="{% url 'administration:payments_resend' %}">{% csrf_token %}<input type="hidden" name="fitxa" value="1"><button class="boto boto-petit" type="submit" name="carrec" value="{{ row.fee.charge_id }}">{% translate "Reenvia l'alternativa" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></button></form>
                         {% endif %}
                         {% if row.open and can_exempt or row.open and row.can_pay or row.open and row.can_split %}
-                          {% if row.can_pay %}<a href="{% url 'administration:treasury_manual_payment' row.fee.charge_id %}">{% translate "Registra un pagament a mà…" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% if can_exempt %} <span aria-hidden="true">·</span>{% endif %}{% endif %}
+                          {% if row.can_pay %}<a href="{% url 'administration:treasury_manual_payment' row.fee.charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% if can_exempt %} <span aria-hidden="true">·</span>{% endif %}{% endif %}
                           {% if can_exempt %}
-                            {% if row.annual %}<a href="{% url 'administration:member_fee_exempt' member.pk row.fee.pk %}">{% translate "Eximeix…" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a> <span aria-hidden="true">·</span>{% endif %}
-                            <a href="{% url 'administration:member_fee_cancel' member.pk row.fee.pk %}">{% translate "Anul·la…" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>
+                            {% if row.annual %}<a href="{% url 'administration:member_fee_exempt' member.pk row.fee.pk %}">{% translate "Eximeix de la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a> <span aria-hidden="true">·</span>{% endif %}
+                            <a href="{% url 'administration:member_fee_cancel' member.pk row.fee.pk %}">{% translate "Anul·la la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>
                           {% endif %}
-                          {% if row.can_split %}{% if can_exempt or row.can_pay %} <span aria-hidden="true">·</span>{% endif %}<a href="{% url 'administration:member_fee_choose_instalments' member.pk row.fee.pk %}">{% translate "Paga en tres terminis…" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% endif %}
+                          {% if row.can_split %}{% if can_exempt or row.can_pay %} <span aria-hidden="true">·</span>{% endif %}<a href="{% url 'administration:member_fee_choose_instalments' member.pk row.fee.pk %}">{% translate "Paga en tres terminis" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% endif %}
                         {% elif not row.resend %}
                           <span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "Cap acció" %}</span>
                         {% endif %}
@@ -124,7 +124,7 @@
               </tbody>
             </table>
             {# T-M01-49c: P23 (P-413); la pantalla diu quins terminis es poden editar. Un sol enllaç per pla, fora de les files (T-F1-01, V25). #}
-            {% if can_edit_instalments %}{% for fee in instalment_plans %}<p><a href="{% url 'administration:member_fee_instalments' member.pk fee.pk %}">{% translate "Edita els terminis…" %}<span class="visualment-amagat"> {% blocktranslate with period=fee.period %}de la quota {{ period }}{% endblocktranslate %}</span></a></p>{% endfor %}{% endif %}
+            {% if can_edit_instalments %}{% for fee in instalment_plans %}<p><a href="{% url 'administration:member_fee_instalments' member.pk fee.pk %}">{% translate "Edita els terminis" %}<span class="visualment-amagat"> {% blocktranslate with period=fee.period %}de la quota {{ period }}{% endblocktranslate %}</span></a></p>{% endfor %}{% endif %}
           {% else %}
             <p>{% translate "Encara no té cap quota." %}</p>
           {% endif %}
@@ -184,7 +184,7 @@
           {# ENC-043 (MAN-52): P5 amb C2; el servidor torna a comprovar el permís, el motiu i el conflicte d'interès. #}
           {% if can_withdraw_images %}
             <details class="altes-rebuig">
-              <summary class="boto boto-petit">{% translate "Retira el consentiment d'imatges…" %}</summary>
+              <summary class="boto boto-petit">{% translate "Retira el consentiment d'imatges" %}</summary>
               <form class="formulari" method="post" action="{% url 'administration:member_images_withdraw' member.pk %}">
                 {% csrf_token %}
                 <p>{% translate "Fes-ho quan t'ho demanin. Per a un menor de 14 anys, ho demana el pare, la mare o el tutor legal; des dels 14 anys, la mateixa persona." %}</p>

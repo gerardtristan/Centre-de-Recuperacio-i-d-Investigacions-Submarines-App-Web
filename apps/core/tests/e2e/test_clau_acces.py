@@ -52,7 +52,7 @@ def test_a_member_adds_a_passkey_and_enters_with_it(page, live_server, transacti
     expect(page.get_by_text("Clau d'accés afegida.")).to_be_visible()
     review("claus-acces-una")
     assert Passkey.objects.get().name == "Mòbil de prova"
-    page.locator("summary", has_text="Canvia el nom…").click()  # T-DX-196: plegat
+    page.locator("summary", has_text="Canvia el nom").click()  # T-DX-196: plegat
     page.get_by_label("Nom nou").fill("Mòbil de la feina")
     review("claus-acces-canvia-nom")
     page.get_by_role("button", name="Desa el nom").click()

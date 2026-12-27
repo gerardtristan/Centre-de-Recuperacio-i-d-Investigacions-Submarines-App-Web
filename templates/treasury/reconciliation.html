@@ -73,19 +73,19 @@
                 {# T4: confirmar, desfer, triar i casar a mà; T8: excloure una línia oberta i desfer-ne l'exclusió (P-190; T-M04-14d, 097). #}
                 {% if row.state.status == "pending" or row.state.status == "proposed" %}
                   {% if can_reconcile %}
-                    {% if row.state.status == "proposed" and row.state.proposed_settlement %}<a class="boto boto-petit" href="{% url 'administration:treasury_confirm_settlement_line' row.line.pk %}" data-panell-enllac>{% translate "Revisa i confirma…" %}</a>
+                    {% if row.state.status == "proposed" and row.state.proposed_settlement %}<a class="boto boto-petit" href="{% url 'administration:treasury_confirm_settlement_line' row.line.pk %}" data-panell-enllac>{% translate "Revisa i confirma" %}</a>
                     {% elif row.state.status == "proposed" %}<form method="post" action="{% url 'administration:treasury_confirm_line' row.line.pk %}">
                       {% csrf_token %}
                       <button class="boto boto-petit" type="submit">{% translate "Confirma" %}</button>
                     </form>
                     {% else %}
-                      {% if row.state.review_reason == "settlement_ambiguous" %}<a class="boto boto-petit" href="{% url 'administration:treasury_confirm_settlement_line' row.line.pk %}" data-panell-enllac>{% translate "Revisa i tria…" %}</a>{% endif %}
-                      {% if row.line.amount_cents > 0 %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_line' row.line.pk %}" data-panell-enllac>{% translate "Casa a mà…" %}</a>{% endif %}
-                      {% if row.line.amount_cents %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_movements' row.line.pk %}" data-panell-enllac>{% translate "Casa amb moviments…" %}</a>{% endif %}
+                      {% if row.state.review_reason == "settlement_ambiguous" %}<a class="boto boto-petit" href="{% url 'administration:treasury_confirm_settlement_line' row.line.pk %}" data-panell-enllac>{% translate "Revisa i tria" %}</a>{% endif %}
+                      {% if row.line.amount_cents > 0 %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_line' row.line.pk %}" data-panell-enllac>{% translate "Casa a mà" %}</a>{% endif %}
+                      {% if row.line.amount_cents %}<a class="boto boto-petit" href="{% url 'administration:treasury_match_movements' row.line.pk %}" data-panell-enllac>{% translate "Casa amb moviments" %}</a>{% endif %}
                     {% endif %}
                   {% endif %}
                   {% if can_exclude %}<details class="altes-rebuig">
-                    <summary class="boto boto-text">{% translate "Exclou…" %}</summary>
+                    <summary class="boto boto-text">{% translate "Exclou la línia" %}</summary>
                     <form class="formulari" method="post" action="{% url 'administration:treasury_exclude_line' row.line.pk %}">
                       {% csrf_token %}
                       <input type="hidden" name="des_de" value="conciliacio">
@@ -99,7 +99,7 @@
                   </details>{% elif row.state.status == "pending" and not row.line.amount_cents %}—{% endif %}
                 {% elif row.state.status == "excluded" %}
                   {% if can_exclude %}<details class="altes-rebuig">
-                    <summary class="boto boto-text">{% translate "Desfés l'exclusió…" %}</summary>
+                    <summary class="boto boto-text">{% translate "Desfés l'exclusió" %}</summary>
                     <form class="formulari" method="post" action="{% url 'administration:treasury_undo_exclusion' row.line.pk %}">
                       {% csrf_token %}
                       <div class="camp">
@@ -114,7 +114,7 @@
                 {% elif row.reconciliation.settlement.source == "remittance" %}—
                 {% elif row.reconciliation %}
                   <details class="altes-rebuig">
-                    <summary class="boto boto-text">{% translate "Desfés…" %}</summary>
+                    <summary class="boto boto-text">{% translate "Desfés la conciliació" %}</summary>
                     <form class="formulari" method="post" action="{% url 'administration:treasury_undo_reconciliation' row.reconciliation.pk %}">
                       {% csrf_token %}
                       <div class="camp">

@@ -44,7 +44,7 @@
           <td class="cel-accions">{% if row.can_withdraw %}
             <div class="accions">
               <details class="altes-rebuig">
-                <summary class="boto boto-petit">{% translate "Retira…" %}<span class="visualment-amagat"> {{ cert }}</span></summary>
+                <summary class="boto boto-petit">{% translate "Retira la titulació" %}<span class="visualment-amagat"> {{ cert }}</span></summary>
                 <form class="formulari" method="post">
                   {% csrf_token %}
                   <input type="hidden" name="accio" value="retira">
