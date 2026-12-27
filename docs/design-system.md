@@ -910,7 +910,7 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Teletipo: la marca de la fila activa llisca | `gest-llisca` (`teletipo.css`) | en moure's amb les fletxes (`--m-rapid`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Comparació** (`/en-construccio/recursos-comparacio/`): a l'esquerra, una captura de l'original (`static/img/moxen/`); a la dreta, el nostre, funcionant; a sota al mòbil i a la tauleta. Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els tres nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ## 7. Temes clar i fosc
