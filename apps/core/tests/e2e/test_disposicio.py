@@ -398,7 +398,7 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     page.goto(f"{base}{reverse('administration:payments_list')}")
     assert_header(page)
     assert page.evaluate(WIDTH_JS) > 1000
-    assert page.evaluate(LIST_BAR_ROWS_JS) <= 2  # els camps i el botó, en una fila que es parteix
+    assert page.evaluate(FILTER_COLUMNS_JS) == 2  # els camps i, al costat, els botons
     shoot_screen(page, folder, "pagaments")
 
     page.get_by_role("link", name="Revisa").first.click()

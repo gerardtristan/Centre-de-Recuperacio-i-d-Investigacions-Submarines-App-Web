@@ -37,7 +37,7 @@ def test_the_treasurer_closes_a_notification_with_a_note(
 
     page.get_by_label("Nota").fill(NOTE)
     page.get_by_role("button", name="Tanca-la").click()
-    expect(page.locator(".avis[role=status]")).to_contain_text("No s'ha mogut cap diner.")
+    expect(page.get_by_role("status")).to_contain_text("No s'ha mogut cap diner.")
     closed = page.locator("#notificacions-tancades")
     expect(closed).to_contain_text(NOTE)
     expect(page.locator("#notificacions-sense-intent")).to_have_count(0)

@@ -1,8 +1,7 @@
 """Llistat de pagaments i «a revisar» del tresorer (T-M05b-16; C de M05b-3; B6 de M05b-4).
 
 - Permís B6 (`payments.view`) al servidor; sense, «no trobat». Ruta d'administració, amb TOTP.
-  El llistat només es mira (el POST porta la cerca, ENC-120); tancar un «a revisar» demana B6 amb
-  edició, POST amb CSRF i una nota.
+  El llistat és només GET; tancar un «a revisar» demana B6 amb edició, POST amb CSRF i una nota.
 - «A revisar» té el que avui queda marcat: els intents «a revisar» (import o càrrec que no
   quadren, duplicats i la xarxa de seguretat; CA-M05b-05, 07 i 33), les notificacions del
   proveïdor que no s'han pogut casar amb cap intent i les transferències conciliades sense rebut
@@ -19,22 +18,20 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import OuterRef, Q, Subquery
+from django.core.paginator import Paginator
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.charges import MANUAL_PAYMENT, can_record_manual_payment, euros
-from apps.core.listing import Listing, ListingForm, between, full_name, matches
-from apps.core.models import AuditEntry, Charge, Payment, Person
-from apps.core.money import parse_amount
+from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.expenses.income import OTHER_INCOME
 from apps.members.roster import FEES
-from apps.treasury.references import charge_of_reference
 
 from . import manual_corrections, providers, refunds, resend, reviews
 from .attempts import MAY_BE_CHARGED
@@ -48,45 +45,15 @@ from .models import (
 
 VIEW = "payments.view"  # B6
 NAMES = "members.list"  # P4: qui pot veure el nom del pagador (P-247)
-REFERENCES = "treasury.view"  # T1: qui veu les referències de les transferències
+PER_PAGE = 50
 CLOSED_SHOWN = 50  # shortcut: només els tancaments més recents; si en calen més, paginar-los
 S = PaymentAttempt.Status
 
 
-class AttemptFilterForm(ListingForm):
+class AttemptFilterForm(forms.Form):
     estat = forms.ChoiceField(
         label=_("Estat"), required=False, choices=[("", _("Tots")), *S.choices]
     )
-
-
-ORDERS = {
-    "data": ["created_at"],
-    "concepte": ["charge__concept"],
-    "import": ["amount_cents"],
-}
-
-
-def _found(attempts, data, *, names, references):
-    """Els intents que compleixen els filtres (ENC-120). El text es busca al concepte, a l'import i
-    a l'ordre del proveïdor; a la referència de la transferència, només amb T1, i al nom del
-    pagador, només amb P4: sense, no troba res per aquesta via."""
-    attempts = attempts.filter(between(data, "created_at__date"))
-    if data.get("estat"):
-        attempts = attempts.filter(status=data["estat"])
-    text = data.get("q")
-    if not text:
-        return attempts
-    found = matches(text, "charge__concept", "provider_order_id")
-    try:
-        found |= Q(amount_cents=parse_amount(text))
-    except ValueError:
-        pass  # no és cap import
-    if references and (charge_id := charge_of_reference(text)):
-        found |= Q(charge=charge_id)
-    if names:  # el nom d'una persona anonimitzada no es veu, i tampoc no es busca
-        attempts = attempts.alias(payer=full_name("charge__person__"))
-        found |= Q(charge__person__status=Person.Status.ACTIVE) & matches(text, "payer")
-    return attempts.filter(found)
 
 
 def _row(attempt, names):
@@ -129,7 +96,7 @@ def transfers_without_receipt():
 
 @never_cache
 @permission_required(VIEW)
-@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
+@require_GET
 def payments_view(request):
     names = has_perm(request.user, NAMES)
     # Una decisió («Pagat» o «Fallit») treu l'intent d'«a revisar» a la mateixa transacció: tot
@@ -209,16 +176,12 @@ def payments_view(request):
             and (with_fees or getattr(charge, "annual_fee", None) is None)
         )
 
-    references = has_perm(request.user, REFERENCES, permissions=perms)
-    form = AttemptFilterForm(
-        request,
-        search_label=_("Concepte, import, referència o pagador")
-        if names
-        else _("Concepte, import o referència"),
-        date_label=_("Data"),
+    form = AttemptFilterForm(request.GET or None)
+    status = form.cleaned_data["estat"] if form.is_valid() else ""
+    listed = attempts.filter(status=status) if status else attempts
+    page = Paginator(listed.order_by("-created_at", "-pk"), PER_PAGE).get_page(
+        request.GET.get("pagina")
     )
-    listed = _found(attempts, form.filters, names=names, references=references)
-    found = Listing(request, form, listed, orders=ORDERS, default="-data")
     context = {
         "names": names,
         "review": review,
@@ -233,6 +196,8 @@ def payments_view(request):
         "event_actions": reviews.event_actions_enabled(),  # P-935 (D2): apagat
         "events": [_event_row(e) for e in events],
         "receipts": receipts,
+        "form": form,
+        "page": page,
         "rows": [
             {
                 **_row(a, names),
@@ -240,11 +205,11 @@ def payments_view(request):
                 "refund": can_refund and _paid(a),
                 "revert": revert(a),
             }
-            for a in found.page
+            for a in page
         ],
         "actions": can_close or can_manual or can_refund,
     }
-    return found.render("payments/payments.html", context)
+    return render(request, "payments/payments.html", context)
 
 
 def _paid(attempt) -> bool:

@@ -105,13 +105,6 @@ def transfer_reference(charge: Charge) -> str:
     raise IntegrityError("No s'ha pogut generar una referència de transferència única.")
 
 
-def charge_of_reference(reference: str) -> int | None:
-    """La clau del càrrec d'una referència sencera ja emesa, o `None` (cerca de pagaments, ENC-120).
-    Només llegeix; qui pot buscar-hi ho decideix la vista (T1)."""
-    found = TransferReference.objects.filter(reference__iexact=reference)
-    return found.values_list("charge_id", flat=True).first()
-
-
 def _reference_of(charge: Charge) -> str | None:
     return (
         TransferReference.objects.filter(charge=charge).values_list("reference", flat=True).first()

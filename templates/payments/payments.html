@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n fitxes llistats %}
-{# T-M05b-16: llistat de pagaments i «a revisar» del tresorer. Permís B6 al servidor. La cerca va per POST (ENC-120). «Revisa» (T-M05b-16b; P0-6b) només surt amb B6 amb edició, però el control és al servidor (la ruta de tancament demana el permís); tancar no mou diners. El nom del pagador només arriba al context amb P4 (P-247), i la nota d'un tancament, amb P4 o B6 amb edició; amagar-los aquí no és el control. Cap IBAN ni dada de targeta. #}
+{% load i18n fitxes %}
+{# T-M05b-16: llistat de pagaments i «a revisar» del tresorer. Permís B6 al servidor. El filtre és amb GET. «Revisa» (T-M05b-16b; P0-6b) només surt amb B6 amb edició, però el control és al servidor (la ruta de tancament demana el permís); tancar no mou diners. El nom del pagador només arriba al context amb P4 (P-247), i la nota d'un tancament, amb P4 o B6 amb edició; amagar-los aquí no és el control. Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Pagaments" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -196,21 +196,27 @@
   {% endif %}
 
   <h2>{% translate "Tots els intents de pagament" %}</h2>
-  {% include "core/_llistat_barra.html" %}
-  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} intent{% plural %}{{ total }} intents{% endblocktranslate %}</p>
+  <form class="formulari barra-filtres" method="get" action="{% url 'administration:payments_list' %}" novalidate>
+    <fieldset class="filtres">
+      <legend>{% translate "Filtres" %}</legend>
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    </fieldset>
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Filtra" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Treu els filtres" %}</a>
+    </div>
+  </form>
 
-  <div id="llistat" hx-history="false">
-  <table class="taula taula-ordenable">
-    <caption class="visualment-amagat">{% translate "Tots els intents de pagament" %}</caption>
+  <table class="taula">
+    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} intent, del més recent al més antic{% plural %}{{ total }} intents, del més recent al més antic{% endblocktranslate %}</caption>
     <thead>
       <tr>
-        {% translate "Data" as date_label %}{% translate "Càrrec" as charge_label %}{% translate "Import" as amount_label %}
-        {% ordena "data" date_label %}
-        {% ordena "concepte" charge_label %}
+        <th scope="col">{% translate "Data" %}</th>
+        <th scope="col">{% translate "Càrrec" %}</th>
         {% if names %}<th scope="col">{% translate "Pagador" %}</th>{% endif %}
         <th scope="col">{% translate "Mètode" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
-        {% ordena "import" amount_label "cel-import" %}
+        <th scope="col" class="cel-import">{% translate "Import" %}</th>
         {% if actions %}<th scope="col">{% translate "Acció" %}</th>{% endif %}
       </tr>
     </thead>
@@ -231,6 +237,11 @@
     </tbody>
   </table>
 
-  {% include "core/_llistat_pagines.html" %}
-  </div>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="accions" aria-label="{% translate 'Pàgines dels intents' %}">
+      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
+      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antics" %}</a>{% endif %}
+    </nav>
+  {% endif %}
 {% endblock %}
