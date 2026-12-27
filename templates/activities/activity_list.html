@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M02-06 (primer tall): llistat d'activitats (AC7). Només dades de l'activitat; cap nom d'inscrit ni cap dada personal. El servidor comprova el permís a la vista; sense, «no trobat». #}
+{# T-M02-06 (primer tall): llistat d'activitats (AC7). Només dades de l'activitat; cap nom d'inscrit ni cap dada personal. El servidor comprova el permís a la vista; sense, «no trobat». ENC-125: amb AC7 d'edició, «Duplica» a cada fila obre a la finestra comuna el formulari de la fitxa (sense JavaScript, hi porta); el servei torna a demanar el permís. La fila continua portant a la fitxa (`enllac-fila`, B14): «Duplica» és un `boto` i queda per damunt de la capa de la fila. #}
 {% block title %}{% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -56,7 +56,7 @@
           <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place.name|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Places' %}">{{ activity.max_places }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_activity_status.html" %}</td>
-          <td class="cel-accions">{% if by_reinforcement %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:reinforcement_list' activity.pk %}">{% translate "Classes de reforç" %}{% else %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Fitxa" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></a></td>
+          <td class="cel-accions">{% if by_reinforcement %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:reinforcement_list' activity.pk %}">{% translate "Classes de reforç" %}{% else %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Fitxa" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% if can_duplicate and not by_reinforcement %} <a class="boto boto-petit boto-text" href="{% url 'administration:activity_detail' activity.pk %}?duplica=1#duplica" data-dialeg>{% translate "Duplica" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="7">{% translate "Cap activitat coincideix amb els filtres." %}</td></tr>
