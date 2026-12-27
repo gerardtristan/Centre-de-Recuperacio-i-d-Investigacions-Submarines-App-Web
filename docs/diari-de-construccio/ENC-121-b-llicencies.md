@@ -18,7 +18,12 @@
 
 ## Problemes trobats
 - **L'estat que es veu no és cap camp**: es calcula amb la data d'avui i un ajust. El filtre d'estat calcula primer quines hi entren, amb una sola consulta, i després es fan les pàgines.
-- **Ara la pantalla té dos botons principals**, «Descarrega el fitxer» i «Filtra». El segon és el de la barra comuna. La norma del sistema de disseny en vol un de sol: ho ha de decidir disseny.
+- **La pantalla va tenir dos botons principals**, «Descarrega el fitxer» i «Filtra». La barra comuna ja s'ha corregit ([ENC-120 (c)](ENC-120c.md)) i en torna a haver un de sol. A les captures encara es veu com era abans.
+
+## Després de la revisió (27/12/2026 21:17)
+- **Les llicències tancades es queden al final en tots dos sentits.** En ordenar «Caduca» de més a menys, passaven a dalt.
+- **Una adreça desada d'abans, `?estat=vives`, ja no ensenya cap error** a «Cursos i sortides». La llista ja era la bona.
+- **Més proves:** l'ordre per estat, classe i lloc, i el pas de pàgina, a les activitats, les homologacions i l'historial de baixes.
 
 ## Com se sap que funciona
 - `test_llistat_enc121.py`: l'ordre per defecte, la cerca, les dates, els filtres d'abans, un compte sense C6, la persona anonimitzada, les pàgines i el nombre de consultes.
@@ -35,6 +40,9 @@
   $ pytest -m e2e (4 fitxers)                              23 passed, 1 failed
   # Va esgotar els 5 s d'espera amb l'ordinador molt carregat; repetida quatre vegades, bé.
   $ pytest -m e2e test_llicencies.py                       14 passed
+  # Després de la revisió, commit 8cb7923e
+  $ pytest (llicències, llistats, altes i plantilles)      746 passed
+  $ pytest -m e2e (10 fitxers)                             45 passed
   ```
 
 ## Termes nous
