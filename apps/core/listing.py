@@ -3,7 +3,8 @@ ni majúscules, filtre de dates, ordre i pàgines, tot al servidor.
 
 - Els filtres, l'ordre i la pàgina van a l'adreça i es poden copiar. El text buscat, mai: només
   arriba per POST amb CSRF, i un `?q=` a l'adreça no fa res (un nom no ha de quedar als registres
-  del servidor ni a l'historial; P-895).
+  del servidor ni a l'historial; P-895). Tampoc no en queda cap còpia: `render` hi posa «no-store»
+  i la barra, `hx-history="false"`.
 - Aquí no es decideix cap permís. La vista només hi posa el que el compte pot veure: els camps on
   es busca, el filtre de dates (`date_label`) i les columnes que ordenen (`orders`).
 - La barra, les capçaleres i les pàgines són botons del mateix formulari: sense JavaScript fan el
@@ -16,6 +17,7 @@ from django.core.paginator import Paginator
 from django.db.models import Case, CharField, F, Q, Value, When
 from django.db.models.functions import Concat
 from django.shortcuts import redirect, render
+from django.utils.cache import add_never_cache_headers
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -64,11 +66,16 @@ class ListingForm(forms.Form):
         return self.cleaned_data
 
 
-def matches(text, *fields) -> Q:
-    """El text és dins d'algun dels camps, sense mirar accents ni majúscules."""
-    found = Q()
-    for field in fields:
-        found |= Q(**{f"{field}__unaccent__icontains": text})
+def matches(text, field, *fields) -> Q:
+    """Cada paraula del text és dins d'algun dels camps, en qualsevol ordre i sense mirar accents
+    ni majúscules. S'hi passen tots els camps junts, i només els que el compte pot veure."""
+    words = text.replace(",", " ").split()
+    found = Q() if words else Q(pk__in=[])  # una coma sola no torna totes les files
+    for word in words:
+        found &= Q(
+            *[(f"{name}__unaccent__icontains", word) for name in (field, *fields)],
+            _connector=Q.OR,
+        )
     return found
 
 
@@ -130,6 +137,7 @@ class Listing:
             # Sense JavaScript i sense text, els filtres passen a l'adreça.
             return redirect(self.address + "#llistat-resum")
         response = render(self.request, template, {**context, "listing": self})
+        add_never_cache_headers(response)  # la pàgina porta el text buscat
         if htmx:
             response["HX-Replace-Url"] = self.address
             if "pagina" in self.form.data:  # els botons són a sota: es torna a dalt del llistat
