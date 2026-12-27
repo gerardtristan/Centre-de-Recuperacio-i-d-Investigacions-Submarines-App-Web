@@ -167,18 +167,6 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
-  P-1280:
-    opcions:
-      A: "No: primer es marca com a enviada a la federació i després com a feta. El servidor rebutja saltar-se el pas."
-      B: "Sí: es pot tancar directament, i la línia de passos ensenya «Enviada» sense data."
-      C: "Sí, però en tancar-la la plataforma apunta sola que s'ha enviat aquell mateix dia."
-      D: "Una altra opció: la dius tu."
-    recomanada: A
-    perque: >-
-      És el que diu el pla, i així cada pas té qui i quan. Si el carnet nou arriba sense haver marcat
-      l'enviament, són dos clics en lloc d'un.
-    data: 2026-12-27
-
   P-1290:
     opcions:
       A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb el permís de veure els socis (P4), el número de soci; ni el nom ni les dades de la persona hi surten."

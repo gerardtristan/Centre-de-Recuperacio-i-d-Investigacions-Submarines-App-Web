@@ -16,12 +16,12 @@ from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import filings
-from apps.activities.models import CertificationFiling
+from apps.activities.models import CertificationFiling, DiverCertification
 from apps.activities.views import admin_filings
 from apps.core import business_settings
 from apps.core.models import PermissionMatrixVersion, Role, RolePermission, Setting
 from apps.core.permissions import CATALOG
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
 from .helpers import a_member
 from .test_filings import DAY, levels, padi_cert, secretary  # noqa: F401 (fixture)
@@ -123,15 +123,8 @@ def filing(request, levels, secretary):
 @pytest.mark.parametrize(
     ("status", "action"),
     [
-        (S.FILED, "filed"), (S.DONE, "filed"), (S.REJECTED, "filed"),
+        (S.REQUESTED, "done"), (S.FILED, "filed"), (S.DONE, "filed"), (S.REJECTED, "filed"),
         (S.REJECTED, "done"), (S.DONE, "reject"), (S.REJECTED, "reject"),
-        pytest.param(
-            S.REQUESTED, "done",
-            marks=pytest.mark.xfail(
-                strict=True, raises=AssertionError,
-                reason="P-1280: `mark_done` accepta una de només demanada",
-            ),
-        ),
     ],
 )  # fmt: skip
 def test_criteria_2_and_4_a_route_called_out_of_step_changes_nothing(
@@ -146,6 +139,21 @@ def test_criteria_2_and_4_a_route_called_out_of_step_changes_nothing(
     assert (filing.status, filing.reason) == (status, before)
     assert filing.result_certification is None
     assert filing.filed_at is None and filing.closed_at is None
+
+
+def test_done_before_filing_says_what_to_do_first(client, filing, levels):
+    """RN-M02-51: demanada → enviada → feta. L'error surt a la fitxa; un cop enviada, ja es pot."""
+    url = reverse("administration:filing_done", args=[filing.pk])
+    data = {"target_level": levels[1].pk, "number": "F-9", "issued_on": "2027-03-01"}
+    response = client.post(url, data)
+    assert response.status_code == 200
+    html = main_of(response.content.decode())
+    assert "Hi ha 1 error" in html and "marca-la com a enviada a la federació" in html
+    assert not DiverCertification.objects.filter(source="federation").exists()
+    client.post(reverse("administration:filing_filed", args=[filing.pk]))
+    assert client.post(url, data).status_code == 303
+    filing.refresh_from_db()
+    assert filing.status == S.DONE and filing.result_certification.number == "F-9"
 
 
 def test_the_migrations_can_be_undone_and_done_again():
