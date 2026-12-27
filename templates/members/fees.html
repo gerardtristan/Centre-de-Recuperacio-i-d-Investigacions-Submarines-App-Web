@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n fitxes %}
 {# T-M01-18: quotes i impagats (P10 per veure-ho, P9 per marcar i desmarcar). Amagar els botons no és cap control: el servei torna a comprovar P9 i el conflicte d'interès. L'estat de la quota surt del mateix «vàlid fins al» del carnet (079, RN-M01-86). La quota de renovació i els recordatoris els fa la tasca diària, no aquesta pantalla. Seguretat: P10 al servidor per veure-la; P9 per marcar; conflicte d'interès registrat; data futura rebutjada pel servei. #}
 {% block title %}{% translate "Quotes i impagats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -39,7 +39,7 @@
     <tbody>
       {% for member, fee in page %}
         <tr>
-          <th scope="row" class="cel-nom">{% if can_list %}<a href="{% url 'administration:member_detail' member.pk %}">{{ member.person }}</a>{% else %}{{ member.person }}{% endif %}<br><span class="codi">{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% translate "Sense número" %}{% endif %}</span></th>
+          <th scope="row" class="cel-nom">{% persona member.person %}<br><span class="codi">{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% translate "Sense número" %}{% endif %}</span></th>
           <td data-etiqueta="{% translate 'Tipus' %}">{{ member.type.name }}</td>
           <td data-etiqueta="{% translate 'Quota' %}"><span>{% include "members/_fee_state.html" %}{% if member.pk in candidates %}<br><span class="estat estat-error"><span aria-hidden="true">!</span> {% translate "Candidat a impagat" %}</span>{% endif %}</span>{% for fee in member.manual_fees %}<br><a href="{% url 'administration:treasury_manual_payment' fee.charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> · {{ fee.charge.concept }} ({{ fee.period }})</span></a>{% endfor %}</td>
           <td data-etiqueta="{% translate 'Estat del soci' %}">{% include "members/_member_status.html" %}</td>
@@ -147,7 +147,7 @@
         <tbody>
           {% for member, due in without_address %}
             <tr>
-              <th scope="row" class="cel-nom">{% if can_list %}<a href="{% url 'administration:member_detail' member.pk %}">{{ member.person }}</a>{% else %}{{ member.person }}{% endif %}<br><span class="codi">{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% translate "Sense número" %}{% endif %}</span></th>
+              <th scope="row" class="cel-nom">{% persona member.person %}<br><span class="codi">{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% translate "Sense número" %}{% endif %}</span></th>
               <td data-etiqueta="{% translate 'Renovació' %}"><time datetime="{{ due|date:'Y-m-d' }}">{{ due|date:"d/m/Y" }}</time></td>
             </tr>
           {% endfor %}
