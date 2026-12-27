@@ -13,7 +13,6 @@ període obert amb un motiu per element (RN-M09-26), tancar-lo (MG11), crear el 
 i reobrir el darrer tancat amb motiu (MG12).
 """
 
-from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
@@ -29,6 +28,7 @@ from apps.activities.closing import CLOSABLE
 from apps.activities.models import Activity
 from apps.activities.reinforcement import unpaid_charges
 from apps.core.charges import euros
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.expenses.models import ExpenseCategory
 from apps.invoicing.services import ISSUE
@@ -50,10 +50,9 @@ class PlannedCostForm(forms.Form):
         queryset=ExpenseCategory.objects.filter(active=True),
         empty_label=gettext_lazy("Tria una categoria"),
     )
-    amount = forms.DecimalField(
-        label=gettext_lazy("Import previst (€)"), min_value=Decimal("0"), max_digits=11,
-        decimal_places=2, localize=True,
-    )  # fmt: skip
+    amount = EuroDecimalField(
+        label=gettext_lazy("Import previst"), min_cents=0, max_cents=99_999_999_999
+    )
 
 
 def _lines(margin) -> dict:

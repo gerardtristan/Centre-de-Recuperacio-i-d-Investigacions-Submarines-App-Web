@@ -99,7 +99,7 @@ def _label(activity, closed=False) -> str:
 def _amounts_form(activities, closed, data=None, initial=None):
     form = forms.Form(data, initial=initial)
     for activity in activities:
-        form.fields[f"import-{activity.pk}"] = _euros(f"{_label(activity, activity in closed)}, €")
+        form.fields[f"import-{activity.pk}"] = _euros(_label(activity, activity in closed))
     if closed:
         form.fields["confirmo"] = forms.BooleanField(
             label=_("Ho he comprovat: un cop desat, aquest repartiment ja no es pot canviar"),
