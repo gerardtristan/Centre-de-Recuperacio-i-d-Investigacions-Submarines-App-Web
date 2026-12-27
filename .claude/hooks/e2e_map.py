@@ -111,6 +111,17 @@ MAP = {
         "apps/members/templatetags/fitxes.py",
         "templates/licences/list.html",
     ),
+    # ENC-120: el servei comú de llistats (socis i pagaments)
+    "test_llistats_enc120.py": (
+        "apps/core/listing.py",
+        "apps/members/roster.py",
+        "apps/payments/payment_admin_views.py",
+        "templates/core/_llistat_*.html",
+        "templates/members/member_list.html",
+        "templates/payments/payments.html",
+        "static/js/llistat.js",
+        "static/js/menu-exporta.js",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -925,6 +936,13 @@ MAP = {
         "templates/payments/payments.html",
         "templates/payments/review_close.html",
     ),
+    # ENC-131: la fitxa d'un pagament.
+    "test_fitxa_pagament_enc131.py": (
+        "apps/payments/payment_detail_views.py",
+        "templates/payments/_attempt_status.html",
+        "templates/payments/payment_detail.html",
+        "templates/payments/payments.html",
+    ),
     "test_mandats.py": (
         "apps/payments/admin_views.py",
         "templates/payments/mandates.html",
@@ -1595,6 +1613,7 @@ MAP = {
 SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
+    "test_llistats_enc120.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,

@@ -45,5 +45,5 @@ def test_without_p4_it_is_zero(make_admin, members, role):  # noqa: F811
 def test_it_matches_the_rows_of_the_filtered_list(make_admin, members, role):  # noqa: F811
     account = make_admin(role)
     url = reverse("administration:members_list") + f"?estat={UNPAID}"
-    page = admin_client(account).get(url).context["page"]
+    page = admin_client(account).get(url).context["listing"].page
     assert page.paginator.count == roster.unpaid_count(account) == 2

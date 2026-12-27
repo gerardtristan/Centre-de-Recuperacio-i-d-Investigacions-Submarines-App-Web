@@ -6,6 +6,7 @@ from django.urls import path
 from . import (
     admin_views,
     payment_admin_views,
+    payment_detail_views,
     refund_views,
     remittance_views,
     resend_views,
@@ -14,6 +15,9 @@ from . import (
 
 urlpatterns = [
     path("pagaments/", payment_admin_views.payments_view, name="payments_list"),  # T-M05b-16
+    path(
+        "pagaments/<int:attempt_id>/", payment_detail_views.payment_view, name="payments_detail"
+    ),  # ENC-131: la fitxa d'un intent
     path(
         "pagaments/revisar/<int:attempt_id>/tanca/",
         payment_admin_views.review_close_view,

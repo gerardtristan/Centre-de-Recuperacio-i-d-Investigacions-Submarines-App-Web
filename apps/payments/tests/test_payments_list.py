@@ -65,7 +65,7 @@ def test_without_an_admin_session_it_asks_for_the_admin_login(client, personal_a
 
 
 def test_read_only(make_admin):  # noqa: F811
-    assert client_for(make_admin(R.TREASURER)).post(URL).status_code == 405
+    assert client_for(make_admin(R.TREASURER)).put(URL).status_code == 405  # el POST, la cerca
     assert client_for(make_admin(R.SECRETARY)).post(URL).status_code == 404
 
 
@@ -114,7 +114,7 @@ def test_all_attempts_with_a_status_filter(make_admin, person, to_review):  # no
     client = client_for(make_admin(R.TREASURER))
     assert "2 intents" in html(client)
     filtered = html(client, estat=S.IN_PROGRESS)
-    assert "1 intent, del més recent" in filtered and "Una altra quota (prova)" in filtered
+    assert "1 intent<" in filtered and "Una altra quota (prova)" in filtered
     assert "Cap intent de pagament amb aquests filtres." in html(client, estat=S.PAID)
 
 
