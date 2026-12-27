@@ -234,6 +234,8 @@ def test_the_editor_offers_both_blocks_validates_the_link_and_the_preview_switch
     # La vista prèvia pinta els dos blocs i el commutador només en canvia l'amplada.
     preview = page.frame_locator("[data-vista-previa]")
     expect(preview.locator("figure.bloc-carousel")).to_be_visible()
+    # El bloc desat porta un guió: la vista prèvia es torna a carregar i el carrusel hi funciona.
+    expect(preview.locator("[data-carrusel-controls]")).to_be_visible()
     expect(preview.locator("a.bloc-mapa-enllac")).to_be_visible()
     expect(preview.locator("iframe")).to_have_count(0)
     view = page.locator("[data-probador-vista]")

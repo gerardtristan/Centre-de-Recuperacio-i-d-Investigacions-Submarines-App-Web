@@ -69,6 +69,8 @@ def pages_view(request):
 
 
 CLIPBOARD = "website.editor.clipboard"  # el bloc copiat (ENC-158), a la sessió
+# L'últim «desa el bloc» de la sessió (ENC-158): [pàgina, `base`, empremta desada, revisió].
+SAVED = "website.editor.saved"
 
 
 def preview_parts(page, previous: list, blocks: list) -> list:
@@ -145,11 +147,11 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
     return render(request, f"website/admin/{template}", context, status=status)
 
 
-def _done(request, page, previous: list, selected=None):
+def _done(request, page, previous: list, selected=None, status=200):
     """El final d'una acció: els trossos i els blocs que han canviat o, sense `editor-web.js`,
-    la pàgina de nou."""
+    la pàgina de nou. `status`: 409 si no s'ha fet (editor-web.js no en fa cap més al darrere)."""
     if request.headers.get("X-Editor"):
-        return _editor(request, page, selected=selected, previous=previous)
+        return _editor(request, page, selected=selected, previous=previous, status=status)
     url = reverse("administration:website_page_editor", args=[page.pk])
     return redirect(f"{url}?bloc={selected}" if selected is not None else url)
 
@@ -159,6 +161,13 @@ def _done(request, page, previous: list, selected=None):
 def editor_view(request, pk):
     page = get_object_or_404(Page, pk=pk)
     pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    seen = request.headers.get("X-Editor-Revision", "")
+    if seen.isdigit() and int(seen) != pages.draft_state(page)[1]:
+        # ENC-158: la pantalla que tria és d'abans que algú altre desés, i el número que demana ja
+        # pot ser d'un altre bloc. L'esborrany tal com és, sencer, i cap bloc triat.
+        messages.error(request, _("Una altra persona ha canviat l'esborrany mentrestant: ara el "
+                                  "veus tal com és. Torna a triar el bloc."))  # fmt: skip
+        return _editor(request, page, selected=-1, status=409, previous=[])
     return _editor(request, page)
 
 
@@ -183,8 +192,18 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     prepared = video.with_thumbnail(form.to_block(blocks[index]), request.user, blocks[index])
     extra = {"thumbnail": prepared["thumbnail"]} if prepared.get("thumbnail") else {}
 
+    resent = False
+
     def compute(current):
-        if index >= len(current) or base != editor.fingerprint(current[index]):
+        nonlocal resent
+        if index >= len(current):
+            raise pages.DraftConflict
+        now = editor.fingerprint(current[index])
+        # La resposta de l'últim desat d'aquesta sessió es va perdre i el navegador el torna a
+        # enviar: el bloc encara és el que va desar amb aquesta `base`. Si algú altre l'ha canviat
+        # després, ja no ho és, i és un conflicte com qualsevol altre.
+        resent = base != now and request.session.get(SAVED, [])[:3] == [page.pk, base, now]
+        if base != now and not resent:
             raise pages.DraftConflict
         block = {**form.to_block(current[index]), **extra}
         return editor.apply(current, "update", index, block=block)
@@ -194,7 +213,11 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     except ValidationError as error:  # també `DraftConflict`
         form.add_error(None, error)
         return form, 409 if isinstance(error, pages.DraftConflict) else 400, None
-    return form, 200, draft.revision if before == revision_of(request) else None
+    # Al dia: la pantalla tenia la revisió d'abans o, si reenvia, ningú no ha desat des del seu.
+    seen = request.session[SAVED][3] if resent else revision_of(request)
+    saved = editor.fingerprint(draft.blocks[index])
+    request.session[SAVED] = [page.pk, base, saved, draft.revision]
+    return form, 200, draft.revision if before == seen else None
 
 
 def _target(action: str, index: int) -> int | None:
@@ -213,6 +236,10 @@ def editor_action_view(request, pk):
     # El que té la pantalla, si la seva revisió és la bona (si no, l'acció dona 409).
     previous = editor.editing_blocks(page)
     try:
+        # Sense historial o sense desar res, també: la pantalla és d'abans que algú altre desés.
+        behind = revision_of(request) != pages.draft_state(page)[1]
+        if action in ("undo", "redo", "copy") and behind:
+            raise pages.DraftConflict
         if action in ("undo", "redo"):
             if not editor.step(request, page, action, revision=revision_of(request)):
                 messages.error(request, _("No hi ha res per desfer o refer."))
@@ -232,7 +259,7 @@ def editor_action_view(request, pk):
                 return _editor(request, page, form=form, selected=index, status=status)
             if status == 409:  # el formulari, de nou amb el bloc tal com és ara
                 messages.error(request, " ".join(form.non_field_errors()))
-                return _done(request, page, [], index)
+                return _done(request, page, [], index, status=409)
             if revision is None:  # algú altre havia desat abans: la vista prèvia, sencera
                 previous = []
         else:

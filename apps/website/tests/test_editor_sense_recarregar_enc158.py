@@ -313,3 +313,89 @@ def test_criterion_7_each_reviewer_warning_leads_to_its_block(page, president):
     page.share_title = "t" * (pages.SHARE_TITLE_MAX + 1)
     page.save()
     assert review.located(page, [H1])[-1][1] is None
+
+
+# La revisió independent (27/12/2026): la pantalla d'abans, la resposta perduda i els símbols.
+
+
+def outdated(page, president) -> int:
+    """Una altra persona treu «Un»: la pantalla es queda amb la revisió que torna."""
+    revision = pages.draft_state(page)[1]
+    pages.save_draft(page, [H2, H3], president)
+    return revision
+
+
+def test_choosing_with_an_old_revision_shows_the_draft_as_it_is_and_chooses_nothing(
+    page, president
+):
+    client = admin_client(president)
+    old = outdated(page, president)
+    seen = {**SCRIPT, "X-Editor-Revision": str(old)}
+    response = client.get(url(page) + "?bloc=0", headers=seen)
+    html = response.content.decode()
+    assert response.status_code == 409 and "Una altra persona ha canviat" in html
+    assert "Torna a carregar" not in html  # ja té l'esborrany tal com és
+    # Cap bloc triat: el número 0 ara és «Dos», i «Treu» l'esborraria.
+    assert 'data-triat=""' in html and 'value="remove"' not in html and 'value="Dos"' not in html
+    assert f'data-revision="{old + 1}"' in html
+    assert re.findall(r'data-num="(\d)"(?: data-de="(\d)")?', preview(html)) == [
+        ("0", ""), ("1", "")
+    ]  # fmt: skip
+    # Amb la revisió bona, com sempre.
+    seen["X-Editor-Revision"] = str(old + 1)
+    response = client.get(url(page) + "?bloc=0", headers=seen)
+    assert response.status_code == 200 and "data-previa" not in response.content.decode()
+
+
+@pytest.mark.parametrize("action", ["copy", "undo", "redo"])
+def test_copy_undo_and_redo_with_an_old_revision_are_refused(page, president, action):
+    client = admin_client(president)
+    data = {"revision": str(outdated(page, president)), "action": action, "index": "0"}
+    response = client.post(url(page, "editor_action"), data, headers=SCRIPT)
+    html = response.content.decode()
+    assert response.status_code == 409 and "Una altra persona ha canviat" in html
+    assert "data-de=" not in preview(html)  # la vista prèvia, sencera
+    assert "website.editor.clipboard" not in client.session and draft(page) == [H2, H3]
+
+
+def test_a_save_whose_answer_was_lost_is_accepted_again_but_never_over_another_person(
+    page,
+    president,
+    make_admin,  # noqa: F811
+):
+    client = admin_client(president)
+    start = pages.draft_state(page)[1]
+    data = {"revision": str(start), "action": "update", "index": "0",
+            "base": editor.fingerprint(H1), "level": "2"}  # fmt: skip
+    first = client.post(url(page, "editor_action"), {**data, "text": "Un i"}, headers=SCRIPT)
+    assert first.status_code == 200 and draft(page)[0]["text"] == "Un i"
+    # La resposta no arriba: el navegador ho torna a enviar amb la `base` i la revisió d'abans.
+    again = client.post(url(page, "editor_action"), {**data, "text": "Un i mig"}, headers=SCRIPT)
+    assert again.status_code == 200 and draft(page)[0]["text"] == "Un i mig"
+    assert "data-de=" in preview(again.content.decode())  # només hi havia el seu desat: al dia
+    # També el desat automàtic, tantes vegades com calgui.
+    auto = client.post(url(page, "autosave"), {**data, "text": "Un i tres quarts"})
+    assert auto.status_code == 200 and auto.json()["revision"] == start + 3
+    assert draft(page)[0]["text"] == "Un i tres quarts"
+    # Una altra sessió amb la mateixa `base` no hi passa.
+    other = admin_client(make_admin(R.PRESIDENT))
+    assert other.post(url(page, "autosave"), {**data, "text": "D'un altre"}).status_code == 409
+    # Si entremig algú altre ha desat un altre bloc, es desa, però la pantalla ja no va al dia.
+    pages.save_draft(page, [draft(page)[0], H2], president)
+    assert client.post(url(page, "autosave"), {**data, "text": "Un"}).json()["revision"] is None
+    # I si ha canviat aquest bloc, el 409 de sempre: res trepitjat.
+    theirs = block("heading", text="D'una altra persona")
+    pages.save_draft(page, [theirs, H2], president)
+    for name in ("editor_action", "autosave"):
+        response = client.post(url(page, name), {**data, "text": "Meu"}, headers=SCRIPT)
+        assert response.status_code == 409 and draft(page)[0] == theirs
+
+
+def test_the_short_name_keeps_the_symbols_that_are_not_emojis():
+    name = summary({"kind": "heading", "text": "Aigua a 14 °C ©️ 2026 🐟 ™"})
+    assert name == "Títol · Aigua a 14 °C © 2026"
+
+
+def test_the_save_button_has_a_name_for_the_focus_to_come_back(page, president):
+    html = admin_client(president).get(url(page) + "?bloc=0").content.decode()
+    assert 'id="editor-desa"' in html

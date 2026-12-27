@@ -94,6 +94,12 @@ def groups() -> list:
     return [(label, [k for k in kinds if render.addable(k)]) for label, kinds in GROUPS]
 
 
+def _kept(char: str) -> bool:
+    """Fora els emojis i els seus modificadors; «°» i «©», d'abans dels emojis, es queden."""
+    category = unicodedata.category(char)
+    return category not in _DROPPED or (category[0] == "S" and char < "\u2000")
+
+
 def summary(block: dict, text: str = "") -> str:
     """El nom curt del bloc a la llista (ENC-158): el tipus i el primer text que porti (o `text`),
     sense Markdown ni emojis i de `NAME_MAX` caràcters com a màxim."""
@@ -101,7 +107,7 @@ def summary(block: dict, text: str = "") -> str:
         (block[k] for k in ("title", "text", "label", "question") if block.get(k)), ""
     )
     text = unicodedata.normalize("NFC", _LINK.sub(r"\1", text)).translate(_MARKS)
-    text = " ".join("".join(c for c in text if unicodedata.category(c) not in _DROPPED).split())
+    text = " ".join("".join(c for c in text if _kept(c)).split())
     name = f"{KINDS[block['kind']]} · {text}" if text else str(KINDS[block["kind"]])
     return name if len(name) <= NAME_MAX else name[: NAME_MAX - 1].rstrip() + "…"
 

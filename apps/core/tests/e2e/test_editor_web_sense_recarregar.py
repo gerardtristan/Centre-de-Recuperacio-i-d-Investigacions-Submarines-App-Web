@@ -201,3 +201,150 @@ def test_names_panel_copy_and_paste_the_reviewer_and_a_lost_connection(
     expect(items.nth(1)).to_contain_text("Títol · Escrit sense connexió")
     expect(lost).to_be_hidden()
     assert texts("desti-inventat") == [long, "Escrit sense connexió"]
+
+
+# La revisió independent (27/12/2026): dues persones, escriure mentre es desa i errors del servidor.
+
+
+def slow(page, ms):
+    """La xarxa, `ms` més lenta: el que la prova fa tot seguit passa amb la petició en camí."""
+    session = page.context.new_cdp_session(page)
+    conditions = {"offline": False, "latency": ms, "downloadThroughput": -1, "uploadThroughput": -1}
+    session.send("Network.emulateNetworkConditions", conditions)
+
+
+def headings(*names):
+    return [{"kind": "heading", "text": name, "level": 2} for name in names]
+
+
+def test_what_another_person_changed_is_shown_before_acting_on_it(
+    page, live_server, transactional_db, page_checks
+):
+    from apps.website.models import PageVersion
+
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="dues-persones", title="Inventada")[0]
+    pages.save_draft(web, headings("Un", "Dos", "Tres"), president)
+    login_admin(page, live_server.url, president.login)
+    path = reverse("administration:website_page_editor", args=[web.pk])
+    action = reverse("administration:website_page_editor_action", args=[web.pk])
+    page.goto(f"{live_server.url}{path}")
+    page.wait_for_load_state()
+    preview = page.frame_locator("[data-vista-previa]")
+    items = page.locator("[data-editor-blocs] li")
+    bar = page.get_by_role("form", name="Accions del bloc triat")
+    changed = page.get_by_text("Una altra persona ha canviat")
+    expect(preview.locator("[data-bloc]")).to_have_count(3)
+
+    # Una altra persona treu «Un». Aquí es clica «Un» a la vista prèvia, que encara el mostra: el
+    # número 0 ja és «Dos». L'editor ho diu, pinta l'esborrany tal com és i no tria cap bloc.
+    pages.save_draft(web, headings("Dos", "Tres"), president)
+    page_checks.expect(409, path)
+    page.evaluate(MARK)
+    preview.locator('[data-bloc="0"]').click()
+    expect(changed).to_be_visible()
+    expect(items).to_have_count(2)
+    expect(preview.locator("[data-bloc]")).to_have_count(2)
+    expect(preview.get_by_role("heading", name="Un", exact=True)).to_have_count(0)
+    expect(bar).to_be_hidden()  # sense «Treu»: no s'esborra «Dos» per error
+    assert page.evaluate(STATE)[:2] == [1, 1] and texts("dues-persones") == ["Dos", "Tres"]
+
+    # «Publica», clicat amb una acció en camí, no surt si l'acció acaba en 409: publicaria el que
+    # ha desat l'altra persona sense haver-ho vist.
+    page.locator("[data-editor-blocs] a", has_text="Dos").click()
+    expect(bar).to_contain_text("Títol · Dos")
+    pages.save_draft(web, headings("Tres", "Dos"), president)
+    page_checks.expect(409, action)
+    slow(page, 1500)
+    bar.get_by_role("button", name="Avall").click()
+    page.get_by_role("button", name="Publica l'esborrany").click()
+    expect(changed).to_be_visible()
+    expect(items.first).to_contain_text("Títol · Tres")
+    slow(page, 0)
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate(STATE)[0] == 1 and not PageVersion.objects.filter(page=web).exists()
+
+
+def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
+    page, live_server, transactional_db, page_checks
+):
+    from apps.core.models import Setting
+
+    Setting.objects.filter(key="website.autosave_seconds").update(initial_value=3)
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="mentre-es-desa", title="Inventada")[0]
+    pages.save_draft(web, headings("Un", "Dos"), president)
+    login_admin(page, live_server.url, president.login)
+    action = reverse("administration:website_page_editor_action", args=[web.pk])
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    page.wait_for_load_state()
+    items = page.locator("[data-editor-blocs] li")
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    anchor = page.get_by_label("Àncora (opcional)")
+    save = page.get_by_role("button", name="Desa el bloc")
+    saved = page.get_by_text("Esborrany desat.")
+    page.locator("[data-editor-blocs] a", has_text="Un").click()
+    expect(text).to_have_value("Un")
+    page.evaluate(MARK)
+
+    # El focus: després de desar es queda al botó i, amb un error, va al resum, que porta al camp.
+    text.fill("Primer")
+    save.click()
+    expect(saved).to_be_visible()
+    expect(save).to_be_focused()
+    anchor.fill("Amb Majúscules")
+    page_checks.expect(400, action)
+    save.click()
+    expect(page.locator("[data-errata]")).to_be_focused()
+    page.locator("[data-errata] a").click()
+    expect(anchor).to_be_focused()
+    anchor.fill("")
+
+    # Ctrl+C i Ctrl+V dins d'un camp són del navegador, i amb Maj no són les de l'editor.
+    for key in ("c", "v"):
+        text.dispatch_event("keydown", {"key": key, "ctrlKey": True, "bubbles": True})
+    outside = {"key": "C", "ctrlKey": True, "shiftKey": True, "bubbles": True}
+    page.locator("h1").dispatch_event("keydown", outside)
+
+    # El que s'escriu mentre «Desa el bloc» és en camí es queda al camp i es desa després.
+    slow(page, 1500)
+    text.fill("Segon")
+    save.click()
+    text.press("End")
+    text.press_sequentially(" i més")
+    expect(saved).to_be_visible()
+    expect(text).to_have_value("Segon i més")
+    assert texts("mentre-es-desa")[0] == "Segon"
+    slow(page, 0)
+    save.click()
+    expect(items.first).to_contain_text("Títol · Segon i més")  # sense 409: l'empremta nova hi era
+    assert texts("mentre-es-desa")[0] == "Segon i més"
+    expect(page.get_by_text("Bloc copiat.")).to_have_count(0)  # les dreceres de dins del camp
+    expect(page.get_by_role("button", name="Enganxa el bloc copiat")).to_have_count(0)
+
+    # Un error del servidor (o la sessió caducada) no recarrega la pàgina: el text es queda.
+    page.route(f"**{action}", lambda route: route.fulfill(status=500, body="error"))
+    page_checks.expect(500, action)
+    text.fill("Tercer")
+    save.click()
+    expect(page.get_by_text("No s'ha pogut desar.")).to_be_visible()
+    expect(text).to_have_value("Tercer")
+    assert page.evaluate(STATE)[0] == 1 and texts("mentre-es-desa")[0] == "Segon i més"
+    page.unroute(f"**{action}")
+
+    # La resposta es perd després que el servidor hagi desat: el reenviament no és cap conflicte.
+    def answer_lost(route):
+        route.fetch()
+        route.abort()
+
+    page.route(f"**{action}", answer_lost, times=1)
+    page_checks.ignore("ERR_FAILED")
+    text.fill("Quart")
+    save.click()
+    expect(page.get_by_text("S'ha perdut la connexió.")).to_be_visible()
+    expect(saved).to_be_visible(timeout=15000)
+    expect(page.get_by_text("S'ha perdut la connexió.")).to_be_hidden()
+    assert texts("mentre-es-desa")[0] == "Quart" and page.evaluate(STATE)[0] == 1
+    text.fill("Cinquè")
+    save.click()
+    expect(items.first).to_contain_text("Títol · Cinquè")  # el bloc es continua podent desar

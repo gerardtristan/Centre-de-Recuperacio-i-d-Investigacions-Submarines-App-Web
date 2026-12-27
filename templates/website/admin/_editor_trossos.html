@@ -66,7 +66,7 @@
             </div>
           {% endfor %}
         </div>
-        <div class="accions"><button class="boto" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
+        <div class="accions"><button class="boto" type="submit" id="editor-desa">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
       </form>
       {% if not shared_selected and can_share %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
         {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="make_shared"><input type="hidden" name="index" value="{{ selected }}">

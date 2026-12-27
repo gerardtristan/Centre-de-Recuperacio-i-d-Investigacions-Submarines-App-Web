@@ -25,7 +25,8 @@
     var key = (event.ctrlKey || event.metaKey) && event.key.toLowerCase();
     var id = { z: event.shiftKey ? "editor-refes" : "editor-desfes", c: "editor-copia", v: "editor-enganxa" }[key];
     if (!id || event.target.closest("input, textarea, select")) return; // dins d'un camp, el del navegador
-    if (key !== "z" && String((event.view || window).getSelection())) return; // amb text triat, el text
+    // Amb Maj o amb text triat, les del navegador.
+    if (key !== "z" && (event.shiftKey || String((event.view || window).getSelection()))) return;
     var button = document.getElementById(id);
     if (button && !button.disabled && !button.closest("[hidden]")) {
       event.preventDefault();
@@ -49,6 +50,8 @@
   var waiting = null; // l'acció que s'enviarà quan torni la connexió
   var busy = false; // una tria o una acció en curs: la següent espera el resultat
   var later = null; // un formulari dels altres, enviat amb una acció en curs
+  // Límit tècnic: una petició penjada 30 s compta com a connexió perduda, i es torna a provar.
+  function limit() { return AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined; }
   document.addEventListener("input", function (event) {
     if (event.target.closest("[data-desat-auto]")) dirty = true;
   });
@@ -84,7 +87,7 @@
     if (!saving) data.append("csrfmiddlewaretoken", page.getAttribute("data-csrf"));
     dirty = false;
     pending = fetch(page.getAttribute("data-desa"), {
-      method: "POST", body: data, credentials: "same-origin",
+      method: "POST", body: data, credentials: "same-origin", signal: limit(),
     })
       .catch(function () { throw OFFLINE; })
       .then(function (response) {
@@ -135,6 +138,8 @@
     var parts = answer.querySelector("template[data-previa]");
     var root = preview && preview.contentDocument && preview.contentDocument.querySelector("[data-blocs]");
     if (parts && root) {
+      // Un bloc amb guió (carrusel, vídeo) només arrenca quan la vista prèvia es carrega.
+      if (parts.content.querySelector("script")) { preview.contentWindow.location.reload(); return; }
       var old = {};
       var kept = [];
       root.querySelectorAll(":scope > [data-bloc]").forEach(function (node) {
@@ -155,18 +160,28 @@
   }
 
   // La resposta del servidor: cada tros substitueix el contingut del seu, sense moure la posició
-  // ni perdre el focus.
-  function show(html) {
+  // ni perdre el focus. `ok`: l'acció s'ha fet (i ho torna); `own`: era «Desa el bloc».
+  function show(html, ok, own) {
     var answer = new DOMParser().parseFromString(html, "text/html").querySelector("[data-editor-resposta]");
-    if (!answer) { location.reload(); return; } // la sessió ha caducat o la pàgina ja no hi és
-    var active = document.activeElement.closest("[data-tros] a, [data-tros] button");
+    if (!answer) throw new Error(); // la sessió ha caducat, un error del servidor o la pàgina no hi és
+    var active = document.activeElement.closest("[data-tros] :is(a, button, input, textarea, select)");
+    var caret = active && active.selectionStart;
     // La pestanya oberta del panell es conserva si el bloc triat és el mateix.
     var open = document.querySelector("[data-pestanyes] [aria-selected=true]");
     var kept = open && new URLSearchParams(location.search).get("bloc") === answer.getAttribute("data-triat") && open.id;
     var again = active && '[data-tros="' + active.closest("[data-tros]").getAttribute("data-tros") + '"] ' +
-      (active.value ? '[value="' + active.value + '"]' : '[href="' + active.getAttribute("href") + '"]');
+      (active.id ? '[id="' + active.id + '"]' : active.value ? '[value="' + active.value + '"]' :
+        '[href="' + active.getAttribute("href") + '"]') + ":not(:disabled)";
+    // El que s'ha escrit mentre «Desa el bloc» era en camí es queda al panell, i `dirty`, perquè
+    // es desi després: del panell nou només se'n pren l'empremta del que s'ha desat. Només amb un
+    // desat bo: amb un 409, l'empremta seria la del canvi d'una altra persona, que es trepitjaria.
+    var typed = own && ok && dirty;
     answer.querySelectorAll("[data-tros]").forEach(function (piece) {
       var old = document.querySelector('[data-tros="' + piece.getAttribute("data-tros") + '"]');
+      if (typed && old.contains(editorForm)) {
+        editorForm.querySelector("[name=base]").value = piece.querySelector("[name=base]").value;
+        return;
+      }
       old.hidden = piece.hidden;
       old.replaceChildren.apply(old, piece.childNodes);
     });
@@ -187,17 +202,29 @@
     var theme = document.querySelector("[data-tema]");
     params.set("tema", theme.getAttribute("data-tema"));
     theme.href = "?" + params;
-    document.querySelectorAll("[data-selector-fotos], [data-pestanyes]").forEach(tabs);
-    if (kept && document.getElementById(kept)) document.getElementById(kept).click();
-    var target = active && (document.querySelector(again) ||
-      document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a"));
-    if (target) target.focus({ preventScroll: true });
+    if (!typed) document.querySelectorAll("[data-selector-fotos], [data-pestanyes]").forEach(tabs);
+    if (!typed && kept && document.getElementById(kept)) document.getElementById(kept).click();
+    // El focus: amb errors al formulari, al resum (com errata.js en carregar una pàgina); si no,
+    // on era (el botó, l'enllaç o el camp, amb el cursor al mateix lloc) o al bloc triat.
+    var errata = !ok && document.querySelector('[data-tros="panell"] [data-errata]');
+    var target = errata || (active && (document.querySelector(again) ||
+      document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a")));
+    if (target) target.focus({ preventScroll: !errata });
+    if (target && target !== active && target.setSelectionRange && typeof caret === "number") {
+      target.setSelectionRange(caret, caret);
+    }
+    return ok;
   }
-  function ask(url, options) {
+  function ask(url, options, own) {
     options.credentials = "same-origin";
-    options.headers = { "X-Editor": "1" };
-    return fetch(url, options).then(function (response) { return response.text(); })
-      .catch(function () { throw OFFLINE; }).then(show);
+    // La revisió que té la pantalla: si en triar un bloc ja no és la de l'esborrany, el servidor
+    // no en tria cap i torna l'esborrany tal com és (409).
+    options.headers = { "X-Editor": "1", "X-Editor-Revision": document.querySelector("[name=revision]").value };
+    options.signal = limit();
+    return fetch(url, options)
+      .then(function (response) { return response.text().then(function (html) { return [html, response.ok]; }); })
+      .catch(function () { throw OFFLINE; })
+      .then(function (got) { return show(got[0], got[1], own); });
   }
 
   // Una tria o una acció: una sola alhora i, abans, es desa el que s'estava escrivint, perquè el
@@ -215,8 +242,18 @@
         if (own) dirty = false;
         return (own || ok) && job();
       })
-      .then(function () { lost.hidden = true; }, function (error) {
-        if (error !== OFFLINE) { location.reload(); return; } // inesperat: el que digui el servidor
+      // Si l'acció no s'ha fet (un 409, un error), el formulari que esperava («Publica») no surt:
+      // enviaria el que ha desat una altra persona sense haver-ho vist.
+      .then(function (done) { lost.hidden = true; if (!done) later = null; }, function (error) {
+        if (error !== OFFLINE) {
+          // Inesperat (la sessió ha caducat, un error del servidor): el que digui el servidor.
+          // Amb «Desa el bloc» no: el text es queda a la pantalla, amb l'error, i s'hi tornarà.
+          later = null;
+          if (!own) { location.reload(); return; }
+          dirty = true;
+          if (status) status.textContent = status.getAttribute("data-error");
+          return;
+        }
         lost.hidden = false;
         dirty = dirty || own;
         waiting = function () { busy = false; act(job, own); };
@@ -234,11 +271,12 @@
     act(function () {
       var params = new URLSearchParams(location.search);
       params.set("bloc", index);
-      return ask(location.pathname + "?" + params, {}).then(function () {
+      return ask(location.pathname + "?" + params, {}).then(function (done) {
         var link = document.querySelector("[data-editor-blocs] [aria-current] a");
         var node = preview && preview.contentDocument && preview.contentDocument.querySelector("[data-triat]");
         if (reach && link) link.focus();
         if (reach && node) node.scrollIntoView({ block: "center" });
+        return done;
       });
     });
   }
@@ -272,7 +310,7 @@
       var data = new FormData(sent); // ara, amb la revisió que hagi deixat el desat automàtic
       if (button && button.name) data.append(button.name, button.value);
       // `sent.action` seria el camp «action», no l'adreça.
-      return ask(sent.getAttribute("action"), { method: "POST", body: data });
+      return ask(sent.getAttribute("action"), { method: "POST", body: data }, sent.matches("[data-desat-auto]"));
     }, sent.matches("[data-desat-auto]"));
   });
   document.addEventListener("click", function (event) {
@@ -281,6 +319,17 @@
     if (!link || event.ctrlKey || event.metaKey) return; // amb Ctrl, en una altra pestanya
     event.preventDefault();
     select(to || link.closest("[data-index]").getAttribute("data-index"), to);
+  });
+  // Els enllaços del resum d'errors que arriba sense recarregar (errata.js només els lliga en
+  // carregar la pàgina): al camp, amb la seva pestanya oberta.
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest('[data-tros] [data-errata] a[href^="#"]');
+    var field = link && document.getElementById(link.getAttribute("href").slice(1));
+    var panel = field && field.closest("[role=tabpanel][hidden]");
+    if (!field) return;
+    event.preventDefault();
+    if (panel) document.getElementById(panel.getAttribute("aria-labelledby")).click();
+    field.focus();
   });
   // Clic a un bloc de la vista prèvia (previa-web.js): el tria, després de desar el que hi hagi
   // pendent.
