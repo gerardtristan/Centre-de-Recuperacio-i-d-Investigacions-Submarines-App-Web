@@ -379,12 +379,12 @@ class TestConfirm:
             reconciliation.confirm(line, by=treasurer)
 
     def test_rn_t16_only_the_treasurer_has_t4(self, treasurer, make_admin, make_person, charge):  # noqa: F811
-        """M04-4, T4: només el tresorer (l'administrador, [A validar], comença sense: P-112).
-        La resta, «no trobat»; el sistema tampoc no concilia mai sol."""
+        """M04-4, T4: el tresorer i, des de la decisió 134, l'administrador (RN-RP-23; abans,
+        P-112). La resta, «no trobat»; el sistema tampoc no concilia mai sol."""
         quota = charge()
         (line,) = lines(treasurer, (9000, f"TRANSF {ref(quota)}"))
         member = Account.objects.create_personal(make_person(), "soci@example.org", PASSWORD)
-        for who in (make_admin("administrator"), make_admin("secretary"), member, SYSTEM):
+        for who in (make_admin("secretary"), member, SYSTEM):
             with pytest.raises(Http404):
                 reconciliation.confirm(line, by=who)
         assert not Payment.objects.exists()
@@ -456,10 +456,11 @@ class TestExclude:
         assert not StatementLineState.objects.filter(status=State.EXCLUDED).exists()
 
     def test_t8_only_the_treasurer(self, treasurer, make_admin, make_person):  # noqa: F811
-        """M04-4, T8: només el tresorer (P-190); la resta, «no trobat»; el sistema, tampoc."""
+        """M04-4, T8: el tresorer (P-190) i l'administrador (RN-RP-23); la resta, «no trobat»; el
+        sistema, tampoc."""
         (line,) = lines(treasurer, (-1230, "REBUT LLUM"))
         member = Account.objects.create_personal(make_person(), "soci@example.org", PASSWORD)
-        for who in (make_admin("administrator"), make_admin("secretary"), member, SYSTEM):
+        for who in (make_admin("secretary"), member, SYSTEM):
             with pytest.raises(Http404):
                 reconciliation.exclude(line, reason="Prova", by=who)
         assert not StatementLineState.objects.filter(status=State.EXCLUDED).exists()
@@ -545,7 +546,7 @@ class TestExclude:
         (line,) = lines(treasurer, (-1230, "REBUT LLUM"))
         reconciliation.exclude(line, reason="Prova", by=treasurer)
         member = Account.objects.create_personal(make_person(), "soci@example.org", PASSWORD)
-        for who in (make_admin("administrator"), make_admin("secretary"), member, SYSTEM):
+        for who in (make_admin("secretary"), member, SYSTEM):  # l'administrador té T8 (RN-RP-23)
             with pytest.raises(Http404):
                 reconciliation.undo_exclusion(line, reason="Prova", by=who)
         assert state(line)[0] == State.EXCLUDED

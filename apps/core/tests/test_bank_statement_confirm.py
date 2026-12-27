@@ -207,7 +207,7 @@ class TestUndo:
 
 
 class TestPermissions:
-    @pytest.mark.parametrize("role", [None, "administrator", "secretary", "president"])
+    @pytest.mark.parametrize("role", [None, "board", "secretary", "president"])  # Admin.: RN-RP-23
     def test_without_m9_not_found_and_nothing_read(self, make_admin, treasurer, role):  # noqa: F811
         batch = confirmed(treasurer)
         client = admin_client(make_admin(*([role] if role else [])))
@@ -219,7 +219,7 @@ class TestPermissions:
         assert ImportBatch.objects.get().status == "confirmed"
 
     def test_services_check_m9(self, make_admin, treasurer):  # noqa: F811
-        other = make_admin("administrator")
+        other = make_admin("secretary")  # l'administrador té M9 des de la decisió 134
         token = bs.preview(STATEMENT, by=treasurer)["token"]
         with pytest.raises(PermissionDenied):
             bs.confirm(token, by=other)

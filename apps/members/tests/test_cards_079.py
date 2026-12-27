@@ -310,7 +310,7 @@ class TestCaM01105AdminRevocation:
         with pytest.raises(ValidationError):
             cards.revoke_by_admin(member, by=secretary, reason=reason)
 
-    @pytest.mark.parametrize("role", ["treasurer", "administrator", "president", "board"])
+    @pytest.mark.parametrize("role", ["treasurer", "president", "board"])  # Admin., RN-RP-23
     def test_ca_m01_105_without_p21_is_not_found(self, make_admin, role):  # noqa: F811
         member = paid_member()
         token = cards.issue_card(member, by=SYSTEM)
@@ -346,7 +346,8 @@ class TestCaM01105AdminRevocation:
         page = admin_client(secretary).get(detail).content.decode()
         assert "Revoca el carnet" in page and "versió 1" in page
         assert token not in page and "<svg" not in page.split('id="carnet-titol"')[1][:1500]
-        other = admin_client(make_admin("administrator")).get(detail).content.decode()
+        admin = make_admin("administrator", without=["members.card.revoke"])  # P4 sense P21
+        other = admin_client(admin).get(detail).content.decode()
         assert "Revoca el carnet" not in other
 
     def test_ca_m01_105_after_revocation_the_member_can_request_a_new_card(self, secretary):

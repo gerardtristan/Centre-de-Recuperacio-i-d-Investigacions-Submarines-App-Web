@@ -234,7 +234,7 @@ def test_discarded_the_course_can_be_closed_and_the_person_erased(undone, treasu
     assert erasure.blockers(person) == []
 
 
-@pytest.mark.parametrize("role", [Role.Code.SECRETARY, Role.Code.COURSES_MANAGER, "administrator"])
+@pytest.mark.parametrize("role", [Role.Code.SECRETARY, Role.Code.COURSES_MANAGER, "president"])
 def test_only_the_treasurer_voids_it(undone, make_admin, role):
     account = make_admin(role)
     with pytest.raises(Http404):

@@ -106,7 +106,7 @@ def test_the_one_still_owed_by_who_left_can_be_voided_too(course, extra, treasur
     assert not any("reforç" in reason for reason in blockers)
 
 
-@pytest.mark.parametrize("role", [Role.Code.SECRETARY, Role.Code.COURSES_MANAGER, "administrator"])
+@pytest.mark.parametrize("role", [Role.Code.SECRETARY, Role.Code.COURSES_MANAGER, "president"])
 def test_only_the_treasurer(course, extra, make_admin, role):
     client = client_for(make_admin(role))
     page = client.get(margin_url(course))

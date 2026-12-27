@@ -117,7 +117,7 @@ def test_the_treasurer_edits_from_7_to_60(make_admin, value, ok):  # noqa: F811
         assert business_settings.get(transfer_reminders.DAYS) == 30
 
 
-@pytest.mark.parametrize("role", ["administrator", "secretary", "president"])
+@pytest.mark.parametrize("role", ["secretary", "president"])  # l'administrador, RN-RP-23
 def test_without_the_permission_it_cannot_be_edited(make_admin, role):  # noqa: F811
     with pytest.raises(Http404):
         business_settings.change(transfer_reminders.DAYS, 20, make_admin(role))

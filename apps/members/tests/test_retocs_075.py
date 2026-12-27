@@ -240,7 +240,8 @@ class TestCaM0183:
         entry = AuditEntry.objects.get(action=fees.CANCELLED_FEE)
         assert (entry.actor_account, entry.reason) == (treasurer, REASON)
 
-    def test_ca_m01_83_p7a_is_only_the_secretarys_in_the_initial_matrix(self, make_admin):  # noqa: F811
+    def test_ca_m01_83_p7a_is_the_secretarys_in_the_initial_matrix(self, make_admin):  # noqa: F811
+        """I de l'administrador, des de la decisió 134 (RN-RP-23)."""
         from apps.core.permissions import has_perm
 
         holders = {
@@ -248,7 +249,7 @@ class TestCaM0183:
             for role in ("secretary", "treasurer", "administrator", "president", "board")
             if has_perm(make_admin(role), mr.CANCEL_SUPPLEMENT_PERMISSION, write=True)
         }
-        assert holders == {"secretary"}
+        assert holders == {"secretary", "administrator"}
 
 
 # --- CA-M01-84: «Crea una baixa» exigeix P4 ---------------------------------------------------

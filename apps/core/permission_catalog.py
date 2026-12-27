@@ -85,14 +85,19 @@ _EQUIPMENT_STAFF = (
     R.PRESIDENT,
 )
 
+# RN-RP-23 (decisió 134): l'administrador té, d'inici, tots els permisos no protegits amb l'abast
+# més ampli, tret dels que només admeten «les seves sessions». Un permís editable nou també li
+# neix donat: ho comprova `test_administrator_all_permissions_enc130.py`. On un comentari de més
+# avall diu qui té «Cons.» o qui edita un valor, l'administrador hi té sempre «Sí».
 PERMISSIONS: tuple[Permission, ...] = (
     # --- 00 Base comuna ---------------------------------------------------------------------
     # P-90 (resposta C, 16/11/2026): a producció, les pantalles «En construcció» només les veu
-    # qui té aquest permís, que l'administrador assigna per rol. Comença sense cap rol.
+    # qui té aquest permís, que l'administrador assigna per rol. D'inici, només ell (RN-RP-23).
     _perm(
         "core.under_construction.view",
         "DX1",
         _("Veure les pantalles en construcció (disseny i contingut d'exemple, sense dades reals)"),
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "core.people.manage",
@@ -157,7 +162,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "core.bank_statement.import",
         "M9",
         _("Importar l'extracte bancari i desfer-ho"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -173,7 +178,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "core.gdpr.register_in_person",
         "M11b",
         _("Registrar la sol·licitud d'esborrat feta en persona per un menor de 14 anys"),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(
@@ -200,7 +205,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ00",
         _("Ajustos de la base comuna"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.core.locked_data_retention_years",
@@ -220,10 +225,10 @@ PERMISSIONS: tuple[Permission, ...] = (
         "core.charges.record_manual",
         "M14",
         _("Registrar un cobrament manual (efectiu o presencial), amb motiu"),
-        # P-12 (072, Q-037): qui pot veure i editar la tresoreria. Comença només amb el Tresorer,
-        # com la conciliació (T4), que també dona càrrecs per pagats (P-331).
+        # P-12 (072, Q-037): qui pot veure i editar la tresoreria. D'inici, el Tresorer (P-331) i
+        # l'Administrador (RN-RP-23), com la conciliació (T4), que també dona càrrecs per pagats.
         requires=("treasury.view",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # --- 01 Socis i carnet ------------------------------------------------------------------
@@ -303,7 +308,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         _("Anul·lar el suplement vençut d'un canvi de tipus"),
         # 075 (RN-M01-82): només aquest suplement i només vençut; P8 amb edició també ho pot fer.
         requires=("members.requests.view",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -320,7 +325,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         # RN-M01-72 i RN-M01-94; decisió 085 (J-2): el Tresorer. La pantalla d'anul·lar una quota
         # demana el mateix permís (072, quarta instrucció, punt 4).
         requires=("members.fees.view",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # T-M01-49c (072, tercera instrucció, punt 2): «la secretaria, amb permís propi». Matriu
@@ -330,7 +335,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "P23",
         _("Editar l'import i el venciment dels terminis d'una quota, amb motiu"),
         requires=("members.fees.view",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # R18-12 (P-1108; RN-M01-109; decisió 126): el llistat de només lectura de les persones sense
@@ -347,7 +352,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "members.unpaid.mark",
         "P9",
         _("Marcar i desmarcar impagat"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -406,7 +411,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         _("Revocar el carnet d'un soci, amb motiu"),
         # 079 (A-21, RN-M01-92): acció nova, inicialment només de la secretaria.
         requires=("members.list",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(
@@ -455,8 +460,8 @@ PERMISSIONS: tuple[Permission, ...] = (
         "treasury.reconcile",
         "T4",
         _("Conciliar i desfer una conciliació"),
-        # L'Administrador, [A validar] al M04-4, comença sense (P-112).
-        initial={R.TREASURER: _ALL},
+        # L'Administrador també concilia (decisió 134, resposta 11; abans, P-112).
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -485,7 +490,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "treasury.exclude",
         "T8",
         _("Excloure una línia de l'extracte, amb motiu"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -546,15 +551,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         "payments.returns",
         "B4",
         _("Registrar retornats i decidir el reintent"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
         "payments.refund",
         "B5",
         _("Fer devolucions"),
-        # L'Administrador, [A validar] al M05b-4, comença sense (D-10).
-        initial={R.TREASURER: _ALL},
+        # L'Administrador també en fa (RN-RP-23; abans, D-10).
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -623,7 +628,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "licences.refund",
         "LC7",
         _("Fer la devolució d'una llicència cancel·lada"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -917,7 +922,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ01",
         _("Ajustos de socis"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: SCOPE_READ, R.SECRETARY: SCOPE_READ},
+        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: _ALL, R.SECRETARY: SCOPE_READ},
     ),
     # VC-01: un sol permís per al preu de tots els tipus, també els creats des de l'app
     # (T-M01-52; `members.annual_fee_cents.<codi>`, família registrada pel 01).
@@ -943,14 +948,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ01-3",
         _("Dies dels recordatoris de quota respecte del venciment"),
         requires=("settings.section.members",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.members.type_change_supplement_due_days",
         "AJ01-4",
         _("Dies per pagar el suplement del canvi a ple dret"),
         requires=("settings.section.members",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.members.card_back_text",
@@ -974,7 +979,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ01-8",
         _("Mesos d'antelació de l'avís de renovació"),
         requires=("settings.section.members",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # T-M01-54 (108, D.2): l'interruptor de «Continua amb Google» (autenticació), l'administrador.
     _perm(
@@ -1143,7 +1148,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b",
         _("Ajustos de pagaments"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.payments.bizum_ui_timeout_minutes",
@@ -1172,7 +1177,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-4",
         _("Dies de l'avís previ d'una remesa"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # VC-16 (T-M05b-22c; RN-M05b-09): dies del recordatori d'una transferència que no arriba.
     _perm(
@@ -1180,7 +1185,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-12",
         _("Dies que s'espera una transferència abans del recordatori"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-982 (decisió 117; P0-5 de l'auditoria del disseny): el pagament amb targeta que no es
     # confirma. L'interruptor i els minuts, el Tresorer i l'Administrador (com AJ5b-10).
@@ -1224,7 +1229,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-5",
         _("Màxim d'intents de domiciliació per càrrec"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # VC-11 (T-M05a-22): l'edita el Tresorer (apèndix de valors configurables).
     _perm(
@@ -1232,7 +1237,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-6",
         _("Dies dels recordatoris de la campanya de mandats"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # T-M05b-15a: quants dies després del venciment es cobra una quota amb la targeta guardada.
     _perm(
@@ -1240,7 +1245,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-7",
         _("Dies després del venciment en què es cobra una quota amb la targeta guardada"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-302 B (decisió 131): dies abans del cobrament que surt l'avís previ. `core/0125`.
     _perm(
@@ -1256,14 +1261,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ5b-8",
         _("Codis de retorn que proposen un reintent"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.payments.return_codes_block_mandate",
         "AJ5b-9",
         _("Codis de retorn que bloquegen el mandat"),
         requires=("settings.section.payments",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-123 (095): el Tresorer, com els codis del banc; i l'Administrador (P-386, 115).
     _perm(
@@ -1301,7 +1306,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ06",
         _("Ajustos de llicències"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.SECRETARY: SCOPE_READ, R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.SECRETARY: SCOPE_READ, R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.licences.non_members_enabled",
@@ -1324,21 +1329,21 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ06-2",
         _("Dies dels avisos de venciment de la llicència"),
         requires=("settings.section.licences",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.licences.to_renew_days",
         "AJ06-3",
         _("Dies abans del venciment en què una llicència surt «per renovar»"),
         requires=("settings.section.licences",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.licences.next_year_opens_on",
         "AJ06-4",
         _("Dia en què s'obre la llicència de l'any vinent"),
         requires=("settings.section.licences",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-530 (T-M02-51a): el tipus de la primera llicència d'un alumne nou. Buit per defecte; el
     # trien la secretaria i el tresorer (és diners: el cost de la federació va al previst).
@@ -1347,7 +1352,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ06-5",
         _("Tipus de la primera llicència d'un alumne nou"),
         requires=("settings.section.licences",),
-        initial={R.SECRETARY: _ALL, R.TREASURER: _ALL},
+        initial={R.SECRETARY: _ALL, R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # --- 02 Activitats (cursos i sortides) --------------------------------------------------
@@ -1474,7 +1479,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         # És la part del 02 de B5 (05b): fer o rebutjar una proposta de devolució. La devolució
         # mateixa la fa el 05b, que hi demanarà B5 quan existeixi (T-M05b-25).
         _("Fer la devolució d'una proposta, o rebutjar-la"),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -1551,7 +1556,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AC24",
         _("Fotos de titulacions: veure"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.SECRETARY: _ALL, R.BOARD: SCOPE_READ},
+        initial={R.SECRETARY: _ALL, R.BOARD: SCOPE_READ, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(
@@ -1559,7 +1564,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AC25",
         _("Fotos de titulacions i homologacions: veure i editar"),
         requires=("activities.card_photos.view",),  # RN-RP-03
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(
@@ -1628,7 +1633,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AC32",
         _("Fitxa resumida d'un participant: tipus de soci, titulacions i requisits"),
         allowed_scopes=(SCOPE_ALL, SCOPE_OWN_SESSIONS),
-        initial={R.INSTRUCTOR: SCOPE_OWN_SESSIONS, R.COURSES_MANAGER: _ALL},
+        initial={R.INSTRUCTOR: SCOPE_OWN_SESSIONS, R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
     _perm(
@@ -1776,7 +1781,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={
             R.EQUIPMENT_MANAGER: SCOPE_READ,
             R.TREASURER: SCOPE_READ,
-            R.ADMINISTRATOR: SCOPE_READ,
+            R.ADMINISTRATOR: _ALL,
         },
     ),  # fmt: skip
     _perm(
@@ -1784,14 +1789,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ03-1",
         _("Dies d'antelació de l'avís de revisió del material"),
         requires=("settings.section.equipment",),
-        initial={R.EQUIPMENT_MANAGER: _ALL},
+        initial={R.EQUIPMENT_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.equipment.unreturned_after_days",
         "AJ03-2",
         _("Dies després de l'activitat per a l'avís de material no retornat"),
         requires=("settings.section.equipment",),
-        initial={R.EQUIPMENT_MANAGER: _ALL},
+        initial={R.EQUIPMENT_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # VC-28: el cost d'ús per tipus (`UsageRate`, amb `valid_from`). Diners: el canvi porta data
     # d'entrada en vigor i avisa el tresorer i la junta (RN-AJ-04).
@@ -1800,7 +1805,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ03-3",
         _("Cost d'ús per tipus de material"),
         requires=("settings.section.equipment",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # T-M03-11: l'interruptor del càrrec del lloguer al participant (RN-M03-11 [A validar]). El pla
@@ -1820,7 +1825,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09",
         _("Ajustos de facturació"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.billing.enabled_charge_kinds",
@@ -1831,13 +1836,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_money=True,
     ),
     # Marges i períodes (09; T-M09-26): VC-31 i VC-32, el tresorer («Qui el canvia» del bloc
-    # «Valors configurables» de M09-6); l'administrador, «Cons.», com als altres apartats.
+    # «Valors configurables» de M09-6); l'administrador, «Sí», com als altres apartats.
     _perm(
         "settings.section.margin",
         "AJ09-M",
         _("Ajustos de marges i períodes"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.margin.low_margin_threshold_cents",
@@ -1852,7 +1857,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-M2",
         _("Durada dels períodes nous (mensual o trimestral)"),
         requires=("settings.section.margin",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # Ajuts (09; T-M09-26; RN-M09A-06 i 19): VC-36 i VC-37, el tresorer i l'administrador (P-504).
     _perm(
@@ -1860,7 +1865,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ09-A",
         _("Ajustos dels ajuts"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: SCOPE_READ},
+        initial={R.TREASURER: SCOPE_READ, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.grants.deadline_reminder_days",
@@ -1888,7 +1893,7 @@ PERMISSIONS: tuple[Permission, ...] = (
             R.COURSES_MANAGER: SCOPE_READ,
             R.SECRETARY: SCOPE_READ,  # VC-57 (T-M02-48)
             R.TREASURER: SCOPE_READ,
-            R.ADMINISTRATOR: SCOPE_READ,
+            R.ADMINISTRATOR: _ALL,
             R.PRESIDENT: SCOPE_READ,  # VC-55, com AC6 (T-M02-48)
         },
     ),
@@ -1897,21 +1902,21 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-1",
         _("Hores per pagar una inscripció (per defecte)"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.activities.offer_accept_hours",
         "AJ02-2",
         _("Hores per acceptar una plaça oferta de la llista d'espera"),
         requires=("settings.section.activities",),
-        initial={R.COURSES_MANAGER: _ALL},
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.activities.default_requirements_mode",
         "AJ02-3",
         _("Mode dels requisits per defecte (avís o bloqueig)"),
         requires=("settings.section.activities",),
-        initial={R.COURSES_MANAGER: _ALL},
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # VC-46 (RN-M02-26; T-M02-30): el responsable, per decisió de la junta.
     _perm(
@@ -1919,7 +1924,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-10",
         _("Requisits per fer classe (avís o bloqueig)"),
         requires=("settings.section.activities",),
-        initial={R.COURSES_MANAGER: _ALL},
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # Addenda de la 104 (VC-55 a VC-59): la destinació, qui té AC6; les fotos, l'administrador per
     # decisió de la junta; la conservació, la secretaria; els preus i cobrar-los, el tresorer.
@@ -1951,14 +1956,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-6",
         _("Mesos que es conserva la foto d'una titulació"),
         requires=("settings.section.activities",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.activities.homologation_fee_cents",
         "AJ02-7",
         _("Preu de l'homologació a la federació"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -1966,7 +1971,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-8",
         _("Preu de la tramitació de la titulació d'un curs"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -1974,7 +1979,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-9",
         _("Cobrar les tramitacions a la federació"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -1982,7 +1987,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-11",
         _("Categoria de despesa de la primera llicència inclosa al curs"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     _perm(
@@ -1990,7 +1995,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-12",
         _("Departament de l'ingrés d'una homologació"),
         requires=("settings.section.activities",),
-        initial={R.TREASURER: _ALL},
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
     # VC-23 (RN-M02-19; T-M02-21): la secretaria.
@@ -1999,7 +2004,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ02-23",
         _("Dies abans d'una sessió o sortida que surt el recordatori"),
         requires=("settings.section.activities",),
-        initial={R.SECRETARY: _ALL},
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # P-992 (decisió 117): l'edita qui té «Sí» a tot l'apartat; P-997 A (16/12/2026): i
     # l'administrador, amb la cel·la (`core/0107`).
@@ -2143,7 +2148,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AJ07",
         _("Ajustos de la web pública"),
         allowed_scopes=(SCOPE_ALL, SCOPE_READ),
-        initial=dict.fromkeys(_WP1, SCOPE_READ),
+        initial={**dict.fromkeys(_WP1, SCOPE_READ), R.ADMINISTRATOR: _ALL},
     ),
     _perm(
         "settings.edit.website.home_activities_count",
