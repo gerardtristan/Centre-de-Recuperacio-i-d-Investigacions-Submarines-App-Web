@@ -15,6 +15,7 @@ CSRF, registre de la prova i numeració).
 """
 
 import datetime
+import unicodedata
 from collections import Counter
 
 from django.contrib import messages
@@ -695,6 +696,20 @@ def _join_row(join_request, user, perms, *, birth_date, identity, today):
     }
 
 
+def _plain(text) -> str:
+    """Per ordenar noms: sense accents ni majúscules («Àlex» va amb la A)."""
+    return unicodedata.normalize("NFKD", str(text)).casefold()
+
+
+# ENC-124: les columnes que es poden ordenar (§6.37), en l'ordre de la taula; «data» és l'ordre
+# de sempre (la més antiga primer).
+JOIN_ORDERS = {
+    "persona": (_("Persona"), lambda row: _plain(row["person"])),
+    "tipus": (_("Tipus"), lambda row: _plain(row["request"].requested_type.name)),
+    "data": (_("Sol·licitud"), lambda row: (row["request"].created_at, row["request"].pk)),
+}
+
+
 def _join_flags(request):
     perms = request_permissions(request)
     return perms, {
@@ -721,6 +736,15 @@ def join_requests_view(request):
         )
         for jr in _pending_joins()
     ]
+    order = request.GET.get("ordre")
+    order = order if order in JOIN_ORDERS else "data"
+    descending = request.GET.get("sentit") == "desc"
+    context["rows"].sort(key=JOIN_ORDERS[order][1], reverse=descending)
+    context |= {
+        "order": order,
+        "descending": descending,
+        "columns": [{"code": code, "label": label} for code, (label, _key) in JOIN_ORDERS.items()],
+    }
     return render(request, "members/join_requests.html", context)
 
 
