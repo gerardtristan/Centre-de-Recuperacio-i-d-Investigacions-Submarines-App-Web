@@ -1,4 +1,4 @@
-# Lot C. Persones: socis i usuaris
+# Lot C. Persones: socis i no socis
 
 **Què s'hi guanya:** qui no és soci deixa de ser una fila de només lectura: té fitxa, compte i historial, com un soci.
 **Peticions:** C1 a C4 · **Respostes:** 2 = A, 3 = B i 4 = A (com a excepció) · **Depèn de:** l'ENC-119, l'ENC-120 i l'ENC-122. L'ENC-136 no depèn de res.
@@ -6,7 +6,7 @@
 ## Regles del lot
 
 1. **Tothom qui interactua amb el C.R.I.S. té compte** i les seves dades documentades. És la norma; l'enllaç de pagament sense entrar és l'excepció.
-2. **«Usuari» i «usuaris»** a tota la interfície, mai «no soci». Als preus, «Preu de soci» i «Preu general». Al codi els noms no canvien.
+2. **Qui no és soci es diu «no soci»** ([decisió 136](../../decisions/136-qui-no-es-soci-es-diu-no-soci.md)): «Preu de soci» i «Preu no soci», «Oberta a no socis», «No socis». «Usuari» és qualsevol compte, socis inclosos. Al codi els noms no canvien.
 3. **Dos casos sense compte propi:** un menor de 14 anys (Q-012, RN-M01-87) i qui no té correu. Pel primer, totes les comunicacions van al representant, com ara.
 
 <a id="enc-136"></a>
@@ -22,19 +22,20 @@
 <a id="enc-137"></a>
 ## ENC-137 · «Usuaris» i «Preu general» a tots els textos · DISSENY · S · `risc:baix`
 
-- **Què cal fer:** canviar «no soci», «no socis» i «persones sense fitxa de soci» a plantilles, formularis, textos d'ajuda i correus de sèrie (avui, 11 plantilles i els textos d'`apps/`).
-- **Criteris d'acceptació:** (1) una prova recorre plantilles i textos traduïbles i no troba «no soci»; (2) un correu que algú ja havia editat no es toca; (3) els filtres i les exportacions conserven els codis; (4) les condicions legals publicades no canvien: són versions acceptades.
+**Substituït per la [decisió 136](../../decisions/136-qui-no-es-soci-es-diu-no-soci.md) (27/12/2026):** els textos tornen a dir «no soci».
+
+- **Criteri d'acceptació:** una prova recorre plantilles i textos traduïbles i no troba «Preu general», «Recàrrec general» ni «Oberta a usuaris».
 
 <a id="enc-138"></a>
-## ENC-138 · Llistat i fitxa d'usuari · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals i permisos)
+## ENC-138 · Llistat i fitxa de no soci · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals i permisos)
 
 ![Proposta: el llistat d'usuaris](../../../design/wireframes/millores-2026-12/c2a.png)
 ![Proposta: la fitxa d'un usuari](../../../design/wireframes/millores-2026-12/c2b.png)
 
-- **Què cal fer:** (a) «Usuaris» al grup Persones, amb el patró del lot A: nom, correu, data d'alta (`Person.created_at`), pagaments pendents i el filtre «Sense compte»; (b) la fitxa: resum, dades, compte, activitats i cursos, pagaments i càrrecs, llicències d'un dia, titulacions, consentiments i butlletí, en seccions plegables. «Edita les dades» (M2) i «Fes-lo soci», que obre l'alta presencial ja omplerta amb el flux de sempre.
+- **Què cal fer:** (a) «No socis» al grup Persones, amb el patró del lot A: nom, correu, data d'alta (`Person.created_at`), pagaments pendents i el filtre «Sense compte»; (b) la fitxa: resum, dades, compte, activitats i cursos, pagaments i càrrecs, llicències d'un dia, titulacions, consentiments i butlletí, en seccions plegables. «Edita les dades» (M2) i «Fes-lo soci», que obre l'alta presencial ja omplerta amb el flux de sempre.
 - **On:** `apps/members/views/admin_non_members.py`, `templates/members/non_members.html` i una plantilla de fitxa que reutilitza les peces de la del soci. Cap model nou. L'adreça antiga porta a la nova.
-- **Permisos:** P24 passa a dir «Usuaris: llistat i fitxa» i la **secretaria** el té (avui, tresorer i administrador). **P25 nou** (`members.users.contact`, «Telèfon i adreça dels usuaris»): secretaria i administrador, tot; responsable de cursos, «les seves activitats», i només hi arriba des dels participants. Document, C2; data de naixement, C1.
-- **Regla del pla (RN-M01-109), text nou:** «**Usuaris.** Les persones que no són sòcies (alumnes, assistents, llicències d'un dia, comptes sense fitxa) tenen llistat i fitxa amb P24. El telèfon i l'adreça demanen P25; el document, C2, i la data de naixement, C1. S'editen amb M2, i «Fes-lo soci» fa servir el flux d'alta. No hi surt qui té un compte d'administrador (P-1118). Les dades segueixen el bloqueig i l'anonimització de la P-941 (decisió 134).»
+- **Permisos:** P24 passa a dir «No socis: llistat i fitxa» i la **secretaria** el té (avui, tresorer i administrador). **P25 nou** (`members.users.contact`, «Telèfon i adreça dels no socis»): secretaria i administrador, tot; responsable de cursos, «les seves activitats», i només hi arriba des dels participants. Document, C2; data de naixement, C1.
+- **Regla del pla (RN-M01-109), text nou:** «**No socis.** Les persones que no són sòcies (alumnes, assistents, llicències d'un dia, comptes sense fitxa) tenen llistat i fitxa amb P24. El telèfon i l'adreça demanen P25; el document, C2, i la data de naixement, C1. S'editen amb M2, i «Fes-lo soci» fa servir el flux d'alta. No hi surt qui té un compte d'administrador (P-1118). Les dades segueixen el bloqueig i l'anonimització de la P-941 (decisió 134).»
 - **Criteris d'acceptació:** (1) sense P25, l'HTML no porta ni telèfon ni adreça; (2) el responsable de cursos no pot obrir la fitxa de qui no és a cap activitat seva; (3) «Fes-lo soci» no crea cap persona nova ni en perd l'historial; (4) qui ja és soci porta a la fitxa de soci; (5) una persona anonimitzada surt amb «A-NNNN» i sense accions; (6) editar deixa el valor anterior al registre.
 
 <a id="enc-139"></a>

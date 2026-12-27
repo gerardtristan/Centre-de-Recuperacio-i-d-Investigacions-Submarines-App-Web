@@ -61,7 +61,7 @@ class RateForm(forms.Form):
     )  # fmt: skip
     cost = EuroField(label=gettext_lazy("Preu de cost (el que cobra el centre)"))
     preu_soci = EuroField(label=gettext_lazy("Preu per al soci"))
-    preu_no_soci = EuroField(label=gettext_lazy("Preu general"), required=False)
+    preu_no_soci = EuroField(label=gettext_lazy("Preu no soci"), required=False)
     des_de = date_field(
         gettext_lazy("Vigent des del"), help_text=gettext_lazy("Avui o més endavant.")
     )
