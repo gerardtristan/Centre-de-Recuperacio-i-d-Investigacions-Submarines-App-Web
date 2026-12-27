@@ -105,6 +105,10 @@ MAP = {
         "apps/members/views/admin.py",
         "templates/members/join_request_detail.html",
         "templates/members/_join_request_resolve.html",
+        # P-1290 (decisió 135): «Per respondre» i «Historial»
+        "templates/members/join_requests.html",
+        "templates/members/join_history.html",
+        "templates/core/_pestanyes_historial.html",
     ),
     # ENC-122: el nom porta a la fitxa de soci, o és text sense P4 (l'etiqueta `persona`)
     "test_nom_porta_a_la_fitxa_enc122.py": (
