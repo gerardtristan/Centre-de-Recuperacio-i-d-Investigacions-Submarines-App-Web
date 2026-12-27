@@ -285,8 +285,8 @@ def test_paid_is_refused_when_the_amount_did_not_match(treasurer, person):  # no
 
 
 def test_paid_needs_the_manual_payment_permission(make_admin, to_review):  # noqa: F811
-    # L'administrador té B6 amb edició però no M14: no veu «Pagat» i el servidor el rebutja.
-    admin = make_admin(R.ADMINISTRATOR)
+    # Amb B6 amb edició però sense M14 (tret a l'editor), no veu «Pagat» i el servidor el rebutja.
+    admin = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
     client = client_for(admin)
     page = client.get(close_url(to_review)).content.decode()
     assert "Això ho fa el tresorer" in page and 'value="paid"' not in page

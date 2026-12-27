@@ -139,7 +139,7 @@ def test_a_payment_that_is_not_manual_has_no_action(switch_on, fee, treasurer): 
 @pytest.mark.usefixtures("switch_on")
 def test_the_list_shows_the_action_to_m14_only(paid, treasurer, make_admin):  # noqa: F811
     assert LINK in admin_client(treasurer).get(reverse(LIST)).content.decode()
-    board = admin_client(make_admin("administrator"))
+    board = admin_client(make_admin("administrator", without=["core.charges.record_manual"]))
     assert LINK not in board.get(reverse(LIST)).content.decode()
     page = admin_client(treasurer).get(reverse(URL, args=[paid.pk]))
     assert page.status_code == 200 and "Sí, anul·la el pagament" in page.content.decode()

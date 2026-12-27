@@ -82,7 +82,10 @@ def test_without_m14_neither_list_has_the_link(page, live_server, transactional_
     fee, _entry = _data()
     url = reverse("administration:treasury_manual_payment", args=[fee.pk])
     page_checks.expect(404, url)  # el «no trobat» de sempre, no un 403
-    administrator = make_admin("administracio.prova", "administrator")  # B6 i P10, sense M14
+    # B6 i P10, sense M14 (tret a l'editor).
+    administrator = make_admin(
+        "administracio.prova", "administrator", without=["core.charges.record_manual"]
+    )
     login_admin(page, live_server.url, administrator.login)
     for name in ("payments_list", "fees"):
         page.goto(f"{live_server.url}{reverse(f'administration:{name}')}")

@@ -18,14 +18,14 @@ MATRIX = {
     "licences.list": (None, Y, Y, None, Y, None, Y, Y, None),  # LC4
     "licences.file": (None, Y, None, None, None, None, Y, Y, None),  # LC5
     "licences.cancel": (None, Y, None, None, None, None, Y, Y, None),  # LC6
-    "licences.refund": (None, None, None, None, Y, None, None, None, None),  # LC7
+    "licences.refund": (None, None, None, None, Y, None, Y, None, None),  # LC7
     "licences.prices": (None, None, None, None, Y, None, Y, Y, CONS),  # LC8
     "licences.participant_status": (OWN_S, Y, OWN_A, None, None, None, Y, Y, None),  # LC10
     "licences.import_m01": (None, None, None, None, None, None, Y, None, None),  # LC11
     "licences.field.details": (None, Y, Y, None, Y, None, Y, Y, None),  # C6
     # Ajustos de llicències (M06-6; T-M06-20): «Cons.» de l'apartat per a qui hi edita algun valor.
-    "settings.section.licences": (None, CONS, None, None, CONS, None, CONS, None, None),
-    "settings.edit.licences.first_licence_type": (None, Y, None, None, Y, None, None, None, None),
+    "settings.section.licences": (None, CONS, None, None, CONS, None, Y, None, None),
+    "settings.edit.licences.first_licence_type": (None, Y, None, None, Y, None, Y, None, None),
     "settings.edit.licences.non_members_enabled": (
         None,
         None,
@@ -38,8 +38,8 @@ MATRIX = {
         None,
     ),
     "settings.edit.licences.day_enabled": (None, None, None, None, None, None, Y, None, None),
-    "settings.edit.licences.reminder_days": (None, Y, None, None, None, None, None, None, None),
-    "settings.edit.licences.to_renew_days": (None, Y, None, None, None, None, None, None, None),
+    "settings.edit.licences.reminder_days": (None, Y, None, None, None, None, Y, None, None),
+    "settings.edit.licences.to_renew_days": (None, Y, None, None, None, None, Y, None, None),
     "settings.edit.licences.next_year_opens_on": (
         None,
         Y,
@@ -47,7 +47,7 @@ MATRIX = {
         None,
         None,
         None,
-        None,
+        Y,
         None,
         None,
     ),

@@ -158,7 +158,7 @@ class TestRefund:
         assert receipt.cancellation.note == f"Devolució: {REASON}"
 
     def test_b5_treasurer_only(self, card, make_admin):
-        for role in ("administrator", "secretary", "board"):
+        for role in ("secretary", "board"):  # l'administrador té B5 des de la decisió 134
             with pytest.raises(Http404):
                 do(card, 100, make_admin(role))
         assert not RefundRequest.objects.exists()

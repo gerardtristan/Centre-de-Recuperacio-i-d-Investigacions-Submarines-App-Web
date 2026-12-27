@@ -160,7 +160,7 @@ class TestMatch:
     def test_rn_t16_only_with_t4(self, treasurer, make_admin, charge):  # noqa: F811
         quota = charge(9000)
         (line,) = lines(treasurer, (9000, "TRANSF"))
-        for who in (make_admin("administrator"), make_admin("secretary"), SYSTEM):
+        for who in (make_admin("board"), make_admin("secretary"), SYSTEM):  # Admin.: RN-RP-23
             with pytest.raises(Http404):
                 reconciliation.match(line, [quota.pk], reason=WHY, by=who)
             with pytest.raises(Http404):
@@ -279,9 +279,9 @@ class TestMatchView:
     def test_t4_cell_of_each_role(self, make_admin, treasurer, role):  # noqa: F811
         (line,) = lines(treasurer, (9000, "TRANSF"))
         client = client_for(make_admin(role))
-        expected = 200 if role == Role.Code.TREASURER else 404
-        assert client.get(match_url(line)).status_code == expected
-        if role != Role.Code.TREASURER:
+        with_t4 = role in (Role.Code.TREASURER, Role.Code.ADMINISTRATOR)  # RN-RP-23
+        assert client.get(match_url(line)).status_code == (200 if with_t4 else 404)
+        if not with_t4:
             assert client.post(match_url(line), {"carrec": "1", "confirma": "1"}).status_code == 404
 
     def test_search_review_and_confirm(self, treasurer, charge):  # noqa: F811

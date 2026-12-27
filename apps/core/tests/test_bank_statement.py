@@ -162,7 +162,7 @@ class TestPreview:
         assert (line["date"], line["amount"], line["balance"]) == ("2026-11-01", 123450, None)
 
     def test_needs_m9(self, make_admin):  # noqa: F811
-        for role in ("administrator", "secretary", "president"):
+        for role in ("board", "secretary", "president"):  # l'administrador té M9 (RN-RP-23)
             with pytest.raises(PermissionDenied):
                 bs.preview(STATEMENT, by=make_admin(role))
         assert not AuditEntry.objects.filter(action=bs.audit.Action.BANK_STATEMENT_PREVIEW)

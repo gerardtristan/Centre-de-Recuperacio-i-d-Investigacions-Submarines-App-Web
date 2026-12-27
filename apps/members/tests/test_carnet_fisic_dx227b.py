@@ -160,7 +160,7 @@ def test_an_unpaid_order_cannot_be_delivered(priced, make_admin):  # noqa: F811
     assert order.delivered_at is None
 
 
-@pytest.mark.parametrize("role", [R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT])
+@pytest.mark.parametrize("role", [R.TREASURER, R.PRESIDENT])  # l'administrador té P21 (RN-RP-23)
 def test_only_p21_sees_and_marks_the_orders(priced, make_admin, role):  # noqa: F811
     member, client, _account = member_with_card()
     client.post(reverse(PHYSICAL))
