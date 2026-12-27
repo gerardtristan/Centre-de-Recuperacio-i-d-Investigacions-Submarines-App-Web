@@ -15,6 +15,8 @@
   Cap foto ni document d'identitat. Sense permís, sempre «no trobat».
 """
 
+import datetime
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -26,6 +28,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.core import business_settings
 from apps.core.permissions import has_perm, permission_required
 from apps.licences.filing import FILE_PERMISSION
 from apps.licences.models import LicenceType
@@ -39,6 +42,7 @@ from . import card_photos, see_other
 F = CertificationFiling
 LIST = "administration:filings"
 COURSE_LIST = "administration:course_filings"
+WAITING_KEY = "activities.filing_waiting_days"  # VC-79
 
 
 class DoneForm(forms.Form):
@@ -102,8 +106,18 @@ class RequestForm(forms.Form):
 @permission_required(FILINGS)
 @require_GET
 def filings_view(request):
+    """`?espera=1` (ENC-135): només les que són a la federació des de fa més de `WAITING_KEY` dies,
+    en dies de l'hora del club."""
+    rows = filings.pending(by=request.user)
+    waiting_days = business_settings.get(WAITING_KEY)
+    waiting_filter = request.GET.get("espera") == "1"
+    if waiting_filter:
+        limit = timezone.localdate() - datetime.timedelta(days=waiting_days)
+        rows = rows.filter(status=F.Status.FILED, filed_at__date__lt=limit)
     context = {
-        "rows": filings.pending(by=request.user),
+        "rows": rows,
+        "waiting_filter": waiting_filter,
+        "waiting_days": waiting_days,
         "can_request": has_perm(request.user, CARD_PHOTOS_MANAGE, write=True),
         "can_export": has_perm(request.user, FILINGS, write=True),
     }
@@ -184,6 +198,9 @@ def _detail(request, filing, *, done_form=None, reject_form=None):
         "filing": filing,
         "can_change": can_change,
         "can_file": can_change and filing.status == F.Status.REQUESTED,
+        "days_filed": (timezone.localdate() - timezone.localdate(filing.filed_at)).days
+        if filing.filed_at
+        else None,
         "done_form": (done_form or DoneForm()) if can_change else None,
         "reject_form": (reject_form or RejectForm()) if can_change else None,
         # T-M02-42b: pujar la foto del carnet de la titulació d'origen.

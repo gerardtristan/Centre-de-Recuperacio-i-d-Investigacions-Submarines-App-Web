@@ -145,6 +145,7 @@ def test_ca_m02_53_done_creates_a_verified_federation_certification_once(levels,
 
 def test_done_needs_level_number_date_and_a_level_of_the_target(levels, secretary):
     filing = filings.request_homologation(padi_cert(a_member().person, levels[0]), by=secretary)
+    filings.mark_filed(filing, by=secretary)
     for level, number, day in (
         (levels[1], "", DAY),
         (levels[1], "F-1", None),
@@ -155,7 +156,7 @@ def test_done_needs_level_number_date_and_a_level_of_the_target(levels, secretar
                 filing, by=secretary, target_level=level, number=number, issued_on=day
             )
     filing.refresh_from_db()
-    assert filing.status == "requested"
+    assert filing.status == "filed"
 
 
 def test_ca_m02_54_rejecting_needs_a_reason_and_does_not_verify(levels, secretary):

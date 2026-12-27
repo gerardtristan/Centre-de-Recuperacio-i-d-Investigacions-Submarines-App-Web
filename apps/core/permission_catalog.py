@@ -2059,6 +2059,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.activities",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # ENC-135 (decisió 134; VC-79): el filtre de les homologacions que esperen la federació.
+    _perm(
+        "settings.edit.activities.filing_waiting_days",
+        "AJ02-31",
+        _("Dies d'espera a la federació, per al filtre de les homologacions"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.
