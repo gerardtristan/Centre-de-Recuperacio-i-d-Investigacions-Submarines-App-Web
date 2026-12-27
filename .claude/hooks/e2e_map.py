@@ -593,6 +593,7 @@ MAP = {
         "apps/payments/retention.py",
         "templates/expenses/documents.html",
         "templates/grants/*",
+        "templates/treasury/movements.html",
     ),
     "test_despeses_ajut.py": (  # ENC-009 (a3)
         "apps/grants/views.py",
@@ -1119,6 +1120,8 @@ MAP = {
     "test_disposicio.py": (  # T-DX-57; l'inici del soci, T-DX-60
         "static/css/disposicio.css",
         "templates/core/home.html",
+        "templates/treasury/movements.html",
+        "templates/treasury/reconciliation.html",
         "static/css/oleaje.css",
     ),
     "test_perfil_dx239.py": ("templates/members/personal_profile.html",),
