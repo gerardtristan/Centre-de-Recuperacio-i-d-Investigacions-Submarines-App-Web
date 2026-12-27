@@ -121,10 +121,23 @@ def check_codes(key: str):
 
 
 def can_retry(item: DirectDebitItem) -> bool:
-    active = SepaMandate.objects.filter(
-        member_id=item.mandate.member_id, status=SepaMandate.Status.ACTIVE
+    return item.pk in retryable([item])
+
+
+def retryable(items) -> set[int]:
+    """Els rebuts que es poden tornar a passar pel banc: li queden intents i el soci té un mandat
+    actiu. Les mateixes consultes per a un que per a tot un llistat (`mandate` ja carregat)."""
+    limit = max_attempts()
+    active = set(
+        SepaMandate.objects.filter(
+            member__in={item.mandate.member_id for item in items}, status=SepaMandate.Status.ACTIVE
+        ).values_list("member_id", flat=True)
     )
-    return item.attempt_number < max_attempts() and active.exists()
+    return {
+        item.pk
+        for item in items
+        if item.attempt_number < limit and item.mandate.member_id in active
+    }
 
 
 @transaction.atomic

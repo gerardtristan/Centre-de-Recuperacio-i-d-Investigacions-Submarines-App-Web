@@ -29,6 +29,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -420,6 +421,20 @@ def members_list_view(request):
     return found.render("members/member_list.html", context)
 
 
+def _payment_method(member, user, perms) -> str:
+    """ENC-132: com paga la quota, amb l'enllaç al seu mandat a «Mètodes i mandats» (A4), que només
+    porta els socis actius. Amb «Cons.», com allà, només si en té. Sense A4, res."""
+    from apps.payments import preferences  # el 05a importa el 01
+    from apps.payments.admin_views import VIEW
+
+    if member.status != Member.Status.ACTIVE or not has_perm(user, VIEW, permissions=perms):
+        return ""
+    preference = preferences.current(member)
+    if not has_perm(user, VIEW, write=True, permissions=perms):
+        return _("Sí") if preference else _("No")
+    return capfirst(preference.get_method_display()) if preference else _("Sense resposta")
+
+
 @never_cache
 @permission_required(roster.LIST)
 @require_GET
@@ -438,6 +453,7 @@ def member_detail_view(request, pk):
         "vis": vis,
         "fee": roster.fee_state(member, today) if vis.fees else None,
         "years": years,
+        "payment_method": _payment_method(member, request.user, perms),
         # ENC-123: les seccions plegades que aquest compte pot veure, cadascuna amb el seu permís.
         "sections": admin_member_sections.sections_for(request, member, vis, perms),
         "document": roster.document_label(member.person) if vis.identity else "",

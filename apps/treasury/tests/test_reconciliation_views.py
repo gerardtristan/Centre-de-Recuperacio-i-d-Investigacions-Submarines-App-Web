@@ -257,3 +257,14 @@ def test_undoing_an_exclusion_from_the_screen(treasurer, quota):
     assert "Exclusió desfeta." in html and ">Confirma</button>" in html  # torna a ser proposada
     missing = reverse("administration:treasury_undo_exclusion", args=[999999])
     assert client.post(missing, {"motiu": "x"}).status_code == 404
+
+
+def test_enc_132_the_three_steps_only_for_who_reconciles(make_admin, treasurer):  # noqa: F811
+    lines(treasurer, (4200, "INGRES DESCONEGUT"))
+    html = main_of(client_for(treasurer).get(PAGE).content.decode())
+    steps = html.split("data-passos open>")[1].split("</details>")[0]
+    order = [steps.index(t) for t in ("El banc diu", "La plataforma proposa", "Tu confirmes")]
+    assert order == sorted(order) and "Cap coincidència" in html
+    admin = make_admin(R.ADMINISTRATOR, without=["treasury.reconcile"])
+    html = main_of(client_for(admin).get(PAGE).content.decode())
+    assert "data-passos" not in html and "Cap coincidència" in html

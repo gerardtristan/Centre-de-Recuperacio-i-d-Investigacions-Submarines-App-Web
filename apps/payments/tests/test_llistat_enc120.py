@@ -89,6 +89,11 @@ def test_1_search_by_the_transfer_reference(treasurer, payments):
         assert found(treasurer.post(URL, {"q": text}), payments) == ["nit"], text
 
 
+def test_enc_132_an_empty_reference_prefix_does_not_break_the_search(treasurer, payments, settings):
+    settings.TRANSFER_REFERENCE_PREFIX = ""
+    assert found(treasurer.post(URL, {"q": "Coll"}), payments) == ["quota"]
+
+
 def visible(response):
     html = response.content.decode().replace(str(response.context["csrf_token"]), "")
     return html.replace(response.context["listing"].text, "")

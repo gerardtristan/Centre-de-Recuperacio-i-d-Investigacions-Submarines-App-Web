@@ -346,6 +346,7 @@ UNCHECKED = {
     remittances.direct_debit_members: "consulta: només el nombre (la vista demana B3)",
     returns.max_attempts: "consulta",
     returns.can_retry: "consulta",
+    returns.retryable: "consulta (la vista demana B4)",
     returns.codes: "consulta (P-291)",
     returns.unresolved_returns: "consulta (els candidats a «impagat» de «Quotes i impagats», P10)",
     reviews.can_record_paid: "consulta (`close` la crida abans de «Pagat»)",

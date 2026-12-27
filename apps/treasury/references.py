@@ -50,12 +50,17 @@ def is_valid(reference: str) -> bool:
 
 
 def prefixes() -> set[str]:
-    """El prefix configurat i els de les referències ja emeses, que no canvien mai (P-100, 131)."""
+    """El prefix configurat i els de les referències ja emeses, que no canvien mai (P-100, 131). Un
+    de mal configurat no hi compta: només és un error en crear-ne una (`_prefix`)."""
     tail = CODE_LENGTH + 3  # els dos guions, el codi i el control
     issued = TransferReference.objects.annotate(
         prefix=Left("reference", Length("reference") - tail)
     )
-    return {_prefix(), *issued.values_list("prefix", flat=True).distinct()}
+    found = {
+        settings.TRANSFER_REFERENCE_PREFIX,
+        *issued.values_list("prefix", flat=True).distinct(),
+    }
+    return {prefix for prefix in found if PREFIX_PATTERN.fullmatch(prefix)}
 
 
 def references_in(text: str, known: set[str] | None = None) -> list[str]:
@@ -65,6 +70,8 @@ def references_in(text: str, known: set[str] | None = None) -> list[str]:
     continua decidint. `known`, els `prefixes()` ja llegits, per a qui mira molts textos: només els
     emesos, perquè tres paraules soltes d'un concepte no semblin una referència."""
     prefix = "|".join(sorted(known or prefixes()))
+    if not prefix:
+        return []
     sep = r"[-\s./_]{0,3}"
     body = rf"([{ALPHABET}]{{{CODE_LENGTH}}})"
     pattern = rf"(?<![A-Z0-9])({prefix}){sep}{body}{sep}([{ALPHABET}])(?![A-Z0-9])"
