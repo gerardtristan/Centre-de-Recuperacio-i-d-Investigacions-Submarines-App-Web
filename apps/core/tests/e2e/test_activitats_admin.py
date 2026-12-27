@@ -39,7 +39,7 @@ def test_manager_finds_an_outing_and_opens_its_page(page, live_server, transacti
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:activities')}")
     expect(entry).to_have_attribute("aria-current", "page")
-    expect(page.get_by_role("table", name="1 activitat")).to_contain_text("Cala inventada")
+    expect(page.get_by_role("table", name="Activitats")).to_contain_text("Cala inventada")
     review("activitats-llistat")
 
     page.get_by_label("Estat").select_option(label="Oberta")
