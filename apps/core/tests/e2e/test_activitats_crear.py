@@ -50,7 +50,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     page.get_by_label("Data límit d'inscripció").fill("2027-06-10T20:00")
     page.get_by_label("Places").fill("10")
     page.get_by_label("Preu de soci").fill("50")
-    page.get_by_label("Preu de no soci").fill("60")
+    page.get_by_label("Preu general").fill("60")
     page.get_by_role("button", name="Desa l'activitat").click()
     expect(page.get_by_text("cal escriure'n el motiu")).to_be_visible()
     review("activitats-sortida-motiu")
@@ -80,7 +80,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     page.context.clear_cookies()
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}/gestio/avisos/")
-    notice = "Preu de l'activitat «Sortida inventada a la cala» (soci / no soci; estàndard, 45,00 €"
+    notice = "Preu de l'activitat «Sortida inventada a la cala» (soci / general; estàndard, 45,00 €"
     expect(page.get_by_text(notice)).to_have_count(1)  # un sol avís, tot i l'edició del títol
     page.locator("summary").filter(has_text="Ha canviat un valor de diners").click()
     expect(page.get_by_text(notice)).to_be_visible()
