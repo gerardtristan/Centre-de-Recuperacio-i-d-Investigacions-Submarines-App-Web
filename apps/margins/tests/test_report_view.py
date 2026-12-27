@@ -59,9 +59,9 @@ def test_the_route_is_the_planned_one():
 
 def test_the_treasurer_sees_the_grant_on_its_own_line_and_the_total(as_role, department):
     html = main_of(as_role(R.TREASURER).get(URL, query(department)).content.decode())
-    assert "Ajuts" in html and "3000,00" in html
+    assert "Ajuts" in html and "3.000,00" in html
     assert "Altres ingressos sense activitat" in html and "50,00" in html
-    assert "Total del departament" in html and "3050,00" in html
+    assert "Total del departament" in html and "3.050,00" in html
     assert "Descarrega el CSV" in html
 
 
@@ -112,4 +112,4 @@ def test_enc_045_each_activity_links_its_margin_only_with_mg6(as_role, make_admi
         role__code=R.BOARD, permission_code="expenses.margin.view"
     ).delete()
     html = main_of(as_role(R.BOARD).get(URL, query(general())).content.decode())
-    assert "130,50 €" in html and not any(link in html for link in links)
+    assert "130,50\xa0€" in html and not any(link in html for link in links)

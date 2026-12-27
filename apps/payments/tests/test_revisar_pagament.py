@@ -36,7 +36,7 @@ def test_expected_and_notified_side_by_side(make_admin, to_review):  # noqa: F81
     text = page(make_admin(R.TREASURER), to_review)
     assert text.count("<h1") == 1 and "Revisa un pagament" in text
     assert "Esperat" in text and "Notificat" in text
-    assert "90,00 €" in text and "80,00 €" in text and text.count("ORD-PROVA-7") == 2
+    assert "90,00\xa0€" in text and "80,00\xa0€" in text and text.count("ORD-PROVA-7") == 2
 
 
 def test_without_a_notification_it_says_so(make_admin, to_review):  # noqa: F811

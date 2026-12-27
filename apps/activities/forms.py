@@ -2,16 +2,14 @@
 desats en cèntims); els serveis tornen a comprovar totes les regles. Els desplegables només
 ofereixen el que es pot triar, mai tot el cens."""
 
-import re
-
 from django import forms
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings, persons
-from apps.core.charges import euros
+from apps.core import business_settings, money, persons
 from apps.core.models import Department, Person
+from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
@@ -32,33 +30,14 @@ from .models import (
 
 DATE_ERROR = _("Escriu una data vàlida, per exemple 14/06/2027.")
 MOMENT_ERROR = _("Escriu el dia i l'hora, per exemple 14/06/2027 09:00.")
-_EUROS = re.compile(r"^(\d{1,6})(?:[.,](\d{1,2}))?$")
 
 
-class EuroField(forms.Field):
-    """Un import en euros que es desa en cèntims (enter). «45», «45,5» i «45.50» valen."""
-
-    widget = forms.TextInput
-    default_error_messages = {"invalid": _("Escriu l'import en euros, per exemple 45 o 45,50.")}
+class PriceField(EuroField):
+    """El preu d'una activitat o d'un reforç: zero vol dir gratuït."""
 
     def __init__(self, **kwargs):
-        kwargs.setdefault("help_text", _("En euros. Zero vol dir gratuït."))
+        kwargs.setdefault("help_text", _("Zero vol dir gratuït."))
         super().__init__(**kwargs)
-        self.widget.attrs.update({"inputmode": "decimal", "autocomplete": "off", "maxlength": 12})
-
-    def to_python(self, value):
-        text = str(value or "").replace("€", "").replace(" ", "").strip()
-        if not text:
-            return None
-        match = _EUROS.match(text)
-        if not match:
-            raise forms.ValidationError(self.error_messages["invalid"], code="invalid")
-        return int(match.group(1)) * 100 + int((match.group(2) or "0").ljust(2, "0"))
-
-    def prepare_value(self, value):
-        if isinstance(value, int) and not isinstance(value, bool):
-            return f"{value // 100},{value % 100:02d}"
-        return value
 
 
 def date_field(label, **kwargs):
@@ -104,8 +83,8 @@ class _PlaceChoice(forms.ModelChoiceField):
             return place.name
         return _("%(place)s (estàndard: %(member)s soci, %(non_member)s no soci)") % {
             "place": place.name,
-            "member": euros(price.price_member_cents),
-            "non_member": euros(price.price_non_member_cents),
+            "member": money.price(price.price_member_cents),
+            "non_member": money.price(price.price_non_member_cents),
         }
 
 
@@ -163,8 +142,8 @@ class ActivityForm(forms.Form):
         _("Data límit d'inscripció"), help_text=_("Com a molt tard, el dia d'inici.")
     )
     max_places = forms.IntegerField(label=_("Places"), min_value=1, max_value=500)
-    price_member_cents = EuroField(label=_("Preu de soci"))
-    price_non_member_cents = EuroField(label=_("Preu de no soci"))
+    price_member_cents = PriceField(label=_("Preu de soci"))
+    price_non_member_cents = PriceField(label=_("Preu de no soci"))
     price_override_note = forms.CharField(
         label=_("Motiu del preu diferent de l'estàndard"), required=False, widget=_text(2),
         help_text=_("Obligatori si algun preu no és l'estàndard (del catàleg o del lloc)."),
@@ -331,7 +310,7 @@ class ActivityForm(forms.Form):
 class MaterialCostForm(forms.Form):
     """Cost de material previst per participant (RN-M02-43; AC23): una previsió, sense càrrec."""
 
-    cost = EuroField(label=_("Cost de material previst per participant"), help_text="")
+    cost = EuroField(label=_("Cost de material previst per participant"))
     note = forms.CharField(
         label=_("Motiu si no és l'estàndard"), required=False, widget=_text(2),
         help_text=_("Obligatori si el cost no és l'estàndard, el que surt del material típic."),
@@ -489,8 +468,8 @@ class PlaceForm(forms.Form):
 class PlacePriceForm(forms.Form):
     """Un preu estàndard nou del lloc, vigent des d'avui o més endavant, amb motiu (RN-M02-39)."""
 
-    price_member_cents = EuroField(label=_("Preu de soci"))
-    price_non_member_cents = EuroField(label=_("Preu de no soci"))
+    price_member_cents = PriceField(label=_("Preu de soci"))
+    price_non_member_cents = PriceField(label=_("Preu de no soci"))
     valid_from = date_field(_("Vigent des del"), help_text=_("Avui o més endavant."))
     note = forms.CharField(label=_("Motiu del canvi"), widget=_text(2))
 
@@ -498,7 +477,7 @@ class PlacePriceForm(forms.Form):
 class CataloguePriceForm(PlacePriceForm):
     """Una versió nova dels preus d'una fitxa del catàleg, amb data i motiu (RN-M02-05)."""
 
-    reinforcement_price_cents = EuroField(label=_("Preu d'una classe de reforç"), required=False)
+    reinforcement_price_cents = PriceField(label=_("Preu d'una classe de reforç"), required=False)
     field_order = catalogue.PRICE_FIELDS
 
     def __init__(self, data=None, *, entry=None, user=None):
@@ -521,9 +500,9 @@ class EntryForm(forms.ModelForm):
     """Fitxa del catàleg: nova (amb el catàleg i els preus inicials) o les dades que no són preus.
     Els serveis (`catalogue.create_entry` i `update_entry`) ho tornen a comprovar."""
 
-    price_member_cents = EuroField(label=_("Preu de soci"))
-    price_non_member_cents = EuroField(label=_("Preu de no soci"))
-    reinforcement_price_cents = EuroField(label=_("Preu d'una classe de reforç"), required=False)
+    price_member_cents = PriceField(label=_("Preu de soci"))
+    price_non_member_cents = PriceField(label=_("Preu de no soci"))
+    reinforcement_price_cents = PriceField(label=_("Preu d'una classe de reforç"), required=False)
     NEW_ONLY = ("kind", *catalogue.PRICE_FIELDS)
 
     class Meta:

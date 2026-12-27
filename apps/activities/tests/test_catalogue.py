@@ -377,7 +377,7 @@ def test_ca_m02_26_a_price_change_notifies_the_treasurer(manager, general, make_
     (email,) = OutgoingEmail.objects.filter(template=EMAIL_TEMPLATE)
     assert email.to_address == "tresorer@example.org"
     assert "Curs inventat de proves" in email.body_text
-    assert "45,00 €" in email.body_text and "50,00 €" in email.body_text
+    assert "45,00\xa0€" in email.body_text and "50,00\xa0€" in email.body_text
     assert "Puja el preu (nota inventada)." in email.body_text
 
 

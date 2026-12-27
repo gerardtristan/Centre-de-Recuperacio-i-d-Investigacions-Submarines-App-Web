@@ -8,7 +8,6 @@ comprova el tipus, el rang, la data i la nota.
 """
 
 from copy import deepcopy
-from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
@@ -21,6 +20,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.accounts.security import AREA_ADMIN, confirm_code
+from apps.core.money import EuroField
 
 from .. import business_settings as service
 from .. import consents, permissions, texts
@@ -105,8 +105,9 @@ class ValueForm(forms.Form):
         if kind == T.INTEGER:
             field = forms.IntegerField()
         elif kind == T.CENTS:
-            field = forms.DecimalField(decimal_places=2, localize=True, help_text=_("En euros."))
-            initial = None if current is None else Decimal(current) / 100
+            signed = setting.min_value is None or setting.min_value < 0
+            # el rang de cada valor el comprova el servei
+            field = EuroField(max_cents=999_999_999, signed=signed)
         elif kind == T.BOOLEAN:
             field = forms.TypedChoiceField(
                 choices=[("1", _("Sí")), ("0", _("No"))], coerce=lambda v: v == "1"
@@ -151,8 +152,6 @@ class ValueForm(forms.Form):
 
     def clean_value(self):
         value = self.cleaned_data["value"]
-        if self.setting.value_type == T.CENTS:
-            return int(value * 100)
         if self.setting.value_type == T.INTEGER_LIST:
             return _to_list(value)
         return value

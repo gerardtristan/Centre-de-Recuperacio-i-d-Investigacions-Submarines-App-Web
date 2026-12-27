@@ -882,7 +882,7 @@ def fees_view(request):
                 "fee": fee,
                 "member": fee.member,
                 "paid_at": max((p.paid_at for p in payments if p.paid_at), default=None),
-                "amount": fees._euros(fee.charge.amount_cents),
+                "amount": charges.euros(fee.charge.amount_cents),
                 "own": fee.member.person_id == request.user.person_id,
             }
         )
@@ -893,7 +893,6 @@ def fees_view(request):
         "today": today,
         "to_review": to_review,
         "can_review": has_perm(request.user, fees.EDIT_PERMISSION, write=True),
-        "can_list": has_perm(request.user, roster.LIST),
         "filtered": any(data.values()),  # R18-01b: l'estat buit no culpa uns filtres que no hi són
         # Només els candidats que surten en aquesta pàgina.
         "candidates": candidates & {m.pk for m, _fee in page},

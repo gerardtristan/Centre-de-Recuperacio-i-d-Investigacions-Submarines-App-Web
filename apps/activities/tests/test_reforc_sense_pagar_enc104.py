@@ -100,7 +100,10 @@ def test_the_treasurer_voids_it_from_the_margin_and_the_course_closes(
 def test_the_one_still_owed_by_who_left_can_be_voided_too(course, extra, treasurer, make_admin):
     """P-1253 (A): qui marxa a mig reforç el continua devent; el tresorer decideix."""
     leave(course, DURING, make_admin)
-    assert client_for(treasurer).get(decision_url("reforc", extra)).status_code == 200
+    page = client_for(treasurer).get(decision_url("reforc", extra))
+    assert page.status_code == 200
+    # ENC-169: «No l'anul·lis» torna al marge, d'on s'hi ve, i no a «Devolucions».
+    assert f'<a class="boto" href="{margin_url(course)}" data-tanca>' in page.text
     refunds.void_charge(extra, reason=WHY, by=treasurer)
     blockers = activity_closing.closing_blockers(course.activity)
     assert not any("reforç" in reason for reason in blockers)

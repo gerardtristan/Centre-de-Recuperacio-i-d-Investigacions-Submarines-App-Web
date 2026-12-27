@@ -36,7 +36,10 @@ def _open():
 
 def _rows(rows):
     return rows.select_related(
-        "enrolment__person", "enrolment__activity", "enrolment__charge", "decided_by"
+        "enrolment__person__member",  # ENC-122: l'etiqueta `persona`, sense consulta per fila
+        "enrolment__activity",
+        "enrolment__charge",
+        "decided_by__person",
     )
 
 
