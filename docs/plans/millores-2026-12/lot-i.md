@@ -8,8 +8,8 @@
 
 - **Què cal fer, un cop:**
   1. Canviar la regla D20 a [`design-system.md`](../../design-system.md): «Oleaje és l'única animació contínua. Un recurs pot tenir el seu **gest**: un moviment curt (fins a 600 ms), una sola vegada, que respon a una acció o ensenya un canvi. Amb `prefers-reduced-motion` no n'hi ha. Cap gest retarda una acció (decisió 134).»
-  2. Una pantalla de comparació a «En construcció» (DX1): a l'esquerra, una captura de l'original; a la dreta, el nostre, funcionant.
-- **Per a cada recurs:** la tasca no es tanca fins que el propietari l'ha vist a la comparació i ha dit que sí. Fins ara es comprovava que la peça hi fos, no que s'hi assemblés.
+  2. Una pantalla a «En construcció» (DX1) amb els recursos nostres, funcionant. Cap captura dels originals: el repositori és públic (correcció del propietari, 27/12/2026).
+- **Per a cada recurs:** la tasca no es tanca fins que el propietari l'ha vist en aquesta pantalla i ha dit que sí. Fins ara es comprovava que la peça hi fos, no que s'hi assemblés.
 
 | Recurs | Gest | On | Lot |
 |---|---|---|---|
