@@ -470,3 +470,41 @@ def test_what_cannot_be_done_is_not_answered_as_done(page, president):
     assert draft(page) == [H1, H2] and "data-de=" not in preview(html)
     assert 'data-tros="panell"' in html and 'name="base"' not in html
     assert act(client, page, action="up", index="0").status_code == 409
+
+
+# La tercera revisió (27/12/2026): un 400 no posa el formulari al dia, i com se surt d'un desat
+# automàtic rebutjat.
+
+
+@pytest.mark.parametrize("theirs", [[block("heading", text="D'una altra persona"), H2, H3],
+                                    [H2, H1, H3]])  # fmt: skip
+def test_a_form_refused_for_a_field_keeps_the_base_it_was_sent_with(page, president, theirs):
+    client = admin_client(president)
+    token = screen(client, page)
+    data = {"revision": str(pages.draft_state(page)[1]), "action": "update", "index": "0",
+            "base": editor.fingerprint(H1), "screen": token, "level": "2"}  # fmt: skip
+    data["text"] = "Meu"
+    pages.save_draft(page, theirs, president)  # una altra persona desa el bloc, o el mou
+    wrong = {**data, "anchor": "Amb Majúscules"}
+    refused = client.post(url(page, "editor_action"), wrong, headers=SCRIPT)
+    html = refused.content.decode()
+    assert refused.status_code == 400 and f'name="screen" value="{token}"' in html
+    # Es corregeix el camp i es desa amb el que ha tornat el formulari: és un conflicte, no un
+    # desat que trepitja el que hi ha ara.
+    data["base"] = re.search(r'name="base" value="(\w*)"', html)[1]
+    fixed = client.post(url(page, "editor_action"), data, headers=SCRIPT)
+    assert fixed.status_code == 409 and draft(page) == theirs
+
+
+def test_a_refused_autosave_says_how_to_go_on(page, president):
+    client = admin_client(president)
+    data = {"revision": str(pages.draft_state(page)[1]), "index": "2",
+            "base": editor.fingerprint(H3), "level": "2", "text": "Meu"}  # fmt: skip
+    pages.save_draft(page, [H1, H2, block("heading", text="D'una altra persona")], president)
+    changed = client.post(url(page, "autosave"), data)
+    assert changed.status_code == 409 and "no s'ha desat res" in changed.json()["error"]
+    assert "«Desa el bloc» torna a carregar la versió actual" in changed.json()["error"]
+    pages.save_draft(page, [H1, H2], president)
+    gone = client.post(url(page, "autosave"), data)
+    assert gone.status_code == 409 and "Aquest bloc ja no hi és" in gone.json()["error"]
+    assert "clica «Desa el bloc» per continuar" in gone.json()["error"]

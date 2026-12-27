@@ -264,6 +264,28 @@ def test_what_another_person_changed_is_shown_before_acting_on_it(
     page.wait_for_load_state("networkidle")
     assert page.evaluate(STATE)[0] == 1 and not PageVersion.objects.filter(page=web).exists()
 
+    # Un 400 no posa el formulari al dia. L'altra persona canvia «Tres»; aquí es desa amb una
+    # àncora mal escrita, es corregeix i es torna a desar: és un conflicte, i no es trepitja res.
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    anchor = page.get_by_label("Àncora (opcional)")
+    save = page.get_by_role("button", name="Desa el bloc")
+    page.locator("[data-editor-blocs] a", has_text="Tres").click()
+    expect(text).to_have_value("Tres")
+    pages.save_draft(web, headings("D'una altra persona", "Dos"), president)
+    autosave = reverse("administration:website_page_autosave", args=[web.pk])
+    for status in (400, 409):  # també si el desat automàtic hi passa entremig
+        page_checks.expect(status, action)
+        page_checks.expect(status, autosave)
+    text.fill("Meu")
+    anchor.fill("Amb Majúscules")
+    save.click()
+    expect(page.locator("[data-errata]")).to_be_focused()
+    anchor.fill("")
+    save.click()
+    expect(changed).to_be_visible()
+    expect(text).to_have_value("D'una altra persona")
+    assert texts("dues-persones") == ["D'una altra persona", "Dos"]
+
 
 def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     page, live_server, transactional_db, page_checks
@@ -418,6 +440,15 @@ def test_a_waiting_publish_is_not_sent_in_silence_and_what_is_typed_stays(
         page.locator("[data-editor-blocs] a", has_text="Tres").click()
     expect(items.first).to_have_attribute("aria-current", "true")
     assert text.input_value() == "Segon" and page.evaluate(STATE)[0] == 1
+    # Un error del servidor a «Desa el bloc» no és cap rebuig: el desat automàtic hi torna.
+    page.route(f"**{action}", lambda route: route.fulfill(status=500, body="error"))
+    page_checks.expect(500, action)
+    save.click()
+    expect(state).to_contain_text("No s'ha pogut desar.")
+    page.unroute(f"**{action}")
+    with page.expect_request(lambda r: r.url.endswith(autosave)) as again:
+        tick()
+    assert 'name="index"' in again.value.post_data
     anchor.fill("")
     save.click()
     expect(items.first).to_contain_text("Títol · Segon")

@@ -62,7 +62,11 @@ def _page(request, cert, *, template, done, file_route):
             form.add_error(None, error)
         else:
             messages.success(
-                request, _("Foto desada, xifrada: només la veuen el titular i la secretaria.")
+                request,
+                _(
+                    "Foto desada, xifrada: només la veuen el titular i qui té el permís de veure "
+                    "fotos de titulacions (de sortida, la secretaria, la junta i l'administrador)."
+                ),
             )
             return see_other(*done)
     context = {

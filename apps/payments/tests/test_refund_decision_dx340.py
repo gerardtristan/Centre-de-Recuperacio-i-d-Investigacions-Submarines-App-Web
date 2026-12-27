@@ -56,7 +56,7 @@ def test_a_failed_refund_shows_its_error_in_the_refund_form_only(treasurer, lice
         decision_url("llicencia", licence_proposal), {"accio": "fes", "reason": " "}
     )
     make, discard = forms_of(page)
-    assert "Cal un motiu." in make and "Cal un motiu." not in discard
+    assert "Cal un motiu que" in make and "Cal un motiu que" not in discard
     assert '<textarea id="id_reason"' in make and "id_reason" not in discard
 
 

@@ -313,7 +313,7 @@ def test_without_m14_the_treasurer_does_it_and_the_server_refuses(
     # B6 amb edició, sense M14 (tret a l'editor).
     admin = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
     text = main_of(client_for(admin).get(url(event)).content.decode())
-    assert "Això ho fa el tresorer" in text and ">Lliga-la a un càrrec</button>" not in text
+    assert "que el teu compte no té" in text and ">Lliga-la a un càrrec</button>" not in text
     assert link(admin, event, charge).status_code == 404
     assert not Payment.objects.exists() and not ProviderEventDecision.objects.exists()
     charge.refresh_from_db()

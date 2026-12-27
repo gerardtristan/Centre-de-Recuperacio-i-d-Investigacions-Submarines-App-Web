@@ -22,4 +22,6 @@ El procés P-M05b-G demana l'import i el motiu, i RN-T11 limita l'import al que 
 
 - **Pla:** el pas 1 de P-M05b-G diu ara que el tresorer escriu l'import, el motiu i el codi TOTP.
 - **Codi:** el servei `apps/payments/refunds.refund()` ja existeix, però encara no té cap pantalla ni ruta. Quan es faci la pantalla de devolucions (carril de pagaments), la vista comprova el codi abans de cridar el servei, amb una prova per a «codi incorrecte → cap devolució ni cap moviment». Els wireframes (`admin.html`, T-M05b-02) ja ho mostren així.
+- **Fet (27/12/2026):** les pantalles existien des del 20/12/2026 sense demanar-lo. Ara el demanen «Sí, torna els diners» i «Fes la devolució» (d'una proposta d'activitat o de llicència, o d'una devolució pendent). Descartar i anul·lar un càrrec no tornen diners i no el demanen. Un doble clic no fa una segona devolució ni compta com a intent fallit: si la devolució ja és feta, el segon enviament rep el mateix resultat.
 - **No canvia:** qui pot fer devolucions (B5, només el tresorer, [059](059-rols-i-permisos-editables.md)), el límit de RN-T11 ni la resta del procés.
+- **Nota (27/12/2026):** on aquesta decisió diu que B5 és només del tresorer, des de l'ENC-130 ([134](134-millores-de-la-plataforma-lots-a-a-j.md)) també la té, de sortida, l'administrador (RN-RP-23). El codi es demana igual a tothom.

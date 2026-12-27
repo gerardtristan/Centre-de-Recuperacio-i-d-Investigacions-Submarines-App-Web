@@ -288,6 +288,7 @@
           drop();
           if (!own) { location.reload(); return; }
           dirty = true;
+          refused = false; // un error del servidor no és cap rebuig: el desat automàtic hi torna
           if (status) status.textContent = status.getAttribute("data-error");
           return;
         }
