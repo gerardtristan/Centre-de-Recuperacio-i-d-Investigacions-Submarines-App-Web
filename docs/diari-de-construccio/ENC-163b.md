@@ -1,0 +1,18 @@
+# ENC-163 (b) · Els imports en euros a tresoreria, despeses, material, marges i remeses
+
+| Data i hora (Europa/Madrid) | Commit | Proves | CI |
+|---|---|---|---|
+| 27/12/2026 [HORA] | [COMMIT] | [PROVES] | [A comprovar] |
+
+**En tres línies:** els vuit formularis que quedaven fan servir el mateix camp d'import que la resta: el «€» a la vista, «1.234,50», i «45 €» o «45.5» també valen. Els «(€)» marxen de les etiquetes. Cap import no es llegeix amb un camp decimal solt: ho comprova una prova.
+
+## Què s'ha fet
+- Tresoreria (moviments i arqueig), despeses i ingressos, repartiments, factures (preu unitari), material (cost per dia, compra i revisions), marge previst, comissió del banc i comissió de retorn.
+- Els límits de cada camp són els que hi havia.
+
+## Decisions i perquè
+- **El que es desa no canvia** (cèntims) i els CSV i els fitxers del banc tampoc.
+- **La llista de pendents de la prova s'ha buidat:** a partir d'ara, un camp d'import nou amb `DecimalField` la fa fallar.
+
+## Com se sap que funciona
+- Proves unitàries de tots els mòduls tocats i proves al navegador dels formularis.
