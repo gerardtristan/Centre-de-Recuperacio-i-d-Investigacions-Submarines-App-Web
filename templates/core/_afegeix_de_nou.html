@@ -1,0 +1,3 @@
+{% load i18n static %}{# ENC-126: un desplegable de catàleg amb «Afegeix-ne un de nou» (apps/core/quick_add.py). L'enllaç porta al catàleg; amb JavaScript, passa a ser l'última opció del desplegable i obre la finestra comuna. #}{% include "django/forms/widgets/select.html" %}
+<p class="enllacos"><a href="{{ list_url }}" data-afegeix="{{ add_url }}">{% translate "Afegeix-ne un de nou" %}</a></p>
+<script src="{% static 'js/afegeix-de-nou.js' %}" defer></script>

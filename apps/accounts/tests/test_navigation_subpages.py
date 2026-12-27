@@ -56,6 +56,17 @@ STANDALONE = {
     "administration:payments_detail",
     "administration:member_section",  # ENC-123, fragment de la fitxa del soci
     "administration:member_images_withdraw",  # ENC-043, només POST, des de la fitxa
+    # ENC-126: s'obren en una finestra; soles, encara surten sense cap entrada marcada.
+    # Provisional: DISSENY les penja del seu catàleg.
+    "administration:department_quick_add",
+    "administration:equipment_centre_quick_add",
+    "administration:equipment_type_quick_add",
+    "administration:level_quick_add",
+    "administration:licence_type_quick_add",
+    "administration:outing_type_quick_add",
+    "administration:place_quick_add",
+    "administration:project_quick_add",
+    "administration:subtype_quick_add",
 }
 
 
