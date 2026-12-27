@@ -38,7 +38,13 @@ def cancel_view(request, pk):
     error = None
     if request.method == "POST":
         reason = request.POST.get("motiu", "")
+        seen = request.POST.get("pagat")
         try:
+            # ENC-169: si el que hi ha pagat ha canviat des que s'ha ensenyat, no es fa res.
+            if seen is not None and seen != str(member_cancellation.paid_cents(row)):
+                raise ValidationError(
+                    _("L'import pagat ha canviat mentre ho miraves. Torna-ho a llegir i confirma.")
+                )
             if route == member_cancellation.CANCEL:
                 member_cancellation.cancel(row, by=request.user, reason=reason, request=request)
                 messages.success(request, _("Inscripció cancel·lada."))

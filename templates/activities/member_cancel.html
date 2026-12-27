@@ -4,7 +4,9 @@
 {% block title %}{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
-  <h1>{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Demana la baixa" %}{% endif %}</h1>
+  {# ENC-169: aquest tros és el que la finestra comuna porta des de «Les meves activitats». #}
+  <div data-dialeg-contingut>
+  <h1>{% if route == to_cancel %}{% translate "Et vols desapuntar?" %}{% else %}{% translate "Demana la baixa" %}{% endif %}</h1>
   <p class="text-2">{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
   {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
   <section class="targeta" aria-labelledby="que-titol">
@@ -12,6 +14,7 @@
     {% if route == to_cancel %}
       <ul>
         <li>{% translate "La inscripció es cancel·la i la plaça queda lliure per a la llista d'espera." %}</li>
+        <li>{% translate "Per tornar-hi, t'hauràs d'apuntar de nou, si encara queden places." %}</li>
         {% if paid %}
           <li>{% blocktranslate %}Ja has pagat {{ amount }}: es crea una proposta de devolució per al tresorer. La devolució no és automàtica: el tresorer la revisarà i en rebràs notícia.{% endblocktranslate %}</li>
         {% else %}
@@ -28,12 +31,16 @@
   </section>
   <form class="targeta formulari" method="post" novalidate>
     {% csrf_token %}
+    <input type="hidden" name="pagat" value="{{ paid }}">
     <div class="camp">
       <label for="baixa-motiu">{% if route == to_cancel %}{% translate "Motiu (opcional)" %}{% else %}{% translate "Motiu" %}{% endif %}</label>
       <textarea id="baixa-motiu" name="motiu" rows="4" maxlength="{{ max_reason }}" aria-describedby="baixa-ajuda"{% if route != to_cancel %} required{% endif %}>{{ data.motiu|default:"" }}</textarea>
       <p class="ajuda" id="baixa-ajuda">{{ reason_help }}</p>
     </div>
-    <div class="accions"><button class="boto boto-perill" type="submit">{% if route == to_cancel %}{% translate "Cancel·la la inscripció" %}{% else %}{% translate "Envia la sol·licitud de baixa" %}{% endif %}</button></div>
+    <div class="accions">
+      <a class="boto" href="{% url 'activities:mine' %}" data-tanca>{% translate "M'hi quedo" %}</a>
+      <button class="boto boto-perill" type="submit">{% if route == to_cancel %}{% translate "Desapunta'm" %}{% else %}{% translate "Envia la sol·licitud de baixa" %}{% endif %}</button>
+    </div>
   </form>
-  <p class="enllacos"><a href="{% url 'activities:mine' %}">{% translate "Torna a les meves activitats" %}</a></p>
+  </div>
 {% endblock %}

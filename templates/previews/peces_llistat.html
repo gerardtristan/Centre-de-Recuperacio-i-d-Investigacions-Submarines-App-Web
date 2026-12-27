@@ -46,6 +46,20 @@
       </div>
     </details>
 
+    <h2>{% translate "Finestra i reconfirmació" %}</h2>
+    <details class="targeta" data-dialeg="{% translate 'Vols treure el document?' %}">
+      <summary class="boto">{% translate "Treu el document" %}</summary>
+      <p>{% translate "Deixa de veure's i no es pot desfer. No costa res." %}</p>
+      <details data-dialeg="{% translate 'Què hi ha a dins?' %}">
+        <summary class="boto boto-petit">{% translate "Mira què hi ha a dins" %}</summary>
+        <p>{% translate "Un document inventat d'una pàgina." %}</p>
+      </details>
+      <div class="accions">
+        <button type="button" class="boto" data-tanca hidden>{% translate "Deixa'l" %}</button>
+        <button type="button" class="boto boto-perill" disabled>{% translate "Treu-lo" %}</button>
+      </div>
+    </details>
+
     <h2>{% translate "Estats" %}</h2>
     <details class="targeta seccio-plegable">
       <summary><h3 class="seccio-titol">{% translate "Llicències" %}</h3><span class="seccio-resum">{% translate "Cap llicència" %}</span>{% icona "chevron-right" %}</summary>

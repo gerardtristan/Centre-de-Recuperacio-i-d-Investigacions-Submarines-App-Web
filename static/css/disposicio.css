@@ -282,3 +282,15 @@
   display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
 }
+
+/* Finestra comuna (ENC-169; sistema de disseny §6.39): dues capes; al mòbil surt de baix */
+html:has(.dialeg[open]) { overflow: hidden; }
+.dialeg-comu .dialeg-cos { padding: var(--e-5); }
+.dialeg-comu :is(h1, h2) { margin: 0; font-size: var(--t-2xl); }
+.dialeg-comu .targeta { padding: 0; border: 0; background: none; box-shadow: none; }
+.dialeg-comu .accions { justify-content: flex-end; }
+.dialeg-enfonsat { transform: translateY(var(--e-4)) scale(.95); filter: brightness(.85); transition: transform var(--m-rapid), filter var(--m-rapid); }
+@media (max-width: 599px) {
+  .dialeg-comu { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  .dialeg-comu .accions > * { flex: 1 1 auto; }
+}

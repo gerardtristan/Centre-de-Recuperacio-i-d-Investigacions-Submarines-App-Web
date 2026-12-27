@@ -23,13 +23,14 @@
     {% url 'administration:payments_refund_decision' row.kind row.obj.pk as decision_url %}
     {# Les dues etiquetes del motiu vénen de la vista (`labels`), la mateixa font que el resum d'errors (ENC-002b). Dos formularis, perquè «Descarta» no es desfà (T-DX-340): el seu propi motiu i el seu `boto-perill`, sota el de «Fes la devolució». El motiu del formulari enviat porta `id_reason` (la errata hi enllaça) i els errors només surten allà. #}
     {% if row.void %}
-    <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate>
+    <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate data-dialeg-contingut>
       {% csrf_token %}
       <h2>{% translate "Anul·la el càrrec" %}</h2>
       {% if row.kind == "reforc" %}<p>{% translate "L'alumne ja no el podrà pagar i deixarà d'impedir el tancament econòmic. Les classes de reforç no canvien: si no s'han de fer, les ha de treure qui porta l'activitat. No es pot desfer." %}</p>
       {% else %}<p>{% translate "Si els diners d'aquest càrrec són al banc, no l'anul·lis: casa'l amb la transferència bona a «Conciliació» i aquí en sortirà una proposta de devolució. Si no han arribat, anul·la'l. No es pot desfer." %}</p>{% endif %}
       {% include "payments/_motiu_devolucio.html" with ident="id_reason" label=labels.anulla field=form.reason help=form.reason.help_text %}
       <div class="accions">
+        <a class="boto" href="{% url 'administration:payments_refunds' %}" data-tanca>{% translate "No l'anul·lis" %}</a>
         <button class="boto boto-perill" type="submit" name="accio" value="anulla">{% translate "Anul·la el càrrec" %}</button>
       </div>
     </form>

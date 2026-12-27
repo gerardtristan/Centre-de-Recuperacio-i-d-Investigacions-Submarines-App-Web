@@ -2,7 +2,7 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>{% block title %}C.R.I.S.{% endblock %}</title>
   {# Solapas (T-DX-07): una fitxa de l'administració que es vol a les pestanyes hi posa la seva etiqueta, sense noms (P-96). #}
   {% block solapa %}{% endblock %}
@@ -30,6 +30,7 @@
   <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
   <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/errata.js' %}" defer></script>
+  <script src="{% static 'js/dialeg.js' %}" defer></script>
   <script src="{% static 'js/eclipse.js' %}" defer></script>
   <script src="{% static 'js/ramillete.js' %}" defer></script>
   {# Web instal·lable i carnet sense connexió (T-M01-21; decisió 041) #}
@@ -67,11 +68,13 @@
   {# Navegació de l'àrea del soci (Ramillete, T-DX-08 i T-DX-59): barra a baix fins a 1023 px i panell lateral a partir de 1024 px. Abans del contingut: l'ordre del teclat és navegació → contingut a totes les mides. Sense JavaScript, la de la capçalera. #}
   {% if user.is_authenticated and user.kind == "personal" %}{% include "members/_ramillete.html" %}{% endif %}
   <main id="contingut" class="cos-compte {% block cos_classe %}{% endblock %}">
-    {% if admin_nav %}<nav class="solapes" aria-label="{% translate 'Fitxes obertes' %}" data-solapes data-inici="{% url 'administration:home' %}" data-tanca="{% translate 'Tanca %s' %}" data-avis-canvis="{% translate 'Aquesta fitxa té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-mes="{% translate 'Més fitxes obertes' %}" hidden><ul class="solapes-llista"></ul></nav>{% endif %}
+    {% if admin_nav %}<nav class="solapes" aria-label="{% translate 'Fitxes obertes' %}" data-solapes data-inici="{% url 'administration:home' %}" data-tanca="{% translate 'Tanca %s' %}" data-avis-titol="{% translate 'Vols tancar la fitxa?' %}" data-avis-canvis="{% translate 'Aquesta fitxa té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-avis-si="{% translate 'Tanca-la sense desar' %}" data-avis-no="{% translate 'Continua editant' %}" data-mes="{% translate 'Més fitxes obertes' %}" hidden><ul class="solapes-llista"></ul></nav>{% endif %}
     {% block content %}{% endblock %}
   </main>
   {# Peu desat de la web pública (T-DX-170 part 2), per a qui no ha entrat; una pantalla el pot treure amb el bloc buit. #}
   {% if not user.is_authenticated %}{% block peu_public %}{% chrome_public %}{% endblock %}{% endif %}
+  {# ENC-169 (§6.39): la finestra comuna de les reconfirmacions. #}
+  {% include "core/_dialeg.html" %}
   {# T-DX-316 (§6.35): la versió que es prova, només a la demo i al servidor de proves (SHOW_VERSION_STAMP). #}
   {% if version_stamp %}<p class="marca-versio">{% translate "Versió" %} <span class="codi">{{ version_stamp.commit }}</span>{% if version_stamp.date %} · {{ version_stamp.date }}{% endif %}</p>{% endif %}
 </body>

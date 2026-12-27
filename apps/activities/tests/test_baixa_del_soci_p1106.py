@@ -353,3 +353,16 @@ def test_another_member_gets_not_found(login_as, manager):
     assert client.post(cancel_url(row), {"motiu": REASON}).status_code == 404
     (row,) = fresh(row)
     assert row.status == S.PENDING_PAYMENT
+
+
+def test_nothing_happens_if_the_paid_amount_changed_while_reading(login_as, manager):
+    """ENC-169 (criteri 2): es confirma amb el que s'ha ensenyat; si ha canviat, s'avisa."""
+    row, account = enrol(an_open_outing(manager, price_member_cents=4500), None)
+    client = login_as(account, AREA_PERSONAL)
+    assert 'name="pagat" value="0"' in page(client, cancel_url(row))
+    pay(row, account)  # entra un pagament amb la finestra oberta
+    response = client.post(cancel_url(row), {"motiu": "", "pagat": "0"})
+    assert "ha canviat mentre ho miraves" in html.unescape(response.content.decode())
+    assert fresh(row).status != Enrolment.Status.CANCELLED
+    assert client.post(cancel_url(row), {"motiu": "", "pagat": "4500"}).status_code == 303
+    assert fresh(row).status == Enrolment.Status.CANCELLED

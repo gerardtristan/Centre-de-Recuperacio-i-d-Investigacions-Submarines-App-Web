@@ -1,6 +1,7 @@
 # Sistema de disseny — Plataforma C.R.I.S.
 
-- **Versió:** 1.45 (26/12/2026). La 1.45 afegeix les peces comunes del llistat i de la fitxa (§6.37, ENC-119, decisió 134) i retira els punts suspensius dels botons: cada botó diu l'acció sencera.
+- **Versió:** 1.47 (27/12/2026). La 1.47 afegeix la finestra comuna i les reconfirmacions (§6.39, ENC-169, decisió 134).
+- La 1.45 (26/12/2026) La 1.45 afegeix les peces comunes del llistat i de la fitxa (§6.37, ENC-119, decisió 134) i retira els punts suspensius dels botons: cada botó diu l'acció sencera.
 - La 1.44 retira la pantalla en construcció de rols i permisos (§16, T-DX-74): la pantalla real és a `/gestio/permisos/` (T-RP-03), amb la mateixa peça (`avisador.css`).
 - La 1.43 (19/11/2026) ajusta la conciliació a l'escriptori (§6.22, T-DX-73): sense cap línia oberta, la taula fa tota l'amplada i el panell no ocupa lloc; amb una línia oberta, la taula a 8/12 sense la columna «Càrrecs». El concepte i cada càrrec van en una línia (el concepte s'endú l'amplada que sobra i acaba amb «…»; sencer al panell i al mòbil). Després d'un pas dins del panell (cercar, revisar), el focus va als resultats de la cerca, al missatge que diu que no n'hi ha o al títol del panell.
 - La 1.42 (19/11/2026) fa la conciliació a l'escriptori (§5.3 i §6.22, T-DX-72, PR 9b): el títol amb el que queda per conciliar i els comptadors de Deposito; la taula (8/12) i el panell de la línia triada (4/12), que carrega «Casa a mà», «Casa amb moviments» i «Revisa i confirma» amb HTMX des de les mateixes vistes, amb l'esquelet (`esquelet`, ja descrit a §15.4, ara al CSS), J i K per passar de línia i Esc o «Tanca» per tancar-lo.
@@ -870,6 +871,20 @@ El resum va fora del fragment que es canvia, amb `role="status"`, perquè el lec
 **(e) Dades en columnes.** La llista `dades-soci` passa a dues o tres columnes quan el cos és ample (cada parella fa com a mínim 18rem). Els paràgrafs continuen a `--amplada-text`. **Buit:** «—». **Carregant** i **error:** els de la secció o la pàgina on és.
 
 **Accessibilitat.** Tot es fa amb teclat: els enllaços d'ordenar, el `summary` (Intro o Espai) i els camps. L'ordre es diu amb `aria-sort`, mai només amb el color. Els objectius fan almenys 44 px. La fletxa de la secció gira amb `--m-rapid` i, amb el moviment reduït, sense transició. A 390 px, cap desbordament.
+
+### 6.39 La finestra comuna i les reconfirmacions (ENC-169, decisió 134)
+Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg.js`) per a avisos, formularis curts i reconfirmacions. Com a màxim dues capes: la de sota s'enfonsa una mica (`dialeg-enfonsat`), Esc tanca només la de dalt i el focus torna al botó que l'havia obert. Al mòbil surt de baix. Mostrari: `/en-construccio/peces-llistat/`.
+
+**Com es crida.**
+- Amb una pàgina de confirmació: `<a href="…" data-dialeg>`; la pàgina marca amb `data-dialeg-contingut` el tros que hi va (amb el títol i el formulari).
+- Sense pàgina: `<details data-dialeg="Vols cancel·lar l'activitat?">`; el que hi ha plegat passa a la finestra i torna en tancar-la.
+- Des d'un guió: `window.crisPregunta(pregunta, text, sí, no, fes)`.
+
+**Una reconfirmació sempre diu** què passarà, què costa o què es torna, si es pot desfer, i dos botons amb el verb («Desapunta'm» i «M'hi quedo»), mai «D'acord» i «Cancel·la». El que no fa res porta `data-tanca` i té el focus en obrir; el destructiu porta `boto-perill` i no el té mai. Si no n'hi ha cap amb `data-tanca`, s'hi posa «Tanca».
+
+- **Buit:** no en té: sense contingut, la finestra no s'obre. **Carregant:** l'enllaç porta `aria-busy` mentre arriba la pàgina. **Error** (sessió caducada, «no trobat», sense connexió): es va a la pàgina de l'enllaç, que ho explica.
+- **Sense JavaScript:** l'enllaç porta a la pàgina de confirmació i el plegable es desplega.
+- **No és cap control:** les regles, els motius obligatoris, el doble factor i els imports els comprova el servidor; si l'import pagat ha canviat mentre es llegia, avisa i no fa res.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
