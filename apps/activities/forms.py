@@ -509,6 +509,8 @@ class EntryForm(forms.ModelForm):
         model = TrainingCatalogueEntry
         fields = ("kind", "name", *catalogue.PRICE_FIELDS, *catalogue.EDITABLE_FIELDS[1:])
         widgets = {"description": _text(), "requirements": _text(3)}
+        # ENC-137: la del model («no soci») es canvia a l'onada 3, amb la migració
+        labels = {"open_to_non_members": _("Oberta a usuaris")}
 
     def __init__(self, data=None, *, entry=None, general_choice):
         super().__init__(data, instance=entry)

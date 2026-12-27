@@ -8,6 +8,8 @@ from pathlib import Path
 
 from django.conf import settings
 
+from apps.activities.forms import EntryForm
+
 OLD = re.compile(r"\bno[ -]socis?\b|sense fitxa de soci", re.IGNORECASE)
 COMMENTS = re.compile(r"\{#.*?#\}|\{% comment %\}.*?\{% endcomment %\}", re.DOTALL)
 GETTEXT = {"_", "gettext", "gettext_lazy", "ngettext", "ngettext_lazy", "pgettext", "pgettext_lazy"}
@@ -49,3 +51,7 @@ def test_no_translatable_string_says_the_old_words():
                     if OLD.search(arg.value):
                         found.append(f"{path.relative_to(ROOT)}:{node.lineno}")
     assert not found
+
+
+def test_the_catalogue_form_does_not_take_the_model_label():
+    assert EntryForm.base_fields["open_to_non_members"].label == "Oberta a usuaris"
