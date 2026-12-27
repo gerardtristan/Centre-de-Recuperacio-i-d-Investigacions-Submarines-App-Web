@@ -28,10 +28,13 @@ from apps.activities.models import Activity
 from apps.core import audit
 from apps.core.money import EuroDecimalField, euros, plain_euros
 from apps.core.permissions import has_perm, request_permissions
+from apps.core.quick_add import offer
 from apps.members.roster import to_csv
 
 from . import centre_prices, reports, usage_rates
 from .models import DiveCentre, EquipmentAssignment, EquipmentType
+from .views_centres import CENTRE
+from .views_kinds import TYPE
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
@@ -151,6 +154,7 @@ def centre_prices_view(request):
     form = CentrePriceForm(
         request.POST or None, initial={"valid_from": timezone.localdate()} if can_edit else None
     )
+    offer(request, form, centre=CENTRE)
     if request.method == "POST":
         if not can_edit:
             audit.record(
@@ -194,6 +198,7 @@ def usage_rates_view(request):
     form = UsageRateForm(
         request.POST or None, initial={"des_de": timezone.localdate()} if can_edit else None
     )
+    offer(request, form, tipus=TYPE)
     if request.method == "POST":
         if not can_edit:
             raise Http404

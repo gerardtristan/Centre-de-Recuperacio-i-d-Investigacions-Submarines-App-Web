@@ -17,9 +17,11 @@ from django.views.decorators.http import require_http_methods
 from apps.activities.forms import date_field
 from apps.core.money import EuroField
 from apps.core.permissions import require_perm
+from apps.core.quick_add import Catalogue, offer
 
 from . import centres
 from .models import CentreRate, DiveCentre, EquipmentType
+from .views_kinds import TYPE
 
 
 class CentreForm(forms.Form):
@@ -47,6 +49,17 @@ class NewCentreForm(CentreForm):
         super().__init__(*args, **kwargs)
         for name in ("adreca", "correu", "telefon"):
             del self.fields[name]
+
+
+CENTRE = Catalogue(  # ENC-126: un centre nou des d'un desplegable, sense tarifes
+    title=gettext_lazy("Centre de busseig nou"),
+    model=DiveCentre,
+    permission=centres.CENTRES,
+    form=NewCentreForm,
+    create=lambda data, request: centres.create_centre(by=request.user, name=data["nom"]),
+    add_url="administration:equipment_centre_quick_add",
+    list_url="administration:equipment_centres",
+)
 
 
 class RateForm(forms.Form):
@@ -112,7 +125,7 @@ def centres_view(request):
             try:
                 centre = centres.create_centre(by=request.user, name=form.cleaned_data["nom"])
             except ValidationError as error:
-                form.add_error(None, error)
+                form.add_error(None, error.messages)  # el servei en diu `name`; aquí és `nom`
             else:
                 messages.success(request, _("Centre afegit. Ara pots entrar-ne les tarifes."))
                 return _done("administration:equipment_centre", centre.pk)
@@ -160,7 +173,7 @@ def _post_centre(request, centre, forms_) -> bool:
             return False
     except ValidationError as error:
         key = "retire" if "retira" in post else "rate" if "tarifa" in post else "centre"
-        forms_[key].add_error(None, error)
+        forms_[key].add_error(None, error.messages)
         return False
     return True
 
@@ -185,6 +198,7 @@ def centre_view(request, centre_id):
             post if post and "retira" in post else None, initial={"data": timezone.localdate()}
         ),
     }
+    offer(request, forms_["rate"], tipus=TYPE)
     choice = forms_["retire"].fields["linia"]
     choice.queryset = current
     choice.label_from_instance = lambda r: f"{r.label} ({r.valid_from:%d/%m/%Y})"
