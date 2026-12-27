@@ -9,26 +9,15 @@
   <h1>{% if route == to_cancel %}{% translate "Et vols desapuntar?" %}{% else %}{% translate "Demana la baixa" %}{% endif %}</h1>
   <p class="text-2">{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></p>
   {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
-  <section class="targeta" aria-labelledby="que-titol">
-    <h2 id="que-titol">{% translate "Què passarà" %}</h2>
-    {% if route == to_cancel %}
-      <ul>
-        <li>{% translate "La inscripció es cancel·la i la plaça queda lliure per a la llista d'espera." %}</li>
-        <li>{% translate "Per tornar-hi, t'hauràs d'apuntar de nou, si encara queden places." %}</li>
-        {% if paid %}
-          <li>{% blocktranslate %}Ja has pagat {{ amount }}: es crea una proposta de devolució per al tresorer. La devolució no és automàtica: el tresorer la revisarà i en rebràs notícia.{% endblocktranslate %}</li>
-        {% else %}
-          <li>{% translate "No has pagat res: no hi ha cap devolució." %}</li>
-        {% endif %}
-      </ul>
-    {% else %}
-      <ul>
-        <li>{% translate "Ja no pots cancel·lar aquesta inscripció directament: el termini ha passat o l'activitat ja ha començat." %}</li>
-        <li>{% translate "Envia una sol·licitud al club amb el motiu. No és una cancel·lació: la inscripció continua fins que el club et respongui." %}</li>
-        {% if paid %}<li>{% translate "Ja l'has pagada: qualsevol devolució la decideix el tresorer." %}</li>{% endif %}
-      </ul>
-    {% endif %}
-  </section>
+  {# ENC-169: primer, què es torna; després, què passa amb la plaça (a_dialeg.png). Cap import promès: la devolució la revisa el tresorer. #}
+  {% if route == to_cancel %}
+    {% if paid %}<div class="avis avis-avis">{% blocktranslate %}Ja has pagat {{ amount }}: es crea una proposta de devolució per al tresorer. La devolució no és automàtica: el tresorer la revisarà i en rebràs notícia.{% endblocktranslate %}</div>
+    {% else %}<div class="avis avis-ok">{% translate "No has pagat res: no hi ha cap devolució." %}</div>{% endif %}
+    <p>{% translate "La inscripció es cancel·la i la plaça queda lliure per a la llista d'espera." %} {% translate "Per tornar-hi, t'hauràs d'apuntar de nou, si encara queden places." %}</p>
+  {% else %}
+    <p>{% translate "Ja no pots cancel·lar aquesta inscripció directament: el termini ha passat o l'activitat ja ha començat." %} {% translate "Envia una sol·licitud al club amb el motiu. No és una cancel·lació: la inscripció continua fins que el club et respongui." %}</p>
+    {% if paid %}<div class="avis avis-avis">{% translate "Ja l'has pagada: qualsevol devolució la decideix el tresorer." %}</div>{% endif %}
+  {% endif %}
   <form class="targeta formulari" method="post" novalidate>
     {% csrf_token %}
     <input type="hidden" name="pagat" value="{{ paid }}">

@@ -26,6 +26,8 @@
     <form class="targeta formulari" method="post" action="{{ decision_url }}" novalidate data-dialeg-contingut>
       {% csrf_token %}
       <h2>{% translate "Anul·la el càrrec" %}</h2>
+      {# ENC-169: la reconfirmació diu què s'anul·la; a la finestra només hi va aquest formulari. #}
+      <p><strong>{{ charge.concept }}</strong> · <span class="import">{{ row.amount }}</span>{% if row.payer %} · {{ row.payer }}{% endif %}</p>
       {% if row.kind == "reforc" %}<p>{% translate "L'alumne ja no el podrà pagar i deixarà d'impedir el tancament econòmic. Les classes de reforç no canvien: si no s'han de fer, les ha de treure qui porta l'activitat. No es pot desfer." %}</p>
       {% else %}<p>{% translate "Si els diners d'aquest càrrec són al banc, no l'anul·lis: casa'l amb la transferència bona a «Conciliació» i aquí en sortirà una proposta de devolució. Si no han arribat, anul·la'l. No es pot desfer." %}</p>{% endif %}
       {% include "payments/_motiu_devolucio.html" with ident="id_reason" label=labels.anulla field=form.reason help=form.reason.help_text %}

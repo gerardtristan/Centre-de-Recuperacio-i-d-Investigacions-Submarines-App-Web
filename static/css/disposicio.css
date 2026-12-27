@@ -289,6 +289,7 @@ html:has(.dialeg[open]) { overflow: hidden; }
 .dialeg-comu :is(h1, h2) { margin: 0; font-size: var(--t-2xl); }
 .dialeg-comu .targeta { padding: 0; border: 0; background: none; box-shadow: none; }
 .dialeg-comu .accions { justify-content: flex-end; }
+.dialeg-comu :is(ul, ol) { margin: 0; padding-left: var(--e-5); }
 .dialeg-enfonsat { transform: translateY(var(--e-4)) scale(.95); filter: brightness(.85); transition: transform var(--m-rapid), filter var(--m-rapid); }
 @media (max-width: 599px) {
   .dialeg-comu { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }

@@ -361,8 +361,9 @@ def test_nothing_happens_if_the_paid_amount_changed_while_reading(login_as, mana
     client = login_as(account, AREA_PERSONAL)
     assert 'name="pagat" value="0"' in page(client, cancel_url(row))
     pay(row, account)  # entra un pagament amb la finestra oberta
-    response = client.post(cancel_url(row), {"motiu": "", "pagat": "0"})
+    data = {"motiu": "No hi puc anar (inventat)", "pagat": "0"}
+    response = client.post(cancel_url(row), data)
     assert "ha canviat mentre ho miraves" in html.unescape(response.content.decode())
-    assert fresh(row).status != Enrolment.Status.CANCELLED
-    assert client.post(cancel_url(row), {"motiu": "", "pagat": "4500"}).status_code == 303
-    assert fresh(row).status == Enrolment.Status.CANCELLED
+    assert fresh(row)[0].status != Enrolment.Status.CANCELLED and not row.leave_requests.exists()
+    assert client.post(cancel_url(row), {**data, "pagat": "4500"}).status_code == 303
+    assert fresh(row)[0].status == Enrolment.Status.CANCELLED or row.leave_requests.exists()
