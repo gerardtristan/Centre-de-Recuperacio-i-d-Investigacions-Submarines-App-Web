@@ -28,6 +28,7 @@ from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -396,7 +397,6 @@ def join_in_person_view(request):
 # Què veu cada compte: `apps/members/roster.py`.
 
 
-@never_cache
 @permission_required(roster.LIST)
 @require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def members_list_view(request):
@@ -595,14 +595,17 @@ def member_detail_view(request, pk):
 def members_export_view(request):
     """.xlsx o CSV amb els filtres del llistat (RN-M01-71). Es genera en memòria i no es desa
     enlloc; el registre només guarda els filtres, el nombre de files i el format, mai el text de
-    la cerca. Un format no vàlid es rebutja sense fitxer ni registre."""
+    la cerca. Un format no vàlid es rebutja sense fitxer ni registre; amb un filtre no vàlid,
+    surt el llistat amb l'error (ENC-120)."""
     perms = request_permissions(request)
     require_perm(request, roster.LIST)  # s'exporta el que es pot llistar
     vis = roster.visibility_for(request.user, perms)
     form = roster.ExportForm(request, vis)
-    form.is_valid()  # un filtre manipulat no filtra, com al llistat
     if "format" in form.errors:
         return HttpResponseBadRequest(_("Format d'exportació no vàlid."))
+    if form.errors:
+        request.path = reverse("administration:members_list")  # on envia la barra del llistat
+        return members_list_view(request)
     data = form.cleaned_data
     content_type, extension, write = roster.FORMATS[data["format"]]
     columns = roster.export_columns(vis)

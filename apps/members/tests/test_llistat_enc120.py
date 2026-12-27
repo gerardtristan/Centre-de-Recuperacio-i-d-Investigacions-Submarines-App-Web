@@ -11,6 +11,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from apps.core.models import AuditEntry
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.members.tests.test_roster import (
@@ -69,13 +70,18 @@ def search(client, text, **extra):
 # --- Criteri 1: sense accents ni majúscules ------------------------------------------------
 
 
-@pytest.mark.parametrize("text", ["garcia", "GARCÍA", "nuria garcia", "NÚRIA"])
+# Paraula per paraula, en qualsevol ordre i amb comes o espais de més.
+TEXTS = ["garcia", "GARCÍA", "nuria garcia", "NÚRIA", "garcia nuria", "garcía, núria", "nuria  gar"]
+
+
+@pytest.mark.parametrize("text", TEXTS)
 def test_1_the_search_ignores_accents_and_case(secretary, club, text):
     assert numbers(search(secretary, text)) == [12]
 
 
 def test_1_like_characters_are_plain_text(secretary, club):
     assert numbers(search(secretary, "%")) == []
+    assert numbers(search(secretary, "garcia biel")) == []  # cada paraula hi ha de ser
     assert numbers(search(secretary, "²")) == []  # `isdigit`, però no és cap número de soci
 
 
@@ -190,6 +196,24 @@ def test_4_the_export_has_the_same_rows(secretary, club):
     body = secretary.post(reverse(EXPORT), data).content.decode("utf-8-sig")
     rows = list(csv.reader(io.StringIO(body), delimiter=";"))
     assert [row[0] for row in rows[1:]] == ["3"]
+
+
+@pytest.mark.parametrize(
+    ("wrong", "message"),
+    [
+        ({"des_de": "2024-05-11", "fins_a": "2024-05-09"}, "La data final és anterior"),
+        ({"des_de": "ahir"}, "data vàlida"),
+        ({"q": "g" * 101}, "100"),
+    ],
+)
+def test_4_an_export_with_a_wrong_filter_goes_back_to_the_list(secretary, club, wrong, message):
+    """Abans baixava tots els socis sense avisar."""
+    response = secretary.post(reverse(EXPORT), {"format": "csv", **wrong})
+    assert response.status_code == 200 and "Content-Disposition" not in response
+    html = response.content.decode()
+    assert "Llistat de socis" in html and message in html
+    assert f'id="llistat-form" action="{reverse(LIST)}" hx-post="{reverse(LIST)}"' in html
+    assert not AuditEntry.objects.filter(action="members.list.exported").exists()
 
 
 # --- Criteri 5: ordre ----------------------------------------------------------------------
