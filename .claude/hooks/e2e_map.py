@@ -126,8 +126,12 @@ MAP = {
     "test_llistats_enc121.py": (
         "apps/core/listing.py",
         "apps/payments/listings.py",
+        "apps/payments/admin_views.py",
+        "apps/payments/remittance_views.py",
         "apps/treasury/views.py",
         "templates/core/_llistat_*.html",
+        "templates/payments/mandates.html",
+        "templates/payments/remittances.html",
         "templates/treasury/movements.html",
         "templates/treasury/reconciliation.html",
         "static/js/llistat.js",

@@ -127,7 +127,7 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
 
     # Les dues quotes tornen a entrar en una remesa nova; al llistat, totes dues amb l'estat.
     page.goto(index)
-    page.get_by_label("Període").fill("2026-12 b")
+    page.get_by_label("Període", exact=True).fill("2026-12 b")
     page.get_by_role("button", name="Previsualitza").click()
     expect(page.get_by_role("alert")).to_contain_text("Es crearan 2 rebuts")
     page.get_by_role("button", name="Sí, crea la remesa").click()

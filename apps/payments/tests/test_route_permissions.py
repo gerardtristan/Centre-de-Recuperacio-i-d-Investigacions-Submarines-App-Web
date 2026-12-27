@@ -91,7 +91,7 @@ ADMIN_ROUTES = {
     "administration:payments_manual_revert": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:payments_refund_decision": {"GET": {w(B5)}, "POST": {w(B5)}},
     "administration:payments_resend": {"GET": {w(B7)}, "POST": {w(B7)}},  # ENC-032
-    "administration:payments_mandates": {"GET": {r(A4)}},
+    "administration:payments_mandates": {"GET": {r(A4)}, "POST": {r(A4)}},  # POST: ENC-121
     "administration:payments_mandate_revoke": {"GET": {w(A6)}, "POST": {w(A6)}},
     "administration:payments_campaign": {"GET": {r(A4)}, "POST": {r(A4), w(A5)}},
     "administration:payments_remittances": {"GET": {r(B3)}, "POST": {r(B3), w(B3)}},

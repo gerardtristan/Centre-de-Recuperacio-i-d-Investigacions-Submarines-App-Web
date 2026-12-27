@@ -21,14 +21,17 @@ def person_name(path):
     return Case(When(active, then=full_name(path)), default=Value(""))
 
 
-def search(rows, text, *fields, person=None, amount=None, charges=None):
+def search(rows, text, *fields, person=None, amount=None, charges=None, number=None):
     """Les files on surt el text. `person`: el camí de la persona, només amb P4. `amount`: el camp
-    de l'import. `charges`: de la clau d'un càrrec, la condició de les seves files."""
+    de l'import. `charges`: de la clau d'un càrrec, la condició de les seves files. `number`: el
+    camp del número de soci, que es busca sencer."""
     if not text:
         return rows
     if person:
         rows, fields = rows.alias(person_name=person_name(person)), [*fields, "person_name"]
-    found = matches(text, *fields)
+    found = matches(text, *fields) if fields else Q(pk__in=[])
+    if number and text.isdecimal():
+        found |= Q(**{number: int(text)})
     if amount:
         try:  # el signe no hi compta: «4,50» i «-4,50» troben el mateix
             cents = parse_amount(text, signed=True)

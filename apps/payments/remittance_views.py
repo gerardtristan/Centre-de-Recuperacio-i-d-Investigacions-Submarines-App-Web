@@ -2,7 +2,8 @@
 
 - Permís B3 (`payments.remittances`) al servidor, a totes les rutes; sense, «no trobat». Rutes
   d'administració, amb TOTP. Confirmar, reenviar avisos i descarregar demanen el permís amb
-  edició i són POST amb CSRF.
+  edició i són POST amb CSRF. La barra de «Remeses creades» també envia un POST, que porta l'ordre
+  i només llegeix (ENC-121; `core.listing`).
 - Confirmar es fa en dos passos: el primer POST mostra la previsualització i el segon la crea
   (`remittances.build_remittance`, que envia l'avís previ).
 - Marcar-la enviada demana la casella «He esborrat el fitxer del dispositiu» (044). Casar
@@ -28,16 +29,25 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.treasury import reconciliation
 
 from . import remittances, sepa_xml
+from .listings import search
 from .models import DirectDebitRemittance
 from .providers.base import LiveChargesNotAllowed
 
 MANAGE = "payments.remittances"  # B3
 RECONCILE = "treasury.reconcile"  # T4: casar l'abonament és conciliar (M04-4)
+
+
+ORDERS = {
+    "cobrament": ["collection_date"],
+    "periode": ["period"],
+    "import": ["total_cents"],
+}
 
 
 class RemittanceForm(forms.Form):
@@ -78,7 +88,8 @@ def _create(request, form):
 def remittances_view(request):
     earliest = remittances.earliest_collection_date()
     preview = None
-    if request.method == "POST":
+    searching = "ordre" in request.POST  # la barra del llistat: no crea ni previsualitza res
+    if request.method == "POST" and not searching:
         require_perm(request, MANAGE, write=True)
         form = RemittanceForm(request.POST)
         if form.is_valid() and form.cleaned_data["collection_date"] < earliest:
@@ -97,15 +108,25 @@ def remittances_view(request):
             preview = remittances.preview(form.cleaned_data["collection_date"])
     else:
         form = RemittanceForm(initial={"collection_date": earliest})
-    created = DirectDebitRemittance.objects.order_by("-collection_date", "-pk")
+    filters = ListingForm(
+        request, search_label=gettext_lazy("Període o import"), date_label=_("Cobrament")
+    )
+    data = filters.filters
+    created = DirectDebitRemittance.objects.filter(between(data, "collection_date"))
+    created = search(created, data.get("q"), "period", amount="total_cents")
+    found = Listing(request, filters, created, orders=ORDERS, default="-cobrament")
+    exists = DirectDebitRemittance.objects.exists()
     context = {
+        "listing": found,
+        "exists": exists,
         "form": form,
         "preview": preview,
-        "remittances": created,
-        "direct_debit_members": None if created else remittances.direct_debit_members(),
+        "direct_debit_members": None if exists else remittances.direct_debit_members(),
         "can_manage": has_perm(request.user, MANAGE, write=True),
         "exhausted": remittances.EXHAUSTED,  # CA-M05b-32: la proposta d'alternativa
     }
+    if searching:
+        return found.render("payments/remittances.html", context)
     return render(request, "payments/remittances.html", context)
 
 

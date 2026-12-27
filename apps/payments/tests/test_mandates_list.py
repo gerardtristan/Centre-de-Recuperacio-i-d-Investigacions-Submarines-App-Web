@@ -62,8 +62,9 @@ def test_without_an_admin_session_it_asks_for_the_admin_login(client, personal_a
 
 
 def test_read_only_no_method_writes(make_admin):  # noqa: F811
-    assert client_for(make_admin(R.TREASURER)).post(URL).status_code == 405
-    assert client_for(make_admin(R.SECRETARY)).post(URL).status_code == 405
+    # El POST només porta la cerca (ENC-121): sense text, torna al llistat.
+    assert client_for(make_admin(R.TREASURER)).post(URL)["Location"] == f"{URL}#llistat-resum"
+    assert client_for(make_admin(R.SECRETARY)).post(URL)["Location"] == f"{URL}#llistat-resum"
     assert client_for(make_admin(R.BOARD)).post(URL).status_code == 404
 
 
@@ -96,10 +97,19 @@ def test_the_filter_by_method(make_admin, members):  # noqa: F811
 
 def test_consultation_scope_only_has_method_yes_or_no(make_admin, members):  # noqa: F811
     """La Secretaria té «Cons.» de bon principi (P-193, 095): només veu «té mètode: sí/no»; cap
-    mètode, referència, targeta ni IBAN arriba a l'HTML, i no hi ha filtre."""
+    mètode, referència, targeta ni IBAN arriba a l'HTML, i no s'hi pot filtrar."""
     page = html(client_for(make_admin(R.SECRETARY)), metode="saved_card")
     assert "Té mètode" in page and page.count(">Sí<") == 3 and page.count(">No<") == 1
-    for hidden in ("CRIS001287M01", "ES …", "4242", "Domiciliació", "Targeta", "Filtra", "IBAN"):
+    for hidden in (
+        "CRIS001287M01",
+        "ES …",
+        "4242",
+        "Domiciliació",
+        "Targeta",
+        "metode",
+        "ignatura",
+        "IBAN",
+    ):
         assert hidden not in page
 
 

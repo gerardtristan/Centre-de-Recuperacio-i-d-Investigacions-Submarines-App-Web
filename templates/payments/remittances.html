@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money %}
+{% load i18n llistats payments_money %}
 {# T-M05b-09, 10 i 27, C5: remeses de quotes domiciliades (P-M05b-E, passos 1 a 3). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B3 (sense, «no trobat»); previsualitzar i confirmar, B3 amb edició i POST amb CSRF (sense, el formulari no arriba a l'HTML i el servidor respon «no trobat»); confirmar és un segon pas. Cap IBAN a la pantalla: només la referència del mandat. Amb el nivell 1, el servidor rebutja la remesa. #}
 {% block title %}{% translate "Remeses" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -59,19 +59,26 @@
     </section>
   {% endif %}
 
-  <table class="taula">
-    <caption>{% translate "Remeses creades" %}</caption>
+  <h2>{% translate "Remeses creades" %}</h2>
+  {% if exists %}
+    {% include "core/_llistat_barra.html" %}
+    <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} remesa{% plural %}{{ total }} remeses{% endblocktranslate %}</p>
+  {% endif %}
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Remeses creades" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Període" %}</th>
-        <th scope="col">{% translate "Cobrament" %}</th>
+        {% translate "Període" as period_label %}{% translate "Cobrament" as date_label %}{% translate "Import" as amount_label %}
+        {% ordena "periode" period_label %}
+        {% ordena "cobrament" date_label %}
         <th scope="col">{% translate "Estat" %}</th>
         <th scope="col">{% translate "Rebuts" %}</th>
-        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        {% ordena "import" amount_label "cel-import" %}
       </tr>
     </thead>
     <tbody>
-      {% for remittance in remittances %}
+      {% for remittance in listing.page %}
         <tr>
           <th scope="row" class="cel-nom"><a class="enllac-fila" href="{% url 'administration:payments_remittance' remittance.pk %}">{{ remittance.period }}</a></th>
           <td data-etiqueta="{% translate 'Cobrament' %}"><time datetime="{{ remittance.collection_date|date:'Y-m-d' }}">{{ remittance.collection_date|date:"d/m/Y" }}</time></td>
@@ -80,8 +87,11 @@
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ remittance.total_cents|euros }}</span></td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "Encara no has generat cap remesa." %} {% blocktranslate count total=direct_debit_members %}Hi ha {{ total }} soci amb la domiciliació activa.{% plural %}Hi ha {{ total }} socis amb la domiciliació activa.{% endblocktranslate %}</td></tr>
+        <tr><td colspan="5">{% if exists %}{% translate "Cap remesa amb aquests filtres." %}{% else %}{% translate "Encara no has generat cap remesa." %} {% blocktranslate count total=direct_debit_members %}Hi ha {{ total }} soci amb la domiciliació activa.{% plural %}Hi ha {{ total }} socis amb la domiciliació activa.{% endblocktranslate %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+
+  {% include "core/_llistat_pagines.html" %}
+  </div>
 {% endblock %}

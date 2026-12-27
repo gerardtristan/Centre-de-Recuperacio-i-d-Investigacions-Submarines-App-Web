@@ -1,11 +1,15 @@
 """ENC-121 (decisió 134): els llistats de tresoreria i de pagaments amb el servei comú, al
 navegador. Només dades inventades."""
 
+from datetime import date
+
 import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.core.models import Person
+from apps.members.tests.test_cards import make_member
+from apps.payments.models import DirectDebitRemittance
 from apps.payments.tests.test_payments_list import fee
 from apps.treasury.references import transfer_reference
 from apps.treasury.tests.test_reconciliation import lines
@@ -83,3 +87,32 @@ def test_the_reconciliation_panel_and_the_keys_work_after_a_search(
     page.locator(".deposito-comptadors").get_by_role("link", name="proposada").click()
     expect(page).to_have_url(f"{url}?estat=proposed")
     expect(page.locator("#id_estat")).to_have_value("proposed")
+
+
+def test_mandates_and_remittances(page, live_server, transactional_db, review):
+    for number, first in ((311, "Núria"), (502, "Laia")):
+        make_member(first, number=number, document=f"0000{number}X")
+    treasurer = make_admin("tresoreria.llistats", "treasurer")
+    for period, month in (("2026-11", 11), ("2026-12", 12)):
+        DirectDebitRemittance.objects.create(
+            period=period, collection_date=date(2026, month, 20), item_count=1,
+            total_cents=month * 1000, created_by=treasurer,
+        )  # fmt: skip
+    login_admin(page, live_server.url, treasurer.login)
+    url = f"{live_server.url}{reverse('administration:payments_mandates')}"
+    page.goto(url)
+    search(page, "Soci, número o mandat", "nuria")
+    expect(page.locator("#llistat-resum")).to_have_text("1 de 2 socis actius")
+    assert page.url == url
+    review("mandats-cerca")
+
+    url = f"{live_server.url}{reverse('administration:payments_remittances')}"
+    page.goto(url)
+    page.locator("#id_period").fill("2027-01")
+    search(page, "Període o import", "120")
+    expect(page.locator("#llistat-resum")).to_have_text("1 remesa")
+    expect(page.locator("tbody tr")).to_contain_text("2026-12")
+    # La cerca no toca el que s'havia escrit a «Nova remesa».
+    expect(page.locator("#id_period")).to_have_value("2027-01")
+    assert page.url == url
+    review("remeses-cerca")
