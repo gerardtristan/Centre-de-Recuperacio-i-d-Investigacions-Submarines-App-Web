@@ -353,6 +353,69 @@ def test_the_block_form_waits_while_an_action_is_on_its_way(
     expect(text).to_have_value("Dos! espera més")
 
 
+def test_what_is_typed_never_goes_to_another_block_nor_to_a_page_that_is_leaving(
+    page, live_server, transactional_db, page_checks
+):
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="cap-altre-bloc", title="Inventada")[0]
+    pages.save_draft(web, headings("Un", "Dos"), president)
+    login_admin(page, live_server.url, president.login)
+    path = reverse("administration:website_page_editor", args=[web.pk])
+    action = reverse("administration:website_page_editor_action", args=[web.pk])
+    page.goto(f"{live_server.url}{path}")
+    page.wait_for_load_state()
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    blocks = page.locator("[data-editor-blocs] a")
+    lost = page.locator("[data-avis-connexio]")
+    blocks.filter(has_text="Un").click()
+    expect(text).to_have_value("Un")
+
+    # Sense connexió es tria «Dos» i es continua escrivint a «Un». Quan torna, el panell és el de
+    # «Dos»: el cursor va a la llista, i el que s'escrivia no va a parar a l'altre bloc.
+    page_checks.ignore("net::ERR_INTERNET_DISCONNECTED")
+    page.context.set_offline(True)
+    blocks.filter(has_text="Dos").click()
+    expect(lost).to_be_visible()
+    text.press("End")
+    text.press_sequentially(" espera")
+    page.context.set_offline(False)
+    expect(text).to_have_value("Dos")
+    expect(blocks.filter(has_text="Dos")).to_be_focused()
+    page.keyboard.type("x")
+    expect(text).to_have_value("Dos")
+    assert texts("cap-altre-bloc") == ["Un espera", "Dos"]
+
+    # Un error del servidor en una acció torna a carregar la pàgina: fins que no arriba la nova,
+    # el formulari de la vella no agafa cap lletra.
+    page.route(f"**{action}", lambda route: route.fulfill(status=500, body="error"), times=1)
+    page_checks.expect(500, action)
+    reload = hold(page, f"{path}?")
+    # Escriu la mateixa pàgina: Playwright esperaria que la càrrega acabés.
+    up = page.get_by_role("button", name="Amunt", exact=True).element_handle()
+    with page.expect_request(lambda r: f"{path}?" in r.url):
+        page.evaluate(
+            """([up, field]) => {
+              up.click();
+              setInterval(() => {
+                field.focus();
+                if (document.activeElement === field) document.execCommand("insertText", 0, "x");
+                sessionStorage.setItem("escrit", field.value);
+              }, 20);
+            }""",
+            [up, text.element_handle()],
+        )
+    page.wait_for_timeout(400)
+    reload[0].continue_()
+    page.wait_for_function("document.readyState === 'complete' && sessionStorage.getItem('escrit')")
+    assert page.evaluate("sessionStorage.getItem('escrit')") == "Dos"
+    expect(page.locator('[data-tros="panell"]')).not_to_have_js_property("inert", True)
+    text.press("End")
+    text.press_sequentially("!")
+    page.get_by_role("button", name="Desa el bloc").click()
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    assert texts("cap-altre-bloc") == ["Un espera", "Dos!"]
+
+
 def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     page, live_server, transactional_db, page_checks
 ):

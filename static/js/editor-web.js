@@ -179,6 +179,15 @@
     var again = active && '[data-tros="' + active.closest("[data-tros]").getAttribute("data-tros") + '"] ' +
       (active.id ? '[id="' + active.id + '"]' : active.value ? '[value="' + active.value + '"]' :
         '[href="' + active.getAttribute("href") + '"]') + ":not(:disabled)";
+    // Si s'escrivia en un camp i el panell passa a ser el d'un altre bloc (una tria que esperava la
+    // connexió), el cursor va a la llista: el que s'escriu no ha d'anar a parar a l'altre bloc.
+    var current = document.querySelector("[data-editor-blocs] [aria-current]");
+    var next = answer.getAttribute("data-triat");
+    var parts = answer.querySelector("template[data-previa]");
+    var part = parts && parts.content.querySelector('[data-num="' + next + '"]');
+    var from = part && part.getAttribute("data-de") || next; // el lloc que tenia abans
+    var other = active && active.closest('[data-tros="panell"]') &&
+      !(current && current.getAttribute("data-index") === from);
     // «Desa el bloc» puja la revisió d'un en un. Si ha pujat més, algú altre ha desat mentrestant:
     // el que esperava no surt sense que es vegi què ha canviat.
     var alone = !own || answer.getAttribute("data-revision") - document.querySelector("[name=revision]").value === 1;
@@ -221,7 +230,7 @@
     // El focus: amb errors al formulari, al resum (com errata.js en carregar una pàgina); si no,
     // on era (el botó, l'enllaç o el camp, amb el cursor al mateix lloc) o al bloc triat.
     var errata = !ok && !typed && document.querySelector('[data-tros="panell"] [data-errata]');
-    var target = errata || (active && (document.querySelector(again) ||
+    var target = errata || (active && (!other && document.querySelector(again) ||
       document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a")));
     if (target) target.focus({ preventScroll: !errata });
     if (target && target !== active && target.setSelectionRange && typeof caret === "number") {
@@ -283,7 +292,8 @@
           // Inesperat (la sessió ha caducat, un error del servidor): el que digui el servidor.
           // Amb «Desa el bloc» no: el text es queda a la pantalla, amb l'error, i s'hi tornarà.
           drop();
-          if (!own) { location.reload(); return; }
+          // Fins que arriba la pàgina nova, res no es torna a obrir: el que s'hi escrigués es perdria.
+          if (!own) { location.reload(); return new Promise(function () {}); }
           dirty = true;
           refused = false; // un error del servidor no és cap rebuig: el desat automàtic hi torna
           if (status) status.textContent = status.getAttribute("data-error");
