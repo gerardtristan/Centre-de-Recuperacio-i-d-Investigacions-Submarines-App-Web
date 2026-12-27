@@ -90,6 +90,17 @@ def test_ca_m09_06_more_than_the_amount_is_refused(as_role, setup):
     assert not ExpenseAllocation.objects.exists()
 
 
+def test_enc_163_a_zero_part_is_refused_in_plain_words(as_role, setup):
+    spent, first, second = setup
+    response = as_role(R.TREASURER).post(url(spent), {
+        "criteri": "manual", "activitats": [first.pk, second.pk],
+        f"import-{first.pk}": "400,00", f"import-{second.pk}": "0",
+    })  # fmt: skip
+    page = main_of(response.content.decode())
+    assert "Cada activitat ha de rebre un import més gran que zero." in page
+    assert "cèntims" not in page and not ExpenseAllocation.objects.exists()
+
+
 def test_an_annulled_expense_offers_nothing(as_role, setup):
     spent, first, _second = setup
     services.annul(spent, reason="Duplicada", by=spent.recorded_by)

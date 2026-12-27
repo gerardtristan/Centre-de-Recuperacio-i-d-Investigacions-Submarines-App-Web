@@ -83,6 +83,15 @@ def test_enc_080_an_invoice_is_never_dated_in_the_future(as_role):
     assert expense.invoice_date == today
 
 
+def test_enc_163_a_zero_amount_is_refused_in_plain_words(as_role):
+    response = as_role(R.TREASURER).post(
+        reverse("administration:expense_new"), data(amount="0", tax="")
+    )
+    page = response.content.decode()
+    assert "ha de ser més gran que zero." in page and "cèntims" not in main_of(page)
+    assert response.status_code == 200 and not Expense.objects.exists()
+
+
 @pytest.mark.parametrize("role", [R.SECRETARY, R.INSTRUCTOR])
 def test_without_mg1_or_mg2_not_found(as_role, role):
     client = as_role(role)
