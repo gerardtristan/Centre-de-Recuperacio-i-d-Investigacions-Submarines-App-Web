@@ -8,7 +8,7 @@
   function format(text) {
     var compact = text.replace(/^[€\s]+|[€\s]+$/g, '');  // només a les puntes
     var sign = /^[-−]/.test(compact) ? '-' : '';
-    var match = AMOUNT.exec(compact.slice(sign.length));
+    var match = AMOUNT.exec(compact.slice(sign.length).trimStart());
     if (!match) return text;
     var units = (match[1] || match[3]).replace(/[.\s]/g, '').replace(/^0+(?=\d)/, '');
     var cents = ((match[2] || match[4] || '') + '00').slice(0, 2);
