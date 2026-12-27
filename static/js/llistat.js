@@ -33,7 +33,8 @@
   document.addEventListener('htmx:beforeSwap', function (event) {
     if (event.target.id === 'llistat') aLaLlista = event.target.contains(document.activeElement);
   });
-  document.addEventListener('htmx:afterSwap', function () {
+  // No a l'`afterSwap`: la barra nova encara no la porta l'HTMX, i un Retorn ràpid en sortiria.
+  document.addEventListener('htmx:afterSettle', function () {
     if (!aLaLlista || document.activeElement !== document.body) return;
     var resum = document.getElementById('llistat-resum');
     resum.tabIndex = -1;

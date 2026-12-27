@@ -64,7 +64,7 @@ def test_treasurer_exempts_the_fee_of_a_pending_member(
     member = pending_member
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
-    page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/")
+    page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/?obre=quotes")
     expect(page.get_by_role("heading", name="Quotes")).to_be_visible()
     expect(page.get_by_text("Vista de tresoreria: dades mínimes.")).to_be_visible()
     review("fitxa-quotes")
@@ -104,7 +104,7 @@ def test_treasurer_cancels_a_fee(page, live_server, pending_member, review):
     member = pending_member
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
-    page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/")
+    page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/?obre=quotes")
     page.get_by_role("link", name="Anul·la la quota").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Anul·la la quota")).to_be_visible()

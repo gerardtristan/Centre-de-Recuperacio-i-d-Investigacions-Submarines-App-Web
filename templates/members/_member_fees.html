@@ -1,0 +1,40 @@
+{% load i18n %}
+{# T-M01-40 (RN-M01-72 i RN-M01-94; 085): les quotes del soci, només amb P10. Amb P22, eximir-ne o anul·lar-ne una de pendent, en una pantalla a part amb motiu i reautenticació. Amb M14 (P-12), registrar-ne el pagament a mà, a la pantalla de tresoreria, amb motiu i dos passos. Amb B7 (P-310 A, decisió 131), tornar a enviar l'alternativa de pagament que el soci ja havia rebut: cap adreça ni dada bancària, i queda al registre. El servidor torna a comprovar el permís i el conflicte d'interès; amagar l'enllaç no és cap control. #}
+{% if s.rows %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Quotes del soci, de la més recent a la més antiga" %}</caption>
+    <thead><tr><th scope="col">{% translate "Quota" %}</th><th scope="col">{% translate "Import" %}</th><th scope="col">{% translate "Venciment" %}</th><th scope="col">{% translate "Estat" %}</th>{% if s.can_exempt or s.can_record_payment or s.can_edit_instalments or s.can_resend %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in s.rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.fee.charge.concept }}{% if row.fee.period|stringformat:"s" not in row.fee.charge.concept %} <span class="text-2">({{ row.fee.period }})</span>{% endif %}</th>
+          <td data-etiqueta="{% translate 'Import' %}">{{ row.amount }}</td>
+          <td data-etiqueta="{% translate 'Venciment' %}"><time datetime="{{ row.fee.due_on|date:'Y-m-d' }}">{{ row.fee.due_on|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "members/_charge_status.html" with charge=row.fee.charge exemption=row.exemption %}</td>
+          {% if s.can_exempt or s.can_record_payment or s.can_edit_instalments or s.can_resend %}
+            <td class="cel-accions">
+              {% if row.resend %}
+                <form class="accions" method="post" action="{% url 'administration:payments_resend' %}">{% csrf_token %}<input type="hidden" name="fitxa" value="1"><button class="boto boto-petit" type="submit" name="carrec" value="{{ row.fee.charge_id }}">{% translate "Reenvia l'alternativa" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></button></form>
+              {% endif %}
+              {% if row.open and s.can_exempt or row.open and row.can_pay or row.open and row.can_split %}
+                {% if row.can_pay %}<a href="{% url 'administration:treasury_manual_payment' row.fee.charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% if s.can_exempt %} <span aria-hidden="true">·</span>{% endif %}{% endif %}
+                {% if s.can_exempt %}
+                  {% if row.annual %}<a href="{% url 'administration:member_fee_exempt' member.pk row.fee.pk %}">{% translate "Eximeix de la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a> <span aria-hidden="true">·</span>{% endif %}
+                  <a href="{% url 'administration:member_fee_cancel' member.pk row.fee.pk %}">{% translate "Anul·la la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>
+                {% endif %}
+                {% if row.can_split %}{% if s.can_exempt or row.can_pay %} <span aria-hidden="true">·</span>{% endif %}<a href="{% url 'administration:member_fee_choose_instalments' member.pk row.fee.pk %}">{% translate "Paga en tres terminis" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% endif %}
+              {% elif not row.resend %}
+                <span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "Cap acció" %}</span>
+              {% endif %}
+            </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "members/_section_more.html" %}
+  {# T-M01-49c: P23 (P-413); la pantalla diu quins terminis es poden editar. Un sol enllaç per pla, fora de les files (T-F1-01, V25). #}
+  {% if s.can_edit_instalments %}{% for fee in s.instalment_plans %}<p><a href="{% url 'administration:member_fee_instalments' member.pk fee.pk %}">{% translate "Edita els terminis" %}<span class="visualment-amagat"> {% blocktranslate with period=fee.period %}de la quota {{ period }}{% endblocktranslate %}</span></a></p>{% endfor %}{% endif %}
+{% else %}
+  <p>{% translate "Encara no té cap quota." %}</p>
+{% endif %}

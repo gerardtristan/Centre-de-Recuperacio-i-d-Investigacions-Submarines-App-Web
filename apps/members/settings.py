@@ -41,6 +41,7 @@ PHYSICAL_CARD_DEPARTMENT = "members.cards.physical_department"  # buit: «Genera
 # l'interruptor de l'anonimització al cap del termini (apagat: RGPD, D2). `members/0032`.
 LEFT_PROFILE_LOCK_YEARS = "members.left_profile_lock_years"
 LEFT_PROFILE_ANONYMISE_ENABLED = "members.left_profile_anonymise_enabled"
+DETAIL_ROWS = "members.detail_rows"  # VC-80 (ENC-123): files de cada secció de la fitxa del soci
 
 
 def price_key(membership_type) -> str:

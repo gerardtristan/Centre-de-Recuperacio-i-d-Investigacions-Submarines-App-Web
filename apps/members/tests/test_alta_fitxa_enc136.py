@@ -199,15 +199,15 @@ def test_ca3_nobody_resolves_their_own_request_from_the_detail(make_admin, route
 
 
 def resolved_page(client, join_request, name):
-    """La fitxa d'una alta resolta: cap formulari, «Alta» i el número al títol i a l'encapçalament
-    i, si en té, la data de la resolució. El nom de la persona (`name`) no hi és enlloc."""
+    """La fitxa d'una alta resolta: cap formulari, el nom al títol i a l'encapçalament (P-1290,
+    decisió 135) i, si en té, la data de la resolució. La pestanya que es desa al navegador
+    continua dient «Alta» i el número (P-96)."""
     page = detail(client, join_request)
     for text in (url(APPROVE, join_request), url(REJECT, join_request), "Aprova l'alta", "<form"):
         assert text not in content(page)
-    assert f"<title>Alta {join_request.pk} · C.R.I.S.</title>" in page
-    assert f"<h1>Alta {join_request.pk} <span" in page
-    for part in (name, *name.split()):
-        assert part not in page
+    assert f"<title>Alta: {name} · C.R.I.S.</title>" in page
+    assert f"<h1>{name} <span" in page
+    assert f'<meta name="cris-solapa" content="Alta {join_request.pk}">' in page
     resolved_at = MemberRequest.objects.get(pk=join_request.pk).resolved_at
     if resolved_at:
         assert timezone.localtime(resolved_at).strftime("%d/%m/%Y %H:%M") in page
@@ -237,7 +237,7 @@ def test_ca4_an_approved_request_has_no_buttons_and_says_who_and_when(make_admin
     member = Member.objects.get(person=person)
     link = reverse("administration:member_detail", args=[member.pk])
     assert f'<a href="{link}">Número 41</a>' in page  # amb P4, el número i l'enllaç
-    for hidden in data:  # P-1290 (A): resolta, ni el nom ni les dades de la persona
+    for hidden in data:  # P-1290: resolta, el nom sí; la resta de dades, no
         assert hidden not in page
     # Sense P4 (el President, 074), ni el número ni l'enllaç.
     page = resolved_page(
@@ -259,7 +259,7 @@ def test_ca4_a_rejected_request_has_no_buttons_and_says_who_when_and_why(secreta
         assert hidden not in page
 
 
-def test_ca4_a_cancelled_request_has_no_buttons_and_no_name(secretary):
+def test_ca4_a_cancelled_request_has_no_buttons(secretary):
     """Una alta cancel·lada sense qui ni quan (les tanca l'esborrat RGPD o venen d'abans)."""
     join_request = a_request(a_person("Xènia", "Sentinella"), status=R.CANCELLED)
     page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
@@ -275,24 +275,23 @@ def test_ca4_the_resolved_detail_of_an_anonymised_person_only_has_the_reference(
     admissions.reject_join(join_request, by=secretary, reason=REASON)
     erased = core_privacy.anonymise_person(person, by=make_admin(Role.Code.ADMINISTRATOR))
     assert erased.anonymous_ref == f"A-{person.pk:04d}"
-    page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
+    page = resolved_page(admin_client(secretary), join_request, erased.anonymous_ref)
     # El motiu escrit a mà se substitueix per la referència (028); la resta, com abans.
     assert f"Motiu de la resolució</dt><dd>{erased.anonymous_ref}</dd>" in page
     assert "Rebutjada" in page and f"Resolta per</dt><dd>{secretary.person}</dd>" in page
-    for hidden in (REASON, *data):
+    for hidden in (REASON, "Xènia", "Sentinella", *data):
         assert hidden not in page
 
 
 @pytest.mark.parametrize("data", [{}, FROM_DETAIL], ids=["llista", "fitxa"])
-def test_ca4_a_resolved_request_cannot_be_resolved_again_and_the_error_has_no_name(secretary, data):
+def test_ca4_a_resolved_request_cannot_be_resolved_again(secretary, data):
     join_request = a_request(a_person("Xènia", "Sentinella"))
     admissions.reject_join(join_request, by=secretary, reason=REASON)
     client = admin_client(secretary)
     response = client.post(url(APPROVE, join_request), data)
     assert response["Location"] == (url(DETAIL, join_request) if data else reverse(LIST))
     page = html.unescape(client.get(response["Location"]).content.decode())
-    assert f"Alta {join_request.pk}: Aquesta sol·licitud ja no està pendent." in page
-    assert "Sentinella" not in page  # ni a la fitxa ni a dalt de la llista
+    assert "Xènia Sentinella: Aquesta sol·licitud ja no està pendent." in page
     assert not Member.objects.exists()
 
 

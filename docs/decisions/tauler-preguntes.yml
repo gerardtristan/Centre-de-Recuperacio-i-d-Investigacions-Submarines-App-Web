@@ -167,6 +167,18 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1275:
+    opcions:
+      A: "No: la fitxa es queda amb les seccions d'ara. Les activitats i els pagaments es busquen als seus llistats."
+      B: "Sí, totes dues, plegades com les altres i només de lectura: les activitats, amb el permís d'obrir la fitxa d'una activitat (AC7); els pagaments, amb el de veure els pagaments (B6)."
+      C: "Només les activitats."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      És el que ensenyava la proposta que es va acceptar, i qui atén un soci ho veu tot en un lloc.
+      Cada secció només sortiria a qui ja pot veure aquelles dades al seu llistat.
+    data: 2026-12-27
+
   P-1294:
     opcions:
       A: "Com és ara: la fitxa del pagament diu el número del rebut i si és anul·lat; el document només l'obre qui paga."

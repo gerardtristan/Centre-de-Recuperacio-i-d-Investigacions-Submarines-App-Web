@@ -361,7 +361,8 @@ class TestScreen:
         assert not Payment.objects.exists()
         done = client.post(url, {"token": token})
         assert done.status_code == 302
-        assert done.url == reverse("administration:member_detail", args=[fee.member_id])
+        detail = reverse("administration:member_detail", args=[fee.member_id])
+        assert done.url == f"{detail}?obre=quotes"
         assert Payment.objects.get().method == "manual"
 
     def test_the_second_step_saves_exactly_what_was_confirmed(self, fee, treasurer, cash, bank):
@@ -442,7 +443,7 @@ class TestScreen:
         assert admin_client(treasurer).get(reverse(URL, args=[other.pk])).status_code == 200
 
     def test_the_member_detail_checks_m14_with_each_charge(self, fee, treasurer, monkeypatch):
-        from apps.members.views import admin as member_views
+        from apps.members.views import admin_member_sections as member_views
 
         seen = []
         real = member_views.has_perm
