@@ -227,7 +227,7 @@ def filing_filed_view(request, pk):
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        messages.success(request, _("Homologació marcada com a tramitada."))
+        messages.success(request, _("Marcada com a enviada a la federació."))
     return see_other("administration:filing_detail", filing.pk)
 
 

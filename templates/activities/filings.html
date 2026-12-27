@@ -20,7 +20,7 @@
     {% endif %}
     <a class="boto" href="{% url 'administration:course_filings' %}">{% translate "Titulacions i llicències per tramitar" %}</a>{# ENC-045: el mateix permís (AC26) #}
   </div>
-  {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les ja tramitades), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
+  {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les que ja són a la federació), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
 
   <nav class="accions" aria-label="{% translate 'Filtre' %}">
     <a class="boto boto-petit{% if not waiting_filter %} boto-principal{% endif %}" href="{% url 'administration:filings' %}"{% if not waiting_filter %} aria-current="true"{% endif %}>{% translate "Totes les obertes" %}</a>

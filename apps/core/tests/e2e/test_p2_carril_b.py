@@ -55,7 +55,7 @@ def test_conciliacio_i_moviments(page, live_server, transactional_db, settings, 
     main = page.locator("main")
     expect(main).to_contain_text("Liquidació Proveïdor de proves")
     expect(main).not_to_contain_text("Liquidació fake")
-    expect(main).not_to_contain_text("Només el tresorer confirma")
+    expect(main).not_to_contain_text("Amb el teu rol pots consultar")
     capture("conciliacio")
 
     page.locator(".deposito-comptadors").get_by_role("link", name="pendent").click()
@@ -75,7 +75,7 @@ def test_conciliacio_i_moviments(page, live_server, transactional_db, settings, 
     admin = make_admin("admin.prova", "administrator", without=["treasury.reconcile"])
     login_admin(page, base, admin.login)
     page.goto(admin_url(base, "treasury_reconciliation"))
-    expect(main).to_contain_text("Només el tresorer confirma les conciliacions")
+    expect(main).to_contain_text("Amb el teu rol pots consultar les conciliacions")
     capture("conciliacio-administrador")
 
 
