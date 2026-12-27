@@ -2,11 +2,17 @@
 """Pantalles de devolucions del tresorer (ENC-002; T-M05b-13, T-M02-15 i T-M06-12; decisió 095).
 Un criteri d'acceptació per prova. Proveïdor fals, sense xarxa. Només dades inventades."""
 
+from datetime import timedelta
 from uuid import uuid4
 
+import pyotp
 import pytest
+from django.contrib.auth import SESSION_KEY
 from django.urls import reverse
+from django.utils import timezone
 
+from apps.accounts.models import TotpDevice
+from apps.accounts.totp import secret_of
 from apps.activities import cancellation
 from apps.activities.models import RefundProposal
 from apps.activities.tests.helpers import BEFORE_DEADLINE, an_open_outing
@@ -61,10 +67,17 @@ def refund_url(payment):
     return reverse("administration:payments_refund", kwargs={"payment_id": payment.pk})
 
 
+def fresh_code(client, steps=0):
+    """Un codi TOTP vàlid del compte del client, com si encara no n'hagués fet servir cap."""
+    device = TotpDevice.objects.get(account=client.session[SESSION_KEY])
+    TotpDevice.objects.filter(pk=device.pk).update(last_used_step=None)
+    return pyotp.TOTP(secret_of(device)).at(timezone.now() + timedelta(seconds=30 * steps))
+
+
 def post_refund(client, payment, amount, key=None):
     """El pas de confirmar del formulari (ENC-002b): l'únic que torna diners."""
     data = {"amount": amount, "reason": REASON, "key": str(key or uuid4()), "confirma": "1"}
-    return client.post(refund_url(payment), data)
+    return client.post(refund_url(payment), {**data, "code": fresh_code(client)})
 
 
 def decision_url(kind, obj):
@@ -164,8 +177,10 @@ def test_4_resubmitting_the_same_form_refunds_once(treasurer, card):
 def test_4_a_proposal_done_twice_refunds_once(treasurer, enrolment_proposal):
     client = client_for(treasurer)
     url = decision_url("inscripcio", enrolment_proposal)
-    assert client.post(url, {"accio": "fes", "reason": REASON}).status_code == 302
-    assert client.post(url, {"accio": "fes", "reason": REASON}).status_code == 404  # ja no oberta
+    data = {"accio": "fes", "reason": REASON, "code": fresh_code(client)}
+    assert client.post(url, data).status_code == 302
+    assert client.post(url, data).status_code == 302  # doble clic (096): el mateix resultat
+    assert client.get(url).status_code == 404  # ja no oberta
     assert RefundRequest.objects.count() == 1
 
 
@@ -180,7 +195,8 @@ def test_5_enrolment_proposal_done_cancels_the_charge_and_the_receipt(
     assert "1 proposta de devolució" in listed and "Inscripció" in listed
 
     response = client.post(
-        decision_url("inscripcio", enrolment_proposal), {"accio": "fes", "reason": REASON}
+        decision_url("inscripcio", enrolment_proposal),
+        {"accio": "fes", "reason": REASON, "code": fresh_code(client)},
     )
 
     assert response.status_code == 302
@@ -219,7 +235,8 @@ def test_a_pending_refund_is_retried_or_discarded(treasurer, card, monkeypatch):
     assert "1 devolució pendent" in main_of(client.get(LIST).content.decode())
     monkeypatch.undo()
 
-    assert client.post(decision_url("pendent", first), {"accio": "fes"}).status_code == 302
+    retry = {"accio": "fes", "code": fresh_code(client)}
+    assert client.post(decision_url("pendent", first), retry).status_code == 302
     first.refresh_from_db()
     assert first.status == RefundRequest.Status.DONE
 

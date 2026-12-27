@@ -29,7 +29,7 @@ from apps.equipment.models import CentreRate, DiveCentre, EquipmentAssignment
 from apps.payments import attempts, checkout, refunds, reviews
 from apps.payments.models import PaymentAttempt, RefundRequest
 from apps.payments.tests.test_processing import notify, run_queue
-from apps.payments.tests.test_refund_screens import LIST, decision_url
+from apps.payments.tests.test_refund_screens import LIST, decision_url, fresh_code
 from apps.payments.tests.test_under_review_enc102 import METHODS, review
 from apps.treasury import reconciliation
 from apps.treasury.tests.test_views import client_for
@@ -144,9 +144,9 @@ def test_the_enrolment_and_the_rental_have_one_proposal_each(
     html = main_of(client_for(treasurer).get(LIST).content.decode())
     assert "2 propostes de devolució" in html and "Lloguer de material: Jaquet" in html
     for proposal in RefundProposal.objects.all():
-        response = client_for(treasurer).post(
-            decision_url("inscripcio", proposal), {"accio": "fes", "reason": WIND}
-        )
+        client = client_for(treasurer)
+        data = {"accio": "fes", "reason": WIND, "code": fresh_code(client)}
+        response = client.post(decision_url("inscripcio", proposal), data)
         assert response.status_code == 302
     done = RefundRequest.objects.filter(status="done")
     assert dict(done.values_list("payment__charge", "amount_cents")) == both

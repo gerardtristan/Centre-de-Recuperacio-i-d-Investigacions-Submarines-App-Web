@@ -1512,8 +1512,8 @@ class Notice(models.Model):
     """Avís dins la plataforma (ENC-004; P-1200 A; design-system §6.36): d'un sol compte, llegit
     o no. El compte personal i el d'administrador de la mateixa persona no en comparteixen cap
     (decisions 015 i 018). Text net, que la pantalla escapa, i mai cap dada d'una altra persona.
-    Marcar-lo com a llegit no l'esborra. L'esborrat RGPD de la persona els elimina
-    (`privacy.anonymise_person`). Es creen amb `notices.create`."""
+    Marcar-lo com a llegit no l'esborra; un de llegit es pot treure (ENC-127). L'esborrat RGPD de la
+    persona els elimina (`privacy.anonymise_person`). Es creen amb `notices.create`."""
 
     account = models.ForeignKey(
         "accounts.Account",

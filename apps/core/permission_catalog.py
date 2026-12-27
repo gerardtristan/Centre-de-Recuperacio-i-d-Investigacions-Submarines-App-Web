@@ -221,6 +221,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-127 (decisió 134; VC-78)
+        "settings.edit.core.notices_keep_read_days",
+        "AJ00-3",
+        _("Dies que es guarden els avisos llegits (0: no se n'esborra cap sol)"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",
@@ -2049,6 +2056,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.activities.map_service_url",
         "AJ02-30",
         _("Servei de mapes d'«Obre al mapa»"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # ENC-135 (decisió 134; VC-79): el filtre de les homologacions que esperen la federació.
+    _perm(
+        "settings.edit.activities.filing_waiting_days",
+        "AJ02-31",
+        _("Dies d'espera a la federació, per al filtre de les homologacions"),
         requires=("settings.section.activities",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

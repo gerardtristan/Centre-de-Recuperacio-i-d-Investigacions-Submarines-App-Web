@@ -4,6 +4,7 @@
    l'administració, cada una amb els avisos del seu compte i prou. Obrir un avís no el marca com a llegit
    (una petició GET no canvia res): ho fa «Marca com a llegit», un POST, i l'avís es queda a la safata.
    «Marca-ho tot com a llegit» (ENC-059) envia quins avisos ensenya la pàgina: un de posterior no s'hi marca.
+   «Treu» i «Treu tots els llegits» (ENC-127) els esborren de veritat, i només els llegits.
    El text es mostra escapat; l'enllaç «Ves-hi» porta a una pantalla que torna a comprovar el permís.{% endcomment %}
 {% block title %}{% translate "Avisos" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/apoderado.css' %}"><link rel="stylesheet" href="{% static 'css/baliza.css' %}"><link rel="stylesheet" href="{% static 'css/safata.css' %}">{% endblock %}
@@ -15,8 +16,11 @@
       <h2 id="avisos-per-a-tu">{% translate "Avisos per a tu" %}</h2>
       {% if unread %}<span class="baliza-pindola safata-comptador"><span class="baliza-punt" aria-hidden="true"></span>{% blocktranslate with n=unread %}{{ n }} sense llegir{% endblocktranslate %}</span>{% endif %}
     </div>
-    {% if unread %}<form class="accions" method="post" action="{% url read_all_url %}">{% csrf_token %}<input type="hidden" name="avisos" value="{{ unread_ids }}"><button type="submit" class="boto boto-petit">{% translate "Marca-ho tot com a llegit" %}</button></form>{% endif %}
     {% if notices %}
+    <div class="accions">
+      {% if unread_ids %}<form method="post" action="{% url read_all_url %}">{% csrf_token %}<input type="hidden" name="avisos" value="{{ unread_ids }}"><button type="submit" class="boto boto-petit">{% translate "Marca-ho tot com a llegit" %}</button></form>{% endif %}
+      {% if read_ids %}<form method="post" action="{% url remove_all_url %}">{% csrf_token %}<input type="hidden" name="avisos" value="{{ read_ids }}"><button type="submit" class="boto boto-petit">{% translate "Treu tots els llegits" %}</button></form>{% endif %}
+    </div>
     <ul class="apoderado-llista">
       {% for notice in notices %}
       <li>
@@ -27,10 +31,11 @@
           </summary>
           <div class="apoderado-avis-cos">
             {% if notice.text %}<p>{{ notice.text|linebreaksbr }}</p>{% endif %}
-            {% if notice.url or not notice.read_at %}<div class="accions">
+            <div class="accions">
               {% if notice.url %}<a class="boto boto-petit" href="{{ notice.url }}">{% translate "Ves-hi" %}</a>{% endif %}
-              {% if not notice.read_at %}<form method="post" action="{% url read_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Marca com a llegit" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>{% endif %}
-            </div>{% endif %}
+              {% if notice.read_at %}<form method="post" action="{% url remove_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Treu" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>
+              {% else %}<form method="post" action="{% url read_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Marca com a llegit" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>{% endif %}
+            </div>
           </div>
         </details>
       </li>

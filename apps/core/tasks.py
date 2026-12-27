@@ -5,7 +5,7 @@ from django.conf import settings
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
 
-from . import events, files, locked_data, mail, privacy
+from . import events, files, locked_data, mail, notices, privacy
 
 
 # Reintents espaiats: 4, 16, 64, 256… segons. Qui decideix quan s'atura és `mail.deliver`, amb
@@ -41,10 +41,12 @@ def destroy_expired_locked_data(timestamp: int) -> None:
 
 
 # Cada dia, de matinada: esborra les exportacions RGPD caducades (V-08) i els fitxers de les
-# carpetes privades que han quedat sense fila (P-12c, P-900).
+# carpetes privades que han quedat sense fila (P-12c, P-900). També els avisos llegits fa més dies
+# que l'ajust (ENC-127; VC-78), primer: no depenen de l'emmagatzematge.
 @app.periodic(cron="15 3 * * *")
 @app.task(name="core.purge_expired_files", queue="maintenance")
 def purge_expired_files(timestamp: int) -> None:
+    notices.purge_read()
     files.purge_expired()
     files.purge_orphan_files()
 
