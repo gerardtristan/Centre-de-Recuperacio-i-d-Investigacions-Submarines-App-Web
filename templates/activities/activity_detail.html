@@ -42,16 +42,19 @@
       {% endif %}{% endfor %}
       {% if can_cancel %}
         {# T-DX-99: rar i no es desfà: plegat, com «Duplica l'activitat». #}
-        <details>
+        <details data-dialeg="{% translate 'Vols cancel·lar l’activitat?' %}">
         <summary>{% translate "Cancel·la l'activitat" %}</summary>
         <form class="formulari" method="post" novalidate>
           {% csrf_token %}
           <div class="camp">
             <label for="motiu-cancel">{% translate "Motiu de la cancel·lació" %}</label>
             <textarea id="motiu-cancel" name="motiu" rows="2"></textarea>
-            <p class="ajuda">{% translate "Les inscripcions es cancel·len, els càrrecs pendents s'anul·len i els pagats tenen una proposta de devolució per al tresorer." %}</p>
+            <p class="ajuda">{% translate "Les inscripcions es cancel·len, els càrrecs pendents s'anul·len i els pagats tenen una proposta de devolució per al tresorer. No es pot desfer." %}</p>
           </div>
-          <div class="accions"><button class="boto" type="submit" name="accio" value="cancella">{% translate "Cancel·la l'activitat" %}</button></div>
+          <div class="accions">
+            <button class="boto" type="button" data-tanca hidden>{% translate "No la cancel·lis" %}</button>
+            <button class="boto boto-perill" type="submit" name="accio" value="cancella">{% translate "Cancel·la l'activitat" %}</button>
+          </div>
         </form>
         </details>
       {% endif %}

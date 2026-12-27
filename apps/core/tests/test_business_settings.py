@@ -379,7 +379,7 @@ def test_ca_aj_04_money_change_emails_treasurer_and_board_once(treasurer, board,
         "tresorer@example.org",
     ]
     body = emails.first().body_text
-    assert "35,00 €" in body and "40,00 €" in body
+    assert "35,00\xa0€" in body and "40,00\xa0€" in body
     assert FEE in body and "Pujada" in body and str(treasurer.person) in body
     assert _tomorrow().strftime("%d/%m/%Y") in body
     assert ProcrastinateJob.objects.filter(task_name="core.send_email").count() == 2
@@ -422,20 +422,20 @@ def test_ca_aj_04_failed_email_keeps_the_change_and_is_retried(treasurer):
 def test_ca_aj_04_catalog_rows_notify_with_the_same_service(treasurer, board):
     emails = settings_service.notify_money_change(
         what="Curs Open Water: preu de soci",
-        previous="250,00 €",
-        new="270,00 €",
+        previous="250,00\xa0€",
+        new="270,00\xa0€",
         changed_by=treasurer,
         note="Tarifa nova",
         effective_from=_tomorrow(),
     )
     assert len(emails) == 2
-    assert "250,00 €" in emails[0].body_text and "270,00 €" in emails[0].body_text
+    assert "250,00\xa0€" in emails[0].body_text and "270,00\xa0€" in emails[0].body_text
 
 
 def test_display_value():
     fee = Setting(value_type=T.CENTS)
-    assert settings_service.display_value(fee, 3500) == "35,00 €"
-    assert settings_service.display_value(fee, -5) == "-0,05 €"
+    assert settings_service.display_value(fee, 3500) == "35,00\xa0€"
+    assert settings_service.display_value(fee, -5) == "-0,05\xa0€"
     assert settings_service.display_value(Setting(value_type=T.DAY_MONTH), "12-01") == "1/12"
     assert settings_service.display_value(Setting(value_type=T.INTEGER_LIST), [60, 7]) == "60, 7"
     assert settings_service.display_value(Setting(value_type=T.BOOLEAN), True) == "sí"

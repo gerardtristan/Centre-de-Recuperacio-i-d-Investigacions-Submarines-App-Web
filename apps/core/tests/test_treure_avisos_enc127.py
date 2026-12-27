@@ -100,13 +100,17 @@ def test_criterion_4_the_menu_counter_does_not_change(accounts, login_as):
     notices.create(account, "Sense llegir")
     read = [read_notice(account, f"Llegit {n}") for n in range(3)]
     client = login_as(account, AREA_PERSONAL)
-    counter = re.compile(r"safata-comptador\"><span class=\"baliza-punt\"[^>]*></span>(\d+) sense")
+    # La píndola del menú (`templates/_comptador_avisos.html`), no la targeta de l'Inici.
+    counter = re.compile(
+        r'baliza-pindola safata-comptador">(\d+)'
+        r'<span class="visualment-amagat"> avisos sense llegir</span>'
+    )
     home = reverse("core:home")
-    assert counter.findall(client.get(home).content.decode()) == ["1"]
+    assert set(counter.findall(client.get(home).content.decode())) == {"1"}
     client.post(reverse("core:notice_remove", args=[read[0].pk]))
     client.post(reverse("core:notices_remove_all"), {"avisos": f"{read[1].pk},{read[2].pk}"})
     assert titles() == {"Sense llegir"} and notices.unread_count(account) == 1
-    assert counter.findall(client.get(home).content.decode()) == ["1"]
+    assert set(counter.findall(client.get(home).content.decode())) == {"1"}
 
 
 def test_criterion_5_with_zero_days_the_daily_task_removes_nothing(accounts, monkeypatch):
@@ -136,18 +140,32 @@ def test_vc_78_the_daily_task_removes_the_ones_read_more_days_ago(accounts, monk
 
 
 def test_removing_the_notice_of_old_data_does_not_bring_it_back(accounts):
-    """`locked_data.notify_kept` corre cada dia: el que ja ha avisat ho sap pel registre."""
+    """`locked_data.notify_kept` corre cada dia: el que ja ha avisat ho sap pel registre, i compara
+    els registres, no el text."""
     admin = accounts["administration"]
-    perm = "settings.section.core"
-    locked_data.notify_kept(perm, "2 registres antics inventats.")
-    (notice,) = Notice.objects.filter(account=admin)
-    notices.mark_read(admin, notice.pk)
-    notices.remove(admin, notice.pk)
-    locked_data.notify_kept(perm, "2 registres antics inventats.")
-    assert not Notice.objects.exists()
-    locked_data.notify_kept(perm, "3 registres antics inventats.")
-    assert Notice.objects.get().text == "3 registres antics inventats."
-    assert audit.AuditEntry.objects.filter(action=locked_data.KEPT_NOTICE).count() == 2
+    actor = audit.system("core.prova_inventada")
+
+    def told(*pks, kind=Account):
+        text = f"{len(pks)} registres antics inventats."
+        locked_data.notify_kept("settings.section.core", text, actor=actor, kind=kind, pks=pks)
+        count = Notice.objects.count()
+        for notice in Notice.objects.filter(account=admin):
+            notices.mark_read(admin, notice.pk)
+            notices.remove(admin, notice.pk)
+        return count
+
+    assert told(1, 2) == 1
+    assert told(2, 1) == 0  # l'endemà, els mateixos registres
+    assert told(1, 3) == 1  # el mateix text, amb registres diferents
+    assert told(1, 3, kind=Setting) == 1  # els mateixos números, d'un altre tipus
+    assert told(1, 3) == 0
+    entries = audit.AuditEntry.objects.filter(action=locked_data.KEPT_NOTICE).order_by("pk")
+    assert [entry.details for entry in entries] == [
+        {"kind": "accounts.account", "ids": [1, 2]},
+        {"kind": "accounts.account", "ids": [1, 3]},
+        {"kind": "core.setting", "ids": [1, 3]},
+    ]
+    assert {entry.actor_origin for entry in entries} == {"core.prova_inventada"}
 
 
 def test_the_migration_can_be_undone_and_done_again():

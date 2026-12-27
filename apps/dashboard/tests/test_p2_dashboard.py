@@ -101,6 +101,6 @@ def test_a_negative_balance_says_so_in_text(make_admin, monkeypatch):  # noqa: F
     response = admin_client(make_admin(R.TREASURER)).get(panel_url("economic"))
     (block,) = [b for b in response.context["blocks"] if b["code"] == "treasury_balances"]
     figures = {label: figure for label, figure, _pc in block["breakdowns"][0]["files"]}
-    assert figures == {"Caixa": "-12,50 € (en negatiu)", "Banc": "50,00 €"}
-    assert panels.text("activity_margin", -100) == "-1,00 € (en negatiu)"
-    assert panels.text("activity_margin", 0) == "0,00 €"
+    assert figures == {"Caixa": "-12,50\xa0€ (en negatiu)", "Banc": "50,00\xa0€"}
+    assert panels.text("activity_margin", -100) == "-1,00\xa0€ (en negatiu)"
+    assert panels.text("activity_margin", 0) == "0,00\xa0€"

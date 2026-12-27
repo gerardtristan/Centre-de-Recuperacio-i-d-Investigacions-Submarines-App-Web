@@ -43,13 +43,14 @@ def test_the_member_cancels_an_unpaid_enrolment(page, live_server, transactional
     expect(page.get_by_role("link", name=REQUEST)).to_have_count(0)
     review("meves-activitats-amb-boto")
 
-    page.get_by_role("link", name=CANCEL).click()
-    expect(page.get_by_role("heading", name=CANCEL, level=1)).to_be_visible()
+    page.get_by_role("link", name=CANCEL).click()  # ENC-169: s'obre la finestra
+    expect(page.get_by_role("dialog", name="Et vols desapuntar?")).to_be_visible()
+    expect(page.get_by_role("link", name="M'hi quedo")).to_be_focused()
     expect(page.get_by_text("No has pagat res: no hi ha cap devolució.")).to_be_visible()
     expect(page.get_by_text("No hi escriguis dades de salut")).to_be_visible()
     page.get_by_label("Motiu (opcional)").fill(REASON)
     review("cancella-sense-pagament")
-    page.get_by_role("button", name=CANCEL).click()
+    page.get_by_role("button", name="Desapunta'm").dblclick()  # dos clics, una acció
 
     expect(page.get_by_role("status")).to_contain_text("Inscripció cancel·lada.")
     expect(page.get_by_role("link", name=CANCEL)).to_have_count(0)

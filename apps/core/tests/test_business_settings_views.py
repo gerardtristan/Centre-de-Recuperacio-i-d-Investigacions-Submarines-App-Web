@@ -80,7 +80,7 @@ def test_rn_aj_05_list_shows_current_scheduled_initial_and_range(make_admin):
     html = admin_client(secretary).get(section_url()).content.decode()
     assert "Ajustos de prova" in html and "Dies de prova" in html
     assert "<strong>20</strong>" in html and "de 1 a 90" in html
-    assert "40,00 € des del" in html and "35,00 €" in html  # programat i vigent
+    assert "40,00\xa0€ des del" in html and "35,00\xa0€" in html  # programat i vigent
     assert "30, 7" in html
 
 

@@ -115,4 +115,4 @@ def test_pending_change_says_which_change_and_supplement(marta):  # noqa: F811
     change_request(member)
     page = personal_client(account).get(reverse(CHANGE)).content.decode()
     assert "De simpatitzant a ple dret." in page
-    assert "55,00 €" in page
+    assert "55,00\xa0€" in page

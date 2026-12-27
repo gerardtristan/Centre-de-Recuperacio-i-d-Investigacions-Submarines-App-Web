@@ -118,6 +118,16 @@ class TestSummary:
         html = login_as(admin, AREA_ADMIN).get(url, {"action": "remove", "role": R.INSTRUCTOR})
         assert "se&#x27;n tancaran les sessions" in html.content.decode()
 
+    def test_the_remove_link_opens_a_window_only_without_an_open_summary(self, pair, login_as):
+        # ENC-169: amb un resum obert, els identificadors del formulari es repetirien.
+        admin, target = pair
+        url = reverse(URL, args=[target.pk])
+        session = login_as(admin, AREA_ADMIN)
+        link = f'href="?action=remove&amp;role={R.INSTRUCTOR}"'
+        assert f"{link} data-dialeg" in session.get(url).content.decode()
+        summary = session.get(url, {"action": "assign", "role": R.SECRETARY}).content.decode()
+        assert link in summary and f"{link} data-dialeg" not in summary
+
     def test_unknown_role_shows_no_summary(self, pair, login_as):
         admin, target = pair
         url = reverse(URL, args=[target.pk])

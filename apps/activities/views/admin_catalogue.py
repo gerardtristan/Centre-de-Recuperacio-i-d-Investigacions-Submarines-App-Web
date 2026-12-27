@@ -17,8 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.core import business_settings
-from apps.core.charges import euros
+from apps.core import business_settings, money
 from apps.core.models import Setting
 from apps.core.permissions import permission_required, request_permissions
 
@@ -50,9 +49,9 @@ def _prices(row) -> dict:
     reinforcement = row.reinforcement_price_cents
     return {
         "includes_first_licence": getattr(row, "includes_first_licence", False),
-        "member": euros(row.price_member_cents),
-        "non_member": euros(row.price_non_member_cents),
-        "reinforcement": None if reinforcement is None else euros(reinforcement),
+        "member": money.price(row.price_member_cents),
+        "non_member": money.price(row.price_non_member_cents),
+        "reinforcement": None if reinforcement is None else money.price(reinforcement),
     }
 
 

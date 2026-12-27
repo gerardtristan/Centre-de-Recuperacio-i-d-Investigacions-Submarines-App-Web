@@ -51,7 +51,12 @@
     function tanca(url) {
       var i = estat.llista.findIndex(function (s) { return s.url === url; });
       if (i < 0) return;
-      if (url === aqui && bruta && !window.confirm(tira.dataset.avisCanvis)) return;
+      if (url === aqui && bruta) {
+        var d = tira.dataset;
+        // ENC-169: la finestra comuna amb els verbs; sense, la pregunta del navegador
+        if (window.crisPregunta && window.crisPregunta(d.avisTitol, d.avisCanvis, d.avisSi, d.avisNo, function () { bruta = false; tanca(url); })) return;
+        if (!window.confirm(d.avisCanvis)) return;
+      }
       estat.llista.splice(i, 1);
       desa(estat);
       if (url !== aqui) { pinta(); return; }
