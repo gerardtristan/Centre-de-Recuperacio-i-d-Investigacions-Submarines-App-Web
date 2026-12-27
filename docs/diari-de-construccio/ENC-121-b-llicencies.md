@@ -25,7 +25,7 @@
 - `test_permisos_06.py`: la cerca (`POST`) demana el mateix permís que el llistat.
 
 ## Evidències
-- El llistat, [1280 px](captures/2026-12-27_2005_ENC-121-b_llicencies-1280.png) i [390 px](captures/2026-12-27_2005_ENC-121-b_llicencies-390.png).
+- El llistat, [1280 px](captures/2026-12-27_1958_ENC-121-b_llicencies-1280.png) i [390 px](captures/2026-12-27_1958_ENC-121-b_llicencies-390.png).
   *27/12/2026 19:58 (Europa/Madrid) · local, dades inventades de les proves al navegador · commit a8803a85*
 - Sortida de proves · commit a8803a85 · executada el 27/12/2026 en local (PostgreSQL 16):
   ```
