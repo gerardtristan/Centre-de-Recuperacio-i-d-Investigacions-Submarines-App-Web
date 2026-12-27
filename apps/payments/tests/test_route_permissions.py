@@ -79,6 +79,7 @@ ADMIN_ROUTES = {
     "administration:treasury_manual_payment": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:treasury_confirm_settlement_line": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:payments_list": {"GET": {r(B6)}, "POST": {r(B6)}},  # POST: la cerca (ENC-120)
+    "administration:payments_detail": {"GET": {r(B6)}},  # ENC-131: la fitxa d'un pagament
     "administration:payments_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # T-M05b-16b
     "administration:payments_charge_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # P-406
     # T-DX-266 (P-935): lligar-la demana, a més, M14 (`has_perm` a la vista i el servei).
@@ -357,6 +358,7 @@ UNCHECKED = {
     refunds.charges_to_void: "consulta (la vista demana B5)",
     resend.resendable: "consulta (la vista demana B7)",
     resend.alternatives: "consulta (la fitxa del soci demana B7)",
+    resend.can_resend: "consulta (la fitxa del pagament demana B7)",  # ENC-131
     manual_corrections.enabled: "consulta (interruptor de la P-333)",
     reviews.open_events: "consulta (la vista demana B6)",
     returns.check_codes: "validació: la crida `business_settings.change`, amb el seu permís",
