@@ -285,7 +285,11 @@ ENTRIES = (
             "administration:licence_bulk_confirm",  # ENC-028: un enviament amb errors
         ),
     ),  # T-M06-24b; T-DX-331: pestanya «Per confirmar» de «Llicències»
-    ("administration:licences_prices", _("Tipus i preus de llicència"), ()),  # T-M06-02 (v2)
+    (
+        "administration:licences_prices",
+        _("Tipus i preus de llicència"),
+        ("administration:licence_type_quick_add",),  # ENC-126
+    ),  # T-M06-02 (v2)
     (
         "administration:activities",
         _("Cursos i sortides"),
@@ -317,6 +321,7 @@ ENTRIES = (
             "administration:place_add",
             "administration:place_detail",
             "administration:equipment_centre_prices",
+            "administration:place_quick_add",  # ENC-126
         ),
     ),  # T-M02-39; text i lloc per revisar amb DISSENY
     (
@@ -326,6 +331,10 @@ ENTRIES = (
             "administration:catalogue_entry_add",
             "administration:catalogue_entry",
             "administration:environmental_project",  # T-M02-20b: s'obre des del catàleg
+            "administration:outing_type_quick_add",  # ENC-126, com els tres de sota
+            "administration:subtype_quick_add",
+            "administration:project_quick_add",
+            "administration:level_quick_add",
         ),
     ),  # T-M02-05b; text i lloc per revisar amb DISSENY
     ("administration:leave_requests", _("Sol·licituds de baixa"), ()),  # ENC-076 (P-1136 C)
@@ -387,6 +396,7 @@ ENTRIES = (
             "administration:equipment_load_undo",
             "administration:equipment_types",  # ENC-039 (MT8)
             "administration:equipment_type",
+            "administration:equipment_type_quick_add",  # ENC-126
         ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (
@@ -412,7 +422,7 @@ ENTRIES = (
     (
         "administration:equipment_centres",
         _("Centres i tarifes"),
-        ("administration:equipment_centre",),
+        ("administration:equipment_centre", "administration:equipment_centre_quick_add"),
     ),  # ENC-022 (a): al costat de «Cost d'ús» (tots dos són preus); text provisional per a DISSENY
     (
         "administration:equipment_typical",
@@ -509,12 +519,17 @@ ENTRIES = (
     (
         "administration:treasury_structure",
         _("Departaments, centres de cost i comptes"),
-        ("administration:treasury_structure_create", "administration:treasury_structure_edit"),
+        (
+            "administration:treasury_structure_create",
+            "administration:treasury_structure_edit",
+            "administration:department_quick_add",  # ENC-126
+        ),
     ),  # T-M04-22; lloc: DISSENY (T-DX-118)
     (
         "administration:payments_list",
         _("Pagaments"),
         (
+            "administration:payments_detail",  # ENC-131
             "administration:payments_review_close",
             "administration:payments_charge_review_close",
             "administration:payments_event_review",  # T-DX-266

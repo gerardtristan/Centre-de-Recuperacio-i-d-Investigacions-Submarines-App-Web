@@ -1154,3 +1154,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-121 (b) i ENC-145](ENC-121-b.md) | Activitats, homologacions i baixes, amb cerca, dates i ordre, i l'historial de baixes en una pestanya pròpia | 27/12/2026 19:37 | 858ad30a | 8 unitàries noves, més les dels fitxers tocats i 28 de navegador | [A comprovar] |
 | [ENC-121 (b, segona part)](ENC-121-b-llicencies.md) | Les llicències, amb cerca, dates de caducitat i ordre: les que caduquen abans, a dalt | 27/12/2026 19:58 | a8803a85 | 5 unitàries noves, més les del mòdul i 24 de navegador | [A comprovar] |
 | [ENC-137 (b)](ENC-137b.md) | Qui no és soci torna a dir-se «no soci» (decisió 136) | 27/12/2026 21:00 | 0019f154 | 248 unitàries i 104 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-126 (c)](ENC-126c.md) | Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada del menú | 27/12/2026 21:05 | b9104e42 | 20 de navegació | [A comprovar] |
