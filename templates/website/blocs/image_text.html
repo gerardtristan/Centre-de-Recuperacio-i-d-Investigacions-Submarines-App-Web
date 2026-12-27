@@ -2,7 +2,7 @@
 <section class="bloc bloc-image_text bloc-amplada-wide bloc-fons-{{ block.background|default:'none' }}{% if block.image_side == 'right' %} es-dreta{% endif %}">
   {% if block.media %}<div class="bloc-image_text-foto">{% include "website/blocs/_foto.html" with media=block.media %}</div>{% endif %}
   <div class="bloc-image_text-text">
-    <h2{% if block.anchor %} id="{{ block.anchor }}"{% endif %}>{{ block.title }}</h2>
-    <div class="bloc-prosa">{{ block.body }}</div>
+    <h2{% if block.anchor %} id="{{ block.anchor }}"{% endif %}{{ block.camp.title }}>{{ block.title }}</h2>
+    <div class="bloc-prosa"{{ block.camp.body }}>{{ block.body }}</div>
   </div>
 </section>
