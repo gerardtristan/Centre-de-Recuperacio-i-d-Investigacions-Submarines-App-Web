@@ -12,14 +12,11 @@ El compte personal no hereta cap rol (059, punt 4.2); el middleware ja no deixa 
 sessió d'administració.
 """
 
-from decimal import Decimal
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -30,16 +27,13 @@ from apps.accounts.security import WRONG_CODE, WRONG_PASSWORD
 from apps.core import audit, consents, erasure, persons, privacy
 from apps.core.charges import active_payments, unpayable
 from apps.core.models import Charge, Consent
+from apps.core.money import euros
 from apps.payments import checkout
 from apps.website import newsletter
 
 from .. import birth_date, instalments, join, licences, roster
 from ..forms import LEGAL_LABELS, ChangeEmailForm, EraseAccountForm, ProfileForm
 from ..models import AnnualFee, LicenceRecord, Member
-
-
-def euros(cents: int) -> str:
-    return f"{number_format(Decimal(cents) / 100, decimal_pos=2)} €"
 
 
 def masked_document(person) -> str:

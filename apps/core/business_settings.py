@@ -27,6 +27,7 @@ from django.utils.translation import gettext as _
 
 from . import audit, mail, notices, permissions
 from .models import Role, Setting, SettingVersion
+from .money import euros
 from .permissions import has_perm
 
 ACTION_CHANGED = "settings.changed"
@@ -321,9 +322,7 @@ def _save(pk, value, user, note, effective_from) -> SettingVersion:
 def display_value(setting: Setting, value) -> str:
     """Valor llegible per al correu i la pantalla."""
     if setting.value_type == T.CENTS and _is_int(value):
-        sign = "-" if value < 0 else ""
-        euros, cents = divmod(abs(value), 100)
-        return f"{sign}{euros},{cents:02d} €"
+        return euros(value)
     if setting.value_type == T.BOOLEAN:
         return _("sí") if value else _("no")
     if setting.value_type == T.CHOICE:

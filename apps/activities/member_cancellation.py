@@ -30,6 +30,7 @@ from apps.core import audit, business_settings
 from apps.core.models import Charge
 
 from . import cancellation, notifications
+from .charges import lock_charges
 from .models import Enrolment, LeaveRequest
 
 DEADLINE_KEY = "activities.member_cancel_deadline_days"  # VC-73
@@ -47,6 +48,18 @@ def _holder(enrolment, by) -> None:
         or enrolment.channel == Enrolment.Channel.GUEST
     ):
         raise Http404
+
+
+def _check_seen(row, seen) -> None:
+    """ENC-169 (criteri 2): `seen` és l'import pagat que s'ha ensenyat (el text del formulari). Es
+    compara amb els càrrecs ja bloquejats: si entremig ha entrat un pagament, no es fa res."""
+    if seen is None:
+        return
+    now_paid = sum(c.amount_cents for c in lock_charges([row]) if c.status == Charge.Status.PAID)
+    if seen != str(now_paid):
+        raise ValidationError(
+            _("L'import pagat ha canviat mentre ho miraves. Torna-ho a llegir i confirma.")
+        )
 
 
 def paid_cents(enrolment) -> int:
@@ -84,17 +97,22 @@ def _check(activity, row, now) -> None:
         )
 
 
-def cancel(enrolment, *, by, reason="", now=None, request=None):
+def cancel(enrolment, *, by, reason="", seen=None, now=None, request=None):
     """El soci cancel·la la seva inscripció (RN-M02-67). Sense motiu, queda un text neutre. Torna
     la proposta de devolució, si en tenia pagament."""
     _holder(enrolment, by)
     reason = (reason or "").strip()[:MAX_REASON] or _("Cancel·lada pel participant.")
+
+    def check(activity, row, now):
+        _check_seen(row, seen)
+        _check(activity, row, now)
+
     return cancellation.cancel_as_participant(
-        enrolment, by=by, reason=reason, now=now, request=request, check=_check
+        enrolment, by=by, reason=reason, now=now, request=request, check=check
     )
 
 
-def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
+def request_leave(enrolment, *, by, reason, seen=None, now=None, request=None) -> None:
     """El soci demana la baixa fora de termini (RN-M02-67). Una de pendent alhora; si el club no
     l'accepta, en pot tornar a demanar una."""
     _holder(enrolment, by)
@@ -111,6 +129,7 @@ def request_leave(enrolment, *, by, reason, now=None, request=None) -> None:
             .select_related("activity", "person", "charge")
             .get(pk=enrolment.pk)
         )
+        _check_seen(row, seen)
         kind = route(row, now)
         if kind is None:
             raise ValidationError(_("Aquesta inscripció ja no està activa."))

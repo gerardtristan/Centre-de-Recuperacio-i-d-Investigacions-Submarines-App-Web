@@ -66,7 +66,7 @@ def test_sense_t5_t6_ni_t7_no_trobat(make_admin, role, accounts):  # noqa: F811
 def test_traspas_en_dos_passos(client, accounts):
     bank, cash = accounts
     html = main_of(client.post(TRANSFER, transfer_form(bank, cash)).content.decode())
-    assert "Confirma el traspàs" in html and "120,50 €" in html
+    assert "Confirma el traspàs" in html and "120,50\xa0€" in html
     assert not Movement.objects.filter(kind=Movement.Kind.TRANSFER).exists()
 
     response = client.post(TRANSFER, transfer_form(bank, cash, confirm="1"))
@@ -89,7 +89,7 @@ def test_arqueig_mostra_la_diferencia_i_fa_l_ajust_amb_motiu(client, accounts):
     form = {"account": cash.pk, "counted": "15,00", "counted_on": today.isoformat(),
             "adjustment_reason": "Recompte de prova"}  # fmt: skip
     html = main_of(client.post(CASH, form).content.decode())
-    assert "Saldo calculat" in html and "15,00 €" in html and "Ajustos de caixa" in html
+    assert "Saldo calculat" in html and "15,00\xa0€" in html and "Ajustos de caixa" in html
     assert not CashCount.objects.exists()
 
     client.post(CASH, {**form, "confirm": "1"})

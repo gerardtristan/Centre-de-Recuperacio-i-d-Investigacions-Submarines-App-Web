@@ -71,7 +71,7 @@ def test_an_annulled_or_illegible_expense_of_a_sent_package_reaches_the_tray(
         ),
         (
             "S'ha anul·lat una despesa d'un paquet enviat",
-            f"{start}despesa {second.pk}, de 240,00 €. El paquet enviat no canvia.",
+            f"{start}despesa {second.pk}, de 240,00\xa0€. El paquet enviat no canvia.",
             url(granted),
         ),
     ]  # fmt: skip
