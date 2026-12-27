@@ -125,7 +125,7 @@ def test_097_paid_records_the_payment_once(treasurer, to_review, transit):  # no
     # T-M05b-30: l'origen propi, al pagament mateix, amb qui i el motiu (quan: `created_at`).
     assert payment.origin == Payment.Origin.TREASURER_DECISION
     assert payment.recorded_by == treasurer
-    assert payment.reason == f"Decisió del tresorer (tancament {closure.pk})"
+    assert payment.reason == f"Decisió de la revisió (tancament {closure.pk})"
     assert payment.created_at is not None
     paid = AuditEntry.objects.get(action="charges.status_changed", new_value="paid")
     assert paid.details["origin"] == "treasurer_decision"
@@ -289,7 +289,7 @@ def test_paid_needs_the_manual_payment_permission(make_admin, to_review):  # noq
     admin = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
     client = client_for(admin)
     page = client.get(close_url(to_review)).content.decode()
-    assert "Això ho fa el tresorer" in page and 'value="paid"' not in page
+    assert "que el teu compte no té" in page and 'value="paid"' not in page
     response = client.post(close_url(to_review), {"outcome": PAID, "note": NOTE})
     assert response.status_code == 200 and not ReviewClosure.objects.exists()
     with pytest.raises(Http404):

@@ -87,6 +87,9 @@ def test_an_unknown_document_is_kept_and_counted(invoice, switched_on, treasurer
     assert customer(foreign) == ("Client Estranger", "FR123")
     notice = Notice.objects.get(account=treasurer)
     assert f"(núm. intern {foreign.pk})" in notice.text and "FR123" not in notice.text
+    told = AuditEntry.objects.get(action="locked_data.kept_notified", target_id=str(treasurer.pk))
+    assert told.actor_origin == "invoicing.destroy_expired_identities"
+    assert told.details == {"kind": "invoicing.invoice", "ids": [foreign.pk]}
 
 
 def test_the_daily_task_runs_it(monkeypatch):
