@@ -12,6 +12,7 @@ from contextlib import suppress
 from django.contrib import messages
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -84,7 +85,8 @@ def declare_view(request):
             if member is None:
                 return redirect("administration:licences_declare")
             _copy_now(licence)
-            return redirect("administration:member_detail", member.pk)
+            url = reverse("administration:member_detail", args=[member.pk])
+            return redirect(f"{url}?obre=llicencia")  # ENC-123: la secció, oberta
     context = {
         "form": form,
         "member": member,

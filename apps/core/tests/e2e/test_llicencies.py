@@ -165,6 +165,7 @@ def test_secretary_adds_a_licence_from_the_member_file(page, live_server, transa
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
     page.goto(f"{live_server.url}{reverse('administration:member_detail', args=[member.pk])}")
+    page.locator("#llicencia > summary").click()  # ENC-123: les seccions surten plegades
     review("fitxa-llicencia-abans")
     page.get_by_role("link", name="Afegeix una llicència").click()
     expect(page.get_by_role("heading", name="Registra la llicència que algú ja té")).to_be_visible()
@@ -179,7 +180,7 @@ def test_secretary_adds_a_licence_from_the_member_file(page, live_server, transa
     page.get_by_role("button", name="Registra la llicència").click()
     expect(page.get_by_role("heading", name="Anna Vila Inventada")).to_be_visible()
     expect(page.get_by_text("Llicència registrada. No cal tramitar-ne cap.")).to_be_visible()
-    rows = page.locator("#llicencia-titol + table tbody tr")
+    rows = page.locator("#llicencia tbody tr")
     expect(rows).to_have_count(2)
     expect(rows.filter(has_text="Aficionat anual (inventat)")).to_contain_text(
         expires.strftime("%d/%m/%Y")

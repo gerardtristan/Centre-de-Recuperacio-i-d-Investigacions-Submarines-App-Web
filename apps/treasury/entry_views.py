@@ -294,7 +294,7 @@ def manual_payment_view(request, charge_id):
     if fee is not None:
         require_perm(request, FEES)
     back = (
-        reverse("administration:member_detail", args=[fee.member_id])
+        f"{reverse('administration:member_detail', args=[fee.member_id])}?obre=quotes"
         if fee is not None
         else reverse("administration:treasury_movements")
     )

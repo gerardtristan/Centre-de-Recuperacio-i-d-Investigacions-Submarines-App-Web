@@ -56,10 +56,12 @@
 
 ![Proposta: la fitxa del soci amb les seccions plegades](../../../design/wireframes/millores-2026-12/a4.png)
 
-- **Què cal fer:** quotes, llicències, historial d'estats i de tipus, consentiments, activitats i pagaments surten plegats amb una línia de resum («Quota 2027 · Pagada · 3 més»). En obrir-la, les 5 més recents; «Carrega'n 5 més» n'afegeix 5.
-- **On:** `templates/members/member_detail.html` i un fragment per secció.
-- **Configurable:** `members.detail_rows` (5; d'1 a 50), a «Ajustos > Socis».
+- **Què cal fer:** les seccions que ja té la fitxa (quotes, llicència, historial d'estats i tipus, correccions de la data d'alta i consentiments) surten plegades amb una línia de resum («Quota 2027 · Pagada · 3 més»). En obrir-la, les 5 més recents; «Carrega'n 5 més» n'afegeix 5. **Activitats i pagaments no hi són:** la fitxa no els ha ensenyat mai, i posar-los-hi és mostrar dades noves amb el permís d'un altre mòdul ([P-1275](../../decisions/pendents.md)).
+- **On:** `apps/members/views/admin_member_sections.py` (nou), `templates/members/member_detail.html` i un fragment per secció.
+- **Permís de cada secció:** quotes, P10; llicència, P19; historial, P4 (també amb «dades mínimes»); correccions de la data d'alta, P4 sencer; consentiments, C2.
+- **Configurable:** `members.detail_rows` (5; d'1 a 50; [VC-80](../../planning.md#valors-configurables), AJ01-21), a «Ajustos > Socis».
 - **Criteris d'acceptació:** (1) la línia plegada diu l'estat vigent sense obrir-la; (2) sense JavaScript, la secció s'obre i «Carrega'n més» és un enllaç; (3) cada fragment torna a comprovar el permís de la secció; (4) si no queda res per carregar, el botó no hi és; (5) amb 40 quotes, la fitxa no fa més consultes que amb 2.
+- **Com s'ha fet (27/12/2026):** la línia plegada també diu les quotes antigues sense pagar («6 més (1 sense pagar)»), perquè no quedin amagades. El «des del» de l'historial no surt en un soci importat de Cluber: seria la seva data d'alta, que «dades mínimes» no veu. `?obre=<secció>` deixa una secció oberta: és on es torna després d'un formulari o d'un error, i on porta «Carrega'n més» sense JavaScript.
 
 <a id="enc-124"></a>
 ## ENC-124 · «Altes pendents» a tota l'amplada · DISSENY · S · `risc:baix`

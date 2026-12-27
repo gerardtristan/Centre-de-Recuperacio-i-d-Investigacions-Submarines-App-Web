@@ -73,7 +73,10 @@ def test_p_310_a_the_secretary_with_b7_resends_it_from_the_member_file(told, mem
     assert BUTTON in page and "anna.prova@example.org" not in page.split("quotes-titol")[1]
     client = client_for(secretary)
     response = client.post(POST, {"carrec": told.charge_id, "fitxa": "1"})
-    assert (response.status_code, response["Location"]) == (303, file_of(member))
+    assert (response.status_code, response["Location"]) == (
+        303,
+        file_of(member) + "?obre=quotes",
+    )
     assert "Enllaç reenviat al correu de contacte." in client.get(file_of(member)).content.decode()
     assert alternatives().count() == 2
     entry = AuditEntry.objects.get(action=resend.RESENT)

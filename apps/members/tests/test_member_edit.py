@@ -347,7 +347,7 @@ class TestJoinDate:
             "joined_on_is_approximate": (False, True),
         }
         page = admin_client(secretary).get(reverse(DETAIL, args=[member.pk])).content.decode()
-        assert "Correccions de la data d'alta" in page
+        assert "Correccions de la data d&#x27;alta" in page
         assert "01/05/1987 (abans 12/03/2019)" in page
 
     def test_only_the_approximate_mark_also_counts(self, secretary):

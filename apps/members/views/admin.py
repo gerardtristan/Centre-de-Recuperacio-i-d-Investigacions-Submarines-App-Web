@@ -35,9 +35,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
-from apps.core.consents import IMAGE_KINDS
 from apps.core.listing import PER_PAGE, Listing
-from apps.core.models import Charge, Consent, ImportBatch, ImportLine, Person
+from apps.core.models import ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
     permission_required,
@@ -48,7 +47,6 @@ from apps.members import (
     admissions,
     cards,
     fees,
-    instalments,
     join,
     member_edit,
     member_requests,
@@ -61,6 +59,7 @@ from apps.members.forms import LEGAL_LABELS, JoinForm
 from apps.members.imports import cluber, final
 from apps.members.models import AnnualFee, Member, MemberCard, MemberRequest
 from apps.members.services import OwnMemberChange
+from apps.members.views import admin_member_sections
 from apps.members.views.public import PREVIEW, render_preview
 
 FIELD = "fitxer"
@@ -411,55 +410,13 @@ def members_list_view(request):
     return found.render("members/member_list.html", context)
 
 
-def _fee_rows(member):
-    """Les quotes del soci per a la fitxa (T-M01-40), de la més recent a la més antiga; dins d'un
-    període, els terminis en ordre (1, 2, 3) i després la resta (T-F1-01, V25)."""
-    fees = AnnualFee.objects.filter(member=member).select_related("charge", "exemption")
-    rows = []
-    for fee in sorted(
-        fees,
-        key=lambda f: (
-            -f.period,
-            -f.sequence,
-            f.kind != AnnualFee.Kind.INSTALMENT,
-            f.instalment,
-            -f.pk,
-        ),
-    ):
-        rows.append(
-            {
-                "fee": fee,
-                "amount": charges.euros(fee.charge.amount_cents),
-                "open": fee.charge.status == Charge.Status.PENDING,
-                "annual": fee.kind == AnnualFee.Kind.ANNUAL,
-                "instalment": fee.kind == AnnualFee.Kind.INSTALMENT,
-                "exemption": getattr(fee, "exemption", None),
-            }
-        )
-    return rows
-
-
 @never_cache
 @permission_required(roster.LIST)
 @require_GET
 def member_detail_view(request, pk):
     perms = request_permissions(request)
     vis = roster.visibility_for(request.user, perms)
-    members = Member.objects.select_related("person", "type")
-    if vis.fees:
-        members = roster.with_fee_data(members)
-    member = get_object_or_404(members, pk=pk)
-    history = member.status_changes.select_related(
-        "from_type", "to_type", "actor_account"
-    ).order_by("-created_at", "-id")
-    consents = []
-    if vis.identity:
-        latest = {}
-        for consent in member.person.consents.select_related("legal_text"):
-            latest[consent.legal_text.kind] = consent  # ordenats per data: queda l'última
-        consents = [
-            (LEGAL_LABELS.get(kind, kind), latest[kind]) for kind in sorted(latest)
-        ]  # (nom del text, últim consentiment), com a l'àrea del soci
+    member = admin_member_sections.load_member(pk, vis)
     today = local_today()
     years = None
     if vis.full and member.joined_on:  # Q-075: sense data, sense antiguitat
@@ -471,17 +428,8 @@ def member_detail_view(request, pk):
         "vis": vis,
         "fee": roster.fee_state(member, today) if vis.fees else None,
         "years": years,
-        "history": history,
-        "consents": consents,
-        # ENC-043: només si en té algun de donat; el servei ho torna a comprovar.
-        "can_withdraw_images": any(
-            consent.legal_text.kind in IMAGE_KINDS and consent.action == Consent.Action.GRANTED
-            for _label, consent in consents
-        )
-        and member.person_id != request.user.person_id
-        and member.person.status == Person.Status.ACTIVE
-        and member_edit.can_withdraw_images(request.user, perms),
-        "reason_max": member_edit.REASON_MAX,
+        # ENC-123: les seccions plegades que aquest compte pot veure, cadascuna amb el seu permís.
+        "sections": admin_member_sections.sections_for(request, member, vis, perms),
         "document": roster.document_label(member.person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": member.person.birth_date if vis.birth_date else None,
@@ -505,20 +453,6 @@ def member_detail_view(request, pk):
         # 079 (A-21, RN-M01-92): el carnet vigent i, amb P21, revocar-lo amb motiu.
         "card": cards.active_card(member),
         "can_revoke_card": cards.can_revoke(request.user, perms),
-        # T-M01-40: les quotes del soci (P10) i, amb P22, eximir-ne o anul·lar-ne una. Els
-        # serveis tornen a comprovar el permís, el motiu i el conflicte d'interès.
-        "fee_rows": _fee_rows(member) if vis.fees else [],
-        "can_exempt": vis.fees
-        and member.person_id != request.user.person_id
-        and fees.can_exempt(request.user, perms),
-        # T-M01-49c: editar els terminis (P23); el servei ho torna a comprovar.
-        "can_edit_instalments": vis.fees
-        and member.person_id != request.user.person_id
-        and instalments.can_edit(request.user, perms),
-        # P-12: el pagament a mà d'una quota pendent (M14), a la pantalla de tresoreria.
-        "can_record_payment": vis.fees
-        and member.person_id != request.user.person_id
-        and has_perm(request.user, charges.MANUAL_PAYMENT, write=True, permissions=perms),
         # T-M01-22c (085, A-1): l'exportació amb notes revisades (M11; interruptor apagat).
         "can_export_notes": core_privacy.notes_export_enabled()
         and member.person_id != request.user.person_id
@@ -534,48 +468,7 @@ def member_detail_view(request, pk):
             request.user, member_requests.RESOLVE_PERMISSION, write=True, permissions=perms
         )
         and not member_requests.open_leaves(member).exists(),
-        "join_date_changes": (
-            member.join_date_changes.select_related("actor_account").order_by("-created_at", "-id")
-            if vis.full
-            else []
-        ),
     }
-    from apps.payments import resend as payment_resend  # el 05b importa el 01
-
-    # P-310 A (decisió 131): «Reenvia l'alternativa» (B7); el servei ho torna a comprovar.
-    context["can_resend"] = vis.fees and has_perm(
-        request.user, payment_resend.RESEND, write=True, permissions=perms
-    )
-    if context["can_resend"]:
-        again = payment_resend.alternatives([row["fee"].charge_id for row in context["fee_rows"]])
-        for row in context["fee_rows"]:
-            row["resend"] = row["fee"].charge_id in again
-    for row in context["fee_rows"]:  # M14 amb el càrrec (nivell d'objecte)
-        row["can_pay"] = (
-            context["can_record_payment"]
-            and row["open"]
-            and has_perm(
-                request.user,
-                charges.MANUAL_PAYMENT,
-                row["fee"].charge,
-                write=True,
-                permissions=perms,
-            )
-        )
-        # T-M01-49c, part 2: la quota d'una alta presencial, a terminis (P23; P-415).
-        row["can_split"] = (
-            context["can_edit_instalments"]
-            and row["annual"]
-            and row["open"]
-            and instalments.can_choose_in_person(row["fee"], request.user, perms)
-        )
-    # T-F1-01 (V25): un sol «Edita els terminis…» per pla, fora de les files (el primer termini
-    # obert; la pantalla d'edició mostra tot el pla).
-    plans = {}
-    for row in context["fee_rows"]:
-        if row["instalment"] and row["open"]:
-            plans.setdefault((row["fee"].period, row["fee"].sequence), row["fee"])
-    context["instalment_plans"] = list(plans.values())
     return render(request, "members/member_detail.html", context)
 
 

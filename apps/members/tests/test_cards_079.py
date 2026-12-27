@@ -345,7 +345,10 @@ class TestCaM01105AdminRevocation:
         detail = reverse(DETAIL, args=[member.pk])
         page = admin_client(secretary).get(detail).content.decode()
         assert "Revoca el carnet" in page and "versió 1" in page
-        assert token not in page and "<svg" not in page.split('id="carnet-titol"')[1][:1500]
+        assert (
+            token not in page
+            and "<svg" not in page.split('id="carnet-titol"')[1].split("</section>")[0]
+        )
         admin = make_admin("administrator", without=["members.card.revoke"])  # P4 sense P21
         other = admin_client(admin).get(detail).content.decode()
         assert "Revoca el carnet" not in other

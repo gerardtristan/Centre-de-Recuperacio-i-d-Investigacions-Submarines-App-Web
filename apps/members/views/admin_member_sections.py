@@ -1,0 +1,208 @@
+"""Les seccions plegades de la fitxa del soci (ENC-123, decisió 134): quotes, llicència, historial
+d'estats i tipus, correccions de la data d'alta i consentiments.
+
+Cada secció comprova aquí el seu permís: sense permís no hi ha ni secció ni línia de resum. La
+línia plegada només diu coses que ja són a les files de la secció."""
+
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.core import charges
+from apps.core.consents import IMAGE_KINDS
+from apps.core.models import Charge, Consent, Person
+from apps.core.permissions import has_perm
+from apps.members import fees, instalments, licences, member_edit, roster
+from apps.members.forms import LEGAL_LABELS
+from apps.members.models import AnnualFee, Member, MemberStatusChange
+from apps.members.templatetags.vigencia import vigencia
+
+
+def load_member(pk, vis) -> Member:
+    members = Member.objects.select_related("person", "type")
+    if vis.fees:
+        members = roster.with_fee_data(members)
+    return get_object_or_404(members, pk=pk)
+
+
+def _fees(request, member, vis, perms):
+    """P10. T-M01-40: amb P22, eximir-ne o anul·lar-ne una de pendent; amb M14 (P-12), registrar-ne
+    el pagament a mà; amb P23, els terminis; amb B7, reenviar l'alternativa. Els serveis tornen a
+    comprovar el permís, el motiu i el conflicte d'interès."""
+    if not vis.fees:
+        return None
+    from apps.payments import resend as payment_resend  # el 05b importa el 01
+
+    user = request.user
+    other = member.person_id != user.person_id
+    can_pay = other and has_perm(user, charges.MANUAL_PAYMENT, write=True, permissions=perms)
+    can_split = other and instalments.can_edit(user, perms)
+    can_resend = has_perm(user, payment_resend.RESEND, write=True, permissions=perms)
+    # De la més recent a la més antiga; dins d'un període, els terminis en ordre (1, 2, 3) i
+    # després la resta (T-F1-01, V25).
+    found = sorted(
+        AnnualFee.objects.filter(member=member).select_related("charge", "exemption"),
+        key=lambda f: (
+            -f.period,
+            -f.sequence,
+            f.kind != AnnualFee.Kind.INSTALMENT,
+            f.instalment,
+            -f.pk,
+        ),
+    )
+    again = payment_resend.alternatives([f.charge_id for f in found]) if can_resend else ()
+    # Només la quota que venç el dia que es va aprovar l'alta pot ser la d'una alta presencial
+    # (`is_in_person_join_fee`): la resta no cal consultar-la, i les consultes no creixen.
+    joined = {
+        timezone.localdate(j.resolved_at) for j in member.person.approved_joins if j.resolved_at
+    }
+    rows = []
+    for fee in found:
+        is_open = fee.charge.status == Charge.Status.PENDING
+        annual = fee.kind == AnnualFee.Kind.ANNUAL
+        rows.append(
+            {
+                "fee": fee,
+                "amount": charges.euros(fee.charge.amount_cents),
+                "open": is_open,
+                "annual": annual,
+                "exemption": getattr(fee, "exemption", None),
+                "resend": fee.charge_id in again,
+                "can_pay": can_pay  # M14 amb el càrrec (nivell d'objecte)
+                and is_open
+                and has_perm(
+                    user, charges.MANUAL_PAYMENT, fee.charge, write=True, permissions=perms
+                ),
+                # T-M01-49c, part 2: la quota d'una alta presencial, a terminis (P23; P-415).
+                "can_split": can_split
+                and annual
+                and is_open
+                and fee.due_on in joined
+                and instalments.can_choose_in_person(fee, user, perms),
+            }
+        )
+    # T-F1-01 (V25): un sol «Edita els terminis» per pla, fora de les files (el primer termini
+    # obert; la pantalla d'edició mostra tot el pla).
+    plans = {}
+    for fee in found:
+        if fee.kind == AnnualFee.Kind.INSTALMENT and fee.charge.status == Charge.Status.PENDING:
+            plans.setdefault((fee.period, fee.sequence), fee)
+    return {
+        "rows": rows,
+        "total": len(found),
+        "can_exempt": other and fees.can_exempt(user, perms),
+        "can_record_payment": can_pay,
+        "can_edit_instalments": can_split,
+        "can_resend": can_resend,
+        "instalment_plans": list(plans.values()),
+        # Una quota antiga per pagar no pot quedar amagada darrere de la línia plegada.
+        "unpaid_more": sum(f.charge.status in fees.UNPAID_CHARGE for f in found[1:]),
+    }
+
+
+def _licences(request, member, vis, perms):
+    """P19 (T-M01-23). ENC-133: s'afegeix amb el formulari del 06 (LC3), que ho torna a comprovar.
+    El resum diu la de caducitat confirmada més tardana (com `licence_record`, RN-M01-50)."""
+    user = request.user
+    if not licences.can_view(user, perms):
+        return None
+    found = list(member.licence_records.order_by("-issued_on", "-id"))
+    current = max(
+        (r for r in found if r.expires_on and not r.expiry_declared and r.cancelled_on is None),
+        key=lambda r: r.expires_on,
+        default=None,
+    )
+    first = current or next((r for r in found if r.cancelled_on is None), None)
+    return {
+        "rows": found,
+        "total": len(found),
+        "first": first or (found[0] if found else None),
+        "expiry": vigencia(current.expires_on, "llicencia") if current else None,
+        "can_manage": licences.can_manage(user, perms),
+        "can_add": member.person.status == Person.Status.ACTIVE and licences.can_add(user, perms),
+        "own": member.person_id == user.person_id,
+    }
+
+
+def _history(request, member, vis, perms):
+    """P4, també amb «dades mínimes». «Des del» només surt d'un canvi fet a la plataforma: el d'un
+    soci importat és la data d'alta, que «dades mínimes» no veu."""
+    found = list(
+        member.status_changes.select_related("from_type", "to_type", "actor_account").order_by(
+            "-created_at", "-id"
+        )
+    )
+    change = next((c for c in found if c.from_status != c.to_status), None)
+    platform = change is not None and change.origin == MemberStatusChange.Origin.PLATFORM
+    return {
+        "rows": found,
+        "total": len(found),
+        "since": change.effective_on if platform and change.to_status == member.status else None,
+    }
+
+
+def _join_date(request, member, vis, perms):
+    """P4 sencer: «dades mínimes» no veu la data d'alta. Sense cap correcció, no hi ha secció."""
+    if not vis.full:
+        return None
+    found = list(
+        member.join_date_changes.select_related("actor_account").order_by("-created_at", "-id")
+    )
+    return {"rows": found, "total": len(found)} if found else None
+
+
+def _consents(request, member, vis, perms):
+    """C2: l'últim estat de cada consentiment, com a l'àrea del soci."""
+    if not vis.identity:
+        return None
+    latest = {}
+    for consent in member.person.consents.select_related("legal_text"):
+        latest[consent.legal_text.kind] = consent  # ordenats per data: queda l'última
+    granted = {k for k, c in latest.items() if c.action == Consent.Action.GRANTED}
+    found = [(LEGAL_LABELS.get(kind, kind), latest[kind]) for kind in sorted(latest)]
+    return {
+        "rows": found,
+        "total": len(found),
+        "granted": len(granted),
+        "withdrawn": len(found) - len(granted),
+        # ENC-043: només si en té algun de donat; el servei ho torna a comprovar.
+        "can_withdraw_images": not granted.isdisjoint(IMAGE_KINDS)
+        and member.person_id != request.user.person_id
+        and member.person.status == Person.Status.ACTIVE
+        and member_edit.can_withdraw_images(request.user, perms),
+        "reason_max": member_edit.REASON_MAX,
+    }
+
+
+# Clau (adreça i àncora) → títol, plantilla de les files i qui les busca, en l'ordre de la fitxa.
+SECTIONS = {
+    "quotes": (_("Quotes"), "members/_member_fees.html", _fees),
+    "llicencia": (_("Llicència"), "members/_licence_records.html", _licences),
+    "historial": (_("Historial d'estats i tipus"), "members/_member_history.html", _history),
+    "data-alta": (
+        _("Correccions de la data d'alta"),
+        "members/_join_date_history.html",
+        _join_date,
+    ),
+    "consentiments": (_("Consentiments"), "members/_member_consents.html", _consents),
+}
+
+
+def sections_for(request, member, vis, perms) -> list[dict]:
+    """Les seccions que el compte pot veure. `?obre=<clau>` en deixa una d'oberta (en tornar d'un
+    formulari o d'un error)."""
+    sections = []
+    for key, (title, template, find) in SECTIONS.items():
+        section = find(request, member, vis, perms)
+        if section is not None:
+            sections.append(
+                section
+                | {
+                    "key": key,
+                    "title": title,
+                    "template": template,
+                    "others": section["total"] - 1,
+                    "open": request.GET.get("obre") == key,
+                }
+            )
+    return sections

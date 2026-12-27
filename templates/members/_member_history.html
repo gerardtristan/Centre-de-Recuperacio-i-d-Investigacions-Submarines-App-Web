@@ -1,0 +1,23 @@
+{% load i18n %}
+{% if s.rows %}
+  {# T-DX-67: la línia de passos de Tramite (§6.13), només de lectura: l'estat d'ara a dalt i els anteriors a sota. #}
+  <ol class="tramite historial-estats">
+    {% for change in s.rows %}
+      <li class="tramite-pas{% if forloop.first %} es-actual{% endif %}">
+        <span class="tramite-marca" aria-hidden="true"></span>
+        <span class="historial-estats-text">
+        <span class="text-2"><time datetime="{{ change.created_at|date:'c' }}">{{ change.created_at|date:"d/m/Y H:i" }}</time> · {% if change.actor_account %}{{ change.actor_account.login }}{% else %}{% translate "Sistema" %}{% endif %}</span>
+        <span>
+          {% if change.from_status and change.from_status != change.to_status %}{% blocktranslate with new=change.get_to_status_display old=change.get_from_status_display %}Estat: {{ new }} (abans {{ old }}){% endblocktranslate %}{% elif not change.from_status %}{% blocktranslate with new=change.get_to_status_display %}Estat inicial: {{ new }}{% endblocktranslate %}{% endif %}
+          {% if change.from_type_id and change.from_type_id != change.to_type_id %} · {% blocktranslate with new=change.to_type.name old=change.from_type.name %}Tipus: {{ new }} (abans {{ old }}){% endblocktranslate %}{% elif not change.from_type_id %} · {% blocktranslate with new=change.to_type.name %}Tipus: {{ new }}{% endblocktranslate %}{% endif %}
+          · {% if change.origin == "cluber_import" %}{% blocktranslate with date=change.created_at|date:"d/m/Y" %}importat de Cluber el {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with date=change.effective_on|date:"d/m/Y" %}efectiu el {{ date }}{% endblocktranslate %}{% endif %}
+          {% if change.reason %} · {% blocktranslate with reason=change.reason %}motiu: {{ reason }}{% endblocktranslate %}{% endif %}
+        </span>
+        </span>
+      </li>
+    {% endfor %}
+  </ol>
+  <p class="text-2">{% translate "Només s'hi afegeixen entrades: no es poden editar ni esborrar." %}</p>
+{% else %}
+  <p>{% translate "Encara no hi ha cap entrada a l'historial." %}</p>
+{% endif %}
