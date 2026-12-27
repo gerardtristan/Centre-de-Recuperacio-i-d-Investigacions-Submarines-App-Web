@@ -167,66 +167,6 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
-  P-1290:
-    opcions:
-      A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb el permís de veure els socis (P4), el número de soci; ni el nom ni les dades de la persona hi surten."
-      B: "El mateix que quan era pendent (nom, dades de la persona, textos acceptats i historial), sense els botons."
-      C: "Una altra opció: la dius tu."
-    recomanada: A
-    perque: >-
-      Un cop resolta, ningú no necessita el nom, el document ni l'adreça per decidir res; qui té
-      permís els troba a la fitxa del soci. Només canvia què es pinta: no toca cap dada.
-    data: 2026-12-26
-
-  P-1291:
-    opcions:
-      A: "Es queda «Corregeix» per als registres antics fins que passin a llicències; llavors es corregeixen allà."
-      B: "Es retira ara: per confirmar o corregir un registre antic, primer l'administrador l'ha de passar a llicències."
-      C: "Es queda només per a les dates: el tipus, que és escrit a mà, ja no es pot canviar."
-    recomanada: A
-    perque: >-
-      La caducitat que declara un soci es confirma a la fitxa (RN-M01-77). Sense aquesta pantalla, un
-      registre antic es quedaria sense data fins al pas a llicències, que fa l'administrador una sola
-      vegada. Quan el registre hi passa, la correcció de la fitxa ja es tanca sola.
-    data: 2026-12-27
-
-  P-1292:
-    opcions:
-      A: "No: a la fitxa només s'hi afegeixen llicències vigents i amb número, com a «Llicències»."
-      B: "Sí, sense número: el número de la llicència passa a ser opcional per a la secretaria."
-      C: "Sí, també caducades: la secretaria pot apuntar una llicència vella, que neix ja caducada."
-    recomanada: A
-    perque: >-
-      Una llicència caducada o sense número no serveix per comprovar res en una activitat, i les velles
-      de Cluber ja arriben amb la importació. B i C canvien una regla del pla (RN-M06-14).
-    data: 2026-12-27
-
-  P-1274:
-    opcions:
-      A: "Ningú no resol una devolució d'un càrrec seu: la fa, la descarta o anul·la el càrrec un altre compte amb el permís."
-      B: "Es permet, amb un motiu i un avís a la junta."
-      C: "Com abans: qui té el permís també es pot tornar els seus propis diners."
-    recomanada: A
-    perque: >-
-      Són diners que surten del club, i ja és la regla dels pagaments a mà. Si només hi ha una persona
-      amb el permís, la seva devolució l'ha de fer un altre compte: l'administrador també el té, de sortida.
-      La comprovació mira la persona deutora del càrrec: no detecta el representant d'un menor ni qui ha
-      pagat el càrrec d'un altre, perquè el model no els enllaça.
-    data: 2026-12-27
-
-  P-1293:
-    opcions:
-      A: "Només a les pantalles que enumera l'encàrrec: mandats, pagaments, quotes, llicències, sol·licituds de baixa i «Persones sense fitxa de soci»."
-      B: "També a la resta de pantalles on surt el nom d'un soci (remeses, retornats, devolucions, «Reenvia l'enllaç», conciliació i pagament a mà), en una segona PR."
-      C: "Com la B i, a més, els noms de qui ha tancat o tractat una cosa («Tancat per», «Tractada per»)."
-      D: "Una altra opció: la dius tu."
-    recomanada: B
-    perque: >-
-      L'etiqueta ja hi és i a cada pantalla és una línia; l'enllaç només surt amb el permís de veure
-      els socis i la fitxa el torna a comprovar. Els noms de qui ha fet una acció són comptes de
-      l'administració, no la persona de qui es parla: enllaçar-los no ajuda a fer la feina.
-    data: 2026-12-27
-
   P-1294:
     opcions:
       A: "Com és ara: la fitxa del pagament diu el número del rebut i si és anul·lat; el document només l'obre qui paga."
@@ -239,17 +179,16 @@ opcions:
       nom de qui paga, i les dades que ensenya ja són a la fitxa.
     data: 2026-12-27
 
-  P-1302:
+  P-1295:
     opcions:
-      A: "Com és ara: «Desfés» torna tot l'esborrany a com era abans del teu últim canvi, també si una altra persona ha desat després (primer surt l'avís; si hi tornes, el seu canvi també es desfà)."
-      B: "Quan una altra persona ha desat després del teu últim canvi, «Desfés» i «Refés» s'apaguen: l'historial de la sessió es buida amb l'avís."
-      C: "«Desfés» només desfà el teu canvi, bloc per bloc, i conserva el de l'altra persona; si tots dos heu tocat el mateix bloc, no es desfà i s'avisa."
+      A: "Com és ara: el concepte surt sencer, «Carnet físic» amb el número de soci, també a qui no pot veure els socis."
+      B: "Sense el permís de veure els socis (P4), el concepte diu només «Carnet físic», al llistat i a la fitxa."
+      C: "El concepte dels càrrecs nous no porta mai el número: qui el necessita el troba a la comanda del carnet."
       D: "Una altra opció: la dius tu."
     recomanada: B
     perque: >-
-      És un canvi petit i ningú no perd feina d'una altra persona sense veure-ho. La C és la bona
-      si l'editor es fa servir sovint entre dues persones, però vol un historial per bloc. Res
-      publicat no canvia en cap cas.
+      El número de soci identifica la persona, i sense P4 no s'hi ha de poder arribar. La B no toca cap
+      càrrec desat i qui pot veure els socis no hi perd res. Ara no es veu cap número: el carnet físic és apagat.
     data: 2026-12-27
 
 noves:
