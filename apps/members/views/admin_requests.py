@@ -32,7 +32,7 @@ from apps.members import settings as member_settings
 from apps.members.fee_rules import local_today
 from apps.members.models import AnnualFee, Member, MemberRequest
 from apps.members.services import OwnMemberChange
-from apps.members.views.personal import euros
+from apps.core.money import euros
 
 APPROVE, REJECT, CANCEL_SUPPLEMENT = "approve", "reject", "cancel_supplement"
 MEMBERS_LIST = "members.list"  # P4

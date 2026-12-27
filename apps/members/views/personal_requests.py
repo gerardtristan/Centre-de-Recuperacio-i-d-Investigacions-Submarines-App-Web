@@ -18,7 +18,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .. import fees, member_requests
 from .. import settings as member_settings
 from ..models import MemberRequest
-from .personal import _own_member_or_404, euros, unpaid_charges
+from .personal import _own_member_or_404, unpaid_charges
 
 
 class LeaveForm(forms.Form):

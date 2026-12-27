@@ -16,13 +16,13 @@ from decimal import Decimal
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 # `ReauthForm` és dels comptes (T-M00-05); també el fa servir `/gestio/rgpd/` (T-M01-22).
 from apps.accounts.forms import ReauthForm
 from apps.core import charges, consents
 from apps.core.models import Person
+from apps.core.money import EuroDecimalField, euros
 from apps.core.normalization import normalize_document, normalize_email, normalize_phone
 from apps.website import clients
 
@@ -78,10 +78,6 @@ GUARDIAN_TEXT = "guardian_authorization"
 ACCEPT_FIELDS = {"privacy": "accept_privacy", "membership_terms": "accept_membership_terms"}
 # Opcionals (Q-031), separats dels obligatoris; els tipus són els de `join.OPTIONAL_TEXTS`.
 OPTIONAL_FIELDS = {"newsletter": "accept_newsletter", "images": "accept_images"}
-
-
-def _euros(cents: int) -> str:
-    return number_format(cents / 100, decimal_pos=2)
 
 
 FOR_SELF, FOR_OTHER = "self", "other"
@@ -266,9 +262,9 @@ class JoinForm(forms.Form):
                     "year": preview.until_year,
                 }
             self.fee_note = True
-        return _("%(name)s · quota anual de %(amount)s €") % {
+        return _("%(name)s · quota anual de %(amount)s") % {
             "name": name,
-            "amount": _euros(cents),
+            "amount": euros(cents),
         }
 
     def _set_labels(self):
@@ -629,13 +625,10 @@ class InstalmentsEditForm(FeeResolveForm):
             "salut."
         )
         for fee in editable:
-            self.fields[f"amount_{fee.pk}"] = forms.DecimalField(
+            self.fields[f"amount_{fee.pk}"] = EuroDecimalField(
                 label=_("Import del termini %(n)s") % {"n": fee.instalment},
-                min_value=Decimal("0.01"),
-                decimal_places=2,
-                localize=True,
+                min_cents=1,
                 initial=Decimal(fee.charge.amount_cents).scaleb(-2),
-                help_text=_("En euros."),
             )
             self.fields[f"due_{fee.pk}"] = forms.DateField(
                 label=_("Venciment del termini %(n)s") % {"n": fee.instalment},

@@ -12,13 +12,11 @@ decisió 027). La 04 i el 05b hi construeixen al damunt sense canviar aquestes r
 """
 
 from datetime import datetime, time
-from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
-from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
 from . import audit, events
@@ -31,6 +29,7 @@ from .models import (
     PrivateFile,
     validate_cents,
 )
+from .money import euros as euros  # ENC-163: la resta del codi l'importa d'aquí
 from .permissions import has_perm
 
 S = Charge.Status
@@ -59,11 +58,6 @@ PAYMENT_CANCELLED = "charges.payment_cancelled"
 
 # S-M04-06: el centre de cost de les quotes, dins «General» (dades inicials de la T-M04-02).
 FEES_COST_CENTRE = "Quotes de socis"
-
-
-def euros(cents: int) -> str:
-    """Un import en cèntims, per mostrar-lo: «120,00 €» en la llengua activa."""
-    return f"{number_format(Decimal(cents) / 100, decimal_pos=2)} €"
 
 
 def _ensure_can_manage_departments(by) -> None:

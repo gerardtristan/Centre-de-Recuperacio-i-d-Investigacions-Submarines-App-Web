@@ -21,7 +21,7 @@ from django.views.decorators.http import require_http_methods
 from apps.members import settings as member_settings
 from apps.members import types
 from apps.members.models import Member, MembershipType
-from apps.members.views.personal import euros
+from apps.core.money import euros
 
 
 class TypeForm(forms.Form):

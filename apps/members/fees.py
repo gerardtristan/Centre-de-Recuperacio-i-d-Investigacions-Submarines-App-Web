@@ -47,6 +47,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit, charges, mail, notices
 from apps.core.models import Charge, Person
+from apps.core.money import euros
 
 from . import cards, recipients, roster, validity
 from . import settings as values
@@ -455,10 +456,6 @@ def generate_due_fees(today=None, *, by=None) -> list[AnnualFee]:
     return created
 
 
-def _euros(cents: int) -> str:
-    return f"{cents // 100},{cents % 100:02d} €"
-
-
 def send_due_reminders(today=None) -> int:
     """Envia el recordatori més recent que toca a cada quota pendent i que encara no s'ha enviat
     (Q-061). Si la tasca no ha corregut un dia, el recordatori es recupera mentre no arriba el
@@ -491,7 +488,7 @@ def send_due_reminders(today=None) -> int:
                     person=person,
                     context={
                         "due_on": fee.due_on,
-                        "amount": _euros(fee.charge.amount_cents),
+                        "amount": euros(fee.charge.amount_cents),
                         "overdue": offset > 0,
                     },
                 )
