@@ -90,9 +90,7 @@ def test_role_removal_in_the_dialog_asks_before_losing_text(page, live_server, t
 
 
 @pytest.mark.parametrize("case", ["sense_guio", "sessio_caducada", "no_trobat"])
-def test_the_link_navigates_when_there_is_no_dialog(
-    page, live_server, texts, page_checks, case
-):
+def test_the_link_navigates_when_there_is_no_dialog(page, live_server, texts, page_checks, case):
     if case == "sense_guio":
         page_checks.ignore("net::ERR_FAILED")  # el guió que la prova talla
         page.route("**/js/dialeg*", lambda route: route.abort())
