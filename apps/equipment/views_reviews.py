@@ -1,7 +1,8 @@
 """Revisions del material (ENC-006 c; T-M03-14; RN-M03-15; CA-M03-12; MT11): les peces que vencen
 o han vençut, les revisions obertes, programar-ne una, marcar-la enviada i tancar-la. Tot amb MT11:
 sense, «no trobat». Els serveis de `reviews` ho tornen a comprovar i deixen el registre. Els dies
-d'avís són l'ajust `equipment.review_notice_days` (VC-29)."""
+d'avís són l'ajust `equipment.review_notice_days` (VC-29). Les dues taules responen a la mateixa
+barra (ENC-121); l'ordre i les pàgines són de les revisions obertes."""
 
 from django import forms
 from django.contrib import messages
@@ -15,6 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
+from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import require_perm
 
@@ -25,6 +27,21 @@ from .models import EquipmentItem, EquipmentReview
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 Kind, Result = EquipmentReview.Kind, EquipmentReview.Result
 OVERDUE = "vencudes"  # ENC-029: `?estat=vencudes`
+
+
+ORDERS = {
+    "peca": ["item__code"],
+    "revisio": [by_label("kind", Kind.choices), "item__code"],
+    "prevista": ["due_on"],
+    "enviada": ["sent_on"],
+}
+
+
+class ReviewFilterForm(ListingForm):
+    estat = forms.ChoiceField(
+        label=gettext_lazy("Peces que vencen"), required=False,
+        choices=[("", gettext_lazy("Totes")), (OVERDUE, gettext_lazy("Només les vençudes"))],
+    )  # fmt: skip
 
 
 class ScheduleForm(forms.Form):
@@ -84,8 +101,12 @@ def _done(name, *args):
 @require_http_methods(["GET", "POST"])
 def reviews_view(request):
     _require(request)
-    form = ScheduleForm(request.POST or None, initial={"prevista": timezone.localdate()})
-    if request.method == "POST" and form.is_valid():
+    # Aquí hi arriben dos formularis: la barra del llistat, que sempre envia l'ordre, i programar.
+    scheduling = request.method == "POST" and "ordre" not in request.POST
+    form = ScheduleForm(
+        request.POST if scheduling else None, initial={"prevista": timezone.localdate()}
+    )
+    if scheduling and form.is_valid():
         data = form.cleaned_data
         try:
             review = reviews.schedule_review(
@@ -98,16 +119,23 @@ def reviews_view(request):
             messages.success(request, _("Revisió programada."))
             return _done("administration:equipment_review", review.pk)
     today = timezone.localdate()
-    overdue = request.GET.get("estat") == OVERDUE
-    due = reviews.overdue_items(today) if overdue else reviews.due_items(today)
-    context = {
-        "today": today,
-        "due": due.select_related("type"),
-        "overdue": overdue,
-        "open": EquipmentReview.objects.filter(done_on__isnull=True).select_related("item__type"),
-        "form": form,
-    }
-    return render(request, "equipment/reviews.html", context)
+    bar = ReviewFilterForm(
+        request, search_label=gettext_lazy("Peça o tipus"), date_label=gettext_lazy("Revisió")
+    )
+    data = bar.filters
+    due = reviews.overdue_items(today) if data.get("estat") else reviews.due_items(today)
+    due = due.filter(between(data, "next_review_on")).select_related("type")
+    pending = EquipmentReview.objects.filter(between(data, "due_on"), done_on__isnull=True)
+    if text := data.get("q"):
+        due = due.filter(matches(text, "code", "type__name"))
+        pending = pending.filter(matches(text, "item__code", "item__type__name"))
+    listing = Listing(
+        request, bar, pending.select_related("item__type"), orders=ORDERS, default="prevista"
+    )
+    context = {"today": today, "due": due, "listing": listing, "form": form}
+    if scheduling:  # el formulari, amb els errors
+        return render(request, "equipment/reviews.html", context)
+    return listing.render("equipment/reviews.html", context)
 
 
 def _post_review(request, review, send_form, close_form) -> bool:

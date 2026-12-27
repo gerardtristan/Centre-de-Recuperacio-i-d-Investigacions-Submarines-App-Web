@@ -32,6 +32,7 @@ R, S = Role.Code, LeaveRequest.Status
 STARTED = moment(2027, 6, 14, 9)  # el dia que comença: el soci ja no pot cancel·lar sol
 ASK, ANSWER = "Motiu inventat del soci.", "Resposta inventada del club."
 URL = "administration:leave_requests"
+HISTORY = reverse(URL, kwargs={"vista": "historial"})
 
 
 @pytest.fixture
@@ -203,8 +204,8 @@ def test_the_screen_answers_and_keeps_the_history_without_contact_data(
     leave, account = ask(manager, paid=True)
     client = login_as(secretary, AREA_ADMIN)
 
-    def page():
-        return html.unescape(client.get(reverse(URL)).content.decode())
+    def page(url=None):
+        return html.unescape(client.get(url or reverse(URL)).content.decode())
 
     text = page()
     assert ASK in text and leave.enrolment.activity.title in text and "Pagada" in text
@@ -216,8 +217,8 @@ def test_the_screen_answers_and_keeps_the_history_without_contact_data(
     assert "Escriu el motiu" in html.unescape(failed.content.decode())
     done = client.post(reverse(URL), data | {"motiu": ANSWER})
     assert (done.status_code, done["Location"]) == (303, reverse(URL))
-    text = page()
-    assert "No hi ha cap baixa per respondre." in text and "Tancades" in text
+    assert "No hi ha cap baixa per respondre." in page()
+    text = page(HISTORY)
     assert ANSWER in text and str(secretary.person) in text
     for wrong in ({"sollicitud": "x"}, {"decisio": "esborra"}, {"sollicitud": 999999}):
         assert client.post(reverse(URL), data | wrong).status_code == 404
@@ -232,7 +233,8 @@ def test_one_that_no_longer_needs_an_answer_goes_to_the_closed_ones(login_as, ma
     client = login_as(secretary, AREA_ADMIN)
     data = {"sollicitud": leave.pk, "decisio": "accepta", "motiu": ANSWER}
     text = html.unescape(client.post(reverse(URL), data).content.decode())
-    assert "Ja no cal respondre-la" in text and "ja està tancada" in text
+    assert "ja està tancada" in text
+    assert "Ja no cal respondre-la" in html.unescape(client.get(HISTORY).content.decode())
 
 
 def test_the_member_sees_the_answer_and_can_ask_again_only_after_a_refusal(

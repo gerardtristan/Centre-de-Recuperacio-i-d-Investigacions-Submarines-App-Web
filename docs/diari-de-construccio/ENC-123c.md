@@ -20,6 +20,10 @@
 ## Problemes trobats
 Cap.
 
+## Revisió independent (27/12/2026)
+- **Un pagament tornat del tot deia «✓ Pagat».** En tornar tots els diners, el càrrec s'anul·la però l'intent continua com a pagat. Ara hi diu «Diners tornats», a la fitxa del soci, al llistat de pagaments i a la fitxa del pagament. Amb una devolució parcial continua dient «Pagat», i el detall és a la fitxa del pagament.
+- Permisos i privacitat: cap troballa.
+
 ## Com se sap que funciona
 - `test_fitxa_activitats_pagaments_enc123.py`: cada rol, amb i sense cada permís; «les seves sessions»; cap motiu ni nota a la pàgina; i les mateixes consultes amb 2 files que amb 40.
 - Al navegador: obrir-les amb el teclat, carregar-ne més, anar a la fitxa del pagament i entrar com a secretaria, que no en veu cap.

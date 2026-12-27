@@ -1,12 +1,14 @@
 """Inventari de peces (ENC-006 a; T-M03-03; RN-M03-04 i 05; MT3). La llista amb l'alta d'una peça
 i la fitxa amb l'edició, el canvi d'estat, la baixa amb motiu i l'historial. Tot amb MT3: sense,
-«no trobat». Els serveis d'`inventory` ho tornen a comprovar i deixen el registre."""
+«no trobat». Els serveis d'`inventory` ho tornen a comprovar i deixen el registre. La llista es
+busca, es filtra i s'ordena amb el servei comú (ENC-121)."""
 
 from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Case, CharField, Value, When
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -15,6 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
+from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, require_perm
 from apps.core.quick_add import offer
@@ -38,6 +41,21 @@ FIELDS = {
     "purchase_cost_cents": gettext_lazy("Cost de compra"),
     "next_review_on": gettext_lazy("Propera revisió"),
     "notes": gettext_lazy("Notes"),
+}
+
+
+ORDERS = {
+    "codi": ["code"],
+    "tipus": ["type__name", "code"],
+    "revisio": ["next_review_on"],
+    "estat": [  # com es llegeix a la taula: una peça lliurada és «En ús»
+        Case(
+            When(status=S.AVAILABLE, in_use=True, then=Value(gettext_lazy("En ús"), CharField())),
+            default=by_label("status", S.choices),
+        ),
+        "code",
+    ],
+    "alta": ["created_at"],
 }
 
 
@@ -124,9 +142,11 @@ def _done(name, *args):
 @require_http_methods(["GET", "POST"])
 def inventory_view(request):
     can_edit = _see(request)
-    form = NewItemForm(request.POST if request.method == "POST" else None)
+    # Aquí hi arriben dos formularis: la barra del llistat, que sempre envia l'ordre, i l'alta.
+    adding = request.method == "POST" and "ordre" not in request.POST
+    form = NewItemForm(request.POST if adding else None)
     offer(request, form, tipus=TYPE)
-    if request.method == "POST":
+    if adding:
         if not can_edit:
             raise Http404
         if form.is_valid():
@@ -140,22 +160,24 @@ def inventory_view(request):
             else:
                 messages.success(request, _("Peça %(code)s afegida.") % {"code": item.code})
                 return _done("administration:equipment_item", item.pk)
-    # Les de baixa, al final.
-    items = sorted(
-        inventory.with_use(EquipmentItem.objects.select_related("type")),
-        key=lambda i: (i.status == S.RETIRED, i.code),
+    bar = ListingForm(
+        request, search_label=gettext_lazy("Codi o tipus"), date_label=gettext_lazy("Alta")
     )
-    return render(
-        request,
-        "equipment/inventory.html",
-        {
-            "items": items,
-            "form": form,
-            "can_edit": can_edit,
-            "can_load": allowed(request.user, LOAD),
-            "can_types": has_perm(request.user, TYPES),
-        },
-    )
+    items = inventory.with_use(EquipmentItem.objects.select_related("type"))
+    items = items.filter(between(bar.filters, "created_at__date"))
+    if text := bar.filters.get("q"):
+        items = items.filter(matches(text, "code", "type__name"))
+    listing = Listing(request, bar, items, orders=ORDERS, default="-alta")
+    context = {
+        "listing": listing,
+        "form": form,
+        "can_edit": can_edit,
+        "can_load": allowed(request.user, LOAD),
+        "can_types": has_perm(request.user, TYPES),
+    }
+    if adding:  # l'alta, amb els errors
+        return render(request, "equipment/inventory.html", context)
+    return listing.render("equipment/inventory.html", context)
 
 
 def _history(item) -> list[dict]:

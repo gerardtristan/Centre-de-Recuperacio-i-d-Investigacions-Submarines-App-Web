@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# P-M07-D (WP5; RN-M07-07): la safata del contacte. Només els missatges dels motius que té algun rol del compte; el servidor ho filtra (`contact.visible_to`), no aquesta plantilla. La llista mostra el nom del visitant i no el correu ni el text, que són a la fitxa. #}
+{% load i18n llistats %}
+{# P-M07-D (WP5; RN-M07-07): la safata del contacte. Només els missatges dels motius que té algun rol del compte; el servidor ho filtra (`contact.visible_to`), no aquesta plantilla. La llista mostra el nom del visitant i no el correu ni el text, que són a la fitxa. La cerca va per POST (ENC-121): cap nom ni correu a l'adreça. #}
 {% block title %}{% translate "Contacte" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -15,36 +15,22 @@
   {% endfor %}
 
   {% if reasons %}
-    <form class="formulari barra-filtres" method="get" action="{% url 'administration:website_contact' %}" novalidate>
-      <fieldset class="filtres">
-        <legend>{% translate "Filtres" %}</legend>
-        <div class="camp">
-          <label for="filtre-motiu">{% translate "Motiu" %}</label>
-          <select id="filtre-motiu" name="motiu">
-            <option value="">{% translate "Tots els motius" %}</option>
-            {% for reason in reasons %}<option value="{{ reason.pk }}"{% if reason == chosen %} selected{% endif %}>{{ reason.name }}</option>{% endfor %}
-          </select>
-        </div>
-      </fieldset>
-      <div class="accions">
-        <button class="boto" type="submit">{% translate "Filtra" %}</button>
-        {% if chosen %}<a class="boto boto-text" href="{% url 'administration:website_contact' %}">{% translate "Treu els filtres" %}</a>{% endif %}
-      </div>
-    </form>
-  {% endif %}
-
-  <table class="taula">
-    <caption>{% blocktranslate count total=messages_list|length %}{{ total }} missatge{% plural %}{{ total }} missatges{% endblocktranslate %}</caption>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} missatge{% plural %}{{ total }} missatges{% endblocktranslate %}</p>
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Missatges de contacte" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Rebut el" %}</th>
-        <th scope="col">{% translate "Motiu" %}</th>
-        <th scope="col">{% translate "Nom" %}</th>
-        <th scope="col">{% translate "Estat" %}</th>
+        {% translate "Rebut el" as received_label %}{% translate "Motiu" as reason_label %}{% translate "Nom" as name_label %}{% translate "Estat" as status_label %}
+        {% ordena "data" received_label %}
+        {% ordena "motiu" reason_label %}
+        {% ordena "nom" name_label %}
+        {% ordena "estat" status_label %}
       </tr>
     </thead>
     <tbody>
-      {% for item in messages_list %}
+      {% for item in listing.page %}
         <tr>
           <th scope="row" class="cel-nom"><a class="enllac-fila" href="{% url 'administration:website_contact_message' item.pk %}"><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"d/m/Y H:i" }}</time></a></th>
           <td data-etiqueta="{% translate 'Motiu' %}">{{ item.reason.name }}</td>
@@ -52,8 +38,13 @@
           <td data-etiqueta="{% translate 'Estat' %}">{% include "website/admin/_contact_status.html" with status=item.status label=item.get_status_display %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">{% if reasons %}{% translate "No hi ha cap missatge." %}{% else %}{% translate "Encara no t'arriba cap motiu de contacte: l'administració els reparteix als rols." %}{% endif %}</td></tr>
+        <tr><td colspan="4">{% if listing.filtered %}{% translate "Cap missatge amb aquests filtres." %}{% else %}{% translate "No hi ha cap missatge." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+  {% else %}
+  <p>{% translate "Encara no t'arriba cap motiu de contacte: l'administració els reparteix als rols." %}</p>
+  {% endif %}
 {% endblock %}

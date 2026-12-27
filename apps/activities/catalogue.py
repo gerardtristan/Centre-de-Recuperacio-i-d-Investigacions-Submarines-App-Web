@@ -382,7 +382,7 @@ def change_prices(
 
 def describe_prices(prices: dict) -> str:
     """Els preus en una línia, per al correu de l'avís i per a les pantalles."""
-    text = _("soci %(member)s; general %(non_member)s") % {
+    text = _("soci %(member)s; no soci %(non_member)s") % {
         "member": euros(prices["price_member_cents"]),
         "non_member": euros(prices["price_non_member_cents"]),
     }
@@ -670,7 +670,7 @@ def change_place_price(
         request=request,
     )
     notify_money_change(
-        what=_("Preu estàndard del lloc «%(place)s» (soci / general)") % {"place": place.name},
+        what=_("Preu estàndard del lloc «%(place)s» (soci / no soci)") % {"place": place.name},
         previous=_show(old),
         new=_show(new),
         changed_by=by,

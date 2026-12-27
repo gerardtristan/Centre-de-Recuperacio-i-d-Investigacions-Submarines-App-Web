@@ -2,8 +2,9 @@
 `accounts/admin_urls.py` des de `admin_urls.py`.
 
 - Safata (WP5, `website.contact`): els missatges dels motius que té algun rol del compte
-  (`contact.visible_to`), filtrables per motiu; la fitxa, respondre i tancar amb motiu. Un missatge
-  fora de l'abast és «no trobat», també en respondre'l o tancar-lo (ho tornen a mirar els serveis).
+  (`contact.visible_to`), amb la barra comuna dels llistats (ENC-121); la fitxa, respondre i tancar
+  amb motiu. Un missatge fora de l'abast és «no trobat», també en respondre'l o tancar-lo (ho tornen
+  a mirar els serveis).
 - Bloquejats (decisió 115; WP11 `website.contact_blocked.view`, com les dades bloquejades): la
   llista només mostra el motiu, les dates i l'estat; el contingut només surt a la resposta d'un POST
   amb un motiu, que queda al registre. Sense WP11, «no trobat».
@@ -19,7 +20,6 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -29,6 +29,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core import audit, business_settings
+from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.models import Role
 from apps.core.permissions import (
     active_role_codes,
@@ -85,17 +86,43 @@ def _visible_reasons(account):
     return ContactReason.objects.filter(roles__code__in=roles).distinct()
 
 
+class InboxFilterForm(ListingForm):
+    motiu = forms.ChoiceField(label=gettext_lazy("Motiu"), required=False)
+
+    def __init__(self, request, reasons):
+        super().__init__(
+            request,
+            search_label=gettext_lazy("Motiu, nom o correu"),
+            date_label=gettext_lazy("Rebut"),
+        )
+        # Només els que li arriben: un altre no filtra ni diu si existeix.
+        choices = [(str(r.pk), r.name) for r in reasons]
+        self.fields["motiu"].choices = [("", gettext_lazy("Tots els motius")), *choices]
+
+
+INBOX_ORDERS = {
+    "data": ["created_at"],
+    "motiu": ["reason__name"],
+    "nom": ["name"],
+    "estat": [by_label("status", ContactMessage.Status.choices)],
+}
+
+
 @never_cache
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def inbox_view(request):
     require_perm(request, contact.PERMISSION)
     reasons = list(_visible_reasons(request.user))
+    form = InboxFilterForm(request, reasons)
+    data = form.filters
     found = contact.visible_to(request.user).select_related("reason")
-    chosen = next((r for r in reasons if str(r.pk) == request.GET.get("motiu")), None)
-    if chosen is not None:
-        found = found.filter(reason=chosen)
-    context = {"messages_list": found, "reasons": reasons, "chosen": chosen}
-    return render(request, "website/admin/contact_inbox.html", context)
+    found = found.filter(between(data, "created_at__date"))
+    if data.get("motiu"):
+        found = found.filter(reason=data["motiu"])
+    if data.get("q"):  # el correu és a la fitxa, que obre qui veu la safata
+        found = found.filter(matches(data["q"], "reason__name", "name", "email"))
+    listing = Listing(request, form, found, orders=INBOX_ORDERS, default="-data")
+    return listing.render("website/admin/contact_inbox.html", {"reasons": reasons})
 
 
 def _message_page(request, message, *, reply_form=None, close_form=None):
@@ -225,7 +252,11 @@ def reason_edit_view(request, pk=None):
 # --- Butlletí (WP6) ---------------------------------------------------------------------------
 
 NEWSLETTERS = "administration:website_newsletters"
-SUBSCRIBERS_PER_PAGE = 50  # mida de la pantalla, no un valor de negoci
+SUBSCRIBER_ORDERS = {
+    "data": ["confirmed_at"],
+    "correu": ["email"],
+    "preferencia": ["preference", "email"],
+}
 
 
 class NewsletterForm(forms.Form):
@@ -286,9 +317,10 @@ def newsletters_view(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def subscribers_view(request):
-    """WP7 (ENC-030): el llistat; amb un POST, el fitxer. El servei torna a mirar el permís."""
+    """WP7 (ENC-030): el llistat i, amb el botó, el fitxer sencer. El servei torna a mirar el
+    permís. Hi arriben dos formularis: la barra (ENC-121), que sempre envia l'ordre, i el botó."""
     rows = newsletter.subscribers(request.user)
-    if request.method == "POST":
+    if request.method == "POST" and "ordre" not in request.POST:
         content = newsletter.export_subscribers(actor=request.user, request=request)
         response = HttpResponse(content, content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="subscriptors-butlleti.csv"'
@@ -296,8 +328,15 @@ def subscribers_view(request):
     pending = NewsletterSubscription.objects.filter(
         status=NewsletterSubscription.Status.PENDING
     ).count()
-    page = Paginator(rows, SUBSCRIBERS_PER_PAGE).get_page(request.GET.get("pagina"))
-    return render(request, "website/admin/subscribers.html", {"page": page, "pending": pending})
+    form = ListingForm(
+        request, search_label=gettext_lazy("Correu"), date_label=gettext_lazy("Confirmada")
+    )
+    found = rows.filter(between(form.filters, "confirmed_at__date"))
+    if text := form.filters.get("q"):
+        found = found.filter(matches(text, "email"))
+    listing = Listing(request, form, found, orders=SUBSCRIBER_ORDERS, default="-data")
+    context = {"pending": pending, "any": rows.exists()}
+    return listing.render("website/admin/subscribers.html", context)
 
 
 def _newsletter_page(request, item, form, send_form=None):

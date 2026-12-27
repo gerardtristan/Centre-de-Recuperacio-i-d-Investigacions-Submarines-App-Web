@@ -11,9 +11,9 @@ preu estàndard i el motiu del preu diferent (06b; vistes de la T-M02-40, RN-M02
 
 import datetime
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
@@ -21,10 +21,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import dates, money
 from apps.core.charges import euros
+from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import has_perm, permission_required
 from apps.core.quick_add import DEPARTMENT, offer
 from apps.members import services as people
@@ -75,7 +76,6 @@ MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l
 TYPICAL_EQUIPMENT = "equipment.typical.manage"  # MT5: el material és del 03; només l'enllaç
 S = Activity.Status
 K = Activity.Kind
-PAGE_SIZE = 25
 ADD_TITLES = {K.COURSE: _("Curs nou"), K.OUTING: _("Sortida nova")}
 ADDED = _("Activitat creada en esborrany. Afegeix-hi les sessions o el programa i publica-la.")
 SAVED = _("Canvis desats. Queden al registre d'activitat amb el valor anterior.")
@@ -84,14 +84,36 @@ DUPLICATED = _("Còpia creada en esborrany. Revisa-la i publica-la quan sigui a 
 SCHEDULE_DONE = _("Desat. El canvi queda al registre d'activitat.")
 STATE_DONE = _("Estat desat. Queda al registre d'activitat.")
 DESK_DONE = _("Inscripció feta. Si es paga, la persona rebrà al correu l'enllaç per pagar.")
-LIVE = "vives"
+ALL = "totes"
 FILTERS = (
-    ("", _("Totes")),
-    (LIVE, _("En preparació o en marxa")),
+    ("", _("En preparació o en marxa")),  # sense triar res, les que encara s'han de fer
+    (ALL, _("Totes")),
     *((status.value, status.label) for status in S),
 )
 REINFORCEMENT = "reforc"  # ENC-029: només s'ofereix a qui resol les propostes (AC11)
 REINFORCEMENT_FILTER = (REINFORCEMENT, _("Amb reforç per resoldre"))
+
+
+class ActivityFilterForm(ListingForm):
+    classe = forms.ChoiceField(
+        label=_("Classe"), required=False, choices=[("", _("Cursos i sortides")), *K.choices]
+    )
+    estat = forms.ChoiceField(label=_("Estat"), required=False)
+
+    def __init__(self, request, *, decides):
+        super().__init__(request, search_label=_("Títol o lloc"), date_label=_("Inici"))
+        self.fields["estat"].choices = (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS
+        if request.method == "GET" and self.data.get("estat") == "vives":
+            del self.data["estat"]  # una adreça desada d'abans de l'ENC-121: ara és el filtre buit
+
+
+ORDERS = {
+    "inici": ["starts_on"],
+    "titol": ["title"],
+    "classe": [by_label("kind", K.choices)],
+    "lloc": ["place__name"],
+    "estat": [by_label("status", S.choices)],
+}
 
 
 def _activity(pk):
@@ -107,40 +129,32 @@ def _to_detail(activity):
 
 @never_cache
 @permission_required(MANAGE)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def activities_view(request):
-    state, kind = request.GET.get("estat", LIVE), request.GET.get("classe", "")
+    form = ActivityFilterForm(request, decides=can(request.user, REINFORCEMENT_DECIDE))
+    data = form.filters
+    state = data.get("estat")
     activities = Activity.objects.select_related("catalogue_entry", "outing_type", "place")
-    decides = can(request.user, REINFORCEMENT_DECIDE)
-    if state == REINFORCEMENT and decides:
+    if state == REINFORCEMENT:
         activities = activities.filter(pk__in=reinforcement.courses_to_decide(request.user))
-    elif state == LIVE:
-        activities = activities.filter(status__in=states.EDITABLE_STATUSES)
     elif state in S.values:
         activities = activities.filter(status=state)
-    else:
-        state = ""
-    if kind in K.values:
-        activities = activities.filter(kind=kind)
-    else:
-        kind = ""
-    page = Paginator(activities.order_by("starts_on", "pk"), PAGE_SIZE).get_page(
-        request.GET.get("pagina")
-    )
+    elif state != ALL:
+        activities = activities.filter(status__in=states.EDITABLE_STATUSES)
+    if data.get("classe"):
+        activities = activities.filter(kind=data["classe"])
+    if data.get("q"):
+        activities = activities.filter(matches(data["q"], "title", "place__name"))
+    activities = activities.filter(between(data, "starts_on"))
+    found = Listing(request, form, activities, orders=ORDERS, default="inici")
     context = {
-        "page": page,
-        "state": state,
-        "kind": kind,
-        "filters": (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS,
         "by_reinforcement": state == REINFORCEMENT,
-        "kinds": (("", _("Cursos i sortides")), *K.choices),
-        "filtered": bool(kind) or state != LIVE,
         "places_link": has_perm(request.user, PLACES_VIEW),
         "catalogue_link": has_perm(request.user, CATALOGUE, write=True),
         # ENC-125: «Duplica» a cada fila, amb el permís de la fitxa; el servei el torna a demanar.
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
     }
-    return render(request, "activities/activity_list.html", context)
+    return found.render("activities/activity_list.html", context)
 
 
 def _offer(request, form):

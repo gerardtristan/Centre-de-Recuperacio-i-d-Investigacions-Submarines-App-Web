@@ -1,0 +1,48 @@
+{% extends "base_admin.html" %}
+{% load i18n fitxes llistats %}
+{# ENC-145 (ENC-076; P-1136 C; AC31): les sol·licituds de baixa tancades, amb l'estat, qui les ha tractades i el motiu, i el servei comú de llistats. Del participant, només el nom: cap import ni dada de contacte. #}
+{% block title %}{% translate "Historial de baixes" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+    <h1>{% translate "Historial de baixes" %}</h1>
+    <p class="text-2">{% translate "Les sol·licituds de baixa ja tancades, amb qui les ha tractades i el motiu." %}</p>
+  </header>
+  {% include "core/_pestanyes_historial.html" with ruta="administration:leave_requests" vista="historial" %}
+
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} sol·licitud{% plural %}{{ total }} sol·licituds{% endblocktranslate %}</p>
+
+  <div id="llistat" hx-history="false">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Historial de baixes" %}</caption>
+    <thead>
+      <tr>
+        {% translate "Persona" as person_label %}{% translate "Activitat" as activity_label %}{% translate "Demanada el" as date_label %}{% translate "Estat" as status_label %}
+        {% ordena "persona" person_label %}
+        {% ordena "activitat" activity_label %}
+        {% ordena "demanada" date_label %}
+        {% ordena "estat" status_label %}
+        <th scope="col">{% translate "Tractada per" %}</th>
+        <th scope="col">{% translate "Motiu de la resposta" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for leave in listing.page %}
+        <tr>
+          <th scope="row" class="cel-nom">{% persona leave.enrolment.person %}</th>
+          <td data-etiqueta="{% translate 'Activitat' %}">{% activitat leave.enrolment.activity %}</td>
+          <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ leave.created_at|date:'Y-m-d' }}">{{ leave.created_at|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if leave.status == "accepted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ leave.get_status_display }}</span>{% elif leave.status == "refused" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ leave.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Ja no cal respondre-la" %}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Tractada per' %}">{% if leave.decided_by %}{{ leave.decided_by.person }} · <time datetime="{{ leave.decided_at|date:'Y-m-d' }}">{{ leave.decided_at|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
+          <td class="text-llarg" data-etiqueta="{% translate 'Motiu de la resposta' %}">{{ leave.decision_reason|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">{% if listing.filtered %}{% translate "Cap sol·licitud coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap sol·licitud tancada." %}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+{% endblock %}

@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import business_settings
 from apps.core.charges import MANUAL_PAYMENT, euros
+from apps.core.listing import Listing, ListingForm
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.core.quick_add import Catalogue
@@ -28,7 +29,7 @@ from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 LIST_URL = "administration:licences"
 
 
-class ListFilterForm(forms.Form):
+class ListFilterForm(ListingForm):
     tipus = forms.ModelChoiceField(
         label=gettext_lazy("Tipus"), required=False, queryset=LicenceType.objects.order_by("name"),
         empty_label=gettext_lazy("Tots"),
@@ -45,8 +46,12 @@ class ListFilterForm(forms.Form):
         label=gettext_lazy("Caduca d'aquí a"), required=False, coerce=int, empty_value=None,
     )  # fmt: skip
 
-    def __init__(self, *args, details: bool, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, request, *, details: bool):
+        super().__init__(
+            request,
+            search_label=_("Titular o número federatiu") if details else _("Titular"),
+            date_label=_("Caducitat") if details else None,
+        )
         if not details:  # sense C6 no es filtra per categoria ni per venciment (CA-M06-33)
             del self.fields["categoria"], self.fields["venciment"]
             return
@@ -63,23 +68,31 @@ class ActivateForm(forms.Form):
 
 
 @never_cache
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def list_view(request):
     perms = request_permissions(request)
     require_perm(request, listing.LIST_PERMISSION)
     details = has_perm(request.user, listing.DETAILS_FIELD, permissions=perms)
-    form = ListFilterForm(request.GET or None, details=details)
-    data = form.cleaned_data if form.is_valid() else {}
-    rows = listing.licence_list(
+    form = ListFilterForm(request, details=details)
+    data = form.filters
+    licences = listing.found(
         request.user,
         licence_type=data.get("tipus"),
         status=data.get("estat") or None,
         category=data.get("categoria") or None,
         expiring_within=data.get("venciment"),
+        text=data.get("q", ""),
+        dates={name: data[name] for name in ("des_de", "fins_a") if data.get(name)},
+    )
+    found = Listing(
+        request,
+        form,
+        licences,
+        orders=listing.orders(details, timezone.localdate()),
+        default="caduca" if details else "titular",
     )
     context = {
-        "form": form,
-        "rows": rows,
+        "rows": listing.rows(request.user, found.page),
         "details": details,
         "can_file": has_perm(request.user, filing.FILE_PERMISSION, write=True, permissions=perms),
         "can_import": has_perm(request.user, imports.PERMISSION, write=True, permissions=perms),
@@ -93,7 +106,7 @@ def list_view(request):
         "paid_count": Licence.objects.filter(status=Licence.Status.PAID).count(),
         "unconfirmed_count": imports.to_confirm_count(request.user),
     }
-    return render(request, "licences/list.html", context)
+    return found.render("licences/list.html", context)
 
 
 @never_cache
@@ -209,7 +222,7 @@ class PriceForm(forms.Form):
         empty_label=gettext_lazy("Tria un tipus"),
     )
     federacio = EuroField(label=gettext_lazy("Preu de la federació (preu de soci)"), min_cents=1)
-    recarrec = EuroField(label=gettext_lazy("Recàrrec general"), min_cents=0)
+    recarrec = EuroField(label=gettext_lazy("Recàrrec de no soci"), min_cents=0)
     des_de = forms.DateField(
         label=gettext_lazy("Per a llicències que comencin des del"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

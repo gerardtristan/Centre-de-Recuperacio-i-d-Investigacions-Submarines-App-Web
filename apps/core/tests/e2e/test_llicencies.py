@@ -56,7 +56,7 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:licences')}")
     expect(entry).to_have_attribute("aria-current", "page")
     expect(page.get_by_role("heading", name="Llicències federatives")).to_be_visible()
-    expect(page.get_by_role("table", name="4 llicències, per cognoms")).to_be_visible()
+    expect(page.locator("#llistat-resum")).to_have_text("4 llicències")
     expect(page.get_by_role("row", name="Mas Prova")).to_contain_text("Pendent de confirmar")
     download = "Descarrega el fitxer per a la federació (1 pagada)"
     expect(page.get_by_role("button", name=download)).to_be_visible()
@@ -64,7 +64,8 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
 
     page.get_by_label("Estat").select_option(label="Pagada")
     page.get_by_role("button", name="Filtra").click()
-    expect(page.get_by_role("table", name="1 llicència, per cognoms")).to_contain_text("Vila Prova")
+    expect(page.locator("#llistat-resum")).to_have_text("1 llicència")
+    expect(page.locator("#llistat")).to_contain_text("Vila Prova")
     page.get_by_role("button", name="Marca tramitada").click()
     expect(page.get_by_text("Llicència marcada com a tramitada.")).to_be_visible()
 
@@ -273,7 +274,7 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
 
     page.get_by_label("Tipus", exact=True).select_option(label="Aficionat anual (inventat)")
     page.get_by_label("Preu de la federació (preu de soci)").fill("90,00")
-    page.get_by_label("Recàrrec general").fill("20,00")
+    page.get_by_label("Recàrrec de no soci").fill("20,00")
     page.get_by_label("Per a llicències que comencin des del").fill("2026-01-01")
     page.get_by_role("button", name="Desa el preu").click()
     expect(

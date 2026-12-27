@@ -5,7 +5,9 @@
   (Q-079), els canvis de perfil de la persona d'un soci; AJ11 (`grants.audit.view`, ENC-032),
   només les dels ajuts: accions «grants.*». Amb P20 i AJ11, les dues parts; sense cap dels tres,
   «no trobat». L'abast s'aplica a la consulta abans de cap filtre ni pàgina.
-- Només lectura: només GET; l'únic formulari és el dels filtres, amb GET.
+- Només lectura: l'únic formulari és la barra comuna dels llistats (ENC-121), i el POST només porta
+  el text buscat. Es busca pel nom de l'acció i pel compte, que surten a totes les files, i dins de
+  l'abast. Mai pels valors, el motiu, l'adreça IP ni el nom de la persona.
 - Els valors dels camps amb permís de camp (C1, C2) surten emmascarats si el lector no té
   aquell permís; l'adreça IP només la veu qui té M6 (decisions del 05/11/2026).
 """
@@ -17,19 +19,18 @@ from datetime import datetime, time, timedelta
 from django import forms
 from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import render
 from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_http_methods
 
 from .. import business_settings, consents, permission_matrix
 from ..audit_labels import ACTION_LABELS
 from ..charges import euros
+from ..listing import Listing, ListingForm, by_label, matches
 from ..models import AuditEntry, Person, Setting
 from ..permissions import has_perm, request_permissions
 
@@ -38,7 +39,6 @@ MEMBER_ENTRIES = "members.audit.view"  # P20
 GRANT_ENTRIES = "grants.audit.view"  # AJ11
 MEMBER_ACTION_PREFIX = "members."
 GRANT_ACTION_PREFIX = "grants."
-PER_PAGE = 50
 HIDDEN = _("ocult")
 
 
@@ -75,7 +75,7 @@ _FIELD_LABELS = {
     "number": _("Número"),
     "permission": _("Permís"),
     "price_member_cents": _("Preu de soci"),
-    "price_non_member_cents": _("Preu general"),
+    "price_non_member_cents": _("Preu no soci"),
     "price_version": _("Versió del preu"),
     "programme_blocks": _("Blocs del programa"),
     "publish": _("Publicació programada"),
@@ -170,27 +170,15 @@ def _field_permission(field: str) -> str | None:
     return _FIELD_PERMISSIONS.get(field)
 
 
-class AuditFilterForm(forms.Form):
-    date_from = forms.DateField(
-        label=_("Des del dia"), required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-    date_to = forms.DateField(
-        label=_("Fins al dia"), required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-    account = forms.CharField(
-        label=_("Compte"),
-        required=False,
-        max_length=254,
-        help_text=_("Nom d'usuari o correu d'entrada, complet."),
-    )
+class AuditFilterForm(ListingForm):
     action = forms.ChoiceField(label=_("Acció"), required=False)
     target_type = forms.ChoiceField(label=_("Tipus d'objecte"), required=False)
     target_id = forms.CharField(
         label=_("Identificador de l'objecte"), required=False, max_length=64
     )
 
-    def __init__(self, data, *, visible):
-        super().__init__(data)
+    def __init__(self, request, *, visible):
+        super().__init__(request, search_label=_("Acció o compte"), date_label=_("Data"))
         # Només els valors que el lector ja pot veure: un valor manipulat és «opció no vàlida».
         for name, label in (("action", action_label), ("target_type", target_label)):
             values = visible.exclude(**{name: ""}).order_by(name).values_list(name, flat=True)
@@ -199,32 +187,26 @@ class AuditFilterForm(forms.Form):
             choices.sort(key=lambda c: unicodedata.normalize("NFKD", str(c[1])).casefold())
             self.fields[name].choices = [("", _("Totes"))] + choices
 
-    def clean(self):
-        data = super().clean()
-        start, end = data.get("date_from"), data.get("date_to")
-        if start and end and start > end:
-            self.add_error("date_to", _("Ha de ser igual o posterior a «Des del dia»."))
-        return data
-
 
 def _start_of(day):
     # Dies de calendari a l'hora local, calculats aquí i no a la base de dades.
     return timezone.make_aware(datetime.combine(day, time.min))
 
 
-def _filter(entries, data):
-    if data.get("date_from"):
-        entries = entries.filter(created_at__gte=_start_of(data["date_from"]))
-    if data.get("date_to"):
-        entries = entries.filter(created_at__lt=_start_of(data["date_to"] + timedelta(days=1)))
-    if data.get("account"):
-        entries = entries.filter(actor_account__login__iexact=data["account"].strip())
+def _filter(entries, data, action_name):
+    if data.get("des_de"):
+        entries = entries.filter(created_at__gte=_start_of(data["des_de"]))
+    if data.get("fins_a"):
+        entries = entries.filter(created_at__lt=_start_of(data["fins_a"] + timedelta(days=1)))
     if data.get("action"):
         entries = entries.filter(action=data["action"])
     if data.get("target_type"):
         entries = entries.filter(target_type=data["target_type"])
     if data.get("target_id"):
         entries = entries.filter(target_id=data["target_id"].strip())
+    if data.get("q"):
+        entries = entries.alias(action_name=action_name)
+        entries = entries.filter(matches(data["q"], "action_name", "actor_account__login"))
     return entries
 
 
@@ -262,7 +244,7 @@ def _row(entry, *, perms, user, show_ip, settings):
 
 
 @never_cache
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def audit_log_view(request):
     perms = request_permissions(request)
     user = request.user
@@ -279,23 +261,24 @@ def audit_log_view(request):
     else:
         raise Http404
 
-    form = AuditFilterForm(request.GET or None, visible=visible)
-    data = {}
-    if form.is_bound:
-        form.is_valid()  # els camps vàlids filtren; els no vàlids surten com a error i no filtren
-        data = form.cleaned_data
-    entries = _filter(visible, data).select_related("actor_account", "actor_person")
-    page = Paginator(entries.order_by("-created_at", "-id"), PER_PAGE).get_page(
-        request.GET.get("pagina")
+    form = AuditFilterForm(request, visible=visible)
+    # El nom que es llegeix a la taula, només de les accions que el lector ja veu.
+    action_name = by_label("action", form.fields["action"].choices[1:])
+    entries = _filter(visible, form.filters, action_name)
+    listing = Listing(
+        request,
+        form,
+        entries.select_related("actor_account", "actor_person"),
+        orders={"data": ["created_at"], "accio": [action_name, "created_at"]},
+        default="-data",
     )
+    page = listing.page
     settings = Setting.objects.in_bulk({e.field for e in page}, field_name="key")
     rows = [_row(e, perms=perms, user=user, show_ip=show_ip, settings=settings) for e in page]
     context = {
-        "form": form,
-        "page": page,
         "rows": rows,
         "show_ip": show_ip,
         "members": members,
         "grants": grants,
     }
-    return render(request, "core/audit_log.html", context)
+    return listing.render("core/audit_log.html", context)

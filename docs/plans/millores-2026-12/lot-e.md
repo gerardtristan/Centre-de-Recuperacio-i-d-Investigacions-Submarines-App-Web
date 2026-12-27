@@ -49,6 +49,7 @@
 - **Correcció:** la pantalla ja ensenya les tancades, sota les pendents, amb qui, quan i el motiu (ENC-076). El document de recerca deia que no hi eren, i no és cert.
 - **Què cal fer:** separar-les en dues pestanyes, «Per respondre» i «Historial», amb cercador, dates (ENC-121 b) i la persona enllaçada (ENC-122).
 - **Criteris d'acceptació:** (1) la pestanya «Per respondre» porta el nombre; (2) l'historial filtra per acceptada i no acceptada; (3) cada compte veu les mateixes que ara (AC31).
+- **Com s'ha fet (27/12/2026):** l'historial és a `activitats/baixes/historial/`, amb el servei de l'ENC-120: es busca per persona o activitat, es filtra per la data de la petició i l'estat, i surt la més nova primer. Les que ja no cal respondre, perquè la inscripció ja no hi és, surten amb «Totes».
 
 <a id="enc-146"></a>
 ## ENC-146 · «Impacte ambiental», pestanya de l'activitat, amb comentaris i fitxers · PILOT i DISSENY · L, en dues PR · `risc:alt` (migració i fitxers)

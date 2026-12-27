@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M01-07b: només lectura (CA-14.3). L'únic formulari és el de filtres, amb GET; cap acció sobre les entrades. #}
+{% load i18n llistats %}
+{# T-M01-07b: només lectura (CA-14.3). L'únic formulari és la barra del llistat; el seu POST només busca (ENC-121). Cap acció sobre les entrades. #}
 {% block title %}{% translate "Registre d'activitat" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -9,24 +9,18 @@
     {% if not show_ip %}<p>{% if members and grants %}{% translate "Només hi surten les entrades de dades de socis i les dels ajuts." %}{% elif grants %}{% translate "Només hi surten les entrades dels ajuts." %}{% else %}{% translate "Només hi surten les entrades de dades de socis." %}{% endif %}</p>{% endif %}
   </header>
 
-  <form class="formulari barra-filtres" method="get" action="{% url 'administration:audit_log' %}" novalidate>
-    <fieldset class="filtres">
-      <legend>{% translate "Filtres" %}</legend>
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-    </fieldset>
-    <div class="accions">
-      <button class="boto boto-principal" type="submit">{% translate "Filtra" %}</button>
-      <a class="boto boto-text" href="{% url 'administration:audit_log' %}">{% translate "Treu els filtres" %}</a>
-    </div>
-  </form>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} entrada{% plural %}{{ total }} entrades{% endblocktranslate %}</p>
 
-  <table class="taula">
-    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} entrada, de la més recent a la més antiga{% plural %}{{ total }} entrades, de la més recent a la més antiga{% endblocktranslate %}</caption>
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Entrades del registre" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Data i hora" %}</th>
+        {% translate "Data i hora" as date_label %}{% translate "Acció" as action_label %}
+        {% ordena "data" date_label %}
         <th scope="col">{% translate "Qui" %}</th>
-        <th scope="col">{% translate "Acció" %}</th>
+        {% ordena "accio" action_label %}
         <th scope="col">{% translate "Objecte" %}</th>
         <th scope="col">{% translate "Camp" %}</th>
         <th scope="col">{% translate "Valor anterior" %}</th>
@@ -59,12 +53,7 @@
     </tbody>
   </table>
 
-  {% if page.paginator.num_pages > 1 %}
-    <nav class="accions" aria-label="{% translate 'Pàgines del registre' %}">
-      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
-      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antigues" %}</a>{% endif %}
-    </nav>
-  {% endif %}
+  {% include "core/_llistat_pagines.html" %}
+  </div>
   <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a></p>
 {% endblock %}
