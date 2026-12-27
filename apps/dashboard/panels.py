@@ -2,8 +2,8 @@
 activitat; T-M08-08 comunicació; M08-6).
 
 Cada panell és un diccionari {codi de l'indicador: `Block`}, en l'ordre del catàleg. Cada xifra
-és la que torna el servei de lectura del mòdul (RN-M08-04): aquí només es tria la data, se sumen
-els mesos. Res de cap persona (RN-M08-01): només recomptes, percentatges i imports.
+és la que torna el servei de lectura del mòdul (RN-M08-04): aquí només es tria la data i se
+sumen els mesos. Res de cap persona (RN-M08-01): només recomptes, percentatges i imports.
 - **Xifres exactes** (RN-M08-02, decisió 134): qui té DB1 veu els recomptes exactes, també els
   petits; el total d'un desglossament és la suma de les seves files.
 - **Mòdul absent o que falla** (RN-M08-11): sense servei, el bloc no surt (les conferències,
