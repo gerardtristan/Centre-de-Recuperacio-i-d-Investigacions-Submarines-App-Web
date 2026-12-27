@@ -13,7 +13,6 @@ període obert amb un motiu per element (RN-M09-26), tancar-lo (MG11), crear el 
 i reobrir el darrer tancat amb motiu (MG12).
 """
 
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError

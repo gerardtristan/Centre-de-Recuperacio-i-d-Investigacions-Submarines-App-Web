@@ -3,7 +3,6 @@ o han vençut, les revisions obertes, programar-ne una, marcar-la enviada i tanc
 sense, «no trobat». Els serveis de `reviews` ho tornen a comprovar i deixen el registre. Els dies
 d'avís són l'ajust `equipment.review_notice_days` (VC-29)."""
 
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError

@@ -12,7 +12,6 @@ M05b-4; T-M05b-27).
   edició. Es llegeix en memòria i fins a 1 MB, com l'extracte (RN-101), i no es desa.
 """
 
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
