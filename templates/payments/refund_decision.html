@@ -32,7 +32,7 @@
       {% else %}<p>{% translate "Si els diners d'aquest càrrec són al banc, no l'anul·lis: casa'l amb la transferència bona a «Conciliació» i aquí en sortirà una proposta de devolució. Si no han arribat, anul·la'l. No es pot desfer." %}</p>{% endif %}
       {% include "payments/_motiu_devolucio.html" with ident="id_reason" label=labels.anulla field=form.reason help=form.reason.help_text %}
       <div class="accions">
-        <a class="boto" href="{% url 'administration:payments_refunds' %}" data-tanca>{% translate "No l'anul·lis" %}</a>
+        <a class="boto" href="{{ back }}" data-tanca>{% translate "No l'anul·lis" %}</a>
         <button class="boto boto-perill" type="submit" name="accio" value="anulla">{% translate "Anul·la el càrrec" %}</button>
       </div>
     </form>

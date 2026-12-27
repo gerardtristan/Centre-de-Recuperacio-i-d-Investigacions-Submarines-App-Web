@@ -23,7 +23,7 @@
         <tr>
           <th scope="row" class="cel-nom">{{ item.role }}</th>
           <td data-etiqueta="{% translate 'Des de' %}">{{ item.assigned_at|date:"d/m/Y" }}</td>
-          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;role={{ item.role.code }}" data-dialeg>{% blocktranslate with role=item.role %}Retira el rol {{ role }}{% endblocktranslate %}</a></td>
+          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;role={{ item.role.code }}"{% if not change %} data-dialeg{% endif %}>{% blocktranslate with role=item.role %}Retira el rol {{ role }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}
         <tr><td colspan="3">{% translate "Aquest compte no té cap rol: no pot fer res a l'administració." %}</td></tr>

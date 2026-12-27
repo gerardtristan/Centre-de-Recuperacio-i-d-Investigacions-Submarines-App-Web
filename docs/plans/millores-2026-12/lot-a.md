@@ -46,8 +46,8 @@
 <a id="enc-122"></a>
 ## ENC-122 · Tot nom porta a la seva fitxa · PILOT · S · `risc:mitja`
 
-- **Què cal fer:** una etiqueta de plantilla `{% persona p %}` que pinta l'enllaç a la fitxa de soci (o d'usuari, quan hi hagi l'ENC-138) si el compte la pot obrir, i si no, el nom en text. El mateix per a activitats, càrrecs i moviments.
-- **On:** `apps/members/templatetags/`; les plantilles de mandats, pagaments, llicències, moviments, homologacions, sol·licituds de baixa i «Persones sense fitxa de soci». Participants i quotes ja ho fan: passen a l'etiqueta comuna.
+- **Què cal fer:** una etiqueta de plantilla `{% persona p %}` que pinta l'enllaç a la fitxa de soci (o d'usuari, quan hi hagi l'ENC-138) si el compte la pot obrir, i si no, el nom en text. El mateix per a les activitats, amb `{% activitat a %}` i la seva fitxa (AC7). Els càrrecs i els moviments no tenen fitxa pròpia a l'administració (un càrrec només té la pantalla de pagament de qui el paga, i els moviments, el llistat): no s'hi enllaça res fins que n'hi hagi.
+- **On:** `apps/members/templatetags/fitxes.py` (`{% load fitxes %}`); les plantilles de mandats, pagaments, llicències (el llistat i «per confirmar»), sol·licituds de baixa d'activitats i «Persones sense fitxa de soci». Quotes ja ho feia: passa a l'etiqueta comuna. El llistat de moviments no ensenya cap nom. A participants, el nom obre la fitxa resumida (R18-03, P-1114), que ja porta «Obre la fitxa del soci» només amb P4: es queda com és. Homologacions, quan DISSENY en refaci la plantilla. La resta de pantalles amb noms, a la [P-1293](../../decisions/pendents.md).
 - **Criteris d'acceptació:** (1) amb P4, el nom enllaça; sense, és text i l'HTML no porta l'identificador; (2) una persona anonimitzada surt amb la referència i sense enllaç; (3) els permisos es calculen una vegada per petició; (4) la fitxa torna a comprovar el permís.
 
 <a id="enc-123"></a>

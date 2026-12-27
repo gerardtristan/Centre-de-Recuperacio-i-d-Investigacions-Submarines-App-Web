@@ -229,7 +229,7 @@ def unconfirmed(actor):
         raise Http404
     return (
         Licence.objects.filter(status=Licence.Status.ACTIVE, expiry_confirmed=False)
-        .select_related("person", "licence_type")
+        .select_related("person__member", "licence_type")
         .order_by("person__last_name", "person__first_name", "pk")
     )
 
