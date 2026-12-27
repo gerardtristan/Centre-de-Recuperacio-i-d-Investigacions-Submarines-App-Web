@@ -1,6 +1,5 @@
 """«Inscripcions per setmana» per mes quan el període té més setmanes que el llindar (T-M08-11b;
-`dashboard.weekly_max_weeks`, 14 d'inici; P-833). Els grups petits (RN-M08-02) es compten sobre
-els mesos, no sobre les setmanes. Només dades inventades."""
+`dashboard.weekly_max_weeks`, 14 d'inici; P-833). Només dades inventades."""
 
 import datetime
 

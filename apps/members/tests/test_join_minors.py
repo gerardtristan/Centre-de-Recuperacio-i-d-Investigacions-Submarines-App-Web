@@ -460,8 +460,8 @@ class TestPreview:
         today(on)
         html = preview(birth_date="1990-05-20").replace("&#x27;", "'")
         types = type_fieldset(html)
-        assert "Simpatitzant · quota anual de 35,00 €" in types
-        assert "Ple dret · quota anual de 90,00 €" in types
+        assert "Simpatitzant · quota anual de 35,00\xa0€" in types
+        assert "Ple dret · quota anual de 90,00\xa0€" in types
         assert "L'import es confirma en aprovar l'alta." in types
         assert 'name="guardian_first_name"' not in html
 
@@ -502,8 +502,8 @@ class TestPreview:
     def test_from_january_after_turning_14_the_full_fee_is_shown(self, today):
         today(date(2028, 1, 1))
         types = type_fieldset(preview(birth_date="2013-03-10"))
-        assert "Simpatitzant · quota anual de 35,00 €" in types
-        assert "Ple dret · quota anual de 90,00 €" in types
+        assert "Simpatitzant · quota anual de 35,00\xa0€" in types
+        assert "Ple dret · quota anual de 90,00\xa0€" in types
 
     def test_guardian_block_only_for_minors_also_without_javascript(self, today):
         # Sense data (primera càrrega, també sense JavaScript) i per a un adult: no hi és.

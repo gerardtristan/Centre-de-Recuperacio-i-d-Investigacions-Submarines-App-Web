@@ -156,11 +156,15 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
     expect(page.get_by_text("Hi ha 1 càrrec de reforç sense pagar.")).to_be_visible()
     review("reforc-sense-pagar")
     page.get_by_role("link", name=f"Anul·la'l · càrrec {charge.pk}").click()
+    dialog = page.get_by_role("dialog")  # ENC-169: la reconfirmació, a la finestra, amb l'import
+    expect(dialog).to_contain_text("30,00\xa0€")
+    expect(dialog.get_by_role("link", name="No l'anul·lis")).to_be_focused()
+    review("reforc-finestra")
+    dialog.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
+    expect(page.get_by_role("alert")).to_contain_text("Per anul·lar un càrrec cal un motiu.")
     expect(page.get_by_role("heading", name="Revisa un càrrec")).to_be_visible()
     entry = menu_entry(page, "Cursos i sortides")  # ENC-114 (MAN-74): com el marge, d'on s'hi ve
     expect(entry).to_have_attribute("aria-current", "page")
-    page.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
-    expect(page.get_by_role("alert")).to_contain_text("Per anul·lar un càrrec cal un motiu.")
     review("reforc-anulla")
     page.get_by_label("Motiu per anul·lar-lo").fill("L'alumne no hi va anar (inventat)")
     page.get_by_role("button", name="Anul·la el càrrec").click()

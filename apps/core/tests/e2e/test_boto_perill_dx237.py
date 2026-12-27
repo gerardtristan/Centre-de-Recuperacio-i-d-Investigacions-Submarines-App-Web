@@ -24,7 +24,7 @@ COLOUR = """(name) => {
 @pytest.mark.parametrize(
     ("route", "label", "shot"),
     [
-        ("members:leave", "Sol·licita la baixa", "perill-baixa"),
+        ("members:leave", "Demana la baixa", "perill-baixa"),
         ("members:erase", "Sol·licita l'esborrat", "perill-esborrar"),
     ],
     ids=["baixa", "esborrar"],  # sense «:» ni «·»: són el nom de la carpeta de les captures
@@ -34,6 +34,8 @@ def test_the_irreversible_action_is_a_danger_button(
 ):
     login_personal(page, live_server.url, builder.personal(member.person))
     page.goto(f"{live_server.url}{reverse(route)}")
+    if route == "members:leave":  # ENC-169: el botó de perill és dins la reconfirmació
+        page.locator("summary", has_text="Sol·licita la baixa").click()
     button = page.get_by_role("button", name=label)
     expect(button).to_be_visible()
     review(shot)

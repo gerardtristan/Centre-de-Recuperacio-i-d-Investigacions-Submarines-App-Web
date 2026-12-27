@@ -73,7 +73,7 @@ def test_the_treasurer_records_a_sponsorship_with_its_movement(as_role):
     assert AuditEntry.objects.filter(action=income.OTHER_INCOME_RECORDED).count() == 1
 
     listed = main_of(client.get(URL).content.decode())
-    assert "Patrocini" in listed and "Nàutica Inventada SL" in listed and "1200,50" in listed
+    assert "Patrocini" in listed and "Nàutica Inventada SL" in listed and "1.200,50" in listed
 
 
 def test_a_donation_is_recorded_too(as_role):
@@ -126,7 +126,7 @@ def test_the_same_form_sent_twice_records_one_income(as_role):
     client, data = as_role(R.TREASURER), form()
     for _ in range(2):
         response = client.post(URL, data, follow=True)
-        assert "Ingrés registrat (1200,50" in main_of(response.content.decode())
+        assert "Ingrés registrat (1.200,50" in main_of(response.content.decode())
     assert OtherIncome.objects.count() == 1 and Movement.objects.count() == 1
     assert AuditEntry.objects.filter(action=income.OTHER_INCOME_RECORDED).count() == 1
 

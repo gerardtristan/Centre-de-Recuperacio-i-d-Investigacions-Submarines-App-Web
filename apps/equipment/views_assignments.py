@@ -25,8 +25,8 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.activities.forms import EuroField
 from apps.activities.models import Activity, Enrolment
+from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 
 from . import assignments, handover, rentals
@@ -71,7 +71,7 @@ class AssignForm(forms.Form):
     cost = EuroField(
         label=gettext_lazy("Cost del centre"), required=False,
         help_text=gettext_lazy(
-            "En euros. Només si és un lloguer puntual: el que ha cobrat el centre. Si ho deixes en "
+            "Només si és un lloguer puntual: el que ha cobrat el centre. Si ho deixes en "
             "blanc, val el cost de la tarifa."
         ),
     )  # fmt: skip
@@ -86,7 +86,7 @@ class AssignForm(forms.Form):
             self.fields["origen"].choices = [(ORIGIN.RENTED.value, ORIGIN.RENTED.label)]
             self.fields["origen"].initial = ORIGIN.RENTED
             self.fields["cost"].required = True
-            self.fields["cost"].help_text = _("En euros: el que ha cobrat el centre.")
+            self.fields["cost"].help_text = _("El que ha cobrat el centre.")
         self.fields["inscripcio"].queryset = confirmed(activity)
         self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
         if not can_assign:

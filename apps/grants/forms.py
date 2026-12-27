@@ -4,9 +4,10 @@ euros, desats en cèntims); els serveis tornen a comprovar totes les regles."""
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities.forms import EuroField, date_field
+from apps.activities.forms import date_field
 from apps.core.charges import euros
 from apps.core.models import Department, Person
+from apps.core.money import EuroField
 from apps.expenses.models import Expense
 from apps.expenses.views import not_future
 from apps.treasury.models import CostCentre
@@ -28,7 +29,7 @@ class CallForm(forms.ModelForm):
         required=False,
         help_text=_("Sense tancament, oberta tot l'any i sense avisos de tancament."),
     )
-    max_amount_cents = EuroField(label=_("Import màxim"), required=False, help_text=_("En euros."))
+    max_amount_cents = EuroField(label=_("Import màxim"), required=False)
     rules_url = forms.URLField(
         label=_("Enllaç a les bases"),
         required=False,
@@ -99,7 +100,7 @@ class ApplicationForm(forms.Form):
         help_text=_("Opcional. Ha de ser del departament triat."),
     )
     amount_requested_cents = EuroField(
-        label=_("Import previst"), required=False, help_text=_("En euros. Opcional.")
+        label=_("Import previst"), required=False, help_text=_("Opcional.")
     )
 
     def __init__(self, *args, people, **kwargs):
@@ -112,7 +113,7 @@ class SubmitForm(forms.Form):
 
     submitted_on = date_field(_("Data de presentació"))
     submission_ref = forms.CharField(label=_("Número de registre d'entrada"), max_length=60)
-    amount_requested_cents = EuroField(label=_("Import demanat"), help_text=_("En euros."))
+    amount_requested_cents = EuroField(label=_("Import demanat"))
     expected_response_on = date_field(
         _("Resposta prevista"),
         required=False,
@@ -225,7 +226,7 @@ class ExtensionForm(forms.Form):
 class IncomeForm(forms.Form):
     """AJ6 (RN-M09A-09): un ingrés de l'ajut (bestreta o saldo)."""
 
-    amount_cents = EuroField(label=_("Import rebut"), help_text=_("En euros."))
+    amount_cents = EuroField(label=_("Import rebut"))
     account = forms.ModelChoiceField(
         label=_("Compte"), queryset=manual_payment_accounts(), empty_label=_("Tria un compte")
     )
@@ -250,7 +251,7 @@ def _resolution_file():
 
 
 class GrantForm(forms.Form):
-    amount_granted_cents = EuroField(label=_("Import concedit"), help_text=_("En euros."))
+    amount_granted_cents = EuroField(label=_("Import concedit"))
     resolved_on = date_field(_("Data de la resolució"))
     resolution = _resolution_file()
 
@@ -292,7 +293,7 @@ class ExpenseLinkForm(LinkRequirementForm):
     )
     amount_cents = EuroField(
         label=_("Import imputat"),
-        help_text=_("En euros. Entre tots els ajuts, no pot passar de l'import de la despesa."),
+        help_text=_("Entre tots els ajuts, no pot passar de l'import de la despesa."),
     )
     field_order = ["expense", "amount_cents", "requirement"]
 

@@ -2,8 +2,6 @@
 vistes v1; LC4, LC5 i C6). Sense permís, «no trobat»: ho comproven els serveis i, abans, el
 decorador. Sense wireframe propi: segueix les pantalles de la tresoreria."""
 
-from decimal import Decimal
-
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
@@ -18,6 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import business_settings
 from apps.core.charges import MANUAL_PAYMENT, euros
+from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.members.services import membership_fees
 
@@ -180,12 +179,6 @@ def export_view(request):
 PRICES_URL = "administration:licences_prices"
 
 
-def _euros(label, minimum):
-    return forms.DecimalField(
-        label=label, min_value=Decimal(minimum), max_digits=9, decimal_places=2, localize=True
-    )
-
-
 class TypeForm(forms.Form):
     nom = forms.CharField(label=gettext_lazy("Nom"), max_length=80)
     categoria = forms.ChoiceField(
@@ -200,8 +193,8 @@ class PriceForm(forms.Form):
         queryset=LicenceType.objects.order_by("name"),
         empty_label=gettext_lazy("Tria un tipus"),
     )
-    federacio = _euros(gettext_lazy("Preu de la federació (preu de soci), en euros"), "0.01")
-    recarrec = _euros(gettext_lazy("Recàrrec de no soci, en euros"), "0")
+    federacio = EuroField(label=gettext_lazy("Preu de la federació (preu de soci)"), min_cents=1)
+    recarrec = EuroField(label=gettext_lazy("Recàrrec de no soci"), min_cents=0)
     des_de = forms.DateField(
         label=gettext_lazy("Per a llicències que comencin des del"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
@@ -252,8 +245,8 @@ def prices_view(request):
             if "nou_preu" in request.POST and price_form.is_valid():
                 data = price_form.cleaned_data
                 prices.add_price(
-                    data["tipus"], federation_cost_cents=int(data["federacio"] * 100),
-                    non_member_surcharge_cents=int(data["recarrec"] * 100),
+                    data["tipus"], federation_cost_cents=data["federacio"],
+                    non_member_surcharge_cents=data["recarrec"],
                     valid_from=data["des_de"], valid_to=data["fins_a"], note=data["nota"],
                     actor=request.user,
                 )  # fmt: skip

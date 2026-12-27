@@ -121,7 +121,7 @@ def test_a_late_sponsorship_goes_to_a_closed_activity_only_when_confirmed(setup)
 
     assert client.post(URL, {**data, "confirmo": "on"}).status_code == 303
     assert OtherIncome.objects.get().activity == closed
-    assert_adjustment(client, closed, 120050, "1200,50")
+    assert_adjustment(client, closed, 120050, "1.200,50")
 
 
 def test_an_income_goes_to_one_activity_and_a_grant_to_none(setup):

@@ -62,8 +62,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import business_settings, files
-from apps.core.charges import euros
+from apps.core import business_settings, files, money
 from apps.core.models import Setting
 
 from . import enrolment, environment_photos
@@ -184,8 +183,8 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         meeting_point=activity.meeting_point,
         max_places=activity.max_places,
         free_places=enrolment.free_places(activity),
-        price_member=euros(activity.price_member_cents),
-        price_non_member=euros(activity.price_non_member_cents),
+        price_member=money.price(activity.price_member_cents),
+        price_non_member=money.price(activity.price_non_member_cents),
         open_to_non_members=activity.open_to_non_members,
         required_level=activity.required_level,
         min_level=activity.min_level.name if activity.min_level_id else "",
