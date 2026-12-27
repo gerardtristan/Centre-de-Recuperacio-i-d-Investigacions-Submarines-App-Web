@@ -49,6 +49,8 @@ STANDALONE = {
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
+    "administration:notice_remove",  # ENC-127, només POST, des de la safata
+    "administration:notices_remove_all",  # ENC-127, només POST, des de la safata
     "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
     "administration:member_images_withdraw",  # ENC-043, només POST, des de la fitxa
 }

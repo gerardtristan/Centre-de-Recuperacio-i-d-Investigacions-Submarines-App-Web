@@ -8,8 +8,8 @@
 
 ![Proposta: la safata amb «Treu»](../../../design/wireframes/millores-2026-12/b1.png)
 
-- **Què cal fer:** a cada avís llegit, «Treu»; a dalt, «Treu tots els llegits». S'esborren de veritat: l'acció que els va crear ja és al registre d'activitat.
-- **On:** `apps/core/notices.py`, `apps/core/views/notices.py` i `templates/core/avisos.html`. Val per a l'administració i per a l'àrea del soci, que comparteixen la vista.
+- **Què cal fer:** a cada avís llegit, «Treu»; a dalt, «Treu tots els llegits». S'esborren de veritat. L'avís «Dades antigues que cal mirar», que mirava la safata per no repetir-se, passa a mirar el registre d'activitat.
+- **On:** `apps/core/notices.py`, `apps/core/views/notices.py`, `templates/core/avisos.html` i `apps/core/locked_data.py` (`notify_kept`). Val per a l'administració i per a l'àrea del soci, que comparteixen la vista.
 - **Configurable:** `core.notices_keep_read_days` (0 = no se'n treu cap sol; fins a 365): la tasca diària treu els llegits de fa més dies.
 - **Criteris d'acceptació:** (1) un avís no llegit no es pot treure; (2) l'avís d'un altre compte respon «no trobat»; (3) «Treu tots els llegits» només toca els que la pàgina ensenyava, com «Marca-ho tot com a llegit»; (4) el comptador del menú no canvia; (5) amb 0 dies, la tasca no esborra res.
 

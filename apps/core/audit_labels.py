@@ -67,6 +67,7 @@ ACTION_LABELS = {
     "locked_data.reasons_destroyed": _(
         "Motius dels registres econòmics substituïts per la referència"
     ),
+    "locked_data.kept_notified": _("Avís enviat: dades antigues que cal mirar"),
     "locked_data.locked": _("Dades d'una persona bloquejades"),
     "locked_data.viewed": _("Dades bloquejades consultades"),
     "legal_texts.published": _("Text legal publicat"),
