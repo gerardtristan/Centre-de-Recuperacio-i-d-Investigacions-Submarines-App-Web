@@ -224,7 +224,7 @@ def test_the_treasurer_records_a_sponsorship(page, live_server, transactional_db
     assert (record.amount_cents, record.activity) == (120050, outing)
     page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[outing.pk])}")
     income = page.locator("dl > div", has_text="Altres ingressos directes")
-    expect(income).to_contain_text("1200,50")
+    expect(income).to_contain_text("1.200,50")
     review("marge-amb-patrocini")
 
 
