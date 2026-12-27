@@ -11,7 +11,7 @@
   </header>
   {% include "activities/_missatges.html" %}
   <dl class="dades-soci">
-    <div><dt>{% translate "Preu estàndard d'avui" %}</dt><dd>{% if price %}<span class="import">{{ price.member }}</span> {% translate "(soci)" %} · <span class="import">{{ price.non_member }}</span> {% translate "(general)" %}{% else %}{% translate "Sense preu" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Preu estàndard d'avui" %}</dt><dd>{% if price %}<span class="import">{{ price.member }}</span> {% translate "(soci)" %} · <span class="import">{{ price.non_member }}</span> {% translate "(no soci)" %}{% else %}{% translate "Sense preu" %}{% endif %}</dd></div>
     <div><dt>{% translate "Ubicació" %}</dt><dd>{% if place.map_url %}{{ place.latitude }}, {{ place.longitude }} · {% include "activities/_place_map_link.html" %}{% else %}{% translate "Sense ubicació" %}{% endif %}</dd></div>
     <div><dt>{% translate "Notes internes" %}</dt><dd>{{ place.notes|default:"—"|linebreaksbr }}</dd></div>
   </dl>
@@ -44,7 +44,7 @@
       <tr>
         <th scope="col">{% translate "Des del" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "Preu general" %}</th>
+        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
         <th scope="col">{% translate "Motiu" %}</th>
       </tr>
     </thead>
@@ -53,7 +53,7 @@
         <tr>
           <th scope="row"><time datetime="{{ version.valid_from|date:'Y-m-d' }}">{{ version.valid_from|date:"d/m/Y" }}</time>{% if version.valid_from > today %} <span class="xip">{% translate "Futur" %}</span>{% endif %}</th>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ version.member }}</span></td>
-          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import"><span class="import">{{ version.non_member }}</span></td>
+          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import"><span class="import">{{ version.non_member }}</span></td>
           <td data-etiqueta="{% translate 'Motiu' %}">{{ version.row.note }}</td>
         </tr>
       {% empty %}

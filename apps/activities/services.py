@@ -246,7 +246,7 @@ def notify_price_override(activity, *, by, previous=None) -> None:
         price: prices[copy] for price, copy in zip(PRICE_FIELDS, STANDARD_FIELDS, strict=True)
     }
     business_settings.notify_money_change(
-        what=_("Preu de l'activitat «%(title)s» (soci / general; estàndard, %(standard)s)")
+        what=_("Preu de l'activitat «%(title)s» (soci / no soci; estàndard, %(standard)s)")
         % {"title": activity.title, "standard": catalogue._show(standard)},
         previous=catalogue._show(previous),
         new=catalogue._show(prices),

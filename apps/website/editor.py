@@ -7,8 +7,10 @@ import datetime
 import hashlib
 import json
 
+from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.core import business_settings
 
@@ -75,8 +77,20 @@ def origins(before: list, after: list) -> list:
     return found
 
 
-def _history(request, page) -> dict:
-    return request.session.setdefault(f"website.editor.{page.pk}", {"undo": [], "redo": []})
+def _history(request, page, revision: int) -> dict:
+    """L'historial de la sessió, si `revision` encara és la que hi va deixar. Si no, algú altre ha
+    desat després i tornar enrere li desfaria la feina: es buida, amb l'avís (decisió 135)."""
+    empty = {"undo": [], "redo": [], "revision": revision}
+    history = request.session.setdefault(f"website.editor.{page.pk}", empty)
+    if history.get("revision") != revision:
+        if history["undo"] or history["redo"]:
+            text = _("La pàgina «%(title)s» s'ha desat des d'un altre lloc després del teu últim "
+                     "canvi. S'ha buidat l'historial de «Desfés» i «Refés», per no desfer la "
+                     "feina d'una altra persona.")  # fmt: skip
+            messages.warning(request, text % {"title": page.title})
+        history.update(empty)
+        request.session.modified = True
+    return history
 
 
 @transaction.atomic
@@ -94,29 +108,31 @@ def change(request, page, compute, *, revision: int | None) -> tuple[PageDraft, 
     """Desa l'esborrany i apunta l'estat anterior per desfer-lo. Torna l'esborrany i la revisió
     que hi havia abans. `ValidationError` (també `DraftConflict`): res."""
     previous, before, draft = _write(request, page, compute, revision)
-    history = _history(request, page)
+    history = _history(request, page, before)
     history["undo"] = (history["undo"] + [previous])[-HISTORY_MAX:]
     history["redo"] = []
+    history["revision"] = draft.revision
     request.session.modified = True
     return draft, before
 
 
-def step(request, page, action: str, *, revision: int | None) -> bool:
+def step(request, page, action: str, *, revision: int) -> bool:
     """`undo` o `redo`, només sobre la revisió que té la pantalla. Fals si no hi ha res a fer."""
     source, target = ("undo", "redo") if action == "undo" else ("redo", "undo")
-    history = _history(request, page)
+    history = _history(request, page, revision)
     if not history[source]:
         return False
-    current, _before, _draft = _write(request, page, lambda _blocks: history[source][-1], revision)
+    current, _before, draft = _write(request, page, lambda _blocks: history[source][-1], revision)
     history[source].pop()
     history[target] = (history[target] + [current])[-HISTORY_MAX:]
+    history["revision"] = draft.revision
     request.session.modified = True
     return True
 
 
-def can(request, page) -> dict:
-    history = request.session.get(f"website.editor.{page.pk}", {})
-    return {"undo": bool(history.get("undo")), "redo": bool(history.get("redo"))}
+def can(request, page, revision: int) -> dict:
+    history = _history(request, page, revision)
+    return {"undo": bool(history["undo"]), "redo": bool(history["redo"])}
 
 
 def fingerprint(block: dict) -> str:

@@ -1,0 +1,19 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-126 (decisió 134): un element nou d'un catàleg, sense sortir del formulari que el necessita. És el tros que porta la finestra comuna (§6.39); s'envia amb HTMX perquè un error es digui aquí mateix. Seguretat, al servidor: sense el permís d'editar el catàleg, «no trobat», en obrir i en desar; el servei ho torna a comprovar i deixa el registre. Cap dada personal ni cap preu. #}
+{% block title %}{{ title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <form class="formulari" method="post" action="{{ add_url }}" novalidate data-dialeg-contingut hx-post="{{ add_url }}" hx-target="this" hx-select="[data-dialeg-contingut]" hx-swap="outerHTML ignoreTitle:true" hx-sync="this:drop">
+    {% csrf_token %}
+    <h1 id="dialeg-afegeix-titol" data-dialeg-titol>{{ title }}</h1>
+    {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      {% include "accounts/_camp.html" %}
+      {% if same and field.name == name_field %}<div class="accions"><button class="boto" type="button" data-afegeix-tria data-id="{{ same.pk }}" data-nom="{{ same.name }}" data-cataleg="{{ list_url }}">{% blocktranslate with name=same.name %}Tria «{{ name }}»{% endblocktranslate %}</button></div>{% endif %}
+    {% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Afegeix-lo i tria'l" %}</button>
+      <a class="boto boto-text" href="{{ list_url }}" data-tanca>{% translate "Cancel·la" %}</a>
+    </div>
+  </form>
+{% endblock %}

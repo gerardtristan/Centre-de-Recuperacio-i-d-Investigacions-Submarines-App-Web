@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n icones static %}
 {# T-M01-15: fitxa del soci (P4). T-DX-67 (§5.3): a l'escriptori, el resum, les dades personals i el carnet a l'esquerra (5/12) i les quotes, la llicència, l'historial i els consentiments a la dreta (7/12); a la tauleta, el resum i les dades al costat i la resta a tota l'amplada; al mòbil, una columna en aquest ordre. Editar (P5) i corregir la data d'alta (P6) són pantalles a part (T-M01-15b; inclusions _member_edit_links i _join_date_history). Data de naixement només amb C1; la resta veu la franja d'edat (RN-M01-48; T-M01-33). Les dades que un compte no pot veure no arriben a la plantilla (roster.Visibility). #}
 {% block title %}{{ person }} · {% translate "Fitxa del soci" %} · C.R.I.S.{% endblock %}
 {% block solapa %}<meta name="cris-solapa" content="{% if member.member_number %}{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}{% else %}{% blocktranslate with pk=member.pk %}Soci sense número · fitxa {{ pk }}{% endblocktranslate %}{% endif %}">{% endblock %}
@@ -87,102 +87,14 @@
     </section>
 
     <div class="disposicio-pagina fitxa-taules">
-      {# T-M01-40 (RN-M01-72 i RN-M01-94; 085): les quotes del soci, només amb P10. Amb P22, eximir-ne o anul·lar-ne una de pendent, en una pantalla a part amb motiu i reautenticació. Amb M14 (P-12), registrar-ne el pagament a mà, a la pantalla de tresoreria, amb motiu i dos passos. Amb B7 (P-310 A, decisió 131), tornar a enviar l'alternativa de pagament que el soci ja havia rebut: cap adreça ni dada bancària, i queda al registre. El servidor torna a comprovar el permís i el conflicte d'interès; amagar l'enllaç no és cap control. #}
-      {% if vis.fees %}
-        <section aria-labelledby="quotes-titol">
-          <h2 id="quotes-titol">{% translate "Quotes" %}</h2>
-          {% if fee_rows %}
-            <table class="taula">
-              <caption class="visualment-amagat">{% translate "Quotes del soci, de la més recent a la més antiga" %}</caption>
-              <thead><tr><th scope="col">{% translate "Quota" %}</th><th scope="col">{% translate "Import" %}</th><th scope="col">{% translate "Venciment" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_exempt or can_record_payment or can_edit_instalments or can_resend %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
-              <tbody>
-                {% for row in fee_rows %}
-                  <tr>
-                    <th scope="row" class="cel-nom">{{ row.fee.charge.concept }}{% if row.fee.period|stringformat:"s" not in row.fee.charge.concept %} <span class="text-2">({{ row.fee.period }})</span>{% endif %}</th>
-                    <td data-etiqueta="{% translate 'Import' %}">{{ row.amount }}</td>
-                    <td data-etiqueta="{% translate 'Venciment' %}"><time datetime="{{ row.fee.due_on|date:'Y-m-d' }}">{{ row.fee.due_on|date:"d/m/Y" }}</time></td>
-                    <td data-etiqueta="{% translate 'Estat' %}">{% include "members/_charge_status.html" with charge=row.fee.charge exemption=row.exemption %}</td>
-                    {% if can_exempt or can_record_payment or can_edit_instalments or can_resend %}
-                      <td class="cel-accions">
-                        {% if row.resend %}
-                          <form class="accions" method="post" action="{% url 'administration:payments_resend' %}">{% csrf_token %}<input type="hidden" name="fitxa" value="1"><button class="boto boto-petit" type="submit" name="carrec" value="{{ row.fee.charge_id }}">{% translate "Reenvia l'alternativa" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></button></form>
-                        {% endif %}
-                        {% if row.open and can_exempt or row.open and row.can_pay or row.open and row.can_split %}
-                          {% if row.can_pay %}<a href="{% url 'administration:treasury_manual_payment' row.fee.charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% if can_exempt %} <span aria-hidden="true">·</span>{% endif %}{% endif %}
-                          {% if can_exempt %}
-                            {% if row.annual %}<a href="{% url 'administration:member_fee_exempt' member.pk row.fee.pk %}">{% translate "Eximeix de la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a> <span aria-hidden="true">·</span>{% endif %}
-                            <a href="{% url 'administration:member_fee_cancel' member.pk row.fee.pk %}">{% translate "Anul·la la quota" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>
-                          {% endif %}
-                          {% if row.can_split %}{% if can_exempt or row.can_pay %} <span aria-hidden="true">·</span>{% endif %}<a href="{% url 'administration:member_fee_choose_instalments' member.pk row.fee.pk %}">{% translate "Paga en tres terminis" %}<span class="visualment-amagat"> {{ row.fee.charge.concept }} ({{ row.fee.period }})</span></a>{% endif %}
-                        {% elif not row.resend %}
-                          <span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "Cap acció" %}</span>
-                        {% endif %}
-                      </td>
-                    {% endif %}
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-            {# T-M01-49c: P23 (P-413); la pantalla diu quins terminis es poden editar. Un sol enllaç per pla, fora de les files (T-F1-01, V25). #}
-            {% if can_edit_instalments %}{% for fee in instalment_plans %}<p><a href="{% url 'administration:member_fee_instalments' member.pk fee.pk %}">{% translate "Edita els terminis" %}<span class="visualment-amagat"> {% blocktranslate with period=fee.period %}de la quota {{ period }}{% endblocktranslate %}</span></a></p>{% endfor %}{% endif %}
-          {% else %}
-            <p>{% translate "Encara no té cap quota." %}</p>
-          {% endif %}
-        </section>
-      {% endif %}
-      {% load member_licences %}{% licence_records member %}
-
-      <section aria-labelledby="historial-titol">
-        <h2 id="historial-titol">{% translate "Historial d'estats i tipus" %}</h2>
-        {% if history %}
-          {# T-DX-67: la línia de passos de Tramite (§6.13), només de lectura: l'estat d'ara a dalt i els anteriors a sota. #}
-          <ol class="tramite historial-estats">
-            {% for change in history %}
-              <li class="tramite-pas{% if forloop.first %} es-actual{% endif %}">
-                <span class="tramite-marca" aria-hidden="true"></span>
-                <span class="historial-estats-text">
-                <span class="text-2"><time datetime="{{ change.created_at|date:'c' }}">{{ change.created_at|date:"d/m/Y H:i" }}</time> · {% if change.actor_account %}{{ change.actor_account.login }}{% else %}{% translate "Sistema" %}{% endif %}</span>
-                <span>
-                  {% if change.from_status and change.from_status != change.to_status %}{% blocktranslate with new=change.get_to_status_display old=change.get_from_status_display %}Estat: {{ new }} (abans {{ old }}){% endblocktranslate %}{% elif not change.from_status %}{% blocktranslate with new=change.get_to_status_display %}Estat inicial: {{ new }}{% endblocktranslate %}{% endif %}
-                  {% if change.from_type_id and change.from_type_id != change.to_type_id %} · {% blocktranslate with new=change.to_type.name old=change.from_type.name %}Tipus: {{ new }} (abans {{ old }}){% endblocktranslate %}{% elif not change.from_type_id %} · {% blocktranslate with new=change.to_type.name %}Tipus: {{ new }}{% endblocktranslate %}{% endif %}
-                  · {% if change.origin == "cluber_import" %}{% blocktranslate with date=change.created_at|date:"d/m/Y" %}importat de Cluber el {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with date=change.effective_on|date:"d/m/Y" %}efectiu el {{ date }}{% endblocktranslate %}{% endif %}
-                  {% if change.reason %} · {% blocktranslate with reason=change.reason %}motiu: {{ reason }}{% endblocktranslate %}{% endif %}
-                </span>
-                </span>
-              </li>
-            {% endfor %}
-          </ol>
-          <p class="text-2">{% translate "Només s'hi afegeixen entrades: no es poden editar ni esborrar." %}</p>
-        {% else %}
-          <p>{% translate "Encara no hi ha cap entrada a l'historial." %}</p>
-        {% endif %}
-      </section>
-      {% include "members/_join_date_history.html" %}
-
-      {% if vis.identity %}
-        <section aria-labelledby="consentiments-titol">
-          <h2 id="consentiments-titol">{% translate "Consentiments" %}</h2>
-          {% if consents %}
-            <table class="taula">
-              <caption class="visualment-amagat">{% translate "Últim estat de cada consentiment" %}</caption>
-              <thead><tr><th scope="col">{% translate "Text" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Versió" %}</th><th scope="col">{% translate "Canal" %}</th><th scope="col">{% translate "Data" %}</th></tr></thead>
-              <tbody>
-                {% for label, consent in consents %}
-                  <tr>
-                    <th scope="row" class="cel-nom">{{ label }}</th>
-                    <td data-etiqueta="{% translate 'Estat' %}">{% if consent.action == "granted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ consent.get_action_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ consent.get_action_display }}</span>{% endif %}</td>
-                    <td data-etiqueta="{% translate 'Versió' %}">{{ consent.legal_text.version }}</td>
-                    <td data-etiqueta="{% translate 'Canal' %}">{{ consent.get_channel_display }}</td>
-                    <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ consent.created_at|date:'c' }}">{{ consent.created_at|date:"d/m/Y" }}</time></td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          {% else %}
-            <p>{% translate "No hi ha cap consentiment registrat." %}</p>
-          {% endif %}
+      {# ENC-123 (§6.37 c): les seccions que el compte pot veure (`admin_member_sections`, que en comprova el permís), plegades amb el resum a la vista. `?obre=` en deixa una d'oberta. El que té un camp per escriure va fora de les files, perquè «Carrega'n més» no l'esborri. #}
+      {% for s in sections %}
+        <details class="targeta seccio-plegable" id="{{ s.key }}"{% if s.open %} open{% endif %}>
+          <summary><h2 class="seccio-titol" id="{{ s.key }}-titol">{{ s.title }}</h2><span class="seccio-resum">{% include "members/_section_summary.html" %}</span>{% icona "chevron-right" %}</summary>
+          <div class="seccio-cos" id="{{ s.key }}-files">{% include s.template %}</div>
           {# ENC-043 (MAN-52): P5 amb C2; el servidor torna a comprovar el permís, el motiu i el conflicte d'interès. #}
-          {% if can_withdraw_images %}
+          {% if s.can_withdraw_images %}
+          <div class="seccio-cos">
             <details class="altes-rebuig">
               <summary class="boto boto-petit">{% translate "Retira el consentiment d'imatges" %}</summary>
               <form class="formulari" method="post" action="{% url 'administration:member_images_withdraw' member.pk %}">
@@ -191,15 +103,16 @@
                 <p>{% translate "Les fotos de sortides amb menors d'edat on consta aquesta persona es retiren soles. Les altres fotos on surti les has de retirar a mà. Des d'aquí no es pot tornar a donar el consentiment." %}</p>
                 <div class="camp">
                   <label for="motiu-imatges">{% translate "Motiu de la retirada" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
-                  <textarea id="motiu-imatges" name="motiu" rows="3" maxlength="{{ reason_max }}" aria-describedby="motiu-imatges-ajuda" required></textarea>
+                  <textarea id="motiu-imatges" name="motiu" rows="3" maxlength="{{ s.reason_max }}" aria-describedby="motiu-imatges-ajuda" required></textarea>
                   <p class="ajuda" id="motiu-imatges-ajuda">{% translate "Escriu qui ho ha demanat i com: en persona o per correu. Queda al registre d'activitat. No hi escriguis dades de salut ni de cap document." %}</p>
                 </div>
                 <div class="accions"><button class="boto" type="submit">{% translate "Retira el consentiment" %}</button></div>
               </form>
             </details>
+          </div>
           {% endif %}
-        </section>
-      {% endif %}
+        </details>
+      {% endfor %}
     </div>
   </div>
 
@@ -207,5 +120,6 @@
     <a href="{% url 'administration:members_list' %}">{% translate "Tornar al llistat de socis" %}</a>
     <a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a>
   </p>
+  <script src="{% static 'js/fitxa-seccions.js' %}" defer></script>
 {% endblock %}
 

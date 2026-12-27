@@ -74,7 +74,7 @@ def comparison(today: datetime.date) -> list[PriceRow]:
 def _describe(price: LicencePrice | None) -> str:
     if price is None:
         return "—"
-    return _("federació %(cost)s, general %(non_member)s") % {
+    return _("federació %(cost)s, no soci %(non_member)s") % {
         "cost": euros(price.amount_cents(LicencePrice.Kind.MEMBER)),
         "non_member": euros(price.amount_cents(LicencePrice.Kind.NON_MEMBER)),
     }

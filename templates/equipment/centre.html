@@ -24,7 +24,7 @@
         <th scope="col">{% translate "Des del" %}</th>
         <th scope="col" class="cel-import">{% translate "Cost" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "Preu general" %}</th>
+        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -34,7 +34,7 @@
           <td data-etiqueta="{% translate 'Des del' %}"><time datetime="{{ rate.valid_from|date:'Y-m-d' }}">{{ rate.valid_from|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Cost' %}" class="cel-import"><span class="import">{{ rate.cost_cents|euros }}</span></td>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ rate.member_price_cents|euros }}</span></td>
-          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import">{% if rate.non_member_price_cents is not None %}<span class="import">{{ rate.non_member_price_cents|euros }}</span>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if rate.non_member_price_cents is not None %}<span class="import">{{ rate.non_member_price_cents|euros }}</span>{% else %}—{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="5">{% translate "Aquest centre encara no té cap tarifa: no s'hi pot llogar material." %}</td></tr>

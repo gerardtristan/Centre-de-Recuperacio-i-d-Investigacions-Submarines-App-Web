@@ -74,6 +74,7 @@ EDITORS = {
     # T-DX-267 (P-941 A, decisió 120; AJ01-19 i 20): RGPD, l'administrador.
     values.LEFT_PROFILE_LOCK_YEARS: {"administrator"},
     values.LEFT_PROFILE_ANONYMISE_ENABLED: {"administrator"},
+    values.DETAIL_ROWS: {"administrator"},  # ENC-123 (AJ01-21)
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -87,6 +88,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.SUPPLEMENT_DUE_DAYS: 7,
         values.CARD_BACK_TEXT: Setting.objects.get(key=values.CARD_BACK_TEXT).initial_value,
         values.CLASSIC_MEMBER_YEARS: 0,
+        values.DETAIL_ROWS: 5,  # ENC-123 (VC-80)
         values.INSTALMENTS_ENABLED: False,  # T-M01-49: apagat
         values.INSTALMENTS_TOTAL: 9600,  # 3 × 32 €, provisional (097)
         values.INSTALMENTS_SURCHARGE: 600,  # provisional (P-998 A)

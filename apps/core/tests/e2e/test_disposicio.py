@@ -396,7 +396,7 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     page.set_viewport_size({"width": 1280, "height": 900})
 
     page.goto(f"{base}{reverse('administration:payments_list')}")
-    assert_header(page)
+    assert_header(page, principal=0)  # «Filtra» no ho és (D19)
     assert page.evaluate(WIDTH_JS) > 1000
     assert page.evaluate(LIST_BAR_ROWS_JS) <= 2  # els camps i el botó, en una fila que es parteix
     shoot_screen(page, folder, "pagaments")

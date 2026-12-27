@@ -219,7 +219,7 @@ ENTRIES = (
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
     ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
-    ("administration:non_members", _("Usuaris"), ()),  # R18-12 (P-1108)
+    ("administration:non_members", _("No socis"), ()),  # R18-12 (P-1108)
     (
         "administration:members_list",
         _("Llistat de socis"),

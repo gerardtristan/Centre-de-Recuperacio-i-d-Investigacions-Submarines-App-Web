@@ -29,7 +29,7 @@ def test_manager_sets_the_base_price_of_a_centre(page, live_server, transactiona
 
     page.get_by_label("Centre de busseig").select_option(label="Centre de prova")
     page.get_by_label("Preu de soci").fill("45")
-    page.get_by_label("Preu general").fill("52")
+    page.get_by_label("Preu no soci").fill("52")
     page.get_by_role("button", name="Desa el preu base").click()
     expect(page.locator("[data-errata]")).to_be_visible()  # sense motiu
     page.get_by_label("Motiu del canvi").fill("Preu de la sortida d'enguany (inventat).")
@@ -39,7 +39,7 @@ def test_manager_sets_the_base_price_of_a_centre(page, live_server, transactiona
     tomorrow = timezone.localdate() + datetime.timedelta(days=1)
     page.get_by_label("Centre de busseig").select_option(label="Centre de prova")
     page.get_by_label("Preu de soci").fill("50")
-    page.get_by_label("Preu general").fill("52")
+    page.get_by_label("Preu no soci").fill("52")
     page.get_by_label("Vigent des del").fill(tomorrow.isoformat())
     page.get_by_label("Motiu del canvi").fill("Puja de preu des de demà (inventat).")
     page.get_by_role("button", name="Desa el preu base").click()

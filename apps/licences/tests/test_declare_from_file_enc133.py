@@ -99,7 +99,7 @@ def test_saving_returns_to_the_file_with_the_licence_and_the_old_record_untouche
     page = text(client.get(form(anna)))
     assert "Anna Vila Inventada" in page and "Soci 3001" in page
     response = client.post(form(anna), data(annual))
-    assert response.status_code == 302 and response["Location"] == file(anna)
+    assert response.status_code == 302 and response["Location"] == file(anna) + "?obre=llicencia"
     licence = Licence.objects.get()
     assert (licence.person, licence.status, licence.origin) == (anna.person, "active", "external")
     page = text(client.get(file(anna)))
@@ -122,7 +122,7 @@ def test_a_delivery_that_fails_does_not_lose_the_licence(as_role, anna, annual, 
 
     monkeypatch.setattr(declare_views.core_events, "deliver", fail)
     response = as_role(R.SECRETARY).post(form(anna), data(annual))
-    assert response["Location"] == file(anna) and Licence.objects.count() == 1
+    assert response["Location"] == file(anna) + "?obre=llicencia" and Licence.objects.count() == 1
 
 
 # --- Criteri 5: ni gasta la cerca de persones ni deixa triar-ne una altra ---------------------
@@ -208,7 +208,10 @@ def test_the_own_member_is_refused_and_recorded(as_role, anna, annual):
 def test_lc3_and_the_file_are_enough_without_p19(as_role, anna, annual):
     """El registre antic (P19) no hi té res a veure: n'hi ha prou amb LC3 i veure la fitxa."""
     remove_permission(R.SECRETARY, "members.licence_record.manage")
-    assert as_role(R.SECRETARY).post(form(anna), data(annual))["Location"] == file(anna)
+    assert (
+        as_role(R.SECRETARY).post(form(anna), data(annual))["Location"]
+        == file(anna) + "?obre=llicencia"
+    )
     assert Licence.objects.get().person == anna.person
 
 
@@ -216,5 +219,5 @@ def test_the_treasurer_adds_from_the_file_with_lc3(as_role, anna, annual):
     """Abans calia P19 sencer; ara, LC3 i veure la fitxa. El tresorer té P19 «Cons.», LC3 i P4."""
     client = as_role(R.TREASURER)
     assert f'href="{form(anna)}"' in main_of(client.get(file(anna)).content.decode())
-    assert client.post(form(anna), data(annual))["Location"] == file(anna)
+    assert client.post(form(anna), data(annual))["Location"] == file(anna) + "?obre=llicencia"
     assert Licence.objects.get().person == anna.person
