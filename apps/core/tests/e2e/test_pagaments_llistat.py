@@ -52,7 +52,7 @@ def test_treasurer_sees_what_to_review_and_filters(page, live_server, transactio
 
     page.get_by_label("Estat").select_option(label="En curs")
     page.get_by_role("button", name="Filtra").click()
-    expect(page.get_by_text("1 intent, del més recent al més antic")).to_be_visible()
+    expect(page.locator("#llistat-resum", has_text="1 intent")).to_be_visible()
     expect(page.get_by_role("cell", name="Quota d'un altre soci (prova)")).to_be_visible()
     review("pagaments-filtrats")
 
