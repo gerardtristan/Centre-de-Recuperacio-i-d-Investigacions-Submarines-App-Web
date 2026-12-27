@@ -89,12 +89,13 @@ def snapshot():
 # --- Permís ------------------------------------------------------------------------------------
 
 
-def test_p22_is_only_of_the_treasurer_in_the_initial_matrix():
+def test_p22_is_of_the_treasurer_and_the_administrator_in_the_initial_matrix():
+    """L'administrador, des de la decisió 134 (RN-RP-23)."""
     permission = CATALOG[P22]
-    assert dict(permission.initial) == {"treasurer": "all"}
+    assert dict(permission.initial) == {"treasurer": "all", "administrator": "all"}
     assert permission.touches_money and not permission.protected
     cells = RolePermission.objects.filter(permission_code=P22)
-    assert [(c.role.code, c.scope) for c in cells] == [("treasurer", "all")]
+    assert {c.role.code: c.scope for c in cells} == {"treasurer": "all", "administrator": "all"}
 
 
 # --- CA-M01-65 ---------------------------------------------------------------------------------
@@ -192,7 +193,7 @@ class TestExempt:
 
 
 class TestRejected:
-    @pytest.mark.parametrize("role", ["secretary", "administrator", "president", "instructor"])
+    @pytest.mark.parametrize("role", ["secretary", "president", "instructor"])
     def test_ca_m01_66_without_the_permission_nothing_changes(self, make_admin, role):  # noqa: F811
         fee = fee_for(make_member())
         before = snapshot()

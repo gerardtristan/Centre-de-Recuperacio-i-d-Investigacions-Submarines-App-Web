@@ -87,7 +87,7 @@ Nota: el document de funcionalitats (0–11) i el mapa de la plataforma v8 (M00�
 ## Regles que sempre s'han de complir
 - Diners en cèntims (enter), moviments immutables; les correccions són anul·lacions amb motiu. Marge d'una activitat = ingressos - despeses - cost de material.
 - Tot ingrés i tota despesa té departament (centre de cost); les comissions de quotes van a «General / Quotes de socis».
-- Persona separada de soci. Un no soci (alumne, assistent, llicència d'un dia) també és una persona: no té compte per defecte, s'inscriu i paga com a convidat amb un enllaç segur, i el compte és opcional (decisió 021).
+- Persona separada de soci. Un usuari que no és soci (alumne, assistent, llicència d'un dia) també és una persona, amb les seves dades i un compte: en crear-lo rep la invitació per activar-lo. L'enllaç segur per pagar sense entrar es manté com a excepció, per a qui només ha de pagar. Un menor de 14 anys no té compte propi (decisió 134, que substitueix la 021).
 - Cap dada de salut a la plataforma.
 - Mai dades reals de socis fora de producció: només dades inventades.
 - Cada endpoint exigeix autenticació i permís per defecte; els públics s'han de declarar de manera explícita.

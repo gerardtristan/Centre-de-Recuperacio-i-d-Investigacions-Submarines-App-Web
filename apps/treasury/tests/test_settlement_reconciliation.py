@@ -196,7 +196,7 @@ class TestConfirmLine:
     def test_only_with_t4(self, two, treasurer, make_admin):
         settlement = received()
         line = bank_line(treasurer)
-        for role in ("administrator", "secretary"):
+        for role in ("board", "secretary"):  # l'administrador té T4 (RN-RP-23)
             with pytest.raises(Http404):
                 settlements.confirm_line(line, settlement.pk, by=make_admin(role))
         assert proposal(line)[0] == State.PROPOSED
@@ -320,7 +320,7 @@ class TestScreens:
     def test_without_t4_not_found_and_csrf(self, two, treasurer, make_admin):
         settlement = received()
         line = bank_line(treasurer)
-        for role in (Role.Code.ADMINISTRATOR, Role.Code.SECRETARY):
+        for role in (Role.Code.BOARD, Role.Code.SECRETARY):  # l'administrador té T4 (RN-RP-23)
             client = client_for(make_admin(role))
             assert client.get(self.url(line)).status_code == 404
             assert client.post(self.url(line), {"liquidacio": settlement.pk}).status_code == 404

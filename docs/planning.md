@@ -7459,6 +7459,10 @@ Les tasques de cada mòdul que declaren els seus permisos al catàleg són a les
 
 Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026), separada en permisos concrets. Les **cel·les [A validar]** que la taula no cobreix prenen el supòsit per defecte del mòdul; si no n'hi ha, «—»; si amb «—» l'acció es quedaria sense ningú, la té l'administrador. Totes es poden canviar des de l'editor, excepte les que porten **Protegit**.
 
+**RN-RP-23. L'administrador, tots els permisos editables.** A la configuració inicial, el rol administrador té tots els permisos no protegits amb l'abast més ampli, tret dels que només admeten «les seves sessions». Es poden treure a l'editor. Un permís editable nou també li neix donat ([decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md)).
+
+Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14, P9, P21, T4, T8, B4, B5, AC18, AC24, AC25, AC32 i LC7, a les taules de sota, i P7a, P22, P23, M11b i DX1, que no hi tenen fila. També passa de «Cons.» a «Sí» als deu apartats d'ajustos on no el tenia (AJ00, AJ01, AJ02, AJ03, AJ5b, AJ06, AJ07, AJ09, AJ09-M i AJ09-A; RN-RP-22) i té tots els `settings.edit.<clau>`. No canvien B3, C5 i AJ12, protegits i sense l'administrador (044 i 051), ni A9, que no té ningú, ni AC10a, AC10b i AC12, que només admeten «les seves sessions» (RN-RP-04).
+
 **Llegenda.** **Sí**; **Les seves** (instructor: sessions on fa classe; responsable de cursos i sortides: activitats de què és responsable); **Cons.** (només veure); **—** (no). **Columnes:** Instr. = Instructor; Secr. = Secretaria; RCS = Resp. cursos i sortides; RM = Resp. material; Tres. = Tresorer; DH = Dept. d'Història; Admin. = Administrador; Pres. = President. A la columna «Canvi», «+» vol dir que el rol guanya el permís respecte del pla i «−» que el perd.
 
 **Fora de la matriu (no editables):**
@@ -7477,11 +7481,11 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | M6 | Consultar el registre d'activitat | — | — | — | — | — | — | Sí | — | — | Les [A validar] passen a — |
 | M7 | Mantenir la llista de departaments | — | — | — | — | — | — | Sí | — | — | S-M04-09 |
 | M8 | Importar les dades de Cluber i desfer-ho | — | — | — | — | — | — | Sí | — | — | — |
-| M9 | Importar l'extracte bancari i desfer-ho | — | — | — | — | Sí | — | — | — | — | Admin. [A validar] passa a — |
+| M9 | Importar l'extracte bancari i desfer-ho | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | M11 | Atendre sol·licituds RGPD d'altres persones | — | — | — | — | — | — | Sí | — | — | S-M01-14 |
 | M12 | Publicar versions noves dels textos legals | — | — | — | — | — | — | Sí | — | — | Únic candidat |
 | M13 | Consultar dades bloquejades | — | — | — | — | Sí | — | Sí | — | — | **Protegit** (028) |
-| M14 | Registrar un cobrament manual | — | — | — | — | Sí | — | — | — | — | Nou (P-12; 072, Q-037: qui veu i edita la tresoreria; demana T1). L'Administrador comença sense: P-331 |
+| M14 | Registrar un cobrament manual | — | — | — | — | Sí | — | Sí | — | — | Nou (P-12; 072, Q-037: qui veu i edita la tresoreria; demana T1). + Admin. (decisió 134, RN-RP-23); abans començava sense (P-331) |
 
 ### 01 Socis i carnet
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7494,14 +7498,14 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | P6 | Corregir la data d'alta | — | Sí | — | — | — | — | Sí | — | — | Demana P4 (RN-RP-21) |
 | P7 | Resoldre canvis de tipus i baixes | — | Sí | — | — | Sí | — | Sí | Sí | — | + Tres., + Pres. |
 | P8 | Generar quotes anuals | — | — | — | — | Sí | — | Sí | — | — | — |
-| P9 | Marcar i desmarcar impagat | — | — | — | — | Sí | — | — | — | — | Admin. [A validar] passa a — |
+| P9 | Marcar i desmarcar impagat | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | P10 | Veure l'estat de quotes de tots els socis | — | Cons. | — | — | Sí | — | Sí | — | — | — |
 | P11 | Exportar el llistat de socis | — | Sí | — | — | — | — | Sí | — | — | Tres. [A validar] passa a — |
 | P17 | Atendre sol·licituds RGPD d'altres | — | — | — | — | — | — | Sí | — | — | S-M01-14 |
 | P18 | Importació de Cluber i desfer | — | — | — | — | — | — | Sí | — | — | — |
 | P19 | Registre mínim de llicència (còpia de lectura, 052) | — | Sí | Cons. | — | Cons. | — | Sí | — | — | — |
 | P20 | Consultar el registre d'activitat dels socis | — | — | — | — | — | — | Sí | — | — | Secr. [A validar] passa a — |
-| P21 | Revocar el carnet d'un soci, amb motiu | — | Sí | — | — | — | — | — | — | — | Nou ([079](decisions/079-respostes-del-responsable-al-grup-a-de-t-m00-i-t-m01.md), A-21); demana P4 |
+| P21 | Revocar el carnet d'un soci, amb motiu | — | Sí | — | — | — | — | Sí | — | — | Nou ([079](decisions/079-respostes-del-responsable-al-grup-a-de-t-m00-i-t-m01.md), A-21); demana P4; + Admin. (decisió 134, RN-RP-23) |
 | P24 | Veure el llistat de persones sense fitxa de soci (només lectura; RN-M01-109) | — | — | — | — | Sí | — | Sí | — | — | Nou ([126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), P-1108); editable |
 | C1 | Camp: data de naixement | — | Sí | — | — | — | — | Sí | — | — | **Protegit** (058); la resta veu «major», «menor» o «edat desconeguda» |
 | C2 | Camps: document d'identitat, adreça i consentiments d'altres | — | Sí | — | — | — | — | Sí | — | — | El tresorer aprova sense veure'ls (D-04) |
@@ -7512,11 +7516,11 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | T1 | Veure comptes, saldos i moviments | — | — | — | — | Sí | — | Sí | — | — | Junta [A validar] passa a — |
 | T2 | Crear i desactivar comptes | — | — | — | — | Sí | — | Sí | — | — | — |
 | T3 | Mantenir departaments i centres de cost | — | — | — | — | — | — | Sí | — | — | S-M04-09 |
-| T4 | Conciliar i desfer una conciliació | — | — | — | — | Sí | — | — | — | — | S-M04-09 |
+| T4 | Conciliar i desfer una conciliació | — | — | — | — | Sí | — | Sí | — | — | S-M04-09; + Admin. (decisió 134, RN-RP-23) |
 | T5 | Anul·lar un moviment amb motiu | — | — | — | — | Sí | — | Sí | — | — | — |
 | T6 | Registrar un traspàs | — | — | — | — | Sí | — | Sí | — | — | — |
 | T7 | Registrar un arqueig | — | — | — | — | Sí | — | Sí | — | — | — |
-| T8 | Excloure una línia de l'extracte | — | — | — | — | Sí | — | — | — | — | — |
+| T8 | Excloure una línia de l'extracte | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | T9 | Exportar moviments en CSV | — | — | — | — | Sí | — | Sí | — | — | — |
 | T10 | Veure la llista «a revisar» | — | — | — | — | Sí | — | Sí | — | — | — |
 | T11 | Veure l'estat de les quotes sense imports de tresoreria | — | Cons. | — | — | Sí | — | Sí | — | — | — |
@@ -7536,8 +7540,8 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | B3 | Generar remeses, descarregar el fitxer i marcar-lo enviat | — | — | — | — | Sí | — | — | — | — | **Protegit** (fitxer amb IBAN, 044) |
-| B4 | Registrar retornats i decidir el reintent | — | — | — | — | Sí | — | — | — | — | — |
-| B5 | Fer devolucions | — | — | — | — | Sí | — | — | — | — | Admin. [A validar] passa a — (D-10) |
+| B4 | Registrar retornats i decidir el reintent | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
+| B5 | Fer devolucions | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23); abans, — (D-10) |
 | B6 | Veure tots els pagaments, en curs, fallits i «a revisar» | — | — | — | — | Sí | — | Sí | — | — | RCS [A validar] passa a — |
 | B7 | Reenviar l'alternativa de pagament o l'enllaç de convidat | — | — | — | — | Sí | — | Sí | — | — | S-M05b-13; Secr. passa a — ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-244) |
 | B8 | Passar al nivell 2 | — | — | — | — | — | — | Sí, amb l'autorització escrita de la junta | — | — | **Protegit** (025) |
@@ -7561,19 +7565,19 @@ Font: taula «Què pot fer cada rol» del responsable del projecte (30/10/2026),
 | AC14 | Resultats ambientals i fitxa de projecte | — | — | Sí | — | — | — | Sí | Sí | Cons. | + Pres.; Resp. comunicació [A validar] passa a — |
 | AC15 | Missatge als inscrits | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres.; les [A validar] passen a — |
 | AC16 | Gestionar la llista d'espera a mà | — | — | Sí | — | Sí | — | Sí | Sí | — | + Tres., + Pres. |
-| AC18 | Fer la devolució (B5) | — | — | — | — | Sí | — | — | — | — | — |
+| AC18 | Fer la devolució (B5) | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | AC19 | Veure els imports cobrats d'una activitat | — | — | Cons. (totes, S-M02-18) | — | Sí | — | Sí | — | — | Junta [A validar] passa a — |
 | AC20 | Informes operatius: l'ocupació i l'horari, sense noms | Les seves | — | Sí | Cons. | Sí | — | Sí | Sí | Cons. | Tres. Cons. → Sí; + Pres. |
 | C3 | Camps de l'alumne per a l'instructor: nom, titulació, llicència sí o no, assistència i avaluacions; sense document, adreça, correu, telèfon ni pagaments | Les seves | | | | | | | | | S-M02-17; abast base (**Protegit**) |
-| AC24 | Fotos de titulacions: veure ([104](decisions/104-fotos-de-titulacions-homologacio-a-fecdas-i-primera-estrella.md)) | — | Sí | — | — | — | — | — | — | Sí | Nou (104); el titular veu les seves (acció pròpia) |
-| AC25 | Fotos de titulacions i homologacions: veure i editar (pujar, esborrar, demanar en nom d'un altre) | — | Sí | — | — | — | — | — | — | — | Nou (104); demana AC24 (RN-RP-03) |
+| AC24 | Fotos de titulacions: veure ([104](decisions/104-fotos-de-titulacions-homologacio-a-fecdas-i-primera-estrella.md)) | — | Sí | — | — | — | — | Sí | — | Sí | Nou (104); el titular veu les seves (acció pròpia); + Admin. (decisió 134, RN-RP-23) |
+| AC25 | Fotos de titulacions i homologacions: veure i editar (pujar, esborrar, demanar en nom d'un altre) | — | Sí | — | — | — | — | Sí | — | — | Nou (104); demana AC24 (RN-RP-03); + Admin. (decisió 134, RN-RP-23) |
 | AC26 | Tramitacions a la federació (homologacions i primera estrella): llistes, exportar, marcar tramitada, feta o rebutjada | — | Sí | — | — | — | — | Sí | Sí | — | Nou (104); com LC5 |
 | AC27 | «Inclou la primera llicència» d'una fitxa del catàleg: veure ([104](decisions/104-fotos-de-titulacions-homologacio-a-fecdas-i-primera-estrella.md), P-426) | — | Sí | Sí | — | Sí | — | Sí | Sí | — | Nou (104) |
 | AC28 | «Inclou la primera llicència»: veure i editar (versió nova amb data d'entrada en vigor i nota) | — | — | Sí | — | Sí | — | Sí | Sí | — | Nou (104); com AC6; demana AC27 (RN-RP-03) |
 | AC29 | Titulacions: carregar a mà i verificar (RN-M02-32; [P-459](decisions/pendents.md)) | — | Sí | Sí | — | — | — | Sí | — | Cons. | Nou (105) |
 | AC30 | Acceptar els requisits que falten a un participant, amb motiu (RN-M02-65) | — | — | Sí | — | — | — | Sí | — | — | Nou ([126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), P-1104); com AC7; editable |
 | AC31 | Respondre les sol·licituds de baixa d'una activitat, amb motiu (RN-M02-67) | — | Sí | Sí | — | Sí | — | Sí | Sí | — | Nou (decisió 131, P-1136); qui té AC5 i la Secretaria, que continua sense AC5; editable |
-| AC32 | Obrir la fitxa resumida d'un participant des de la llista (AC8): tipus de soci, titulacions i requisits, sense document, data de naixement ni cap dada de contacte | Les seves | — | Sí | — | — | — | — | — | — | Nou (decisió 131, P-1137). Qui té «Socis: llista» (P4) ja l'obre, amb l'enllaç a la fitxa del soci; editable |
+| AC32 | Obrir la fitxa resumida d'un participant des de la llista (AC8): tipus de soci, titulacions i requisits, sense document, data de naixement ni cap dada de contacte | Les seves | — | Sí | — | — | — | Sí | — | — | Nou (decisió 131, P-1137). Qui té «Socis: llista» (P4) ja l'obre, amb l'enllaç a la fitxa del soci; editable; + Admin. (decisió 134, RN-RP-23) |
 | AJ02-26 | Editar `activities.environment_photos_enabled`: fotos de les sortides de medi ambient (opció de la junta) | — | — | — | — | — | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-992); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici); Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
 | AJ02-27 | Editar `activities.cancellation_text.<tipus>`: política de cancel·lació (VC-72) | — | — | — | — | — | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-988 i P-992); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici); Admin. «Sí» per [P-997](decisions/pendents.md) A (resposta del propietari del 16/12/2026) |
 | AJ02-28 | Editar `activities.member_cancel_deadline_days`: dies abans de l'inici fins als quals el soci cancel·la amb pagament fet (VC-73) | — | — | — | — | — | — | Sí | — | — | Nou ([126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), P-1106); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
@@ -7636,7 +7640,7 @@ En un lloguer puntual, qui el registra escriu el **cost del centre**. El preu pe
 | LC4 | Llistat, filtres i venciments | — | Sí | Sí | — | Sí | — | Sí | Sí | — | + RCS; Tres. Cons. → Sí; + Pres.; Junta [A validar] passa a — |
 | LC5 | Exportar per a la federació; marcar tramitada i vigent | — | Sí | — | — | — | — | Sí | Sí | — | + Pres. |
 | LC6 | Cancel·lar una llicència | — | Sí | — | — | — | — | Sí | Sí | — | + Pres. |
-| LC7 | Fer la devolució d'una llicència cancel·lada | — | — | — | — | Sí | — | — | — | — | — |
+| LC7 | Fer la devolució d'una llicència cancel·lada | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | LC8 | Tipus, preus i recàrrec | — | — | — | — | Sí | — | Sí | Sí | Cons. | + Pres. |
 | LC9 | Activar l'opció de llicència per a no socis | — | — | — | — | — | — | Sí | — | — | — |
 | LC10 | Veure si la llicència d'un participant és vigent | Les seves (només sí o no) | Sí | Les seves | — | — | — | Sí | Sí | — | + Pres. |
@@ -7674,7 +7678,7 @@ La configuració inicial dels permisos `settings.edit.<clau>` és la columna «Q
 - **VC-20** (catàleg i preus de cursos i especialitats): RCS, tresorer, administrador i President.
 - **VC-27** (tipus de material, centres i tarifes): responsable de material, tresorer, administrador i President.
 - **VC-38 i VC-45** (tipus, preus i recàrrec de llicències): tresorer, administrador i President.
-- **Regla general «qui pot…»** ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)): cada permís és editable a l'app i l'Administrador el té per defecte. Per això, a més de qui diu la columna, l'administrador edita els tipus de soci (P-376), els països de l'IBAN (VC-54, P-386) i el llindar de marge baix i els dies dels avisos dels ajuts (VC-31, VC-36 i VC-37, P-504).
+- **Regla general «qui pot…»** ([115](decisions/115-respostes-del-propietari-del-14-12-2026.md)): cada permís és editable a l'app i l'Administrador el té per defecte. Per això, a més de qui diu la columna, l'administrador edita els tipus de soci (P-376), els països de l'IBAN (VC-54, P-386) i el llindar de marge baix i els dies dels avisos dels ajuts (VC-31, VC-36 i VC-37, P-504). Des de la decisió 134, té «Sí» a tots els apartats i tots els `settings.edit.<clau>` ([RN-RP-23](#rols-i-permisos-059-matriu)).
 
 Els valors que diuen «per decisió de la junta» els continua canviant l'administrador. Tot canvi d'un import continua avisant el tresorer i la junta (RN-AJ-04).
 
@@ -7719,11 +7723,11 @@ El pla les esmentava ([M01-2](#M01-2-dependencies)) però no tenien cap tasca, m
 | RN-RP-19 | **Nom del permís d'ajustos:** `settings.edit.<clau>` (RN-RP-17). On la [059](decisions/059-rols-i-permisos-editables.md) diu `settings.edit_<mòdul>`, val `settings.edit.<clau>` |
 | RN-RP-20 | **Un administrador es desactiva a si mateix** (precisió aprovada el 31/10/2026). Només es permet si queda almenys un altre administrador operatiu (RN-RP-13). En confirmar-ho, **es tanquen totes les sessions actives del seu compte d'administrador**, també la de la petició en curs, que acaba amb la sortida de l'administració. El canvi queda al registre d'activitat i s'avisa per correu els altres comptes amb el rol administrador. El compte personal de la mateixa persona no es toca. La feina és a la T-RP-02 |
 | RN-RP-21 | **Editar demana consultar** (precisió aprovada el 02/11/2026). P5 (editar dades d'un soci) i P6 (corregir la data d'alta) demanen P4 (llistat i fitxa de socis) amb qualsevol abast. Al catàleg és `requires` i s'aplica RN-RP-03: un rol no pot tenir P5 o P6 sense P4. La configuració inicial ja ho compleix |
-| RN-RP-22 | **Dos nivells per apartat d'ajustos** (resposta del propietari a [P-75](decisions/pendents.md), 13/11/2026, opció B). Cada apartat d'ajustos (el de cada mòdul i els que en pengen, com «Llocs» del 02) té un permís `settings.section.<apartat>` amb dos nivells, com la resta de la matriu: «Cons.» (veure l'apartat: valors vigents, programats, inicials, rang i historial) i «Sí» (veure'l i editar-ne tots els valors). `settings.edit.<clau>` (RN-RP-17) es manté per donar a un rol l'edició només d'una part dels valors, i demana el permís de l'apartat amb «Cons.» (RN-RP-03). Sense el permís de l'apartat, «no trobat»; amb «Cons.» i sense permís d'edició, una petició directa d'edició es rebutja amb «no trobat» i queda al registre. Configuració inicial: tenen «Cons.» de l'apartat els rols que avui poden editar algun valor del mòdul; cap rol no hi guanya accés. Només l'administrador ho canvia (059). La feina és a la T-AJ-02 (pantalla) i a la T-RP-05 (catàleg) |
+| RN-RP-22 | **Dos nivells per apartat d'ajustos** (resposta del propietari a [P-75](decisions/pendents.md), 13/11/2026, opció B). Cada apartat d'ajustos (el de cada mòdul i els que en pengen, com «Llocs» del 02) té un permís `settings.section.<apartat>` amb dos nivells, com la resta de la matriu: «Cons.» (veure l'apartat: valors vigents, programats, inicials, rang i historial) i «Sí» (veure'l i editar-ne tots els valors). `settings.edit.<clau>` (RN-RP-17) es manté per donar a un rol l'edició només d'una part dels valors, i demana el permís de l'apartat amb «Cons.» (RN-RP-03). Sense el permís de l'apartat, «no trobat»; amb «Cons.» i sense permís d'edició, una petició directa d'edició es rebutja amb «no trobat» i queda al registre. Configuració inicial: tenen «Cons.» de l'apartat els rols que avui poden editar algun valor del mòdul; cap rol no hi guanya accés (l'administrador hi té «Sí» des de la decisió 134: [RN-RP-23](#rols-i-permisos-059-matriu)). Només l'administrador ho canvia (059). La feina és a la T-AJ-02 (pantalla) i a la T-RP-05 (catàleg) |
 
 **Precisions de la T-RP-01 aprovades el 02/11/2026**
 - **P10:** el «Cons.» de la secretaria és «Sí», perquè P10 ja és un permís de consulta.
-- **M14** (registrar un cobrament manual) és al catàleg des de la tasca P-12 (17/11/2026), només amb el Tresorer (P-331).
+- **M14** (registrar un cobrament manual) és al catàleg des de la tasca P-12 (17/11/2026), només amb el Tresorer (P-331). Des de la decisió 134, també amb l'Administrador ([RN-RP-23](#rols-i-permisos-059-matriu)).
 - **Comptes d'emergència:** tenen el rol administrador, però no compten com a administrador operatiu (RN-RP-13). Per això poden fer servir l'excepció de RN-RP-18.
 - **Bloqueig temporal** (V-01): no és un estat del compte, sinó una data de final (`locked_until`). Mentre dura, el compte no compta com a operatiu (RN-RP-13), i torna a comptar-hi sol quan s'acaba.
 

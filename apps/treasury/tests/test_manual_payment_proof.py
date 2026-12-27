@@ -59,7 +59,7 @@ def test_only_who_records_manual_payments_opens_it(fee, treasurer, cash, make_ad
     proof = Payment.objects.get().proof
     url = reverse("administration:private_file", args=[proof.pk])
     assert client.get(url).status_code == 302
-    for role in ("secretary", "administrator", "board"):
+    for role in ("secretary", "board"):  # l'administrador té M14 (RN-RP-23)
         assert admin_client(make_admin(role)).get(url).status_code == 404
     # La llista de moviments hi enllaça només per a qui el pot obrir.
     movements = reverse("administration:treasury_movements")

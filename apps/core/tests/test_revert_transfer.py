@@ -135,7 +135,8 @@ class TestRevertPaidTransfer:
 
     def test_only_with_t4(self, admin, treasurer, make_admin, person, courses):
         charge, _payment = self.paid(person, admin, treasurer, courses)
-        for who in (admin, make_admin(R.SECRETARY), SYSTEM):
+        # L'administrador també té T4 des de la decisió 134 (RN-RP-23).
+        for who in (make_admin(R.BOARD), make_admin(R.SECRETARY), SYSTEM):
             with pytest.raises(Http404):
                 charges.revert_paid_transfer(charge, "Prova", by=who)
         charge.refresh_from_db()
