@@ -13,6 +13,7 @@
   <div data-editor-pagina data-desa="{% url 'administration:website_page_autosave' page.pk %}" data-interval="{{ autosave_ms }}" data-csrf="{{ csrf_token }}" hidden></div>
   {% include "website/admin/_editor_trossos.html" with tros="missatges" %}
   <div class="avis avis-error" role="alert" data-avis-connexio hidden>{% translate "S'ha perdut la connexió. Els canvis es guarden en aquesta pàgina i s'enviaran quan torni: no la tanquis." %}</div>
+  <div class="avis avis-avis" role="alert" data-avis-no-enviat hidden>{% translate "El que has demanat mentre es desava no s'ha enviat. Mira com ha quedat la pàgina i torna-ho a demanar." %}</div>
   <div class="avis avis-avis" role="status" data-avis-edicio{% if not others %} hidden{% endif %}><strong>{% translate "Algú més té aquesta pàgina oberta:" %} <span data-avis-noms>{{ others|join:", " }}</span></strong> {% translate "No es bloqueja: els canvis de cadascú es desen al mateix esborrany. Si toqueu el mateix bloc, el segon que desa rep un avís i no esborra res." %}</div>
   <div class="editor-partit">{# T-DX-160: pantalla partida (design-system §6.28) #}
   <section class="targeta" aria-labelledby="titol-blocs">

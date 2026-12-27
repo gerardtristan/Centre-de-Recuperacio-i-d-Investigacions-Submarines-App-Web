@@ -47,3 +47,6 @@
     width: var(--v-plena); height: calc(100% + var(--e-4));
   }
 }
+/* ENC-157 (§6.40): el gest, la línia s'omple fins al pas nou, una sola vegada */
+.tramite-pas.es-nou::before { animation: tramite-omple var(--m-panell) both; }
+@keyframes tramite-omple { from { transform: scaleX(0); } }
