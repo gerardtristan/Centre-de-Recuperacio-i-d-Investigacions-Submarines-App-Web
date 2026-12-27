@@ -302,3 +302,13 @@ html:has(.dialeg[open]) { overflow: hidden; }
   .dialeg-comu { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }
   .dialeg-comu .accions > * { flex: 1 1 auto; }
 }
+/* Altes pendents (ENC-124): a l'escriptori, la taula; més estret, les targetes */
+.altes-taula { display: none; }
+@media (min-width: 1024px) {
+  .altes-taula { display: block; }
+  .altes-targetes { display: none; }
+}
+.altes-taula .taula tbody :is(th, td) { padding-block: var(--e-1); }
+.capcalera-pagina .deposito-comptadors { margin: 0; }
+.com-funciona p { max-width: var(--amplada-estreta); }
+.com-funciona summary { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); cursor: pointer; }

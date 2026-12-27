@@ -175,7 +175,7 @@ def test_criterion_3_the_second_person_gets_the_notice_and_overwrites_nothing(
         response = second.post(url(page, "editor_action"), {**data, "revision": seen},
                                headers=SCRIPT)  # fmt: skip
         html = response.content.decode()
-        assert response.status_code == 409 and "Una altra persona ha canviat" in html
+        assert response.status_code == 409 and "esborrany ha canviat mentrestant" in html
         assert draft(page) == saved  # no trepitja res
         # La pantalla queda al dia sense recarregar: la revisió, la llista i tots els blocs.
         assert f'data-revision="{current}"' in html and "data-de=" not in preview(html)
@@ -184,7 +184,7 @@ def test_criterion_3_the_second_person_gets_the_notice_and_overwrites_nothing(
     typed = {"action": "update", "index": "0", "base": editor.fingerprint(H1), "text": "Meu",
              "level": "2", "revision": seen}  # fmt: skip
     response = second.post(url(page, "editor_action"), typed, headers=SCRIPT)
-    assert "Una altra persona ha canviat" in response.content.decode() and draft(page) == saved
+    assert "esborrany ha canviat mentrestant" in response.content.decode() and draft(page) == saved
 
 
 def test_the_bar_is_of_the_chosen_block_and_the_list_marks_it(page, president):
@@ -333,7 +333,7 @@ def test_choosing_with_an_old_revision_shows_the_draft_as_it_is_and_chooses_noth
     seen = {**SCRIPT, "X-Editor-Revision": str(old)}
     response = client.get(url(page) + "?bloc=0", headers=seen)
     html = response.content.decode()
-    assert response.status_code == 409 and "Una altra persona ha canviat" in html
+    assert response.status_code == 409 and "esborrany ha canviat mentrestant" in html
     assert "Torna a carregar" not in html  # ja té l'esborrany tal com és
     # Cap bloc triat: el número 0 ara és «Dos», i «Treu» l'esborraria.
     assert 'data-triat=""' in html and 'value="remove"' not in html and 'value="Dos"' not in html
@@ -353,7 +353,7 @@ def test_copy_undo_and_redo_with_an_old_revision_are_refused(page, president, ac
     data = {"revision": str(outdated(page, president)), "action": action, "index": "0"}
     response = client.post(url(page, "editor_action"), data, headers=SCRIPT)
     html = response.content.decode()
-    assert response.status_code == 409 and "Una altra persona ha canviat" in html
+    assert response.status_code == 409 and "esborrany ha canviat mentrestant" in html
     assert "data-de=" not in preview(html)  # la vista prèvia, sencera
     assert "website.editor.clipboard" not in client.session and draft(page) == [H2, H3]
 
@@ -367,6 +367,7 @@ def test_a_save_whose_answer_was_lost_is_accepted_again_but_never_over_another_p
     start = pages.draft_state(page)[1]
     data = {"revision": str(start), "action": "update", "index": "0",
             "base": editor.fingerprint(H1), "level": "2"}  # fmt: skip
+    data["screen"] = screen(client, page)
     first = client.post(url(page, "editor_action"), {**data, "text": "Un i"}, headers=SCRIPT)
     assert first.status_code == 200 and draft(page)[0]["text"] == "Un i"
     # La resposta no arriba: el navegador ho torna a enviar amb la `base` i la revisió d'abans.
@@ -399,3 +400,73 @@ def test_the_short_name_keeps_the_symbols_that_are_not_emojis():
 def test_the_save_button_has_a_name_for_the_focus_to_come_back(page, president):
     html = admin_client(president).get(url(page) + "?bloc=0").content.decode()
     assert 'id="editor-desa"' in html
+
+
+# La segona revisió (27/12/2026): dues pestanyes, la pantalla que ja anava enrere i el bloc que ja
+# no hi és.
+
+
+def screen(client, page, index=0) -> str:
+    """El valor ocult de cada pintada del panell: un reenviament només val des de la mateixa."""
+    html = client.get(url(page) + f"?bloc={index}").content.decode()
+    return re.search(r'name="screen" value="([\w-]+)"', html)[1]
+
+
+def test_a_resend_only_passes_from_the_screen_that_saved(page, president):
+    client = admin_client(president)
+    pages.save_draft(page, [H1, H1, H3], president)
+    # Dues pestanyes de la mateixa persona sobre el mateix bloc, i una tercera sobre un d'igual.
+    one, two, twin = screen(client, page), screen(client, page), screen(client, page, 1)
+    assert len({one, two, twin}) == 3
+    data = {"revision": str(pages.draft_state(page)[1]), "action": "update", "index": "0",
+            "base": editor.fingerprint(H1), "level": "2"}  # fmt: skip
+    first = {**data, "screen": one, "text": "De la primera"}
+    assert client.post(url(page, "editor_action"), first, headers=SCRIPT).status_code == 200
+    # La segona, amb la mateixa `base`, no és cap reenviament: no trepitja la primera.
+    for extra in ({"screen": two}, {}):
+        for name in ("editor_action", "autosave"):
+            late = {**data, **extra, "text": "De la segona"}
+            assert client.post(url(page, name), late, headers=SCRIPT).status_code == 409
+            assert draft(page)[0]["text"] == "De la primera"
+    # Algú mou el bloc desat al lloc del que era igual: el formulari d'aquell tampoc no hi passa.
+    pages.save_draft(page, [H1, draft(page)[0], H3], president)
+    moved = {**data, "index": "1", "screen": twin, "text": "De l'altre bloc"}
+    assert client.post(url(page, "autosave"), moved).status_code == 409
+    assert draft(page)[1]["text"] == "De la primera"
+    # La primera, si no li havia arribat la resposta, sí.
+    pages.save_draft(page, [draft(page)[1], H1, H3], president)
+    again = client.post(url(page, "autosave"), {**first, "text": "Primera, bis"})
+    assert again.status_code == 200 and draft(page)[0]["text"] == "Primera, bis"
+
+
+def test_a_resend_does_not_bring_up_to_date_a_screen_that_was_already_behind(page, president):
+    client = admin_client(president)
+    data = {"revision": str(pages.draft_state(page)[1]), "action": "update", "index": "0",
+            "base": editor.fingerprint(H1), "level": "2"}  # fmt: skip
+    data["screen"] = screen(client, page)
+    # Una altra persona canvia un altre bloc abans del primer enviament.
+    theirs = block("heading", text="D'una altra persona")
+    pages.save_draft(page, [H1, theirs, H3], president)
+    first = client.post(url(page, "autosave"), {**data, "text": "Un i"})
+    assert first.status_code == 200 and first.json()["revision"] is None
+    # La resposta es perd. El reenviament tampoc no posa la pantalla al dia: amb la revisió nova,
+    # «Publica» publicaria el canvi de l'altra persona sense haver-lo vist.
+    again = client.post(url(page, "autosave"), {**data, "text": "Un i mig"})
+    assert again.status_code == 200 and again.json()["revision"] is None
+    whole = client.post(url(page, "editor_action"), {**data, "text": "Un"}, headers=SCRIPT)
+    assert whole.status_code == 200 and "data-de=" not in preview(whole.content.decode())
+    assert [b["text"] for b in draft(page)] == ["Un", "D'una altra persona", "Tres"]
+
+
+def test_what_cannot_be_done_is_not_answered_as_done(page, president):
+    client = admin_client(president)
+    data = {"revision": str(pages.draft_state(page)[1]), "action": "update", "index": "2",
+            "base": editor.fingerprint(H3), "level": "2", "text": "Tres i"}  # fmt: skip
+    pages.save_draft(page, [H1, H2], president)  # una altra persona treu «Tres»
+    response = client.post(url(page, "editor_action"), data, headers=SCRIPT)
+    html = response.content.decode()
+    # 409: editor-web.js no envia el «Publica» que esperava i deixa el text a la pantalla.
+    assert response.status_code == 409 and "Aquest bloc ja no hi és" in html
+    assert draft(page) == [H1, H2] and "data-de=" not in preview(html)
+    assert 'data-tros="panell"' in html and 'name="base"' not in html
+    assert act(client, page, action="up", index="0").status_code == 409

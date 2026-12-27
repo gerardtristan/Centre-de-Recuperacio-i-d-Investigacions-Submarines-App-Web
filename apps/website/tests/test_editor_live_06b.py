@@ -196,5 +196,5 @@ def test_review_a_form_saved_over_someone_elses_block_is_reopened_fresh(page, ad
     data = {"action": "update", "index": "0", "base": "antiga", "text": "Un (A)", "level": "2",
             "revision": rev(page)}  # fmt: skip
     response = admin_client(admin).post(action, data, follow=True)
-    assert "Una altra persona ha canviat" in response.content.decode()
+    assert "esborrany ha canviat mentrestant" in response.content.decode()
     assert PageDraft.objects.get().blocks[0] == H1

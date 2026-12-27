@@ -319,10 +319,14 @@
   }
 
   // On s'ha clicat: triar el bloc demana el formulari al servidor i, quan arriba, el cursor hi va.
+  // Entremig es desa el bloc d'abans, que es torna a obrir: per això se'n guarda el número.
   var clicked = null;
+  function number(element) { return element.closest("[data-bloc]").getAttribute("data-bloc"); }
   document.addEventListener("click", function (event) {
     var place = event.target.closest("[data-camp]");
-    clicked = place && { name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY };
+    clicked = place && {
+      block: number(place), name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY,
+    };
   }, true);
 
   // Obre els textos del bloc `node`. `panel.field(nom)`: el camp del formulari; `panel.write(nom,
@@ -339,11 +343,12 @@
       if (view) views.push(view);
     });
     node.toggleAttribute("data-escriu", views.length > 0);
-    var view = clicked && document.hasFocus() && views.find(function (one) { return one.dom.getAttribute("data-camp") === clicked.name; });
+    var mine = clicked && clicked.block === number(node);
+    var view = mine && document.hasFocus() && views.find(function (one) { return one.dom.getAttribute("data-camp") === clicked.name; });
     var at = view && view.posAtCoords(clicked);
     if (at) view.dispatch(view.state.tr.setSelection(PM.TextSelection.near(view.state.doc.resolve(at.pos))));
     if (view) view.focus();
-    clicked = null;
+    if (mine) clicked = null;
     return {
       composing: function () { return views.some(function (one) { return one.composing; }); },
       stop: function () {
