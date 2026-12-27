@@ -10,7 +10,7 @@
   </header>
   {% include "activities/_missatges.html" %}
   {# Una petició feta fora de pas (no hi ha cap botó que la faci) també ha de dir per què no s'ha fet res. #}
-  {% if can_file %}{% for error in done_form.non_field_errors %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endfor %}{% endif %}
+  {% if can_file %}{% with form=done_form %}{% include "_errata.html" %}{% endwith %}{% endif %}
 
   <section class="targeta" aria-labelledby="titol-passos">
     <h2 id="titol-passos">{% translate "On és" %}</h2>
@@ -44,7 +44,7 @@
         {% include "activities/_filing_reject.html" with estil="boto boto-text" %}
       </div>
     {% elif can_change %}
-      {% if days_filed is not None %}<p>{% blocktranslate count days=days_filed %}La sol·licitud és a la federació des de fa <strong>{{ days }} dia</strong>. Quan responguin, tria què ha passat:{% plural %}La sol·licitud és a la federació des de fa <strong>{{ days }} dies</strong>. Quan responguin, tria què ha passat:{% endblocktranslate %}</p>{% endif %}
+      {% if days_filed == 0 %}<p>{% translate "La sol·licitud és a la federació des d'avui. Quan responguin, tria què ha passat:" %}</p>{% elif days_filed is not None %}<p>{% blocktranslate count days=days_filed %}La sol·licitud és a la federació des de fa <strong>{{ days }} dia</strong>. Quan responguin, tria què ha passat:{% plural %}La sol·licitud és a la federació des de fa <strong>{{ days }} dies</strong>. Quan responguin, tria què ha passat:{% endblocktranslate %}</p>{% endif %}
       <div class="accions">
         <details data-dialeg="{% translate 'Registra la titulació nova' %}"{% if done_form.errors %} open{% endif %}>
           <summary class="boto boto-principal">{% translate "Registra la titulació nova" %}</summary>

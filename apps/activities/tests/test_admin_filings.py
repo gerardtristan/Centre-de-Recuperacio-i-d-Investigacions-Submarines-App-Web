@@ -83,7 +83,7 @@ def test_ca_m02_53_filed_then_done_creates_the_new_certification(
     assert requested.status == F.Status.FILED
     html = main_of(client.get(detail(requested)).content.decode())
     assert "He enviat la sol·licitud" not in html and "Registra la titulació nova" in html
-    assert str(secretary.person) in html and "des de fa <strong>0 dies</strong>" in html
+    assert str(secretary.person) in html and "a la federació des d'avui" in html.replace("&#x27;", "'")
     data = {"target_level": levels[1].pk, "number": "FED-123", "issued_on": "2027-03-01"}
     response = client.post(detail(requested, "done"), data, follow=True)
     assert "la titulació nova ja és a la fitxa" in response.content.decode()
