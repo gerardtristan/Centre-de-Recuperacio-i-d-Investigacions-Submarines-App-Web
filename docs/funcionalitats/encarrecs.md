@@ -134,8 +134,6 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-122](../plans/millores-2026-12/lot-a.md#enc-122) | PILOT | Millora | Tot nom porta a la seva fitxa | — | fet a la #1145 |
 | [ENC-123](../plans/millores-2026-12/lot-a.md#enc-123) | PILOT | Millora | Seccions plegables a la fitxa del soci | l'ENC-119 | — |
 | [ENC-124](../plans/millores-2026-12/lot-a.md#enc-124) | DISSENY | Millora | «Altes pendents» a tota l'amplada | — | fet a la #1146 |
-| [ENC-125](../plans/millores-2026-12/lot-a.md#enc-125) | PILOT | Millora | Duplicar des del llistat d'activitats | — | — |
-| [ENC-124](../plans/millores-2026-12/lot-a.md#enc-124) | DISSENY | Millora | «Altes pendents» a tota l'amplada | — | — |
 | [ENC-125](../plans/millores-2026-12/lot-a.md#enc-125) | PILOT | Millora | Duplicar des del llistat d'activitats | — | fet a la #1150 |
 | [ENC-126](../plans/millores-2026-12/lot-a.md#enc-126) | PILOT | Millora | «Afegeix-ne un de nou» als desplegables de catàleg | — | — |
 | [ENC-127](../plans/millores-2026-12/lot-b.md#enc-127) | PILOT | Millora | Treure els avisos llegits | — | — |
