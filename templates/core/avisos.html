@@ -19,7 +19,19 @@
     {% if notices %}
     <div class="accions">
       {% if unread_ids %}<form method="post" action="{% url read_all_url %}">{% csrf_token %}<input type="hidden" name="avisos" value="{{ unread_ids }}"><button type="submit" class="boto boto-petit">{% translate "Marca-ho tot com a llegit" %}</button></form>{% endif %}
-      {% if read_ids %}<form method="post" action="{% url remove_all_url %}">{% csrf_token %}<input type="hidden" name="avisos" value="{{ read_ids }}"><button type="submit" class="boto boto-petit">{% translate "Treu tots els llegits" %}</button></form>{% endif %}
+      {% if read_ids %}
+      <details data-dialeg="{% translate 'Vols treure tots els avisos llegits?' %}">
+        <summary class="boto boto-petit">{% translate "Treu tots els llegits" %}</summary>
+        <form method="post" action="{% url remove_all_url %}">
+          {% csrf_token %}<input type="hidden" name="avisos" value="{{ read_ids }}">
+          <p>{% translate "S'esborren els avisos llegits d'aquesta pàgina i no es poden recuperar. Els que no has llegit es queden." %}</p>
+          <div class="accions">
+            <button type="button" class="boto" data-tanca hidden>{% translate "Deixa'ls" %}</button>
+            <button type="submit" class="boto boto-perill">{% translate "Treu els llegits" %}</button>
+          </div>
+        </form>
+      </details>
+      {% endif %}
     </div>
     <ul class="apoderado-llista">
       {% for notice in notices %}
@@ -33,7 +45,19 @@
             {% if notice.text %}<p>{{ notice.text|linebreaksbr }}</p>{% endif %}
             <div class="accions">
               {% if notice.url %}<a class="boto boto-petit" href="{{ notice.url }}">{% translate "Ves-hi" %}</a>{% endif %}
-              {% if notice.read_at %}<form method="post" action="{% url remove_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Treu" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>
+              {% if notice.read_at %}
+              <details data-dialeg="{% translate 'Vols treure l’avís?' %}">
+                <summary class="boto boto-petit">{% translate "Treu" %}<span class="visualment-amagat"> · {{ notice.title }}</span></summary>
+                <form method="post" action="{% url remove_url notice.pk %}">
+                  {% csrf_token %}
+                  <p><strong>{{ notice.title }}</strong></p>
+                  <p>{% translate "S'esborra de la safata i no es pot recuperar." %}</p>
+                  <div class="accions">
+                    <button type="button" class="boto" data-tanca hidden>{% translate "Deixa'l" %}</button>
+                    <button type="submit" class="boto boto-perill">{% translate "Treu l'avís" %}</button>
+                  </div>
+                </form>
+              </details>
               {% else %}<form method="post" action="{% url read_url notice.pk %}">{% csrf_token %}<button type="submit" class="boto boto-petit">{% translate "Marca com a llegit" %}<span class="visualment-amagat"> · {{ notice.title }}</span></button></form>{% endif %}
             </div>
           </div>

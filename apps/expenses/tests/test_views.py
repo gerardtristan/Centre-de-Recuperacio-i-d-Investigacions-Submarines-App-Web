@@ -63,6 +63,16 @@ def test_invalid_data_shows_the_errors_and_saves_nothing(as_role):
     assert "Aquest camp és obligatori." in response.content.decode()
 
 
+def test_enc_163_two_figures_apart_are_never_one_amount(as_role):
+    """«45 50» es desava com a 4.550,00 €, sense error (revisió de l'ENC-163)."""
+    client = as_role(R.TREASURER)
+    response = client.post(reverse("administration:expense_new"), data(amount="45 50"))
+    assert response.status_code == 200 and not Expense.objects.exists()
+    assert "Escriu l'import en euros" in response.context["form"].errors["amount"][0]
+    client.post(reverse("administration:expense_new"), data(amount="1.234,50"))
+    assert Expense.objects.get().amount_cents == 123450
+
+
 def test_enc_080_an_invoice_is_never_dated_in_the_future(as_role):
     """ENC-080: una data equivocada (l'any 9999) enviava la despesa a un altre període."""
     client = as_role(R.TREASURER)
@@ -81,6 +91,15 @@ def test_enc_080_an_invoice_is_never_dated_in_the_future(as_role):
     assert "La data de la factura no pot ser futura." in client.post(url, wrong).content.decode()
     expense.refresh_from_db()
     assert expense.invoice_date == today
+
+
+def test_enc_163_a_zero_amount_is_refused_in_plain_words(as_role):
+    response = as_role(R.TREASURER).post(
+        reverse("administration:expense_new"), data(amount="0", tax="")
+    )
+    page = response.content.decode()
+    assert "ha de ser més gran que zero." in page and "cèntims" not in main_of(page)
+    assert response.status_code == 200 and not Expense.objects.exists()
 
 
 @pytest.mark.parametrize("role", [R.SECRETARY, R.INSTRUCTOR])

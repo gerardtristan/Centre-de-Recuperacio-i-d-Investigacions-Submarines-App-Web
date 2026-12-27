@@ -73,7 +73,7 @@ def _cents(value, *, optional=False) -> bool:
 
 def _validate(expense: Expense) -> None:
     if not _cents(expense.amount_cents) or expense.amount_cents == 0:
-        raise ExpenseRejected(_("L'import ha de ser un enter de cèntims més gran que zero."))
+        raise ExpenseRejected(_("L'import ha de ser més gran que zero."))
     if not _cents(expense.tax_cents, optional=True):
         raise ExpenseRejected(_("L'IVA ha de ser un enter de cèntims, zero o més."))
     expense.description = (expense.description or "").strip()

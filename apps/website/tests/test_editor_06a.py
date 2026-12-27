@@ -129,14 +129,14 @@ def test_without_wp1_the_screens_are_not_found(make_admin, page, role):  # noqa:
 
 @pytest.mark.parametrize("kind", VALID)
 def test_the_form_of_each_kind_gives_back_the_same_block(kind):
-    """El formulari torna el mateix bloc. El que no hi pot sortir (una foto, un PDF o un tema que no
-    existeix, i les columnes d'una secció, P-682) es conserva (ENC-159, criteri 1)."""
+    """El formulari torna el mateix bloc, també amb una foto, un PDF o un tema que no existeix. Les
+    columnes d'una secció (P-682) es conserven (ENC-159, criteri 1)."""
     original = block(kind)
     form = BlockForm(kind, block=original)
     data = {}
     for name, field in form.fields.items():
         value = form.get_initial_for_field(field, name)
-        if not name.endswith(("media", "file", "topic")) and value not in (None, "", []):
+        if value not in (None, "", []):
             data[name] = value
     bound = BlockForm(kind, data, block=original)
     assert bound.is_valid(), bound.errors

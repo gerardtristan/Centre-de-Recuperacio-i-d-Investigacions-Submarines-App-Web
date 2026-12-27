@@ -475,14 +475,14 @@ def test_treasury_screens_on_the_desktop(page, live_server, transactional_db, se
     def transfer():
         page.get_by_label("Des del compte").select_option(label="Caixa")
         page.get_by_label("Cap al compte").select_option(label="Banc principal")
-        page.get_by_label("Import (€)").fill("150,00")
+        page.get_by_label("Import").fill("150,00")
         page.get_by_label("Concepte").fill("Ingrés de l'efectiu al banc")
         page.get_by_role("button", name="Revisa el traspàs").click()
         expect(page.get_by_text("Confirma el traspàs")).to_be_visible()
 
     def cash_count():
         page.get_by_label("Caixa").select_option(label="Caixa")
-        page.get_by_label("Import comptat (€)").fill("200,00")
+        page.get_by_label("Import comptat").fill("200,00")
         page.get_by_label("Motiu de l'ajust").fill("Recompte de prova")
         page.get_by_role("button", name="Revisa l'arqueig").click()
         expect(page.get_by_text("Confirma l'arqueig")).to_be_visible()

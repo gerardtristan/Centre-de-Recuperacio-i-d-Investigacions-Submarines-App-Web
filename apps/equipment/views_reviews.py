@@ -3,8 +3,6 @@ o han vençut, les revisions obertes, programar-ne una, marcar-la enviada i tanc
 sense, «no trobat». Els serveis de `reviews` ho tornen a comprovar i deixen el registre. Els dies
 d'avís són l'ajust `equipment.review_notice_days` (VC-29)."""
 
-from decimal import Decimal
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -17,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import require_perm
 
 from . import inventory, reviews
@@ -56,10 +55,9 @@ class CloseForm(forms.Form):
         label=gettext_lazy("Resultat"), choices=Result.choices, widget=forms.RadioSelect,
         help_text=gettext_lazy("Fallida: la peça es dona de baixa i no es pot desfer."),
     )  # fmt: skip
-    cost = forms.DecimalField(
-        label=gettext_lazy("Cost (€)"), required=False, min_value=Decimal("0"), max_digits=9,
-        decimal_places=2, localize=True,
-    )  # fmt: skip
+    cost = EuroDecimalField(
+        label=gettext_lazy("Cost"), required=False, min_cents=0, max_cents=999_999_999
+    )
     propera = forms.DateField(
         label=gettext_lazy("Propera revisió"), required=False, widget=DATE,
         help_text=gettext_lazy("Si és correcta i el tipus de material porta revisió."),

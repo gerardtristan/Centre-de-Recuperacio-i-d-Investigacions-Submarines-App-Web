@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n fitxes %}
 {# T-M02-44b (AC26; RN-M02-51 i 53): homologacions obertes i el CSV per a la federació. Dades personals (nom i titulació) només per a qui té AC26; el CSV porta la data de naixement, no es desa i la descàrrega queda al registre. Cap foto ni document d'identitat. El servidor torna a comprovar el permís. #}
 {% block title %}{% translate "Homologacions pendents" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -20,10 +20,15 @@
     {% endif %}
     <a class="boto" href="{% url 'administration:course_filings' %}">{% translate "Titulacions i llicències per tramitar" %}</a>{# ENC-045: el mateix permís (AC26) #}
   </div>
-  {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les ja tramitades), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
+  {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les que ja són a la federació), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
+
+  <nav class="accions" aria-label="{% translate 'Filtre' %}">
+    <a class="boto boto-petit{% if not waiting_filter %} boto-principal{% endif %}" href="{% url 'administration:filings' %}"{% if not waiting_filter %} aria-current="true"{% endif %}>{% translate "Totes les obertes" %}</a>
+    <a class="boto boto-petit{% if waiting_filter %} boto-principal{% endif %}" href="?espera=1"{% if waiting_filter %} aria-current="true"{% endif %}>{% blocktranslate count days=waiting_days %}A la federació des de fa més d'{{ days }} dia{% plural %}A la federació des de fa més de {{ days }} dies{% endblocktranslate %}</a>
+  </nav>
 
   <table class="taula">
-    <caption>{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}</caption>
+    <caption>{% if waiting_filter %}{% blocktranslate count total=rows|length with days=waiting_days %}{{ total }} homologació és a la federació des de fa més de {{ days }} dies{% plural %}{{ total }} homologacions són a la federació des de fa més de {{ days }} dies{% endblocktranslate %}{% else %}{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}{% endif %}</caption>
     <thead>
       <tr>
         <th scope="col">{% translate "Persona" %}</th>
@@ -37,7 +42,7 @@
       {% for filing in rows %}
         {% with source=filing.source_certification %}
         <tr>
-          <th scope="row" class="cel-nom">{{ filing.person.last_name }}, {{ filing.person.first_name }}</th>
+          <th scope="row" class="cel-nom">{% with cognoms=filing.person.last_name|add:", " %}{% persona filing.person cognoms|add:filing.person.first_name %}{% endwith %}</th>
           <td data-etiqueta="{% translate "Titulació d'origen" %}">{% if source %}{{ source.agency }} {{ source.level|default:source.speciality }}{% if source.number %} ({{ source.number }}){% endif %}{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ filing.requested_at|date:'Y-m-d' }}">{{ filing.requested_at|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_filing_status.html" %}</td>
@@ -45,7 +50,7 @@
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="5">{% translate "Cap homologació oberta." %}</td></tr>
+        <tr><td colspan="5">{% if waiting_filter %}{% blocktranslate with days=waiting_days %}Cap homologació és a la federació des de fa més de {{ days }} dies.{% endblocktranslate %}{% else %}{% translate "Cap homologació oberta." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

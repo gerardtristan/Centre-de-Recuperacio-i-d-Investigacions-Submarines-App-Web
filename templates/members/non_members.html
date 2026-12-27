@@ -1,12 +1,12 @@
 {% extends "base_admin.html" %}
 {% load i18n payments_money fitxes %}
 {# R18-12 (P-1108; RN-M01-109): persones sense fitxa de soci. Només lectura, permís P24 (el servidor el demana; aquí no hi ha cap acció). Només nom, correu, activitats i pagaments: mai document, data de naixement, telèfon ni adreça. Una persona anonimitzada surt amb la seva referència i sense correu. #}
-{% block title %}{% translate "Persones sense fitxa de soci" %} · C.R.I.S.{% endblock %}
+{% block title %}{% translate "Usuaris" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Socis" %}</p>
-    <h1>{% translate "Persones sense fitxa de soci" %}</h1>
+    <h1>{% translate "Usuaris" %}</h1>
     <p class="text-2">{% translate "Alumnes, convidats, llicències d'un dia i comptes que no són socis. Només es consulta: no és un tipus de soci i no es pot editar ni convertir en soci des d'aquí." %}</p>
   </header>
 
@@ -29,7 +29,7 @@
           <td data-etiqueta="{% translate 'Pagaments' %}">{% for charge in person.charges.all %}{% if not forloop.first %}<br>{% endif %}{{ charge.concept }} · <span class="import">{{ charge.amount_cents|euros }}</span> {% include "members/_charge_status.html" %}{% empty %}—{% endfor %}</td>
         </tr>
       {% empty %}
-        <tr><td>{% translate "Cap persona sense fitxa de soci." %}</td></tr>
+        <tr><td>{% translate "Cap usuari." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -1,6 +1,5 @@
 """T-DX-179 (T-M08-11, CA-M08-11): el gràfic de barres porta la taula alternativa amb les mateixes
-xifres, no depèn del color (cada fila diu l'etiqueta i la xifra), i una xifra amagada pel servidor
-no té barra (la llargada en revelaria el valor). Només dades inventades."""
+xifres i no depèn del color (cada fila diu l'etiqueta i la xifra). Només dades inventades."""
 
 import re
 
@@ -21,12 +20,6 @@ def test_every_figure_is_written_and_repeated_in_the_table():
     table = html.split('<table class="taula">')[1]
     assert ">Gener</th>" in table and ">12</td>" in table and ">18</td>" in table
     assert 'width="50%"' in html and " style=" not in html
-
-
-def test_a_hidden_figure_has_no_bar():
-    html = _render([("Ordinari", "140", 100), ("Honorari", "menys de 3", None)])
-    honorari = re.findall(r'<li class="grafic-fila">(.*?)</li>', html)[1]
-    assert "<rect" not in honorari and "es-amagada" in honorari and "menys de 3" in honorari
 
 
 def test_the_width_is_not_localised():

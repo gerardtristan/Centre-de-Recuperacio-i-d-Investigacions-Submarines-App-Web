@@ -12,8 +12,6 @@ M05b-4; T-M05b-27).
   edició. Es llegeix en memòria i fins a 1 MB, com l'extracte (RN-101), i no es desa.
 """
 
-from decimal import Decimal
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -27,6 +25,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.core.charges import RETURNS  # B4
 from apps.core.files import BANK_RETURNS_TYPES, validate_upload
 from apps.core.models import Charge
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.core.views.bank_statement import _InMemory
 
@@ -58,13 +57,8 @@ class ReturnForm(forms.Form):
         max_length=4,
         help_text=gettext_lazy("Quatre lletres o xifres, per exemple AM04."),
     )
-    fee = forms.DecimalField(
-        label=gettext_lazy("Comissió de retorn (€)"),
-        required=False,
-        min_value=Decimal("0.01"),
-        max_digits=7,
-        decimal_places=2,
-        localize=True,
+    fee = EuroDecimalField(
+        label=gettext_lazy("Comissió de retorn"), required=False, min_cents=1, max_cents=9_999_999
     )
 
 

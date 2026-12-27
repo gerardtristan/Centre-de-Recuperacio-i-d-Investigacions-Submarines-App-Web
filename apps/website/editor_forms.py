@@ -152,6 +152,27 @@ def _photo_field(cls, label, tabs, **kwargs):
     return field
 
 
+def _offer_current(field, shown) -> None:
+    """El que el bloc ja té i el selector no ofereix, perquè ara no es pot publicar (una foto, un
+    PDF) o ja no hi és (un tema), també hi surt, triat: si no es toca es conserva, i es pot treure.
+    Mai a «Fotos d'activitats» (CA-M07-31)."""
+    known = {str(value) for value, _label in field.choices}
+    now = shown if isinstance(shown, list) else [shown]
+    gone = [k for k in dict.fromkeys(now) if k not in catalog.EMPTY and str(k) not in known]
+    if not gone:
+        return
+    found = MediaAsset.objects.filter(
+        status=MediaAsset.Status.ACTIVE, key__in={render._key(k) for k in gone} - {None}
+    )
+    names = {str(a.key): a.alt_text for a in found}
+    extra = [(k, _("%(name)s (ara no es pot publicar)") % {"name": names.get(k) or field.label})
+             for k in gone]  # fmt: skip
+    field.choices = [*field.choices, *extra]
+    if hasattr(field, "photo_tabs"):
+        library, *others = field.photo_tabs
+        field.photo_tabs = [{**library, "photos": [*library["photos"], *extra]}, *others]
+
+
 def _not_reserved(value):
     if value in catalog.RESERVED_ANCHORS:
         raise ValidationError(RESERVED_ERROR, params={"value": value})
@@ -223,6 +244,8 @@ class BlockForm(forms.Form):
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
             if spec.type == "choice" and not spec.required and field.initial is None:
                 field.initial = DEFAULTS.get((kind, path[0]), spec.choices[0])
+            if hasattr(field, "choices"):
+                _offer_current(field, field.initial)
             self.fields[form_name] = field
 
     def tabs(self) -> list:
@@ -236,7 +259,7 @@ class BlockForm(forms.Form):
     def to_block(self, old: dict) -> dict:
         """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes i, tal com era, tot
         camp que ningú no ha tocat (ENC-159, criteri 1): el navegador envia els salts de línia com a
-        CRLF, la variant que ensenya i les fotos en l'ordre del selector."""
+        CRLF i la variant que ensenya, i les fotos en l'ordre del selector."""
         new = {k: old[k] for k in ("kind", "hidden", "columns") if k in old}
         new["kind"] = self.kind
         for form_name, path, _spec in _fields(self.kind):
@@ -248,6 +271,9 @@ class BlockForm(forms.Form):
                 value = _get(old, path, None)
             elif _is_list_of(parent, "text"):
                 value = [line.strip() for line in (value or "").splitlines() if line.strip()]
+            elif isinstance(value, list):  # una galeria: les d'abans, en el seu ordre, i les noves
+                before = _get(old, path, None) or []
+                value = [k for k in before if k in value] + [k for k in value if k not in before]
             if value in catalog.EMPTY:
                 continue
             if len(path) == 1:
@@ -263,16 +289,7 @@ class BlockForm(forms.Form):
 
     def _untouched(self, name: str, value) -> bool:
         """`value` és el que el formulari ensenyava (`initial`), amb els ulls del navegador."""
-        field, shown = self.fields[name], self.fields[name].initial
-        choices = [str(c) for c, _label in getattr(field, "choices", ())]
-        if isinstance(shown, list):  # una galeria: les marcades, sense les que ja no es poden triar
-            return set(value) == {key for key in shown if key in choices}
-        if hasattr(field, "choices") and shown not in catalog.EMPTY and str(shown) not in choices:
-            # Una foto o un fitxer que ara no es pot publicar: no surt marcat. «Cap foto» sí que el
-            # treu (porta el camp, buit).
-            return value in catalog.EMPTY and (
-                name not in self.data or not hasattr(field, "photo_tabs")
-            )
+        shown = self.fields[name].initial
         if isinstance(shown, str) and isinstance(value, str):
             return value.strip() == shown.replace("\r\n", "\n").strip()
         return value == shown

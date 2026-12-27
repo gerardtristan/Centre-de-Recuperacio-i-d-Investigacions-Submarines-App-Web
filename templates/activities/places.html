@@ -20,7 +20,7 @@
       <tr>
         <th scope="col">{% translate "Lloc" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "Preu general" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
         <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
@@ -30,7 +30,7 @@
         <tr>
           <th scope="row" class="cel-nom">{{ row.place.name }}</th>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.member }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
-          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.non_member }}</span>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.non_member }}</span>{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_place_status.html" with place=row.place %}</td>
           <td class="cel-accions"><a class="boto boto-petit" href="{% url 'administration:place_detail' row.place.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ row.place.name }}</span></a></td>
         </tr>

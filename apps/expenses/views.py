@@ -31,6 +31,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
 from apps.core.models import Department
+from apps.core.money import EuroDecimalField
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, require_perm, scope_for
 from apps.treasury.models import TreasuryAccount
@@ -49,10 +50,7 @@ WITHOUT_INVOICE_URL = "administration:expenses_without_invoice"
 
 
 def _euros(label, *, required=True):
-    return forms.DecimalField(
-        label=label, required=required, min_value=Decimal("0"), max_digits=11, decimal_places=2,
-        localize=True,
-    )  # fmt: skip
+    return EuroDecimalField(label=label, required=required, min_cents=0, max_cents=99_999_999_999)
 
 
 class ExpenseForm(forms.Form):
@@ -74,8 +72,8 @@ class ExpenseForm(forms.Form):
         empty_label=gettext_lazy("Tria una categoria"),
     )
     description = forms.CharField(label=gettext_lazy("Descripció"), max_length=200)
-    amount = _euros(gettext_lazy("Import (€)"))
-    tax = _euros(gettext_lazy("IVA (€), si en porta"), required=False)
+    amount = _euros(gettext_lazy("Import"))
+    tax = _euros(gettext_lazy("IVA, si en porta"), required=False)
     department = forms.ModelChoiceField(
         label=gettext_lazy("Departament"),
         queryset=Department.objects.order_by("name"),
