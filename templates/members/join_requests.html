@@ -32,7 +32,7 @@
         {% for column in columns %}<th scope="col"{% if column.code == order %} aria-sort="{% if descending %}descending{% else %}ascending{% endif %}"{% endif %}><a class="ordena" href="?ordre={{ column.code }}{% if column.code == order and not descending %}&amp;sentit=desc{% endif %}">{{ column.label }}{% if column.code != order %}{% icona "arrow-up-down" %}{% elif descending %}{% icona "chevron-down" %}{% else %}{% icona "chevron-up" %}{% endif %}</a></th>{% endfor %}
         <th scope="col">{% translate "Canal" %}</th>
         <th scope="col">{% translate "Avisos" %}</th>
-        <th scope="col">{% translate "Accions" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr></thead>
       <tbody>
         {% for row in rows %}
