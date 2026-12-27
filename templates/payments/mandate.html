@@ -26,7 +26,7 @@
       </dl>
       <div class="accions">
         {% if signing and not form %}<a class="boto" href="{% url 'payments:mandate' %}?canvia=1#canvia">{% translate "Canvia l'IBAN" %}</a>{% endif %}
-        <a class="boto" href="{% url 'payments:mandate_revoke' %}">{% translate "Revoca el mandat…" %}</a>
+        <a class="boto" href="{% url 'payments:mandate_revoke' %}">{% translate "Revoca el mandat" %}</a>
       </div>
     </section>
   {% endif %}

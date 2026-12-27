@@ -46,7 +46,7 @@
                 <button class="boto boto-petit" type="submit">{% translate "Verifica" %}<span class="visualment-amagat"> {{ c }}</span></button>
               </form>
               {% if row.can_reject %}<details class="altes-rebuig">
-                <summary class="boto boto-petit">{% translate "Rebutja…" %}<span class="visualment-amagat"> {{ c }}</span></summary>
+                <summary class="boto boto-petit">{% translate "Rebutja la titulació" %}<span class="visualment-amagat"> {{ c }}</span></summary>
                 <form class="formulari" method="post">
                   {% csrf_token %}
                   <input type="hidden" name="accio" value="rebutja">

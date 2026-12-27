@@ -1,6 +1,6 @@
 """T-DX-195 i T-DX-196: «Continua amb Google» amb la «G» oficial allotjada al servidor i els colors
 de les pautes de Google, el separador «o», la icona de la clau d'accés i les accions de cada clau
-(«Canvia el nom…» plegat i «Treu»). Només dades inventades."""
+(«Canvia el nom» plegat i «Treu»). Només dades inventades."""
 
 import pytest
 from django.test import Client
@@ -45,6 +45,6 @@ def test_each_passkey_has_a_folded_rename_and_a_small_remove(device, account, lo
     passkey = Passkey.objects.get()
     assert '<details class="altes-rebuig">' in html
     hidden = '<span class="visualment-amagat"> Mòbil</span>'
-    assert f'<summary class="boto boto-petit">Canvia el nom…{hidden}' in html
+    assert f'<summary class="boto boto-petit">Canvia el nom{hidden}' in html
     assert f'<label for="nom-{passkey.pk}">Nom nou</label>' in html
     assert f'<button class="boto boto-petit" type="submit">Treu{hidden}' in html

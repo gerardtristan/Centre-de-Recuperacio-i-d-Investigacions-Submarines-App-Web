@@ -32,7 +32,7 @@ from apps.members.tests.test_roster import DETAIL, admin_client, make_member, re
 pytestmark = pytest.mark.django_db
 
 WITHDRAW = "administration:member_images_withdraw"
-BUTTON = "Retira el consentiment d'imatges…"
+BUTTON = "Retira el consentiment d'imatges"
 REASON = "Ho demana la mare per correu (motiu inventat)"
 CLUBER = consents.IMPORTED_IMAGES_KIND
 C2 = "members.field.identity"

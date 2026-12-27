@@ -47,7 +47,7 @@
               {% if link and not link.revoked_at and link.is_live %}
                 {# Mateixa peça desplegable que el rebuig d'una alta (T-M01-14): fa de segon pas. #}
                 <details class="altes-rebuig">
-                  <summary class="boto boto-petit">{% translate "Revoca…" %}<span class="visualment-amagat">: {{ charge.person }}, {{ charge.concept }}</span></summary>
+                  <summary class="boto boto-petit">{% translate "Revoca l'enllaç" %}<span class="visualment-amagat">: {{ charge.person }}, {{ charge.concept }}</span></summary>
                   <form class="formulari" method="post" action="{% url 'administration:guest_link_revoke' charge.pk %}">
                     {% csrf_token %}
                     <p>{% translate "L'enllaç deixarà de funcionar de seguida. El càrrec no canvia." %}</p>

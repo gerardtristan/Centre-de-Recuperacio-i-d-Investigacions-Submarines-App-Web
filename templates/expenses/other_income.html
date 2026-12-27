@@ -32,7 +32,7 @@
           <td data-etiqueta="{% translate 'Departament' %}">{{ record.department }}</td>
           <td data-etiqueta="{% translate 'Activitat' %}">{{ row.activity|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
-          <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Anul·lat" %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "A la tresoreria" %}</span>{% if can_reverse %} <a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la…" %}<span class="visualment-amagat">: {{ record.payer }}</span></a>{% endif %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if movement.is_reversed %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Anul·lat" %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "A la tresoreria" %}</span>{% if can_reverse %} <a class="boto boto-text boto-petit" href="{% url 'administration:treasury_reverse' movement.pk %}">{% translate "Anul·la l'ingrés" %}<span class="visualment-amagat">: {{ record.payer }}</span></a>{% endif %}{% endif %}</td>
         </tr>
       {% endwith %}{% empty %}
         <tr><td colspan="7">{% translate "Cap ingrés." %}</td></tr>

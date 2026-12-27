@@ -54,7 +54,7 @@ def test_treasurer_counts_transfers_and_reverses(page, live_server, transactiona
     expect(page.get_by_role("status")).to_contain_text("Traspàs registrat")
     expect(page.get_by_text("−150,00 €")).to_be_visible()
 
-    page.get_by_role("link", name="Anul·la…").first.click()
+    page.get_by_role("link", name="Anul·la el moviment").first.click()
     page.get_by_label("Motiu").fill("Arqueig equivocat (prova)")
     page.get_by_role("button", name="Revisa l'anul·lació").click()
     page.get_by_role("button", name="Sí, anul·la el moviment").click()
@@ -83,7 +83,7 @@ def test_treasurer_reverses_an_expense_and_meets_a_closed_period(
 
     page.goto(movements)
     page.get_by_role("row", name="Factura de la llum (prova)").get_by_role(
-        "link", name="Anul·la…"
+        "link", name="Anul·la el moviment"
     ).click()
     page.get_by_label("Motiu").fill("Factura duplicada (prova)")
     page.get_by_role("button", name="Revisa l'anul·lació").click()
@@ -93,7 +93,7 @@ def test_treasurer_reverses_an_expense_and_meets_a_closed_period(
     monkeypatch.setattr(services, "_GUARDS", [])
     services.register_movement_guard(timezone.localdate)  # període tancat fins avui
     page.get_by_role("row", name="Factura de l'aire comprimit (prova)").get_by_role(
-        "link", name="Anul·la…"
+        "link", name="Anul·la el moviment"
     ).click()
     page.get_by_label("Motiu").fill("Prova en període tancat")
     page.get_by_role("button", name="Revisa l'anul·lació").click()

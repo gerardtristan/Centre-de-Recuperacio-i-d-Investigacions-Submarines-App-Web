@@ -72,13 +72,13 @@
                 <form method="post" action="{% url 'administration:licences_file' row.licence_id %}" class="accions">
                   {% csrf_token %}
                   <button class="boto boto-petit" type="submit">{% translate "Marca tramitada" %}</button>
-                  <a class="boto boto-petit boto-text" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Vigent…" %}</a>
+                  <a class="boto boto-petit boto-text" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Marca-la vigent" %}</a>
                 </form>
               {% elif can_file and row.status == "filed" %}
-                <a class="boto boto-petit" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Vigent…" %}</a>
+                <a class="boto boto-petit" href="{% url 'administration:licences_activate' row.licence_id %}">{% translate "Marca-la vigent" %}</a>
               {% endif %}
               {% if can_cancel and row.status == "requested" or can_cancel and row.status == "paid" or can_cancel and row.status == "filed" %}
-                <a class="boto boto-petit boto-text" href="{% url 'administration:licences_cancel' row.licence_id %}">{% translate "Cancel·la…" %}</a>
+                <a class="boto boto-petit boto-text" href="{% url 'administration:licences_cancel' row.licence_id %}">{% translate "Cancel·la la llicència" %}</a>
               {% endif %}
               {% if row.payable_charge_id %}<a class="boto boto-petit boto-text" href="{% url 'administration:treasury_manual_payment' row.payable_charge_id %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> · {{ row.person_name }}</span></a>{% endif %}
             </td>

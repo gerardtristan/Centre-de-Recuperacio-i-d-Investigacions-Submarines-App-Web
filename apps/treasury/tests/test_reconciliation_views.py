@@ -156,33 +156,33 @@ def test_without_t10_the_screen_still_offers_exclude_but_not_the_list(treasurer)
     lines(treasurer, (4200, "INGRES DESCONEGUT"))
     revoke(R.TREASURER, T10)
     html = html_of(client_for(treasurer), PAGE)
-    assert "Exclou…" in html and "Mira les línies a revisar" not in html
+    assert "Exclou la línia" in html and "Mira les línies a revisar" not in html
 
 
 def test_without_t8_the_screen_still_links_the_list_but_not_exclude(treasurer):
     lines(treasurer, (4200, "INGRES DESCONEGUT"))
     revoke(R.TREASURER, T8)
     html = html_of(client_for(treasurer), PAGE)
-    assert "Mira les línies a revisar" in html and "Exclou…" not in html
-    assert "Casa a mà…" in html  # T4, que encara té
+    assert "Mira les línies a revisar" in html and "Exclou la línia" not in html
+    assert "Casa a mà" in html  # T4, que encara té
 
 
 def test_t8_without_t4_only_offers_exclude_on_the_reconciliation_screen(make_admin, treasurer):  # noqa: F811
     lines(treasurer, (4200, "INGRES DESCONEGUT"))
     grant(R.SECRETARY, T1, T8)
     html = html_of(client_for(make_admin(R.SECRETARY)), PAGE)
-    assert "Exclou…" in html
-    assert "Casa a mà…" not in html and "Mira les línies a revisar" not in html
+    assert "Exclou la línia" in html
+    assert "Casa a mà" not in html and "Mira les línies a revisar" not in html
 
 
 def test_on_the_list_match_needs_t4_and_exclude_needs_t8(make_admin, treasurer, to_review):  # noqa: F811
     match = reverse("administration:treasury_match_line", args=[to_review.pk])
     revoke(R.TREASURER, T4)
     html = html_of(client_for(treasurer), REVIEW)
-    assert "Exclou…" in html and match not in html
+    assert "Exclou la línia" in html and match not in html
     grant(R.SECRETARY, T4, T10)
     html = html_of(client_for(make_admin(R.SECRETARY)), REVIEW)
-    assert match in html and "Exclou…" not in html
+    assert match in html and "Exclou la línia" not in html
 
 
 def test_after_excluding_without_t10_it_goes_back_to_reconciliation(make_admin, treasurer):  # noqa: F811
@@ -223,7 +223,7 @@ def test_an_excluded_line_offers_undo_only_with_t8(make_admin, treasurer):  # no
     (line,) = lines(treasurer, (4200, "INGRES DESCONEGUT"))
     reconciliation.exclude(line, reason="No és del club", by=treasurer)
     html = html_of(client_for(treasurer), PAGE)
-    assert "Desfés l'exclusió…" in html and undo_exclusion_url(line) in html
+    assert "Desfés l'exclusió" in html and undo_exclusion_url(line) in html
     admin = client_for(make_admin(R.ADMINISTRATOR))  # T1 sí, T8 no
     assert undo_exclusion_url(line) not in html_of(admin, PAGE)
     assert admin.post(undo_exclusion_url(line), {"motiu": "Prova"}).status_code == 404

@@ -72,8 +72,8 @@ def test_treasurer_sees_methods_and_masked_mandates(page, live_server, transacti
 def test_treasurer_revokes_a_mandate_on_written_request(
     page, live_server, transactional_db, review
 ):
-    """T-M05a-10, A6: «Revoca…» des del llistat, motiu obligatori i confirmació (P-133: sense
-    tornar a demanar el codi). El llistat el dona per revocat."""
+    """T-M05a-10, A6: «Revoca el mandat» des del llistat, motiu obligatori i confirmació
+    (P-133: sense tornar a demanar el codi). El llistat el dona per revocat."""
     marta = make_member("Marta", number=427, document="00000005M")
     account = Account.objects.create_personal(marta.person, "marta.prova@example.org", PASSWORD)
     text = LegalText.objects.create(kind="sepa_mandate", version=1, content="Text de prova.")
@@ -87,7 +87,7 @@ def test_treasurer_revokes_a_mandate_on_written_request(
 
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_mandates')}")
-    page.get_by_role("link", name="Revoca el mandat CRIS000427M01…").click()
+    page.get_by_role("link", name="Revoca el mandat CRIS000427M01").click()
     expect(page.get_by_role("heading", name="Revoca el mandat")).to_be_visible()
     expect(page.get_by_text("ES … 0001")).to_be_visible()
     page.get_by_role("button", name="Sí, revoca'l").click()

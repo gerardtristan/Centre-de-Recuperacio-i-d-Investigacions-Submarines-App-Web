@@ -85,7 +85,7 @@ def test_transfer_imported_reconciled_undone_through_the_screens(
     page.context.add_cookies(admin_cookies)
     page.goto(f"{base_url}{reverse('administration:treasury_reconciliation')}")
     row = page.get_by_role("row").filter(has_text=ref(fee.charge))
-    row.get_by_text("Desfés…").click()
+    row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Era d'un altre soci (dada de prova).")
     row.get_by_role("button", name="Desfés la conciliació").click()
     expect(page.get_by_role("row").filter(has_text=ref(fee.charge))).not_to_contain_text(

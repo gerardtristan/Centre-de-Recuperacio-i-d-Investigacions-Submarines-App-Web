@@ -83,7 +83,7 @@ def test_treasurer_previews_confirms_and_downloads_a_remittance(
     # Pas 8: l'abonament arriba a l'extracte i el tresorer el casa (CA-T16.1).
     bank_line(12500, treasurer)
     page.get_by_role("button", name="Cerca l'abonament").click()
-    page.get_by_role("button", name="Casa aquesta línia…").click()
+    page.get_by_role("button", name="Casa aquesta línia").click()
     expect(page.get_by_role("alert")).to_contain_text("2 quotes passen a pagades")
     review("remeses-abonament-confirma")
     page.get_by_role("button", name="Sí, casa l'abonament").click()
@@ -112,7 +112,7 @@ def test_enc_081_a_rejected_remittance_is_cancelled_and_created_again(
     index = f"{live_server.url}/{settings.ADMIN_URL_PATH}/pagaments/remeses/"
     page.goto(f"{index}{remittance.pk}/")
     review("remesa-enviada")
-    page.get_by_role("link", name="Anul·la la remesa…").click()
+    page.get_by_role("link", name="Anul·la la remesa").click()
     expect(page.get_by_text("anul·la'l primer allà")).to_be_visible()
     expect(page.get_by_text("1 soci ja ha rebut l'avís")).to_be_visible()
     review("remesa-anulla")

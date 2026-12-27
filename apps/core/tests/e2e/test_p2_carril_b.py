@@ -1,6 +1,7 @@
 """P2 del carril B de l'auditoria de disseny (T-DX-220) al navegador: les fitxes de la
 conciliació filtren, la liquidació i els moviments sense codis de proveïdor, la línia de permís
-de l'administrador, «Anul·la…» a la columna «Acció» i l'estat del projecte com a insígnia.
+de l'administrador, «Anul·la el moviment»
+a la columna «Acció» i l'estat del projecte com a insígnia.
 Captures a 1280 i 390 px. Només dades inventades."""
 
 import pytest

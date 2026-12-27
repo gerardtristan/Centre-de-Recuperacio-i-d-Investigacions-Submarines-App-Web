@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n icones %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  {# ENC-119: mostrari de les peces del llistat i de la fitxa (design-system §6.37 i §16). Res no envia res. #}
+  <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-peces-llistat">
+    {% include "_en_construccio.html" with id="ec-peces-llistat" mostrari=True %}
+    <h1>{{ screen_title }}</h1>
+    {% include "core/_mode_consulta.html" %}
+
+    <h2>{% translate "Barra de llistat" %}</h2>
+    <div class="barra-llistat">
+      <div class="camp camp-ample"><label for="pl-cerca">{% translate "Cerca" %}</label>
+        <span class="camp-cerca">{% icona "search" %}<input type="search" id="pl-cerca"></span></div>
+      <div class="camp"><label for="pl-estat">{% translate "Estat" %}</label>
+        <select id="pl-estat"><option>{% translate "Tots" %}</option><option>{% translate "Actius" %}</option></select></div>
+      <a class="treu-filtres" href="#pl-cerca">{% translate "Treu els filtres" %}</a>
+    </div>
+    <p class="llista-resum" role="status">{% translate "2 persones" %}</p>
+
+    <h2>{% translate "Capçalera que ordena" %}</h2>
+    <table class="taula taula-ordenable">
+      <caption class="visualment-amagat">{% translate "Persones inventades" %}</caption>
+      <thead><tr>
+        <th scope="col" aria-sort="ascending"><a class="ordena" href="#pl-cerca">{% translate "Nom" %}{% icona "chevron-up" %}</a></th>
+        <th scope="col"><a class="ordena" href="#pl-cerca">{% translate "Alta" %}{% icona "arrow-up-down" %}</a></th>
+        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for f in files %}<tr><td data-etiqueta="{% translate "Nom" %}">{{ f.nom }}</td><td data-etiqueta="{% translate "Alta" %}">{{ f.alta }}</td><td class="cel-import" data-etiqueta="{% translate "Import" %}">{{ f.import }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h2>{% translate "Secció plegable" %}</h2>
+    <details class="targeta seccio-plegable" open>
+      <summary><h3 class="seccio-titol">{% translate "Quotes" %}</h3><span class="seccio-resum">{% translate "2 pendents · 90,00 €" %}</span>{% icona "chevron-right" %}</summary>
+      <div class="seccio-cos">
+        <dl class="dades-soci">
+          <div><dt>{% translate "Vàlid fins al" %}</dt><dd>31/12/2026</dd></div>
+          <div><dt>{% translate "Import" %}</dt><dd>45,00 €</dd></div>
+          <div><dt>{% translate "Mètode" %}</dt><dd>{% translate "Targeta guardada" %}</dd></div>
+          <div><dt>{% translate "Últim pagament" %}</dt><dd>—</dd></div>
+        </dl>
+        <div class="seccio-mes"><span>{% translate "Es veuen 5 de 23" %}</span><button type="button" class="boto boto-petit" disabled>{% translate "Carrega'n més" %}</button></div>
+      </div>
+    </details>
+
+    <h2>{% translate "Estats" %}</h2>
+    <details class="targeta seccio-plegable">
+      <summary><h3 class="seccio-titol">{% translate "Llicències" %}</h3><span class="seccio-resum">{% translate "Cap llicència" %}</span>{% icona "chevron-right" %}</summary>
+      <div class="seccio-cos"><p>{% translate "Encara no hi ha cap llicència." %}</p></div>
+    </details>
+    <div class="graella-targetes">
+      <div class="targeta"><h3>{% translate "Buit" %}</h3><p>{% translate "Cap resultat amb aquests filtres." %}</p><p><a class="treu-filtres" href="#pl-cerca">{% translate "Treu els filtres" %}</a></p></div>
+      <div class="targeta"><h3>{% translate "Carregant" %}</h3>
+        <div class="esquelet-bloc" aria-busy="true"><span class="visualment-amagat">{% translate "Carregant els resultats…" %}</span><span class="esquelet esquelet-titol"></span><span class="esquelet"></span><span class="esquelet esquelet-curt"></span></div></div>
+      <div class="targeta"><h3>{% translate "Error" %}</h3>
+        <div class="avis avis-error" role="alert"><strong>{% translate "No hem pogut carregar la llista." %}</strong> <button type="button" class="boto boto-petit" disabled>{% translate "Torna-ho a provar" %}</button></div></div>
+    </div>
+  </section>
+{% endblock %}

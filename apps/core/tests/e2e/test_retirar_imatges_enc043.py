@@ -35,7 +35,7 @@ def test_the_office_withdraws_a_childs_image_consent(
     _from_cluber(member.person, texts)
     login_admin(page, live_server.url, secretary.login)
     page.goto(f"{live_server.url}{reverse('administration:member_detail', args=[member.pk])}")
-    page.get_by_text("Retira el consentiment d'imatges…").focus()
+    page.get_by_text("Retira el consentiment d'imatges").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_text("Des d'aquí no es pot tornar a donar el consentiment.")).to_be_visible()
     page.evaluate("window.scrollTo(0, 0)")  # la capçalera fixa de les taules no tapa cap fila
@@ -45,7 +45,7 @@ def test_the_office_withdraws_a_childs_image_consent(
     expect(page.get_by_text("Consentiment d'imatges retirat.")).to_be_visible()
     for name in ("Ús d'imatges (fotos i vídeos)", "Ús d'imatges (donat a Cluber)"):
         expect(page.get_by_role("row", name=name)).to_contain_text("Retirat")
-    expect(page.get_by_text("Retira el consentiment d'imatges…")).to_have_count(0)
+    expect(page.get_by_text("Retira el consentiment d'imatges")).to_have_count(0)
     review("fitxa-imatges-retirades")
 
 

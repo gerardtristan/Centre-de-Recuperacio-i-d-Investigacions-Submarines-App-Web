@@ -114,7 +114,7 @@ def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason
     page.get_by_role("button", name="Desa l'adjunt").click()
     expect(page.get_by_text("Adjunt desat.")).to_be_visible()
 
-    page.get_by_text("Retira…").click()
+    page.get_by_text("Retira el document").click()
     page.get_by_label("Motiu de la retirada").fill("És el permís de l'any passat (inventat).")
     review("adjunt-retira")
     page.get_by_role("button", name="Retira l'adjunt").click()

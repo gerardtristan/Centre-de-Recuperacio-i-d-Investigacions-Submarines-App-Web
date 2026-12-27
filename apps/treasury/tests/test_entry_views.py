@@ -106,7 +106,7 @@ def test_anullar_un_moviment_demana_motiu_i_dos_passos(client, accounts, treasur
     )
     adjustment = Movement.objects.get(kind=Movement.Kind.CASH_ADJUSTMENT)
     url = reverse("administration:treasury_reverse", args=[adjustment.pk])
-    assert "Anul·la…" in main_of(
+    assert "Anul·la el moviment" in main_of(
         client.get(reverse("administration:treasury_movements")).content.decode()
     )
 

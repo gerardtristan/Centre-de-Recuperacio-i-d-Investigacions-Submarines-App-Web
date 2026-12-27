@@ -29,14 +29,14 @@
               <th scope="row" class="cel-nom">
                 {{ d.name }}
                 {% if row.system %}<br><span class="text-2">{% translate "Entrada del sistema" %}</span>
-                {% elif can.departament %}<br><a href="{% url 'administration:treasury_structure_edit' 'departament' d.pk %}">{% translate "Canvia…" %}<span class="visualment-amagat"> {{ d.name }}</span></a>{% endif %}
+                {% elif can.departament %}<br><a href="{% url 'administration:treasury_structure_edit' 'departament' d.pk %}">{% translate "Canvia" %}<span class="visualment-amagat"> {{ d.name }}</span></a>{% endif %}
               </th>
               <td data-etiqueta="{% translate 'Estat' %}">{% if d.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}</td>
               <td data-etiqueta="{% translate 'Centres de cost' %}"><div>
                 {% for centre, system in row.centres %}
                   <p>{{ centre.name }}{% if not centre.active %} <span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}
                   {% if system %}<span class="text-2">· {% translate "del sistema" %}</span>
-                  {% elif can.centre %}· <a href="{% url 'administration:treasury_structure_edit' 'centre' centre.pk %}">{% translate "Canvia…" %}<span class="visualment-amagat"> {{ d.name }} / {{ centre.name }}</span></a>{% endif %}</p>
+                  {% elif can.centre %}· <a href="{% url 'administration:treasury_structure_edit' 'centre' centre.pk %}">{% translate "Canvia" %}<span class="visualment-amagat"> {{ d.name }} / {{ centre.name }}</span></a>{% endif %}</p>
                 {% empty %}<span class="text-2">{% translate "Cap" %}</span>{% endfor %}
               </div></td>
             </tr>
@@ -78,7 +78,7 @@
         <tbody>
           {% for account in accounts %}
             <tr>
-              <th scope="row" class="cel-nom">{{ account.name }}{% if account.last4 %} <span class="codi">·{{ account.last4 }}</span>{% endif %}<br><a href="{% url 'administration:treasury_structure_edit' 'compte' account.pk %}">{% translate "Canvia…" %}<span class="visualment-amagat"> {{ account.name }}</span></a></th>
+              <th scope="row" class="cel-nom">{{ account.name }}{% if account.last4 %} <span class="codi">·{{ account.last4 }}</span>{% endif %}<br><a href="{% url 'administration:treasury_structure_edit' 'compte' account.pk %}">{% translate "Canvia" %}<span class="visualment-amagat"> {{ account.name }}</span></a></th>
               <td data-etiqueta="{% translate 'Tipus' %}">{{ account.get_kind_display }}</td>
               <td data-etiqueta="{% translate 'Estat' %}">{% if account.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}</td>
             </tr>
