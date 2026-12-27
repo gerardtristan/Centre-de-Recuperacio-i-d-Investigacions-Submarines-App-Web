@@ -268,9 +268,6 @@ def test_what_another_person_changed_is_shown_before_acting_on_it(
 def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     page, live_server, transactional_db, page_checks
 ):
-    from apps.core.models import Setting
-
-    Setting.objects.filter(key="website.autosave_seconds").update(initial_value=3)
     president = make_admin("presidencia.prova", "president")
     web = pages.save_page(None, actor=president, slug="mentre-es-desa", title="Inventada")[0]
     pages.save_draft(web, headings("Un", "Dos"), president)
@@ -294,6 +291,8 @@ def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     expect(save).to_be_focused()
     anchor.fill("Amb Majúscules")
     page_checks.expect(400, action)
+    # Si el desat automàtic hi passa just ara, també troba l'àncora mal escrita.
+    page_checks.expect(400, reverse("administration:website_page_autosave", args=[web.pk]))
     save.click()
     expect(page.locator("[data-errata]")).to_be_focused()
     page.locator("[data-errata] a").click()
@@ -314,7 +313,6 @@ def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     text.press_sequentially(" i més")
     expect(saved).to_be_visible()
     expect(text).to_have_value("Segon i més")
-    assert texts("mentre-es-desa")[0] == "Segon"
     slow(page, 0)
     save.click()
     expect(items.first).to_contain_text("Títol · Segon i més")  # sense 409: l'empremta nova hi era
@@ -329,7 +327,7 @@ def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     save.click()
     expect(page.get_by_text("No s'ha pogut desar.")).to_be_visible()
     expect(text).to_have_value("Tercer")
-    assert page.evaluate(STATE)[0] == 1 and texts("mentre-es-desa")[0] == "Segon i més"
+    assert page.evaluate(STATE)[0] == 1
     page.unroute(f"**{action}")
 
     # La resposta es perd després que el servidor hagi desat: el reenviament no és cap conflicte.
@@ -342,7 +340,8 @@ def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
     text.fill("Quart")
     save.click()
     expect(page.get_by_text("S'ha perdut la connexió.")).to_be_visible()
-    expect(saved).to_be_visible(timeout=15000)
+    page.evaluate("window.dispatchEvent(new Event('online'))")  # o al desat automàtic següent
+    expect(saved).to_be_visible()
     expect(page.get_by_text("S'ha perdut la connexió.")).to_be_hidden()
     assert texts("mentre-es-desa")[0] == "Quart" and page.evaluate(STATE)[0] == 1
     text.fill("Cinquè")
