@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` df42397f (24/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 32449345 (27/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -136,7 +136,9 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
   - **Acció:** Botó, Crida «Fes-te soci», Subscripció al butlletí, Formulari de contacte.
   - **Dades del club:** Properes activitats, Activitats destacades, Activitats fetes, Notícies recents, Preguntes d'un tema, Xifres destacades, Targetes de projectes, Sortida destacada.
 
-  Des de la #973, «Bloc nou» només ofereix els blocs que ara sortirien a la web: el butlletí, el contacte, el vídeo i el fitxer demanen el seu interruptor encès. Els que només són fotos (Imatge, Galeria, Carrusel i Mapa) s'ofereixen sempre. El bloc **Secció** (1 a 3 columnes) existeix, però no es pot afegir des de l'editor (P-682); des de la #973, el servidor tampoc no l'accepta. El **Carrusel d'imatges** són de 2 a 24 fotos amb navegació pròpia, sense reproducció automàtica. El **Mapa** és una foto amb un enllaç `https:` a una pàgina de mapes: el mapa no s'incrusta. Les variants (fons, amplada, columnes…) són llistes tancades i el text admet un Markdown restringit, sense HTML. El selector de fotos mostra les miniatures (`/gestio/web/fotos/<ref>/`) i explica què demana una foto per sortir a la web. Al mateix editor també es desen el títol i la descripció per compartir: si són massa llargs, surt un avís. El títol i l'adreça de la pàgina són a «Títol i adreça» (E-46). Cada canvi desa l'esborrany validat; un camp obligatori buit només es rebutja en publicar. El desat automàtic del bloc triat avisa si una altra persona té la pàgina oberta i, si algú altre ha desat entremig, no trepitja el seu canvi.
+  Des de les #1138 i #1141 (ENC-158), tot això es fa sense tornar a carregar la pàgina: el bloc que es tria porta una barra d'accions sobre la vista prèvia, cada bloc surt a la llista amb una icona i un nom curt (fins a 40 caràcters), i els camps són en dues pestanyes, «Contingut» i «Aspecte». Un bloc es copia i s'enganxa (Ctrl+C i Ctrl+V), també en una altra pàgina, si allà es pot afegir. Si es perd la connexió, surt un avís i el canvi es pot tornar a enviar. Desfer pot treure un canvi posterior d'una altra persona (P-1302, opció per defecte). Sense JavaScript, funciona com abans.
+
+  Des de la #973, «Bloc nou» només ofereix els blocs que ara sortirien a la web: el butlletí, el contacte, el vídeo i el fitxer demanen el seu interruptor encès. Els que només són fotos (Imatge, Galeria, Carrusel i Mapa) s'ofereixen sempre. El bloc **Secció** (1 a 3 columnes) existeix, però no es pot afegir des de l'editor (P-682); des de la #973, el servidor tampoc no l'accepta. El **Carrusel d'imatges** són de 2 a 24 fotos amb navegació pròpia, sense reproducció automàtica. El **Mapa** és una foto amb un enllaç `https:` a una pàgina de mapes: el mapa no s'incrusta. Les variants (fons, amplada, columnes…) són llistes tancades i el text admet un Markdown restringit, sense HTML. El selector de fotos mostra les miniatures (`/gestio/web/fotos/<ref>/`) i explica què demana una foto per sortir a la web. Al mateix editor també es desen el títol i la descripció per compartir: si són massa llargs, surt un avís. El títol i l'adreça de la pàgina són a «Títol i adreça» (E-46). Cada canvi desa l'esborrany validat; un camp obligatori buit només es rebutja en publicar. El desat automàtic del bloc triat avisa si una altra persona té la pàgina oberta i, si algú altre ha desat entremig, no trepitja el seu canvi: el servidor respon que l'esborrany ha canviat.
 - **Estats:** pàgina en qualsevol estat; l'esborrany és únic per pàgina, amb un número de revisió.
 - **Ajustos i interruptors:** `website.autosave_seconds` (20); `website.home_activities_count` (6) i `website.news_on_home` (3), que són el màxim que accepta el camp «Quantes».
 - **Avisos i correus:** —
@@ -150,7 +152,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** els mateixos comptes que E-09 (WP1a).
 - **On:** dins de l'editor (`/gestio/web/pagines/<id>/previa/`, amb tema clar o fosc). Només s'obre amb sessió i des del mateix origen: mai amb una adreça pública.
-- **Entra i surt:** surt l'esborrany pintat amb els blocs reals, amb fotos encara no publicades. El revisor només avisa, no bloqueja: fotos sense text alternatiu, ordre dels títols, enllaços interns trencats, seccions buides, blocs a mig fer, textos per compartir massa llargs, més d'un botó principal i, des de la #973, un bloc que no surt a la web perquè el seu interruptor és apagat. Un enllaç a una adreça antiga que redirigeix no compta com a trencat (#972).
+- **Entra i surt:** surt l'esborrany pintat amb els blocs reals, amb fotos encara no publicades. El revisor només avisa, no bloqueja: fotos sense text alternatiu, ordre dels títols, enllaços interns trencats, seccions buides, blocs a mig fer, textos per compartir massa llargs, més d'un botó principal i, des de la #973, un bloc que no surt a la web perquè el seu interruptor és apagat. Un enllaç a una adreça antiga que redirigeix no compta com a trencat (#972). Des de la #1138 (ENC-158), cada avís del revisor porta al bloc de què parla.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -206,7 +208,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** veure i comparar versions: WP1a. «Torna a aquesta versió»: WP1b. En tots dos casos, l'Administrador, el President i el Responsable de comunicació.
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`/gestio/web/pagines/<id>/versions/`); per tornar a una versió, `…/versions/<número>/`.
-- **Entra i surt:** es comparen dues versions, o una versió amb l'esborrany, bloc per bloc (igual, canviat, afegit o tret). «Tornar a una versió» publica una còpia d'aquella versió com a versió nova. No se n'esborra cap.
+- **Entra i surt:** es comparen dues versions, o una versió amb l'esborrany, bloc per bloc (igual, canviat, afegit o tret), amb el nom curt de cada bloc des de la #1138. «Tornar a una versió» publica una còpia d'aquella versió com a versió nova. No se n'esborra cap.
 - **Estats:** publicada → publicada (versió nova).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -262,7 +264,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** només l'Administrador (M3, `core.accounts.manage`, protegit).
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → «Qui l'edita» (`/gestio/web/pagines/<id>/editors/`).
-- **Entra i surt:** s'assigna o es retira una pàgina a un compte d'administrador que té WP1a o WP1b amb l'abast «només les seves pàgines». Cal una nota obligatòria, la casella de revisió del resum i un codi TOTP nou. Aquest compte només veurà i editarà les pàgines assignades.
+- **Entra i surt:** s'assigna o es retira una pàgina a un compte d'administrador que té WP1a o WP1b amb l'abast «només les seves pàgines». Cal una nota obligatòria, la casella de revisió del resum i un codi TOTP nou. Aquest compte només veurà i editarà les pàgines assignades. Retirar-la es confirma en una finestra (des de la #1156).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** — (no s'envia cap avís).
@@ -392,7 +394,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP2, veure i editar).
 - **On:** Web pública → Notícies (`/gestio/web/noticies/`, `…/nova/`, `…/<id>/`, `…/<id>/publica/`, `…/<id>/retira/`).
-- **Entra i surt:** s'entren el títol, l'adreça, la data, el text i una foto de la biblioteca. Per publicar, la foto ha de complir les mateixes condicions que a les pàgines. Per retirar cal un motiu.
+- **Entra i surt:** s'entren el títol, l'adreça, la data, el text i una foto de la biblioteca. Per publicar, la foto ha de complir les mateixes condicions que a les pàgines. Per retirar cal un motiu, en una finestra des de la #1143.
 - **Estats:** esborrany → publicada → retirada.
 - **Ajustos i interruptors:** `website.news_on_home` (3), per al bloc «Notícies recents».
 - **Avisos i correus:** —
