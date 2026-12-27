@@ -170,7 +170,7 @@ def test_secretary_adds_a_licence_from_the_member_file(page, live_server, transa
     expect(page.get_by_role("heading", name="Registra la llicència que algú ja té")).to_be_visible()
     expect(page.get_by_text("Anna Vila Inventada")).to_be_visible()
     expect(page.get_by_role("group", name="Persona")).to_have_count(0)  # cap selector ni cerca
-    expect(page.get_by_role("link", name="Afegeix-ne un de nou")).to_have_count(0)  # sense LC8
+    expect(page.get_by_text("Afegeix-ne un de nou")).to_have_count(0)  # sense LC8
     page.get_by_label("Tipus").select_option(label="Aficionat anual (inventat)")
     page.get_by_label("Número de la llicència").fill("CAT-12345")
     expires = timezone.localdate() + datetime.timedelta(60)
@@ -197,14 +197,23 @@ def test_secretary_adds_a_licence_from_the_member_file(page, live_server, transa
 def test_admin_adds_a_licence_from_the_file_and_can_add_a_type(
     page, live_server, transactional_db, review
 ):
-    """ENC-133, criteri 1: amb el permís dels tipus, «Afegeix-ne un de nou» porta al catàleg."""
+    """ENC-133, criteri 1: amb el permís dels tipus, «Afegeix-ne un de nou» en crea un sense
+    sortir del formulari (ENC-126)."""
     member = make_member(3001, last="Vila Inventada")
     admin = make_admin("administracio.prova", "administrator")
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:licences_declare')}?soci={member.pk}")
     review("llicencia-des-de-la-fitxa-tipus-nou")
-    page.get_by_role("link", name="Afegeix-ne un de nou").click()
-    expect(page.get_by_role("heading", name="Tipus i preus de llicència")).to_be_visible()
+    page.get_by_label("Número de la llicència").fill("CAT-12345")
+    page.get_by_label("Tipus").select_option(label="+ Afegeix-ne un de nou")
+    dialog = page.get_by_role("dialog", name="Tipus de llicència nou")
+    dialog.get_by_label("Nom").fill("Tècnic anual (inventat)")
+    review("llicencia-tipus-nou-finestra")
+    dialog.get_by_role("button", name="Afegeix-lo i tria'l").click()
+    expect(dialog).to_be_hidden()
+    chosen = page.get_by_label("Tipus", exact=True).locator("option:checked")
+    expect(chosen).to_have_text("Tècnic anual (inventat)")
+    expect(page.get_by_label("Número de la llicència")).to_have_value("CAT-12345")
 
 
 def test_admin_moves_the_card_records_to_licences(page, live_server, transactional_db, review):

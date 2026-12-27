@@ -20,6 +20,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core import business_settings, money
 from apps.core.models import Setting
 from apps.core.permissions import permission_required, request_permissions
+from apps.core.quick_add import DEPARTMENT, Catalogue, offer
 
 from .. import catalogue
 from ..forms import (
@@ -29,6 +30,7 @@ from ..forms import (
     LevelForm,
     OutingTypeForm,
     ProjectForm,
+    QuickOutingTypeForm,
     SubtypeForm,
 )
 from ..models import (
@@ -43,6 +45,36 @@ from ..models import (
 from ..permissions import CATALOGUE, ENVIRONMENT, FIRST_LICENCE_VIEW, can
 from ..services import REQUIREMENTS_MODE_KEY
 from . import see_other
+
+
+def _quick(title, model, form, create, key, **more) -> Catalogue:
+    """ENC-126: un element nou des d'un desplegable, amb AC6 i el servei d'aquesta pantalla."""
+    return Catalogue(
+        title=title,
+        model=model,
+        permission=CATALOGUE,
+        form=form,
+        create=lambda data, request: create(by=request.user, request=request, **data),
+        add_url=f"administration:{key}_quick_add",
+        list_url="administration:catalogue",
+        **more,
+    )
+
+
+OUTING_TYPE = _quick(
+    _("Tipus de sortida nou"), OutingType, QuickOutingTypeForm, catalogue.create_outing_type,
+    "outing_type",
+)  # fmt: skip
+SUBTYPE = _quick(
+    _("Subtipus de medi ambient nou"), EnvironmentalSubtype, SubtypeForm,
+    catalogue.create_subtype, "subtype",
+)  # fmt: skip
+PROJECT = _quick(
+    _("Projecte de medi ambient nou"), EnvironmentalProject, ProjectForm,
+    catalogue.create_project, "project",
+    usable=lambda project: project.status == EnvironmentalProject.Status.ACTIVE,
+)  # fmt: skip
+LEVEL = _quick(_("Nivell nou"), CertificationLevel, LevelForm, catalogue.create_level, "level")
 
 
 def _prices(row) -> dict:
@@ -189,6 +221,7 @@ def _post_classification(request, post, forms_) -> bool:
 @require_http_methods(["GET", "POST"])
 def entry_add_view(request):
     form = EntryForm(request.POST or None, general_choice=_general_mode(request)["choice"])
+    offer(request, form, department=DEPARTMENT, level=LEVEL, min_level=LEVEL)
     created = []
 
     def create(data):
@@ -210,6 +243,7 @@ def entry_detail_view(request, pk):
         entry=entry,
         general_choice=_general_mode(request)["choice"],
     )
+    offer(request, entry_form, department=DEPARTMENT, level=LEVEL, min_level=LEVEL)
     price_form = CataloguePriceForm(
         post if post and "nou_preu" in post else None, entry=entry, user=request.user
     )
