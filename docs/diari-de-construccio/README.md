@@ -1141,3 +1141,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-135 (servidor)](ENC-135-servidor.md) | Les homologacions que esperen la federació des de fa més de N dies: el filtre i el seu ajust, al servidor | 27/12/2026 08:32 | 37fbe0a1 | 4.065 unitàries (les dels fitxers tocats) | [A comprovar] |
 | [ENC-135](ENC-135.md) | Una homologació, pas a pas: la línia de passos, només el botó següent i el filtre de les que esperen massa | 27/12/2026 10:22 | bbb6bbd9 | 158 unitàries i 12 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-169 (retocs)](ENC-169b.md) | Els diàlegs, després de la revisió | 27/12/2026 11:16 | 4315f945 | 951 unitàries i 96 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-131](ENC-131.md) | La fitxa d'un pagament: què ha passat i quan, els altres intents i les accions que ja hi ha | 27/12/2026 16:30 | 69bc2848 | 917 unitàries i 35 de navegador (les dels fitxers tocats) | [A comprovar] |
