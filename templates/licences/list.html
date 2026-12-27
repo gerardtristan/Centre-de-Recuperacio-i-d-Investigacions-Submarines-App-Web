@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n vigencia fitxes %}
+{% load i18n vigencia fitxes llistats %}
 {# T-M06-09 i T-M06-10 (vistes v1): llistat de llicències amb filtres i venciments (LC4), tramitar, deixar vigent i exportar per a la federació (LC5; RN-M06-11, CA-M06-10). Sense wireframe propi (T-M06-01): segueix les pantalles de la tresoreria. El número, la categoria i el venciment només amb el camp C6 (CA-M06-33); mai la data de naixement ni el document. Els botons només surten amb LC5, però no són el control: el servidor ho torna a comprovar. ENC-027: «Registra un pagament a mà», només amb M14, a una llicència amb el càrrec pendent. #}
 {% block title %}{% translate "Llicències" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -23,26 +23,21 @@
       {% if unconfirmed_count %}<a class="boto boto-text" href="{% url 'administration:licences_unconfirmed' %}">{% blocktranslate count total=unconfirmed_count %}{{ total }} per confirmar{% plural %}{{ total }} per confirmar{% endblocktranslate %}</a>{% endif %}
     </form>
   {% endif %}
-  <form class="formulari barra-filtres" method="get" action="{% url 'administration:licences' %}" novalidate>
-    <fieldset class="filtres">
-      <legend>{% translate "Filtres" %}</legend>
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-    </fieldset>
-    <div class="accions">
-      <button class="boto" type="submit">{% translate "Filtra" %}</button>{# D19: el botó principal és el del fitxer per a la federació #}
-      <a class="boto boto-text" href="{% url 'administration:licences' %}">{% translate "Treu els filtres" %}</a>
-    </div>
-  </form>
-  <table class="taula">
-    <caption>{% blocktranslate count total=rows|length %}{{ total }} llicència, per cognoms{% plural %}{{ total }} llicències, per cognoms{% endblocktranslate %}</caption>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} llicència{% plural %}{{ total }} llicències{% endblocktranslate %}</p>
+
+  <div id="llistat" hx-history="false">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Llicències" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Titular" %}</th>
-        <th scope="col">{% translate "Tipus" %}</th>
+        {% translate "Titular" as holder_label %}{% translate "Tipus" as type_label %}{% translate "Caduca" as expiry_label %}
+        {% ordena "titular" holder_label %}
+        {% ordena "tipus" type_label %}
         <th scope="col">{% translate "Estat" %}</th>
         {% if details %}
           <th scope="col">{% translate "Categoria" %}</th>
-          <th scope="col">{% translate "Caduca" %}</th>
+          {% ordena "caduca" expiry_label %}
           <th scope="col">{% translate "Número federatiu" %}</th>
         {% endif %}
         {% if can_file or can_cancel or can_pay %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
@@ -89,4 +84,6 @@
       {% endfor %}
     </tbody>
   </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
 {% endblock %}

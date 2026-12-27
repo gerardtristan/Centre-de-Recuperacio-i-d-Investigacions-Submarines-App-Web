@@ -1,5 +1,6 @@
 """Les seccions plegades de la fitxa del soci (ENC-123, decisió 134): quotes, llicència, historial
-d'estats i tipus, correccions de la data d'alta i consentiments.
+d'estats i tipus, correccions de la data d'alta i consentiments i, amb la P-1275 (B), activitats i
+pagaments, que llegeixen els serveis del 02 i del 05b.
 
 Cada secció comprova aquí el seu permís, tant si la demana la fitxa com si és el fragment de
 «Carrega'n més»: sense permís no hi ha ni secció, ni línia de resum, ni fragment («no trobat»). La
@@ -109,6 +110,29 @@ def _fees(request, member, vis, perms, shown):
     }
 
 
+def _activities(request, member, vis, perms, shown):
+    """AC7 i AC8, amb l'abast de la llista de participants: ho decideix el servei del 02."""
+    from apps.activities.reports import enrolments_of  # el 02 importa el 01
+
+    found = enrolments_of(member.person, viewer=request.user, perms=perms)
+    if found is None:
+        return None
+    found = list(found)
+    return {"rows": found[:shown], "total": len(found)}
+
+
+def _payments(request, member, vis, perms, shown):
+    """B6, com el llistat de pagaments. «Quotes» diu què es deu; aquí, cada intent de pagament
+    (també el fallit) de qualsevol càrrec, amb l'enllaç a la seva fitxa (ENC-131)."""
+    from apps.payments.attempts import of_person  # el 05b importa el 01
+
+    found = of_person(member.person, viewer=request.user, perms=perms)
+    if found is None:
+        return None
+    rows = [{"attempt": a, "amount": charges.euros(a.amount_cents)} for a in found]
+    return {"rows": rows[:shown], "total": len(rows)}
+
+
 def _licences(request, member, vis, perms, shown):
     """P19 (T-M01-23). ENC-133: s'afegeix amb el formulari del 06 (LC3), que ho torna a comprovar.
     El resum diu la de caducitat confirmada més tardana (com `licence_record`, RN-M01-50)."""
@@ -190,7 +214,9 @@ def _consents(request, member, vis, perms, shown):
 # Clau (adreça i àncora) → títol, plantilla de les files i qui les busca, en l'ordre de la fitxa.
 SECTIONS = {
     "quotes": (_("Quotes"), "members/_member_fees.html", _fees),
+    "activitats": (_("Activitats"), "members/_member_activities.html", _activities),
     "llicencia": (_("Llicència"), "members/_licence_records.html", _licences),
+    "pagaments": (_("Pagaments"), "members/_member_payments.html", _payments),
     "historial": (_("Historial d'estats i tipus"), "members/_member_history.html", _history),
     "data-alta": (
         _("Correccions de la data d'alta"),

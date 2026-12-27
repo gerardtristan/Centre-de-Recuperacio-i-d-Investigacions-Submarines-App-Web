@@ -131,6 +131,8 @@ def test_the_list_filter_follows_the_trams(make_admin):  # noqa: F811
     secretary = make_admin(R.SECRETARY)
     business_settings.change(reminders.REMINDER_DAYS, [45, 15, 3], secretary, "Prova")
     response = admin_client(secretary).get(reverse("administration:licences"))
-    choices = [value for value, _label in response.context["form"].fields["venciment"].choices]
+    choices = [
+        value for value, _label in response.context["listing"].form.fields["venciment"].choices
+    ]
     assert choices == ["", "45", "15", "3"]
     assert "45 dies o menys" in response.content.decode()

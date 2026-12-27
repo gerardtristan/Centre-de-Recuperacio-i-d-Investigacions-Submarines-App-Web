@@ -126,6 +126,12 @@ MAP = {
         "templates/members/_licence_records.html",
         "templates/members/_join_date_history.html",
     ),
+    "test_fitxa_activitats_pagaments_enc123.py": (
+        "templates/members/_member_activities.html",
+        "templates/members/_member_payments.html",
+        "templates/members/_enrolment_status.html",
+        "templates/members/_licence_records.html",
+    ),
     "test_fitxa_carrega_mes_enc123.py": (
         "apps/members/views/admin_member_sections.py",
         "templates/members/_section_more.html",
@@ -305,6 +311,8 @@ MAP = {
         "apps/activities/leave_requests.py",  # ENC-076 (P-1136, AC31)
         "apps/activities/views/leave_requests.py",
         "templates/activities/leave_requests.html",
+        "templates/activities/leave_history.html",  # ENC-145
+        "templates/core/_pestanyes_historial.html",
     ),
     "test_llista_espera_enc005.py": (  # ENC-005 (RN-M02-09, RN-M02-12, AC5, AC16)
         "apps/activities/views/participant_manage.py",
@@ -1660,6 +1668,7 @@ SECONDS = {
     "test_llistats_enc120.py": 40,
     "test_llistats_enc121.py": 40,
     "test_fitxa_seccions_enc123.py": 20,
+    "test_fitxa_activitats_pagaments_enc123.py": 40,
     "test_fitxa_carrega_mes_enc123.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,

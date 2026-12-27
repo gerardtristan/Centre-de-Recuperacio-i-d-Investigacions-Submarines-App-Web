@@ -104,6 +104,7 @@ def test_the_club_answers_the_leave_requests_with_a_reason(
     page.get_by_label("Motiu de la resposta").fill("L'activitat ja ha començat (inventat).")
     page.get_by_role("button", name="No l'acceptis").click()
     expect(page.get_by_role("status")).to_contain_text("Baixa no acceptada")
+    page.get_by_role("link", name="Historial", exact=True).click()  # ENC-145
     expect(page.get_by_role("cell", name="No acceptada")).to_be_visible()
     review("sollicituds-de-baixa-tancades")
     assert row.leave_requests.get().status == "refused"
