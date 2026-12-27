@@ -201,6 +201,19 @@ opcions:
       de Cluber ja arriben amb la importació. B i C canvien una regla del pla (RN-M06-14).
     data: 2026-12-27
 
+  P-1274:
+    opcions:
+      A: "Ningú no resol una devolució d'un càrrec seu: la fa, la descarta o anul·la el càrrec un altre compte amb el permís."
+      B: "Es permet, amb un motiu i un avís a la junta."
+      C: "Com abans: qui té el permís també es pot tornar els seus propis diners."
+    recomanada: A
+    perque: >-
+      Són diners que surten del club, i ja és la regla dels pagaments a mà. Si només hi ha una persona
+      amb el permís, la seva devolució l'ha de fer un altre compte: l'administrador també el té, de sortida.
+      La comprovació mira la persona deutora del càrrec: no detecta el representant d'un menor ni qui ha
+      pagat el càrrec d'un altre, perquè el model no els enllaça.
+    data: 2026-12-27
+
   P-1293:
     opcions:
       A: "Només a les pantalles que enumera l'encàrrec: mandats, pagaments, quotes, llicències, sol·licituds de baixa i «Persones sense fitxa de soci»."

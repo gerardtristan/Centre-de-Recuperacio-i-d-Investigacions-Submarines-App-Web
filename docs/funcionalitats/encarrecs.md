@@ -136,7 +136,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-124](../plans/millores-2026-12/lot-a.md#enc-124) | DISSENY | Millora | «Altes pendents» a tota l'amplada | — | fet a la #1146 |
 | [ENC-125](../plans/millores-2026-12/lot-a.md#enc-125) | PILOT | Millora | Duplicar des del llistat d'activitats | — | fet a la #1150 |
 | [ENC-126](../plans/millores-2026-12/lot-a.md#enc-126) | PILOT | Millora | «Afegeix-ne un de nou» als desplegables de catàleg | — | — |
-| [ENC-127](../plans/millores-2026-12/lot-b.md#enc-127) | PILOT | Millora | Treure els avisos llegits | — | — |
+| [ENC-127](../plans/millores-2026-12/lot-b.md#enc-127) | PILOT | Millora | Treure els avisos llegits | — | fet a la #1147 |
 | [ENC-128](../plans/millores-2026-12/lot-b.md#enc-128) | PILOT | Millora | Xifres exactes al dashboard | — | fet a la #1142 |
 | [ENC-129](../plans/millores-2026-12/lot-b.md#enc-129) | PILOT | Millora | Cada xifra porta al seu llistat, ja filtrat | l'ENC-120 i l'ENC-121 | — |
 | [ENC-130](../plans/millores-2026-12/lot-g.md#enc-130) | PILOT | Millora | L'administrador té, de sortida, tots els permisos editables | — | fet a la #1139 |
@@ -144,7 +144,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-132](../plans/millores-2026-12/lot-g.md#enc-132) | PILOT i DISSENY | Millora | Mandats enllaçats, conciliació entenedora i «Mode consulta» | — | — |
 | [ENC-133](../plans/millores-2026-12/lot-d.md#enc-133) | PILOT | Millora | Afegir una llicència amb el tipus d'una llista | — | fet a la #1137 |
 | [ENC-134](../plans/millores-2026-12/lot-d.md#enc-134) | PILOT i DISSENY | Millora | Documents d'una llicència | — (marcar el DNI, la P-1272) | — |
-| [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | — |
+| [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | servidor: fet a la #1148 |
 | [ENC-136](../plans/millores-2026-12/lot-c.md#enc-136) | PILOT | Millora | Aprovar o rebutjar des de la fitxa de l'alta | — | fet a la #1135 |
 | [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | part a la #PR |
 | [ENC-138](../plans/millores-2026-12/lot-c.md#enc-138) | PILOT i DISSENY | Millora | Llistat i fitxa d'usuari | l'ENC-120 | — |

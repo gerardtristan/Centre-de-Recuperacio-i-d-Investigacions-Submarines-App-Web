@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M05b-16b i 16c; P0-6b (auditoria F5): revisar un intent «a revisar» (097, P-82 opció C). Seguretat i privacitat, al servidor: B6 amb edició (sense, «no trobat»); només un intent «a revisar»; decisió i nota obligatòries; POST amb CSRF. «Marca com a pagat» registra el pagament i demana M14: sense, el botó no surt («Això ho fa el tresorer») i el servidor rebutja «pagat» igualment. Mai dos pagaments. «Marca com a fallit» no mou diners. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{# T-M05b-16b i 16c; P0-6b (auditoria F5): revisar un intent «a revisar» (097, P-82 opció C). Seguretat i privacitat, al servidor: B6 amb edició (sense, «no trobat»); només un intent «a revisar»; decisió i nota obligatòries; POST amb CSRF. «Marca com a pagat» registra el pagament i demana M14: sense, el botó no surt (la pantalla diu quin permís hi falta) i el servidor rebutja «pagat» igualment. Mai dos pagaments. «Marca com a fallit» no mou diners. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Revisa un pagament" %} · C.R.I.S.{% endblock %}
 {% block content %}
   {# T-DX-69 (§5.3): a l'escriptori, les dades i el formulari a 40rem i, al costat, el resum d'errors (Errata). #}
@@ -57,7 +57,7 @@
       <div class="deposito-accions" id="{{ form.outcome.id_for_label }}" tabindex="-1">
         {% if other_amount %}{# el servei tampoc no el deixa donar per pagat #}
         {% elif can_pay %}<button class="boto boto-principal" type="submit" name="outcome" value="paid">{% translate "Marca com a pagat" %}</button>
-        {% else %}<p class="text-2">{% translate "Això ho fa el tresorer: marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà." %}</p>{% endif %}
+        {% else %}<p class="text-2">{% translate "Marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà, que el teu compte no té." %}</p>{% endif %}
         <button class="boto" type="submit" name="outcome" value="failed">{% translate "Marca com a fallit" %}</button>
         <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
       </div>

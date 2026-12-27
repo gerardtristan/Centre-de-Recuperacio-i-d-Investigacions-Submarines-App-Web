@@ -26,6 +26,8 @@ urlpatterns = [
     path("avisos/", notices.notices_view, name="notices"),
     path("avisos/<int:pk>/llegit/", notices.notice_read_view, name="notice_read"),
     path("avisos/llegits/", notices.notices_read_all_view, name="notices_read_all"),
+    path("avisos/<int:pk>/treu/", notices.notice_remove_view, name="notice_remove"),
+    path("avisos/treu-llegits/", notices.notices_remove_all_view, name="notices_remove_all"),
 ]
 
 # Emmagatzematge local que imita Scaleway: només fora de producció (decisió 010).

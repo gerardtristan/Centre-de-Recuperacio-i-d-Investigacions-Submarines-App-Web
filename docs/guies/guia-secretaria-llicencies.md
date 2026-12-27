@@ -12,7 +12,7 @@
 | Veure el llistat | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
 | Registrar la llicència que algú ja té | Secretaria, Responsable de cursos i sortides, Tresorer, Administrador i President |
 | Tramitar, confirmar i cancel·lar | Secretaria, Administrador i President |
-| Registrar un pagament a mà i fer una devolució | Tresorer |
+| Registrar un pagament a mà i fer una devolució | Tresorer i Administrador |
 | Canviar els preus | Tresorer, Administrador i President |
 | Passar els registres de la fitxa a llicències | Administrador |
 
