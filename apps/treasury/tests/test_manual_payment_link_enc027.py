@@ -91,7 +91,8 @@ def test_the_treasurer_gets_the_link_and_the_payment_settles_the_row(case, make_
 
 def test_without_m14_the_list_has_no_link_and_the_route_is_not_found(case, make_admin):
     row, url, _settled = case
-    administrator = make_admin(R.ADMINISTRATOR)  # veu les dues llistes, però no té M14
+    # Veu les dues llistes, però no té M14 (tret a l'editor).
+    administrator = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
     assert shows(administrator, url, LABEL) is False
     assert client_for(administrator).get(link_of(row)).status_code == 404
 

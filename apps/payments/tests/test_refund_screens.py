@@ -97,7 +97,7 @@ def licence_proposal(make_licence, make_person, transit, make_admin):
 @pytest.mark.parametrize("role", MANAGEMENT_ROLES)
 def test_1_only_b5_opens_the_list_and_the_refund(make_admin, card, role):
     client = client_for(make_admin(role))
-    expected = 200 if role == R.TREASURER else 404
+    expected = 200 if role in (R.TREASURER, R.ADMINISTRATOR) else 404  # RN-RP-23
     assert client.get(LIST).status_code == expected
     assert client.get(refund_url(card)).status_code == expected
 
@@ -106,7 +106,8 @@ def test_1_the_button_on_the_payments_list_is_only_for_b5(make_admin, enrolment_
     # L'inscripció pagada té un intent pagat; la proposta no canvia el càrrec (continua «pagat»).
     url = reverse("administration:payments_list")
     treasurer_page = main_of(client_for(make_admin(R.TREASURER)).get(url).content.decode())
-    admin_page = main_of(client_for(make_admin(R.ADMINISTRATOR)).get(url).content.decode())
+    admin = make_admin(R.ADMINISTRATOR, without=["payments.refund"])
+    admin_page = main_of(client_for(admin).get(url).content.decode())
     assert "Torna els diners" in treasurer_page
     assert "Torna els diners" not in admin_page  # B6 sense B5
 
@@ -258,7 +259,8 @@ def test_the_waiting_count_is_the_rows_of_the_list(
     post_refund(client, card, "20,00")  # una devolució pendent
     monkeypatch.undo()
     assert refund_views.waiting_count(treasurer) == rows_listed(client) == 3
-    assert refund_views.waiting_count(make_admin(R.ADMINISTRATOR)) == 0  # B6 sense B5
+    admin = make_admin(R.ADMINISTRATOR, without=["payments.refund"])
+    assert refund_views.waiting_count(admin) == 0  # B6 sense B5
     # Resoltes: ja no compten.
     for kind, obj in (
         ("inscripcio", RefundProposal.objects.get()),

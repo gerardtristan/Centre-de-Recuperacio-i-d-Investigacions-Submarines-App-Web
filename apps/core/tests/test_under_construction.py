@@ -50,15 +50,15 @@ def test_with_the_setting_off_only_admins_with_the_permission_see_it(make_admin)
         call("get", AnonymousUser())
     secretary = make_admin(R.SECRETARY)
     with pytest.raises(Http404):
-        call("get", secretary)  # cap rol no comença amb el permís (P-90)
+        call("get", secretary)  # d'inici, només l'administrador té el permís (P-90, RN-RP-23)
     RolePermission.objects.create(
         role=Role.objects.get(code=R.SECRETARY), permission_code=PERMISSION, scope="all"
     )
     assert call("get", secretary).status_code == 200
 
 
-def test_the_permission_starts_without_any_role():
-    assert CATALOG[PERMISSION].initial == {}
+def test_the_permission_starts_only_with_the_administrator():
+    assert CATALOG[PERMISSION].initial == {R.ADMINISTRATOR: "all"}  # RN-RP-23 (decisió 134)
 
 
 def test_the_label_is_translatable_text_with_an_id():

@@ -193,8 +193,9 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
 @pytest.mark.parametrize(
     ("key", "value"), [(remittances.PRENOTIFICATION_DAYS, 20), (returns.MAX_ATTEMPTS, 3)]
 )
-def test_vc_16_only_the_treasurer_edits(make_admin, admin, key, value):  # noqa: F811
-    for other in (admin, make_admin(R.SECRETARY)):
+def test_vc_16_only_the_treasurer_edits(make_admin, key, value):  # noqa: F811
+    """I l'administrador, que té «Sí» a tot l'apartat (RN-RP-23)."""
+    for other in (make_admin(R.BOARD), make_admin(R.SECRETARY)):
         with pytest.raises(Http404):
             business_settings.change(key, value, other)
     business_settings.change(key, value, make_admin(R.TREASURER))

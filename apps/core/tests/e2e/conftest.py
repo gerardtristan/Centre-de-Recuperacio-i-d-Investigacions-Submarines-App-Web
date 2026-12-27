@@ -26,7 +26,7 @@ from apps.accounts.models import Account, TotpDevice
 from apps.accounts.sessions import AUTOMATIC_HEADER
 from apps.core import consents
 from apps.core.crypto import encrypt
-from apps.core.models import AccountRole, Person, Role, Setting
+from apps.core.models import AccountRole, Person, Role, RolePermission, Setting
 from apps.members.demo_data import _Builder
 from apps.members.models import MembershipNumberCounter
 from conftest import PASSWORD, committed_snapshot, delete_committed_rows
@@ -68,6 +68,9 @@ def transactional_db(_async_unsafe_only_in_e2e, django_db_setup, django_db_block
         # exemple, encenen els terminis) i, sense això, una prova unitària posterior amb
         # `--reuse-db` els trobaria canviats (T-F1-01).
         initial = dict(Setting.objects.values_list("pk", "initial_value"))
+        # I amb la matriu de permisos: una e2e que treu o estreny una cel·la (`make_admin(...,
+        # without=...)`) no la deixa canviada per a la prova següent (RN-RP-23).
+        matrix = set(RolePermission.objects.values_list("role_id", "permission_code", "scope"))
         yield
         delete_committed_rows(tables, start)
         if counter is not None:
@@ -75,6 +78,11 @@ def transactional_db(_async_unsafe_only_in_e2e, django_db_setup, django_db_block
         for pk, value in Setting.objects.filter(pk__in=initial).values_list("pk", "initial_value"):
             if value != initial[pk]:
                 Setting.objects.filter(pk=pk).update(initial_value=initial[pk])
+        now = set(RolePermission.objects.values_list("role_id", "permission_code", "scope"))
+        for role_id, code, scope in matrix - now:
+            RolePermission.objects.update_or_create(
+                role_id=role_id, permission_code=code, defaults={"scope": scope}
+            )
 
 
 STATIC_RESOURCE_TYPES = frozenset({"script", "stylesheet", "image", "font"})
@@ -279,7 +287,9 @@ def review(page, request, capture):
     return shoot
 
 
-def make_admin(username, *roles):
+def make_admin(username, *roles, without=()):
+    """`without`: permisos trets a aquests rols a l'editor (l'administrador neix amb tots els
+    editables, RN-RP-23)."""
     person = Person.objects.create(
         first_name=username.split(".")[0].title(), last_name="Prova", origin="in_person"
     )
@@ -291,6 +301,7 @@ def make_admin(username, *roles):
     )
     for code in roles:
         AccountRole.objects.create(admin_account=account, role=Role.objects.get(code=code))
+    RolePermission.objects.filter(role__code__in=roles, permission_code__in=without).delete()
     return account
 
 

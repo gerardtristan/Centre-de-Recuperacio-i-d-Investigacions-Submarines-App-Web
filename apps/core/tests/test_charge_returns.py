@@ -104,7 +104,8 @@ class TestMarkReturned:
 
     def test_only_the_treasurer(self, admin, treasurer, make_admin, person):
         charge, _payment = paid_fee(person, admin)
-        for who in (admin, make_admin(R.SECRETARY), SYSTEM):
+        # L'administrador també té B4 des de la decisió 134 (RN-RP-23).
+        for who in (make_admin(R.BOARD), make_admin(R.SECRETARY), SYSTEM):
             with pytest.raises(Http404):
                 charges.mark_returned(charge, AM04, by=who)
         charge.refresh_from_db()
@@ -192,7 +193,7 @@ class TestReopenReturned:
 
     def test_nobody_else(self, admin, treasurer, make_admin, person):
         charge, _payment = returned_fee(person, admin, treasurer)
-        for who in (admin, make_admin(R.SECRETARY), audit.ANONYMOUS):
+        for who in (make_admin(R.BOARD), make_admin(R.SECRETARY), audit.ANONYMOUS):
             with pytest.raises(Http404):
                 charges.reopen_returned(charge, "Prova", by=who)
         charge.refresh_from_db()

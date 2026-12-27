@@ -11,6 +11,10 @@
 - Registre d'activitat: una entrada per camp, amb el valor anterior.
 - Res s'esborra (RN-M01-36). Els registres nous tenen l'origen `manual`; corregir-ne un de Cluber
   no en canvia l'origen ni el lot.
+- ENC-133 (decisió 134; 052): cap pantalla ja no crida `add_record`. Una llicència s'afegeix amb
+  el formulari del 06 (`can_add` i `file_member`: LC3 i P4), i la fitxa n'ensenya la còpia.
+  `add_record` queda per a les dades inventades de la demo. Corregir es queda per als registres
+  que encara no són al 06.
 
 Fora d'aquesta tasca: els serveis de lectura `licence_record` i `licence_records` (T-M01-30), el
 text «caducitat desconeguda» de la fitxa i la marca `expiry_unknown` (RN-M01-50, T-M01-34), el
@@ -35,10 +39,16 @@ from apps.core.models import Person
 from apps.core.permissions import effective_permissions, has_perm
 
 from . import roster
-from .models import LicenceRecord
-from .services import _check_account_active, ensure_not_own_member
+from .models import LicenceRecord, Member
+from .services import (
+    OwnMemberChange,
+    _check_account_active,
+    _selectable_people,
+    ensure_not_own_member,
+)
 
 MANAGE = "members.licence_record.manage"  # P19
+DECLARE = "licences.declare_existing"  # LC3: el codi, sense importar el 06 (052)
 ADDED = "members.licence_record.added"
 CORRECTED = "members.licence_record.corrected"
 OWN_MEMBER = _("És el teu soci: no pots canviar-ne la llicència des de l'administració.")
@@ -55,6 +65,30 @@ def can_view(user, perms=None) -> bool:
 def can_manage(user, perms=None) -> bool:
     perms = effective_permissions(user) if perms is None else perms
     return has_perm(user, MANAGE, write=True, permissions=perms) and roster.LIST in perms
+
+
+def can_add(user, perms=None) -> bool:
+    """ENC-133 (decisió 134): una llicència s'afegeix amb el formulari del 06 («Ja en té una»,
+    LC3), des d'una fitxa que el compte pot veure (P4). Ja no cal P19 sencer."""
+    perms = effective_permissions(user) if perms is None else perms
+    return has_perm(user, DECLARE, write=True, permissions=perms) and roster.LIST in perms
+
+
+def file_member(pk, *, by, request=None) -> Member:
+    """El soci de la fitxa des d'on s'afegeix una llicència amb el formulari del 06 (ENC-133). El
+    número ve de l'adreça i es torna a comprovar tot aquí: sense LC3 o sense P4, si el soci no
+    existeix o si la persona és anonimitzada, «no trobat»; amb el propi soci, també, i l'intent
+    queda registrat (S-M01-22)."""
+    if not can_add(by):
+        raise Http404
+    try:
+        member = Member.objects.select_related("person").get(
+            pk=int(pk), person__in=_selectable_people()
+        )
+        ensure_not_own_member(member, by, request=request, message=OWN_MEMBER)
+    except (Member.DoesNotExist, OwnMemberChange, TypeError, ValueError) as error:
+        raise Http404 from error
+    return member
 
 
 def authorize(member, by, *, request=None) -> None:

@@ -204,7 +204,7 @@ class TestPermissions:
     def test_roles_without_p10_get_not_found(self, make_admin, role):  # noqa: F811
         assert admin_client(make_admin(role)).get(reverse(PAGE)).status_code == 404
 
-    @pytest.mark.parametrize("role", ["secretary", "administrator", "president", "board"])
+    @pytest.mark.parametrize("role", ["secretary", "president", "board"])  # Admin., RN-RP-23
     def test_roles_without_p9_cannot_mark_even_by_direct_post(self, make_admin, role):  # noqa: F811
         active, unpaid = a_member(), a_member(S.UNPAID, first="Pere")
         client = admin_client(make_admin(role))
