@@ -1,8 +1,6 @@
 /* «Afegeix-ne un de nou» als desplegables de catàleg (ENC-126; apps/core/quick_add.py).
-   L'enllaç de sota del desplegable passa a ser-ne l'última opció. Triar-la no canvia el valor: obre
-   la finestra comuna (dialeg.js) i, en desar, l'element nou queda triat i la resta del formulari no
-   es toca. En tancar, dialeg.js torna el focus a l'enllaç, i l'enllaç el passa al desplegable.
-   Sense JavaScript, l'enllaç porta al catàleg. Fitxer propi, cap codi en línia (066). */
+   L'enllaç de sota del desplegable passa a ser-ne l'última opció, que obre la finestra comuna. En
+   tancar, dialeg.js torna el focus a l'enllaç, i l'enllaç el passa al desplegable. */
 (function () {
   'use strict';
   if (window.crisAfegeix) return;  // cada desplegable de la pàgina demana aquest fitxer

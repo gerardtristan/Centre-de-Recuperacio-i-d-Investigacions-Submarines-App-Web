@@ -1,12 +1,8 @@
 """«Afegeix-ne un de nou» als desplegables de catàleg (ENC-126, decisió 134).
 
 Cada catàleg es descriu una vegada (`Catalogue`), al costat del seu formulari, amb **el servei i el
-permís que ja té**; `offer` posa l'opció als desplegables que l'ofereixen. L'opció només surt amb el
-permís d'editar el catàleg, i la petició que desa el torna a comprovar (la vista i, després, el
-servei, que també deixa el registre). Cap preu: són diners i van a la seva pantalla (RN-AJ-04).
-
-Un nom que ja hi és (sense mirar majúscules, accents ni espais) no se'n crea cap altre: s'avisa i,
-si es pot triar, s'ofereix el que hi ha. Sense JavaScript, l'opció és un enllaç al catàleg."""
+permís que ja té**; `offer` posa l'opció als desplegables. La petició que desa torna a comprovar el
+permís. Cap preu: són diners i van a la seva pantalla (RN-AJ-04)."""
 
 import json
 import unicodedata
