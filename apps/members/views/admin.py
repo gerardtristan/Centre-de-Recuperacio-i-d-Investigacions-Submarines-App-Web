@@ -832,6 +832,7 @@ def join_request_detail_view(request, pk):
     if join_request.status != MemberRequest.Status.PENDING:
         numbers = has_perm(request.user, roster.LIST, permissions=perms)
         context["member"] = _join_member(join_request, numbers)
+        context["existing_person"] = admissions.needs_identity_check(join_request)
         return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
