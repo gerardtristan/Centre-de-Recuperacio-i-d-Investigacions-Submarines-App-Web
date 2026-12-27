@@ -55,6 +55,7 @@ def visible(response):
     [
         ("estat del soci", [STATUS]),  # el nom que es llegeix, no la clau
         ("ESTÀT soci", [STATUS]),
+        ("d’ajut", [GRANT]),  # l'apòstrof dels mòbils
         ("status_changed", []),
         ("Pau.p20", [TYPE]),
         ("tipus pau.p20", [TYPE]),  # cada paraula, a l'acció o al compte

@@ -69,8 +69,10 @@ class ListingForm(forms.Form):
 
 
 def fold(text) -> str:
-    """El text sense accents, majúscules ni espais de més, per comparar-lo fora de la consulta."""
-    decomposed = unicodedata.normalize("NFKD", " ".join(str(text).split()))
+    """El text sense accents, majúscules ni espais de més, per comparar-lo fora de la consulta. Com
+    `unaccent`, l'apòstrof tipogràfic (el dels mòbils) és el recte."""
+    straight = str(text).replace("’", "'").replace("‘", "'")
+    decomposed = unicodedata.normalize("NFKD", " ".join(straight.split()))
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
