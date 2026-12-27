@@ -186,6 +186,7 @@
   function show(html, ok, own, invalid) {
     var answer = new DOMParser().parseFromString(html, "text/html").querySelector("[data-editor-resposta]");
     if (!answer) throw new Error(); // la sessió ha caducat, un error del servidor o la pàgina no hi és
+    hold(false); // abans de mirar on és el focus i de tornar-lo a posar
     var active = document.activeElement.closest("[data-tros] :is(a, button, input, textarea, select)");
     var caret = active && active.selectionStart;
     // La pestanya oberta del panell es conserva si el bloc triat és el mateix.
@@ -194,6 +195,15 @@
     var again = active && '[data-tros="' + active.closest("[data-tros]").getAttribute("data-tros") + '"] ' +
       (active.id ? '[id="' + active.id + '"]' : active.value ? '[value="' + active.value + '"]' :
         '[href="' + active.getAttribute("href") + '"]') + ":not(:disabled)";
+    // Si s'escrivia en un camp i el panell passa a ser el d'un altre bloc (una tria que esperava la
+    // connexió), el cursor va a la llista: el que s'escriu no ha d'anar a parar a l'altre bloc.
+    var current = document.querySelector("[data-editor-blocs] [aria-current]");
+    var next = answer.getAttribute("data-triat");
+    var parts = answer.querySelector("template[data-previa]");
+    var part = parts && parts.content.querySelector('[data-num="' + next + '"]');
+    var from = part && part.getAttribute("data-de") || next; // el lloc que tenia abans
+    var other = active && active.closest('[data-tros="panell"]') &&
+      !(current && current.getAttribute("data-index") === from);
     // «Desa el bloc» puja la revisió d'un en un. Si ha pujat més, algú altre ha desat mentrestant:
     // el que esperava no surt sense que es vegi què ha canviat.
     var alone = !own || answer.getAttribute("data-revision") - document.querySelector("[name=revision]").value === 1;
@@ -236,7 +246,7 @@
     // El focus: amb errors al formulari, al resum (com errata.js en carregar una pàgina); si no,
     // on era (el botó, l'enllaç o el camp, amb el cursor al mateix lloc) o al bloc triat.
     var errata = !ok && !typed && document.querySelector('[data-tros="panell"] [data-errata]');
-    var target = errata || (active && (document.querySelector(again) ||
+    var target = errata || (active && (!other && document.querySelector(again) ||
       document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a")));
     if (target) target.focus({ preventScroll: !errata });
     if (target && target !== active && target.setSelectionRange && typeof caret === "number") {
@@ -265,9 +275,22 @@
     unsent.hidden = !later;
     later = null;
   }
+  // Mentre dura, el panell no agafa res del que s'hi escrigui: es tornarà a pintar i es perdria. Si
+  // s'hi estava escrivint (l'acció esperava la connexió), el cursor torna on era. «Desa el bloc» no
+  // ho necessita: `show` conserva el que s'escriu mentre és en camí.
+  var held = null;
+  function hold(on) {
+    var panel = document.querySelector('[data-tros="panell"]');
+    if (on) held = panel.contains(document.activeElement) ? document.activeElement : null;
+    panel.inert = on;
+    if (on) return;
+    if (held && document.activeElement === document.body) held.focus({ preventScroll: true });
+    held = null;
+  }
   function act(job, own) {
     if (busy) return;
     busy = true;
+    if (!own) hold(true);
     if (inline && !own) inline.stop(); // el panell es tornarà a pintar: el que s'hi escrigués es perdria
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
     unsent.hidden = true;
@@ -286,7 +309,8 @@
           // Inesperat (la sessió ha caducat, un error del servidor): el que digui el servidor.
           // Amb «Desa el bloc» no: el text es queda a la pantalla, amb l'error, i s'hi tornarà.
           drop();
-          if (!own) { location.reload(); return; }
+          // Fins que arriba la pàgina nova, res no es torna a obrir: el que s'hi escrigués es perdria.
+          if (!own) { location.reload(); return new Promise(function () {}); }
           dirty = true;
           refused = false; // un error del servidor no és cap rebuig: el desat automàtic hi torna
           if (status) status.textContent = status.getAttribute("data-error");
@@ -298,6 +322,7 @@
       })
       .then(function () {
         var go = later;
+        hold(false);
         if (waiting) return;
         busy = false;
         later = null;
