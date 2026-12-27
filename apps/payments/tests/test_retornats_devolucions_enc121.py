@@ -15,6 +15,7 @@ from apps.core.models import Charge, Person, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences.models import LicenceRefundProposal
 from apps.licences.tests.conftest import annual, make_licence  # noqa: F401 (fixtures)
+from apps.members.models import Member
 from apps.payments import returns
 from apps.payments.models import DirectDebitItem, RefundRequest
 from apps.payments.tests.test_processing import transit  # noqa: F401 (fixture)
@@ -71,8 +72,9 @@ def test_1_returns_by_receipt_reason_member_and_amount(client, returned):
     first = DirectDebitItem.objects.select_related("mandate__member__person").get(pk=returned[0])
     member = first.mandate.member
     Person.objects.filter(pk=member.person_id).update(last_name="Güell Inventat")
+    Member.objects.filter(pk=member.pk).update(member_number=9753)  # cap rebut no el porta a dins
     cents = f"{first.amount_cents // 100},{first.amount_cents % 100:02d}"
-    for wanted in (first.end_to_end_id.lower(), "am04", f"{member.member_number:04d}", "guell"):
+    for wanted in (first.end_to_end_id.lower(), "am04", "9753", "guell"):
         assert listed(client.post(RETURNS, {"ordre": "", "q": wanted})) == [first.pk], wanted
     assert first.pk in listed(client.post(RETURNS, {"ordre": "", "q": cents}))
     without("members.list")  # sense P4, el nom no troba res; el número, sí
