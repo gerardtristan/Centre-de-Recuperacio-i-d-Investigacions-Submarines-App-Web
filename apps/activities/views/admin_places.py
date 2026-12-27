@@ -18,8 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.core import audit
-from apps.core.charges import euros
+from apps.core import audit, money
 from apps.core.permissions import permission_required
 
 from .. import catalogue
@@ -56,8 +55,8 @@ def _price(price) -> dict | None:
     if price is None:
         return None
     return {
-        "member": euros(price.price_member_cents),
-        "non_member": euros(price.price_non_member_cents),
+        "member": money.price(price.price_member_cents),
+        "non_member": money.price(price.price_non_member_cents),
         "valid_from": price.valid_from,
     }
 

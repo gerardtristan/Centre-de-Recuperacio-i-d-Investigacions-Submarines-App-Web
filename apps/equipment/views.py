@@ -27,7 +27,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.activities.forms import PlacePriceForm
 from apps.activities.models import Activity
 from apps.core import audit
-from apps.core.charges import euros
+from apps.core.money import euros, plain_euros
 from apps.core.permissions import has_perm, request_permissions
 from apps.members.roster import to_csv
 
@@ -122,7 +122,7 @@ def activity_cost_view(request, activity_id):
         return _csv(
             f"cost-material-activitat-{activity.pk}.csv",
             [_("Inscripció"), _("Cost de material (€)")],
-            [[pk, euros(cents)] for pk, cents in rows],
+            [[pk, plain_euros(cents)] for pk, cents in rows],
         )
     context = {
         "activity": activity,

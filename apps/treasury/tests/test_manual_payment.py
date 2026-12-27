@@ -355,7 +355,7 @@ class TestScreen:
     def test_two_steps_amount_and_member_then_back_to_the_member(self, fee, treasurer, cash):
         client, url = admin_client(treasurer), reverse(URL, args=[fee.charge_id])
         page = client.get(url).content.decode()
-        assert "90,00 €" in page and "Soci 1954" in page
+        assert "90,00\xa0€" in page and "Soci 1954" in page
         first, token = review(client, url, cash)
         assert "Confirma el pagament" in first.content.decode() and token
         assert not Payment.objects.exists()

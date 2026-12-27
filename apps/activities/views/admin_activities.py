@@ -22,6 +22,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.core import money
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, permission_required
 from apps.members import services as people
@@ -177,7 +178,7 @@ def _standard(activity):
         activity.price_non_member_cents,
     ):
         return None
-    return {"member": euros(member), "non_member": euros(non_member)}
+    return {"member": money.price(member), "non_member": money.price(non_member)}
 
 
 def _material_cost(request, activity, form=None):
@@ -409,8 +410,8 @@ def _detail(
         session_rows.append(row)
     context = {
         "activity": activity,
-        "price_member": euros(activity.price_member_cents),
-        "price_non_member": euros(activity.price_non_member_cents),
+        "price_member": money.price(activity.price_member_cents),
+        "price_non_member": money.price(activity.price_non_member_cents),
         "standard": _standard(activity),
         "session_rows": session_rows,
         "needs_instructor": bool(without_instructor),

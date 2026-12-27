@@ -14,7 +14,8 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.activities.forms import EuroField, date_field
+from apps.activities.forms import date_field
+from apps.core.money import EuroField
 from apps.core.permissions import require_perm
 
 from . import centres

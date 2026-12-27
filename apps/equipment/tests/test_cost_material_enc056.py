@@ -147,7 +147,7 @@ def test_the_page_says_it_and_recalculates_with_the_old_value_in_the_log(
     client, charges = login_as(manager, AREA_ADMIN), Charge.objects.count()
     page = shown(client, changed)
     assert NOTICE in page and BUTTON in page
-    assert "El cost previst és 4,50 € i ara seria 7,00 €." in page
+    assert "El cost previst és 4,50\xa0€ i ara seria 7,00\xa0€." in page
     assert client.post(detail(changed), {"recalcula": "700"}).status_code == 303
     after = fresh(changed)
     assert (after.material_cost_cents, after.standard_material_cost_cents) == (700, 700)

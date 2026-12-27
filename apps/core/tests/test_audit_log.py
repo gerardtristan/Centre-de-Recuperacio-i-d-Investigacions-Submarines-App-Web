@@ -327,11 +327,11 @@ def test_the_field_is_shown_with_its_name(people, target, field, expected):
     ("target", "field", "stored", "expected"),
     [
         # Els ajustos, com a la seva pantalla.
-        ("core.setting", "members.instalments.total_cents", 9600, "96,00 €"),
+        ("core.setting", "members.instalments.total_cents", 9600, "96,00\xa0€"),
         ("core.setting", "members.fee_reminder_offsets", [-15, 0, 30], "-15, 0, 30"),
         ("core.setting", "members.instalments.total_cents", "antic", "antic"),
         # Els imports d'un registre, també en euros.
-        ("core.charge", "amount_cents", 123456, "1234,56 €"),
+        ("core.charge", "amount_cents", 123456, "1.234,56\xa0€"),
         ("core.charge", "amount_cents", True, "Sí"),
         # Llistes i dades juntes (l'ordre és el que desa PostgreSQL).
         ("activities.session", "instructors", [3, 5], "3, 5"),
@@ -346,7 +346,7 @@ def test_the_field_is_shown_with_its_name(people, target, field, expected):
             "licences.licence",
             "",
             {"price_cents": 4500, "list_entry": None, "camp_antic": [1, 2]},
-            "camp_antic: 1, 2; Entrada de la llista de tramitació: —; Preu: 45,00 €",
+            "camp_antic: 1, 2; Entrada de la llista de tramitació: —; Preu: 45,00\xa0€",
         ),
         # Un número que no és cap import surt igual.
         ("activities.enrolment", "waitlist_position", 1234, 1234),
