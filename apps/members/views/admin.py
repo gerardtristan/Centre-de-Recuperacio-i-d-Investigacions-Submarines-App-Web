@@ -18,11 +18,13 @@ import datetime
 import unicodedata
 from collections import Counter
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -36,9 +38,16 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
-from apps.core.consents import IMAGE_KINDS
-from apps.core.listing import PER_PAGE, Listing
-from apps.core.models import Charge, Consent, ImportBatch, ImportLine, Person
+from apps.core.listing import (
+    PER_PAGE,
+    Listing,
+    ListingForm,
+    between,
+    by_label,
+    full_name,
+    matches,
+)
+from apps.core.models import ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
     permission_required,
@@ -49,7 +58,6 @@ from apps.members import (
     admissions,
     cards,
     fees,
-    instalments,
     join,
     member_edit,
     member_requests,
@@ -62,6 +70,7 @@ from apps.members.forms import LEGAL_LABELS, JoinForm
 from apps.members.imports import cluber, final
 from apps.members.models import AnnualFee, Member, MemberCard, MemberRequest
 from apps.members.services import OwnMemberChange
+from apps.members.views import admin_member_sections
 from apps.members.views.public import PREVIEW, render_preview
 
 FIELD = "fitxer"
@@ -411,55 +420,13 @@ def members_list_view(request):
     return found.render("members/member_list.html", context)
 
 
-def _fee_rows(member):
-    """Les quotes del soci per a la fitxa (T-M01-40), de la més recent a la més antiga; dins d'un
-    període, els terminis en ordre (1, 2, 3) i després la resta (T-F1-01, V25)."""
-    fees = AnnualFee.objects.filter(member=member).select_related("charge", "exemption")
-    rows = []
-    for fee in sorted(
-        fees,
-        key=lambda f: (
-            -f.period,
-            -f.sequence,
-            f.kind != AnnualFee.Kind.INSTALMENT,
-            f.instalment,
-            -f.pk,
-        ),
-    ):
-        rows.append(
-            {
-                "fee": fee,
-                "amount": charges.euros(fee.charge.amount_cents),
-                "open": fee.charge.status == Charge.Status.PENDING,
-                "annual": fee.kind == AnnualFee.Kind.ANNUAL,
-                "instalment": fee.kind == AnnualFee.Kind.INSTALMENT,
-                "exemption": getattr(fee, "exemption", None),
-            }
-        )
-    return rows
-
-
 @never_cache
 @permission_required(roster.LIST)
 @require_GET
 def member_detail_view(request, pk):
     perms = request_permissions(request)
     vis = roster.visibility_for(request.user, perms)
-    members = Member.objects.select_related("person", "type")
-    if vis.fees:
-        members = roster.with_fee_data(members)
-    member = get_object_or_404(members, pk=pk)
-    history = member.status_changes.select_related(
-        "from_type", "to_type", "actor_account"
-    ).order_by("-created_at", "-id")
-    consents = []
-    if vis.identity:
-        latest = {}
-        for consent in member.person.consents.select_related("legal_text"):
-            latest[consent.legal_text.kind] = consent  # ordenats per data: queda l'última
-        consents = [
-            (LEGAL_LABELS.get(kind, kind), latest[kind]) for kind in sorted(latest)
-        ]  # (nom del text, últim consentiment), com a l'àrea del soci
+    member = admin_member_sections.load_member(pk, vis)
     today = local_today()
     years = None
     if vis.full and member.joined_on:  # Q-075: sense data, sense antiguitat
@@ -471,17 +438,8 @@ def member_detail_view(request, pk):
         "vis": vis,
         "fee": roster.fee_state(member, today) if vis.fees else None,
         "years": years,
-        "history": history,
-        "consents": consents,
-        # ENC-043: només si en té algun de donat; el servei ho torna a comprovar.
-        "can_withdraw_images": any(
-            consent.legal_text.kind in IMAGE_KINDS and consent.action == Consent.Action.GRANTED
-            for _label, consent in consents
-        )
-        and member.person_id != request.user.person_id
-        and member.person.status == Person.Status.ACTIVE
-        and member_edit.can_withdraw_images(request.user, perms),
-        "reason_max": member_edit.REASON_MAX,
+        # ENC-123: les seccions plegades que aquest compte pot veure, cadascuna amb el seu permís.
+        "sections": admin_member_sections.sections_for(request, member, vis, perms),
         "document": roster.document_label(member.person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": member.person.birth_date if vis.birth_date else None,
@@ -505,20 +463,6 @@ def member_detail_view(request, pk):
         # 079 (A-21, RN-M01-92): el carnet vigent i, amb P21, revocar-lo amb motiu.
         "card": cards.active_card(member),
         "can_revoke_card": cards.can_revoke(request.user, perms),
-        # T-M01-40: les quotes del soci (P10) i, amb P22, eximir-ne o anul·lar-ne una. Els
-        # serveis tornen a comprovar el permís, el motiu i el conflicte d'interès.
-        "fee_rows": _fee_rows(member) if vis.fees else [],
-        "can_exempt": vis.fees
-        and member.person_id != request.user.person_id
-        and fees.can_exempt(request.user, perms),
-        # T-M01-49c: editar els terminis (P23); el servei ho torna a comprovar.
-        "can_edit_instalments": vis.fees
-        and member.person_id != request.user.person_id
-        and instalments.can_edit(request.user, perms),
-        # P-12: el pagament a mà d'una quota pendent (M14), a la pantalla de tresoreria.
-        "can_record_payment": vis.fees
-        and member.person_id != request.user.person_id
-        and has_perm(request.user, charges.MANUAL_PAYMENT, write=True, permissions=perms),
         # T-M01-22c (085, A-1): l'exportació amb notes revisades (M11; interruptor apagat).
         "can_export_notes": core_privacy.notes_export_enabled()
         and member.person_id != request.user.person_id
@@ -534,48 +478,7 @@ def member_detail_view(request, pk):
             request.user, member_requests.RESOLVE_PERMISSION, write=True, permissions=perms
         )
         and not member_requests.open_leaves(member).exists(),
-        "join_date_changes": (
-            member.join_date_changes.select_related("actor_account").order_by("-created_at", "-id")
-            if vis.full
-            else []
-        ),
     }
-    from apps.payments import resend as payment_resend  # el 05b importa el 01
-
-    # P-310 A (decisió 131): «Reenvia l'alternativa» (B7); el servei ho torna a comprovar.
-    context["can_resend"] = vis.fees and has_perm(
-        request.user, payment_resend.RESEND, write=True, permissions=perms
-    )
-    if context["can_resend"]:
-        again = payment_resend.alternatives([row["fee"].charge_id for row in context["fee_rows"]])
-        for row in context["fee_rows"]:
-            row["resend"] = row["fee"].charge_id in again
-    for row in context["fee_rows"]:  # M14 amb el càrrec (nivell d'objecte)
-        row["can_pay"] = (
-            context["can_record_payment"]
-            and row["open"]
-            and has_perm(
-                request.user,
-                charges.MANUAL_PAYMENT,
-                row["fee"].charge,
-                write=True,
-                permissions=perms,
-            )
-        )
-        # T-M01-49c, part 2: la quota d'una alta presencial, a terminis (P23; P-415).
-        row["can_split"] = (
-            context["can_edit_instalments"]
-            and row["annual"]
-            and row["open"]
-            and instalments.can_choose_in_person(row["fee"], request.user, perms)
-        )
-    # T-F1-01 (V25): un sol «Edita els terminis…» per pla, fora de les files (el primer termini
-    # obert; la pantalla d'edició mostra tot el pla).
-    plans = {}
-    for row in context["fee_rows"]:
-        if row["instalment"] and row["open"]:
-            plans.setdefault((row["fee"].period, row["fee"].sequence), row["fee"])
-    context["instalment_plans"] = list(plans.values())
     return render(request, "members/member_detail.html", context)
 
 
@@ -731,7 +634,77 @@ def join_requests_view(request):
         "descending": descending,
         "columns": [{"code": code, "label": label} for code, (label, _key) in JOIN_ORDERS.items()],
     }
+    context["pending_count"] = len(context["rows"])
     return render(request, "members/join_requests.html", context)
+
+
+RESOLVED = [MemberRequest.Status.APPROVED, MemberRequest.Status.REJECTED]
+
+
+class JoinHistoryForm(ListingForm):
+    estat = forms.ChoiceField(
+        label=_("Estat"),
+        required=False,
+        choices=[("", _("Tots")), *((status.value, status.label) for status in RESOLVED)],
+    )
+
+
+JOIN_HISTORY_ORDERS = {
+    "persona": ["person__last_name", "person__first_name"],
+    "tipus": ["requested_type__name"],
+    "estat": [by_label("status", MemberRequest.Status.choices)],
+    "data": ["resolved_at"],
+}
+
+
+@never_cache
+@permission_required(REQUESTS_VIEW)
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
+def join_history_view(request, vista):
+    """L'historial d'altes (P-1290, decisió 135): les aprovades i les rebutjades, la més recent
+    primer, amb el nom perquè se sàpiga de qui era cada una. El número de soci, només amb P4 (ni
+    es veu ni s'hi busca). D'una persona anonimitzada, la referència: ni el número ni la cerca no
+    hi porten."""
+    numbers = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
+    form = JoinHistoryForm(
+        request,
+        search_label=_("Nom o número de soci") if numbers else _("Nom"),
+        date_label=_("Resolta"),
+    )
+    data = form.filters
+    joins = _joins().filter(between(data, "resolved_at__date"), status__in=RESOLVED)
+    if data.get("estat"):
+        joins = joins.filter(status=data["estat"])
+    if text := data.get("q"):
+        found = matches(text, "full_name")
+        if numbers and text.isdecimal():
+            found |= Q(status=MemberRequest.Status.APPROVED, person__member__member_number=text)
+        joins = joins.alias(full_name=full_name("person__")).filter(
+            found, person__status=Person.Status.ACTIVE
+        )
+    found = Listing(
+        request,
+        form,
+        joins.select_related("resolved_by__person"),
+        orders=JOIN_HISTORY_ORDERS,
+        default="-data",
+    )
+    context = {
+        "rows": [(jr, _join_member(jr, numbers)) for jr in found.page],
+        "numbers": numbers,
+        "pending_count": _pending_joins().count(),
+    }
+    return found.render("members/join_history.html", context)
+
+
+def _join_member(join_request, numbers):
+    """El soci que va sortir d'una alta aprovada, per ensenyar-ne el número: només amb P4, com la
+    fitxa del soci (el President no en té, 074), i mai d'una persona anonimitzada."""
+    person = join_request.person
+    approved = join_request.status == MemberRequest.Status.APPROVED
+    if numbers and approved and person.status == Person.Status.ACTIVE:
+        return getattr(person, "member", None)
+    return None
 
 
 @never_cache
@@ -741,8 +714,8 @@ def join_request_detail_view(request, pk):
     """Fitxa d'una alta: tot el que s'ha escrit i acceptat, i aprovar-la o rebutjar-la (ENC-136,
     decisió 134) amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per
     veure-la, C1 per la data de naixement i C2 per document i adreça. D'una alta ja resolta, la
-    plantilla només en pinta l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb
-    P4, el número de soci: ni el nom ni cap dada de la persona (P-1290, opció A)."""
+    plantilla només en pinta el nom, l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat
+    i, amb P4, el número de soci: cap altra dada de la persona (P-1290, decisió 135)."""
     perms, context = _join_flags(request)
     join_request = get_object_or_404(
         _joins().select_related("resolved_by__person").prefetch_related("acceptances__legal_text"),
@@ -750,10 +723,9 @@ def join_request_detail_view(request, pk):
     )
     context["jr"] = join_request
     if join_request.status != MemberRequest.Status.PENDING:
-        # El número de soci, només amb P4, com la fitxa del soci (el President no en té, 074).
-        approved = join_request.status == MemberRequest.Status.APPROVED
-        if approved and has_perm(request.user, roster.LIST, permissions=perms):
-            context["member"] = getattr(join_request.person, "member", None)
+        numbers = has_perm(request.user, roster.LIST, permissions=perms)
+        context["member"] = _join_member(join_request, numbers)
+        context["existing_person"] = admissions.needs_identity_check(join_request)
         return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
@@ -790,13 +762,10 @@ def _back_to_requests(request, pk):
 
 def _resolve(request, pk, action):
     join_request = get_object_or_404(MemberRequest, pk=pk, kind=MemberRequest.Kind.JOIN)
-    # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom que
-    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment). D'una alta que ja no és
-    # pendent, el nom ja no surt enlloc (ENC-136, P-1290): «Alta» i el número.
+    # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom, que
+    # qui hi arriba (P3a) ja veu a la targeta i a l'historial.
     failed = _("%(person)s: %(error)s")
     who = join_request.person
-    if join_request.status != MemberRequest.Status.PENDING:
-        who = _("Alta %(number)s") % {"number": join_request.pk}
     try:
         message = action(join_request)
     except OwnMemberChange as error:

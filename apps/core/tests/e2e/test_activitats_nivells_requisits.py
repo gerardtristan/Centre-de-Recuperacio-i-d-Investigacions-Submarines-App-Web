@@ -36,7 +36,7 @@ def test_levels_list_entry_requirements_and_copy_to_the_course(
     page.get_by_label("Catàleg").select_option(label="Curs")
     page.get_by_label("Nom", exact=True).fill("Curs inventat amb requisits")
     page.get_by_label("Preu de soci").fill("45")
-    page.get_by_label("Preu general").fill("60")
+    page.get_by_label("Preu no soci").fill("60")
     page.get_by_label("Places per defecte").fill("6")
     page.get_by_label("Departament").select_option(index=1)
     page.get_by_label("Nivell", exact=True).select_option(label="Bussejador inventat 2")

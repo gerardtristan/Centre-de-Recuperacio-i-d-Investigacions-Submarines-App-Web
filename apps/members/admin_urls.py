@@ -7,6 +7,7 @@ from .views import (
     admin,
     admin_licences,
     admin_member_edit,
+    admin_member_sections,
     admin_non_members,
     admin_requests,
     admin_types,
@@ -16,6 +17,14 @@ urlpatterns = [
     path("importacions/cluber/", admin.cluber_preview_view, name="cluber_preview"),
     # ENC-001 (T-M05a-20): desfer la importació final, amb motiu (P18).
     path("importacions/cluber/<int:pk>/desfes/", admin.cluber_undo_view, name="cluber_undo"),
+    # «Altes pendents» té dues pestanyes amb el mateix nom de ruta: mateix permís (P3a) i mateixa
+    # entrada del menú. La de sempre va l'última: és la que dona `reverse` sense paràmetres.
+    path(
+        "socis/altes/historial/",
+        admin.join_history_view,
+        {"vista": "historial"},
+        name="join_requests",
+    ),
     path("socis/altes/", admin.join_requests_view, name="join_requests"),
     path("socis/altes/nova/", admin.join_in_person_view, name="join_in_person"),
     path("socis/altes/<int:pk>/", admin.join_request_detail_view, name="join_request_detail"),
@@ -29,6 +38,12 @@ urlpatterns = [
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),
     path("socis/<int:pk>/", admin.member_detail_view, name="member_detail"),
+    # ENC-123: les files d'una secció de la fitxa, per a «Carrega'n més».
+    path(
+        "socis/<int:pk>/seccio/<slug:key>/",
+        admin_member_sections.member_section_view,
+        name="member_section",
+    ),
     # Decisió 119 (punt 6): comandes de carnet físic per lliurar (P21).
     path(
         "socis/carnets-fisics/",

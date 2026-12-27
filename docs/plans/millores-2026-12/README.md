@@ -8,7 +8,7 @@ El propietari va revisar la plataforma pantalla per pantalla i en va demanar 40 
 | [B. Avisos i dashboard](lot-b.md) | Xifres exactes que porten al seu llistat | 127 a 129 i 173 |
 | [G. Cobraments i tresoreria](lot-g.md) | Un intent de pagament que s'entén; l'administrador, tots els permisos | 130 a 132 |
 | [D. Llicències i homologacions](lot-d.md) | Tipus d'una llista, documents i passos clars | 133 a 135 |
-| [C. Persones: socis i usuaris](lot-c.md) | Qui no és soci té fitxa i compte | 136 a 141 |
+| [C. Persones: socis i no socis](lot-c.md) | Qui no és soci té fitxa i compte | 136 a 141 |
 | [E. Activitats, cursos i medi ambient](lot-e.md) | Cada cosa al seu lloc; fitxers, comentaris i dades pròpies | 142 a 147, 164 i 170 |
 | [F. Material i tarifes](lot-f.md) | El cost surt del material, no d'una previsió | 148 a 152 |
 | [H. Navegació i cerca global](lot-h.md) | Ctrl+K, inici i pestanyes | 153 a 156, 174 i 175 |

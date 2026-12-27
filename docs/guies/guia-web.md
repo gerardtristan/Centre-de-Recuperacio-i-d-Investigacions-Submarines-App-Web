@@ -33,7 +33,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 
 **El formulari del bloc.** Omple els camps i prem **Desa el bloc**. Mentre escrius, es desa sol cada pocs segons (d'entrada, 20) i surt «Desat.». Si una dada no és correcta, surt l'error i no es desa res.
 
-**Desfés i Refés.** Desfan i refan els teus canvis d'aquesta sessió (també amb Ctrl+Z i Ctrl+Maj+Z, fora d'un camp de text).
+**Desfés i Refés.** Desfan i refan els teus canvis d'aquesta sessió (també amb Ctrl+Z i Ctrl+Maj+Z, fora d'un camp de text). Si una altra persona ha desat la pàgina després del teu últim canvi, s'apaguen amb un avís: així no li desfàs la feina.
 
 **Si algú altre té la pàgina oberta**, surt l'avís «Algú més té aquesta pàgina oberta:» amb el seu nom. No es bloqueja res: si heu tocat el mateix bloc, o la llista ha canviat, el segon que desa rep l'avís «L'esborrany ha canviat mentrestant: no s'ha desat res.» i no esborra la feina de ningú. L'editor li mostra l'esborrany tal com és ara, sense tornar a carregar la pàgina, i pot continuar.
 

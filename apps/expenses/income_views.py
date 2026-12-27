@@ -23,6 +23,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.charges import euros
 from apps.core.models import Department
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.quick_add import DEPARTMENT, offer
 from apps.treasury.models import CostCentre, TreasuryAccount
 from apps.treasury.services import REVERSE
 
@@ -120,6 +121,7 @@ def other_income_view(request):
     form = OtherIncomeForm(
         request.POST or None, initial={"key": uuid4(), "value_date": timezone.localdate()}
     )
+    offer(request, form, department=DEPARTMENT)
     if request.method == "POST" and form.is_valid():
         data = dict(form.cleaned_data)
         data["amount_cents"] = _cents(data.pop("amount"))
