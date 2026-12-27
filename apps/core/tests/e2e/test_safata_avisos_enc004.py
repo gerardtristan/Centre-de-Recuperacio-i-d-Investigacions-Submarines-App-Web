@@ -180,7 +180,8 @@ def test_enc_030_a_failed_scheduled_publication_is_told_in_the_tray(
     page.goto(f"{live_server.url}/gestio/avisos/")
     notice = page.locator("details.apoderado-avis")
     notice.locator(":scope > summary").click()
-    expect(notice.locator(":scope > summary")).to_contain_text("No s'ha pogut publicar «Agenda inventada»")
+    title = "No s'ha pogut publicar «Agenda inventada»"
+    expect(notice.locator(":scope > summary")).to_contain_text(title)
     expect(notice.get_by_text("L'esborrany ha canviat")).to_be_visible()
     review("safata-publicacio-fallida")
     notice.get_by_role("link").click()

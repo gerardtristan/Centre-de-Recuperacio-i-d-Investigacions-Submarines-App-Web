@@ -90,13 +90,17 @@ def test_role_removal_in_the_dialog_asks_before_losing_text(page, live_server, t
 
 
 @pytest.mark.parametrize("case", ["sense_guio", "sessio_caducada", "no_trobat"])
-def test_the_link_navigates_when_there_is_no_dialog(page, live_server, texts, case):
+def test_the_link_navigates_when_there_is_no_dialog(
+    page, live_server, texts, page_checks, case
+):
     if case == "sense_guio":
+        page_checks.ignore("net::ERR_FAILED")  # el guió que la prova talla
         page.route("**/js/dialeg*", lambda route: route.abort())
     link = open_roles(page, live_server.url, texts)
     if case == "sessio_caducada":
         page.context.clear_cookies()
     if case == "no_trobat":
+        page_checks.expect(404, "/gestio/no-hi-es/")
         link.evaluate("a => a.setAttribute('href', '/gestio/no-hi-es/')")
     link.click()
     if case == "sense_guio":
