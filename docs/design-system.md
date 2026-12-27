@@ -1,6 +1,7 @@
 # Sistema de disseny — Plataforma C.R.I.S.
 
-- **Versió:** 1.46 (27/12/2026). La 1.46 afegeix el camp d'import (§6.38, ENC-163, decisió 134).
+- **Versió:** 1.47 (27/12/2026). La 1.47 afegeix la finestra comuna i les reconfirmacions (§6.39, ENC-169, decisió 134).
+- La 1.46 (27/12/2026) afegeix el camp d'import (§6.38, ENC-163, decisió 134).
 - La 1.45 (26/12/2026) La 1.45 afegeix les peces comunes del llistat i de la fitxa (§6.37, ENC-119, decisió 134) i retira els punts suspensius dels botons: cada botó diu l'acció sencera.
 - La 1.44 retira la pantalla en construcció de rols i permisos (§16, T-DX-74): la pantalla real és a `/gestio/permisos/` (T-RP-03), amb la mateixa peça (`avisador.css`).
 - La 1.43 (19/11/2026) ajusta la conciliació a l'escriptori (§6.22, T-DX-73): sense cap línia oberta, la taula fa tota l'amplada i el panell no ocupa lloc; amb una línia oberta, la taula a 8/12 sense la columna «Càrrecs». El concepte i cada càrrec van en una línia (el concepte s'endú l'amplada que sobra i acaba amb «…»; sencer al panell i al mòbil). Després d'un pas dins del panell (cercar, revisar), el focus va als resultats de la cerca, al missatge que diu que no n'hi ha o al títol del panell.
@@ -878,6 +879,20 @@ Tot import que s'escriu fa servir el mateix camp: un sol quadre amb el «€» a
 - **Els imports a la vista** surten sempre «1.234,50 €», amb el «€» enganxat a la xifra, i els negatius amb el signe al davant. Un preu a zero diu «Gratuït». Els fitxers (CSV i els del banc) no canvien.
 - **Etiqueta:** diu què és l'import («Quota anual»), sense «(€)» ni «en euros»: la unitat ja és al camp, i el lector de pantalla diu «Import en euros».
 - **Buit:** el camp en blanc amb el «€»; si és obligatori, l'error del formulari. **Carregant:** no en té, es pinta amb la pàgina. **Error:** el que s'ha escrit es queda tal com era, amb el missatge al camp i al resum (Errata): «Escriu l'import en euros, per exemple 45 o 45,50.»
+
+### 6.39 La finestra comuna i les reconfirmacions (ENC-169, decisió 134)
+Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg.js`) per a avisos, formularis curts i reconfirmacions. Com a màxim dues capes: la de sota s'enfonsa una mica (`dialeg-enfonsat`), Esc tanca només la de dalt i el focus torna al botó que l'havia obert. Al mòbil surt de baix. Mostrari: `/en-construccio/peces-llistat/`.
+
+**Com es crida.**
+- Amb una pàgina de confirmació: `<a href="…" data-dialeg>`; la pàgina marca amb `data-dialeg-contingut` el tros que hi va (amb el títol i el formulari).
+- Sense pàgina: `<details data-dialeg="Vols cancel·lar l'activitat?">`; el que hi ha plegat passa a la finestra i torna en tancar-la.
+- Des d'un guió: `window.crisPregunta(pregunta, text, sí, no, fes)`.
+
+**Una reconfirmació sempre diu** què passarà, què costa o què es torna, si es pot desfer, i dos botons amb el verb («Desapunta'm» i «M'hi quedo»), mai «D'acord» i «Cancel·la». El que no fa res porta `data-tanca` i té el focus en obrir; el destructiu porta `boto-perill` i no el té mai. Si no n'hi ha cap amb `data-tanca`, s'hi posa «Tanca».
+
+- **Buit:** no en té: sense contingut, la finestra no s'obre. **Carregant:** l'enllaç porta `aria-busy` mentre arriba la pàgina. **Error** (sessió caducada, «no trobat», sense connexió): es va a la pàgina de l'enllaç, que ho explica.
+- **Sense JavaScript:** l'enllaç porta a la pàgina de confirmació i el plegable es desplega.
+- **No és cap control:** les regles, els motius obligatoris, el doble factor i els imports els comprova el servidor; si l'import pagat ha canviat mentre es llegia, avisa i no fa res.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

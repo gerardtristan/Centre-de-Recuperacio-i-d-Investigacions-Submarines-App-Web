@@ -1100,6 +1100,11 @@ MAP = {
         "templates/website/newsletter_link.html",
     ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
+    "test_dialeg_enc169.py": (
+        "static/js/dialeg.js",
+        "templates/core/_dialeg.html",
+        "templates/previews/peces_llistat.html",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",
@@ -1547,6 +1552,7 @@ MAP = {
 SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
+    "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,
     "test_accessibilitat_tresoreria.py": 100,

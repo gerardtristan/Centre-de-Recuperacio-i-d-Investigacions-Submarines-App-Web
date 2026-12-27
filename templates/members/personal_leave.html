@@ -39,12 +39,20 @@
     </section>
     {% if has_unpaid %}<div class="avis avis-avis"><strong>{% translate "Tens pagaments pendents." %}</strong> {% translate "Pots enviar la sol·licitud igualment." %}</div>{% endif %}
     {% if open_change %}<p>{% translate "Tens un canvi de tipus pendent: si la secretaria valida la baixa, es cancel·larà." %}</p>{% elif awaiting %}<p>{% translate "Tens el canvi a ple dret aprovat i el suplement per pagar: si la baixa es valida abans que el paguis, el canvi no es farà." %}</p>{% endif %}
-    <form class="targeta formulari" method="post" action="{% url 'members:leave' %}" novalidate>
-      {% csrf_token %}
-      {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <div class="accions"><button class="boto boto-perill" type="submit">{% translate "Sol·licita la baixa" %}</button></div>
-    </form>
+    {# ENC-169: es demana en un segon pas, amb la finestra comuna. Amb errors, obert. #}
+    <details class="targeta" data-dialeg="{% translate 'Vols demanar la baixa?' %}"{% if form.errors %} open{% endif %}>
+      <summary class="boto">{% translate "Sol·licita la baixa" %}</summary>
+      <form class="formulari" method="post" action="{% url 'members:leave' %}" novalidate>
+        {% csrf_token %}
+        <p>{% translate "La secretaria l'ha de validar; mentrestant continues sent soci. Si canvies d'idea, digues-ho a la secretaria: la pot rebutjar." %}</p>
+        {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions">
+          <button class="boto" type="button" data-tanca hidden>{% translate "Continuo sent soci" %}</button>
+          <button class="boto boto-perill" type="submit">{% translate "Demana la baixa" %}</button>
+        </div>
+      </form>
+    </details>
   {% endif %}
   <p><a href="{% url 'members:profile' %}">{% translate "Torna al perfil" %}</a></p>
 {% endblock %}
