@@ -1121,3 +1121,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-115](ENC-115.md) | «Paga ara» no surt a cap pantalla mentre el pagament es revisa, i el text val per a qualsevol motiu | 24/12/2026 17:04 | bd9265db | 17 unitàries i 2 e2e noves | [A comprovar] |
 | [ENC-118](ENC-118.md) | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | 24/12/2026 17:53 | a95304c0 i b3f90cd1 | 50 unitàries i 1 e2e noves | [A comprovar] |
 | [Decisió 134](decisio-134.md) | Les millores de la plataforma, especificades per lots (ENC-119 a ENC-178) | 26/12/2026 21:32 | 90bb3f6b | Només documentació | [A comprovar] |
+| [ENC-158](ENC-158.md) | A l'editor de pàgines, triar i moure un bloc ja no recarrega la pàgina (primera part: criteris 1 a 3) | 27/12/2026 02:24 | 8fbd44e2 | 20 unitàries i 1 e2e noves | [A comprovar] |
