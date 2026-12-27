@@ -4,8 +4,6 @@ editar, però el control és el servei (`apps.members.types`), que torna «no tr
 l'intent al registre. D'un tipus amb socis, canviar el ple dret o l'edat mínima passa per un pas
 de confirmació amb el resum dels afectats (només recomptes) i una nota (P-375, T-M01-58)."""
 
-from decimal import Decimal
-
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -18,7 +16,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.core.money import euros
+from apps.core.money import EuroField, euros
 from apps.members import settings as member_settings
 from apps.members import types
 from apps.members.models import Member, MembershipType
@@ -52,12 +50,10 @@ class NewTypeForm(TypeForm):
             "Minúscules, xifres i guions, començant per una lletra. No es pot canviar."
         ),
     )
-    price = forms.DecimalField(
+    price = EuroField(
         label=gettext_lazy("Quota anual"),
-        min_value=Decimal("0.01"),
-        decimal_places=2,
-        localize=True,
-        help_text=gettext_lazy("En euros. Després es canvia als ajustos, amb data i nota."),
+        min_cents=1,
+        help_text=gettext_lazy("Després es canvia als ajustos, amb data i nota."),
     )
     field_order = ["name", "code", "price", "full_rights", "min_age"]
 
@@ -111,7 +107,7 @@ def types_view(request):
     _view_or_404(request)
     form = NewTypeForm(request.POST or None)
     if form.is_bound and form.is_valid():
-        price = int(form.cleaned_data.pop("price") * 100)
+        price = form.cleaned_data.pop("price")
         created = _save(
             form,
             lambda **data: types.create(

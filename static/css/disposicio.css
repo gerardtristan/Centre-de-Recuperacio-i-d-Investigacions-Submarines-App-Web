@@ -282,3 +282,11 @@
   display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
 }
+
+/* Camp d'import (ENC-163; sistema de disseny §6.37): el «€» a la vista, dins i a la dreta, i les
+   xifres tabulars alineades a la dreta */
+.camp-import { display: flex; align-items: center; position: relative; }
+.camp .camp-import input, .camp-import input {
+  padding-inline-end: calc(var(--e-3) + 1.5em); text-align: right; font-variant-numeric: tabular-nums;
+}
+.camp-import-simbol { position: absolute; inset-inline-end: var(--e-3); color: var(--c-text-2); pointer-events: none; }

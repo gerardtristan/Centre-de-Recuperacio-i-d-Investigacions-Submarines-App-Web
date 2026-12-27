@@ -15,6 +15,8 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.core.money import euros
+
 from .. import fees, member_requests
 from .. import settings as member_settings
 from ..models import MemberRequest
