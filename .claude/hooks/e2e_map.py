@@ -105,6 +105,11 @@ MAP = {
         "templates/members/join_request_detail.html",
         "templates/members/_join_request_resolve.html",
     ),
+    # ENC-122: el nom porta a la fitxa de soci, o és text sense P4 (l'etiqueta `persona`)
+    "test_nom_porta_a_la_fitxa_enc122.py": (
+        "apps/members/templatetags/fitxes.py",
+        "templates/licences/list.html",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -593,13 +598,11 @@ MAP = {
         "apps/dashboard/views.py",
         "apps/dashboard/admin_urls.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "templates/dashboard/*",
     ),
     "test_dashboard_llavor.py": (
         "apps/dashboard/views.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),

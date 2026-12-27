@@ -1,6 +1,6 @@
 """Auditoria de disseny, P2 del dashboard (T-DX-220): una sola adreça per al panell general, els
 títols sense enllaç (el plegat de «Què vol dir?» és la T-DX-242 del DISSENY), el títol de les
-inscripcions segons l'agrupació (F16) i una sola línia si totes les files són amagades, l'enllaç a
+inscripcions segons l'agrupació (F16), amb el gràfic també quan són poques (ENC-128), l'enllaç a
 la safata de contacte i els saldos negatius en text. Només dades inventades."""
 
 import datetime
@@ -68,18 +68,13 @@ def test_f16_the_title_says_month_when_grouped_by_month(enrol, make_admin):  # n
     assert "Inscripcions per setmana" not in page
 
 
-def test_f16_all_rows_hidden_is_one_line(enrol, make_admin):  # noqa: F811
-    enrol(datetime.date(timezone.localdate().year, 2, 3))  # una sola: tots els mesos amagats
+def test_enc128_a_single_enrolment_keeps_the_chart_with_the_exact_figure(enrol, make_admin):  # noqa: F811
+    """Abans, amb una sola inscripció tots els mesos quedaven amagats i sortia una línia sola."""
+    enrol(datetime.date(timezone.localdate().year, 2, 3))
     block, page = activity_block(admin_client(make_admin(R.ADMINISTRATOR)))
-    assert block["breakdowns"][0]["all_hidden"] == "Massa poques inscripcions per mostrar-les."
-    assert "Massa poques inscripcions per mostrar-les. Total:" in page
-    assert 'id="bloc-weekly_enrolments-1-titol"' not in page  # cap gràfic de 12 files
-
-
-def test_f16_with_a_visible_month_the_chart_stays(enrol, make_admin):  # noqa: F811
-    enrol(*[datetime.date(timezone.localdate().year, 2, 3)] * 4)
-    block, _page = activity_block(admin_client(make_admin(R.ADMINISTRATOR)))
-    assert block["breakdowns"][0]["all_hidden"] == ""
+    figures = [figure for _label, figure, _pc in block["breakdowns"][0]["files"]]
+    assert sorted(figures) == ["0"] * 11 + ["1"] and block["breakdowns"][0]["total"] == "1"
+    assert 'id="bloc-weekly_enrolments-1-titol"' in page and "Massa poques" not in page
 
 
 def test_pending_contact_messages_link_to_the_inbox_only_with_the_permission(
@@ -107,5 +102,5 @@ def test_a_negative_balance_says_so_in_text(make_admin, monkeypatch):  # noqa: F
     (block,) = [b for b in response.context["blocks"] if b["code"] == "treasury_balances"]
     figures = {label: figure for label, figure, _pc in block["breakdowns"][0]["files"]}
     assert figures == {"Caixa": "-12,50\xa0€ (en negatiu)", "Banc": "50,00\xa0€"}
-    assert panels.text("activity_margin", -100, 3) == "-1,00\xa0€ (en negatiu)"
-    assert panels.text("activity_margin", 0, 3) == "0,00\xa0€"
+    assert panels.text("activity_margin", -100) == "-1,00\xa0€ (en negatiu)"
+    assert panels.text("activity_margin", 0) == "0,00\xa0€"

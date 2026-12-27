@@ -49,9 +49,9 @@ def test_ca_m08_07_low_occupancy_follows_the_setting(make_admin):  # noqa: F811
             activity=open_one, person=a_person(f"Inscrita{n}"), status=Enrolment.Status.CONFIRMED,
             channel="account", price_kind="member", price_cents=4500, created_at=NOW,
         )  # fmt: skip
-    assert panels.panel("general", *JUNE, now=NOW)["low_occupancy"].value.value == 0
+    assert panels.panel("general", *JUNE, now=NOW)["low_occupancy"].value == 0
     business_settings.change(LOW, 60, admin, note="Prova inventada")
-    assert panels.panel("general", *JUNE, now=NOW)["low_occupancy"].value.value == 1
+    assert panels.panel("general", *JUNE, now=NOW)["low_occupancy"].value == 1
     with pytest.raises(ValidationError):
         business_settings.change(LOW, 101, admin, note="Fora de rang")
     entry = AuditEntry.objects.get(action=business_settings.ACTION_CHANGED, field=LOW)

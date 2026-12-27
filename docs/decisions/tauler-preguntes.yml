@@ -201,6 +201,19 @@ opcions:
       de Cluber ja arriben amb la importació. B i C canvien una regla del pla (RN-M06-14).
     data: 2026-12-27
 
+  P-1293:
+    opcions:
+      A: "Només a les pantalles que enumera l'encàrrec: mandats, pagaments, quotes, llicències, sol·licituds de baixa i «Persones sense fitxa de soci»."
+      B: "També a la resta de pantalles on surt el nom d'un soci (remeses, retornats, devolucions, «Reenvia l'enllaç», conciliació i pagament a mà), en una segona PR."
+      C: "Com la B i, a més, els noms de qui ha tancat o tractat una cosa («Tancat per», «Tractada per»)."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      L'etiqueta ja hi és i a cada pantalla és una línia; l'enllaç només surt amb el permís de veure
+      els socis i la fitxa el torna a comprovar. Els noms de qui ha fet una acció són comptes de
+      l'administració, no la persona de qui es parla: enllaçar-los no ajuda a fer la feina.
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:
