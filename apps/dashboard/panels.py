@@ -3,18 +3,14 @@ activitat; T-M08-08 comunicació; M08-6).
 
 Cada panell és un diccionari {codi de l'indicador: `Block`}, en l'ordre del catàleg. Cada xifra
 és la que torna el servei de lectura del mòdul (RN-M08-04): aquí només es tria la data, se sumen
-els mesos i es passa pels grups petits. Res de cap persona (RN-M08-01): només recomptes,
-percentatges i imports.
-- **Grups petits** (RN-M08-02): un desglossament d'un indicador de persones passa per
-  `privacy.suppress`; una xifra sola de persones per sota de la mida mínima també surt «menys
-  de N», i un percentatge de persones calculat sobre menys de N persones (el numerador) surt
-  «amagat» (P-644). Cada xifra sola és una `privacy.Cell`. Un total amb cap grup amagat surt
-  arrodonit amb «≈», i també la xifra sola que és aquest total (actius, altes; P-847).
+els mesos. Res de cap persona (RN-M08-01): només recomptes, percentatges i imports.
+- **Xifres exactes** (RN-M08-02, decisió 134): qui té DB1 veu els recomptes exactes, també els
+  petits; el total d'un desglossament és la suma de les seves files.
 - **Mòdul absent o que falla** (RN-M08-11): sense servei, el bloc no surt (les conferències,
   fins que existeixi l'11; els mandats, sense campanya oberta); si el servei falla, el bloc porta
   `error` i la resta del panell es calcula igual.
 - **Imports** (RN-M08-04): en cèntims fins a `text`, que els mostra en euros amb dos decimals;
-  la suma dels departaments (o dels comptes) és el total. Els imports no amaguen res.
+  la suma dels departaments (o dels comptes) és el total.
 - **Període** (RN-M08-08): de `starts_on` a `ends_on`, dates incloses; el selector és de la
   T-M08-09. «El darrer dia del període» és avui si el període encara no s'ha acabat.
 
@@ -47,7 +43,6 @@ from apps.payments import campaigns
 from apps.treasury import balances as treasury
 from apps.website import counts as website
 
-from . import privacy
 from .indicators import CATALOG
 
 logger = logging.getLogger(__name__)
@@ -61,14 +56,14 @@ NOT_AVAILABLE = object()  # el servei no hi és: el bloc no surt (RN-M08-11)
 @dataclass(frozen=True)
 class Breakdown:
     label: str  # «» si l'indicador només en té un; «joined» i «left» per a altes i baixes
-    cells: dict  # {clau: privacy.Cell}
-    total: privacy.Cell
+    cells: dict  # {clau: xifra}
+    total: int  # la suma exacta de les files (RN-M08-02)
 
 
 @dataclass(frozen=True)
 class Block:
     code: str
-    value: privacy.Cell | None = None  # xifra sola (recompte, % o cèntims); None = sense dades
+    value: int | None = None  # xifra sola (recompte, % o cèntims); None = sense dades
     breakdowns: tuple = ()  # desglossaments (Breakdown)
     error: bool = False  # RN-M08-11: «No s'ha pogut calcular»
 
@@ -96,8 +91,6 @@ class Reads:
         self.today = timezone.localdate(self.now)
         self.starts_on, self.ends_on = starts_on, ends_on
         self.last_day = min(ends_on, self.today)
-        self.min_size = privacy.min_group_size(self.today)
-        self.step = privacy.total_rounding_step(self.today)
         self._memo = {}
 
     def _once(self, key, read):
@@ -138,13 +131,9 @@ class Reads:
     def website(self):
         return self._once("website", website.counts)
 
-    def breakdown(self, code, counts, label=""):
-        if CATALOG[code].kind == "people":
-            cells, total = privacy.suppress(counts, self.min_size, self.step)
-        else:
-            cells = {key: privacy.Cell(value, privacy.SHOWN) for key, value in counts.items()}
-            total = privacy.Cell(sum(counts.values()), privacy.SHOWN)
-        return Breakdown(label, cells, total)
+
+def _breakdown(counts, label="") -> Breakdown:
+    return Breakdown(label, dict(counts), sum(counts.values()))
 
 
 def _with_status(stats, status) -> dict:
@@ -159,30 +148,14 @@ def _with_status(stats, status) -> dict:
 # --- Lectures de cada indicador ---------------------------------------------------------------
 
 
-def _rate(r, percent, part):
-    """Un percentatge de persones calculat sobre menys de N persones s'amaga (RN-M08-02, P-644)."""
-    if percent is None:
-        return None
-    return privacy.Cell(percent, privacy.HIDDEN if part < r.min_size else privacy.SHOWN)
-
-
-def _sum_of(r, code, counts, label=""):
-    """Una xifra sola que és el total d'un desglossament d'un altre bloc: si aquell en té cap grup
-    amagat, la xifra surt com el seu total, arrodonida o «menys de N», perquè no en doni l'exacte
-    (P-847, P-870)."""
-    total = r.breakdown(code, counts, label).total
-    return total if total.state != privacy.SHOWN else total.value
-
-
 def active_members(r):
     """El total de «Socis actius per tipus»."""
-    return _sum_of(r, "active_by_type", _with_status(r.members_on(r.last_day), M.ACTIVE))
+    return sum(_with_status(r.members_on(r.last_day), M.ACTIVE).values())
 
 
 def new_members(r):
     """El total de les altes d'«Altes i baixes per mes»."""
-    joined = {month: stats.joined for month, stats in r.monthly().items()}
-    return _sum_of(r, "joins_and_leaves", joined, "joined")
+    return sum(stats.joined for stats in r.monthly().values())
 
 
 def unpaid_members(r):
@@ -215,12 +188,11 @@ def joins_and_leaves(r):
     monthly = r.monthly()
     joined = {month: stats.joined for month, stats in monthly.items()}
     left = {month: stats.left for month, stats in monthly.items()}
-    code = "joins_and_leaves"
-    return (r.breakdown(code, joined, "joined"), r.breakdown(code, left, "left"))
+    return (_breakdown(joined, "joined"), _breakdown(left, "left"))
 
 
 def active_by_type(r):
-    return (r.breakdown("active_by_type", _with_status(r.members_on(r.last_day), M.ACTIVE)),)
+    return (_breakdown(_with_status(r.members_on(r.last_day), M.ACTIVE)),)
 
 
 def retention(r):
@@ -229,7 +201,7 @@ def retention(r):
     if not active or r.starts_on > r.today:
         return None
     left = sum(stats.left for stats in r.monthly().values())
-    return _rate(r, round(100 - 100 * left / active), left)
+    return round(100 - 100 * left / active)
 
 
 def signed_mandates(r):
@@ -240,22 +212,19 @@ def signed_mandates(r):
 
 
 def occupancy(r):
-    stats = r.activities()
-    return _rate(r, stats.occupancy_percent, stats.confirmed)
+    return r.activities().occupancy_percent
 
 
 def attendance(r):
-    stats = r.activities()
-    return _rate(r, stats.attendance_percent, stats.attended)
+    return r.activities().attendance_percent
 
 
 def weekly_enrolments(r):
-    """Per setmana; amb més setmanes que `dashboard.weekly_max_weeks`, per mes (P-833). Els grups
-    petits es compten sobre els grups que es mostren."""
+    """Per setmana; amb més setmanes que `dashboard.weekly_max_weeks`, per mes (P-833)."""
     stats = r.activities()
     if len(stats.weekly) > business_settings.get(WEEKLY_MAX_WEEKS, r.today):
-        return (r.breakdown("weekly_enrolments", stats.monthly, MONTHLY),)
-    return (r.breakdown("weekly_enrolments", stats.weekly),)
+        return (_breakdown(stats.monthly, MONTHLY),)
+    return (_breakdown(stats.weekly),)
 
 
 def equipment_in_use(r):
@@ -269,28 +238,24 @@ def activity_margin(r):
     return sum(report.margins_total_cents for report in r.departments().values())
 
 
-def _by_department(r, code, cents_of):
+def _by_department(r, cents_of):
     cents = {name: cents_of(report) for name, report in r.departments().items()}
-    return (r.breakdown(code, {name: value for name, value in cents.items() if value}),)
+    return (_breakdown({name: value for name, value in cents.items() if value}),)
 
 
 def department_income(r):
     """Ajuts i altres ingressos sense activitat (els de les activitats són dins del marge)."""
-    return _by_department(
-        r, "department_income", lambda report: report.grants_cents + report.other_income_cents
-    )
+    return _by_department(r, lambda report: report.grants_cents + report.other_income_cents)
 
 
 def department_expenses(r):
     """Despeses pagades sense activitat (les repartides a activitats són dins del marge)."""
-    return _by_department(
-        r, "department_expenses", lambda report: report.expenses_without_activity_cents
-    )
+    return _by_department(r, lambda report: report.expenses_without_activity_cents)
 
 
 def grants_granted(r):
     granted = grants_totals.granted_by_department(r.starts_on, r.ends_on)
-    return (r.breakdown("grants_granted", granted),)
+    return (_breakdown(granted),)
 
 
 def expenses_without_invoice(r):
@@ -305,7 +270,7 @@ def treasury_balances(r):
     """Saldo de cada compte el darrer dia del període; un compte inactiu a zero no surt."""
     accounts = treasury.balances(r.last_day)
     cents = {a.name: a.balance_cents for a in accounts if a.active or a.balance_cents}
-    return (r.breakdown("treasury_balances", cents),)
+    return (_breakdown(cents),)
 
 
 def confirmed_subscribers(r):
@@ -358,11 +323,7 @@ def _block(code, reads) -> Block | None:
         return None
     if isinstance(result, tuple):
         return Block(code, breakdowns=result)
-    if result is None or isinstance(result, privacy.Cell):
-        return Block(code, value=result)
-    indicator = CATALOG[code]
-    small = indicator.kind == "people" and indicator.unit == "count" and result < reads.min_size
-    return Block(code, value=privacy.Cell(result, privacy.BELOW if small else privacy.SHOWN))
+    return Block(code, value=result)
 
 
 def panel(name, starts_on, ends_on, now=None) -> dict[str, Block]:
@@ -377,14 +338,9 @@ def panel(name, starts_on, ends_on, now=None) -> dict[str, Block]:
     return blocks
 
 
-def text(code, value, min_size) -> str:
-    """Una xifra o una cel·la, per mostrar-la: imports en euros amb dos decimals (RN-M08-04),
-    percentatges amb «%», els imports negatius amb «(en negatiu)» i les cel·les amagades com diu
-    `privacy.Cell.label`."""
-    if isinstance(value, privacy.Cell):
-        if value.state != privacy.SHOWN:
-            return value.label(min_size)
-        value = value.value
+def text(code, value) -> str:
+    """Una xifra, per mostrar-la: imports en euros amb dos decimals (RN-M08-04), percentatges amb
+    «%» i els imports negatius amb «(en negatiu)»."""
     if value is None:
         return "—"
     unit = CATALOG[code].unit

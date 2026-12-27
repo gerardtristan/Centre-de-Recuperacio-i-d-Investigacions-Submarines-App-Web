@@ -6912,7 +6912,6 @@ App `dashboard`.
 **Valors configurables** (pantalla d'ajustos, T-M08-10; entren a l'[apèndix](#valors-configurables) amb número VC en aprovar-se)
 | Clau | Inicial | Rang | Qui el canvia |
 |---|---|---|---|
-| `dashboard.min_group_size` | 3 ([P-487](decisions/pendents.md)) | 2 a 10 | Administrador |
 | `dashboard.low_occupancy_pct` | 50 [A validar: responsable de cursos i sortides] | 0 a 100 | RCS, administrador |
 | `dashboard.default_period` | Any natural | Mes, trimestre, any natural, darrers 12 mesos | Administrador |
 | `dashboard.help_texts` | Buit per a cada indicador | Un text curt per indicador del catàleg | Apartat «Dashboard» dels ajustos, amb els permisos «veure» i «veure i editar» (d'inici, l'administrador; P-488) |
@@ -6925,7 +6924,7 @@ Es reaprofiten, sense duplicar-los: el llindar de marge baix (VC-31), els dies d
 | ID | Regla |
 |---|---|
 | RN-M08-01 | **Només agregats.** El dashboard només crida serveis que tornen recomptes, percentatges o imports; mai una llista de persones. Cap nom, correu, telèfon, document, número de soci ni IBAN a la pàgina ni a les respostes HTMX |
-| RN-M08-02 | **Grups petits.** En un desglossament de persones (per tipus, per estat, per activitat…), una cel·la amb menys de `dashboard.min_group_size` es mostra «menys de N»; si només n'hi ha una d'amagada, també s'amaga la següent més petita, perquè no es pugui deduir pel total. No s'aplica als imports ([P-487](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)). **Totals:** quan una vista té alguna cel·la amagada o «menys de N», el seu total es mostra arrodonit al múltiple de 5 més proper, amb «≈» (per exemple «≈ 5»), i la taula alternativa del gràfic fa el mateix, perquè no es pugui deduir un grup amagat restant dos períodes; els grups visibles no canvien ([111](decisions/111-respostes-del-propietari-del-07-12-2026.md), P-847). Un total d'1 a 4 amb algun grup amagat es mostra «menys de 5», com un grup petit, i mai «≈ 0»; el 5 és el pas de l'arrodoniment (`dashboard.total_rounding_step`) o el mínim, si és més gran ([112](decisions/112-respostes-del-propietari-del-08-12-2026.md), P-870) |
+| RN-M08-02 | **Xifres exactes.** Qui pot veure el dashboard (DB1) hi veu els recomptes exactes, també els petits. El dashboard no mostra cap nom, i el detall demana el permís del seu mòdul (RN-M08-05). Substitueix el llindar de grups petits i l'arrodoniment (P-487, P-644 i P-847; [decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md)). |
 | RN-M08-03 | **Definició i ajuda.** Cada indicador té una definició exacta, escrita al codi amb el càlcul, que sempre es mostra al bloc; un indicador sense definició no es pot registrar al catàleg. A més, cada indicador té un text d'ajuda editable (ajust `dashboard.help_texts`) per a explicacions del club, que es mostra sota la definició i mai la substitueix ([P-488](decisions/pendents.md), opció B, [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) |
 | RN-M08-04 | **Coherència.** Cada xifra és la que torna el servei del mòdul per al mateix període; el dashboard no recalcula res pel seu compte. Els imports, en cèntims fins a la pantalla, que els mostra en euros amb dos decimals; la suma dels departaments és el total |
 | RN-M08-05 | **Enllaços amb permís** (RN-RP-16): un bloc només enllaça si el compte té el permís del detall; el mòdul el torna a comprovar |
@@ -6946,7 +6945,7 @@ No ofereix cap servei a altres mòduls. **Consumeix** els de [M08-2](#M08-2-depe
 
 - **CA-M08-01** Donat un compte sense DB1 (per exemple, un instructor) i un amb DB1, quan obren el dashboard, llavors el primer rep «no trobat» i el segon el veu.
 - **CA-M08-02** Donat les dades inventades de la llavor, quan cada rol amb DB1 obre els cinc panells (també les respostes HTMX), llavors l'HTML no conté cap nom, cognom, correu, document, número de soci ni IBAN de cap persona de la llavor.
-- **CA-M08-03** Donat socis per tipus 120, 40, 2 i 1 i `dashboard.min_group_size` 3, quan es mostra el desglossament, llavors surten 120, 40, «menys de 3» i «menys de 3», i el total 163; amb 120, 40, 7 i 2, surten 120, 40, «menys de 3» i també s'amaga el 7.
+- **CA-M08-03** Donat socis per tipus 120, 40, 2 i 1, quan es mostra el desglossament, llavors surten 120, 40, 2 i 1, i el total, 163, és la suma exacta, també a la taula alternativa del gràfic; amb un sol soci impagat, la xifra diu «1» (RN-M08-02, [decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md)).
 - **CA-M08-04** Donat un període i cada indicador, quan es compara amb el servei del mòdul per al mateix període, llavors la xifra és la mateixa (una prova per indicador).
 - **CA-M08-05** Donat el catàleg d'indicadors, quan es carrega, llavors cada indicador té panell, definició, font, unitat i tipus; un sense definició fa fallar la prova.
 - **CA-M08-06** Donat un compte amb DB1 i sense LC4, quan veu el bloc de llicències per renovar, llavors veu la xifra sense enllaç; i si força l'adreça del llistat, rep «no trobat».
