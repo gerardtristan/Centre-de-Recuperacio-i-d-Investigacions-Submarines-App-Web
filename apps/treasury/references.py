@@ -106,9 +106,10 @@ def transfer_reference(charge: Charge) -> str:
 
 
 def charge_of_reference(reference: str) -> int | None:
-    """La clau del càrrec d'una referència sencera ja emesa, o `None` (cerca de pagaments, ENC-120).
-    Només llegeix; qui pot buscar-hi ho decideix la vista (T1)."""
-    found = TransferReference.objects.filter(reference__iexact=reference)
+    """La clau del càrrec d'una referència sencera ja emesa, també sense guions o amb espais, o
+    `None` (cerca de pagaments, ENC-120). Només llegeix; qui pot buscar-hi ho decideix la vista
+    (T1)."""
+    found = TransferReference.objects.filter(reference__in=references_in(reference))
     return found.values_list("charge_id", flat=True).first()
 
 

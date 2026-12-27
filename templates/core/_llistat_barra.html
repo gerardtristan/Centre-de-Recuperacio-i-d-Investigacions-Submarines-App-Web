@@ -1,7 +1,7 @@
 {% load i18n icones static %}
-{# ENC-120 (sistema de disseny §6.37 a): la barra d'un llistat (`listing`). A sota hi van `<p class="llista-resum" id="llistat-resum" role="status">` i `<div id="llistat" hx-history="false">` amb la taula i les pàgines. #}
-{# El text buscat va per POST amb CSRF; els filtres, l'ordre i la pàgina els posa el servidor a l'adreça (`HX-Replace-Url`). #}
-<div class="barra-llistat" id="llistat-barra">
+{# ENC-120 (sistema de disseny §6.37 a): la barra d'un llistat (`listing`). A sota hi van `<p class="llista-resum" id="llistat-resum" role="status">` i `<div id="llistat">` amb la taula i les pàgines. #}
+{# El text buscat va per POST amb CSRF; els filtres, l'ordre i la pàgina els posa el servidor a l'adreça (`HX-Replace-Url`). `hx-history="false"`: l'HTMX no desa cap còpia de la pàgina, sigui on sigui l'atribut. #}
+<div class="barra-llistat" id="llistat-barra" hx-history="false">
   <form method="post" id="llistat-form" action="{{ request.path }}" hx-post="{{ request.path }}" hx-target="#llistat" hx-select="#llistat" hx-swap="outerHTML" hx-select-oob="#llistat-barra,#llistat-resum:innerHTML" hx-sync="this:replace" novalidate>
     {% csrf_token %}
     <input type="hidden" name="ordre" value="{{ listing.order }}">

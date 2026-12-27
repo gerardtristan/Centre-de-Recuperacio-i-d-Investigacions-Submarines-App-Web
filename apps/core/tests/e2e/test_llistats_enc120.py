@@ -104,6 +104,38 @@ def test_an_error_keeps_the_table_and_can_be_tried_again(page, live_server, club
     expect(error).to_be_hidden()
 
 
+def test_what_is_typed_while_the_list_loads_is_kept(page, live_server, club):
+    login_admin(page, live_server.url, club.login)
+    path = reverse("administration:members_list")
+    page.goto(f"{live_server.url}{path}")
+    waiting = []
+    page.route(f"**{path}", lambda route: waiting.append(route))
+    search = page.get_by_label("Nom, número o document")
+    search.fill("gar")
+    with page.expect_request(f"**{path}"):
+        search.press("Enter")
+    page.get_by_label("Estat del soci").select_option(label="Actiu")
+    search.focus()
+    page.keyboard.press("End")
+    page.keyboard.type("XYZ")
+    waiting[0].continue_()
+    expect(page.locator("#llistat-resum")).to_have_text("3 socis")  # la resposta de «gar»
+    page.keyboard.type("!")
+    expect(search).to_have_value("garXYZ!")
+    expect(page.get_by_label("Estat del soci")).to_have_value("active")
+
+
+def test_the_keyboard_stays_in_the_pages(page, live_server, club):
+    login_admin(page, live_server.url, club.login)
+    page.goto(f"{live_server.url}{reverse('administration:members_list')}")
+    page.locator("#llistat-seguent").press("Enter")
+    expect(page.get_by_text("Pàgina 2 de 2")).to_be_visible()
+    expect(page.locator("#llistat-anterior")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("Pàgina 1 de 2")).to_be_visible()
+    expect(page.locator("#llistat-seguent")).to_be_focused()
+
+
 def test_the_export_menu_still_closes_after_a_search(page, live_server, club):
     login_admin(page, live_server.url, club.login)
     page.goto(f"{live_server.url}{reverse('administration:members_list')}")
@@ -115,6 +147,20 @@ def test_the_export_menu_still_closes_after_a_search(page, live_server, club):
     expect(menu).to_have_attribute("open", "")
     page.keyboard.press("Escape")
     expect(menu).not_to_have_attribute("open", "")
+
+
+def test_an_export_with_wrong_dates_shows_the_error(page, live_server, club, review):
+    login_admin(page, live_server.url, club.login)
+    url = f"{live_server.url}{reverse('administration:members_list')}"
+    page.goto(f"{url}?des_de=2026-02-02&fins_a=2026-01-01")
+    page.locator("details.menu-exporta summary").click()
+    page.get_by_role("button", name="CSV (.csv)").click()
+    page.wait_for_url(f"**{reverse('administration:members_export')}")
+    expect(page.get_by_text("La data final és anterior a la inicial.")).to_be_visible()
+    review("socis-exporta-error")
+    page.get_by_label("Fins al").fill("2026-03-01")  # la barra torna a ser la del llistat
+    page.get_by_role("button", name="Filtra").click()
+    page.wait_for_url(f"{url}?*")
 
 
 def test_payments(page, live_server, transactional_db, review):
