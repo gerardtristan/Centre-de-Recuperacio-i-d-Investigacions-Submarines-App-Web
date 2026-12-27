@@ -35,7 +35,7 @@ def decision(item):
 @pytest.mark.parametrize("role", MANAGEMENT_ROLES)
 def test_b4_cella_de_cada_rol(make_admin, role, collected):  # noqa: F811
     client = client_for(make_admin(role))
-    allowed = role == R.TREASURER  # B4: només el tresorer (core/0040)
+    allowed = role in (R.TREASURER, R.ADMINISTRATOR)  # B4: core/0040 i RN-RP-23 (core/0130)
     assert client.get(URL).status_code == (200 if allowed else 404)
     form = {"end_to_end_id": collected[0].end_to_end_id, "reason_code": "AM04"}
     assert client.post(URL, form).status_code == (302 if allowed else 404)

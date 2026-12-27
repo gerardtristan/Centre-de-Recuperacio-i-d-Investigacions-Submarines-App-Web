@@ -37,6 +37,7 @@ P21 = "members.card.revoke"
 P22 = "members.fees.exempt"
 P23 = "members.fees.edit_instalments"  # T-M01-49c (P-413)
 P24 = "members.non_members.view"  # R18-12 (P-1108): el pla l'anomena P23, ja ocupat pels terminis
+LC3 = "licences.declare_existing"  # del 06: «Ja en té una» (ENC-133)
 AJ01 = "settings.section.members"  # ajustos de socis: «Cons.» veu, «Sí» edita (RN-RP-22)
 AJ01_2 = "settings.edit.members.membership_types"  # T-M01-52 (P-376)
 
@@ -107,7 +108,8 @@ ROUTES = {
     "administration:fee_unmark_unpaid": _both((P9, WRITE)),
     # 079 (A-17, RN-M01-89): marcar com a revisat el pagament d'un soci de baixa.
     "administration:fee_payment_reviewed": _both((P8, WRITE), (P10, READ)),
-    "administration:licence_add": _both((P19, WRITE), (P4, READ)),
+    # ENC-133 (decisió 134): només porta al formulari del 06, que demana LC3.
+    "administration:licence_add": _both((LC3, WRITE), (P4, READ)),
     "administration:licence_edit": _both((P19, WRITE), (P4, READ)),
     "administration:licence_bulk_confirm": _both((P19, WRITE), (P4, READ)),
     "administration:member_requests": _both((P3A, READ)),

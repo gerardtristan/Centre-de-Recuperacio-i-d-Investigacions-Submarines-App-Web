@@ -251,8 +251,8 @@ def test_ca_t13_1_a_line_to_review_shows_its_reason_without_the_concept(make_adm
     assert "La referència no és de cap càrrec" in html and "7,77" in html
     assert "INVENTAT" not in html  # el concepte només es veu a la conciliació (M04-4)
     assert exclude_url(line) in html
-    # L'administrador veu la llista (T10) però no pot excloure (T8): ni formulari ni POST.
-    admin = client_for(make_admin(R.ADMINISTRATOR))
+    # Amb la llista (T10) i sense excloure (T8, tret a l'editor): ni formulari ni POST.
+    admin = client_for(make_admin(R.ADMINISTRATOR, without=["treasury.exclude"]))
     assert exclude_url(line) not in page(admin, REVIEW)
     assert admin.post(exclude_url(line), {"motiu": "Prova"}).status_code == 404
 

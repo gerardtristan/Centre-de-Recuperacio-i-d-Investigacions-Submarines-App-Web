@@ -32,7 +32,7 @@ MATRIX = {
     "activities.environment.manage": (None, None, Y, None, None, None, Y, Y, CONS),  # AC14
     "activities.message.send": (None, None, Y, None, Y, None, Y, Y, None),  # AC15
     "activities.waitlist.manage": (None, None, Y, None, Y, None, Y, Y, None),  # AC16
-    "activities.refund.execute": (None, None, None, None, Y, None, None, None, None),  # AC18
+    "activities.refund.execute": (None, None, None, None, Y, None, Y, None, None),  # AC18
     "activities.income.view": (None, None, CONS, None, Y, None, Y, None, None),  # AC19
     "activities.reports.view": (OWN_S, None, Y, CONS, Y, None, Y, Y, CONS),  # AC20
     "activities.field.student_for_instructor": (OWN_S, *(None,) * 8),  # C3 (protegit)
@@ -41,8 +41,8 @@ MATRIX = {
     "activities.material_cost.edit": (None, None, OWN_A, None, Y, None, Y, None, None),  # AC23
     "activities.field.material_cost": (None, None, OWN_A, Y, Y, None, Y, Y, CONS),  # C7
     # Addenda de la 104 (T-M02-48).
-    "activities.card_photos.view": (None, Y, None, None, None, None, None, None, CONS),  # AC24
-    "activities.card_photos.manage": (None, Y, None, None, None, None, None, None, None),  # AC25
+    "activities.card_photos.view": (None, Y, None, None, None, None, Y, None, CONS),  # AC24
+    "activities.card_photos.manage": (None, Y, None, None, None, None, Y, None, None),  # AC25
     "activities.filings.manage": (None, Y, None, None, None, None, Y, Y, None),  # AC26
     "activities.first_licence.view": (None, Y, Y, None, Y, None, Y, Y, None),  # AC27
     "activities.first_licence.manage": (None, None, Y, None, Y, None, Y, Y, None),  # AC28
@@ -52,7 +52,7 @@ MATRIX = {
     # P-1136 (decisió 131; RN-M02-67): respondre les baixes demanades; la Secretaria, sense AC5.
     "activities.leave_requests.decide": (None, Y, Y, None, Y, None, Y, Y, None),  # AC31
     # P-1137 (decisió 131): la fitxa resumida d'un participant, sense dades de contacte.
-    "activities.participant_card.view": (OWN_S, None, Y, *(None,) * 6),  # AC32
+    "activities.participant_card.view": (OWN_S, None, Y, None, None, None, Y, None, None),  # AC32
 }
 CELLS = [(code, role, row[i]) for code, row in MATRIX.items() for i, role in enumerate(ROLES)]
 

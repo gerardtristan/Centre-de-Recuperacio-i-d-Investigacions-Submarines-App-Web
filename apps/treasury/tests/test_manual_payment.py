@@ -42,9 +42,8 @@ pytestmark = pytest.mark.django_db
 REASON = "Paga en efectiu a la secretaria (motiu inventat)"
 URL = "administration:treasury_manual_payment"
 EMAIL = "anna.mero@example.org"
-ROLES_WITHOUT = [
+ROLES_WITHOUT = [  # l'administrador té M14 des de la decisió 134 (RN-RP-23)
     "secretary",
-    "administrator",
     "president",
     "board",
     "instructor",

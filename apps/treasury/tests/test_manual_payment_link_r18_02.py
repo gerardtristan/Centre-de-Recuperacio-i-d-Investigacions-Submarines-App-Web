@@ -96,7 +96,8 @@ class TestPaymentsList:
     ):
         charge = plain_charge(stranger)
         failed_attempt(charge)
-        administrator = make_admin(R.ADMINISTRATOR)  # B6, però no M14
+        # B6, però no M14 (tret a l'editor).
+        administrator = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
         assert has(page(administrator), LABEL) is False
         assert client_for(administrator).get(manual_url(charge)).status_code == 404
 
@@ -154,7 +155,8 @@ class TestFeesList:
 
     def test_without_m14_there_is_no_link(self, make_admin):
         _member, charge = fee_charge()
-        assert has(page(make_admin(R.ADMINISTRATOR), FEES), LABEL) is False
+        admin = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
+        assert has(page(admin, FEES), LABEL) is False
 
     def test_a_paid_fee_has_none(self, make_admin):
         _member, charge = fee_charge()

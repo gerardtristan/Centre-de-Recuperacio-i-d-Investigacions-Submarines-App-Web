@@ -33,10 +33,9 @@ from apps.accounts.navigation import (
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import ADMIN_MAX_AGE_SECONDS, AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core import business_settings, consents
-from apps.core.models import Role, RolePermission, Setting
+from apps.core.models import Role, Setting
 from apps.core.permissions import has_perm
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.core.under_construction import PERMISSION as UNDER_CONSTRUCTION
 from apps.invoicing.services import ENABLED_KINDS
 from apps.members.permissions import ROUTES
 from apps.members.tests.test_route_permissions import a_member
@@ -142,10 +141,7 @@ def test_every_menu_route_has_no_parameters_and_a_declared_permission():
 def test_every_admin_screen_carries_the_menu_the_account_and_the_logout(login_as, make_admin):  # noqa: F811
     account = make_admin(
         "administrator", "treasurer", "secretary", username="marta.adm"
-    )  # M9 només el té el tresorer; P21 (carnets físics, T-DX-310), la secretaria
-    RolePermission.objects.create(  # DX1 no el té cap rol d'entrada (P-90; T-DX-50)
-        role=Role.objects.get(code="administrator"), permission_code=UNDER_CONSTRUCTION, scope="all"
-    )
+    )  # l'administrador ja té tots els permisos editables, també DX1 (RN-RP-23)
     for key in SWITCHES.values():  # totes les entrades, també les que depenen d'un ajust
         Setting.objects.filter(key=key).update(initial_value=ON_VALUES.get(key, True))
     client = login_as(account, AREA_ADMIN)

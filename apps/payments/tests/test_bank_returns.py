@@ -208,7 +208,7 @@ def test_pantalla_errors_del_fitxer(collected, treasurer):  # noqa: F811
 )
 def test_b4_cella_de_cada_rol_al_fitxer(make_admin, role, collected):  # noqa: F811
     client = client_for(make_admin(role))
-    allowed = role == Role.Code.TREASURER
+    allowed = role in (Role.Code.TREASURER, Role.Code.ADMINISTRATOR)  # RN-RP-23
     upload = SimpleUploadedFile("retornats.xml", pain002(tx(collected[0].end_to_end_id)))
     assert client.post(FILE_URL, {"fitxer": upload}).status_code == (200 if allowed else 404)
     assert client.post(CONFIRM_URL, {"testimoni": "x"}).status_code == (302 if allowed else 404)

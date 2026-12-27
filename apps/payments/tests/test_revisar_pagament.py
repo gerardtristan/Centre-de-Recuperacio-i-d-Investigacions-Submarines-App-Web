@@ -53,7 +53,8 @@ def test_f5_without_m14_the_treasurer_does_it_and_the_server_refuses(
     make_admin,  # noqa: F811
     to_review,  # noqa: F811
 ):
-    admin = make_admin(R.ADMINISTRATOR)  # B6 amb edició, sense M14
+    # B6 amb edició, sense M14 (tret a l'editor).
+    admin = make_admin(R.ADMINISTRATOR, without=["core.charges.record_manual"])
     text = page(admin, to_review)
     assert "Això ho fa el tresorer" in text
     assert ">Marca com a pagat</button>" not in text and 'value="paid"' not in text

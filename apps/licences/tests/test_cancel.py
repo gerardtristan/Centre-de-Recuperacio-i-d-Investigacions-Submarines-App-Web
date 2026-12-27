@@ -143,7 +143,7 @@ def test_a_decision_taken_meanwhile_is_kept(paid, secretary, treasurer):
     assert not AuditEntry.objects.filter(action=services.ACTION_REFUND_DECIDED).exists()
 
 
-@pytest.mark.parametrize("role", [R.SECRETARY, R.ADMINISTRATOR, None])
+@pytest.mark.parametrize("role", [R.SECRETARY, R.PRESIDENT, None])  # LC7: Tres. i Admin. (RN-RP-23)
 def test_only_lc7_decides(paid, secretary, make_admin, role):  # noqa: F811
     cancel(paid, "Es dona de baixa", actor=secretary)
     with pytest.raises(Http404):
