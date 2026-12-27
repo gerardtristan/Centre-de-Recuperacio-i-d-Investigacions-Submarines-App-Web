@@ -40,6 +40,7 @@ REFUND = "payments.refund"  # B5, «Fer devolucions» (M05b-4)
 REFUNDED = "payments.refunded"
 DISCARDED = "payments.refund_discarded"
 PROPOSED_AGAIN = "payments.refund_proposed_again"
+OWN_REJECTED = "payments.own_charge_rejected"
 PAYER_TEMPLATE = "devolucio-feta"
 Channel, Status = RefundRequest.Channel, RefundRequest.Status
 
@@ -48,12 +49,26 @@ class RefundRejected(ValidationError):
     """La devolució no es pot fer: import, motiu, estat del càrrec o una clau ja feta servir."""
 
 
+def reject_own(charge: Charge, *, by) -> None:
+    """P-1274: ningú no torna, descarta ni anul·la un càrrec seu. Es crida abans d'obrir cap
+    transacció, perquè l'intent quedi al registre."""
+    if charge.person_id == by.person_id:
+        audit.record(OWN_REJECTED, actor=by, target=charge)
+        raise RefundRejected(
+            _(
+                "Ningú no pot tornar, descartar ni anul·lar un càrrec seu. Ho ha de fer una altra "
+                "persona amb permís."
+            )
+        )
+
+
 def refund(payment: Payment, amount_cents: int, *, reason: str, key: UUID, by) -> RefundRequest:
     """Torna `amount_cents` del pagament i torna la devolució feta. Amb una clau que ja està
     feta, la torna sense fer res més; amb una de pendent (un error abans), la completa. Un error
     del proveïdor deixa la devolució pendent: es torna a provar amb la mateixa clau."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
+    reject_own(payment.charge, by=by)
     try:
         validate_cents(amount_cents)
     except ValidationError as error:
@@ -181,11 +196,10 @@ def void_charge(charge: Charge, *, reason: str, by) -> Charge:
     o una transferència per confirmar potser ja l'ha cobrat."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
+    reject_own(charge, by=by)
     reconciliation.refresh()  # abans de bloquejar el càrrec, com `attempts.uncollectable`
     with transaction.atomic():
         locked = Charge.objects.select_for_update().get(pk=charge.pk)
-        if locked.person_id == by.person_id:
-            raise RefundRejected(_("Ningú no pot anul·lar un càrrec seu."))
         if locked.status != Charge.Status.PENDING:
             raise RefundRejected(_("Aquest càrrec ja no està pendent de pagament."))
         if _collecting([locked.pk]).exists() or reconciliation.proposed_charges([locked.pk]):
@@ -204,7 +218,6 @@ def done(charge: Charge) -> list[tuple]:
     return list(rows.order_by("done_at").values_list("done_at", "amount_cents"))
 
 
-@transaction.atomic
 def discard(request: RefundRequest, *, reason: str, by) -> RefundRequest:
     """Descarta amb motiu una devolució que s'ha quedat pendent (P-250, decisió 095): deixa de
     comptar per al límit de l'import (RN-T11) i la seva clau ja no es pot completar. No apunta
@@ -212,9 +225,15 @@ def discard(request: RefundRequest, *, reason: str, by) -> RefundRequest:
     proveïdor: si s'hagués fet, descartar-la la deixaria sense apuntar. Només B5."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
+    reject_own(request.payment.charge, by=by)
     reason = (reason or "").strip()
     if not reason:
         raise RefundRejected(_("Per descartar una devolució cal un motiu."))
+    return _discard(request, reason, by)
+
+
+@transaction.atomic
+def _discard(request: RefundRequest, reason: str, by) -> RefundRequest:
     request = RefundRequest.objects.select_for_update().get(pk=request.pk)
     if request.status != Status.PENDING:
         raise RefundRejected(_("Només es descarta una devolució pendent."))
@@ -253,6 +272,7 @@ def refund_proposal(proposal, charge: Charge, *, reason: str, by) -> RefundReque
     tornat una part, només torna la resta, i la proposta en guarda l'import."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
+    reject_own(charge, by=by)
     request = RefundRequest.objects.filter(key=proposal.refund_key).first()
     if request is not None and request.status != Status.DISCARDED:
         return refund(request.payment, request.amount_cents, reason=reason, key=request.key, by=by)

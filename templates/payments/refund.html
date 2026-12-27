@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; res no es torna sense el pas de confirmar (ENC-002b); la clau, que posa el servidor i passa pels dos passos, fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
+{# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; res no es torna sense el pas de confirmar (ENC-002b), que demana un codi TOTP nou, comprovat abans de fer res (decisió 096); ningú no torna un càrrec seu (P-1274); la clau, que posa el servidor i passa pels dos passos, fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Torna els diners" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -46,7 +46,7 @@
       </table>
     {% endif %}
     {% if open and summary %}
-    {# ENC-002b: el resum abans de tornar res. Import, motiu i clau tornen amagats; el servidor ho torna a validar tot en confirmar, i la clau fa que tornar-ho a enviar no faci una segona devolució. #}
+    {# ENC-002b: el resum abans de tornar res. Import, motiu i clau tornen amagats, i el codi TOTP s'escriu aquí, a l'únic formulari que torna diners (decisió 096); el servidor ho torna a validar tot en confirmar, i la clau fa que tornar-ho a enviar no faci una segona devolució. #}
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_refund' payment.pk %}" novalidate>
       {% csrf_token %}
       {{ form.key }}
@@ -57,6 +57,7 @@
       <dl class="dades-soci">
         <div><dt>{% translate "Motiu" %}</dt><dd>{{ form.cleaned_data.reason }}</dd></div>
       </dl>
+      {% include "accounts/_camp.html" with field=form.code %}
       <div class="accions">
         <button class="boto boto-principal" type="submit" name="confirma" value="1">{% translate "Sí, torna els diners" %}</button>
         <button class="boto" type="submit" name="canvia" value="1">{% translate "Canvia-ho" %}</button>

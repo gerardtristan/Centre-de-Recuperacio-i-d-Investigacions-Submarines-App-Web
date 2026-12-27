@@ -150,7 +150,7 @@ def test_treasurer_marks_an_unpaid_saved_card_fee_as_reviewed(
 
 def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactional_db, review):
     """P0-6b (F5): l'administrador (B6 amb edició, sense M14) no té «Marca com a pagat»: la pàgina
-    diu que ho fa el tresorer. El servidor el rebutja igualment (`test_revisar_pagament.py`)."""
+    diu quin permís li falta. El servidor el rebutja igualment (`test_revisar_pagament.py`)."""
     person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     attempt(person, "Quota 2027 (prova)", S.TO_REVIEW)
     admin = make_admin(
@@ -160,7 +160,7 @@ def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactiona
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")
     page.get_by_role("link", name="Revisa").first.click()
-    expect(page.get_by_text("Això ho fa el tresorer")).to_be_visible()
+    expect(page.get_by_text("que el teu compte no té")).to_be_visible()
     expect(page.get_by_role("button", name="Marca com a pagat")).to_have_count(0)
     expect(page.get_by_role("button", name="Marca com a fallit")).to_be_visible()
     review("revisar-sense-m14")
