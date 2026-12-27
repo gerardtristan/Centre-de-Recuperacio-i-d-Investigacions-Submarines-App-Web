@@ -1,8 +1,8 @@
 # F. Dashboard i configuració comuna
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` df42397f (24/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 32449345 (27/12/2026). Mòduls: 08 Dashboard i les parts comunes de configuració de la 00 (ajustos, matriu de rols i permisos, textos legals, textos editables, inici i menús, pantalles en construcció, dades de demostració). Apps: `dashboard`, `previews`; de `core`: `business_settings.py`, `permission_matrix.py`, `permission_catalog.py` (com a font), `consents.py` (publicar textos legals), `legal_texts/`, `texts.py`, `under_construction.py`, `version.py`, ordres `seed_demo_data`, `publica_textos_junta` i `send_test_email`; `accounts/navigation.py`, `members/navigation.py` i la plantilla d'inici d'administració.
 
-Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i, des de la #886, la Junta (P-1122 A, en lectura: sense DB2). **No el tenen** l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports.
+Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i, des de la #886, la Junta (P-1122 A, en lectura: sense DB2). **No el tenen** l'Instructor ni el Responsable de comunicació. Veure'l no dona accés a cap dada personal: només recomptes, percentatges i imports. Des de la #1142 (ENC-128, decisió 134) les xifres són exactes, també les petites: un recompte d'una sola persona la pot identificar a ulls de qui ja la coneix.
 
 ## Dashboard
 
@@ -11,13 +11,13 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 - **Qui:** Secretaria, Responsable de cursos i sortides, Responsable de material, Tresorer, Departament d'Història, Administrador, President i Junta (DB1, «Sí»; només es mira, no s'hi edita res; la Junta des de la #886, P-1122 A). Sense DB1, «no trobat».
 - **On:** entrada solta «Dashboard» sota «Inici» (`/gestio/dashboard/`; cada panell a `/gestio/dashboard/<panell>/`, el general només a `/gestio/dashboard/`).
-- **Entra i surt:** entra el panell (General, Econòmic, Activitat, Socis, Comunicació) i el període (aquest mes, aquest trimestre, aquest any, darrers 12 mesos; sempre mesos sencers que contenen avui). Surt una targeta per indicador amb la xifra o un gràfic de barres amb taula alternativa, la definició, el text d'ajuda, l'hora del càlcul i, si el compte té el permís del mòdul, l'enllaç «Veure el detall». Un indicador que falla surt «No s'ha pogut calcular» i la resta es calcula igual.
+- **Entra i surt:** entra el panell (General, Econòmic, Activitat, Socis, Comunicació) i el període (aquest mes, aquest trimestre, aquest any, darrers 12 mesos; sempre mesos sencers que contenen avui). Surt una targeta per indicador amb la xifra o un gràfic de barres amb taula alternativa, la definició, el text d'ajuda, l'hora del càlcul i, si el compte té el permís del mòdul, l'enllaç «Veure el detall». Un indicador que falla surt «No s'ha pogut calcular» i la resta es calcula igual. Les xifres són exactes des de la #1142.
 - **Estats:** — (només lectura; cap escriptura a la base de dades).
 - **Ajustos i interruptors:** `dashboard.default_period` (període per defecte; «any»). Variable d'entorn `DASHBOARD_CACHE_SECONDS` (300 s: les xifres d'un panell i període es comparteixen entre comptes durant 5 minuts).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** F-02 a F-07; F-10; F-13.
+- **Depèn de:** F-02 a F-06; F-10; F-13.
 - **Alimenta:** enllaços al detall: A (Llistat de socis, P4), A (Quotes i impagats, P10), C (Llicències, LC4), C (Informes d'activitats, AC20), C (Informes de material, MT4/MT11), D (Calendari d'ajuts, AJ3), D (Despeses sense factura, MG2), B (Comptes i saldos, T1), B (Campanya de mandats, A4), E (Missatges de contacte, WP5).
 
 <a id="f-02"></a>
@@ -25,13 +25,13 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 - **Qui:** els rols de F-01 (DB1).
 - **On:** Dashboard → pestanya «General» (`/gestio/dashboard/`).
-- **Entra i surt:** 8 indicadors: socis actius (≈ si algun tipus queda amagat), altes del període, socis impagats, places lliures a les properes activitats, activitats obertes amb poca ocupació, llicències per renovar, material per revisar, ajuts que tanquen aviat.
+- **Entra i surt:** 8 indicadors: socis actius, altes del període, socis impagats, places lliures a les properes activitats, activitats obertes amb poca ocupació, llicències per renovar, material per revisar, ajuts que tanquen aviat.
 - **Estats:** llegeix l'estat del soci (actiu, impagat) el darrer dia del període.
 - **Ajustos i interruptors:** `dashboard.low_occupancy_pct` (50 %); llegeix també els dies «per renovar» de les llicències (`licences.to_renew_days`, 60), els dies d'avís de revisió del material (`equipment.review_notice_days`, 30) i el tram d'avís més llarg dels ajuts (`grants.deadline_reminder_days`, 30).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** A (Estadístiques de socis, `members.stats`); C (Estadístiques d'activitats i ocupació baixa); C (Llicències que caduquen); C (Revisions del material); D (Calendari d'ajuts); F-07; F-10.
+- **Depèn de:** A (Estadístiques de socis, `members.stats`); C (Estadístiques d'activitats i ocupació baixa); C (Llicències que caduquen); C (Revisions del material); D (Calendari d'ajuts); F-10.
 - **Alimenta:** F-01.
 
 <a id="f-03"></a>
@@ -39,7 +39,7 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 - **Qui:** els rols de F-01 (DB1; el permís diu «amb les xifres econòmiques»: també la Secretaria, el Responsable de material, el Departament d'Història i la Junta les veuen).
 - **On:** Dashboard → «Econòmic» (`/gestio/dashboard/economic/`).
-- **Entra i surt:** 7 indicadors, en euros amb dos decimals (un import negatiu diu «(en negatiu)»): marge de les activitats tancades del període (el congelat: els ajustos posteriors només surten a l'informe, D-23, i l'ajuda ho diu des de la #1095), ingressos per departament (ajuts cobrats i altres ingressos sense activitat), despeses per departament (pagades sense activitat, menys les que s'hi han anul·lat o repartit més tard a una activitat, des de la #1095), ajuts concedits per departament, nombre i import de despeses sense factura, saldos de cada compte el darrer dia (un compte inactiu a zero no surt). Els imports no amaguen res.
+- **Entra i surt:** 7 indicadors, en euros amb dos decimals (un import negatiu diu «(en negatiu)»): marge de les activitats tancades del període (el congelat: els ajustos posteriors només surten a l'informe, D-23, i l'ajuda ho diu des de la #1095), ingressos per departament (ajuts cobrats i altres ingressos sense activitat), despeses per departament (pagades sense activitat, menys les que s'hi han anul·lat o repartit més tard a una activitat, des de la #1095), ajuts concedits per departament, nombre i import de despeses sense factura, saldos de cada compte el darrer dia (un compte inactiu a zero no surt). Els imports, com tota la resta, són exactes.
 - **Estats:** només activitats amb el tancament econòmic fet (marge congelat); sol·licituds d'ajut resoltes sense les denegades.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -53,13 +53,13 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 
 - **Qui:** els rols de F-01 (DB1).
 - **On:** Dashboard → «Activitat» (`/gestio/dashboard/activity/`).
-- **Entra i surt:** ocupació de cursos i sortides (%), assistència (%), inscripcions per setmana (o per mes si el període té més setmanes que l'ajust) i material en ús (només per al període en curs; des de la #1110, una peça lliurada hi compta fins que es retorna, també abans del seu primer dia). Un percentatge calculat sobre menys de N persones surt «amagat».
+- **Entra i surt:** ocupació de cursos i sortides (%), assistència (%), inscripcions per setmana (o per mes si el període té més setmanes que l'ajust) i material en ús (només per al període en curs; des de la #1110, una peça lliurada hi compta fins que es retorna, també abans del seu primer dia).
 - **Estats:** inscripcions confirmades; sessions fetes.
-- **Ajustos i interruptors:** `dashboard.weekly_max_weeks` (14, d'1 a 54); `dashboard.min_group_size` (vegeu F-07).
+- **Ajustos i interruptors:** `dashboard.weekly_max_weeks` (14, d'1 a 54).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C (Estadístiques d'activitats, `activities.stats`); C (Estoc del material); F-07; F-10.
+- **Depèn de:** C (Estadístiques d'activitats, `activities.stats`); C (Estoc del material); F-10.
 - **Alimenta:** F-01.
 
 <a id="f-05"></a>
@@ -69,11 +69,11 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 - **On:** Dashboard → «Socis» (`/gestio/dashboard/members/`).
 - **Entra i surt:** altes i baixes per mes, socis actius per tipus, retenció (1 − baixes / actius el primer dia), socis impagats, llicències per renovar i mandats signats (només mentre hi ha una campanya de mandats oberta; si no, el bloc no surt).
 - **Estats:** soci actiu, impagat i baixa.
-- **Ajustos i interruptors:** `dashboard.min_group_size`, `dashboard.total_rounding_step` (F-07).
+- **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** A (Estadístiques de socis); C (Llicències que caduquen); B (Campanya de mandats: oberta ara i mandats signats); F-07.
+- **Depèn de:** A (Estadístiques de socis); C (Llicències que caduquen); B (Campanya de mandats: oberta ara i mandats signats).
 - **Alimenta:** F-01.
 
 <a id="f-06"></a>
@@ -87,22 +87,22 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** E (Recomptes de la web, `website.counts`); F-07.
+- **Depèn de:** E (Recomptes de la web, `website.counts`).
 - **Alimenta:** F-01.
 
 <a id="f-07"></a>
-### F-07 · Amagar els grups petits (privacitat del dashboard)
+### F-07 · Amagar els grups petits (privacitat del dashboard) (retirada a la #1142)
 
 - **Qui:** El sistema, cada vegada que es calcula un panell.
 - **On:** dins de F-02 a F-06 (només als indicadors de persones; mai als imports ni a places, material o dates).
-- **Entra i surt:** en un desglossament de persones, una cel·la amb menys de N persones surt «menys de N»; si les cel·les petites sumen entre 1 i N−1, també s'amaga la visible més petita («amagat»). Si hi ha cap cel·la amagada, el total surt arrodonit al pas més proper amb «≈» (per exemple «≈ 45»); un total per sota del pas o del mínim surt «menys de 5», mai «≈ 0». Una xifra sola de persones per sota de N surt «menys de N». Un gràfic no dibuixa barra per a una xifra amagada. Si totes les setmanes queden amagades, una sola frase: «Massa poques inscripcions per mostrar-les».
+- **Entra i surt:** des de la #1142 (ENC-128) ja no s'amaga ni s'arrodoneix res: qui té DB1 veu les xifres exactes. Abans, en un desglossament de persones, una cel·la amb menys de N persones surt «menys de N»; si les cel·les petites sumen entre 1 i N−1, també s'amaga la visible més petita («amagat»). Si hi ha cap cel·la amagada, el total surt arrodonit al pas més proper amb «≈» (per exemple «≈ 45»); un total per sota del pas o del mínim surt «menys de 5», mai «≈ 0». Una xifra sola de persones per sota de N surt «menys de N». Un gràfic no dibuixa barra per a una xifra amagada. Si totes les setmanes queden amagades, una sola frase: «Massa poques inscripcions per mostrar-les».
 - **Estats:** —
-- **Ajustos i interruptors:** `dashboard.min_group_size` (3, de 2 a 10); `dashboard.total_rounding_step` (5, d'1 a 100).
+- **Ajustos i interruptors:** — (`dashboard.min_group_size` i `dashboard.total_rounding_step` ja no existeixen).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
-- **Estat:** funciona.
-- **Depèn de:** F-10.
-- **Alimenta:** F-02, F-04, F-05, F-06.
+- **Estat:** retirada a la #1142.
+- **Depèn de:** —
+- **Alimenta:** —
 
 <a id="f-08"></a>
 ### F-08 · Ordenar i amagar blocs del dashboard (preferència del compte)
@@ -133,27 +133,27 @@ Rols amb el dashboard (DB1, `dashboard.view`, configuració inicial): Secretaria
 - **Alimenta:** F-01.
 
 <a id="f-10"></a>
-### F-10 · Ajustar el dashboard (llindars, període i privacitat)
+### F-10 · Ajustar el dashboard (llindars i període)
 
 - **Qui:** Administrador («Sí» a AJ08: tots els valors). Responsable de cursos i sortides: veu l'apartat i edita només el llindar d'ocupació baixa (AJ08-3).
 - **On:** Configuració → Ajustos → Ajustos del dashboard (`/gestio/ajustos/dashboard/`).
-- **Entra i surt:** cinc valors: ocupació baixa (`dashboard.low_occupancy_pct`, 50, de 0 a 100), període per defecte (`dashboard.default_period`, any), setmanes màximes abans de passar a mesos (`dashboard.weekly_max_weeks`, 14, d'1 a 54), mida mínima d'un grup (`dashboard.min_group_size`, 3, de 2 a 10) i pas d'arrodoniment (`dashboard.total_rounding_step`, 5, d'1 a 100).
+- **Entra i surt:** tres valors (els dos de privacitat, retirats a la #1142): ocupació baixa (`dashboard.low_occupancy_pct`, 50, de 0 a 100), període per defecte (`dashboard.default_period`, any) i setmanes màximes abans de passar a mesos (`dashboard.weekly_max_weeks`, 14, d'1 a 54).
 - **Estats:** —
-- **Ajustos i interruptors:** els cinc de dalt (cap no és de diners ni té data d'entrada en vigor).
+- **Ajustos i interruptors:** els tres de dalt (cap no és de diners ni té data d'entrada en vigor).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `settings.changed`.
 - **Estat:** funciona.
 - **Depèn de:** F-13.
-- **Alimenta:** F-01, F-02, F-04, F-07.
+- **Alimenta:** F-01, F-02, F-04.
 
 ## Ajustos
 
-Hi ha **18 apartats** i **205 valors** (comptant els dos de la quota anual, un per tipus de soci amb preu, i els 26 textos d'ajuda del dashboard). «Veure» = `settings.section.<apartat>` amb «Cons.»; «edita tot» = la mateixa amb «Sí»; «edita un valor» = `settings.edit.<clau>` amb l'apartat a «Cons.». Configuració inicial:
+Hi ha **18 apartats** i **205 valors** (comptant els dos de la quota anual, un per tipus de soci amb preu, i els 26 textos d'ajuda del dashboard). «Veure» = `settings.section.<apartat>` amb «Cons.»; «edita tot» = la mateixa amb «Sí»; «edita un valor» = `settings.edit.<clau>` amb l'apartat a «Cons.». Des de la #1139 (ENC-130), l'Administrador té d'inici tots els apartats amb «Sí» i, per tant, n'edita tots els valors. Configuració inicial:
 
 | Apartat (codi) | Ref. | Valors | Veuen | Editen (configuració inicial) |
 |---|---|---|---|---|
-| Base comuna (`core`) | AJ00 | 2 | Administrador | Administrador (anys de les dades bloquejades i, des de la #1066, dies sense repetir l'avís d'una tasca interna que falla, AJ00-2) |
-| Socis (`members`) | AJ01 | 23 | Secretaria, Tresorer, Administrador | Tresorer: quota anual, tipus de soci, recordatoris de quota, suplement del canvi, avís de renovació, terminis, exempt a ple dret, preu i departament del carnet físic. Administrador: quota anual, tipus, text del carnet, soci clàssic, Google, claus d'accés (i màxim), cerques per hora, avís de factures, exempt, carnet físic (interruptor, preu, termini, departament), bloqueig i anonimització dels exsocis, terminis. Secretaria: text del carnet, avís de factures, termini del carnet físic |
+| Base comuna (`core`) | AJ00 | 3 | Administrador | Administrador (anys de les dades bloquejades; des de la #1066, dies sense repetir l'avís d'una tasca interna que falla, AJ00-2; i, des de la #1147, dies que es guarda un avís llegit, AJ00-3) |
+| Socis (`members`) | AJ01 | 23 | Secretaria, Tresorer, Administrador | Tresorer: quota anual, tipus de soci, recordatoris de quota, suplement del canvi, avís de renovació, terminis, exempt a ple dret, preu i departament del carnet físic. Administrador: tot. Secretaria: text del carnet, avís de factures, termini del carnet físic |
 | Textos dels correus i de l'ajuda: socis (`texts-members`) | AJ00-T1 | 14 | Secretaria, Administrador | Secretaria i Administrador, tot («Sí») |
 | Textos dels correus: activitats (`texts-activities`) | AJ00-T2 | 17 | Administrador | Administrador, tot («Sí»); des de la #954 |
 | Textos dels correus: llicències (`texts-licences`) | AJ00-T3 | 1 | Administrador | Administrador; des de la #955 |
@@ -161,15 +161,15 @@ Hi ha **18 apartats** i **205 valors** (comptant els dos de la quota anual, un p
 | Textos dels correus: web pública (`texts-website`) | AJ00-T5 | 4 | Administrador | Administrador; des de la #956 |
 | Textos dels correus: pagaments (`texts-payments`) | AJ00-T6 | 21 | Administrador | Administrador, tot («Sí»); des de les #1035 i #1036 |
 | Textos dels correus: despeses, marges, ajuts i facturació (`texts-expenses`) | AJ00-T7 | 13 | Administrador | Administrador, tot («Sí»); des de la #1039 |
-| Pagaments (`payments`) | AJ5b | 20 | Tresorer, Administrador | Tresorer: avís previ, recordatori de transferència, targeta no confirmada (2), notificacions sense intent, intents de domiciliació, recordatoris de la campanya, finestra de la targeta guardada, dies de l'avís previ de la targeta guardada (AJ5b-18, #1073; també l'Administrador), codis de retorn (2), països de l'IBAN, identificador de creditor, interruptor per corregir un pagament a mà (AJ5b-17, #953). Administrador: el mateix interruptor, espera del Bizum, xarxa de seguretat (2), targeta no confirmada (2), notificacions sense intent, països, creditor, mètodes del proveïdor (amb doble factor) |
-| Llicències (`licences`) | AJ06 | 6 | Secretaria, Tresorer, Administrador | Administrador: no socis, d'un dia. Secretaria: dies d'avís, dies «per renovar», obertura de l'any vinent, tipus de la primera llicència. Tresorer: tipus de la primera llicència |
-| Material (`equipment`) | AJ03 | 3 | Responsable de material, Tresorer, Administrador | Resp. de material: dies d'avís de revisió, dies de no retornat. Tresorer: cost d'ús, lloguer. Administrador: lloguer |
+| Pagaments (`payments`) | AJ5b | 20 | Tresorer, Administrador | Tresorer: avís previ, recordatori de transferència, targeta no confirmada (2), notificacions sense intent, intents de domiciliació, recordatoris de la campanya, finestra de la targeta guardada, dies de l'avís previ de la targeta guardada (AJ5b-18, #1073), codis de retorn (2), països de l'IBAN, identificador de creditor, interruptor per corregir un pagament a mà (AJ5b-17, #953). Administrador: tot (els mètodes del proveïdor, amb doble factor) |
+| Llicències (`licences`) | AJ06 | 6 | Secretaria, Tresorer, Administrador | Administrador: tot. Secretaria: dies d'avís, dies «per renovar», obertura de l'any vinent, tipus de la primera llicència. Tresorer: tipus de la primera llicència |
+| Material (`equipment`) | AJ03 | 3 | Responsable de material, Tresorer, Administrador | Resp. de material: dies d'avís de revisió, dies de no retornat. Tresorer: cost d'ús, lloguer. Administrador: tot |
 | Facturació (`billing`) | AJ09 | 1 | Administrador | Administrador (tipus de càrrec que es facturen) |
-| Marges i períodes (`margin`) | AJ09-M | 2 | Tresorer, Administrador | Tresorer: llindar de marge baix, durada dels períodes. Administrador: llindar |
+| Marges i períodes (`margin`) | AJ09-M | 2 | Tresorer, Administrador | Tresorer: llindar de marge baix, durada dels períodes. Administrador: tot |
 | Ajuts (`grants`) | AJ09-A | 2 | Tresorer, Administrador | Tresorer i Administrador (dies d'avís de tancament i de requeriments) |
-| Activitats (`activities`) | AJ02 | 20 | Resp. de cursos i sortides, Secretaria, Tresorer, Administrador, President | Tresorer: hores per pagar, preus i interruptor de les tramitacions, categoria de la primera llicència, departament de l'homologació. Resp. de cursos: hores de la plaça oferta, modes dels requisits (2), agència. Agència també Tresorer, Administrador i President. Administrador: previsió marítima, fotos de carnets, fotos de medi ambient, política de cancel·lació, dies per cancel·lar, titulacions declarades (AJ02-29, #1063), servei de mapes (AJ02-30, #1075). Secretaria: mesos de la foto, dies del recordatori |
-| Web pública (`website`) | AJ07 | 24 | Administrador, President, Resp. de comunicació | Tots tres: activitats i notícies a la portada, contacte del club, alternatives de la baixa del butlletí. Administrador: els altres 20 |
-| Dashboard (`dashboard`) | AJ08 | 31 | Resp. de cursos i sortides; Administrador | Administrador, tot («Sí»). Resp. de cursos: ocupació baixa |
+| Activitats (`activities`) | AJ02 | 21 | Resp. de cursos i sortides, Secretaria, Tresorer, Administrador, President | Tresorer: hores per pagar, preus i interruptor de les tramitacions, categoria de la primera llicència, departament de l'homologació. Resp. de cursos: hores de la plaça oferta, modes dels requisits (2), agència. Agència també Tresorer i President. Administrador: tot; només ell, previsió marítima, fotos de carnets, fotos de medi ambient, política de cancel·lació, dies per cancel·lar, titulacions declarades (AJ02-29, #1063), servei de mapes (AJ02-30, #1075) i dies d'espera d'una homologació a la federació (AJ02-31, #1148). Secretaria: mesos de la foto, dies del recordatori |
+| Web pública (`website`) | AJ07 | 24 | Administrador, President, Resp. de comunicació | Tots tres: activitats i notícies a la portada, contacte del club, alternatives de la baixa del butlletí. Administrador: tot; només ell, els altres 20 |
+| Dashboard (`dashboard`) | AJ08 | 29 | Resp. de cursos i sortides; Administrador | Administrador, tot («Sí»). Resp. de cursos: ocupació baixa |
 
 La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valors de diners (amb data d'entrada en vigor obligatòria, nota i avís) són: quota anual de cada tipus, import i recàrrec dels terminis, preu del carnet físic, preus de l'homologació i de la tramitació, tipus de càrrec facturats i identificador de creditor SEPA.
 
@@ -234,7 +234,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** El sistema, en desar un valor de diners (F-13), una fila d'un catàleg o tarifa amb diners d'un altre mòdul o, des de la #1087 (ENC-087), una activitat amb un preu diferent de l'estàndard.
 - **On:** correu per la cua i, des de la #951, la safata «Avisos» de l'administració (A-89).
-- **Entra i surt:** un correu a cada compte d'administrador actiu amb el rol Tresorer o Junta i adreça de notificació (una adreça, un correu) amb què ha canviat (des de la #988, sempre amb el nom de l'ajust i no amb la clau interna), el valor anterior, el nou, qui, la nota i la data d'entrada en vigor. És un avís, no demana aprovació; si el correu falla, el canvi es manté. Des de la #951 (ENC-026), el mateix canvi (què, valor anterior, nou i des de quan) surt també a la safata de cada compte d'administrador actiu amb aquests rols, encara que no tingui adreça de notificació; qui ho ha fet i la nota només són al correu. L'enllaç només hi és si el compte pot veure l'ajust. Qui és de la junta i no té compte d'administrador no se n'assabenta: per això cada persona de la junta ha de tenir un compte d'administració, encara que només miri (P-1071 = B, decisió 130; H6 de la checklist). D'una activitat, diu els preus de soci i de no soci, l'estàndard i el motiu, també en un esborrany; no surt si el preu és l'estàndard, si no n'hi ha cap o si en editar-la no canvia.
+- **Entra i surt:** un correu a cada compte d'administrador actiu amb el rol Tresorer o Junta i adreça de notificació (una adreça, un correu) amb què ha canviat (des de la #988, sempre amb el nom de l'ajust i no amb la clau interna), el valor anterior, el nou, qui, la nota i la data d'entrada en vigor. És un avís, no demana aprovació; si el correu falla, el canvi es manté. Des de la #951 (ENC-026), el mateix canvi (què, valor anterior, nou i des de quan) surt també a la safata de cada compte d'administrador actiu amb aquests rols, encara que no tingui adreça de notificació; qui ho ha fet i la nota només són al correu. L'enllaç només hi és si el compte pot veure l'ajust. Qui és de la junta i no té compte d'administrador no se n'assabenta: per això cada persona de la junta ha de tenir un compte d'administració, encara que només miri (P-1071 = B, decisió 130; H6 de la checklist). D'una activitat, diu el preu de soci i el general, l'estàndard i el motiu, també en un esborrany; no surt si el preu és l'estàndard, si no n'hi ha cap o si en editar-la no canvia.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** plantilla `avis-canvi-diners` al Tresorer i a la Junta (qui forma la llista de la junta, S-AJ-02 [A validar]).
@@ -246,7 +246,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 <a id="f-16"></a>
 ### F-16 · Encendre o apagar els mètodes del proveïdor de pagaments (amb doble factor)
 
-- **Qui:** Administrador (AJ5b-11, amb l'apartat Pagaments a «Cons.»).
+- **Qui:** Administrador (AJ5b-11, amb l'apartat Pagaments a «Sí» des de la #1139).
 - **On:** Configuració → Ajustos → Ajustos de pagaments → «Mètodes actius del proveïdor: …» (`/gestio/ajustos/payments/payments.provider.<mètode>_enabled/`).
 - **Entra i surt:** sí/no per a targeta, Bizum i targeta guardada, nota obligatòria i un codi TOTP nou. Una pantalla de pagament ofereix el que el proveïdor declara i, a més, el club té encès. És l'únic grup d'ajustos que demana el doble factor.
 - **Estats:** —
@@ -408,7 +408,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** El sistema (regles al codi; no s'editen).
 - **On:** dins de F-25 i F-26, i a les migracions que canvien la matriu.
-- **Entra i surt:** rebutja tot el canvi si toca una cel·la protegida, un abast que el permís no admet o un permís sense els que demana («requires»: per exemple, editar un valor demana veure el seu apartat). Protegits: crear comptes d'administrador i assignar rols (M3), editar permisos (M3b) i restablir credencials (M4), només l'Administrador (el President no gestiona usuaris, rols ni permisos); i dades bloquejades (M13), data de naixement (C1), remeses (B3), reobrir un període (MG12), obrir documents de justificació (C5, AJ12) i camps de l'alumne per a l'instructor (C3). Les cel·les inicials són al catàleg de permisos (`permission_catalog.py`). Que mai no quedi cap administrador operatiu es controla en assignar rols i desactivar comptes (àrea A).
+- **Entra i surt:** rebutja tot el canvi si toca una cel·la protegida, un abast que el permís no admet o un permís sense els que demana («requires»: per exemple, editar un valor demana veure el seu apartat). Protegits: crear comptes d'administrador i assignar rols (M3), editar permisos (M3b) i restablir credencials (M4), només l'Administrador (el President no gestiona usuaris, rols ni permisos); i dades bloquejades (M13), data de naixement (C1), remeses (B3), reobrir un període (MG12), obrir documents de justificació (C5, AJ12) i camps de l'alumne per a l'instructor (C3). Les cel·les inicials són al catàleg de permisos (`permission_catalog.py`). Que mai no quedi cap administrador operatiu es controla en assignar rols i desactivar comptes (àrea A). Des de la #1139 (ENC-130, RN-RP-23), l'Administrador té d'inici tots els permisos que es poden editar; no té els protegits d'un altre rol (remeses, B3; documents de justificació, C5 i AJ12) ni els propis de l'instructor a les seves sessions (AC10a, AC10b i AC12); A9 continua sense ningú.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -452,7 +452,7 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Qui:** El sistema, per a cada compte d'administrador amb sessió d'administració.
 - **On:** barra lateral de totes les pantalles de `/gestio/` (amb el compte actiu, l'estat del TOTP, «Aparença» i «Surt»).
-- **Entra i surt:** «Inici», «Avisos» (A-89, amb el nombre d'avisos sense llegir; al mòbil, un punt al botó «Menú»; #922), el Dashboard solt i 9 grups plegables (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD, Configuració); una entrada només surt si el compte té el permís que declara la ruta, i un grup sense entrades no surt. Des de les #878 a #880 i la #965, nou entrades porten pestanyes: Altes i sol·licituds (Altes · Canvis i baixes · Alta presencial) i Llicències (Llistat · Per confirmar; «Registres de la fitxa» ja no surt a qui té LC5, des de la #968), a Persones; Remeses i retornats (Remeses · Retornats) i Mandats i campanya (Mètodes i mandats · Campanya de mandats), a Cobraments; Despeses (Llistat · Nova · Sense factura), a Despeses i ajuts, i Tarifes i plantilles (Cost d'ús · Centres i tarifes · Material típic), a Material (P-1126 = A i P-1127 = B; #965); Pàgines i destacades (Pàgines · Activitats destacades), Ajuda de la web (Preguntes freqüents · Tutorials) i Contacte (Missatges · Motius), a Web pública. Entrades noves: «Proveïdors i categories», a Despeses i ajuts (#889); «Devolucions», a Cobraments, després de «Pagaments», només amb B5 (#895); «Despeses», la primera de Despeses i ajuts, amb MG2 o MG1 «tot» (#908); i «Inventari» (MT3), «Material dels participants» (MT7) i «Revisions» (MT11), a Material, abans d'«Informes» (#910, #913 i #915). Del 21 i 22/12/2026, a Despeses i ajuts, després de «Despeses»: «Altres ingressos» (MG4, #920), «Factura manual» (MG9, #934, només amb la facturació encesa), «Hores de voluntariat» (MG13, #932) i «Informe per departament» (MG8, #929). El pas de la fitxa a llicències (C-76, #927), «Reenvia un enllaç de pagament» (B-57, #978, des de «Pagaments»), els subscriptors del butlletí (E-47, #974), repartir una despesa (D-16, #925) i les rectificatives (D-47, #934) s'obren des de la seva pantalla, sense entrada pròpia; també la càrrega de l'inventari (C-95) i els tipus de material (C-96), des d'«Inventari», i el material típic d'una activitat (C-80), des de la seva fitxa. La llista de lloguer (#916) s'obre des de «Material dels participants»; «Cancel·la…» una llicència (#912) i «Gestiona» un participant (#918), des de les seves llistes, sense entrada pròpia. Des de la #1070, «Sol·licituds de baixa» (AC31), a Activitats (C-98). Des de la #980, «Registre d'activitat» (Accés i RGPD) surt també al Tresorer (AJ11), que hi veu només els ajuts. L'entrada porta a la primera pestanya que el compte pot obrir; la tira només dibuixa les pestanyes del compte i, amb una sola, no surt. No és un control: cada vista torna a comprovar el permís. Es calcula un cop per petició.
+- **Entra i surt:** «Inici», «Avisos» (A-89, amb el nombre d'avisos sense llegir; al mòbil, un punt al botó «Menú»; #922), el Dashboard solt i 9 grups plegables (Persones, Activitats, Material, Cobraments, Tresoreria, Despeses i ajuts, Web pública, Accés i RGPD, Configuració); una entrada només surt si el compte té el permís que declara la ruta, i un grup sense entrades no surt. Des de les #878 a #880 i la #965, nou entrades porten pestanyes: Altes i sol·licituds (Altes · Canvis i baixes · Alta presencial) i Llicències (Llistat · Per confirmar; «Registres de la fitxa» ja no surt a qui té LC5, des de la #968), a Persones; Remeses i retornats (Remeses · Retornats) i Mandats i campanya (Mètodes i mandats · Campanya de mandats), a Cobraments; Despeses (Llistat · Nova · Sense factura), a Despeses i ajuts, i Tarifes i plantilles (Cost d'ús · Centres i tarifes · Material típic), a Material (P-1126 = A i P-1127 = B; #965); Pàgines i destacades (Pàgines · Activitats destacades), Ajuda de la web (Preguntes freqüents · Tutorials) i Contacte (Missatges · Motius), a Web pública. Entrades noves: «Proveïdors i categories», a Despeses i ajuts (#889); «Devolucions», a Cobraments, després de «Pagaments», només amb B5 (#895); «Despeses», la primera de Despeses i ajuts, amb MG2 o MG1 «tot» (#908); i «Inventari» (MT3), «Material dels participants» (MT7) i «Revisions» (MT11), a Material, abans d'«Informes» (#910, #913 i #915). Del 21 i 22/12/2026, a Despeses i ajuts, després de «Despeses»: «Altres ingressos» (MG4, #920), «Factura manual» (MG9, #934, només amb la facturació encesa), «Hores de voluntariat» (MG13, #932) i «Informe per departament» (MG8, #929). El pas de la fitxa a llicències (C-76, #927), «Reenvia un enllaç de pagament» (B-57, #978, des de «Pagaments»), els subscriptors del butlletí (E-47, #974), repartir una despesa (D-16, #925) i les rectificatives (D-47, #934) s'obren des de la seva pantalla, sense entrada pròpia; també la càrrega de l'inventari (C-95) i els tipus de material (C-96), des d'«Inventari», i el material típic d'una activitat (C-80), des de la seva fitxa. La llista de lloguer (#916) s'obre des de «Material dels participants»; «Cancel·la la llicència» (#912) i «Gestiona» un participant (#918), des de les seves llistes, sense entrada pròpia. Des de la #1070, «Sol·licituds de baixa» (AC31), a Activitats (C-98). Des de la #980, «Registre d'activitat» (Accés i RGPD) surt també al Tresorer (AJ11), que hi veu només els ajuts. L'entrada porta a la primera pestanya que el compte pot obrir; la tira només dibuixa les pestanyes del compte i, amb una sola, no surt. No és un control: cada vista torna a comprovar el permís. Es calcula un cop per petició. Des de la #1159 (ENC-137), «Persones sense fitxa de soci» es diu «Usuaris» (A-86).
 - **Estats:** —
 - **Ajustos i interruptors:** «Butlletí» només amb `website.newsletter_enabled` (apagat); «Factura manual» només amb algun tipus de càrrec a `billing.enabled_charge_kinds` (buit); «Carnets físics» només amb `members.cards.physical_and_number_enabled` (apagat). «Pantalles en construcció» només amb DX1.
 - **Avisos i correus:** —
@@ -508,9 +508,9 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 <a id="f-34"></a>
 ### F-34 · Veure les pantalles en construcció
 
-- **Qui:** al servidor de proves i a producció, només els comptes d'administrador amb DX1 (`core.under_construction.view`, cap rol d'inici: l'administrador l'ha d'assignar a la matriu). En local, qualsevol persona amb sessió. Fins a la #952 (ENC-031), al servidor de proves les podia obrir tothom amb sessió.
+- **Qui:** al servidor de proves i a producció, només els comptes d'administrador amb DX1 (`core.under_construction.view`, des de la #1139, l'Administrador d'inici; abans, cap rol). En local, qualsevol persona amb sessió. Fins a la #952 (ENC-031), al servidor de proves les podia obrir tothom amb sessió.
 - **On:** Configuració → Pantalles en construcció (`/gestio/en-construccio/`, entrada del menú només amb DX1) i `/en-construccio/`.
-- **Entra i surt:** un índex amb 18 pantalles d'exemple (comunicar una avaria, avisos i novetats, calendari, calendari d'un dia, comprovant de la transferència, factures, finances per àmbit, fotos, activitats guardades, pendents per antiguitat, projectes, publicar una activitat, reassignar sessions, safata d'avisos de l'àrea del soci, safata d'avisos de l'Inici d'administració, signatures de correu, social, xats) i 2 mostraris (blocs de la web, selector de persones). Contingut inventat i fix; només lectura (qualsevol enviament torna 405) i cap dada de la base. Sense accés, «no trobat». Les dues safates d'avisos (#885, ENC-003) són el disseny de la safata que ja existeix (A-89, #921, [ENC-004](../encarrecs.md#enc-004)), amb els cinc estats (sense avisos, sense llegir, tot llegit, error i sessió caducada); «Avisos i novetats» comença ara per «Avisos per a tu».
+- **Entra i surt:** un índex amb 19 pantalles d'exemple (comunicar una avaria, avisos i novetats, calendari, calendari d'un dia, comparació de recursos (#1149, ENC-157: l'original al costat de l'adaptació; cap no es dona per fet fins que el propietari digui que sí), comprovant de la transferència, factures, finances per àmbit, fotos, activitats guardades, pendents per antiguitat, projectes, publicar una activitat, reassignar sessions, safata d'avisos de l'àrea del soci, safata d'avisos de l'Inici d'administració, signatures de correu, social, xats) i 3 mostraris (blocs de la web, selector de persones i, des de la #1136, ENC-119, peces del llistat i de la fitxa; el «Mode consulta» d'aquestes peces encara no surt a cap pantalla real). Contingut inventat i fix; només lectura (qualsevol enviament torna 405) i cap dada de la base. Sense accés, «no trobat». Les dues safates d'avisos (#885, ENC-003) són el disseny de la safata que ja existeix (A-89, #921, [ENC-004](../encarrecs.md#enc-004)), amb els cinc estats (sense avisos, sense llegir, tot llegit, error i sessió caducada); «Avisos i novetats» comença ara per «Avisos per a tu».
 - **Estats:** —
 - **Ajustos i interruptors:** `SHOW_UNDER_CONSTRUCTION` (entorn; encès només en local; al servidor de proves, fixat apagat al fitxer de configuració des de la #952; apagat a producció i a les proves automàtiques).
 - **Avisos i correus:** —
@@ -551,16 +551,16 @@ La Junta no veu cap apartat; rep els avisos de canvis de diners (F-15). Els valo
 
 - **Ordenar i amagar blocs del dashboard (F-08):** el servei i el model existeixen, però cap vista no el crida: no hi ha manera de fer-ho des de la pantalla.
 - **DB2 («Fer accions des del dashboard»)** està assignat d'inici al Resp. de cursos, al Tresorer, a l'Administrador i al President, però el dashboard no té cap acció: el pla el reserva per més endavant (RN-M08-06) i avui no fa res.
-- **Qui veu el dashboard:** des de la #886 la Junta té DB1 (P-1122 A, en lectura, sense DB2). El Responsable de comunicació continua sense DB1: el panell «Comunicació» no el veu qui porta la comunicació. La Secretaria, el Responsable de material, el Departament d'Història i la Junta veuen el panell econòmic (saldos, marges). Cal confirmar si és el que vol el club.
+- **Qui veu el dashboard:** des de la #886 la Junta té DB1 (P-1122 A, en lectura, sense DB2). El Responsable de comunicació continua sense DB1: el panell «Comunicació» no el veu qui porta la comunicació. La Secretaria, el Responsable de material, el Departament d'Història i la Junta veuen el panell econòmic (saldos, marges) i, des de la #1142, tots vuit rols veuen les xifres exactes. Cal confirmar si és el que vol el club.
 - **Indicador «Assistents a conferències»:** és al catàleg (i té text d'ajuda editable) però no surt mai fins que existeixi el mòdul 11.
 - **Cua de feina (F-29):** des de la #881 substitueix la safata «Per revisar» i és per perfil. Des de la #890 i la #892 hi surten també les homologacions pendents (secretaria) i els socis impagats, les línies de l'extracte sense conciliar i les remeses per enviar (tresorer). Des de la #943 i la #944 hi surten també els candidats a impagat (tresorer) i les sol·licituds RGPD i els missatges de contacte (administrador). El Responsable de cursos, l'Instructor, el Responsable de material, el Responsable de comunicació i la Junta encara no tenen cua: des de la #970 els recomptes són fets i falta posar-los a l'Inici (MAN-21, [ENC-029](../encarrecs.md#enc-029)). Des de la #968, les llicències per confirmar són una sola xifra. El president no en té cap de despeses: una despesa no té estat «per aprovar». Un compte amb un d'aquests rols conserva les targetes del menú a l'Inici.
-- **Pantalles en construcció (F-34):** des de la #952 (ENC-031), al servidor de proves el menú i l'adreça demanen el mateix permís, DX1, que d'inici no té cap rol: perquè algú les vegi, l'administrador li ha d'assignar a la matriu.
+- **Pantalles en construcció (F-34):** des de la #952 (ENC-031), al servidor de proves el menú i l'adreça demanen el mateix permís, DX1; des de la #1139 el té d'inici l'Administrador.
 - **Textos editables:** set àrees: socis, activitats, llicències, material, web pública, pagaments, i despeses, marges, ajuts i facturació (ENC-018, #954 a #956, #1035, #1036 i #1039; MAN-32, resolta; cinc textos més a les #1064, #1068, #1070 i #1073, i dos a la #1128). Els de compte i seguretat, els d'un enllaç d'un sol ús i els avisos interns de socis, activitats, llicències, material i web es queden al codi (P-383 = B). Els textos per defecte de pagaments són provisionals [A validar: junta i tresorer].
 - **Textos legals:** només l'Administrador publica (M12); la versió de la junta es publica a mà amb una ordre de terminal (F-22). Des de la #951, publicar una versió nova deixa un avís a la safata de qui té donat aquell consentiment (P-1070 = A).
 - **Interruptors d'autenticació a l'apartat «Socis»:** Google i les claus d'accés (`accounts.*`) són a l'apartat d'ajustos de socis, que veuen la Secretaria i el Tresorer.
 - **Avís de canvis de diners (F-15):** el correu va al Tresorer i a la Junta només si tenen compte d'administrador actiu amb correu de notificació; l'avís a la safata, des de la #951, no demana el correu. Qui és de la junta sense compte d'administrador no el rep: el club ha de donar un compte a cada persona de la junta abans de producció (P-1071 = B, H6 de la checklist); qui forma la llista de la junta és S-AJ-02 [A validar].
 - **Funcions comunes sense àrea al repartiment:** la web instal·lable (service worker i `/ajuda/iphone/`, `core/views/pwa.py`) no és a cap àrea; no l'he catalogada aquí. Des de la #950, el service worker, el manifest i `/favicon.ico` (pública, buida) no toquen la sessió: abans, una d'aquestes peticions endarrerida podia tornar a la pantalla d'entrada qui acabava d'entrar.
-- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980), a 35bdab29 (fins a la #997), a e5e90ba6 (fins a la #1018, i la #1020), a 0394e6ee (fins a la #1052), a 34e8a2f1 (fins a la #1078), a 8fdb99ca (fins a la #1102), a 266bc7ca (fins a la #1121) i a df42397f (fins a la #1131).
+- **Commit:** llegit a 34e94f4b i posat al dia a 9a7f5e7f (PR #878 a #886), a 518a996f (PR #882 a #904), a 39a3ef11 (fins a la #918), a af690baa (fins a la #940), a a9f4f8b9 (fins a la #962), a e2dddc68 (fins a la #980), a 35bdab29 (fins a la #997), a e5e90ba6 (fins a la #1018, i la #1020), a 0394e6ee (fins a la #1052), a 34e8a2f1 (fins a la #1078), a 8fdb99ca (fins a la #1102), a 266bc7ca (fins a la #1121), a df42397f (fins a la #1131) i a 32449345 (fins a la #1159).
 
 <a id="interruptors"></a>
 ## Tots els interruptors i ajustos encès/apagat
@@ -574,7 +574,7 @@ Ajustos sí/no (es canvien des de Configuració → Ajustos, F-13) i variables d
 | `activities.card_photos_enabled` | Fotos dels carnets de titulació | apagat | Administrador (AJ02-5) | opció de la junta (VC-56; P-551, P-552) |
 | `activities.environment_photos_enabled` | Fotos de les sortides de medi ambient | apagat | Administrador (AJ02-26) | P-41 |
 | `activities.declared_certifications_enabled` | Que els socis puguin declarar titulacions (C-43; des de la #1063) | encès | Administrador (AJ02-29) | — |
-| `activities.filing_fees_enabled` | Cobrar les tramitacions a la federació (homologació, titulació) | apagat | Tresorer (AJ02-9) | P-427 |
+| `activities.filing_fees_enabled` | Cobrar les tramitacions a la federació (homologació, titulació) | apagat | Tresorer i, des de la #1139, Administrador (AJ02-9) | P-427 |
 | `equipment.rental_charges_enabled` | Cobrar al participant el material llogat | apagat | Tresorer i Administrador (AJ03-4) | junta i tresorer (RN-M03-11, S-M03-03); abans, la MAN-70 (H10 de la checklist). La P-531 = B (#1117) i la P-1262 = A són fetes |
 | `licences.non_members_enabled` | Llicència per a persones que no són sòcies | apagat | Administrador (LC9) | opció de la junta (VC-39); P-502 |
 | `licences.day_enabled` | Llicència d'un dia | apagat | Administrador (AJ06-1) | la decisió del club (P-1201 = A, decisió 123: apagat a les dades inicials) |

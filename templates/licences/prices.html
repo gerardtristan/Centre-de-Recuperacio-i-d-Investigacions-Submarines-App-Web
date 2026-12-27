@@ -21,7 +21,7 @@
         <th scope="col">{% translate "Categoria" %}</th>
         <th scope="col">{% translate "Durada" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "Preu general" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
         {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
       </tr>
@@ -33,7 +33,7 @@
           <td data-etiqueta="{% translate 'Categoria' %}">{{ licence_type.get_category_display }}</td>
           <td data-etiqueta="{% translate 'Durada' %}">{{ licence_type.get_validity_rule_display }}</td>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import">{% if row.member %}<span class="import">{{ row.member }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
-          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if row.non_member %}<span class="import">{{ row.non_member }}</span>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import">{% if row.non_member %}<span class="import">{{ row.non_member }}</span>{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% if licence_type.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Inactiu" %}</span>{% endif %}</td>
           {% if can_edit %}
             <td class="cel-accions">

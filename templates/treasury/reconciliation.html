@@ -9,7 +9,7 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Tresoreria · Conciliació" %}</p>
     <h1>{% if open %}{% blocktranslate count n=open %}Queda {{ n }} línia per conciliar{% plural %}Queden {{ n }} línies per conciliar{% endblocktranslate %}{% else %}{% translate "No queda cap línia per conciliar" %}{% endif %}</h1>
-    <p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa; només el tresorer confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>
+    <p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa i una persona confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>
     {# MIL-D: la importació de l'extracte demana el seu propi permís (M9); aquí només s'hi enllaça. #}
     {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a class="boto" href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
   </header>
@@ -24,7 +24,7 @@
     <li><a href="?estat=excluded"{% if status == "excluded" %} aria-current="true"{% endif %}><b>{{ counts.excluded }}</b> <span>{% blocktranslate count n=counts.excluded %}exclosa{% plural %}excloses{% endblocktranslate %}</span></a></li>
   </ul>
   {% if status %}<p class="enllacos"><a href="{% url 'administration:treasury_reconciliation' %}">{% translate "Mostra totes les línies" %}</a></p>{% endif %}
-  {% if rows and not can_reconcile %}<p class="text-2">{% translate "Només el tresorer confirma les conciliacions: amb el teu rol les pots consultar, però no confirmar-les." %}</p>{% endif %}
+  {% if rows and not can_reconcile %}<p class="text-2">{% translate "Amb el teu rol pots consultar les conciliacions, però no confirmar-les." %}</p>{% endif %}
 
   {% if rows %}
   <div class="conciliacio" data-conciliacio>

@@ -142,17 +142,45 @@ def test_the_variant_that_is_seen_is_the_one_the_form_shows_and_can_be_changed(p
     assert editor.editing_blocks(page) == [{**one, "background": "none"}]
 
 
-def test_a_photo_that_cannot_be_published_is_only_removed_on_purpose(president):
-    hidden = str(photo(president, "sense", False).key)
-    page = pages.save_page(None, actor=president, slug="foto", title="Inventada")[0]
-    pages.save_draft(page, [{"kind": "image", "media": hidden}], president)
+def one_block(president, block):
+    """Una pàgina amb aquest bloc: `(opened, send)`, el que envia el formulari i com desar-lo."""
+    page = pages.save_page(None, actor=president, slug="un-bloc", title="Inventada")[0]
+    pages.save_draft(page, [block], president)
     client = admin_client(president)
-    data = Sent(client.get(url(page), {"bloc": 0}, headers=SCRIPT).content.decode()).data
-    client.post(url(page, "autosave"), {**data, "caption": "Peu"})
-    assert editor.editing_blocks(page)[0]["media"] == hidden
-    data = Sent(client.get(url(page), {"bloc": 0}, headers=SCRIPT).content.decode()).data
-    client.post(url(page, "autosave"), {**data, "media": ""})  # «Cap foto»
-    assert "media" not in editor.editing_blocks(page)[0]
+
+    def opened():
+        html = client.get(url(page), {"bloc": 0}, headers=SCRIPT).content.decode()
+        return html, Sent(html).data
+
+    def send(**changes):
+        data = {k: v for k, v in {**opened()[1], **changes}.items() if v is not None}
+        assert client.post(url(page, "autosave"), data).status_code == 200
+        return editor.editing_blocks(page)[0]
+
+    return opened, send
+
+
+@pytest.mark.parametrize("kind", ["image", "file"])
+def test_what_cannot_be_published_now_is_seen_and_only_removed_on_purpose(president, kind):
+    asset = photo(president, "Calendari vell", False)
+    if kind == "file":
+        MediaAsset.objects.filter(pk=asset.pk).update(content_type="application/pdf")
+    field, extra = {"image": ("media", "caption"), "file": ("file", "label")}[kind]
+    opened, send = one_block(president, {"kind": kind, field: str(asset.key), extra: "Text"})
+    html, data = opened()
+    assert "Calendari vell (ara no es pot publicar)" in html and data[field] == [str(asset.key)]
+    assert send(**{extra: "Un altre"}) == {"kind": kind, field: str(asset.key), extra: "Un altre"}
+    assert field not in send(**{field: ""})  # «Cap foto» o «—»
+    assert "Calendari vell" not in opened()[0]  # el selector ja no l'ofereix
+
+
+def test_a_gallery_keeps_its_photos_and_their_order_and_the_new_ones_go_last(president):
+    keys = [str(photo(president, f"f{n}", n != 1).key) for n in range(5)]
+    shown = [keys[3], keys[1], keys[0]]  # la segona ara no es pot publicar
+    opened, send = one_block(president, {"kind": "gallery", "media": shown})
+    assert set(opened()[1]["media"]) == set(shown)
+    assert send(media=[*opened()[1]["media"], keys[4]])["media"] == [*shown, keys[4]]
+    assert send(media=[keys[0], keys[4], keys[3]])["media"] == [keys[3], keys[0], keys[4]]
 
 
 def test_criterion_3_a_javascript_link_is_never_a_link_and_a_button_refuses_it(president):

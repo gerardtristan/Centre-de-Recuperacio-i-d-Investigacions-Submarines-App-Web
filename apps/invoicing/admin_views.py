@@ -43,7 +43,7 @@ class ManualForm(forms.Form):
 class LineForm(forms.Form):
     description = forms.CharField(label=gettext_lazy("Descripció"), max_length=200, required=False)
     quantity = forms.IntegerField(label=gettext_lazy("Quantitat"), min_value=1, required=False)
-    unit = _euros(gettext_lazy("Preu unitari (€)"), required=False)
+    unit = _euros(gettext_lazy("Preu unitari"), required=False)
 
     def clean(self):
         data = super().clean()

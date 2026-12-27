@@ -204,6 +204,62 @@ def test_from_one_text_to_the_next_the_cursor_goes_where_it_was_clicked(page, ed
     assert [stored(0)["body"], stored(1)["body"]] == ["Un. U", "Dos. D"]
 
 
+@pytest.mark.parametrize("action", ["Avall", "Copia", "Duplica", "tria"])
+def test_what_is_typed_with_an_action_on_its_way_is_never_lost(page, editing, action):
+    """Amb la resposta d'una acció en camí no s'escriu a la pàgina (el panell es repintarà); quan
+    arriba, sí. El que es veu a la pàgina és sempre el que es desa."""
+    preview = editing([{"kind": "text", "body": "Un."}, {"kind": "text", "body": "Dos."}])
+    first = preview.get_by_text("Un.").first
+    first.click()
+    expect(preview.locator("[role=textbox]")).to_be_focused()
+    page.keyboard.type(" Abans.")
+    held, free = [], []
+    page.route(
+        re.compile(r"/accio/|bloc=1"),
+        lambda route: route.continue_() if free else held.append(route),
+    )
+    if action == "tria":
+        page.locator("[data-editor-blocs] [data-index='1'] a").click()
+    else:
+        page.locator("[data-tros=barra]").get_by_role("button", name=action).click()
+    first.click()
+    page.keyboard.type(" En camí.")
+    expect(page.locator("[data-barra-text]")).to_be_hidden()  # el format també es perdria
+    while not held:
+        page.wait_for_timeout(50)
+    first.click()
+    page.keyboard.type(" En camí.")
+    free.append(True)
+    for route in held:
+        route.continue_()
+    expect(preview.locator("[contenteditable=true]")).to_have_count(1)
+    first.click()
+    expect(preview.locator("[role=textbox]", has_text="Un.")).to_be_focused()
+    page.keyboard.press("End")
+    page.keyboard.type(" Després.")
+    save(page)
+    seen = [" ".join(t.split()) for t in preview.locator(".bloc-prosa").all_inner_texts()]
+    blocks = PageDraft.objects.get(page__slug="escriure").blocks
+    assert seen == [block["body"] for block in blocks]
+    assert "Un. Abans. Després." in seen
+
+
+def test_a_hostile_paste_creates_no_other_element(page, editing):
+    """`data-pm-slice` porta atributs de ProseMirror que no han passat per l'esquema."""
+    preview = editing([{"kind": "text", "body": "Abans"}])
+    preview.get_by_text("Abans").click()
+    text = preview.locator("[role=textbox]")
+    expect(text).to_be_focused()
+    page.keyboard.press("Control+a")
+    context = json.dumps(["heading", {"level": "ttp://www.w3.org/1999/xhtml script"}])
+    context = context.replace('"', "&quot;")
+    paste(text, f'<span data-pm-slice="0 0 {context}">window.dolent=1</span>')
+    expect(text).to_contain_text("window.dolent=1")
+    assert text.evaluate("node => node.querySelectorAll('script').length") == 0
+    save(page)
+    assert stored()["body"] == "window.dolent=1"
+
+
 def test_criterion_2_pasting_from_word_only_leaves_the_allowed_format(page, editing, page_checks):
     # Els estils i els `onerror` del que s'enganxa no s'apliquen: el navegador ho diu a la consola.
     page_checks.ignore("Content Security Policy")

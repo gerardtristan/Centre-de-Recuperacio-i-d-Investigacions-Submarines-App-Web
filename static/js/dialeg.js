@@ -15,6 +15,27 @@
     return !layers[0].open ? layers[0] : !layers[1].open ? layers[1] : null;
   }
 
+  // Només es perd el que s'ha escrit en una finestra vinguda d'un enllaç: el d'un plegable torna a la pàgina.
+  function hasTyped(dialog) {
+    return dialog.dataset.deEnllac && Array.prototype.some.call(
+      dialog.querySelectorAll('textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])'),
+      function (field) { return field.value !== field.defaultValue; });
+  }
+
+  function leave(dialog) {
+    var text = dialog.dataset;
+    if (!hasTyped(dialog) || !window.crisPregunta(text.sortirPregunta, text.sortirText, text.sortirSi, text.sortirNo,
+      function () { dialog.close(); })) dialog.close();
+  }
+
+  Array.prototype.forEach.call(layers, function (dialog) {
+    dialog.addEventListener('cancel', function (event) {
+      if (!event.cancelable || !hasTyped(dialog)) return;
+      event.preventDefault();
+      leave(dialog);
+    });
+  });
+
   function show(dialog, opener, restore) {
     var body = dialog.firstElementChild;
     var title = body.querySelector('[data-dialeg-titol], h1, h2, h3');
@@ -33,6 +54,7 @@
     }
     stay.hidden = false;
     delete dialog.dataset.enviat;
+    delete dialog.dataset.deEnllac;
     if (dialog === layers[1]) layers[0].classList.add('dialeg-enfonsat');
     dialog.addEventListener('close', function () {
       layers[0].classList.remove('dialeg-enfonsat');
@@ -41,7 +63,11 @@
       opener.focus();
     }, { once: true });
     dialog.showModal();
-    stay.focus(); // l'acció destructiva mai no té el focus en obrir
+    // Un formulari curt comença pel primer camp; amb una acció destructiva, pel botó que no fa res
+    // (Retorn en un camp l'enviaria). L'acció destructiva mai no té el focus en obrir.
+    var field = !body.querySelector('.boto-perill') &&
+      body.querySelector('select, textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])');
+    (field || stay).focus();
   }
 
   function fromDetails(dialog, summary) {
@@ -82,6 +108,7 @@
         });
         if (window.htmx) window.htmx.process(body);
         show(dialog, link);
+        dialog.dataset.deEnllac = 'si';
       })
       .catch(function () { window.location.assign(link.href); })
       .then(function () {
@@ -94,7 +121,7 @@
     var stay = event.target.closest('dialog.dialeg-comu [data-tanca]');
     if (stay) {
       event.preventDefault();
-      stay.closest('dialog').close();
+      leave(stay.closest('dialog'));
       return;
     }
     if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
