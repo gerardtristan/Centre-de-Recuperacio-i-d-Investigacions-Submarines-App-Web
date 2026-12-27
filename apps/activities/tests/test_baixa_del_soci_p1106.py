@@ -376,7 +376,7 @@ def test_nothing_happens_if_the_paid_amount_changed_while_reading(login_as, mana
 def test_the_service_compares_the_seen_amount_with_the_locked_charges(admin, manager):
     """ENC-169 (criteri 2): el servei no es refia del que duu carregat qui el crida."""
     row, account = enrol(an_open_outing(manager, price_member_cents=4500), None)
-    set_days(admin, 90)
+    set_days(admin, 7)
     stale = Enrolment.objects.select_related("charge", "activity").get(pk=row.pk)
     pay(row, account)
     assert member_cancellation.paid_cents(stale) == 0  # carregada abans del pagament
