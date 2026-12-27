@@ -19,7 +19,7 @@ window.escriuWeb = function (preview, dirty) {
   function close() {
     var was = live;
     live = null;
-    if (!was) return;
+    if (!was || !was.node.isConnected) return; // o el servidor ja l'ha tornat a pintar
     was.copy.setAttribute("data-bloc", was.node.getAttribute("data-bloc"));
     was.copy.toggleAttribute("data-triat", was.node.hasAttribute("data-triat"));
     was.node.replaceWith(was.copy);
