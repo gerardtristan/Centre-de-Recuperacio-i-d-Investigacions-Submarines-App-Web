@@ -28,6 +28,7 @@ def test_the_president_publishes_and_retires_news(page, live_server, transaction
     expect(page.get_by_text("Notícia publicada.")).to_be_visible()
     review("noticies-llista")
     page.locator("main").get_by_role("link", name="Sortida a les Medes (inventada)").click()
+    page.locator("summary", has_text="Retira la notícia").click()
     page.get_by_label("Motiu de la retirada").fill("Sortida anul·lada (inventat)")
     page.get_by_role("button", name="Retira la notícia").click()
     expect(page.get_by_text("Notícia retirada.")).to_be_visible()

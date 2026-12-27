@@ -199,7 +199,7 @@ def test_a_change_sends_one_notice_to_the_treasurer(manager, treasurer, centre):
     emails = OutgoingEmail.objects.filter(template=EMAIL_TEMPLATE).order_by("pk")
     assert [e.to_address for e in emails] == ["tresorer@example.org"] * 2  # un per canvi
     body = emails.last().body_text
-    assert "Centre A" in body and "45,00 €" in body and "50,00 €" in body
+    assert "Centre A" in body and "45,00\xa0€" in body and "50,00\xa0€" in body
     assert "Puja (nota inventada)." in body
 
 
@@ -262,7 +262,7 @@ def test_the_screen_lists_the_centres_with_their_price_and_history(login_as, man
     today = timezone.localdate()
     base(centre, manager, 4500, 5200, valid_from=today, today=today)
     html = login_as(manager, AREA_ADMIN).get(URL).content.decode()
-    assert "Centre A" in html and "45,00 €" in html and "52,00 €" in html
+    assert "Centre A" in html and "45,00\xa0€" in html and "52,00\xa0€" in html
     assert 'name="centre"' in html  # AC22: el formulari
 
 
@@ -321,7 +321,7 @@ def test_the_activity_form_accepts_a_place_whose_price_comes_from_the_centre(
     }
     client = login_as(manager, AREA_ADMIN)
     add = reverse("administration:activity_outing_add")
-    assert "estàndard: 45,00 € soci, 52,00 € no soci" in client.get(add).content.decode()
+    assert "estàndard: 45,00\xa0€ soci, 52,00\xa0€ no soci" in client.get(add).content.decode()
     response = client.post(add, data)
     assert response.status_code == 303, response.content.decode()
     assert prices_of(Activity.objects.get()) == (4500, 5200, 4500, 5200)

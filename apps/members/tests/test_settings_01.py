@@ -155,7 +155,7 @@ def test_ca_m01_35_a_new_price_applies_from_its_date_and_leaves_issued_fees(make
     assert full().annual_fee_cents == 9000  # el tipus conserva el preu inicial
     email = OutgoingEmail.objects.get(template=business_settings.EMAIL_TEMPLATE)
     assert email.to_address == "tresorer@example.org"
-    assert "90,00 €" in email.body_text and "95,00 €" in email.body_text
+    assert "90,00\xa0€" in email.body_text and "95,00\xa0€" in email.body_text
     entry = AuditEntry.objects.get(action=business_settings.ACTION_CHANGED)
     assert (entry.old_value, entry.new_value) == (9000, 9500)
     assert entry.reason == "Assemblea de prova"

@@ -312,7 +312,7 @@ def test_a_paid_enrolment_says_the_refund_is_only_a_proposal(login_as, manager, 
     set_days(admin, 90)
     client = login_as(account, AREA_PERSONAL)
     text = page(client, cancel_url(row))
-    assert "Ja has pagat 45,00 €" in text and "La devolució no és automàtica" in text
+    assert "Ja has pagat 45,00\xa0€" in text and "La devolució no és automàtica" in text
     client.post(cancel_url(row), {"motiu": REASON})
     (proposal,) = RefundProposal.objects.all()
     assert proposal.status == RefundProposal.Status.PROPOSED
@@ -353,3 +353,17 @@ def test_another_member_gets_not_found(login_as, manager):
     assert client.post(cancel_url(row), {"motiu": REASON}).status_code == 404
     (row,) = fresh(row)
     assert row.status == S.PENDING_PAYMENT
+
+
+def test_nothing_happens_if_the_paid_amount_changed_while_reading(login_as, manager):
+    """ENC-169 (criteri 2): es confirma amb el que s'ha ensenyat; si ha canviat, s'avisa."""
+    row, account = enrol(an_open_outing(manager, price_member_cents=4500), None)
+    client = login_as(account, AREA_PERSONAL)
+    assert 'name="pagat" value="0"' in page(client, cancel_url(row))
+    pay(row, account)  # entra un pagament amb la finestra oberta
+    data = {"motiu": "No hi puc anar (inventat)", "pagat": "0"}
+    response = client.post(cancel_url(row), data)
+    assert "ha canviat mentre ho miraves" in html.unescape(response.content.decode())
+    assert fresh(row)[0].status != Enrolment.Status.CANCELLED and not row.leave_requests.exists()
+    assert client.post(cancel_url(row), {**data, "pagat": "4500"}).status_code == 303
+    assert fresh(row)[0].status == Enrolment.Status.CANCELLED or row.leave_requests.exists()

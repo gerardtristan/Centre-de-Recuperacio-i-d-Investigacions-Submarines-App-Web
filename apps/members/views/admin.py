@@ -906,7 +906,7 @@ def fees_view(request):
                 "fee": fee,
                 "member": fee.member,
                 "paid_at": max((p.paid_at for p in payments if p.paid_at), default=None),
-                "amount": fees._euros(fee.charge.amount_cents),
+                "amount": charges.euros(fee.charge.amount_cents),
                 "own": fee.member.person_id == request.user.person_id,
             }
         )
