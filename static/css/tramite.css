@@ -50,3 +50,5 @@
 /* ENC-157 (§6.40): el gest, la línia s'omple fins al pas nou, una sola vegada */
 .tramite-pas.es-nou::before { animation: tramite-omple var(--m-panell) both; }
 @keyframes tramite-omple { from { transform: scaleX(0); } }
+/* Sota l'etapa, quan i qui l'ha feta (ENC-135) */
+.tramite-pas small { display: block; font-size: var(--t-xs); font-weight: var(--p-normal); color: var(--c-text-2); }
