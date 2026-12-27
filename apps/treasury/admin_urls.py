@@ -3,6 +3,8 @@ dins de l'espai de noms `administration` (sessió d'administració i TOTP). Cap 
 
 from django.urls import path
 
+from apps.core.quick_add import DEPARTMENT
+
 from . import entry_views, structure_views, views
 
 urlpatterns = [
@@ -19,6 +21,7 @@ urlpatterns = [
         structure_views.edit_view,
         name="treasury_structure_edit",
     ),
+    path("tresoreria/departaments/afegeix/", DEPARTMENT.view, name="department_quick_add"),
     path("tresoreria/moviments/", views.movements_view, name="treasury_movements"),
     path("tresoreria/moviments/exporta/", views.export_view, name="treasury_export"),
     path("tresoreria/conciliacio/", views.reconciliation_view, name="treasury_reconciliation"),

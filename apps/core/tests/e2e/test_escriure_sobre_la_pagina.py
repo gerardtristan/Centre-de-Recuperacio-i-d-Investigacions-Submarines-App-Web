@@ -65,6 +65,10 @@ def save(page):
     expect(page.get_by_text("Esborrany desat.")).to_be_visible()
 
 
+def autosave_path(page):
+    return page.locator("[data-editor-pagina]").get_attribute("data-desa")
+
+
 def paste(text, html):
     """Enganxa com ho fa el navegador, amb el text i l'HTML del porta-retalls."""
     text.evaluate(
@@ -461,3 +465,70 @@ def test_the_floating_bar_with_the_mouse_and_the_keyboard(page, editing, review)
     save(page)
     expect(bar).to_be_hidden()
     assert stored()["body"] == "***Vine*** al mar amb nosaltres"
+
+
+def test_a_refused_title_is_not_left_locked(page, editing, page_checks):
+    """Un títol massa llarg no es desa, i triar un altre bloc no es fa: s'hi ha de poder tornar a
+    escriure."""
+    preview = editing([{"kind": "heading", "text": "Sortides", "level": 2},
+                       {"kind": "text", "body": "Dos."}])  # fmt: skip
+    preview.get_by_role("heading", name="Sortides").click()
+    title = preview.locator("[data-bloc='0'] [role=textbox]")
+    expect(title).to_be_focused()
+    page.keyboard.press("End")
+    page.keyboard.insert_text(" llarg" * 60)
+    page_checks.expect(400, autosave_path(page))
+    preview.get_by_text("Dos.").click()
+    expect(page.locator("[data-desat-estat]")).to_contain_text("caràcters")
+    expect(title).to_have_attribute("contenteditable", "true")
+    title.click()
+    page.keyboard.press("Control+a")
+    page.keyboard.insert_text("Sortides curtes")
+    expect(page.locator("[name=text]")).to_have_value("Sortides curtes")
+    preview.get_by_text("Dos.").click()  # ara sí
+    expect(preview.locator("[data-bloc='1'] [role=textbox]")).to_be_focused()
+    assert stored()["text"] == "Sortides curtes"
+
+
+def test_after_a_refused_save_what_the_form_says_is_not_overwritten(page, editing, page_checks):
+    """Si l'últim que s'ha escrit és al formulari, el títol de la pàgina ja és vell: es queda
+    aturat fins que es desa."""
+    preview = editing([{"kind": "heading", "text": "Sortides", "level": 2},
+                       {"kind": "text", "body": "Dos."}])  # fmt: skip
+    choose(page, 0)
+    title = preview.locator("[data-bloc='0'] [data-camp]")
+    expect(title).to_have_attribute("contenteditable", "true")
+    page.locator("[name=text]").fill("Al formulari")
+    page.get_by_label("Àncora (opcional)").fill("Amb Majúscules")
+    page_checks.expect(400, autosave_path(page))
+    preview.get_by_text("Dos.").click()
+    expect(page.locator("[data-desat-estat]")).to_contain_text("només pot tenir")
+    expect(page.locator("[data-tros=panell]")).not_to_have_attribute("inert", "")
+    expect(title).to_have_attribute("contenteditable", "false")
+    assert page.locator("[name=text]").input_value() == "Al formulari"
+
+
+def test_a_list_copied_in_the_editor_is_pasted_without_blank_lines(page, editing):
+    lists = "- Aletes\n- Tub\n\nEntremig.\n\n1. Solt\n\n2. També"
+    preview = editing([{"kind": "text", "body": lists}, {"kind": "text", "body": "Aquí"}])
+    preview.get_by_text("Entremig.").click()
+    text = preview.locator("[data-bloc='0'] [role=textbox]")
+    expect(text).to_be_focused()
+    page.keyboard.press("Control+a")
+    copied = text.evaluate(
+        """node => {
+            const data = new DataTransfer();
+            node.dispatchEvent(new ClipboardEvent("copy",
+                { clipboardData: data, bubbles: true, cancelable: true }));
+            return data.getData("text/html");
+        }"""
+    )
+    preview.get_by_text("Aquí").click()
+    other = preview.locator("[data-bloc='1'] [role=textbox]")
+    expect(other).to_be_focused()
+    page.keyboard.press("Control+a")
+    paste(other, copied)
+    # Cada llista, com era: la que tenia línies buides les conserva.
+    expect(page.locator("[name=body]")).to_have_value(lists)
+    save(page)
+    assert stored(1)["body"] == lists

@@ -71,6 +71,7 @@ OBJECT_FOR_PARAM = {
     "record_id": "own_record",
     "fee_id": "own_fee",
     "fee_pk": "fee",  # T-M01-40: una quota del soci «other»
+    "key": "section",  # ENC-123: una secció de la fitxa que només demana P4
 }
 OBJECT_FOR_ROUTE = {
     "administration:join_request_detail": "join_request",
@@ -148,6 +149,7 @@ def world(make_admin):  # noqa: F811
     )
     return SimpleNamespace(
         cluber_batch=cluber_batch,
+        section=SimpleNamespace(pk="historial"),  # ENC-123
         other=other,
         membership_type=other.type,
         record=a_record(other),

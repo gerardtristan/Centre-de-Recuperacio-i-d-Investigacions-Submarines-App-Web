@@ -18,6 +18,7 @@ from apps.core import business_settings
 from apps.core.charges import MANUAL_PAYMENT, euros
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.quick_add import Catalogue
 from apps.members.services import membership_fees
 
 from . import filing, imports, listing, prices, reminders, services, types
@@ -187,6 +188,20 @@ class TypeForm(forms.Form):
     durada = forms.ChoiceField(label=gettext_lazy("Durada"), choices=ValidityRule.choices)
 
 
+TYPE = Catalogue(  # ENC-126: un tipus nou des d'un desplegable, sense preu
+    title=gettext_lazy("Tipus de llicència nou"),
+    model=LicenceType,
+    permission=types.PERMISSION,
+    form=TypeForm,
+    create=lambda data, request: types.create_type(
+        name=data["nom"], category=data["categoria"], validity_rule=data["durada"],
+        actor=request.user,
+    ),
+    add_url="administration:licence_type_quick_add",
+    list_url=PRICES_URL,
+)  # fmt: skip
+
+
 class PriceForm(forms.Form):
     tipus = forms.ModelChoiceField(
         label=gettext_lazy("Tipus"),
@@ -194,7 +209,7 @@ class PriceForm(forms.Form):
         empty_label=gettext_lazy("Tria un tipus"),
     )
     federacio = EuroField(label=gettext_lazy("Preu de la federació (preu de soci)"), min_cents=1)
-    recarrec = EuroField(label=gettext_lazy("Recàrrec general"), min_cents=0)
+    recarrec = EuroField(label=gettext_lazy("Recàrrec de no soci"), min_cents=0)
     des_de = forms.DateField(
         label=gettext_lazy("Per a llicències que comencin des del"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

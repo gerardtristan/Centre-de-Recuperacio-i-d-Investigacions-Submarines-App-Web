@@ -114,7 +114,7 @@ def set_price(
         request=request,
     )
     business_settings.notify_money_change(
-        what=_("Preu base per sortida del centre «%(centre)s» (soci / general)")
+        what=_("Preu base per sortida del centre «%(centre)s» (soci / no soci)")
         % {"centre": centre.name},
         previous=_show(old),
         new=_show(new),

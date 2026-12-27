@@ -1,4 +1,4 @@
-# Lot C. Persones: socis i usuaris
+# Lot C. Persones: socis i no socis
 
 **Què s'hi guanya:** qui no és soci deixa de ser una fila de només lectura: té fitxa, compte i historial, com un soci.
 **Peticions:** C1 a C4 · **Respostes:** 2 = A, 3 = B i 4 = A (com a excepció) · **Depèn de:** l'ENC-119, l'ENC-120 i l'ENC-122. L'ENC-136 no depèn de res.
@@ -6,7 +6,7 @@
 ## Regles del lot
 
 1. **Tothom qui interactua amb el C.R.I.S. té compte** i les seves dades documentades. És la norma; l'enllaç de pagament sense entrar és l'excepció.
-2. **«Usuari» i «usuaris»** a tota la interfície, mai «no soci». Als preus, «Preu de soci» i «Preu general». Al codi els noms no canvien.
+2. **Qui no és soci es diu «no soci»** ([decisió 136](../../decisions/136-qui-no-es-soci-es-diu-no-soci.md)): «Preu de soci» i «Preu no soci», «Oberta a no socis», «No socis». «Usuari» és qualsevol compte, socis inclosos. Al codi els noms no canvien.
 3. **Dos casos sense compte propi:** un menor de 14 anys (Q-012, RN-M01-87) i qui no té correu. Pel primer, totes les comunicacions van al representant, com ara.
 
 <a id="enc-136"></a>
@@ -16,25 +16,27 @@
 
 - **Què cal fer:** a la capçalera de `socis/altes/<id>/`, «Aprova» i «Rebutja» (amb el motiu obligatori), i l'avís de possible duplicat a dalt, abans dels botons. Mateixes rutes, servei, permís (P3) i control de conflicte d'interès que la llista.
 - **On:** `templates/members/join_request_detail.html` i la seva vista. També: la pestanya de l'alta deixa de dir el nom (avui el desa al navegador, contra la P-96) i diu «Alta» i el número.
-- **Criteris d'acceptació:** (1) el resultat és el mateix que des de la llista; (2) sense P3 no hi ha botons i la ruta respon «no trobat»; (3) ningú no aprova la seva; (4) una alta ja resolta no ensenya botons, i diu qui i quan; (5) `sessionStorage` no conté cap nom.
-- **Precisions en construir-lo:** fins ara la fitxa d'una alta resolta responia «no trobat»; pel criteri 4 passa a obrir-se amb «Alta» i el número, l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci, sense el nom ni les dades de la persona ([P-1290](../../decisions/pendents.md)). En resoldre des de la fitxa es torna a la fitxa. Els botons i l'avís són els de la llista («Aprova l'alta» i «Rebutja», que obre el motiu; sense punts suspensius, ENC-119); l'enllaç a l'altra persona i «Compara'ls» de la imatge no existeixen i no s'hi fan.
+- **Criteris d'acceptació:** (1) el resultat és el mateix que des de la llista; (2) sense P3 no hi ha botons i la ruta respon «no trobat»; (3) ningú no aprova la seva; (4) una alta ja resolta no ensenya botons, i diu de qui era, qui l'ha resolta i quan; (5) `sessionStorage` no conté cap nom; (6) «Altes pendents» té les pestanyes «Per respondre», amb el nombre, i «Historial», amb les aprovades i les rebutjades, la més recent primer.
+- **Precisions en construir-lo:** fins ara la fitxa d'una alta resolta responia «no trobat»; pel criteri 4 passa a obrir-se amb el nom, l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci, sense cap altra dada de la persona ([P-1290](../../decisions/pendents.md), decisió [135](../../decisions/135-respostes-del-propietari-del-27-12-2026.md)). En resoldre des de la fitxa es torna a la fitxa. Els botons i l'avís són els de la llista («Aprova l'alta» i «Rebutja», que obre el motiu; sense punts suspensius, ENC-119); l'enllaç a l'altra persona i «Compara'ls» de la imatge no existeixen i no s'hi fan.
+- **L'historial (complement, decisió 135):** `socis/altes/historial/`, amb el mateix permís (P3a) i el servei de llistats de l'[ENC-120](lot-a.md#enc-120). Es busca pel nom i, amb P4, pel número de soci; es filtra per estat i per la data de la resolució, i s'ordena per persona, tipus, estat i data. El nom porta a la fitxa del soci amb l'etiqueta `{% persona %}`, i «Veure l'alta», a la de l'alta. Una persona anonimitzada hi surt amb la referència, sense el número, i cap cerca no la troba. Les cancel·lades no hi surten.
 
 <a id="enc-137"></a>
 ## ENC-137 · «Usuaris» i «Preu general» a tots els textos · DISSENY · S · `risc:baix`
 
-- **Què cal fer:** canviar «no soci», «no socis» i «persones sense fitxa de soci» a plantilles, formularis, textos d'ajuda i correus de sèrie (avui, 11 plantilles i els textos d'`apps/`).
-- **Criteris d'acceptació:** (1) una prova recorre plantilles i textos traduïbles i no troba «no soci»; (2) un correu que algú ja havia editat no es toca; (3) els filtres i les exportacions conserven els codis; (4) les condicions legals publicades no canvien: són versions acceptades.
+**Substituït per la [decisió 136](../../decisions/136-qui-no-es-soci-es-diu-no-soci.md) (27/12/2026):** els textos tornen a dir «no soci».
+
+- **Criteri d'acceptació:** una prova recorre plantilles i textos traduïbles i no troba «Preu general», «Recàrrec general» ni «Oberta a usuaris».
 
 <a id="enc-138"></a>
-## ENC-138 · Llistat i fitxa d'usuari · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals i permisos)
+## ENC-138 · Llistat i fitxa de no soci · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals i permisos)
 
 ![Proposta: el llistat d'usuaris](../../../design/wireframes/millores-2026-12/c2a.png)
 ![Proposta: la fitxa d'un usuari](../../../design/wireframes/millores-2026-12/c2b.png)
 
-- **Què cal fer:** (a) «Usuaris» al grup Persones, amb el patró del lot A: nom, correu, data d'alta (`Person.created_at`), pagaments pendents i el filtre «Sense compte»; (b) la fitxa: resum, dades, compte, activitats i cursos, pagaments i càrrecs, llicències d'un dia, titulacions, consentiments i butlletí, en seccions plegables. «Edita les dades» (M2) i «Fes-lo soci», que obre l'alta presencial ja omplerta amb el flux de sempre.
+- **Què cal fer:** (a) «No socis» al grup Persones, amb el patró del lot A: nom, correu, data d'alta (`Person.created_at`), pagaments pendents i el filtre «Sense compte»; (b) la fitxa: resum, dades, compte, activitats i cursos, pagaments i càrrecs, llicències d'un dia, titulacions, consentiments i butlletí, en seccions plegables. «Edita les dades» (M2) i «Fes-lo soci», que obre l'alta presencial ja omplerta amb el flux de sempre.
 - **On:** `apps/members/views/admin_non_members.py`, `templates/members/non_members.html` i una plantilla de fitxa que reutilitza les peces de la del soci. Cap model nou. L'adreça antiga porta a la nova.
-- **Permisos:** P24 passa a dir «Usuaris: llistat i fitxa» i la **secretaria** el té (avui, tresorer i administrador). **P25 nou** (`members.users.contact`, «Telèfon i adreça dels usuaris»): secretaria i administrador, tot; responsable de cursos, «les seves activitats», i només hi arriba des dels participants. Document, C2; data de naixement, C1.
-- **Regla del pla (RN-M01-109), text nou:** «**Usuaris.** Les persones que no són sòcies (alumnes, assistents, llicències d'un dia, comptes sense fitxa) tenen llistat i fitxa amb P24. El telèfon i l'adreça demanen P25; el document, C2, i la data de naixement, C1. S'editen amb M2, i «Fes-lo soci» fa servir el flux d'alta. No hi surt qui té un compte d'administrador (P-1118). Les dades segueixen el bloqueig i l'anonimització de la P-941 (decisió 134).»
+- **Permisos:** P24 passa a dir «No socis: llistat i fitxa» i la **secretaria** el té (avui, tresorer i administrador). **P25 nou** (`members.users.contact`, «Telèfon i adreça dels no socis»): secretaria i administrador, tot; responsable de cursos, «les seves activitats», i només hi arriba des dels participants. Document, C2; data de naixement, C1.
+- **Regla del pla (RN-M01-109), text nou:** «**No socis.** Les persones que no són sòcies (alumnes, assistents, llicències d'un dia, comptes sense fitxa) tenen llistat i fitxa amb P24. El telèfon i l'adreça demanen P25; el document, C2, i la data de naixement, C1. S'editen amb M2, i «Fes-lo soci» fa servir el flux d'alta. No hi surt qui té un compte d'administrador (P-1118). Les dades segueixen el bloqueig i l'anonimització de la P-941 (decisió 134).»
 - **Criteris d'acceptació:** (1) sense P25, l'HTML no porta ni telèfon ni adreça; (2) el responsable de cursos no pot obrir la fitxa de qui no és a cap activitat seva; (3) «Fes-lo soci» no crea cap persona nova ni en perd l'historial; (4) qui ja és soci porta a la fitxa de soci; (5) una persona anonimitzada surt amb «A-NNNN» i sense accions; (6) editar deixa el valor anterior al registre.
 
 <a id="enc-139"></a>

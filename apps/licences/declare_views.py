@@ -12,6 +12,7 @@ from contextlib import suppress
 from django.contrib import messages
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -20,11 +21,13 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.core import events as core_events
 from apps.core.models import Event
 from apps.core.permissions import has_perm, require_perm
+from apps.core.quick_add import offer
 from apps.members import licences as member_file
 from apps.members import services as people
 
-from . import listing, services, types
+from . import listing, services
 from .personal_views import DeclareForm, available_types
+from .views import TYPE
 
 # Les persones que la cerca ha ensenyat en aquesta sessió: només se'n pot triar una d'aquestes, de
 # manera que la cerca (3 lletres, límit per hora, registre) no es pot esquivar amb un id escrit.
@@ -57,6 +60,7 @@ def declare_view(request):
     require_perm(request, services.DECLARE_PERMISSION, write=True)
     sent = request.method == "POST"
     form = DeclareForm(request.POST if sent else None, types=available_types(timezone.localdate()))
+    offer(request, form, tipus=TYPE)
     member = None
     if FILE in request.GET:  # «no trobat» si el compte no pot afegir-ne des d'aquella fitxa
         member = member_file.file_member(request.GET[FILE], by=request.user, request=request)
@@ -84,13 +88,13 @@ def declare_view(request):
             if member is None:
                 return redirect("administration:licences_declare")
             _copy_now(licence)
-            return redirect("administration:member_detail", member.pk)
+            url = reverse("administration:member_detail", args=[member.pk])
+            return redirect(f"{url}?obre=llicencia")  # ENC-123: la secció, oberta
     context = {
         "form": form,
         "member": member,
         "chosen": person and people.person_choice(person.pk),
         "can_list": has_perm(request.user, listing.LIST_PERMISSION),
-        "can_add_type": has_perm(request.user, types.PERMISSION, write=True),  # LC8
     }
     return render(request, "licences/declare.html", context)
 

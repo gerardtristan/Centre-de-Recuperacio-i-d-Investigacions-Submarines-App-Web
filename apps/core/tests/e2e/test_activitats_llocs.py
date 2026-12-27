@@ -31,7 +31,7 @@ def test_manager_creates_a_place_and_sets_its_price(page, live_server, transacti
 
     tomorrow = timezone.localdate() + datetime.timedelta(days=1)
     page.get_by_label("Preu de soci").fill("45")
-    page.get_by_label("Preu general").fill("60")
+    page.get_by_label("Preu no soci").fill("60")
     page.get_by_label("Vigent des del").fill(tomorrow.isoformat())
     page.get_by_role("button", name="Desa el preu").click()
     expect(page.locator("[data-errata]")).to_be_visible()  # sense motiu
