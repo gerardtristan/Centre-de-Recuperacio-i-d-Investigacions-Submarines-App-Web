@@ -5,6 +5,7 @@
   document.addEventListener("click", function (event) {
     var block = event.target.closest("[data-bloc]");
     if (event.target.closest("a, button")) event.preventDefault();
+    if (block && block.hasAttribute("data-escriu")) return; // s'hi escriu (escriu-text.js)
     if (block && window.parent !== window) {
       window.parent.postMessage({ bloc: Number(block.getAttribute("data-bloc")) }, location.origin);
     }
