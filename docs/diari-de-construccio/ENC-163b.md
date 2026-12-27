@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 27/12/2026 [HORA] | [COMMIT] | [PROVES] | [A comprovar] |
+| 27/12/2026 11:23 | cefeae8c | 4.165 unitàries abans de la revisió, 143 després de la correcció i 64 de navegador | [A comprovar] |
 
 **En tres línies:** els vuit formularis que quedaven fan servir el mateix camp d'import que la resta: el «€» a la vista, «1.234,50», i «45 €» o «45.5» també valen. Els «(€)» marxen de les etiquetes. Cap import no es llegeix amb un camp decimal solt: ho comprova una prova.
 
@@ -17,3 +17,10 @@
 
 ## Com se sap que funciona
 - Proves unitàries de tots els mòduls tocats i proves al navegador dels formularis.
+
+## Captures
+![La despesa nova, 1280 px](captures/2026-12-27_1123_ENC-163b_despesa-nova-1280.png)
+![La despesa nova, 390 px](captures/2026-12-27_1123_ENC-163b_despesa-nova-390.png)
+![Els errors, amb l'import al seu camp, 390 px](captures/2026-12-27_1123_ENC-163b_despesa-errors-390.png)
+
+*27/12/2026 11:23 (Europa/Madrid) · local, dades inventades · commit cefeae8c*
