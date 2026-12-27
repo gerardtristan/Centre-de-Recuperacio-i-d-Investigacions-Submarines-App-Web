@@ -649,14 +649,14 @@ def members_export_view(request):
 REQUESTS_VIEW = "members.requests.view"
 
 
-def _pending_joins():
-    return (
-        MemberRequest.objects.filter(
-            kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.PENDING
-        )
-        .select_related("person", "requested_type", "person__member", "person__member__type")
-        .order_by("created_at", "id")
+def _joins():
+    return MemberRequest.objects.filter(kind=MemberRequest.Kind.JOIN).select_related(
+        "person", "requested_type", "person__member", "person__member__type"
     )
+
+
+def _pending_joins():
+    return _joins().filter(status=MemberRequest.Status.PENDING).order_by("created_at", "id")
 
 
 def _join_row(join_request, user, perms, *, birth_date, identity, today):
@@ -728,13 +728,23 @@ def join_requests_view(request):
 @permission_required(REQUESTS_VIEW)
 @require_GET
 def join_request_detail_view(request, pk):
-    """Fitxa d'una alta pendent: tot el que s'ha escrit i acceptat, perquè qui l'ha de resoldre la
-    pugui mirar sense haver-la d'aprovar primer (volta 3 de MILLORES). Mateixos permisos que la
-    llista: P3a per veure-la, C1 per la data de naixement i C2 per document i adreça."""
+    """Fitxa d'una alta: tot el que s'ha escrit i acceptat, i aprovar-la o rebutjar-la (ENC-136,
+    decisió 134) amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per
+    veure-la, C1 per la data de naixement i C2 per document i adreça. D'una alta ja resolta, la
+    plantilla només en pinta l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb
+    P4, el número de soci: ni el nom ni cap dada de la persona (P-1290, opció A)."""
     perms, context = _join_flags(request)
     join_request = get_object_or_404(
-        _pending_joins().prefetch_related("acceptances__legal_text"), pk=pk
+        _joins().select_related("resolved_by__person").prefetch_related("acceptances__legal_text"),
+        pk=pk,
     )
+    context["jr"] = join_request
+    if join_request.status != MemberRequest.Status.PENDING:
+        # El número de soci, només amb P4, com la fitxa del soci (el President no en té, 074).
+        approved = join_request.status == MemberRequest.Status.APPROVED
+        if approved and has_perm(request.user, roster.LIST, permissions=perms):
+            context["member"] = getattr(join_request.person, "member", None)
+        return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
         request.user,
@@ -758,8 +768,12 @@ def join_request_detail_view(request, pk):
     return render(request, "members/join_request_detail.html", context)
 
 
-def _back_to_requests():
-    response = redirect("administration:join_requests")
+def _back_to_requests(request, pk):
+    # ENC-136: els formularis de la fitxa porten `torna=fitxa` i s'hi torna; els de la llista, no.
+    if request.POST.get("torna") == "fitxa":
+        response = redirect("administration:join_request_detail", pk)
+    else:
+        response = redirect("administration:join_requests")
     response.status_code = 303
     return response
 
@@ -767,18 +781,22 @@ def _back_to_requests():
 def _resolve(request, pk, action):
     join_request = get_object_or_404(MemberRequest, pk=pk, kind=MemberRequest.Kind.JOIN)
     # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom que
-    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment).
+    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment). D'una alta que ja no és
+    # pendent, el nom ja no surt enlloc (ENC-136, P-1290): «Alta» i el número.
     failed = _("%(person)s: %(error)s")
+    who = join_request.person
+    if join_request.status != MemberRequest.Status.PENDING:
+        who = _("Alta %(number)s") % {"number": join_request.pk}
     try:
         message = action(join_request)
     except OwnMemberChange as error:
-        messages.error(request, failed % {"person": join_request.person, "error": error.args[0]})
+        messages.error(request, failed % {"person": who, "error": error.args[0]})
     except ValidationError as error:
         text = " ".join(error.messages)
-        messages.error(request, failed % {"person": join_request.person, "error": text})
+        messages.error(request, failed % {"person": who, "error": text})
     else:
         messages.success(request, message)
-    return _back_to_requests()
+    return _back_to_requests(request, pk)
 
 
 @never_cache

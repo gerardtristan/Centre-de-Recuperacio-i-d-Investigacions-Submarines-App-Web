@@ -54,7 +54,7 @@ def test_an_empty_participant_cell_does_not_show_its_label_on_the_phone(
     assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
 
 
-def test_the_pending_join_tab_has_the_name_and_the_files_sentence_is_true(
+def test_the_pending_join_tab_has_no_name_and_the_files_sentence_is_true(
     page, live_server, builder, review
 ):
     person = Person.objects.create(
@@ -69,7 +69,7 @@ def test_the_pending_join_tab_has_the_name_and_the_files_sentence_is_true(
     page.goto(live_server.url + reverse("administration:join_request_detail", args=[join.pk]))
     expect(page.get_by_role("heading", name="Laia Dorada Rap")).to_be_visible()
     solapa = page.locator('meta[name="cris-solapa"]')
-    assert solapa.get_attribute("content") == "Alta: Laia Dorada Rap"
+    assert solapa.get_attribute("content") == f"Alta {join.pk}"  # ENC-136: sense el nom (P-96)
     sentence = "L'alta no porta cap fitxer: qui la revisa mira el document original en persona."
     expect(page.get_by_text(sentence)).to_be_visible()
     expect(page.get_by_text("marca la casella")).to_have_count(0)  # cap casella per a aquesta alta
