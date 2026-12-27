@@ -6897,7 +6897,7 @@ Cap codi nou: valen les files **DB1** i **DB2** que ja són a la [matriu](#rols-
 ## M08-6 Entitats i camps
 
 App `dashboard`.
-- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims), `kind` (persones o diners: només els de persones passen per RN-M08-02), permís del detall i ruta.
+- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims), `kind` (persones, diners o altres; no canvia com es mostra la xifra, RN-M08-02), permís del detall i ruta.
 - `DashboardLayout`: `account` (compte d'administrador), `order` (llista de codis), `hidden` (llista de codis), `updated_at`. És una preferència, no una dada de negoci.
 
 **Indicadors inicials** (F §8.4)
@@ -6912,7 +6912,6 @@ App `dashboard`.
 **Valors configurables** (pantalla d'ajustos, T-M08-10; entren a l'[apèndix](#valors-configurables) amb número VC en aprovar-se)
 | Clau | Inicial | Rang | Qui el canvia |
 |---|---|---|---|
-| `dashboard.min_group_size` | 3 ([P-487](decisions/pendents.md)) | 2 a 10 | Administrador |
 | `dashboard.low_occupancy_pct` | 50 [A validar: responsable de cursos i sortides] | 0 a 100 | RCS, administrador |
 | `dashboard.default_period` | Any natural | Mes, trimestre, any natural, darrers 12 mesos | Administrador |
 | `dashboard.help_texts` | Buit per a cada indicador | Un text curt per indicador del catàleg | Apartat «Dashboard» dels ajustos, amb els permisos «veure» i «veure i editar» (d'inici, l'administrador; P-488) |
@@ -6925,7 +6924,7 @@ Es reaprofiten, sense duplicar-los: el llindar de marge baix (VC-31), els dies d
 | ID | Regla |
 |---|---|
 | RN-M08-01 | **Només agregats.** El dashboard només crida serveis que tornen recomptes, percentatges o imports; mai una llista de persones. Cap nom, correu, telèfon, document, número de soci ni IBAN a la pàgina ni a les respostes HTMX |
-| RN-M08-02 | **Grups petits.** En un desglossament de persones (per tipus, per estat, per activitat…), una cel·la amb menys de `dashboard.min_group_size` es mostra «menys de N»; si només n'hi ha una d'amagada, també s'amaga la següent més petita, perquè no es pugui deduir pel total. No s'aplica als imports ([P-487](decisions/pendents.md), [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)). **Totals:** quan una vista té alguna cel·la amagada o «menys de N», el seu total es mostra arrodonit al múltiple de 5 més proper, amb «≈» (per exemple «≈ 5»), i la taula alternativa del gràfic fa el mateix, perquè no es pugui deduir un grup amagat restant dos períodes; els grups visibles no canvien ([111](decisions/111-respostes-del-propietari-del-07-12-2026.md), P-847). Un total d'1 a 4 amb algun grup amagat es mostra «menys de 5», com un grup petit, i mai «≈ 0»; el 5 és el pas de l'arrodoniment (`dashboard.total_rounding_step`) o el mínim, si és més gran ([112](decisions/112-respostes-del-propietari-del-08-12-2026.md), P-870) |
+| RN-M08-02 | **Xifres exactes.** Qui pot veure el dashboard (DB1) hi veu els recomptes exactes, també els petits. El dashboard no mostra cap nom, i el detall demana el permís del seu mòdul (RN-M08-05). Substitueix el llindar de grups petits i l'arrodoniment (P-487, P-644 i P-847; [decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md)). |
 | RN-M08-03 | **Definició i ajuda.** Cada indicador té una definició exacta, escrita al codi amb el càlcul, que sempre es mostra al bloc; un indicador sense definició no es pot registrar al catàleg. A més, cada indicador té un text d'ajuda editable (ajust `dashboard.help_texts`) per a explicacions del club, que es mostra sota la definició i mai la substitueix ([P-488](decisions/pendents.md), opció B, [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) |
 | RN-M08-04 | **Coherència.** Cada xifra és la que torna el servei del mòdul per al mateix període; el dashboard no recalcula res pel seu compte. Els imports, en cèntims fins a la pantalla, que els mostra en euros amb dos decimals; la suma dels departaments és el total |
 | RN-M08-05 | **Enllaços amb permís** (RN-RP-16): un bloc només enllaça si el compte té el permís del detall; el mòdul el torna a comprovar |
@@ -6946,7 +6945,7 @@ No ofereix cap servei a altres mòduls. **Consumeix** els de [M08-2](#M08-2-depe
 
 - **CA-M08-01** Donat un compte sense DB1 (per exemple, un instructor) i un amb DB1, quan obren el dashboard, llavors el primer rep «no trobat» i el segon el veu.
 - **CA-M08-02** Donat les dades inventades de la llavor, quan cada rol amb DB1 obre els cinc panells (també les respostes HTMX), llavors l'HTML no conté cap nom, cognom, correu, document, número de soci ni IBAN de cap persona de la llavor.
-- **CA-M08-03** Donat socis per tipus 120, 40, 2 i 1 i `dashboard.min_group_size` 3, quan es mostra el desglossament, llavors surten 120, 40, «menys de 3» i «menys de 3», i el total 163; amb 120, 40, 7 i 2, surten 120, 40, «menys de 3» i també s'amaga el 7.
+- **CA-M08-03** Donat socis per tipus 120, 40, 2 i 1, quan es mostra el desglossament, llavors surten 120, 40, 2 i 1, i el total, 163, és la suma exacta, també a la taula alternativa del gràfic; amb un sol soci impagat, la xifra diu «1» (RN-M08-02, [decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md)).
 - **CA-M08-04** Donat un període i cada indicador, quan es compara amb el servei del mòdul per al mateix període, llavors la xifra és la mateixa (una prova per indicador).
 - **CA-M08-05** Donat el catàleg d'indicadors, quan es carrega, llavors cada indicador té panell, definició, font, unitat i tipus; un sense definició fa fallar la prova.
 - **CA-M08-06** Donat un compte amb DB1 i sense LC4, quan veu el bloc de llicències per renovar, llavors veu la xifra sense enllaç; i si força l'adreça del llistat, rep «no trobat».
@@ -6982,12 +6981,12 @@ No ofereix cap servei a altres mòduls. **Consumeix** els de [M08-2](#M08-2-depe
 <a id="M08-11-proves"></a>
 ## M08-11 Pla de proves
 
-Unitàries (supressió, períodes, euros); contracte amb cada servei de lectura (una prova per indicador, CA-M08-04); privacitat (CA-M08-02 amb tots els noms de la llavor, també a les respostes HTMX); permisos (DB1, DB2 i enllaços); cap escriptura (CA-M08-14); accessibilitat B8; e2e a 1280 i 390 px. Només dades inventades.
+Unitàries (xifres i totals exactes, períodes, euros); contracte amb cada servei de lectura (una prova per indicador, CA-M08-04); privacitat (CA-M08-02 amb tots els noms de la llavor, també a les respostes HTMX); permisos (DB1, DB2 i enllaços); cap escriptura (CA-M08-14); accessibilitat B8; e2e a 1280 i 390 px. Només dades inventades.
 
 <a id="M08-12-seguretat"></a>
 ## M08-12 Seguretat i RGPD
 
-- **Veure el dashboard no dona accés a cap dada personal** ([CLAUDE.md](../CLAUDE.md), RN-RP-16): només agregats (RN-M08-01), grups petits amagats (RN-M08-02) i enllaços amb el permís del mòdul (RN-M08-05).
+- **Veure el dashboard no dona accés a cap dada personal** ([CLAUDE.md](../CLAUDE.md), RN-RP-16): només agregats (RN-M08-01), xifres exactes, també les petites (RN-M08-02), i enllaços amb el permís del mòdul (RN-M08-05). Un recompte d'una sola persona la pot identificar: DB1 només es dona a qui li calgui ([decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md), límit 5).
 - La memòria cau només guarda xifres, mai dades personals.
 - Cap dada de salut; cap dada d'un mòdul que no passi pel seu servei.
 - Els canvis d'ajustos queden al registre d'activitat (RN-AJ-02).
@@ -6998,7 +6997,7 @@ Unitàries (supressió, períodes, euros); contracte amb cada servei de lectura 
 | Risc | Mitigació | Propietari |
 |---|---|---|
 | Una xifra del dashboard no quadra amb la del mòdul i la junta en desconfia | RN-M08-04 i una prova per indicador | Informàtica |
-| Un desglossament permet identificar algú | RN-M08-02 (P-487) | Responsable del projecte |
+| Un desglossament permet identificar algú | Cap nom (RN-M08-01) i DB1 només a qui li calgui ([decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md), límit 5) | Responsable del projecte |
 | Panells lents amb moltes dades | Memòria cau curta; serveis amb recomptes a la base de dades | Informàtica |
 
 **Supòsits i requisits pendents**
@@ -7009,7 +7008,7 @@ Unitàries (supressió, períodes, euros); contracte amb cada servei de lectura 
 | S-M08-03 | La junta (rol) no té DB1 a la matriu inicial | Es manté; l'administrador la hi pot donar | Junta |
 | RP-M08-01 | Servei de recomptes d'ocupació, inscripcions i assistència del 02 (promès a [M02-2](#M02-2-dependencies), no al contracte de [M02-8](#M02-8-serveis)) | El panell d'activitat no surt fins que hi sigui | Responsable del projecte |
 
-**Dubtes del 21/11/2026**, resolts pel propietari el 23/11/2026 ([105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)): **P-487** «menys de 3», amb el 3 com a ajust; **P-488** definició al codi i, a més, un text d'ajuda editable per indicador (opció B); **P-490** panells fixos primer, i l'ordre per compte com a última tasca.
+**Dubtes del 21/11/2026**, resolts pel propietari el 23/11/2026 ([105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)): **P-487** «menys de 3», amb el 3 com a ajust (canviada per la [decisió 134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md): xifres exactes); **P-488** definició al codi i, a més, un text d'ajuda editable per indicador (opció B); **P-490** panells fixos primer, i l'ordre per compte com a última tasca.
 
 <a id="M08-14-aprovar"></a>
 ## M08-14 Què cal aprovar abans de començar

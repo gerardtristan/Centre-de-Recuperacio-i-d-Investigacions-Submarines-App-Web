@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n vigencia %}
+{% load i18n vigencia fitxes %}
 {# T-M06-09 i T-M06-10 (vistes v1): llistat de llicències amb filtres i venciments (LC4), tramitar, deixar vigent i exportar per a la federació (LC5; RN-M06-11, CA-M06-10). Sense wireframe propi (T-M06-01): segueix les pantalles de la tresoreria. El número, la categoria i el venciment només amb el camp C6 (CA-M06-33); mai la data de naixement ni el document. Els botons només surten amb LC5, però no són el control: el servidor ho torna a comprovar. ENC-027: «Registra un pagament a mà», només amb M14, a una llicència amb el càrrec pendent. #}
 {% block title %}{% translate "Llicències" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -51,7 +51,7 @@
     <tbody>
       {% for row in rows %}
         <tr>
-          <th scope="row" class="cel-nom">{{ row.person_name }}</th>
+          <th scope="row" class="cel-nom">{% persona row.person row.person_name %}</th>
           <td data-etiqueta="{% translate 'Tipus' %}">{{ row.licence_type }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">
             {% if row.status == "valid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Vigent" %}</span>
