@@ -34,7 +34,7 @@
       </div>
     </form>
     {% elif linking %}
-    <p class="text-2">{% translate "Això ho fa el tresorer: lligar-la a un càrrec registra un pagament i demana el permís de registrar pagaments a mà." %}</p>
+    <p class="text-2">{% translate "Lligar-la a un càrrec registra un pagament i demana el permís de registrar pagaments a mà, que el teu compte no té." %}</p>
     {% endif %}
     <form class="targeta formulari" method="post" action="{% url 'administration:payments_event_review' event.pk %}" novalidate>
       {% csrf_token %}

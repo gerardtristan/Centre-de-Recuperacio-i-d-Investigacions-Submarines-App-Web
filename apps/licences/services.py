@@ -540,6 +540,7 @@ def decide_refund(proposal: LicenceRefundProposal, *, approve: bool, note: str, 
     continua «proposada» i es pot tornar a provar."""
     if not has_perm(actor, REFUND_PERMISSION, write=True):
         raise Http404
+    refunds.reject_own(proposal.licence.charge, by=actor)
     note = (note or "").strip()
     if not note:
         raise MissingReason

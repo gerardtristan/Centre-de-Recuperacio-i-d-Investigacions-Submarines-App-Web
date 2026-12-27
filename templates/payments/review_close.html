@@ -57,7 +57,7 @@
       <div class="deposito-accions" id="{{ form.outcome.id_for_label }}" tabindex="-1">
         {% if other_amount %}{# el servei tampoc no el deixa donar per pagat #}
         {% elif can_pay %}<button class="boto boto-principal" type="submit" name="outcome" value="paid">{% translate "Marca com a pagat" %}</button>
-        {% else %}<p class="text-2">{% translate "Això ho fa el tresorer: marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà." %}</p>{% endif %}
+        {% else %}<p class="text-2">{% translate "Marcar-lo com a pagat registra el pagament i demana el permís de registrar pagaments a mà, que el teu compte no té." %}</p>{% endif %}
         <button class="boto" type="submit" name="outcome" value="failed">{% translate "Marca com a fallit" %}</button>
         <a class="boto boto-text" href="{% url 'administration:payments_list' %}">{% translate "Torna" %}</a>
       </div>

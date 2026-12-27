@@ -247,6 +247,7 @@ def decide_refund(proposal, *, approve: bool, note: str, by) -> RefundProposal:
     """AC18: el tresorer fa la devolució amb el 05b o la rebutja amb motiu. Si el 05b falla, la
     proposta continua «proposada» i es pot tornar a provar."""
     permissions.require(by, permissions.REFUND_EXECUTE)
+    refunds.reject_own(proposal.charge, by=by)
     note = (note or "").strip()
     if not note:
         raise ValidationError(_("Cal un motiu que expliqui la decisió."))

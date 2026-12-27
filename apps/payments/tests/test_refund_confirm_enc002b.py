@@ -19,6 +19,7 @@ from apps.payments.tests.test_refund_screens import (  # noqa: F401 (fixtures)
     card,
     decision_url,
     enrolment_proposal,
+    fresh_code,
     licence_proposal,
     provider,
     refund_url,
@@ -36,7 +37,7 @@ def first_step(client, payment, amount, key):
 
 def confirm(client, payment, amount, key):
     data = {"amount": amount, "reason": REASON, "key": str(key), "confirma": "1"}
-    return client.post(refund_url(payment), data)
+    return client.post(refund_url(payment), {**data, "code": fresh_code(client)})
 
 
 def test_the_amount_is_not_prefilled(treasurer, card):
