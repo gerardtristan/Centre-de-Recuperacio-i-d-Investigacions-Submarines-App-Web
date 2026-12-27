@@ -1136,3 +1136,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-127](ENC-127.md) | Treure els avisos llegits de la safata, un o tots, i un ajust perquè s'esborrin sols (apagat) | 27/12/2026 08:19 | 4cdea732 | 4.889 unitàries i 26 e2e (les dels fitxers tocats) | [A comprovar] |
 | [ENC-135 (servidor)](ENC-135-servidor.md) | Les homologacions que esperen la federació des de fa més de N dies: el filtre i el seu ajust, al servidor | 27/12/2026 08:32 | 37fbe0a1 | 4.065 unitàries (les dels fitxers tocats) | [A comprovar] |
 | [ENC-135](ENC-135.md) | Una homologació, pas a pas: la línia de passos, només el botó següent i el filtre de les que esperen massa | 27/12/2026 10:22 | bbb6bbd9 | 158 unitàries i 12 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-169 (retocs)](ENC-169b.md) | Els diàlegs, després de la revisió | 27/12/2026 11:16 | 4315f945 | 951 unitàries i 96 de navegador (les dels fitxers tocats) | [A comprovar] |

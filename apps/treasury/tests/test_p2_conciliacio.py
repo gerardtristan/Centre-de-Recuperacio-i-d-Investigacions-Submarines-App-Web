@@ -26,7 +26,7 @@ make_admin, person, transit, treasurer, two = (
 )
 PAGE = reverse("administration:treasury_reconciliation")
 MOVEMENTS = reverse("administration:treasury_movements")
-PERMISSION_LINE = "Només el tresorer confirma les conciliacions"
+PERMISSION_LINE = "Amb el teu rol pots consultar les conciliacions"
 
 
 @pytest.fixture

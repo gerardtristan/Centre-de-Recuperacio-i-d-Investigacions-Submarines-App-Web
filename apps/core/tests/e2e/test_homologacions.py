@@ -42,7 +42,7 @@ def test_the_secretary_files_a_homologation(page, live_server, transactional_db,
     page.get_by_role("link", name=re.compile(r"^Fitxa")).click()
     review("homologacio-demanada")
     page.get_by_role("button", name="He enviat la sol·licitud a la federació").click()
-    expect(page.get_by_text("Homologació marcada com a tramitada.")).to_be_visible()
+    expect(page.get_by_text("Marcada com a enviada a la federació.")).to_be_visible()
     review("homologacio-enviada")
     page.locator("summary", has_text="Registra la titulació nova").click()
     dialog = page.get_by_role("dialog", name="Registra la titulació nova")
