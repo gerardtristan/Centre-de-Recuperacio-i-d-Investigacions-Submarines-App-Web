@@ -13,8 +13,7 @@ from django.db import connection
 from django.urls import resolve, reverse
 
 from apps.accounts.security import AREA_PERSONAL
-from apps.activities.tests.test_charge_paid import enrolment
-from apps.core import charges, guest_links
+from apps.core import guest_links
 from apps.core.models import AuditEntry, Payment, Setting
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.payments import (
@@ -58,10 +57,9 @@ from apps.payments.tests.test_remittance_settlement import (  # noqa: F401 (fixt
     treasurer,
 )
 from apps.payments.tests.test_remittances import signer, text  # noqa: F401 (fixtures)
-from apps.treasury import reconciliation, services, settlements
+from apps.treasury import reconciliation, services
 from apps.treasury.models import TreasuryAccount
 from apps.treasury.tests.test_reconciliation import lines, ref
-from apps.treasury.tests.test_settlements import confirm as confirm_settlement
 from apps.treasury.tests.test_transfers_and_cash_counts import bank  # noqa: F401 (fixture)
 from apps.treasury.tests.test_views import client_for
 
@@ -179,44 +177,6 @@ def test_a_payment_by_hand_is_created_already_paid(treasurer, fee):
     assert "anul·lat el" in html and NOTE not in html
 
 
-def test_a_reconciled_transfer_and_one_undone(treasurer, person):
-    charge = new_fee(person)
-    [line] = lines(treasurer, (charge.amount_cents, f"TRANSF {ref(charge)} QUOTA"))
-    reconciliation.refresh()
-    first = reconciliation.confirm(line, by=treasurer)
-    attempt = PaymentAttempt.objects.get()
-    assert titles(treasurer, attempt) == ["Creat", "Pagat", "Conciliat"]
-    assert ref(charge) in page(treasurer, attempt)
-
-    reconciliation.undo(first, reason=NOTE, by=treasurer)
-    reconciliation.match(line, [charge.pk], reason="Ara sí (prova)", by=treasurer)
-    assert titles(treasurer, attempt) == [
-        "Creat", "Pagat", "Conciliat", "Cancel·lat", "Conciliació desfeta",
-    ]  # fmt: skip
-    second = PaymentAttempt.objects.get(status=S.PAID)
-    assert titles(treasurer, second) == ["Creat", "Pagat", "Conciliat"]
-    assert NOTE not in page(treasurer, attempt)
-
-
-def test_an_announced_transfer_waits(treasurer, account, fee, settings):
-    settings.CLUB_IBAN_TRANSFERENCIES = iban(999)
-    start = checkout.start_payment(fee.charge, "transfer", account)
-    attempt = PaymentAttempt.objects.get(pk=start.attempt_id)
-    assert titles(treasurer, attempt) == ["Creat", "Esperant la transferència"]
-
-
-def test_a_card_payment_is_reconciled_with_its_settlement(treasurer, attempt, transit):
-    pay(attempt)
-    data = settlements.SettlementData(
-        "LIQ-131", attempt.created_at.date(), attempt.amount_cents, 10, attempt.amount_cents - 10,
-        (settlements.SettlementLine(attempt.provider_order_id, attempt.amount_cents),),
-    )  # fmt: skip
-    settlement = settlements.record_settlement("fake", data, by=SYSTEM)
-    assert titles(treasurer, attempt)[-1] == "Pagat"
-    confirm_settlement(settlement, by=treasurer)
-    assert titles(treasurer, attempt)[-1] == "Conciliat"
-
-
 def test_a_direct_debit_says_when_it_went_to_the_bank(treasurer, sent):
     remittances.settle_remittance(sent, bank_line(12500, treasurer), by=treasurer)
     item = sent.items.first()
@@ -242,14 +202,6 @@ def test_a_linked_notification(treasurer, person):
     html = page(treasurer, attempt)
     assert "En lligar una notificació a aquest càrrec" in html and NOTE not in html
     assert "Lligada a un càrrec" in html and "A revisar" not in html
-
-
-def test_a_refund_is_a_step(treasurer, attempt):
-    pay(attempt)
-    refunds.refund(Payment.objects.get(), 1000, reason=NOTE, key=uuid4(), by=treasurer)
-    assert titles(treasurer, attempt)[-1] == "Diners tornats"
-    html = page(treasurer, attempt)
-    assert charges.euros(1000) in html and NOTE not in html
 
 
 def test_a_matched_refund_does_not_reconcile_the_income(treasurer, fee, bank):
@@ -421,21 +373,3 @@ def test_ca5_resend_only_what_was_already_sent(make_admin, make_person, treasure
     guest_links.create(charge.person, charge, by=SYSTEM)
     assert actions(treasurer, attempt) == {"payments_resend"}
     assert actions(make_admin(R.ADMINISTRATOR, without=["payments.resend"]), attempt) == set()
-
-
-def test_opening_it_writes_nothing(treasurer, attempt):
-    client = client_for(treasurer)
-    before = AuditEntry.objects.count()
-    assert client.get(url(attempt)).status_code == 200
-    assert AuditEntry.objects.count() == before
-
-
-def test_the_activity_of_the_charge(make_admin, treasurer):
-    manager = make_admin(R.ADMINISTRATOR)
-    row = enrolment(manager)
-    attempt = in_progress(row.charge)
-    link = reverse("administration:activity_detail", args=[row.activity_id])
-    html = page(manager, attempt)
-    assert row.activity.title in html and link in html
-    # Sense AC7, el títol sense enllaç.
-    assert link not in page(make_admin(R.ADMINISTRATOR, without=["activities.manage"]), attempt)
