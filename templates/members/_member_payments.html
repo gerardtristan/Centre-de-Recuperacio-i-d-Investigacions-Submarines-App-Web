@@ -1,0 +1,22 @@
+{% load i18n %}
+{# ENC-123 (P-1275 B): els intents de pagament de la persona, amb B6 (`payments.attempts.of_person`), com al llistat de pagaments. Cap IBAN, targeta, motiu ni nota: el detall és a la fitxa del pagament. #}
+{% if s.rows %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Pagaments del soci, del més recent al més antic" %}</caption>
+    <thead><tr><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Concepte" %}</th><th scope="col">{% translate "Mètode" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th></tr></thead>
+    <tbody>
+      {% for row in s.rows %}{% with attempt=row.attempt %}
+        <tr>
+          <th scope="row" class="cel-nom"><time datetime="{{ attempt.created_at|date:'c' }}">{{ attempt.created_at|date:"d/m/Y H:i" }}</time></th>
+          <td data-etiqueta="{% translate 'Concepte' %}" class="cel-valor"><a href="{% url 'administration:payments_detail' attempt.pk %}">{{ attempt.charge.concept }}</a></td>
+          <td data-etiqueta="{% translate 'Mètode' %}" class="cel-valor">{{ attempt.get_method_display }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "payments/_attempt_status.html" %}</td>
+          <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+        </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>{% translate "No hi ha cap pagament." %}</p>
+{% endif %}
+{% include "members/_section_more.html" %}

@@ -21,6 +21,7 @@ D = datetime.date
 # (nom de la ruta, mètode, permís, escriure, necessita una llicència pagada)
 VIEWS = [
     ("administration:licences", "get", "licences.list", False, False),
+    ("administration:licences", "post", "licences.list", False, False),  # la cerca (ENC-120)
     ("administration:licences_prices", "get", "licences.prices", False, False),
     ("administration:licences_prices", "post", "licences.prices", True, False),
     ("administration:licences_export", "post", "licences.file", True, False),
