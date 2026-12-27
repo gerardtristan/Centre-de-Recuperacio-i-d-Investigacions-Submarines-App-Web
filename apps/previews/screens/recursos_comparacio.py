@@ -1,13 +1,14 @@
-"""ENC-157 (decisió 134): l'original de Moxen al costat de l'adaptació, amb el seu gest. Cap recurs
-es dona per fet fins que el propietari l'ha vist aquí i ha dit que sí. Contingut inventat."""
+"""ENC-157 (decisió 134): els recursos adaptats, amb el seu gest. Cap no es dona per fet fins que el
+propietari l'ha vist aquí i ha dit que sí. Cap captura dels originals (el propietari, 27/12/2026).
+Contingut inventat."""
 
 from django.utils.translation import gettext_lazy as _
 
-TITLE = _("Comparació de recursos")
+TITLE = _("Recursos amb el seu gest")
 
 
 def _recurs(codi, nom, gest):
-    return {"codi": codi, "nom": nom, "gest": gest, "original": f"img/moxen/{codi}.png"}
+    return {"codi": codi, "nom": nom, "gest": gest}
 
 
 CONTEXT = {
