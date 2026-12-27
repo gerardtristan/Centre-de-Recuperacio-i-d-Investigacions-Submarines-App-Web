@@ -62,13 +62,17 @@
   {% endif %}
 
   {% if can_duplicate %}
-    <details>
+    {# ENC-125: el formulari és el tros que la finestra comuna porta des del llistat d'activitats («Duplica»). S'envia amb HTMX perquè un error es digui aquí mateix, també dins de la finestra; sense JavaScript, s'envia com sempre. #}
+    <details id="duplica"{% if duplicate_error or request.GET.duplica %} open{% endif %}>
       <summary>{% translate "Duplica l'activitat" %}</summary>
-      <form class="formulari" method="post" novalidate>
+      {% url 'administration:activity_detail' activity.pk as duplicate_url %}
+      <form class="formulari" method="post" action="{{ duplicate_url }}" novalidate data-dialeg-contingut hx-post="{{ duplicate_url }}" hx-target="this" hx-select="[data-dialeg-contingut]" hx-swap="outerHTML ignoreTitle:true" hx-sync="this:drop">
         {% csrf_token %}
+        <h3 id="duplica-titol" data-dialeg-titol>{% blocktranslate with title=activity.title %}Còpia de «{{ title }}»{% endblocktranslate %}</h3>
+        {% if duplicate_error %}<div class="avis avis-error" role="alert">{{ duplicate_error }}</div>{% endif %}
         <div class="camp">
           <label for="nou-inici">{% translate "Data d'inici de la còpia" %}</label>
-          <input id="nou-inici" type="date" name="nou_inici" required>
+          <input id="nou-inici" type="date" name="nou_inici" required{% if duplicate_error %} value="{{ request.POST.nou_inici }}" aria-invalid="true" autofocus{% endif %}>
           <p class="ajuda">{% translate "La còpia es crea en esborrany, amb les sessions i el programa moguts a la nova data i els mateixos preus. Un lloc desactivat queda buit." %}</p>
         </div>
         <div class="accions"><button class="boto" type="submit" name="duplica" value="1">{% translate "Crea la còpia" %}</button></div>

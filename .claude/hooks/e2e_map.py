@@ -451,6 +451,7 @@ MAP = {
         "apps/activities/duplicate.py",
         "apps/activities/views/admin_activities.py",
         "templates/activities/activity_detail.html",
+        "templates/activities/activity_list.html",  # ENC-125: «Duplica» a cada fila
     ),
     "test_pastilla_dx318.py": (
         "static/css/comptes.css",

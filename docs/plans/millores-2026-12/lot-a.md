@@ -74,6 +74,7 @@
 
 - **Què cal fer:** a cada fila, «Duplica» obre un diàleg amb la data d'inici de la còpia i porta a l'esborrany nou. És el mateix servei (`apps/activities/duplicate.py`) i el mateix permís.
 - **Criteris d'acceptació:** (1) la còpia és idèntica a la que surt des de la fitxa; (2) sense permís, el botó no hi és i la ruta respon «no trobat»; (3) sense JavaScript, el botó porta al formulari de la fitxa; (4) un error de data es diu dins del diàleg.
+- **Com s'ha fet (27/12/2026):** «Duplica» és un enllaç al formulari de la fitxa (`?duplica=1#duplica`), que la finestra comuna de l'ENC-169 porta al llistat. No hi ha cap formulari ni cap ruta nova. El formulari de la fitxa s'envia amb HTMX perquè l'error surti al mateix lloc, també dins de la finestra; sense JavaScript s'envia com sempre. La fila continua portant a la fitxa.
 
 <a id="enc-126"></a>
 ## ENC-126 · «Afegeix-ne un de nou» als desplegables de catàleg · PILOT · M · `risc:mitja`
