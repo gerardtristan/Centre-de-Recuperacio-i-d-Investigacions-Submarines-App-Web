@@ -50,10 +50,12 @@
   var waiting = null; // l'acció que s'enviarà quan torni la connexió
   var busy = false; // una tria o una acció en curs: la següent espera el resultat
   var later = null; // un formulari dels altres, enviat amb una acció en curs
+  var unsent = document.querySelector("[data-avis-no-enviat]");
+  var refused = false; // el servidor no ha volgut l'últim desat automàtic: no es repeteix tot sol
   // Límit tècnic: una petició penjada 30 s compta com a connexió perduda, i es torna a provar.
   function limit() { return AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined; }
   document.addEventListener("input", function (event) {
-    if (event.target.closest("[data-desat-auto]")) dirty = true;
+    if (event.target.closest("[data-desat-auto]")) { dirty = true; refused = false; }
   });
   function apply(result, saving) {
     var json = result[1];
@@ -61,7 +63,9 @@
     notice.hidden = !json.others.length;
     notice.querySelector("[data-avis-noms]").textContent = json.others.join(", ");
     if (!saving) return true;
-    if (!result[0]) { status.textContent = json.error; return; }
+    // Un 400 o un 409: el text continua sense desar (una acció o sortir de la pàgina ho tenen en
+    // compte), però el mateix error no es repeteix a cada interval.
+    if (!result[0]) { status.textContent = json.error; dirty = refused = true; return; }
     editorForm.querySelector("[name=base]").value = json.base;
     // Sense revisió nova, algú altre ha desat: les accions de la llista donaran 409 (i la pantalla
     // rebrà l'esborrany tal com és).
@@ -80,12 +84,13 @@
     patch(new DOMParser().parseFromString(json.previa, "text/html"));
     return true;
   }
-  function tick() {
+  // `poll`: només qui més té la pàgina oberta, sense desar.
+  function tick(poll) {
     if (pending) return pending;
-    var saving = dirty && editorForm;
+    var saving = !poll && dirty && editorForm;
     var data = saving ? new FormData(editorForm) : new FormData();
     if (!saving) data.append("csrfmiddlewaretoken", page.getAttribute("data-csrf"));
-    dirty = false;
+    if (!poll) dirty = false;
     pending = fetch(page.getAttribute("data-desa"), {
       method: "POST", body: data, credentials: "same-origin", signal: limit(),
     })
@@ -109,7 +114,7 @@
   function retry() {
     var go = waiting;
     waiting = null;
-    if (go) go(); else if (!busy) tick();
+    if (go) go(); else if (!busy) tick(refused);
   }
   if (page) window.setInterval(retry, Number(page.getAttribute("data-interval")));
   window.addEventListener("online", retry);
@@ -160,8 +165,9 @@
   }
 
   // La resposta del servidor: cada tros substitueix el contingut del seu, sense moure la posició
-  // ni perdre el focus. `ok`: l'acció s'ha fet (i ho torna); `own`: era «Desa el bloc».
-  function show(html, ok, own) {
+  // ni perdre el focus. `ok`: l'acció s'ha fet; `own`: era «Desa el bloc»; `invalid`: un 400.
+  // Torna si el formulari que esperava («Publica») pot sortir.
+  function show(html, ok, own, invalid) {
     var answer = new DOMParser().parseFromString(html, "text/html").querySelector("[data-editor-resposta]");
     if (!answer) throw new Error(); // la sessió ha caducat, un error del servidor o la pàgina no hi és
     var active = document.activeElement.closest("[data-tros] :is(a, button, input, textarea, select)");
@@ -172,14 +178,21 @@
     var again = active && '[data-tros="' + active.closest("[data-tros]").getAttribute("data-tros") + '"] ' +
       (active.id ? '[id="' + active.id + '"]' : active.value ? '[value="' + active.value + '"]' :
         '[href="' + active.getAttribute("href") + '"]') + ":not(:disabled)";
+    // «Desa el bloc» puja la revisió d'un en un. Si ha pujat més, algú altre ha desat mentrestant:
+    // el que esperava no surt sense que es vegi què ha canviat.
+    var alone = !own || answer.getAttribute("data-revision") - document.querySelector("[name=revision]").value === 1;
     // El que s'ha escrit mentre «Desa el bloc» era en camí es queda al panell, i `dirty`, perquè
-    // es desi després: del panell nou només se'n pren l'empremta del que s'ha desat. Només amb un
-    // desat bo: amb un 409, l'empremta seria la del canvi d'una altra persona, que es trepitjaria.
-    var typed = own && ok && dirty;
+    // es desi després: del panell nou només se'n pren l'empremta del que s'ha desat (amb un 400,
+    // res: no s'ha desat) o l'error. Amb un 409 no: l'empremta seria la del canvi d'una altra
+    // persona, que es trepitjaria. Si el bloc ja no hi és, el text també es queda, per copiar-lo.
+    var base = answer.querySelector('[data-tros="panell"] [name=base]');
+    var typed = own && (dirty && (ok || invalid) || !ok && !base);
     answer.querySelectorAll("[data-tros]").forEach(function (piece) {
       var old = document.querySelector('[data-tros="' + piece.getAttribute("data-tros") + '"]');
       if (typed && old.contains(editorForm)) {
-        editorForm.querySelector("[name=base]").value = piece.querySelector("[name=base]").value;
+        var errors = piece.querySelector("[data-errata]");
+        if (ok && base) editorForm.querySelector("[name=base]").value = base.value;
+        if (errors) status.textContent = errors.textContent.replace(/\s+/g, " ").trim();
         return;
       }
       old.hidden = piece.hidden;
@@ -206,14 +219,14 @@
     if (!typed && kept && document.getElementById(kept)) document.getElementById(kept).click();
     // El focus: amb errors al formulari, al resum (com errata.js en carregar una pàgina); si no,
     // on era (el botó, l'enllaç o el camp, amb el cursor al mateix lloc) o al bloc triat.
-    var errata = !ok && document.querySelector('[data-tros="panell"] [data-errata]');
+    var errata = !ok && !typed && document.querySelector('[data-tros="panell"] [data-errata]');
     var target = errata || (active && (document.querySelector(again) ||
       document.querySelector("[data-editor-blocs] [aria-current] a") || document.querySelector("[data-editor-blocs] a")));
     if (target) target.focus({ preventScroll: !errata });
     if (target && target !== active && target.setSelectionRange && typeof caret === "number") {
       target.setSelectionRange(caret, caret);
     }
-    return ok;
+    return ok && alone;
   }
   function ask(url, options, own) {
     options.credentials = "same-origin";
@@ -222,19 +235,25 @@
     options.headers = { "X-Editor": "1", "X-Editor-Revision": document.querySelector("[name=revision]").value };
     options.signal = limit();
     return fetch(url, options)
-      .then(function (response) { return response.text().then(function (html) { return [html, response.ok]; }); })
+      .then(function (response) { return response.text().then(function (html) { return [html, response]; }); })
       .catch(function () { throw OFFLINE; })
-      .then(function (got) { return show(got[0], got[1], own); });
+      .then(function (got) { return show(got[0], got[1].ok, own, got[1].status === 400); });
   }
 
   // Una tria o una acció: una sola alhora i, abans, es desa el que s'estava escrivint, perquè el
   // panell es tornarà a pintar. Si el desat falla, no es fa (l'error ja es veu al formulari).
   // `own`: és «Desa el bloc», que ja ho envia tot; si no arriba, el desat automàtic hi tornarà.
   // Sense connexió, l'acció no es perd: es queda esperant (i no se'n fa cap més) fins que torna.
+  // El formulari que esperava no surt, i es diu: el clic no desapareix en silenci.
+  function drop() {
+    unsent.hidden = !later;
+    later = null;
+  }
   function act(job, own) {
     if (busy) return;
     busy = true;
     document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
+    unsent.hidden = true;
     (pending || Promise.resolve(true))
       .then(function (ok) { return dirty && !own ? tick() : ok; })
       .then(function (ok) {
@@ -242,13 +261,14 @@
         if (own) dirty = false;
         return (own || ok) && job();
       })
-      // Si l'acció no s'ha fet (un 409, un error), el formulari que esperava («Publica») no surt:
-      // enviaria el que ha desat una altra persona sense haver-ho vist.
-      .then(function (done) { lost.hidden = true; if (!done) later = null; }, function (error) {
+      // Si l'acció no s'ha fet (un 409, un error) o algú altre ha desat mentrestant, el formulari
+      // que esperava («Publica») no surt: enviaria el que ha desat una altra persona sense
+      // haver-ho vist.
+      .then(function (done) { lost.hidden = true; if (!done) drop(); }, function (error) {
         if (error !== OFFLINE) {
           // Inesperat (la sessió ha caducat, un error del servidor): el que digui el servidor.
           // Amb «Desa el bloc» no: el text es queda a la pantalla, amb l'error, i s'hi tornarà.
-          later = null;
+          drop();
           if (!own) { location.reload(); return; }
           dirty = true;
           if (status) status.textContent = status.getAttribute("data-error");

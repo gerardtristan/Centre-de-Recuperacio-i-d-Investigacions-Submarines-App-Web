@@ -2,6 +2,8 @@
 de pàgines i l'editor de blocs d'una pàgina. Tot demana WP1 (`website.pages`, «Sí»; fa de WP1a fins
 a la T-M07-26) i els serveis ho tornen a comprovar; cada canvi desa l'esborrany validat."""
 
+import secrets
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -69,7 +71,8 @@ def pages_view(request):
 
 
 CLIPBOARD = "website.editor.clipboard"  # el bloc copiat (ENC-158), a la sessió
-# L'últim «desa el bloc» de la sessió (ENC-158): [pàgina, `base`, empremta desada, revisió].
+# L'últim «desa el bloc» de la sessió (ENC-158): [pàgina, `base`, empremta desada, revisió (None
+# si la pantalla ja no anava al dia), pintada del panell que l'ha enviat].
 SAVED = "website.editor.saved"
 
 
@@ -128,6 +131,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
         "history": editor.can(request, page),
         "base": editor.fingerprint(target) if target else "",
+        "screen": secrets.token_urlsafe(8),  # cada pintada del panell (vegeu `SAVED`)
         "others": editor.touch(page, request.user),
         "autosave_ms": 1000 * business_settings.get("website.autosave_seconds"),
         "theme": "fosc" if request.GET.get("tema") == "fosc" else "clar",
@@ -165,8 +169,8 @@ def editor_view(request, pk):
     if seen.isdigit() and int(seen) != pages.draft_state(page)[1]:
         # ENC-158: la pantalla que tria és d'abans que algú altre desés, i el número que demana ja
         # pot ser d'un altre bloc. L'esborrany tal com és, sencer, i cap bloc triat.
-        messages.error(request, _("Una altra persona ha canviat l'esborrany mentrestant: ara el "
-                                  "veus tal com és. Torna a triar el bloc."))  # fmt: skip
+        messages.error(request, _("L'esborrany ha canviat mentrestant: ara el veus tal com és. "
+                                  "Torna a triar el bloc."))  # fmt: skip
         return _editor(request, page, selected=-1, status=409, previous=[])
     return _editor(request, page)
 
@@ -186,7 +190,7 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     form = BlockForm(blocks[index]["kind"], request.POST, block=blocks[index])
     if not form.is_valid():
         return form, 400, None
-    base = request.POST.get("base", "")
+    base, screen = request.POST.get("base", ""), request.POST.get("screen", "")
     # La miniatura d'un vídeo es baixa abans de bloquejar la pàgina (cap espera a la xarxa amb el
     # bloqueig posat).
     prepared = video.with_thumbnail(form.to_block(blocks[index]), request.user, blocks[index])
@@ -199,10 +203,13 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
         if index >= len(current):
             raise pages.DraftConflict
         now = editor.fingerprint(current[index])
-        # La resposta de l'últim desat d'aquesta sessió es va perdre i el navegador el torna a
-        # enviar: el bloc encara és el que va desar amb aquesta `base`. Si algú altre l'ha canviat
-        # després, ja no ho és, i és un conflicte com qualsevol altre.
-        resent = base != now and request.session.get(SAVED, [])[:3] == [page.pk, base, now]
+        # La resposta de l'últim desat es va perdre i el navegador el torna a enviar: el bloc
+        # encara és el que va desar amb aquesta `base`, i l'envia la mateixa pintada del panell
+        # (una altra pestanya de la mateixa sessió, o el formulari d'un bloc igual, no ho són). Si
+        # algú altre l'ha canviat després, és un conflicte com qualsevol altre.
+        last = request.session.get(SAVED, [])
+        mine = bool(screen) and last[4:] == [screen]
+        resent = base != now and mine and last[:3] == [page.pk, base, now]
         if base != now and not resent:
             raise pages.DraftConflict
         block = {**form.to_block(current[index]), **extra}
@@ -213,11 +220,13 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     except ValidationError as error:  # també `DraftConflict`
         form.add_error(None, error)
         return form, 409 if isinstance(error, pages.DraftConflict) else 400, None
-    # Al dia: la pantalla tenia la revisió d'abans o, si reenvia, ningú no ha desat des del seu.
+    # Al dia: la pantalla tenia la revisió d'abans o, si reenvia, ja hi anava amb el primer
+    # enviament i ningú no ha desat des de llavors.
     seen = request.session[SAVED][3] if resent else revision_of(request)
+    revision = draft.revision if before == seen else None
     saved = editor.fingerprint(draft.blocks[index])
-    request.session[SAVED] = [page.pk, base, saved, draft.revision]
-    return form, 200, draft.revision if before == seen else None
+    request.session[SAVED] = [page.pk, base, saved, revision, screen]
+    return form, 200, revision
 
 
 def _target(action: str, index: int) -> int | None:
@@ -270,8 +279,12 @@ def editor_action_view(request, pk):
 
             editor.change(request, page, compute, revision=revision_of(request))
     except (ValueError, IndexError):
-        messages.error(request, _("Aquesta acció no es pot fer amb aquest bloc."))
-        return _done(request, page, [])
+        # 409, com tot el que no s'ha fet: `editor-web.js` no envia el formulari que esperava i,
+        # si era «Desa el bloc», deixa el text a la pantalla.
+        gone = _("Aquest bloc ja no hi és: no s'ha desat res.")
+        refused = _("Aquesta acció no es pot fer amb aquest bloc.")
+        messages.error(request, gone if action == "update" else refused)
+        return _done(request, page, [], status=409)
     except ValidationError as error:  # sobretot `DraftConflict`: ara amb l'esborrany actual
         messages.error(request, " ".join(error.messages))
         status = 409 if isinstance(error, pages.DraftConflict) else 400

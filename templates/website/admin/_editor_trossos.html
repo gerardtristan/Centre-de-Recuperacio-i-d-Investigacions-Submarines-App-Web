@@ -54,7 +54,7 @@
       {% if shared_selected %}<p class="avis avis-avis">{% translate "És un bloc compartit: el que desis aquí canvia l'esborrany de totes les pàgines on surt; a la web, cada pàgina el mostra quan es torna a publicar." %}</p>{% endif %}
       <form class="formulari" method="post" action="{% if shared_selected %}{% url 'administration:website_page_library' page.pk %}{% else %}{{ action_url }}{% endif %}" novalidate{% if not shared_selected %} data-desat-auto data-sense-recarregar{% endif %}>
         {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
-        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
+        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}"><input type="hidden" name="screen" value="{{ screen }}">
         {% include "_errata.html" %}
         <div class="formulari" data-pestanyes>
           <div class="pestanyes" role="tablist" aria-labelledby="titol-bloc">

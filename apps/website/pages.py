@@ -197,7 +197,7 @@ class DraftConflict(ValidationError):
     """Algú altre ha desat l'esborrany des que es va obrir (CA-M07-32): no es desa res."""
 
     def __init__(self):
-        text = _("Una altra persona ha canviat l'esborrany mentrestant: no s'ha desat res.")
+        text = _("L'esborrany ha canviat mentrestant: no s'ha desat res.")
         super().__init__(text)
 
 
