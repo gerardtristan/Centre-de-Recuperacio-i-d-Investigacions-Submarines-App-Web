@@ -213,7 +213,9 @@ def test_the_editor_offers_both_blocks_validates_the_link_and_the_preview_switch
     action = reverse("administration:website_page_editor_action", args=[web.pk])
     page_checks.expect(400, action)  # el formulari amb l'error
     page.get_by_role("button", name="Desa el bloc").click()
-    expect(page.get_by_text("no és com el seu tipus demana").first).to_be_visible()
+    # L'error del formulari, no l'avís del revisor, que ja hi era: la resposta arriba sense
+    # recarregar (ENC-158) i el que s'escrigui abans es perdria amb el formulari que torna.
+    expect(page.get_by_role("alert").get_by_text("no és com el seu tipus demana")).to_be_visible()
     assert PageDraft.objects.get(page=web).blocks[0] == {"kind": "map"}  # res no s'ha desat
     page.get_by_label("Pàgina del mapa").fill(MAP_URL)
     page.get_by_role("button", name="Desa el bloc").click()

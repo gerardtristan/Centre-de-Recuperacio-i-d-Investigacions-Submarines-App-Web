@@ -1,0 +1,98 @@
+{% load i18n %}
+{# ENC-158 (decisió 134, lot J): els trossos de l'editor que canvien sense recarregar. Amb `tros`, només aquell, al seu lloc de page_editor.html; sense, tots de cop: és la resposta a una petició d'editor-web.js (capçalera «X-Editor»), que posa a cada `data-tros` el contingut del nou i, a la vista prèvia, només mou o pinta els blocs de `data-previa` (de cada bloc, `data-de` diu quin número tenia; sense, ve pintat perquè és nou o ha canviat). Seguretat: el servidor torna a comprovar WP1a, la revisió de l'esborrany i el catàleg a cada petició; el que es veu triat aquí no dona cap permís. Sense JavaScript, els mateixos formularis recarreguen la pàgina. Peces provisionals fins que hi passi DISSENY: la barra del bloc és damunt de la vista prèvia i el panell, a la columna de l'esquerra. #}
+{% url 'administration:website_page_editor_action' page.pk as action_url %}
+{% if not tros %}<div data-editor-resposta data-revision="{{ revision }}" data-triat="{{ selected|default_if_none:'' }}" data-index="{{ selected|default_if_none:last }}">{% endif %}
+{% if not tros or tros == "historial" %}
+  <form class="accions" data-tros="historial" data-sense-recarregar method="post" action="{{ action_url }}">
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+    <a class="boto" href="{% url 'administration:website_page_versions' page.pk %}">{% translate "Versions i programació" %}</a>
+    <button class="boto" type="submit" name="action" value="undo" id="editor-desfes" aria-keyshortcuts="Control+Z"{% if not history.undo %} disabled aria-disabled="true"{% endif %}>{% translate "Desfés" %}</button>
+    <button class="boto" type="submit" name="action" value="redo" id="editor-refes" aria-keyshortcuts="Control+Shift+Z"{% if not history.redo %} disabled aria-disabled="true"{% endif %}>{% translate "Refés" %}</button>
+  </form>
+{% endif %}
+{% if not tros or tros == "missatges" %}
+  <div data-tros="missatges"{% if not messages %} hidden{% endif %}>
+    {% for message in messages %}
+      {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+      {% elif message.level_tag == "warning" %}<div class="avis avis-avis" role="status">{{ message }}</div>
+      {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+{% if not tros or tros == "blocs" %}
+  <ol class="editor-blocs" data-tros="blocs" data-editor-blocs aria-describedby="ajuda-blocs">
+    {% for index, block, name in items %}
+      <li data-index="{{ index }}"{% if index == selected %} aria-current="true"{% endif %}>
+        <span class="editor-nansa" data-nansa aria-hidden="true">⋮⋮</span>
+        <a href="?bloc={{ index }}">{% if index == selected %}<strong data-nom>{{ name }}</strong>{% else %}<span data-nom>{{ name }}</span>{% endif %}</a>
+        {% if block.hidden %}<span class="estat estat-neutre">{% translate "Amagat" %}</span>{% endif %}
+      </li>
+    {% empty %}
+      <li>{% translate "Aquesta pàgina encara no té cap bloc." %}</li>
+    {% endfor %}
+  </ol>
+{% endif %}
+{% if not tros or tros == "barra" %}
+  <form class="accions" data-tros="barra" data-sense-recarregar method="post" action="{{ action_url }}" aria-label="{% translate "Accions del bloc triat" %}"{% if selected is None %} hidden{% endif %}>
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="index" value="{{ selected|default_if_none:'' }}">
+    {% if selected is not None %}
+      <strong data-nom-triat>{{ selected_name }}</strong>
+      {% if selected > 0 %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
+      {% if selected < last %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
+      <button class="boto boto-petit" type="submit" name="action" value="duplicate">{% translate "Duplica" %}</button>
+      <button class="boto boto-petit" type="submit" name="action" value="hide">{% if chosen.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}</button>
+      <button class="boto boto-petit boto-text" type="submit" name="action" value="remove">{% translate "Treu" %}</button>
+    {% endif %}
+  </form>
+{% endif %}
+{% if not tros or tros == "panell" %}
+  <section class="targeta" data-tros="panell" aria-labelledby="titol-bloc"{% if not form %} hidden{% endif %}>
+    <h2 id="titol-bloc">{{ selected_kind }}</h2>
+    {% if form %}
+      {% if shared_selected %}<p class="avis avis-avis">{% translate "És un bloc compartit: el que desis aquí canvia l'esborrany de totes les pàgines on surt; a la web, cada pàgina el mostra quan es torna a publicar." %}</p>{% endif %}
+      <form class="formulari" method="post" action="{% if shared_selected %}{% url 'administration:website_page_library' page.pk %}{% else %}{{ action_url }}{% endif %}" novalidate{% if not shared_selected %} data-desat-auto data-sense-recarregar{% endif %}>
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+        <input type="hidden" name="action" value="{% if shared_selected %}update_shared{% else %}update{% endif %}"><input type="hidden" name="index" value="{{ selected }}"><input type="hidden" name="base" value="{{ base }}">
+        {% include "_errata.html" %}
+        {% for field in form %}{% if field.field.photo_tabs %}{% include "website/admin/_selector_fotos.html" %}{% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+        <div class="accions"><button class="boto" type="submit">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
+      </form>
+      {% if not shared_selected and can_share %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="make_shared"><input type="hidden" name="index" value="{{ selected }}">
+        <div class="camp"><label for="compartit-nom">{% translate "Nom per fer-lo compartit" %}</label><input id="compartit-nom" name="name" maxlength="100"></div>
+        <div class="accions"><button class="boto boto-petit" type="submit">{% translate "Fes-lo compartit" %}</button></div>
+      </form>{% endif %}
+    {% endif %}
+  </section>
+{% endif %}
+{% if not tros or tros == "publicar" %}
+  <div data-tros="publicar">
+    {% if review %}
+      <div class="avis avis-avis" role="status"><strong>{% translate "Revisor de qualitat" %}</strong>
+        <ul>{% for warning in review %}<li>{{ warning }}</li>{% endfor %}</ul>
+      </div>
+    {% else %}
+      <p class="text-2">{% translate "El revisor de qualitat no hi ha trobat res." %}</p>
+    {% endif %}
+    {% if review_flow %}
+      {# T-M07-26 (RN-M07-24): amb el flux de revisió, WP1a envia a revisió i WP1b publica. #}
+      {% if in_review %}
+        <div class="avis avis-ok" role="status">{% translate "Esborrany enviat a revisió. Si el canvies, s'hi haurà de tornar a enviar." %}</div>
+      {% else %}
+        <form class="accions" method="post" action="{% url 'administration:website_page_request_review' page.pk %}">
+          {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+          <button class="boto boto-principal" type="submit">{% translate "Envia a revisió" %}</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    {% if can_publish %}
+      <form class="formulari" method="post" action="{% url 'administration:website_page_publish' page.pk %}">
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+        <div class="camp"><label for="publicar-nota">{% translate "Nota de la versió (opcional)" %}</label><input id="publicar-nota" name="note" maxlength="300"></div>
+        <div class="accions">{# Un sol botó principal (design-system §15, regla D): sense revisió feta, és «Envia a revisió». #}<button class="boto{% if not review_flow or in_review %} boto-principal{% endif %}" type="submit"{% if review_flow and not in_review %} disabled{% endif %}>{% translate "Publica l'esborrany" %}</button></div>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+{% if not tros or tros == "previa" %}{% if preview is not None %}<template data-previa>{% for index, origin, html in preview %}<div data-num="{{ index }}"{% if origin is not None %} data-de="{{ origin }}"{% endif %}>{{ html }}</div>{% endfor %}</template>{% endif %}{% endif %}
+{% if not tros %}</div>{% endif %}

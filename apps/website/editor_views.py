@@ -18,6 +18,7 @@ from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
+from . import render as renderer
 from .editor_forms import KINDS, BlockForm, groups, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
@@ -67,11 +68,26 @@ def pages_view(request):
     return render(request, "website/admin/pages.html", context)
 
 
-def _editor(request, page, *, form=None, selected=None, status=200, details=None):
+def preview_parts(page, previous: list, blocks: list) -> list:
+    """El que canvia a la vista prèvia (ENC-158): de cada bloc, el número que tenia o, si és nou o
+    ha canviat, pintat. Amb `previous` buit, tots pintats."""
+    parts = []
+    for index, origin in enumerate(editor.origins(previous, blocks)):
+        new = origin is None and renderer.render_blocks([blocks[index]], page, preview=True)
+        parts.append((index, origin, new or ""))
+    return parts
+
+
+def _editor(request, page, *, form=None, selected=None, status=200, details=None, previous=None):
+    """`previous`: els blocs que té la pantalla, per tornar-li només els que han canviat. Una
+    petició d'`editor-web.js` (capçalera «X-Editor») rep els trossos, no la pàgina (ENC-158)."""
     blocks, revision = pages.draft_state(page)
     if selected is None:
         bloc = request.GET.get("bloc", "")
-        selected = int(bloc) if bloc.isdigit() and int(bloc) < len(blocks) else None
+        selected = int(bloc) if bloc.isdigit() else None
+    if selected is not None and not 0 <= selected < len(blocks):
+        selected = None
+    partial = bool(request.headers.get("X-Editor"))
     names = dict(SharedBlock.objects.values_list("pk", "name"))
     chosen = blocks[selected] if selected is not None else None
     is_shared = bool(chosen) and chosen["kind"] == "shared"
@@ -101,6 +117,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
             for i, b in enumerate(blocks)
         ],
         "selected": selected,
+        "chosen": chosen,
         "selected_kind": label,
         "shared_selected": is_shared,
         "can_share": can_share,
@@ -123,7 +140,20 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "review_flow": pages.review_flow(),
         "in_review": pages.in_review(page),
     }
-    return render(request, "website/admin/page_editor.html", context, status=status)
+    context["selected_name"] = context["items"][selected][2] if chosen else ""
+    if partial and previous is not None:
+        context["preview"] = preview_parts(page, previous, blocks)
+    template = "_editor_trossos.html" if partial else "page_editor.html"
+    return render(request, f"website/admin/{template}", context, status=status)
+
+
+def _done(request, page, previous: list, selected=None):
+    """El final d'una acció: els trossos i els blocs que han canviat o, sense `editor-web.js`,
+    la pàgina de nou."""
+    if request.headers.get("X-Editor"):
+        return _editor(request, page, selected=selected, previous=previous)
+    url = reverse("administration:website_page_editor", args=[page.pk])
+    return redirect(f"{url}?bloc={selected}" if selected is not None else url)
 
 
 @never_cache
@@ -182,35 +212,37 @@ def editor_action_view(request, pk):
     page = get_object_or_404(Page, pk=pk)
     pages.require(request.user, page)
     action = request.POST.get("action", "")
-    url = reverse("administration:website_page_editor", args=[page.pk])
+    # El que té la pantalla, si la seva revisió és la bona (si no, l'acció dona 409).
+    previous = editor.editing_blocks(page)
     try:
         if action in ("undo", "redo"):
             if not editor.step(request, page, action, revision=revision_of(request)):
                 messages.error(request, _("No hi ha res per desfer o refer."))
-            return redirect(url)
+            return _done(request, page, previous)
         index = int(request.POST.get("index", "-1"))
         order = [int(i) for i in request.POST.get("order", "").split(",") if i != ""]
         if action == "update":
-            form, status, _revision = save_block(request, page, editor.editing_blocks(page), index)
+            form, status, revision = save_block(request, page, previous, index)
             if status == 400:
                 return _editor(request, page, form=form, selected=index, status=status)
             if status == 409:  # el formulari, de nou amb el bloc tal com és ara
                 messages.error(request, " ".join(form.non_field_errors()))
-                return redirect(f"{url}?bloc={index}")
-            new = editor.editing_blocks(page)
+                return _done(request, page, [], index)
+            if revision is None:  # algú altre havia desat abans: la vista prèvia, sencera
+                previous = []
         else:
 
             def compute(current):
                 return editor.apply(current, action, index, kind=request.POST.get("kind", ""),
                                     order=order)  # fmt: skip
 
-            new = editor.change(request, page, compute, revision=revision_of(request))[0].blocks
+            editor.change(request, page, compute, revision=revision_of(request))
     except (ValueError, IndexError):
         messages.error(request, _("Aquesta acció no es pot fer amb aquest bloc."))
-        return redirect(url)
+        return _done(request, page, [])
     except ValidationError as error:  # sobretot `DraftConflict`: ara amb l'esborrany actual
         messages.error(request, " ".join(error.messages))
-        return _editor(request, page, status=409 if isinstance(error, pages.DraftConflict) else 400)
+        status = 409 if isinstance(error, pages.DraftConflict) else 400
+        return _editor(request, page, status=status, previous=[])
     messages.success(request, _("Esborrany desat."))
-    target = _target(action, index)
-    return redirect(f"{url}?bloc={target}" if target is not None and target < len(new) else url)
+    return _done(request, page, previous, _target(action, index))

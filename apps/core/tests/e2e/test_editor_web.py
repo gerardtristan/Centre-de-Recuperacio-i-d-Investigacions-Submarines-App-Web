@@ -53,6 +53,8 @@ def test_the_president_edits_the_blocks_of_a_page(page, live_server, transaction
 
     page.locator("[data-editor-blocs] a", has_text="Text").click()
     page.get_by_role("button", name="Avall").click()
+    # ENC-158: ja no es carrega la pàgina; la llista diu quan el servidor ha desat.
+    expect(page.locator("[data-editor-blocs] li").first).to_contain_text("Títol")
     assert [b["kind"] for b in blocks_of("sortides-inventada")] == ["heading", "text"]
     page.get_by_role("button", name="Amaga").click()
     expect(page.locator("[data-editor-blocs]").get_by_text("Amagat")).to_be_visible()
