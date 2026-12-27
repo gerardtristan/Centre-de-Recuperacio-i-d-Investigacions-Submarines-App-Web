@@ -41,6 +41,8 @@ def preview_view(request, pk):
     content = renderer.render_blocks(editor.editing_blocks(page), page, preview=True)
     theme = "dark" if request.GET.get("tema") == "fosc" else "light"
     context = {"page": page, "content": content, "theme": theme}
+    # No torna a desar la sessió: si acaba després d'una acció, hi tornaria l'historial d'abans.
+    request.session.modified = False
     return render(request, "website/admin/page_preview.html", context)
 
 

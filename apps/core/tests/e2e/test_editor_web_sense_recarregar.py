@@ -596,3 +596,42 @@ def test_a_waiting_publish_is_not_sent_in_silence_and_what_is_typed_stays(
     assert text.input_value() == "Tres, que ja no hi és" and page.evaluate(STATE)[0] == 1
     assert texts("mentre-publica") == ["Segon", "D'una altra persona"]
     review("editor-bloc-que-ja-no-hi-es")
+
+
+def test_after_a_conflict_what_is_typed_does_not_go_to_another_block(
+    page, live_server, transactional_db, page_checks, review
+):
+    """Una altra persona afegeix un bloc a dalt i aquí es prem Retorn al camp d'«Un»: el panell
+    passa a ser el del bloc que ara té aquell número, i el cursor no s'hi queda."""
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="conflicte", title="Inventada")[0]
+    pages.save_draft(web, headings("Un", "Dos"), president)
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    page.wait_for_load_state()
+    text = page.get_by_role("textbox", name="Text", exact=True)
+    undo = page.get_by_role("button", name="Desfés")
+    page.locator("[data-editor-blocs] a", has_text="Un").click()
+    expect(text).to_have_value("Un")
+    text.fill("Primer")
+    text.press("Enter")
+    expect(page.get_by_text("Esborrany desat.")).to_be_visible()
+    expect(text).to_be_focused()  # sense cap conflicte, el cursor es queda on era
+    expect(undo).to_be_enabled()
+
+    pages.save_draft(web, headings("Zero", "Primer", "Dos"), president)
+    page_checks.expect(409, reverse("administration:website_page_editor_action", args=[web.pk]))
+    text.fill("Primer canviat")
+    text.press("Enter")
+    expect(page.get_by_text("L'esborrany ha canviat mentrestant")).to_be_visible()
+    expect(text).to_have_value("Zero")
+    expect(page.locator("[data-editor-blocs] [aria-current] a")).to_be_focused()
+    page.keyboard.type(" i mig")
+    assert text.input_value() == "Zero"
+    # I «Desfés» s'ha apagat, amb l'avís: tornaria la pàgina a com era sense «Zero».
+    expect(page.get_by_text("S'ha buidat l'historial")).to_be_visible()
+    expect(undo).to_be_disabled()
+    review("editor-historial-buidat")
+    page.evaluate("window.dispatchEvent(new Event('online'))")  # com l'interval del desat
+    page.wait_for_load_state("networkidle")
+    assert texts("conflicte") == ["Zero", "Primer", "Dos"]
