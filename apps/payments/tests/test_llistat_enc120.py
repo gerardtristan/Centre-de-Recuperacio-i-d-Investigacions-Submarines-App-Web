@@ -69,6 +69,9 @@ def without(role, code):
     [
         ("iniciacio", ["curs"]),  # criteri 1: sense accents
         ("NURIA coll", ["quota"]),
+        ("coll, nuria", ["quota"]),
+        ("coll quota", ["quota"]),  # cada paraula, en un camp o en un altre
+        ("coll iniciacio", []),
         ("90", ["quota"]),
         ("1.234,50 €", ["curs"]),
         ("ord-prova-77", ["quota"]),
@@ -81,7 +84,9 @@ def test_1_search_by_concept_amount_order_and_payer(treasurer, payments, text, e
 
 def test_1_search_by_the_transfer_reference(treasurer, payments):
     reference = transfer_reference(payments["nit"].charge)
-    assert found(treasurer.post(URL, {"q": reference.lower()}), payments) == ["nit"]
+    joined = reference.replace("-", "")
+    for text in (reference.lower(), joined, f"{joined[:-6]} {joined[-6:-1]} {joined[-1]}"):
+        assert found(treasurer.post(URL, {"q": text}), payments) == ["nit"], text
 
 
 def visible(response):
@@ -96,13 +101,15 @@ def test_2_without_p4_a_name_finds_no_payment(treasurer, payments):
     assert found(real, payments) == found(invented, payments) == []
     assert visible(real) == visible(invented)  # la resposta no diu que aquell pagador existeix
     assert "0 intents" in visible(real) and "pagador" not in visible(real).lower()
+    assert found(treasurer.post(URL, {"q": "Coll Quota"}), payments) == []
     assert found(treasurer.post(URL, {"q": "Quota"}), payments) == ["quota"]
 
 
 def test_2_without_t1_a_transfer_reference_finds_no_payment(treasurer, payments):
     reference = transfer_reference(payments["nit"].charge)
     without(R.TREASURER, "treasury.view")
-    assert found(treasurer.post(URL, {"q": reference}), payments) == []
+    for text in (reference, reference.replace("-", "")):
+        assert found(treasurer.post(URL, {"q": text}), payments) == []
 
 
 def test_2_an_anonymised_payer_is_not_found_by_name(treasurer, payments):
@@ -111,6 +118,14 @@ def test_2_an_anonymised_payer_is_not_found_by_name(treasurer, payments):
         status=Person.Status.ANONYMISED, anonymous_ref="A-0042"
     )
     assert found(treasurer.post(URL, {"q": "Coll"}), payments) == []
+    assert found(treasurer.post(URL, {"q": "Coll Quota"}), payments) == []
+
+
+def test_3_the_browser_keeps_no_copy(treasurer, payments):
+    response = treasurer.post(URL, {"q": "coll"})
+    html = response.content.decode()
+    assert 'hx-history="false"' in html and 'autocomplete="off"' in html
+    assert "no-store" in response["Cache-Control"]
 
 
 def test_3_the_text_is_in_no_address(treasurer, payments):
