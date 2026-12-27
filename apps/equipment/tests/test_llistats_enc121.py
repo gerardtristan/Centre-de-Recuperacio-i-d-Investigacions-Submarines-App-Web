@@ -115,7 +115,7 @@ def test_1_a_lent_piece_is_sorted_as_it_is_read(staff, items, monkeypatch):
 
 def test_1_reviews_search_filters_both_tables(staff, scheduled):
     page = search(staff, REVIEWS, "ampolla")
-    assert (due(page), codes(page)) == ([2, 3], [2, 3])
+    assert (due(page), codes(page)) == ([2, 3], [3, 2])
     page = search(staff, REVIEWS, "MAT-0003")
     assert (due(page), codes(page)) == ([3], [3])
     assert "1 peça que venç · 1 revisió oberta" in main_of(page.content.decode())
@@ -128,10 +128,10 @@ def test_1_reviews_dates(staff, scheduled):
 
 @pytest.mark.parametrize(
     ("order", "expected"),
-    [("", [2, 3, 1]), ("prevista", [1, 3, 2]), ("peca", [1, 2, 3]), ("revisio", [2, 3, 1]),
-     ("notes", [2, 3, 1])],
+    [("", [1, 3, 2]), ("-prevista", [2, 3, 1]), ("peca", [1, 2, 3]), ("revisio", [2, 3, 1]),
+     ("notes", [1, 3, 2])],
 )  # fmt: skip
-def test_1_reviews_order(staff, scheduled, order, expected):
+def test_1_reviews_order(staff, scheduled, order, expected):  # d'entrada, la que toca abans
     assert codes(staff.get(REVIEWS, {"ordre": order})) == expected
 
 

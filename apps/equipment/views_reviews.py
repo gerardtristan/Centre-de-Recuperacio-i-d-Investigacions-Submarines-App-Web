@@ -130,7 +130,7 @@ def reviews_view(request):
         due = due.filter(matches(text, "code", "type__name"))
         pending = pending.filter(matches(text, "item__code", "item__type__name"))
     listing = Listing(
-        request, bar, pending.select_related("item__type"), orders=ORDERS, default="-prevista"
+        request, bar, pending.select_related("item__type"), orders=ORDERS, default="prevista"
     )
     context = {"today": today, "due": due, "listing": listing, "form": form}
     if scheduling:  # el formulari, amb els errors

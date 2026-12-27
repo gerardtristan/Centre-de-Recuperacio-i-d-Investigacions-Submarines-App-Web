@@ -40,7 +40,7 @@
 |---|---|---|---|---|
 | a | Moviments, conciliació, mandats, remeses, retornats i devolucions | concepte, import, referència; persona, amb P4 | valor, signatura o enviament | més recent primer |
 | b | Llicències, activitats, homologacions i sol·licituds de baixa | persona, número, títol, lloc | caducitat, inici o petició | llicències: la que caduca abans; activitats: data d'inici |
-| c | Inventari, revisions, registre d'activitat, missatges de contacte i subscriptors | codi, tipus, acció, assumpte, correu | alta, revisió o data | més recent primer |
+| c | Inventari, revisions, registre d'activitat, missatges de contacte i subscriptors | codi, tipus, acció, assumpte, correu | alta, revisió o data | més recent primer; revisions obertes: la que toca abans primer |
 
 - **Criteris d'acceptació:** (1) cada llistat té una prova de cerca, una de dates i una d'ordre; (2) els filtres que ja hi havia continuen; (3) l'IBAN no és mai un camp de cerca; (4) al registre d'activitat, cada compte només troba el que ja podia veure (M6, P20 o AJ11).
 - **Com s'ha fet la (c) (27/12/2026), material i web:** l'inventari ensenya també la data d'alta, que és la que filtra i ordena; les peces de baixa ja no van al final, però s'ordena per estat. A revisions, una sola barra per a les dues taules («Peces que vencen» i «Revisions obertes»); la data és la de la revisió i «Només les vençudes» hi és com a filtre, amb la mateixa adreça. Els missatges es busquen per motiu, nom i correu (no pel text) i els subscriptors, pel correu. El fitxer dels subscriptors els porta tots, com abans. Inventari, revisions i subscriptors ja tenien un altre formulari: el servidor en distingeix la barra perquè sempre envia l'ordre.
