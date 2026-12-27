@@ -56,6 +56,19 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
     return blocks
 
 
+def origins(before: list, after: list) -> list:
+    """Per a cada bloc d'`after`, el número que tenia a `before`, o `None` si és nou o ha canviat
+    (ENC-158): la vista prèvia mou els que ja té i només rep pintats els altres."""
+    left, found = dict(enumerate(before)), []
+    for index, block in enumerate(after):
+        # Primer al mateix lloc: un bloc repetit no es confon amb el seu duplicat.
+        same = index if left.get(index) == block else None
+        found.append(next((i for i, old in left.items() if old == block), None)
+                     if same is None else same)  # fmt: skip
+        left.pop(found[-1], None)
+    return found
+
+
 def _history(request, page) -> dict:
     return request.session.setdefault(f"website.editor.{page.pk}", {"undo": [], "redo": []})
 

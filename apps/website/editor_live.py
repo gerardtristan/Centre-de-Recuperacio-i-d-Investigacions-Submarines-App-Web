@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
@@ -16,7 +17,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import editor, pages
 from . import render as renderer
-from .editor_views import DetailsForm, revision_of, save_block
+from .editor_forms import summary
+from .editor_views import DetailsForm, preview_parts, revision_of, save_block
 from .editor_views import _editor as render_editor
 from .models import Page, PageVersion
 
@@ -58,10 +60,17 @@ def autosave_view(request, pk):
     if status != 200:
         errors = [str(e) for errors in form.errors.values() for e in errors]
         return JsonResponse({"error": " ".join(errors), "others": others}, status=status)
-    base = editor.fingerprint(editor.editing_blocks(page)[index])
     # `revision` és None si algú altre havia desat abans: la pantalla ha de tornar a carregar
-    # abans de fer cap altra acció sobre la llista.
-    return JsonResponse({"base": base, "revision": revision, "others": others})
+    # abans de fer cap altra acció sobre la llista, i rep la vista prèvia sencera. Si no, de la
+    # vista prèvia només torna el bloc desat (ENC-158).
+    saved = editor.editing_blocks(page)
+    parts = preview_parts(page, blocks if revision is not None else [], saved)
+    context = {"tros": "previa", "preview": parts}
+    return JsonResponse({
+        "base": editor.fingerprint(saved[index]), "revision": revision, "others": others,
+        "name": summary(saved[index]),
+        "previa": render_to_string("website/admin/_editor_trossos.html", context),
+    })  # fmt: skip
 
 
 @never_cache
