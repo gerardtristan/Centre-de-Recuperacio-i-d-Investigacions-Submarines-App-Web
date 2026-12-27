@@ -28,4 +28,4 @@ def test_my_licence_prices_read_as_data(client_of, member, priced):  # noqa: F81
     html = main_of(client.get(reverse("licences:mine")).content.decode())
     assert 'class="historial"' not in html
     assert '<dl class="dades-soci">' in html
-    assert "<dt>Aficionat" in html and '<dd><span class="import">90,00 €</span></dd>' in html
+    assert "<dt>Aficionat" in html and '<dd><span class="import">90,00\xa0€</span></dd>' in html

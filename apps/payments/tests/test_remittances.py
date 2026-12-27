@@ -231,7 +231,7 @@ def test_ca_m05b_14_cada_deutor_rep_l_avis_previ_sense_l_iban_complet(signer, te
     email = emails.get(to_address="soci1@example.org")
     mandate = SepaMandate.objects.get(member=first.member, status=SepaMandate.Status.ACTIVE)
     assert date.strftime("%d/%m/%Y") in email.subject + email.body_text
-    for part in ("35,00 €", mandate.reference, "ES00ZZZ00000000", "ES … 0001"):
+    for part in ("35,00\xa0€", mandate.reference, "ES00ZZZ00000000", "ES … 0001"):
         assert part in email.body_text
     for e in emails:
         assert iban(1) not in e.subject + e.body_text + e.body_html

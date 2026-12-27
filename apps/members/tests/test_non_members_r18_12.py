@@ -96,7 +96,7 @@ def test_it_lists_name_email_activities_and_payments_of_a_person_without_a_membe
     html = page(make_admin(R.TREASURER))
     for text in ("Núria Coll", "nuria.coll@example.org", "Curs d&#x27;iniciació (prova)"):
         assert has(html, text) is True
-    assert has(html, "Inscripció al curs (prova)") and has(html, "60,00 €")
+    assert has(html, "Inscripció al curs (prova)") and has(html, "60,00\xa0€")
 
 
 def test_a_person_with_a_member_file_is_not_listed_whatever_its_status(make_admin):

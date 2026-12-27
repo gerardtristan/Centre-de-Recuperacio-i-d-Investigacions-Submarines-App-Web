@@ -46,6 +46,11 @@
       </div>
     </details>
 
+    <h2>{% translate "Camp d'import" %}</h2>
+    <div class="graella-targetes">
+      {% for field in imports %}<div class="camp">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </div>
+
     <h2>{% translate "Estats" %}</h2>
     <details class="targeta seccio-plegable">
       <summary><h3 class="seccio-titol">{% translate "Llicències" %}</h3><span class="seccio-resum">{% translate "Cap llicència" %}</span>{% icona "chevron-right" %}</summary>

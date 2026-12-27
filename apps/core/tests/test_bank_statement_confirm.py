@@ -52,7 +52,7 @@ class TestScreen:
         assert response.status_code == 200
         html = response.content.decode()
         assert "Previsualització" in html and "TRANSF CRIS-AB2CD-K DE PROVA INVENTADA" in html
-        assert "+50,00 €" in html and "−12,30 €" in html
+        assert "+50,00\xa0€" in html and "−12,30\xa0€" in html
         assert not leaks_account_numbers(html)
         assert nothing_written()
 

@@ -21,4 +21,4 @@ def test_planned_costs_read_well(login_as, make_admin, manager):  # noqa: F811
     html = main_of(client.get(page(activity)).content.decode())
     assert "---------" not in html and "Tria una categoria" in html
     assert '<th scope="col" class="cel-import">Import previst</th>' in html
-    assert 'class="cel-import"><span class="import">250,00 €</span>' in html
+    assert 'class="cel-import"><span class="import">250,00\xa0€</span>' in html

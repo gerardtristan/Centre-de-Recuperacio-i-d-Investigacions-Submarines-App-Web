@@ -112,4 +112,4 @@ def test_enc_045_each_activity_links_its_margin_only_with_mg6(as_role, make_admi
         role__code=R.BOARD, permission_code="expenses.margin.view"
     ).delete()
     html = main_of(as_role(R.BOARD).get(URL, query(general())).content.decode())
-    assert "130,50 €" in html and not any(link in html for link in links)
+    assert "130,50\xa0€" in html and not any(link in html for link in links)

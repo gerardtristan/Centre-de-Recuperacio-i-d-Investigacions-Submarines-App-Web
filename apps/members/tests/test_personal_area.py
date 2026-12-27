@@ -338,7 +338,7 @@ def test_fees_page_lists_only_own_fees_with_state(client_for, anna, other):
     html = client_for(anna).get(reverse(FEES)).content.decode()
     assert "Quota pròpia pagada" in html and "Pagada el 10/03/2025" in html
     assert "Quota pròpia pendent" in html and "Pendent" in html
-    assert "90,00 €" in html
+    assert "90,00\xa0€" in html
     assert "Quota sentinella" not in html
 
 

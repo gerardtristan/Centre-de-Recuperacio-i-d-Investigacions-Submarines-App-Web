@@ -144,7 +144,7 @@ def test_lt13_without_movements_balances_are_zero_and_it_says_where_they_come_fr
     html = page(treasurer, ACCOUNTS)
     assert "Encara no hi ha cap moviment" in html
     assert "Caixa" in html and "Banc principal" in html
-    assert html.count("0,00 €") == TreasuryAccount.objects.count()
+    assert html.count("0,00\xa0€") == TreasuryAccount.objects.count()
 
 
 def test_ca_t02_1_the_balance_is_entries_minus_exits_up_to_the_date(treasurer, two_fees, cash):
@@ -158,7 +158,7 @@ def test_ca_t02_1_the_balance_is_entries_minus_exits_up_to_the_date(treasurer, t
     assert {a.name: a.balance_cents for a in balances(date(2026, 12, 1))}["Caixa"] == 700
     assert {a.name: a.balance_cents for a in balances(date(2026, 11, 12))}[two_fees.name] == 0
     html = page(treasurer, ACCOUNTS, on=DAY.isoformat())
-    assert "125,00 €" in html and "Encara no hi ha cap moviment" not in html
+    assert "125,00\xa0€" in html and "Encara no hi ha cap moviment" not in html
 
 
 def test_the_balance_of_every_account_is_a_single_query(two_fees, django_assert_num_queries):
@@ -188,7 +188,7 @@ def test_an_invalid_date_is_an_error_and_the_balance_is_today(treasurer):
 def test_movements_show_sign_amount_account_and_department_without_names(treasurer, two_fees, cash):
     adjustment(cash, amount=50)
     html = page(treasurer, MOVEMENTS)
-    assert "+90,00 €" in html and "+35,00 €" in html and "−0,50 €" in html
+    assert "+90,00\xa0€" in html and "+35,00\xa0€" in html and "−0,50\xa0€" in html
     assert "import-entrada" in html and "import-sortida" in html
     assert "General / Quotes de socis" in html and "General / Ajustos de caixa" in html
     assert "3 moviments" in html
