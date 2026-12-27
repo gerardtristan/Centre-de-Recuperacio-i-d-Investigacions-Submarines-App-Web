@@ -98,7 +98,7 @@ def allocate(expense, activities, method, *, by, amounts=None) -> list[ExpenseAl
     else:
         parts = propose(expense, activities, method)
     if any(v <= 0 for v in parts.values()):
-        raise ExpenseRejected(_("Cada activitat ha de rebre més de zero cèntims."))
+        raise ExpenseRejected(_("Cada activitat ha de rebre un import més gran que zero."))
     if sum(parts.values()) > expense.amount_cents:
         raise AllocationExceedsAmount(_("La suma dels repartiments passa de l'import."))
     current = ExpenseAllocation.objects.filter(expense=expense)
