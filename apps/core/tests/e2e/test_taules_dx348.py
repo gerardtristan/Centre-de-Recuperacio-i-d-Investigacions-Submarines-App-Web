@@ -81,7 +81,7 @@ def test_the_filter_fields_are_not_stretched(page, live_server, transactional_db
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:audit_log')}")
     review("registre-filtres")
-    fields = page.locator(".filtres input, .filtres select")
+    fields = page.locator(".barra-llistat .camp input, .barra-llistat .camp select")
     for width in (1280, 560):  # 560: dues columnes amb la barra encara apilada
         page.set_viewport_size({"width": width, "height": 900})
         heights = fields.evaluate_all("all => all.map(e => e.getBoundingClientRect().height)")

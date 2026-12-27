@@ -148,6 +148,18 @@ MAP = {
         "static/js/llistat.js",
         "static/js/menu-exporta.js",
     ),
+    # ENC-121 (c): inventari, revisions, missatges de contacte i subscriptors
+    "test_llistats_enc121.py": (
+        "apps/core/views/audit.py",
+        "apps/equipment/views_inventory.py",
+        "apps/equipment/views_reviews.py",
+        "apps/website/admin_views.py",
+        "templates/core/audit_log.html",
+        "templates/equipment/inventory.html",
+        "templates/equipment/reviews.html",
+        "templates/website/admin/contact_inbox.html",
+        "templates/website/admin/subscribers.html",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -1654,6 +1666,7 @@ SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
+    "test_llistats_enc121.py": 40,
     "test_fitxa_seccions_enc123.py": 20,
     "test_fitxa_activitats_pagaments_enc123.py": 40,
     "test_fitxa_carrega_mes_enc123.py": 40,
