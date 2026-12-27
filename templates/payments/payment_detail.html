@@ -1,0 +1,67 @@
+{% extends "base_admin.html" %}
+{% load i18n fitxes %}
+{# ENC-131 (decisió 134; proposta g1.png): la fitxa d'un pagament. Seguretat i privacitat, al servidor: B6 (sense, «no trobat»); només lectura. Sense P4 (P-247) no arriba cap nom al context: ni qui paga, ni qui ha revisat o conciliat, ni la nota de la revisió. Cada pas porta una hora desada; sense, no surt. Els botons només surten amb el seu permís, i la ruta de cada un el torna a comprovar. Cap número de targeta, IBAN ni cos d'una notificació. La línia de passos és la de Tramite, en vertical (§6.13). #}
+{% block title %}{% blocktranslate with concept=charge.concept %}Pagament de {{ concept }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:payments_list' %}">{% translate "Pagaments" %}</a></p>
+    <h1>{{ amount }} · {{ charge.concept }}</h1>
+    <p class="text-2">{% include "payments/_attempt_status.html" %} {{ attempt.get_method_display }} · <time datetime="{{ attempt.created_at|date:'c' }}">{{ attempt.created_at|date:"d/m/Y" }}</time></p>
+    {% if can_close or can_resend or can_refund %}
+      <div class="accions">
+        {% if can_close %}<a class="boto boto-principal" href="{% url 'administration:payments_review_close' attempt.pk %}">{% translate "Revisa" %}</a>{% endif %}
+        {% if can_resend %}<form method="post" action="{% url 'administration:payments_resend' %}">{% csrf_token %}<button class="boto" type="submit" name="carrec" value="{{ charge.pk }}">{% translate "Reenvia l'enllaç" %}</button></form>{% endif %}
+        {% if can_refund %}<a class="boto" href="{% url 'administration:payments_refund' payment.pk %}">{% translate "Torna els diners" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </header>
+  {% if own_refund %}<p class="text-2">{% translate "Aquest càrrec és teu: els diners els ha de tornar una altra persona amb permís." %}</p>{% endif %}
+
+  <div class="graella-2 graella-5-7">
+    <div class="columna-principal">
+      <section class="targeta" aria-labelledby="titol-que">
+        <h2 id="titol-que">{% if payer %}{% translate "Què i qui" %}{% else %}{% translate "Què" %}{% endif %}</h2>
+        <dl class="dades-soci">
+          {% if payer %}<div><dt>{% translate "Persona" %}</dt><dd>{% persona payer %}</dd></div>{% endif %}
+          {% if activity %}<div><dt>{% translate "Activitat" %}</dt><dd>{% activitat activity %}</dd></div>{% endif %}
+          {% if fee %}<div><dt>{% translate "Quota" %}</dt><dd>{{ fee.period }}</dd></div>{% endif %}
+          <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with number=charge.pk kind=charge.get_kind_display %}{{ kind }}, càrrec {{ number }}{% endblocktranslate %}</dd></div>
+          <div><dt>{% translate "Estat del càrrec" %}</dt><dd>{{ charge.get_status_display }}</dd></div>
+          <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
+          {% if payment.paid_at %}<div><dt>{% translate "Data del pagament" %}</dt><dd><time datetime="{{ payment.paid_at|date:'Y-m-d' }}">{{ payment.paid_at|date:"d/m/Y" }}</time></dd></div>{% endif %}
+          {% if reference %}<div><dt>{% translate "Referència" %}</dt><dd class="codi">{{ reference }}</dd></div>{% endif %}
+          {% if receipt %}<div><dt>{% translate "Rebut" %}</dt><dd><span class="codi">{{ receipt.number }}</span>{% if receipt.cancellation %} · {% blocktranslate with date=receipt.cancellation.cancelled_at|date:"d/m/Y" %}anul·lat el {{ date }}{% endblocktranslate %}{% endif %}</dd></div>{% endif %}
+        </dl>
+      </section>
+      <section class="targeta" aria-labelledby="titol-altres">
+        <h2 id="titol-altres">{% translate "Altres intents" %}</h2>
+        {% if others %}
+          <dl class="dades-soci">
+            {% for other in others %}
+              <div><dt><a href="{% url 'administration:payments_detail' other.pk %}"><time datetime="{{ other.created_at|date:'c' }}">{{ other.created_at|date:"d/m/Y H:i" }}</time> · {{ other.get_method_display }}</a></dt><dd>{% include "payments/_attempt_status.html" with attempt=other %}</dd></div>
+            {% endfor %}
+          </dl>
+        {% else %}
+          <p>{% translate "Aquest càrrec no té cap altre intent de pagament." %}</p>
+        {% endif %}
+      </section>
+    </div>
+    <section class="targeta" aria-labelledby="titol-passos">
+      <h2 id="titol-passos">{% translate "Què ha passat" %}</h2>
+      <ol class="tramite historial-estats">
+        {% for step in steps %}
+          <li class="tramite-pas {% if step.stopped %}es-avis{% else %}es-fet{% endif %}">
+            <span class="tramite-marca" aria-hidden="true">{% if step.stopped %}!{% else %}✓{% endif %}</span>
+            <span class="historial-estats-text">
+              <strong>{{ step.title }}</strong>
+              <span class="text-2"><time datetime="{{ step.at|date:'c' }}">{{ step.at|date:"d/m/Y H:i:s" }}</time>{% if step.by %} · {{ step.by }}{% endif %}</span>
+              {% if step.detail %}<span>{{ step.detail }}</span>{% endif %}
+              {% if step.note %}<span>{% blocktranslate with note=step.note %}Nota: {{ note }}{% endblocktranslate %}</span>{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+{% endblock %}

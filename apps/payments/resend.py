@@ -84,6 +84,11 @@ def alternatives(own) -> set[int]:
     return {pk for pk, (kind, _how) in found.items() if kind == ALTERNATIVE}
 
 
+def can_resend(charge) -> bool:
+    """ENC-131: si d'aquest càrrec hi ha res per reenviar, per a la fitxa del pagament."""
+    return charge.pk in _sendable(pk=charge.pk)
+
+
 @transaction.atomic
 def resend(charge, *, by, request=None) -> bool:
     """Torna a posar el correu a la cua. Fals: ja s'ha reenviat fa un moment i no surt cap altre
