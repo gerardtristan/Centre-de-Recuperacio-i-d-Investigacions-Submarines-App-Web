@@ -211,9 +211,8 @@ def test_admin_adds_a_licence_from_the_file_and_can_add_a_type(
     review("llicencia-tipus-nou-finestra")
     dialog.get_by_role("button", name="Afegeix-lo i tria'l").click()
     expect(dialog).to_be_hidden()
-    expect(page.get_by_label("Tipus").locator("option:checked")).to_have_text(
-        "Tècnic anual (inventat)"
-    )
+    chosen = page.get_by_label("Tipus").locator("option:checked")
+    expect(chosen).to_have_text("Tècnic anual (inventat)")
     expect(page.get_by_label("Número de la llicència")).to_have_value("CAT-12345")
 
 

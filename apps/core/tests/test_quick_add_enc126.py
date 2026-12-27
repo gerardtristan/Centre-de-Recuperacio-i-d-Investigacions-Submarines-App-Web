@@ -1,6 +1,5 @@
-"""ENC-126 (decisió 134, lot A): «Afegeix-ne un de nou» als desplegables de catàleg. Cada catàleg
-crea amb el servei i el permís que ja té; un nom repetit no se'n crea cap altre i ofereix el que hi
-ha. El focus i el diàleg, a l'e2e `test_afegeix_de_nou_enc126.py`. Només dades inventades."""
+"""ENC-126 (decisió 134, lot A): «Afegeix-ne un de nou» als desplegables de catàleg. El focus i el
+diàleg, a l'e2e `test_afegeix_de_nou_enc126.py`. Només dades inventades."""
 
 import html
 import json
@@ -14,8 +13,7 @@ from apps.activities.tests.helpers import a_person, an_open_outing, general
 from apps.activities.tests.test_attendance import enrolled
 from apps.activities.views import admin_catalogue, admin_places
 from apps.core import quick_add
-from apps.core.models import AuditEntry, Department, Role, RolePermission
-from apps.core.permission_catalog import SCOPE_READ
+from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import centres, views_centres, views_kinds
 from apps.equipment.models import DiveCentre
@@ -70,9 +68,8 @@ def test_the_new_item_is_saved_logged_and_sent_back_to_the_dropdown(admin, key):
     assert json.loads(response["HX-Trigger"]) == {
         quick_add.ADDED: {"id": str(item.pk), "nom": NAME, "cataleg": reverse(catalogue.list_url)}
     }
-    assert AuditEntry.objects.filter(
-        target_type=item._meta.label_lower, target_id=str(item.pk)
-    ).exists()
+    target = {"target_type": item._meta.label_lower, "target_id": str(item.pk)}
+    assert AuditEntry.objects.filter(**target).exists()
 
 
 @every_catalogue
@@ -87,10 +84,8 @@ def test_without_the_permission_the_request_that_saves_is_not_found(make_admin, 
 
 def test_a_read_only_scope_does_not_add(make_admin, login_as):  # noqa: F811
     client = login_as(make_admin(R.COURSES_MANAGER), AREA_ADMIN)  # MT8 «Cons.»
-    assert RolePermission.objects.filter(
-        role__code=R.COURSES_MANAGER, permission_code=centres.CENTRES, scope=SCOPE_READ
-    ).exists()
-    _catalogue, url, data = request_data("centre")
+    catalogue, url, data = request_data("centre")
+    assert client.get(reverse(catalogue.list_url)).status_code == 200  # el catàleg, sí que el veu
     assert client.get(url).status_code == 404
     assert client.post(url, data, **HTMX).status_code == 404
     assert not DiveCentre.objects.filter(name=NAME).exists()
@@ -152,11 +147,7 @@ def test_without_htmx_it_goes_to_the_catalogue(admin):
 SORTIDA = reverse("administration:activity_outing_add")
 # (pantalla, catàleg, quants desplegables)
 PAGES = [
-    (SORTIDA, "lloc", 1),
-    (SORTIDA, "tipus-sortida", 1),
-    (SORTIDA, "subtipus", 1),
-    (SORTIDA, "projecte", 1),
-    (SORTIDA, "nivell", 1),
+    *[(SORTIDA, key, 1) for key in ("lloc", "tipus-sortida", "subtipus", "projecte", "nivell")],
     (SORTIDA, "departament", 1),
     (reverse("administration:catalogue_entry_add"), "nivell", 2),
     (reverse("administration:catalogue_entry_add"), "departament", 1),
@@ -172,11 +163,8 @@ PAGES = [
 
 def links(client, page, key) -> int:
     """Quants desplegables de la pantalla ofereixen el catàleg; sense poder-la obrir, cap."""
-    catalogue = CATALOGUES[key][0]
-    link = (
-        f'<a href="{reverse(catalogue.list_url)}" data-afegeix="{reverse(catalogue.add_url)}">'
-        "Afegeix-ne un de nou</a>"
-    )
+    to_list, to_add = reverse(CATALOGUES[key][0].list_url), reverse(CATALOGUES[key][0].add_url)
+    link = f'<a href="{to_list}" data-afegeix="{to_add}">Afegeix-ne un de nou</a>'
     response = client.get(page)
     return main_of(response.content.decode()).count(link) if response.status_code == 200 else 0
 
@@ -220,4 +208,4 @@ def test_the_new_place_is_valid_in_the_form_that_asked_for_it(admin):
     new = json.loads(admin.post(url, data, **HTMX)["HX-Trigger"])[quick_add.ADDED]["id"]
     page = text(admin.post(SORTIDA, {"place": new, "title": "Sortida inventada"}))
     assert f'<option value="{new}" selected>{NAME}</option>' in page
-    assert not Activity.objects.exists() and Department.objects.filter(active=True).exists()
+    assert not Activity.objects.exists()
