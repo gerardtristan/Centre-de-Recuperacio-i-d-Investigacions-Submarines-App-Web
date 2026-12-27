@@ -32,6 +32,7 @@ def test_the_alternative_is_resent_from_the_member_file(
     remind(pending)
     login_admin(page, live_server.url, treasurer.login)
     page.goto(live_server.url + reverse("administration:member_detail", args=[pending.member_id]))
+    page.locator("#quotes > summary").click()  # ENC-123: les seccions surten plegades
     page.get_by_role("button", name="Reenvia l'alternativa").scroll_into_view_if_needed()
     review("fitxa-reenvia-alternativa")
     page.get_by_role("button", name="Reenvia l'alternativa").click()

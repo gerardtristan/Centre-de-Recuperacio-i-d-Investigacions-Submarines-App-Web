@@ -105,11 +105,31 @@ MAP = {
         "apps/members/views/admin.py",
         "templates/members/join_request_detail.html",
         "templates/members/_join_request_resolve.html",
+        # P-1290 (decisió 135): «Per respondre» i «Historial»
+        "templates/members/join_requests.html",
+        "templates/members/join_history.html",
+        "templates/core/_pestanyes_historial.html",
     ),
     # ENC-122: el nom porta a la fitxa de soci, o és text sense P4 (l'etiqueta `persona`)
     "test_nom_porta_a_la_fitxa_enc122.py": (
         "apps/members/templatetags/fitxes.py",
         "templates/licences/list.html",
+    ),
+    # ENC-123: les seccions plegades de la fitxa del soci
+    "test_fitxa_seccions_enc123.py": (
+        "apps/members/views/admin_member_sections.py",
+        "templates/members/member_detail.html",
+        "templates/members/_section_*.html",
+        "templates/members/_member_fees.html",
+        "templates/members/_member_history.html",
+        "templates/members/_member_consents.html",
+        "templates/members/_licence_records.html",
+        "templates/members/_join_date_history.html",
+    ),
+    "test_fitxa_carrega_mes_enc123.py": (
+        "apps/members/views/admin_member_sections.py",
+        "templates/members/_section_more.html",
+        "static/js/fitxa-seccions.js",
     ),
     # ENC-120: el servei comú de llistats (socis i pagaments)
     "test_llistats_enc120.py": (
@@ -887,7 +907,7 @@ MAP = {
         # ENC-133: «Afegeix una llicència» de la fitxa del soci obre el formulari del 06.
         "apps/members/views/admin_licences.py",
         "apps/members/licences.py",
-        "apps/members/templatetags/member_licences.py",
+        "apps/members/views/admin_member_sections.py",
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
@@ -1626,6 +1646,8 @@ SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
+    "test_fitxa_seccions_enc123.py": 20,
+    "test_fitxa_carrega_mes_enc123.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,

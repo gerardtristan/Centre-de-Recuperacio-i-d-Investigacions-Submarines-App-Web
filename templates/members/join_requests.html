@@ -18,7 +18,11 @@
       </details>
     </div>
   </header>
-  {% include "accounts/_pestanyes_entrada.html" %}
+  {# Les dues tires, de costat: en dues files, a 1280 px no hi cabrien vuit altes (ENC-124). #}
+  <div class="accions">
+    {% include "accounts/_pestanyes_entrada.html" %}
+    {% include "core/_pestanyes_historial.html" with ruta="administration:join_requests" %}
+  </div>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}

@@ -21,6 +21,10 @@
 - **Sense JavaScript, tornar enrere després d'una cerca demana recarregar la pàgina:** el navegador no en desa cap còpia, expressament.
 - **Una data a mig escriure** quan arriba la resposta encara es perd: el navegador no diu què s'hi ha escrit fins que és sencera.
 
+## Retocs posteriors (27/12/2026, a la PR #1174)
+- **La prova del teclat fallava de tant en tant al CI, i tenia raó.** En passar de pàgina, el botó nou rebia el focus uns mil·lisegons abans de respondre; amb un Retorn molt ràpid, es recarregava tota la pàgina i el focus es perdia. Ara el rep quan ja respon. La prova allarga aquella espera, i així l'error surt sempre.
+- **«Filtra» ja no és un botó groc.** La norma en vol un de sol per pantalla, el de l'acció principal, i als llistats amb una acció pròpia n'hi havia dos.
+
 ## Com se sap que funciona
 - `apps/core/tests/test_listing_enc120.py`: el que el servei garanteix a tots els llistats (cap còpia, cap fila repetida ni perduda entre pàgines, cap cerca sense camps).
 - Al navegador, tres proves noves a `test_llistats_enc120.py`: escriure mentre es carrega, passar pàgina amb el teclat i exportar amb les dates girades.

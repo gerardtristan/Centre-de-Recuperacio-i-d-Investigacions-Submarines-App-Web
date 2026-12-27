@@ -165,7 +165,7 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
     fee = member.fees.get()
     assert fee.charge.status == Charge.Status.PENDING
     assert fee.charge.amount_cents == full.annual_fee_cents
-    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/")
+    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/?obre=quotes")
     expect(page.get_by_role("heading", level=1, name=FULL_NAME)).to_be_visible()
     expect(detail(page, "Número")).to_have_text(str(member.member_number))
     expect(detail(page, "Estat del soci")).to_contain_text("Pendent")
@@ -208,7 +208,7 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
     # 4. Tresoreria (doble factor): veu la quota pendent a la fitxa i registra el pagament.
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, base_url, treasurer.login)
-    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/")
+    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/?obre=quotes")
     expect(page.get_by_text("Vista de tresoreria: dades mínimes.")).to_be_visible()
     expect(fee_row).to_contain_text(amount)
     expect(fee_row).to_contain_text("Pendent")
@@ -225,7 +225,7 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
     # 5. Tresoreria: el soci és actiu, la quota és pagada fins d'aquí a 12 mesos i té carnet.
     paid_on = day(payment.paid_at)
     until = validity.twelve_months_after(paid_on)
-    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/")
+    page.goto(f"{base_url}/{ADMIN}/socis/{member.pk}/?obre=quotes")
     expect(detail(page, "Estat del soci")).to_contain_text("Actiu")
     expect(detail(page, "Quota")).to_contain_text(f"Pagada fins al {until:%d/%m/%Y}")
     expect(page.get_by_text("Ara no té cap carnet vigent.")).to_be_hidden()
