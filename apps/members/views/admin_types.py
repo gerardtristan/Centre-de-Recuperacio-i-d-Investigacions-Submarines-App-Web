@@ -18,10 +18,10 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.core.money import euros
 from apps.members import settings as member_settings
 from apps.members import types
 from apps.members.models import Member, MembershipType
-from apps.core.money import euros
 
 
 class TypeForm(forms.Form):
