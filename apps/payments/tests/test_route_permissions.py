@@ -350,6 +350,7 @@ UNCHECKED = {
     reviews.can_record_paid: "consulta (`close` la crida abans de «Pagat»)",
     reviews.open_charge_reviews: "consulta (la vista demana B6)",
     reviews.event_actions_enabled: "consulta (interruptor de la P-935)",
+    refunds.reject_own: "rebuig d'un càrrec propi: el criden els serveis, després del permís",
     refunds.done: "consulta (el rebut del mateix pagador i el correu de la devolució)",
     refunds.refundable: "consulta (les propostes de devolució del 02 i del 06)",
     refunds.propose_again: "el sistema, amb un pagament confirmat (`charge.paid`)",

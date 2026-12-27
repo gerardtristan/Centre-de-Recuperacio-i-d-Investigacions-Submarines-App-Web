@@ -127,7 +127,7 @@ def destroy_expired(today=None) -> int:
     if not settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED:
         return 0
     today = today or timezone.localdate()
-    destroyed = unrecognised = 0
+    destroyed, unrecognised = 0, []
     for pk in list(Supplier.objects.order_by("pk").values_list("pk", flat=True)):
         try:
             with transaction.atomic():
@@ -140,7 +140,7 @@ def destroy_expired(today=None) -> int:
                 if limit is None or today <= limit:
                     continue
                 if person is None:
-                    unrecognised += 1
+                    unrecognised.append(pk)
                     continue
                 supplier.name = supplier.tax_id = ref
                 supplier.active = False
@@ -157,10 +157,12 @@ def destroy_expired(today=None) -> int:
             "reconegui. No s'hi ha tocat res: si és una persona, escriu-ne el NIF.",
             "%(count)s proveïdors amb el termini de conservació vençut no tenen cap NIF que es "
             "reconegui. No s'hi ha tocat res: si són persones, escriu-ne el NIF.",
-            unrecognised,
-        ) % {"count": unrecognised}
-        view = "administration:expense_catalogues"
-        locked_data.notify_kept(PAY, text, view=view, perm=CATALOGUES)
+            len(unrecognised),
+        ) % {"count": len(unrecognised)}
+        locked_data.notify_kept(
+            PAY, text, actor=ACTOR, kind=Supplier, pks=unrecognised,
+            view="administration:expense_catalogues", perm=CATALOGUES,
+        )  # fmt: skip
     return destroyed
 
 

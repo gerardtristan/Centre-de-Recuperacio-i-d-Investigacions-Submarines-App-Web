@@ -35,11 +35,11 @@
 - **Criteris d'acceptació:** (1) un `.jpg` que per dins és una altra cosa es rebutja; (2) només l'obren qui té LC12 i el titular, i cada obertura queda al registre; (3) la foto desada no porta ubicació; (4) sense la casella marcada, el DNI no es demana ni es pot pujar, encara que s'enviï el seu codi; amb la casella, desapareix sol en acabar el tràmit i queda la fila que diu qui i quan; (5) passat el termini, el fitxer no hi és i la llicència sí; (6) en un esborrat RGPD s'esborren tots; (7) surten a l'exportació RGPD de la persona; (8) cap text de la pantalla no parla de dades de salut.
 
 <a id="enc-135"></a>
-## ENC-135 · Una homologació, pas a pas · DISSENY i PILOT · S · `risc:baix`
+## ENC-135 · Una homologació, pas a pas · DISSENY i PILOT · S · `risc:baix` (la part de servidor, `risc:alt`: migracions i permís)
 
 ![Proposta: la línia de passos d'una homologació](../../../design/wireframes/millores-2026-12/d3.png)
 
 - **Què cal fer:** la línia de passos «Demanada», «Enviada a la federació» i «Resolta» (Tramite) i, a cada pas, només el botó següent: «He enviat la sol·licitud a la federació» i, després, «Registra la titulació nova» o «La federació l'ha rebutjada». Al llistat, el filtre «A la federació des de fa més de N dies».
-- **On:** `templates/activities/filing_detail.html` i `filings.html`. Els estats (`CertificationFiling`) i `apps/activities/filings.py` no canvien.
+- **On:** `templates/activities/filing_detail.html` i `filings.html` (DISSENY); el filtre, a `filings_view` (`apps/activities/views/admin_filings.py`), amb `?espera=1` (PILOT). Els estats (`CertificationFiling`) no canvien, i `apps/activities/filings.py` canvia en dos punts: el `select_related` del llistat i `mark_done`, que rebutja una tramitació encara no enviada (RN-M02-51).
 - **Configurable:** `activities.filing_waiting_days` (30; d'1 a 365), el valor del filtre.
-- **Criteris d'acceptació:** (1) mai no surten alhora el botó d'enviar i el de resoldre; (2) una ruta cridada fora de pas es rebutja, com ara; (3) cada pas fet ensenya qui i quan; (4) el mateix amb les tramitacions dels cursos (primera estrella), amb els seus textos.
+- **Criteris d'acceptació:** (1) mai no surten alhora el botó d'enviar i el de resoldre; (2) una ruta cridada fora de pas es rebutja (tancar com a feta una de només demanada, que el servidor acceptava, també); (3) cada pas fet ensenya qui i quan; (4) el mateix amb les tramitacions dels cursos (primera estrella), amb els seus textos.

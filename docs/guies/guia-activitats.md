@@ -23,7 +23,7 @@ Cap informe ni llista porta correus, telèfons, documents ni adreces.
 | Avaluar, posar apte o no apte i proposar un reforç | Només l'instructor que fa la classe |
 | Confirmar un reforç i emetre el certificat | Responsable de cursos i sortides, Administrador i President |
 | Acceptar algú que no compleix un requisit | Responsable de cursos i sortides i Administrador |
-| Registrar un pagament a mà i fer devolucions | Tresorer |
+| Registrar un pagament a mà i fer devolucions | Tresorer i Administrador |
 | Homologacions | Secretaria, Administrador i President |
 
 L'administrador pot canviar aquests permisos.

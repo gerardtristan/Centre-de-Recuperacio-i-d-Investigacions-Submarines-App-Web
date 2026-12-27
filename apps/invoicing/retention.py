@@ -78,6 +78,9 @@ def destroy_expired(today=None) -> int:
                 "reconeix (núm. intern %(numbers)s). No s'hi ha tocat res."
             )
             % {"numbers": numbers},
+            actor=ACTOR,
+            kind=Invoice,
+            pks=unrecognised,
         )
     return destroyed
 

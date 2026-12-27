@@ -22,7 +22,7 @@ from apps.payments import refunds
 from apps.payments.models import RefundRequest
 from apps.payments.providers.base import ProviderError
 from apps.payments.providers.fake import FakeProvider
-from apps.payments.tests.test_refund_screens import decision_url
+from apps.payments.tests.test_refund_screens import decision_url, fresh_code
 from apps.treasury.tests.test_views import client_for
 
 
@@ -85,7 +85,7 @@ def test_a_payment_undone_after_cancelling_is_explained(requested, secretary, tr
     charges.revert_paid_transfer(requested.charge, "Casada per error.", by=treasurer)
     client, address = client_for(treasurer), decision_url("llicencia", requested.refund_proposal)
 
-    page = client.post(address, {"accio": "fes", "reason": "Vent."})
+    page = client.post(address, {"accio": "fes", "reason": "Vent.", "code": fresh_code(client)})
     assert page.status_code == 200
     assert "no hi ha res per tornar" in main_of(html.unescape(page.content.decode()))
     assert not RefundRequest.objects.exists()

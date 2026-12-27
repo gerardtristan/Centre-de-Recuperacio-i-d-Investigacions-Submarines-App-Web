@@ -33,7 +33,7 @@ from apps.payments.models import PaymentAttempt, RefundRequest
 from apps.payments.providers.base import ProviderError
 from apps.payments.providers.fake import FakeProvider
 from apps.payments.tests.test_processing import notify, run_queue
-from apps.payments.tests.test_refund_screens import LIST, decision_url
+from apps.payments.tests.test_refund_screens import LIST, decision_url, fresh_code
 from apps.treasury.tests.test_views import client_for
 
 from .helpers import BEFORE_DEADLINE, a_member, an_open_outing, moment
@@ -454,7 +454,7 @@ def test_045_a_payment_undone_after_cancelling_is_explained(
     proposal = RefundProposal.objects.get(charge=extra)
     client, url = client_for(treasurer), decision_url("inscripcio", proposal)
 
-    response = client.post(url, {"accio": "fes", "reason": "Vent."})
+    response = client.post(url, {"accio": "fes", "reason": "Vent.", "code": fresh_code(client)})
     assert response.status_code == 200
     assert "no hi ha res per tornar" in main_of(html.unescape(response.content.decode()))
     assert not RefundRequest.objects.filter(payment__charge=extra).exists()

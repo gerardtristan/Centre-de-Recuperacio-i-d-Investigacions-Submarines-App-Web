@@ -99,7 +99,7 @@ def close(attempt: PaymentAttempt, *, outcome: str, note: str, by) -> ReviewClos
         closure = ReviewClosure.objects.create(
             attempt=locked, outcome=outcome, review_reason=locked.review_reason, closed_by=by
         )
-        reason = _("Decisió del tresorer (tancament %(id)s)") % {"id": closure.pk}
+        reason = _("Decisió de la revisió (tancament %(id)s)") % {"id": closure.pk}
         if outcome == OUTCOME.PAID:
             processing.pay(
                 locked,
@@ -294,7 +294,7 @@ def link_event(event, charge, *, reason: str, method: str, by) -> ProviderEventD
             by=by,
             status=PAID,
             reference=order,
-            reason=_("Notificació %(id)s lligada pel tresorer") % {"id": locked.pk},
+            reason=_("Notificació %(id)s lligada a mà a un càrrec") % {"id": locked.pk},
             origin=Payment.Origin.TREASURER_DECISION,
         )
         decision = ProviderEventDecision.objects.create(

@@ -139,7 +139,12 @@ def pending(kind=F.Kind.HOMOLOGATION, *, by):
     permissions.require(by, permissions.FILINGS, write=False)
     return (
         F.objects.filter(kind=kind, status__in=F.OPEN)
-        .select_related("person", "source_certification__level", "source_certification__agency")
+        .select_related(
+            "person__member",
+            "source_certification__level",
+            "source_certification__speciality",
+            "source_certification__agency",
+        )
         .order_by("requested_at", "pk")
     )
 
@@ -268,12 +273,17 @@ def mark_filed(filing, *, by, now=None, request=None) -> CertificationFiling:
 def mark_done(
     filing, *, by, target_level, number, issued_on, now=None, request=None
 ) -> CertificationFiling:
-    """RN-M02-51 i CA-M02-53. Una tramitació ja feta no torna a crear res."""
+    """RN-M02-51 i CA-M02-53. Només una d'enviada a la federació; una de ja feta no torna a crear
+    res."""
     locked = _locked(filing, by)
     if locked.status == F.Status.DONE:
         return locked
     if locked.status not in F.OPEN:
         raise ValidationError(_("Aquesta tramitació ja està tancada."))
+    if locked.status != F.Status.FILED:
+        raise ValidationError(
+            _("Encara consta només com a demanada: abans, marca-la com a enviada a la federació.")
+        )
     number = (number or "").strip()
     target = catalogue.target_agency()
     if not isinstance(target_level, CertificationLevel) or not number or issued_on is None:
