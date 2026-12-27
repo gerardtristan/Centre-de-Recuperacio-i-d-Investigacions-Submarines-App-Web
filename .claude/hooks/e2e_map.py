@@ -907,6 +907,8 @@ MAP = {
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
         "apps/payments/refund_views.py",
         "apps/payments/refunds.py",
         "apps/payments/payment_admin_views.py",
@@ -979,6 +981,8 @@ MAP = {
         "templates/payments/_remittance_status.html",
     ),
     "test_retornats.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
         "apps/payments/return_views.py",
         "apps/payments/returns.py",
         "apps/payments/bank_returns.py",

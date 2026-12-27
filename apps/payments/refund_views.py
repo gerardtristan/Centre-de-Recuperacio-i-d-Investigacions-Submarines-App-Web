@@ -6,7 +6,8 @@ formulari i passa pels dos passos (tornar-lo a enviar no fa una segona devoluci�
 Tot el que fa sortir diners demana un codi TOTP nou, comprovat abans de cridar cap servei (decisió
 096): «Sí, torna els diners» i «Fes la devolució». Cancel·lar una inscripció o una llicència només
 en crea la proposta i no el demana; descartar i anul·lar un càrrec, tampoc.
-«Devolucions» llista les propostes del 02 i del 06 i les devolucions pendents; «Fes la
+«Devolucions» llista les propostes del 02 i del 06, les devolucions pendents i els càrrecs que ja
+no s'han de pagar, amb el servei comú de llistats (ENC-121; el POST només porta la cerca); «Fes la
 devolució» i «Descarta» van als serveis de cada mòdul, que tornen a comprovar permisos (AC18,
 LC7, B5) i regles. Les rutes demanen B5 amb edició; sense, «no trobat». El pagador només surt
 amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i P-251. No crida la factura
@@ -19,19 +20,21 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q, Value
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods
 
 from apps.accounts.security import AREA_ADMIN, WRONG_CODE, confirm_code
 from apps.activities import cancellation, reinforcement
 from apps.activities.models import Activity, RefundProposal
 from apps.core.charges import euros
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.models import Charge, Payment, validate_cents
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, permission_required
@@ -40,8 +43,9 @@ from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
 
 from . import refunds
+from .listings import search
 from .models import RefundRequest
-from .payment_admin_views import NAMES
+from .payment_admin_views import NAMES, REFERENCES
 from .providers.base import ProviderError
 
 KINDS = {  # tipus de la ruta → (model, estat obert, etiqueta, el càrrec)
@@ -63,6 +67,12 @@ KINDS = {  # tipus de la ruta → (model, estat obert, etiqueta, el càrrec)
         Charge, Charge.Status.PENDING, _("Càrrec de reforç sense pagar"), lambda charge: charge,
     ),
 }  # fmt: skip
+LISTED = {  # el que surt a «Devolucions»: el camí del càrrec de cada tipus
+    "inscripcio": "charge__",
+    "llicencia": "licence__charge__",
+    "pendent": "payment__charge__",
+    "carrec": "",
+}
 VOID_WHY = {
     "carrec": _("El pagament s'ha desfet i allò que pagava ja és cancel·lat."),
     "reforc": _("L'alumne no l'ha pagat."),
@@ -87,7 +97,7 @@ def waiting_count(account) -> int:
     edició, 0, com la llista."""
     if not has_perm(account, refunds.REFUND, write=True):
         return 0
-    return sum(waiting(kind).count() for kind in KINDS if kind != "reforc")
+    return sum(waiting(kind).count() for kind in LISTED)
 
 
 def _done_message(obj) -> str:
@@ -212,42 +222,67 @@ def _row(kind, obj, names):
     }
 
 
+class RefundFilterForm(ListingForm):
+    tipus = forms.ChoiceField(
+        label=_("Tipus"),
+        required=False,
+        choices=[("", _("Tots")), *((kind, KINDS[kind][2]) for kind in LISTED)],
+    )
+
+
+REFUND_ORDERS = {"data": ["created_at"], "import": ["amount_cents"]}
+
+
+def _found(data, *, names, references):
+    """Les files dels filtres, de les quatre taules juntes: el tipus, la clau i el que ordena. El
+    nom del pagador només es busca amb P4; la referència d'una transferència, amb T1."""
+    found = []
+    for kind, path in LISTED.items():
+        if data.get("tipus") in ("", None, kind):
+            rows = search(
+                waiting(kind).filter(between(data, "created_at__date")),
+                data.get("q"),
+                f"{path}concept",
+                person=f"{path}person__" if names else None,
+                amount="amount_cents",
+                charges=(lambda pk, path=path: Q(**{f"{path}pk": pk})) if references else None,
+            )
+            rows = rows.order_by().annotate(tipus=Value(kind))
+            found.append(rows.values("tipus", "pk", "created_at", "amount_cents"))
+    return found[0].union(*found[1:], all=True)
+
+
+def _rows(page, names):
+    """Les files de la pàgina, amb una consulta per tipus."""
+    objects = {}
+    for kind, path in LISTED.items():
+        if ids := [row["pk"] for row in page if row["tipus"] == kind]:
+            objects[kind] = KINDS[kind][0].objects.select_related(f"{path}person").in_bulk(ids)
+    return [_row(row["tipus"], objects[row["tipus"]][row["pk"]], names) for row in page]
+
+
 @never_cache
 @permission_required(refunds.REFUND, write=True)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def refunds_view(request):
-    """La llista «Devolucions» (ENC-002 b): propostes i devolucions pendents."""
+    """La llista «Devolucions» (ENC-002 b): propostes, devolucions pendents i càrrecs que ja no
+    s'han de pagar (P-1258)."""
     names = has_perm(request.user, NAMES)
-    proposals = [
-        _row("inscripcio", p, names) for p in waiting("inscripcio").select_related("charge__person")
-    ] + [
-        _row("llicencia", p, names)
-        for p in waiting("llicencia").select_related("licence__charge__person")
-    ]
-    proposals.sort(key=lambda row: row["obj"].created_at, reverse=True)
-    requests = [
-        _row("pendent", r, names)
-        for r in waiting("pendent")
-        .select_related("payment__charge__person")
-        .order_by("-created_at")
-    ]
-    voids = [
-        _row("carrec", charge, names)
-        for charge in waiting("carrec").select_related("person").order_by("-created_at")
-    ]
-    p, r, v = len(proposals), len(requests), len(voids)
-    tables = [
-        (ngettext("%d proposta de devolució", "%d propostes de devolució", p) % p, proposals),
-        (ngettext("%d devolució pendent", "%d devolucions pendents", r) % r, requests),
-        (
-            ngettext(
-                "%d càrrec que ja no s'ha de pagar", "%d càrrecs que ja no s'han de pagar", v
-            ) % v,
-            voids,
-        ),
-    ]  # fmt: skip
-    context = {"empty": not (p or r or v), "tables": tables, "names": names}
-    return render(request, "payments/refunds.html", context)
+    form = RefundFilterForm(
+        request,
+        search_label=_("Càrrec, import, referència o pagador")
+        if names
+        else _("Càrrec, import o referència"),
+        date_label=_("Data"),
+    )
+    rows = _found(form.filters, names=names, references=has_perm(request.user, REFERENCES))
+    found = Listing(request, form, rows, orders=REFUND_ORDERS, default="-data")
+    context = {
+        "rows": _rows(found.page, names),
+        "names": names,
+        "total": waiting_count(request.user),
+    }
+    return found.render("payments/refunds.html", context)
 
 
 REASON_LABELS = {

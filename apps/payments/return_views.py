@@ -10,12 +10,15 @@ M05b-4; T-M05b-27).
 - Cap IBAN ni nom a la pantalla: el número de soci, el concepte i l'import (minimització).
 - Fitxer de retornats del banc (pain.002; T-M05b-12b): pujar-lo i confirmar-lo demanen B4 amb
   edició. Es llegeix en memòria i fins a 1 MB, com l'extracte (RN-101), i no es desa.
+- «Per decidir» té el servei comú de llistats (ENC-121; `core.listing`). El POST de la barra porta
+  l'ordre i només llegeix; el nom del soci només s'hi busca amb P4.
 """
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.cache import never_cache
@@ -24,12 +27,14 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.charges import RETURNS  # B4
 from apps.core.files import BANK_RETURNS_TYPES, validate_upload
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.models import Charge
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.core.views.bank_statement import _InMemory
 
 from . import bank_returns, returns
+from .listings import NAMES, search
 from .models import DirectDebitItem
 
 RESULTS = {
@@ -89,16 +94,49 @@ def pending_returns():
     )
 
 
+ORDERS = {
+    "data": ["returned_on"],
+    "rebut": ["end_to_end_id"],
+    "import": ["amount_cents"],
+}
+
+
+def _listing(request):
+    names = has_perm(request.user, NAMES)
+    form = ListingForm(
+        request,
+        search_label=_("Rebut, import, motiu o soci") if names
+        else _("Rebut, import, motiu o número de soci"),
+        date_label=_("Data del retorn"),
+    )  # fmt: skip
+    data = form.filters
+    pending = search(
+        pending_returns().filter(between(data, "returned_on")),
+        data.get("q"),
+        "end_to_end_id",
+        "attempt__charge__concept",
+        "return_reason_code",
+        person="mandate__member__person__" if names else None,
+        amount="amount_cents",
+        number="mandate__member__member_number",
+    ).select_related("attempt__charge", "mandate__member")
+    return Listing(request, form, pending, orders=ORDERS, default="-data")
+
+
 def _page(request, form=None, *, file_preview=None, file_error=None, status=200):
-    pending = pending_returns().select_related("attempt__charge", "mandate__member")
-    pending = pending.order_by("returned_on", "pk")
+    request.path = reverse("administration:payments_returns")  # on envia la barra
+    found = _listing(request)
     context = {
+        "listing": found,
+        "total": pending_returns().count(),
         "form": form or ReturnForm(),
-        "pending": [(item, returns.can_retry(item)) for item in pending],
+        "pending": [(item, returns.can_retry(item)) for item in found.page],
         "can_manage": has_perm(request.user, RETURNS, write=True),
         "file_preview": file_preview,
         "file_error": file_error,
     }
+    if "ordre" in request.POST:
+        return found.render("payments/returns.html", context)
     return render(request, "payments/returns.html", context, status=status)
 
 
@@ -106,6 +144,8 @@ def _page(request, form=None, *, file_preview=None, file_error=None, status=200)
 @permission_required(RETURNS)
 @require_http_methods(["GET", "POST"])
 def returns_view(request):
+    if "ordre" in request.POST:  # la barra del llistat: no registra res
+        return _page(request)
     form = ReturnForm(request.POST or None)
     if request.method == "POST":
         require_perm(request, RETURNS, write=True)
