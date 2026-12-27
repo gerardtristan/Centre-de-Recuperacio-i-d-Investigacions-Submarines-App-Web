@@ -4,7 +4,7 @@
 **Peticions:** B1 a B3 · **Respostes:** 1 = A · **Depèn de:** l'ENC-129, dels llistats del lot A.
 
 <a id="enc-127"></a>
-## ENC-127 · Treure els avisos llegits · PILOT · S · `risc:baix`
+## ENC-127 · Treure els avisos llegits · PILOT · S · `risc:alt`
 
 ![Proposta: la safata amb «Treu»](../../../design/wireframes/millores-2026-12/b1.png)
 

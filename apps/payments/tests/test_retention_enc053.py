@@ -151,12 +151,16 @@ def test_a_mandate_with_an_open_remittance_is_kept_and_counted(
         assert retention.destroy_expired(last_day(collection_date()) + DAY) == (0, 2)
     assert all(keeps_data(item.mandate) for item in sent.items.all())
     assert "2" in caplog.text and "Titular Prova" not in caplog.text
-    # A qui gestiona els mandats, a la safata: sense cap nom i una vegada per recompte.
+    # A qui gestiona els mandats, a la safata: sense cap nom i una vegada pels mateixos.
     retention.destroy_expired(last_day(collection_date()) + 2 * DAY)
     notice = Notice.objects.get(account=treasurer, title="Dades antigues que cal mirar")
     assert notice.text.startswith("2 mandats amb el termini de conservació vençut")
     assert "Titular Prova" not in notice.text
     assert notice.url == reverse("administration:payments_mandates")
+    told = AuditEntry.objects.get(action="locked_data.kept_notified", target_id=str(treasurer.pk))
+    kept = sorted(item.mandate_id for item in sent.items.all())
+    assert told.actor_origin == retention.ORIGIN
+    assert told.details == {"kind": "payments.sepamandate", "ids": kept}
 
 
 def test_a_mandate_without_a_known_end_is_kept_and_counted(sign, switched_on):
