@@ -17,7 +17,7 @@
         <div><dt>{% translate "Targeta" %}</dt><dd class="codi">… {{ card.last4 }}</dd></div>
         {% if card.expiry_month %}<div><dt>{% translate "Caduca" %}</dt><dd>{{ card.expiry_month|stringformat:"02d" }}/{{ card.expiry_year }}</dd></div>{% endif %}
       </dl>
-      <p class="accions"><a class="boto" href="{% url 'payments:saved_card_remove' %}">{% translate "Esborra la targeta…" %}</a></p>
+      <p class="accions"><a class="boto" href="{% url 'payments:saved_card_remove' %}">{% translate "Esborra la targeta" %}</a></p>
     </section>
   {% endif %}
 

@@ -1,5 +1,5 @@
 """Deposito (T-DX-16): el panell de revisió d'altes diu quantes n'hi ha per revisar, i a cada alta
-«Aprova l'alta» i «Rebutja…» van a la mateixa fila d'accions."""
+«Aprova l'alta» i «Rebutja» van a la mateixa fila d'accions."""
 
 import re
 
@@ -37,4 +37,4 @@ def test_pending_joins_are_counted_and_actions_share_a_row(secretary):  # noqa: 
     rows = re.findall(r'<div class="deposito-accions">(.*?)</details>', html, re.S)
     assert len(rows) == 2
     assert all("Aprova l&#x27;alta" in row or "Aprova l'alta" in row for row in rows)
-    assert all("Rebutja…" in row for row in rows)
+    assert all(">Rebutja<" in row for row in rows)

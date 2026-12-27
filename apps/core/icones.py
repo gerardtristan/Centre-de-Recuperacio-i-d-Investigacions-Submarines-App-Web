@@ -53,4 +53,9 @@ NAMES = (
     "clock",
     # Entrar amb una clau d'accés (T-DX-196)
     "user-round-key",
+    # Llistats i fitxes (ENC-119, sistema de disseny §6.37)
+    "search",
+    "eye",
+    "arrow-up-down",
+    "chevron-up",
 )

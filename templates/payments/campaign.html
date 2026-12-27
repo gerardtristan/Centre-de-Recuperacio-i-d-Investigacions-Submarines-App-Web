@@ -80,8 +80,8 @@
         {% else %}
           <form class="accions" method="post" action="{% url 'administration:payments_campaign' %}">
             {% csrf_token %}
-            {% if to_invite and not blocked %}<button class="boto boto-principal" type="submit" name="action" value="send">{% blocktranslate count total=to_invite %}Envia {{ total }} invitació…{% plural %}Envia {{ total }} invitacions…{% endblocktranslate %}</button>{% endif %}
-            <button class="boto" type="submit" name="action" value="close">{% translate "Tanca la campanya…" %}</button>
+            {% if to_invite and not blocked %}<button class="boto boto-principal" type="submit" name="action" value="send">{% blocktranslate count total=to_invite %}Envia {{ total }} invitació{% plural %}Envia {{ total }} invitacions{% endblocktranslate %}</button>{% endif %}
+            <button class="boto" type="submit" name="action" value="close">{% translate "Tanca la campanya" %}</button>
           </form>
         {% endif %}
       {% endif %}

@@ -35,7 +35,7 @@ def test_the_secretary_registers_the_erasure_of_a_minor(page, live_server, minor
     login_admin(page, live_server.url, clerk.login)
     page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/socis/{minor.pk}/")
     page.locator("summary", has_text="Més").click()
-    page.get_by_role("link", name="Registra un esborrat demanat en persona…").click()
+    page.get_by_role("link", name="Registra un esborrat demanat en persona").click()
     expect(
         page.get_by_role("heading", name="Esborrat demanat en persona: Mia Donzella Prova")
     ).to_be_visible()

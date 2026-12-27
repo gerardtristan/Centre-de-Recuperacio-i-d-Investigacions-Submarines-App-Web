@@ -16,7 +16,7 @@
       {% for account in current %}
         <tr>
           <th scope="row" class="cel-nom"><span class="codi">{{ account.login }}</span></th>
-          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;account={{ account.pk }}">{% blocktranslate with username=account.login %}Treu {{ username }}…{% endblocktranslate %}</a></td>
+          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;account={{ account.pk }}">{% blocktranslate with username=account.login %}Treu {{ username }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}
         <tr><td colspan="2">{% translate "Cap compte no la té assignada." %}</td></tr>

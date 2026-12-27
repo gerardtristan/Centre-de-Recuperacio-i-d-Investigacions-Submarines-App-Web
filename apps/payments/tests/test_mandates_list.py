@@ -124,7 +124,7 @@ def test_p_305_the_last_mandate_shows_its_status_and_never_the_account(
     )
     page = html(client_for(make_admin(R.ADMINISTRATOR)))
     assert "CRIS001287M02" in page and label in page and "Actiu" not in page
-    assert "ES …" not in page and "Revoca…" not in page
+    assert "ES …" not in page and "Revoca el mandat" not in page
     page = html(client_for(make_admin(R.SECRETARY)))  # «Cons.»: ni el mandat ni l'estat
     assert "CRIS001287M02" not in page and label not in page
 

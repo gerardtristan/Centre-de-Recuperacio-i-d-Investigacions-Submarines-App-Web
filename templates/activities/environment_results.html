@@ -57,7 +57,7 @@
             <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
             {% if can_withdraw %}<td class="cel-accions" data-etiqueta="{% translate 'Accions' %}">
               <div class="accions"><details class="altes-rebuig">
-                <summary class="boto boto-petit">{% translate "Retira…" %}<span class="visualment-amagat"> {{ document.title }}</span></summary>
+                <summary class="boto boto-petit">{% translate "Retira el document" %}<span class="visualment-amagat"> {{ document.title }}</span></summary>
                 <form class="formulari" method="post" action="{% url 'administration:activity_environment_attachment_withdraw' activity.pk document.pk %}">
                   {% csrf_token %}
                   <div class="camp">

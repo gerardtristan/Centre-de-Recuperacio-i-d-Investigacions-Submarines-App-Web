@@ -54,7 +54,7 @@ def test_member_saves_a_card_for_the_fee(page, live_server, settings, builder, m
 
     # T-M05a-12c (P-132): esborrar-la, com revocar el mandat; la sessió és recent.
     page.goto(f"{live_server.url}/socis/pagaments/targeta/")
-    page.get_by_role("link", name="Esborra la targeta…").click()
+    page.get_by_role("link", name="Esborra la targeta").click()
     expect(page.get_by_role("heading", name="Esborres la targeta?")).to_be_visible()
     review("targeta-esborrar")
     page.get_by_role("button", name="Sí, esborra-la").click()

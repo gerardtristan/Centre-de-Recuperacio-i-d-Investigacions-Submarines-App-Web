@@ -33,7 +33,7 @@ def test_treasurer_matches_the_cash_deposit_line_with_the_bank_leg(
     login_admin(page, live_server.url, treasurer.login)
     menu_entry(page, "Conciliació").click()  # T-DX-62: dins del seu grup
     row = page.get_by_role("row", name="02/11/2026")
-    row.get_by_role("link", name="Casa amb moviments…").click()
+    row.get_by_role("link", name="Casa amb moviments").click()
     page.get_by_label("Ingrés de l'efectiu de la caixa").check()
     review("casa-moviments-tria")
     page.get_by_role("button", name="Revisa el casament").click()
@@ -45,9 +45,9 @@ def test_treasurer_matches_the_cash_deposit_line_with_the_bank_leg(
     expect(row).to_contain_text("Traspàs · Ingrés de l'efectiu de la caixa")
     review("casa-moviments-conciliada")
 
-    row.get_by_text("Desfés…").click()
+    row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Era un altre ingrés (prova)")
     row.get_by_role("button", name="Desfés la conciliació").click()
     expect(page.get_by_role("status")).to_contain_text("Els moviments no es toquen")
-    expect(row.get_by_role("link", name="Casa amb moviments…")).to_be_visible()
+    expect(row.get_by_role("link", name="Casa amb moviments")).to_be_visible()
     assert Movement.objects.count() == 2  # les dues potes, sense cap contramoviment

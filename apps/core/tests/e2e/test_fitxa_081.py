@@ -37,7 +37,7 @@ def test_birth_date_check_and_in_person_second_factor_reset(
     review("fitxa-data-declarada")
 
     # Marcar la data com a comprovada: desplegable, casella i botó, amb el teclat.
-    page.get_by_text("Marca la data com a comprovada…").focus()
+    page.get_by_text("Marca la data com a comprovada").focus()
     page.keyboard.press("Enter")
     page.get_by_label("He comprovat la data de naixement amb el document").check()
     page.get_by_role("button", name="Marca-la com a comprovada").focus()
@@ -48,7 +48,7 @@ def test_birth_date_check_and_in_person_second_factor_reset(
     # Restabliment presencial del doble factor (T-DX-67: dins de «Més», que s'obre amb el teclat).
     page.locator("summary", has_text="Més").focus()
     page.keyboard.press("Enter")
-    page.get_by_role("link", name="Restableix el doble factor del compte…").focus()
+    page.get_by_role("link", name="Restableix el doble factor del compte").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Restableix el doble factor")).to_be_visible()
     review("restabliment-doble-factor")
@@ -62,4 +62,4 @@ def test_birth_date_check_and_in_person_second_factor_reset(
     page.keyboard.press("Enter")
     expect(page.get_by_text("Doble factor restablert.")).to_be_visible()
     assert not TotpDevice.objects.filter(account=account).exists()
-    expect(page.get_by_role("link", name="Restableix el doble factor del compte…")).to_have_count(0)
+    expect(page.get_by_role("link", name="Restableix el doble factor del compte")).to_have_count(0)

@@ -54,7 +54,7 @@ def test_administrator_deactivates_their_own_account(page, live_server, texts, r
     login_admin(page, live_server.url, texts.login)
     page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
     page.get_by_role("link", name=f"Rols de {texts.login}").click()
-    page.get_by_role("link", name="Desactiva el teu compte…").click()
+    page.get_by_role("link", name="Desactiva el teu compte").click()
     expect(page.get_by_text("Sortiràs de l'administració en confirmar-ho")).to_be_visible()
     review("desactivar-compte-resum")
 

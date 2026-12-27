@@ -101,7 +101,7 @@ def test_reject_withdraw_and_turn_off(page, live_server, transactional_db, revie
         f"{live_server.url}"
         f"{reverse('administration:person_certifications', args=[account.person_id])}"
     )
-    page.locator("summary", has_text="Rebutja… Open Water (inventat)").click()
+    page.locator("summary", has_text="Rebutja la titulació Open Water (inventat)").click()
     page.get_by_label("Motiu del rebuig").first.fill("El carnet és d'un altre nivell (inventat).")
     review("titulacions-persona-rebutja")
     page.get_by_role("button", name="Rebutja la titulació").first.click()
@@ -117,7 +117,7 @@ def test_reject_withdraw_and_turn_off(page, live_server, transactional_db, revie
     mine = f"{live_server.url}{reverse('activities:my_certifications')}"
     page.goto(mine)
     expect(page.get_by_role("table")).to_contain_text("El carnet és d'un altre nivell")
-    page.locator("summary", has_text="Retira… Advanced (inventat)").click()
+    page.locator("summary", has_text="Retira la titulació Advanced (inventat)").click()
     review("meves-titulacions-retira")
     page.get_by_role("button", name="Sí, retira-la").click()
     expect(page.get_by_text("Titulació retirada.")).to_be_visible()

@@ -1,6 +1,6 @@
 """T-DX-101 (revisió de DISSENY de la #536): a la taula de sessions de la fitxa, cancel·lar una
 sessió (rar i no es desfà) va plegat en un `details` a la cel·la d'accions, amb l'etiqueta del motiu
-visible, com «Cancel·la l'activitat…» (T-DX-99). Només dades inventades."""
+visible, com «Cancel·la l'activitat» (T-DX-99). Només dades inventades."""
 
 import re
 
@@ -17,6 +17,6 @@ def test_cancelling_a_session_is_folded_with_a_visible_label(login_as, manager):
     client.post(detail(course), session_post(a_place(manager)))
     page = main_of(client.get(detail(course)).content.decode())
     cell = re.search(r'<td class="cel-accions">(.*?)</td>', page, re.S).group(1)
-    assert "<details>" in cell and "<summary>Cancel·la…" in cell
+    assert "<details>" in cell and "<summary>Cancel·la la sessió" in cell
     assert 'class="visualment-amagat" for="motiu-sessio-' not in cell
     assert 'name="cancel_sessio"' in cell.split("</summary>")[1]

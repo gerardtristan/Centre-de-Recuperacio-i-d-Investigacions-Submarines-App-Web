@@ -177,8 +177,8 @@ def test_enc_045_titulacions_only_with_ac29_to_write_and_only_for_members(
     assert records(world.paid) in body and records(world.waiting) not in body
     # Sense AC29 (tresorer, instructor) o només de consulta, cap enllaç.
     for account in (make_admin(Role.Code.TREASURER), world.teacher):
-        assert "Titulacions…" not in page(login_as(account, AREA_ADMIN), participants)
+        assert records(world.paid) not in page(login_as(account, AREA_ADMIN), participants)
     RolePermission.objects.filter(
         role__code=Role.Code.COURSES_MANAGER, permission_code="activities.certifications.manage"
     ).update(scope="read")
-    assert "Titulacions…" not in page(login_as(world.manager, AREA_ADMIN), participants)
+    assert records(world.paid) not in page(login_as(world.manager, AREA_ADMIN), participants)

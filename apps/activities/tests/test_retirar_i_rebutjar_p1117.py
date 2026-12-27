@@ -58,14 +58,14 @@ def test_the_member_withdraws_a_declaration_nobody_has_verified(login_as, levels
     account = a_member("Laia")
     cert = declared(account, levels[0])
     client = login_as(account, AREA_PERSONAL)
-    assert "Retira…" in text(client)
+    assert "Retira la titulació" in text(client)
     assert client.post(URL, withdraw(cert)).status_code == 303
     assert not DiverCertification.objects.exists()
     entry = AuditEntry.objects.get(action=records.WITHDRAWN)
     assert (entry.actor_account, entry.target_id) == (account, str(cert.pk))
     assert entry.details["level"] == levels[0].pk
     page = text(client)
-    assert "Titulació retirada." in page and "Retira…" not in page
+    assert "Titulació retirada." in page and "Retira la titulació" not in page
 
 
 def test_a_verified_an_imported_or_a_rejected_one_is_not_withdrawn(login_as, levels, secretary):
@@ -75,7 +75,7 @@ def test_a_verified_an_imported_or_a_rejected_one_is_not_withdrawn(login_as, lev
     records.verify(verified, by=secretary)
     records.reject(rejected, by=secretary, reason=REASON)
     imported = records.load(account.person, by=secretary, source=S.IMPORTED, level=levels[0])
-    assert "Retira…" not in text(client)
+    assert "Retira la titulació" not in text(client)
     for cert in (verified, rejected, imported):
         assert client.post(URL, withdraw(cert)).status_code == 303
         assert "ja està verificada o rebutjada" in text(client)
@@ -100,7 +100,7 @@ def test_with_a_homologation_it_is_neither_withdrawn_nor_rejected(login_as, leve
         records.withdraw(cert, by=account)
     with pytest.raises(ValidationError, match="homologació oberta"):
         records.reject(cert, by=secretary, reason=REASON)
-    assert "Retira…" not in text(login_as(account, AREA_PERSONAL))
+    assert "Retira la titulació" not in text(login_as(account, AREA_PERSONAL))
     assert not AuditEntry.objects.filter(action__in=[records.WITHDRAWN, records.REJECTED]).exists()
 
 
@@ -111,13 +111,13 @@ def test_the_secretary_rejects_one_and_the_member_sees_why(login_as, levels, sec
     account = a_member("Laia")
     cert = declared(account, levels[0])
     client = admin_client(secretary)
-    assert "Rebutja…" in text(client, admin_url(account.person))
+    assert "Rebutja la titulació" in text(client, admin_url(account.person))
     assert client.post(admin_url(account.person), reject(cert)).status_code == 303
     cert.refresh_from_db()
     assert (cert.rejected_by, cert.rejection_reason) == (secretary, REASON)
     assert AuditEntry.objects.get(action=records.REJECTED).reason == REASON
     page = text(client, admin_url(account.person))
-    assert "Rebutjada" in page and REASON in page and "Rebutja…" not in page
+    assert "Rebutjada" in page and REASON in page and "Rebutja la titulació" not in page
     assert 'value="verifica"' not in page
     notice = Notice.objects.get(account=account)
     assert notice.url == URL and REASON not in notice.title + notice.text
@@ -236,7 +236,7 @@ def test_vc_74_off_nobody_declares_and_the_old_ones_are_still_verified(
     client = login_as(account, AREA_PERSONAL)
     page = text(client)
     assert "Declara una titulació" not in page and "porta el carnet a la secretaria" in page
-    assert "Pendent de verificar" in page and "Retira…" in page
+    assert "Pendent de verificar" in page and "Retira la titulació" in page
     refused = client.post(URL, declaration(levels, level=levels[1].pk, agency=levels[1].agency_id))
     assert "no es poden declarar" in html.unescape(refused.content.decode())
     assert DiverCertification.objects.count() == 1

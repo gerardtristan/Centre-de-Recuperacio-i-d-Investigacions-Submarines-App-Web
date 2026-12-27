@@ -47,7 +47,7 @@ def test_the_administrator_reviews_the_notes_and_prepares_the_export(
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}/{settings.ADMIN_URL_PATH}/socis/{member.pk}/")
     page.locator("summary", has_text="Més").click()
-    page.get_by_role("link", name="Exportació RGPD amb notes…").click()
+    page.get_by_role("link", name="Exportació RGPD amb notes").click()
     expect(
         page.get_by_role("heading", name="Exportació amb notes: Pere Prova Inventat")
     ).to_be_visible()

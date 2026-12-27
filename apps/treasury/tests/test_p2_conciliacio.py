@@ -1,7 +1,8 @@
 """P2 del carril B de l'auditoria de disseny (T-DX-220): a la conciliació, les fitxes dels
 comptadors filtren, la liquidació surt amb el nom del proveïdor i no amb el codi, i sense permís
-per confirmar una línia diu qui confirma; als moviments, el concepte sense codis i «Anul·la…» a
-la columna «Acció». Només dades inventades."""
+per confirmar una línia diu qui confirma; als moviments, el concepte sense codis
+i «Anul·la el moviment»
+a la columna «Acció». Només dades inventades."""
 
 import pytest
 from django.urls import reverse

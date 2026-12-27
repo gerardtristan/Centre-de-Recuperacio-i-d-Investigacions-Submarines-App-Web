@@ -96,7 +96,7 @@ def test_treasurer_excludes_a_line_to_review(page, live_server, transactional_db
     expect(page.get_by_text("MARTA INVENTADA")).to_have_count(0)
     review("a-revisar")
 
-    row.get_by_text("Exclou…").click()
+    row.locator("summary", has_text="Exclou la línia").click()
     row.get_by_label("Motiu de l'exclusió").fill("Transferència d'una altra entitat (prova)")
     review("a-revisar-motiu")
     row.get_by_role("button", name="Exclou la línia").click()
@@ -139,7 +139,7 @@ def test_treasurer_confirms_and_undoes_a_reconciliation(
     expect(row).to_contain_text("Conciliada")
     review("conciliacio-conciliada")
 
-    row.get_by_text("Desfés…").click()
+    row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Casada amb el càrrec equivocat (prova)")
     # T-DX-85: a 1280 px, el formulari obert no queda espremut i el botó va en una línia
     assert page.evaluate(WRAPPED_JS, ".conciliacio tbody td > details .boto") == []
@@ -207,7 +207,7 @@ def test_treasurer_matches_a_line_by_hand(page, live_server, transactional_db, r
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}{reverse('administration:treasury_reconciliation')}")
     page.set_viewport_size({"width": 390, "height": 800})  # la pàgina a part, no el panell
-    page.get_by_role("row", name="02/11/2026").get_by_role("link", name="Casa a mà…").click()
+    page.get_by_role("row", name="02/11/2026").get_by_role("link", name="Casa a mà").click()
     expect(page.get_by_role("heading", name="Casa la línia a mà")).to_be_visible()
     search = " ".join(transfer_reference(quota) for quota in quotes)
     page.get_by_label("Referències de transferència o números de soci").fill(search)
@@ -291,7 +291,7 @@ def test_treasurer_reconciles_a_provider_settlement(page, live_server, transacti
     review("liquidacions-espera-la-linia")
     page.get_by_role("link", name="Ves a Conciliació").click()
 
-    row.get_by_role("link", name="Revisa i confirma…").click()
+    row.get_by_role("link", name="Revisa i confirma").click()
     expect(page.get_by_role("heading", name="Confirma la liquidació")).to_be_visible()
     expect(page.get_by_role("row", name="REF-A")).to_contain_text("0,87 €")
     review("conciliacio-liquidacio-confirma")
@@ -299,7 +299,7 @@ def test_treasurer_reconciles_a_provider_settlement(page, live_server, transacti
     expect(page.get_by_role("status")).to_contain_text("Liquidació conciliada")
     expect(row).to_contain_text("Conciliada")
 
-    row.get_by_text("Desfés…").click()
+    row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Casada amb una altra liquidació (prova)")
     row.get_by_role("button", name="Desfés la conciliació").click()
     expect(page.get_by_role("status")).to_contain_text("la liquidació torna a «rebuda»")
@@ -328,11 +328,11 @@ def test_treasurer_chooses_between_two_settlements(page, live_server, transactio
     page.goto(f"{live_server.url}{reverse('administration:treasury_reconciliation')}")
     row = page.get_by_role("row", name="02/11/2026")
     expect(row).to_contain_text("A revisar")
-    # T-DX-85: a 1024 px, sense panell, cada acció en una línia («Casa amb moviments…» es partia)
+    # T-DX-85: a 1024 px, sense panell, cada acció en una línia («Casa amb moviments» es partia)
     page.set_viewport_size({"width": 1024, "height": 900})
     assert page.evaluate(WRAPPED_JS, ACTIONS) == []
     page.set_viewport_size({"width": 1280, "height": 900})
-    row.get_by_role("link", name="Revisa i tria…").click()
+    row.get_by_role("link", name="Revisa i tria").click()
     page.get_by_label("LIQ-002").check()
     # T-DX-79 (V15): amb el panell obert, l'estat, el motiu i cada acció en una línia
     open_panel = f".conciliacio tbody td .estat, .conciliacio-motiu, {ACTIONS}"
@@ -360,11 +360,11 @@ def test_administrator_maintains_cost_centres_and_accounts(page, live_server, re
     page.locator("#id_centre-name").fill("Excursions (inventat)")
     page.get_by_role("button", name="Crea el centre de cost").click()
     expect(page.get_by_role("status")).to_contain_text("Desat")
-    page.get_by_role("link", name="Canvia… General / Excursions (inventat)").click()
+    page.get_by_role("link", name="Canvia General / Excursions (inventat)").click()
     page.get_by_label("Nom").fill("Sortides (inventat)")
     review("estructura-canvia")
     page.get_by_role("button", name="Desa el nom").click()
-    page.get_by_role("link", name="Canvia… General / Sortides (inventat)").click()
+    page.get_by_role("link", name="Canvia General / Sortides (inventat)").click()
     page.get_by_role("button", name="Desactiva").click()
     page.locator("#id_compte-name").fill("Caixa de l'estand (inventat)")
     page.get_by_label("Tipus").select_option("cash")

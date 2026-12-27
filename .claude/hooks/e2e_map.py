@@ -1089,6 +1089,11 @@ MAP = {
         "templates/website/newsletter_link.html",
     ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
+    "test_peces_llistat.py": (
+        "apps/previews/screens/peces_llistat.py",
+        "templates/previews/peces_llistat.html",
+        "templates/core/_mode_consulta.html",
+    ),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
     "test_wireframes_butlleti_baixa.py": ("design/wireframes/butlleti-baixa.html",),
     "test_vigencia.py": (
@@ -1528,6 +1533,7 @@ MAP = {
 
 SECONDS = {
     SMOKE: 35,
+    "test_peces_llistat.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,
     "test_accessibilitat_tresoreria.py": 100,
