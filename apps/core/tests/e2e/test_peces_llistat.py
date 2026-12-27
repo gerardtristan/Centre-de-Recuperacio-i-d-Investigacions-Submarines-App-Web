@@ -38,6 +38,11 @@ def test_list_pieces(page, live_server, builder, member, settings, review):
         page.keyboard.press("Tab")
         expect(amount).to_have_value(shown)
         amount.focus()
+    # enganxat d'un extracte amb espais al davant: cap xifra no es pot perdre pel camí
+    amount.fill("")
+    page.keyboard.insert_text(" " * 11 + "1234,50")
+    page.keyboard.press("Tab")
+    expect(amount).to_have_value("1.234,50")
     expect(page.locator("#pl-erroni")).to_have_value("quaranta")
 
     page.set_viewport_size({"width": 390, "height": 844})

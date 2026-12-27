@@ -46,7 +46,7 @@ def parse_amount(text: str, *, signed: bool = False) -> int:
     només s'accepta amb `signed` (un llindar pot ser negatiu; un preu, no)."""
     compact = _EDGES.sub("", text)
     negative = signed and compact.startswith(("-", "−"))
-    match = _AMOUNT.match(compact[1:] if negative else compact)
+    match = _AMOUNT.match(compact[1:].lstrip() if negative else compact)
     if not match:
         raise ValueError(text)
     units = re.sub(r"[.\s]", "", match[1] or match[3])
@@ -60,7 +60,8 @@ class EuroInput(forms.TextInput):
     template_name = "core/_camp_import.html"
 
     def __init__(self, attrs=None):
-        base = {"inputmode": "decimal", "autocomplete": "off", "maxlength": 14, "data-import": True}
+        # Cap `maxlength`: tallaria el que s'enganxa i canviaria l'import; el límit és `max_cents`
+        base = {"inputmode": "decimal", "autocomplete": "off", "data-import": True}
         super().__init__({**base, **(attrs or {})})
 
     def get_context(self, name, value, attrs):

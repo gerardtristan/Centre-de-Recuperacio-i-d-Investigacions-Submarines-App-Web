@@ -137,7 +137,10 @@ def test_no_form_reads_money_with_a_plain_decimal_field():
     assert found == set()
 
 
-@pytest.mark.parametrize(("text", "cents"), [("-50", -5000), ("−0,50 €", -50), ("45", 4500)])
+@pytest.mark.parametrize(
+    ("text", "cents"),
+    [("-50", -5000), ("−0,50 €", -50), ("45", 4500), ("- 45", -4500), ("- 45 €", -4500)],
+)
 def test_a_threshold_can_be_negative(text, cents):
     # El llindar d'avís de marge (VC-31) admet imports negatius; els preus, no (més amunt).
     assert money.parse_amount(text, signed=True) == cents
