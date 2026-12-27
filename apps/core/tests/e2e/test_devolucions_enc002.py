@@ -1,8 +1,12 @@
 """ENC-002 al navegador, de cap a cap amb el proveïdor de proves: inscripció pagada → cancel·lada →
 proposta → el tresorer la fa des de «Devolucions» → càrrec i rebut anul·lats. I «Torna els
-diners» d'un pagament des del llistat de pagaments, en part. Pantalles a 1280, 390 i 320 px.
+diners» d'un pagament des del llistat de pagaments, en part. Totes dues demanen un codi TOTP nou
+(decisió 096). Pantalles a 1280, 390 i 320 px.
 Només dades inventades."""
 
+from datetime import datetime
+
+import pyotp
 import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
@@ -14,10 +18,15 @@ from apps.core.models import Charge
 from apps.payments.models import Receipt, RefundRequest
 from apps.payments.providers import fake
 
-from .conftest import login_admin, make_admin, menu_entry
+from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 REASON = "Activitat anul·lada pel club (motiu inventat)"
+
+
+def new_code():
+    # Un codi d'un interval posterior al de l'entrada: el mateix no es pot fer servir dues vegades.
+    return pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
 
 
 @pytest.fixture
@@ -49,6 +58,16 @@ def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enr
     expect(page.get_by_role("alert")).to_contain_text("Cal un motiu que expliqui la decisió.")
     review("devolucio-sense-motiu")
     page.get_by_label("Motiu de la devolució").fill("Devolució acordada (motiu inventat)")
+    page.get_by_label("El teu codi TOTP").fill("000")
+    page.get_by_role("button", name="Fes la devolució").click()
+    expect(page.get_by_role("alert")).to_contain_text("Codi incorrecte")
+    expect(page.get_by_label("El teu codi TOTP")).to_have_value("")
+    expect(page.get_by_label("Motiu de la devolució")).to_have_value(
+        "Devolució acordada (motiu inventat)"
+    )
+    review("devolucio-codi-incorrecte")
+    assert not RefundRequest.objects.exists()
+    page.get_by_label("El teu codi TOTP").fill(new_code())
     page.get_by_role("button", name="Fes la devolució").click()
 
     expect(page.get_by_role("status")).to_contain_text("Devolució feta")
@@ -83,6 +102,13 @@ def test_the_treasurer_gives_back_part_of_a_payment(page, live_server, paid_enro
     review("torna-els-diners-confirma")  # ENC-002b: encara no s'ha tornat res
     assert not RefundRequest.objects.exists()
 
+    page.get_by_role("button", name="Sí, torna els diners").click()  # sense codi
+    expect(page.get_by_role("alert")).to_contain_text("El teu codi TOTP")
+    expect(page.get_by_role("heading", name="Confirma la devolució")).to_be_visible()
+    review("torna-els-diners-sense-codi")
+    assert not RefundRequest.objects.exists()
+
+    page.get_by_label("El teu codi TOTP").fill(new_code())
     page.get_by_role("button", name="Sí, torna els diners").click()
     expect(page.get_by_role("status")).to_contain_text("Devolució feta: 10,00")
     expect(page.get_by_role("table", name="1 devolució d'aquest pagament")).to_contain_text("Feta")

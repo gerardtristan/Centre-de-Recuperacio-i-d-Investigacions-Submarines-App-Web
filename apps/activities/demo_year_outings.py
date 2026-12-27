@@ -169,14 +169,17 @@ def cancel(year, code, reason):
 
 
 def refund(year, code):
-    """El tresorer torna tot el que l'activitat té proposat de tornar."""
-    treasurer = year.get("admin", "tresorer-demo")
+    """El tresorer torna tot el que l'activitat té proposat de tornar; el seu, l'administrador
+    (P-1274)."""
+    treasurer, admin = year.get("admin", "tresorer-demo"), year.get("admin", "admin-demo")
     for proposal in RefundProposal.objects.filter(
         enrolment__activity=year.get("activity", code), status=RefundProposal.Status.PROPOSED
     ):
+        own = proposal.charge.person_id == treasurer.person_id
         cancellation.decide_refund(
-            proposal, approve=True, note=f"Devolució íntegra: {proposal.reason}", by=treasurer
-        )
+            proposal, approve=True, note=f"Devolució íntegra: {proposal.reason}",
+            by=admin if own else treasurer,
+        )  # fmt: skip
 
 
 def hold(year, code, absent):

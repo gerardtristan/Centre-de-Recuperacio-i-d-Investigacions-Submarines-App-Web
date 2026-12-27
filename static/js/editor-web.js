@@ -126,6 +126,10 @@
     if (dirty || pending || waiting) { event.preventDefault(); event.returnValue = ""; }
   });
 
+  // Obre els textos del bloc triat a la vista prèvia. Amb una acció en curs, no: el panell es
+  // tornarà a pintar i el que s'hi escrigués es perdria.
+  function write() { if (inline) inline.open(); }
+
   // A la vista prèvia, el bloc triat porta `data-triat`.
   function mark() {
     var current = document.querySelector("[data-editor-blocs] [aria-current]");
@@ -134,7 +138,7 @@
     preview.contentDocument.querySelectorAll("[data-bloc]").forEach(function (node) {
       node.toggleAttribute("data-triat", node.getAttribute("data-bloc") === index);
     });
-    if (inline) inline.open();
+    if (!busy) write();
   }
   function wire() { // a cada càrrega de la vista prèvia: la marca i les dreceres
     mark();
@@ -284,6 +288,7 @@
           drop();
           if (!own) { location.reload(); return; }
           dirty = true;
+          refused = false; // un error del servidor no és cap rebuig: el desat automàtic hi torna
           if (status) status.textContent = status.getAttribute("data-error");
           return;
         }
@@ -296,6 +301,7 @@
         if (waiting) return;
         busy = false;
         later = null;
+        write();
         if (go) go();
       });
   }

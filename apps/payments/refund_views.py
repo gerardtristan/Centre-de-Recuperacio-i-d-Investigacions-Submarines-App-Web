@@ -3,6 +3,9 @@
 «Torna els diners» d'un pagament, sense l'import omplert, ensenya primer un resum i només
 «Sí, torna els diners» crida `refunds.refund` (ENC-002b), amb la clau que el servidor posa al
 formulari i passa pels dos passos (tornar-lo a enviar no fa una segona devolució).
+Tot el que fa sortir diners demana un codi TOTP nou, comprovat abans de cridar cap servei (decisió
+096): «Sí, torna els diners» i «Fes la devolució». Cancel·lar una inscripció o una llicència només
+en crea la proposta i no el demana; descartar i anul·lar un càrrec, tampoc.
 «Devolucions» llista les propostes del 02 i del 06 i les devolucions pendents; «Fes la
 devolució» i «Descarta» van als serveis de cada mòdul, que tornen a comprovar permisos (AC18,
 LC7, B5) i regles. Les rutes demanen B5 amb edició; sense, «no trobat». El pagador només surt
@@ -15,20 +18,24 @@ from uuid import uuid4
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.accounts.security import AREA_ADMIN, WRONG_CODE, confirm_code
 from apps.activities import cancellation, reinforcement
 from apps.activities.models import Activity, RefundProposal
 from apps.core.charges import euros
 from apps.core.models import Charge, Payment, validate_cents
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, permission_required
+from apps.core.views.roles import CODE_USED, ConfirmForm
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
 
@@ -83,12 +90,41 @@ def waiting_count(account) -> int:
     return sum(waiting(kind).count() for kind in KINDS if kind != "reforc")
 
 
+def _done_message(obj) -> str:
+    return gettext("Devolució feta: %(amount)s.") % {"amount": euros(obj.amount_cents)}
+
+
 def _failed(error) -> str:
     if isinstance(error, ValidationError):
         return " ".join(error.messages)
     if isinstance(error, ProviderError):
         return gettext("El proveïdor no ha fet la devolució: queda pendent. Torna-ho a provar.")
     return str(error)
+
+
+@transaction.atomic
+def _already_done(**refund) -> bool:
+    """Aquesta devolució ja és feta. Si un altre enviament l'està fent, n'espera el final: el
+    `_complete` en té la fila bloquejada."""
+    found = RefundRequest.objects.select_for_update(of=("self",)).filter(**refund).first()
+    return found is not None and found.status == RefundRequest.Status.DONE
+
+
+def _confirmed(request, form, charge, **refund) -> bool:
+    """Decisió 096: el codi TOTP de qui torna els diners, abans de fer res. Un càrrec propi es
+    rebutja primer (P-1274) i no gasta el codi. Un doble clic, tampoc: si la devolució ja és feta,
+    el servei la retorna tal com és i no torna res més."""
+    try:
+        refunds.reject_own(charge, by=request.user)
+    except refunds.RefundRejected as error:
+        form.add_error(None, error)
+        return False
+    if _already_done(**refund):
+        return True
+    error = confirm_code(request, request.user, AREA_ADMIN, form.cleaned_data["code"])
+    if error is not None:
+        form.add_error("code" if error == WRONG_CODE else None, error)
+    return error is None
 
 
 class RefundForm(forms.Form):
@@ -101,9 +137,11 @@ class RefundForm(forms.Form):
         label=_("Motiu"), widget=forms.Textarea(attrs={"rows": 3}), help_text=REASON_HELP,
         error_messages={"required": _("Una devolució necessita el motiu.")},
     )  # fmt: skip
+    code = ConfirmForm.base_fields["code"]
     key = forms.UUIDField(widget=forms.HiddenInput)
 
 
+@sensitive_post_parameters("code")
 @never_cache
 @permission_required(refunds.REFUND, write=True)
 @require_http_methods(["GET", "POST"])
@@ -118,8 +156,24 @@ def refund_view(request, payment_id):
         r.amount_cents for r in done if r.status != RefundRequest.Status.DISCARDED
     )
     form = RefundForm(request.POST or None, initial={"key": uuid4()})
+    confirming = "confirma" in request.POST
+    form.fields["code"].required = confirming  # al primer pas encara no surt
     summary = None
-    if request.method == "POST" and form.is_valid() and "confirma" not in request.POST:
+    data = form.cleaned_data if confirming and form.is_valid() else None
+    if data and _confirmed(
+        request, form, payment.charge,
+        key=data["key"], payment=payment, amount_cents=data["amount"],
+    ):  # fmt: skip
+        try:
+            refund = refunds.refund(
+                payment, data["amount"], reason=data["reason"], key=data["key"], by=request.user
+            )
+        except (ValidationError, ProviderError) as error:
+            form.add_error(None, [_failed(error), CODE_USED])
+        else:
+            messages.success(request, _done_message(refund))
+            return redirect("administration:payments_refund", payment_id=payment.pk)
+    if form.is_bound and form.errors.keys() <= {"code"}:  # amb el codi dolent, el mateix resum
         data = form.cleaned_data
         if data["amount"] > left:  # el servei ho torna a comprovar en confirmar
             form.add_error(
@@ -131,20 +185,6 @@ def refund_view(request, payment_id):
                 "amount": euros(data["amount"]),
                 "total": refunded + data["amount"] == payment.amount_cents,
             }
-    elif request.method == "POST" and form.is_valid():
-        data = form.cleaned_data
-        try:
-            refund = refunds.refund(
-                payment, data["amount"], reason=data["reason"], key=data["key"], by=request.user
-            )
-        except (ValidationError, ProviderError) as error:
-            form.add_error(None, _failed(error))
-        else:
-            messages.success(
-                request,
-                gettext("Devolució feta: %(amount)s.") % {"amount": euros(refund.amount_cents)},
-            )
-            return redirect("administration:payments_refund", payment_id=payment.pk)
     context = {
         "payment": payment,
         "payer": payment.charge.person if has_perm(request.user, NAMES) else None,
@@ -221,7 +261,9 @@ class DecisionForm(forms.Form):
     reason = forms.CharField(
         label=_("Motiu"), required=False, widget=forms.Textarea(attrs={"rows": 3}),
         help_text=REASON_HELP,
+        error_messages={"required": _("Cal un motiu que expliqui la decisió.")},
     )  # fmt: skip
+    code = ConfirmForm.base_fields["code"]
 
 
 def _decide(kind, obj, *, refund: bool, reason: str, by):
@@ -237,6 +279,13 @@ def _decide(kind, obj, *, refund: bool, reason: str, by):
     return refunds.discard(obj, reason=reason, by=by)
 
 
+def _identity(kind, obj) -> dict:
+    """La devolució d'una proposta o d'una devolució pendent: la seva clau i el seu càrrec."""
+    key = obj.key if kind == "pendent" else obj.refund_key
+    return {"key": key, "payment__charge": KINDS[kind][3](obj)}
+
+
+@sensitive_post_parameters("code")
 @never_cache
 @permission_required(refunds.REFUND, write=True)
 @require_http_methods(["GET", "POST"])
@@ -245,26 +294,42 @@ def refund_decision_view(request, kind, pk):
     càrrec que ja no s'ha de pagar (P-1258) o d'un reforç sense pagar (P-1256)."""
     if kind not in KINDS:
         raise Http404
-    obj = get_object_or_404(waiting(kind), pk=pk)
+    action = request.POST.get("accio")
+    obj = waiting(kind).filter(pk=pk).first()
+    if obj is None:  # ja no espera cap decisió: només hi arriba el doble clic de «Fes la devolució»
+        obj = get_object_or_404(KINDS[kind][0], pk=pk)
+        own = KINDS[kind][3](obj).person_id == request.user.person_id
+        resent = action == "fes" and kind not in VOID_WHY and not own
+        if not resent or not _already_done(**_identity(kind, obj)):
+            raise Http404
+        messages.success(request, _done_message(obj))
+        return redirect("administration:payments_refunds")
     actions = ("anulla",) if kind in VOID_WHY else ("fes", "descarta")
     back = reverse("administration:payments_refunds")
     if kind == "reforc":  # RN-M02-15: s'hi ve des del marge, i s'hi torna
         activity = Activity.objects.get(enrolments__reinforcement_requests__charge=obj)
         back = reverse("administration:activity_margin", args=[activity.pk])
     form = DecisionForm(request.POST or None)
-    action = request.POST.get("accio")
     if action in REASON_LABELS:  # abans de validar: el resum d'errors diu el motiu enviat
         form.fields["reason"].label = REASON_LABELS[action]
-    if request.method == "POST" and action in actions and form.is_valid():
+    refunding = action == "fes" and action in actions
+    # El motiu es mira abans de gastar el codi; una devolució pendent ja té el seu.
+    form.fields["reason"].required = refunding and kind != "pendent"
+    form.fields["code"].required = refunding
+    ready = request.method == "POST" and action in actions and form.is_valid()
+    if ready and (
+        not refunding
+        or _confirmed(request, form, KINDS[kind][3](obj), **_identity(kind, obj))
+    ):  # fmt: skip
         try:
             _decide(
                 kind, obj, refund=action == "fes", reason=form.cleaned_data["reason"],
                 by=request.user,
             )  # fmt: skip
         except (ValidationError, ProviderError, licences.LicenceRequestError) as error:
-            form.add_error("reason", _failed(error))
+            form.add_error("reason", [_failed(error), CODE_USED] if refunding else _failed(error))
         else:
-            done = gettext("Devolució feta: %(amount)s.") % {"amount": euros(obj.amount_cents)}
+            done = _done_message(obj)
             if action == "descarta":
                 done = gettext("Descartada. No s'ha tornat cap diner.")
             elif action == "anulla":

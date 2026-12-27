@@ -111,6 +111,9 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
     can_publish = pages.can_publish(request.user, page)
     if details is None and (can_publish or page.status != Page.Status.PUBLISHED):
         details = DetailsForm(instance=page, prefix="pagina")
+    # Un formulari que torna amb errors (400) no es posa al dia: conserva la `base` i la pintada
+    # amb què s'ha enviat, i el desat següent encara veu si algú altre ha canviat el bloc.
+    sent = form.data if form is not None and form.is_bound else {}
     context = {
         "page": page,
         "details": details,
@@ -130,8 +133,8 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "form": form,
         "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
         "history": editor.can(request, page),
-        "base": editor.fingerprint(target) if target else "",
-        "screen": secrets.token_urlsafe(8),  # cada pintada del panell (vegeu `SAVED`)
+        "base": sent.get("base") or (editor.fingerprint(target) if target else ""),
+        "screen": sent.get("screen") or secrets.token_urlsafe(8),  # vegeu `SAVED`
         "others": editor.touch(page, request.user),
         "autosave_ms": 1000 * business_settings.get("website.autosave_seconds"),
         "theme": "fosc" if request.GET.get("tema") == "fosc" else "clar",

@@ -5,6 +5,7 @@ permès, els accents i la composició no es tallen, i sense la peça el formular
 Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 import json
+import re
 
 import pytest
 from django.urls import reverse
@@ -22,8 +23,11 @@ BODY = "Primer *paràgraf*,\nen dues línies.\n\nSegon text.\n\n* Un\n* Dos\n"
 
 @pytest.fixture(autouse=True)
 def _closed_before_the_cleanup(page, transactional_db):
-    """El desat automàtic envia peticions tot sol: la pàgina es tanca abans de la neteja."""
+    """El desat automàtic envia peticions tot sol: la pàgina es tanca abans de la neteja. I cada
+    clic en un altre bloc en fa dues, amb més marge que els 5 s per defecte."""
+    expect.set_options(timeout=20000)
     yield
+    expect.set_options(timeout=5000)
     page.close()
 
 
@@ -168,7 +172,14 @@ def test_the_form_and_the_page_never_overwrite_each_other(page, editing):
     expect(preview.locator("[data-bloc='0'] [role=textbox]")).to_have_attribute(
         "contenteditable", "false"
     )
+    # El desat ja ha tornat, però el panell nou no: encara no s'hi pot escriure (es perdria).
+    held = []
+    page.route(re.compile(r"bloc=0"), lambda route: held.append(route))
     preview.get_by_text("Un.").click()
+    expect(preview.get_by_text("Un, des del formulari.")).to_be_visible()
+    page.wait_for_timeout(300)
+    expect(preview.locator("[contenteditable=true]")).to_have_count(0)
+    held[0].continue_()
     text = preview.get_by_text("Un, des del formulari.")
     expect(text).to_be_visible()
     expect(preview.locator("[role=textbox]")).to_be_focused()
