@@ -20,7 +20,8 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     expect(rows.nth(1)).to_be_checked()
     # Respecte de la primera fila: posar-hi el focus desplaça la pàgina.
     page.wait_for_function(
-        """() => { const y = s => document.querySelector('.gest-llisca ' + s).getBoundingClientRect().y;
+        """() => { const box = s => document.querySelector('.gest-llisca ' + s);
+                   const y = s => box(s).getBoundingClientRect().y;
                    return y('.gest-llisca-marc') - y('label') > 40; }"""
     )
     review("comparacio")
