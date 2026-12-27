@@ -122,6 +122,13 @@ MAP = {
         "static/js/llistat.js",
         "static/js/menu-exporta.js",
     ),
+    # ENC-121 (c): la resta de llistats, amb el servei comú
+    "test_llistats_enc121.py": (
+        "apps/equipment/views_inventory.py",
+        "apps/equipment/views_reviews.py",
+        "templates/equipment/inventory.html",
+        "templates/equipment/reviews.html",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -1614,6 +1621,7 @@ SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
+    "test_llistats_enc121.py": 40,
     "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,

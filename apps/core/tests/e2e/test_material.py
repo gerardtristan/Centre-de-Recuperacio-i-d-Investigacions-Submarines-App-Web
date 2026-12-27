@@ -88,7 +88,7 @@ def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactio
     review("material-peca-baixa")
 
     page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
-    expect(page.get_by_role("table", name="1 peça")).to_contain_text("Donada de baixa")
+    expect(page.get_by_role("table", name="Peces del club")).to_contain_text("Donada de baixa")
     review("material-inventari")
 
 
@@ -130,7 +130,7 @@ def test_the_keeper_records_a_review(page, live_server, transactional_db, review
 
     page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
     expect(page.get_by_role("table", name="Peces amb la revisió a prop")).to_contain_text("Vençuda")
-    page.get_by_label("Peça").select_option(label="MAT-0001 · Regulador")
+    page.get_by_label("Peça", exact=True).select_option(label="MAT-0001 · Regulador")
     page.get_by_label("Qui la fa").fill("Taller inventat")
     review("material-revisions")
     page.get_by_role("button", name="Programa la revisió").click()
@@ -250,7 +250,8 @@ def test_the_keeper_filters_what_is_late(page, live_server, transactional_db, re
     page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
     due = page.get_by_role("table", name="Peces amb la revisió a prop o vençuda, per data")
     expect(due).to_contain_text(soon.code)
-    page.get_by_role("link", name="Només les vençudes").click()
+    page.get_by_label("Peces que vencen").select_option(label="Només les vençudes")
+    page.get_by_role("button", name="Filtra").click()
     expect(due).to_contain_text(late.code)
     expect(due).not_to_contain_text(soon.code)
     review("material-revisions-vencudes")
