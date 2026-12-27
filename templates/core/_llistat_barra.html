@@ -1,0 +1,16 @@
+{% load i18n icones static %}
+{# ENC-120 (sistema de disseny §6.37 a): la barra d'un llistat (`listing`). A sota hi van `<p class="llista-resum" id="llistat-resum" role="status">` i `<div id="llistat" hx-history="false">` amb la taula i les pàgines. #}
+{# El text buscat va per POST amb CSRF; els filtres, l'ordre i la pàgina els posa el servidor a l'adreça (`HX-Replace-Url`). #}
+<div class="barra-llistat" id="llistat-barra">
+  <form method="post" id="llistat-form" action="{{ request.path }}" hx-post="{{ request.path }}" hx-target="#llistat" hx-select="#llistat" hx-swap="outerHTML" hx-select-oob="#llistat-barra,#llistat-resum:innerHTML" hx-sync="this:replace" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="ordre" value="{{ listing.order }}">
+    {% for field in listing.form %}{% if field.name == "q" %}
+      <div class="camp camp-ample"><label for="{{ field.id_for_label }}">{{ field.label }}</label><span class="camp-cerca">{% icona "search" %}{{ field }}</span>{{ field.errors }}</div>
+    {% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+    <button class="boto boto-principal" type="submit" id="llistat-filtra">{% translate "Filtra" %}</button>
+  </form>
+  {% if listing.filtered %}<a class="treu-filtres" href="{{ request.path }}">{% translate "Treu els filtres" %}</a>{% endif %}
+</div>
+<div class="avis avis-error" id="llistat-error" role="alert" hidden><strong>{% translate "No hem pogut carregar la llista." %}</strong> <button class="boto boto-petit" type="submit" form="llistat-form">{% translate "Torna-ho a provar" %}</button></div>
+<script src="{% static 'js/llistat.js' %}" defer></script>

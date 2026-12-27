@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",  # la cerca sense accents dels llistats (`__unaccent`, ENC-120)
     # Plantilles dels ginys de Django, que `templates/django/forms/` pot substituir (CF3d).
     "django.forms",
     # Cua de tasques sobre PostgreSQL (decisió 012). Abans de les apps que hi registren tasques.

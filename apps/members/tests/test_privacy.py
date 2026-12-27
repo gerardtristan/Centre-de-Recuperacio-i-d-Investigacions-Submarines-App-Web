@@ -866,17 +866,18 @@ class TestAnonymisedPerson:
         erase(brunilda, staff)
         ref = Person.objects.get(pk=brunilda.person.pk).anonymous_ref
         for query in (
-            "",
-            f"?q={FIRST}",
-            f"?q={number}",
-            f"?q={DOCUMENT}",
-            f"?q={ref}",
-            "?estat=left",
+            {},
+            {"q": FIRST},
+            {"q": number},
+            {"q": DOCUMENT},
+            {"q": ref},
+            {"estat": "left"},
         ):
-            response = client.get(listing + query)
+            # El text buscat només val per POST (ENC-120).
+            response = (client.post if "q" in query else client.get)(listing, query)
             assert response.status_code == 200
             assert brunilda.member not in [member for member, _fee in response.context["rows"]]
-            if ref not in query:  # la cerca es torna a mostrar al camp
+            if ref not in query.values():  # la cerca es torna a mostrar al camp
                 assert ref not in response.content.decode(), query
         members = roster.filtered_members({}, can_search_document=True)
         assert brunilda.member.pk not in members.values_list("pk", flat=True)

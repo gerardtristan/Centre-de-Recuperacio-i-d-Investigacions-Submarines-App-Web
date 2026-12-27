@@ -55,7 +55,7 @@ def test_the_treasurer_cancels_a_manual_payment(page, live_server, transactional
     page.get_by_label("Motiu").fill(REASON)
     page.get_by_role("button", name="Sí, anul·la el pagament").click()
 
-    expect(page.get_by_role("status")).to_contain_text("Pagament anul·lat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Pagament anul·lat")
     expect(page.get_by_role("link", name=LINK)).to_have_count(0)
     review("pagaments-despres-anullacio")
     charge.refresh_from_db()

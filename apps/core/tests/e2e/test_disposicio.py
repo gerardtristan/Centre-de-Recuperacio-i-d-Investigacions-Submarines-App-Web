@@ -205,6 +205,12 @@ FILTER_COLUMNS_JS = (
 )
 
 
+# La barra comuna dels llistats (ENC-120): quantes files fan els seus camps i el botó.
+LIST_BAR_ROWS_JS = """() => new Set([...document.querySelectorAll(
+  '.barra-llistat .camp > :last-child, #llistat-filtra')]
+  .map(e => Math.round(e.getBoundingClientRect().bottom))).size"""
+
+
 def test_admin_lists_on_the_desktop(page, live_server):
     """T-DX-66 (PR 7b): els llistats de l'administració a 1280 px fan més de 1000 px, tenen els
     filtres en una fila amb els botons al costat i la capçalera de la taula fixa; la fila sencera
@@ -222,7 +228,8 @@ def test_admin_lists_on_the_desktop(page, live_server):
         page.goto(f"{live_server.url}{reverse(name)}")
         assert page.evaluate(WIDTH_JS) > 1000, name
         assert page.evaluate(OVERFLOW_JS) <= 0, name
-        assert page.evaluate(FILTER_COLUMNS_JS) == 2, name  # els camps i, al costat, els botons
+        if name != "administration:members_list":
+            assert page.evaluate(FILTER_COLUMNS_JS) == 2, name  # els camps i, al costat, els botons
         expect(page.locator(".capcalera-pagina h1")).to_be_visible()
 
     page.goto(f"{live_server.url}{reverse('administration:members_list')}")
@@ -238,7 +245,7 @@ def test_admin_lists_on_the_desktop(page, live_server):
     page.set_viewport_size({"width": 390, "height": 800})
     page.goto(f"{live_server.url}{reverse('administration:members_list')}")
     assert page.evaluate(STICKY_JS) != "sticky"  # taula apilada, amb la capçalera amagada
-    assert page.evaluate(FILTER_COLUMNS_JS) == 1
+    assert page.evaluate(LIST_BAR_ROWS_JS) == 6  # apilats: cinc camps i el botó
     expect(page.locator("tbody tr").first).to_have_css("display", "block")
     page.set_viewport_size({"width": 320, "height": 800})
     for name in ("administration:members_list", "administration:treasury_movements"):
@@ -391,7 +398,7 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     page.goto(f"{base}{reverse('administration:payments_list')}")
     assert_header(page)
     assert page.evaluate(WIDTH_JS) > 1000
-    assert page.evaluate(FILTER_COLUMNS_JS) == 2  # els camps i, al costat, els botons
+    assert page.evaluate(LIST_BAR_ROWS_JS) <= 2  # els camps i el botó, en una fila que es parteix
     shoot_screen(page, folder, "pagaments")
 
     page.get_by_role("link", name="Revisa").first.click()
