@@ -2377,13 +2377,6 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL},
     ),
     _perm(
-        "settings.edit.dashboard.min_group_size",
-        "AJ08-2",
-        _("Mida mínima d'un grup al dashboard"),
-        requires=("settings.section.dashboard",),
-        initial={R.ADMINISTRATOR: _ALL},
-    ),
-    _perm(
         "settings.edit.dashboard.low_occupancy_pct",
         "AJ08-3",
         _("Llindar d'ocupació baixa al dashboard"),
@@ -2401,13 +2394,6 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.dashboard.weekly_max_weeks",
         "AJ08-5",
         _("Màxim de setmanes de les inscripcions per setmana al dashboard"),
-        requires=("settings.section.dashboard",),
-        initial={R.ADMINISTRATOR: _ALL},
-    ),
-    _perm(
-        "settings.edit.dashboard.total_rounding_step",
-        "AJ08-6",
-        _("Pas d'arrodoniment dels totals amb grups amagats al dashboard"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

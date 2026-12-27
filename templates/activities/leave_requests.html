@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n fitxes %}
 {# ENC-076 (P-1136 C; RN-M02-67; AC31): les baixes d'activitats que els socis demanen fora de termini. Una targeta per a cada pendent, amb un sol motiu i les dues respostes; les tancades, en una taula amb l'estat, qui les ha tractades i el motiu. Els formularis surten segons el permís i mai sobre la pròpia; el servidor ho torna a comprovar. Del participant, només el nom i si ha pagat: cap import ni dada de contacte. Cap diner no torna sol. #}
 {% block title %}{% translate "Sol·licituds de baixa" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -12,9 +12,9 @@
   {% include "activities/_missatges.html" %}
   {% for row in pending %}{% with leave=row.leave activity=row.leave.enrolment.activity %}
     <section class="targeta altes-targeta" aria-labelledby="baixa-{{ leave.pk }}">
-      <h2 id="baixa-{{ leave.pk }}">{{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ leave.get_status_display }}</span></h2>
+      <h2 id="baixa-{{ leave.pk }}">{% persona leave.enrolment.person %} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ leave.get_status_display }}</span></h2>
       <dl class="dades-soci">
-        <div><dt>{% translate "Activitat" %}</dt><dd>{{ activity.title }} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></dd></div>
+        <div><dt>{% translate "Activitat" %}</dt><dd>{% activitat activity %} · <time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time></dd></div>
         <div><dt>{% translate "Demanada el" %}</dt><dd><time datetime="{{ leave.created_at|date:'c' }}">{{ leave.created_at|date:"d/m/Y H:i" }}</time></dd></div>
         <div><dt>{% translate "Pagament" %}</dt><dd>{% if row.paid %}{% translate "Pagada" %}{% else %}{% translate "Cap pagament fet" %}{% endif %}</dd></div>
         <div><dt>{% translate "Motiu del soci" %}</dt><dd>{{ leave.reason|linebreaksbr }}</dd></div>
@@ -59,8 +59,8 @@
       <tbody>
         {% for leave in page %}
           <tr>
-            <th scope="row" class="cel-nom">{{ leave.enrolment.person.first_name }} {{ leave.enrolment.person.last_name }}</th>
-            <td data-etiqueta="{% translate 'Activitat' %}">{{ leave.enrolment.activity.title }}</td>
+            <th scope="row" class="cel-nom">{% persona leave.enrolment.person %}</th>
+            <td data-etiqueta="{% translate 'Activitat' %}">{% activitat leave.enrolment.activity %}</td>
             <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ leave.created_at|date:'Y-m-d' }}">{{ leave.created_at|date:"d/m/Y" }}</time></td>
             <td data-etiqueta="{% translate 'Estat' %}">{% if leave.status == "accepted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ leave.get_status_display }}</span>{% elif leave.status == "refused" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ leave.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Ja no cal respondre-la" %}</span>{% endif %}</td>
             <td data-etiqueta="{% translate 'Tractada per' %}">{% if leave.decided_by %}{{ leave.decided_by.person }} · <time datetime="{{ leave.decided_at|date:'Y-m-d' }}">{{ leave.decided_at|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>

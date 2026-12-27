@@ -56,7 +56,7 @@
             <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
             <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
             {% if can_withdraw %}<td class="cel-accions" data-etiqueta="{% translate 'Accions' %}">
-              <div class="accions"><details class="altes-rebuig">
+              <div class="accions"><details class="altes-rebuig" data-dialeg="{% translate 'Vols retirar el document?' %}">
                 <summary class="boto boto-petit">{% translate "Retira el document" %}<span class="visualment-amagat"> {{ document.title }}</span></summary>
                 <form class="formulari" method="post" action="{% url 'administration:activity_environment_attachment_withdraw' activity.pk document.pk %}">
                   {% csrf_token %}
@@ -65,7 +65,10 @@
                     <textarea id="retira-{{ document.pk }}" name="reason" rows="3" maxlength="300" required aria-describedby="retira-ajuda-{{ document.pk }}"></textarea>
                     <p class="ajuda" id="retira-ajuda-{{ document.pk }}">{% translate "Ningú no el podrà tornar a obrir. El fitxer es conserva i el motiu queda al registre: no hi escriguis dades personals ni de salut." %}</p>
                   </div>
-                  <div class="accions"><button class="boto" type="submit">{% translate "Retira l'adjunt" %}<span class="visualment-amagat">: {{ document.title }}</span></button></div>
+                  <div class="accions">
+                    <button class="boto" type="button" data-tanca hidden>{% translate "Deixa'l" %}</button>
+                    <button class="boto boto-perill" type="submit">{% translate "Retira l'adjunt" %}<span class="visualment-amagat">: {{ document.title }}</span></button>
+                  </div>
                 </form>
               </details></div>
             </td>{% endif %}

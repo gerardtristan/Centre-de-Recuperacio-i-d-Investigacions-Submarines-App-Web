@@ -24,10 +24,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.activities import cancellation, reinforcement
-from apps.activities.forms import EuroField
 from apps.activities.models import Activity, RefundProposal
 from apps.core.charges import euros
 from apps.core.models import Charge, Payment, validate_cents
+from apps.core.money import EuroField
 from apps.core.permissions import has_perm, permission_required
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
@@ -94,7 +94,7 @@ def _failed(error) -> str:
 class RefundForm(forms.Form):
     amount = EuroField(
         label=_("Import que es torna"),
-        help_text=_("En euros. Com a màxim, el que queda per tornar."),
+        help_text=_("Com a màxim, el que queda per tornar."),
         validators=[validate_cents],
     )
     reason = forms.CharField(

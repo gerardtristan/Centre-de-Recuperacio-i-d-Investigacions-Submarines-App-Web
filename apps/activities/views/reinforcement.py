@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.core.charges import euros
+from apps.core import money
 from apps.core.models import Person
 
 from .. import permissions, reinforcement, sessions
@@ -143,7 +143,7 @@ def list_view(request, pk):
         "proposals": proposals,
         "can_decide": can_decide,
         "price": price,
-        "price_label": None if price is None else euros(price),
+        "price_label": None if price is None else money.price(price),
         "places": Place.objects.filter(active=True).order_by("name"),
         "teachers": sessions.instructor_people().order_by("first_name", "last_name"),
         "kinds": Session.Kind.choices,

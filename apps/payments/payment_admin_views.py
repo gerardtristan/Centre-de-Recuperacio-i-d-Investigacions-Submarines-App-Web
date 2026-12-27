@@ -67,7 +67,7 @@ def _row(attempt, names):
 def _charge_rows(entries, names):
     """P-406: les files dels càrrecs «a revisar» sense intent (entrada del registre i càrrec)."""
     entries = list(entries)
-    found = Charge.objects.select_related("person", "annual_fee").in_bulk(
+    found = Charge.objects.select_related("person__member", "annual_fee").in_bulk(
         [int(e.target_id) for e in entries]
     )
     rows = []
@@ -88,7 +88,7 @@ def transfers_without_receipt():
             payments__cancellation__isnull=True,
         )
         .exclude(attempts__status=S.PAID)
-        .select_related("person")
+        .select_related("person__member")
         .distinct()
         .order_by("-updated_at", "-pk")
     )
@@ -105,14 +105,16 @@ def payments_view(request):
     # ENC-002: el pagament vigent del càrrec, per a «Torna els diners».
     live = Payment.objects.filter(charge=OuterRef("charge"), cancellation__isnull=True)
     attempts = PaymentAttempt.objects.select_related(
-        "charge__person", "charge__annual_fee"
+        "charge__person__member", "charge__annual_fee"
     ).annotate(
         closure_outcome=Subquery(latest.values("outcome")[:1]),
         live_payment=Subquery(live.order_by("-pk").values("pk")[:1]),
     )
     review = [_row(a, names) for a in attempts.filter(status=S.TO_REVIEW).order_by("-updated_at")]
     can_close = has_perm(request.user, VIEW, write=True)
-    closures = ReviewClosure.objects.select_related("attempt__charge__person", "closed_by__person")
+    closures = ReviewClosure.objects.select_related(
+        "attempt__charge__person__member", "closed_by__person"
+    )
     closed = [
         {**_row(c.attempt, names), "closure": c}
         for c in closures.order_by("-closed_at", "-pk")[:CLOSED_SHOWN]

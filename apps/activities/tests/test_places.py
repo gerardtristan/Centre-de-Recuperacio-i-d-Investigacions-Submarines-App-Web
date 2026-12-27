@@ -153,7 +153,7 @@ def test_ca_m02_44_a_price_change_sends_one_notice(manager, treasurer, place):
     emails = OutgoingEmail.objects.filter(template=EMAIL_TEMPLATE).order_by("pk")
     assert [e.to_address for e in emails] == ["tresorer@example.org"] * 2  # un per canvi
     body = emails.last().body_text
-    assert "Lloc de prova" in body and "45,00 €" in body and "50,00 €" in body
+    assert "Lloc de prova" in body and "45,00\xa0€" in body and "50,00\xa0€" in body
     assert "Puja (nota inventada)." in body
     assert "Nota inventada." not in body  # les notes del lloc no surten mai
 

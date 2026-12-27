@@ -52,7 +52,7 @@ def test_ca_m06_06_disabled_it_is_not_found(client, db):
 def test_ca_m06_06_enabled_a_visitor_sees_the_price_comparison(client, options, priced):
     html = client.get(URL).content.decode()
     assert "Aficionat anual (inventat)" in html
-    assert "110,00 €" in html and "90,00 €" in html and "20,00 €" in html  # RN-M06-07
+    assert "110,00\xa0€" in html and "90,00\xa0€" in html and "20,00\xa0€" in html  # RN-M06-07
     assert "Un dia (inventat)" not in html and "Sense preu (inventat)" not in html
     assert reverse("members:join") in html
 

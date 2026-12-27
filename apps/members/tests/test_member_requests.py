@@ -220,7 +220,7 @@ def test_active_supporter_requests_the_change_without_any_charge(marta):
     member, account = marta
     client = personal_client(account)
     page = client.get(reverse(CHANGE)).content.decode()
-    assert "55,00 €" in page  # C2: el mateix càlcul que el càrrec (Q-049)
+    assert "55,00\xa0€" in page  # C2: el mateix càlcul que el càrrec (Q-049)
     assert "Pendent de determinar" not in page
     response = client.post(reverse(CHANGE))
     assert response.status_code == 302
@@ -564,7 +564,7 @@ def test_ca_m01_75_approving_a_type_change_creates_the_supplement_and_applies_on
     client = admin_client(make_admin("secretary"))
     page = client.get(reverse(DETAIL, args=[request.pk])).content.decode()
     assert 'value="approve"' in page
-    assert "55,00 €" in page  # C2
+    assert "55,00\xa0€" in page  # C2
     assert "es farà efectiu quan es confirmi el pagament del suplement" in page  # C7
     assert "Per aprovar el canvi, opcional." in page  # C7
     client.post(reverse(DETAIL, args=[request.pk]), {"action": "approve", "reason": "Acta 4"})
@@ -946,7 +946,7 @@ def test_c3_leave_detail_summarises_the_consequences(make_admin, marta):  # noqa
         "vencen després de la data efectiva s'anul·len" in html
     )
     assert "el carnet es revoca" in html and "correu de confirmació" in html
-    assert "01/01/2026" in html and "35,00 €" in html
+    assert "01/01/2026" in html and "35,00\xa0€" in html
     assert "targeta guardada" in html  # ENC-090: la baixa també l'esborra (P-1224 A)
 
 

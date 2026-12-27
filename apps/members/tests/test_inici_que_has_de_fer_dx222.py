@@ -84,7 +84,7 @@ def test_a_pending_supplement_says_what_to_pay_and_by_when_with_one_pay_now(memb
     assert "Al dia" not in summary(html)
     strip = todo(html)
     assert (
-        f"El canvi a ple dret és aprovat: paga el suplement de 55,00 € abans del "
+        f"El canvi a ple dret és aprovat: paga el suplement de 55,00\xa0€ abans del "
         f"{due:%d/%m/%Y}." in strip
     )
     assert in_main(html).count("Paga ara") == 1
@@ -97,7 +97,7 @@ def test_an_overdue_supplement_says_it_is_overdue(member_client):
     due = local_today() - timedelta(days=3)
     supplement(member, due)
     strip = todo(page(client))
-    assert f"El suplement de 55,00 € del canvi a ple dret va vèncer el {due:%d/%m/%Y}." in strip
+    assert f"El suplement de 55,00\xa0€ del canvi a ple dret va vèncer el {due:%d/%m/%Y}." in strip
 
 
 def test_a_pending_change_and_a_pending_leave_are_listed_without_pay_now(member_client):
