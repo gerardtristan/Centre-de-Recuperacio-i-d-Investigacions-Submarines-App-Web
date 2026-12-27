@@ -375,7 +375,7 @@ def test_payments_screens_on_the_desktop(page, live_server, transactional_db, se
     payer = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     attempt(payer, "Quota 2027 (prova)", S.TO_REVIEW)
     marta = make_member("Marta", number=427, document="00000005M")
-    jordi = make_member("Jordi", number=311, document="00000001R")  # per convidar: «Envia…»
+    jordi = make_member("Jordi", number=311, document="00000001R")  # per convidar: «Envia»
     Person.objects.filter(pk=jordi.person_id).update(contact_email="jordi@example.org")
     account = Account.objects.create_personal(marta.person, "marta.prova@example.org", PASSWORD)
     mandate = mandates.create_mandate(
@@ -493,7 +493,7 @@ def test_treasury_screens_on_the_desktop(page, live_server, transactional_db, se
 
     def reverse_movement():
         page.get_by_role("row", name="Factura de la llum (prova)").get_by_role(
-            "link", name="Anul·la…"
+            "link", name="Anul·la el moviment"
         ).click()
         page.get_by_label("Motiu").fill("Factura duplicada (prova)")
         page.get_by_role("button", name="Revisa l'anul·lació").click()
@@ -537,7 +537,7 @@ PANEL_COLUMNS_JS = """() => ['.conciliacio-taula', '[data-panell]'].map((s) => {
 def test_reconciliation_with_the_panel_of_the_chosen_line(
     page, live_server, transactional_db, page_checks
 ):
-    """A 1280 px, «Casa a mà…» s'obre al panell al costat de la taula (8/4) amb el focus al
+    """A 1280 px, «Casa a mà» s'obre al panell al costat de la taula (8/4) amb el focus al
     títol; la cerca, la revisió i la confirmació hi funcionen; J i K passen de línia; Esc i «Tanca»
     el tanquen i el focus torna a l'enllaç. Si ja no hi té accés, el panell ho diu. A 390 px,
     l'enllaç porta a la pàgina, com abans. Captures a 1280, 1024, 390 i 320 px, clar i fosc."""
@@ -578,7 +578,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     shoot_screen(page, folder, "conciliacio")
 
     rows = {day: page.get_by_role("row", name=f"0{day}/11/2026") for day in (2, 3, 4)}
-    link = rows[3].get_by_role("link", name="Casa a mà…")
+    link = rows[3].get_by_role("link", name="Casa a mà")
     link.click()
     expect(panel.get_by_role("heading", name="Casa la línia a mà")).to_be_focused()
     expect(panel).to_contain_text("TRANSF SENSE REFERENCIA INVENTADA")
@@ -610,8 +610,8 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     page.keyboard.press("k")
     expect(rows[4]).to_have_attribute("aria-current", "true")
     expect(rows[3]).not_to_have_attribute("aria-current", "true")
-    expect(rows[4].get_by_role("link", name="Casa a mà…")).to_be_focused()
-    rows[4].get_by_role("link", name="Casa a mà…").click()
+    expect(rows[4].get_by_role("link", name="Casa a mà")).to_be_focused()
+    rows[4].get_by_role("link", name="Casa a mà").click()
     expect(panel).to_contain_text("TRANSF ALTRA ENTITAT INVENTADA")
     page.keyboard.press("j")  # amb el panell obert, J hi porta la línia següent
     expect(panel).to_contain_text("TRANSF SENSE REFERENCIA INVENTADA")
@@ -641,11 +641,11 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     page.wait_for_load_state()  # sense els guions, l'enllaç obre la pàgina a part (ENC-060)
 
     # Accés denegat: el panell ho diu i ofereix la pàgina; no hi encasta cap error.
-    href = rows[4].get_by_role("link", name="Casa a mà…").get_attribute("href")
+    href = rows[4].get_by_role("link", name="Casa a mà").get_attribute("href")
     page_checks.expect(404, href)  # sense T4, «no trobat» (059)
     page_checks.expect(401, href)  # amb la sessió caducada, a sota
     AccountRole.objects.filter(admin_account=treasurer).delete()
-    rows[4].get_by_role("link", name="Casa a mà…").click()
+    rows[4].get_by_role("link", name="Casa a mà").click()
     expect(panel.get_by_role("heading", name="No s'ha pogut obrir la línia")).to_be_focused()
     expect(panel.get_by_role("alert")).to_be_visible()
     shoot_screen(page, folder, "conciliacio-panell-error")
@@ -653,7 +653,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
 
     page.reload()
     page.set_viewport_size({"width": 390, "height": 800})
-    rows[4].get_by_role("link", name="Casa a mà…").click()  # al mòbil, la pàgina a part
+    rows[4].get_by_role("link", name="Casa a mà").click()  # al mòbil, la pàgina a part
     expect(page.get_by_role("heading", level=1, name="Casa la línia a mà")).to_be_visible()
     expect(page).to_have_url(re.compile(r"/conciliacio/\d+/casa/$"))
     page.set_viewport_size({"width": 1280, "height": 900})
@@ -662,5 +662,5 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     # Sessió caducada: HTMX porta tota la pàgina a l'entrada; res s'encasta al panell.
     page.goto(f"{base}{reverse('administration:treasury_reconciliation')}")
     page.context.clear_cookies()
-    rows[4].get_by_role("link", name="Casa a mà…").click()
+    rows[4].get_by_role("link", name="Casa a mà").click()
     expect(page).to_have_url(re.compile(r"/entrar/"))

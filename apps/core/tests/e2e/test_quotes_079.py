@@ -30,7 +30,7 @@ def test_fee_review_and_manual_unpaid_mark(page, live_server, builder, member, r
     review("llistat-amb-quota")
 
     page.goto(f"{live_server.url}/{ADMIN}/quotes/")
-    page.get_by_text("Marca impagat…").click()
+    page.locator("summary", has_text="Marca impagat").click()
     review("marca-impagat-oberta")
     # Només amb el teclat: motiu i enviar. La data ja és la d'avui i no admet futures.
     page.get_by_label("Motiu").focus()
@@ -57,7 +57,7 @@ def test_payment_of_a_left_member_is_reviewed(page, live_server, builder, member
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}/{ADMIN}/quotes/")
     expect(page.get_by_role("heading", name="Pagaments per revisar")).to_be_visible()
-    page.get_by_text("Marca com a revisat…").click()
+    page.locator("summary", has_text="Marca com a revisat").click()
     review("pagaments-per-revisar")
     page.get_by_label("Nota").focus()
     page.keyboard.type("Es retorna per transferència (prova inventada)")
@@ -112,7 +112,7 @@ def test_the_treasurer_filters_the_candidates_and_marks_one(page, live_server, s
     expect(page.locator(".estat-error", has_text="Candidat a impagat")).to_be_visible()
     review("quotes-candidats")
     assert Member.objects.get(pk=member.pk).status == Member.Status.ACTIVE
-    page.get_by_text("Marca impagat…").click()
+    page.locator("summary", has_text="Marca impagat").click()
     page.get_by_label("Motiu").fill("Rebut retornat (prova inventada)")
     page.get_by_role("button", name="Marca com a impagat").click()
     expect(page.get_by_text("queda marcat com a impagat")).to_be_visible()

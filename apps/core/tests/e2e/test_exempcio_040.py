@@ -73,7 +73,7 @@ def test_treasurer_exempts_the_fee_of_a_pending_member(
     accessibility = {}
     audit(page, "fitxa-quotes-tresorer", accessibility)
 
-    page.get_by_role("link", name="Eximeix…").focus()
+    page.get_by_role("link", name="Eximeix de la quota").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Eximeix la quota")).to_be_visible()
     review("eximeix-quota")
@@ -92,7 +92,7 @@ def test_treasurer_exempts_the_fee_of_a_pending_member(
 
     confirm(page, "Eximeix la quota")
     expect(page.get_by_text("Quota eximida. El soci és actiu")).to_be_visible()
-    expect(page.get_by_role("link", name="Eximeix…")).to_have_count(0)
+    expect(page.get_by_role("link", name="Eximeix de la quota")).to_have_count(0)
     review("fitxa-quota-eximida")
     member.refresh_from_db()
     assert member.status == Member.Status.ACTIVE
@@ -105,7 +105,7 @@ def test_treasurer_cancels_a_fee(page, live_server, pending_member, review):
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
     page.goto(f"{live_server.url}/{ADMIN}/socis/{member.pk}/")
-    page.get_by_role("link", name="Anul·la…").focus()
+    page.get_by_role("link", name="Anul·la la quota").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", name="Anul·la la quota")).to_be_visible()
     review("anulla-quota")

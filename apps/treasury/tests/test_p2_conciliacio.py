@@ -1,7 +1,8 @@
 """P2 del carril B de l'auditoria de disseny (T-DX-220): a la conciliació, les fitxes dels
 comptadors filtren, la liquidació surt amb el nom del proveïdor i no amb el codi, i sense permís
-per confirmar una línia diu qui confirma; als moviments, el concepte sense codis i «Anul·la…» a
-la columna «Acció». Només dades inventades."""
+per confirmar una línia diu qui confirma; als moviments, el concepte sense codis
+i «Anul·la el moviment»
+a la columna «Acció». Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -64,7 +65,7 @@ class TestPermissionLine:
     def test_only_without_the_confirm_permission(self, make_admin, treasurer, two_states):
         html = main_of(client_for(treasurer).get(PAGE).content.decode())
         assert PERMISSION_LINE not in html
-        admin = make_admin(Role.Code.ADMINISTRATOR)  # T1 sí, T4 no (P-112)
+        admin = make_admin(Role.Code.ADMINISTRATOR, without=["treasury.reconcile"])  # T1 sí, T4 no
         html = main_of(client_for(admin).get(PAGE).content.decode())
         assert PERMISSION_LINE in html and ">Confirma</button>" not in html
 

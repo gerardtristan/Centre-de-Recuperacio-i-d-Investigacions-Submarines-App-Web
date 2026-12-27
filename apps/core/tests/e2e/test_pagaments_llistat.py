@@ -153,7 +153,9 @@ def test_without_m14_the_treasurer_marks_it_paid(page, live_server, transactiona
     diu que ho fa el tresorer. El servidor el rebutja igualment (`test_revisar_pagament.py`)."""
     person = Person.objects.create(first_name="Pere", last_name="Prova Inventat", origin="web")
     attempt(person, "Quota 2027 (prova)", S.TO_REVIEW)
-    admin = make_admin("administracio.prova", "administrator")
+    admin = make_admin(
+        "administracio.prova", "administrator", without=["core.charges.record_manual"]
+    )
 
     login_admin(page, live_server.url, admin.login)
     page.goto(f"{live_server.url}{reverse('administration:payments_list')}")

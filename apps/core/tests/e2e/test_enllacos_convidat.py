@@ -86,7 +86,7 @@ def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, r
     page.context.clear_cookies()
     page.context.add_cookies(admin_cookies)
     page.goto(f"{live_server.url}/{ADMIN}/enllacos-convidat/")
-    page.get_by_text("Revoca…").click()
+    page.locator("summary", has_text="Revoca l'enllaç").click()
     review("administracio-revoca-oberta")
     page.get_by_role("button", name="Revoca l'enllaç").click()
     expect(page.get_by_text("Enllaç revocat")).to_be_visible()

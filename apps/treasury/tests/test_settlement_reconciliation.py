@@ -182,7 +182,7 @@ class TestConfirmLine:
         html = main_of(client.get(page).content.decode())
         assert "Espera la línia del banc" in html and "compte de trànsit" in html
         assert reverse("administration:treasury_reconciliation") in html
-        assert "<form" not in html and "Confirma…" not in html
+        assert "<form" not in html and "Revisa i confirma" not in html
         assert client.post(f"{page}{settlement.pk}/confirma/").status_code == 404
         assert not Movement.objects.filter(kind__in=[K.FEE, K.TRANSFER]).exists()
         # Una línia tardana, fora de la finestra, no es proposa però es casa a mà (P-395).
@@ -196,7 +196,7 @@ class TestConfirmLine:
     def test_only_with_t4(self, two, treasurer, make_admin):
         settlement = received()
         line = bank_line(treasurer)
-        for role in ("administrator", "secretary"):
+        for role in ("board", "secretary"):  # l'administrador té T4 (RN-RP-23)
             with pytest.raises(Http404):
                 settlements.confirm_line(line, settlement.pk, by=make_admin(role))
         assert proposal(line)[0] == State.PROPOSED
@@ -222,7 +222,7 @@ class TestChoose:
         line = bank_line(treasurer)
         client = client_for(treasurer)
         page = reverse("administration:treasury_reconciliation")
-        assert "Revisa i tria…" in main_of(client.get(page).content.decode())
+        assert "Revisa i tria" in main_of(client.get(page).content.decode())
         url = reverse("administration:treasury_confirm_settlement_line", args=[line.pk])
         html = main_of(client.get(url).content.decode())
         assert 'type="radio"' in html and "LIQ-001" in html and "LIQ-002" in html
@@ -302,7 +302,7 @@ class TestScreens:
         client = client_for(treasurer)
         page = reverse("administration:treasury_reconciliation")
         html = main_of(client.get(page).content.decode())
-        assert "LIQ-001" in html and "Revisa i confirma…" in html
+        assert "LIQ-001" in html and "Revisa i confirma" in html
         html = main_of(client.get(self.url(line)).content.decode())
         # P-M04-F, pas 3: brut, comissions amb el repartiment i net; dels cobraments, cap nom.
         assert "125,00" in html and "0,87" in html and "0,33" in html and "123,80" in html
@@ -320,7 +320,7 @@ class TestScreens:
     def test_without_t4_not_found_and_csrf(self, two, treasurer, make_admin):
         settlement = received()
         line = bank_line(treasurer)
-        for role in (Role.Code.ADMINISTRATOR, Role.Code.SECRETARY):
+        for role in (Role.Code.BOARD, Role.Code.SECRETARY):  # l'administrador té T4 (RN-RP-23)
             client = client_for(make_admin(role))
             assert client.get(self.url(line)).status_code == 404
             assert client.post(self.url(line), {"liquidacio": settlement.pk}).status_code == 404

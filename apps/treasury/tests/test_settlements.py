@@ -238,7 +238,7 @@ class TestConfirm:
 
     def test_only_with_t4(self, two, make_admin):  # noqa: F811
         settlement = record_it()
-        for role in ("administrator", "secretary"):
+        for role in ("board", "secretary"):  # l'administrador té T4 (RN-RP-23)
             with pytest.raises(Http404):
                 settlements.confirm(settlement, by=make_admin(role), statement_line=None)
         assert ProviderSettlement.objects.get().status == Status.RECEIVED

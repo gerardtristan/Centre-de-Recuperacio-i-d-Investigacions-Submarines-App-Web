@@ -1,5 +1,6 @@
-"""T-DX-98 (revisió de DISSENY de la #530): a «Llicències per confirmar», «Confirma…» va a la cel·la
-d'accions (`cel-accions`), amb la capçalera amagada i sense l'etiqueta «Acció» a la taula apilada
+"""T-DX-98 (revisió de DISSENY de la #530): a «Llicències per confirmar», «Confirma la llicència»
+va a la cel·la d'accions (`cel-accions`), amb la capçalera amagada i sense l'etiqueta «Acció»
+a la taula apilada
 del mòbil (T-DX-88). Només dades inventades."""
 
 from django.urls import reverse

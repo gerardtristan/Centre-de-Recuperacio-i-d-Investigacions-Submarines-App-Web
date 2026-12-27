@@ -66,7 +66,8 @@ def test_a_valid_change_is_recorded_with_the_previous_value(make_admin, key):  #
 @pytest.mark.parametrize("key", VALUES)
 def test_the_other_role_that_sees_the_section_gets_not_found(make_admin, key):  # noqa: F811
     role, valid, _wrong = VALUES[key]
-    other = make_admin(R.SECRETARY if role == R.ADMINISTRATOR else R.ADMINISTRATOR)
+    # El tresorer hi té «Cons.» (P-530); l'administrador els edita tots (RN-RP-23).
+    other = make_admin(R.SECRETARY if role == R.ADMINISTRATOR else R.TREASURER)
     with pytest.raises(Http404):
         business_settings.change(key, valid, other, "Prova")
     assert AuditEntry.objects.filter(action=business_settings.ACTION_DENIED, field=key).exists()
@@ -96,10 +97,12 @@ def test_p_530_the_treasurer_sees_the_section_but_not_the_reminder_days(make_adm
 
 def test_each_role_can_edit_only_its_values_on_the_screen(make_admin):  # noqa: F811
     url = reverse("administration:settings_section", args=["licences"])
+    secretary = {"licences.reminder_days", "licences.to_renew_days",
+                 "licences.next_year_opens_on", "licences.first_licence_type"}  # fmt: skip
     for role, mine in (
-        (R.SECRETARY, {"licences.reminder_days", "licences.to_renew_days",
-                       "licences.next_year_opens_on", "licences.first_licence_type"}),
-        (R.ADMINISTRATOR, {"licences.non_members_enabled", "licences.day_enabled"}),
+        (R.SECRETARY, secretary),
+        # L'administrador, tots (RN-RP-23).
+        (R.ADMINISTRATOR, secretary | {"licences.non_members_enabled", "licences.day_enabled"}),
         (R.TREASURER, {"licences.first_licence_type"}),  # P-530
     ):  # fmt: skip
         rows = admin_client(make_admin(role)).get(url).context["rows"]

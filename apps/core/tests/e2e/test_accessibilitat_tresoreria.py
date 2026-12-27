@@ -95,7 +95,7 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     screen(page, "tresoreria-moviments", results)
 
     page.get_by_role("row", name="Factura de la llum (prova)").get_by_role(
-        "link", name="Anul·la…"
+        "link", name="Anul·la el moviment"
     ).click()
     screen(page, "tresoreria-anulla", results)
     page.get_by_label("Motiu").fill("Factura duplicada (prova)")
@@ -140,10 +140,10 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     row = page.get_by_role("row", name="03/11/2026")
     match, movements = (
         row.get_by_role("link", name=name).get_attribute("href")
-        for name in ("Casa a mà…", "Casa amb moviments…")
+        for name in ("Casa a mà", "Casa amb moviments")
     )
-    # T-DX-72: a 1280 px, «Casa a mà…» s'obre al panell, al costat de la taula
-    row.get_by_role("link", name="Casa a mà…").click()
+    # T-DX-72: a 1280 px, «Casa a mà» s'obre al panell, al costat de la taula
+    row.get_by_role("link", name="Casa a mà").click()
     panel = page.locator("[data-panell]")
     panel.get_by_label("Referències de transferència o números de soci").fill(
         transfer_reference(quotes[1])
@@ -166,7 +166,7 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     page.goto(admin_url(base, "treasury_review"))
     expect(page.get_by_role("row", name="03/11/2026")).to_contain_text("95,00 €")
     screen(page, "tresoreria-a-revisar", results)
-    page.get_by_text("Exclou…").first.click()
+    page.locator("summary", has_text="Exclou la línia").first.click()
     audit(page, "tresoreria-a-revisar-exclou-1280", results)
 
     page.goto(admin_url(base, "bank_statement"))

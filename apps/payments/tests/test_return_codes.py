@@ -79,9 +79,9 @@ def test_l_edita_el_tresorer_i_ningu_mes(treasurer, make_admin):  # noqa: F811
     page = client.post(url, {"value": "AM04, MS02", "note": ""})
     assert page.status_code == 302 and returns.codes(RETRY) == {"AM04", "MS02"}
 
-    administrator = make_admin(Role.Code.ADMINISTRATOR)  # veu l'apartat, no l'edita
+    board = make_admin(Role.Code.BOARD)  # l'administrador també l'edita (RN-RP-23)
     with pytest.raises(Http404):
-        business_settings.change(BLOCK, "AC04", administrator)
+        business_settings.change(BLOCK, "AC04", board)
     secretary = admin_client(make_admin(Role.Code.SECRETARY))
     assert secretary.get(url).status_code == 404
     assert secretary.post(url, {"value": "AM04"}).status_code == 404

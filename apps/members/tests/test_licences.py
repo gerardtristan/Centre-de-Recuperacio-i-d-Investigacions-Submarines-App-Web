@@ -6,6 +6,12 @@ registre ha de ser del soci de l'URL; conflicte d'interès), validació de dates
 (`expires_on ≥ issued_on`) i registre d'activitat amb el valor anterior. Fora d'aquestes proves,
 perquè no són d'aquesta tasca: els serveis de lectura (T-M01-30) i el text de la caducitat
 desconeguda (T-M01-34, `test_licence_unknown_expiry.py`). Només dades inventades.
+
+ENC-133 (decisió 134; 052): un registre ja no s'afegeix des de la fitxa amb el tipus escrit a mà.
+«Afegeix una llicència» obre el formulari del 06 (LC3 i P4), i l'adreça antiga hi porta; el
+formulari nou té les proves a `apps/licences/tests/test_declare_from_file_enc133.py`. Les proves
+d'afegir d'aquí passen pel servei `add_record` (les dades inventades de la demo encara el fan
+servir) o per la correcció, que es queda per als registres antics.
 """
 
 import datetime
@@ -28,7 +34,8 @@ from apps.members.services import InactiveAccount, OwnMemberChange
 from apps.members.tests.test_member_edit import a_member, give
 from apps.members.tests.test_roster import admin_client, remove_permission
 
-ADD = "administration:licence_add"
+ADD = "administration:licence_add"  # l'adreça antiga: porta al formulari del 06 (ENC-133)
+NEW = "administration:licences_declare"
 EDIT = "administration:licence_edit"
 DETAIL = "administration:member_detail"
 MANAGERS = ["secretary", "administrator"]
@@ -46,6 +53,10 @@ def a_record(member, *, expires_on=EXPIRES, source=LicenceRecord.Source.MANUAL):
         expires_on=expires_on,
         source=source,
     )
+
+
+def new_form(member):
+    return f"{reverse(NEW)}?soci={member.pk}"
 
 
 def body(**changes):
@@ -77,7 +88,7 @@ class TestRoles:
         page = admin_client(make_admin(role)).get(reverse(DETAIL, args=[member.pk])).content
         page = page.decode()
         assert "Anual FECDAS" in page and "31/12/2026" in page
-        assert reverse(ADD, args=[member.pk]) in page
+        assert f'href="{new_form(member)}"' in page and reverse(ADD, args=[member.pk]) not in page
         assert reverse(EDIT, args=[member.pk, record.pk]) in page
 
     @pytest.mark.parametrize("role", MANAGERS)
@@ -85,10 +96,30 @@ class TestRoles:
         member = a_member()
         record = a_record(member)
         client = admin_client(make_admin(role))
-        for url in (reverse(ADD, args=[member.pk]), reverse(EDIT, args=[member.pk, record.pk])):
+        for url in (new_form(member), reverse(EDIT, args=[member.pk, record.pk])):
             response = client.get(url)
             assert response.status_code == 200
             assert 'method="post"' in response.content.decode()
+
+    @pytest.mark.parametrize("role", [*MANAGERS, *READERS_WITH_DETAIL])
+    def test_the_old_address_takes_to_the_new_form(self, make_admin, role):  # noqa: F811
+        """ENC-133, criteris 3 i 4: l'enllaç antic porta al formulari del 06 amb la persona de la
+        fitxa, i enviar-hi el formulari antic ni crea ni canvia cap registre."""
+        member = a_member()
+        record = a_record(member)
+        before = LicenceRecord.objects.filter(pk=record.pk).values().get()
+        client = admin_client(make_admin(role))
+        for response in (
+            client.get(reverse(ADD, args=[member.pk])),
+            client.post(reverse(ADD, args=[member.pk]), body(licence_type="Escrit a mà")),
+        ):
+            assert response.status_code == 302 and response["Location"] == new_form(member)
+        page = main_of(client.get(reverse(ADD, args=[member.pk]), follow=True).content.decode())
+        assert "Registra la llicència que algú ja té" in page and str(member.person) in page
+        assert 'name="licence_type"' not in page  # el tipus ja no s'escriu
+        assert LicenceRecord.objects.filter(pk=record.pk).values().get() == before
+        assert LicenceRecord.objects.count() == 1
+        assert not AuditEntry.objects.filter(action=licences.ADDED).exists()
 
     @pytest.mark.parametrize("role", READERS_WITH_DETAIL)
     def test_treasurer_only_consults(self, make_admin, role):  # noqa: F811
@@ -97,11 +128,10 @@ class TestRoles:
         client = admin_client(make_admin(role))
         page = client.get(reverse(DETAIL, args=[member.pk])).content.decode()
         assert "Anual FECDAS" in page
-        assert reverse(ADD, args=[member.pk]) not in page
+        assert f'href="{new_form(member)}"' in page  # ENC-133: afegir és LC3, i el tresorer el té
         assert reverse(EDIT, args=[member.pk, record.pk]) not in page
-        assert client.get(reverse(ADD, args=[member.pk])).status_code == 404
-        assert client.post(reverse(ADD, args=[member.pk]), body()).status_code == 404
         edit = reverse(EDIT, args=[member.pk, record.pk])
+        assert client.get(edit).status_code == 404
         assert client.post(edit, body(licence_type="Canviada")).status_code == 404
         assert LicenceRecord.objects.get().licence_type == "Anual FECDAS"
 
@@ -130,14 +160,15 @@ class TestRoles:
         remove_permission("secretary", licences.MANAGE)
         page = admin_client(secretary).get(reverse(DETAIL, args=[member.pk])).content.decode()
         assert "Anual FECDAS" not in page and 'id="llicencia-titol"' not in page
-        assert admin_client(secretary).get(reverse(ADD, args=[member.pk])).status_code == 404
+        assert new_form(member) not in page  # sense la secció, tampoc l'enllaç
 
     def test_read_scope_cannot_write_even_by_service(self, secretary):
         """Si la matriu deixés la secretaria en «Cons.» (fila P19 quan el 06 entri, 052)."""
         give("secretary", licences.MANAGE, SCOPE_READ)
         member = a_member()
         assert licences.can_view(secretary) and not licences.can_manage(secretary)
-        assert admin_client(secretary).get(reverse(ADD, args=[member.pk])).status_code == 404
+        edit = reverse(EDIT, args=[member.pk, a_record(member).pk])
+        assert admin_client(secretary).get(edit).status_code == 404
         with pytest.raises(Http404):
             licences.add_record(
                 member, by=secretary, licence_type="X", issued_on=ISSUED, expires_on=EXPIRES
@@ -146,7 +177,7 @@ class TestRoles:
     def test_p19_without_p4_is_not_found(self, secretary):
         member = a_member()
         remove_permission("secretary", "members.list")
-        assert not licences.can_manage(secretary)
+        assert not licences.can_manage(secretary) and not licences.can_add(secretary)
         assert admin_client(secretary).get(reverse(ADD, args=[member.pk])).status_code == 404
 
     def test_personal_account_cannot_manage(self, db):
@@ -162,7 +193,9 @@ class TestRoles:
             )
 
     def test_unknown_member_is_not_found(self, secretary):
-        assert admin_client(secretary).get(reverse(ADD, args=[999_999])).status_code == 404
+        """L'adreça antiga no mira el soci: «no trobat» ho diu el formulari on porta."""
+        response = admin_client(secretary).get(reverse(ADD, args=[999_999]), follow=True)
+        assert response.status_code == 404
 
     def test_record_of_another_member_is_not_found(self, secretary):
         """Per objecte: el registre ha de ser del soci de l'URL."""
@@ -175,16 +208,19 @@ class TestRoles:
         assert LicenceRecord.objects.get().licence_type == "Anual FECDAS"
 
 
-# --- Afegir (origen manual, registre d'activitat) -------------------------------------------
+# --- Afegir (origen manual, registre d'activitat): només el servei (ENC-133) ----------------
+
+
+def add(member, by, **changes):
+    values = {"licence_type": "Anual FECDAS", "issued_on": ISSUED, "expires_on": EXPIRES}
+    return licences.add_record(member, by=by, **{**values, **changes})
 
 
 @pytest.mark.django_db
 class TestAdd:
     def test_adds_a_manual_record_and_records_it(self, secretary):
         member = a_member()
-        response = admin_client(secretary).post(reverse(ADD, args=[member.pk]), body())
-        assert response.status_code == 303
-        assert response["Location"] == reverse(DETAIL, args=[member.pk])
+        add(member, secretary)
         record = LicenceRecord.objects.get()
         assert (record.member, record.source, record.import_batch) == (member, "manual", None)
         assert (record.licence_type, record.issued_on, record.expires_on) == (
@@ -202,11 +238,10 @@ class TestAdd:
 
     def test_type_is_stripped_and_required(self, secretary):
         member = a_member()
-        client = admin_client(secretary)
-        client.post(reverse(ADD, args=[member.pk]), body(licence_type="  Anual  "))
+        add(member, secretary, licence_type="  Anual  ")
         assert LicenceRecord.objects.get().licence_type == "Anual"
-        response = client.post(reverse(ADD, args=[member.pk]), body(licence_type="   "))
-        assert response.status_code == 200
+        with pytest.raises(ValidationError):
+            add(member, secretary, licence_type="   ")
         assert LicenceRecord.objects.count() == 1
 
     def test_anonymised_person_gets_no_record(self, secretary):
@@ -214,10 +249,8 @@ class TestAdd:
         Person.objects.filter(pk=member.person_id).update(
             status=Person.Status.ANONYMISED, anonymous_ref="A-0001"
         )
-        client = admin_client(secretary)
-        assert "anonimitzades" in client.get(reverse(ADD, args=[member.pk])).content.decode()
-        response = client.post(reverse(ADD, args=[member.pk]), body())
-        assert response.status_code == 200
+        with pytest.raises(ValidationError, match="anonimitzades"):
+            add(member, secretary)
         assert not LicenceRecord.objects.exists()
 
     def test_inactive_account_is_rejected(self, secretary):
@@ -245,22 +278,27 @@ class TestDates:
             ("2026-01-15", "31/02/2027", "Escriu una data vàlida"),
         ],
     )
-    def test_invalid_dates_are_rejected_on_add(self, secretary, issued, expires, message):
+    def test_invalid_dates_are_rejected_on_the_form(self, secretary, issued, expires, message):
+        """El formulari que queda és el de corregir (ENC-133): les mateixes dates, rebutjades."""
         member = a_member()
+        record = a_record(member)
         response = admin_client(secretary).post(
-            reverse(ADD, args=[member.pk]), body(issued_on=issued, expires_on=expires)
+            reverse(EDIT, args=[member.pk, record.pk]), body(issued_on=issued, expires_on=expires)
         )
         assert response.status_code == 200
         assert message in response.content.decode()
-        assert not LicenceRecord.objects.exists()
-        assert not AuditEntry.objects.filter(action=licences.ADDED).exists()
+        record.refresh_from_db()
+        assert (record.issued_on, record.expires_on) == (ISSUED, EXPIRES)
+        assert not AuditEntry.objects.filter(action=licences.CORRECTED).exists()
 
     def test_same_day_is_accepted(self, secretary):
         member = a_member()
+        record = a_record(member)
         admin_client(secretary).post(
-            reverse(ADD, args=[member.pk]), body(issued_on="2026-06-01", expires_on="01/06/2026")
+            reverse(EDIT, args=[member.pk, record.pk]),
+            body(issued_on="2026-06-01", expires_on="01/06/2026"),
         )
-        record = LicenceRecord.objects.get()
+        record.refresh_from_db()
         assert record.issued_on == record.expires_on == datetime.date(2026, 6, 1)
 
     @pytest.mark.parametrize(
@@ -390,18 +428,19 @@ class TestOwnMember:
         own = make_admin("secretary", person=member.person)
         client = admin_client(own)
         page = client.get(reverse(DETAIL, args=[member.pk])).content.decode()
-        assert "Anual FECDAS" in page
-        assert reverse(ADD, args=[member.pk]) not in page
+        assert "Anual FECDAS" in page and "És el teu soci" in main_of(page)
+        assert new_form(member) not in page and reverse(ADD, args=[member.pk]) not in page
         assert reverse(EDIT, args=[member.pk, record.pk]) not in page
-        page = main_of(client.get(reverse(ADD, args=[member.pk])).content.decode())
+        page = main_of(client.get(reverse(EDIT, args=[member.pk, record.pk])).content.decode())
         assert "És el teu soci" in page and 'method="post"' not in page
+        # ENC-133: l'adreça antiga porta al formulari del 06, que no s'obre per al propi soci.
+        assert client.get(reverse(ADD, args=[member.pk]), follow=True).status_code == 404
 
-    @pytest.mark.parametrize("edit", [False, True])
-    def test_post_is_rejected_and_recorded(self, make_admin, edit):  # noqa: F811
+    def test_post_is_rejected_and_recorded(self, make_admin):  # noqa: F811
         member = a_member()
         record = a_record(member)
         own = make_admin("administrator", person=member.person)
-        url = reverse(EDIT, args=[member.pk, record.pk]) if edit else reverse(ADD, args=[member.pk])
+        url = reverse(EDIT, args=[member.pk, record.pk])
         response = admin_client(own).post(url, body(licence_type="Meva"))
         assert response.status_code == 303
         assert list(LicenceRecord.objects.values_list("licence_type", flat=True)) == [

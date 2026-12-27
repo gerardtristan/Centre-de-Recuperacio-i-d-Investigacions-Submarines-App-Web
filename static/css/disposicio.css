@@ -25,8 +25,12 @@
    --amplada-formulari, encara que el cos sigui ample. Alineats a l'esquerra. */
 .cos-compte p { max-width: var(--amplada-text); }
 .cos-compte .formulari { max-width: var(--amplada-formulari); }
-/* Parelles etiqueta-valor: l'etiqueta no queda lluny del seu valor (Gestalt de proximitat) */
-.cos-compte .dades-soci { max-width: var(--amplada-formulari); }
+/* Parelles etiqueta-valor: l'etiqueta no queda lluny del seu valor (Gestalt de proximitat). Amb lloc,
+   dues o tres columnes (ENC-119, §6.37): cada parella fa com a mínim 18rem i mai n'hi ha més de tres. */
+.cos-compte .dades-soci {
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 18rem), calc((100% - 2 * var(--e-6)) / 3)), 1fr));
+  column-gap: var(--e-6);
+}
 
 /* capcalera-pagina: etiqueta, títol i accions alineades. Al mòbil, les accions a sota. */
 .capcalera-pagina { display: grid; gap: var(--e-3); }
@@ -209,4 +213,72 @@
 @container cos (min-width: 56rem) {
   .conciliacio tr.es-triada > * { background: color-mix(in oklab, var(--c-fons), var(--c-mari) 10%); }
   .conciliacio tr.es-triada > :first-child { box-shadow: inset var(--v-activa) 0 0 var(--c-mari); }
+}
+
+/* ==========================================================================
+   Llistats i fitxes (ENC-119; sistema de disseny §6.37). Només tokens.
+   ========================================================================== */
+
+/* (a) Barra de llistat: la cerca (POST), els criteris (GET) i «Treu els filtres» en una fila que es
+   parteix. Els dos formularis deixen passar els seus camps a la fila. Al mòbil, apilats. */
+.cos-compte .barra-llistat { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-3); }
+.barra-llistat > form { display: contents; }
+.barra-llistat .camp { flex: 1 1 100%; }
+.barra-llistat .treu-filtres { display: inline-flex; align-items: center; min-height: var(--tactil); }
+@media (min-width: 600px) {
+  .barra-llistat .camp { flex: 1 1 11rem; max-inline-size: 16rem; }
+  .barra-llistat .camp.camp-ample { flex: 2 1 16rem; max-inline-size: 24rem; }
+}
+.camp-cerca { display: grid; position: relative; }
+.camp-cerca > .icona { position: absolute; inset-block-start: 50%; inset-inline-start: var(--e-3); translate: 0 -50%; color: var(--c-text-2); pointer-events: none; }
+.camp .camp-cerca input { padding-inline-start: calc(var(--e-3) + var(--icona) + var(--e-2)); }
+.llista-resum { color: var(--c-text-2); font-size: var(--t-s); }
+
+/* (b) Capçalera que ordena: l'enllaç és la capçalera; la que mana, amb fons i negreta (mai només el color:
+   també la fletxa i `aria-sort`) */
+.taula th .ordena {
+  display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); padding: 0 var(--e-2);
+  margin-inline-start: calc(-1 * var(--e-2)); border-radius: var(--r-m); color: inherit; text-decoration: none; white-space: nowrap;
+}
+.taula th .ordena:hover { background: var(--c-pindola); }
+.ordena .icona { --icona: 1em; }  /* la fletxa acompanya el text, com a la proposta */
+.taula th[aria-sort] .ordena { background: var(--c-accent); color: var(--c-accent-text); font-weight: var(--p-negreta); }
+@media (min-width: 600px) { .taula th.cel-import { text-align: right; } }
+/* Al mòbil la taula s'apila i la capçalera no es veu: les que ordenen surten com una fila de botons */
+@media (max-width: 599.98px) {
+  .taula.taula-ordenable thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: block; }
+  .taula-ordenable thead tr { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); padding: var(--e-1) 0; }
+  .taula-ordenable thead th { display: block; padding: 0 var(--e-2); }
+  .taula-ordenable thead th:not(:has(.ordena)) { display: none; }
+}
+
+/* (c) Secció plegable amb càrrega (`details`): el títol, el resum a la línia plegada i la fletxa */
+.seccio-plegable.targeta { padding: 0; }
+.seccio-plegable > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titol fletxa" "resum fletxa";
+  align-items: center; column-gap: var(--e-4); min-height: var(--tactil-gran); padding: var(--e-3) var(--e-5);
+  list-style: none; cursor: pointer; border-radius: var(--r-xl);
+}
+.seccio-plegable > summary::-webkit-details-marker { display: none; }
+.seccio-plegable > summary:hover { background: var(--c-pindola); }
+.seccio-plegable > summary:focus-visible { outline-offset: calc(-1 * var(--v-focus)); }  /* l'anell no tapa el cos */
+.seccio-titol { grid-area: titol; margin: 0; font-size: var(--t-l); }
+.seccio-resum { grid-area: resum; color: var(--c-text-2); overflow-wrap: anywhere; }
+.seccio-plegable > summary > .icona { grid-area: fletxa; transition: rotate var(--m-rapid) var(--m-corba); }
+.seccio-plegable[open] > summary > .icona { rotate: 90deg; }
+@container cos (min-width: 37.5rem) {
+  .seccio-plegable > summary { grid-template-columns: 12rem minmax(0, 1fr) auto; grid-template-areas: "titol resum fletxa"; }
+}
+.seccio-cos { display: grid; gap: var(--e-3); padding: 0 var(--e-5) var(--e-5); }
+.seccio-plegable .taula thead th { background: var(--c-fons); }
+.seccio-mes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+/* L'esquelet de «Carrega'n més» només mentre l'HTMX demana (sense els estils de l'HTMX, per la CSP) */
+.seccio-carrega { display: none; }
+.htmx-request .seccio-carrega, .seccio-carrega.htmx-request { display: grid; }
+
+/* (d) «Mode consulta»: la pantalla es mira però no es toca */
+.mode-consulta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.mode-consulta strong {
+  display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3);
+  border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
 }

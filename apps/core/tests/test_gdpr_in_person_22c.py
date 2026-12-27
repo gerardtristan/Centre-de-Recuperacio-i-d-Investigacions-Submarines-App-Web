@@ -41,9 +41,10 @@ def clerk(make_admin):  # noqa: F811
     return make_admin("secretary")
 
 
-def test_m11b_is_only_of_the_secretary_in_the_initial_matrix():
+def test_m11b_is_of_the_secretary_and_the_administrator_in_the_initial_matrix():
+    """L'administrador, des de la decisió 134 (RN-RP-23)."""
     cells = RolePermission.objects.filter(permission_code=erasure.REGISTER_PERMISSION)
-    assert [(c.role.code, c.scope) for c in cells] == [("secretary", "all")]
+    assert {c.role.code: c.scope for c in cells} == {"secretary": "all", "administrator": "all"}
 
 
 def test_the_secretary_registers_it_and_it_stays_pending(minor, clerk):
@@ -90,7 +91,7 @@ def test_only_one_pending(minor, clerk):
         erasure.register_in_person(minor, by=clerk, guardian_checked=True)
 
 
-@pytest.mark.parametrize("role", ["treasurer", "administrator", "president"])
+@pytest.mark.parametrize("role", ["treasurer", "board", "president"])  # Admin.: RN-RP-23
 def test_without_m11b_not_found(minor, make_admin, role):  # noqa: F811
     with pytest.raises(Http404):
         erasure.register_in_person(minor, by=make_admin(role), guardian_checked=True)
@@ -115,7 +116,7 @@ class TestScreen:
         assert 'name="guardian_checked"' not in page and "des del seu perfil" in page
 
     def test_without_m11b_not_found(self, minor, make_admin, login_as):  # noqa: F811
-        client = login_as(make_admin("administrator"), AREA_ADMIN)
+        client = login_as(make_admin("treasurer"), AREA_ADMIN)  # l'administrador té M11b
         url = reverse(PAGE, args=[minor.pk])
         assert client.get(url).status_code == 404
         assert client.post(url, {"guardian_checked": "on"}).status_code == 404

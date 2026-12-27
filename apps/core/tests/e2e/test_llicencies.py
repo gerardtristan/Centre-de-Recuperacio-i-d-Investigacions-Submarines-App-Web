@@ -68,7 +68,7 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
     page.get_by_role("button", name="Marca tramitada").click()
     expect(page.get_by_text("Llicència marcada com a tramitada.")).to_be_visible()
 
-    page.get_by_role("link", name="Vigent…").click()
+    page.get_by_role("link", name="Marca-la vigent").click()
     expect(page.get_by_role("heading", name="Deixa vigent una llicència")).to_be_visible()
     page.get_by_role("button", name="Sí, deixa-la vigent").click()
     expect(page.get_by_text("Aquest camp és obligatori.").first).to_be_visible()
@@ -80,7 +80,8 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
 
 
 def test_secretary_cancels_a_requested_licence(page, live_server, transactional_db, review):
-    """ENC-007 (T-M06-12; LC6): des del llistat, «Cancel·la…» d'una sol·licitada amb el càrrec
+    """ENC-007 (T-M06-12; LC6): des del llistat, «Cancel·la la llicència» d'una
+    sol·licitada amb el càrrec
     pendent; sense motiu no es desa; amb motiu, cancel·lada i el càrrec anul·lat."""
     from apps.core import audit, charges
     from apps.core.models import Charge, Department
@@ -100,7 +101,8 @@ def test_secretary_cancels_a_requested_licence(page, live_server, transactional_
     login_admin(page, live_server.url, secretary.login)
     page.goto(f"{live_server.url}{reverse('administration:licences')}")
     review("llicencies-llistat-cancella")
-    page.get_by_role("row", name="Roca Prova").get_by_role("link", name="Cancel·la…").click()
+    row = page.get_by_role("row", name="Roca Prova")
+    row.get_by_role("link", name="Cancel·la la llicència").click()
     expect(page.get_by_role("heading", name="Cancel·la una llicència")).to_be_visible()
     expect(page.get_by_text("El càrrec pendent de 90,00 € s'anul·larà")).to_be_visible()
     page.get_by_role("button", name="Sí, cancel·la la llicència").click()
@@ -146,6 +148,63 @@ def test_secretary_registers_a_licence_someone_already_has(
     review("llicencia-registrada")
     row = Licence.objects.get()
     assert (row.person, row.status, row.origin, row.charge) == (person, "active", "external", None)
+
+
+def test_secretary_adds_a_licence_from_the_member_file(page, live_server, transactional_db, review):
+    """ENC-133 (decisió 134): a la fitxa, «Afegeix una llicència» obre el formulari de les
+    llicències amb la persona ja posada i el tipus d'una llista; en desar, es torna a la fitxa i
+    la llicència hi surt, al costat del registre antic, que no canvia."""
+    LicenceType.objects.create(
+        name="Aficionat anual (inventat)", category="amateur", validity_rule="calendar_year"
+    )
+    member = make_member(3001, last="Vila Inventada")
+    old = LicenceRecord.objects.create(
+        member=member, licence_type="Anual FECDAS (text antic)", source="cluber",
+        issued_on=D(2025, 1, 15), expires_on=D(2025, 12, 31),
+    )  # fmt: skip
+    secretary = make_admin("secretaria.prova", "secretary")
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(f"{live_server.url}{reverse('administration:member_detail', args=[member.pk])}")
+    review("fitxa-llicencia-abans")
+    page.get_by_role("link", name="Afegeix una llicència").click()
+    expect(page.get_by_role("heading", name="Registra la llicència que algú ja té")).to_be_visible()
+    expect(page.get_by_text("Anna Vila Inventada")).to_be_visible()
+    expect(page.get_by_role("group", name="Persona")).to_have_count(0)  # cap selector ni cerca
+    expect(page.get_by_role("link", name="Afegeix-ne un de nou")).to_have_count(0)  # sense LC8
+    page.get_by_label("Tipus").select_option(label="Aficionat anual (inventat)")
+    page.get_by_label("Número de la llicència").fill("CAT-12345")
+    expires = timezone.localdate() + datetime.timedelta(60)
+    page.get_by_label("Caduca el").fill(expires.isoformat())
+    review("llicencia-des-de-la-fitxa")
+    page.get_by_role("button", name="Registra la llicència").click()
+    expect(page.get_by_role("heading", name="Anna Vila Inventada")).to_be_visible()
+    expect(page.get_by_text("Llicència registrada. No cal tramitar-ne cap.")).to_be_visible()
+    rows = page.locator("#llicencia-titol + table tbody tr")
+    expect(rows).to_have_count(2)
+    expect(rows.filter(has_text="Aficionat anual (inventat)")).to_contain_text(
+        expires.strftime("%d/%m/%Y")
+    )
+    expect(rows.filter(has_text="Anual FECDAS (text antic)")).to_contain_text("31/12/2025")
+    review("fitxa-llicencia-afegida")
+    row = Licence.objects.get()
+    assert (row.person, row.status, row.origin) == (member.person, "active", "external")
+    old.refresh_from_db()
+    assert (old.licence_type, old.expires_on, old.licence_ref) == (
+        "Anual FECDAS (text antic)", D(2025, 12, 31), None,
+    )  # fmt: skip
+
+
+def test_admin_adds_a_licence_from_the_file_and_can_add_a_type(
+    page, live_server, transactional_db, review
+):
+    """ENC-133, criteri 1: amb el permís dels tipus, «Afegeix-ne un de nou» porta al catàleg."""
+    member = make_member(3001, last="Vila Inventada")
+    admin = make_admin("administracio.prova", "administrator")
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:licences_declare')}?soci={member.pk}")
+    review("llicencia-des-de-la-fitxa-tipus-nou")
+    page.get_by_role("link", name="Afegeix-ne un de nou").click()
+    expect(page.get_by_role("heading", name="Tipus i preus de llicència")).to_be_visible()
 
 
 def test_admin_moves_the_card_records_to_licences(page, live_server, transactional_db, review):
@@ -334,7 +393,8 @@ def test_secretary_confirms_pending_licences(page, live_server, transactional_db
     expect(page.get_by_text("Confirmada 1 llicència amb caducitat")).to_be_visible()
     # El que el soci ja ha declarat no és a la confirmació en bloc: es confirma a la fitxa.
     expect(records.get_by_role("checkbox")).to_have_count(0)
-    records.get_by_role("row", name="Vila Prova").get_by_role("link", name="Confirma…").click()
+    row = records.get_by_role("row", name="Vila Prova")
+    row.get_by_role("link", name="Confirma la llicència").click()
     expect(page.get_by_label("Data de caducitat")).to_have_value("2026-10-31")
     page.get_by_role("button", name="Desa").click()
     expect(page.get_by_role("heading", name="Noa Vila Prova")).to_be_visible()
@@ -345,7 +405,8 @@ def test_secretary_confirms_pending_licences(page, live_server, transactional_db
     page.get_by_role("checkbox", name="Aficionat anual (inventat) de Eva Mas Prova").check()
     page.get_by_role("button", name="Confirma les llicències seleccionades").click()
     expect(page.get_by_text("Confirmada 1 llicència")).to_be_visible()
-    page.get_by_role("row", name="Riu Prova").get_by_role("link", name="Confirma…").click()
+    row = page.get_by_role("row", name="Riu Prova")
+    row.get_by_role("link", name="Confirma la llicència").click()
     expect(page.get_by_label("Caduca el")).to_have_value("2026-09-30")
     review("llicencia-confirma-caducitat")
     page.get_by_role("button", name="Confirma la caducitat").click()

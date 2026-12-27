@@ -1,6 +1,7 @@
 """P2 del carril B de l'auditoria de disseny (T-DX-220) al navegador: les fitxes de la
 conciliació filtren, la liquidació i els moviments sense codis de proveïdor, la línia de permís
-de l'administrador, «Anul·la…» a la columna «Acció» i l'estat del projecte com a insígnia.
+de l'administrador, «Anul·la el moviment»
+a la columna «Acció» i l'estat del projecte com a insígnia.
 Captures a 1280 i 390 px. Només dades inventades."""
 
 import pytest
@@ -70,7 +71,8 @@ def test_conciliacio_i_moviments(page, live_server, transactional_db, settings, 
     capture("moviments")
 
     page.context.clear_cookies()
-    admin = make_admin("admin.prova", "administrator")
+    # Algú a qui s'ha tret el permís de conciliar a l'editor (RN-RP-23): només consulta.
+    admin = make_admin("admin.prova", "administrator", without=["treasury.reconcile"])
     login_admin(page, base, admin.login)
     page.goto(admin_url(base, "treasury_reconciliation"))
     expect(main).to_contain_text("Només el tresorer confirma les conciliacions")

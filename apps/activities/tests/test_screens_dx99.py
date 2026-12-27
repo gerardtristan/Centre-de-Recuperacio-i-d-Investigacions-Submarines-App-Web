@@ -14,7 +14,7 @@ from .test_admin_states import detail, manager  # noqa: F401 (fixture)
 def test_cancel_is_folded_and_state_buttons_share_a_row(login_as, manager):  # noqa: F811
     outing = an_open_outing(manager)
     page = main_of(login_as(manager, AREA_ADMIN).get(detail(outing)).content.decode())
-    pattern = r"<details>\s*<summary>Cancel·la l'activitat…</summary>(.*?)</details>"
+    pattern = r"<details>\s*<summary>Cancel·la l'activitat</summary>(.*?)</details>"
     folded = re.search(pattern, page, re.S)
     assert folded and 'value="cancella"' in folded.group(1)
     rows = re.findall(r'<div class="accions">(.*?)</div>', page, re.S)

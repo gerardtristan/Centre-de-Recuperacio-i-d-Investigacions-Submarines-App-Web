@@ -94,7 +94,7 @@ def test_admin_payments_and_remittances(page, live_server, transactional_db, set
     screen(page, "remesa-enviada", results)
     bank_line(12500, treasurer)
     page.get_by_role("button", name="Cerca l'abonament").click()
-    page.get_by_role("button", name="Casa aquesta línia…").click()
+    page.get_by_role("button", name="Casa aquesta línia").click()
     expect(page.get_by_role("alert")).to_contain_text("2 quotes passen a pagades")
     screen(page, "remesa-abonament-confirma", results)
 

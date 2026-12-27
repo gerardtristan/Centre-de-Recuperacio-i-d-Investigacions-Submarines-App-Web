@@ -167,6 +167,40 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1290:
+    opcions:
+      A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb el permís de veure els socis (P4), el número de soci; ni el nom ni les dades de la persona hi surten."
+      B: "El mateix que quan era pendent (nom, dades de la persona, textos acceptats i historial), sense els botons."
+      C: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Un cop resolta, ningú no necessita el nom, el document ni l'adreça per decidir res; qui té
+      permís els troba a la fitxa del soci. Només canvia què es pinta: no toca cap dada.
+    data: 2026-12-26
+
+  P-1291:
+    opcions:
+      A: "Es queda «Corregeix» per als registres antics fins que passin a llicències; llavors es corregeixen allà."
+      B: "Es retira ara: per confirmar o corregir un registre antic, primer l'administrador l'ha de passar a llicències."
+      C: "Es queda només per a les dates: el tipus, que és escrit a mà, ja no es pot canviar."
+    recomanada: A
+    perque: >-
+      La caducitat que declara un soci es confirma a la fitxa (RN-M01-77). Sense aquesta pantalla, un
+      registre antic es quedaria sense data fins al pas a llicències, que fa l'administrador una sola
+      vegada. Quan el registre hi passa, la correcció de la fitxa ja es tanca sola.
+    data: 2026-12-27
+
+  P-1292:
+    opcions:
+      A: "No: a la fitxa només s'hi afegeixen llicències vigents i amb número, com a «Llicències»."
+      B: "Sí, sense número: el número de la llicència passa a ser opcional per a la secretaria."
+      C: "Sí, també caducades: la secretaria pot apuntar una llicència vella, que neix ja caducada."
+    recomanada: A
+    perque: >-
+      Una llicència caducada o sense número no serveix per comprovar res en una activitat, i les velles
+      de Cluber ja arriben amb la importació. B i C canvien una regla del pla (RN-M06-14).
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:

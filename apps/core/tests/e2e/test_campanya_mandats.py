@@ -62,7 +62,7 @@ def test_treasurer_opens_sends_and_closes_the_campaign(
     expect(separate.last).to_contain_text("1")
     review("campanya-mandats")
 
-    page.get_by_role("button", name="Envia 2 invitacions…").click()
+    page.get_by_role("button", name="Envia 2 invitacions").click()
     expect(page.get_by_role("alert")).to_contain_text("S'enviaran 2 invitacions per correu.")
     # T-M05a-13d (097, P-306 opció B): el text sencer de la invitació abans de confirmar.
     expect(page.get_by_role("heading", name="Text de la invitació (versió 1)")).to_be_visible()
@@ -72,7 +72,7 @@ def test_treasurer_opens_sends_and_closes_the_campaign(
     expect(page.get_by_role("status")).to_contain_text("s'estan enviant")
     assert ProcrastinateJob.objects.filter(task_name="payments.send_campaign_invitations").exists()
 
-    page.get_by_role("button", name="Tanca la campanya…").click()
+    page.get_by_role("button", name="Tanca la campanya").click()
     page.get_by_role("button", name="Sí, tanca-la").click()
     expect(page.get_by_text("No hi ha cap campanya oberta.")).to_be_visible()
 
