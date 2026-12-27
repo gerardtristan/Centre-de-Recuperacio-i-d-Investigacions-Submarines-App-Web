@@ -13,7 +13,7 @@
 - **Subscriptors:** el correu, només dels que han confirmat. El fitxer CSV els porta tots, com abans, i ara ho diu.
 
 ## Decisions i perquè
-- **El més recent, primer**, com diu l'especificació. A l'inventari, les peces de baixa ja no van al final: s'ordena per estat clicant la capçalera.
+- **El més recent, primer**, com diu l'especificació. A l'inventari, les peces de baixa ja no van al final: s'ordena per estat clicant la capçalera. L'excepció són les revisions obertes: la que toca abans, primer, com fins ara, perquè són una llista de feina.
 - **El text d'un missatge no s'hi busca.** Es busca pel correu perquè qui veu la safata ja el pot obrir a la fitxa.
 - **Dos formularis a la mateixa pantalla.** La barra sempre envia l'ordre, i els altres (alta d'una peça, programar una revisió, baixar el fitxer), no. Una cerca no es pot confondre amb una exportació.
 
