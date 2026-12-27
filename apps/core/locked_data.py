@@ -229,25 +229,25 @@ def expires_on(locked: LockedIdentity) -> datetime.date:
     return _limit(last_record_date(locked), retention_years())
 
 
-def notify_kept(to: str, text: str, *, view: str = "", perm: str = "") -> None:
+def notify_kept(to: str, text: str, *, actor, kind, pks, view: str = "", perm: str = "") -> None:
     """Un avís a la safata de qui té el permís `to`: dades amb el termini vençut que no s'han
-    tocat. El mateix text no es repeteix cada dia: en surt un de nou quan canvia el nombre. El que
-    ja s'ha avisat ho diu el registre, perquè de la safata es pot treure (ENC-127). Cap nom ni cap
+    tocat, els `pks` del model `kind`. No es repeteix cada dia: en surt un de nou quan canvien els
+    registres, encara que el text sigui igual. Els de l'últim avís són al registre d'activitat
+    (només els identificadors), perquè de la safata es pot treure (ENC-127). Cap nom ni cap
     document. L'enllaç a `view`, només per a qui la pot veure (`perm`)."""
+    details = {"kind": kind._meta.label_lower, "ids": sorted(pks)}
     title = _("Dades antigues que cal mirar")
     for account in accounts_with_perm(to, write=True):
         told = AuditEntry.objects.filter(
-            action=KEPT_NOTICE, target_type=account._meta.label_lower, target_id=str(account.pk)
-        )
-        if told.filter(details__text=text).exists():
+            action=KEPT_NOTICE, target_type=account._meta.label_lower, target_id=str(account.pk),
+            details__kind=details["kind"],
+        ).order_by("-pk").first()  # fmt: skip
+        if told and told.details == details:
             continue
         url = reverse(view) if view and has_perm(account, perm) else ""
         with transaction.atomic():
             notices.create(account, title, text, url=url)
-            audit.record(
-                KEPT_NOTICE, actor=audit.system(DESTROY_ORIGIN), target=account,
-                details={"text": text},
-            )  # fmt: skip
+            audit.record(KEPT_NOTICE, actor=actor, target=account, details=details)
 
 
 def destroy_expired(today=None) -> int:
