@@ -1133,3 +1133,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-122](ENC-122.md) | Tot nom porta a la seva fitxa: el nom d'una persona i el títol d'una activitat enllacen la fitxa a qui la pot obrir | 27/12/2026 07:29 | ec31b353 | 20 unitàries i 2 e2e noves | [A comprovar] |
 | [ENC-127](ENC-127.md) | Treure els avisos llegits de la safata, un o tots, i un ajust perquè s'esborrin sols (apagat) | 27/12/2026 08:19 | 4cdea732 | 4.889 unitàries i 26 e2e (les dels fitxers tocats) | [A comprovar] |
 | [ENC-125](ENC-125.md) | «Duplica» a cada fila del llistat d'activitats: la finestra comuna hi porta el formulari de la fitxa, i l'error de data s'hi diu | 27/12/2026 09:02 | 4416069d | 6 unitàries i 2 e2e noves | [A comprovar] |
+| [ENC-169 (retocs)](ENC-169b.md) | Els diàlegs, després de la revisió | 27/12/2026 [HORA] | [COMMIT] | [PROVES] | [A comprovar] |
