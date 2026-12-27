@@ -1,4 +1,4 @@
-"""ENC-170, part (a2) (decisió 134): el camp de data amb el calendari del club als formularis
+"""ENC-170, part (a2) i (a3) (decisió 134): el camp de data amb el calendari del club als formularis
 d'activitats i sessions. El teclat i el funcionament sense JavaScript són a la prova al navegador.
 Dates i noms d'exemple."""
 
@@ -6,6 +6,7 @@ import datetime
 import re
 
 import pytest
+from django.contrib.messages import get_messages
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
@@ -17,6 +18,7 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from .helpers import a_place, an_open_course, an_open_outing, an_outing, moment
 from .test_admin_activity_form import ADD_OUTING, outing_post
 from .test_admin_activity_form import a_place as a_place_today
+from .test_admin_schedule import detail, session_post
 
 pytestmark = pytest.mark.django_db
 R, D = Role.Code, datetime.date
@@ -41,6 +43,51 @@ def holiday(make_admin):  # noqa: F811
 
 def month(client, **query):
     return main_of(client.get(MONTH, {"data": "2027-06-14", **query}).content.decode())
+
+
+def warnings_of(response):
+    return [str(m) for m in get_messages(response.wsgi_request) if "calendari del club" in str(m)]
+
+
+# --- Criteri 1: un festiu avisa, però no prohibeix ----------------------------------------------
+
+
+def test_criterion_1_a_holiday_warns_when_saving_and_does_not_forbid(client_of, manager, holiday):
+    client = client_of(manager)
+    trip = outing_post(
+        manager, a_place_today(manager), starts_on="2027-06-13", ends_on="2027-06-15"
+    )
+    response = client.post(ADD_OUTING, trip)  # el festiu és el dia del mig
+    assert response.status_code == 303 and Activity.objects.count() == 1
+    assert warnings_of(response) == [
+        "El 14/06/2027 és al calendari del club (Festiu: Festa inventada). S'ha desat igualment."
+    ]
+
+
+def test_criterion_1_a_session_warns_only_when_its_date_changes(client_of, manager, holiday):
+    course, place = an_open_course(manager), a_place(manager)
+    client = client_of(manager)
+    response = client.post(detail(course), session_post(place))
+    session = Session.objects.get()
+    assert response.status_code == 303 and len(warnings_of(response)) == 1
+    client.get(detail(course))  # els missatges ja s'han ensenyat
+    same = {key.replace("sessio-", f"sessio-{session.pk}-"): value
+            for key, value in session_post(place).items() if key != "sessio_nova"}  # fmt: skip
+    same |= {"edita_sessio": session.pk, f"sessio-{session.pk}-kind": "sea"}
+    response = client.post(detail(course), same)
+    session.refresh_from_db()
+    assert response.status_code == 303 and session.kind == "sea" and not warnings_of(response)
+
+
+# --- Criteri 2: treure un festiu no mou cap sessió ----------------------------------------------
+
+
+def test_criterion_2_removing_a_holiday_moves_no_session(client_of, manager, make_admin, holiday):  # noqa: F811
+    course = an_open_course(manager)
+    client_of(manager).post(detail(course), session_post(a_place(manager)))
+    before = Session.objects.values().get()
+    club_calendar.remove(ClubDay.objects.get().pk, by=make_admin(R.ADMINISTRATOR))
+    assert Session.objects.values().get() == before
 
 
 # --- Criteri 5: només el que el compte pot veure ------------------------------------------------

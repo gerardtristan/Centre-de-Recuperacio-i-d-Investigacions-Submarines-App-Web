@@ -13,6 +13,8 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
+from . import club_calendar
+
 _PROGRAMMES = []
 
 
@@ -56,6 +58,16 @@ def note(day: datetime.date, start: datetime.date | None = None) -> str:
         before = ngettext("%(n)s dia abans de l'inici", "%(n)s dies abans de l'inici", n) % {"n": n}
         text = f"{text}, {before if n else _('el mateix dia que comença')}"
     return f"{text}."
+
+
+def warnings(days: set[datetime.date]) -> list[str]:
+    """Els avisos en desar aquests dies: un festiu o un dia tancat avisa, però no prohibeix."""
+    marked = club_calendar.between(min(days), max(days))
+    text = _("El %(date)s és al calendari del club (%(reason)s). S'ha desat igualment.")
+    return [
+        text % {"date": f"{day:%d/%m/%Y}", "reason": marked[day].reason}
+        for day in sorted(days & marked.keys())
+    ]
 
 
 class _Calendar:

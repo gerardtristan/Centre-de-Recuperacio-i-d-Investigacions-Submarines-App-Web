@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing, moment
 from apps.core import club_calendar
 
@@ -81,6 +82,19 @@ def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
     expect(opened.value.get_by_role("heading", name="Març 2027")).to_be_visible()
     expect(opened.value.locator("[data-dia]")).to_have_count(0)
     expect(start).to_have_value("2027-03-27")
+
+
+def test_criterion_1_a_holiday_is_told_after_saving(page, live_server, form_url, review):
+    outing = Activity.objects.get()
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[outing.pk])}")
+    page.get_by_label("Data d'inici").fill("2027-03-26")
+    page.get_by_label("Data de final").fill("2027-03-27")
+    page.get_by_role("button", name="Desa").click()
+    expect(page.get_by_text("(Festiu: Divendres Sant). S'ha desat igualment.")).to_be_visible()
+    review("avis-en-desar")
+    outing.refresh_from_db()
+    assert outing.starts_on == datetime.date(2027, 3, 26)
 
 
 def test_criterion_4_the_whole_calendar_with_the_keyboard(page, live_server, form_url):
