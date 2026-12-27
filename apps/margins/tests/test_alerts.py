@@ -35,7 +35,7 @@ def test_ca_m09_12_un_sol_avis_al_responsable_i_al_tresorer(activity, treasurer,
         "tresoreria@example.org",
     ]
     email = sent().first()
-    assert "Sortida inventada" in email.subject and "-10,00 €" in email.body_text
+    assert "Sortida inventada" in email.subject and "-10,00\xa0€" in email.body_text
     assert LowMarginAlert.objects.get().margin_cents == -1000
     assert AuditEntry.objects.get(action=alerts.ALERT_SENT).details["threshold"] == 0
 
@@ -80,7 +80,7 @@ def test_enc_035_l_avis_tambe_a_la_safata_un_cop_per_previsio(activity, treasure
     for _ in range(2):  # la segona vegada, la previsió no canvia
         planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
     title = "Marge previst per sota del llindar"
-    text = "«Sortida inventada»: el marge previst és de -10,00 € i el llindar, de 0,00 €."
+    text = "«Sortida inventada»: el marge previst és de -10,00\xa0€ i el llindar, de 0,00\xa0€."
     url = f"/gestio/marges/{activity.pk}/"
     assert tray(responsible) == tray(treasurer) == [(title, text, url)]
     assert not tray(secretary)  # sense MG2 ni l'activitat

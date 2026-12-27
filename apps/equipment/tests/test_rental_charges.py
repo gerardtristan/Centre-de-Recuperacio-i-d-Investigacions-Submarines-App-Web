@@ -184,4 +184,4 @@ def test_the_notice_goes_out_with_the_edited_text(
     assignments.assign_rented(enrolment, kind("Jaquet"), centre, by=keeper)
     email = OutgoingEmail.objects.get(template=rental_charges.NOTICE_TEMPLATE)
     assert email.subject == f"Lloguer per a {activity.title}"
-    assert email.body_text.startswith("Jaquet: 30,00 €. Paga'l a http")
+    assert email.body_text.startswith("Jaquet: 30,00\xa0€. Paga'l a http")

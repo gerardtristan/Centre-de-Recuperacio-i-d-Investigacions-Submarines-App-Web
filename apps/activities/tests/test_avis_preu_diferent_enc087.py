@@ -53,7 +53,7 @@ def test_ca_m02_02_a_course_created_with_another_price_tells_the_treasurer(manag
     ((email, notice),) = told(treasurer)
     for text in (email, notice):
         assert "«Curs barat inventat»" in text
-        assert "estàndard, 45,00 € / 60,00 €" in text and "40,00 € / 60,00 €" in text
+        assert "estàndard, 45,00\xa0€ / 60,00\xa0€" in text and "40,00\xa0€ / 60,00\xa0€" in text
     # Qui i el motiu, només al correu i al registre (`core.notices`).
     assert REASON in email and str(manager.person) in email
     assert REASON not in notice and str(manager.person) not in notice
@@ -86,13 +86,13 @@ def test_editing_the_price_tells_once_with_the_previous_one(manager, treasurer):
     )  # fmt: skip
     ((email, notice),) = told(treasurer)
     assert "«Sortida cara inventada»" in notice
-    assert "45,00 € / 60,00 € → 50,00 € / 70,00 €" in notice
-    assert "Valor anterior: 45,00 € / 60,00 €" in email
+    assert "45,00\xa0€ / 60,00\xa0€ → 50,00\xa0€ / 70,00\xa0€" in notice
+    assert "Valor anterior: 45,00\xa0€ / 60,00\xa0€" in email
 
     # Un altre canvi de preu, encara diferent de l'estàndard: el valor anterior és el d'abans.
     services.update_activity(outing, by=manager, price_member_cents=5500)
     assert len(told(treasurer)) == 2
-    assert "50,00 € / 70,00 € → 55,00 € / 70,00 €" in told(treasurer)[1][1]
+    assert "50,00\xa0€ / 70,00\xa0€ → 55,00\xa0€ / 70,00\xa0€" in told(treasurer)[1][1]
 
 
 def test_a_save_that_leaves_the_price_or_goes_back_to_the_standard_tells_nobody(manager, treasurer):
@@ -115,7 +115,7 @@ def test_a_draft_moved_to_another_place_tells_only_if_it_keeps_another_price(man
         price_non_member_cents=6000, price_override_note=REASON,
     )  # fmt: skip
     ((_email, notice),) = told(treasurer)
-    assert "estàndard, 70,00 € / 90,00 €" in notice
+    assert "estàndard, 70,00\xa0€ / 90,00\xa0€" in notice
 
 
 def test_rn_m02_44_a_copy_with_another_price_tells_once(manager, treasurer):

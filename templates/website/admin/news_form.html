@@ -36,12 +36,18 @@
     {% elif item.status == "published" %}
       <section class="targeta" aria-labelledby="titol-retira">
         <h2 id="titol-retira">{% translate "Retirar" %}</h2>
+        <details data-dialeg="{% translate 'Vols retirar la notícia?' %}"{% if retire_form.errors %} open{% endif %}>
+        <summary class="boto">{% translate "Retira la notícia" %}</summary>
         <form class="formulari" method="post" action="{% url 'administration:website_news_retire' item.pk %}" novalidate>
           {% csrf_token %}
           {% with form=retire_form %}{% include "_errata.html" %}{% endwith %}
           {% for field in retire_form %}{% include "accounts/_camp.html" %}{% endfor %}
-          <div class="accions"><button class="boto" type="submit">{% translate "Retira la notícia" %}</button></div>
+          <div class="accions">
+            <button class="boto" type="button" data-tanca hidden>{% translate "Deixa-la publicada" %}</button>
+            <button class="boto boto-perill" type="submit">{% translate "Retira la notícia" %}</button>
+          </div>
         </form>
+        </details>
       </section>
     {% endif %}
   {% endif %}

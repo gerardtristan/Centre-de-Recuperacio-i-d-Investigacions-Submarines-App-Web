@@ -26,6 +26,14 @@ def test_list_pieces(page, live_server, builder, member, settings, review):
     page.keyboard.press("Enter")
     expect(body).to_be_visible()
 
+    # ENC-163: només amb teclat, en sortir del camp l'import agafa el format
+    amount = page.locator("#pl-buit")
+    amount.press_sequentially("1234,5")
+    expect(amount).to_have_value("1234,5")
+    page.keyboard.press("Tab")
+    expect(amount).to_have_value("1.234,50")
+    expect(page.locator("#pl-erroni")).to_have_value("quaranta")
+
     page.set_viewport_size({"width": 390, "height": 844})
     # la taula apilada deixa a la vista les capçaleres que ordenen
     expect(page.get_by_role("link", name="Alta")).to_be_visible()

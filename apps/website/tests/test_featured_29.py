@@ -148,7 +148,7 @@ def test_the_price_is_formatted_like_the_public_page_and_full_ones_say_so(
     monkeypatch.setattr("apps.activities.enrolment.free_places", lambda activity: 0)  # plena
     featured.add(activity.pk, actor=editor)
     (item,) = render._data(block("featured_activities"))["items"]
-    assert item["price"] == "30,00 €" and item["places_left"] == 0
+    assert item["price"] == "30,00\xa0€" and item["places_left"] == 0
     page = pages.save_page(None, actor=editor, slug="destacades-proves", title="Proves")[0]
     html = render.render_blocks([block("featured_activities")], page)
-    assert "30,00 €" in html and "Places exhaurides" in html
+    assert "30,00\xa0€" in html and "Places exhaurides" in html

@@ -98,6 +98,11 @@ MAP = {
         "templates/members/join_request_detail.html",
         "templates/members/_join_request_resolve.html",
     ),
+    # ENC-122: el nom porta a la fitxa de soci, o és text sense P4 (l'etiqueta `persona`)
+    "test_nom_porta_a_la_fitxa_enc122.py": (
+        "apps/members/templatetags/fitxes.py",
+        "templates/licences/list.html",
+    ),
     "test_carnet_079.py": (
         "apps/members/cards.py",
         "apps/members/card_keys.py",
@@ -586,13 +591,11 @@ MAP = {
         "apps/dashboard/views.py",
         "apps/dashboard/admin_urls.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "templates/dashboard/*",
     ),
     "test_dashboard_llavor.py": (
         "apps/dashboard/views.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),
@@ -1112,9 +1115,16 @@ MAP = {
         "templates/website/newsletter_link.html",
     ),
     "test_previews.py": ("apps/previews/*", "templates/previews/*"),
+    "test_dialeg_enc169.py": (
+        "static/js/dialeg.js",
+        "templates/core/_dialeg.html",
+        "templates/previews/peces_llistat.html",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",
+        "templates/core/_camp_import.html",
+        "static/js/import.js",
         "templates/core/_mode_consulta.html",
     ),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),
@@ -1557,6 +1567,7 @@ MAP = {
 SECONDS = {
     SMOKE: 35,
     "test_peces_llistat.py": 20,
+    "test_dialeg_enc169.py": 20,
     "test_accessibilitat_028.py": 120,
     "test_accessibilitat_mandat.py": 120,
     "test_accessibilitat_tresoreria.py": 100,

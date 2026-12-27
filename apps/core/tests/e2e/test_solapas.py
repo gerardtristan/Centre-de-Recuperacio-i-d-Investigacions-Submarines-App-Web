@@ -101,8 +101,10 @@ def test_unsaved_changes_mark_the_tab_and_closing_asks_first(
     page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
     expect(page.locator(".solapa.es-activa")).to_have_class("solapa es-activa es-bruta")
     # En tancar-la, es pregunta; si es diu que no, la fitxa es queda.
-    page.once("dialog", lambda dialog: dialog.dismiss())
     page.get_by_role("button", name=f"Tanca Soci {member.member_number}").click()
+    ask = page.get_by_role("dialog", name="Vols tancar la fitxa?")  # ENC-169
+    expect(ask.get_by_role("button", name="Continua editant")).to_be_focused()
+    ask.get_by_role("button", name="Continua editant").click()
     expect(page.get_by_role("heading", level=1, name=str(member.person))).to_be_visible()
     expect(tabs(page)).to_have_count(1)
 

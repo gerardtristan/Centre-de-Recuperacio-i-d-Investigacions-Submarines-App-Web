@@ -49,7 +49,7 @@ def priced(annual, price_setter):
 def test_a_member_sees_the_offer_and_requests_it(client_of, member, priced):
     account, client = client_of()
     html = client.get(URL).content.decode()
-    assert "La meva llicència" in html and "90,00 €" in html
+    assert "La meva llicència" in html and "90,00\xa0€" in html
     response = client.post(URL, {"d-tipus": priced.pk, "demana": "1"})
     licence = Licence.objects.get(person=account.person)
     assert response.status_code == 302
@@ -147,7 +147,7 @@ def test_options_on_show_the_non_member_price_and_single_day_types(
     )
     _account, client = client_of()
     html = client.get(URL).content.decode()
-    assert "110,00 €" in html  # no soci: federació + recàrrec
+    assert "110,00\xa0€" in html  # no soci: federació + recàrrec
     assert f'value="{day.pk}"' in html  # el tipus d'un dia es pot triar
     assert (
         "<strong>Un dia sense preu (inventat)</strong>" not in html

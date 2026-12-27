@@ -262,8 +262,8 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
     expect(page.get_by_text("Tipus de llicència creat.")).to_be_visible()
 
     page.get_by_label("Tipus", exact=True).select_option(label="Aficionat anual (inventat)")
-    page.get_by_label("Preu de la federació (preu de soci), en euros").fill("90,00")
-    page.get_by_label("Recàrrec de no soci, en euros").fill("20,00")
+    page.get_by_label("Preu de la federació (preu de soci)").fill("90,00")
+    page.get_by_label("Recàrrec de no soci").fill("20,00")
     page.get_by_label("Per a llicències que comencin des del").fill("2026-01-01")
     page.get_by_role("button", name="Desa el preu").click()
     expect(

@@ -23,7 +23,7 @@
         <tr>
           <th scope="row" class="cel-nom">{{ item.role }}</th>
           <td data-etiqueta="{% translate 'Des de' %}">{{ item.assigned_at|date:"d/m/Y" }}</td>
-          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;role={{ item.role.code }}">{% blocktranslate with role=item.role %}Retira el rol {{ role }}{% endblocktranslate %}</a></td>
+          <td class="cel-accions"><a class="boto boto-petit" href="?action=remove&amp;role={{ item.role.code }}"{% if not change %} data-dialeg{% endif %}>{% blocktranslate with role=item.role %}Retira el rol {{ role }}{% endblocktranslate %}</a></td>
         </tr>
       {% empty %}
         <tr><td colspan="3">{% translate "Aquest compte no té cap rol: no pot fer res a l'administració." %}</td></tr>
@@ -45,6 +45,7 @@
   {% endif %}
 
   {% if change %}
+    <div{% if not change.0 %} data-dialeg-contingut{% endif %}>
     <section class="targeta" aria-labelledby="resum-titol">
       <h2 id="resum-titol">{% translate "Què canviarà" %}</h2>
       <ul>
@@ -68,10 +69,11 @@
         {% include "accounts/_camp.html" with field=form.reviewed %}
         <div class="accions">
           <button class="boto boto-principal" type="submit">{% if change.0 %}{% translate "Assigna el rol" %}{% else %}{% translate "Retira el rol" %}{% endif %}</button>
-          <a class="boto boto-text" href="?">{% translate "Cancel·la" %}</a>
+          <a class="boto boto-text" href="?" data-tanca>{% if change.0 %}{% translate "No l'assignis" %}{% else %}{% translate "Deixa el rol" %}{% endif %}</a>
         </div>
       </form>
     {% endif %}
+    </div>
   {% endif %}
   {% if account.status == account.Status.DISABLED %}
     <p>{% translate "Aquest compte està desactivat: no pot entrar a l'administració." %}</p>

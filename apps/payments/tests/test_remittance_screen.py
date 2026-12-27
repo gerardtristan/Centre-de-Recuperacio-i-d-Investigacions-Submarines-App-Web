@@ -65,7 +65,7 @@ def test_b3_cella_de_cada_rol(make_admin, role, fees):  # noqa: F811
 
 def test_previsualitzar_no_crea_res_i_confirmar_crea_la_remesa(client, fees):
     html = main_of(client.post(URL, form()).content.decode())
-    assert "125,00 €" in html and "Sense mandat actiu" in html and "Sí, crea la remesa" in html
+    assert "125,00\xa0€" in html and "Sense mandat actiu" in html and "Sí, crea la remesa" in html
     assert not DirectDebitRemittance.objects.exists()
 
     later = (collection_date() + timedelta(days=1)).isoformat()
