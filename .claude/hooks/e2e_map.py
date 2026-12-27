@@ -86,6 +86,13 @@ MAP = {
         "templates/members/member_list.html",
         "templates/accounts/login*.html",
     ),
+    # ENC-157: la comparació de recursos
+    "test_comparacio_enc157.py": (
+        "templates/previews/recursos_comparacio.html",
+        "static/css/solapas.css",
+        "static/css/tramite.css",
+        "static/css/teletipo.css",
+    ),
     "test_altes_079.py": (
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",
