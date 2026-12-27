@@ -40,6 +40,6 @@
 ![Proposta: la línia de passos d'una homologació](../../../design/wireframes/millores-2026-12/d3.png)
 
 - **Què cal fer:** la línia de passos «Demanada», «Enviada a la federació» i «Resolta» (Tramite) i, a cada pas, només el botó següent: «He enviat la sol·licitud a la federació» i, després, «Registra la titulació nova» o «La federació l'ha rebutjada». Al llistat, el filtre «A la federació des de fa més de N dies».
-- **On:** `templates/activities/filing_detail.html` i `filings.html`. Els estats (`CertificationFiling`) i `apps/activities/filings.py` no canvien.
+- **On:** `templates/activities/filing_detail.html` i `filings.html` (DISSENY); el filtre, a `filings_view` (`apps/activities/views/admin_filings.py`), amb `?espera=1` (PILOT). Els estats (`CertificationFiling`) no canvien, i de `apps/activities/filings.py` només el `select_related` del llistat.
 - **Configurable:** `activities.filing_waiting_days` (30; d'1 a 365), el valor del filtre.
-- **Criteris d'acceptació:** (1) mai no surten alhora el botó d'enviar i el de resoldre; (2) una ruta cridada fora de pas es rebutja, com ara; (3) cada pas fet ensenya qui i quan; (4) el mateix amb les tramitacions dels cursos (primera estrella), amb els seus textos.
+- **Criteris d'acceptació:** (1) mai no surten alhora el botó d'enviar i el de resoldre; (2) una ruta cridada fora de pas es rebutja, com ara, tret de tancar com a feta una de només demanada, que el servidor encara accepta (P-1280); (3) cada pas fet ensenya qui i quan; (4) el mateix amb les tramitacions dels cursos (primera estrella), amb els seus textos.

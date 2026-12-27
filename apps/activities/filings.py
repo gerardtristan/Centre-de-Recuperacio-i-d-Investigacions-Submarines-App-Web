@@ -139,7 +139,9 @@ def pending(kind=F.Kind.HOMOLOGATION, *, by):
     permissions.require(by, permissions.FILINGS, write=False)
     return (
         F.objects.filter(kind=kind, status__in=F.OPEN)
-        .select_related("person", "source_certification__level", "source_certification__agency")
+        .select_related(
+            "person__member", "source_certification__level", "source_certification__agency"
+        )
         .order_by("requested_at", "pk")
     )
 
