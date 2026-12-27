@@ -1,0 +1,14 @@
+{% load i18n %}{# El formulari de rebutjar una alta, amb el motiu obligatori (jr; opcionals, torna i ident). #}
+    <form class="formulari" method="post" action="{% url 'administration:join_reject' jr.pk %}">
+      {% csrf_token %}
+      {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
+      <div class="camp">
+        <label for="{{ ident|default:'motiu' }}-{{ jr.pk }}">{% translate "Motiu del rebuig" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
+        <textarea id="{{ ident|default:'motiu' }}-{{ jr.pk }}" name="motiu" rows="3" required></textarea>
+        <p class="ajuda">{% translate "Queda a la sol·licitud i al registre d'activitat. La persona rep un correu sense el motiu." %}</p>
+      </div>
+      <div class="accions">
+        <button class="boto" type="button" data-tanca hidden>{% translate "No la rebutgis" %}</button>
+        <button class="boto boto-perill" type="submit">{% translate "Rebutja la sol·licitud" %}</button>
+      </div>
+    </form>
