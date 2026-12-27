@@ -15,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
-from . import editor, pages
+from . import csp, editor, pages
 from . import render as renderer
 from .editor_forms import summary
 from .editor_views import DetailsForm, preview_parts, revision_of, save_block
@@ -33,6 +33,7 @@ def _page(request, pk) -> Page:
 
 @never_cache
 @xframe_options_sameorigin
+@csp.public  # la de la web que pinta: tampoc aquí cap guió ni estil en línia (ENC-159)
 @require_GET
 def preview_view(request, pk):
     """RN-M07-23: l'esborrany amb els blocs reals; cada bloc porta el seu número per triar-lo."""

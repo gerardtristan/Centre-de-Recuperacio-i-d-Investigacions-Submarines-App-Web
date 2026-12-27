@@ -4,8 +4,8 @@
     {% for item in block.items %}
       <li class="targeta bloc-projecte">
         {% if item.media %}{% include "website/blocs/_foto.html" with media=item.media %}{% endif %}
-        <h3>{% if item.target %}<a href="{{ item.target }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
-        <div class="bloc-prosa">{{ item.body }}</div>
+        {% if item.target %}<h3><a href="{{ item.target }}"{{ item.camp.title }}>{{ item.title }}</a></h3>{% else %}<h3{{ item.camp.title }}>{{ item.title }}</h3>{% endif %}
+        <div class="bloc-prosa"{{ item.camp.body }}>{{ item.body }}</div>
       </li>
     {% endfor %}
   </ul>
