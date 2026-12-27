@@ -14,23 +14,34 @@
   links.forEach(function (link) {
     var select = selectOf(link);
     var chosen = select.value;
+    var moving = false;  // amb la llista tancada, les fletxes canvien el valor: no obren res
     link.href = link.dataset.afegeix;
     link.setAttribute('data-dialeg', '');
     link.tabIndex = -1;
     link.parentElement.classList.add('visualment-amagat');
     link.addEventListener('focus', function () { select.focus(); });
+    link.addEventListener('click', function () { opener = link; });
     select.appendChild(document.createElement('hr'));
     select.add(new Option('+ ' + link.textContent, ADD));
     select.addEventListener('focus', function () { chosen = select.value; });
+    select.addEventListener('keydown', function (event) {
+      moving = /^(Arrow|Page|End)/.test(event.key);
+      setTimeout(function () { moving = false; });
+    });
     select.addEventListener('change', function () {
       if (select.value !== ADD) {
         chosen = select.value;
         return;
       }
       select.value = chosen;
-      opener = link;
-      link.click();
+      if (!moving) link.click();
     });
+  });
+
+  // Si la finestra no es pot carregar o la sessió caduca en desar, la pàgina marxaria i es perdria
+  // el que s'ha escrit al formulari: el navegador ho pregunta abans.
+  window.addEventListener('beforeunload', function (event) {
+    if (document.querySelector('a[data-afegeix][aria-busy], dialog #dialeg-afegeix-titol')) event.preventDefault();
   });
 
   function choose(item, from) {

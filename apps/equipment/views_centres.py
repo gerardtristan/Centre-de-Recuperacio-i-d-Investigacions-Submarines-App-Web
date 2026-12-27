@@ -125,7 +125,7 @@ def centres_view(request):
             try:
                 centre = centres.create_centre(by=request.user, name=form.cleaned_data["nom"])
             except ValidationError as error:
-                form.add_error(None, error)
+                form.add_error(None, error.messages)  # el servei en diu `name`; aquí és `nom`
             else:
                 messages.success(request, _("Centre afegit. Ara pots entrar-ne les tarifes."))
                 return _done("administration:equipment_centre", centre.pk)
@@ -173,7 +173,7 @@ def _post_centre(request, centre, forms_) -> bool:
             return False
     except ValidationError as error:
         key = "retire" if "retira" in post else "rate" if "tarifa" in post else "centre"
-        forms_[key].add_error(None, error)
+        forms_[key].add_error(None, error.messages)
         return False
     return True
 

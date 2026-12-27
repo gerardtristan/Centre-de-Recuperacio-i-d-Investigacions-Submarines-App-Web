@@ -2,6 +2,7 @@
 Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import pytest
+from django.contrib.sessions.models import Session
 from django.urls import reverse
 from playwright.sync_api import expect
 
@@ -112,3 +113,95 @@ def test_without_javascript_the_link_goes_to_the_catalogue(browser, live_server,
     plain.get_by_role("link", name="Afegeix-ne un de nou").click()
     expect(plain).to_have_url(f"{live_server.url}{reverse('administration:equipment_types')}")
     plain.close()
+
+
+# --- Després de la revisió: l'enllaç directe, el teclat i no perdre el formulari ------------
+
+
+@pytest.fixture
+def outing_form(page, live_server, transactional_db):
+    """El formulari d'una sortida amb el títol escrit (amb tecles: sense cap gest, el navegador no
+    pregunta mai abans de marxar) i les preguntes del navegador, que es contesten «queda't»."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    catalogue.create_place(by=manager, name="Cala inventada")
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    page.get_by_label("Títol").press_sequentially("Sortida inventada")
+    page.asked = []
+    page.on("dialog", lambda question: (page.asked.append(question.type), question.dismiss()))
+    page.windows = []  # les peticions de la finestra
+    page.on("request", lambda r: page.windows.append(r.url) if "/llocs/afegeix/" in r.url else None)
+    return page
+
+
+def test_the_link_itself_chooses_in_its_own_dropdown(page, live_server, transactional_db):
+    """Un lector de pantalla pot activar l'enllaç sense passar per l'opció."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = an_open_outing(manager)
+    login_admin(page, live_server.url, manager.login)
+    url = f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}"
+    page.goto(url)
+    dialog = page.get_by_role("dialog", name="Lloc nou")
+    for field, name in (("sessio", "Illa inventada"), ("bloc", "Cova inventada")):
+        select = page.locator(f"#id_{field}-place")
+        select.evaluate(OPEN)
+        select.evaluate("s => s.nextElementSibling.querySelector('a').click()")
+        dialog.get_by_label("Nom").fill(name)
+        dialog.get_by_role("button", name=SAVE).click()
+        expect(chosen(select)).to_have_text(name, timeout=HTMX)
+        expect(page).to_have_url(url)
+    expect(chosen(page.locator("#id_sessio-place"))).to_have_text("Illa inventada")
+
+
+def test_the_arrows_on_a_closed_dropdown_open_nothing(outing_form):
+    page = outing_form
+    place = page.get_by_label("Lloc", exact=True)
+    place.focus()
+    for key in ("ArrowDown", "ArrowDown", "End", "PageDown"):
+        page.keyboard.press(key)
+    page.wait_for_load_state("networkidle")
+    expect(chosen(place)).to_have_text("Cala inventada")
+    assert page.windows == []
+    # Triar-la de debò, després de les fletxes, sí que obre. (La llista nativa oberta amb tecles no
+    # es prova aquí: el Chromium sense finestra en perd mentre carrega i peta si es queda oberta.)
+    place.select_option(label=ADD)
+    expect(page.get_by_role("dialog", name="Lloc nou")).to_be_visible(timeout=HTMX)
+    assert len(page.windows) == 1
+
+
+def test_a_window_that_cannot_load_does_not_lose_the_form(outing_form, page_checks):
+    page = outing_form
+    page_checks.ignore("net::ERR_FAILED")
+    page.route("**/llocs/afegeix/", lambda route: route.abort())
+    with page.expect_event("dialog", timeout=HTMX):
+        page.get_by_label("Lloc", exact=True).select_option(label=ADD)
+    expect(page.get_by_label("Títol")).to_have_value("Sortida inventada")
+    assert page.asked == ["beforeunload"]
+
+
+def test_an_expired_session_when_saving_does_not_lose_the_form(outing_form, page_checks):
+    page = outing_form
+    page_checks.expect(401, reverse("administration:place_quick_add"))
+    page.get_by_label("Lloc", exact=True).select_option(label=ADD)
+    dialog = page.get_by_role("dialog", name="Lloc nou")
+    dialog.get_by_label("Nom").fill("Illa inventada")
+    Session.objects.all().delete()
+    with page.expect_event("dialog", timeout=HTMX):
+        dialog.get_by_role("button", name=SAVE).click()
+    expect(page.get_by_label("Títol")).to_have_value("Sortida inventada")
+    assert page.asked == ["beforeunload"]
+
+
+def test_saving_and_sending_the_form_asks_nothing(outing_form):
+    page = outing_form
+    page.get_by_label("Lloc", exact=True).select_option(label=ADD)
+    dialog = page.get_by_role("dialog", name="Lloc nou")
+    dialog.get_by_label("Nom").fill("Illa inventada")
+    dialog.get_by_role("button", name=SAVE).click()
+    expect(dialog).to_be_hidden(timeout=HTMX)
+    with page.expect_navigation(timeout=HTMX):
+        page.locator("form:has(#id_place)").evaluate(
+            "f => { f.noValidate = true; f.requestSubmit() }"
+        )
+    expect(chosen(page.get_by_label("Lloc", exact=True))).to_have_text("Illa inventada")
+    assert page.asked == []

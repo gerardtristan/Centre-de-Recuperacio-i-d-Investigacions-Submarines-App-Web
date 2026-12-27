@@ -126,6 +126,17 @@ def test_a_repeated_name_that_cannot_be_chosen_is_not_offered(admin):
         assert "però ara no es pot triar" in page and "data-afegeix-tria" not in page
 
 
+@pytest.mark.parametrize("inactive", ["CENTRE INVENTAT", "Centre inventat"])
+def test_of_two_centres_with_the_same_name_the_active_one_is_offered(admin, inactive):
+    """Abans els centres deixaven crear variants del mateix nom: s'ofereix la que es pot triar."""
+    for name in ("CENTRE INVENTAT", "Centre inventat"):
+        DiveCentre.objects.create(name=name, active=name != inactive)
+    _catalogue, url, data = request_data("centre", "centre inventat")
+    page = text(admin.post(url, data, **HTMX))
+    active = DiveCentre.objects.get(active=True)
+    assert f'data-id="{active.pk}"' in page and "ara no es pot triar" not in page
+
+
 def test_an_error_of_the_service_stays_in_the_dialog(admin):
     _catalogue, url, data = request_data("nivell")
     admin.post(url, data, **HTMX)

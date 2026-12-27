@@ -47,7 +47,8 @@ class Catalogue:
 
     def _same_name(self, form, field):
         name = _fold(form.data.get(form.add_prefix(field), ""))
-        return name and next((o for o in self.model.objects.all() if _fold(o.name) == name), None)
+        same = [o for o in self.model.objects.all() if _fold(o.name) == name]
+        return min(same, key=lambda o: not self.usable(o), default=None)  # primer, la usable
 
     def _save(self, request, form):
         """L'element creat, o `None` amb l'error al formulari."""
