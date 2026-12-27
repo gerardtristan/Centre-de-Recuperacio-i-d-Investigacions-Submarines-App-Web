@@ -63,7 +63,11 @@
       opener.focus();
     }, { once: true });
     dialog.showModal();
-    stay.focus(); // l'acció destructiva mai no té el focus en obrir
+    // Un formulari curt comença pel primer camp; amb una acció destructiva, pel botó que no fa res
+    // (Retorn en un camp l'enviaria). L'acció destructiva mai no té el focus en obrir.
+    var field = !body.querySelector('.boto-perill') &&
+      body.querySelector('select, textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])');
+    (field || stay).focus();
   }
 
   function fromDetails(dialog, summary) {
