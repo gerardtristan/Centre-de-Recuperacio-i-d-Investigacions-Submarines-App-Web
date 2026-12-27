@@ -99,8 +99,11 @@ def test_each_department_report_is_read_once_for_the_period(services):
 def test_ca_m08_10_amounts_in_euros_and_the_total(services):
     (income,) = panels.panel("economic", *Q1, now=NOW)["department_income"].breakdowns
     code = "department_income"
-    assert [panels.text(code, cell, 3) for cell in income.cells.values()] == ["6,55 €", "123,45 €"]
-    assert panels.text(code, income.total, 3) == "130,00 €"
+    assert [panels.text(code, cell, 3) for cell in income.cells.values()] == [
+        "6,55\xa0€",
+        "123,45\xa0€",
+    ]
+    assert panels.text(code, income.total, 3) == "130,00\xa0€"
 
 
 def test_text_of_counts_percentages_and_missing_values():

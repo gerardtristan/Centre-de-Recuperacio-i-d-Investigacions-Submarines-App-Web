@@ -125,7 +125,7 @@ def test_the_profile_shows_the_text_in_force_of_a_required_consent(admin, login_
 
 def change_money(by):
     business_settings.notify_money_change(
-        what="Quota inventada", previous="35,00 €", new="40,00 €",
+        what="Quota inventada", previous="35,00\xa0€", new="40,00\xa0€",
         changed_by=by, note="Acord inventat", effective_from=datetime.date(2027, 1, 1),
     )  # fmt: skip
 
@@ -139,7 +139,7 @@ def test_the_treasurer_and_the_board_get_the_money_change_even_without_an_email(
     change_money(treasurer)
     assert titles(treasurer) == titles(board) == [MONEY] and titles(secretary) == []
     text = notices.for_account(board).get().text
-    assert text == "Quota inventada: 35,00 € → 40,00 €, des del 01/01/2027."
+    assert text == "Quota inventada: 35,00\xa0€ → 40,00\xa0€, des del 01/01/2027."
     # Ni qui ho ha canviat ni la nota: són dades d'una altra persona (`core.notices`).
     assert str(treasurer.person) not in text and "Acord" not in text
 
@@ -155,7 +155,7 @@ def test_a_setting_is_named_as_on_its_screen_and_links_there(make_admin, login_a
         key, 1500, treasurer, note="Prova", effective_from=datetime.date(2099, 1, 1)
     )
     notice = notices.for_account(treasurer).get()
-    assert notice.text.startswith(f"{label}: 0,00 € → 15,00 €")
+    assert notice.text.startswith(f"{label}: 0,00\xa0€ → 15,00\xa0€")
     email = OutgoingEmail.objects.get(template=business_settings.EMAIL_TEMPLATE)
     assert label in email.body_text and key not in email.body_text  # ENC-038
     assert login_as(treasurer, AREA_ADMIN).get(notice.url).status_code == 200

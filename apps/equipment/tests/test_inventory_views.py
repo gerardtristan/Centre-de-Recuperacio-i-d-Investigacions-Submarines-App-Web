@@ -112,4 +112,4 @@ def test_enc_045_the_history_shows_the_cost_in_euros(login_as, keeper):
         assert client.post(page(item), {**data, "cost": cost}).status_code == 303
     html = main_of(client.get(page(item)).content.decode())
     assert "Dades · Cost de compra<" in html and "cèntims" not in html
-    assert ">120,50 €<" in html and ">99,00 €<" in html and "12050" not in html
+    assert ">120,50\xa0€<" in html and ">99,00\xa0€<" in html and "12050" not in html

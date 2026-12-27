@@ -81,7 +81,7 @@ class TestIssue:
         (email,) = emails(receipts.PAID_TEMPLATE)
         assert email.to_address == EMAIL and email.person == fee.charge.person
         assert receipt.number in email.subject and receipt.number in email.body_text
-        assert "90,00 €" in email.body_text and "Quota 2026" in email.body_text
+        assert "90,00\xa0€" in email.body_text and "Quota 2026" in email.body_text
         assert f"/socis/pagaments/{attempt.pk}/rebut/" in email.body_text
         assert "Prova" not in email.body_text  # cap cognom ni cap altra dada personal
 

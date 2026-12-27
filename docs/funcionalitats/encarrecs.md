@@ -172,7 +172,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
 | [ENC-161](../plans/millores-2026-12/lot-j.md#enc-161) | PILOT i DISSENY | Millora | J-4. Fotos sense sortir de la pàgina | l'ENC-158 | — |
 | [ENC-162](../plans/millores-2026-12/lot-j.md#enc-162) | PILOT i DISSENY | Millora | J-5. Arrossegar a la pàgina i columnes | l'ENC-160 | — |
-| [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | — |
+| [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | part (a) a la #1140 |
 | [ENC-164](../plans/millores-2026-12/lot-e.md#enc-164) | PILOT i DISSENY | Millora | Dades pròpies als resultats i a les activitats | l'ENC-142 i l'ENC-146 | — |
 | [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | — |
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |

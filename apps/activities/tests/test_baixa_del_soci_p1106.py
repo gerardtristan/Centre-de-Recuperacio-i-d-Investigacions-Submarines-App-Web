@@ -312,7 +312,7 @@ def test_a_paid_enrolment_says_the_refund_is_only_a_proposal(login_as, manager, 
     set_days(admin, 90)
     client = login_as(account, AREA_PERSONAL)
     text = page(client, cancel_url(row))
-    assert "Ja has pagat 45,00 €" in text and "La devolució no és automàtica" in text
+    assert "Ja has pagat 45,00\xa0€" in text and "La devolució no és automàtica" in text
     client.post(cancel_url(row), {"motiu": REASON})
     (proposal,) = RefundProposal.objects.all()
     assert proposal.status == RefundProposal.Status.PROPOSED

@@ -56,7 +56,7 @@ def test_p_302_the_member_is_told_first_and_charged_on_the_day_it_says(saved, fe
 
     email = emails().get()
     assert email.to_address == "anna.prova@example.org"
-    for part in (f"{day:%d/%m/%Y}", "90,00 €", f"acabada en {saved.last4}", fee.charge.concept):
+    for part in (f"{day:%d/%m/%Y}", "90,00\xa0€", f"acabada en {saved.last4}", fee.charge.concept):
         assert part in email.body_text
     assert saved.provider_card_id not in email.body_text
     assert "/socis/pagaments/metode/" in email.body_text
@@ -113,7 +113,7 @@ def test_another_amount_is_announced_again(saved, fee):
     assert checkout.send_saved_card_prenotices() == 1
     Charge.objects.filter(pk=fee.charge.pk).update(amount_cents=4500)
     assert checkout.send_saved_card_prenotices() == 1
-    assert "45,00 €" in emails().latest("pk").body_text
+    assert "45,00\xa0€" in emails().latest("pk").body_text
     # Venç avui: el dia que diu deixa els 5 dies d'antelació.
     assert {n.charge_on for n in SavedCardPreNotice.objects.all()} == {TODAY() + DAYS(5)}
 

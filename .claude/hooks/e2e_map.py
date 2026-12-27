@@ -1108,6 +1108,8 @@ MAP = {
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",
+        "templates/core/_camp_import.html",
+        "static/js/import.js",
         "templates/core/_mode_consulta.html",
     ),
     "test_wireframes_editor_web.py": ("design/wireframes/editor-web.html",),

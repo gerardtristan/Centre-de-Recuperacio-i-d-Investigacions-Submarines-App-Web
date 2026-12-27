@@ -38,7 +38,7 @@ def test_approved_change_with_pending_supplement_asks_to_pay_it(make_admin, mart
     fee = request.supplement_fee
     page = personal_client(account).get(reverse(CHANGE)).content.decode()
     assert UNPAID not in page
-    assert "El canvi a ple dret és aprovat: paga el suplement de 55,00 € abans del" in page
+    assert "El canvi a ple dret és aprovat: paga el suplement de 55,00\xa0€ abans del" in page
     assert fee.due_on.strftime("%d/%m/%Y") in page
     pay = reverse("payments:charge", args=[fee.charge_id])
     assert page.count(pay) == 1  # un sol «Paga ara» al contingut (el menú porta a les quotes)

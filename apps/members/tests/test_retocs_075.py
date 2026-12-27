@@ -289,7 +289,7 @@ def test_ca_m01_85_unpaid_fees_of_a_leave_only_with_p10(make_admin, marta):  # n
 
     with_p10 = admin_client(make_admin("secretary")).get(url)
     page = with_p10.content.decode()
-    assert [amount for _fee, amount in with_p10.context["unpaid_fees"]] == ["35,00 €"]
+    assert [amount for _fee, amount in with_p10.context["unpaid_fees"]] == ["35,00\xa0€"]
     assert "Quota de prova" in page and "s'aplicaran les conseqüències de la baixa" not in page
 
 
