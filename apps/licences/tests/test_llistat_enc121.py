@@ -59,6 +59,14 @@ def test_by_default_the_next_to_expire_first_and_the_expired_at_the_end(client, 
     assert names(client.get(LIST)) == ["Núria", "Eva", "Joan", "Àlex"]
 
 
+def test_the_closed_ones_are_at_the_end_in_both_directions(
+    client, licences, make_licence, make_person
+):
+    make_licence(person=make_person("Pau", "Roca"), starts_on=day(0), expires_on=day(300), **EXT)
+    assert names(client.get(LIST)) == ["Àlex", "Núria", "Pau", "Eva", "Joan"]
+    assert names(client.get(LIST, {"ordre": "-caduca"})) == ["Pau", "Núria", "Àlex", "Eva", "Joan"]
+
+
 def test_search_by_holder_or_number(client, licences):
     assert names(client.post(LIST, {"q": "garcia"})) == ["Núria"]
     assert names(client.post(LIST, {"q": "f-30"})) == ["Àlex"]

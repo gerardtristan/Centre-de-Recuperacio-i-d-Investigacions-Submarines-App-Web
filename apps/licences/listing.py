@@ -13,7 +13,7 @@ C6). Només lectura. La vista arriba amb la PR del nucli del 06.
 import datetime
 from dataclasses import dataclass
 
-from django.db.models import Case, Q, When
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.http import Http404
 from django.utils import timezone
 
@@ -65,12 +65,16 @@ def expiring(days: int, today: datetime.date | None = None):
 
 def orders(details: bool, today: datetime.date) -> dict:
     """Les columnes que ordenen el llistat. La caducitat, només amb C6: primer la que caduca abans
-    i, al final, les caducades, les cancel·lades i les no tramitades (P-1303)."""
+    i, sempre al final, les caducades, les cancel·lades i les no tramitades (P-1303)."""
     name = ["person__last_name", "person__first_name"]
     found = {"titular": name, "tipus": ["licence_type__name", *name]}
     if details:
         closed = Q(shown_expiry__lt=today) | Q(status__in=[S.CANCELLED, S.LAPSED])
-        found["caduca"] = [Case(When(closed, then=1), default=0), "shown_expiry", *name]
+        # Sense valor, `Listing` les deixa al final en tots dos sentits.
+        still_open = Case(
+            When(closed, then=Value(None)), default=Value(1), output_field=IntegerField()
+        )
+        found["caduca"] = [still_open, "shown_expiry", *name]
     return found
 
 

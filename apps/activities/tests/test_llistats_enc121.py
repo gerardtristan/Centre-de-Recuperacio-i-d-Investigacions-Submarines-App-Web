@@ -89,6 +89,12 @@ def test_activities_dates_order_and_filters(activities):
     assert activities(ordre="cost") == live
 
 
+def test_an_old_saved_address_shows_no_error(manager, login_as):
+    response = login_as(manager, AREA_ADMIN).get(ACTIVITIES, {"estat": "vives"})
+    assert not response.context["listing"].form.errors
+    assert "vives" not in response.context["listing"].address
+
+
 # --- Homologacions ----------------------------------------------------------------------------
 
 
@@ -164,6 +170,36 @@ def leaves(manager, secretary):
 def history(client, method="get", **data):
     response = getattr(client, method)(LEAVE_HISTORY, data)
     return found(response, lambda row: row.enrolment.activity.title.removeprefix("Sortida "))
+
+
+@pytest.fixture
+def closed_leaves(login_as, secretary, leaves):
+    client = login_as(secretary, AREA_ADMIN)
+    return lambda **data: history(client, **data)
+
+
+@pytest.mark.parametrize(
+    ("listing", "data", "expected"),
+    [  # per l'etiqueta que es llegeix, no pel codi; sense lloc, al final en tots dos sentits
+        ("activities", {"ordre": "estat"}, ["Àncora i cap", "Bateig de març", "Curs d'apnea"]),
+        ("activities", {"ordre": "classe"}, ["Curs d'apnea", "Bateig de març", "Àncora i cap"]),
+        ("activities", {"ordre": "lloc"}, ["Bateig de març", "Àncora i cap", "Curs d'apnea"]),
+        ("activities", {"ordre": "-lloc"}, ["Àncora i cap", "Bateig de març", "Curs d'apnea"]),
+        ("pending", {"ordre": "estat"}, ["Núria", "Àlex", "Biel"]),
+        ("closed_leaves", {"ordre": "estat"}, ["Acceptada", "Ja no cal", "Refusada"]),
+    ],
+)
+def test_the_other_orders_and_the_pages(listing, data, expected, request, monkeypatch):
+    listed = request.getfixturevalue(listing)
+    if listing == "activities":
+        data = data | {"estat": "totes"}
+    CertificationFiling.objects.filter(person__first_name="Biel").update(
+        status="filed", filed_at=timezone.now()
+    )
+    assert listed(**data) == expected
+    monkeypatch.setattr("apps.core.listing.PER_PAGE", 2)
+    assert listed(**data) == expected[:2]
+    assert listed(pagina="2", **data) == expected[2:]
 
 
 def test_the_tabs_split_the_pending_from_the_closed_ones(login_as, secretary, leaves):

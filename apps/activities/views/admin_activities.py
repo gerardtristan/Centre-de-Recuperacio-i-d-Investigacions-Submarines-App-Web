@@ -103,6 +103,8 @@ class ActivityFilterForm(ListingForm):
     def __init__(self, request, *, decides):
         super().__init__(request, search_label=_("Títol o lloc"), date_label=_("Inici"))
         self.fields["estat"].choices = (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS
+        if request.method == "GET" and self.data.get("estat") == "vives":
+            del self.data["estat"]  # una adreça desada d'abans de l'ENC-121: ara és el filtre buit
 
 
 ORDERS = {
