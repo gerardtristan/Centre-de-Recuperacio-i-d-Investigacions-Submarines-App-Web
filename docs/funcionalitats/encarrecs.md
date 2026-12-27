@@ -129,7 +129,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-117](#enc-117) | PILOT | Important | Un paquet de justificació es torna a comprovar en enviar-lo, i un ingrés d'ajut anul·lat es veu anul·lat | — (MAN-68 i MAN-71) | fet a la #1129 |
 | [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | fet a la #1128 |
 | [ENC-119](../plans/millores-2026-12/lot-a.md#enc-119) | DISSENY | Millora | Les peces comunes del llistat i de la fitxa | — | fet a la #1136 |
-| [ENC-120](../plans/millores-2026-12/lot-a.md#enc-120) | PILOT | Millora | El servei comú de llistats, als socis i als pagaments | — | — |
+| [ENC-120](../plans/millores-2026-12/lot-a.md#enc-120) | PILOT | Millora | El servei comú de llistats, als socis i als pagaments | — | fet a la #1170 i la #1171 |
 | [ENC-121](../plans/millores-2026-12/lot-a.md#enc-121) | PILOT | Millora | La resta de llistats | l'ENC-120 | — |
 | [ENC-122](../plans/millores-2026-12/lot-a.md#enc-122) | PILOT | Millora | Tot nom porta a la seva fitxa | — | fet a la #1145 |
 | [ENC-123](../plans/millores-2026-12/lot-a.md#enc-123) | PILOT | Millora | Seccions plegables a la fitxa del soci | l'ENC-119 | — |
@@ -167,7 +167,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
 | [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 |
-| [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141 |
+| [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162 |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
 | [ENC-161](../plans/millores-2026-12/lot-j.md#enc-161) | PILOT i DISSENY | Millora | J-4. Fotos sense sortir de la pàgina | l'ENC-158 | — |

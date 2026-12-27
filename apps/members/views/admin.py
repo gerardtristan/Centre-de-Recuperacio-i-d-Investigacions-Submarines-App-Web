@@ -36,6 +36,7 @@ from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
 from apps.core.consents import IMAGE_KINDS
+from apps.core.listing import PER_PAGE, Listing
 from apps.core.models import Charge, Consent, ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
@@ -384,40 +385,22 @@ def join_in_person_view(request):
 # Només lectura. El permís es comprova abans que el mètode: sense permís, sempre «no trobat».
 # Què veu cada compte: `apps/members/roster.py`.
 
-PER_PAGE = 50
-
-
-def _filters(request, vis):
-    form = roster.MemberFilterForm(
-        request.GET or None,
-        can_search_document=vis.identity,
-        can_see_birth_date=vis.birth_date,
-    )
-    data = {}
-    if form.is_bound:
-        form.is_valid()  # els camps vàlids filtren; un valor manipulat no filtra
-        data = form.cleaned_data
-    return form, data
-
 
 @never_cache
 @permission_required(roster.LIST)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def members_list_view(request):
     perms = request_permissions(request)
     vis = roster.visibility_for(request.user, perms)
-    form, data = _filters(request, vis)
+    form = roster.MemberFilterForm(request, vis)
     members = roster.filtered_members(
-        data, can_search_document=vis.identity, can_see_birth_date=vis.birth_date
+        form.filters, can_search_document=vis.identity, can_see_birth_date=vis.birth_date
     )
     if vis.fees:
         members = roster.with_fee_data(members)
-    page = Paginator(members, PER_PAGE).get_page(request.GET.get("pagina"))
-    rows = [(m, roster.fee_state(m) if vis.fees else None) for m in page]
+    found = Listing(request, form, members, orders=roster.orders_for(vis), default="numero")
     context = {
-        "form": form,
-        "page": page,
-        "rows": rows,
+        "rows": [(m, roster.fee_state(m) if vis.fees else None) for m in found.page],
         "vis": vis,
         "no_members": not Member.objects.exists(),
         "can_export": has_perm(request.user, roster.EXPORT, permissions=perms),
@@ -425,7 +408,7 @@ def members_list_view(request):
         "can_import": has_perm(request.user, "members.cluber_import.run", permissions=perms),
         "can_join": has_perm(request.user, "members.create_in_person", permissions=perms),
     }
-    return render(request, "members/member_list.html", context)
+    return found.render("members/member_list.html", context)
 
 
 def _fee_rows(member):
@@ -606,9 +589,7 @@ def members_export_view(request):
     perms = request_permissions(request)
     require_perm(request, roster.LIST)  # s'exporta el que es pot llistar
     vis = roster.visibility_for(request.user, perms)
-    form = roster.ExportForm(
-        request.POST, can_search_document=vis.identity, can_see_birth_date=vis.birth_date
-    )
+    form = roster.ExportForm(request, vis)
     form.is_valid()  # un filtre manipulat no filtra, com al llistat
     if "format" in form.errors:
         return HttpResponseBadRequest(_("Format d'exportació no vàlid."))
@@ -631,6 +612,8 @@ def members_export_view(request):
                 "type": data.get("tipus") or "",
                 "status": data.get("estat") or "",
                 "search": bool((data.get("q") or "").strip()),
+                "joined_from": str(data.get("des_de") or ""),
+                "joined_to": str(data.get("fins_a") or ""),
                 "without_birth_date": bool(data.get("sense_data")),
                 "exempt_unchecked_birth_date": bool(data.get("sense_comprovar")),
             },

@@ -20,10 +20,10 @@ from datetime import date
 
 import xlsxwriter
 from django import forms
-from django.db.models import Prefetch, Q, Value
-from django.db.models.functions import Concat
+from django.db.models import Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import listing
 from apps.core.models import Charge, Person
 from apps.core.normalization import normalize_document
 from apps.core.permission_catalog import SCOPE_ALL
@@ -62,14 +62,17 @@ def visibility_for(user, perms) -> Visibility:
 # --- Filtres (HU-M01-05) ------------------------------------------------------------------
 
 
-class MemberFilterForm(forms.Form):
-    q = forms.CharField(label=_("Cerca"), required=False, max_length=100)
+class MemberFilterForm(listing.ListingForm):
     tipus = forms.ChoiceField(label=_("Tipus"), required=False)
     estat = forms.ChoiceField(label=_("Estat del soci"), required=False)
 
-    def __init__(self, data, *, can_search_document, can_see_birth_date=False):
-        super().__init__(data)
-        if can_see_birth_date:  # sense C1 el camp no existeix: un valor enviat no filtra
+    def __init__(self, request, vis):
+        super().__init__(
+            request,
+            search_label=_("Nom, número o document") if vis.identity else _("Nom o número"),
+            date_label=_("Data d'alta") if vis.full else None,
+        )
+        if vis.birth_date:  # sense C1 el camp no existeix: un valor enviat no filtra
             self.fields["sense_data"] = forms.BooleanField(
                 label=_("Només els que no tenen data de naixement"), required=False
             )
@@ -77,14 +80,23 @@ class MemberFilterForm(forms.Form):
             self.fields["sense_comprovar"] = forms.BooleanField(
                 label=_("Només els exempts per edat amb la data sense comprovar"), required=False
             )
-        self.fields["q"].label = (
-            _("Cerca per nom, número o document")
-            if can_search_document
-            else _("Cerca per nom o número")
-        )
         types = MembershipType.objects.order_by("name").values_list("code", "name")
         self.fields["tipus"].choices = [("", _("Tots")), *types]
         self.fields["estat"].choices = [("", _("Tots")), *Member.Status.choices]
+
+
+def orders_for(vis: Visibility) -> dict:
+    """Les columnes que ordenen el llistat: només les que el compte veu."""
+    name = ["person__last_name", "person__first_name"]
+    orders = {
+        "numero": ["member_number", *name],
+        "nom": name,
+        "tipus": ["type__name", *name],
+        "estat": [listing.by_label("status", Member.Status.choices), *name],
+    }
+    if vis.full:
+        orders["alta"] = ["joined_on"]
+    return orders
 
 
 def filtered_members(data, *, can_search_document, can_see_birth_date=False):
@@ -99,6 +111,8 @@ def filtered_members(data, *, can_search_document, can_see_birth_date=False):
         members = members.filter(type__code=data["tipus"])
     if data.get("estat"):
         members = members.filter(status=data["estat"])
+    # Sense P4 sencer, el formulari no té dates: aquí no n'arriba cap.
+    members = members.filter(listing.between(data, "joined_on"))
     if can_see_birth_date and data.get("sense_data"):
         members = members.filter(person__birth_date__isnull=True)
     if can_see_birth_date and data.get("sense_comprovar"):
@@ -107,11 +121,9 @@ def filtered_members(data, *, can_search_document, can_see_birth_date=False):
         members = exempt_unchecked(members).distinct()
     text = (data.get("q") or "").strip()
     if text:
-        members = members.annotate(
-            full_name=Concat("person__first_name", Value(" "), "person__last_name")
-        )
-        match = Q(full_name__icontains=text)
-        if text.isdigit():
+        members = members.alias(full_name=listing.full_name("person__"))
+        match = listing.matches(text, "full_name")
+        if text.isdecimal():  # `isdigit` també accepta «²», que `int` no llegeix
             match |= Q(member_number=int(text))
         if can_search_document and normalize_document(text):
             match |= Q(person__id_document_number=normalize_document(text))

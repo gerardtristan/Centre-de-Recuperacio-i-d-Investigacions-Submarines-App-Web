@@ -114,26 +114,32 @@ window.escriuWeb = function (preview, dirty) {
     was.copy.toggleAttribute("data-triat", was.node.hasAttribute("data-triat"));
     was.node.replaceWith(was.copy);
   }
-  // Fins que es torna a obrir, no s'hi pot escriure ni donar format.
-  function stop() {
+  // Fins que es torna a obrir, no s'hi pot escriure ni donar format. `stale`: el formulari ja diu
+  // una altra cosa.
+  function stop(stale) {
     if (!live) return;
     show(null);
     live.old = true;
+    live.stale = live.stale || stale;
     live.text.stop();
   }
   // Si s'escriu al formulari, el que es veu a la pàgina ja és vell, fins que el servidor la torna a
   // pintar (en desar-se sol o en clicar-hi).
   document.addEventListener("input", function (event) {
-    if (!writing && event.target.closest("[data-desat-auto]")) stop();
+    if (!writing && event.target.closest("[data-desat-auto]")) stop(true);
   });
 
   return {
-    stop: stop,
+    stop: function () { stop(false); },
     // Després de cada canvi de la vista prèvia: el bloc triat, obert; el d'abans, tancat.
     open: function () {
       var page = preview.contentDocument;
       var node = page && page.querySelector("[data-triat]");
-      if (live && live.node === node && (!live.old || dirty())) return;
+      if (live && live.node === node && (!live.old || dirty())) {
+        // L'acció que l'havia aturat no s'ha fet (el servidor ha rebutjat el text): es continua.
+        if (live.old && !live.stale) { live.old = false; live.text.resume(); }
+        return;
+      }
       close();
       node = page && page.querySelector("[data-triat]");
       if (!node || dirty() || !preview.contentWindow.escriuText) return;
