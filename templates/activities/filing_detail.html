@@ -34,10 +34,15 @@
     {% if filing.reason %}<p><strong>{% translate "Motiu del rebuig:" %}</strong> {{ filing.reason }}</p>{% endif %}
 
     {% if can_file %}
-      <form method="post" action="{% url 'administration:filing_filed' filing.pk %}" class="accions">
-        {% csrf_token %}
-        <button class="boto boto-principal" type="submit">{% if filing.kind == "course" %}{% translate "He demanat la titulació a la federació" %}{% else %}{% translate "He enviat la sol·licitud a la federació" %}{% endif %}</button>
-      </form>
+      <div class="accions">
+        <form method="post" action="{% url 'administration:filing_filed' filing.pk %}">
+          {% csrf_token %}
+          <button class="boto boto-principal" type="submit">{% if filing.kind == "course" %}{% translate "He demanat la titulació a la federació" %}{% else %}{% translate "He enviat la sol·licitud a la federació" %}{% endif %}</button>
+        </form>
+        {# RN-M02-51: una demanada també es pot rebutjar, amb motiu, sense haver-la enviat. #}
+        {% translate "Vols rebutjar-la sense enviar-la?" as titol %}{% translate "Rebutja-la sense enviar-la" as obre %}
+        {% include "activities/_filing_reject.html" with estil="boto boto-text" %}
+      </div>
     {% elif can_change %}
       {% if days_filed is not None %}<p>{% blocktranslate count days=days_filed %}La sol·licitud és a la federació des de fa <strong>{{ days }} dia</strong>. Quan responguin, tria què ha passat:{% plural %}La sol·licitud és a la federació des de fa <strong>{{ days }} dies</strong>. Quan responguin, tria què ha passat:{% endblocktranslate %}</p>{% endif %}
       <div class="accions">
@@ -54,19 +59,8 @@
             </div>
           </form>
         </details>
-        <details data-dialeg="{% translate 'La federació l’ha rebutjada?' %}"{% if reject_form.errors %} open{% endif %}>
-          <summary class="boto">{% translate "La federació l'ha rebutjada" %}</summary>
-          <form class="formulari" method="post" action="{% url 'administration:filing_reject' filing.pk %}" novalidate>
-            {% csrf_token %}
-            <p>{% translate "La tramitació es tanca amb el motiu i l'origen no queda verificat. No es pot desfer: caldria demanar-la de nou." %}</p>
-            {% with form=reject_form %}{% include "_errata.html" %}{% endwith %}
-            {% for field in reject_form %}{% include "accounts/_camp.html" %}{% endfor %}
-            <div class="accions">
-              <button class="boto" type="button" data-tanca hidden>{% translate "Encara no" %}</button>
-              <button class="boto boto-perill" type="submit">{% translate "Tanca-la com a rebutjada" %}</button>
-            </div>
-          </form>
-        </details>
+        {% translate "La federació l’ha rebutjada?" as titol %}{% translate "La federació l'ha rebutjada" as obre %}
+        {% include "activities/_filing_reject.html" with estil="boto" %}
       </div>
     {% endif %}
   </section>

@@ -28,7 +28,7 @@
   </nav>
 
   <table class="taula">
-    <caption>{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}</caption>
+    <caption>{% if waiting_filter %}{% blocktranslate count total=rows|length with days=waiting_days %}{{ total }} homologació és a la federació des de fa més de {{ days }} dies{% plural %}{{ total }} homologacions són a la federació des de fa més de {{ days }} dies{% endblocktranslate %}{% else %}{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}{% endif %}</caption>
     <thead>
       <tr>
         <th scope="col">{% translate "Persona" %}</th>
@@ -50,7 +50,7 @@
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="5">{% if waiting_filter %}{% translate "Cap homologació amb aquest filtre." %}{% else %}{% translate "Cap homologació oberta." %}{% endif %}</td></tr>
+        <tr><td colspan="5">{% if waiting_filter %}{% blocktranslate with days=waiting_days %}Cap homologació és a la federació des de fa més de {{ days }} dies.{% endblocktranslate %}{% else %}{% translate "Cap homologació oberta." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

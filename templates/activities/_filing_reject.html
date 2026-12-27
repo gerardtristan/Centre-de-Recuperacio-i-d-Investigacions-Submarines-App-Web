@@ -1,0 +1,14 @@
+{% load i18n %}{# ENC-135: rebutjar una tramitació, a la finestra comuna (§6.39). Amb errors, el plegable arriba obert. #}
+<details data-dialeg="{{ titol }}"{% if reject_form.errors %} open{% endif %}>
+  <summary class="{{ estil }}">{{ obre }}</summary>
+  <form class="formulari" method="post" action="{% url 'administration:filing_reject' filing.pk %}" novalidate>
+    {% csrf_token %}
+    <p>{% translate "La tramitació es tanca amb el motiu i l'origen no queda verificat. No es pot desfer: caldria demanar-la de nou." %}</p>
+    {% with form=reject_form %}{% include "_errata.html" %}{% endwith %}
+    {% for field in reject_form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto" type="button" data-tanca hidden>{% translate "Encara no" %}</button>
+      <button class="boto boto-perill" type="submit">{% translate "Tanca-la com a rebutjada" %}</button>
+    </div>
+  </form>
+</details>

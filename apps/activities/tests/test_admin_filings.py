@@ -77,7 +77,7 @@ def test_ca_m02_53_filed_then_done_creates_the_new_certification(
     # ENC-135: a cada pas, només el botó següent.
     html = main_of(client.get(detail(requested)).content.decode())
     assert "He enviat la sol·licitud" in html and "Registra la titulació nova" not in html
-    assert "rebutjada</summary>" not in html
+    assert "rebutjada</summary>" not in html and "Rebutja-la sense enviar-la</summary>" in html
     client.post(detail(requested, "filed"))
     requested.refresh_from_db()
     assert requested.status == F.Status.FILED
