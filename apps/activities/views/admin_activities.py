@@ -15,8 +15,9 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import Http404, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -133,6 +134,8 @@ def activities_view(request):
         "filtered": bool(kind) or state != LIVE,
         "places_link": has_perm(request.user, PLACES_VIEW),
         "catalogue_link": has_perm(request.user, CATALOGUE, write=True),
+        # ENC-125: «Duplica» a cada fila, amb el permís de la fitxa; el servei el torna a demanar.
+        "can_duplicate": has_perm(request.user, MANAGE, write=True),
     }
     return render(request, "activities/activity_list.html", context)
 
@@ -225,21 +228,31 @@ def _desk_form(request, activity, data=None):
 
 def _duplicate(request, activity):
     """T-M02-06c3 (026; RN-M02-21 i 44): una còpia en esborrany que comença el dia que es tria;
-    porta a editar-la. El servei comprova AC7, la data i els llocs."""
+    porta a editar-la. El servei comprova AC7, la data i els llocs. ENC-125: el formulari s'envia
+    amb HTMX (també des de la finestra del llistat): un error es diu al mateix formulari i, si va
+    bé, `HX-Redirect` porta tota la pàgina a la còpia. Sense JavaScript, com sempre."""
+    htmx = request.headers.get("HX-Request")
     try:
         new_start = datetime.date.fromisoformat(request.POST.get("nou_inici", ""))
         copy = duplicate.duplicate(activity, new_start, by=request.user, request=request)
     except ValueError:
-        messages.error(request, _("Escriu la data d'inici de la còpia."))
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
+        error = _("Escriu la data d'inici de la còpia.")
+    except ValidationError as invalid:
+        error = " ".join(invalid.messages)
     else:
         messages.success(request, DUPLICATED)
         if activity.project_id and not copy.project_id:
             messages.warning(
                 request, _("El projecte d'aquesta sortida ja és acabat: la còpia no en té cap.")
             )
+        if htmx:  # un 303 el seguiria HTMX i pintaria la pàgina de la còpia dins del formulari
+            response = HttpResponse(status=204)
+            response["HX-Redirect"] = reverse("administration:activity_edit", args=[copy.pk])
+            return response
         return see_other("administration:activity_edit", copy.pk)
+    if htmx:
+        return _detail(request, activity, duplicate_error=error)
+    messages.error(request, error)
     return _to_detail(activity)
 
 
@@ -382,6 +395,7 @@ def _detail(
     desk_person_error="",
     desk_person_guardian=None,
     desk_person_chosen=None,
+    duplicate_error="",
 ):
     without_instructor = set(
         sessions.sessions_without_instructor(timezone.now())
@@ -441,6 +455,7 @@ def _detail(
         "desk_person_chosen": desk_person_chosen,
         "state_actions": _state_actions(request, activity),
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
+        "duplicate_error": duplicate_error,  # ENC-125
         "schedule_editable": editable,
         "session_form": SessionForm() if session_form is None or edited else session_form,
         "block_form": block_form or BlockForm(),

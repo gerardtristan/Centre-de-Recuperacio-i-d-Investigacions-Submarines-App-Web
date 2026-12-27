@@ -156,7 +156,7 @@ def join_flow(page, base_url, builder, secretary, other, shoot, pay=None):
     # 2. Secretaria (doble factor): aprova l'alta. Número, quota del tipus i invitació.
     login_admin(page, base_url, secretary.login)
     page.goto(f"{base_url}/{ADMIN}/socis/altes/")
-    expect(page.get_by_role("heading", name=re.compile(FULL_NAME))).to_be_visible()
+    expect(page.get_by_role("rowheader", name=re.compile(FULL_NAME))).to_be_visible()  # ENC-124
     shoot("2-altes-pendents")
     page.get_by_role("button", name="Aprova l'alta").click()
     expect(page.get_by_text("Se li ha enviat el correu d'accés")).to_be_visible()

@@ -1,6 +1,7 @@
 # Sistema de disseny — Plataforma C.R.I.S.
 
-- **Versió:** 1.47 (27/12/2026). La 1.47 afegeix la finestra comuna i les reconfirmacions (§6.39, ENC-169, decisió 134).
+- **Versió:** 1.48 (27/12/2026). La 1.48 canvia la D20 i afegeix els gestos dels recursos i la comparació (§6.40, ENC-157, decisió 134).
+- La 1.47 (27/12/2026) afegeix la finestra comuna i les reconfirmacions (§6.39, ENC-169, decisió 134).
 - La 1.46 (27/12/2026) afegeix el camp d'import (§6.38, ENC-163, decisió 134).
 - La 1.45 (26/12/2026) La 1.45 afegeix les peces comunes del llistat i de la fitxa (§6.37, ENC-119, decisió 134) i retira els punts suspensius dels botons: cada botó diu l'acció sencera.
 - La 1.44 retira la pantalla en construcció de rols i permisos (§16, T-DX-74): la pantalla real és a `/gestio/permisos/` (T-RP-03), amb la mateixa peça (`avisador.css`).
@@ -894,6 +895,20 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 - **Sense JavaScript:** l'enllaç porta a la pàgina de confirmació i el plegable es desplega.
 - **No és cap control:** les regles, els motius obligatoris, el doble factor i els imports els comprova el servidor; si l'import pagat ha canviat mentre es llegia, avisa i no fa res.
 
+### 6.40 Els gestos dels recursos i la comparació (ENC-157, decisió 134)
+
+**D20.** Oleaje és l'única animació contínua. Un recurs pot tenir el seu **gest**: un moviment curt (fins a 600 ms), una sola vegada, que respon a una acció o ensenya un canvi. Amb `prefers-reduced-motion` no n'hi ha. Cap gest retarda una acció (decisió 134).
+
+| Gest | Classe | Quan |
+|---|---|---|
+| Solapas: la pestanya oberta creix i les altres li fan lloc | `gest-creix` (`solapas.css`) | en obrir-la (`--m-panell`) |
+| Trámite: la línia s'omple fins al pas nou | `tramite-pas es-nou` (`tramite.css`) | el pas que s'acaba de fer, en carregar (`--m-panell`) |
+| Teletipo: la marca de la fila activa llisca | `gest-llisca` (`teletipo.css`) | en moure's amb les fletxes (`--m-rapid`) |
+
+- Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
+- **Comparació** (`/en-construccio/recursos-comparacio/`): a l'esquerra, una captura de l'original (`static/img/moxen/`); a la dreta, el nostre, funcionant; a sota al mòbil i a la tauleta. Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
+- **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
@@ -1075,7 +1090,7 @@ Tots són a `tokens.css`: els de moviment i els radis des de la T-DX-01 (amb els
 | `--m-llindar` | 400 ms | B9 i B17: cap animació bloqueja més; si el servidor triga més, esquelet o progrés |
 | `--m-entrada` | 300 ms (abans 700) | Entrada de la portada del soci (032 revisada, B9) |
 | `--m-gir` | 400 ms (abans 650) | Gir del carnet (032 revisada, B9) |
-| `--m-oleaje` | 8 s per cicle | D20: l'única animació contínua, lenta |
+| `--m-oleaje` | 8 s per cicle | D20 (§6.40): l'única animació contínua, lenta |
 | `--m-corba` | `cubic-bezier(.23, 1, .32, 1)` | B6: entrada, ease-out |
 | `--m-corba-sortida` | `cubic-bezier(.4, 0, 1, 1)` | B6: sortida, ease-in |
 | `--m-corba-entra-surt` | `cubic-bezier(.77, 0, .175, 1)` | B6: desplaçament, ease-in-out |
