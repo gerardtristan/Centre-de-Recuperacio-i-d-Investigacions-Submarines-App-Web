@@ -1127,3 +1127,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-133](ENC-133.md) | «Afegeix una llicència» de la fitxa obre el formulari de les llicències, amb el tipus d'una llista | 27/12/2026 02:20 | 62f42073 | 24 unitàries i 2 e2e noves | [A comprovar] |
 | [ENC-163](ENC-163.md) | Els imports s'escriuen i es veuen com a euros, part (a): el camp, el format i les pantalles de preus | 27/12/2026 02:45 | 41ee986b | unitàries i e2e dels fitxers tocats | [A comprovar] |
 | [ENC-169](ENC-169.md) | La finestra comuna i les reconfirmacions: desapuntar-se, baixa, cancel·lar, anul·lar un càrrec, treure, retirar i sortir sense desar | 27/12/2026 07:30 | fd55edc1 | unitàries i e2e dels fitxers tocats | [A comprovar] |
+| [ENC-157](ENC-157.md) | Estructura i gest (base): la D20 nova i la comparació de recursos amb Solapas, Trámite i Teletipo | 27/12/2026 09:02 | 0521dd1c | 98 unitàries i 40 e2e (les dels fitxers tocats) | [A comprovar] |
