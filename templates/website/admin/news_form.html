@@ -41,6 +41,7 @@
         <form class="formulari" method="post" action="{% url 'administration:website_news_retire' item.pk %}" novalidate>
           {% csrf_token %}
           {% with form=retire_form %}{% include "_errata.html" %}{% endwith %}
+          <p>{% translate "Desapareix de la web de seguida i no es pot tornar a publicar." %}</p>
           {% for field in retire_form %}{% include "accounts/_camp.html" %}{% endfor %}
           <div class="accions">
             <button class="boto" type="button" data-tanca hidden>{% translate "Deixa-la publicada" %}</button>

@@ -2,9 +2,13 @@
 té el focus en obrir, Tab no passa al fons, Esc tanca només la capa de dalt, el focus torna a qui
 l'ha obert i a 390 px surt de baix."""
 
+from datetime import datetime
+
+import pyotp
 import pytest
 from playwright.sync_api import expect
 
+from .conftest import TOTP_KEY, login_admin, make_admin
 from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
@@ -46,3 +50,72 @@ def test_dialog_layers_and_focus(page, live_server, builder, member, settings, r
     first.get_by_role("button", name="Deixa'l").click()
     expect(first).to_be_hidden()
     expect(page.locator("details", has=opener).get_by_text("Deixa de veure's")).to_be_hidden()
+
+
+def open_roles(page, base_url, texts):
+    make_admin("bernat.prova", "instructor")
+    login_admin(page, base_url, texts.login)
+    page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
+    page.get_by_role("link", name="Rols de bernat.prova").click()
+    return page.get_by_role("link", name="Retira el rol")
+
+
+def test_role_removal_in_the_dialog_asks_before_losing_text(page, live_server, texts, review):
+    link = open_roles(page, live_server.url, texts)
+    link.click()
+    dialog = page.get_by_role("dialog", name="Què canviarà")
+    expect(dialog.get_by_role("link", name="Deixa el rol")).to_be_focused()
+    dialog.get_by_label("Nota").fill("Plega del club")
+    page.keyboard.press("Escape")
+    question = page.get_by_role("dialog", name="Vols sortir sense fer res?")
+    review("rol-sortir-amb-text")
+    question.get_by_role("button", name="Continua escrivint").click()
+    expect(dialog.get_by_label("Nota")).to_have_value("Plega del club")
+
+    dialog.get_by_role("link", name="Deixa el rol").click()
+    question.get_by_role("button", name="Surt i perd el text").click()
+    expect(dialog).to_be_hidden()
+    expect(link).to_be_focused()
+
+    link.click()
+    expect(dialog.get_by_label("Nota")).to_have_value("")
+    dialog.get_by_label("Nota").fill("Plega del club")
+    dialog.get_by_label("El teu codi TOTP").fill(
+        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+    )
+    dialog.get_by_label("He revisat el resum i el compte afectat").check()
+    review("rol-retirar-finestra")
+    dialog.get_by_role("button", name="Retira el rol").click()
+    expect(page.get_by_text("Canvi desat.")).to_be_visible()
+
+
+@pytest.mark.parametrize("case", ["sense_guio", "sessio_caducada", "no_trobat"])
+def test_the_link_navigates_when_there_is_no_dialog(page, live_server, texts, case):
+    if case == "sense_guio":
+        page.route("**/js/dialeg*", lambda route: route.abort())
+    link = open_roles(page, live_server.url, texts)
+    if case == "sessio_caducada":
+        page.context.clear_cookies()
+    if case == "no_trobat":
+        link.evaluate("a => a.setAttribute('href', '/gestio/no-hi-es/')")
+    link.click()
+    if case == "sense_guio":
+        expect(page.get_by_role("heading", name="Què canviarà")).to_be_visible()
+    elif case == "sessio_caducada":
+        expect(page.get_by_role("heading", name="Entrada d'administració")).to_be_visible()
+    else:
+        expect(page).to_have_url(f"{live_server.url}/gestio/no-hi-es/")
+    expect(page.locator("dialog.dialeg-comu[open]")).to_have_count(0)
+
+
+def test_member_bar_hides_while_typing(page, live_server, builder, member):
+    page.set_viewport_size({"width": 390, "height": 844})
+    login_personal(page, live_server.url, builder.personal(member.person))
+    page.goto(f"{live_server.url}/socis/perfil/")
+    bar = page.locator(".ramillete")
+    expect(bar).to_be_visible()
+    field = page.locator("main input[type=email]").first
+    field.focus()
+    expect(bar).to_be_hidden()
+    field.blur()
+    expect(bar).to_be_visible()

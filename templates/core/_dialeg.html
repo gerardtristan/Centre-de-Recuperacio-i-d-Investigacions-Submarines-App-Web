@@ -1,3 +1,3 @@
 {% load i18n %}{# ENC-169 (§6.39): la finestra comuna, amb dues capes com a màxim. L'omple static/js/dialeg.js amb un enllaç `data-dialeg` (porta el tros `data-dialeg-contingut` de la pàgina de confirmació) o amb un `<details data-dialeg="La pregunta?">`. Sense JavaScript no es fa servir. #}
-<dialog class="dialeg dialeg-comu" data-capa="1" data-tanca-text="{% translate 'Tanca' %}"><div class="dialeg-cos"></div></dialog>
+<dialog class="dialeg dialeg-comu" data-capa="1" data-tanca-text="{% translate 'Tanca' %}" data-sortir-pregunta="{% translate 'Vols sortir sense fer res?' %}" data-sortir-text="{% translate 'El que has escrit es perdrà.' %}" data-sortir-si="{% translate 'Surt i perd el text' %}" data-sortir-no="{% translate 'Continua escrivint' %}"><div class="dialeg-cos"></div></dialog>
 <dialog class="dialeg dialeg-comu" data-capa="2" data-tanca-text="{% translate 'Tanca' %}"><div class="dialeg-cos"></div></dialog>

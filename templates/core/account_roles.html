@@ -51,6 +51,7 @@
       <ul>
         <li>{% if change.0 %}{% blocktranslate with role=change.1 username=account.login %}S'assignarà el rol {{ role }} al compte {{ username }}.{% endblocktranslate %}{% else %}{% blocktranslate with role=change.1 username=account.login %}Es retirarà el rol {{ role }} al compte {{ username }}.{% endblocktranslate %}{% endif %}</li>
         <li>{% translate "Té efecte a la petició següent del compte." %}</li>
+        {% if not change.0 %}<li>{% translate "El rol es pot tornar a assignar." %}</li>{% endif %}
         <li>{% translate "S'avisarà per correu els comptes amb el rol administrador o President i el compte afectat." %}</li>
       </ul>
       <h3>{% translate "1 compte afectat" %}</h3>
@@ -68,7 +69,7 @@
         {% include "accounts/_camp.html" with field=form.code %}
         {% include "accounts/_camp.html" with field=form.reviewed %}
         <div class="accions">
-          <button class="boto boto-principal" type="submit">{% if change.0 %}{% translate "Assigna el rol" %}{% else %}{% translate "Retira el rol" %}{% endif %}</button>
+          <button class="boto {% if change.0 %}boto-principal{% else %}boto-perill{% endif %}" type="submit">{% if change.0 %}{% translate "Assigna el rol" %}{% else %}{% translate "Retira el rol" %}{% endif %}</button>
           <a class="boto boto-text" href="?" data-tanca>{% if change.0 %}{% translate "No l'assignis" %}{% else %}{% translate "Deixa el rol" %}{% endif %}</a>
         </div>
       </form>
