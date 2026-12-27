@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.core import events as core_events
-from apps.core.models import AuditEntry, Person, Role
+from apps.core.models import AuditEntry, Event, Person, Role
 from apps.core.permission_catalog import SCOPE_READ
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.licences import declare_views, types
@@ -110,6 +110,10 @@ def test_saving_returns_to_the_file_with_the_licence_and_the_old_record_untouche
     # Criteri 4: el registre antic és el mateix, i es continua veient a la fitxa.
     assert LicenceRecord.objects.filter(pk=old.pk).values().get() == before
     assert LicenceRecord.objects.count() == 2 and "Anual FECDAS (text antic)" in page
+    # Després, la cua torna a lliurar el mateix esdeveniment: cap còpia de més.
+    issued = Event.objects.get(name=core_events.LICENCE_ISSUED, payload__licence=licence.pk)
+    core_events.deliver(issued.pk)
+    assert LicenceRecord.objects.count() == 2
 
 
 def test_a_delivery_that_fails_does_not_lose_the_licence(as_role, anna, annual, monkeypatch):
@@ -199,6 +203,13 @@ def test_the_own_member_is_refused_and_recorded(as_role, anna, annual):
     assert not Licence.objects.exists()
     attempt = AuditEntry.objects.filter(action=people.OWN_MEMBER_REJECTED).first()
     assert attempt is not None and attempt.target_id == str(anna.pk)
+
+
+def test_lc3_and_the_file_are_enough_without_p19(as_role, anna, annual):
+    """El registre antic (P19) no hi té res a veure: n'hi ha prou amb LC3 i veure la fitxa."""
+    remove_permission(R.SECRETARY, "members.licence_record.manage")
+    assert as_role(R.SECRETARY).post(form(anna), data(annual))["Location"] == file(anna)
+    assert Licence.objects.get().person == anna.person
 
 
 def test_the_treasurer_adds_from_the_file_with_lc3(as_role, anna, annual):
