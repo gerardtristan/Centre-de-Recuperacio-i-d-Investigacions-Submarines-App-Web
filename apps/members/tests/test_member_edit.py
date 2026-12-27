@@ -329,6 +329,7 @@ class TestJoinDate:
         member = a_member()
         response = self.post(secretary, member, "1987-05-01", approximate=True)
         assert response.status_code == 303
+        assert response["Location"].endswith("?obre=data-alta")  # ENC-123
         member.refresh_from_db()
         assert (member.joined_on, member.joined_on_is_approximate) == (
             datetime.date(1987, 5, 1),

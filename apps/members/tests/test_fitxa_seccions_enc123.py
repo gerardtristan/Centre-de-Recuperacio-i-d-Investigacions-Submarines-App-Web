@@ -76,6 +76,12 @@ def member(make_admin, issuer):  # noqa: F811
     return member
 
 
+def a_licence(member, name, **fields):
+    return LicenceRecord.objects.create(
+        member=member, licence_type=name, source="manual", issued_on=D(2020, 1, 1), **fields
+    )
+
+
 def status_change(member, before, after, on, **extra):
     return MemberStatusChange.objects.create(
         member=member, from_status=before, to_status=after, to_type=member.type,
@@ -110,11 +116,50 @@ def test_the_folded_line_says_the_current_state(make_admin, member):  # noqa: F8
 )
 def test_the_licence_line_never_says_in_force_when_it_is_not(make_admin, fields, text):  # noqa: F811
     member = a_member("Lluc")
-    LicenceRecord.objects.create(
-        member=member, licence_type="Inventada", source="manual", issued_on=D(2020, 1, 1), **fields
-    )
+    a_licence(member, "Inventada", **fields)
     page = client_for(make_admin(R.SECRETARY)).get(detail(member)).content.decode()
     assert summary(page, "llicencia") == f"Inventada · {text}"
+
+
+def test_a_licence_to_confirm_is_never_hidden(make_admin):  # noqa: F811
+    """Amb una de confirmada i caducada, la línia diu també que n'hi ha una per confirmar; una de
+    cancel·lada no hi compta."""
+    member = a_member("Lluc")
+    for name, fields in (
+        ("Vella", {"expires_on": D(2020, 12, 31)}),
+        ("Nova", {"expires_on": D(2099, 12, 31), "expiry_declared": True}),
+        (
+            "Anul",
+            {"expires_on": D(2099, 12, 31), "expiry_declared": True, "cancelled_on": D(2026, 2, 1)},
+        ),
+    ):
+        a_licence(member, name, **fields)
+    page = client_for(make_admin(R.SECRETARY)).get(detail(member)).content.decode()
+    assert summary(page, "llicencia") == (
+        "Vella · ✕ Va caducar el 31/12/2020 · 2 més (1 per confirmar)"
+    )
+
+
+def test_a_cancelled_licence_is_never_the_one_in_force(make_admin):  # noqa: F811
+    """Ni a la línia, encara que caduqui més tard que la vigent, ni a la seva fila."""
+    member = a_member("Lluc")
+    a_licence(member, "Bona", expires_on=D(2098, 12, 31))
+    a_licence(member, "Anul", expires_on=D(2099, 12, 31), cancelled_on=D(2026, 2, 1))
+    page = client_for(make_admin(R.SECRETARY)).get(detail(member)).content.decode()
+    assert summary(page, "llicencia") == "Bona · ✓ Caduca el 31/12/2098 · 1 més"
+    rows = part(page, "llicencia").split("<tr>")
+    good, gone = (next(r for r in rows if f"{name}</th>" in r) for name in ("Bona", "Anul"))
+    assert "Cancel·lada" in gone and "el 01/02/2026" in gone and "Queden" not in gone
+    assert "Cancel·lada" not in good and "Queden" in good
+
+
+def test_nobody_gets_actions_on_their_own_fees(make_admin, member):  # noqa: F811
+    actions = ("Registra un pagament a mà", "Eximeix de la quota", "Anul·la la quota")
+    others = client_for(make_admin(R.TREASURER)).get(detail(member)).content.decode()
+    assert all(text in part(others, "quotes") for text in actions)
+    own = client_for(make_admin(R.TREASURER, person=member.person))
+    page = part(own.get(detail(member)).content.decode(), "quotes")
+    assert "2026" in page and not any(text in page for text in actions)
 
 
 def test_an_empty_section_says_so(make_admin):  # noqa: F811

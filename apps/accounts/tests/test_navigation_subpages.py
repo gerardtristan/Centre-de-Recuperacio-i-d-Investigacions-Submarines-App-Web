@@ -54,6 +54,7 @@ STANDALONE = {
     "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
     # ENC-131: la fitxa d'un pagament. Provisional: DISSENY la penja de «Pagaments» al menú.
     "administration:payments_detail",
+    "administration:member_section",  # ENC-123, fragment de la fitxa del soci
     "administration:member_images_withdraw",  # ENC-043, només POST, des de la fitxa
 }
 

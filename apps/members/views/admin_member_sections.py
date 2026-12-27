@@ -126,6 +126,10 @@ def _licences(request, member, vis, perms, shown):
         "rows": found[:shown],
         "total": len(found),
         "first": first or (found[0] if found else None),
+        # Una de nova per confirmar no pot quedar amagada darrere d'una de confirmada i caducada.
+        "to_confirm": sum(
+            r.expiry_declared and r.cancelled_on is None for r in found if r != first
+        ),
         "expiry": vigencia(current.expires_on, "llicencia") if current else None,
         "can_manage": licences.can_manage(user, perms),
         "can_add": member.person.status == Person.Status.ACTIVE and licences.can_add(user, perms),

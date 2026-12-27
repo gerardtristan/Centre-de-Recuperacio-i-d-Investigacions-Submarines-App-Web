@@ -50,7 +50,7 @@ def _member(request, pk):
     return get_object_or_404(Member.objects.select_related("person"), pk=pk)
 
 
-def _handle(request, member, form, template, context, save):
+def _handle(request, member, form, template, context, save, section=""):
     """GET: el formulari. POST: el servei ho torna a comprovar tot; el conflicte d'interès es
     registra encara que el formulari no sigui vàlid."""
     own = member.person_id == request.user.person_id
@@ -65,10 +65,10 @@ def _handle(request, member, form, template, context, save):
                     messages.success(request, _("Canvis desats. Queden al registre d'activitat."))
                 else:
                     messages.info(request, _("No hi havia cap canvi per desar."))
-                return _to_detail(member)
+                return _to_detail(member, section)
         except OwnMemberChange as error:
             messages.error(request, error.args[0])
-            return _to_detail(member)
+            return _to_detail(member, section)
         except ValidationError as error:
             form.add_error(None, error)
     context.update({"member": member, "person": member.person, "form": form, "own": own})
@@ -117,7 +117,9 @@ def member_join_date_view(request, pk):
         )
 
     context = {"permission": member_edit.EDIT_JOIN_DATE}
-    return _handle(request, member, form, "members/member_join_date.html", context, save)
+    return _handle(
+        request, member, form, "members/member_join_date.html", context, save, "data-alta"
+    )
 
 
 @never_cache

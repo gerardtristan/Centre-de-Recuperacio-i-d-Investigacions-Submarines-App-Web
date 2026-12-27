@@ -61,7 +61,7 @@
 - **Permís de cada secció:** quotes, P10; llicència, P19; historial, P4 (també amb «dades mínimes»); correccions de la data d'alta, P4 sencer; consentiments, C2.
 - **Configurable:** `members.detail_rows` (5; d'1 a 50; [VC-80](../../planning.md#valors-configurables), AJ01-21), a «Ajustos > Socis».
 - **Criteris d'acceptació:** (1) la línia plegada diu l'estat vigent sense obrir-la; (2) sense JavaScript, la secció s'obre i «Carrega'n més» és un enllaç; (3) cada fragment torna a comprovar el permís de la secció; (4) si no queda res per carregar, el botó no hi és; (5) amb 40 quotes, la fitxa no fa més consultes que amb 2.
-- **Com s'ha fet (27/12/2026):** la línia plegada també diu les quotes antigues sense pagar («6 més (1 sense pagar)»), perquè no quedin amagades. El «des del» de l'historial no surt en un soci importat de Cluber: seria la seva data d'alta, que «dades mínimes» no veu. `?obre=<secció>` deixa una secció oberta: és on es torna després d'un formulari o d'un error, i on porta «Carrega'n més» sense JavaScript.
+- **Com s'ha fet (27/12/2026):** la línia plegada també diu les quotes antigues sense pagar («6 més (1 sense pagar)») i les llicències per confirmar («2 més (1 per confirmar)»), perquè no quedin amagades. El «des del» de l'historial no surt en un soci importat de Cluber: seria la seva data d'alta, que «dades mínimes» no veu. `?obre=<secció>` deixa una secció oberta: és on es torna després d'un formulari o d'un error, i on porta «Carrega'n més» sense JavaScript.
 
 <a id="enc-124"></a>
 ## ENC-124 · «Altes pendents» a tota l'amplada · DISSENY · S · `risc:baix`
