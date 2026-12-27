@@ -31,7 +31,7 @@
 ## Evidències
 - «Per respondre», [1280 px](captures/2026-12-27_1816_ENC-136_per-respondre-1280.png); «Historial», [1280 px](captures/2026-12-27_1816_ENC-136_historial-1280.png) i [390 px](captures/2026-12-27_1816_ENC-136_historial-390.png); la fitxa d'una alta aprovada, [1280 px](captures/2026-12-27_1816_ENC-136_fitxa-aprovada-1280.png) i [390 px](captures/2026-12-27_1816_ENC-136_fitxa-aprovada-390.png).
   *27/12/2026 18:25 (Europa/Madrid) · local, dades inventades de les proves al navegador · commit cfbeb581*
-- Sortida de proves · commit cfbeb581 · executada el 27/12/2026 en local (PostgreSQL 16):
+- Sortida de proves · commit 0656e556 · executada el 27/12/2026 en local (PostgreSQL 16):
   ```
   $ pytest apps/members/tests/test_deposito.py …/test_altes_historial_p1290.py …/test_alta_fitxa_enc136.py
   31 passed
