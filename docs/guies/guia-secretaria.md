@@ -18,6 +18,8 @@ Les sol·licituds de «Fer-se soci» de la web arriben a **Altes i sol·licituds
 5. **Aprova l'alta**: la plataforma assigna el número de soci, que no es torna a fer servir mai. La data d'alta és el dia de l'aprovació.
 6. Si l'alta no és correcta, **Rebutja la sol·licitud** amb un motiu. El motiu queda al registre; el correu a la persona **no** el porta.
 
+També pots aprovar-la o rebutjar-la des de la seva fitxa (**«Veure tota la sol·licitud»**): a dalt hi ha els mateixos avisos, caselles i botons. Un cop resolta, la fitxa es diu «Alta» i el número, diu qui l'ha resolta i quan, i ja no ensenya el nom ni les dades de la persona; si pots veure els socis, hi ha l'enllaç a la fitxa del soci.
+
 Quan aproves una alta d'un adult, la persona rep una **invitació per activar el compte personal**, que caduca al cap de 48 hores [A confirmar]. Un menor de 14 a 17 anys sense correu propi no té compte fins que en tingui.
 
 ## 3. Alta presencial
