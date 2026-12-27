@@ -51,8 +51,9 @@ def test_p2_dashboard(page, live_server, transactional_db, capture, monkeypatch)
 
     page.locator("main").get_by_role("link", name="Activitat", exact=True).click()
     card = page.locator(".targeta", has=page.get_by_role("heading", name="Inscripcions per mes"))
-    expect(card).to_contain_text("Massa poques inscripcions per mostrar-les.")
-    expect(card.locator(".grafic-fila")).to_have_count(0)
+    # ENC-128: amb poques inscripcions, el gràfic també surt, amb la xifra exacta de cada mes.
+    expect(card.locator(".grafic-fila")).to_have_count(12)
+    expect(card).not_to_contain_text("Massa poques inscripcions")
     expect(page.get_by_role("heading", name="Inscripcions per setmana")).to_have_count(0)
     capture("activitat")
 

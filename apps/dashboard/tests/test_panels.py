@@ -1,6 +1,7 @@
 """Panells general, de socis i d'activitat (T-M08-05, T-M08-07; CA-M08-03, CA-M08-04, CA-M08-09;
 RN-M08-01, RN-M08-02, RN-M08-11). Les lectures dels mòduls se substitueixen per valors coneguts:
-cada xifra del panell ha de ser la que torna el servei (una prova per indicador)."""
+cada xifra del panell ha de ser la que torna el servei (una prova per indicador), exacta també
+quan és petita (ENC-128, decisió 134)."""
 
 import datetime
 from types import SimpleNamespace
@@ -9,7 +10,7 @@ import pytest
 from django.utils import timezone
 
 from apps.activities.stats import ActivityStats
-from apps.dashboard import panels, privacy
+from apps.dashboard import panels
 from apps.members.services import MemberStats
 
 ACTIVE, UNPAID, LEFT = "active", "unpaid", "left"
@@ -70,21 +71,15 @@ def services(monkeypatch):
     monkeypatch.setattr(
         panels.business_settings, "get", lambda key, at=None: values.get(key) or real_get(key, at)
     )
-    monkeypatch.setattr(privacy, "min_group_size", lambda at=None: 3)
-    monkeypatch.setattr(privacy, "total_rounding_step", lambda at=None: 5)
     return SimpleNamespace(calls=calls)
 
 
 def num(block):
-    return block.value.value if isinstance(block.value, privacy.Cell) else block.value
+    return block.value
 
 
 def values(blocks):
     return {code: num(block) for code, block in blocks.items() if not block.breakdowns}
-
-
-def shown(breakdown, min_size=3):
-    return {key: cell.label(min_size) for key, cell in breakdown.cells.items()}
 
 
 def test_ca_m08_04_general_panel_reads_each_service(services):
@@ -112,46 +107,42 @@ def test_ca_m08_04_members_panel_reads_each_service(services):
     assert num(blocks["retention"]) == round(100 - 100 * (1 + 2 + 1) / 100)  # 96
     joined, left = blocks["joins_and_leaves"].breakdowns
     assert (joined.label, left.label) == ("joined", "left")
-    assert {k: c.value for k, c in joined.cells.items()} == {
+    assert joined.cells == {
         datetime.date(2027, 1, 1): 4, datetime.date(2027, 2, 1): 3, datetime.date(2027, 3, 1): 2,
     }  # fmt: skip
-    assert shown(left) == {
-        datetime.date(2027, 1, 1): "menys de 3",
-        datetime.date(2027, 2, 1): "menys de 3",
-        datetime.date(2027, 3, 1): "menys de 3",
-    }
-
-
-def test_ca_m08_03_active_by_type_hides_small_groups(services):
-    (breakdown,) = panels.panel("members", *Q1, now=NOW)["active_by_type"].breakdowns
-    assert shown(breakdown) == {
-        "full": "120", "supporter": "40", "youth": "menys de 3", "family": "menys de 3",
+    assert left.cells == {
+        datetime.date(2027, 1, 1): 1, datetime.date(2027, 2, 1): 2, datetime.date(2027, 3, 1): 1,
     }  # fmt: skip
-    assert breakdown.total.label(3) == "≈ 165"  # amb grups amagats, arrodonit (P-847)
+    assert (joined.total, left.total) == (9, 4)
 
 
-def test_p847_the_cards_that_add_up_a_breakdown_are_rounded_like_its_total(services):
+def test_ca_m08_03_active_by_type_shows_the_exact_small_groups(services):
+    """CA-M08-03 (decisió 134): 120, 40, 2 i 1 surten tal com són, i el total és 163."""
+    (breakdown,) = panels.panel("members", *Q1, now=NOW)["active_by_type"].breakdowns
+    assert breakdown.cells == {"full": 120, "supporter": 40, "youth": 2, "family": 1}
+    assert breakdown.total == 163 == sum(breakdown.cells.values())
+
+
+def test_enc128_the_cards_that_add_up_a_breakdown_say_its_exact_total(services):
     """«Socis actius» és el total de «Socis actius per tipus» i «Altes del període», el de les
-    altes per mes: si el desglossament té cap grup amagat, la targeta tampoc no en dona l'exacte."""
+    altes per mes: la targeta i el total del desglossament diuen la mateixa xifra, exacta."""
     general = panels.panel("general", *Q1, now=NOW)
     members = panels.panel("members", *Q1, now=NOW)
     (by_type,) = members["active_by_type"].breakdowns
     joined, _ = members["joins_and_leaves"].breakdowns
-    assert general["active_members"].value.label(3) == by_type.total.label(3) == "≈ 165"
-    assert general["new_members"].value.label(3) == joined.total.label(3) == "≈ 10"  # 4 + 3 + 2
-    assert general["unpaid_members"].value.label(3) == "6"  # cap desglossament dels impagats
+    assert general["active_members"].value == by_type.total == 163
+    assert general["new_members"].value == joined.total == 9  # 4 + 3 + 2
+    assert general["unpaid_members"].value == 6
 
 
-def test_p870_a_card_of_4_with_a_hidden_group_says_less_than_5_like_its_total(
-    services, monkeypatch
-):
-    """P-870 B (decisió 112): 3 + 1 actius, amb el 1 «menys de 3» i el 3 amagat. La targeta no
-    pot dir «4» quan el total del desglossament diu «menys de 5»."""
+def test_enc128_a_card_of_4_says_4_like_its_total(services, monkeypatch):
+    """Abans (P-870), 3 + 1 actius sortien «menys de 5» a la targeta i al total."""
     stats = MemberStats({("full", ACTIVE): 3, ("youth", ACTIVE): 1}, 0, 0)
     monkeypatch.setattr(panels.members, "stats", lambda on: stats)
     general = panels.panel("general", *Q1, now=NOW)
     (by_type,) = panels.panel("members", *Q1, now=NOW)["active_by_type"].breakdowns
-    assert general["active_members"].value.label(3) == by_type.total.label(3) == "menys de 5"
+    assert general["active_members"].value == by_type.total == 4
+    assert by_type.cells == {"full": 3, "youth": 1}
 
 
 def test_each_member_date_is_read_once(services):
@@ -179,9 +170,8 @@ def test_ca_m08_04_activity_panel_reads_each_service(services):
     blocks = panels.panel("activity", *Q1, now=NOW)
     assert values(blocks) == {"occupancy": 25, "attendance": 75, "equipment_in_use": 11}
     (weekly,) = blocks["weekly_enrolments"].breakdowns
-    assert shown(weekly) == {datetime.date(2027, 3, 8): "amagat",
-                             datetime.date(2027, 3, 15): "menys de 3"}  # fmt: skip
-    assert weekly.total.value == 6
+    assert weekly.cells == {datetime.date(2027, 3, 8): 5, datetime.date(2027, 3, 15): 1}
+    assert weekly.total == 6
 
 
 def test_ca_m08_09_a_failing_service_only_breaks_its_block(services, monkeypatch):
@@ -213,10 +203,10 @@ def test_a_period_must_start_on_the_first_day_of_a_month():
     ]
 
 
-def test_breakdowns_of_non_people_indicators_are_not_hidden(services):
-    reads = panels.Reads(*Q1, now=NOW)
-    breakdown = reads.breakdown("equipment_in_use", {"a": 1, "b": 20})
-    assert shown(breakdown) == {"a": "1", "b": "20"} and breakdown.total.value == 21
+def test_a_breakdown_keeps_each_figure_and_adds_them_up():
+    breakdown = panels._breakdown({"a": 1, "b": 20}, "joined")
+    assert (breakdown.label, breakdown.cells, breakdown.total) == ("joined", {"a": 1, "b": 20}, 21)
+    assert panels._breakdown({}).total == 0
 
 
 @pytest.mark.django_db
@@ -225,40 +215,38 @@ def test_rn_m08_01_real_services_on_an_empty_database_only_return_numbers():
     for name in ("general", "members", "activity"):
         for block in panels.panel(name, *Q1, now=NOW).values():
             assert not block.error, block.code
-            assert block.value is None or isinstance(block.value.value, int)
+            assert block.value is None or isinstance(block.value, int)
             for breakdown in block.breakdowns:
-                assert all(isinstance(c.value, int) for c in breakdown.cells.values())
+                assert all(isinstance(c, int) for c in breakdown.cells.values())
 
 
 MARCH = (datetime.date(2027, 3, 1), datetime.date(2027, 3, 31))
 
 
-def test_rn_m08_02_a_single_count_of_people_below_the_minimum_is_hidden(services):
-    """Període d'un mes amb 2 altes: el desglossament les amaga i la xifra sola també."""
+def test_rn_m08_02_a_single_small_count_of_people_is_exact(services):
+    """Període d'un mes amb 2 altes: la xifra sola i el total del desglossament diuen 2."""
     general = panels.panel("general", *MARCH, now=NOW)
-    assert general["new_members"].value.label(3) == "menys de 5"  # per sota del pas (P-870)
-    assert general["active_members"].value.label(3) == "≈ 165"  # el total dels tipus (P-847)
-    assert general["free_places"].value.label(3) == "7"  # places, no persones
+    assert general["new_members"].value == 2
+    assert general["active_members"].value == 163
+    assert general["free_places"].value == 7
     joined, _ = panels.panel("members", *MARCH, now=NOW)["joins_and_leaves"].breakdowns
-    assert joined.total.label(3) == "menys de 5"
+    assert joined.total == 2
 
 
-def test_rn_m08_02_a_retention_from_fewer_than_n_leaves_is_hidden(services):
-    """1 baixa al març sobre 103 actius: el 99 % deixaria deduir la baixa (P-644)."""
-    block = panels.panel("members", *MARCH, now=NOW)["retention"]
-    assert num(block) == 99 and block.value.label(3) == "amagat"
-    q1 = panels.panel("members", *Q1, now=NOW)["retention"]  # 4 baixes: es veu
-    assert q1.value.label(3) == "96"
+def test_rn_m08_02_a_retention_from_a_single_leave_is_shown(services):
+    """1 baixa al març sobre 103 actius: el 99 % es veu (abans, «amagat», P-644)."""
+    assert panels.panel("members", *MARCH, now=NOW)["retention"].value == 99
+    assert panels.panel("members", *Q1, now=NOW)["retention"].value == 96
 
 
-def test_rn_m08_02_rates_counted_on_fewer_than_n_people_are_hidden(services, monkeypatch):
+def test_rn_m08_02_rates_counted_on_very_few_people_are_shown(services, monkeypatch):
     few = ActivityStats(
         places=40, confirmed=2, attended=1, expected=2, weekly={}, monthly={}, free_places=0
     )
     monkeypatch.setattr(panels.activity_stats, "stats", lambda s, e, now: few)
     blocks = panels.panel("activity", *Q1, now=NOW)
-    assert blocks["occupancy"].value.label(3) == "amagat"
-    assert blocks["attendance"].value.label(3) == "amagat"
+    assert blocks["occupancy"].value == few.occupancy_percent == 5
+    assert blocks["attendance"].value == few.attendance_percent == 50
 
 
 def test_equipment_in_use_only_for_the_current_period(services):
@@ -269,12 +257,12 @@ def test_equipment_in_use_only_for_the_current_period(services):
 
 
 def test_ca_m08_04_communication_panel_reads_the_website_service(services, monkeypatch):
-    """T-M08-08: subscriptors confirmats (persones: grups petits) i missatges pendents."""
+    """T-M08-08: subscriptors confirmats i missatges pendents, exactes (ENC-128)."""
     monkeypatch.setattr(
         panels.website, "counts",
         lambda: {"confirmed_subscribers": 2, "pending_contact_messages": 1},
     )  # fmt: skip
     blocks = panels.panel("communication", *Q1, now=NOW)
     assert list(blocks) == ["confirmed_subscribers", "pending_contact_messages"]
-    assert blocks["confirmed_subscribers"].value.label(3) == "menys de 3"
-    assert blocks["pending_contact_messages"].value.label(3) == "1"  # no són persones
+    assert blocks["confirmed_subscribers"].value == 2
+    assert blocks["pending_contact_messages"].value == 1

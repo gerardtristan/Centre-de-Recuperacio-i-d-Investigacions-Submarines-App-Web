@@ -58,7 +58,6 @@ def test_the_dashboard_with_the_seed_shows_no_person(
             heading = page.get_by_role("heading", name="Inscripcions per mes")
             card = page.locator(".targeta", has=heading)
             expect(card).to_be_visible()
-            # Auditoria P2 (F16): si tots els mesos queden amagats, una sola línia i cap fila.
-            rows = card.locator(".grafic-fila").count()
-            assert rows == 12 or "Massa poques inscripcions" in card.inner_text(), rows
+            # ENC-128: una fila per mes, amb la xifra exacta, també si són poques.
+            expect(card.locator(".grafic-fila")).to_have_count(12)
         review(shot)

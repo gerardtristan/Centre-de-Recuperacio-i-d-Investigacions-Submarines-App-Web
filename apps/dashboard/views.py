@@ -1,8 +1,9 @@
 """Pantalla del dashboard (T-M08-09; P-M08-A i B; RN-M08-05, 08, 09 i 11; CA-M08-01, 06, 08, 12
 i 14).
 
-- **Accés:** DB1 (`dashboard.view`); sense, «no trobat» (CA-M08-01). Només llegeix: cap escriptura
-  a la base de dades (RN-M08-06, CA-M08-14). DB2 no té cap acció a la primera versió.
+- **Accés:** DB1 (`dashboard.view`); sense, «no trobat» (CA-M08-01). Qui el té veu les xifres
+  exactes, també les petites (RN-M08-02, decisió 134). Només llegeix: cap escriptura a la base
+  de dades (RN-M08-06, CA-M08-14). DB2 no té cap acció a la primera versió.
 - **Període** (RN-M08-08): mes, trimestre, any natural o darrers 12 mesos, sempre el que conté
   avui i de mesos sencers (P-641); un valor no vàlid a l'adreça torna al per defecte, sense error.
 - **Memòria cau** (RN-M08-09): les xifres d'un panell i un període, compartides per a tots els
@@ -31,7 +32,7 @@ from apps.core import business_settings
 from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.members.models import MembershipType
 
-from . import layout, panels, privacy
+from . import layout, panels
 from .indicators import CATALOG, PANELS
 
 VIEW = "dashboard.view"  # DB1
@@ -57,9 +58,6 @@ COLUMNS = {
     "grants_granted": _("Departament"),
     "treasury_balances": _("Compte"),
 }
-# Quan totes les files d'un desglossament queden amagades pels grups petits, una sola línia en lloc
-# d'una fila «menys de N» per setmana o per mes (auditoria de disseny, P2).
-ALL_HIDDEN = {"weekly_enrolments": _("Massa poques inscripcions per mostrar-les.")}
 
 
 def _month_end(day: datetime.date) -> datetime.date:
@@ -88,40 +86,31 @@ def default_period() -> str:
 
 
 def _figures(panel, starts_on, ends_on):
-    """(blocs, mida mínima, hora del càlcul), de la memòria cau compartida si hi són."""
+    """(blocs, hora del càlcul), de la memòria cau compartida si hi són."""
     key = f"dashboard:{panel}:{starts_on:%Y%m%d}:{ends_on:%Y%m%d}"
     found = cache.get(key)
     if found is None:
         now = timezone.now()
-        blocks = panels.panel(panel, starts_on, ends_on, now=now)
-        found = (blocks, privacy.min_group_size(timezone.localdate(now)), now)
+        found = (panels.panel(panel, starts_on, ends_on, now=now), now)
         cache.set(key, found, settings.DASHBOARD_CACHE_SECONDS)
     return found
 
 
 def percents(values: list, top: int | None = None) -> list:
-    """Xifres (None = amagada) → percentatge enter de 0 a 100 respecte a `top` (per defecte, la
-    més gran), per a la llargada de la barra. Una amagada no té barra (None): la llargada en
-    revelaria el valor. Una positiva té com a mínim 1, perquè es vegi que no és zero; una negativa
-    (un saldo) té 0, perquè la barra no va cap a l'esquerra (P-832)."""
+    """Xifres → percentatge enter de 0 a 100 respecte a `top` (per defecte, la més gran), per a
+    la llargada de la barra. Una positiva té com a mínim 1, perquè es vegi que no és zero; una
+    negativa (un saldo) té 0, perquè la barra no va cap a l'esquerra (P-832)."""
     if top is None:
-        top = max((value for value in values if value is not None), default=0)
-    return [
-        None if value is None else max(1, round(value * 100 / top)) if value > 0 and top > 0 else 0
-        for value in values
-    ]
+        top = max(values, default=0)
+    return [max(1, round(value * 100 / top)) if value > 0 and top > 0 else 0 for value in values]
 
 
-def _shown(cells) -> list:
-    return [cell.value if cell.state == privacy.SHOWN else None for cell in cells.values()]
-
-
-def _files(code, breakdown, min_size, type_names, top):
-    """{clau: privacy.Cell} → [(etiqueta, xifra escrita, percentatge o None)] (§6.30)."""
+def _files(code, breakdown, type_names, top):
+    """{clau: xifra} → [(etiqueta, xifra escrita, percentatge)] (§6.30)."""
     cells = breakdown.cells
     return [
-        (_key_label(code, key, type_names, breakdown.label), panels.text(code, cell, min_size), pc)
-        for (key, cell), pc in zip(cells.items(), percents(_shown(cells), top), strict=True)
+        (_key_label(code, key, type_names, breakdown.label), panels.text(code, value), pc)
+        for (key, value), pc in zip(cells.items(), percents(list(cells.values()), top), strict=True)
     ]
 
 
@@ -135,13 +124,6 @@ def _key_label(code, key, type_names, label=""):
     return key
 
 
-def _all_hidden(code, breakdown) -> str:
-    cells = breakdown.cells.values()
-    if cells and all(cell.state != privacy.SHOWN for cell in cells):
-        return ALL_HIDDEN.get(code, "")
-    return ""
-
-
 def _panel_url(code) -> str:
     """El panell general és a /gestio/dashboard/, i només allà (auditoria de disseny, P2)."""
     if code == "general":
@@ -149,23 +131,22 @@ def _panel_url(code) -> str:
     return reverse("administration:dashboard_panel", args=[code])
 
 
-def _row(request, perms, block, min_size, type_names):
+def _row(request, perms, block, type_names):
     indicator = CATALOG[block.code]
     link = ""
     if indicator.detail_permission and has_perm(
         request.user, indicator.detail_permission, permissions=perms
     ):
         link = reverse(indicator.detail_route)
-    # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: el màxim de les visibles.
-    top = max((v for b in block.breakdowns for v in _shown(b.cells) if v is not None), default=0)
+    # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: la xifra més gran.
+    top = max((v for b in block.breakdowns for v in b.cells.values()), default=0)
     monthly = any(b.label == panels.MONTHLY for b in block.breakdowns)
     breakdowns = [
         {
             "id": f"bloc-{block.code}-{number}",  # únic a la pàgina
             "label": BREAKDOWN_LABELS.get(breakdown.label, ""),
-            "files": _files(block.code, breakdown, min_size, type_names, top),
-            "total": panels.text(block.code, breakdown.total, min_size),
-            "all_hidden": _all_hidden(block.code, breakdown),
+            "files": _files(block.code, breakdown, type_names, top),
+            "total": panels.text(block.code, breakdown.total),
         }
         for number, breakdown in enumerate(block.breakdowns, 1)
     ]
@@ -177,7 +158,7 @@ def _row(request, perms, block, min_size, type_names):
         "help": indicator.help_text(),
         "unit": indicator.unit,
         "error": block.error,
-        "value": None if block.breakdowns else panels.text(block.code, block.value, min_size),
+        "value": None if block.breakdowns else panels.text(block.code, block.value),
         "breakdowns": breakdowns,
         "column": _("Mes") if monthly else COLUMNS.get(block.code, ""),
         # El títol del gràfic repetiria el de la targeta (també per mes, que ja el diu, P-833).
@@ -200,7 +181,7 @@ def dashboard_view(request, panel=None):
     if period not in PERIODS:
         period = default_period()
     starts_on, ends_on = bounds(period, timezone.localdate())
-    blocks, min_size, computed_at = _figures(panel, starts_on, ends_on)
+    blocks, computed_at = _figures(panel, starts_on, ends_on)
     perms = request_permissions(request)
     type_names = dict(MembershipType.objects.values_list("code", "name"))
     context = {
@@ -214,7 +195,7 @@ def dashboard_view(request, panel=None):
         "ends_on": ends_on,
         "computed_at": computed_at,
         "blocks": [
-            _row(request, perms, block, min_size, type_names)
+            _row(request, perms, block, type_names)
             for block in layout.arrange(request.user, blocks).values()
         ],
     }

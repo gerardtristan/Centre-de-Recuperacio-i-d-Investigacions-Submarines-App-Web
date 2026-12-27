@@ -586,13 +586,11 @@ MAP = {
         "apps/dashboard/views.py",
         "apps/dashboard/admin_urls.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "templates/dashboard/*",
     ),
     "test_dashboard_llavor.py": (
         "apps/dashboard/views.py",
         "apps/dashboard/panels.py",
-        "apps/dashboard/privacy.py",
         "apps/core/management/commands/seed_demo_data.py",
         "templates/dashboard/*",
     ),

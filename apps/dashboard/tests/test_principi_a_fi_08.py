@@ -95,18 +95,18 @@ def test_ca_m08_04_the_seed_figures_are_the_module_figures(seeded):
     economic = panels.panel("economic", starts_on, ends_on, now=now)
     activity = panels.panel("activity", starts_on, ends_on, now=now)
     by_state = members.stats(today).by_type_and_status
-    assert general["active_members"].value.value == sum(
+    assert general["active_members"].value == sum(
         n for (_, state), n in by_state.items() if state == Member.Status.ACTIVE
     )
-    assert general["unpaid_members"].value.value == sum(
+    assert general["unpaid_members"].value == sum(
         n for (_, state), n in by_state.items() if state == Member.Status.UNPAID
     )
     module = activity_stats.stats(starts_on, ends_on, now=now)
-    assert general["free_places"].value.value == module.free_places
-    assert activity["occupancy"].value.value == module.occupancy_percent
-    assert activity["equipment_in_use"].value.value == stock.in_use_count(today)
+    assert general["free_places"].value == module.free_places
+    assert activity["occupancy"].value == module.occupancy_percent
+    assert activity["equipment_in_use"].value == stock.in_use_count(today)
     reports = [department_report(d, starts_on, ends_on) for d in Department.objects.all()]
-    assert economic["activity_margin"].value.value == sum(r.margins_total_cents for r in reports)
+    assert economic["activity_margin"].value == sum(r.margins_total_cents for r in reports)
     (income,) = economic["department_income"].breakdowns
-    assert income.total.value == sum(r.grants_cents + r.other_income_cents for r in reports)
-    assert general["active_members"].value.value > 0  # la llavor té socis actius
+    assert income.total == sum(r.grants_cents + r.other_income_cents for r in reports)
+    assert general["active_members"].value > 0  # la llavor té socis actius
