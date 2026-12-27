@@ -9,6 +9,7 @@ veure**: el nucli no ho torna a filtrar."""
 import datetime
 
 from django import forms
+from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -16,6 +17,7 @@ from django.utils.translation import ngettext
 from . import club_calendar
 
 _PROGRAMMES = []
+WARNED = 5  # avisos d'un sol cop: una data de final mal escrita en podria donar centenars
 
 
 def register_programme(provider) -> None:
@@ -49,25 +51,49 @@ def in_words(day: datetime.date) -> str:
                    "year": day.year}  # fmt: skip
 
 
-def note(day: datetime.date, start: datetime.date | None = None) -> str:
-    """La data en paraules; amb `start`, quants dies falten d'aquell termini a l'inici. Són dies
-    naturals i només s'ensenyen: cap termini no es calcula aquí."""
+def note(value, start: datetime.date | None = None) -> str:
+    """El valor del camp en paraules; amb `start`, quants dies falten d'aquell termini a l'inici.
+    Són dies naturals i només s'ensenyen: cap termini no es calcula aquí."""
+    day = parse(value)
+    if day is None:
+        return ""
     text = in_words(day)
     if start and start >= day:
         n = (start - day).days
         before = ngettext("%(n)s dia abans de l'inici", "%(n)s dies abans de l'inici", n) % {"n": n}
         text = f"{text}, {before if n else _('el mateix dia que comença')}"
+    if str(value)[10:] == "T00:00":  # el calendari tria el dia, però no l'hora
+        return f"{text}. " + _("Comprova l'hora: ara són les 00:00.")
     return f"{text}."
+
+
+def midnights(form, *names) -> list[str]:
+    """Els avisos en desar una hora que s'ha quedat a les 00:00 en triar el dia al calendari."""
+    text = _("«%(field)s» queda a les 00:00. Si no és l'hora que volies, canvia-la.")
+    return [
+        text % {"field": form.fields[name].label}
+        for name in names
+        if name in form.changed_data
+        and timezone.localtime(form.cleaned_data[name]).time() == datetime.time()
+    ]
 
 
 def warnings(days: set[datetime.date]) -> list[str]:
     """Els avisos en desar aquests dies: un festiu o un dia tancat avisa, però no prohibeix."""
     marked = club_calendar.between(min(days), max(days))
     text = _("El %(date)s és al calendari del club (%(reason)s). S'ha desat igualment.")
-    return [
-        text % {"date": f"{day:%d/%m/%Y}", "reason": marked[day].reason}
-        for day in sorted(days & marked.keys())
+    found = sorted(days & marked.keys())
+    told = [
+        text % {"date": f"{day:%d/%m/%Y}", "reason": marked[day].reason} for day in found[:WARNED]
     ]
+    if n := len(found) - len(told):
+        more = ngettext(
+            "I %(n)s dia més que és al calendari del club.",
+            "I %(n)s dies més que són al calendari del club.",
+            n,
+        )
+        told.append(more % {"n": n})
+    return told
 
 
 class _Calendar:
@@ -86,11 +112,10 @@ class _Calendar:
         note_id = f"{widget['attrs'].get('id', name)}_nota"
         described = widget["attrs"].get("aria-describedby", "")
         widget["attrs"]["aria-describedby"] = f"{described} {note_id}".strip()
-        day = parse(widget["value"])
         return context | {
-            "note": note(day, self.start_day) if day else "",
+            "note": note(widget["value"], self.start_day),
             "note_id": note_id,
-            "day": day,
+            "day": parse(widget["value"]),
             "label": self.label,
             "start": self.start,
         }

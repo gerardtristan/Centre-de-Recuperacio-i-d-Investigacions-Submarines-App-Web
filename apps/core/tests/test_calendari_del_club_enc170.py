@@ -57,6 +57,14 @@ def test_a_yearly_day_repeats_and_29_february_only_in_leap_years(secretary):
     assert names(D(2027, 12, 25), D(2027, 12, 25)) == {D(2027, 12, 25): "Nadal"}
 
 
+def test_the_day_of_that_year_wins_over_the_yearly_one(secretary):
+    club_calendar.add([(D(2027, 12, 25), "Nadal d'enguany")], kind=K.CLOSED, by=secretary)
+    club_calendar.add([(D(2020, 12, 25), "Nadal")], kind=K.HOLIDAY, yearly=True, by=secretary)
+    assert names(D(2026, 12, 25), D(2027, 12, 25)) == {
+        D(2026, 12, 25): "Nadal", D(2027, 12, 25): "Nadal d'enguany",
+    }  # fmt: skip
+
+
 def test_an_interval_is_one_query_whatever_its_length(secretary, django_assert_num_queries):
     rows = [(D(2027, month, 1), f"Dia {month}") for month in range(1, 13)]
     club_calendar.add(rows, kind=K.HOLIDAY, by=secretary)
@@ -114,6 +122,16 @@ def test_wrong_lines_are_told_one_by_one_and_nothing_is_saved(secretary):
     assert ClubDay.objects.count() == 1
     with pytest.raises(ValidationError):
         club_calendar.add_list(" \n ", kind=K.HOLIDAY, by=secretary)
+
+
+@pytest.mark.parametrize("line", [
+    "26/03/2027-28/03/2027 Setmana Santa", "26/03/2027 - 28/03 Setmana Santa",
+    "26/03/2027 al 28/03/2027 Setmana Santa", "26/03/0207 Divendres Sant",
+])  # fmt: skip
+def test_a_range_or_a_mistyped_year_is_not_understood(secretary, line):
+    with pytest.raises(ValidationError, match="no s'entén"):
+        club_calendar.add_list(line, kind=K.HOLIDAY, by=secretary)
+    assert not ClubDay.objects.exists()
 
 
 # --- Permisos i pantalla ------------------------------------------------------------------------

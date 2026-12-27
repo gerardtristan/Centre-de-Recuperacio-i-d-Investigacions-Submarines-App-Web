@@ -4,7 +4,7 @@
 {% block title %}{% translate "Calendari" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <section id="calendari-mes" data-dialeg-contingut aria-labelledby="calendari-titol">
-    <h1 id="calendari-titol">{{ first|date:"F Y"|capfirst }}</h1>
+    <h1 id="calendari-titol">{% if pick %}<span data-camp></span>{% endif %}{{ first|date:"F Y"|capfirst }}</h1>
     <nav class="accions" aria-label="{% translate 'Canvia de mes' %}">
       <a class="boto boto-petit" id="calendari-abans" data-mes href="{% url 'administration:calendar_month' %}?data={{ previous|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Abans" %}<span class="visualment-amagat">: {{ previous|date:"F Y" }}</span></a>
       <a class="boto boto-petit" id="calendari-despres" data-mes href="{% url 'administration:calendar_month' %}?data={{ next|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Després" %}<span class="visualment-amagat">: {{ next|date:"F Y" }}</span></a>

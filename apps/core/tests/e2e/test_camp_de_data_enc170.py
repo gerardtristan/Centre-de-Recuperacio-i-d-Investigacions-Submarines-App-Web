@@ -42,7 +42,7 @@ def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
 ):
     login_admin(page, live_server.url, "cursos.prova")
     page.goto(form_url)
-    start, closes = page.get_by_label("Data d'inici"), page.get_by_label("Data límit d'inscripció")
+    start, closes = page.locator("#id_starts_on"), page.locator("#id_registration_closes_at")
     start.fill("2027-03-09")
     expect(page.locator("#id_starts_on_nota")).to_have_text(
         "dimarts 9 de març de 2027.", timeout=HTMX
@@ -88,7 +88,7 @@ def test_criterion_1_a_holiday_is_told_after_saving(page, live_server, form_url,
     outing = Activity.objects.get()
     login_admin(page, live_server.url, "cursos.prova")
     page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[outing.pk])}")
-    page.get_by_label("Data d'inici").fill("2027-03-26")
+    page.locator("#id_starts_on").fill("2027-03-26")
     page.get_by_label("Data de final").fill("2027-03-27")
     page.get_by_role("button", name="Desa").click()
     expect(page.get_by_text("(Festiu: Divendres Sant). S'ha desat igualment.")).to_be_visible()
@@ -135,6 +135,112 @@ def test_criterion_4_the_whole_calendar_with_the_keyboard(page, live_server, for
     page.get_by_role("button", name="divendres 30 d'abril de 2027").press("Enter")
     expect(start).to_have_value("2027-04-30")
     expect(link).to_be_focused()
+
+
+def test_nothing_is_written_while_the_month_loads(page, live_server, form_url):
+    errors, held = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(form_url)
+    start, end = page.locator("#id_starts_on"), page.locator("#id_ends_on")
+    slow = re.compile(r"/calendari/\?")
+
+    def release():
+        for _n in range(50):  # la petició ja ha sortit; encara no té resposta
+            if held:
+                break
+            page.wait_for_timeout(100)
+        held.pop().continue_()
+        page.unroute(slow)
+
+    # El camp: un segon enllaç mentre el primer mes es carrega.
+    start.fill("2027-03-30")
+    page.route(slow, lambda route: held.append(route))
+    page.get_by_role("link", name=OPEN_START).click()
+    page.get_by_role("link", name=re.compile("Obre el calendari ?: Data de final")).click()
+    release()
+    dialog = page.get_by_role("dialog", name="Data d'inici · Març 2027")
+    picked = dialog.get_by_role("button", name="dimarts 30 de març de 2027")
+    expect(picked).to_be_focused(timeout=HTMX)
+
+    # El dia: ↓ cap al mes següent i Retorn de seguida.
+    page.route(slow, lambda route: held.append(route))
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    picked.click()
+    release()
+    april = page.get_by_role("dialog", name="Data d'inici · Abril 2027")
+    expect(april.get_by_role("button", name="dimarts 6 d'abril de 2027")).to_be_focused(
+        timeout=HTMX
+    )
+    expect(start).to_have_value("2027-03-30")
+    page.keyboard.press("Enter")
+    expect(start).to_have_value("2027-04-06")
+    expect(end).to_have_value("")
+    assert not errors
+
+
+def test_after_a_failed_request_the_calendar_still_works(page, live_server, form_url, page_checks):
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(form_url)
+    start, link = page.locator("#id_starts_on"), page.get_by_role("link", name=OPEN_START)
+    start.fill("2027-03-30")
+    # Els errors de xarxa els posa la prova; un de JavaScript la continuaria fent fallar.
+    page_checks.ignore("/gestio/calendari/", "Failed to load resource", "consola: htmx:")
+    asked = []
+    page.on("dialog", lambda question: (asked.append(question.type), question.dismiss()))
+    month = re.compile(r"/calendari/\?")
+    failures = (lambda route: route.fulfill(status=500, body=""), lambda route: route.abort())
+    for fail in failures:  # en obrir: el navegador pregunta abans de marxar del formulari
+        page.route(month, fail)
+        link.click()
+        expect(link).not_to_have_attribute("aria-busy", "true")
+        page.wait_for_timeout(300)
+        page.unroute(month)
+        expect(start).to_have_value("2027-03-30")
+    assert asked == ["beforeunload"] * 2
+    link.click()
+    day = page.get_by_role("button", name="dimarts 30 de març de 2027")
+    expect(day).to_be_focused(timeout=HTMX)
+    for fail in failures:  # en canviar de mes: el que hi ha es queda i es pot tornar a provar
+        page.route(month, fail)
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(300)
+        page.unroute(month)
+        expect(day).to_be_focused()
+    page.keyboard.press("ArrowDown")
+    expect(page.get_by_role("button", name="dimarts 6 d'abril de 2027")).to_be_focused(timeout=HTMX)
+    page.keyboard.press("Enter")
+    expect(start).to_have_value("2027-04-06")
+
+
+def test_an_hour_nobody_chose_is_never_silent(page, live_server, form_url, review):
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(form_url)
+    closes = page.locator("#id_registration_closes_at")
+    note = page.locator("#id_registration_closes_at_nota")
+    link = page.get_by_role("link", name=re.compile("Obre el calendari ?: Data límit"))
+    closes.focus()
+    for _n in range(3):  # dia, mes i any, en blanc
+        page.keyboard.press("Tab")
+    page.keyboard.type("2030")
+    assert closes.evaluate("input => input.validity.badInput")
+    link.click()  # només hi ha l'hora: no s'hi escriu res a sobre
+    expect(note).to_contain_text("a mitges")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    assert closes.evaluate("input => input.validity.badInput")  # l'hora hi continua
+    review("hora-sense-data")
+
+    closes.fill("")
+    link.click()
+    page.get_by_role("dialog").locator("[data-dia][tabindex='0']").click()
+    expect(closes).to_have_value(re.compile("T00:00$"))
+    expect(note).to_contain_text("Comprova l'hora: ara són les 00:00.", timeout=HTMX)
+
+    closes.evaluate("input => { input.value = '12027-03-09T20:15'; }")  # un any de cinc xifres
+    link.click()
+    page.get_by_role("dialog").locator("[data-dia][tabindex='0']").click()
+    expect(closes).to_have_value(re.compile(r"^\d{4}-\d\d-\d\dT20:15$"))
 
 
 def test_criterion_4_without_javascript(browser, live_server, form_url):

@@ -4,18 +4,21 @@ Dates i noms d'exemple."""
 
 import datetime
 import re
+from types import SimpleNamespace
 
 import pytest
 from django.contrib.messages import get_messages
+from django.contrib.messages.storage.fallback import FallbackStorage
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.models import Activity, Session
+from apps.activities.views.admin_activities import _warn_days
 from apps.core import club_calendar, dates
 from apps.core.models import ClubDay, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_place, an_open_course, an_open_outing, an_outing, moment
+from .helpers import a_course, a_place, an_open_course, an_open_outing, an_outing, moment
 from .test_admin_activity_form import ADD_OUTING, outing_post
 from .test_admin_activity_form import a_place as a_place_today
 from .test_admin_schedule import detail, session_post
@@ -79,6 +82,68 @@ def test_criterion_1_a_session_warns_only_when_its_date_changes(client_of, manag
     assert response.status_code == 303 and session.kind == "sea" and not warnings_of(response)
 
 
+def test_criterion_1_an_activity_warns_only_when_its_dates_change(client_of, manager, holiday):
+    outing = an_outing(manager)  # els dies 14, el festiu, i 15
+    url = reverse("administration:activity_edit", args=[outing.pk])
+    client = client_of(manager)
+    form = client.get(url).context["form"]
+    same = {name: form[name].value() for name in form.fields if form[name].value() is not None}
+    response = client.post(url, same | {"title": "Un altre títol"})
+    outing.refresh_from_db()
+    assert response.status_code == 303 and outing.title == "Un altre títol"
+    assert not warnings_of(response)
+
+
+def test_criterion_1_a_course_warns_of_its_first_and_last_day(rf, manager, make_admin):  # noqa: F811
+    days = [(D(2027, 6, day), f"Festa {day}") for day in (14, 15, 16)]
+    club_calendar.add(days, kind=ClubDay.Kind.HOLIDAY, by=make_admin(R.SECRETARY))
+    form = SimpleNamespace(
+        kind="course", changed_data=["starts_on"],
+        cleaned_data={"starts_on": D(2027, 6, 14), "ends_on": D(2027, 6, 16)},
+    )  # fmt: skip
+    request = rf.get("/")
+    request.session = {}
+    request._messages = FallbackStorage(request)
+    _warn_days(request, form)
+    assert [str(m)[3:5] for m in get_messages(request)] == ["14", "16"]
+
+
+def test_a_very_long_outing_does_not_fill_the_screen_with_warnings(client_of, manager, make_admin):  # noqa: F811
+    club_calendar.add([(D(2027, 6, 14), "Festa inventada")], kind=ClubDay.Kind.HOLIDAY,
+                      yearly=True, by=make_admin(R.SECRETARY))  # fmt: skip
+    trip = outing_post(manager, a_place_today(manager), ends_on="2072-06-14")
+    response = client_of(manager).post(ADD_OUTING, trip)
+    told = warnings_of(response)
+    assert response.status_code == 303 and len(told) == 6
+    assert told[-1] == "I 41 dies més que són al calendari del club."
+
+
+# --- L'hora que ningú no ha triat ---------------------------------------------------------------
+
+
+def test_midnight_is_told_on_the_form_and_when_saving(client_of, manager):
+    client = client_of(manager)
+    midnight = outing_post(
+        manager, a_place_today(manager), registration_closes_at="2027-06-10T00:00", title=""
+    )
+    wrong = client.post(ADD_OUTING, midnight | {"max_places": ""})  # torna pintat pel servidor
+    assert "Comprova l&#x27;hora: ara són les 00:00." in wrong.content.decode()
+
+    def hours_of(response):
+        return [str(m) for m in get_messages(response.wsgi_request) if "00:00" in str(m)]
+
+    response = client.post(ADD_OUTING, midnight)
+    assert response.status_code == 303 and hours_of(response) == [
+        "«Data límit d'inscripció» queda a les 00:00. Si no és l'hora que volies, canvia-la."
+    ]
+    course = an_open_course(manager)
+    client.get(detail(course))  # els missatges ja s'han ensenyat
+    ends = {"sessio-starts_at": "2027-06-14T00:00", "sessio-ends_at": "2027-06-14T01:00"}
+    response = client.post(detail(course), session_post(a_place(manager), **ends))
+    assert response.status_code == 303 and len(hours_of(response)) == 1
+    assert "«Comença»" in hours_of(response)[0]
+
+
 # --- Criteri 2: treure un festiu no mou cap sessió ----------------------------------------------
 
 
@@ -126,6 +191,29 @@ def test_criterion_5_only_what_the_account_can_see(client_of, make_admin, manage
     html = month(client_of(make_admin(R.SECRETARY)), tria="1")  # ni AC7 ni AC8
     assert "Curs" not in html and "Sortida" not in html
     assert not re.findall(r'aria-hidden="true">(\d+)</span>', html)
+
+
+def test_criterion_5_no_drafts_without_ac7_and_no_cancelled_sessions(
+    client_of,
+    make_admin,  # noqa: F811
+    manager,
+):
+    course, place = an_open_course(manager, title="Curs publicat"), a_place(manager)
+    draft = a_course(manager, title="Curs en esborrany")
+    for day, activity in ((16, course), (17, course), (18, draft)):
+        Session.objects.create(
+            activity=activity, kind="pool", place=place,
+            starts_at=moment(2027, 6, day, 9), ends_at=moment(2027, 6, day, 10),
+        )  # fmt: skip
+    Session.objects.filter(starts_at__day=17).update(cancelled=True, cancellation_reason="Motiu")
+    an_open_outing(manager, title="Sortida publicada")
+    an_outing(manager, title="Sortida en esborrany")
+
+    html = month(client_of(make_admin(R.EQUIPMENT_MANAGER)))  # AC8, sense AC7
+    assert "Curs publicat" in html and "Sortida publicada" in html
+    assert "esborrany" not in html
+    for account in (manager, make_admin(R.EQUIPMENT_MANAGER)):
+        assert "17/06" not in month(client_of(account))  # la sessió cancel·lada
 
 
 def test_the_calendar_is_only_for_the_administration(client, personal_account, login_as):

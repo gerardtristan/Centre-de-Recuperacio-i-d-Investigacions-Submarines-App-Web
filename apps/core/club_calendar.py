@@ -26,8 +26,13 @@ ADDED = "core.club_day.added"
 REMOVED = "core.club_day.removed"
 EDIT_DENIED = "core.club_day.edit_denied"
 NAME_LENGTH = ClubDay._meta.get_field("name").max_length
-# «26/03/2027 Divendres Sant»; entre la data i el nom també hi val un tabulador, «;», «,», «:» o «-»
-LINE = re.compile(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})[\s;,:–-]+(\w.*)")
+# «26/03/2027 Divendres Sant»; entre la data i el nom també hi val un tabulador, «;», «,», «:» o
+# «-». Un interval («26/03/2027-28/03/2027 Setmana Santa») no: només se'n
+# desaria el primer dia.
+LINE = re.compile(
+    r"(\d{1,2})[/.-](\d{1,2})[/.-]([12]\d{3})[\s;,:–-]+"
+    r"(?!\d{1,2}[/.-]\d|.*\d{1,2}[/.-]\d{1,2}[/.-]\d{2})(\w.*)"
+)
 
 
 def between(start: datetime.date, end: datetime.date) -> dict[datetime.date, ClubDay]:

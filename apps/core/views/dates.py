@@ -10,7 +10,6 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.html import escape
-from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -75,9 +74,7 @@ def calendar_day_view(request):
     day = dates.parse(value)
     if day is None:
         return HttpResponse("")
-    said = [dates.note(day, dates.parse(request.GET.get("inici")))]
+    said = [dates.note(value, dates.parse(request.GET.get("inici")))]
     if club_day := club_calendar.on(day):
         said.append(f"{club_day.reason}.")
-    if value.endswith("T00:00"):  # el calendari tria el dia, però no l'hora
-        said.append(_("Comprova l'hora: ara són les 00:00."))
     return HttpResponse(escape(" ".join(said)))

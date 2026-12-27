@@ -153,7 +153,10 @@ def _offer(request, form):
 
 def _warn_days(request, form):
     """ENC-170: posar-hi un festiu o un dia tancat avisa, però no ho prohibeix. D'una sortida, tots
-    els dies; d'un curs, el primer i l'últim: els altres són els de les sessions."""
+    els dies; d'un curs, el primer i l'últim: els altres són els de les sessions. També avisa si la
+    data límit s'ha quedat a les 00:00."""
+    for text in dates.midnights(form, "registration_closes_at"):
+        messages.warning(request, text)
     if not {"starts_on", "ends_on"} & set(form.changed_data):
         return
     first, last = form.cleaned_data["starts_on"], form.cleaned_data["ends_on"]
@@ -407,9 +410,10 @@ def _edit_schedule(request, activity):
     messages.success(request, SCHEDULE_DONE)
     for notice in notices:  # ENC-095
         messages.warning(request, notice)
-    if session_form and {"starts_at", "ends_at"} & set(session_form.changed_data):  # ENC-170
-        moments = (session_form.cleaned_data[name] for name in ("starts_at", "ends_at"))
-        for text in dates.warnings({timezone.localdate(moment) for moment in moments}):
+    names = ("starts_at", "ends_at")
+    if session_form and set(names) & set(session_form.changed_data):  # ENC-170
+        days = {timezone.localdate(session_form.cleaned_data[name]) for name in names}
+        for text in dates.warnings(days) + dates.midnights(session_form, *names):
             messages.warning(request, text)
     return _to_detail(activity)
 
