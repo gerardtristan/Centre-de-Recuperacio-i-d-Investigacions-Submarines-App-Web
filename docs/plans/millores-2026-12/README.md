@@ -49,3 +49,5 @@ Cap no atura la feina: cada una té un valor per defecte ([pendents](../../decis
 |---|---|---|
 | P-1269. Els preus del material del club | Junta | Construït i apagat (ENC-151) |
 | P-1272. En quins tràmits demana la federació la còpia del DNI | FECDAS, a través de la secretaria | Construït, i cap tipus de llicència marcat (ENC-134) |
+| P-1291. Fins quan es corregeix un registre antic de llicència des de la fitxa | Secretaria i propietari | «Corregeix» es queda per als registres que encara no són a llicències (ENC-133) |
+| P-1292. Apuntar a la fitxa una llicència caducada o sense número | Secretaria | No es pot: valen les regles de «Llicències» (ENC-133) |
