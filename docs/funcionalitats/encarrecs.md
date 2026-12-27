@@ -146,11 +146,11 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-134](../plans/millores-2026-12/lot-d.md#enc-134) | PILOT i DISSENY | Millora | Documents d'una llicència | — (marcar el DNI, la P-1272) | — |
 | [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | fet: servidor a la #1148, pantalles a la #1154 |
 | [ENC-136](../plans/millores-2026-12/lot-c.md#enc-136) | PILOT | Millora | Aprovar o rebutjar des de la fitxa de l'alta | — | fet a la #1135 |
-| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | part a la #1159 |
+| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | en part a la #1159 |
 | [ENC-138](../plans/millores-2026-12/lot-c.md#enc-138) | PILOT i DISSENY | Millora | Llistat i fitxa d'usuari | l'ENC-120 | — |
 | [ENC-139](../plans/millores-2026-12/lot-c.md#enc-139) | PILOT | Millora | El butlletí, a la seva pantalla | l'ENC-121 | — |
 | [ENC-140](../plans/millores-2026-12/lot-c.md#enc-140) | PILOT | Millora | El compte és la norma | l'ENC-138 i l'ENC-141 | — |
-| [ENC-141](../plans/millores-2026-12/lot-c.md#enc-141) | PILOT | Millora | CLAUDE.md, la frase dels comptes | el «fusiona la #N» del propietari | — |
+| [ENC-141](../plans/millores-2026-12/lot-c.md#enc-141) | PILOT | Millora | CLAUDE.md, la frase dels comptes | el «fusiona la #N» del propietari | fet a la #1134 |
 | [ENC-142](../plans/millores-2026-12/lot-e.md#enc-142) | PILOT | Millora | Tipus d'activitat amb característiques | — | — |
 | [ENC-143](../plans/millores-2026-12/lot-e.md#enc-143) | PILOT i DISSENY | Millora | Menú: Cursos i Activitats | l'ENC-142 | — |
 | [ENC-144](../plans/millores-2026-12/lot-e.md#enc-144) | PILOT i DISSENY | Millora | Inscripció presencial completa | l'ENC-140 (la part b) | — |
@@ -166,7 +166,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | — |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
-| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | base a la #1149 |
+| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | — |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
@@ -178,7 +178,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |
 | [ENC-167](../plans/millores-2026-12/lot-i.md#enc-167) | PILOT i DISSENY | Millora | Guardar una activitat | — | — |
 | [ENC-168](../plans/millores-2026-12/lot-i.md#enc-168) | DISSENY i PILOT | Millora | Signatures de correu | — | — |
-| [ENC-169](../plans/millores-2026-12/lot-a.md#enc-169) | DISSENY i PILOT | Millora | Finestres emergents i reconfirmacions | — | fet a la #1143 |
+| [ENC-169](../plans/millores-2026-12/lot-a.md#enc-169) | DISSENY i PILOT | Millora | Finestres emergents i reconfirmacions | — | fet a la #1143 i la #1156 |
 | [ENC-170](../plans/millores-2026-12/lot-e.md#enc-170) | PILOT i DISSENY | Millora | Triar dates amb el calendari del club | — | — |
 | [ENC-171](../plans/millores-2026-12/lot-i.md#enc-171) | PILOT i DISSENY | Millora | Disponibilitat d'instructors i quadrant | l'ENC-165 | — |
 | [ENC-172](../plans/millores-2026-12/lot-i.md#enc-172) | DISSENY i PILOT | Millora | «Com va»: el recorregut, a l'àrea del soci | l'ENC-135 | — |

@@ -4,6 +4,32 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 27/12/2026
+
+**Funcions noves**
+- Els avisos llegits es poden treure de la safata, un a un o tots de cop. Un ajust, apagat d'entrada, fa que s'esborrin sols al cap d'uns dies; els que no s'han llegit no s'esborren mai (#1147, [ENC-127](../diari-de-construccio/ENC-127.md)).
+- Una activitat es pot duplicar des de la seva fila al llistat, sense entrar a la fitxa: es tria la data d'inici i s'obre l'esborrany nou (#1150, [ENC-125](../diari-de-construccio/ENC-125.md)).
+- Una homologació es porta pas a pas: demanada, enviada a la federació i resolta, amb qui i quan ha fet cada pas i només el botó que toca. Un filtre ensenya les que fa massa dies que són a la federació; els dies es canvien als ajustos (#1148 i #1154, [ENC-135](../diari-de-construccio/ENC-135.md)).
+- Una alta es pot aprovar o rebutjar des de la seva fitxa. I una alta ja resolta es pot tornar a obrir per veure com va acabar, sense les dades de la persona (#1135, [ENC-136](../diari-de-construccio/ENC-136.md)).
+- A l'editor de la web, un bloc es pot copiar i enganxar, també en una altra pàgina, i si es perd la connexió el canvi es pot tornar a enviar (#1141, [ENC-158](../diari-de-construccio/ENC-158.md)).
+
+**Millores de la interfície**
+- «Altes pendents» fa servir tota l'amplada de la pantalla: una taula que s'ordena per persona, tipus o data, amb «Aprova» i «Rebutja» a cada fila (#1146, [ENC-124](../diari-de-construccio/ENC-124.md)).
+- A l'editor de la web, triar, moure, amagar o desfer un bloc ja no torna a carregar la pàgina. Cada bloc té un nom curt i una icona, i els camps són en dues pestanyes, «Contingut» i «Aspecte» (#1138, [ENC-158](../diari-de-construccio/ENC-158.md)).
+- Els noms de les persones i els títols de les activitats porten a la seva fitxa des dels mandats, els pagaments, les quotes, les llicències i les sol·licituds de baixa, a qui la pot obrir (#1145, [ENC-122](../diari-de-construccio/ENC-122.md)).
+- Els imports s'escriuen i es veuen en euros a tot arreu («45», «45,5» o «1.234,50»), i un preu de zero diu «Gratuït» (#1140 i #1158, [ENC-163](../diari-de-construccio/ENC-163.md) i [ENC-163 (b)](../diari-de-construccio/ENC-163b.md)).
+- Les accions delicades es confirmen en una finestra: desapuntar-se, demanar la baixa, cancel·lar una activitat, anul·lar un càrrec o treure un rol. I si es tanca una finestra amb text escrit, pregunta abans de perdre'l (#1143 i #1156, [ENC-169](../diari-de-construccio/ENC-169.md) i [ENC-169 (retocs)](../diari-de-construccio/ENC-169b.md)).
+- Les pantalles ja no diuen «no soci»: ara hi ha «Usuaris» (abans «Persones sense fitxa de soci»), «Preu general» i «Oberta a usuaris» (#1159, [ENC-137](../diari-de-construccio/ENC-137.md)).
+- Els botons ja no acaben en «…», i hi ha a punt les peces comunes per als llistats i les fitxes que vindran (#1136, [ENC-119](../diari-de-construccio/ENC-119.md)).
+- A «Pantalles en construcció» es poden comparar tres dissenys nous amb l'original, a l'espera que el propietari digui quins vol (#1149, [ENC-157](../diari-de-construccio/ENC-157.md)).
+- Retocs a les homologacions («enviada» en lloc de «tramitada») i altres detalls trobats en revisar el lot (#1155).
+
+**Canvis de com funciona**
+- L'administrador té d'entrada tots els permisos que es poden editar. Per tant, també pot fer la feina de diners del tresorer (conciliar, tornar diners, registrar un pagament a mà), menys les remeses (#1139, [ENC-130](../diari-de-construccio/ENC-130.md)).
+- Cada vegada que es tornen diners cal un codi nou del mòbil, i ningú no pot tornar, descartar ni anul·lar un càrrec seu (#1151, [T-096](../diari-de-construccio/T-096-devolucions.md)).
+- El dashboard ensenya les xifres exactes, també les petites. Abans les amagava o les arrodonia; els dos ajustos que ho regulaven ja no hi són (#1142, [ENC-128](../diari-de-construccio/ENC-128.md)).
+- «Afegeix una llicència», a la fitxa del soci, demana el tipus d'una llista, el número i la caducitat, i la llicència compta de seguida per a les activitats (#1137, [ENC-133](../diari-de-construccio/ENC-133.md)).
+
 ## 24/12/2026
 
 **Funcions noves**
@@ -413,6 +439,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
 
-**Revisat fins a la PR #1131, commit `df42397f`** (24/12/2026).
+**Revisat fins a la PR #1159, commit `32449345`** (27/12/2026; la #1159 va entrar amb el lot #1157).
