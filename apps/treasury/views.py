@@ -437,7 +437,7 @@ def reconciliation_view(request):
     states = (
         StatementLineState.objects.filter(statement_line__in=statement_lines())
         .select_related("statement_line", "proposed_settlement")
-        .prefetch_related("proposed_charges__person")
+        .prefetch_related("proposed_charges__person__member")  # l'enllaç a la fitxa (P-1293)
     )
     S = StatementLineState.Status
     names = has_perm(request.user, NAMES)

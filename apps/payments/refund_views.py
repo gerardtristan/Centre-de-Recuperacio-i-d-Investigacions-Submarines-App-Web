@@ -257,7 +257,9 @@ def _rows(page, names):
     objects = {}
     for kind, path in LISTED.items():
         if ids := [row["pk"] for row in page if row["tipus"] == kind]:
-            objects[kind] = KINDS[kind][0].objects.select_related(f"{path}person").in_bulk(ids)
+            objects[kind] = (
+                KINDS[kind][0].objects.select_related(f"{path}person__member").in_bulk(ids)
+            )
     return [_row(row["tipus"], objects[row["tipus"]][row["pk"]], names) for row in page]
 
 

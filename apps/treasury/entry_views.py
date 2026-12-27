@@ -289,7 +289,7 @@ def manual_payment_view(request, charge_id):
     les quotes (P10), com l'enllaç de la fitxa. El servei torna a comprovar el permís amb el
     càrrec, el compte, el motiu, la data, l'estat, el pagament en curs i que el càrrec no sigui de
     qui el registra."""
-    charge = get_object_or_404(Charge.objects.select_related("person"), pk=charge_id)
+    charge = get_object_or_404(Charge.objects.select_related("person__member"), pk=charge_id)
     fee = getattr(charge, "annual_fee", None)
     if fee is not None:
         require_perm(request, FEES)

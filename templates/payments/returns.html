@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n llistats payments_money static %}
-{# T-M05b-12 i 27, retornats (P-M05b-F; B4). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B4 (sense, «no trobat»); registrar i decidir, B4 amb edició i POST amb CSRF (sense, els formularis no arriben a l'HTML i el servidor respon «no trobat»). Cap IBAN ni nom: número de soci, concepte i import. Un rebut sense cap reintent possible no surt a «Per decidir»: l'alternativa ja s'ha aplicat en registrar-lo (P-292). Fitxer del banc (pain.002, T-M05b-12b): pujar-lo i confirmar-lo, B4 amb edició al servidor; el testimoni de la confirmació va signat i el servei torna a comprovar cada rebut. #}
+{% load fitxes i18n llistats payments_money static %}
+{# T-M05b-12 i 27, retornats (P-M05b-F; B4). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B4 (sense, «no trobat»); registrar i decidir, B4 amb edició i POST amb CSRF (sense, els formularis no arriben a l'HTML i el servidor respon «no trobat»). Cap IBAN: número de soci, concepte, import i, només amb P4, el nom amb l'enllaç a la fitxa (P-1293). Un rebut sense cap reintent possible no surt a «Per decidir»: l'alternativa ja s'ha aplicat en registrar-lo (P-292). Fitxer del banc (pain.002, T-M05b-12b): pujar-lo i confirmar-lo, B4 amb edició al servidor; el testimoni de la confirmació va signat i el servei torna a comprovar cada rebut. #}
 {% block title %}{% translate "Retornats" %} · C.R.I.S.{% endblock %}
 {% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -114,7 +114,7 @@
       {% for item, can_retry in pending %}
         <tr>
           <th scope="row" class="cel-nom"><span class="codi">{{ item.end_to_end_id }}</span> {{ item.attempt.charge.concept }}</th>
-          <td data-etiqueta="{% translate 'Soci' %}">{{ item.mandate.member.member_number|stringformat:"04d" }}</td>
+          <td data-etiqueta="{% translate 'Soci' %}">{% if names %}{% persona item.mandate.member.person %} · {% endif %}{{ item.mandate.member.member_number|stringformat:"04d" }}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ item.amount_cents|euros }}</span></td>
           <td data-etiqueta="{% translate 'Motiu' %}"><span class="codi">{{ item.return_reason_code }}</span></td>
           <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ item.returned_on|date:'Y-m-d' }}">{{ item.returned_on|date:"d/m/Y" }}</time></td>

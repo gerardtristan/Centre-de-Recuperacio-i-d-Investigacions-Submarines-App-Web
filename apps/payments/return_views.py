@@ -7,7 +7,8 @@ M05b-4; T-M05b-27).
   de l'extracte o del fitxer del banc), el codi de motiu i la comissió, si n'hi ha. Si queda un
   reintent possible, el rebut surt a «Per decidir» amb la proposta; si no, l'alternativa ja
   s'ha enviat (P-292).
-- Cap IBAN ni nom a la pantalla: el número de soci, el concepte i l'import (minimització).
+- Cap IBAN a la pantalla: el número de soci, el concepte, l'import i, només amb P4, el nom, que
+  porta a la fitxa (P-1293).
 - Fitxer de retornats del banc (pain.002; T-M05b-12b): pujar-lo i confirmar-lo demanen B4 amb
   edició. Es llegeix en memòria i fins a 1 MB, com l'extracte (RN-101), i no es desa.
 - «Per decidir» té el servei comú de llistats (ENC-121; `core.listing`). El POST de la barra porta
@@ -119,7 +120,7 @@ def _listing(request):
         person="mandate__member__person__" if names else None,
         amount="amount_cents",
         number="mandate__member__member_number",
-    ).select_related("attempt__charge", "mandate__member")
+    ).select_related("attempt__charge", "mandate__member__person")
     return Listing(request, form, pending, orders=ORDERS, default="-data")
 
 
@@ -128,6 +129,7 @@ def _page(request, form=None, *, file_preview=None, file_error=None, status=200)
     found = _listing(request)
     context = {
         "listing": found,
+        "names": has_perm(request.user, NAMES),
         "total": pending_returns().count(),
         "form": form or ReturnForm(),
         "pending": [(item, returns.can_retry(item)) for item in found.page],

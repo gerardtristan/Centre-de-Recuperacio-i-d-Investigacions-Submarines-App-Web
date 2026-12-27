@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n llistats static %}
+{% load fitxes i18n llistats static %}
 {# T-DX-72 (PR 9b): el títol diu el que queda (D13) i, a sobre, els comptadors de Deposito. A l'escriptori, la taula a tota l'amplada i, amb una línia oberta, la taula (8/12, sense «Càrrecs» i amb el concepte retallat; T-DX-73) i el panell de la línia triada (4/12): els enllaços amb data-panell-enllac hi carreguen amb HTMX la mateixa vista (mateix permís, CSRF i comprovacions), J i K passen de línia i Esc o «Tanca» el tanquen (conciliacio.js). Al mòbil, a la tauleta i sense JavaScript, l'enllaç porta a la pàgina com abans. #}
 {# T-M04-15, segon tall (C5, C6; P-M04-E, passos 3 i 5): línies dels extractes vigents amb l'estat, el concepte (tapat per la importació: cap número de compte ni de targeta) i els càrrecs proposats o casats. Sense wireframe propi (M04-5, «Falten»): mateix patró que «A revisar». Veure-la: T1; «Confirma», «Desfés», «Casa a mà» (T-M04-12e), «Casa amb moviments» (T-M04-12f) i «Exclou»: T4 (P-190). Amagar els formularis no és cap control: les vistes i els serveis tornen a comprovar el permís i l'estat. Del càrrec, només el nom, el concepte i l'import (M04-4). Una línia amb una liquidació del proveïdor (T-M04-13b) en mostra el proveïdor, l'identificador i el net, i «Revisa i confirma…» porta al pas de revisió. #}
 {% block title %}{% translate "Conciliació" %} · C.R.I.S.{% endblock %}
@@ -69,7 +69,7 @@
                 </ul>
               {% elif row.charges %}
                 <ul>
-                  {% for item in row.charges %}<li>{{ item.charge.person.first_name }} {{ item.charge.person.last_name }} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span></li>{% endfor %}
+                  {% for item in row.charges %}<li>{% persona item.charge.person %} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span></li>{% endfor %}
                 </ul>
               {% else %}—{% endif %}
             </td>
