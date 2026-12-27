@@ -226,6 +226,18 @@ opcions:
       l'administració, no la persona de qui es parla: enllaçar-los no ajuda a fer la feina.
     data: 2026-12-27
 
+  P-1320:
+    opcions:
+      A: "Es queda com ara: es marca enviada i després «La federació l'ha rebutjada» amb el motiu."
+      B: "A «Demanada», una acció discreta «Anul·la la petició», amb motiu, sense enviar-la."
+      C: "La secretaria pot esborrar una petició no enviada; queda al registre d'activitat."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      Marcar com a enviada una cosa que no s'ha enviat deixa un historial fals i avisa el titular que
+      és a la federació. B és un botó més i el servidor ja ho permet.
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:
