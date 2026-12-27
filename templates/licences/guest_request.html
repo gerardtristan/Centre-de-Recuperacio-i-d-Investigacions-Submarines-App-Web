@@ -13,7 +13,7 @@
   {% elif not text %}
     <div class="avis avis-avis" role="status">{% translate "Ara mateix no es pot demanar cap llicència des d'aquí. Torna-ho a provar més tard o escriu a la secretaria." %}</div>
   {% else %}
-    <p>{% translate "Omple les teves dades i tria el tipus. Pagaràs el preu de no soci amb l'enllaç que t'arribarà al correu." %} <a href="{% url 'licences:public' %}">{% translate "Mira els preus" %}</a></p>
+    <p>{% translate "Omple les teves dades i tria el tipus. Pagaràs el preu general amb l'enllaç que t'arribarà al correu." %} <a href="{% url 'licences:public' %}">{% translate "Mira els preus" %}</a></p>
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
       {% include "_errata.html" %}

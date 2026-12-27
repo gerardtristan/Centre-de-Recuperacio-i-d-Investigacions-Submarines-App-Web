@@ -88,8 +88,8 @@
       {% if activity.meeting_point %}<div><dt>{% translate "Punt de trobada" %}</dt><dd>{{ activity.meeting_point }}</dd></div>{% endif %}
       <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
       <div><dt>{% translate "Preu de soci" %}</dt><dd class="import">{{ price_member }}</dd></div>
-      <div><dt>{% translate "Preu de no soci" %}</dt><dd class="import">{{ price_non_member }}</dd></div>
-      <div><dt>{% translate "Oberta a no socis" %}</dt><dd>{% if activity.open_to_non_members %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Preu general" %}</dt><dd class="import">{{ price_non_member }}</dd></div>
+      <div><dt>{% translate "Oberta a usuaris" %}</dt><dd>{% if activity.open_to_non_members %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>
       <div><dt>{% translate "Termini de pagament" %}</dt><dd>{% blocktranslate count hours=activity.payment_window_hours %}{{ hours }} hora{% plural %}{{ hours }} hores{% endblocktranslate %}</dd></div>
       {% if activity.required_level %}<div><dt>{% translate "Titulació mínima" %}</dt><dd>{{ activity.required_level }}</dd></div>{% endif %}
       {% if activity.min_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level }}</dd></div>{% endif %}
@@ -103,7 +103,7 @@
     </dl>
     {% if activity.description %}<p>{{ activity.description|linebreaksbr }}</p>{% endif %}
     {% if standard %}
-      <div class="avis avis-avis"><strong>{% translate "Preu diferent de l'estàndard." %}</strong> {% blocktranslate with member=standard.member non_member=standard.non_member %}Estàndard en crear-la: {{ member }} (soci) i {{ non_member }} (no soci).{% endblocktranslate %}{% if activity.price_override_note %} {% translate "Motiu:" %} {{ activity.price_override_note }}{% endif %}</div>
+      <div class="avis avis-avis"><strong>{% translate "Preu diferent de l'estàndard." %}</strong> {% blocktranslate with member=standard.member non_member=standard.non_member %}Estàndard en crear-la: {{ member }} (soci) i {{ non_member }} (general).{% endblocktranslate %}{% if activity.price_override_note %} {% translate "Motiu:" %} {{ activity.price_override_note }}{% endif %}</div>
     {% endif %}
     {% if material %}
       <h3>{% translate "Cost de material previst" %}</h3>
