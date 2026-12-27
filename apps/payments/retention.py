@@ -74,7 +74,7 @@ def destroy_expired(today: datetime.date | None = None) -> tuple[int, int]:
         Q(bank_account__isnull=False) | ~Q(holder_name=""),
         signed_at__year__lt=today.year - years,  # signat més tard, segur que no ha vençut
     )
-    destroyed = kept = 0
+    destroyed, kept = 0, []
     for pk in list(candidates.order_by("pk").values_list("pk", flat=True)):
         try:
             with transaction.atomic():
@@ -87,7 +87,7 @@ def destroy_expired(today: datetime.date | None = None) -> tuple[int, int]:
                     continue
                 items = DirectDebitItem.objects.filter(mandate=mandate)
                 if limit is None or items.exclude(remittance__status__in=CLOSED).exists():
-                    kept += 1
+                    kept.append(pk)
                     continue
                 MandateBankAccount.objects.filter(mandate=mandate).delete()
                 mandate.holder_name = ""
@@ -107,11 +107,14 @@ def destroy_expired(today: datetime.date | None = None) -> tuple[int, int]:
             "té un rebut en una remesa oberta o no se sap quan va deixar de valer.",
             "%(count)s mandats amb el termini de conservació vençut conserven l'IBAN i el titular: "
             "tenen un rebut en una remesa oberta o no se sap quan van deixar de valer.",
-            kept,
-        ) % {"count": kept}
+            len(kept),
+        ) % {"count": len(kept)}
         logger.warning(text)
-        locked_data.notify_kept(MANAGE, text, view="administration:payments_mandates", perm=VIEW)
-    return destroyed, kept
+        locked_data.notify_kept(
+            MANAGE, text, actor=audit.system(ORIGIN), kind=SepaMandate, pks=kept,
+            view="administration:payments_mandates", perm=VIEW,
+        )  # fmt: skip
+    return destroyed, len(kept)
 
 
 def destroy_proofs(today=None) -> int:

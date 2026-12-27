@@ -67,6 +67,7 @@ ACTION_LABELS = {
     "locked_data.reasons_destroyed": _(
         "Motius dels registres econòmics substituïts per la referència"
     ),
+    "locked_data.kept_notified": _("Avís enviat: dades antigues que cal mirar"),
     "locked_data.locked": _("Dades d'una persona bloquejades"),
     "locked_data.viewed": _("Dades bloquejades consultades"),
     "legal_texts.published": _("Text legal publicat"),
@@ -181,6 +182,7 @@ ACTION_LABELS = {
     "payments.notification_error": _("Notificació del proveïdor no processada"),
     "payments.notification_to_review": _("Pagament a revisar"),
     "payments.order_created": _("Pagament començat al proveïdor"),
+    "payments.own_charge_rejected": _("Devolució o anul·lació d'un càrrec propi rebutjada"),
     "payments.receipt_cancelled": _("Rebut anul·lat"),
     "payments.refund_discarded": _("Devolució descartada"),
     "payments.refund_proposed_again": _("Devolució proposada un altre cop"),

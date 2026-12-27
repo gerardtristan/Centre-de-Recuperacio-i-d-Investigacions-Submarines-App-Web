@@ -55,13 +55,14 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from . import audit, business_settings, charges, crypto, files, notices
-from .models import Charge, LockedIdentity, Payment, Person, PrivateFile
+from .models import AuditEntry, Charge, LockedIdentity, Payment, Person, PrivateFile
 from .permissions import accounts_with_perm, has_perm
 
 PERMISSION = "core.locked_data.view"  # M13
 LOCKED = "locked_data.locked"
 VIEWED = "locked_data.viewed"
 DESTROYED = "locked_data.destroyed"
+KEPT_NOTICE = "locked_data.kept_notified"
 DESTROY_ORIGIN = "core.destroy_expired_locked_data"
 RETENTION_YEARS = "core.locked_data_retention_years"
 # El mínim que identifica qui va pagar (decisió 115; Q-14).
@@ -228,16 +229,25 @@ def expires_on(locked: LockedIdentity) -> datetime.date:
     return _limit(last_record_date(locked), retention_years())
 
 
-def notify_kept(to: str, text: str, *, view: str = "", perm: str = "") -> None:
+def notify_kept(to: str, text: str, *, actor, kind, pks, view: str = "", perm: str = "") -> None:
     """Un avís a la safata de qui té el permís `to`: dades amb el termini vençut que no s'han
-    tocat. El mateix text no es repeteix cada dia: en surt un de nou quan canvia el nombre. Cap nom
-    ni cap document. L'enllaç a `view`, només per a qui la pot veure (`perm`)."""
+    tocat, els `pks` del model `kind`. No es repeteix cada dia: en surt un de nou quan canvien els
+    registres, encara que el text sigui igual. Els de l'últim avís són al registre d'activitat
+    (només els identificadors), perquè de la safata es pot treure (ENC-127). Cap nom ni cap
+    document. L'enllaç a `view`, només per a qui la pot veure (`perm`)."""
+    details = {"kind": kind._meta.label_lower, "ids": sorted(pks)}
     title = _("Dades antigues que cal mirar")
     for account in accounts_with_perm(to, write=True):
-        if notices.for_account(account).filter(title=title, text=text).exists():
+        told = AuditEntry.objects.filter(
+            action=KEPT_NOTICE, target_type=account._meta.label_lower, target_id=str(account.pk),
+            details__kind=details["kind"],
+        ).order_by("-pk").first()  # fmt: skip
+        if told and told.details == details:
             continue
         url = reverse(view) if view and has_perm(account, perm) else ""
-        notices.create(account, title, text, url=url)
+        with transaction.atomic():
+            notices.create(account, title, text, url=url)
+            audit.record(KEPT_NOTICE, actor=actor, target=account, details=details)
 
 
 def destroy_expired(today=None) -> int:

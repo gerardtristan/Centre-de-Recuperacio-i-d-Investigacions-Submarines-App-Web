@@ -53,7 +53,7 @@ A **Llicències**, pestanya **Registres de la fitxa** (menú «Persones»), surt
 La tramitació a la federació, els venciments i la resta del mòdul de llicències són a la [guia de llicències](guia-secretaria-llicencies.md).
 
 ## 7. Quotes
-A **Quotes i impagats** pots veure l'estat de la quota de tots els socis, però marcar un impagat o revisar un pagament és feina del tresorer.
+A **Quotes i impagats** pots veure l'estat de la quota de tots els socis, però marcar un impagat o revisar un pagament ho fa el tresorer o l'administrador.
 
 Si l'administrador et dona el permís de reenviar enllaços de pagament, a la fitxa del soci, a **Quotes**, hi tens **Reenvia l'alternativa**: torna a enviar al soci el correu per pagar d'una altra manera una quota que no s'ha pogut cobrar. Només surt si el soci ja l'havia rebut i la quota continua pendent.
 
@@ -68,7 +68,7 @@ Si l'administrador et dona el permís de reenviar enllaços de pagament, a la fi
 ## 8. Què no fa la secretaria (i qui ho fa)
 - **Comptes d'administrador i permisos:** l'administrador.
 - **Sol·licituds d'esborrat de dades (RGPD):** qui té aquest permís, ara l'administrador.
-- **Marcar impagats, revisar pagaments i consultar dades bloquejades:** el tresorer.
+- **Marcar impagats, revisar pagaments i consultar dades bloquejades:** el tresorer o l'administrador.
 
 ## 9. Si alguna cosa no funciona
 - Si una pàgina diu **«No s'ha trobat la pàgina»**, pot ser que l'adreça sigui incorrecta o que no tinguis permís per a aquella secció: les dues coses es veuen igual, a propòsit.
