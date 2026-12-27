@@ -129,29 +129,18 @@ def test_without_wp1_the_screens_are_not_found(make_admin, page, role):  # noqa:
 
 @pytest.mark.parametrize("kind", VALID)
 def test_the_form_of_each_kind_gives_back_the_same_block(kind):
-    """El formulari torna el mateix bloc, amb les variants que no s'havien triat explícites. Les
-    fotos, els PDF i el tema només hi surten si existeixen, i les columnes d'una secció no
-    s'editen aquí (P-682): es conserven."""
-    skipped = ("media", "thumbnail", "file", "topic")
+    """El formulari torna el mateix bloc. El que no hi pot sortir (una foto, un PDF o un tema que no
+    existeix, i les columnes d'una secció, P-682) es conserva (ENC-159, criteri 1)."""
     original = block(kind)
-    expected = {k: v for k, v in original.items() if k not in skipped}
-    if kind == "project_cards":
-        cards = original["items"]
-        expected["items"] = [{k: v for k, v in i.items() if k != "media"} for i in cards]
     form = BlockForm(kind, block=original)
     data = {}
     for name, field in form.fields.items():
-        if name.endswith(skipped):
-            continue
         value = form.get_initial_for_field(field, name)
-        if value is None and hasattr(field, "coerce"):  # el primer valor del desplegable
-            value = field.choices[0][0]
-            expected[name] = field.coerce(value)
-        if value not in (None, "", []):
+        if not name.endswith(("media", "file", "topic")) and value not in (None, "", []):
             data[name] = value
     bound = BlockForm(kind, data, block=original)
     assert bound.is_valid(), bound.errors
-    assert bound.to_block(original) == expected
+    assert bound.to_block(original) == original
     assert summary(original).startswith(str(summary({"kind": kind})))
 
 

@@ -79,6 +79,13 @@ PHOTO_HELP = _(
     "veuen persones). A la web, cada foto porta el crèdit «Foto: autor»; si l'autor no se sap, "
     "és «%(unknown)s» i el crèdit, «Foto: %(unknown)s»."
 )
+# La variant que pinta la plantilla si el bloc encara no n'ha triat cap, quan no és la primera de la
+# llista: el formulari ensenya la que es veu (ENC-159; abans, desar sense tocar res la canviava).
+DEFAULTS = {
+    ("join_cta", "background"): "marine", ("featured_trip", "background"): "soft",
+    ("section", "width"): "wide", ("spacer", "size"): "medium",
+    ("gallery", "columns"): 3, ("project_cards", "columns"): 3,
+}  # fmt: skip
 NAME_MAX = 40  # ENC-158: llargada del nom curt d'un bloc (format de la llista)
 # La icona de cada grup de `GROUPS`, amb el joc d'ara (§6.20); la de cada tipus la posarà DISSENY.
 ICONS = ("scroll", "star", "layout-dashboard", "chevron-right", "calendar-days")
@@ -214,6 +221,8 @@ class BlockForm(forms.Form):
             if len(path) == 3:
                 field.label = f"{LABELS[path[0]]} {path[1] + 1}: {field.label}"
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
+            if spec.type == "choice" and not spec.required and field.initial is None:
+                field.initial = DEFAULTS.get((kind, path[0]), spec.choices[0])
             self.fields[form_name] = field
 
     def tabs(self) -> list:
@@ -225,13 +234,19 @@ class BlockForm(forms.Form):
                 (_("Aspecte"), [f for f in self if f.name in look])]  # fmt: skip
 
     def to_block(self, old: dict) -> dict:
-        """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes."""
+        """El bloc nou amb els camps omplerts; conserva `hidden` i les columnes i, tal com era, tot
+        camp que ningú no ha tocat (ENC-159, criteri 1): el navegador envia els salts de línia com a
+        CRLF, la variant que ensenya i les fotos en l'ordre del selector."""
         new = {k: old[k] for k in ("kind", "hidden", "columns") if k in old}
         new["kind"] = self.kind
         for form_name, path, _spec in _fields(self.kind):
             value = self.cleaned_data.get(form_name)
             parent = catalog.CATALOG[self.kind].get(path[0])
-            if _is_list_of(parent, "text"):
+            if isinstance(value, str):
+                value = value.replace("\r\n", "\n")
+            if self._untouched(form_name, value):
+                value = _get(old, path, None)
+            elif _is_list_of(parent, "text"):
                 value = [line.strip() for line in (value or "").splitlines() if line.strip()]
             if value in catalog.EMPTY:
                 continue
@@ -245,6 +260,22 @@ class BlockForm(forms.Form):
                     items.append({})
                 items[path[1]][path[2]] = value
         return {k: [i for i in v if i != {}] if isinstance(v, list) else v for k, v in new.items()}
+
+    def _untouched(self, name: str, value) -> bool:
+        """`value` és el que el formulari ensenyava (`initial`), amb els ulls del navegador."""
+        field, shown = self.fields[name], self.fields[name].initial
+        choices = [str(c) for c, _label in getattr(field, "choices", ())]
+        if isinstance(shown, list):  # una galeria: les marcades, sense les que ja no es poden triar
+            return set(value) == {key for key in shown if key in choices}
+        if hasattr(field, "choices") and shown not in catalog.EMPTY and str(shown) not in choices:
+            # Una foto o un fitxer que ara no es pot publicar: no surt marcat. «Cap foto» sí que el
+            # treu (porta el camp, buit).
+            return value in catalog.EMPTY and (
+                name not in self.data or not hasattr(field, "photo_tabs")
+            )
+        if isinstance(shown, str) and isinstance(value, str):
+            return value.strip() == shown.replace("\r\n", "\n").strip()
+        return value == shown
 
 
 def _is_photo(spec) -> bool:
