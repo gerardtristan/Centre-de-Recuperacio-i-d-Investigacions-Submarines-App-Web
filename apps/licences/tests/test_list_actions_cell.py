@@ -1,7 +1,8 @@
 """T-DX-88: al llistat de llicències, la cel·la d'accions no porta etiqueta («Acció» buida a 390
 px a les fitxes sense cap acció), la columna té el nom «Accions» només per al lector de pantalla,
-com la resta de llistats d'administració (`members/fees.html`), i l'únic botó principal és el del
-fitxer per a la federació (regla D19), no «Filtra». Només dades inventades."""
+com la resta de llistats d'administració (`members/fees.html`), i l'únic botó principal, a part del
+«Filtra» de la barra comuna (ENC-120), és el del fitxer per a la federació (regla D19). Només dades
+inventades."""
 
 from django.urls import reverse
 
@@ -18,5 +19,5 @@ def test_the_actions_cell_has_no_visible_label(login_as, make_admin, make_licenc
     assert 'data-etiqueta="Acció"' not in html
     assert html.count('<td class="cel-accions">') == 2
     assert '<span class="visualment-amagat">Accions</span>' in html
-    assert html.count("boto-principal") == 1
-    assert '<button class="boto" type="submit">Filtra</button>' in html
+    assert html.count("boto-principal") == 2
+    assert 'type="submit" id="llistat-filtra">Filtra</button>' in html

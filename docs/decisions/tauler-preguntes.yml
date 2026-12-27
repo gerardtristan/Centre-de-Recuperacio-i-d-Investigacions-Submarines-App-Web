@@ -191,6 +191,18 @@ opcions:
       càrrec desat i qui pot veure els socis no hi perd res. Ara no es veu cap número: el carnet físic és apagat.
     data: 2026-12-27
 
+  P-1303:
+    opcions:
+      A: "Primer les vigents que caduquen abans; les ja caducades, al final."
+      B: "Per data, sense més: les caducades de fa més temps, a dalt de tot."
+      C: "Les caducades no surten si no es demanen amb el filtre «Estat»."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Qui obre el llistat busca què s'ha de renovar. Amb la B, les caducades de fa anys ho taparien; amb la C,
+      algú podria pensar que una llicència s'ha perdut.
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:
