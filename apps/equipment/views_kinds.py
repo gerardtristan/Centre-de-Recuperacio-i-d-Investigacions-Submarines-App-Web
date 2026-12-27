@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.permissions import permission_required
+from apps.core.quick_add import Catalogue
 
 from . import kinds
 from .access import TYPES, allowed
@@ -32,6 +33,19 @@ class TypeForm(forms.Form):
     def fields_for_service(self) -> dict:
         data = self.cleaned_data
         return {"name": data["nom"], "sizing": data["mida"], "requires_review": data["revisio"]}
+
+
+TYPE = Catalogue(  # ENC-126: un tipus nou des d'un desplegable
+    title=gettext_lazy("Tipus de material nou"),
+    model=EquipmentType,
+    permission=TYPES,
+    form=TypeForm,
+    create=lambda data, request: kinds.create_type(
+        by=request.user, name=data["nom"], sizing=data["mida"], requires_review=data["revisio"]
+    ),
+    add_url="administration:equipment_type_quick_add",
+    list_url="administration:equipment_types",
+)
 
 
 class EditTypeForm(TypeForm):

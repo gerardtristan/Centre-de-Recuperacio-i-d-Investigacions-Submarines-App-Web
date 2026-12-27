@@ -28,12 +28,15 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.activities.models import Activity, Enrolment
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
+from apps.core.quick_add import offer
 
 from . import assignments, handover, rentals
 from .access import require
 from .detail import PARTICIPANTS
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
 from .needs import needs_of
+from .views_centres import CENTRE
+from .views_kinds import TYPE
 
 STUDENT_PRICE = "equipment.field.participant_price"  # C4
 ORIGIN = EquipmentAssignment.Origin
@@ -248,6 +251,7 @@ def activity_assignments_view(request, activity_id):
             post if post and "inscripcio" in post else None,
             activity=activity, can_assign=can_assign, can_adhoc=can_adhoc,
         )  # fmt: skip
+        offer(request, form, tipus=TYPE, centre=CENTRE)
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
         if _act(request, activity) or _assign(request, activity, form):
