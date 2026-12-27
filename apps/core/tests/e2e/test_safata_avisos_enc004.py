@@ -3,6 +3,7 @@ l'administració. La targeta de l'Inici i «Marca com a llegit», que no esborra
 l'avís. Captures a 1280, 390 i 320 px. Dades inventades."""
 
 import datetime
+import re
 
 import pytest
 from django.utils import timezone
@@ -76,6 +77,44 @@ def test_admin_tray_shows_only_the_admin_accounts_notices(page, live_server, rev
     expect(page.locator("#barra-lateral")).to_be_visible()
     expect(page.locator("details.apoderado-avis")).to_have_count(1)
     review("safata-admin")
+
+
+@pytest.mark.parametrize("zone", ["soci", "admin"])
+def test_enc_127_remove_one_read_notice_and_then_all_of_them(
+    page, live_server, builder, member, review, zone
+):
+    if zone == "soci":
+        login_member(page, live_server, builder, member)
+        account, path = member.person.accounts.get(kind="personal"), "/avisos/"
+    else:
+        account, path = make_admin("safata.prova", "administrator"), "/gestio/avisos/"
+        login_admin(page, live_server.url, account.login)
+    notices.create(account, "Avís llegit antic", "Text inventat.")
+    notices.create(account, "Un altre avís llegit", "Text inventat.", url="/avisos/")
+    notices.create(account, "I un tercer", "Text inventat.")
+    notices.mark_all_read(account, notices.unread(account).values_list("pk", flat=True))
+    notices.create(account, "Avís encara sense llegir", "Text inventat.")
+    page.goto(f"{live_server.url}{path}")
+    rows = page.locator("details.apoderado-avis")
+    remove = page.get_by_role("button", name=re.compile("^Treu ·"))
+    unread = rows.filter(has_text="Avís encara sense llegir")
+    unread.locator("summary").click()
+    expect(unread.get_by_role("button", name="Marca com a llegit")).to_be_visible()
+    expect(remove).to_have_count(0)  # el de sense llegir no en té
+    unread.locator("summary").click()
+    rows.filter(has_text="Un altre avís llegit").locator("summary").click()
+    expect(remove).to_have_count(1)
+    review(f"safata-treu-{zone}")
+    remove.press("Enter")
+    expect(page.get_by_role("status").filter(has_text="hem tret l'avís")).to_be_visible()
+    expect(rows).to_have_count(3)
+    page.get_by_role("button", name="Treu tots els llegits").press("Enter")
+    expect(page.get_by_role("status").filter(has_text="avisos llegits")).to_be_visible()
+    expect(rows).to_have_count(1)
+    expect(unread).to_have_count(1)
+    expect(page.locator(".safata-capcalera .safata-comptador")).to_have_text("1 sense llegir")
+    expect(page.get_by_role("button", name="Treu tots els llegits")).to_have_count(0)
+    review(f"safata-treta-{zone}")
 
 
 # --- ENC-026 (MAN-37): avisos que no arribaven ---------------------------------------------------
