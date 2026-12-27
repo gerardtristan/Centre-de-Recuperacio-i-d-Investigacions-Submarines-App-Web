@@ -35,7 +35,7 @@
 - **Criteris d'acceptació:** (1) un `.jpg` que per dins és una altra cosa es rebutja; (2) només l'obren qui té LC12 i el titular, i cada obertura queda al registre; (3) la foto desada no porta ubicació; (4) sense la casella marcada, el DNI no es demana ni es pot pujar, encara que s'enviï el seu codi; amb la casella, desapareix sol en acabar el tràmit i queda la fila que diu qui i quan; (5) passat el termini, el fitxer no hi és i la llicència sí; (6) en un esborrat RGPD s'esborren tots; (7) surten a l'exportació RGPD de la persona; (8) cap text de la pantalla no parla de dades de salut.
 
 <a id="enc-135"></a>
-## ENC-135 · Una homologació, pas a pas · DISSENY i PILOT · S · `risc:baix`
+## ENC-135 · Una homologació, pas a pas · DISSENY i PILOT · S · `risc:baix` (la part de servidor, `risc:alt`: migracions i permís)
 
 ![Proposta: la línia de passos d'una homologació](../../../design/wireframes/millores-2026-12/d3.png)
 

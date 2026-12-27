@@ -16,10 +16,10 @@ from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import filings
-from apps.activities.models import CertificationFiling, DiverCertification
+from apps.activities.models import CertificationFiling, DiverCertification, TrainingCatalogueEntry
 from apps.activities.views import admin_filings
 from apps.core import business_settings
-from apps.core.models import PermissionMatrixVersion, Role, RolePermission, Setting
+from apps.core.models import Department, PermissionMatrixVersion, Role, RolePermission, Setting
 from apps.core.permissions import CATALOG
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
@@ -107,6 +107,28 @@ def test_the_list_does_not_ask_for_the_member_of_each_row(filed_on, secretary):
             assert filing.person.member
     assert len([q for q in queries if "activities_certificationfiling" in q["sql"]]) == 1
     assert not [q for q in queries if 'FROM "members_member"' in q["sql"]]
+
+
+def test_the_page_makes_the_same_queries_with_more_rows(client, filed_on, levels, secretary):
+    """Ni el nivell ni l'especialitat de la titulació d'origen fan una consulta per fila."""
+    kind = TrainingCatalogueEntry.objects.create(
+        kind="speciality", name="Nitrox inventat", default_places=6, price_member_cents=0,
+        price_non_member_cents=0, department=Department.objects.get(name=Department.GENERAL),
+    )  # fmt: skip
+
+    def queries_with_two_more():
+        filed_on(40)
+        special = padi_cert(a_member().person, levels[0])
+        DiverCertification.objects.filter(pk=special.pk).update(level=None, speciality=kind)
+        special.refresh_from_db()
+        filings.request_homologation(special, by=secretary)
+        with CaptureQueriesContext(connection) as queries:
+            html = client.get(LIST).content.decode()
+        return html.count("Nitrox inventat"), len(queries)
+
+    queries_with_two_more()  # la primera visita omple les memòries cau
+    (two, before), (three, after) = queries_with_two_more(), queries_with_two_more()
+    assert (two, three) == (2, 3) and before == after
 
 
 # --- Criteris 2 i 4: una ruta cridada fora de pas ------------------------------------------------

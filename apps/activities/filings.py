@@ -140,7 +140,10 @@ def pending(kind=F.Kind.HOMOLOGATION, *, by):
     return (
         F.objects.filter(kind=kind, status__in=F.OPEN)
         .select_related(
-            "person__member", "source_certification__level", "source_certification__agency"
+            "person__member",
+            "source_certification__level",
+            "source_certification__speciality",
+            "source_certification__agency",
         )
         .order_by("requested_at", "pk")
     )
