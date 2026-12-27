@@ -1,0 +1,22 @@
+{# Els avisos de possible duplicat d'una alta pendent (row). #}
+{% load i18n %}
+{% if row.matches %}
+  <div class="avis avis-avis" role="note">
+    <strong>{% translate "Possible duplicat" %}</strong>
+    {% if "document" in row.matches %}{% translate "El document coincideix amb el d'una persona que ja és a la plataforma: la sol·licitud va a aquella persona, però la pot haver enviat qualsevol. Comprova la identitat abans d'aprovar." %}{% endif %}
+    {% if "email" in row.matches %}{% translate "El correu coincideix amb el d'una altra persona de la plataforma." %}{% endif %}
+    {% if "name_phone" in row.matches %}{% translate "El nom i el telèfon coincideixen amb els d'una altra persona de la plataforma." %}{% endif %}
+    {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
+  </div>
+{% endif %}
+{% if row.similar %}
+  <div class="avis avis-avis" role="note">
+    <strong>{% translate "Possible duplicat d'un menor sense document" %}</strong>
+    {% translate "Ja hi ha persones a la plataforma amb el mateix nom, cognoms i data de naixement:" %}
+    {% for other in row.similar %}{% if other %}{% blocktranslate with number=other.member_number|default:"—" status=other.get_status_display %}soci número {{ number }} ({{ status }}){% endblocktranslate %}{% else %}{% translate "persona sense soci" %}{% endif %}{% if forloop.last %}.{% else %}; {% endif %}{% endfor %}
+    {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
+  </div>
+{% endif %}
+{% if row.birth_conflict %}
+  <div class="avis avis-avis" role="note"><strong>{% translate "Data de naixement diferent" %}</strong>{% translate "La data de naixement de la sol·licitud no és la que ja té la persona. En aprovar, la de la persona no canvia: si cal, corregeix-la després des de la fitxa." %}</div>
+{% endif %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
+  <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
+    {% include "_en_construccio.html" with id="ec-comparacio" %}
+    <h1>{{ screen_title }}</h1>
+    <p class="text-2">{% translate "A l'esquerra, l'original de Moxen; a la dreta, el nostre, funcionant. Amb el moviment reduït fan el mateix sense moure's." %}</p>
+    {% for recurs in recursos %}
+      <h2>{{ recurs.nom }}</h2>
+      <p>{{ recurs.gest }}</p>
+      <div class="comparacio">
+        <figure>
+          <img src="{% static recurs.original %}" width="720" height="480" alt="{% blocktranslate with nom=recurs.nom %}Captura de l'original de {{ nom }}{% endblocktranslate %}">
+          <figcaption>{% translate "L'original" %}</figcaption>
+        </figure>
+        <figure>
+          <div class="targeta">
+            {% if recurs.codi == "solapas" %}
+              <fieldset class="gest-creix">
+                <legend class="visualment-amagat">{% translate "Pestanyes d'exemple" %}</legend>
+                <label><input type="radio" name="solapa" class="visualment-amagat" checked><span>Marta Puig</span></label>
+                <label><input type="radio" name="solapa" class="visualment-amagat"><span>Martí Serra</span></label>
+                <label><input type="radio" name="solapa" class="visualment-amagat"><span>Laia Font</span></label>
+              </fieldset>
+            {% elif recurs.codi == "tramite" %}
+              <ol class="tramite">
+                <li class="tramite-pas es-fet"><span class="tramite-marca" aria-hidden="true">✓</span>{% translate "Demanada" %}<span class="visualment-amagat">: {% translate "fet" %}</span></li>
+                <li class="tramite-pas es-fet es-nou"><span class="tramite-marca" aria-hidden="true">✓</span>{% translate "Enviada a la federació" %}<span class="visualment-amagat">: {% translate "fet" %}</span></li>
+                <li class="tramite-pas es-actual" aria-current="step"><span class="tramite-marca" aria-hidden="true">3</span>{% translate "Resolta" %}</li>
+              </ol>
+              <p class="enllacos"><a href="">{% translate "Torna-ho a veure" %}</a></p>
+            {% else %}
+              <fieldset class="gest-llisca">
+                <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>
+                <span class="gest-llisca-marc" aria-hidden="true"></span>
+                <label><input type="radio" name="fila" class="visualment-amagat" checked><span>Marta Puig · {% translate "sòcia" %}</span></label>
+                <label><input type="radio" name="fila" class="visualment-amagat"><span>{% translate "Sortida a les Illes Medes" %}</span></label>
+                <label><input type="radio" name="fila" class="visualment-amagat"><span>{% translate "Rebut 2027-014" %}</span></label>
+              </fieldset>
+            {% endif %}
+          </div>
+          <figcaption>{% translate "El nostre" %}</figcaption>
+        </figure>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}
