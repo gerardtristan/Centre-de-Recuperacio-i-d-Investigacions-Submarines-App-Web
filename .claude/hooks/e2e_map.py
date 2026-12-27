@@ -124,9 +124,11 @@ MAP = {
     ),
     # ENC-121 (c): inventari, revisions, missatges de contacte i subscriptors
     "test_llistats_enc121.py": (
+        "apps/core/views/audit.py",
         "apps/equipment/views_inventory.py",
         "apps/equipment/views_reviews.py",
         "apps/website/admin_views.py",
+        "templates/core/audit_log.html",
         "templates/equipment/inventory.html",
         "templates/equipment/reviews.html",
         "templates/website/admin/contact_inbox.html",

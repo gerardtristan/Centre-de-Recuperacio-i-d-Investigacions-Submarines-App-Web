@@ -1,5 +1,5 @@
-"""ENC-121 (c), decisió 134: l'inventari, les revisions, els missatges i els subscriptors
-amb el servei comú de llistats, al navegador. Només dades inventades."""
+"""ENC-121 (c), decisió 134: l'inventari, les revisions, els missatges, els subscriptors i
+el registre d'activitat amb el servei comú de llistats, al navegador. Només dades inventades."""
 
 import datetime
 
@@ -8,7 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.core.models import Setting
+from apps.core import audit
+from apps.core.models import AuditEntry, Setting
 from apps.equipment import inventory, reviews
 from apps.equipment.models import EquipmentItem, EquipmentType
 from apps.website import newsletter
@@ -116,3 +117,26 @@ def test_the_messages_and_the_subscribers(page, live_server, transactional_db, r
     with page.expect_download() as download:  # el botó del costat encara baixa el fitxer sencer
         page.get_by_role("button", name="Descarrega el CSV").click()
     assert "laia@example.org" in download.value.path().read_text(encoding="utf-8-sig")
+
+
+def test_the_activity_log(page, live_server, transactional_db, review):
+    admin, other = (make_admin(f"{name}.llistats", "administrator") for name in ("ona", "pau"))
+    for actor, action, new in (
+        (admin, audit.Action.ROLE_ASSIGNED, "board"),
+        (other, audit.Action.ROLE_ASSIGNED, "treasurer"),
+        (other, "licences.requested", None),
+    ):
+        audit.record(action, actor=actor, target=admin, field="role" if new else "", new=new)
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:audit_log')}")
+    review("registre")
+    before = AuditEntry.objects.count()
+    search(page, "Acció o compte", "pau.llistats", "2 entrades")
+    sort(page, "Acció")
+    expect(page.locator("#llistat tbody tr").first).to_contain_text("Llicència demanada")
+    review("registre-cerca")
+    page.get_by_label("Acció", exact=True).select_option(label="Llicència demanada")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.locator("#llistat-resum")).to_have_text("1 entrada")
+    assert page.url.endswith("?action=licences.requested&ordre=accio")
+    assert AuditEntry.objects.count() == before  # mirar el registre no hi escriu res
