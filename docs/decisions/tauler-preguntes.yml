@@ -179,6 +179,18 @@ opcions:
       continuaria sense sortir, perquè és text lliure.
     data: 2026-12-27
 
+  P-1277:
+    opcions:
+      A: "Com és ara: s'escriu la data límit, i a sota surt quants dies són abans de l'inici."
+      B: "Un camp «tanca N dies abans»: la data límit es calcula, i es mou si canvia l'inici."
+      C: "Es pot triar una cosa o l'altra a cada activitat."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      La data es veu tal com és i no es mou sola. Amb B, canviar l'inici canviaria un termini que ja s'ha
+      publicat, i caldria avisar els inscrits.
+    data: 2026-12-27
+
   P-1294:
     opcions:
       A: "Com és ara: la fitxa del pagament diu el número del rebut i si és anul·lat; el document només l'obre qui paga."

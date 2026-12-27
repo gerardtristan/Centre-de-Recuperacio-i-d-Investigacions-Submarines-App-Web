@@ -1,0 +1,166 @@
+"""ENC-170, part (a2) (decisió 134): el camp de data amb el calendari del club als formularis
+d'activitats i sessions. El teclat i el funcionament sense JavaScript són a la prova al navegador.
+Dates i noms d'exemple."""
+
+import datetime
+import re
+
+import pytest
+from django.urls import reverse
+
+from apps.accounts.security import AREA_ADMIN
+from apps.activities.models import Activity, Session
+from apps.core import club_calendar, dates
+from apps.core.models import ClubDay, Role
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+
+from .helpers import a_place, an_open_course, an_open_outing, an_outing, moment
+from .test_admin_activity_form import ADD_OUTING, outing_post
+from .test_admin_activity_form import a_place as a_place_today
+
+pytestmark = pytest.mark.django_db
+R, D = Role.Code, datetime.date
+MONTH, DAY = reverse("administration:calendar_month"), reverse("administration:calendar_day")
+
+
+@pytest.fixture
+def manager(make_admin):  # noqa: F811
+    return make_admin(R.COURSES_MANAGER)
+
+
+@pytest.fixture
+def client_of(login_as):
+    return lambda account: login_as(account, AREA_ADMIN)
+
+
+@pytest.fixture
+def holiday(make_admin):  # noqa: F811
+    club_calendar.add([(D(2027, 6, 14), "Festa inventada")], kind=ClubDay.Kind.HOLIDAY,
+                      by=make_admin(R.SECRETARY))  # fmt: skip
+
+
+def month(client, **query):
+    return main_of(client.get(MONTH, {"data": "2027-06-14", **query}).content.decode())
+
+
+# --- Criteri 5: només el que el compte pot veure ------------------------------------------------
+
+
+def test_criterion_5_only_what_the_account_can_see(client_of, make_admin, manager):  # noqa: F811
+    place, instructor = a_place(manager), make_admin(R.INSTRUCTOR)
+    mine, other = an_open_course(manager, title="Curs meu"), an_open_course(manager, title="Aliè")
+    for course, hour in ((mine, 0), (other, 9)):
+        session = Session.objects.create(
+            activity=course, kind="pool", place=place,
+            starts_at=moment(2027, 6, 16, hour, 30), ends_at=moment(2027, 6, 16, hour + 1),
+        )  # fmt: skip
+        if course == mine:
+            session.instructors.add(instructor.person)
+    an_open_outing(manager, title="Sortida publicada")  # 14 i 15 de juny
+    an_outing(manager, title="Sortida en esborrany")
+    Activity.objects.filter(pk=an_outing(manager, title="Desfeta").pk).update(
+        status="cancelled", cancellation_reason="Motiu inventat."
+    )
+
+    html = month(client_of(manager))
+    for title in ("Curs meu", "Aliè", "Sortida publicada", "Sortida en esborrany"):
+        assert title in html, title
+    assert "Desfeta" not in html
+    # A les 00.30, hora del club, ja és dia 16 (en UTC encara és 15).
+    assert re.search(r"<strong>dc\.? 16/06</strong>\s*Aliè · Curs meu", html)
+
+    html = month(client_of(instructor), tria="1")
+    assert "Curs meu" in html
+    for hidden in ("Aliè", "Sortida", "Desfeta"):
+        assert hidden not in html
+    # Ni pel nombre: el dia 16 en diu una i el 14, cap.
+    assert re.findall(r'aria-hidden="true">(\d+)</span>', html) == ["1"]
+
+    html = month(client_of(make_admin(R.SECRETARY)), tria="1")  # ni AC7 ni AC8
+    assert "Curs" not in html and "Sortida" not in html
+    assert not re.findall(r'aria-hidden="true">(\d+)</span>', html)
+
+
+def test_the_calendar_is_only_for_the_administration(client, personal_account, login_as):
+    for url in (MONTH, DAY):
+        assert client.get(url).status_code in (302, 404)
+    from apps.accounts.security import AREA_PERSONAL
+
+    own = login_as(personal_account, AREA_PERSONAL)
+    for url in (MONTH, DAY):
+        assert own.get(url).status_code in (302, 404)
+
+
+# --- El mes, el camp i els terminis -------------------------------------------------------------
+
+
+def test_the_month_marks_days_and_goes_to_the_next_one(client_of, manager, holiday):
+    client = client_of(manager)
+    html = month(client, tria="1")
+    assert 'aria-label="dilluns 14 de juny de 2027. Festiu: Festa inventada"' in html
+    assert html.count("data-dia=") == 30 and html.count('tabindex="0"') == 1
+    assert "data=2027-05-14" in html and "data=2027-07-14" in html
+    assert "data-dia=" not in month(client)  # sense JavaScript, només per consultar
+    assert "data=2027-02-28" in month(client, data="2027-03-31")
+    for odd in ("", "res", "0001-01-01", "9999-12-31"):
+        assert client.get(MONTH, {"data": odd}).status_code == 200
+
+
+def test_the_month_costs_the_same_with_more_activities(
+    client_of, manager, django_assert_max_num_queries
+):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    client = client_of(manager)
+    an_open_outing(manager)
+    with CaptureQueriesContext(connection) as few:
+        month(client)
+    for _n in range(4):
+        an_open_outing(manager)
+    with django_assert_max_num_queries(len(few)):
+        month(client)
+
+
+def test_the_deadline_says_the_exact_date_and_the_days_before(client_of, manager, holiday):
+    outing = an_outing(manager)  # comença el 14/06 i tanca el 10/06
+    url = reverse("administration:activity_edit", args=[outing.pk])
+    html = client_of(manager).get(url).content.decode()
+    assert "dijous 10 de juny de 2027, 4 dies abans de l&#x27;inici." in html
+    assert 'data-inici="id_starts_on"' in html
+    outing.refresh_from_db()
+    assert outing.registration_closes_at == moment(2027, 6, 10, 20)  # només s'ensenya
+
+
+@pytest.mark.parametrize(
+    ("query", "text"),
+    [
+        ({"data": "2027-03-09"}, "dimarts 9 de març de 2027."),
+        ({"data": "2027-06-13T20:00", "inici": "2027-06-14"},
+         "diumenge 13 de juny de 2027, 1 dia abans de l&#x27;inici."),
+        ({"data": "2027-06-14T09:00", "inici": "2027-06-14"},
+         "dilluns 14 de juny de 2027, el mateix dia que comença. Festiu: Festa inventada."),
+        ({"data": "2027-06-15", "inici": "2027-06-14"}, "dimarts 15 de juny de 2027."),
+        ({"data": "2027-06-16T00:00"},
+         "dimecres 16 de juny de 2027. Comprova l&#x27;hora: ara són les 00:00."),
+        ({"data": "<b>"}, ""),
+        ({}, ""),
+    ],
+)  # fmt: skip
+def test_the_text_under_the_field(client_of, manager, holiday, query, text):
+    assert client_of(manager).get(DAY, query).content.decode() == text
+
+
+def test_the_date_can_still_be_written_by_hand(client_of, manager):
+    data = outing_post(manager, a_place_today(manager), starts_on="15/11/2027",
+                       ends_on="15/11/2027", registration_closes_at="10/11/2027 20:00")  # fmt: skip
+    assert client_of(manager).post(ADD_OUTING, data).status_code == 303
+    activity = Activity.objects.get()
+    assert activity.starts_on == D(2027, 11, 15)
+    assert activity.registration_closes_at == moment(2027, 11, 10, 20)
+
+
+def test_in_words_and_parse():
+    assert dates.in_words(D(2027, 4, 5)) == "dilluns 5 d'abril de 2027"
+    assert dates.parse("2027-04-05T10:00") == D(2027, 4, 5)
+    assert dates.parse(None) is None and dates.parse("05/04/2027") is None

@@ -1197,6 +1197,16 @@ MAP = {
         "apps/core/views/club_calendar.py",
         "templates/core/club_calendar.html",
     ),
+    "test_camp_de_data_enc170.py": (
+        "apps/core/dates.py",
+        "apps/core/views/dates.py",
+        "templates/core/_camp_data.html",
+        "templates/core/calendari_mes.html",
+        "static/js/camp-data.js",
+        "static/js/dialeg.js",
+        "apps/activities/programmed.py",
+        "apps/activities/forms.py",
+    ),
     "test_afegeix_de_nou_enc126.py": (
         "apps/core/quick_add.py",
         "static/js/afegeix-de-nou.js",
