@@ -60,7 +60,7 @@ def test_with_everything_at_zero_the_tray_says_so_without_links(make_admin):  # 
 
 
 def test_each_counter_needs_the_permission_of_its_screen(make_admin, pending):  # noqa: F811
-    admin = make_admin(R.ADMINISTRATOR)  # B6 sí, B4 no (matriu inicial de la 059)
+    admin = make_admin(R.ADMINISTRATOR, without=["payments.returns"])  # B6 sí, B4 no
     page = home(admin)
     assert "pagaments a revisar" in page and "retornats per decidir" not in page
     assert "Res pendent ara." not in page

@@ -146,7 +146,8 @@ class TestUndo:
 
     def test_only_with_t4(self, treasurer, make_admin, charge):  # noqa: F811
         _line, done = confirmed(treasurer, charge())
-        for who in (make_admin("administrator"), make_admin("secretary"), audit.system("proves")):
+        # L'administrador té T4 des de la decisió 134 (RN-RP-23).
+        for who in (make_admin("board"), make_admin("secretary"), audit.system("proves")):
             with pytest.raises(Http404):
                 reconciliation.undo(done, reason=REASON, by=who)
         assert not ReconciliationUndo.objects.exists()

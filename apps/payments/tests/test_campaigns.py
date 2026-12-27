@@ -227,10 +227,8 @@ def test_ca_m05a_18_els_dies_dels_recordatoris_son_l_ajust_vc_11(
     for wrong in ([0, 10], [5, 61]):
         with pytest.raises(ValidationError):
             business_settings.change(campaigns.REMINDER_DAYS, wrong, tresorer)
-    with pytest.raises(Http404):  # VC-11: només el Tresorer
-        business_settings.change(
-            campaigns.REMINDER_DAYS, [5, 10], make_admin(Role.Code.ADMINISTRATOR)
-        )
+    with pytest.raises(Http404):  # VC-11: el Tresorer (i l'Administrador, RN-RP-23)
+        business_settings.change(campaigns.REMINDER_DAYS, [5, 10], make_admin(Role.Code.SECRETARY))
     business_settings.change(campaigns.REMINDER_DAYS, [5, 10], tresorer, note="Prova")
     entry = AuditEntry.objects.get(
         action=business_settings.ACTION_CHANGED, field=campaigns.REMINDER_DAYS

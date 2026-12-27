@@ -71,7 +71,7 @@ def test_off_it_cannot_be_chosen(clerk):
     assert not plan_of(member)
 
 
-@pytest.mark.parametrize("role", ["treasurer", "administrator"])
+@pytest.mark.parametrize("role", ["treasurer", "president"])  # l'administrador, RN-RP-23
 def test_without_p23_not_found(on, make_admin, role):  # noqa: F811
     member, fee = joined()
     with pytest.raises(Http404):

@@ -371,7 +371,8 @@ class TestUnpaid:
         assert reasons == [REASON, "Ja ha pagat"]
 
     @pytest.mark.parametrize(
-        "roles", [(Role.Code.SECRETARY,), (Role.Code.ADMINISTRATOR,), (Role.Code.PRESIDENT,), ()]
+        "roles",
+        [(Role.Code.SECRETARY,), (Role.Code.PRESIDENT,), ()],  # Admin.: RN-RP-23
     )
     def test_without_p9_is_not_found(self, make_member, roles):
         member = make_member(status=S.ACTIVE)

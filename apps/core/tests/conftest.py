@@ -6,7 +6,7 @@ from django.utils import timezone
 from apps.accounts.models import Account, TotpDevice
 from apps.core import mail
 from apps.core.crypto import encrypt
-from apps.core.models import AccountRole, OutgoingEmail, Person, Role
+from apps.core.models import AccountRole, OutgoingEmail, Person, Role, RolePermission
 
 
 @pytest.fixture
@@ -34,10 +34,12 @@ def email_templates(tmp_path, settings, monkeypatch):
 
 @pytest.fixture
 def make_admin(db):
-    """Compte d'administrador amb els rols indicats. Per defecte, operatiu (amb TOTP)."""
+    """Compte d'administrador amb els rols indicats. Per defecte, operatiu (amb TOTP).
+    `without`: permisos que algú ha tret a aquests rols a l'editor. L'administrador neix amb tots
+    els editables (RN-RP-23), i la prova que el vol sense un el demana així."""
     counter = iter(range(1, 10_000))
 
-    def make(*roles, username=None, totp=True, emergency=False, person=None):
+    def make(*roles, username=None, totp=True, emergency=False, person=None, without=()):
         n = next(counter)
         person = person or Person.objects.create(first_name=f"Admin{n}", origin="in_person")
         account = Account.objects.create_admin(person, username or f"admin{n}")
@@ -52,6 +54,7 @@ def make_admin(db):
             )
         for code in roles:
             AccountRole.objects.create(admin_account=account, role=Role.objects.get(code=code))
+        RolePermission.objects.filter(role__code__in=roles, permission_code__in=without).delete()
         return account
 
     return make

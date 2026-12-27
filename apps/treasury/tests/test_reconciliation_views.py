@@ -64,11 +64,25 @@ def test_the_treasurer_sees_the_line_and_the_proposal(treasurer, quota):
 
 def test_without_t4_there_is_no_action_and_the_post_is_not_found(make_admin, treasurer, quota):  # noqa: F811
     line = proposed(treasurer, quota)
-    admin = client_for(make_admin(R.ADMINISTRATOR))  # T1 sí, T4 no (P-112)
+    admin = client_for(make_admin(R.ADMINISTRATOR, without=["treasury.reconcile"]))  # T1 sí, T4 no
     html = main_of(admin.get(PAGE).content.decode())
     assert "Proposada" in html and ">Confirma</button>" not in html
     assert admin.post(confirm_url(line)).status_code == 404
     assert client_for(make_admin(R.SECRETARY)).post(confirm_url(line)).status_code == 404
+    quota.refresh_from_db()
+    assert quota.status == Charge.Status.PENDING
+
+
+def test_the_administrator_reconciles_and_undoes_like_the_treasurer(make_admin, treasurer, quota):  # noqa: F811
+    """ENC-130 (decisió 134, resposta 11; RN-RP-23): «Conciliació» també és de l'administrador."""
+    line = proposed(treasurer, quota)
+    client = client_for(make_admin(R.ADMINISTRATOR))
+    assert ">Confirma</button>" in main_of(client.get(PAGE).content.decode())
+    assert "Conciliació confirmada" in client.post(confirm_url(line), follow=True).content.decode()
+    quota.refresh_from_db()
+    assert quota.status == Charge.Status.PAID
+    response = client.post(undo_url(Reconciliation.objects.get()), {"motiu": REASON}, follow=True)
+    assert "Conciliació desfeta" in response.content.decode()
     quota.refresh_from_db()
     assert quota.status == Charge.Status.PENDING
 
@@ -224,7 +238,7 @@ def test_an_excluded_line_offers_undo_only_with_t8(make_admin, treasurer):  # no
     reconciliation.exclude(line, reason="No és del club", by=treasurer)
     html = html_of(client_for(treasurer), PAGE)
     assert "Desfés l'exclusió" in html and undo_exclusion_url(line) in html
-    admin = client_for(make_admin(R.ADMINISTRATOR))  # T1 sí, T8 no
+    admin = client_for(make_admin(R.ADMINISTRATOR, without=["treasury.exclude"]))  # T1 sí, T8 no
     assert undo_exclusion_url(line) not in html_of(admin, PAGE)
     assert admin.post(undo_exclusion_url(line), {"motiu": "Prova"}).status_code == 404
     assert StatementLineState.objects.get(statement_line=line).status == "excluded"

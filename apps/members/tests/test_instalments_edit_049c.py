@@ -48,9 +48,10 @@ def state(member):
     return [(f.charge.amount_cents, f.due_on) for f in plan_of(member)]
 
 
-def test_p23_is_only_of_the_secretary_in_the_initial_matrix():
+def test_p23_is_of_the_secretary_and_the_administrator_in_the_initial_matrix():
+    """L'administrador, des de la decisió 134 (RN-RP-23)."""
     cells = RolePermission.objects.filter(permission_code=instalments.EDIT_PERMISSION)
-    assert [(c.role.code, c.scope) for c in cells] == [("secretary", "all")]
+    assert {c.role.code: c.scope for c in cells} == {"secretary": "all", "administrator": "all"}
 
 
 class TestService:
@@ -137,7 +138,7 @@ class TestService:
                 reason=REASON,
             )
 
-    @pytest.mark.parametrize("role", ["treasurer", "administrator", "president"])
+    @pytest.mark.parametrize("role", ["treasurer", "president"])  # l'administrador, RN-RP-23
     def test_without_p23_not_found_and_nothing_changes(self, plan, make_admin, role):  # noqa: F811
         member, (first, *_rest) = plan
         with pytest.raises(Http404):

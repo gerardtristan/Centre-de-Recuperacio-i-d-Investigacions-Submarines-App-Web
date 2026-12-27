@@ -116,7 +116,9 @@ def test_the_01_values_are_settings_with_their_initial_values():
 def test_only_the_roles_of_the_addenda_can_edit_each_value(make_admin, role, key):  # noqa: F811
     account = make_admin(role)
     setting = Setting.objects.get(key=key)
-    assert business_settings.can_edit(account, setting) is (role in EDITORS[key])
+    # L'administrador té «Sí» a tot l'apartat (RN-RP-23, decisió 134).
+    editor = role in EDITORS[key] or role == "administrator"
+    assert business_settings.can_edit(account, setting) is editor
     assert business_settings.can_view(account, "members") is (
         role in {"treasurer", "administrator", "secretary"}
     )

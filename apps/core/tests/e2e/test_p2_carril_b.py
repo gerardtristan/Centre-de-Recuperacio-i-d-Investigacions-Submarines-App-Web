@@ -71,7 +71,8 @@ def test_conciliacio_i_moviments(page, live_server, transactional_db, settings, 
     capture("moviments")
 
     page.context.clear_cookies()
-    admin = make_admin("admin.prova", "administrator")
+    # Algú a qui s'ha tret el permís de conciliar a l'editor (RN-RP-23): només consulta.
+    admin = make_admin("admin.prova", "administrator", without=["treasury.reconcile"])
     login_admin(page, base, admin.login)
     page.goto(admin_url(base, "treasury_reconciliation"))
     expect(main).to_contain_text("Només el tresorer confirma les conciliacions")

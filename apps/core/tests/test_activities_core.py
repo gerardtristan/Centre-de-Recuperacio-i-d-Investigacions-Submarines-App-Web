@@ -37,7 +37,7 @@ EDIT = "settings.edit.activities."
 CELLS = {
     R.COURSES_MANAGER: ("read", None, "all", "all", None),
     R.TREASURER: ("read", "all", None, None, None),
-    R.ADMINISTRATOR: ("read", None, None, None, "all"),  # VC-25 (T-M02-28b)
+    R.ADMINISTRATOR: ("all", "all", "all", "all", "all"),  # tots (RN-RP-23, decisió 134)
     R.SECRETARY: ("read", None, None, None, None),  # VC-57 (T-M02-48)
     R.INSTRUCTOR: (None, None, None, None, None),
     R.PRESIDENT: ("read", None, None, None, None),  # VC-55 (T-M02-48)
@@ -64,7 +64,7 @@ def test_t_m02_28_initial_cells_of_the_activities_settings(make_admin, role, exp
 FILING_CELLS = {
     R.SECRETARY: ("all", "all", "all"),
     R.BOARD: ("read", None, None),
-    R.ADMINISTRATOR: (None, None, "all"),
+    R.ADMINISTRATOR: ("all", "all", "all"),  # RN-RP-23
     R.PRESIDENT: (None, None, "all"),
     R.INSTRUCTOR: (None, None, None),
     R.COURSES_MANAGER: (None, None, None),
@@ -87,10 +87,10 @@ def test_t_m02_48_initial_cells_of_ac24_ac25_and_ac26(make_admin, role, expected
 VC_55_59 = {
     "homologation_target_agency": {R.COURSES_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT},
     "card_photos_enabled": {R.ADMINISTRATOR},
-    "card_photo_retention_months": {R.SECRETARY},
-    "homologation_fee_cents": {R.TREASURER},
-    "course_filing_fee_cents": {R.TREASURER},
-    "filing_fees_enabled": {R.TREASURER},
+    "card_photo_retention_months": {R.SECRETARY, R.ADMINISTRATOR},
+    "homologation_fee_cents": {R.TREASURER, R.ADMINISTRATOR},
+    "course_filing_fee_cents": {R.TREASURER, R.ADMINISTRATOR},
+    "filing_fees_enabled": {R.TREASURER, R.ADMINISTRATOR},
 }
 
 
@@ -111,15 +111,17 @@ def test_t_m02_30_only_the_courses_manager_edits_vc_46(make_admin, role):  # noq
     account = make_admin(role)
     setting = Setting.objects.get(key="activities.instructor_requirements_mode")
     code = EDIT + "instructor_requirements_mode"
-    assert has_perm(account, code, write=True) is (role == R.COURSES_MANAGER)
-    assert business_settings.can_edit(account, setting) is (role == R.COURSES_MANAGER)
+    editor = role in (R.COURSES_MANAGER, R.ADMINISTRATOR)  # l'administrador, per la RN-RP-23
+    assert has_perm(account, code, write=True) is editor
+    assert business_settings.can_edit(account, setting) is editor
 
 
 @pytest.mark.parametrize("key", ["included_licence_expense_category", "homologation_department"])
 def test_t_m02_50_only_the_treasurer_edits_vc_60_and_61(make_admin, key):  # noqa: F811
     for role in (R.COURSES_MANAGER, R.SECRETARY, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT):
         account = make_admin(role)
-        assert has_perm(account, EDIT + key, write=True) is (role == R.TREASURER), (role, key)
+        editor = role in (R.TREASURER, R.ADMINISTRATOR)  # l'administrador, per la RN-RP-23
+        assert has_perm(account, EDIT + key, write=True) is editor, (role, key)
 
 
 def test_t_m02_50_ac28_needs_ac27(make_admin):  # noqa: F811
@@ -133,4 +135,4 @@ def test_t_m02_21_only_the_secretary_edits_vc_23(make_admin):  # noqa: F811
     for role in (R.COURSES_MANAGER, R.SECRETARY, R.TREASURER, R.ADMINISTRATOR, R.INSTRUCTOR):
         account = make_admin(role)
         code = EDIT + "reminder_days_before"
-        assert has_perm(account, code, write=True) is (role == R.SECRETARY), role
+        assert has_perm(account, code, write=True) is (role in (R.SECRETARY, R.ADMINISTRATOR)), role
